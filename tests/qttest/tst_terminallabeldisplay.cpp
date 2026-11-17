@@ -320,6 +320,9 @@ private slots:
 		DynamicElementTextItem *label = fieldBoundTo(element, QETInformation::ELMT_LABEL);
 		QVERIFY(label);
 		QCOMPARE(label->toPlainText(), QStringLiteral("1"));
+			//and it is on the sheet: the field of a hidden name leaves
+			//it only when it has nothing left to draw
+		QVERIFY(label->isVisible());
 	}
 
 	//Hidden, split, and the symbol has a field of its own for the
@@ -341,6 +344,7 @@ private slots:
 		DynamicElementTextItem *label = fieldBoundTo(element, QETInformation::ELMT_LABEL);
 		QVERIFY(label);
 		QCOMPARE(label->toPlainText(), QString());
+		QVERIFY(!label->isVisible());
 		QCOMPARE(number->toPlainText(), QStringLiteral("1"));
 	}
 
