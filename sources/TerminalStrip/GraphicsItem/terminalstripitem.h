@@ -64,6 +64,7 @@ class TerminalStripItem : public QetGraphicsItem
         void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) override;
         void refreshPending();
         void setLayout(QSharedPointer<TerminalStripLayoutPattern> layout);
+		QSharedPointer<TerminalStripLayoutPattern> layout() const { return m_drawer.layout(); }
 		void setDrawStyle(TerminalStripLayoutPattern::DrawStyle style);
 		TerminalStripLayoutPattern::DrawStyle drawStyle() const;
 

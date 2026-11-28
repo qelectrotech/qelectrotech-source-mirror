@@ -314,6 +314,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/elementspanelwidget.h
   ${QET_DIR}/sources/elementtextpattern.cpp
   ${QET_DIR}/sources/elementtextpattern.h
+  ${QET_DIR}/sources/formatpainter.cpp
+  ${QET_DIR}/sources/formatpainter.h
   ${QET_DIR}/sources/elementtextsmover.cpp
   ${QET_DIR}/sources/elementtextsmover.h
   ${QET_DIR}/sources/exportdialog.cpp

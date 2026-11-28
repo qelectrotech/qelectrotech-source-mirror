@@ -202,6 +202,7 @@ namespace TerminalStripDrawer
 			QRectF boundingRect() const;
 
 			void setLayout(QSharedPointer<TerminalStripLayoutPattern> layout);
+			QSharedPointer<TerminalStripLayoutPattern> layout() const { return m_pattern; }
 			bool haveLayout() const;
 
 			void setPreviewDraw(bool draw = true);
