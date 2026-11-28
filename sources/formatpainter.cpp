@@ -20,6 +20,9 @@
 #include <QObject>
 #include <QSet>
 
+#include <qetgraphicsitem/diagramtextitem.h>
+#include <qetgraphicsitem/dynamicelementtextitem.h>
+#include <qetgraphicsitem/independenttextitem.h>
 #include <TerminalStrip/GraphicsItem/terminalstripitem.h>
 
 // ============================================================================
@@ -76,8 +79,10 @@ ApplyShapeFormatCommand::ApplyShapeFormatCommand(const QList<QetShapeItem *> &sh
 	QUndoCommand(QObject::tr("Apply shape format"), parent),
 	m_pattern(pattern)
 {
+	QSet<QetShapeItem *> seen;
 	for (QetShapeItem *shape : shapes) {
-		if (!shape) continue;
+		if (!shape || seen.contains(shape)) continue;
+		seen.insert(shape);
 		ShapeChange ch;
 		ch.item = shape;
 		ch.oldPen = shape->pen();
@@ -263,8 +268,10 @@ ApplyTerminalStripFormatCommand::ApplyTerminalStripFormatCommand(
 	QUndoCommand *parent) :
 	QUndoCommand(QObject::tr("Apply terminal strip format"), parent)
 {
+	QSet<TerminalStripItem *> seen;
 	for (TerminalStripItem *item : items) {
-		if (!item) continue;
+		if (!item || seen.contains(item)) continue;
+		seen.insert(item);
 		StripChange ch;
 		ch.item = item;
 		if (const auto curLayout = item->layout()) {
@@ -298,5 +305,132 @@ void ApplyTerminalStripFormatCommand::redo()
 			ch.item->setLayout(QSharedPointer<TerminalStripLayoutPattern>::create(*ch.newLayout));
 		}
 		ch.item->setDrawStyle(ch.newStyle);
+	}
+}
+
+// ============================================================================
+// TextFormatPattern & ApplyTextFormatCommand
+// ============================================================================
+
+TextFormatPattern TextFormatPattern::s_current_pattern;
+bool TextFormatPattern::s_has_pattern = false;
+
+TextFormatPattern TextFormatPattern::fromText(const DiagramTextItem *text)
+{
+	TextFormatPattern p;
+	if (!text) return p;
+
+	p.font = text->font();
+	p.color = text->color();
+	p.alignment = text->alignment();
+	p.rotation = text->rotation();
+
+	if (const auto *deti = qgraphicsitem_cast<const DynamicElementTextItem *>(text)) {
+		p.textWidth = deti->textWidth();
+		p.hasDynamicProperties = true;
+		p.textHeight = deti->textHeight();
+		p.frame = deti->frame();
+		p.keepVisualRotation = deti->keepVisualRotation();
+		p.rotationPointCenter = deti->rotationPointCenter();
+	} else if (const auto *iti = qgraphicsitem_cast<const IndependentTextItem *>(text)) {
+		p.textWidth = iti->textWidth();
+	}
+	return p;
+}
+
+bool TextFormatPattern::hasPattern()
+{
+	return s_has_pattern;
+}
+
+const TextFormatPattern &TextFormatPattern::currentPattern()
+{
+	return s_current_pattern;
+}
+
+void TextFormatPattern::setCurrentPattern(const TextFormatPattern &pattern)
+{
+	s_current_pattern = pattern;
+	s_has_pattern = true;
+}
+
+void TextFormatPattern::clearPattern()
+{
+	s_current_pattern = TextFormatPattern();
+	s_has_pattern = false;
+}
+
+ApplyTextFormatCommand::ApplyTextFormatCommand(const QList<DiagramTextItem *> &texts,
+                                               const TextFormatPattern &pattern,
+                                               QUndoCommand *parent) :
+	QUndoCommand(QObject::tr("Apply text format"), parent),
+	m_pattern(pattern)
+{
+	QSet<DiagramTextItem *> seen;
+	for (DiagramTextItem *text : texts) {
+		if (!text || seen.contains(text)) continue;
+		seen.insert(text);
+
+		TextChange ch;
+		ch.item = text;
+		ch.oldFont = text->font();
+		ch.oldColor = text->color();
+		ch.oldAlignment = text->alignment();
+		ch.oldRotation = text->rotation();
+		if (auto *deti = qgraphicsitem_cast<DynamicElementTextItem *>(text)) {
+			ch.isDynamic = true;
+			ch.oldTextWidth = deti->textWidth();
+			ch.oldTextHeight = deti->textHeight();
+			ch.oldFrame = deti->frame();
+			ch.oldKeepVisualRotation = deti->keepVisualRotation();
+			ch.oldRotationPointCenter = deti->rotationPointCenter();
+		} else if (auto *iti = qgraphicsitem_cast<IndependentTextItem *>(text)) {
+			ch.oldTextWidth = iti->textWidth();
+		}
+		m_changes.append(ch);
+	}
+}
+
+void ApplyTextFormatCommand::undo()
+{
+	for (const TextChange &ch : m_changes) {
+		if (!ch.item) continue;
+		ch.item->setFont(ch.oldFont);
+		ch.item->setColor(ch.oldColor);
+		ch.item->setAlignment(ch.oldAlignment);
+		ch.item->setRotation(ch.oldRotation);
+		if (auto *deti = qgraphicsitem_cast<DynamicElementTextItem *>(ch.item.data())) {
+			deti->setTextWidth(ch.oldTextWidth);
+			deti->setTextHeight(ch.oldTextHeight);
+			deti->setFrame(ch.oldFrame);
+			deti->setKeepVisualRotation(ch.oldKeepVisualRotation);
+			deti->setRotationPointCenter(ch.oldRotationPointCenter);
+		} else if (auto *iti = qgraphicsitem_cast<IndependentTextItem *>(ch.item.data())) {
+			iti->setTextWidth(ch.oldTextWidth);
+		}
+		ch.item->update();
+	}
+}
+
+void ApplyTextFormatCommand::redo()
+{
+	for (const TextChange &ch : m_changes) {
+		if (!ch.item) continue;
+		ch.item->setFont(m_pattern.font);
+		ch.item->setColor(m_pattern.color);
+		ch.item->setAlignment(m_pattern.alignment);
+		ch.item->setRotation(m_pattern.rotation);
+		if (auto *deti = qgraphicsitem_cast<DynamicElementTextItem *>(ch.item.data())) {
+			deti->setTextWidth(m_pattern.textWidth);
+			if (m_pattern.hasDynamicProperties) {
+				deti->setTextHeight(m_pattern.textHeight);
+				deti->setFrame(m_pattern.frame);
+				deti->setKeepVisualRotation(m_pattern.keepVisualRotation);
+				deti->setRotationPointCenter(m_pattern.rotationPointCenter);
+			}
+		} else if (auto *iti = qgraphicsitem_cast<IndependentTextItem *>(ch.item.data())) {
+			iti->setTextWidth(m_pattern.textWidth);
+		}
+		ch.item->update();
 	}
 }

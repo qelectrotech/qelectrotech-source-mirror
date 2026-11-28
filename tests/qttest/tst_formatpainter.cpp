@@ -23,8 +23,12 @@
 
 #include <cable/cable.h>
 #include <diagram.h>
+#include <elementtextpattern.h>
 #include <formatpainter.h>
+#include <qetgraphicsitem/dynamicelementtextitem.h>
+#include <qetgraphicsitem/independenttextitem.h>
 #include <qetgraphicsitem/qetshapeitem.h>
+#include <qetgraphicsitem/structureboxitem.h>
 #include <qetproject.h>
 #include <TerminalStrip/GraphicsItem/terminalstripitem.h>
 #include <TerminalStrip/terminalstrip.h>
@@ -168,6 +172,105 @@ class tst_formatpainter : public QObject
 			stack.undo();
 			QCOMPARE(item2->drawStyle(), TerminalStripLayoutPattern::DrawStyle::Schematic);
 			QCOMPARE(item2->layout()->m_realistic_px_per_mm, origPxPerMm);
+		}
+
+		void multiObjectFormatApplyAndSingleUndo()
+		{
+			// Multiple shapes (including StructureBoxItem) applied in one Undo step
+			ShapeFormatPattern::clearPattern();
+			QetShapeItem srcRect(QPointF(0, 0), QPointF(30, 20), QetShapeItem::Rectangle);
+			QPen srcPen(Qt::blue, 2.5, Qt::DotLine);
+			QBrush srcBrush(Qt::cyan, Qt::SolidPattern);
+			srcRect.setPen(srcPen);
+			srcRect.setBrush(srcBrush);
+
+			QetShapeItem r1(QPointF(0, 0), QPointF(20, 20), QetShapeItem::Rectangle);
+			QetShapeItem r2(QPointF(30, 0), QPointF(50, 20), QetShapeItem::Rectangle);
+			StructureBoxItem box(QPointF(60, 0), QPointF(100, 40));
+			const QPen origBoxPen = box.pen();
+
+			ShapeFormatPattern::setCurrentPattern(ShapeFormatPattern::fromShape(&srcRect));
+			QUndoStack shapeStack;
+			shapeStack.push(new ApplyShapeFormatCommand({&r1, &r2, &box}, ShapeFormatPattern::currentPattern()));
+			QCOMPARE(r1.pen(), srcPen);
+			QCOMPARE(r2.pen(), srcPen);
+			QCOMPARE(box.pen(), srcPen);
+			QCOMPARE(r1.brush(), srcBrush);
+			QCOMPARE(r2.brush(), srcBrush);
+			shapeStack.undo();
+			QCOMPARE(box.pen(), origBoxPen);
+
+			// Multiple independent texts applied in one Undo step, preserving text content
+			TextFormatPattern::clearPattern();
+			QVERIFY(!TextFormatPattern::hasPattern());
+
+			IndependentTextItem srcText(QStringLiteral("PE"));
+			QFont srcFont(QStringLiteral("Sans Serif"), 14, QFont::Bold);
+			srcText.setFont(srcFont);
+			srcText.setColor(Qt::darkGreen);
+			srcText.setAlignment(Qt::AlignHCenter);
+			srcText.setRotation(90.0);
+			srcText.setTextWidth(120.0);
+
+			IndependentTextItem t1(QStringLiteral("L1"));
+			IndependentTextItem t2(QStringLiteral("L2"));
+			IndependentTextItem t3(QStringLiteral("L3"));
+			const QFont origFont = t1.font();
+			const QColor origColor = t1.color();
+
+			TextFormatPattern::setCurrentPattern(TextFormatPattern::fromText(&srcText));
+			QVERIFY(TextFormatPattern::hasPattern());
+
+			QUndoStack textStack;
+			textStack.push(new ApplyTextFormatCommand({&t1, &t2, &t3}, TextFormatPattern::currentPattern()));
+			for (const IndependentTextItem *t : {&t1, &t2, &t3}) {
+				QCOMPARE(t->font(), srcFont);
+				QCOMPARE(t->color(), QColor(Qt::darkGreen));
+				QCOMPARE(t->alignment(), Qt::AlignHCenter);
+				QCOMPARE(t->rotation(), 90.0);
+				QCOMPARE(t->textWidth(), 120.0);
+			}
+			// Content preserved
+			QCOMPARE(t1.toPlainText(), QStringLiteral("L1"));
+			QCOMPARE(t2.toPlainText(), QStringLiteral("L2"));
+			QCOMPARE(t3.toPlainText(), QStringLiteral("L3"));
+
+			textStack.undo();
+			QCOMPARE(t1.font(), origFont);
+			QCOMPARE(t1.color(), origColor);
+			QCOMPARE(t2.font(), origFont);
+			QCOMPARE(t3.font(), origFont);
+
+			// Multiple cables & terminal strips applied in one Undo step
+			QETProject project;
+			Cable *cSrc = project.newCable();
+			Cable *c1 = project.newCable();
+			Cable *c2 = project.newCable();
+			CableProperties cp = cSrc->properties();
+			cp.show_type = false;
+			cp.show_length = true;
+			cSrc->setProperties(cp);
+			CableProperties c1p = c1->properties();
+			c1p.designation = QStringLiteral("W10");
+			c1->setProperties(c1p);
+			CableProperties c2p = c2->properties();
+			c2p.designation = QStringLiteral("W11");
+			c2->setProperties(c2p);
+
+			CableFormatPattern::setCurrentPattern(CableFormatPattern::fromCable(cSrc));
+			QUndoStack cableStack;
+			cableStack.push(new ApplyCableFormatCommand({c1, c2}, CableFormatPattern::currentPattern()));
+			QCOMPARE(c1->properties().show_type, false);
+			QCOMPARE(c2->properties().show_type, false);
+			QCOMPARE(c1->properties().designation, QStringLiteral("W10"));
+			QCOMPARE(c2->properties().designation, QStringLiteral("W11"));
+			cableStack.undo();
+			QCOMPARE(c1->properties(), c1p);
+			QCOMPARE(c2->properties(), c2p);
+
+			// Clear pattern works for ElementTextFormatPattern
+			ElementTextFormatPattern::clearPattern();
+			QVERIFY(!ElementTextFormatPattern::hasPattern());
 		}
 };
 

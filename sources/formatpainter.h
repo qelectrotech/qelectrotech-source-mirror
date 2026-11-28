@@ -19,6 +19,8 @@
 #define FORMATPAINTER_H
 
 #include <QBrush>
+#include <QColor>
+#include <QFont>
 #include <QHash>
 #include <QList>
 #include <QPen>
@@ -32,6 +34,7 @@
 #include <TerminalStrip/GraphicsItem/properties/terminalstriplayoutpattern.h>
 
 class CablePart;
+class DiagramTextItem;
 class TerminalStripItem;
 
 /**
@@ -191,6 +194,69 @@ class ApplyTerminalStripFormatCommand : public QUndoCommand
 			TerminalStripLayoutPattern::DrawStyle newStyle = TerminalStripLayoutPattern::DrawStyle::Schematic;
 		};
 		QList<StripChange> m_changes;
+};
+
+/**
+ * @brief Stores the visual formatting captured from a DiagramTextItem
+ * (IndependentTextItem or DynamicElementTextItem). Text content is never copied.
+ */
+class TextFormatPattern
+{
+	public:
+		TextFormatPattern() = default;
+
+		static TextFormatPattern fromText(const DiagramTextItem *text);
+		static bool hasPattern();
+		static const TextFormatPattern &currentPattern();
+		static void setCurrentPattern(const TextFormatPattern &pattern);
+		static void clearPattern();
+
+		QFont font;
+		QColor color;
+		Qt::Alignment alignment = Qt::AlignLeft;
+		qreal rotation = 0;
+		qreal textWidth = -1;
+		bool hasDynamicProperties = false;
+		qreal textHeight = -1;
+		bool frame = false;
+		bool keepVisualRotation = true;
+		bool rotationPointCenter = false;
+
+	private:
+		static TextFormatPattern s_current_pattern;
+		static bool s_has_pattern;
+};
+
+/**
+ * @brief Undo command that applies a TextFormatPattern to one or more DiagramTextItems.
+ * Text content and positions are preserved unchanged.
+ */
+class ApplyTextFormatCommand : public QUndoCommand
+{
+	public:
+		ApplyTextFormatCommand(const QList<DiagramTextItem *> &texts,
+		                       const TextFormatPattern &pattern,
+		                       QUndoCommand *parent = nullptr);
+
+		void undo() override;
+		void redo() override;
+
+	private:
+		struct TextChange {
+			QPointer<DiagramTextItem> item;
+			QFont oldFont;
+			QColor oldColor;
+			Qt::Alignment oldAlignment = Qt::AlignLeft;
+			qreal oldRotation = 0;
+			qreal oldTextWidth = -1;
+			bool isDynamic = false;
+			qreal oldTextHeight = -1;
+			bool oldFrame = false;
+			bool oldKeepVisualRotation = true;
+			bool oldRotationPointCenter = false;
+		};
+		TextFormatPattern m_pattern;
+		QList<TextChange> m_changes;
 };
 
 #endif // FORMATPAINTER_H
