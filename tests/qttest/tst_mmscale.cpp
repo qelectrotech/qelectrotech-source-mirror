@@ -83,11 +83,12 @@ private slots:
 
 		scale->setCurrentIndex(scale->findData(QETProject::scaleName(Scale::Mm)));
 		QVERIFY(scale->currentData().toString() == QETProject::scaleName(Scale::Mm));
-		QVERIFY2(qAbs(paperWidth() - 1680) <= 3, qPrintable(QString::number(paperWidth())));
+			//A3 less 20 mm on each edge: 380 mm, 1520 px at 4 px/mm
+		QVERIFY2(qAbs(paperWidth() - 1520) <= 3, qPrintable(QString::number(paperWidth())));
 
-			//M = 5 mm is 2 px/mm: A3 is 840 px wide
+			//M = 5 mm is 2 px/mm: 760 px wide
 		module->setCurrentIndex(module->findData(5.0));
-		QVERIFY2(qAbs(paperWidth() - 840) <= 3, qPrintable(QString::number(paperWidth())));
+		QVERIFY2(qAbs(paperWidth() - 760) <= 3, qPrintable(QString::number(paperWidth())));
 
 		scale->setCurrentIndex(0);
 		QVERIFY(qAbs(paperWidth() - 1587) <= 3);

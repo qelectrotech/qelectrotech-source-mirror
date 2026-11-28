@@ -7,6 +7,7 @@
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetunits.h"
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QFile>
 #include <QLabel>
@@ -80,12 +81,14 @@ class tst_printpdforientation : public QObject
 
 	// Export @p project as the window's "Export in pdf" button does, from
 	// an A3 landscape printer with fixed margins.
-	QList<Page> exportPdf(QETProject *project, bool fit_in_page, bool to_scale = false)
+	QList<Page> exportPdf(QETProject *project, bool fit_in_page, bool to_scale = false,
+			      bool centre = true)
 	{
 		const QString out = m_dir.filePath(QStringLiteral("out.pdf"));
 		QFile::remove(out);
 		QSettings().setValue("print/default/fitinpage", fit_in_page);
 		QSettings().setValue("print/default/toscale", to_scale);
+		QSettings().setValue("print/default/centre", centre);
 		// Portrait folios leave items beside the sheet: no question first
 		QSettings().setValue("diagrameditor/warn_outside_sheet", false);
 
@@ -208,10 +211,18 @@ private slots:
 	}
 
 	// A project drawn to scale written to PDF to scale keeps its links: where
-	// the text is on the paper, without margin and 1 px = M / 10 mm from the
-	// folio's corner.
+	// the text is on the paper, 1 px = M / 10 mm from the folio's corner,
+	// which is the corner of the page, or centred on an A sheet.
+	void linksPrintedToScale_data()
+	{
+		QTest::addColumn<bool>("centre");
+		QTest::newRow("top left") << false;
+		QTest::newRow("centred") << true;
+	}
+
 	void linksPrintedToScale()
 	{
+		QFETCH(bool, centre);
 		QETProject project;
 		Diagram *first = project.addNewDiagram();
 		Diagram *second = project.addNewDiagram();
@@ -221,7 +232,7 @@ private slots:
 		text->setPos(300, 200);
 		text->setDestination(second->uuid());
 
-		const QList<Page> result = exportPdf(&project, false, true);
+		const QList<Page> result = exportPdf(&project, false, true, centre);
 		QCOMPARE(result.size(), 2);
 		QCOMPARE(result.at(0).links.size(), 1);
 		QVERIFY(result.at(1).links.isEmpty());
@@ -229,14 +240,24 @@ private slots:
 		const QRectF source = QRectF(first->border_and_titleblock
 			.borderAndTitleBlockRect()).adjusted(0, 0, 1, 1).toAlignedRect();
 		const qreal pt_per_px = 72.0 / (project.pxPerMm() * 25.4);
-		const qreal margin = 0;
-		const qreal height = result.at(0).size.height();
+		const QSizeF page = result.at(0).size;
+			// The default folio, 260 x 165 mm at M = 2.5, is on A4
+			// landscape when centred, on a page of its own size if not
+		if (centre)
+			QVERIFY2(qAbs(page.width() - 842) < 1 && qAbs(page.height() - 595) < 1,
+				 qPrintable(QStringLiteral("%1 x %2").arg(page.width()).arg(page.height())));
+		const QPointF margin((page.width() - source.width() * pt_per_px) / 2,
+				     (page.height() - source.height() * pt_per_px) / 2);
+		if (centre)
+			QVERIFY2(margin.x() > 40 && margin.y() > 40,
+				 qPrintable(QStringLiteral("%1, %2").arg(margin.x()).arg(margin.y())));
+		const qreal height = page.height();
 		const QRectF scene = text->mapRectToScene(text->boundingRect());
 		const QRectF expected(
-			QPointF(margin + (scene.left() - source.left()) * pt_per_px,
-					height - (margin + (scene.bottom() - source.top()) * pt_per_px)),
-			QPointF(margin + (scene.right() - source.left()) * pt_per_px,
-					height - (margin + (scene.top() - source.top()) * pt_per_px)));
+			QPointF(margin.x() + (scene.left() - source.left()) * pt_per_px,
+					height - (margin.y() + (scene.bottom() - source.top()) * pt_per_px)),
+			QPointF(margin.x() + (scene.right() - source.left()) * pt_per_px,
+					height - (margin.y() + (scene.top() - source.top()) * pt_per_px)));
 		const QRectF got = result.at(0).links.first();
 		QVERIFY2(qAbs(got.left() - expected.left()) < 1 && qAbs(got.right() - expected.right()) < 1
 					 && qAbs(got.top() - expected.top()) < 1 && qAbs(got.bottom() - expected.bottom()) < 1,
@@ -263,11 +284,20 @@ private slots:
 			QVERIFY(page.links.isEmpty());
 	}
 
-	// To scale, a PDF has one page per folio, as large as the folio at 1 px =
-	// M / 10 mm, whatever the paper chosen: a folio larger than the paper
-	// is not tiled, and its links are there
+	// To scale, a PDF has one page per folio, whatever the paper chosen: as
+	// large as the folio at 1 px = M / 10 mm, or the smallest A sheet that
+	// holds it when centred. A folio larger than the paper is not tiled,
+	// and its links are there.
+	void onePagePerFolioToScale_data()
+	{
+		QTest::addColumn<bool>("centre");
+		QTest::newRow("top left") << false;
+		QTest::newRow("centred") << true;
+	}
+
 	void onePagePerFolioToScale()
 	{
+		QFETCH(bool, centre);
 		QETProject project;
 		Diagram *first = project.addNewDiagram();
 		Diagram *second = project.addNewDiagram();
@@ -278,14 +308,17 @@ private slots:
 		text->setPos(300, 200);
 		text->setDestination(second->uuid());
 
-		const QList<Page> result = exportPdf(&project, false, true);
+		const QList<Page> result = exportPdf(&project, false, true, centre);
 		QCOMPARE(result.size(), 2);
 		const qreal pt_per_px = 72.0 / (project.pxPerMm() * 25.4);
 		for (int i = 0; i < 2; ++i) {
 			const Diagram *diagram = project.diagrams().at(i);
 			const QRectF rect = QRectF(diagram->border_and_titleblock
 				.borderAndTitleBlockRect()).adjusted(0, 0, 1, 1).toAlignedRect();
-			const QSizeF expected(rect.width() * pt_per_px, rect.height() * pt_per_px);
+				// 520 x 330 mm at M = 5: larger than A3, so A2 landscape
+			const QSizeF expected = centre
+				? QPageSize(QPageSize::A2).sizePoints().transposed()
+				: QSizeF(rect.width() * pt_per_px, rect.height() * pt_per_px);
 			QVERIFY2(qAbs(result.at(i).size.width() - expected.width()) < 1.5
 						 && qAbs(result.at(i).size.height() - expected.height()) < 1.5,
 					 qPrintable(QStringLiteral("page %1 is %2 x %3, folio %4 x %5")
@@ -319,8 +352,16 @@ private slots:
 	// The /FitR rectangle of a link points at its target on the target's own
 	// page. Page 1 is tall and page 2 short: the Y flip to PDF points has
 	// to use the height of page 2, not that of the page the link is on.
+	void fitRectOnAnotherPageSize_data()
+	{
+		QTest::addColumn<bool>("centre");
+		QTest::newRow("top left") << false;
+		QTest::newRow("centred") << true;
+	}
+
 	void fitRectOnAnotherPageSize()
 	{
+		QFETCH(bool, centre);
 		QETProject project;
 		Diagram *first = project.addNewDiagram();
 		Diagram *second = project.addNewDiagram();
@@ -335,7 +376,7 @@ private slots:
 		text->setDestination(second->uuid());
 
 		const QString out = m_dir.filePath(QStringLiteral("out.pdf"));
-		const QList<Page> result = exportPdf(&project, false, true);
+		const QList<Page> result = exportPdf(&project, false, true, centre);
 		QCOMPARE(result.size(), 2);
 		QVERIFY(result.at(0).size.height() > result.at(1).size.height() + 20);
 
@@ -355,12 +396,17 @@ private slots:
 		QRectF framed = second->border_and_titleblock.insideBorderRect();
 		framed.adjust(-25, -25, 25, 25);
 		const qreal pt_per_px = 72.0 / (project.pxPerMm() * 25.4);
-		const qreal height = result.at(1).size.height();
+		const QSizeF page = result.at(1).size;
+		const qreal height = page.height();
+			// Where folio 2 is on its page: centred, or at the corner of a
+			// page of its own size
+		const QPointF margin((page.width() - source.width() * pt_per_px) / 2,
+				     (page.height() - source.height() * pt_per_px) / 2);
 		const QRectF expected(
-			QPointF((framed.left() - source.left()) * pt_per_px,
-					height - (framed.bottom() - source.top()) * pt_per_px),
-			QPointF((framed.right() - source.left()) * pt_per_px,
-					height - (framed.top() - source.top()) * pt_per_px));
+			QPointF(margin.x() + (framed.left() - source.left()) * pt_per_px,
+					height - (margin.y() + (framed.bottom() - source.top()) * pt_per_px)),
+			QPointF(margin.x() + (framed.right() - source.left()) * pt_per_px,
+					height - (margin.y() + (framed.top() - source.top()) * pt_per_px)));
 		QVERIFY2(qAbs(got.left() - expected.left()) < 1.5
 					 && qAbs(got.right() - expected.right()) < 1.5
 					 && qAbs(got.top() - expected.top()) < 1.5
@@ -399,11 +445,41 @@ private slots:
 		QVERIFY2(folio_pt > a3_long + 1.5 && folio_pt < a3_long + 3,
 				 qPrintable(QString::number(folio_pt)));
 
-		const QList<Page> result = exportPdf(&project, false, true);
-		QCOMPARE(result.size(), 1);
-		QVERIFY2(result.first().size.width() >= folio_pt - 0.5,
-				 qPrintable(QStringLiteral("page %1 pt, folio %2 pt")
-					 .arg(result.first().size.width()).arg(folio_pt)));
+		for (bool centre : {false, true}) {
+			const QList<Page> result = exportPdf(&project, false, true, centre);
+			QCOMPARE(result.size(), 1);
+			QVERIFY2(result.first().size.width() >= folio_pt - 0.5,
+					 qPrintable(QStringLiteral("page %1 pt, folio %2 pt")
+						 .arg(result.first().size.width()).arg(folio_pt)));
+		}
+	}
+
+	// The option to centre is there for a project drawn to scale only, and
+	// can be changed only while printing to scale
+	void centreOptionFollowsToScale()
+	{
+		for (bool mm : {false, true}) {
+			QETProject project;
+			project.addNewDiagram();
+			if (mm)
+				project.setScale(QETProject::Scale::Mm);
+			auto *printer = new QPrinter();
+			printer->setOutputFormat(QPrinter::PdfFormat);
+			printer->setOutputFileName(m_dir.filePath(QStringLiteral("centre.pdf")));
+			ProjectPrintWindow window(&project, printer);
+			auto *centre = window.findChild<QCheckBox *>(QStringLiteral("m_centre_cb"));
+			auto *to_scale = window.findChild<QCheckBox *>(QStringLiteral("m_to_scale_cb"));
+			QVERIFY(centre && to_scale);
+			QCOMPARE(!centre->isHidden(), mm);
+			if (!mm)
+				continue;
+			to_scale->setChecked(true);
+			QMetaObject::invokeMethod(&window, "on_m_to_scale_cb_clicked");
+			QVERIFY(centre->isEnabled());
+			to_scale->setChecked(false);
+			QMetaObject::invokeMethod(&window, "on_m_to_scale_cb_clicked");
+			QVERIFY(!centre->isEnabled());
+		}
 	}
 };
 

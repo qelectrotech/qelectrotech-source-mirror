@@ -42,6 +42,12 @@ namespace QetUnits {
 	constexpr qreal pxPerMmFor(qreal module_mm) { return 10.0 / module_mm; }
 	constexpr qreal mmToPx(qreal mm, qreal px_per_mm) { return mm * px_per_mm; }
 	constexpr qreal pxToMm(qreal px, qreal px_per_mm) { return px / px_per_mm; }
+		/// What a paper size leaves free on each edge of the sheet around
+		/// the folio, title block included, in a project drawn to scale.
+		/// ISO 5457 asks for 20 mm on the filing edge and 10 mm on the
+		/// others; 20 mm on every edge keeps the frame even on the sheet
+		/// and inside what any printer can print.
+	constexpr int sheetMarginMm = 20;
 
 		/// The cap height of \p font as a fraction of its em
 	qreal capHeightRatio(const QFont &font);

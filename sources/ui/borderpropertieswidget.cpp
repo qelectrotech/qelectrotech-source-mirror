@@ -270,10 +270,24 @@ int BorderPropertiesWidget::mmToPx(int mm) const
 }
 
 /**
+	@brief BorderPropertiesWidget::sheetMarginMm
+	@return what a paper size leaves free on each edge of the sheet:
+	QetUnits::sheetMarginMm in a project drawn to scale, which is printed
+	centred on its sheet, and nothing in pixels, where the folio is the
+	page of the PDF export as ever.
+*/
+int BorderPropertiesWidget::sheetMarginMm() const
+{
+	return qFuzzyCompare(m_px_per_mm, default_px_per_mm) ? 0
+							     : QetUnits::sheetMarginMm;
+}
+
+/**
 	@brief BorderPropertiesWidget::applyPaperSize
 	Set the columns and rows so the folio, title block included, has the
-	size of the chosen paper. The column width and row height stay close
-	to the current ones.
+	size of the chosen paper, less its margins in a project drawn to scale
+	(fitPaperSize()). The column width and row height stay close to the
+	current ones.
 */
 void BorderPropertiesWidget::applyPaperSize()
 {
@@ -302,6 +316,8 @@ void BorderPropertiesWidget::applyPaperSize()
 	@brief BorderPropertiesWidget::fitPaperSize
 	Compute the columns and rows that give the folio, title block
 	included, the size of a paper, with cells close to the current ones.
+	In a project drawn to scale the folio is the paper less
+	sheetMarginMm() on each edge.
 	@param index : index of the paper in paper_sizes
 	@param landscape : true for landscape, false for portrait
 	@return false if the paper is too small for the title block
@@ -311,8 +327,9 @@ bool BorderPropertiesWidget::fitPaperSize(int index, bool landscape,
 										  int &rows, int &row_height) const
 {
 	const PaperSize &paper = paper_sizes[index];
-	const int page_width  = mmToPx(landscape ? paper.width_mm  : paper.height_mm);
-	const int page_height = mmToPx(landscape ? paper.height_mm : paper.width_mm);
+	const int margins = 2 * sheetMarginMm();
+	const int page_width  = mmToPx((landscape ? paper.width_mm  : paper.height_mm) - margins);
+	const int page_height = mmToPx((landscape ? paper.height_mm : paper.width_mm) - margins);
 
 		//The page is one pixel larger than the border, for its line
 	int width  = page_width  - 1 - qRound(m_properties.rows_header_width);
@@ -395,7 +412,9 @@ void BorderPropertiesWidget::showFolioSize()
 	const auto mm = [this](int px) { return qRound(px / m_px_per_mm); };
 
 	QString text = tr("Folio size: %1 × %2 mm").arg(mm(width)).arg(mm(height));
-	if (ui->m_paper_cb->currentIndex() == 0)
+	if (ui->m_paper_cb->currentIndex() > 0 && sheetMarginMm() > 0)
+		text += tr(", %1 mm in from each edge of the sheet").arg(sheetMarginMm());
+	else if (ui->m_paper_cb->currentIndex() == 0)
 	{
 		const PaperSize *best = nullptr;
 		bool best_landscape = true;

@@ -89,12 +89,15 @@ class tst_borderpropertiespaper : public QObject
 	}
 
 	/// Step 2 of docs/mm-scale.md: in a project drawn to scale the paper
-	/// is 4 px/mm (A3 landscape 1680 x 1188), otherwise 96 dpi as before,
+	/// is 4 px/mm less 20 mm on each edge (A3 landscape 380 x 257 mm =
+	/// 1520 x 1028 px), otherwise the whole sheet at 96 dpi as before,
 	/// and the folio is recognised as that paper in either
 	void paper_follows_pixels_per_mm()
 	{
 		struct Case { qreal px_per_mm; int width; int height; const char *size; };
-		for (const Case &c : {Case{0, 1587, 1123, "Folio size: 4"}, Case{QetUnits::defaultPxPerMm, 1680, 1188, "Folio size: 4"}})
+		for (const Case &c : {Case{0, 1587, 1123, "Folio size: 4"},
+				      Case{QetUnits::defaultPxPerMm, 1520, 1028,
+					   "mm, 20 mm in from each edge"}})
 		{
 			BorderProperties bp;
 			BorderPropertiesWidget w(bp);
@@ -112,8 +115,10 @@ class tst_borderpropertiespaper : public QObject
 
 				//Header 20 x 20 px, the line, the title block below
 			const BorderProperties &p = w.properties();
-			QVERIFY(c.width - (qRound(p.rows_header_width) + 1 + cc->value() * cw->value()) <= 3);
-			QVERIFY(c.height - 50 - (qRound(p.columns_header_height) + 1 + rc->value() * rh->value()) <= 3);
+			const int left_w = c.width - (qRound(p.rows_header_width) + 1 + cc->value() * cw->value());
+			const int left_h = c.height - 50 - (qRound(p.columns_header_height) + 1 + rc->value() * rh->value());
+			QVERIFY2(left_w >= 0 && left_w <= 3 && left_h >= 0 && left_h <= 3,
+				 qPrintable(QStringLiteral("%1, %2 px left").arg(left_w).arg(left_h)));
 
 				//Changing nothing, the paper is found again
 			w.setProperties(w.properties());
@@ -124,8 +129,8 @@ class tst_borderpropertiespaper : public QObject
 		}
 	}
 
-	/// The paper follows the module M of the project: A3 landscape is
-	/// 420 * 10 / M px wide
+	/// The paper follows the module M of the project: A3 landscape less
+	/// its margins is (420 - 40) * 10 / M px wide
 	void paper_follows_the_module_data()
 	{
 		QTest::addColumn<qreal>("module");
@@ -148,17 +153,17 @@ class tst_borderpropertiespaper : public QObject
 		paper->setCurrentIndex(paper->findText("A3"));
 		orient->setCurrentIndex(0);
 		emit paper->activated(paper->currentIndex());
-		const int width = qRound(420 * 10 / module);
+		const int width = qRound((420 - 2 * QetUnits::sheetMarginMm) * 10 / module);
 		const BorderProperties &p = w.properties();
 		const int used = qRound(p.rows_header_width) + 1 + cc->value() * cw->value();
 		QVERIFY2(width - used >= 0 && width - used <= 3,
 			 qPrintable(QStringLiteral("%1 of %2").arg(used).arg(width)));
 	}
 
-	/// The PDF export snaps a page within 3 pt of a paper to that paper, so
-	/// what a folio leaves of the paper has to stay under 3 pt, however
-	/// many pixels that is: at M = 5 one px is 1.4 pt, 3 px are 4.3 pt
-	void leftover_stays_under_the_pdf_snap_data()
+	/// What a folio leaves of its paper, less the margins, stays under
+	/// 2 mm however many pixels that is (at M = 5 one px is 0.5 mm), so
+	/// centred the frame is within 1 mm of the margin from the edge
+	void leftover_stays_small_data()
 	{
 		QTest::addColumn<qreal>("module");
 		QTest::newRow("M 1.8") << 1.8;
@@ -166,11 +171,10 @@ class tst_borderpropertiespaper : public QObject
 		QTest::newRow("M 5.0") << 5.0;
 	}
 
-	void leftover_stays_under_the_pdf_snap()
+	void leftover_stays_small()
 	{
 		QFETCH(qreal, module);
 		const qreal px_per_mm = QetUnits::pxPerMmFor(module);
-		const qreal pt_per_px = 72.0 / (px_per_mm * 25.4);
 		BorderProperties bp;
 		BorderPropertiesWidget w(bp);
 		w.setPxPerMm(px_per_mm);
@@ -182,6 +186,7 @@ class tst_borderpropertiespaper : public QObject
 		auto *cc = w.findChild<QSpinBox *>("m_colums_count_sp");
 		auto *rc = w.findChild<QSpinBox *>("m_rows_count_sp");
 		int bad = 0;
+		QStringList seen;
 		for (const char *name : {"A3"})
 			for (const QSize &start : {QSize(24, 24), QSize(60, 80), QSize(50, 50), QSize(30, 40)})
 				{
@@ -194,15 +199,18 @@ class tst_borderpropertiespaper : public QObject
 					emit paper->activated(paper->currentIndex());
 					const BorderProperties &p = w.properties();
 					const bool a3 = QLatin1String(name) == QLatin1String("A3");
-					const int page_w = qRound((a3 ? 420 : 297) * px_per_mm);
-					const int page_h = qRound((a3 ? 297 : 210) * px_per_mm);
+					const int margins = 2 * QetUnits::sheetMarginMm;
+					const int page_w = qRound(((a3 ? 420 : 297) - margins) * px_per_mm);
+					const int page_h = qRound(((a3 ? 297 : 210) - margins) * px_per_mm);
 					const int left_w = page_w - (qRound(p.rows_header_width) + 1 + cc->value() * cw->value());
 					const int left_h = page_h - 50 - (qRound(p.columns_header_height) + 1 + rc->value() * rh->value());
+					seen << QStringLiteral("%1x%2: %3, %4 px")
+						.arg(width).arg(height).arg(left_w).arg(left_h);
 					if (left_w < 0 || left_h < 0
-						|| left_w * pt_per_px >= 3 || left_h * pt_per_px >= 3)
+						|| left_w / px_per_mm >= 2 || left_h / px_per_mm >= 2)
 						++bad;
 				}
-		QCOMPARE(bad, 0);
+		QVERIFY2(bad == 0, qPrintable(seen.join(QStringLiteral("; "))));
 	}
 
 	/// A folio laid out for the other scale is a custom size

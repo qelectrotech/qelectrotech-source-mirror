@@ -152,8 +152,83 @@ private slots:
 		QVERIFY(1040 <= to_scale.width() && 660 <= to_scale.height());
 	}
 
+		//A folio printed to scale is centred on the sheet, moved in only
+		//as far as the printable area needs, and at its corner in a
+		//direction it does not fit. 1 px = 0.25 mm; at 254 dpi 1 mm is
+		//10 device pixels, 1 px 2.5.
+	void folioRectOnPage()
+	{
+		const qreal px_per_mm = QetUnits::defaultPxPerMm;
+		const int dpi = 254;
+		auto layout = [](qreal left, qreal right, QPageLayout::Mode mode) {
+			QPageLayout l(QPageSize(QPageSize::A4), QPageLayout::Landscape,
+				      QMarginsF(left, 10, right, 10), QPageLayout::Millimeter);
+			l.setMode(mode);
+			return l;
+		};
+		auto near = [](const QRectF &a, const QRectF &b) {
+			return qAbs(a.left() - b.left()) < 1.5 && qAbs(a.top() - b.top()) < 1.5
+				&& qAbs(a.width() - b.width()) < 0.01
+				&& qAbs(a.height() - b.height()) < 0.01;
+		};
+		auto text = [](const QRectF &r) {
+			return QStringLiteral("%1,%2 %3x%4").arg(r.left()).arg(r.top())
+				.arg(r.width()).arg(r.height());
+		};
+			//257 x 170 mm (A4 less 20 mm each edge), 10 mm margins: 20 mm
+			//in from the paper, 10 mm from the printable area's corner
+		QRectF got = QetPrint::folioRectOnPage(QSizeF(1028, 680),
+			layout(10, 10, QPageLayout::StandardMode), dpi, px_per_mm);
+		QVERIFY2(near(got, QRectF(100, 100, 2570, 1700)), qPrintable(text(got)));
+			//The same in full page mode: from the paper's corner
+		got = QetPrint::folioRectOnPage(QSizeF(1028, 680),
+			layout(10, 10, QPageLayout::FullPageMode), dpi, px_per_mm);
+		QVERIFY2(near(got, QRectF(200, 200, 2570, 1700)), qPrintable(text(got)));
+			//Margins of 25 mm left and 5 mm right: centred on the paper is
+			//20 mm in, the printable area starts at 25 mm
+		got = QetPrint::folioRectOnPage(QSizeF(1028, 680),
+			layout(25, 5, QPageLayout::StandardMode), dpi, px_per_mm);
+		QVERIFY2(near(got, QRectF(0, 100, 2570, 1700)), qPrintable(text(got)));
+			//Wider than the printable area: at its left edge, still centred
+			//down
+		got = QetPrint::folioRectOnPage(QSizeF(1160, 680),
+			layout(10, 10, QPageLayout::StandardMode), dpi, px_per_mm);
+		QVERIFY2(near(got, QRectF(0, 100, 2900, 1700)), qPrintable(text(got)));
+	}
+
+		//The page of a folio printed to scale and centred: the smallest A
+		//sheet that holds it, turned the folio's way, or the folio's own
+		//size beyond A0
+	void folioPageLayoutOnSheet()
+	{
+		const qreal px_per_mm = QetUnits::defaultPxPerMm;
+		struct Case { QSizeF folio_mm; QPageSize::PageSizeId id; QPageLayout::Orientation o; };
+		for (const Case &c : {
+			Case{{260, 165}, QPageSize::A4, QPageLayout::Landscape},
+			Case{{297, 210}, QPageSize::A4, QPageLayout::Landscape},
+			Case{{298, 150}, QPageSize::A3, QPageLayout::Landscape},
+			Case{{165, 260}, QPageSize::A4, QPageLayout::Portrait},
+			Case{{100, 100}, QPageSize::A5, QPageLayout::Portrait},
+			Case{{380, 257}, QPageSize::A3, QPageLayout::Landscape}}) {
+			const QPageLayout l = QetPrint::folioPageLayout(
+				c.folio_mm * px_per_mm, px_per_mm, true);
+			QCOMPARE(l.pageSize().id(), c.id);
+			QCOMPARE(l.orientation(), c.o);
+		}
+		const QPageLayout huge = QetPrint::folioPageLayout(
+			QSizeF(1300, 900) * px_per_mm, px_per_mm, true);
+		QCOMPARE(huge.pageSize().id(), QPageSize::Custom);
+		QVERIFY(qAbs(huge.fullRect(QPageLayout::Millimeter).width() - 1300) < 0.5);
+			//Not on a sheet, the page is the folio as before
+		const QPageLayout own = QetPrint::folioPageLayout(
+			QSizeF(260, 165) * px_per_mm, px_per_mm, false);
+		QVERIFY(qAbs(own.fullRect(QPageLayout::Millimeter).width() - 260) < 0.5);
+	}
+
 		//The same folio exported in both ways. Qt writes whole points, so
-		//the page is within 1 pt of its size.
+		//the page is within 1 pt of its size. In millimetres the page is
+		//the smallest A sheet that holds the folio, A4 landscape for the
+		//default 260 x 165 mm.
 	void exportedPageSizes()
 	{
 		const QString px_path = makeProject(QStringLiteral("px.qet"), QETProject::Scale::Px);
@@ -167,26 +242,32 @@ private slots:
 		const QSizeF folio(px_page.width() / 0.75, px_page.height() / 0.75);
 		QVERIFY(folio.width() > 500 && folio.height() > 300);
 
-			//Millimetres: 1 px = 0.25 mm
+			//Millimetres: 1 px = 0.25 mm, on A4 landscape
+		const qreal folio_mm_width = QetUnits::pxToMm(folio.width(), QetUnits::defaultPxPerMm);
+		const qreal folio_mm_height = QetUnits::pxToMm(folio.height(), QetUnits::defaultPxPerMm);
+		QVERIFY2(folio_mm_width < 297 && folio_mm_height < 210,
+			 qPrintable(QStringLiteral("%1 x %2").arg(folio_mm_width).arg(folio_mm_height)));
 		const qreal mm_width = mm_page.width() * 25.4 / 72;
 		const qreal mm_height = mm_page.height() * 25.4 / 72;
-		QVERIFY2(qAbs(mm_width - QetUnits::pxToMm(folio.width(), QetUnits::defaultPxPerMm)) < 0.6, qPrintable(QString::number(mm_width)));
-		QVERIFY2(qAbs(mm_height - QetUnits::pxToMm(folio.height(), QetUnits::defaultPxPerMm)) < 0.6, qPrintable(QString::number(mm_height)));
+		QVERIFY2(qAbs(mm_width - 297) < 0.6, qPrintable(QString::number(mm_width)));
+		QVERIFY2(qAbs(mm_height - 210) < 0.6, qPrintable(QString::number(mm_height)));
 	}
 
-		//The CLI page is the folio at 10 / M px per mm: 1040 px wide is
-		//1040 * M / 10 mm
+		//The CLI page is the smallest A sheet that holds the folio at
+		//10 / M px per mm: 1040 x 660 px are 1040 * M / 10 mm wide
 	void exportedPageFollowsTheModule_data()
 	{
 		QTest::addColumn<qreal>("module");
-		QTest::newRow("M 1.8") << 1.8;
-		QTest::newRow("M 2.5") << 2.5;
-		QTest::newRow("M 5.0") << 5.0;
+		QTest::addColumn<QSizeF>("sheet");
+		QTest::newRow("M 1.8, 187 x 119 mm on A5") << 1.8 << QSizeF(210, 148);
+		QTest::newRow("M 2.5, 260 x 165 mm on A4") << 2.5 << QSizeF(297, 210);
+		QTest::newRow("M 5.0, 520 x 330 mm on A2") << 5.0 << QSizeF(594, 420);
 	}
 
 	void exportedPageFollowsTheModule()
 	{
 		QFETCH(qreal, module);
+		QFETCH(QSizeF, sheet);
 		const QString path = makeProject(QStringLiteral("module.qet"), QETProject::Scale::Mm, module);
 		const QString px_path = makeProject(QStringLiteral("modulepx.qet"), QETProject::Scale::Px, module);
 		QVERIFY(!path.isEmpty() && !px_path.isEmpty());
@@ -196,15 +277,16 @@ private slots:
 		const QSizeF folio(px_page.width() / 0.75, px_page.height() / 0.75);
 		const qreal mm_width = page.width() * 25.4 / 72;
 		const qreal mm_height = page.height() * 25.4 / 72;
-		QVERIFY2(qAbs(mm_width - folio.width() * module / 10) < 0.6, qPrintable(QString::number(mm_width)));
-		QVERIFY2(qAbs(mm_height - folio.height() * module / 10) < 0.6, qPrintable(QString::number(mm_height)));
+		QVERIFY2(qAbs(mm_width - sheet.width()) < 0.6, qPrintable(QString::number(mm_width)));
+		QVERIFY2(qAbs(mm_height - sheet.height()) < 0.6, qPrintable(QString::number(mm_height)));
+		QVERIFY(folio.width() * module / 10 < sheet.width()
+			&& folio.height() * module / 10 < sheet.height());
 			//A project in pixels ignores the module
 		QVERIFY(qAbs(folio.width() - 1040) < 2);
 	}
 
 		//A folio given the size of A3 at M = 5 by the folio properties
-		//is an A3 page in the PDF: what it leaves of the sheet is under the
-		//3 pt the page size snaps by
+		//is an A3 page in the PDF
 	void a3FolioIsAnA3PageAtLargeModule()
 	{
 		const QString path = m_dir.filePath(QStringLiteral("a3.qet"));
@@ -236,8 +318,8 @@ private slots:
 				 qPrintable(QStringLiteral("%1 x %2").arg(page.width()).arg(page.height())));
 	}
 
-		//A folio fitted up to A3 by the folio properties is the A3 sheet
-		//in the PDF, not a page a few points short of it
+		//A folio fitted to A3 by the folio properties is 20 mm short of the
+		//sheet on each edge, and is on the A3 sheet in the PDF
 	void a3FolioIsExactlyA3_data()
 	{
 		QTest::addColumn<qreal>("module");
@@ -276,8 +358,10 @@ private slots:
 		const QSizeF page = exportedPage(path);
 		QVERIFY(!page.isEmpty());
 		const QSize a3 = QPageSize(QPageSize::A3).sizePoints();
-		QVERIFY2(folio_pt < a3.height(),
-				 qPrintable(QStringLiteral("the folio is not short of A3: %1 pt").arg(folio_pt)));
+		const qreal margins_pt = 2 * QetUnits::sheetMarginMm * 72.0 / 25.4;
+		QVERIFY2(folio_pt <= a3.height() - margins_pt
+				 && folio_pt > a3.height() - margins_pt - 3,
+				 qPrintable(QStringLiteral("the folio is not A3 less its margins: %1 pt").arg(folio_pt)));
 		QVERIFY2(qAbs(page.width() - a3.height()) <= 0.5
 					 && qAbs(page.height() - a3.width()) <= 0.5,
 				 qPrintable(QStringLiteral("%1 x %2 pt, folio %3 pt wide")
@@ -285,8 +369,9 @@ private slots:
 	}
 
 		//The /FitR of a link points at its target on the page of the
-		//target: the page of a tall folio and the page of a short one are
-		//not as high, so the Y flip is that of the target's page
+		//target, where the folio is centred: the page of a tall folio and
+		//the page of a short one are not as high, so the Y flip is that of
+		//the target's page
 	void fitRectOnAnotherPageSize()
 	{
 		const QString path = m_dir.filePath(QStringLiteral("links.qet"));
@@ -337,11 +422,15 @@ private slots:
 				 .arg(got.left()).arg(got.top()).arg(got.right()).arg(got.bottom())
 				 .arg(pages.at(1).width()).arg(pages.at(1).height())));
 		const qreal height = pages.at(1).height();
+		const QPointF margin((pages.at(1).width() - source.width() * pt_per_px) / 2,
+				     (height - source.height() * pt_per_px) / 2);
+		QVERIFY2(margin.x() > 20 && margin.y() > 20,
+			 qPrintable(QStringLiteral("%1, %2").arg(margin.x()).arg(margin.y())));
 		const QRectF expected(
-			QPointF((framed.left() - source.left()) * pt_per_px,
-				height - (framed.bottom() - source.top()) * pt_per_px),
-			QPointF((framed.right() - source.left()) * pt_per_px,
-				height - (framed.top() - source.top()) * pt_per_px));
+			QPointF(margin.x() + (framed.left() - source.left()) * pt_per_px,
+				height - (margin.y() + (framed.bottom() - source.top()) * pt_per_px)),
+			QPointF(margin.x() + (framed.right() - source.left()) * pt_per_px,
+				height - (margin.y() + (framed.top() - source.top()) * pt_per_px)));
 		QVERIFY2(qAbs(got.left() - expected.left()) < 1.5
 				 && qAbs(got.right() - expected.right()) < 1.5
 				 && qAbs(got.top() - expected.top()) < 1.5
@@ -352,8 +441,8 @@ private slots:
 				 .arg(expected.right()).arg(expected.bottom())));
 	}
 
-		//A folio 2 pt wider than A3 is not cut down to the A3 sheet: the
-		//page is as wide as the folio
+		//A folio 2 pt wider than A3 is not cut down to the A3 sheet: it
+		//goes on the next sheet up
 	void pageIsNotSmallerThanTheFolio()
 	{
 		const QString path = m_dir.filePath(QStringLiteral("wide.qet"));

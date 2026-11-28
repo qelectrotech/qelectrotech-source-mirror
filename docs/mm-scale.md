@@ -248,10 +248,14 @@ The open questions were answered like this for the first version:
 3. Yes: "To scale (M = %1 mm)", filled with the project's M, is a check
    in the print dialog, shown only in mm-scale projects and checked by
    default there. Printed on paper, a folio larger than the page is split
-   over several pages at scale, never shrunk. In a PDF each folio gets a
-   page of its own size (the standard sheet when the folio is within 3 pt
-   of one and not larger), so one folio is one page at 1:1, with its
-   cross-reference links. The print preview still shows the paper pages.
+   over several pages at scale, never shrunk. A second check, "Centre on
+   the sheet", also on by default, centres a folio that fits on one page,
+   moved in only as far as the printer's margins need. In a PDF each folio
+   gets one page at 1:1 with its cross-reference links: with centring,
+   the smallest A sheet (A5 to A0) that holds it, the folio centred on it;
+   without, a page of the folio's own size (the standard sheet when the
+   folio is within 3 pt of one and not larger). The CLI PDF does what the
+   print dialog does by default. The print preview shows the paper pages.
 4. In mm-scale projects the thin weight of symbols is drawn as 0.18 mm
    (0.72 px at M = 2.5 mm, i.e. 0.18 * 10 / M px, not cosmetic) on screen and on paper. Big stays 5 px
    (1.25 mm). The element editor is unchanged.
@@ -260,7 +264,13 @@ The open questions were answered like this for the first version:
 Other differences from the proposal:
 
 - Folio sizes (step 2): the frame does not land on the 10 px grid, see
-  section 3.
+  section 3. In mm-scale projects a paper size gives the folio, title
+  block included, the sheet less 20 mm on every edge
+  (`QetUnits::sheetMarginMm`), A3 landscape 380 x 257 mm, so printed
+  centred the frame is 20 mm in from the paper and inside what any printer
+  can print. ISO 5457 asks for 20 mm on the filing edge only and 10 mm on
+  the others; the same 20 mm all round keeps the frame even on the sheet.
+  Projects in pixels keep the whole sheet.
 - Text heights (step 6) are given in independent texts, conductor texts
   and the element text table. Conductor texts keep whole points. The
   default-conductor pages of the project and the application stay in

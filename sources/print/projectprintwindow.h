@@ -60,6 +60,7 @@ class ProjectPrintWindow : public QMainWindow
 		void on_m_component_info_cb_clicked();
 		void on_m_fit_in_page_cb_clicked();
 		void on_m_to_scale_cb_clicked();
+		void on_m_centre_cb_clicked();
 		void on_m_use_full_page_cb_clicked();
 		void on_m_zoom_out_action_triggered();
 		void on_m_zoom_in_action_triggered();
@@ -87,6 +88,9 @@ class ProjectPrintWindow : public QMainWindow
 		bool printToScale() const;
 		qreal printToScalePxPerMm() const;
 		bool fitInPage() const;
+		bool centreOnSheet() const;
+		QPageLayout pageLayoutOf(Diagram *diagram) const;
+		QRectF folioRectOnPage(Diagram *diagram) const;
 		void updateScaleOptions();
 		void printDiagram(Diagram *diagram, bool fit_page, QPainter *painter, QPrinter *printer, const QMap<Diagram*, int> &diagramPageMap, int &annotIndex);
 		QRect diagramRect(Diagram *diagram, const ExportProperties &option) const;

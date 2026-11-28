@@ -241,10 +241,12 @@ int exportPdf(QETProject &project, const QString &output,
 		// folio became a 1190 x 841 pt page while an A3 portrait one was
 		// 842 x 1191, the sheet.
 		// A project drawn in millimetres has the page in mm instead: 1 px =
-		// M / 10 mm (QETProject::pxPerMm()), the drawing is scaled to fill it
-		// and the page is exactly the folio.
+		// M / 10 mm (QETProject::pxPerMm()), and the page is the smallest
+		// A sheet that holds the folio, which is centred on it, as the
+		// print window does by default.
+		const qreal px_per_mm = project.paperPxPerMm();
 		writer.setPageLayout(QetPrint::folioPageLayout(
-			r.size(), project.paperPxPerMm()));
+			r.size(), px_per_mm, true));
 
 		if (first) {
 			if (!painter.begin(&writer)) {
@@ -255,8 +257,10 @@ int exportPdf(QETProject &project, const QString &output,
 		} else {
 			writer.newPage();
 		}
-		const QRectF target(0, 0,
-							writer.width(), writer.height());
+		const QRectF target = px_per_mm > 0
+			? QetPrint::folioRectOnPage(r.size(), writer.pageLayout(),
+						    writer.resolution(), px_per_mm)
+			: QRectF(0, 0, writer.width(), writer.height());
 		renderDiagram(diagram, painter, target, showTerminals);
 
 		// Inject clickable cross-reference / folio-report hyperlinks for this
@@ -284,7 +288,7 @@ int exportPdf(QETProject &project, const QString &output,
 			PdfLinks::PageGeometry geom;
 			geom.sceneToDevice = fit;
 			geom.target        = target;
-			geom.pageBounds    = QRectF(0, 0, target.width(), target.height());
+			geom.pageBounds    = QRectF(0, 0, writer.width(), writer.height());
 			geom.devToPdf = [=](const QPointF &d) -> QPointF {
 				qreal dx = d.x(), dy = d.y();
 				if (!fullPageMode) { dx += paintPx.left(); dy += paintPx.top(); }
@@ -293,17 +297,16 @@ int exportPdf(QETProject &project, const QString &output,
 			geom.sourceRectOf = [](Diagram *dg) {
 				return QRectF(diagramRect(dg));
 			};
-			// In millimetres each folio has a page of its own size, so a
+			// In millimetres each folio has a sheet of its own size, so a
 			// link's target is on a page that is not like this one: its
 			// own page matrix, and the folio fitted to its own page. Pages
 			// of pixels are all asked of this page, as ever.
 			if (project.scale() == QETProject::Scale::Mm) {
-				const qreal px_per_mm = project.paperPxPerMm();
 				const int resolution = writer.resolution();
 				const QPageLayout::Mode mode = writer.pageLayout().mode();
 				auto layoutOf = [px_per_mm, mode](Diagram *dg) {
 					QPageLayout layout = QetPrint::folioPageLayout(
-						diagramRect(dg).size(), px_per_mm);
+						diagramRect(dg).size(), px_per_mm, true);
 					layout.setMode(mode);
 					return layout;
 				};
@@ -312,11 +315,10 @@ int exportPdf(QETProject &project, const QString &output,
 				};
 				geom.sceneToDeviceOf = [=](Diagram *dg, QTransform *out) {
 					const QRectF src(diagramRect(dg));
-					const QRectF page(QPointF(),
-						QSizeF(layoutOf(dg).paintRectPixels(resolution).size()));
 					if (src.width() <= 0.0 || src.height() <= 0.0)
 						return false;
-					*out = PdfLinks::fitToPage(src, page);
+					*out = PdfLinks::fitToPage(src, QetPrint::folioRectOnPage(
+						src.size(), layoutOf(dg), resolution, px_per_mm));
 					return true;
 				};
 			}

@@ -51,6 +51,7 @@ class BorderPropertiesWidget : public QWidget
 		void showMatchingPaperSize();
 		void showFolioSize();
 		int mmToPx(int mm) const;
+		int sheetMarginMm() const;
 		bool fitPaperSize(int index, bool landscape,
 						  int &columns, int &column_width,
 						  int &rows, int &row_height) const;

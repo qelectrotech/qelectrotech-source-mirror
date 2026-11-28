@@ -168,6 +168,9 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 	ui->m_to_scale_label->setText(ui->m_to_scale_label->text().arg(10).arg(module_mm));
 	ui->m_to_scale_cb->setChecked(
 		mm_project && settings.value("print/default/toscale", true).toBool());
+	ui->m_centre_cb->setVisible(mm_project);
+	ui->m_centre_label->setVisible(mm_project);
+	ui->m_centre_cb->setChecked(settings.value("print/default/centre", true).toBool());
 	updateScaleOptions();
 
 	ui->m_date_cb->blockSignals(true);
@@ -220,12 +223,23 @@ bool ProjectPrintWindow::fitInPage() const
 }
 
 /**
+ * @brief ProjectPrintWindow::centreOnSheet
+ * @return true if a sheet printed to scale is centred on its page, and a
+ * PDF written to scale has pages of A sizes (QetPrint::folioPageLayout())
+ */
+bool ProjectPrintWindow::centreOnSheet() const
+{
+	return printToScale() && ui->m_centre_cb->isChecked();
+}
+
+/**
  * @brief ProjectPrintWindow::updateScaleOptions
- * Fit to page does not apply while printing to scale.
+ * Fit to page does not apply while printing to scale, centring only then.
  */
 void ProjectPrintWindow::updateScaleOptions()
 {
 	ui->m_fit_in_page_cb->setEnabled(!printToScale());
+	ui->m_centre_cb->setEnabled(printToScale());
 }
 
 /**
@@ -351,7 +365,41 @@ QPageLayout ProjectPrintWindow::pageLayoutForFolio(Diagram *diagram) const
 {
 	return QetPrint::folioPageLayout(
 		diagramRect(diagram, exportProperties()).size(),
-		printToScalePxPerMm());
+		printToScalePxPerMm(), centreOnSheet());
+}
+
+/**
+ * @brief ProjectPrintWindow::pageLayoutOf
+ * @param diagram
+ * @return the page @diagram is printed on: a page of its own in a PDF
+ * written to scale, else the paper of the printer
+ */
+QPageLayout ProjectPrintWindow::pageLayoutOf(Diagram *diagram) const
+{
+	if (!pagePerFolio())
+		return m_printer->pageLayout();
+	QPageLayout layout = pageLayoutForFolio(diagram);
+	layout.setMode(m_printer->pageLayout().mode());
+	return layout;
+}
+
+/**
+ * @brief ProjectPrintWindow::folioRectOnPage
+ * @param diagram : a folio printed to scale on one page
+ * @return where @diagram is drawn on its page, in the device pixels of the
+ * printer: centred (QetPrint::folioRectOnPage()) if centreOnSheet(), else
+ * at the top left
+ */
+QRectF ProjectPrintWindow::folioRectOnPage(Diagram *diagram) const
+{
+	const QSizeF folio = QRectF(diagramRect(diagram, exportProperties())).size();
+	const qreal px_per_mm = printToScalePxPerMm();
+	const int resolution = m_printer->resolution();
+	if (!centreOnSheet())
+		return QRectF(QPointF(),
+			      folio * QetPrint::pixelsPerUnit(resolution, px_per_mm));
+	return QetPrint::folioRectOnPage(folio, pageLayoutOf(diagram),
+					 resolution, px_per_mm);
 }
 
 /**
@@ -430,6 +478,9 @@ void ProjectPrintWindow::printDiagram(Diagram *diagram, bool fit_page, QPainter 
 		const qreal pixels_per_unit = QetPrint::pixelsPerUnit(
 					printer->resolution(), px_per_mm);
 
+			//To scale on one page: where on it, centred or at the top left
+		const bool one_page = px_per_mm > 0
+			&& h_pages_count == 1 && v_pages_count == 1;
 		bool first_ = true;
 		for (int i = 0 ; i < v_pages_count ; ++i) {
 			for (int j = 0 ; j < h_pages_count ; ++j) {
@@ -438,8 +489,10 @@ void ProjectPrintWindow::printDiagram(Diagram *diagram, bool fit_page, QPainter 
 				const QSizeF size(
 					qMin(page_size.width(),  diagram_rect.width()  - offset.x()),
 					qMin(page_size.height(), diagram_rect.height() - offset.y()));
-				QetPrint::render(diagram, painter,
-						 QRectF(QPointF(), size * pixels_per_unit),
+				const QRectF target = one_page
+					? folioRectOnPage(diagram)
+					: QRectF(QPointF(), size * pixels_per_unit);
+				QetPrint::render(diagram, painter, target,
 						 QRectF(diagram_rect.topLeft() + offset, size));
 			}
 		}
@@ -447,8 +500,8 @@ void ProjectPrintWindow::printDiagram(Diagram *diagram, bool fit_page, QPainter 
 
 	////Inject PDF cross-reference links////
 		//Printed to scale, a folio that needs no more than one page is drawn
-		//at one fixed scale and anchored top-left, so its links can be
-		//placed like those of a folio fitted to its page. A folio tiled
+		//at one fixed scale, at the top left or centred, so its links can
+		//be placed like those of a folio fitted to its page. A folio tiled
 		//over several pages gets none: a link rectangle cannot be split
 		//over the pages, nor can the frame a link zooms to.
 	const auto tiledPages = [&](Diagram *dg) {
@@ -478,19 +531,11 @@ void ProjectPrintWindow::printDiagram(Diagram *diagram, bool fit_page, QPainter 
 			// render() ANCRE en haut-gauche (pas de centrage) :
 			//   translate(target.topLeft) . scale(s,s) . translate(-source.topLeft)
 			// On reproduit EXACTEMENT ca — surtout PAS de (target-source*s)/2.
-			// To scale, the same with the fixed scale of the printed
-			// unit instead of the one that fits the page.
-			const qreal pixels_per_unit_ = QetPrint::pixelsPerUnit(
-						printer->resolution(), px_per_mm);
-			const qreal s = fit_page
-				? qMin(target.width()  / source.width(),
-				       target.height() / source.height())
-				: pixels_per_unit_;
-
-			QTransform fit;
-			fit.translate(target.x(), target.y());
-			fit.scale(s, s);
-			fit.translate(-source.x(), -source.y());   // scene -> pixels device
+			// To scale, the folio at the fixed scale of the printed unit,
+			// where it was drawn on its page: at the top left or centred.
+			const QTransform fit = fit_page                // scene -> pixels device
+				? PdfLinks::fitToPage(source, target)
+				: PdfLinks::fitToPage(source, folioRectOnPage(diagram));
 
 			// IMPORTANT : QPdfEngine::drawHyperlink() applique lui-meme
 			// pageMatrix() (echelle 72/resolution + inversion de Y + marges).
@@ -535,21 +580,16 @@ void ProjectPrintWindow::printDiagram(Diagram *diagram, bool fit_page, QPainter 
 			};
 				//Where another folio, the target of a link, sits on its
 				//page: not framed when it is tiled over several pages
-			geom.sceneToDeviceOf = [this, fit_page, target, pixels_per_unit_, tiledPages](Diagram *dg, QTransform *out) {
+			geom.sceneToDeviceOf = [this, fit_page, target, tiledPages](Diagram *dg, QTransform *out) {
 				const QRectF src = QRectF(diagramRect(dg, exportProperties()));
 				if (src.width() <= 0.0 || src.height() <= 0.0) return false;
-				qreal scale_ = pixels_per_unit_;
 				if (fit_page) {
-					scale_ = qMin(target.width()  / src.width(),
-					              target.height() / src.height());
-				} else if (tiledPages(dg) != 1) {
-					return false;
+					*out = PdfLinks::fitToPage(src, target);
+					return true;
 				}
-				QTransform t;
-				t.translate(target.x(), target.y());
-				t.scale(scale_, scale_);
-				t.translate(-src.x(), -src.y());
-				*out = t;
+				if (tiledPages(dg) != 1)
+					return false;
+				*out = PdfLinks::fitToPage(src, folioRectOnPage(dg));
 				return true;
 			};
 			PdfLinks::injectCrossRefLinks(
@@ -820,8 +860,10 @@ void ProjectPrintWindow::savePrintProperties()
 	exportProperties().toSettings(settings, "print/default");
 	settings.setValue("print/default/componentinfo", ui->m_component_info_cb->isChecked());
 	settings.setValue("print/default/fitinpage", ui->m_fit_in_page_cb->isChecked());
-	if (m_project->scale() == QETProject::Scale::Mm)
+	if (m_project->scale() == QETProject::Scale::Mm) {
 		settings.setValue("print/default/toscale", ui->m_to_scale_cb->isChecked());
+		settings.setValue("print/default/centre", ui->m_centre_cb->isChecked());
+	}
 	settings.setValue("print/default/fullpage", ui->m_use_full_page_cb->isChecked());
 	settings.sync();
 }
@@ -921,6 +963,7 @@ void ProjectPrintWindow::on_m_to_scale_cb_clicked()
 	updateScaleOptions();
 	m_preview->updatePreview();
 }
+void ProjectPrintWindow::on_m_centre_cb_clicked()             { m_preview->updatePreview(); }
 void ProjectPrintWindow::on_m_use_full_page_cb_clicked()
 {
 	m_printer->setFullPage(ui->m_use_full_page_cb->isChecked());

@@ -101,14 +101,35 @@ namespace QetPrint {
 		folio in either direction, else exactly the size of the folio. In
 		pixels (0) it is at 96 dpi and QPageSize rounds a size within 3 pt
 		of a standard sheet to that sheet, as the export always did.
+		@param on_sheet : to scale only, the page is the smallest ISO A
+		sheet (A5 to A0) that holds the folio, which folioRectOnPage()
+		then centres on it. A folio larger than A0 keeps a page of its
+		own size.
 	*/
-	inline QPageLayout folioPageLayout(const QSizeF &folio_px, qreal px_per_mm = 0)
+	inline QPageLayout folioPageLayout(const QSizeF &folio_px, qreal px_per_mm = 0,
+					   bool on_sheet = false)
 	{
 		const qreal pt_per_px = px_per_mm > 0 ? 72.0 / (px_per_mm * 25.4)
 						      : 72.0 / drawingDpi;
 		QSizeF points(folio_px.width() * pt_per_px, folio_px.height() * pt_per_px);
 		const bool wide = points.width() > points.height();
 		if (wide) points.transpose();
+		const auto orientation = wide ? QPageLayout::Landscape : QPageLayout::Portrait;
+			//Upright, the folio fits a sheet turned its own way best. In
+			//millimetres: in points Qt rounds A4 to 595 x 842, smaller
+			//than a folio of exactly A4 (595.3 pt wide)
+		if (px_per_mm > 0 && on_sheet) {
+			const QSizeF mm = points * (25.4 / 72.0);
+			for (QPageSize::PageSizeId id : {QPageSize::A5, QPageSize::A4,
+							 QPageSize::A3, QPageSize::A2,
+							 QPageSize::A1, QPageSize::A0}) {
+				const QSizeF sheet = QPageSize(id).size(QPageSize::Millimeter);
+				if (sheet.width() >= mm.width() - 0.01
+				    && sheet.height() >= mm.height() - 0.01)
+					return QPageLayout(QPageSize(id), orientation,
+							   QMarginsF(0, 0, 0, 0));
+			}
+		}
 			//To scale a standard sheet within 3 pt that is not smaller
 			//than the folio in either direction (one smaller would cut
 			//off its edge), else the size of the folio
@@ -122,9 +143,36 @@ namespace QetPrint {
 				size = QPageSize(points, QPageSize::Point, QString(),
 						 QPageSize::ExactMatch);
 		}
-		return QPageLayout(size,
-				   wide ? QPageLayout::Landscape : QPageLayout::Portrait,
-				   QMarginsF(0, 0, 0, 0));
+		return QPageLayout(size, orientation, QMarginsF(0, 0, 0, 0));
+	}
+
+	/**
+		@brief folioRectOnPage
+		@return where a folio of @p folio_px scene pixels printed to scale
+		goes on a page of @p layout, in the device pixels of a painter on
+		that page at @p resolution dpi: centred on the sheet, moved in no
+		more than it takes to stay inside the printable area, and at the
+		corner of that area in a direction it does not fit. The painter's
+		origin is the corner of the paper in full page mode, the corner of
+		the printable area otherwise.
+		@param px_per_mm : QETProject::paperPxPerMm()
+	*/
+	inline QRectF folioRectOnPage(const QSizeF &folio_px, const QPageLayout &layout,
+				      int resolution, qreal px_per_mm)
+	{
+		const QSizeF size = folio_px * pixelsPerUnit(resolution, px_per_mm);
+		const QRectF full(layout.fullRectPixels(resolution));
+			//The whole paper in full page mode
+		const QRectF paint(layout.paintRectPixels(resolution));
+		auto place = [](qreal sheet, qreal start, qreal room, qreal length) {
+			if (length >= room)
+				return start;
+			return qBound(start, (sheet - length) / 2, start + room - length);
+		};
+		const QPointF on_paper(
+			place(full.width(),  paint.left(), paint.width(),  size.width()),
+			place(full.height(), paint.top(),  paint.height(), size.height()));
+		return QRectF(on_paper - paint.topLeft(), size);
 	}
 
 	/**
