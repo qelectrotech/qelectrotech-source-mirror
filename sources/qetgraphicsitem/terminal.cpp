@@ -119,6 +119,7 @@ Terminal::Terminal(TerminalData* data, Element* e) :
 	parent_element_(e)
 {
 	d->setParent(this);
+	m_definition_label = TerminalLabel::fromData(*d);
 	init();
 }
 
@@ -500,10 +501,34 @@ QRectF Terminal::boundingRect() const {
 	else if (d->m_label_valignment & Qt::AlignVCenter) dy = -text_size.height() / 2.0;
 	else if (d->m_label_valignment & Qt::AlignBottom) dy = -text_size.height();
 
-	QRectF label_rect(label_pos + QPointF(dx, dy), text_size);
+		// A turned name is drawn turned about label_pos (see paint()),
+		// so its box must be turned the same way to cover it
+	QRectF label_rect;
+	if (!qFuzzyIsNull(d->m_label_rotation)) {
+		const QTransform t = QTransform::fromTranslate(label_pos.x(), label_pos.y())
+							 .rotate(d->m_label_rotation);
+		label_rect = t.mapRect(QRectF(QPointF(dx, dy), text_size));
+	} else {
+		label_rect = QRectF(label_pos + QPointF(dx, dy), text_size);
+	}
 	label_rect = label_rect.adjusted(-2, -2, 2, 2);
 
 	return m_br.united(label_rect);
+}
+
+/**
+	@brief Terminal::shape
+	Only the terminal itself takes the mouse, not its name: the name's
+	box reaches over the terminals beside it, and the one on top took
+	their clicks, so a terminal close to a named one could not be
+	reached (bugtracker #349).
+	@return the shape of the terminal, without its name
+*/
+QPainterPath Terminal::shape() const
+{
+	QPainterPath path;
+	path.addRect(m_br);
+	return path;
 }
 
 /**
@@ -1120,12 +1145,65 @@ QString Terminal::name() const
 
 /**
 	@brief Terminal::baseName
-	Return the original terminal name (T1, T2...) without master label override.
-	Used for sorting when linking.
+	Return the terminal name the definition of this symbol gives (T1,
+	T2...), neither the master label a link gives the terminal nor the
+	name this one placed symbol was given.
+
+	Used wherever a terminal is told apart by its name rather than shown
+	with it: the pins of a device type, the pin plan of a terminal strip,
+	the terminals matched when a symbol is replaced.
 */
 QString Terminal::baseName() const
 {
-	return d->m_name;
+	return m_definition_label.m_name;
+}
+
+/**
+	@brief Terminal::label
+	@return the name of this terminal and how it is drawn, as this placed
+	symbol gives them; the definition keeps its own values
+	(@see Element::terminalLabels())
+*/
+TerminalLabel Terminal::label() const
+{
+	return TerminalLabel::fromData(*d);
+}
+
+/**
+	@brief Terminal::definitionLabel
+	@return the name of this terminal and how it is drawn, as the
+	definition of this symbol gives them, whatever this placed symbol was
+	given afterwards
+*/
+TerminalLabel Terminal::definitionLabel() const
+{
+	return m_definition_label;
+}
+
+/**
+	@brief Terminal::labelIsOverridden
+	@return true when this placed symbol gives this terminal a name or a
+	drawing the definition does not
+*/
+bool Terminal::labelIsOverridden() const
+{
+	return label() != m_definition_label;
+}
+
+/**
+	@brief Terminal::setLabel
+	Give this terminal the name and the drawing of @p label.
+	The terminal measures itself again -- its name is part of the box it
+	takes in the scene -- and repaints.
+	@param label what the terminal shows from now on
+*/
+void Terminal::setLabel(const TerminalLabel &label)
+{
+	if (label == TerminalLabel::fromData(*d))
+		return;
+	prepareGeometryChange();
+	label.applyTo(*d);
+	update();
 }
 
 /**

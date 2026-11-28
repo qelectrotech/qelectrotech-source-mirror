@@ -20,10 +20,12 @@
 #include "container/qetcontainer.h"
 #include "container/qetzip.h"
 #include "utils/previousversions.h"
+#include "utils/projecttemplates.h"
 #include "shownkinds.h"
 #include "symboltextplacement.h"
 #include "ui/textclearancedialog.h"
 #include "autoconnect.h"
+#include "import/fluidsim/fluidsimimport.h"
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
 #include "scripting/scriptlibrary.h"
@@ -33,6 +35,7 @@
 #include "scripting/assistantinfo.h"
 #endif
 #include <QDomDocument>
+#include <QInputDialog>
 #include <QTemporaryDir>
 #include <QCoreApplication>
 #include <QToolButton>
@@ -41,6 +44,7 @@
 #include <QWidgetAction>
 #include <QGridLayout>
 #include "ElementsCollection/elementscollectionwidget.h"
+#include "import/splan/splanimportdialog.h"
 #include "ElementsCollection/elementpickerpopup.h"
 #include "shortcutbarsettings.h"
 #include "diagramtoolbarsettings.h"
@@ -54,9 +58,11 @@
 #include "ui/checkpaneldockwidget.h"
 #include "ui/toolmenu.h"
 #include "conductornumexport.h"
+#include "labellistexport.h"
 #include "diagramcommands.h"
 #include "diagramcontent.h"
 #include "diagramevent/diagrameventaddimage.h"
+#include "import/eplanproject/eplanprojectimportdialog.h"
 #ifdef QET_HAS_QTPDF
 #include "diagramevent/diagrameventaddpdf.h"
 #endif
@@ -78,6 +84,7 @@
 #include "elementspanelwidget.h"
 #include "factory/elementpicturefactory.h"
 #include "factory/qetgraphicstablefactory.h"
+#include "factory/ui/listquerywidget.h"
 #include "print/projectprintwindow.h"
 #include "project/projectpropertieshandler.h"
 #include "ui/multielementinfowidget.h"
@@ -1492,6 +1499,44 @@ void QETDiagramEditor::setUpActions()
 	ShortcutManager::instance().registerAction(m_project_terminalBloc, "diagrameditor.terminal_strip_plugin", tr("Diagram editors"), QKeySequence());
 	connect(m_project_terminalBloc, &QAction::triggered, this, &QETDiagramEditor::generateTerminalBlock);
 
+		//Add a table of the project's revision history (#1295 rule 2)
+	m_add_revision_table = new QAction(QET::Icons::TableOfContent, tr("Add a revision table"), this);
+	connect(m_add_revision_table, &QAction::triggered, this, [this]() {
+		if (this->currentDiagramView()) {
+			QetGraphicsTableFactory::createAndAddRevisionTable(this->currentDiagramView()->diagram());
+		}
+	});
+
+		//Add a table of the devices (#1878 B9)
+	m_add_device_list = new QAction(QET::Icons::TableOfContent, tr("Add a device list"), this);
+	connect(m_add_device_list, &QAction::triggered, this, [this]() {
+		if (this->currentDiagramView()) {
+			QetGraphicsTableFactory::createAndAddListTable(this->currentDiagramView()->diagram(), ListQueryWidget::Device);
+		}
+	});
+
+		//Add a table of the wires (#1878 B10)
+	m_add_wiring_table = new QAction(QET::Icons::TableOfContent, tr("Add a wiring table"), this);
+	connect(m_add_wiring_table, &QAction::triggered, this, [this]() {
+		if (this->currentDiagramView()) {
+			QetGraphicsTableFactory::createAndAddListTable(this->currentDiagramView()->diagram(), ListQueryWidget::Wiring);
+		}
+	});
+
+		//Add a table of the PLC I/O and of the signals (#1878 B11)
+	m_add_plc_list = new QAction(QET::Icons::TableOfContent, tr("Add a PLC list"), this);
+	connect(m_add_plc_list, &QAction::triggered, this, [this]() {
+		if (this->currentDiagramView()) {
+			QetGraphicsTableFactory::createAndAddListTable(this->currentDiagramView()->diagram(), ListQueryWidget::Plc);
+		}
+	});
+	m_add_signal_list = new QAction(QET::Icons::TableOfContent, tr("Add a signal list"), this);
+	connect(m_add_signal_list, &QAction::triggered, this, [this]() {
+		if (this->currentDiagramView()) {
+			QetGraphicsTableFactory::createAndAddListTable(this->currentDiagramView()->diagram(), ListQueryWidget::Signal);
+		}
+	});
+
 		//Add a cable list
 	m_add_cable_list = new QAction(QET::Icons::TableOfContent, tr("Add a cable list"), this);
 	connect(m_add_cable_list, &QAction::triggered, this, [this]() {
@@ -1522,6 +1567,18 @@ void QETDiagramEditor::setUpActions()
 		{
 			ConductorNumExport wne(project, this);
 			wne.toCsv();
+		}
+	});
+		//Device tags, terminal markers, cable and wire numbers, one per
+		//line, for label printer software (#1878 A7)
+	m_project_export_label_lists = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export labels for printing..."), this);
+	ShortcutManager::instance().registerAction(m_project_export_label_lists, "diagrameditor.export_label_lists", tr("Diagram editors"), QKeySequence());
+	connect(m_project_export_label_lists, &QAction::triggered, [this]() {
+		QETProject *project = this->currentProject();
+		if (project)
+		{
+			LabelListExportDialog dialog(project, this);
+			dialog.exec();
 		}
 	});
 	// Export wiring list to CSV
@@ -1727,6 +1784,7 @@ void QETDiagramEditor::setUpActions()
 		//Files action
 	QAction *new_file  = m_file_actions_group.addAction(QET::Icons::ProjectNew,     tr("&New"));
 	QAction *new_auto_file = m_file_actions_group.addAction(QET::Icons::ProjectNew, tr("New project with automatic connections"));
+	QAction *new_template_file = m_file_actions_group.addAction(QET::Icons::ProjectNew, tr("New from template..."));
 	QAction *open_file = m_file_actions_group.addAction(QET::Icons::DocumentOpen,   tr("&Open"));
 	m_save_file        = m_file_actions_group.addAction(QET::Icons::DocumentSave,   tr("&Save"));
 	m_save_file_as     = m_file_actions_group.addAction(QET::Icons::DocumentSaveAs, tr("Save as"));
@@ -1736,6 +1794,7 @@ void QETDiagramEditor::setUpActions()
 
 	ShortcutManager::instance().registerAction(new_file, "diagrameditor.new_file", tr("Diagram editors"), QKeySequence::New);
 	ShortcutManager::instance().registerAction(new_auto_file, "diagrameditor.new_auto_connect_file", tr("Diagram editors"), QKeySequence());
+	ShortcutManager::instance().registerAction(new_template_file, "diagrameditor.new_from_template", tr("Diagram editors"), QKeySequence());
 	ShortcutManager::instance().registerAction(open_file, "diagrameditor.open_file", tr("Diagram editors"), QKeySequence::Open);
 	ShortcutManager::instance().registerAction(m_close_file, "diagrameditor.close_file", tr("Diagram editors"), QKeySequence::Close);
 	ShortcutManager::instance().registerAction(m_save_file, "diagrameditor.save_file", tr("Diagram editors"), QKeySequence::Save);
@@ -1744,6 +1803,8 @@ void QETDiagramEditor::setUpActions()
 	new_file     ->setStatusTip( tr("Creates a new project", "status bar tip") );
 	new_auto_file->setStatusTip( tr("Creates a new project in which terminals in line connect by themselves; "
 									"a project is of one kind or the other for good", "status bar tip") );
+	new_template_file->setStatusTip( tr("Creates a new project from a template: its folios, title block, numbering and properties",
+										"status bar tip") );
 	open_file    ->setStatusTip( tr("Opens an existing project", "status bar tip") );
 	m_close_file ->setStatusTip( tr("Closes the current project", "status bar tip") );
 	m_save_file    ->setStatusTip( tr("Saves the current project and all its sheets", "status bar tip") );
@@ -1766,6 +1827,7 @@ void QETDiagramEditor::setUpActions()
 	connect(m_save_file,    &QAction::triggered, this, &QETDiagramEditor::save);
 	connect(new_file,       &QAction::triggered, this, &QETDiagramEditor::newProject);
 	connect(new_auto_file,  &QAction::triggered, this, &QETDiagramEditor::newAutoConnectProject);
+	connect(new_template_file, &QAction::triggered, this, [this]() { newProjectFromTemplate(); });
 	connect(open_file,      &QAction::triggered, this, &QETDiagramEditor::openProject);
 	connect(m_close_file,   &QAction::triggered, [this]() {
 		if (ProjectView *project_view = currentProjectView()) {
@@ -2367,7 +2429,78 @@ void QETDiagramEditor::setUpMenu()
 	connect(QETApp::projectsRecentFiles(), &RecentFiles::fileOpeningRequested, this, &QETDiagramEditor::openRecentFile);
 	menu_fichier -> addActions(m_file_actions_group.actions());
 	menu_fichier -> addSeparator();
+		//An sPlan 8 schematic (.spl8, Abacom) drawn anew as a project
+	QAction *import_splan = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import sPlan schematic (.spl8)…"));
+	import_splan->setObjectName(QStringLiteral("import_splan"));
+	import_splan->setStatusTip(tr("Reads an sPlan 8 schematic and draws it "
+				      "anew as a QElectroTech project"));
+	connect(import_splan, &QAction::triggered, this, [this]() {
+		SplanImportDialog dialog(this);
+		QTimer::singleShot(0, &dialog, [&dialog]() {
+			dialog.chooseSource();
+		});
+		if (dialog.exec() != QDialog::Accepted
+			|| dialog.resultPath().isEmpty())
+			return;
+			// the import writes its device boxes into the user collection
+		if (m_element_collection_widget)
+			m_element_collection_widget->reload();
+		openAndAddProject(dialog.resultPath());
+	});
+		//A WSCAD project (a folder with Database/WSCAD6.db and the
+		//.wsELD pages) as an editable project; the dialog of the sPlan
+		//import in its WSCAD kind
+	QAction *import_wscad = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import WSCAD project…"));
+	import_wscad->setObjectName(QStringLiteral("import_wscad"));
+	import_wscad->setStatusTip(tr("Reads a WSCAD project (schematic pages, "
+				      "symbols, wires, cross references) as an "
+				      "editable QElectroTech project"));
+	connect(import_wscad, &QAction::triggered, this, [this]() {
+		SplanImportDialog dialog(this, SplanImportDialog::Kind::Wscad);
+		QTimer::singleShot(0, &dialog, [&dialog]() {
+			dialog.chooseSource();
+		});
+		if (dialog.exec() != QDialog::Accepted
+			|| dialog.resultPath().isEmpty())
+			return;
+			// the import writes the WSCAD symbols into the user
+			// collection
+		if (m_element_collection_widget)
+			m_element_collection_widget->reload();
+		openAndAddProject(dialog.resultPath());
+	});
+	menu_fichier -> addSeparator();
 	//menu_fichier -> addAction(import_diagram);
+		//An EPLAN export archive (.epdz) as a new QElectroTech project
+	QAction *import_eplan_project = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import EPLAN project (.epdz)…"));
+	import_eplan_project->setObjectName(QStringLiteral("import_eplan_project"));
+	import_eplan_project->setStatusTip(tr("Reads an EPLAN export archive and opens it as a QElectroTech project"));
+	connect(import_eplan_project, &QAction::triggered, this, [this]() {
+		EplanProjectImportDialog dialog(this);
+			// the file dialog over the import dialog: cancelled, the import
+			// dialog still takes a dropped file
+		QTimer::singleShot(0, &dialog, [&dialog]() { dialog.chooseArchive(); });
+		if (dialog.exec() != QDialog::Accepted || dialog.resultPath().isEmpty()) return;
+			// the import may have kept parts in the user collection
+		if (m_element_collection_widget) m_element_collection_widget->reload();
+		openAndAddProject(dialog.resultPath());
+	});
+#ifdef QET_HAS_SCRIPTING
+		//FluidSIM 6 circuits (.circ) as a new project, drawn with own graphics;
+		//the import program writes it through scripting, so only with it
+	QAction *import_fluidsim = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import FluidSIM circuit (.circ)…"));
+	import_fluidsim->setObjectName(QStringLiteral("import_fluidsim"));
+	import_fluidsim->setStatusTip(tr("Reads FluidSIM circuits with their parts, wires, links, values and GRAFCET and opens them as a QElectroTech project"));
+	connect(import_fluidsim, &QAction::triggered, this, [this]() {
+		const QString result = FluidSimImport::run(this);
+		if (!result.isEmpty()) openAndAddProject(result);
+	});
+#endif
+	menu_fichier -> addSeparator();
 	menu_fichier -> addAction(m_export_to_images);
 	menu_fichier -> addAction(m_export_to_pdf);
 	menu_fichier -> addAction(m_export_delivery);
@@ -2499,6 +2632,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_project -> addAction(m_csv_export);
 	menu_project -> addAction(m_export_cable_list);
 	menu_project -> addAction(m_project_export_conductor_num);
+	menu_project -> addAction(m_project_export_label_lists);
 	menu_project -> addAction(m_project_export_wiring_list);
 	menu_project -> addAction(m_project_wiring_list_view);
 	menu_project -> addAction(m_layers);
@@ -2529,16 +2663,21 @@ void QETDiagramEditor::setUpMenu()
 	// menu Listes
 		//Everything which drops a table or a list onto the sheets has
 		//come out of the project menu and sits here together: the
-		//summary, the material list, the terminal strip tools and the
-		//cable list. The CSV exports stay with the other exports in the
-		//project menu, the cable list's among them.
+		//summary, the material list, the SPS list, the terminal strip
+		//tools and the cable list. The CSV exports stay with the other
+		//exports in the project menu, the cable list's among them.
 	menu_lists -> addAction(m_add_summary);
 	menu_lists -> addAction(m_add_nomenclature);
+	menu_lists -> addAction(m_add_plc_list);
 	menu_lists -> addSeparator();
 	menu_lists -> addAction(m_terminal_strip_dialog);
 	menu_lists -> addAction(m_project_terminalBloc);
 	menu_lists -> addSeparator();
 	menu_lists -> addAction(m_add_cable_list);
+	menu_lists -> addAction(m_add_revision_table);
+	menu_lists -> addAction(m_add_device_list);
+	menu_lists -> addAction(m_add_wiring_table);
+	menu_lists -> addAction(m_add_signal_list);
 
 	main_tool_bar         -> toggleViewAction() -> setStatusTip(tr("Display or hide the main toolbar"));
 	view_tool_bar         -> toggleViewAction() -> setStatusTip(tr("Display or hide the Display toolbar"));
@@ -2715,6 +2854,66 @@ bool QETDiagramEditor::newProject()
 	// add new diagram
 	new_project -> addNewDiagram();
 
+	return addProject(new_project);
+}
+
+/**
+	@brief QETDiagramEditor::newProjectFromTemplate
+	Ask which project template to start from, and open a new project made
+	from it (#852).
+	@return true if a project was opened
+*/
+bool QETDiagramEditor::newProjectFromTemplate()
+{
+	const QList<ProjectTemplates::Entry> templates = ProjectTemplates::list(QETApp::projectTemplateFolders());
+	if (templates.isEmpty()) {
+		QMessageBox::information(
+					this,
+					tr("New from template"),
+					tr("There is no project template yet. A template is a project saved as a .qet file in the folder %1")
+					.arg(QDir::toNativeSeparators(QETApp::customProjectTemplatesDir())));
+		return false;
+	}
+
+	QStringList names;
+	for (const ProjectTemplates::Entry &entry : templates)
+		names << tr("%1 (%2)").arg(entry.name, entry.origin);
+	bool accepted = false;
+	const QString chosen = QInputDialog::getItem(this, tr("New from template"),
+												 tr("Start the new project from:"),
+												 names, 0, false, &accepted);
+	if (!accepted)
+		return false;
+	return newProjectFromTemplateFile(templates.at(names.indexOf(chosen)).path);
+}
+
+/**
+	@brief QETDiagramEditor::newProjectFromTemplateFile
+	Open a new project made from the template @p path: an untitled copy, with
+	a uuid of its own, that Save asks a file name for. A template without a
+	folio gets an empty one, as a new project does.
+	@return true if a project was opened
+*/
+bool QETDiagramEditor::newProjectFromTemplateFile(const QString &path)
+{
+	QTemporaryDir dir;
+	QString error;
+	const QString copy = dir.filePath(QStringLiteral("template.qet"));
+	if (!dir.isValid() || !ProjectTemplates::prepareCopy(path, copy, &error)) {
+		QMessageBox::warning(this, tr("New from template"),
+							 error.isEmpty() ? tr("Cannot make a copy of the template.") : error);
+		return false;
+	}
+
+	auto new_project = new QETProject(copy, QString(), this);
+	if (new_project->state() != QETProject::Ok) {
+		delete new_project;
+		QMessageBox::warning(this, tr("New from template"),
+							 tr("Cannot open the template %1.").arg(QFileInfo(path).fileName()));
+		return false;
+	}
+	if (new_project->diagrams().isEmpty())
+		new_project->addNewDiagram();
 	return addProject(new_project);
 }
 
@@ -4153,14 +4352,20 @@ void QETDiagramEditor::slot_updateActions()
 	m_clean_project               -> setEnabled(editable_project);
 	m_add_summary                 -> setEnabled(editable_project);
 	m_add_nomenclature            -> setEnabled(editable_project);
+	m_add_plc_list                -> setEnabled(editable_project);
 	m_csv_export                  -> setEnabled(editable_project);
 	m_project_export_conductor_num-> setEnabled(opened_project);
+	m_project_export_label_lists  -> setEnabled(opened_project);
 	m_terminal_strip_dialog       -> setEnabled(editable_project);
 	m_project_export_wiring_list  -> setEnabled(opened_project);
 	m_project_wiring_list_view    -> setEnabled(opened_project);
 	m_terminal_numbering          -> setEnabled(editable_project);
 	m_cable_numbering             -> setEnabled(editable_project);
 	m_add_cable_list              -> setEnabled(editable_project);
+	m_add_revision_table          -> setEnabled(editable_project);
+	m_add_device_list             -> setEnabled(editable_project);
+	m_add_wiring_table            -> setEnabled(editable_project);
+	m_add_signal_list             -> setEnabled(editable_project);
 	m_export_cable_list           -> setEnabled(editable_project);
 	m_reload_element_drawings     -> setEnabled(opened_project);
 	m_update_elements_from_collections -> setEnabled(editable_project);

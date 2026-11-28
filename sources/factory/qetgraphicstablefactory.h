@@ -18,6 +18,9 @@
 #ifndef QETGRAPHICSTABLEFACTORY_H
 #define QETGRAPHICSTABLEFACTORY_H
 
+#include <QString>
+#include <QVector>
+
 class Diagram;
 class QetGraphicsTableItem;
 class AddTableDialog;
@@ -33,6 +36,10 @@ class QetGraphicsTableFactory
 		static void createAndAddNomenclature(Diagram *diagram);
 		static void createAndAddSummary(Diagram *diagram);
 		static void createAndAddCableList(Diagram *diagram);
+			/// The project's revision history, as a table on @p diagram
+		static void createAndAddRevisionTable(Diagram *diagram);
+			/// A list of the project database (a ListQueryWidget::Kind), as a table on @p diagram
+		static void createAndAddListTable(Diagram *diagram, int kind);
 			// Public so a caller that has already built and configured an
 			// AddTableDialog itself (never shown or exec'd -- the two
 			// methods above always exec() one, which the scripting API
@@ -40,6 +47,10 @@ class QetGraphicsTableFactory
 			// create() only reads settings already on the dialog; nothing
 			// about it depends on the dialog having been shown.
 		static void create(Diagram *diagram, AddTableDialog *dialog);
+			/// How many rows a page of a grouped list takes, so that a
+			/// page never starts inside a group (@see rowsOnPage()).
+			/// Public for the tests.
+		static int rowsOnPage(const QVector<QString> &groups, int start, int fit);
 	private:
 		static QetGraphicsTableItem *newTable(
 				Diagram *diagram,

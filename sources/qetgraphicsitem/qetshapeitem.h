@@ -236,6 +236,7 @@ class QetShapeItem : public QetGraphicsItem
 	void	  setXRadius(qreal X);
 	qreal	  YRadius() const { return m_yRadius; }
 	void	  setYRadius(qreal Y);
+	QDomElement snapshotXml() const;
 
 	// Transform: one accessor pair per ShapeTransform scalar (see
 	// the Q_PROPERTY block above for why they are not grouped into
@@ -393,8 +394,6 @@ class QetShapeItem : public QetGraphicsItem
 	void insertPathPoint(
 		int segmentIndex, qreal t); // De Casteljau split -- see .cpp for why
 	void		removePathPoint(int nodeIndex);
-	QDomElement snapshotXml() const; // helper for PromoteShapeCommand: toXml()
-									 // into a throwaway document
 
 	QRectF		 localRect() const;
 	QPainterPath outline() const; // raw, unstroked path for the current type;
@@ -442,6 +441,7 @@ class QetShapeItem : public QetGraphicsItem
 							   // on role (see HandleRole)
 	QPointF m_old_pos;
 	bool	m_old_pivotIsCustom = false;
+	mutable bool m_snapshotting = false;
 
 	qreal	   m_startAngle = 0;
 	qreal	   m_endAngle	= 360;

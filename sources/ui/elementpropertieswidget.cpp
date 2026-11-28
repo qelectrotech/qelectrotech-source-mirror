@@ -34,6 +34,8 @@
 #include "dynamicelementtextitemeditor.h"
 #include "elementarticleswidget.h"
 #include "elementinfowidget.h"
+#include "elementterminalswidget.h"
+#include "terminalpropertieswidget.h"
 #include "linksingleelementwidget.h"
 #include "masterpropertieswidget.h"
 #include "plclinkwidget.h"
@@ -384,6 +386,7 @@ void ElementPropertiesWidget::updateUi()
 				m_list_editor << new LinkSingleElementWidget(m_element, this);
 			break;
 		case Element::Terminale:
+			m_list_editor << new TerminalPropertiesWidget(m_element, this);
 			addInfoAndArticlesTabs();
 			break;
 		case Element::Junction:
@@ -403,6 +406,9 @@ void ElementPropertiesWidget::updateUi()
 		//The types its terminals give, in a project that takes them there
 	if (PotentialSourcesWidget::isWanted(m_element))
 		m_list_editor << new PotentialSourcesWidget(m_element, this);
+		//The names of the terminals and how they are drawn, this copy of
+		//the symbol's own
+	m_list_editor << new ElementTerminalsWidget(m_element, this);
 	m_list_editor << new DynamicElementTextItemEditor(m_element, this);
 
 		//Add each editors in tab widget

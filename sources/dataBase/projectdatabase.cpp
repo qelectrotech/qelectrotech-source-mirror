@@ -1422,6 +1422,16 @@ bool projectDataBase::populateFromDocument(const QDomDocument &document, QString
 			element.type = known->type;
 			element.sub_type = known->sub_type;
 			element.terminals = known->terminals;
+				//The name this placed symbol gave a terminal: the
+				//definition it shares with every other copy of the symbol
+				//does not have it, so it is read from the element
+			for (const QDomElement &label : QET::findInDomElement(
+					 element_xml, QStringLiteral("terminalLabels"), QStringLiteral("terminalLabel"))) {
+				const QUuid terminal(label.attribute(QStringLiteral("terminal")));
+				auto found = element.terminals.find(terminal);
+				if (!terminal.isNull() && found != element.terminals.end())
+					found->name = label.attribute(QStringLiteral("name"));
+			}
 			element.location = element_xml.attribute(QStringLiteral("type"));
 			element.sequence = elementSequence(element_xml);
 			const QUuid group = ItemGroups::read(element_xml);
@@ -4854,6 +4864,8 @@ bool projectDataBase::createDataBase()
 	createWiringListView();
 	createDrawingItemView();
 	createPublicViews();
+		//After them: it reads qet_devices and qet_folios
+	createPlcListView();
 	prepareQuery();
 
 		//The working copy's one row, for recovering it at the next start:
@@ -5288,6 +5300,94 @@ void projectDataBase::createElementNomenclatureView()
 }
 
 /**
+	@brief projectDataBase::createPlcListView
+	One row per entry of each PLC master's I/O table, the rows the SPS
+	list of a folio shows: the master's own data (its BMK, its place and
+	what is ordered for it) repeated on each of its channels, the
+	channel's number, type, address, function and comment read from the
+	master's table, and -- where a symbol is drawn for the channel --
+	its cross-references and where it stands. An entry no symbol is
+	drawn for is a row too, with those columns empty: qet_plc_io lists
+	them the same way, and a list of the channels of a card is not
+	complete without them.
+
+	Ordered by master, then by the order of the channels in the card,
+	which is the order the card shows them in; the folio table of the
+	SPS list keeps it and starts a new page at a master's first channel.
+*/
+void projectDataBase::createPlcListView()
+{
+	const QString create_view = QStringLiteral(
+		"CREATE VIEW qet_plc_list AS "
+		"WITH io AS (SELECT element_uuid, ord, "
+			"MAX(CASE WHEN name = 'address' THEN value END) AS address, "
+			"MAX(CASE WHEN name = 'type' THEN value END) AS io_type, "
+			"MAX(CASE WHEN name = 'functionText' THEN value END) AS function_text, "
+			"MAX(CASE WHEN name = 'comment' THEN value END) AS comment "
+			"FROM element_value WHERE section = 'plcMasterData/plcIOs/plcIO' "
+			"GROUP BY element_uuid, ord) "
+		"SELECT m.structure_id AS structure_id, m.device_uuid AS plc_uuid, "
+			//The BMK the drawing shows: the master's, the copy the slave
+			//keeps when it was linked, used only if the master has none
+		"COALESCE(NULLIF(m.label, ''), NULLIF(s.label, '')) AS label, "
+			//Where the channel is drawn, else where the card is
+		"COALESCE(NULLIF(s.plant, ''), m.plant) AS plant, "
+		"COALESCE(NULLIF(s.location, ''), m.location) AS location, "
+			//The card itself: what is ordered is the master. A slave
+			//keeps no part data of its own (an auxiliary contact block
+			//that is hardware of its own is a simple symbol, not a PLC
+			//point), so these are the master's on every row
+		"m.manufacturer AS manufacturer, m.article AS manufacturer_reference, "
+		"m.designation AS designation, m.model AS model, "
+		"m.description AS description, m.supplier AS supplier, "
+		"io.ord + 1 AS entry, "
+		"CASE io.io_type WHEN 'entree_digitale' THEN 'DI' WHEN 'sortie_digitale' THEN 'DO' "
+			"WHEN 'entree_analogique' THEN 'AI' WHEN 'sortie_analogique' THEN 'AO' "
+			"WHEN 'entree_universelle' THEN 'UI' WHEN 'sortie_universelle' THEN 'UO' "
+			"ELSE io.io_type END AS plc_type, "
+			//The type written out, as the symbol drawing the channel
+			//keeps it when it is linked -- what the drawing shows too.
+			//The card's own table holds the key (entree_digitale), not
+			//the words, and SQL cannot translate it, so an entry no
+			//symbol is drawn for has nothing to show here
+		"si.plc_type AS plc_type_full, "
+		"io.address AS plc_address, io.function_text AS plc_function, "
+		"io.comment AS plc_comment, "
+			//The cross-reference of the symbol drawn for the channel,
+			//worked out the way the project's own ones are (%F.%c): its
+			//own sheet and its own cell, so that the rows of a card
+			//differ -- the stored one the drawing keeps is made on the
+			//master and reads the same on every row of it. The cells
+			//count from 1, which is what the drawing does unless its
+			//"border-columns_0" setting says otherwise; that setting is
+			//the person's, not the project's, so SQL cannot read it.
+		"CASE WHEN COALESCE(s.folio, s.folio_number, '') = '' THEN '' "
+			"ELSE COALESCE(s.folio, CAST(s.folio_number AS TEXT)) || '.' || "
+			"CASE WHEN COALESCE(s.position, '') GLOB '[A-Za-z][A-Za-z][0-9]*' "
+				"THEN substr(s.position, 3) "
+			"WHEN COALESCE(s.position, '') GLOB '[A-Za-z][0-9]*' "
+				"THEN substr(s.position, 2) "
+			"ELSE COALESCE(s.position, '') END "
+		"END AS plc_crossref, "
+			//The cross-reference the drawing keeps, which points at the
+			//master, and where the symbol stands: empty for an entry no
+			//symbol is drawn for
+		"si.xref AS xref, "
+		"s.position AS position, s.folio_number AS diagram_position, s.folio AS folio, "
+		"s.device_uuid AS slave_uuid "
+		"FROM io JOIN qet_devices m ON m.device_uuid = io.element_uuid "
+		"LEFT JOIN link l ON l.element_uuid = io.element_uuid AND l.group_index = io.ord "
+		"LEFT JOIN qet_devices s ON s.device_uuid = l.linked_uuid "
+		"LEFT JOIN element_info si ON si.element_uuid = s.device_uuid "
+		"ORDER BY m.structure_id, m.device_uuid, io.ord");
+
+	QSqlQuery query(m_data_base);
+	if (!query.exec(create_view)) {
+		qDebug() << query.lastError();
+	}
+}
+
+/**
 	@brief projectDataBase::createSummaryView
 */
 void projectDataBase::createSummaryView()
@@ -5416,7 +5516,8 @@ QStringList projectDataBase::publicViews()
 			QStringLiteral("qet_cables"),
 			QStringLiteral("qet_plc_io"),
 			QStringLiteral("qet_cable_cores"),
-			QStringLiteral("qet_locations")};
+			QStringLiteral("qet_locations"),
+			QStringLiteral("qet_revisions")};
 }
 
 /**
@@ -5429,7 +5530,10 @@ QStringList projectDataBase::publicViews()
 	Every column comes from a table filled when the project is opened, so
 	a folio not built gives the same rows. folio_number is the folio's
 	place in the project from 1, folio its label as its title block shows
-	it. A device's plant and location are its own, else the ones of the
+	it, and document_kind (added last) the kind of document it is, an
+	IEC 61355 code such as FS, '' for none. folio_designation, after it,
+	is the sheet's full name: =plant+location&kind/folio_number, every
+	part but the number left out when empty, as %{folio_designation}. A device's plant and location are its own, else the ones of the
 	smallest structure box it is in, else its folio's, as in the parts list
 	and in its texts (StructureBoxItem::placeOf()), and structure_id composes them with its label
 	(=plant+location-label) as %{structure_id} does in its texts; each
@@ -5457,8 +5561,9 @@ QStringList projectDataBase::publicViews()
 	the number of cores its type has, the cores drawn and the ones of them
 	wired to a conductor, its length, the folios it is drawn on and the
 	first of them, then its manufacturer and part number (article, as in
-	qet_devices) after cable_uuid. Its plant and location are its own,
-	else the ones of that first folio, and structure_id composes them with the designation
+	qet_devices) and the user's comment after cable_uuid. Its plant and
+	location are its own, else the ones of that first folio, and
+	structure_id composes them with the designation
 	(=plant+location-designation) like a device's.
 
 	qet_terminals is the terminals of each terminal strip, one row per
@@ -5483,6 +5588,9 @@ QStringList projectDataBase::publicViews()
 	structure_id puts them in front (==A1=plant++S1+location). A folio counts under
 	every place it shows, so the folios of different rows are not to be
 	added up.
+	qet_revisions is the project's revision history (#1295), one row per
+	revision in the order of the list, position counted from 1: revision,
+	date, description, author and approver, as typed; '' for an empty one.
 
 */
 void projectDataBase::createPublicViews()
@@ -5522,7 +5630,20 @@ QStringList projectDataBase::publicViewStatements()
 			+ folioGroupSql(QStringLiteral("folio_group"), QStringLiteral("d.uuid"), QStringLiteral("di.plant"))
 			+ QStringLiteral(" AS folio_group, ")
 			+ folioGroupSql(QStringLiteral("folio_subgroup"), QStringLiteral("d.uuid"), QStringLiteral("di.locmach"))
-			+ QStringLiteral(" AS folio_subgroup "
+			+ QStringLiteral(" AS folio_subgroup, "
+				//The kind of document (IEC 61355), '' for none: added last
+			"COALESCE((SELECT ft.value FROM folio_titleblock ft WHERE ft.diagram_uuid = d.uuid "
+				"AND ft.name = 'document_kind'), '') AS document_kind, "
+				//The sheet's full name, =plant+location&kind/number, as
+				//%{folio_designation} in its title block: added last
+			"CASE WHEN COALESCE(TRIM(di.plant), '') = '' THEN '' "
+				"WHEN substr(TRIM(di.plant), 1, 1) = '=' THEN TRIM(di.plant) ELSE '=' || TRIM(di.plant) END "
+			"|| CASE WHEN COALESCE(TRIM(di.locmach), '') = '' THEN '' "
+				"WHEN substr(TRIM(di.locmach), 1, 1) = '+' THEN TRIM(di.locmach) ELSE '+' || TRIM(di.locmach) END "
+			"|| COALESCE((SELECT CASE WHEN TRIM(ft.value) = '' THEN '' "
+				"WHEN substr(TRIM(ft.value), 1, 1) = '&' THEN TRIM(ft.value) ELSE '&' || TRIM(ft.value) END "
+				"FROM folio_titleblock ft WHERE ft.diagram_uuid = d.uuid AND ft.name = 'document_kind'), '') "
+			"|| '/' || d.pos AS folio_designation "
 			"FROM diagram d LEFT JOIN diagram_info di ON di.diagram_uuid = d.uuid"),
 		QStringLiteral(
 			"CREATE VIEW qet_devices AS SELECT "
@@ -5693,7 +5814,8 @@ QStringList projectDataBase::publicViewStatements()
 				"MAX(CASE WHEN name = 'cores' THEN CAST(value AS INTEGER) END) AS cores, "
 				"MAX(CASE WHEN name = 'length' THEN value END) AS length, "
 				"MAX(CASE WHEN name = 'manufacturer' THEN value END) AS manufacturer, "
-				"MAX(CASE WHEN name = 'manufacturer_reference' THEN value END) AS article "
+				"MAX(CASE WHEN name = 'manufacturer_reference' THEN value END) AS article, "
+				"MAX(CASE WHEN name = 'comment' THEN value END) AS comment "
 				"FROM cable_value WHERE section = 'cable' GROUP BY cable_uuid), "
 			"core AS (SELECT cable_uuid, COUNT(DISTINCT ord) AS drawn_cores, "
 				"COUNT(DISTINCT CASE WHEN name = 'conductor' AND value <> '' THEN ord END) AS wired_cores "
@@ -5720,7 +5842,7 @@ QStringList projectDataBase::publicViewStatements()
 			+ QStringLiteral(" AS structure_id, eff_plant AS plant, eff_location AS location, "
 			"designation, type, COALESCE(cores, 0) AS cores, COALESCE(k.drawn_cores, 0) AS drawn_cores, "
 			"COALESCE(k.wired_cores, 0) AS wired_cores, length, folios, folio_number, folio, "
-			"p.cable_uuid, manufacturer, article FROM placed p LEFT JOIN core k ON k.cable_uuid = p.cable_uuid "
+			"p.cable_uuid, manufacturer, article, comment FROM placed p LEFT JOIN core k ON k.cable_uuid = p.cable_uuid "
 			"ORDER BY structure_id, p.cable_uuid"),
 			//After qet_devices, which it reads: one row per entry of a PLC's
 			//I/O table, with the slave linked to it where one is drawn
@@ -5789,7 +5911,18 @@ QStringList projectDataBase::publicViewStatements()
 			"COALESCE((SELECT LTRIM(TRIM(ft.value), '+') FROM folio_titleblock ft WHERE ft.diagram_uuid = f.folio_uuid "
 				"AND ft.name = 'higher_location'), '') FROM qet_folios f) "
 			"GROUP BY plant, location, COALESCE(higher_plant, ''), COALESCE(higher_location, '') "
-			"ORDER BY plant, location, higher_plant, higher_location")
+			"ORDER BY plant, location, higher_plant, higher_location"),
+			//The project's revision history, one row each in its order
+			//(RevisionList, saved as <revisions> in the project settings)
+		QStringLiteral(
+			"CREATE VIEW qet_revisions AS SELECT ord + 1 AS position, "
+			"COALESCE(MAX(CASE WHEN name = 'revision' THEN value END), '') AS revision, "
+			"COALESCE(MAX(CASE WHEN name = 'date' THEN value END), '') AS date, "
+			"COALESCE(MAX(CASE WHEN name = 'description' THEN value END), '') AS description, "
+			"COALESCE(MAX(CASE WHEN name = 'author' THEN value END), '') AS author, "
+			"COALESCE(MAX(CASE WHEN name = 'approver' THEN value END), '') AS approver "
+			"FROM project_setting WHERE section = 'revisions/revision' "
+			"GROUP BY ord ORDER BY ord")
 	};
 	return views;
 }
@@ -6530,6 +6663,8 @@ void projectDataBase::storeFolioTitleBlock(const QUuid &folio, const TitleBlockP
 		row(QStringLiteral("higher_plant"), properties.higher_plant, true);
 	if (!properties.higher_location.isEmpty())
 		row(QStringLiteral("higher_location"), properties.higher_location, true);
+	if (!properties.document_kind.isEmpty())
+		row(QStringLiteral("document_kind"), properties.document_kind, true);
 	row(QStringLiteral("indexrev"), properties.indexrev, true);
 	row(QStringLiteral("version"), properties.version, true);
 	row(QStringLiteral("folio"), properties.folio, true);
@@ -6883,7 +7018,8 @@ QList<projectDataBase::ProjectSetting> projectDataBase::elementValueRowsOf(const
 	if (element.attribute(QStringLiteral("shownAsDot")) == QLatin1String("true"))
 		rows.append({section, 0, QStringLiteral("shownAsDot"), QStringLiteral("true")});
 	for (const QString &tag : {QStringLiteral("properties"), QStringLiteral("plcMasterData"),
-							   QStringLiteral("xrefDisplay"), QStringLiteral("potentialSources")}) {
+							   QStringLiteral("xrefDisplay"), QStringLiteral("potentialSources"),
+							   QStringLiteral("terminalLabels")}) {
 		const QDomElement child = element.firstChildElement(tag);
 		if (!child.isNull())
 			xmlRows(child, tag, 0, rows);
@@ -8054,6 +8190,7 @@ void projectDataBase::endPrefill(bool keep_unplaced)
 		if (built.folio_subgroup != p.folio_subgroup) differing << QStringLiteral("folio_subgroup");
 		if (built.higher_plant != p.higher_plant) differing << QStringLiteral("higher_plant");
 		if (built.higher_location != p.higher_location) differing << QStringLiteral("higher_location");
+		if (built.document_kind != p.document_kind) differing << QStringLiteral("document_kind");
 		if (built.indexrev != p.indexrev) differing << QStringLiteral("indexrev");
 		if (built.version != p.version) differing << QStringLiteral("version");
 		if (built.folio != p.folio) differing << QStringLiteral("folio");
@@ -9028,6 +9165,34 @@ void projectDataBase::insertFolioConductorRows(Diagram *diagram)
 }
 
 /**
+	@brief projectDataBase::terminalNameChanged
+	Rewrite the name of the terminal @p terminal of @p element to
+	@p name, the name its symbol's drawing reads now
+	(@see Element::setTerminalLabel()).
+	Nothing while updates are blocked, as every other writer, and nothing
+	heard when no row holds the terminal anyway: a row written later is
+	written from the live terminal, which already reads the new name.
+	@param element uuid of the placed symbol the terminal belongs to
+	@param terminal Terminal::stableUuid() of the terminal
+	@param name the name the terminal reads now
+*/
+void projectDataBase::terminalNameChanged(const QUuid &element, const QUuid &terminal,
+										  const QString &name)
+{
+	if (m_update_blocked || terminal.isNull() || element.isNull())
+		return;
+	m_update_terminal_name_query.bindValue(QStringLiteral(":uuid"), terminal.toString());
+	m_update_terminal_name_query.bindValue(QStringLiteral(":element_uuid"), element.toString());
+	m_update_terminal_name_query.bindValue(QStringLiteral(":name"), name);
+	if (!m_update_terminal_name_query.exec()) {
+		qDebug() << "projectDataBase::terminalNameChanged update error : " << m_update_terminal_name_query.lastError();
+		return;
+	}
+	if (m_update_terminal_name_query.numRowsAffected() > 0)
+		emit dataBaseUpdated();
+}
+
+/**
 	@brief projectDataBase::insertTerminal
 	Insert (or, if already present -- e.g. a junction shared by several
 	conductors -- silently keep) @terminal in the terminal table.
@@ -9205,6 +9370,14 @@ void projectDataBase::prepareQuery()
 		//INSERT TERMINAL
 	m_insert_terminal_query = QSqlQuery(m_data_base);
 	m_insert_terminal_query.prepare("INSERT OR IGNORE INTO terminal (uuid, element_uuid, name, terminal_index) VALUES (:uuid, :element_uuid, :name, :terminal_index)");
+
+		//A terminal row is written when its wire is, and never after, so
+		//the name a placed symbol gives a terminal afterwards reaches the
+		//row where it already is. Scoped to the element: every copy of a
+		//symbol shares its terminals' uuids
+	m_update_terminal_name_query = QSqlQuery(m_data_base);
+	m_update_terminal_name_query.prepare("UPDATE terminal SET name = :name "
+										 "WHERE uuid = :uuid AND element_uuid = :element_uuid");
 
 		//INSERT CONDUCTOR
 	m_insert_conductor_query = QSqlQuery(m_data_base);
