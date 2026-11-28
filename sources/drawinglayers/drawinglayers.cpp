@@ -35,9 +35,42 @@ namespace DrawingLayers
 {
 	namespace
 	{
-		const int LayerKey			= 0x4c4159; // "LAY"
-		const int LayerHiddenKey	= 0x4c4148; // "LAH"
-		const int LayerOrigColorKey = 0x4c4143; // "LAC"
+		const int LayerKey				 = 0x4c4159; // "LAY"
+		const int LayerHiddenKey		 = 0x4c4148; // "LAH"
+		const int LayerOrigColorKey		 = 0x4c4143; // "LAC"
+		const int LayerOrigMovableKey	 = 0x4c414d; // "LAM"
+		const int LayerOrigSelectableKey = 0x4c4153; // "LAS"
+
+		void applyLocked(QGraphicsItem* item, bool locked)
+		{
+			if (! item) return;
+			if (locked)
+			{
+				if (! item->data(LayerOrigMovableKey).isValid())
+				{
+					item->setData(
+						LayerOrigMovableKey,
+						bool(item->flags() & QGraphicsItem::ItemIsMovable));
+					item->setData(
+						LayerOrigSelectableKey,
+						bool(item->flags() & QGraphicsItem::ItemIsSelectable));
+				}
+				item->setFlag(QGraphicsItem::ItemIsMovable, false);
+				item->setFlag(QGraphicsItem::ItemIsSelectable, false);
+				if (item->isSelected()) item->setSelected(false);
+			}
+			else if (item->data(LayerOrigMovableKey).isValid())
+			{
+				const bool orig_movable =
+					item->data(LayerOrigMovableKey).toBool();
+				const bool orig_selectable =
+					item->data(LayerOrigSelectableKey).toBool();
+				item->setData(LayerOrigMovableKey, QVariant());
+				item->setData(LayerOrigSelectableKey, QVariant());
+				item->setFlag(QGraphicsItem::ItemIsMovable, orig_movable);
+				item->setFlag(QGraphicsItem::ItemIsSelectable, orig_selectable);
+			}
+		}
 
 		void applyColor(QGraphicsItem* item, const QColor& layer_color)
 		{
@@ -773,6 +806,15 @@ namespace DrawingLayers
 	bool isLocked(const QGraphicsItem* item)
 	{ return ! lockedLayerOf(item).isEmpty(); }
 
+	QColor ownColorOf(const QGraphicsItem* item, const QColor& current_color)
+	{
+		if (item && item->data(LayerOrigColorKey).isValid())
+		{
+			return item->data(LayerOrigColorKey).value<QColor>();
+		}
+		return current_color;
+	}
+
 	/**
 		@brief apply
 		Shows or hides @p item as its layer says; through ShownKinds, so
@@ -783,10 +825,7 @@ namespace DrawingLayers
 		if (! canBeOnLayer(item)) return;
 		const QString layer = layerOf(item);
 		ShownKinds::setVisible(item, set.isVisible(layer));
-		const bool locked = set.isLocked(layer);
-		item->setFlag(QGraphicsItem::ItemIsMovable, ! locked);
-		item->setFlag(QGraphicsItem::ItemIsSelectable, ! locked);
-		if (locked && item->isSelected()) { item->setSelected(false); }
+		applyLocked(item, set.isLocked(layer));
 
 		const QColor layer_color = set.color(layer);
 		applyColor(item, layer_color);
@@ -855,18 +894,13 @@ namespace DrawingLayers
 			if (kind == ShownKinds::WireNumbers)
 			{
 				applyFixedKindItem(item, show_wires, ShownKinds::WireNumbers);
-				item->setFlag(QGraphicsItem::ItemIsMovable, ! lock_wires);
-				item->setFlag(QGraphicsItem::ItemIsSelectable, ! lock_wires);
-				if (lock_wires && item->isSelected()) item->setSelected(false);
+				applyLocked(item, lock_wires);
 				applyColor(item, set.color(FixedKind::WireNumbers));
 			}
 			else if (kind == ShownKinds::SymbolTexts)
 			{
 				applyFixedKindItem(item, show_symbols, ShownKinds::SymbolTexts);
-				item->setFlag(QGraphicsItem::ItemIsMovable, ! lock_symbols);
-				item->setFlag(QGraphicsItem::ItemIsSelectable, ! lock_symbols);
-				if (lock_symbols && item->isSelected())
-					item->setSelected(false);
+				applyLocked(item, lock_symbols);
 				applyColor(item, set.color(FixedKind::SymbolTexts));
 			}
 			else if (kind == ShownKinds::CrossReferences)
@@ -875,9 +909,7 @@ namespace DrawingLayers
 					item,
 					show_xrefs,
 					ShownKinds::CrossReferences);
-				item->setFlag(QGraphicsItem::ItemIsMovable, ! lock_xrefs);
-				item->setFlag(QGraphicsItem::ItemIsSelectable, ! lock_xrefs);
-				if (lock_xrefs && item->isSelected()) item->setSelected(false);
+				applyLocked(item, lock_xrefs);
 				applyColor(item, set.color(FixedKind::CrossReferences));
 			}
 		}

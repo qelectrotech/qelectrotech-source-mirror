@@ -326,6 +326,7 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 	const DrawingLayers::Set dlayers = diagram && diagram->project()
 			? diagram->project()->drawingLayers()
 			: DrawingLayers::Set();
+	const bool has_drawing_layers = !dlayers.isEmpty();
 
 	auto findLayerByName = [&](const QString& name) -> const DrawingLayers::Layer* {
 		for (const auto& l : dlayers.layers) {
@@ -342,6 +343,9 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 	};
 
 	auto dxfLayerForKind = [&](DrawingLayers::FixedKind kind, const QString& fallback) -> QString {
+		if (!has_drawing_layers) {
+			return fallback;
+		}
 		if (const auto* l = findLayerByKind(kind)) {
 			return DrawingLayers::dxfLayerName(*l);
 		}
@@ -350,7 +354,7 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 
 	auto dxfLayerForItem = [&](const QGraphicsItem* item, const QString& default_layer_name, const QString& fallback) -> QString {
 		QString l_name = DrawingLayers::layerOf(item);
-		if (l_name.isEmpty()) {
+		if (l_name.isEmpty() && has_drawing_layers) {
 			l_name = default_layer_name;
 		}
 		if (!l_name.isEmpty()) {
@@ -364,7 +368,7 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 
 	auto layerColorForItem = [&](const QGraphicsItem* item, const QString& default_layer_name) -> QColor {
 		QString l_name = DrawingLayers::layerOf(item);
-		if (l_name.isEmpty()) {
+		if (l_name.isEmpty() && has_drawing_layers) {
 			l_name = default_layer_name;
 		}
 		if (!l_name.isEmpty()) {
@@ -376,6 +380,9 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 	};
 
 	auto layerColorForKind = [&](DrawingLayers::FixedKind kind) -> QColor {
+		if (!has_drawing_layers) {
+			return QColor();
+		}
 		if (const auto* l = findLayerByKind(kind)) {
 			if (l->color.isValid()) return l->color;
 		}
@@ -634,13 +641,14 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 		}
 	}
 
-		// Prepare all DXF layer definitions (project drawing layers + fallback standard layers)
+		// Prepare all DXF layer definitions.
+		// Projects without drawing layers keep the classic QET_* layers unchanged.
 	QList<Createdxf::LayerDef> dxf_layer_defs;
 	QSet<QString> seen_dxf_layers;
-	for (const auto &l : dlayers.layers) {
+	auto addLayerDef = [&](const DrawingLayers::Layer &l) {
 		Createdxf::LayerDef def;
 		def.name = DrawingLayers::dxfLayerName(l);
-		if (seen_dxf_layers.contains(def.name)) continue;
+		if (seen_dxf_layers.contains(def.name)) return;
 		seen_dxf_layers.insert(def.name);
 		int col = l.color.isValid() ? Createdxf::dxfColor(l.color) : 7;
 		if (col == 0) col = 7;
@@ -648,6 +656,29 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 		def.color = col;
 		def.flags = l.locked ? 4 : 0;
 		dxf_layer_defs.append(def);
+	};
+	bool any_symbol_has_layer = false;
+	if (has_drawing_layers) {
+		for (const auto &l : dlayers.layers) {
+			addLayerDef(l);
+		}
+	} else {
+		for (const QGraphicsItem *qgi : std::as_const(stacked_items)) {
+			const QString item_layer = DrawingLayers::layerOf(qgi);
+			if (item_layer.isEmpty()) continue;
+			if (const auto *l = findLayerByName(item_layer)) {
+				addLayerDef(*l);
+			} else if (!seen_dxf_layers.contains(item_layer)) {
+				seen_dxf_layers.insert(item_layer);
+				dxf_layer_defs.append({item_layer, 7, 0});
+			}
+		}
+	}
+	for (const Element *elmt : std::as_const(list_elements)) {
+		if (!DrawingLayers::layerOf(elmt).isEmpty()) {
+			any_symbol_has_layer = true;
+			break;
+		}
 	}
 	for (const QString &fixed_layer : Layer::all()) {
 		if (seen_dxf_layers.contains(fixed_layer)) continue;
@@ -657,8 +688,12 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 
 		//A block is drawn as if its symbol sat unturned at the folio's
 		//origin, which is DXF (0, sheetHeight); that is its base point.
-		//Entities inside a BLOCK are written on layer "0" so that each
-		//INSERT inherits its own DrawingLayer in every DXF viewer.
+		//When drawing layers are in use, entities inside a BLOCK are written
+		//on layer "0" so each INSERT inherits its own DrawingLayer.
+	const QString block_symbol_layer = (has_drawing_layers || any_symbol_has_layer)
+			? QStringLiteral("0") : Layer::Symbols;
+	const QString block_text_layer = (has_drawing_layers || any_symbol_has_layer)
+			? QStringLiteral("0") : Layer::SymbolTexts;
 	Createdxf::dxfBegin(file_path, dxf_layer_defs, [&]() {
 		for (Element *model : std::as_const(block_models)) {
 			const QString block = block_names.value(model -> location().toString());
@@ -666,7 +701,7 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 			Createdxf::dxfBlockBegin(file_path, block, 0, Createdxf::sheetHeight,
 									 !definitions.isEmpty());
 			drawSymbol(file_path, model, 0, 0, 0, properties.draw_terminals,
-					   false, QStringLiteral("0"), QStringLiteral("0"));
+					   false, block_symbol_layer, block_text_layer);
 			for (const Createdxf::Attribute &definition : definitions)
 				Createdxf::drawAttdef(file_path, definition);
 			Createdxf::dxfBlockEnd(file_path);

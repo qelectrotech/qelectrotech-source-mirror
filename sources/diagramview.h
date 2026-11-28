@@ -67,6 +67,7 @@ class DiagramView : public PaletteGraphicsView
 		QAction          *m_create_template = nullptr;
 		QAction          *m_generate_cabinet_thumbnail = nullptr;
 		QMenu            *m_folio_report_menu = nullptr;
+		mutable QPointer<QMenu> m_assign_layer_menu;
 		QPoint            m_paste_here_pos;
 		QPoint            m_press_pos;
 		DiagramContextToolbar *m_context_toolbar = nullptr;

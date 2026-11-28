@@ -70,7 +70,7 @@ private slots:
 		QFile file(dir.filePath(QStringLiteral("01_diagram.dxf")));
 		QVERIFY(file.open(QIODevice::ReadOnly | QIODevice::Text));
 		const QStringList values = QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'));
-		const QString shapes = QStringLiteral("50 - Graphics");
+		const QString shapes = QStringLiteral("QET_SHAPES");
 		QVERIFY(!(entities(values, QStringLiteral("LINE"), shapes)
 				  + entities(values, QStringLiteral("POLYLINE"), shapes)
 				  + entities(values, QStringLiteral("LWPOLYLINE"), shapes)).isEmpty());
@@ -108,16 +108,11 @@ private slots:
 		QCOMPARE(arcs.first().value(51).toDouble(), 150.0);
 		QCOMPARE(arcs.first().value(40).toDouble(), circles.first().value(40).toDouble());
 
-			//Title block texts are turned a quarter, as drawn on screen
-			//(border column/row labels share fixed layer 10 at 0 degrees)
-		const auto texts = entities(values, QStringLiteral("TEXT"), QStringLiteral("10 - Frame and title block"));
+			//Every title block text turned a quarter, as drawn on screen
+		const auto texts = entities(values, QStringLiteral("TEXT"), QStringLiteral("QET_TITLEBLOCK"));
 		QVERIFY(!texts.isEmpty());
-		int rotated_texts = 0;
-		for (const auto &text : texts) {
-			if (qFuzzyCompare(text.value(50).toDouble(), 90.0))
-				++rotated_texts;
-		}
-		QVERIFY(rotated_texts > 0);
+		for (const auto &text : texts)
+			QCOMPARE(text.value(50).toDouble(), 90.0);
 	}
 };
 

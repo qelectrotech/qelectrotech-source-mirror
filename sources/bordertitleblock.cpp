@@ -978,10 +978,12 @@ void BorderTitleBlock::drawDxf(
 		QString tb_layer = DxfExport::Layer::TitleBlock;
 		if (m_owner_folio && m_owner_folio->project()) {
 			const auto dlayers = m_owner_folio->project()->drawingLayers();
-			for (const auto &l : dlayers.layers) {
-				if (l.fixed_kind == DrawingLayers::FixedKind::FrameAndTitleBlock) {
-					tb_layer = DrawingLayers::dxfLayerName(l);
-					break;
+			if (!dlayers.isEmpty()) {
+				for (const auto &l : dlayers.layers) {
+					if (l.fixed_kind == DrawingLayers::FixedKind::FrameAndTitleBlock) {
+						tb_layer = DrawingLayers::dxfLayerName(l);
+						break;
+					}
 				}
 			}
 		}

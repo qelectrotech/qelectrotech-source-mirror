@@ -3828,10 +3828,15 @@ QList<QAction*> DiagramView::contextMenuActions() const
 					selected_items.cend(),
 					DrawingLayers::canBeOnLayer))
 			{
-				const auto& dlayers	   = m_diagram->project()->drawingLayers();
-				auto*		layer_menu = new QMenu(
-					  tr("Assign to layer"),
-					  const_cast<DiagramView*>(this));
+				const auto& dlayers = m_diagram->project()->drawingLayers();
+				if (! m_assign_layer_menu)
+				{
+					m_assign_layer_menu = new QMenu(
+						tr("Assign to layer"),
+						const_cast<DiagramView*>(this));
+				}
+				m_assign_layer_menu->clear();
+				QMenu* layer_menu = m_assign_layer_menu;
 
 				// Determine current layer(s) of the selected layer-capable items
 				QSet<QString> current_layers;

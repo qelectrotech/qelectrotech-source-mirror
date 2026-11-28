@@ -1208,6 +1208,162 @@ class tst_drawinglayers : public QObject
 			}
 		}
 	}
+
+	void layerColorNotSavedToItemXml()
+	{
+		QETProject project;
+		Diagram*   folio = project.addNewDiagram();
+
+		auto* rect = new QetShapeItem(
+			QPointF(0, 0),
+			QPointF(50, 50),
+			QetShapeItem::Rectangle);
+		QPen black_pen(Qt::black);
+		rect->setPen(black_pen);
+		DrawingLayers::setLayerOf(rect, QStringLiteral("RedLayer"));
+		folio->addItem(rect);
+
+		DrawingLayers::Set set = project.drawingLayers();
+		set.layers.append({QStringLiteral("RedLayer"),
+						   QStringLiteral("Red"),
+						   true,
+						   true,
+						   false,
+						   DrawingLayers::FixedKind::None,
+						   QColor(Qt::red)});
+		project.setDrawingLayers(set);
+
+		// Screen display uses layer color
+		QCOMPARE(rect->pen().color(), QColor(Qt::red));
+
+		// Saved XML must keep the item's own color (#000000), not the layer color
+		QDomDocument doc;
+		const QDomElement xml = rect->toXml(doc);
+		const QDomElement pen_el = xml.firstChildElement(QStringLiteral("pen"));
+		QVERIFY(! pen_el.isNull());
+		QCOMPARE(pen_el.attribute(QStringLiteral("color")), QStringLiteral("#000000"));
+
+		// Clearing layer color restores original black
+		set.setColor(QStringLiteral("RedLayer"), QColor());
+		project.setDrawingLayers(set);
+		QCOMPARE(rect->pen().color(), QColor(Qt::black));
+	}
+
+	void noLayerPersistsOnSymbolWithDefaultLayer()
+	{
+		QDomDocument elmt_doc;
+		QVERIFY(elmt_doc.setContent(QStringLiteral(
+			"<definition type=\"element\" width=\"20\" height=\"20\" "
+			"hotspot_x=\"10\" hotspot_y=\"10\" link_type=\"simple\" "
+			"default_layer=\"EDV\">"
+			"<names><name lang=\"en\">Network Socket</name></names>"
+			"<description><rect x=\"-5\" y=\"-5\" width=\"10\" height=\"10\"/></description>"
+			"</definition>")));
+
+		QETProject project;
+		Diagram*   folio = project.addNewDiagram();
+		QVERIFY(project.embeddedElementCollection()->addElementDefinition(
+			QStringLiteral("import"),
+			QStringLiteral("net_sock_nolayer.elmt"),
+			elmt_doc.documentElement()));
+
+		const ElementsLocation loc(
+			QStringLiteral("embed://import/net_sock_nolayer.elmt"),
+			&project);
+		int		 state = 0;
+		auto*	 elmt  = new Element(loc, nullptr, &state);
+		QCOMPARE(state, 0);
+		QCOMPARE(DrawingLayers::layerOf(elmt), QStringLiteral("EDV"));
+
+		DrawingLayers::Set set = project.drawingLayers();
+		set.missing_layer_policy = DrawingLayers::MissingLayerPolicy::AutoCreate;
+		project.setDrawingLayers(set);
+		folio->addItem(elmt);
+
+		// Explicitly clear layer to "No layer"
+		elmt->setLayer(QString());
+		QCOMPARE(DrawingLayers::layerOf(elmt), QString());
+
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const QString path = dir.filePath(QStringLiteral("nolayer_symbol.qet"));
+		project.setFilePath(path);
+		QVERIFY(project.write().isOk());
+
+		QETProject reloaded(path);
+		reloaded.loadFolios();
+		QCOMPARE(reloaded.diagrams().size(), 1);
+		const QList<Element*> reloaded_elements = reloaded.diagrams().first()->elements();
+		QCOMPARE(reloaded_elements.size(), 1);
+		QCOMPARE(DrawingLayers::layerOf(reloaded_elements.first()), QString());
+	}
+
+	void crossReferencesStayNonMovableAfterApplyTo()
+	{
+		QETProject project;
+		Diagram*   folio = project.addNewDiagram();
+
+		auto* xref_stub = new QGraphicsTextItem(QStringLiteral("/1.A1"));
+		xref_stub->setFlag(QGraphicsItem::ItemIsMovable, false);
+		xref_stub->setFlag(QGraphicsItem::ItemIsSelectable, false);
+		ShownKinds::tag(xref_stub, ShownKinds::CrossReferences);
+		folio->addItem(xref_stub);
+
+		DrawingLayers::Set set = project.drawingLayers();
+		DrawingLayers::applyTo(folio, set);
+		QVERIFY(! (xref_stub->flags() & QGraphicsItem::ItemIsMovable));
+		QVERIFY(! (xref_stub->flags() & QGraphicsItem::ItemIsSelectable));
+
+		// Lock and unlock CrossReferences layer: flags must stay false
+		for (auto& l : set.layers)
+		{
+			if (l.fixed_kind == DrawingLayers::FixedKind::CrossReferences)
+				l.locked = true;
+		}
+		DrawingLayers::applyTo(folio, set);
+		QVERIFY(! (xref_stub->flags() & QGraphicsItem::ItemIsMovable));
+		QVERIFY(! (xref_stub->flags() & QGraphicsItem::ItemIsSelectable));
+
+		for (auto& l : set.layers)
+		{
+			if (l.fixed_kind == DrawingLayers::FixedKind::CrossReferences)
+				l.locked = false;
+		}
+		DrawingLayers::applyTo(folio, set);
+		QVERIFY(! (xref_stub->flags() & QGraphicsItem::ItemIsMovable));
+		QVERIFY(! (xref_stub->flags() & QGraphicsItem::ItemIsSelectable));
+	}
+
+	void dxfExportWithoutLayersKeepsClassicLayerNames()
+	{
+		QETProject project;
+		Diagram*   folio = project.addNewDiagram();
+		QVERIFY(project.drawingLayers().isEmpty());
+
+		auto* line = new QetShapeItem(
+			QPointF(10, 10),
+			QPointF(90, 90),
+			QetShapeItem::Line);
+		DrawingLayers::setLayerOf(line, QString());
+		folio->addItem(line);
+
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const QString dxf_path = dir.filePath(QStringLiteral("classic.dxf"));
+		ExportProperties props;
+		props.draw_border = true;
+		const QSize sz = DxfExport::folioSize(folio, props);
+		DxfExport::write(folio, sz.width(), sz.height(), dxf_path, props);
+
+		QFile f(dxf_path);
+		QVERIFY(f.open(QIODevice::ReadOnly));
+		const QString content = QString::fromUtf8(f.readAll());
+		QVERIFY(content.contains(QStringLiteral("QET_BORDER")));
+		QVERIFY(content.contains(QStringLiteral("QET_TITLEBLOCK")));
+		QVERIFY(content.contains(QStringLiteral("QET_SHAPES")));
+		QVERIFY(! content.contains(QStringLiteral("10 - Frame and title block")));
+		QVERIFY(! content.contains(QStringLiteral("50 - Graphics")));
+	}
 };
 
 QET_APP_TEST_MAIN(tst_drawinglayers)

@@ -1846,7 +1846,12 @@ QDomElement Element::toXml(
 		//a T-junction drawn as a dot; left out otherwise
 	if (m_shown_as_dot)
 		element.setAttribute(QStringLiteral("shownAsDot"), QStringLiteral("true"));
-	DrawingLayers::writeAttribute(this, element);
+	const QString layer = DrawingLayers::layerOf(this);
+	if (!layer.isEmpty()) {
+		element.setAttribute(QStringLiteral("layer"), layer);
+	} else if (!m_data.m_default_layer.isEmpty()) {
+		element.setAttribute(QStringLiteral("layer"), QString());
+	}
 
 		// sequential num
 	QDomElement seq = m_autoNum_seq.toXml(document);

@@ -3500,7 +3500,9 @@ QDomElement QetShapeItem::toXml(QDomDocument& document) const
 	QMetaEnum me =
 		metaObject()->enumerator(metaObject()->indexOfEnumerator("ShapeType"));
 	result.setAttribute("type", me.valueToKey(m_shapeType));
-	result.appendChild(QETXML::penToXml(document, m_pen));
+	QPen saved_pen = m_pen;
+	saved_pen.setColor(DrawingLayers::ownColorOf(this, m_pen.color()));
+	result.appendChild(QETXML::penToXml(document, saved_pen));
 	result.appendChild(QETXML::brushToXml(document, m_brush));
 	result.setAttribute("is_movable", bool(is_movable_));
 	result.setAttribute("closed", bool(m_closed));

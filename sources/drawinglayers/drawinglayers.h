@@ -30,9 +30,9 @@ class QGraphicsItem;
 
 /**
 	@brief The DrawingLayers namespace
-	Named layers for a folio's free drawing: lines and shapes, free texts,
-	pictures. A layer switched off hides what is on it on the screen, in
-	print and in exports. Symbols and wires are never on a user layer, so hiding
+	Named layers for a folio's drawing items: lines and shapes, free texts,
+	pictures, and symbols. A layer switched off hides what is on it on the
+	screen, in print and in exports. Wires are never on a user layer, so hiding
 	one cannot change wiring, numbering or lists.
 
 	Built-in fixed layers control fixed kinds (frame and title block, wire
@@ -181,6 +181,7 @@ namespace DrawingLayers
 	bool	isHidden(const QGraphicsItem* item);
 	QString lockedLayerOf(const QGraphicsItem* item);
 	bool	isLocked(const QGraphicsItem* item);
+	QColor	ownColorOf(const QGraphicsItem* item, const QColor& current_color);
 	void apply(QGraphicsItem* item, const Set& set);
 	void applyTo(Diagram* folio, const Set& set);
 
