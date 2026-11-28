@@ -208,6 +208,9 @@ QTreeWidgetItem *GenericPanel::updateProjectItem(QTreeWidgetItem *project_qtwi,
 			project,&QETProject::projectInformationsChanged,
 			this,&GenericPanel::projectInformationsChanged);
 		connect(
+			project,&QETProject::projectModified,
+			this,&GenericPanel::projectModified);
+		connect(
 			project,&QETProject::readOnlyChanged,
 			this,&GenericPanel::projectInformationsChanged);
 	}
@@ -931,6 +934,19 @@ QTreeWidgetItem *GenericPanel::fillItem(QTreeWidgetItem *qtwi,
 void GenericPanel::projectInformationsChanged(QETProject *project) {
 	addProject(project, nullptr, AddAllChild);
 	emit(panelContentChanged());
+}
+
+/**
+	@brief GenericPanel::projectModified
+	@param project
+	The project's row says "[modified]" as its undo stack sits away from
+	the saved state (pathNameTitle()). The row is set again alone: what
+	the rest of the tree shows did not change.
+*/
+void GenericPanel::projectModified(QETProject *project, bool) {
+	if (QTreeWidgetItem *project_qtwi = itemForProject(project)) {
+		project_qtwi -> setText(0, project -> pathNameTitle());
+	}
 }
 
 /**

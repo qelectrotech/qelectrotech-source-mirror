@@ -13,6 +13,7 @@
 #include "ElementsCollection/xmlelementcollection.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
+#include "genericpanel.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/conductortextitem.h"
 #include "qetgraphicsitem/element.h"
@@ -113,6 +114,28 @@ private slots:
 		properties.text = QStringLiteral("new text");
 		conductor->setProperties(properties);
 		QVERIFY(text_rewritten.count() > 0);
+	}
+
+		//The project panel's row keeps saying "[modified]" as the undo
+		//stack moves away from its saved state, and stops saying it when
+		//an undo brings the stack back
+	void panelRowFollowsModified()
+	{
+		GenericPanel panel;
+		QETProject project;
+		QVERIFY(panel.addProject(&project));
+		QTreeWidgetItem *row = panel.itemForProject(&project);
+		QVERIFY(row);
+
+		project.undoStack()->setClean();
+		const QString saved_text = row->text(0);
+		QVERIFY(!saved_text.contains(QStringLiteral("[modified]")));
+
+		project.undoStack()->push(new QUndoCommand);
+		QVERIFY(row->text(0).contains(QStringLiteral("[modified]")));
+
+		project.undoStack()->undo();
+		QCOMPARE(row->text(0), saved_text);
 	}
 };
 
