@@ -528,6 +528,17 @@ qreal DimensionItem::pxPerMm() const
 }
 
 /**
+	@brief DimensionItem::isToScale
+	@return true when the item is in a project drawn to scale, where
+	pxPerMm() is 10 / M and not the 2 px/mm of a project in pixels
+*/
+bool DimensionItem::isToScale() const
+{
+	const QETProject *project_ = diagram() ? diagram()->project() : nullptr;
+	return project_ && project_->paperPxPerMm() > 0;
+}
+
+/**
 	@brief DimensionItem::projectScaleAboutToChange
 	The project's drawing scale or module M is going to change, and so is
 	what a pixel measures, so the bounds. Called while the project still

@@ -23,7 +23,6 @@
 #include <QPainter>
 #include <QPicture>
 
-
 /**
 	@brief QetPrint
 	Draws a folio on a printer at the printer's own resolution while its

@@ -20,6 +20,7 @@
 #include "../qetproject.h"
 #include "../qetunits.h"
 
+#include <QCoreApplication>
 #include <QDoubleSpinBox>
 #include <QFont>
 #include <QObject>
@@ -40,7 +41,7 @@ void TextSizeBox::configure(QDoubleSpinBox *sb, qreal px_per_mm, int min_pt,
 	if (px_per_mm > 0) {
 		sb->setDecimals(2);
 		sb->setSingleStep(0.1);
-		sb->setSuffix(QObject::tr(" mm"));
+		sb->setSuffix(QCoreApplication::translate("TextSizeBox", " mm"));
 		sb->setRange(
 			qFloor(QetUnits::pointsToTextMm(min_pt, font, px_per_mm) * 100.0)
 				/ 100.0,
