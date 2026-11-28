@@ -1081,6 +1081,26 @@ add_test(NAME tst_qetstrings COMMAND tst_qetstrings)
 target_include_directories(tst_qetstrings PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_qetstrings PRIVATE Qt::Test Qt::Widgets Qt::Xml pugixml::pugixml)
 
+# File > Import FluidSIM circuit: where the Python program is found, what it
+# is given and how its answer is read.
+add_executable(tst_fluidsimimport tst_fluidsimimport.cpp
+  ${QET_DIR}/sources/import/fluidsim/fluidsimimport.cpp
+  ${QET_DIR}/sources/import/fluidsim/fluidsimimport.h)
+add_test(NAME tst_fluidsimimport COMMAND tst_fluidsimimport)
+set_tests_properties(tst_fluidsimimport PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+target_include_directories(tst_fluidsimimport PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_fluidsimimport PRIVATE Qt::Test Qt::Widgets)
+# The import program itself, on circuits the test builds; with QET_BINARY it
+# also writes a project through the qelectrotech of this build.
+find_package(Python3 QUIET COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME tst_fluidsimimport_python
+    COMMAND ${Python3_EXECUTABLE} -m unittest -v test_fluidsim_import
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/fluidsim_import)
+  set_tests_properties(tst_fluidsimimport_python PROPERTIES TIMEOUT 600
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QET_BINARY=$<TARGET_FILE:qelectrotech>")
+endif()
+
 # CommandSearchPopup: accent-blind matching, ranking, and that Enter runs
 # only the owning window's highlighted, enabled command.
 add_executable(
@@ -1184,6 +1204,17 @@ add_test(NAME tst_customizedialog COMMAND tst_customizedialog)
 set_tests_properties(tst_customizedialog PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 target_include_directories(tst_customizedialog PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_customizedialog PRIVATE Qt::Test Qt::Widgets)
+
+# File > Import EPLAN project: the command line of the import program, its
+# output and the manifest of an EPLAN export archive (.epdz).
+add_executable(
+  tst_eplanprojectimport
+  tst_eplanprojectimport.cpp
+  ${QET_DIR}/sources/import/eplanproject/epdzmanifest.cpp
+  ${QET_DIR}/sources/import/eplanproject/eplanprojectimport.cpp)
+add_test(NAME tst_eplanprojectimport COMMAND tst_eplanprojectimport)
+target_include_directories(tst_eplanprojectimport PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_eplanprojectimport PRIVATE Qt::Test Qt::Sql)
 
 # scriptheader.h is header-only: the // ==QETScript== block that turns a
 # stored script into a button; and ShortcutManager::unregisterAction(), which
@@ -1605,6 +1636,29 @@ if(QET_HAS_SCRIPTING)
   target_link_libraries(tst_scriptconductoruuid PRIVATE Qt::Test)
   target_compile_definitions(tst_scriptconductoruuid PRIVATE
     "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
+
+  # qet.setConductorPathBetween(): a conductor through given corners, as an
+  # importer keeps the path its source drawing had.
+  add_executable(
+    tst_scriptconductorpath
+    tst_scriptconductorpath.cpp)
+  add_test(NAME tst_scriptconductorpath COMMAND tst_scriptconductorpath)
+  add_dependencies(tst_scriptconductorpath qelectrotech)
+  target_link_libraries(tst_scriptconductorpath PRIVATE Qt::Test)
+  target_compile_definitions(tst_scriptconductorpath PRIVATE
+    "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
+
+  # The EPLAN import program (tools/eplan_import/eplan_zw1): its tests build
+  # an export archive of their own and import it through this QElectroTech.
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME tst_epdzimportpython
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/eplan_import/eplan_zw1/tests/test_epdz_nach_qet.py)
+    set_tests_properties(tst_epdzimportpython PROPERTIES
+      TIMEOUT ${qet_probe_ctest_timeout}
+      ENVIRONMENT "QET_BINARY=$<TARGET_FILE:qelectrotech>;QET_ENABLE_SCRIPTING=1;QET_LOG_DISABLE=1")
+  endif()
 
   # The saved date, time and path of the title block change only when the
   # project changed, and go into the file that save writes (F124): an
@@ -2782,3 +2836,14 @@ qet_add_app_test(tst_labellistexport tst_labellistexport.cpp)
 target_compile_definitions(tst_labellistexport PRIVATE
   QET_EXAMPLES_DIR="${QET_DIR}/examples"
   QET_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
+# File > Import sPlan schematic: target, command line, progress and result
+# of the import program, and the menu command (tools/splan_import has the
+# tests of the translation itself).
+qet_add_app_test(tst_splanimportdialog tst_splanimportdialog.cpp)
+target_compile_definitions(tst_splanimportdialog PRIVATE
+  QET_SPLAN_SCRIPT="${QET_DIR}/tools/splan_import/splan_to_qet.py")
+# File > Import WSCAD project: the sPlan import dialog in its WSCAD kind
+# (project folder, target, arguments, progress, menu command).
+qet_add_app_test(tst_wscadimportdialog tst_wscadimportdialog.cpp)
+target_compile_definitions(tst_wscadimportdialog PRIVATE
+  QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")

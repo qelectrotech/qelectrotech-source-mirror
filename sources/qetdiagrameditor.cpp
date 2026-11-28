@@ -25,6 +25,7 @@
 #include "symboltextplacement.h"
 #include "ui/textclearancedialog.h"
 #include "autoconnect.h"
+#include "import/fluidsim/fluidsimimport.h"
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
 #include "scripting/scriptlibrary.h"
@@ -41,6 +42,7 @@
 #include <QWidgetAction>
 #include <QGridLayout>
 #include "ElementsCollection/elementscollectionwidget.h"
+#include "import/splan/splanimportdialog.h"
 #include "ElementsCollection/elementpickerpopup.h"
 #include "shortcutbarsettings.h"
 #include "diagramtoolbarsettings.h"
@@ -58,6 +60,7 @@
 #include "diagramcommands.h"
 #include "diagramcontent.h"
 #include "diagramevent/diagrameventaddimage.h"
+#include "import/eplanproject/eplanprojectimportdialog.h"
 #ifdef QET_HAS_QTPDF
 #include "diagramevent/diagrameventaddpdf.h"
 #endif
@@ -2396,7 +2399,78 @@ void QETDiagramEditor::setUpMenu()
 	connect(QETApp::projectsRecentFiles(), &RecentFiles::fileOpeningRequested, this, &QETDiagramEditor::openRecentFile);
 	menu_fichier -> addActions(m_file_actions_group.actions());
 	menu_fichier -> addSeparator();
+		//An sPlan 8 schematic (.spl8, Abacom) drawn anew as a project
+	QAction *import_splan = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import sPlan schematic (.spl8)…"));
+	import_splan->setObjectName(QStringLiteral("import_splan"));
+	import_splan->setStatusTip(tr("Reads an sPlan 8 schematic and draws it "
+				      "anew as a QElectroTech project"));
+	connect(import_splan, &QAction::triggered, this, [this]() {
+		SplanImportDialog dialog(this);
+		QTimer::singleShot(0, &dialog, [&dialog]() {
+			dialog.chooseSource();
+		});
+		if (dialog.exec() != QDialog::Accepted
+			|| dialog.resultPath().isEmpty())
+			return;
+			// the import writes its device boxes into the user collection
+		if (m_element_collection_widget)
+			m_element_collection_widget->reload();
+		openAndAddProject(dialog.resultPath());
+	});
+		//A WSCAD project (a folder with Database/WSCAD6.db and the
+		//.wsELD pages) as an editable project; the dialog of the sPlan
+		//import in its WSCAD kind
+	QAction *import_wscad = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import WSCAD project…"));
+	import_wscad->setObjectName(QStringLiteral("import_wscad"));
+	import_wscad->setStatusTip(tr("Reads a WSCAD project (schematic pages, "
+				      "symbols, wires, cross references) as an "
+				      "editable QElectroTech project"));
+	connect(import_wscad, &QAction::triggered, this, [this]() {
+		SplanImportDialog dialog(this, SplanImportDialog::Kind::Wscad);
+		QTimer::singleShot(0, &dialog, [&dialog]() {
+			dialog.chooseSource();
+		});
+		if (dialog.exec() != QDialog::Accepted
+			|| dialog.resultPath().isEmpty())
+			return;
+			// the import writes the WSCAD symbols into the user
+			// collection
+		if (m_element_collection_widget)
+			m_element_collection_widget->reload();
+		openAndAddProject(dialog.resultPath());
+	});
+	menu_fichier -> addSeparator();
 	//menu_fichier -> addAction(import_diagram);
+		//An EPLAN export archive (.epdz) as a new QElectroTech project
+	QAction *import_eplan_project = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import EPLAN project (.epdz)…"));
+	import_eplan_project->setObjectName(QStringLiteral("import_eplan_project"));
+	import_eplan_project->setStatusTip(tr("Reads an EPLAN export archive and opens it as a QElectroTech project"));
+	connect(import_eplan_project, &QAction::triggered, this, [this]() {
+		EplanProjectImportDialog dialog(this);
+			// the file dialog over the import dialog: cancelled, the import
+			// dialog still takes a dropped file
+		QTimer::singleShot(0, &dialog, [&dialog]() { dialog.chooseArchive(); });
+		if (dialog.exec() != QDialog::Accepted || dialog.resultPath().isEmpty()) return;
+			// the import may have kept parts in the user collection
+		if (m_element_collection_widget) m_element_collection_widget->reload();
+		openAndAddProject(dialog.resultPath());
+	});
+#ifdef QET_HAS_SCRIPTING
+		//FluidSIM 6 circuits (.circ) as a new project, drawn with own graphics;
+		//the import program writes it through scripting, so only with it
+	QAction *import_fluidsim = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import FluidSIM circuit (.circ)…"));
+	import_fluidsim->setObjectName(QStringLiteral("import_fluidsim"));
+	import_fluidsim->setStatusTip(tr("Reads FluidSIM circuits with their parts, wires, links, values and GRAFCET and opens them as a QElectroTech project"));
+	connect(import_fluidsim, &QAction::triggered, this, [this]() {
+		const QString result = FluidSimImport::run(this);
+		if (!result.isEmpty()) openAndAddProject(result);
+	});
+#endif
+	menu_fichier -> addSeparator();
 	menu_fichier -> addAction(m_export_to_images);
 	menu_fichier -> addAction(m_export_to_pdf);
 	menu_fichier -> addAction(m_export_delivery);
