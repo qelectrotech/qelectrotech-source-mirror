@@ -3832,71 +3832,95 @@ QList<QAction*> DiagramView::contextMenuActions() const
 				auto*		layer_menu = new QMenu(
 					  tr("Assign to layer"),
 					  const_cast<DiagramView*>(this));
+
+				// Determine current layer(s) of the selected layer-capable items
+				QSet<QString> current_layers;
+				const auto	  effective_selected =
+					MultiElementInfoWidget::withoutOwnTexts(selected_items);
+				for (QGraphicsItem* item : effective_selected)
+				{
+					if (DrawingLayers::canBeOnLayer(item))
+					{
+						current_layers.insert(DrawingLayers::layerOf(item));
+					}
+				}
+				const bool has_single_layer = (current_layers.size() == 1);
+				const QString single_layer =
+					has_single_layer ? *current_layers.constBegin() : QString();
+
+				auto assignSelection = [this](const QString& target_layer)
+				{
+					if (! m_diagram || ! m_diagram->project()) return;
+					QHash<QGraphicsObject*, QString> items;
+					const auto						 chosen =
+						MultiElementInfoWidget::withoutOwnTexts(
+							m_diagram->selectedItems());
+					for (QGraphicsItem* item : chosen)
+					{
+						if (DrawingLayers::canBeOnLayer(item)
+							&& item->toGraphicsObject())
+						{
+							items.insert(
+								item->toGraphicsObject(),
+								target_layer);
+						}
+					}
+					if (! items.isEmpty())
+					{
+						m_diagram->project()->undoStack()->push(
+							new DrawingLayersCommand(
+								m_diagram->project(),
+								m_diagram->project()->drawingLayers(),
+								items));
+					}
+				};
+
 				QAction* none_act = layer_menu->addAction(tr("<None>"));
+				none_act->setCheckable(true);
+				none_act->setChecked(has_single_layer && single_layer.isEmpty());
 				connect(
 					none_act,
 					&QAction::triggered,
 					this,
-					[this]()
-					{
-						if (! m_diagram || ! m_diagram->project()) return;
-						QHash<QGraphicsObject*, QString> items;
-						for (QGraphicsItem* item : m_diagram->selectedItems())
-						{
-							if (DrawingLayers::canBeOnLayer(item)
-								&& item->toGraphicsObject())
-							{
-								items.insert(
-									item->toGraphicsObject(),
-									QString());
-							}
-						}
-						if (! items.isEmpty())
-						{
-							m_diagram->project()->undoStack()->push(
-								new DrawingLayersCommand(
-									m_diagram->project(),
-									m_diagram->project()->drawingLayers(),
-									items));
-						}
-					});
+					[assignSelection]() { assignSelection(QString()); });
+
 				for (const QString& layer_name : dlayers.names())
 				{
-					if (DrawingLayers::isFixed(layer_name)) continue;
+					const DrawingLayers::FixedKind fk =
+						DrawingLayers::fixedKindOf(layer_name);
+					if (fk == DrawingLayers::FixedKind::FrameAndTitleBlock
+						|| fk == DrawingLayers::FixedKind::WireNumbers
+						|| fk == DrawingLayers::FixedKind::SymbolTexts
+						|| fk == DrawingLayers::FixedKind::CrossReferences)
+					{
+						continue;
+					}
 					const QString desc = dlayers.description(layer_name);
 					const QString label =
 						desc.isEmpty() ?
 							layer_name :
 							QStringLiteral("%1 - %2").arg(layer_name, desc);
 					QAction* act = layer_menu->addAction(label);
+					act->setCheckable(true);
+					act->setChecked(
+						has_single_layer
+						&& (single_layer == layer_name
+							|| (fk != DrawingLayers::FixedKind::None
+								&& DrawingLayers::fixedKindOf(single_layer)
+									   == fk)));
+					const QColor col = dlayers.color(layer_name);
+					if (col.isValid())
+					{
+						QPixmap pm(12, 12);
+						pm.fill(col);
+						act->setIcon(QIcon(pm));
+					}
 					connect(
 						act,
 						&QAction::triggered,
 						this,
-						[this, layer_name]()
-						{
-							if (! m_diagram || ! m_diagram->project()) return;
-							QHash<QGraphicsObject*, QString> items;
-							for (QGraphicsItem* item :
-								 m_diagram->selectedItems())
-							{
-								if (DrawingLayers::canBeOnLayer(item)
-									&& item->toGraphicsObject())
-								{
-									items.insert(
-										item->toGraphicsObject(),
-										layer_name);
-								}
-							}
-							if (! items.isEmpty())
-							{
-								m_diagram->project()->undoStack()->push(
-									new DrawingLayersCommand(
-										m_diagram->project(),
-										m_diagram->project()->drawingLayers(),
-										items));
-							}
-						});
+						[assignSelection, layer_name]()
+						{ assignSelection(layer_name); });
 				}
 				list << layer_menu->menuAction();
 			}
