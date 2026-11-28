@@ -29,6 +29,7 @@
 
 #include <QGraphicsItem>
 #include <QObject>
+#include <QPointer>
 
 namespace DrawingLayers
 {
@@ -810,8 +811,32 @@ namespace DrawingLayers
 		const bool lock_symbols = set.isLocked(FixedKind::SymbolTexts);
 		const bool lock_xrefs	= set.isLocked(FixedKind::CrossReferences);
 
-		for (QGraphicsItem* item : folio->items())
+		// Snapshot relevant items as QPointer<QGraphicsObject> BEFORE mutating
+		// visibility or selection: hiding or deselecting an item deletes its
+		// resize-handle child items (QetGraphicsHandlerItem), which would
+		// otherwise become dangling pointers in a raw folio->items() loop.
+		QList<QPointer<QGraphicsObject>> targets;
+		const QList<QGraphicsItem*>		 all_items = folio->items();
+		targets.reserve(all_items.size());
+		for (QGraphicsItem* raw : all_items)
 		{
+			if (! raw) continue;
+			if (! canBeOnLayer(raw)
+				&& ! raw->data(ShownKinds::data_key).isValid())
+			{
+				continue;
+			}
+			if (auto* obj = raw->toGraphicsObject())
+			{
+				targets.append(QPointer<QGraphicsObject>(obj));
+			}
+		}
+
+		for (const QPointer<QGraphicsObject>& ptr : targets)
+		{
+			QGraphicsItem* item = ptr.data();
+			if (! item || item->scene() != folio) continue;
+
 			const bool is_dyn_text =
 				qgraphicsitem_cast<const DynamicElementTextItem*>(item)
 				!= nullptr;

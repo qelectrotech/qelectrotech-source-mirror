@@ -1147,6 +1147,28 @@ class tst_drawinglayers : public QObject
 						QStringLiteral("110")),
 					QString());
 			}
+
+			// Regression: hiding a layer while a shape with resize handles is
+			// selected must not crash on deleted QetGraphicsHandlerItem pointers
+			{
+				QETProject sel_proj;
+				Diagram*   sel_folio = sel_proj.addNewDiagram();
+				auto*	   rect		 = new QetShapeItem(
+					QPointF(10, 10),
+					QPointF(80, 60),
+					QetShapeItem::Rectangle);
+				sel_folio->addItem(rect);
+				rect->setSelected(true);
+				QVERIFY(rect->isSelected());
+
+				DrawingLayers::Set hidden_50 = sel_proj.drawingLayers();
+				for (auto& l : hidden_50.layers)
+				{
+					if (l.name == QStringLiteral("50")) l.visible = false;
+				}
+				sel_proj.setDrawingLayers(hidden_50);
+				QVERIFY(! rect->isVisible());
+			}
 		}
 	}
 };
