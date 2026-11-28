@@ -33,7 +33,8 @@ class ProjectPrintWindow;
 class QETProject;
 class QPrintPreviewWidget;
 class QComboBox;
-class QListWidget;
+class QTableWidget;
+class QCloseEvent;
 class QPrinter;
 class ExportProperties;
 class Diagram;
@@ -54,6 +55,9 @@ class ProjectPrintWindow : public QMainWindow
 
 		explicit ProjectPrintWindow(QETProject *project, QPrinter *printer, QWidget *parent = nullptr);
 		~ProjectPrintWindow();
+
+	protected:
+		void closeEvent(QCloseEvent *event) override;
 
 	private slots:
 		void on_m_draw_border_cb_clicked();
@@ -97,6 +101,7 @@ class ProjectPrintWindow : public QMainWindow
 		void syncLayersTab(const DrawingLayers::Set &set);
 		void applySelectedPrintLayers();
 		void applyPendingPrintLayers(const QList<Diagram *> &diagrams);
+		void restoreProjectLayers();
 		void schedulePreviewUpdate();
 		void flushPendingPreviewChanges();
 		void setUpLayerGroups();
@@ -116,7 +121,7 @@ class ProjectPrintWindow : public QMainWindow
 		QPrinter *m_printer = nullptr;
 		QPrintPreviewWidget *m_preview=nullptr;
 		QTimer *m_preview_timer = nullptr;
-		QListWidget *m_print_layers_list = nullptr;
+		QTableWidget *m_print_layers_table = nullptr;
 		bool m_syncing_layers_tab = false;
 		QComboBox *m_layer_group_cb = nullptr;
 		bool m_layers_changed = false;
