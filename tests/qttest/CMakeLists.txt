@@ -608,6 +608,8 @@ qet_add_app_test(tst_partdata tst_partdata.cpp)
 qet_add_app_test(tst_pasteaxislock tst_pasteaxislock.cpp)
 # Split-view materials list dialog with inline editing and creation.
 qet_add_app_test(tst_materiallistedit tst_materiallistedit.cpp)
+# Layers of the free drawing: kept, shown and hidden.
+qet_add_app_test(tst_drawinglayers tst_drawinglayers.cpp)
 # Saying once the device type of a part of the material list.
 qet_add_app_test(tst_parttypes tst_parttypes.cpp)
 # The project's lists: on screen, per place, to CSV and PDF.

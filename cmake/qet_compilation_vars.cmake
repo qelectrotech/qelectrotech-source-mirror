@@ -170,6 +170,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/diagramevent/macrolabels.h
   ${QET_DIR}/sources/ui/macrolabelsdialog.cpp
   ${QET_DIR}/sources/ui/macrolabelsdialog.h
+  ${QET_DIR}/sources/drawinglayers/drawinglayers.cpp
+  ${QET_DIR}/sources/drawinglayers/drawinglayers.h
+  ${QET_DIR}/sources/undocommand/drawinglayerscommand.cpp
+  ${QET_DIR}/sources/undocommand/drawinglayerscommand.h
   ${QET_DIR}/sources/import/edz/lzma/7zAlloc.c
   ${QET_DIR}/sources/import/edz/lzma/7zArcIn.c
   ${QET_DIR}/sources/import/edz/lzma/7zBuf.c
@@ -217,6 +221,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/checkpaneldockwidget.cpp
   ${QET_DIR}/sources/ui/duplicatelabelsdialog.h
   ${QET_DIR}/sources/ui/duplicatelabelsdialog.cpp
+  ${QET_DIR}/sources/ui/layersdialog.cpp
+  ${QET_DIR}/sources/ui/layersdialog.h
   ${QET_DIR}/sources/ui/reportsdialog.h
   ${QET_DIR}/sources/ui/reportsdialog.cpp
   ${QET_DIR}/sources/ui/plantslocationsdialog.h

@@ -16,6 +16,8 @@
 	along with QElectroTech. If not, see <http://www.gnu.org/licenses/>.
 */
 #include "dynamicelementtextmodel.h"
+#include "../drawinglayers/drawinglayers.h"
+#include "../qetproject.h"
 
 #include <QPropertyUndoCommand/qpropertyundocommand.h>
 #include <diagram.h>
@@ -54,6 +56,30 @@ namespace {
 	}
 }
 
+static QString
+layerDisplayString(DynamicElementTextItem* deti, const QString& layer_name)
+{
+	if (layer_name.isEmpty()
+		|| layer_name
+			   == DrawingLayers::fixedKindName(
+				   DrawingLayers::FixedKind::SymbolTexts))
+	{
+		return QStringLiteral("30 - ")
+			   + DrawingLayers::fixedKindDisplayName(
+				   DrawingLayers::FixedKind::SymbolTexts);
+	}
+	if (deti && deti->diagram() && deti->diagram()->project())
+	{
+		const QString desc =
+			deti->diagram()->project()->drawingLayers().description(layer_name);
+		if (! desc.isEmpty())
+		{
+			return QStringLiteral("%1 - %2").arg(layer_name, desc);
+		}
+	}
+	return layer_name;
+}
+
 static int src_txt_row   = 0;
 static int usr_txt_row   = 1;
 static int info_txt_row  = 2;
@@ -71,6 +97,7 @@ static int y_txt_row     = 13;
 static int rot_txt_row   = 14;
 static int keep_rot_row  = 15;
 static int align_txt_row = 16;
+static int layer_txt_row = 17;
 
 static int align_grp_row          = 0;
 static int x_grp_row              = 1;
@@ -451,6 +478,21 @@ QList<QStandardItem *> DynamicElementTextModel::itemsForText(
 		qsi_list << alignment << alignmenta;
 		qsi->appendRow(qsi_list);
 	}
+	// Layer
+	QStandardItem* layer_item = new QStandardItem(tr("Layer"));
+	layer_item->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
+
+	QStandardItem* layer_item_val = new QStandardItem;
+	const QString  current_layer  = DrawingLayers::layerOf(deti);
+	layer_item_val->setText(layerDisplayString(deti, current_layer));
+	layer_item_val->setData(current_layer, Qt::UserRole + 2);
+	layer_item_val->setData(DynamicElementTextModel::layer, Qt::UserRole + 1);
+	layer_item_val->setFlags(
+		Qt::ItemIsSelectable | Qt::ItemIsEnabled | Qt::ItemIsEditable);
+
+	qsi_list.clear();
+	qsi_list << layer_item << layer_item_val;
+	qsi->appendRow(qsi_list);
 	
 	
 	qsi_list.clear();
@@ -725,7 +767,34 @@ QUndoCommand *DynamicElementTextModel::undoForEditedText(
 			quc->setText(tr("Modify the alignment of an element text"));
 		}
 	}
-	
+
+
+	for (int r = 0; r < text_qsi->rowCount(); ++r)
+	{
+		QStandardItem* item = text_qsi->child(r, 1);
+		if (item
+			&& item->data(Qt::UserRole + 1).toInt()
+				   == DynamicElementTextModel::layer)
+		{
+			const QString new_layer = item->data(Qt::UserRole + 2).toString();
+			if (new_layer != deti->layer())
+			{
+				if (deti->diagram() && deti->diagram()->project()
+					&& ! new_layer.isEmpty())
+				{
+					deti->diagram()->project()->ensureDrawingLayer(new_layer);
+				}
+				auto* quc = new QPropertyUndoCommand(
+					deti,
+					"layer",
+					QVariant(deti->layer()),
+					QVariant(new_layer),
+					undo);
+				quc->setText(tr("Change the layer of an element text"));
+			}
+			break;
+		}
+	}
 	return undo;
 }
 
@@ -1492,6 +1561,10 @@ void DynamicElementTextModel::setConnection(DynamicElementTextItem *deti, bool s
 					[deti, this]() {
 						this->updateDataFromText(deti, txtAlignment);
 					});
+		connection_list << connect(
+			deti,
+			&DynamicElementTextItem::layerChanged,
+			[deti, this]() { this->updateDataFromText(deti, layer); });
 		m_hash_text_connect.insert(deti, connection_list);
 	}
 	else
@@ -1633,6 +1706,23 @@ void DynamicElementTextModel::updateDataFromText(DynamicElementTextItem *deti,
 			setSizeItems(qsi, deti);
 			break;
 		}
+	case layer:
+	{
+		for (int r = 0; r < qsi->rowCount(); ++r)
+		{
+			QStandardItem* item = qsi->child(r, 1);
+			if (item
+				&& item->data(Qt::UserRole + 1).toInt()
+					   == DynamicElementTextModel::layer)
+			{
+				const QString l = deti->layer();
+				item->setText(layerDisplayString(deti, l));
+				item->setData(l, Qt::UserRole + 2);
+				break;
+			}
+		}
+		break;
+	}
 		case txtAlignment:
 		{
 				//A text in a group has no alignment row
@@ -1808,6 +1898,51 @@ QWidget *DynamicTextItemDelegate::createEditor(
 					[self, atd]() { emit self->commitData(atd); });
 			return atd;
 		}
+		case DynamicElementTextModel::layer:
+	{
+		const DynamicElementTextModel* detm =
+			static_cast<const DynamicElementTextModel*>(index.model());
+		DynamicElementTextItem* deti =
+			detm ? detm->textFromIndex(index) : nullptr;
+		QComboBox* qcb = new QComboBox(parent);
+		qcb->setObjectName("layer_combo");
+		const QString symbol_texts_label =
+			QStringLiteral("30 - ")
+			+ DrawingLayers::fixedKindDisplayName(
+				DrawingLayers::FixedKind::SymbolTexts);
+		qcb->addItem(symbol_texts_label, QString());
+		if (deti && deti->diagram() && deti->diagram()->project())
+		{
+			const auto& dlayers = deti->diagram()->project()->drawingLayers();
+			for (const auto& pair :
+				 DrawingLayers::availableLayerChoices(dlayers))
+			{
+				if (pair.first == QStringLiteral("30")) continue;
+				const QString label =
+					pair.second.isEmpty() ?
+						pair.first :
+						QStringLiteral("%1 - %2").arg(pair.first, pair.second);
+				qcb->addItem(label, pair.first);
+			}
+		}
+		const QString current_layer = index.data(Qt::UserRole + 2).toString();
+		int			  idx			= qcb->findData(current_layer);
+		if (idx < 0
+			&& (current_layer.isEmpty()
+				|| current_layer == QStringLiteral("30")))
+		{
+			idx = 0;
+		}
+		if (idx >= 0) qcb->setCurrentIndex(idx);
+		else
+			qcb->setCurrentIndex(0);
+		connect(
+			qcb,
+			&QComboBox::currentIndexChanged,
+			this,
+			[this, qcb]() { commitAndCloseDeferred(qcb); });
+		return qcb;
+	}
 		case DynamicElementTextModel::size:
 		{
 			QSpinBox *sb = new QSpinBox(parent);
@@ -1989,6 +2124,30 @@ void DynamicTextItemDelegate::setModelData(
 					return;
 				}
 				
+			}
+		}
+		else if (editor->objectName() == "layer_combo")
+		{
+			if (QStandardItemModel* qsim =
+					dynamic_cast<QStandardItemModel*>(model))
+			{
+				if (QStandardItem* qsi = qsim->itemFromIndex(index))
+				{
+					QComboBox*	  cb		 = static_cast<QComboBox*>(editor);
+					const QString layer_name = cb->currentData().toString();
+					const QString display_text =
+						cb->currentIndex() >= 0 ?
+							cb->currentText() :
+							(layer_name.isEmpty() ?
+								 QStringLiteral("30 - ")
+									 + DrawingLayers::fixedKindDisplayName(
+										 DrawingLayers::FixedKind::
+											 SymbolTexts) :
+								 layer_name);
+					qsi->setData(display_text, Qt::DisplayRole);
+					qsi->setData(layer_name, Qt::UserRole + 2);
+					return;
+				}
 			}
 		}
 		else if (editor->objectName() == "composite_text")
