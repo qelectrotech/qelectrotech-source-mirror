@@ -265,11 +265,12 @@ Other differences from the proposal:
 
 - Folio sizes (step 2): the frame does not land on the 10 px grid, see
   section 3. In mm-scale projects a paper size gives the folio, title
-  block included, the sheet less 20 mm on every edge
-  (`QetUnits::sheetMarginMm`), A3 landscape 380 x 257 mm, so printed
-  centred the frame is 20 mm in from the paper and inside what any printer
-  can print. ISO 5457 asks for 20 mm on the filing edge only and 10 mm on
-  the others; the same 20 mm all round keeps the frame even on the sheet.
+  block included, the sheet less 10 mm on every edge
+  (`QetUnits::sheetMarginMm`), A3 landscape 400 x 277 mm, so printed
+  centred the frame is 10 mm in from the paper. ISO 5457 asks for 10 mm,
+  and 20 mm on the filing edge; 10 mm all round keeps the frame even on
+  the sheet. A printer whose margin is wider than 10 mm splits such a
+  folio over pages, as for any folio larger than its printable area.
   Projects in pixels keep the whole sheet.
 - Text heights (step 6) are given in independent texts, conductor texts
   and the element text table. Conductor texts keep whole points. The

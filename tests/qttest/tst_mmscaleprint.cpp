@@ -318,8 +318,8 @@ private slots:
 				 qPrintable(QStringLiteral("%1 x %2").arg(page.width()).arg(page.height())));
 	}
 
-		//A folio fitted to A3 by the folio properties is 20 mm short of the
-		//sheet on each edge, and is on the A3 sheet in the PDF
+		//A folio fitted to A3 by the folio properties is the margin short
+		//of the sheet on each edge, and is on the A3 sheet in the PDF
 	void a3FolioIsExactlyA3_data()
 	{
 		QTest::addColumn<qreal>("module");
