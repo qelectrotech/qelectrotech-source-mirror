@@ -35,6 +35,7 @@
 #include <QMenu>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QShortcut>
 #include <QTableWidget>
 #include <QToolButton>
 #include <QUndoStack>
@@ -58,6 +59,7 @@
 #include <qetmessagebox.h>
 #include <qetproject.h>
 #include <shownkinds.h>
+#include <undocommand/deleteqgraphicsitemcommand.h>
 #include <undocommand/drawinglayerscommand.h>
 
 namespace
@@ -197,14 +199,14 @@ LayersDialog::LayersDialog(QETProject* project, QWidget* parent) :
 	layout->addWidget(layers_box, 2);
 
 	m_items_box = new QGroupBox(tr("Elements on selected layer"), this);
-	auto* items_layout = new QVBoxLayout(m_items_box);
+	auto* items_layout = new QHBoxLayout(m_items_box);
 	m_layer_items	   = new QTableWidget(0, 3, this);
 	m_layer_items->setObjectName(QStringLiteral("layerItemsTable"));
 	m_layer_items->setHorizontalHeaderLabels(
 		{tr("Folio"), tr("Type"), tr("Element / Text")});
 	m_layer_items->verticalHeader()->setVisible(false);
 	m_layer_items->setSelectionBehavior(QAbstractItemView::SelectRows);
-	m_layer_items->setSelectionMode(QAbstractItemView::SingleSelection);
+	m_layer_items->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	m_layer_items->setEditTriggers(QAbstractItemView::NoEditTriggers);
 	m_layer_items->setContextMenuPolicy(Qt::CustomContextMenu);
 	m_layer_items->horizontalHeader()->setSectionResizeMode(
@@ -216,7 +218,20 @@ LayersDialog::LayersDialog(QETProject* project, QWidget* parent) :
 	m_layer_items->horizontalHeader()->setSectionResizeMode(
 		2,
 		QHeaderView::Stretch);
-	items_layout->addWidget(m_layer_items);
+	items_layout->addWidget(m_layer_items, 1);
+
+	auto* items_buttons = new QVBoxLayout();
+	m_items_select_all =
+		button(items_buttons, tr("Select all"), "layerItemsSelectAll");
+	m_items_show_btn = button(items_buttons, tr("Show"), "layerItemsShow");
+	m_items_take_btn = button(
+		items_buttons,
+		tr("Remove from layer"),
+		"layerItemsRemoveFromLayer");
+	m_items_delete_btn =
+		button(items_buttons, tr("Delete"), "layerItemsDelete");
+	items_buttons->addStretch();
+	items_layout->addLayout(items_buttons);
 	layout->addWidget(m_items_box, 2);
 
 	auto* groups_container = new QWidget(this);
@@ -382,20 +397,104 @@ LayersDialog::LayersDialog(QETProject* project, QWidget* parent) :
 		[this](int row, int /*column*/) { navigateToLayerItem(row); });
 	connect(
 		m_layer_items,
+		&QTableWidget::itemSelectionChanged,
+		this,
+		&LayersDialog::updateLayerItemButtons);
+	connect(
+		m_items_select_all,
+		&QPushButton::clicked,
+		m_layer_items,
+		&QAbstractItemView::selectAll);
+	connect(
+		m_items_show_btn,
+		&QPushButton::clicked,
+		this,
+		&LayersDialog::navigateToSelectedLayerItems);
+	connect(
+		m_items_take_btn,
+		&QPushButton::clicked,
+		this,
+		&LayersDialog::removeSelectedLayerItemsFromLayer);
+	connect(
+		m_items_delete_btn,
+		&QPushButton::clicked,
+		this,
+		&LayersDialog::deleteSelectedLayerItems);
+
+	auto* select_all_sc = new QShortcut(
+		QKeySequence::SelectAll,
+		m_layer_items,
+		nullptr,
+		nullptr,
+		Qt::WidgetWithChildrenShortcut);
+	connect(
+		select_all_sc,
+		&QShortcut::activated,
+		m_layer_items,
+		&QAbstractItemView::selectAll);
+
+	auto* delete_sc = new QShortcut(
+		QKeySequence::Delete,
+		m_layer_items,
+		nullptr,
+		nullptr,
+		Qt::WidgetWithChildrenShortcut);
+	connect(
+		delete_sc,
+		&QShortcut::activated,
+		this,
+		&LayersDialog::deleteSelectedLayerItems);
+
+	connect(
+		m_layer_items,
 		&QWidget::customContextMenuRequested,
 		this,
 		[this](const QPoint& pos)
 		{
-			auto* item = m_layer_items->itemAt(pos);
-			if (! item) return;
-			const int row = item->row();
-			m_layer_items->selectRow(row);
+			if (auto* item = m_layer_items->itemAt(pos))
+			{
+				const int row = item->row();
+				if (! selectedLayerItemRows().contains(row))
+				{
+					m_layer_items->selectRow(row);
+				}
+			}
+			const bool has_rows = m_layer_items->rowCount() > 0;
+			const bool has_sel	= ! selectedLayerItemRows().isEmpty();
+			if (! has_rows) return;
+
 			QMenu menu(this);
 			auto* show_action = menu.addAction(tr("Show"));
-			if (menu.exec(m_layer_items->viewport()->mapToGlobal(pos))
-				== show_action)
+			show_action->setEnabled(has_sel);
+			auto* select_all_action = menu.addAction(tr("Select all"));
+			select_all_action->setShortcut(QKeySequence::SelectAll);
+			menu.addSeparator();
+			auto* remove_layer_action =
+				menu.addAction(tr("Remove from layer"));
+			remove_layer_action->setEnabled(
+				m_items_take_btn && m_items_take_btn->isEnabled());
+			auto* delete_action = menu.addAction(tr("Delete"));
+			delete_action->setShortcut(QKeySequence::Delete);
+			delete_action->setEnabled(
+				m_items_delete_btn && m_items_delete_btn->isEnabled());
+
+			QAction* chosen =
+				menu.exec(m_layer_items->viewport()->mapToGlobal(pos));
+			if (chosen == show_action)
 			{
-				navigateToLayerItem(row);
+				navigateToSelectedLayerItems();
+			}
+			else if (chosen == select_all_action)
+			{
+				m_layer_items->selectAll();
+			}
+			else if (chosen == remove_layer_action)
+			{
+				removeSelectedLayerItemsFromLayer();
+			}
+			else if (chosen == delete_action)
+			{
+				deleteSelectedLayerItems();
 			}
 		});
 	connect(
@@ -872,6 +971,45 @@ void LayersDialog::showLayerItems()
 	m_items_box->setTitle(
 		tr("Elements on layer \"%1\" (%2)")
 			.arg(header, QString::number(m_layer_items->rowCount())));
+	updateLayerItemButtons();
+}
+
+QList<int> LayersDialog::selectedLayerItemRows() const
+{
+	QList<int> rows;
+	if (! m_layer_items || ! m_layer_items->selectionModel()) return rows;
+	const auto indexes = m_layer_items->selectionModel()->selectedRows();
+	rows.reserve(indexes.size());
+	for (const QModelIndex& idx : indexes) rows.append(idx.row());
+	std::sort(rows.begin(), rows.end());
+	return rows;
+}
+
+void LayersDialog::updateLayerItemButtons()
+{
+	const bool has_rows = m_layer_items && m_layer_items->rowCount() > 0;
+	const auto rows		= selectedLayerItemRows();
+	const bool has_sel	= ! rows.isEmpty();
+
+	bool any_layer_item = false;
+	bool any_deletable	= false;
+	for (int row : rows)
+	{
+		if (row < 0 || row >= m_item_entries.size()) continue;
+		const auto& entry = m_item_entries.at(row);
+		if (! entry.folio || ! entry.item || entry.item->scene() != entry.folio)
+			continue;
+		if (DrawingLayers::canBeOnLayer(entry.item))
+		{
+			any_layer_item = true;
+			if (! entry.folio->isReadOnly()) any_deletable = true;
+		}
+	}
+
+	if (m_items_select_all) m_items_select_all->setEnabled(has_rows);
+	if (m_items_show_btn) m_items_show_btn->setEnabled(has_sel);
+	if (m_items_take_btn) m_items_take_btn->setEnabled(any_layer_item);
+	if (m_items_delete_btn) m_items_delete_btn->setEnabled(any_deletable);
 }
 
 void LayersDialog::navigateToLayerItem(int row)
@@ -894,6 +1032,144 @@ void LayersDialog::navigateToLayerItem(int row)
 					dv->centerOn(entry.item);
 			}
 		}
+	}
+}
+
+void LayersDialog::navigateToSelectedLayerItems()
+{
+	const auto rows = selectedLayerItemRows();
+	if (rows.isEmpty()) return;
+	if (rows.size() == 1)
+	{
+		navigateToLayerItem(rows.first());
+		return;
+	}
+
+	Diagram*		 first_folio = nullptr;
+	QGraphicsObject* first_item	 = nullptr;
+	for (int row : rows)
+	{
+		if (row < 0 || row >= m_item_entries.size()) continue;
+		const auto& entry = m_item_entries.at(row);
+		if (! entry.folio) continue;
+		if (! first_folio) first_folio = entry.folio;
+		if (entry.folio == first_folio && entry.item && ! first_item)
+			first_item = entry.item;
+	}
+	if (! first_folio) return;
+
+	if (auto* editor = qobject_cast<QETDiagramEditor*>(parentWidget()))
+	{
+		if (ProjectView* view = editor->currentProjectView())
+		{
+			view->showDiagram(first_folio);
+			first_folio->clearSelection();
+			for (int row : rows)
+			{
+				if (row < 0 || row >= m_item_entries.size()) continue;
+				const auto& entry = m_item_entries.at(row);
+				if (entry.folio == first_folio && entry.item
+					&& entry.item->scene() == first_folio
+					&& (entry.item->flags() & QGraphicsItem::ItemIsSelectable))
+				{
+					entry.item->setSelected(true);
+				}
+			}
+			if (first_item)
+			{
+				if (DiagramView* dv = view->currentDiagram())
+					dv->centerOn(first_item);
+			}
+		}
+	}
+}
+
+void LayersDialog::removeSelectedLayerItemsFromLayer()
+{
+	if (! m_project) return;
+	QHash<QGraphicsObject*, QString> items;
+	for (int row : selectedLayerItemRows())
+	{
+		if (row < 0 || row >= m_item_entries.size()) continue;
+		const auto& entry = m_item_entries.at(row);
+		if (entry.item && entry.folio && entry.item->scene() == entry.folio
+			&& DrawingLayers::canBeOnLayer(entry.item))
+		{
+			items.insert(entry.item, QString());
+		}
+	}
+	if (items.isEmpty()) return;
+	m_project->undoStack()->push(
+		new DrawingLayersCommand(m_project, m_project->drawingLayers(), items));
+}
+
+void LayersDialog::deleteSelectedLayerItems()
+{
+	if (! m_project) return;
+	QHash<Diagram*, DiagramContent> per_folio;
+	for (int row : selectedLayerItemRows())
+	{
+		if (row < 0 || row >= m_item_entries.size()) continue;
+		const auto& entry = m_item_entries.at(row);
+		if (! entry.folio || entry.folio->isReadOnly() || ! entry.item
+			|| entry.item->scene() != entry.folio)
+			continue;
+
+		DiagramContent& dc = per_folio[entry.folio];
+		if (auto* el = qgraphicsitem_cast<Element*>(entry.item.data()))
+		{
+			if (! dc.m_elements.contains(el)) dc.m_elements.append(el);
+		}
+		else if (
+			auto* iti =
+				qgraphicsitem_cast<IndependentTextItem*>(entry.item.data()))
+		{
+			dc.m_text_fields.insert(iti);
+		}
+		else if (
+			auto* img =
+				qgraphicsitem_cast<DiagramImageItem*>(entry.item.data()))
+		{
+			dc.m_images.insert(img);
+		}
+		else if (auto* shape = dynamic_cast<QetShapeItem*>(entry.item.data()))
+		{
+			dc.m_shapes.insert(shape);
+		}
+		else if (
+			auto* deti =
+				qgraphicsitem_cast<DynamicElementTextItem*>(entry.item.data()))
+		{
+			dc.m_element_texts.insert(deti);
+		}
+	}
+
+	QList<QPair<Diagram*, DiagramContent>> valid;
+	for (auto it = per_folio.begin(); it != per_folio.end(); ++it)
+	{
+		if (it.value().count() > 0
+			&& ! DeleteQGraphicsItemCommand::hasNonDeletableTerminal(
+				it.value()))
+		{
+			valid.append({it.key(), it.value()});
+		}
+	}
+	if (valid.isEmpty()) return;
+
+	if (valid.size() == 1)
+	{
+		m_project->undoStack()->push(new DeleteQGraphicsItemCommand(
+			valid.first().first,
+			valid.first().second));
+	}
+	else
+	{
+		auto* macro = new QUndoCommand(tr("Delete selected layer elements"));
+		for (const auto& pair : valid)
+		{
+			new DeleteQGraphicsItemCommand(pair.first, pair.second, macro);
+		}
+		m_project->undoStack()->push(macro);
 	}
 }
 

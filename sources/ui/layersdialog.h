@@ -82,18 +82,27 @@ class LayersDialog : public QDialog
 		QPointer<QGraphicsObject> item;
 	};
 
-	QString currentLayer() const;
-	QString currentGroup() const;
-	void	showGroupMembers();
-	void	showLayerItems();
-	void	navigateToLayerItem(int row);
-	void	buildFolios();
+	QString		currentLayer() const;
+	QString		currentGroup() const;
+	QList<int>	selectedLayerItemRows() const;
+	void		showGroupMembers();
+	void		showLayerItems();
+	void		updateLayerItemButtons();
+	void		navigateToLayerItem(int row);
+	void		navigateToSelectedLayerItems();
+	void		removeSelectedLayerItemsFromLayer();
+	void		deleteSelectedLayerItems();
+	void		buildFolios();
 
 	QPointer<QETProject>  m_project;
 	QLineEdit*			  m_filter_edit = nullptr;
 	QTableWidget*		  m_layers;
-	QGroupBox*			  m_items_box	= nullptr;
-	QTableWidget*		  m_layer_items = nullptr;
+	QGroupBox*			  m_items_box		   = nullptr;
+	QTableWidget*		  m_layer_items		   = nullptr;
+	QPushButton*		  m_items_select_all   = nullptr;
+	QPushButton*		  m_items_show_btn	   = nullptr;
+	QPushButton*		  m_items_take_btn	   = nullptr;
+	QPushButton*		  m_items_delete_btn   = nullptr;
 	QList<LayerItemEntry> m_item_entries;
 	QListWidget*		  m_groups;
 	QListWidget*		  m_members;

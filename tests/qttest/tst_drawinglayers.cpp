@@ -1169,6 +1169,43 @@ class tst_drawinglayers : public QObject
 				sel_proj.setDrawingLayers(hidden_50);
 				QVERIFY(! rect->isVisible());
 			}
+
+			// Multi-select, Select all, and batch Delete in layerItemsTable
+			{
+				QETProject del_proj;
+				Diagram*   del_folio = del_proj.addNewDiagram();
+				auto*	   t1 = new IndependentTextItem(QStringLiteral("T1"));
+				auto*	   t2 = new IndependentTextItem(QStringLiteral("T2"));
+				del_folio->addItem(t1);
+				del_folio->addItem(t2);
+
+				LayersDialog del_dlg(&del_proj);
+				auto* l_tbl = del_dlg.findChild<QTableWidget*>(
+					QStringLiteral("layersTable"));
+				auto* i_tbl = del_dlg.findChild<QTableWidget*>(
+					QStringLiteral("layerItemsTable"));
+				auto* sel_all_btn = del_dlg.findChild<QPushButton*>(
+					QStringLiteral("layerItemsSelectAll"));
+				auto* del_btn = del_dlg.findChild<QPushButton*>(
+					QStringLiteral("layerItemsDelete"));
+				QVERIFY(l_tbl && i_tbl && sel_all_btn && del_btn);
+
+				for (int r = 0; r < l_tbl->rowCount(); ++r)
+				{
+					if (l_tbl->item(r, 0)->text() == QStringLiteral("50"))
+					{
+						l_tbl->selectRow(r);
+						break;
+					}
+				}
+				QCOMPARE(i_tbl->rowCount(), 2);
+				sel_all_btn->click();
+				QCOMPARE(i_tbl->selectionModel()->selectedRows().size(), 2);
+				del_btn->click();
+				QCOMPARE(i_tbl->rowCount(), 0);
+				del_proj.undoStack()->undo();
+				QCOMPARE(i_tbl->rowCount(), 2);
+			}
 		}
 	}
 };
