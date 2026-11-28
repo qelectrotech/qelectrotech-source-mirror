@@ -43,7 +43,9 @@
 #include <QPainter>
 #include <QPrintDialog>
 #include <QComboBox>
+#include <QListWidget>
 #include <QPrintPreviewWidget>
+#include <QTabWidget>
 #include <QFile>
 #include <QRegularExpression>
 #include <QMap>
@@ -131,6 +133,7 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 	ui->m_vertical_layout->addWidget(m_preview);
 
 	setUpDiagramList();
+	setUpLayersTab();
 
 	if (m_printer->outputFormat() == QPrinter::NativeFormat) //Print to physical printer
 	{
@@ -192,6 +195,110 @@ ProjectPrintWindow::~ProjectPrintWindow()
 	Diagram::background_color = m_backup_diagram_background_color;
 }
 
+void ProjectPrintWindow::setUpLayersTab()
+{
+	if (!m_project) return;
+
+	// Move the existing left sidebar ("Sheets to print") into Tab 0 of a QTabWidget
+	QLayoutItem *left_item = ui->m_vertical_layout->takeAt(0);
+	auto *tabs = new QTabWidget(this);
+	tabs->setObjectName(QStringLiteral("m_print_sidebar_tabs"));
+	tabs->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Expanding);
+
+	auto *pages_tab = new QWidget(tabs);
+	if (left_item && left_item->layout()) {
+		QLayout *pages_layout = left_item->layout();
+		pages_layout->setContentsMargins(4, 4, 4, 4);
+		pages_tab->setLayout(pages_layout);
+	}
+	ui->label_3->setVisible(false);
+	tabs->addTab(pages_tab, tr("Sheets to print"));
+
+	// Tab 1: Layers (shows every layer with its print/visibility checkmark)
+	auto *layers_tab = new QWidget(tabs);
+	auto *layers_layout = new QVBoxLayout(layers_tab);
+	layers_layout->setContentsMargins(4, 4, 4, 4);
+
+	m_print_layers_list = new QListWidget(layers_tab);
+	m_print_layers_list->setObjectName(QStringLiteral("m_print_layers_list"));
+	layers_layout->addWidget(m_print_layers_list, 1);
+
+	auto *check_all_layers = new QPushButton(tr("Check all"), layers_tab);
+	auto *uncheck_all_layers = new QPushButton(tr("Uncheck all"), layers_tab);
+	layers_layout->addWidget(check_all_layers);
+	layers_layout->addWidget(uncheck_all_layers);
+
+	tabs->addTab(layers_tab, tr("Layers"));
+	ui->m_vertical_layout->insertWidget(0, tabs);
+
+	syncLayersTab(m_project->drawingLayers().forPrinting());
+
+	connect(m_print_layers_list, &QListWidget::itemChanged, this, [this](QListWidgetItem *) {
+		if (!m_syncing_layers_tab) applySelectedPrintLayers();
+	});
+	connect(check_all_layers, &QPushButton::clicked, this, [this]() {
+		if (!m_print_layers_list) return;
+		m_syncing_layers_tab = true;
+		for (int i = 0; i < m_print_layers_list->count(); ++i)
+			m_print_layers_list->item(i)->setCheckState(Qt::Checked);
+		m_syncing_layers_tab = false;
+		applySelectedPrintLayers();
+	});
+	connect(uncheck_all_layers, &QPushButton::clicked, this, [this]() {
+		if (!m_print_layers_list) return;
+		m_syncing_layers_tab = true;
+		for (int i = 0; i < m_print_layers_list->count(); ++i)
+			m_print_layers_list->item(i)->setCheckState(Qt::Unchecked);
+		m_syncing_layers_tab = false;
+		applySelectedPrintLayers();
+	});
+}
+
+void ProjectPrintWindow::syncLayersTab(const DrawingLayers::Set &set)
+{
+	if (!m_print_layers_list) return;
+	m_syncing_layers_tab = true;
+	m_print_layers_list->clear();
+	for (const DrawingLayers::Layer &l : set.layers) {
+		const QString label = l.description.isEmpty()
+			? l.name
+			: QStringLiteral("%1 - %2").arg(l.name, l.description);
+		auto *item = new QListWidgetItem(label, m_print_layers_list);
+		item->setData(Qt::UserRole, l.name);
+		item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable);
+		item->setCheckState((l.visible && l.printable) ? Qt::Checked : Qt::Unchecked);
+		if (l.color.isValid()) {
+			QPixmap pm(12, 12);
+			pm.fill(l.color);
+			item->setIcon(QIcon(pm));
+		}
+	}
+	m_syncing_layers_tab = false;
+}
+
+void ProjectPrintWindow::applySelectedPrintLayers()
+{
+	if (!m_project || !m_print_layers_list) return;
+	m_project->loadFolios();
+	DrawingLayers::Set set = m_project->drawingLayers();
+	for (int i = 0; i < m_print_layers_list->count(); ++i) {
+		QListWidgetItem *item = m_print_layers_list->item(i);
+		const QString name = item->data(Qt::UserRole).toString();
+		const bool checked = (item->checkState() == Qt::Checked);
+		for (DrawingLayers::Layer &l : set.layers) {
+			if (l.name == name) {
+				l.visible = checked;
+				l.printable = checked;
+				break;
+			}
+		}
+	}
+	for (Diagram *folio : m_project->folios())
+		DrawingLayers::applyTo(folio, set);
+	m_layers_changed = true;
+	if (m_preview) m_preview->updatePreview();
+}
+
 /**
  * @brief ProjectPrintWindow::setUpLayerGroups
  * The layer groups of the project to choose from, for this print only;
@@ -211,6 +318,7 @@ void ProjectPrintWindow::setUpLayerGroups()
 		DrawingLayers::Set set = m_project->drawingLayers();
 		if (index > 0) set = set.showing(set.groups.at(index - 1));
 		set = set.forPrinting();
+		syncLayersTab(set);
 		for (Diagram *folio : m_project->folios())
 			DrawingLayers::applyTo(folio, set);
 		m_layers_changed = true;

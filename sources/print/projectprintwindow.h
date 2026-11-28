@@ -18,6 +18,7 @@
 #ifndef PROJECTPRINTWINDOW_H
 #define PROJECTPRINTWINDOW_H
 
+#include <drawinglayers/drawinglayers.h>
 #include <exportproperties.h>
 #include <pdf_links.h>
 
@@ -32,6 +33,7 @@ class ProjectPrintWindow;
 class QETProject;
 class QPrintPreviewWidget;
 class QComboBox;
+class QListWidget;
 class QPrinter;
 class ExportProperties;
 class Diagram;
@@ -90,6 +92,9 @@ class ProjectPrintWindow : public QMainWindow
 		int verticalPagesCount(Diagram *diagram, const ExportProperties &option, bool full_page) const;
 		ExportProperties exportProperties() const;
 		void setUpDiagramList();
+		void setUpLayersTab();
+		void syncLayersTab(const DrawingLayers::Set &set);
+		void applySelectedPrintLayers();
 		void setUpLayerGroups();
 		QString settingsSectionName(const QPrinter *printer);
 		void loadPageSetupForCurrentPrinter();
@@ -106,6 +111,8 @@ class ProjectPrintWindow : public QMainWindow
 		QETProject *m_project = nullptr;
 		QPrinter *m_printer = nullptr;
 		QPrintPreviewWidget *m_preview=nullptr;
+		QListWidget *m_print_layers_list = nullptr;
+		bool m_syncing_layers_tab = false;
 		QComboBox *m_layer_group_cb = nullptr;
 		bool m_layers_changed = false;
 		QColor m_backup_diagram_background_color;
