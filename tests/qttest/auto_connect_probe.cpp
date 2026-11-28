@@ -24,6 +24,7 @@
 
 #include "../../sources/autoconnect.h"
 #include "../../sources/diagram.h"
+#include "../../sources/diagramcommands.h"
 #include "../../sources/diagramcontent.h"
 #include "../../sources/elementsmover.h"
 #include "../../sources/qetproject.h"
@@ -165,6 +166,35 @@ int main(int argc, char **argv)
 		diagram->undoStack().push(remove);
 		check(!B->scene(), "B deleted");
 		check(wire(aE, cW) && wire(aE, cW)->isAutomatic(), "deleting B joins A and C");
+
+		// Pasting a copied element onto the automatic wire A-C splits it
+		// and connects both sides in the same undo step; undo restores A-C.
+		{
+			auto *pasted = new Element(B->location());
+			pasted->setPos(B->pos());
+			diagram->addItem(pasted);
+			DiagramContent pasted_dc;
+			pasted_dc.m_elements << pasted;
+			auto *paste_cmd = new PasteDiagramCommand(diagram, pasted_dc);
+			paste_cmd->setAutoNumbering(false);
+			diagram->undoStack().push(paste_cmd);
+			Terminal *pW = terminal(pasted, "W");
+			Terminal *pE = terminal(pasted, "E");
+			check(!wire(aE, cW), "pasting onto A-C splits the automatic wire");
+			check(wire(aE, pW) && wire(aE, pW)->isAutomatic(), "pasting connects A-pasted");
+			check(wire(pE, cW) && wire(pE, cW)->isAutomatic(), "pasting connects pasted-C");
+
+			diagram->undoStack().undo();
+			check(!pasted->scene(), "undo paste removes pasted element");
+			check(wire(aE, cW) && wire(aE, cW)->isAutomatic(), "undo paste restores A-C");
+
+			diagram->undoStack().redo();
+			check(pasted->scene() == diagram, "redo paste brings pasted element back");
+			check(!wire(aE, cW) && wire(aE, pW) && wire(pE, cW), "redo paste re-splits A-C");
+
+			diagram->undoStack().undo();
+		}
+
 		diagram->undoStack().undo();
 		check(B->scene() && wire(aE, bW) && wire(bE, cW) && !wire(aE, cW), "undo brings B and its wires back");
 
