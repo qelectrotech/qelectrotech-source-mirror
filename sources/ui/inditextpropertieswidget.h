@@ -19,54 +19,52 @@
 #define INDITEXTPROPERTIESWIDGET_H
 
 #include <PropertiesEditor/propertieseditorwidget.h>
+
 #include <QPointer>
 class IndependentTextItem;
 class QComboBox;
 
-namespace Ui
-{
+namespace Ui {
 	class IndiTextPropertiesWidget;
 }
 
 /**
 	@brief The IndiTextPropertiesWidget class
-	This widget is used to edit the properties of one or several independent
-   text item
+	This widget is used to edit the properties of one or several independent text item
 */
 class IndiTextPropertiesWidget : public PropertiesEditorWidget
 {
 	Q_OBJECT
+	
+	public:
+		IndiTextPropertiesWidget(IndependentTextItem *text = nullptr, QWidget *parent = nullptr);
+		IndiTextPropertiesWidget(QList <IndependentTextItem *> text_list, QWidget *parent = nullptr);
+		~IndiTextPropertiesWidget() override;
+		void setText (IndependentTextItem *text);
+		void setText (QList<IndependentTextItem *> text_list);
+		
+		void apply() override;
+		bool setLiveEdit(bool live_edit) override;
+		QUndoCommand* associatedUndo() const override;
+		
+	private slots:
+		void on_m_advanced_editor_pb_clicked();	
+		void on_m_break_html_pb_clicked();
+		void on_m_font_pb_clicked();
 
-  public:
-	IndiTextPropertiesWidget(
-		IndependentTextItem* text = nullptr, QWidget* parent = nullptr);
-	IndiTextPropertiesWidget(
-		QList<IndependentTextItem*> text_list, QWidget* parent = nullptr);
-	~IndiTextPropertiesWidget() override;
-	void setText(IndependentTextItem* text);
-	void setText(QList<IndependentTextItem*> text_list);
-
-	void		  apply() override;
-	bool		  setLiveEdit(bool live_edit) override;
-	QUndoCommand* associatedUndo() const override;
-
-  private slots:
-	void on_m_advanced_editor_pb_clicked();
-	void on_m_break_html_pb_clicked();
-	void on_m_font_pb_clicked();
-
-  private:
-	void setUpEditConnection();
-	void updateUi() override;
-
-  private:
-	Ui::IndiTextPropertiesWidget*		 ui;
-	QPointer<IndependentTextItem>		 m_text;
-	QList<QPointer<IndependentTextItem>> m_text_list;
-	QList<QMetaObject::Connection>		 m_connect_list, m_edit_connection;
-	QFont								 m_selected_font;
-	bool								 m_font_is_selected = false;
-	QComboBox*							 m_layer_cb			= nullptr;
+		private:
+		void setUpEditConnection();
+		void updateUi() override;
+		
+	private:
+		Ui::IndiTextPropertiesWidget *ui;
+		QPointer <IndependentTextItem> m_text;
+		QList <QPointer<IndependentTextItem>> m_text_list;
+		QList <QMetaObject::Connection> m_connect_list,
+										m_edit_connection;
+		QFont m_selected_font;
+		bool m_font_is_selected = false;
+		QComboBox *m_layer_cb = nullptr;
 };
 
 #endif // INDITEXTPROPERTIESWIDGET_H
