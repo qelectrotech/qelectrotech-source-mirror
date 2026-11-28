@@ -219,9 +219,9 @@ void ProjectPrintWindow::restoreProjectLayers()
 	// Restore the folios' layer visibility to the project's actual settings
 	if (m_layers_changed && m_project) {
 		const DrawingLayers::Set &project_layers = m_project->drawingLayers();
-		for (auto it = m_folio_layer_revision.cbegin(); it != m_folio_layer_revision.cend(); ++it) {
-			if (it.key()) {
-				DrawingLayers::applyTo(it.key(), project_layers);
+		for (Diagram *folio : m_project->folios()) {
+			if (folio && m_folio_layer_revision.contains(folio)) {
+				DrawingLayers::applyTo(folio, project_layers);
 			}
 		}
 		m_folio_layer_revision.clear();

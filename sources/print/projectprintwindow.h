@@ -24,6 +24,7 @@
 
 #include <QMainWindow>
 #include <QMap>
+#include <QPointer>
 #include <QPrinter>
 
 namespace Ui {
@@ -117,7 +118,7 @@ class ProjectPrintWindow : public QMainWindow
 
 	private:
 		Ui::ProjectPrintWindow *ui;
-		QETProject *m_project = nullptr;
+		QPointer<QETProject> m_project;
 		QPrinter *m_printer = nullptr;
 		QPrintPreviewWidget *m_preview=nullptr;
 		QTimer *m_preview_timer = nullptr;
