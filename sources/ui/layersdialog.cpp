@@ -183,13 +183,12 @@ LayersDialog::LayersDialog(QETProject* project, QWidget* parent) :
 		column->addWidget(b);
 		return b;
 	};
-	auto* add	 = button(layer_buttons, tr("Add..."), "layerAdd");
-	m_rename_btn = button(layer_buttons, tr("Rename..."), "layerRename");
-	m_remove_btn = button(layer_buttons, tr("Remove"), "layerRemove");
-	m_put_btn =
-		button(layer_buttons, tr("Put the selection on it"), "layerPut");
-	m_take_btn =
-		button(layer_buttons, tr("Take the selection off"), "layerTake");
+	auto* add = button(layer_buttons, tr("Add new layer..."), "layerAdd");
+	m_rename_btn =
+		button(layer_buttons, tr("Rename layer..."), "layerRename");
+	m_remove_btn = button(layer_buttons, tr("Remove layer"), "layerRemove");
+	m_put_btn	 = button(layer_buttons, tr("Add to layer"), "layerPut");
+	m_take_btn	 = button(layer_buttons, tr("Remove from layer"), "layerTake");
 	auto* import_btn = button(layer_buttons, tr("Import..."), "layerImport");
 	auto* export_btn = button(layer_buttons, tr("Export..."), "layerExport");
 	auto* load_standards_btn =
@@ -366,7 +365,33 @@ LayersDialog::LayersDialog(QETProject* project, QWidget* parent) :
 		this,
 		[this]()
 		{
-			if (! currentLayer().isEmpty()) removeLayer(currentLayer());
+			const QString current = currentLayer();
+			if (current.isEmpty() || ! m_project) return;
+			buildFolios();
+			int count = 0;
+			for (Diagram* folio : m_project->diagrams())
+			{
+				for (QGraphicsItem* item : folio->items())
+				{
+					if (DrawingLayers::layerOf(item) == current) ++count;
+				}
+			}
+			if (count > 0)
+			{
+				const auto answer = QET::QetMessageBox::question(
+					this,
+					tr("Remove layer"),
+					tr("Layer \"%1\" still contains %2 element(s).\n"
+					   "Do you really want to remove this layer?\n"
+					   "(The elements will remain on the sheet without a "
+					   "layer.)")
+						.arg(current)
+						.arg(count),
+					QMessageBox::Yes | QMessageBox::No,
+					QMessageBox::No);
+				if (answer != QMessageBox::Yes) return;
+			}
+			removeLayer(current);
 		});
 	connect(
 		m_put_btn,
