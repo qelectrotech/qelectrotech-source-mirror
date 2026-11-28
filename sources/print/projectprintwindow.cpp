@@ -132,6 +132,11 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 	connect(m_preview, &QPrintPreviewWidget::paintRequested, this, &ProjectPrintWindow::requestPaint);
 	ui->m_vertical_layout->addWidget(m_preview);
 
+	m_preview_timer = new QTimer(this);
+	m_preview_timer->setSingleShot(true);
+	m_preview_timer->setInterval(250);
+	connect(m_preview_timer, &QTimer::timeout, m_preview, &QPrintPreviewWidget::updatePreview);
+
 	setUpDiagramList();
 	setUpLayersTab();
 
@@ -153,10 +158,14 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 	setUpLayerGroups();
 	if (m_project) {
 		const DrawingLayers::Set print_set = m_project->drawingLayers().forPrinting();
+		m_active_print_layers = print_set;
 		if (print_set != m_project->drawingLayers()) {
 			m_project->loadFolios();
-			for (Diagram *folio : m_project->folios())
+			++m_layer_revision;
+			for (Diagram *folio : m_project->folios()) {
 				DrawingLayers::applyTo(folio, print_set);
+				m_folio_layer_revision.insert(folio, m_layer_revision);
+			}
 			m_layers_changed = true;
 		}
 	}
@@ -186,10 +195,18 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
  */
 ProjectPrintWindow::~ProjectPrintWindow()
 {
+	if (m_preview_timer) {
+		m_preview_timer->stop();
+	}
 		//The folios show their layers as the project says again
-	if (m_layers_changed && m_project)
-		for (Diagram *folio : m_project->folios())
-			DrawingLayers::applyTo(folio, m_project->drawingLayers());
+	if (m_layers_changed && m_project) {
+		const DrawingLayers::Set &project_layers = m_project->drawingLayers();
+		for (auto it = m_folio_layer_revision.cbegin(); it != m_folio_layer_revision.cend(); ++it) {
+			if (it.key()) {
+				DrawingLayers::applyTo(it.key(), project_layers);
+			}
+		}
+	}
 	delete ui;
 	delete m_printer;
 	Diagram::background_color = m_backup_diagram_background_color;
@@ -279,7 +296,6 @@ void ProjectPrintWindow::syncLayersTab(const DrawingLayers::Set &set)
 void ProjectPrintWindow::applySelectedPrintLayers()
 {
 	if (!m_project || !m_print_layers_list) return;
-	m_project->loadFolios();
 	DrawingLayers::Set set = m_project->drawingLayers();
 	for (int i = 0; i < m_print_layers_list->count(); ++i) {
 		QListWidgetItem *item = m_print_layers_list->item(i);
@@ -293,10 +309,39 @@ void ProjectPrintWindow::applySelectedPrintLayers()
 			}
 		}
 	}
-	for (Diagram *folio : m_project->folios())
-		DrawingLayers::applyTo(folio, set);
+	m_active_print_layers = set;
+	++m_layer_revision;
 	m_layers_changed = true;
-	if (m_preview) m_preview->updatePreview();
+	schedulePreviewUpdate();
+}
+
+void ProjectPrintWindow::applyPendingPrintLayers(const QList<Diagram *> &diagrams)
+{
+	if (!m_layers_changed || m_layer_revision == 0) return;
+	for (Diagram *folio : diagrams) {
+		if (!folio) continue;
+		if (m_folio_layer_revision.value(folio, 0) != m_layer_revision) {
+			DrawingLayers::applyTo(folio, m_active_print_layers);
+			m_folio_layer_revision.insert(folio, m_layer_revision);
+		}
+	}
+}
+
+void ProjectPrintWindow::schedulePreviewUpdate()
+{
+	if (m_preview_timer) {
+		m_preview_timer->start();
+	} else if (m_preview) {
+		m_preview->updatePreview();
+	}
+}
+
+void ProjectPrintWindow::flushPendingPreviewChanges()
+{
+	if (m_preview_timer && m_preview_timer->isActive()) {
+		m_preview_timer->stop();
+	}
+	applyPendingPrintLayers(selectedDiagram());
 }
 
 /**
@@ -319,10 +364,14 @@ void ProjectPrintWindow::setUpLayerGroups()
 		if (index > 0) set = set.showing(set.groups.at(index - 1));
 		set = set.forPrinting();
 		syncLayersTab(set);
-		for (Diagram *folio : m_project->folios())
+		m_active_print_layers = set;
+		++m_layer_revision;
+		for (Diagram *folio : m_project->folios()) {
 			DrawingLayers::applyTo(folio, set);
+			m_folio_layer_revision.insert(folio, m_layer_revision);
+		}
 		m_layers_changed = true;
-		m_preview->updatePreview();
+		schedulePreviewUpdate();
 	});
 }
 
@@ -370,6 +419,7 @@ void ProjectPrintWindow::requestPaint()
 		&& ui->m_fit_in_page_cb->isChecked();
 	const auto chosen_orientation = m_printer->pageLayout().orientation();
 	const auto diagrams = selectedDiagram();
+	applyPendingPrintLayers(diagrams);
 	if (per_folio_orientation && !diagrams.isEmpty()) {
 		setOrientationForDiagram(diagrams.first());
 	}
@@ -707,7 +757,7 @@ void ProjectPrintWindow::setUpDiagramList()
 		checkbox->setSizePolicy(QSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum));
 		checkbox->setChecked(true);
 		layout->addWidget(checkbox, 0, Qt::AlignLeft | Qt::AlignTop);
-		connect(checkbox, &QCheckBox::clicked, m_preview, &QPrintPreviewWidget::updatePreview);
+		connect(checkbox, &QCheckBox::clicked, this, &ProjectPrintWindow::schedulePreviewUpdate);
 		m_diagram_list_hash.insert(diagram, checkbox);
 	}
 	layout->addStretch();
@@ -892,17 +942,17 @@ void ProjectPrintWindow::exportToPDF()
 	print();
 }
 
-void ProjectPrintWindow::on_m_draw_border_cb_clicked()          { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_draw_titleblock_cb_clicked()      { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_keep_conductor_color_cb_clicked() { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_draw_terminal_cb_clicked()        { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_draw_terminal_names_cb_clicked()  { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_component_info_cb_clicked()       { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_fit_in_page_cb_clicked()          { m_preview->updatePreview(); }
+void ProjectPrintWindow::on_m_draw_border_cb_clicked()          { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_draw_titleblock_cb_clicked()      { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_keep_conductor_color_cb_clicked() { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_draw_terminal_cb_clicked()        { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_draw_terminal_names_cb_clicked()  { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_component_info_cb_clicked()       { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_fit_in_page_cb_clicked()          { schedulePreviewUpdate(); }
 void ProjectPrintWindow::on_m_use_full_page_cb_clicked()
 {
 	m_printer->setFullPage(ui->m_use_full_page_cb->isChecked());
-	m_preview->updatePreview();
+	schedulePreviewUpdate();
 }
 
 void ProjectPrintWindow::on_m_zoom_out_action_triggered() {
@@ -987,7 +1037,7 @@ void ProjectPrintWindow::on_m_check_all_pb_clicked()
 	for (auto cb : m_diagram_list_hash.values()) {
 		cb->setChecked(true);
 	}
-	m_preview->updatePreview();
+	schedulePreviewUpdate();
 }
 
 void ProjectPrintWindow::on_m_uncheck_all_clicked()
@@ -995,11 +1045,12 @@ void ProjectPrintWindow::on_m_uncheck_all_clicked()
 	for (auto cb : m_diagram_list_hash.values()) {
 		cb->setChecked(false);
 	}
-	m_preview->updatePreview();
+	schedulePreviewUpdate();
 }
 
 void ProjectPrintWindow::print()
 {
+	flushPendingPreviewChanges();
 		//What lies outside the sheet of the folios chosen here
 	if (!QETDiagramEditor::confirmOutsideSheet(this, selectedDiagram()))
 		return;
@@ -1058,7 +1109,7 @@ void ProjectPrintWindow::on_m_date_cb_userDateChanged(const QDate &date)
 			m_diagram_list_hash.value(diagram)->setChecked(true);
 	}
 
-	m_preview->updatePreview();
+	schedulePreviewUpdate();
 }
 
 void ProjectPrintWindow::on_m_date_from_cb_currentIndexChanged(int index)

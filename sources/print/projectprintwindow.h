@@ -38,6 +38,7 @@ class QPrinter;
 class ExportProperties;
 class Diagram;
 class QCheckBox;
+class QTimer;
 
 /**
  * @brief The ProjectPrintWindow class
@@ -95,6 +96,9 @@ class ProjectPrintWindow : public QMainWindow
 		void setUpLayersTab();
 		void syncLayersTab(const DrawingLayers::Set &set);
 		void applySelectedPrintLayers();
+		void applyPendingPrintLayers(const QList<Diagram *> &diagrams);
+		void schedulePreviewUpdate();
+		void flushPendingPreviewChanges();
 		void setUpLayerGroups();
 		QString settingsSectionName(const QPrinter *printer);
 		void loadPageSetupForCurrentPrinter();
@@ -111,10 +115,14 @@ class ProjectPrintWindow : public QMainWindow
 		QETProject *m_project = nullptr;
 		QPrinter *m_printer = nullptr;
 		QPrintPreviewWidget *m_preview=nullptr;
+		QTimer *m_preview_timer = nullptr;
 		QListWidget *m_print_layers_list = nullptr;
 		bool m_syncing_layers_tab = false;
 		QComboBox *m_layer_group_cb = nullptr;
 		bool m_layers_changed = false;
+		DrawingLayers::Set m_active_print_layers;
+		quint64 m_layer_revision = 0;
+		QHash<Diagram *, quint64> m_folio_layer_revision;
 		QColor m_backup_diagram_background_color;
 		QHash<Diagram *, QCheckBox *> m_diagram_list_hash;
 		QList<PdfLinks::ComponentInfo> m_componentInfoList;
