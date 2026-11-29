@@ -90,7 +90,8 @@ struct DimensionProperties
 /**
 	@brief The DimensionItem class
 	Represents a CAD linear or chain dimension item in a diagram.
-	Scale factor: strictly 2 px = 1.0 mm (distance in mm = length / 2.0).
+	Scale factor: 2 px = 1.0 mm, or 10 / M px = 1.0 mm in a project drawn
+	to scale (see pxPerMm() and docs/mm-scale.md).
 */
 class DimensionItem : public QetGraphicsItem
 {
@@ -229,6 +230,10 @@ public:
 	void setProperties(const DimensionProperties &p);
 
 	qreal dimensionValueMM() const;
+	qreal pxPerMm() const;
+	bool isToScale() const;
+	void projectScaleAboutToChange();
+	void projectScaleChanged();
 	QString displayText() const;
 
 	QUuid chainId() const { return m_chain_id; }
@@ -243,6 +248,7 @@ public:
 	void clearHandles();
 	QList<DimensionHandler *> handlers() const { return m_handlers; }
 
+	QPointF textPosition(const QPointF &mid_dim, const QPointF &normal_dir) const;
 	void calculateGeometry(QPointF &p1_dim, QPointF &p2_dim,
 	                       QPointF &p1_ext_end, QPointF &p2_ext_end,
 	                       QPointF &mid_dim, qreal &angle_deg,
