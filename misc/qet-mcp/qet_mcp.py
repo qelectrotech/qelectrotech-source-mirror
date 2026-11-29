@@ -981,10 +981,21 @@ def tool_element_info(path: str) -> dict:
     }
 
 
-def _copies_executable(platform: str = sys.platform) -> bool:
-    """Whether _run_qet() runs a private copy of QElectroTech on @p platform:
-    not on Windows or macOS (see _launch_executable())."""
-    return platform not in ("win32", "darwin")
+def _copies_executable(platform: str = sys.platform, src: Path | None = None,
+                       appdir: str | None = None) -> bool:
+    """Whether _run_qet() runs a private copy of QElectroTech @p src on
+    @p platform: not on Windows or macOS, nor when @p src lies inside
+    @p appdir, the mounted AppImage QElectroTech runs from (see
+    _launch_executable())."""
+    if platform in ("win32", "darwin"):
+        return False
+    if src is not None and appdir:
+        try:
+            Path(src).resolve().relative_to(Path(appdir).resolve())
+            return False
+        except ValueError:
+            pass
+    return True
 
 
 def _launch_executable(src: Path, sandbox: Path, copy: bool) -> Path:
@@ -992,13 +1003,19 @@ def _launch_executable(src: Path, sandbox: Path, copy: bool) -> Path:
     otherwise the original.
 
     The copy gives each run its own SingleApplication key, which is derived
-    from the executable's path. Two systems cannot run a copy:
+    from the executable's path. Three kinds of install cannot run a copy:
 
     - Windows: a program loads its DLLs from its own folder, so a copy on
       its own dies before main() (0xC0000135, DLL not found).
     - macOS: a copy taken out of the signed .app bundle is killed at launch
       (exit 137) and has lost the path to the bundle's Qt frameworks
       (qelectrotech-source-mirror#1178).
+    - Linux AppImage: the program finds its Qt through RUNPATH
+      $ORIGIN/../lib, which points at nothing once copied out, so the copy
+      loads the system's Qt or none (qelectrotech-source-mirror#2038). The
+      EPLAN and FluidSIM importers start this server with QET_BINARY inside
+      the mounted AppImage; an AppImage file named as QET_BINARY is still
+      copied, whole.
 
     There, run the original instead: every flag this server passes is a CLI
     export flag or --run, and QElectroTech handles both and returns before
@@ -1143,7 +1160,8 @@ def _run_qet(binary: str, args: list[str], timeout: int = 180,
         raise ValueError(f"not an executable: {src}")
     with tempfile.TemporaryDirectory(prefix="qet-mcp-") as tmp:
         sandbox = Path(tmp)
-        exe = _launch_executable(src, sandbox, _copies_executable())
+        exe = _launch_executable(src, sandbox, _copies_executable(
+            src=src, appdir=os.environ.get("APPDIR")))
         home = sandbox / "home"
         (home / ".config").mkdir(parents=True)
         (home / ".local" / "share").mkdir(parents=True)
