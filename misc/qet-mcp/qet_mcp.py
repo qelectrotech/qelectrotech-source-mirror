@@ -3124,7 +3124,10 @@ LAYOUT_RULES = {
                 "out they are along \"axis\"; \"fix\" is the moving symbol's move "
                 "from \"fixes\". \"conflict\": no move is offered, because a "
                 "straight wire holds each of them on that axis, or moving either "
-                "would put it off the grid, on another symbol or across a wire.",
+                "would put it off the grid, on another symbol or across a wire. "
+                "\"after_fixes\": in line as drawn, but the moves in \"fixes\" "
+                "(each needed for a straight wire) would put them \"offset\" "
+                "apart and neither can follow; not scored.",
     },
     "text_far_from_symbol": {
         "severity": "info",
@@ -3765,8 +3768,9 @@ def _neighbour_rules(solid: list, folio: int, add, dirty_symbols: set, reported:
     another symbol or across a wire.
 
     A pair in line as drawn that the planned moves would split (one snaps
-    to the grid, the other is held) gets no finding; the plan is mended
-    instead, so applying "fixes" never makes a crooked row."""
+    to the grid, the other is held) gets no finding when the plan can be
+    mended; when it cannot (both held by straight wires), the finding says
+    "after_fixes", so applying "fixes" never makes a crooked row unsaid."""
     def size(s):
         b = s["box"]
         return b[2] - b[0], b[3] - b[1]
@@ -3783,7 +3787,8 @@ def _neighbour_rules(solid: list, folio: int, add, dirty_symbols: set, reported:
 
     for n, s in enumerate(solid):
         for t in solid[n + 1:]:
-            if (s["name"] != t["name"] or abs(s["rotation"] - t["rotation"]) > 1e-6
+            turn = (s["rotation"] - t["rotation"]) % 360
+            if (s["name"] != t["name"] or min(turn, 360 - turn) > 1e-6
                     or frozenset((s["uuid"], t["uuid"])) in reported):
                 continue
             (w, h), (tw, th) = size(s), size(t)
@@ -3813,8 +3818,8 @@ def _neighbour_rules(solid: list, folio: int, add, dirty_symbols: set, reported:
             fields, mover = {"axis": axis, "offset": round(offset, 1)}, None
             if not split:
                 # Lined up by a move already planned (a grid snap, a jog).
-                mover = next(u for u in (t, s)
-                             if abs(move.get(u["uuid"], [0.0, 0.0])[i]) > 1e-6)
+                mover = next((u for u in (t, s)
+                              if abs(move.get(u["uuid"], [0.0, 0.0])[i]) > 1e-6), None)
             else:
                 for cand, anchor in sorted(((s, t), (t, s)), key=lambda p: (
                         abs(_grid_offset(p[0]["xy"][i] + move.get(p[0]["uuid"], [0, 0])[i]))
@@ -3839,14 +3844,19 @@ def _neighbour_rules(solid: list, folio: int, add, dirty_symbols: set, reported:
                     locked.update(((cand["uuid"], axis), (anchor["uuid"], axis)))
                     break
             if offset <= 0.5:
-                continue        # in line as drawn: the plan is mended, nothing to report
+                if mover is not None:
+                    continue    # in line as drawn, and the plan is mended
+                # In line as drawn; only the plan splits them, so not scored.
+                fields.update(offset=round(abs(mid(t, True)[i] - mid(s, True)[i]), 1),
+                              after_fixes=True)
             if mover is None:
                 fields["conflict"] = True
             add("neighbours_out_of_line", elements=[s["uuid"], t["uuid"]],
                 labels=[s["label"], t["label"]], name=s["name"], **fields,
                 note=LAYOUT_RULES["neighbours_out_of_line"]["note"],
                 fix=move_op(mover) if mover else None)
-            dirty_symbols.add((mover or t)["uuid"])
+            if not fields.get("after_fixes"):
+                dirty_symbols.add((mover or t)["uuid"])
 
 
 def _text_rules(symbols: dict, add) -> None:

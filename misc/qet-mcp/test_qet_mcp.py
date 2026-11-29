@@ -4053,6 +4053,41 @@ class NeighbourAndTextLayoutRules(unittest.TestCase):
         self.assertEqual(f["fix"], self.move("B", dy=-4.0))
         self.assertIn(self.move("C", dy=-4.0), r["fixes"])
 
+    def test_a_wired_group_snaps_whole_never_one_member(self):
+        # B and C, held by a straight wire at y 106, snap together to 110.
+        # B's neighbour A (6 px out) is the one moved; B never moves alone,
+        # so the wire B-C stays straight.
+        els = [_sym("A", 100, 100, name="X"), _sym("B", 120, 106, name="X"),
+               _sym("C", 200, 106, name="Y")]
+        r = self.folio(els, [_wire("W", "B", "C", [(130, 106), (190, 106)])])
+        [f] = [f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"]
+        self.assertEqual(f["fix"], self.move("A", dy=10.0))
+        self.assertIn(self.move("B", dy=4.0), r["fixes"])
+        self.assertIn(self.move("C", dy=4.0), r["fixes"])
+
+    def test_a_split_the_plan_cannot_mend_is_reported(self):
+        # A and B are in line at y 104, each held by a straight wire. A's
+        # group (A, D) snaps to 100; B's (B, C) cannot, C is on the grid.
+        # Neither can follow, so applying "fixes" would split the row:
+        # said, with no move, and not scored (the drawing is in line).
+        els = [_sym("A", 100, 104, name="X"), _sym("B", 120, 104, name="X"),
+               _sym("C", 200, 100, name="Y"), _sym("D", 30, 104, name="Z")]
+        wires = [_wire("W", "B", "C", [(130, 104), (190, 104)]),
+                 _wire("V", "A", "D", [(90, 104), (40, 104)])]
+        r = self.folio(els, wires)
+        [f] = [f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"]
+        self.assertEqual((f["offset"], f["after_fixes"], f["conflict"], f["fix"]),
+                         (4.0, True, True, None))
+        self.assertIn(self.move("A", dy=-4.0), r["fixes"])
+        self.assertNotIn("B", r["dirty_symbols"])     # on the grid, in line
+
+    def test_rotation_compares_whole_turns(self):
+        b = _sym("B", 120, 104, name="X")
+        for turn in (360, -0.0000001, 359.9999999):
+            b["g"]["rotation"] = turn
+            [f] = self.findings([_sym("A", 100, 100, name="X"), b])
+            self.assertEqual(f["offset"], 4.0, turn)
+
     def symbol_with_texts(self, *texts):
         el = _sym("K", 100, 100, label="-K1")       # box 90..110 x 80..120
         el["texts"] = [{"index": i, "source": src, "info": info,
