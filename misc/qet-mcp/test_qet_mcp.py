@@ -3250,6 +3250,13 @@ class LaunchExecutable(unittest.TestCase):
         self.assertFalse(m._copies_executable("darwin"))
         self.assertTrue(m._copies_executable("linux"))
 
+    def test_appimage_runs_the_original(self):
+        """A copy out of the AppImage has lost its Qt (#2038)."""
+        appdir = str(self.src.parent.parent)
+        self.assertFalse(m._copies_executable("linux", self.src, appdir))
+        self.assertTrue(m._copies_executable("linux", self.src, str(self.sandbox)))
+        self.assertTrue(m._copies_executable("linux", self.src, None))
+
     def test_windows_keeps_its_own_qt_platform(self):
         """The Windows packages have no offscreen plugin; asking for it
         leaves QElectroTech stuck at a message box."""
