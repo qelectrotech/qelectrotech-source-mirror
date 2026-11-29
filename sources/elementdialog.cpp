@@ -26,8 +26,11 @@
 #include "qfilenameedit.h"
 
 #include <QDialogButtonBox>
+#include <QKeySequence>
 #include <QLabel>
+#include <QLineEdit>
 #include <QPushButton>
+#include <QShortcut>
 #include <QTreeView>
 #include <QVBoxLayout>
 
@@ -110,6 +113,15 @@ void ElementDialog::setUpWidget()
 
 	m_tree_view->setModel(m_model);
 	m_tree_view->setHeaderHidden(true);
+
+		//The same search as the collections panel's tree: what does not
+		//match is hidden, what does is shown with its folders open.
+	m_search_field = new QLineEdit(this);
+	m_search_field->setPlaceholderText(tr("Search..."));
+	m_search_field->setClearButtonEnabled(true);
+	m_search_timer.setInterval(300);
+	m_search_timer.setSingleShot(true);
+	layout->addWidget(m_search_field);
 	layout->addWidget(m_tree_view);
 
 	m_buttons_box = new QDialogButtonBox(this);
@@ -147,6 +159,8 @@ void ElementDialog::setUpWidget()
 	{
 		m_buttons_box->setStandardButtons(QDialogButtonBox::Open | QDialogButtonBox::Cancel);
 		m_buttons_box->button(QDialogButtonBox::Open)->setDisabled(true);
+			//Enter in the search field opens what it picked
+		m_buttons_box->button(QDialogButtonBox::Open)->setDefault(true);
 	}
 
 	layout->addWidget(m_buttons_box);
@@ -159,6 +173,27 @@ void ElementDialog::setUpWidget()
 void ElementDialog::setUpConnection()
 {
 	connect(m_tree_view, &QTreeView::clicked, this, &ElementDialog::indexClicked);
+		//Arrow keys pick as a click does, so a search can be followed
+		//by Down and Enter.
+	connect(m_tree_view->selectionModel(), &QItemSelectionModel::currentChanged,
+		this, [this](const QModelIndex &index) {
+			if (index.isValid())
+				indexClicked(index);
+		});
+	connect(m_search_field, &QLineEdit::textEdited,
+		this, [this]() { m_search_timer.start(); });
+	connect(&m_search_timer, &QTimer::timeout, this, &ElementDialog::filterTree);
+		//The collection's search data arrives while it loads: search again
+		//once it is all there.
+	connect(m_model, &ElementsCollectionModel::loadingFinished,
+		this, [this]() {
+			if (!m_search_field->text().isEmpty())
+				filterTree();
+		});
+	auto *to_tree = new QShortcut(QKeySequence(Qt::Key_Down), m_search_field);
+	to_tree->setContext(Qt::WidgetShortcut);
+	connect(to_tree, &QShortcut::activated, m_tree_view,
+		[this]() { m_tree_view->setFocus(); });
 	connect(m_buttons_box, &QDialogButtonBox::accepted, this, &ElementDialog::checkAccept);
 	connect(m_buttons_box, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
@@ -174,6 +209,64 @@ void ElementDialog::indexClicked(const QModelIndex &index)
 	ElementCollectionItem *eci = static_cast<ElementCollectionItem*> (m_model->itemFromIndex(index));
 	m_location = ElementsLocation(eci->collectionPath());
 	checkCurrentLocation();
+}
+
+/**
+	@brief ElementDialog::hideRows
+	Hide or show every row under @a parent, at every depth.
+*/
+void ElementDialog::hideRows(const QModelIndex &parent, bool hide)
+{
+	for (int row = 0 ; row < m_model->rowCount(parent) ; ++row) {
+		m_tree_view->setRowHidden(row, parent, hide);
+		hideRows(m_model->index(row, 0, parent), hide);
+	}
+}
+
+/**
+	@brief ElementDialog::filterTree
+	Show only what matches the search field, as the collections panel's
+	tree search does: from three letters on, "+" between several words.
+	When opening an element, the first one found is picked, so Enter
+	opens it. An empty field shows the whole collection again.
+*/
+void ElementDialog::filterTree()
+{
+	const QString text = m_search_field->text().trimmed();
+	if (text.isEmpty()) {
+		hideRows(QModelIndex(), false);
+		m_tree_view->collapseAll();
+		if (m_tree_view->currentIndex().isValid())
+			m_tree_view->scrollTo(m_tree_view->currentIndex());
+		return;
+	}
+	if (text.size() < 3)
+		return;
+
+	hideRows(QModelIndex(), true);
+	QModelIndex first_element;
+	for (const QString &term : text.split(QLatin1Char('+'), Qt::SkipEmptyParts))
+	{
+		const QModelIndexList found = m_model->match(m_model->index(0, 0),
+			Qt::UserRole + 1, QVariant(term.trimmed()), -1,
+			Qt::MatchContains | Qt::MatchRecursive);
+		for (const QModelIndex &index : found)
+		{
+			for (QModelIndex i = index ; i.isValid() ; i = i.parent()) {
+				m_tree_view->setRowHidden(i.row(), i.parent(), false);
+				if (i != index)
+					m_tree_view->expand(i);
+			}
+			auto *eci = static_cast<ElementCollectionItem *>(m_model->itemFromIndex(index));
+			if (!first_element.isValid() && eci && eci->isElement())
+				first_element = index;
+		}
+	}
+
+	if (m_mode == OpenElement && first_element.isValid()) {
+		m_tree_view->setCurrentIndex(first_element);
+		m_tree_view->scrollTo(first_element);
+	}
 }
 
 /**

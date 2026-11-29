@@ -21,9 +21,12 @@
 #include "ElementsCollection/elementslocation.h"
 
 #include <QDialog>
+#include <QTimer>
 
 class QDialogButtonBox;
 class QFileNameEdit;
+class QLineEdit;
+class QModelIndex;
 class QTreeView;
 class ElementsCollectionModel;
 
@@ -62,6 +65,8 @@ class ElementDialog : public QDialog
 		void updateWidget();
 		void checkCurrentLocation();
 		void checkAccept();
+		void filterTree();
+		void hideRows(const QModelIndex &parent, bool hide);
 	
 		// attributes
 	private:
@@ -71,6 +76,8 @@ class ElementDialog : public QDialog
 		QFileNameEdit *m_text_field     = nullptr;
 		QTreeView *m_tree_view          = nullptr;
 		ElementsCollectionModel *m_model= nullptr;
+		QLineEdit *m_search_field       = nullptr;
+		QTimer m_search_timer;
 
 	public:
 		static ElementsLocation getOpenElementLocation(QWidget *parent = nullptr);
