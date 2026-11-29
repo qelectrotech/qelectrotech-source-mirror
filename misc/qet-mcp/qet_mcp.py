@@ -3118,7 +3118,8 @@ LAYOUT_RULES = {
     "neighbours_out_of_line": {
         "severity": "warning",
         "note": "Two of the same symbol, side by side (or one above the other), are "
-                "a few pixels out of line, so the row (or column) looks crooked. "
+                "out of line by less than one grid step, so the row (or column) "
+                "looks crooked; a step or more is taken as a staggered layout. "
                 "No wire has to join them for this to show. \"offset\" is how far "
                 "out they are along \"axis\"; \"fix\" is the moving symbol's move "
                 "from \"fixes\". \"conflict\": no move is offered, because a "
@@ -3166,8 +3167,9 @@ function textBoxes(f, u) {
     if (!qet.elementTextProperty(f, u, i, 'shows')) continue;
     var g = qet.elementTextGeometry(f, u, i);
     if (!g || !(g.right > g.left)) continue;
-    out.push({index: i, source: qet.elementTextProperty(f, u, i, 'source'),
-              info: qet.elementTextProperty(f, u, i, 'info'), box: g});
+    var src = qet.elementTextProperty(f, u, i, 'source');
+    out.push({index: i, source: src, box: g,
+              info: src === 'info' ? qet.elementTextProperty(f, u, i, 'info') : ''});
   }
   return out;
 }
@@ -3555,7 +3557,7 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
             snapped.append(s)
 
     def move_op(uuid):
-        if uuid not in move:
+        if uuid not in move or not any(abs(v) > 1e-6 for v in move[uuid]):
             return None
         dx, dy = move[uuid]
         return {"op": "move_element", "folio": folio, "element": uuid,
@@ -3620,14 +3622,25 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
     # (avoidable_bend), or stacked in a side branch (misaligned_branch).
     reported = (joined | {frozenset(f["elements"]) for f in findings
                           if f["rule"] == "misaligned_branch"})
-    _neighbour_rules(solid, folio, add, dirty_symbols, reported, move, locked, blocked)
+    _neighbour_rules(solid, folio, add, dirty_symbols, reported, move, locked, blocked,
+                     wire_count)
     _text_rules(symbols, add)
+
+    # The neighbour pass can add to a planned move or undo one, so each
+    # finding's fix is read again from the final plan: a finding's fix is
+    # always its symbol's move from "fixes".
+    for f in findings:
+        fix = f.get("fix")
+        if fix and fix.get("op") == "move_element":
+            f["fix"] = move_op(fix["element"])
+            if f["fix"] is None:
+                f["conflict"] = True
 
     return {"folio": folio, "symbols": len(symbols), "wires": len(wires),
             "unread": unread, "findings": findings, "dirty_wires": dirty_wires,
             "dirty_symbols": dirty_symbols, "length": length, "crossings": crossings,
             "straight": sum(1 for w in wires if w.get("bends") == 0),
-            "fixes": [move_op(u) for u in move]}
+            "fixes": [op for op in map(move_op, move) if op]}
 
 
 def _house_style_rules(symbols: dict, wires: list, add, dirty_symbols: set) -> None:
@@ -3737,17 +3750,23 @@ def _sides_of(box: tuple, of: tuple) -> frozenset:
 
 
 def _neighbour_rules(solid: list, folio: int, add, dirty_symbols: set, reported: set,
-                     move: dict, locked: set, blocked) -> None:
+                     move: dict, locked: set, blocked, wire_count: dict) -> None:
     """neighbours_out_of_line: two of the same symbol, turned the same way,
-    next door to each other along one axis and a little out of line on the
-    other, as drawn. Measured on the middle of their boxes, which is what
+    next door to each other along one axis and out of line on the other by
+    less than one grid step, as drawn. A step or more is a layout choice (a
+    staggered row). Measured on the middle of their boxes, which is what
     shows. Only next-door pairs: a third of the same symbol between them is
     the one to compare with.
 
     When the moves already planned line them up, the finding points at
     that move. Otherwise the move that does joins the plan: made by the
     symbol not held on that axis by a straight wire, preferring the one off
-    the grid, and never onto another symbol or across a wire."""
+    the grid, then the one with fewer wires, and never off the grid, onto
+    another symbol or across a wire.
+
+    A pair in line as drawn that the planned moves would split (one snaps
+    to the grid, the other is held) gets no finding; the plan is mended
+    instead, so applying "fixes" never makes a crooked row."""
     def size(s):
         b = s["box"]
         return b[2] - b[0], b[3] - b[1]
@@ -3771,17 +3790,20 @@ def _neighbour_rules(solid: list, folio: int, add, dirty_symbols: set, reported:
             if abs(w - tw) > 0.5 or abs(h - th) > 0.5:
                 continue
             sb, tb = s["box"], t["box"]
-            (sx, sy), (tx, ty) = mid(s), mid(t)
             reach = max(w, h)
             # Boxes may share up to one grid step, as overlapping_symbols
             # allows: a 30 px terminal placed 20 px from the next one does.
             gap_x = max(sb[0], tb[0]) - min(sb[2], tb[2])
             gap_y = max(sb[1], tb[1]) - min(sb[3], tb[3])
-            if 0.5 < abs(ty - sy) <= h / 2 and -LAYOUT_GRID <= gap_x <= reach:
-                axis, i, half, offset = "y", 1, h / 2, abs(ty - sy)
-            elif 0.5 < abs(tx - sx) <= w / 2 and -LAYOUT_GRID <= gap_y <= reach:
-                axis, i, half, offset = "x", 0, w / 2, abs(tx - sx)
+            if -LAYOUT_GRID <= gap_x <= reach and abs(mid(t)[1] - mid(s)[1]) < LAYOUT_GRID:
+                axis, i, half = "y", 1, h / 2
+            elif -LAYOUT_GRID <= gap_y <= reach and abs(mid(t)[0] - mid(s)[0]) < LAYOUT_GRID:
+                axis, i, half = "x", 0, w / 2
             else:
+                continue
+            offset = abs(mid(t)[i] - mid(s)[i])
+            split = abs(mid(t, True)[i] - mid(s, True)[i]) >= 0.5
+            if offset <= 0.5 and not split:
                 continue
             lo, hi = sorted((mid(s)[1 - i], mid(t)[1 - i]))
             if any(u is not s and u is not t and u["name"] == s["name"]
@@ -3789,23 +3811,25 @@ def _neighbour_rules(solid: list, folio: int, add, dirty_symbols: set, reported:
                    for u in solid):
                 continue
             fields, mover = {"axis": axis, "offset": round(offset, 1)}, None
-            if abs(mid(t, True)[i] - mid(s, True)[i]) < 0.5:
+            if not split:
                 # Lined up by a move already planned (a grid snap, a jog).
                 mover = next(u for u in (t, s)
                              if abs(move.get(u["uuid"], [0.0, 0.0])[i]) > 1e-6)
             else:
                 for cand, anchor in sorted(((s, t), (t, s)), key=lambda p: (
                         abs(_grid_offset(p[0]["xy"][i] + move.get(p[0]["uuid"], [0, 0])[i]))
-                        < 1e-6, p[0] is s)):
+                        < 1e-6, wire_count.get(p[0]["uuid"], 0), p[0] is s)):
                     if (cand["uuid"], axis) in locked:
                         continue
                     before = list(move.get(cand["uuid"], [0.0, 0.0]))
                     total = list(before)
                     total[i] += mid(anchor, True)[i] - mid(cand, True)[i]
-                    # Never off the grid for this: that trades one finding
-                    # for another.
+                    # Never off the grid for this, which trades one finding
+                    # for another -- except back to where it is drawn,
+                    # undoing a planned snap that would split the pair.
                     if (abs(_grid_offset(cand["xy"][i] + before[i])) < 1e-6
-                            and abs(_grid_offset(cand["xy"][i] + total[i])) >= 1e-6):
+                            and abs(_grid_offset(cand["xy"][i] + total[i])) >= 1e-6
+                            and abs(total[i]) > 1e-6):
                         continue
                     if blocked(cand["uuid"], total):
                         continue
@@ -3814,6 +3838,8 @@ def _neighbour_rules(solid: list, folio: int, add, dirty_symbols: set, reported:
                     # Both now hold this line: a later pair must not undo it.
                     locked.update(((cand["uuid"], axis), (anchor["uuid"], axis)))
                     break
+            if offset <= 0.5:
+                continue        # in line as drawn: the plan is mended, nothing to report
             if mover is None:
                 fields["conflict"] = True
             add("neighbours_out_of_line", elements=[s["uuid"], t["uuid"]],

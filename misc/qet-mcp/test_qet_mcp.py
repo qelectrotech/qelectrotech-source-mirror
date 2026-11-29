@@ -3991,35 +3991,47 @@ class NeighbourAndTextLayoutRules(unittest.TestCase):
         self.assertEqual([f["elements"] for f in found], [["B", "C"]])
 
     def test_a_symbol_held_by_a_straight_wire_is_not_the_one_moved(self):
-        # B has a straight wire across to C at y 110, so A moves down to B
-        # instead of B up to A: the wire stays straight.
-        els = [_sym("A", 100, 100, name="X"), _sym("B", 120, 110, name="X"),
-               _sym("C", 200, 110, name="Y")]
-        wire = _wire("W", "B", "C", [(130, 110), (190, 110)])
-        r = self.folio(els, [wire])
+        # A (off the grid at y 103) is held by a straight wire to D, which
+        # sits on the grid, so neither snaps. A cannot move, and B moving
+        # to 103 would leave the grid: reported, no move.
+        els = [_sym("A", 100, 103, name="X"), _sym("B", 120, 100, name="X"),
+               _sym("D", 30, 100, name="Z")]
+        r = self.folio(els, [_wire("V", "A", "D", [(90, 103), (40, 103)])])
         [f] = [f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"]
-        self.assertEqual(f["fix"], self.move("A", dy=10.0))
-        # Held on both sides: reported, no move.
-        wire2 = _wire("V", "A", "D", [(90, 100), (40, 100)])
-        r = self.folio(els + [_sym("D", 30, 100, name="Z")], [wire, wire2])
-        [f] = [f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"]
-        self.assertTrue(f["conflict"])
-        self.assertIsNone(f["fix"])
-        self.assertNotIn("A", {op["element"] for op in r["fixes"]})
+        self.assertEqual((f["offset"], f["conflict"], f["fix"]), (3.0, True, None))
+        self.assertEqual(r["fixes"], [])
 
     def test_no_move_off_the_grid(self):
-        # Same name and size, hotspots 3 px apart: A (held at y 100 by a
-        # straight wire) has its box middle at 100, B at origin 110 has it
-        # at 113. Lining B up would put its origin at 97, off the grid:
-        # reported, no move.
-        b = _sym("B", 120, 110, name="X")
+        # Same name and size, hotspots 3 px apart: both origins on the grid,
+        # box middles at 100 and 103. Lining B up would put its origin at
+        # 97, off the grid; A is held by a straight wire: reported, no move.
+        b = _sym("B", 120, 100, name="X")
         b["g"]["top"] += 3
         b["g"]["bottom"] += 3
         r = self.folio([_sym("A", 100, 100, name="X"), b, _sym("D", 30, 100, name="Z")],
                        [_wire("V", "A", "D", [(90, 100), (40, 100)])])
         [f] = [f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"]
-        self.assertEqual((f["offset"], f["conflict"]), (13.0, True))
+        self.assertEqual((f["offset"], f["conflict"]), (3.0, True))
         self.assertEqual(r["fixes"], [])
+
+    def test_a_grid_step_or_more_is_a_staggered_layout(self):
+        for y in (110, 120):
+            self.assertEqual(self.findings([_sym("A", 100, 100, name="X"),
+                                            _sym("B", 120, y, name="X")]), [], y)
+
+    def test_a_snap_that_would_split_a_straight_row_is_undone(self):
+        # A and B are in line at y 104. A alone would snap to 100; B is held
+        # by a straight wire to C, which is on the grid, so B cannot. The
+        # snap is dropped so the row stays straight, and nothing is reported
+        # for the pair.
+        els = [_sym("A", 100, 104, name="X"), _sym("B", 120, 104, name="X"),
+               _sym("C", 200, 100, name="Y")]
+        r = self.folio(els, [_wire("W", "B", "C", [(130, 104), (190, 104)])])
+        self.assertEqual([f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"],
+                         [])
+        self.assertEqual(r["fixes"], [])
+        [grid] = [f for f in r["findings"] if f["rule"] == "off_grid" and f["element"] == "A"]
+        self.assertEqual((grid["fix"], grid["conflict"]), (None, True))
 
     def test_a_pair_joined_by_its_own_wire_is_avoidable_bends(self):
         r = self.folio([_sym("A", 100, 100, name="X"), _sym("B", 103, 180, name="X")],
