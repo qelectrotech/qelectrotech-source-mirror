@@ -18,6 +18,7 @@
 #include "ui/borderpropertieswidget.h"
 #include "qetapp.h"
 #include "titleblocktemplate.h"
+#include "qetunits.h"
 
 #include <QtTest>
 #include <QComboBox>
@@ -85,6 +86,151 @@ class tst_borderpropertiespaper : public QObject
 		rh->setValue(47);
 		QVERIFY2(label->text().contains("Smallest paper"), qPrintable(label->text()));
 		QVERIFY2(label->text().contains("Folio size:"), qPrintable(label->text()));
+	}
+
+	/// Step 2 of docs/mm-scale.md: in a project drawn to scale the paper
+	/// is 4 px/mm less 10 mm on each edge (A3 landscape 400 x 277 mm =
+	/// 1600 x 1108 px), otherwise the whole sheet at 96 dpi as before,
+	/// and the folio is recognised as that paper in either
+	void paper_follows_pixels_per_mm()
+	{
+			//What the folio may leave: 3 px at 96 dpi, under 3 mm to scale
+			//(whole-pixel cells; centred, under 1.5 mm more on each edge)
+		struct Case { qreal px_per_mm; int width; int height; const char *size; int slack; };
+		for (const Case &c : {Case{0, 1587, 1123, "Folio size: 4", 3},
+				      Case{QetUnits::defaultPxPerMm, 1600, 1108,
+					   "mm, 10 mm in from each edge", 11}})
+		{
+			BorderProperties bp;
+			BorderPropertiesWidget w(bp);
+			w.setPxPerMm(c.px_per_mm);
+			w.setTitleBlockSize(50, Qt::BottomEdge, Qt::AlignTop);
+			auto *paper = w.findChild<QComboBox *>("m_paper_cb");
+			auto *orient = w.findChild<QComboBox *>("m_orientation_cb");
+			auto *cw = w.findChild<QSpinBox *>("m_columns_width_sp");
+			auto *rh = w.findChild<QSpinBox *>("m_rows_height_sp");
+			auto *cc = w.findChild<QSpinBox *>("m_colums_count_sp");
+			auto *rc = w.findChild<QSpinBox *>("m_rows_count_sp");
+			paper->setCurrentIndex(paper->findText("A3"));
+			orient->setCurrentIndex(0);
+			emit paper->activated(paper->currentIndex());
+
+				//Header 20 x 20 px, the line, the title block below
+			const BorderProperties &p = w.properties();
+			const int left_w = c.width - (qRound(p.rows_header_width) + 1 + cc->value() * cw->value());
+			const int left_h = c.height - 50 - (qRound(p.columns_header_height) + 1 + rc->value() * rh->value());
+			QVERIFY2(left_w >= 0 && left_w <= c.slack && left_h >= 0 && left_h <= c.slack,
+				 qPrintable(QStringLiteral("%1, %2 px left").arg(left_w).arg(left_h)));
+
+				//Changing nothing, the paper is found again
+			w.setProperties(w.properties());
+			QCOMPARE(paper->currentText(), QString("A3"));
+			QCOMPARE(orient->currentIndex(), 0);
+			auto *label = w.findChildren<QLabel *>().last();
+			QVERIFY2(label->text().contains(QString::fromUtf8(c.size)), qPrintable(label->text()));
+		}
+	}
+
+	/// The paper follows the module M of the project: A3 landscape less
+	/// its margins is (420 - 40) * 10 / M px wide
+	void paper_follows_the_module_data()
+	{
+		QTest::addColumn<qreal>("module");
+		QTest::newRow("M 1.8") << 1.8;
+		QTest::newRow("M 2.5") << 2.5;
+		QTest::newRow("M 5.0") << 5.0;
+	}
+
+	void paper_follows_the_module()
+	{
+		QFETCH(qreal, module);
+		BorderProperties bp;
+		BorderPropertiesWidget w(bp);
+		w.setPxPerMm(QetUnits::pxPerMmFor(module));
+		w.setTitleBlockSize(50, Qt::BottomEdge, Qt::AlignTop);
+		auto *paper = w.findChild<QComboBox *>("m_paper_cb");
+		auto *orient = w.findChild<QComboBox *>("m_orientation_cb");
+		auto *cw = w.findChild<QSpinBox *>("m_columns_width_sp");
+		auto *cc = w.findChild<QSpinBox *>("m_colums_count_sp");
+		paper->setCurrentIndex(paper->findText("A3"));
+		orient->setCurrentIndex(0);
+		emit paper->activated(paper->currentIndex());
+		const int width = qRound((420 - 2 * QetUnits::sheetMarginMm) * 10 / module);
+		const BorderProperties &p = w.properties();
+		const int used = qRound(p.rows_header_width) + 1 + cc->value() * cw->value();
+		QVERIFY2(width - used >= 0 && (width - used) / QetUnits::pxPerMmFor(module) < 5,
+			 qPrintable(QStringLiteral("%1 of %2").arg(used).arg(width)));
+	}
+
+	/// What a folio leaves of its paper, less the margins, stays under
+	/// 5 mm however many pixels that is (cells are whole pixels, at M = 5
+	/// one px is 0.5 mm), so centred the frame is within 2.5 mm of the
+	/// margin from the edge
+	void leftover_stays_small_data()
+	{
+		QTest::addColumn<qreal>("module");
+		QTest::newRow("M 1.8") << 1.8;
+		QTest::newRow("M 2.5") << 2.5;
+		QTest::newRow("M 5.0") << 5.0;
+	}
+
+	void leftover_stays_small()
+	{
+		QFETCH(qreal, module);
+		const qreal px_per_mm = QetUnits::pxPerMmFor(module);
+		BorderProperties bp;
+		BorderPropertiesWidget w(bp);
+		w.setPxPerMm(px_per_mm);
+		w.setTitleBlockSize(50, Qt::BottomEdge, Qt::AlignTop);
+		auto *paper = w.findChild<QComboBox *>("m_paper_cb");
+		auto *orient = w.findChild<QComboBox *>("m_orientation_cb");
+		auto *cw = w.findChild<QSpinBox *>("m_columns_width_sp");
+		auto *rh = w.findChild<QSpinBox *>("m_rows_height_sp");
+		auto *cc = w.findChild<QSpinBox *>("m_colums_count_sp");
+		auto *rc = w.findChild<QSpinBox *>("m_rows_count_sp");
+		int bad = 0;
+		QStringList seen;
+		for (const char *name : {"A3"})
+			for (const QSize &start : {QSize(24, 24), QSize(60, 80), QSize(50, 50), QSize(30, 40)})
+				{
+					const int width = start.width();
+					const int height = start.height();
+					cw->setValue(width);
+					rh->setValue(height);
+					paper->setCurrentIndex(paper->findText(name));
+					orient->setCurrentIndex(0);
+					emit paper->activated(paper->currentIndex());
+					const BorderProperties &p = w.properties();
+					const bool a3 = QLatin1String(name) == QLatin1String("A3");
+					const int margins = 2 * QetUnits::sheetMarginMm;
+					const int page_w = qRound(((a3 ? 420 : 297) - margins) * px_per_mm);
+					const int page_h = qRound(((a3 ? 297 : 210) - margins) * px_per_mm);
+					const int left_w = page_w - (qRound(p.rows_header_width) + 1 + cc->value() * cw->value());
+					const int left_h = page_h - 50 - (qRound(p.columns_header_height) + 1 + rc->value() * rh->value());
+					seen << QStringLiteral("%1x%2: %3, %4 px")
+						.arg(width).arg(height).arg(left_w).arg(left_h);
+					if (left_w < 0 || left_h < 0
+						|| left_w / px_per_mm >= 5 || left_h / px_per_mm >= 5)
+						++bad;
+				}
+		QVERIFY2(bad == 0, qPrintable(seen.join(QStringLiteral("; "))));
+	}
+
+	/// A folio laid out for the other scale is a custom size
+	void paper_of_other_scale_is_custom()
+	{
+		BorderProperties bp;
+		BorderPropertiesWidget w(bp);
+		w.setTitleBlockSize(50, Qt::BottomEdge, Qt::AlignTop);
+		auto *paper = w.findChild<QComboBox *>("m_paper_cb");
+		paper->setCurrentIndex(paper->findText("A3"));
+		emit paper->activated(paper->currentIndex());
+		w.setProperties(w.properties());
+		QCOMPARE(paper->currentText(), QString("A3"));
+		w.setPxPerMm(QetUnits::defaultPxPerMm);
+		QCOMPARE(paper->currentText(), QString("Custom"));
+		w.setPxPerMm(0);
+		QCOMPARE(paper->currentText(), QString("A3"));
 	}
 };
 
