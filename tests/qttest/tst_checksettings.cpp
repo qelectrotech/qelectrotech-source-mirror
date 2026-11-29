@@ -659,6 +659,40 @@ private slots:
 		QVERIFY(!storesRules(project));
 	}
 
+		/// A check of the millimetre scale switched off there is still off
+		/// after the project goes to pixels and back
+	void aCheckSwitchedOffStaysOffThroughPixels()
+	{
+		QETProject project;
+		project.addNewDiagram();
+		project.setScale(QETProject::Scale::Mm);
+		{
+			ProjectMainConfigPage page(&project);
+			auto *clearance = ruleBox(page, ProjectCheck::Kind::ConductorClearance);
+			QVERIFY(clearance && clearance->isChecked());
+			clearance->setChecked(false);
+			page.applyProjectConf();
+		}
+		QVERIFY(!CheckSettings::ruleEnabled(&project, ProjectCheck::Kind::ConductorClearance));
+
+		for (const QString scale : {QString(), QStringLiteral("mm")}) {
+			ProjectMainConfigPage page(&project);
+			auto *list = page.findChild<QComboBox *>(QStringLiteral("drawingScale"));
+			QVERIFY(list);
+			list->setCurrentIndex(list->findData(scale));
+			page.applyProjectConf();
+			QCOMPARE(project.scale(), scale.isEmpty() ? QETProject::Scale::Px
+													  : QETProject::Scale::Mm);
+			QVERIFY(!CheckSettings::ruleEnabled(&project, ProjectCheck::Kind::ConductorClearance));
+			QVERIFY(CheckSettings::ruleEnabled(&project, ProjectCheck::Kind::TextOnLines)
+					== !scale.isEmpty());
+		}
+
+			//Switched on again in millimetres: nothing stored
+		CheckSettings::setRuleEnabled(&project, ProjectCheck::Kind::ConductorClearance, true);
+		QVERIFY(!storesRules(project));
+	}
+
 		/// A box the user set stays as set when the scale changes
 	void aBoxTouchedIsKeptWhenTheScaleChanges()
 	{

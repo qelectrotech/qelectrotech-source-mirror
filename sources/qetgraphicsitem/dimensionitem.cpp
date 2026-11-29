@@ -1006,8 +1006,9 @@ QVariant DimensionItem::itemChange(GraphicsItemChange change, const QVariant &va
 		}
 	} else if (change == ItemSceneChange) {
 		clearHandles();
-	} else if (change == ItemSceneHasChanged) {
-			// the project, so the scale, may be another one
+	} else if (change == ItemSceneHasChanged && scene()) {
+			// the project, so the scale, may be another one; an item
+			// taken out of its scene keeps what it showed
 		prepareGeometryChange();
 		emit geometryChanged();
 		update();

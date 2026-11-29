@@ -6758,9 +6758,14 @@ qreal QETProject::paperPxPerMm() const
 }
 
 /**
-	Use \a context as project-wide properties made available to child diagrams.
+	@brief QETProject::replaceProperties
+	Makes \a context the project properties, and if the drawing scale or
+	the module M changes, redraws what the scale draws: the thin lines of
+	the symbols and the dimensions. Both setters of the properties go
+	through here.
 */
-void QETProject::setProjectProperties(const DiagramContext &context) {
+void QETProject::replaceProperties(const DiagramContext &context)
+{
 	const Scale old_scale = scale();
 	const qreal old_px_per_mm = pxPerMm();
 	m_project_properties = context;
@@ -6791,6 +6796,13 @@ void QETProject::setProjectProperties(const DiagramContext &context) {
 					dimension->projectScaleChanged();
 		}
 	}
+}
+
+/**
+	Use \a context as project-wide properties made available to child diagrams.
+*/
+void QETProject::setProjectProperties(const DiagramContext &context) {
+	replaceProperties(context);
 	storeSettings();
 		//Folio and symbol texts are made from them
 	markKeptFoliosStale();
@@ -6806,8 +6818,7 @@ void QETProject::setProjectProperties(const DiagramContext &context) {
 	numbering.
 */
 void QETProject::setUnshownProjectProperties(const DiagramContext &context) {
-	m_project_properties = context;
-	refreshScaleCache();
+	replaceProperties(context);
 	storeSettings();
 }
 

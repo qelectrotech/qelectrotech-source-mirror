@@ -767,6 +767,7 @@ class QETProject : public QObject
 		qreal m_module_mm = QetUnits::defaultModuleMm;
 		qreal m_px_per_mm = QetUnits::defaultPxPerMm;
 		void refreshScaleCache();
+		void replaceProperties(const DiagramContext &context);
 			/// undo stack for this project
 		QUndoStack *m_undo_stack = nullptr;
 			/// True when the loaded file had element numbering schemes

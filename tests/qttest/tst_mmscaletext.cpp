@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+// SPDX-License-Identifier: GPL-2.0-or-later
 #include "qetapptest.h"
 #include "qetproject.h"
 #include "qetunits.h"
@@ -470,6 +471,63 @@ private slots:
 		QCOMPARE(deti->font().pointSizeF(), 60.0);
 			//As in pixels, 99 pt is the largest
 		QVERIFY(qAbs(dsb->maximum() - QetUnits::pointsToTextMm(99, deti->font(), QetUnits::defaultPxPerMm)) < 0.02);
+	}
+
+		//A new font and a height typed in the same edit: the text gets
+		//the new font at the height typed. A new font alone keeps the
+		//size it was picked with.
+	void elementTextNewFontAndHeight_data()
+	{
+		QTest::addColumn<bool>("typed");
+		QTest::newRow("font and height") << true;
+		QTest::newRow("font only") << false;
+	}
+	void elementTextNewFontAndHeight()
+	{
+		QFETCH(bool, typed);
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		Element *e = firstSymbol(project);
+		QVERIFY(e);
+		auto *deti = new DynamicElementTextItem(e);
+		e->addDynamicTextItem(deti);
+		QFont font = deti->font();
+		font.setPointSizeF(9);
+		deti->setFont(font);
+		project.setScale(QETProject::Scale::Mm);
+
+		DynamicElementTextModel model(e);
+		QStandardItem *row = model.itemFromIndex(model.indexFromText(deti));
+		QStandardItem *size_cell = nullptr, *font_cell = nullptr;
+		for (int r = 0; r < row->rowCount(); ++r)
+			if (QStandardItem *c = row->child(r, 1)) {
+				const int kind = c->data(Qt::UserRole + 1).toInt();
+				if (kind == DynamicElementTextModel::size) size_cell = c;
+				if (kind == DynamicElementTextModel::font) font_cell = c;
+			}
+		QVERIFY(size_cell && font_cell);
+
+			//What the font dialog leaves in the cell
+		QFont picked = deti->font();
+		picked.setBold(true);
+		picked.setPointSizeF(14);
+		font_cell->setData(picked.family(), Qt::EditRole);
+		font_cell->setData(picked, Qt::UserRole + 2);
+		if (typed)
+			size_cell->setData(5.0, Qt::EditRole);
+
+		std::unique_ptr<QUndoCommand> undo(model.undoForEditedText(deti));
+		QCOMPARE(undo->childCount(), 1);
+		undo->redo();
+		QVERIFY(deti->font().bold());
+		if (typed)
+			QVERIFY2(qAbs(QetUnits::pointsToTextMm(deti->font().pointSizeF(), deti->font(), QetUnits::defaultPxPerMm) - 5.0) < 0.02,
+					 qPrintable(QString::number(deti->font().pointSizeF())));
+		else
+			QCOMPARE(deti->font().pointSizeF(), 14.0);
+		undo->undo();
+		QCOMPARE(deti->font().pointSizeF(), 9.0);
+		QVERIFY(!deti->font().bold());
 	}
 };
 

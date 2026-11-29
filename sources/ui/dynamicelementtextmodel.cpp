@@ -710,17 +710,23 @@ QUndoCommand *DynamicElementTextModel::undoForEditedText(
 	const qreal mm = sizePxPerMm();
 	const QFont pending_font = text_qsi->child(font_txt_row, 1)->data(Qt::UserRole+2).value<QFont>();
 		//In mm the size cell is the cap height of the font it was shown
-		//with: while a new font is pending, that font brings its own size
+		//with: while a new font is pending, that font brings its own size,
+		//and a height typed with it is given to it
 	const bool font_pending = mm && pending_font != deti->font();
 	const qreal cell = text_qsi->child(size_txt_row,1)->data(Qt::EditRole).toDouble();
 	const bool size_changed = mm
 		? qAbs(cell - sizeCellValue(deti->font()).toDouble()) > 0.001
 		: int(cell) != deti->font().pointSize();
+		//The points that give a font the cap height of the cell
+	const auto cellPoints = [cell, mm](const QFont &f) {
+		return qMax(qreal(1),
+			qRound(QetUnits::textMmToPoints(cell, f, mm) * 10.0) / 10.0);
+	};
 	if (size_changed && !font_pending)
 	{
 		QFont font = deti->font();
 		if (mm)
-			font.setPointSizeF(qMax(qreal(1), qRound(QetUnits::textMmToPoints(cell, font, mm) * 10.0) / 10.0));
+			font.setPointSizeF(cellPoints(font));
 		else
 			font.setPointSize(int(cell));
 			//The cell is rounded to 0.01 mm: it may stand for the size
@@ -732,7 +738,10 @@ QUndoCommand *DynamicElementTextModel::undoForEditedText(
 		}
 	}
 
-	QFont font = text_qsi->child(font_txt_row, 1)->data(Qt::UserRole+2).value<QFont>();
+	QFont font = pending_font;
+		//A height typed with a new font is a height of the new font
+	if (size_changed && font_pending)
+		font.setPointSizeF(cellPoints(font));
 	if (font != deti->font())
 	{
 		QPropertyUndoCommand *quc = new QPropertyUndoCommand(deti, "font", QVariant(deti->font()), QVariant(font), undo);

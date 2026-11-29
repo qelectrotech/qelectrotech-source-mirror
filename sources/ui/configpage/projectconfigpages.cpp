@@ -789,7 +789,7 @@ void ProjectMainConfigPage::updateModuleEnabled()
 	const QVariant scale = m_scale_cb -> currentData();
 	const bool mm = scale.isValid()
 			&& QETProject::scaleFromName(scale.toString()) == QETProject::Scale::Mm;
-	m_module_cb -> setEnabled(mm && !m_project -> isReadOnly());
+	m_module_cb -> setEnabled(mm && m_project && !m_project -> isReadOnly());
 }
 
 /**

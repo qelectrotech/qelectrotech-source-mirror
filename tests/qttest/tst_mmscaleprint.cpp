@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+// SPDX-License-Identifier: GPL-2.0-or-later
 #include "diagram.h"
 #include "print/printdrawing.h"
 #include "ui/borderpropertieswidget.h"

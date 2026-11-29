@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+// SPDX-License-Identifier: GPL-2.0-or-later
 #include "qetapptest.h"
 
 #include "ElementsCollection/xmlelementcollection.h"
@@ -403,6 +404,15 @@ class tst_mmscalelines : public QObject
 			QVERIFY(qAbs(other->thinWeightPx() - 0.18 * 10 / second.moduleMm()) < 1e-9);
 			QVERIFY(qAbs(element->thinWeightPx() - 0.18 * 10 / module) < 1e-9);
 			QCOMPARE(ink(element), ink_now);
+
+				//The properties no folio shows also carry the module
+			const qreal unshown_module = 1.8 == module ? 5.0 : 1.8;
+			DiagramContext unshown = first.projectProperties();
+			unshown.addValue(QETProject::drawingModuleKey(),
+							 QString::number(unshown_module, 'f', 1));
+			first.setUnshownProjectProperties(unshown);
+			QVERIFY(qAbs(element->thinWeightPx() - 0.18 * 10 / unshown_module) < 1e-9);
+			QVERIFY(ink(element) != ink_now);
 
 			diagram->removeItem(element);
 			delete element;

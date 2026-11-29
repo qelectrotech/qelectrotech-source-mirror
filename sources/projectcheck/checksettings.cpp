@@ -216,19 +216,28 @@ DiagramContext CheckSettings::withRulesOff(DiagramContext properties,
 		// Only what differs from the default is stored: a check that is
 		// off by default and stays off adds nothing to the file. The ids
 		// of checks this QElectroTech does not know are kept.
+	const QStringList stored_off = ids(properties, rules_off_key);
+	const QStringList stored_on = ids(properties, rules_on_key);
 	QStringList off_ids, on_ids;
-	for (const QString &id : ids(properties, rules_off_key)) {
+	for (const QString &id : stored_off) {
 		ProjectCheck::Kind kind;
 		if (!ProjectCheck::kindFromId(id, &kind)) off_ids << id;
 	}
-	for (const QString &id : ids(properties, rules_on_key)) {
+	for (const QString &id : stored_on) {
 		ProjectCheck::Kind kind;
 		if (!ProjectCheck::kindFromId(id, &kind)) on_ids << id;
 	}
 	for (ProjectCheck::Kind kind : ProjectCheck::kinds()) {
 		const bool enabled = !off.contains(kind);
-		if (enabled == ruleDefaultOn(properties, kind)) continue;
-		(enabled ? on_ids : off_ids) << ProjectCheck::id(kind);
+			// The default of a check of the millimetre scale changes with
+			// the scale: a choice already stored for it stays while it
+			// holds, so a check switched off in millimetres is still off
+			// after a visit to pixels
+		const QString id = ProjectCheck::id(kind);
+		const bool kept = ProjectCheck::onlyForScale(kind)
+				&& (enabled ? stored_on : stored_off).contains(id);
+		if (enabled == ruleDefaultOn(properties, kind) && !kept) continue;
+		(enabled ? on_ids : off_ids) << id;
 	}
 	for (const auto &[key, list] : {std::make_pair(rules_off_key, &off_ids),
 									std::make_pair(rules_on_key, &on_ids)}) {
