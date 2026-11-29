@@ -16,6 +16,8 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetshapeitem.h"
+#include "../drawinglayers/drawinglayers.h"
+#include <qetproject.h>
 #include <shownkinds.h>
 
 #include <PropertiesEditor/propertieseditordialog.h>
@@ -60,6 +62,7 @@ QetShapeItem::QetShapeItem(QPointF p1, QPointF p2, ShapeType type, QGraphicsItem
 	m_hovered(false)
 {
 	ShownKinds::tag(this, ShownKinds::Shapes);
+	setLayer(QStringLiteral("50"));
 	if (type == Polygon) m_polygon << m_P1 << m_P2;
 	setFlags(QGraphicsItem::ItemIsMovable | QGraphicsItem::ItemIsSelectable | QGraphicsItem::ItemSendsGeometryChanges);
 	setAcceptHoverEvents(true);
@@ -146,6 +149,21 @@ void QetShapeItem::setP2(const QPointF &P2)
 	if (!m_pivotIsCustom)
 		resetPivotToBoundingRectCenter();
 	emit geometryChanged();
+}
+
+QString QetShapeItem::layer() const
+{
+	return DrawingLayers::layerOf(this);
+}
+
+void QetShapeItem::setLayer(const QString &l)
+{
+	if (DrawingLayers::layerOf(this) == l) return;
+	DrawingLayers::setLayerOf(this, l);
+	if (diagram() && diagram()->project()) {
+		DrawingLayers::apply(this, diagram()->project()->drawingLayers());
+	}
+	emit layerChanged();
 }
 
 /**
@@ -3052,6 +3070,7 @@ void QetShapeItem::handlerMouseReleaseEvent(int handlerIndex)
 bool QetShapeItem::fromXml(const QDomElement &e)
 {
 	if (e.tagName() != "shape") return (false);
+	DrawingLayers::readAttribute(this, e);
 
 		//Absent in files written before shapes carried a uuid: keep the
 		//one this item already has, Diagram::fromXml() settles it.
@@ -3189,10 +3208,13 @@ QDomElement QetShapeItem::toXml(QDomDocument &document) const
 		//write some attribute
 	QMetaEnum me = metaObject()->enumerator(metaObject()->indexOfEnumerator("ShapeType"));
 	result.setAttribute("type", me.valueToKey(m_shapeType));
-	result.appendChild(QETXML::penToXml(document, m_pen));
+	QPen saved_pen = m_pen;
+	saved_pen.setColor(DrawingLayers::ownColorOf(this, m_pen.color()));
+	result.appendChild(QETXML::penToXml(document, saved_pen));
 	result.appendChild(QETXML::brushToXml(document, m_brush));
 	result.setAttribute("is_movable", bool(is_movable_));
 	result.setAttribute("closed", bool(m_closed));
+	DrawingLayers::writeAttribute(this, result);
 
 	// Without a transform the shape is written as QElectroTech 0.100
 	// wrote it: pos() added into the geometry, so x1..y2 and the points
