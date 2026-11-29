@@ -18,6 +18,7 @@
 #include "qetapptest.h"
 #include "createdxf.h"
 #include "diagram.h"
+#include "drawinglayers/drawinglayers.h"
 #include "dxfexport.h"
 #include "exportproperties.h"
 #include "qetgraphicsitem/qetshapeitem.h"
@@ -37,6 +38,8 @@ class tst_dxfmm : public QObject
 {
 	Q_OBJECT
 	QTemporaryDir m_dir;
+		/// The DXF layer of the folio's shapes in the last exportFolio()
+	QString m_shapes_layer;
 
 	using Scale = QETProject::Scale;
 	using Pairs = QList<QPair<int, QString>>;
@@ -69,8 +72,8 @@ class tst_dxfmm : public QObject
 		return result;
 	}
 
-		/// The first LINE on layer QET_SHAPES: x1, y1, x2, y2
-	static QVector<double> shapeLine(const Pairs &p)
+		/// The first LINE on the layer of shapes: x1, y1, x2, y2
+	QVector<double> shapeLine(const Pairs &p) const
 	{
 		for (int i = 0; i < p.size(); ++i) {
 			if (p.at(i).first != 0 || p.at(i).second != QLatin1String("LINE"))
@@ -80,7 +83,7 @@ class tst_dxfmm : public QObject
 			for (++i; i < p.size() && p.at(i).first != 0; ++i) {
 				const auto &g = p.at(i);
 				if (g.first == 8)
-					on_layer = g.second == DxfExport::Layer::Shapes;
+					on_layer = g.second == m_shapes_layer;
 				else if (g.first == 10) v[0] = g.second.toDouble();
 				else if (g.first == 20) v[1] = g.second.toDouble();
 				else if (g.first == 11) v[2] = g.second.toDouble();
@@ -108,6 +111,12 @@ class tst_dxfmm : public QObject
 			*size = folio;
 		const QString path = m_dir.filePath(QStringLiteral("folio.dxf"));
 		DxfExport::write(diagram, folio.width(), folio.height(), path, properties);
+			//QET_SHAPES, or the project's Graphics drawing layer when it
+			//has drawing layers, as a new project does
+		m_shapes_layer = DxfExport::Layer::Shapes;
+		for (const DrawingLayers::Layer &layer : project.drawingLayers().layers)
+			if (layer.fixed_kind == DrawingLayers::FixedKind::Graphics)
+				m_shapes_layer = DrawingLayers::dxfLayerName(layer);
 		return pairs(path);
 	}
 
