@@ -527,6 +527,25 @@ function(qet_add_app_test name)
   target_link_libraries(${name} PRIVATE qelectrotech_objects Qt::Test)
 endfunction()
 
+# Like qet_add_app_test(), for several test classes in one program: each
+# program linking the whole application is hundreds of MB in a Debug build.
+# ctest runs each class on its own, named as its file, in a process of its
+# own: <suite> <class> [QTest arguments].
+function(qet_add_app_test_suite suite)
+  set(sources qetapptestsuite.cpp qetapptest.h)
+  foreach(name ${ARGN})
+    list(APPEND sources ${name}.cpp)
+  endforeach()
+  add_executable(${suite} ${sources})
+  target_compile_definitions(${suite} PRIVATE QET_APP_TEST_SUITE)
+  target_include_directories(${suite} PRIVATE ${QET_DIR}/sources)
+  target_link_libraries(${suite} PRIVATE qelectrotech_objects Qt::Test)
+  foreach(name ${ARGN})
+    add_test(NAME ${name} COMMAND ${suite} ${name})
+    set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+  endforeach()
+endfunction()
+
 # The Connections toolbar: a button per symbol on the wires, a click
 # places it, and the symbol of a button can be changed.
 qet_add_app_test(tst_connectionsymbols tst_connectionsymbols.cpp)
@@ -550,21 +569,20 @@ qet_add_app_test(tst_folioautonumcopy tst_folioautonumcopy.cpp)
 # block variables, kept by .qet and .qetdb, absent from older files.
 qet_add_app_test(tst_foliogroup tst_foliogroup.cpp)
 qet_add_app_test(tst_drawingstandard tst_drawingstandard.cpp)
-qet_add_app_test(tst_mmscale tst_mmscale.cpp)
-# Step 7 of docs/mm-scale.md: dimensions at 4 px per mm in a project drawn to scale.
-qet_add_app_test(tst_mmscaledimension tst_mmscaledimension.cpp)
-# Step 5 of docs/mm-scale.md: line widths in mm in a project drawn to scale.
-qet_add_app_test(tst_mmscalelines tst_mmscalelines.cpp)
-# Step 6 of docs/mm-scale.md: text heights in mm in a project drawn to scale.
-qet_add_app_test(tst_mmscaletext tst_mmscaletext.cpp)
-# Step 8 of docs/mm-scale.md: IEC 61082-1 clearance checks in the project check.
-qet_add_app_test(tst_clearancecheck tst_clearancecheck.cpp)
-# Step 3 of docs/mm-scale.md: print and --export-pdf to scale.
-qet_add_app_test(tst_mmscaleprint tst_mmscaleprint.cpp)
-add_dependencies(tst_mmscaleprint qelectrotech)
-target_compile_definitions(tst_mmscaleprint PRIVATE
+# A project drawn to scale (docs/mm-scale.md), one program:
+# tst_mmscale, step 1: the scale and module M of the project;
+# tst_mmscaleprint, step 3: print and --export-pdf to scale;
+# tst_mmscalelines, step 5: line widths in mm;
+# tst_mmscaletext, step 6: text heights in mm;
+# tst_mmscaledimension, step 7: dimensions at 4 px per mm;
+# tst_clearancecheck, step 8: IEC 61082-1 clearance checks in the project check;
+# tst_dxfmm: the DXF in mm.
+qet_add_app_test_suite(tst_mmscalesuite
+  tst_mmscale tst_mmscaleprint tst_mmscalelines tst_mmscaletext
+  tst_mmscaledimension tst_clearancecheck tst_dxfmm)
+add_dependencies(tst_mmscalesuite qelectrotech)
+target_compile_definitions(tst_mmscalesuite PRIVATE
   "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
-qet_add_app_test(tst_dxfmm tst_dxfmm.cpp)
 # Project templates (#852, #1878 B13): a new project from a .qet template
 # has its folios, title block, paper size, numbering and drawing standard.
 qet_add_app_test(tst_projecttemplates tst_projecttemplates.cpp)
