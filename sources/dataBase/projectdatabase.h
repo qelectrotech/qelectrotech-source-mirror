@@ -1,4 +1,4 @@
-﻿/*
+/*
 		Copyright 2006-2026 QElectroTech Team
 		This file is part of QElectroTech.
 
@@ -565,6 +565,10 @@ class projectDataBase : public QObject
 		void conductorPropertiesChanged();
 			//Queue the sender()'s drawing-item row for rewriting.
 		void drawingItemChanged();
+	public:
+			/// The row of a shape, free text or picture is to be rewritten
+		void drawingItemTouched(QObject *object);
+	private slots:
 		void drawingItemDestroyed(QObject *object);
 			//Queue the sender()'s link rows for rewriting.
 		void linksChanged();
@@ -573,6 +577,12 @@ class projectDataBase : public QObject
 
 	public:
 		void spareTerminalsChanged();
+			//The name a placed symbol gave one of its terminals, so the
+			//lists read the name the drawing shows. A terminal instance
+			//is only told apart by its uuid together with its element's
+			//(@see Element::setTerminalLabel())
+		void terminalNameChanged(const QUuid &element, const QUuid &terminal,
+								 const QString &name);
 
 	signals:
 		void dataBaseUpdated();
@@ -600,6 +610,7 @@ class projectDataBase : public QObject
 		qint64 m_committed_changes = -1;
 		QDateTime m_opened;
 		void createElementNomenclatureView();
+		void createPlcListView();
 		void createSummaryView();
 		void createWiringListView();
 		void createDrawingItemView();
@@ -709,6 +720,7 @@ class projectDataBase : public QObject
 				  m_diagram_order_changed,
 				  m_diagram_info_order_changed,
 				  m_insert_terminal_query,
+				  m_update_terminal_name_query,
 				  m_insert_conductor_query,
 				  m_update_conductor_query,
 				  m_remove_conductor_query,

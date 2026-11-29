@@ -1,4 +1,4 @@
-﻿/*
+/*
 	Copyright 2006-2026 The QElectroTech Team
 	This file is part of QElectroTech.
 
@@ -17,6 +17,11 @@
 */
 
 #include "shapegraphicsitempropertieswidget.h"
+#include "../drawinglayers/drawinglayers.h"
+#include "../qetproject.h"
+#include <QComboBox>
+#include <QGroupBox>
+#include <QHBoxLayout>
 
 #include <QPropertyUndoCommand/qpropertyundocommand.h>
 #include <diagram.h>
@@ -38,6 +43,12 @@ ShapeGraphicsItemPropertiesWidget::ShapeGraphicsItemPropertiesWidget(QetShapeIte
 	m_shape(nullptr)
 {
 	ui->setupUi(this);
+	auto* layer_box	   = new QGroupBox(tr("Layer"), this);
+	auto* layer_layout = new QHBoxLayout(layer_box);
+	m_layer_cb		   = new QComboBox(layer_box);
+	m_layer_cb->setObjectName(QStringLiteral("shapeLayerComboBox"));
+	layer_layout->addWidget(m_layer_cb);
+	ui->verticalLayout->addWidget(layer_box);
 	setItem(item);
 }
 
@@ -46,6 +57,12 @@ ShapeGraphicsItemPropertiesWidget::ShapeGraphicsItemPropertiesWidget(QList<QetSh
 	ui(new Ui::ShapeGraphicsItemPropertiesWidget)
 {
 	ui->setupUi(this);
+	auto* layer_box	   = new QGroupBox(tr("Layer"), this);
+	auto* layer_layout = new QHBoxLayout(layer_box);
+	m_layer_cb		   = new QComboBox(layer_box);
+	m_layer_cb->setObjectName(QStringLiteral("shapeLayerComboBox"));
+	layer_layout->addWidget(m_layer_cb);
+	ui->verticalLayout->addWidget(layer_box);
 	setItems(items_list);
 }
 
@@ -265,6 +282,35 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 				}
 			}
 
+			if (m_layer_cb && m_shape)
+			{
+				const QString new_layer = m_layer_cb->currentData().toString();
+				if (new_layer != m_shape->layer())
+				{
+					if (m_shape->diagram() && m_shape->diagram()->project()
+						&& ! new_layer.isEmpty())
+					{
+						m_shape->diagram()->project()->ensureDrawingLayer(
+							new_layer);
+					}
+					if (undo)
+						new QPropertyUndoCommand(
+							m_shape,
+							"layer",
+							QVariant(m_shape->layer()),
+							QVariant(new_layer),
+							undo);
+					else
+					{
+						undo = new QPropertyUndoCommand(
+							m_shape,
+							"layer",
+							QVariant(m_shape->layer()),
+							QVariant(new_layer));
+						undo->setText(tr("Change the layer of a shape"));
+					}
+				}
+			}
 			return undo;
 		}
 		else if (!m_shapes_list.isEmpty()) //seberal shapes are edited
@@ -355,6 +401,38 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 				new QPropertyUndoCommand(qsi, "brush", qsi->brush(), brush_H.value(qsi), parent_undo);
 			}
 
+			if (m_layer_cb)
+			{
+				const QString new_layer = m_layer_cb->currentData().toString();
+				Diagram*	  d			= nullptr;
+				for (QPointer<QetShapeItem> qsi : m_shapes_list)
+				{
+					if (qsi && qsi->diagram())
+					{
+						d = qsi->diagram();
+						break;
+					}
+				}
+				if (d && d->project() && ! new_layer.isEmpty())
+				{
+					d->project()->ensureDrawingLayer(new_layer);
+				}
+				for (QPointer<QetShapeItem> qsi : m_shapes_list)
+				{
+					if (qsi && qsi->layer() != new_layer)
+					{
+						if (! parent_undo)
+							parent_undo = new QUndoCommand(
+								tr("Change the layer of multiple shapes"));
+						new QPropertyUndoCommand(
+							qsi.data(),
+							"layer",
+							QVariant(qsi->layer()),
+							QVariant(new_layer),
+							parent_undo);
+					}
+				}
+			}
 			return parent_undo;
 		}
 	}
@@ -394,6 +472,25 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 			QPropertyUndoCommand(m_shape, "close", m_shape->isClosed(), ui->m_close_polygon->isChecked(), undo);
 		}
 
+		if (m_layer_cb && m_shape)
+		{
+			const QString new_layer = m_layer_cb->currentData().toString();
+			if (new_layer != m_shape->layer())
+			{
+				if (m_shape->diagram() && m_shape->diagram()->project()
+					&& ! new_layer.isEmpty())
+				{
+					m_shape->diagram()->project()->ensureDrawingLayer(
+						new_layer);
+				}
+				new QPropertyUndoCommand(
+					m_shape,
+					"layer",
+					QVariant(m_shape->layer()),
+					QVariant(new_layer),
+					undo);
+			}
+		}
 		if (undo->childCount()) {
 			return undo;
 		} else {
@@ -526,6 +623,37 @@ void ShapeGraphicsItemPropertiesWidget::updateUi()
 		ui->m_close_polygon->setChecked(false);
 	}
 
+	if (m_layer_cb)
+	{
+		m_layer_cb->blockSignals(true);
+		m_layer_cb->clear();
+		m_layer_cb->addItem(tr("<None>"), QString());
+		Diagram*		   d = m_shape ?
+								   m_shape->diagram() :
+								   (! m_shapes_list.isEmpty() && m_shapes_list.first() ?
+										m_shapes_list.first()->diagram() :
+										nullptr);
+		DrawingLayers::Set dlayers;
+		if (d && d->project()) { dlayers = d->project()->drawingLayers(); }
+		for (const auto& pair : DrawingLayers::availableLayerChoices(dlayers))
+		{
+			const QString label =
+				pair.second.isEmpty() ?
+					pair.first :
+					QStringLiteral("%1 - %2").arg(pair.first, pair.second);
+			m_layer_cb->addItem(label, pair.first);
+		}
+		const QString cur_layer =
+			m_shape ? m_shape->layer() :
+					  (! m_shapes_list.isEmpty() && m_shapes_list.first() ?
+						   m_shapes_list.first()->layer() :
+						   QString());
+		const int idx = m_layer_cb->findData(cur_layer);
+		if (idx >= 0) m_layer_cb->setCurrentIndex(idx);
+		else
+			m_layer_cb->setCurrentIndex(0);
+		m_layer_cb->blockSignals(false);
+	}
 	setUpEditConnection();
 }
 
@@ -586,6 +714,14 @@ void ShapeGraphicsItemPropertiesWidget::setUpEditConnection()
 
 		m_edit_connection << connect (ui->m_close_polygon, &QCheckBox::clicked,
 									  this, &ShapeGraphicsItemPropertiesWidget::apply);
+		if (m_layer_cb)
+		{
+			m_edit_connection << connect(
+				m_layer_cb,
+				QOverload<int>::of(&QComboBox::currentIndexChanged),
+				this,
+				&ShapeGraphicsItemPropertiesWidget::apply);
+		}
 
 		if (m_shape)
 		{

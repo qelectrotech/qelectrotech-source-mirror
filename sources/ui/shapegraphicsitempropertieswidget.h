@@ -25,6 +25,7 @@ namespace Ui {
 }
 
 class QetShapeItem;
+class QComboBox;
 
 /**
 	@brief The ShapeGraphicsItemPropertiesWidget class
@@ -64,6 +65,7 @@ class ShapeGraphicsItemPropertiesWidget : public PropertiesEditorWidget
 		QList <QPointer<QetShapeItem>> m_shapes_list;
 		QList <QMetaObject::Connection> m_connect_list,
 										m_edit_connection;
+		QComboBox *m_layer_cb = nullptr;
 };
 
 #endif // SHAPEGRAPHICSITEMPROPERTIESWIDGET_H

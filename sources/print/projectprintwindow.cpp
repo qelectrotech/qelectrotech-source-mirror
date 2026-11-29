@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../drawinglayers/drawinglayers.h"
 #include "projectprintwindow.h"
 #include "pdfpagesetupdialog.h"
 #include "printdrawing.h"
@@ -41,7 +42,12 @@
 #include <QPageSetupDialog>
 #include <QPainter>
 #include <QPrintDialog>
+#include <QCloseEvent>
+#include <QComboBox>
+#include <QHeaderView>
+#include <QTableWidget>
 #include <QPrintPreviewWidget>
+#include <QTabWidget>
 #include <QFile>
 #include <QRegularExpression>
 #include <QMap>
@@ -87,6 +93,7 @@ void ProjectPrintWindow::launchDialog(QETProject *project, QPrinter::OutputForma
 	}
 
 	auto w = new ProjectPrintWindow(project, printer_, parent);
+	w->setAttribute(Qt::WA_DeleteOnClose);
 	w->showMaximized();
 }
 
@@ -128,7 +135,13 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 	connect(m_preview, &QPrintPreviewWidget::paintRequested, this, &ProjectPrintWindow::requestPaint);
 	ui->m_vertical_layout->addWidget(m_preview);
 
+	m_preview_timer = new QTimer(this);
+	m_preview_timer->setSingleShot(true);
+	m_preview_timer->setInterval(250);
+	connect(m_preview_timer, &QTimer::timeout, m_preview, &QPrintPreviewWidget::updatePreview);
+
 	setUpDiagramList();
+	setUpLayersTab();
 
 	if (m_printer->outputFormat() == QPrinter::NativeFormat) //Print to physical printer
 	{
@@ -145,6 +158,20 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 		connect(pdf_button, &QPushButton::clicked, this, &ProjectPrintWindow::exportToPDF);
 	}
 	ui->m_component_info_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
+	setUpLayerGroups();
+	if (m_project) {
+		const DrawingLayers::Set print_set = m_project->drawingLayers().forPrinting();
+		m_active_print_layers = print_set;
+		if (print_set != m_project->drawingLayers()) {
+			m_project->loadFolios();
+			++m_layer_revision;
+			for (Diagram *folio : m_project->folios()) {
+				DrawingLayers::applyTo(folio, print_set);
+				m_folio_layer_revision.insert(folio, m_layer_revision);
+			}
+			m_layers_changed = true;
+		}
+	}
 
 	auto exp = ExportProperties::defaultPrintProperties();
 	ui->m_draw_border_cb->setChecked(exp.draw_border);
@@ -186,9 +213,229 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
  */
 ProjectPrintWindow::~ProjectPrintWindow()
 {
+	restoreProjectLayers();
 	delete ui;
 	delete m_printer;
 	Diagram::background_color = m_backup_diagram_background_color;
+}
+
+void ProjectPrintWindow::closeEvent(QCloseEvent *event)
+{
+	restoreProjectLayers();
+	Diagram::background_color = m_backup_diagram_background_color;
+	QMainWindow::closeEvent(event);
+}
+
+void ProjectPrintWindow::restoreProjectLayers()
+{
+	if (m_preview_timer) {
+		m_preview_timer->stop();
+	}
+	// Restore the folios' layer visibility to the project's actual settings
+	if (m_layers_changed && m_project) {
+		const DrawingLayers::Set &project_layers = m_project->drawingLayers();
+		for (Diagram *folio : m_project->folios()) {
+			if (folio && m_folio_layer_revision.contains(folio)) {
+				DrawingLayers::applyTo(folio, project_layers);
+			}
+		}
+		m_folio_layer_revision.clear();
+		m_layers_changed = false;
+	}
+}
+
+void ProjectPrintWindow::setUpLayersTab()
+{
+	if (!m_project) return;
+
+	// Move the existing left sidebar ("Sheets to print") into Tab 0 of a QTabWidget
+	QLayoutItem *left_item = ui->m_vertical_layout->takeAt(0);
+	auto *tabs = new QTabWidget(this);
+	tabs->setObjectName(QStringLiteral("m_print_sidebar_tabs"));
+	tabs->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Expanding);
+
+	auto *pages_tab = new QWidget(tabs);
+	if (left_item && left_item->layout()) {
+		QLayout *pages_layout = left_item->layout();
+		pages_layout->setContentsMargins(4, 4, 4, 4);
+		pages_tab->setLayout(pages_layout);
+	}
+	ui->label_3->setVisible(false);
+	tabs->addTab(pages_tab, tr("Sheets to print"));
+
+	// Tab 1: Layers (shows every layer with Show and Print checkmarks)
+	auto *layers_tab = new QWidget(tabs);
+	auto *layers_layout = new QVBoxLayout(layers_tab);
+	layers_layout->setContentsMargins(4, 4, 4, 4);
+
+	m_print_layers_table = new QTableWidget(0, 3, layers_tab);
+	m_print_layers_table->setObjectName(QStringLiteral("m_print_layers_table"));
+	m_print_layers_table->setHorizontalHeaderLabels({tr("Layer"), tr("Show"), tr("Print")});
+	m_print_layers_table->verticalHeader()->setVisible(false);
+	m_print_layers_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
+	m_print_layers_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+	m_print_layers_table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+	m_print_layers_table->setSelectionBehavior(QAbstractItemView::SelectRows);
+	m_print_layers_table->setSelectionMode(QAbstractItemView::SingleSelection);
+	m_print_layers_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+	m_print_layers_table->setAlternatingRowColors(true);
+	layers_layout->addWidget(m_print_layers_table, 1);
+
+	auto *check_all_layers = new QPushButton(tr("Check all"), layers_tab);
+	auto *uncheck_all_layers = new QPushButton(tr("Uncheck all"), layers_tab);
+	layers_layout->addWidget(check_all_layers);
+	layers_layout->addWidget(uncheck_all_layers);
+
+	tabs->addTab(layers_tab, tr("Layers"));
+	ui->m_vertical_layout->insertWidget(0, tabs);
+
+	syncLayersTab(m_project->drawingLayers());
+
+	connect(m_print_layers_table, &QTableWidget::itemChanged, this, [this](QTableWidgetItem *item) {
+		if (!m_syncing_layers_tab && item && (item->column() == 1 || item->column() == 2)) {
+			applySelectedPrintLayers();
+		}
+	});
+	connect(check_all_layers, &QPushButton::clicked, this, [this]() {
+		if (!m_print_layers_table) return;
+		m_syncing_layers_tab = true;
+		for (int r = 0; r < m_print_layers_table->rowCount(); ++r) {
+			if (auto *show_it = m_print_layers_table->item(r, 1)) show_it->setCheckState(Qt::Checked);
+			if (auto *print_it = m_print_layers_table->item(r, 2)) print_it->setCheckState(Qt::Checked);
+		}
+		m_syncing_layers_tab = false;
+		applySelectedPrintLayers();
+	});
+	connect(uncheck_all_layers, &QPushButton::clicked, this, [this]() {
+		if (!m_print_layers_table) return;
+		m_syncing_layers_tab = true;
+		for (int r = 0; r < m_print_layers_table->rowCount(); ++r) {
+			if (auto *print_it = m_print_layers_table->item(r, 2)) print_it->setCheckState(Qt::Unchecked);
+		}
+		m_syncing_layers_tab = false;
+		applySelectedPrintLayers();
+	});
+}
+
+void ProjectPrintWindow::syncLayersTab(const DrawingLayers::Set &set)
+{
+	if (!m_print_layers_table) return;
+	m_syncing_layers_tab = true;
+	m_print_layers_table->setRowCount(0);
+	for (const DrawingLayers::Layer &l : set.layers) {
+		const int row = m_print_layers_table->rowCount();
+		m_print_layers_table->insertRow(row);
+
+		const QString label = l.description.isEmpty()
+			? l.name
+			: QStringLiteral("%1 - %2").arg(l.name, l.description);
+		auto *name_item = new QTableWidgetItem(label);
+		name_item->setData(Qt::UserRole, l.name);
+		name_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+		if (l.color.isValid()) {
+			QPixmap pm(12, 12);
+			pm.fill(l.color);
+			name_item->setIcon(QIcon(pm));
+		}
+		m_print_layers_table->setItem(row, 0, name_item);
+
+		auto *show_item = new QTableWidgetItem();
+		show_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable);
+		show_item->setCheckState(l.visible ? Qt::Checked : Qt::Unchecked);
+		m_print_layers_table->setItem(row, 1, show_item);
+
+		auto *print_item = new QTableWidgetItem();
+		print_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable);
+		print_item->setCheckState(l.printable ? Qt::Checked : Qt::Unchecked);
+		m_print_layers_table->setItem(row, 2, print_item);
+	}
+	m_syncing_layers_tab = false;
+}
+
+void ProjectPrintWindow::applySelectedPrintLayers()
+{
+	if (!m_project || !m_print_layers_table) return;
+	DrawingLayers::Set set = m_project->drawingLayers();
+	for (int r = 0; r < m_print_layers_table->rowCount(); ++r) {
+		QTableWidgetItem *name_item = m_print_layers_table->item(r, 0);
+		QTableWidgetItem *show_item = m_print_layers_table->item(r, 1);
+		QTableWidgetItem *print_item = m_print_layers_table->item(r, 2);
+		if (!name_item || !show_item || !print_item) continue;
+		const QString name = name_item->data(Qt::UserRole).toString();
+		const bool shown = (show_item->checkState() == Qt::Checked);
+		const bool printable = (print_item->checkState() == Qt::Checked);
+		for (DrawingLayers::Layer &l : set.layers) {
+			if (l.name == name) {
+				l.visible = shown;
+				l.printable = printable;
+				break;
+			}
+		}
+	}
+	m_active_print_layers = set.forPrinting();
+	++m_layer_revision;
+	m_layers_changed = true;
+	schedulePreviewUpdate();
+}
+
+void ProjectPrintWindow::applyPendingPrintLayers(const QList<Diagram *> &diagrams)
+{
+	if (!m_layers_changed || m_layer_revision == 0) return;
+	for (Diagram *folio : diagrams) {
+		if (!folio) continue;
+		if (m_folio_layer_revision.value(folio, 0) != m_layer_revision) {
+			DrawingLayers::applyTo(folio, m_active_print_layers);
+			m_folio_layer_revision.insert(folio, m_layer_revision);
+		}
+	}
+}
+
+void ProjectPrintWindow::schedulePreviewUpdate()
+{
+	if (m_preview_timer) {
+		m_preview_timer->start();
+	} else if (m_preview) {
+		m_preview->updatePreview();
+	}
+}
+
+void ProjectPrintWindow::flushPendingPreviewChanges()
+{
+	if (m_preview_timer && m_preview_timer->isActive()) {
+		m_preview_timer->stop();
+	}
+	applyPendingPrintLayers(selectedDiagram());
+}
+
+/**
+ * @brief ProjectPrintWindow::setUpLayerGroups
+ * The layer groups of the project to choose from, for this print only;
+ * shown when the project has some.
+ */
+void ProjectPrintWindow::setUpLayerGroups()
+{
+	const auto &groups = m_project->drawingLayers().groups;
+	if (groups.isEmpty()) return;
+	m_layer_group_cb = new QComboBox(this);
+	m_layer_group_cb->setObjectName(QStringLiteral("m_layer_group_cb"));
+	m_layer_group_cb->addItem(tr("Layers as shown"));
+	for (const auto &group : groups) m_layer_group_cb->addItem(group.name);
+	ui->verticalLayout->addWidget(m_layer_group_cb);
+	connect(m_layer_group_cb, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
+		m_project->loadFolios();
+		DrawingLayers::Set set = m_project->drawingLayers();
+		if (index > 0) set = set.showing(set.groups.at(index - 1));
+		syncLayersTab(set);
+		const DrawingLayers::Set print_set = set.forPrinting();
+		m_active_print_layers = print_set;
+		++m_layer_revision;
+		for (Diagram *folio : m_project->folios()) {
+			DrawingLayers::applyTo(folio, print_set);
+			m_folio_layer_revision.insert(folio, m_layer_revision);
+		}
+		m_layers_changed = true;
+		schedulePreviewUpdate();
+	});
 }
 
 /**
@@ -289,6 +536,7 @@ void ProjectPrintWindow::requestPaint()
 	const bool per_folio_page = pagePerFolio();
 	const QPageLayout chosen_layout = m_printer->pageLayout();
 	const auto diagrams = selectedDiagram();
+	applyPendingPrintLayers(diagrams);
 	if (per_folio_orientation && !diagrams.isEmpty()) {
 		setOrientationForDiagram(diagrams.first());
 	}
@@ -762,7 +1010,7 @@ void ProjectPrintWindow::setUpDiagramList()
 		checkbox->setSizePolicy(QSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum));
 		checkbox->setChecked(true);
 		layout->addWidget(checkbox, 0, Qt::AlignLeft | Qt::AlignTop);
-		connect(checkbox, &QCheckBox::clicked, m_preview, &QPrintPreviewWidget::updatePreview);
+		connect(checkbox, &QCheckBox::clicked, this, &ProjectPrintWindow::schedulePreviewUpdate);
 		m_diagram_list_hash.insert(diagram, checkbox);
 	}
 	layout->addStretch();
@@ -951,23 +1199,23 @@ void ProjectPrintWindow::exportToPDF()
 	print();
 }
 
-void ProjectPrintWindow::on_m_draw_border_cb_clicked()          { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_draw_titleblock_cb_clicked()      { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_keep_conductor_color_cb_clicked() { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_draw_terminal_cb_clicked()        { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_draw_terminal_names_cb_clicked()  { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_component_info_cb_clicked()       { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_fit_in_page_cb_clicked()          { m_preview->updatePreview(); }
+void ProjectPrintWindow::on_m_draw_border_cb_clicked()          { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_draw_titleblock_cb_clicked()      { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_keep_conductor_color_cb_clicked() { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_draw_terminal_cb_clicked()        { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_draw_terminal_names_cb_clicked()  { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_component_info_cb_clicked()       { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_fit_in_page_cb_clicked()          { schedulePreviewUpdate(); }
 void ProjectPrintWindow::on_m_to_scale_cb_clicked()
 {
 	updateScaleOptions();
-	m_preview->updatePreview();
+	schedulePreviewUpdate();
 }
-void ProjectPrintWindow::on_m_centre_cb_clicked()             { m_preview->updatePreview(); }
+void ProjectPrintWindow::on_m_centre_cb_clicked()             { schedulePreviewUpdate(); }
 void ProjectPrintWindow::on_m_use_full_page_cb_clicked()
 {
 	m_printer->setFullPage(ui->m_use_full_page_cb->isChecked());
-	m_preview->updatePreview();
+	schedulePreviewUpdate();
 }
 
 void ProjectPrintWindow::on_m_zoom_out_action_triggered() {
@@ -1052,7 +1300,7 @@ void ProjectPrintWindow::on_m_check_all_pb_clicked()
 	for (auto cb : m_diagram_list_hash.values()) {
 		cb->setChecked(true);
 	}
-	m_preview->updatePreview();
+	schedulePreviewUpdate();
 }
 
 void ProjectPrintWindow::on_m_uncheck_all_clicked()
@@ -1060,11 +1308,12 @@ void ProjectPrintWindow::on_m_uncheck_all_clicked()
 	for (auto cb : m_diagram_list_hash.values()) {
 		cb->setChecked(false);
 	}
-	m_preview->updatePreview();
+	schedulePreviewUpdate();
 }
 
 void ProjectPrintWindow::print()
 {
+	flushPendingPreviewChanges();
 		//What lies outside the sheet of the folios chosen here
 	if (!QETDiagramEditor::confirmOutsideSheet(this, selectedDiagram()))
 		return;
@@ -1123,7 +1372,7 @@ void ProjectPrintWindow::on_m_date_cb_userDateChanged(const QDate &date)
 			m_diagram_list_hash.value(diagram)->setChecked(true);
 	}
 
-	m_preview->updatePreview();
+	schedulePreviewUpdate();
 }
 
 void ProjectPrintWindow::on_m_date_from_cb_currentIndexChanged(int index)

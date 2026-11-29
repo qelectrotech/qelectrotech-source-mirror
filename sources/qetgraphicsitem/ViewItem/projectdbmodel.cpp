@@ -412,7 +412,15 @@ void ProjectDBModel::dataBaseUpdated()
 	fillValue();
 	auto new_record = m_record;
 	m_record = original_record;
-	
+
+		//The database is refreshed for changes this table does not show
+		//(a symbol's information, the folios' places...): what its query
+		//reads back is then the same rows, and the tables showing this
+		//model keep the geometry they already have.
+	if (new_record == m_record) {
+		return;
+	}
+
 	if (new_record.size() != m_record.size())
 	{
 		emit beginResetModel();
@@ -455,6 +463,10 @@ void ProjectDBModel::setHeaderString()
 			header_name = tr("Position");
 		} else if (field_name == "diagram_position") {
 			header_name = tr("Sheet position");
+		} else if (field_name == "plc_type_full") {
+				//Only the SPS list's own column can carry this name, so
+				//no table that exists today reads any different
+			header_name = tr("Type PLC in full");
 		} else {
 			header_name = QETInformation::translatedInfoKey(field_name);
 			if (header_name.isEmpty()) {

@@ -33,7 +33,18 @@ class Createdxf
 	public:
 		Createdxf();
 		~Createdxf();
+
+		struct LayerDef
+		{
+			QString name;
+			int color = 7;
+			int flags = 0;
+		};
+
 		static void dxfBegin (const QString&, const QStringList &layers = QStringList(),
+				      const std::function<void()> &writeBlocks = {},
+				      const QSizeF &extent_mm = QSizeF());
+		static void dxfBegin (const QString&, const QList<LayerDef> &layers,
 				      const std::function<void()> &writeBlocks = {},
 				      const QSizeF &extent_mm = QSizeF());
 		static void dxfEnd(const QString&);

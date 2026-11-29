@@ -1,4 +1,4 @@
-﻿/*
+/*
 	Copyright 2006-2026 The QElectroTech Team
 	This file is part of QElectroTech.
 
@@ -16,6 +16,10 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "inditextpropertieswidget.h"
+#include "../drawinglayers/drawinglayers.h"
+#include "../qetproject.h"
+#include <QComboBox>
+#include <QLabel>
 
 #include <QPropertyUndoCommand/qpropertyundocommand.h>
 #include <diagram.h>
@@ -97,6 +101,12 @@ IndiTextPropertiesWidget::IndiTextPropertiesWidget(IndependentTextItem *text, QW
 	ui(new Ui::IndiTextPropertiesWidget)
 {
 	ui->setupUi(this);
+	auto* layer_label = new QLabel(tr("Layer:"), this);
+	layer_label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+	m_layer_cb = new QComboBox(this);
+	m_layer_cb->setObjectName(QStringLiteral("m_layer_cb"));
+	ui->gridLayout->addWidget(layer_label, 4, 2);
+	ui->gridLayout->addWidget(m_layer_cb, 4, 3);
 	if (text) {
 		setText(text);
 	}
@@ -114,6 +124,12 @@ IndiTextPropertiesWidget::IndiTextPropertiesWidget(
 	ui(new Ui::IndiTextPropertiesWidget)
 {
 	ui->setupUi(this);
+	auto* layer_label = new QLabel(tr("Layer:"), this);
+	layer_label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+	m_layer_cb = new QComboBox(this);
+	m_layer_cb->setObjectName(QStringLiteral("m_layer_cb"));
+	ui->gridLayout->addWidget(layer_label, 4, 2);
+	ui->gridLayout->addWidget(m_layer_cb, 4, 3);
 	setText(text_list);
 }
 
@@ -275,6 +291,25 @@ QUndoCommand *IndiTextPropertiesWidget::associatedUndo() const
 				undo->setText(tr("Change the width of a text field"));
 			}
 			
+			if (m_layer_cb && m_text)
+			{
+				const QString new_layer = m_layer_cb->currentData().toString();
+				if (new_layer != m_text->layer())
+				{
+					if (m_text->diagram() && m_text->diagram()->project()
+						&& ! new_layer.isEmpty())
+					{
+						m_text->diagram()->project()->ensureDrawingLayer(
+							new_layer);
+					}
+					undo = new QPropertyUndoCommand(
+						m_text.data(),
+						"layer",
+						QVariant(m_text->layer()),
+						QVariant(new_layer));
+					undo->setText(tr("Change the layer of a text"));
+				}
+			}
 			return undo;
 		}
 		else //several text are edited, only size and rotation is available for edition
@@ -364,6 +399,38 @@ QUndoCommand *IndiTextPropertiesWidget::associatedUndo() const
 					}
 				}
 			}
+			if (m_layer_cb)
+			{
+				const QString new_layer = m_layer_cb->currentData().toString();
+				Diagram*	  d			= nullptr;
+				for (QPointer<IndependentTextItem> piti : m_text_list)
+				{
+					if (piti && piti->diagram())
+					{
+						d = piti->diagram();
+						break;
+					}
+				}
+				if (d && d->project() && ! new_layer.isEmpty())
+				{
+					d->project()->ensureDrawingLayer(new_layer);
+				}
+				for (QPointer<IndependentTextItem> piti : m_text_list)
+				{
+					if (piti && piti->layer() != new_layer)
+					{
+						if (! parent_undo)
+							parent_undo = new QUndoCommand(
+								tr("Change the layer of multiple text fields"));
+						new QPropertyUndoCommand(
+							piti.data(),
+							"layer",
+							QVariant(piti->layer()),
+							QVariant(new_layer),
+							parent_undo);
+					}
+				}
+			}
 			return parent_undo;
 		}
 	}
@@ -396,6 +463,24 @@ QUndoCommand *IndiTextPropertiesWidget::associatedUndo() const
 			new QPropertyUndoCommand(m_text.data(), "textWidth", m_text->textWidth(), qreal(ui->m_width_sb->value()), undo);
 		}
 		
+		if (m_layer_cb && m_text)
+		{
+			const QString new_layer = m_layer_cb->currentData().toString();
+			if (new_layer != m_text->layer())
+			{
+				if (m_text->diagram() && m_text->diagram()->project()
+					&& ! new_layer.isEmpty())
+				{
+					m_text->diagram()->project()->ensureDrawingLayer(new_layer);
+				}
+				new QPropertyUndoCommand(
+					m_text.data(),
+					"layer",
+					QVariant(m_text->layer()),
+					QVariant(new_layer),
+					undo);
+			}
+		}
 		if (undo->childCount()) {
 			return undo;
 		} else {
@@ -436,6 +521,14 @@ void IndiTextPropertiesWidget::setUpEditConnection()
 		}
 		this->apply();
 	});
+	if (m_layer_cb)
+	{
+		m_edit_connection << connect(
+			m_layer_cb,
+			QOverload<int>::of(&QComboBox::currentIndexChanged),
+			this,
+			&IndiTextPropertiesWidget::apply);
+	}
 }
 
 /**
@@ -527,6 +620,36 @@ void IndiTextPropertiesWidget::updateUi()
 	}
 
 	
+	if (m_layer_cb)
+	{
+		m_layer_cb->blockSignals(true);
+		m_layer_cb->clear();
+		m_layer_cb->addItem(tr("<None>"), QString());
+		Diagram*		   d = m_text ? m_text->diagram() :
+										(! m_text_list.isEmpty() && m_text_list.first() ?
+											 m_text_list.first()->diagram() :
+											 nullptr);
+		DrawingLayers::Set dlayers;
+		if (d && d->project()) { dlayers = d->project()->drawingLayers(); }
+		for (const auto& pair : DrawingLayers::availableLayerChoices(dlayers))
+		{
+			const QString label =
+				pair.second.isEmpty() ?
+					pair.first :
+					QStringLiteral("%1 - %2").arg(pair.first, pair.second);
+			m_layer_cb->addItem(label, pair.first);
+		}
+		const QString cur_layer =
+			m_text ? m_text->layer() :
+					 (! m_text_list.isEmpty() && m_text_list.first() ?
+						  m_text_list.first()->layer() :
+						  QString());
+		const int idx = m_layer_cb->findData(cur_layer);
+		if (idx >= 0) m_layer_cb->setCurrentIndex(idx);
+		else
+			m_layer_cb->setCurrentIndex(0);
+		m_layer_cb->blockSignals(false);
+	}
 		//Set the connection now
 	setUpEditConnection();
 }

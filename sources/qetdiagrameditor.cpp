@@ -25,6 +25,7 @@
 #include "symboltextplacement.h"
 #include "ui/textclearancedialog.h"
 #include "autoconnect.h"
+#include "import/fluidsim/fluidsimimport.h"
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
 #include "scripting/scriptlibrary.h"
@@ -38,9 +39,12 @@
 #include <QTemporaryDir>
 #include <QCoreApplication>
 #include <QToolButton>
+#include <QCheckBox>
+#include <QScrollArea>
 #include <QWidgetAction>
 #include <QGridLayout>
 #include "ElementsCollection/elementscollectionwidget.h"
+#include "import/splan/splanimportdialog.h"
 #include "ElementsCollection/elementpickerpopup.h"
 #include "shortcutbarsettings.h"
 #include "diagramtoolbarsettings.h"
@@ -58,6 +62,7 @@
 #include "diagramcommands.h"
 #include "diagramcontent.h"
 #include "diagramevent/diagrameventaddimage.h"
+#include "import/eplanproject/eplanprojectimportdialog.h"
 #ifdef QET_HAS_QTPDF
 #include "diagramevent/diagrameventaddpdf.h"
 #endif
@@ -107,6 +112,9 @@
 #include "ui/duplicatelabelsdialog.h"
 #include "ui/devicetypecheckdialog.h"
 #include "ui/devicetypesdialog.h"
+#include "drawinglayers/drawinglayers.h"
+#include "undocommand/drawinglayerscommand.h"
+#include "ui/layersdialog.h"
 #include "materiallist/materiallist.h"
 #include "ui/parttypesdialog.h"
 #include "ui/reportsdialog.h"
@@ -1186,6 +1194,19 @@ void QETDiagramEditor::setUpActions()
 			updateSelectionFilterButton();
 		});
 	}
+	m_layers_status_menu = new QMenu(tr("Layers"), this);
+	m_layers_status_menu->setObjectName(QStringLiteral("layers_status_menu"));
+	connect(m_layers_status_menu, &QMenu::aboutToShow, this, &QETDiagramEditor::populateLayersStatusMenu);
+	m_layers_status_button = new QToolButton(this);
+	m_layers_status_button->setObjectName(QStringLiteral("layers_status_button"));
+	m_layers_status_button->setText(tr("Layers"));
+	m_layers_status_button->setMenu(m_layers_status_menu);
+	m_layers_status_button->setPopupMode(QToolButton::InstantPopup);
+	m_layers_status_button->setToolButtonStyle(Qt::ToolButtonTextOnly);
+	m_layers_status_button->setAutoRaise(true);
+	m_layers_status_button->setToolTip(tr("Show or hide drawing layers, or open layer settings"));
+	statusBar()->addPermanentWidget(m_layers_status_button);
+
 	m_selection_filter_button = new QToolButton(this);
 	m_selection_filter_button->setMenu(m_selection_filter_menu);
 	m_selection_filter_button->setPopupMode(QToolButton::InstantPopup);
@@ -1291,6 +1312,18 @@ void QETDiagramEditor::setUpActions()
 		if (ProjectView *view = currentProjectView()) {
 			DeviceTypesDialog dialog(view->project(), this);
 			dialog.exec();
+		}
+	});
+	// Named layers of the free drawing
+	m_layers = new QAction(tr("Layers..."), this);
+	m_layers->setObjectName(QStringLiteral("projectLayers"));
+	m_layers->setStatusTip(tr("Shows and hides the layers of the free drawing, and their groups", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_layers, "diagrameditor.layers", tr("Diagram editors"), QKeySequence());
+	connect(m_layers, &QAction::triggered, this, [this]() {
+		if (ProjectView *view = currentProjectView()) {
+			auto *dialog = new LayersDialog(view->project(), this);
+			dialog->setAttribute(Qt::WA_DeleteOnClose);
+			dialog->show();
 		}
 	});
 	// The project's lists: parts, wires, terminals, cables, PLC
@@ -2396,7 +2429,78 @@ void QETDiagramEditor::setUpMenu()
 	connect(QETApp::projectsRecentFiles(), &RecentFiles::fileOpeningRequested, this, &QETDiagramEditor::openRecentFile);
 	menu_fichier -> addActions(m_file_actions_group.actions());
 	menu_fichier -> addSeparator();
+		//An sPlan 8 schematic (.spl8, Abacom) drawn anew as a project
+	QAction *import_splan = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import sPlan schematic (.spl8)…"));
+	import_splan->setObjectName(QStringLiteral("import_splan"));
+	import_splan->setStatusTip(tr("Reads an sPlan 8 schematic and draws it "
+				      "anew as a QElectroTech project"));
+	connect(import_splan, &QAction::triggered, this, [this]() {
+		SplanImportDialog dialog(this);
+		QTimer::singleShot(0, &dialog, [&dialog]() {
+			dialog.chooseSource();
+		});
+		if (dialog.exec() != QDialog::Accepted
+			|| dialog.resultPath().isEmpty())
+			return;
+			// the import writes its device boxes into the user collection
+		if (m_element_collection_widget)
+			m_element_collection_widget->reload();
+		openAndAddProject(dialog.resultPath());
+	});
+		//A WSCAD project (a folder with Database/WSCAD6.db and the
+		//.wsELD pages) as an editable project; the dialog of the sPlan
+		//import in its WSCAD kind
+	QAction *import_wscad = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import WSCAD project…"));
+	import_wscad->setObjectName(QStringLiteral("import_wscad"));
+	import_wscad->setStatusTip(tr("Reads a WSCAD project (schematic pages, "
+				      "symbols, wires, cross references) as an "
+				      "editable QElectroTech project"));
+	connect(import_wscad, &QAction::triggered, this, [this]() {
+		SplanImportDialog dialog(this, SplanImportDialog::Kind::Wscad);
+		QTimer::singleShot(0, &dialog, [&dialog]() {
+			dialog.chooseSource();
+		});
+		if (dialog.exec() != QDialog::Accepted
+			|| dialog.resultPath().isEmpty())
+			return;
+			// the import writes the WSCAD symbols into the user
+			// collection
+		if (m_element_collection_widget)
+			m_element_collection_widget->reload();
+		openAndAddProject(dialog.resultPath());
+	});
+	menu_fichier -> addSeparator();
 	//menu_fichier -> addAction(import_diagram);
+		//An EPLAN export archive (.epdz) as a new QElectroTech project
+	QAction *import_eplan_project = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import EPLAN project (.epdz)…"));
+	import_eplan_project->setObjectName(QStringLiteral("import_eplan_project"));
+	import_eplan_project->setStatusTip(tr("Reads an EPLAN export archive and opens it as a QElectroTech project"));
+	connect(import_eplan_project, &QAction::triggered, this, [this]() {
+		EplanProjectImportDialog dialog(this);
+			// the file dialog over the import dialog: cancelled, the import
+			// dialog still takes a dropped file
+		QTimer::singleShot(0, &dialog, [&dialog]() { dialog.chooseArchive(); });
+		if (dialog.exec() != QDialog::Accepted || dialog.resultPath().isEmpty()) return;
+			// the import may have kept parts in the user collection
+		if (m_element_collection_widget) m_element_collection_widget->reload();
+		openAndAddProject(dialog.resultPath());
+	});
+#ifdef QET_HAS_SCRIPTING
+		//FluidSIM 6 circuits (.circ) as a new project, drawn with own graphics;
+		//the import program writes it through scripting, so only with it
+	QAction *import_fluidsim = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import FluidSIM circuit (.circ)…"));
+	import_fluidsim->setObjectName(QStringLiteral("import_fluidsim"));
+	import_fluidsim->setStatusTip(tr("Reads FluidSIM circuits with their parts, wires, links, values and GRAFCET and opens them as a QElectroTech project"));
+	connect(import_fluidsim, &QAction::triggered, this, [this]() {
+		const QString result = FluidSimImport::run(this);
+		if (!result.isEmpty()) openAndAddProject(result);
+	});
+#endif
+	menu_fichier -> addSeparator();
 	menu_fichier -> addAction(m_export_to_images);
 	menu_fichier -> addAction(m_export_to_pdf);
 	menu_fichier -> addAction(m_export_delivery);
@@ -2531,6 +2635,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_project -> addAction(m_project_export_label_lists);
 	menu_project -> addAction(m_project_export_wiring_list);
 	menu_project -> addAction(m_project_wiring_list_view);
+	menu_project -> addAction(m_layers);
 	menu_project -> addAction(m_reports);
 	menu_project -> addAction(m_plants_locations);
 	menu_project -> addAction(m_reload_element_drawings);
@@ -2558,11 +2663,12 @@ void QETDiagramEditor::setUpMenu()
 	// menu Listes
 		//Everything which drops a table or a list onto the sheets has
 		//come out of the project menu and sits here together: the
-		//summary, the material list, the terminal strip tools and the
-		//cable list. The CSV exports stay with the other exports in the
-		//project menu, the cable list's among them.
+		//summary, the material list, the SPS list, the terminal strip
+		//tools and the cable list. The CSV exports stay with the other
+		//exports in the project menu, the cable list's among them.
 	menu_lists -> addAction(m_add_summary);
 	menu_lists -> addAction(m_add_nomenclature);
+	menu_lists -> addAction(m_add_plc_list);
 	menu_lists -> addSeparator();
 	menu_lists -> addAction(m_terminal_strip_dialog);
 	menu_lists -> addAction(m_project_terminalBloc);
@@ -2571,7 +2677,6 @@ void QETDiagramEditor::setUpMenu()
 	menu_lists -> addAction(m_add_revision_table);
 	menu_lists -> addAction(m_add_device_list);
 	menu_lists -> addAction(m_add_wiring_table);
-	menu_lists -> addAction(m_add_plc_list);
 	menu_lists -> addAction(m_add_signal_list);
 
 	main_tool_bar         -> toggleViewAction() -> setStatusTip(tr("Display or hide the main toolbar"));
@@ -4234,6 +4339,8 @@ void QETDiagramEditor::slot_updateActions()
 	m_check_open_wire_ends->setEnabled(opened_project);
 	m_device_types->setEnabled(opened_project);
 	m_check_device_types->setEnabled(opened_project);
+	m_layers->setEnabled(opened_project);
+	if (m_layers_status_button) m_layers_status_button->setEnabled(opened_project);
 	m_part_types->setEnabled(opened_project);
 	m_reports->setEnabled(opened_project);
 	m_plants_locations->setEnabled(opened_project);
@@ -4245,6 +4352,7 @@ void QETDiagramEditor::slot_updateActions()
 	m_clean_project               -> setEnabled(editable_project);
 	m_add_summary                 -> setEnabled(editable_project);
 	m_add_nomenclature            -> setEnabled(editable_project);
+	m_add_plc_list                -> setEnabled(editable_project);
 	m_csv_export                  -> setEnabled(editable_project);
 	m_project_export_conductor_num-> setEnabled(opened_project);
 	m_project_export_label_lists  -> setEnabled(opened_project);
@@ -4257,7 +4365,6 @@ void QETDiagramEditor::slot_updateActions()
 	m_add_revision_table          -> setEnabled(editable_project);
 	m_add_device_list             -> setEnabled(editable_project);
 	m_add_wiring_table            -> setEnabled(editable_project);
-	m_add_plc_list                -> setEnabled(editable_project);
 	m_add_signal_list             -> setEnabled(editable_project);
 	m_export_cable_list           -> setEnabled(editable_project);
 	m_reload_element_drawings     -> setEnabled(opened_project);
@@ -6493,6 +6600,87 @@ void QETDiagramEditor::updateSelectionFilterButton()
 		}
 	}
 	m_selection_filter_button->setText(tr("Select: %1").arg(name));
+}
+
+/**
+	@brief QETDiagramEditor::populateLayersStatusMenu
+	Rebuild the status-bar Layers popup with live visibility checkboxes
+	for every layer of the active project and a button to open LayersDialog.
+*/
+void QETDiagramEditor::populateLayersStatusMenu()
+{
+	if (!m_layers_status_menu) return;
+	m_layers_status_menu->clear();
+
+	ProjectView *view = currentProjectView();
+	QETProject *project = view ? view->project() : nullptr;
+	if (!project) return;
+
+	const DrawingLayers::Set &layers_set = project->drawingLayers();
+
+	auto *list_widget = new QWidget(m_layers_status_menu);
+	auto *list_layout = new QVBoxLayout(list_widget);
+	list_layout->setContentsMargins(6, 4, 6, 4);
+	list_layout->setSpacing(2);
+
+	QPointer<QETProject> proj_ptr(project);
+	for (const DrawingLayers::Layer &l : layers_set.layers) {
+		auto *row_widget = new QWidget(list_widget);
+		auto *row_layout = new QHBoxLayout(row_widget);
+		row_layout->setContentsMargins(2, 1, 2, 1);
+		row_layout->setSpacing(6);
+
+		auto *swatch = new QLabel(row_widget);
+		swatch->setFixedSize(12, 12);
+		const QColor c = l.color.isValid() ? l.color : QColor(Qt::black);
+		swatch->setStyleSheet(
+			QStringLiteral("background-color: %1; border: 1px solid #666666; border-radius: 2px;")
+				.arg(c.name()));
+		row_layout->addWidget(swatch);
+
+		const QString label = l.description.isEmpty()
+			? l.name
+			: QStringLiteral("%1 - %2").arg(l.name, l.description);
+		auto *cb = new QCheckBox(label, row_widget);
+		cb->setChecked(l.visible);
+		const QString layer_name = l.name;
+		connect(cb, &QCheckBox::toggled, this, [proj_ptr, layer_name](bool checked) {
+			if (!proj_ptr) return;
+			DrawingLayers::Set set = proj_ptr->drawingLayers();
+			for (auto &layer : set.layers) {
+				if (layer.name == layer_name) {
+					layer.visible = checked;
+					break;
+				}
+			}
+			if (set != proj_ptr->drawingLayers()) {
+				proj_ptr->undoStack()->push(new DrawingLayersCommand(proj_ptr, set));
+			}
+		});
+		row_layout->addWidget(cb, 1);
+		list_layout->addWidget(row_widget);
+	}
+
+	auto *widget_action = new QWidgetAction(m_layers_status_menu);
+	if (layers_set.layers.size() > 12) {
+		auto *scroll = new QScrollArea(m_layers_status_menu);
+		scroll->setFrameShape(QFrame::NoFrame);
+		scroll->setWidgetResizable(true);
+		scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+		scroll->setWidget(list_widget);
+		scroll->setFixedHeight(300);
+		scroll->setMinimumWidth(list_widget->sizeHint().width() + 24);
+		widget_action->setDefaultWidget(scroll);
+	} else {
+		widget_action->setDefaultWidget(list_widget);
+	}
+	m_layers_status_menu->addAction(widget_action);
+
+	m_layers_status_menu->addSeparator();
+	QAction *settings_action = m_layers_status_menu->addAction(tr("Layer settings..."));
+	connect(settings_action, &QAction::triggered, this, [this]() {
+		if (m_layers) m_layers->trigger();
+	});
 }
 
 /**

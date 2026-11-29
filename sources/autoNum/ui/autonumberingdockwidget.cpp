@@ -455,8 +455,13 @@ void AutoNumberingDockWidget::on_m_conductor_cb_activated(int)
 	QString current_autonum = ui->m_conductor_cb->currentText();
 
 	m_project->setCurrentConductorAutoNum(current_autonum);
-	m_project_view->currentDiagram()->diagram()->setConductorsAutonumName(current_autonum);
-	m_project_view->currentDiagram()->diagram()->loadCndFolioSeq();
+		//A project can have no folio left (all deleted): the choice is
+		//still kept for the project, there is just no folio to apply it to
+	if (m_project_view && m_project_view->currentDiagram()) {
+		Diagram *diagram = m_project_view->currentDiagram()->diagram();
+		diagram->setConductorsAutonumName(current_autonum);
+		diagram->loadCndFolioSeq();
+	}
 	refreshRow(AutoNumCategory::Conductor);
 }
 
@@ -485,7 +490,9 @@ void AutoNumberingDockWidget::elementAutoNumChanged()
 void AutoNumberingDockWidget::on_m_element_cb_activated(int)
 {
 	m_project->setCurrrentElementAutonum(ui->m_element_cb->currentText());
-	m_project_view->currentDiagram()->diagram()->loadElmtFolioSeq();
+		//No folio when the project has none left (all deleted)
+	if (m_project_view && m_project_view->currentDiagram())
+		m_project_view->currentDiagram()->diagram()->loadElmtFolioSeq();
 	refreshRow(AutoNumCategory::Element);
 }
 

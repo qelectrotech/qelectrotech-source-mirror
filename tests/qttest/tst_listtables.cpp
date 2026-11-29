@@ -2,6 +2,7 @@
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "dataBase/projectdatabase.h"
+#include "dataBase/ui/plcquerywidget.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
 #include "factory/qetgraphicstablefactory.h"
@@ -86,11 +87,26 @@ class tst_listtables : public QObject
 		return nullptr;
 	}
 
+		/// The content tab of the PLC list: the columns the case below
+		/// reads, chosen the way a person chooses them (#1878 B11)
+	static PlcQueryWidget *plcListWithColumns()
+	{
+		auto *widget = new PlcQueryWidget();
+		widget->setQuery(QStringLiteral(
+			"SELECT label, plc_address, plc_type, plc_function, plc_comment, "
+			"plant, diagram_position FROM qet_plc_list "
+			"ORDER BY structure_id, plc_uuid, entry"));
+		return widget;
+	}
+
 		/// The table of @p kind on @p diagram, made as the menu makes it
 	static QetGraphicsTableItem *addList(Diagram *diagram, ListQueryWidget::Kind kind,
 										 bool newFolios = false)
 	{
-		AddTableDialog dialog(new ListQueryWidget(kind));
+		QWidget *content = kind == ListQueryWidget::Plc
+				? static_cast<QWidget *>(plcListWithColumns())
+				: static_cast<QWidget *>(new ListQueryWidget(kind));
+		AddTableDialog dialog(content);
 		dialog.setTableName(QStringLiteral("list"));
 		dialog.setAdjustTableToFolio(true);
 		dialog.setAddNewTableToNewDiagram(newFolios);
@@ -308,13 +324,13 @@ private slots:
 		QVERIFY(model);
 		QCOMPARE(model->identifier(), QStringLiteral("plc_list"));
 		QCOMPARE(model->rowCount(), 2);
-		QCOMPARE(column(model, 0), QStringList({QStringLiteral("-A201"), QStringLiteral("-A201")}));
+		QCOMPARE(column(model, 0), QStringList({QStringLiteral("A201"), QStringLiteral("A201")}));
 		QCOMPARE(column(model, 1), QStringList({QStringLiteral("I:3/0"), QStringLiteral("O:4/1")}));
 		QCOMPARE(column(model, 2), QStringList({QStringLiteral("DI"), QStringLiteral("DO")}));
 		QCOMPARE(column(model, 3), QStringList({QStringLiteral("DRIVE"), QStringLiteral("FAN")}));
 			//The point linked to the second entry is drawn on folio 1
 		QCOMPARE(column(model, 6), QStringList({QString(), QStringLiteral("1")}));
-		QCOMPARE(model->headerData(1, Qt::Horizontal).toString(), QStringLiteral("Address"));
+		QCOMPARE(model->headerData(1, Qt::Horizontal).toString(), QStringLiteral("PLC address"));
 
 		plc.ios.last().address = QStringLiteral("O:4/2");
 		data.setPlcMasterData(plc);
@@ -371,6 +387,54 @@ private slots:
 		model.setQuery(QStringLiteral("SELECT device FROM qet_view_from_the_future"));
 		QCOMPARE(model.rowCount(), 0);
 		QCOMPARE(model.columnCount(), 0);
+	}
+
+		//A database refresh that changes nothing shows nothing new: the
+		//tables keep the geometry they already have, and nothing is
+		//measured again
+	void unchangedDatabaseLeavesTheTableAlone()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(symbol(folio, QStringLiteral("K1")));
+		project.dataBase()->updateDB();
+		QetGraphicsTableItem *t = addList(folio, ListQueryWidget::Device);
+		QVERIFY(t);
+		auto *model = qobject_cast<ProjectDBModel *>(t->model());
+		QVERIFY(model);
+		QSignalSpy changed(model, &QAbstractItemModel::dataChanged);
+		QSignalSpy reset(model, &QAbstractItemModel::modelReset);
+		const QSize before = t->minimumSize();
+		project.dataBase()->updateDB();
+		QCOMPARE(changed.count(), 0);
+		QCOMPARE(reset.count(), 0);
+		QCOMPARE(t->minimumSize(), before);
+	}
+
+		//New texts widen the table as if they were measured for the first
+		//time, and a new font widens what was already measured
+	void changedTextsAreMeasuredAgain()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Element *a = symbol(folio, QStringLiteral("K1"));
+		QVERIFY(a);
+		project.dataBase()->updateDB();
+		QetGraphicsTableItem *t = addList(folio, ListQueryWidget::Device);
+		QVERIFY(t);
+		const int narrow = t->minimumSize().width();
+
+		setLabel(a, QStringLiteral("a label much wider than the first one"));
+		project.dataBase()->updateDB();
+		const int wide = t->minimumSize().width();
+		QVERIFY(wide > narrow);
+
+		auto *model = qobject_cast<ProjectDBModel *>(t->model());
+		QVERIFY(model);
+		QFont big = model->data(model->index(0, 0), Qt::FontRole).value<QFont>();
+		big.setPointSize(qMax(1, big.pointSize()) + 6);
+		model->setData(model->index(0, 0), big, Qt::FontRole);
+		QVERIFY(t->minimumSize().width() > wide);
 	}
 };
 
