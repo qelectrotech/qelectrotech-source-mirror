@@ -1444,42 +1444,47 @@ Remarque: Ces options n&apos;autorisent ou bloquent l&apos;auto numérotation, s
         <translation>Afficher les en-têtes</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="119"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="135"/>
         <source>Custom</source>
         <translation>Personnalisé</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="122"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="138"/>
         <source>Landscape</source>
         <translation>Paysage</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="123"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="139"/>
         <source>Portrait</source>
         <translation>Portrait</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="351"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="414"/>
         <source>Folio size: %1 × %2 mm</source>
         <translation>Taille du folio : %1 × %2 mm</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="374"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="416"/>
+        <source>, %1 mm in from each edge of the sheet</source>
+        <translation>, à %1 mm de chaque bord de la feuille</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="439"/>
         <source>. Smallest paper that holds it: %1 %2, %3 mm free across and %4 mm free down</source>
         <translation>. Plus petit papier qui le contient : %1 %2, %3 mm libres en largeur et %4 mm libres en hauteur</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="376"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="441"/>
         <source>landscape</source>
         <translation>paysage</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="376"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="441"/>
         <source>portrait</source>
         <translation>portrait</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="380"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="445"/>
         <source>. It is larger than A0</source>
         <translation>. Il est plus grand que l&apos;A0</translation>
     </message>
@@ -1487,13 +1492,13 @@ Remarque: Ces options n&apos;autorisent ou bloquent l&apos;auto numérotation, s
 <context>
     <name>BridgeCopy</name>
     <message>
-        <location filename="../sources/diagramview.cpp" line="864"/>
+        <location filename="../sources/diagramview.cpp" line="867"/>
         <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="654"/>
         <source>Paste a bridge</source>
         <translation>Coller un pont</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="1091"/>
+        <location filename="../sources/diagramview.cpp" line="1094"/>
         <source>Duplicate a bridge</source>
         <translation>Dupliquer un pont</translation>
     </message>
@@ -1741,13 +1746,13 @@ Remarque: Ces options n&apos;autorisent ou bloquent l&apos;auto numérotation, s
 <context>
     <name>CableCopy</name>
     <message>
-        <location filename="../sources/diagramview.cpp" line="849"/>
+        <location filename="../sources/diagramview.cpp" line="852"/>
         <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="641"/>
         <source>Paste a cable</source>
         <translation>Coller un câble</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="1086"/>
+        <location filename="../sources/diagramview.cpp" line="1089"/>
         <source>Duplicate a cable</source>
         <translation>Dupliquer un câble</translation>
     </message>
@@ -3313,7 +3318,7 @@ Voulez-vous les renuméroter aussi ?</numerusform>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="355"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="358"/>
         <source>Text size :</source>
         <translation>Taille du texte :</translation>
     </message>
@@ -3328,34 +3333,34 @@ Voulez-vous les renuméroter aussi ?</numerusform>
         <translation>Tension / Protocole :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="325"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="328"/>
         <source>Text:</source>
         <translation>Texte :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="211"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="214"/>
         <source>Function :</source>
         <translation>Fonction :</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="85"/>
-        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="399"/>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="546"/>
         <source>Text</source>
         <translation>Texte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="188"/>
-        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="413"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="191"/>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="560"/>
         <source>Visible text</source>
         <translation>Texte visible</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="385"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="388"/>
         <source>Text Formula :</source>
         <translation>Formule du texte :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="201"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="204"/>
         <source>Activate the option text by potential</source>
         <translation>activer l&apos;option un texte par potentiel</translation>
     </message>
@@ -3366,7 +3371,7 @@ Voulez-vous les renuméroter aussi ?</numerusform>
         <translation>&amp;Multifilaire</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="204"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="207"/>
         <source>Show one text per sheet potential. </source>
         <translation>Afficher un texte de potentiel par folio. </translation>
     </message>
@@ -3376,12 +3381,12 @@ Voulez-vous les renuméroter aussi ?</numerusform>
         <translation>Autonumérotation</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="362"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="365"/>
         <source>Edit numbering</source>
         <translation>éditer les numérotations</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="141"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="144"/>
         <source>Conductor section</source>
         <translation>Section du conducteur</translation>
     </message>
@@ -3391,189 +3396,189 @@ Voulez-vous les renuméroter aussi ?</numerusform>
         <translation>Type de potentiel :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="148"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="151"/>
         <source>Conductor type :</source>
         <translation>Type de conducteur :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="158"/>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="168"/>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="178"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="161"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="171"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="181"/>
         <source>❗</source>
         <translation>❗</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="218"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="221"/>
         <source>A slanted stroke across the conductor, with its colour above and its section below. Drag it along the conductor to move it.</source>
         <translation>Un trait oblique en travers du conducteur, avec sa couleur au-dessus et sa section en dessous. Faites-le glisser le long du conducteur pour le déplacer.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="221"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="224"/>
         <source>Stroke with colour and section</source>
         <translation>Trait avec couleur et section</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="228"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="231"/>
         <source>From the start :</source>
         <translation>Depuis le début :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="235"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="238"/>
         <source>Where the stroke stands, as a share of the conductor&apos;s length from its start. &quot;Middle&quot;: the middle of its longest stretch.</source>
         <translation>Position du trait, en part de la longueur du conducteur depuis son début. « Milieu » : le milieu de son plus long tronçon.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="238"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="241"/>
         <source>Middle</source>
         <translation>Milieu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="241"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="244"/>
         <source> %</source>
         <translation> %</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="260"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="263"/>
         <source>Choose the shapes and texts drawn at the stroke. The drawing is saved with the project as soon as you accept its editor, even if this dialog is cancelled then.</source>
         <translation>Choisissez les formes et les textes dessinés sur le trait. Le dessin est enregistré avec le projet dès que vous validez son éditeur, même si cette boîte de dialogue est annulée ensuite.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="263"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="266"/>
         <source>Customize...</source>
         <translation>Personnaliser...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="270"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="273"/>
         <source>With the stroke shown, the conductor&apos;s own text is hidden: the stroke already gives the colour and the section.</source>
         <translation>Quand le trait est affiché, le texte propre du conducteur est masqué : le trait donne déjà la couleur et la section.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="273"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="276"/>
         <source>The stroke replaces the conductor&apos;s text</source>
         <translation>Le trait remplace le texte du conducteur</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="340"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="343"/>
         <source>IEC 60757 colour codes</source>
         <translation>Codes couleur CEI 60757</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="343"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="346"/>
         <source>…</source>
         <translation>…</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="395"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="398"/>
         <source>cable</source>
         <translation>cable</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="405"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="408"/>
         <source>bus</source>
         <translation>bus</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="432"/>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="444"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="435"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="447"/>
         <source>Single line</source>
         <translation>Unifilaire</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="471"/>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="536"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="474"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="539"/>
         <source>Number of phase</source>
         <translation>Nombre de phase</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="491"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="494"/>
         <source>Neutral</source>
         <translation>Neutre</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="494"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="497"/>
         <source>neutral</source>
         <translation>neutre</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="517"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="520"/>
         <source>Phase</source>
         <translation>Phase</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="520"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="523"/>
         <source>phase</source>
         <translation>phase</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="552"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="555"/>
         <source>Protective Earth Neutral</source>
         <translation>Protective Earth Neutral</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="555"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="558"/>
         <source>PEN</source>
         <translation>PEN</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="504"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="507"/>
         <source>Ground</source>
         <translation>Terre</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="507"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="510"/>
         <source>ground</source>
         <translation>terre</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="461"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="464"/>
         <source>TextLabel</source>
         <translation>TextLabel</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="585"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="588"/>
         <source>Appearance</source>
         <translation>Apparence</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="75"/>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="837"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="849"/>
         <source>Conductor color</source>
         <translation>Couleur du conducteur</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="801"/>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="840"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="813"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="852"/>
         <source>Color:</source>
         <translation>Couleur :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="594"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="597"/>
         <source>Size :</source>
         <translation>Taille :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="614"/>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="830"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="617"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="842"/>
         <source>Conductor style</source>
         <translation>Style du conducteur</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="617"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="620"/>
         <source>Style:</source>
         <translation>Style :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="307"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="310"/>
         <source>Horizontal at the top</source>
         <translation>Horizontal en haut</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="312"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="315"/>
         <source>Horizontal down</source>
         <translation>Horizontal en bas</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="283"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="286"/>
         <source>Vertical left</source>
         <translation>Vertical à gauche</translation>
     </message>
@@ -3583,118 +3588,143 @@ Voulez-vous les renuméroter aussi ?</numerusform>
         <translation>Couleur du texte:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="288"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="291"/>
         <source>Vertical right</source>
         <translation>Vertical à droite</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="296"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="299"/>
         <source>Position and rotation of the conductor text:</source>
         <translation>Position et rotation du texte de conducteur :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="624"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="627"/>
         <source>Custom dash pattern</source>
         <translation>Motif de tirets personnalisé</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="639"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="642"/>
         <source>Dash length :</source>
         <translation>Longueur du tiret :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="646"/>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="672"/>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="698"/>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="724"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="649"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="675"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="701"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="727"/>
         <source> du</source>
         <translation> ud</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="665"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="668"/>
         <source>Gap after dash :</source>
         <translation>Espace après le tiret :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="691"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="694"/>
         <source>Dot length :</source>
         <translation>Longueur du point :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="717"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="720"/>
         <source>Gap after dot :</source>
         <translation>Espace après le point :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="743"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="746"/>
         <source>Drawing units, independent of the line size. Scaling the page scales the pattern.</source>
         <translation>Unités de dessin, indépendantes de l&apos;épaisseur du trait. Mettre la page à l&apos;échelle met le motif à l&apos;échelle.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="769"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="772"/>
         <source>Secondary color :</source>
         <translation>Couleur secondaire :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="791"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="794"/>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="410"/>
         <source>px</source>
         <translation>px</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.ui" line="784"/>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="787"/>
         <source>Line size :</source>
         <translation>Taille de trait :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="410"/>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="557"/>
         <source>Visible text
 Locked by this sheet&apos;s “Show one potential text per sheet” option, in Sheet properties.</source>
         <translation>Texte visible
 Verrouillé par l&apos;option « Afficher un texte de potentiel par folio » de ce folio, dans Propriétés du folio.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="454"/>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="601"/>
         <source>Solid line</source>
         <comment>conductor style: solid line</comment>
         <translation>Trait plein</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="455"/>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="602"/>
         <source>Dashed line</source>
         <comment>conductor style: dashed line</comment>
         <translation>Trait en pointillés</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="456"/>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="603"/>
         <source>Dots and dashes</source>
         <comment>conductor style: dashed and dotted line</comment>
         <translation>Traits et points</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="382"/>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="529"/>
         <source>Several values</source>
         <comment>several conductors, different values</comment>
         <translation>Plusieurs valeurs</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="148"/>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="155"/>
         <source>This wire is a core of a cable: section, colour and type come from the cable.</source>
         <translation>Ce fil est une âme de câble : la section, la couleur et le type viennent du câble.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="149"/>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="156"/>
         <source>This wire is core of cable %1: section, colour and type come from the cable.</source>
         <translation>Ce fil est une âme du câble %1 : la section, la couleur et le type viennent du câble.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="265"/>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="277"/>
         <source>None</source>
         <translation>Aucun</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="397"/>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="379"/>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="402"/>
+        <source> mm</source>
+        <comment>suffix of a width in millimetres</comment>
+        <translation> mm</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="544"/>
         <source>Several conductors selected: the text is changed on one conductor at a time.</source>
         <translation>Plusieurs conducteurs sélectionnés : le texte se modifie sur un seul conducteur à la fois.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="613"/>
+        <source>Line widths of ISO 128-20</source>
+        <comment>tooltip of the conductor width presets</comment>
+        <translation>Épaisseurs de trait selon ISO 128-20</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="614"/>
+        <source>Preset</source>
+        <comment>conductor width presets, nothing chosen</comment>
+        <translation>Préréglage</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/conductorpropertieswidget.cpp" line="616"/>
+        <source>%1 mm</source>
+        <translation>%1 mm</translation>
     </message>
 </context>
 <context>
@@ -5478,42 +5508,42 @@ Continuer ?</translation>
 <context>
     <name>Diagram</name>
     <message>
-        <location filename="../sources/diagram.cpp" line="356"/>
+        <location filename="../sources/diagram.cpp" line="358"/>
         <source>a text</source>
         <translation>un texte</translation>
     </message>
     <message>
-        <location filename="../sources/diagram.cpp" line="357"/>
+        <location filename="../sources/diagram.cpp" line="359"/>
         <source>a shape</source>
         <translation>une forme</translation>
     </message>
     <message>
-        <location filename="../sources/diagram.cpp" line="358"/>
+        <location filename="../sources/diagram.cpp" line="360"/>
         <source>a structure box</source>
         <translation>une boîte de structure</translation>
     </message>
     <message>
-        <location filename="../sources/diagram.cpp" line="359"/>
+        <location filename="../sources/diagram.cpp" line="361"/>
         <source>a picture</source>
         <translation>une image</translation>
     </message>
     <message>
-        <location filename="../sources/diagram.cpp" line="360"/>
+        <location filename="../sources/diagram.cpp" line="362"/>
         <source>a table</source>
         <translation>un tableau</translation>
     </message>
     <message>
-        <location filename="../sources/diagram.cpp" line="361"/>
+        <location filename="../sources/diagram.cpp" line="363"/>
         <source>a terminal strip</source>
         <translation>un plan de bornes</translation>
     </message>
     <message>
-        <location filename="../sources/diagram.cpp" line="362"/>
+        <location filename="../sources/diagram.cpp" line="364"/>
         <source>a cable</source>
         <translation>un câble</translation>
     </message>
     <message>
-        <location filename="../sources/diagram.cpp" line="3600"/>
+        <location filename="../sources/diagram.cpp" line="3624"/>
         <source>Change the depth</source>
         <translation>Modifier la profondeur</translation>
     </message>
@@ -5966,254 +5996,254 @@ Continuer ?</translation>
 <context>
     <name>DiagramImageItem</name>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="700"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="725"/>
         <source>resize</source>
         <translation>redimensionner</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="701"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="726"/>
         <source>rotate/skew</source>
         <translation>pivoter/incliner</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="702"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="727"/>
         <source>crop</source>
         <translation>rogner</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="720"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="745"/>
         <source>Click: mode %1</source>
         <translation>Cliquer : mode %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="758"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="783"/>
         <source>Crop: drag the handles or the frame -- Enter, double-click or click elsewhere: apply; Escape: cancel</source>
         <translation>Rogner : glisser les poignées ou le cadre -- Entrée, double-clic ou clic à côté : appliquer ; Échap : annuler</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="760"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="785"/>
         <source>Drag a corner/edge: resize (Ctrl = from center, Shift = keep proportions)</source>
         <translation>Glisser un coin/bord : redimensionner (Ctrl = depuis le centre, Maj = conserver les proportions)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="761"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="786"/>
         <source>Drag a corner: rotate (Shift = 15° steps); drag an edge: skew (Shift = 15° steps); red point: move the rotation center</source>
         <translation>Glisser un coin : pivoter (Maj = par pas de 15°) ; glisser un bord : incliner (Maj = par pas de 15°) ; point rouge : déplacer le centre de rotation</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="762"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="787"/>
         <source> -- %1: mode %2</source>
         <translation> -- %1 : mode %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="762"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="787"/>
         <source>Click</source>
         <translation>Cliquer</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="834"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="859"/>
         <source>Drag: resize (Shift = keep proportions, Ctrl = from center)</source>
         <translation>Glisser : redimensionner (Maj = conserver les proportions, Ctrl = depuis le centre)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="835"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="860"/>
         <source>Drag: rotate (Shift = 15° steps)</source>
         <translation>Glisser : pivoter (Maj = par pas de 15°)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="836"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="861"/>
         <source>Drag: skew (Shift = 15° steps)</source>
         <translation>Glisser : incliner (Maj = par pas de 15°)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="837"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="862"/>
         <source>Drag: move the rotation center</source>
         <translation>Glisser : déplacer le centre de rotation</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="838"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="863"/>
         <source>Drag: crop (Enter = apply, Escape = cancel)</source>
         <translation>Glisser : rogner (Entrée = appliquer, Échap = annuler)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1117"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1142"/>
         <source>Resize an image</source>
         <translation>Redimensionner une image</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1124"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1149"/>
         <source>Rotate an image</source>
         <translation>Faire pivoter une image</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1134"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1159"/>
         <source>Skew an image</source>
         <translation>Incliner une image</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1140"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1165"/>
         <source>Move an image&apos;s rotation center</source>
         <translation>Déplacer le centre de rotation d&apos;une image</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1164"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1189"/>
         <source>Edit an image</source>
         <translation>Modifier une image</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1456"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1481"/>
         <source>Restore an image&apos;s proportions</source>
         <translation>Restaurer les proportions d&apos;une image</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1469"/>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2177"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1494"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2204"/>
         <source>Save image as...</source>
         <translation>Enregistrer l&apos;image sous...</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1483"/>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2180"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1508"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2207"/>
         <source>Save original image as...</source>
         <translation>Enregistrer l&apos;image d&apos;origine sous...</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1512"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1537"/>
         <source>PNG image (*.png)</source>
         <translation>Image PNG (*.png)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1513"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1538"/>
         <source>JPEG image (*.jpg *.jpeg)</source>
         <translation>Image JPEG (*.jpg *.jpeg)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1514"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1539"/>
         <source>BMP image (*.bmp)</source>
         <translation>Image BMP (*.bmp)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1522"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1547"/>
         <source>SVG image (*.svg)</source>
         <translation>Image SVG (*.svg)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1527"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1552"/>
         <source>All files (*)</source>
         <translation>Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1574"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1599"/>
         <source>Transparency not preserved</source>
         <translation>Transparence non conservée</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1575"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1600"/>
         <source>This format does not support transparency: the image will be saved as it was before the transparent colour was applied. Continue?</source>
         <translation>Ce format ne prend pas en charge la transparence : l&apos;image sera enregistrée telle qu&apos;elle était avant l&apos;application de la couleur transparente. Continuer ?</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1592"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1617"/>
         <source>Saving failed</source>
         <translation>Échec de l&apos;enregistrement</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1593"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1618"/>
         <source>Unable to save the image to this location.</source>
         <translation>Impossible d&apos;enregistrer l&apos;image à cet emplacement.</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1777"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="1802"/>
         <source>image</source>
         <translation>une image</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2174"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2201"/>
         <source>Replace the image...</source>
         <translation>Remplacer l&apos;image...</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2183"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2210"/>
         <source>Transparent color...</source>
         <translation>Couleur transparente...</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2187"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2214"/>
         <source>Crop on the folio</source>
         <translation>Rogner sur le folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2191"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2218"/>
         <source>Crop...</source>
         <translation>Rogner...</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2195"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2222"/>
         <source>Reset crop</source>
         <translation>Réinitialiser le rognage</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2199"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2226"/>
         <source>Horizontal mirror</source>
         <translation>Miroir horizontal</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2201"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2228"/>
         <source>Vertical mirror</source>
         <translation>Miroir vertical</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2206"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2233"/>
         <source>Restore proportions</source>
         <translation>Restaurer les proportions</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2211"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2238"/>
         <source>Properties...</source>
         <translation>Propriétés...</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2242"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2269"/>
         <source>Select an image ...</source>
         <translation>Selectionner une image...</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2243"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2270"/>
         <source>Image Files (*.png *.jpg *.jpeg *.bmp *.svg)</source>
         <translation>Image Files (*.png *.jpg *.jpeg *.bmp *.svg)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2251"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2278"/>
         <source>Error</source>
         <translation>Erreur</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2251"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2278"/>
         <source>Unable to load the image.</source>
         <translation>Impossible de charger l&apos;image.</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2265"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2292"/>
         <source>Replace an image</source>
         <translation>Remplacer une image</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2306"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2333"/>
         <source>Horizontal mirror of an image</source>
         <translation>Miroir horizontal d&apos;une image</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2306"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2333"/>
         <source>Vertical mirror of an image</source>
         <translation>Miroir vertical d&apos;une image</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2339"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2366"/>
         <source>Set a transparent color</source>
         <translation>Définir une couleur transparente</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2527"/>
+        <location filename="../sources/qetgraphicsitem/diagramimageitem.cpp" line="2554"/>
         <source>Crop an image</source>
         <translation>Rogner une image</translation>
     </message>
@@ -6221,7 +6251,7 @@ Continuer ?</translation>
 <context>
     <name>DiagramPropertiesDialog</name>
     <message>
-        <location filename="../sources/ui/diagrampropertiesdialog.cpp" line="52"/>
+        <location filename="../sources/ui/diagrampropertiesdialog.cpp" line="53"/>
         <source>Sheet properties</source>
         <comment>window title</comment>
         <translation>Propriétés du folio</translation>
@@ -6230,19 +6260,19 @@ Continuer ?</translation>
 <context>
     <name>DiagramTextItem</name>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramtextitem.cpp" line="68"/>
+        <location filename="../sources/qetgraphicsitem/diagramtextitem.cpp" line="69"/>
         <source>Hold ctrl to free movement</source>
         <translation>Maintenir ctrl pour un déplacement libre</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramtextitem.cpp" line="811"/>
+        <location filename="../sources/qetgraphicsitem/diagramtextitem.cpp" line="831"/>
         <source>
 Hold Shift and drag to move the symbol</source>
         <translation>
 Maintenir Maj et faire glisser pour déplacer le symbole</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/diagramtextitem.cpp" line="812"/>
+        <location filename="../sources/qetgraphicsitem/diagramtextitem.cpp" line="832"/>
         <source>
 Hold Shift and drag to move this text on its own</source>
         <translation>
@@ -6280,51 +6310,51 @@ Maintenir Maj et faire glisser pour déplacer ce texte seul</translation>
 <context>
     <name>DiagramView</name>
     <message>
-        <location filename="../sources/diagramview.cpp" line="125"/>
+        <location filename="../sources/diagramview.cpp" line="128"/>
         <source>In this area you conceive your diagrams by adding elements and conductors between their terminals. You may also add independent texts.</source>
         <comment>&quot;What&apos;s this?&quot; tip</comment>
         <translation>Ceci est la zone dans laquelle vous concevez vos schémas en y ajoutant des éléments et en posant des conducteurs entre leurs bornes. Il est également possible d&apos;ajouter des textes indépendants.</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="150"/>
+        <location filename="../sources/diagramview.cpp" line="153"/>
         <source>Paste Here</source>
         <comment>context menu action</comment>
         <translation>Coller ici</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="153"/>
+        <location filename="../sources/diagramview.cpp" line="156"/>
         <source>Multiple paste</source>
         <translation>Collage multiple</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="160"/>
+        <location filename="../sources/diagramview.cpp" line="163"/>
         <source>Create a template</source>
         <comment>context menu action</comment>
         <translation>Créer un template</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="164"/>
+        <location filename="../sources/diagramview.cpp" line="167"/>
         <source>Make a cabinet thumbnail</source>
         <comment>context menu action</comment>
         <translation>Générer une vignette d&apos;armoire</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="168"/>
+        <location filename="../sources/diagramview.cpp" line="171"/>
         <source>Sheet reference</source>
         <translation>Renvoi de folio</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="511"/>
+        <location filename="../sources/diagramview.cpp" line="514"/>
         <source>%1: %2</source>
         <translation>%1 : %2</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="552"/>
+        <location filename="../sources/diagramview.cpp" line="555"/>
         <source>Add an image</source>
         <translation>Ajouter une image</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/diagramview.cpp" line="553"/>
+        <location filename="../sources/diagramview.cpp" line="556"/>
         <source>Add %n image(s)</source>
         <translation>
             <numerusform>Ajouter %n image</numerusform>
@@ -6332,65 +6362,80 @@ Maintenir Maj et faire glisser pour déplacer ce texte seul</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="560"/>
+        <location filename="../sources/diagramview.cpp" line="563"/>
         <source>Images not added</source>
         <translation>Images non ajoutées</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="561"/>
+        <location filename="../sources/diagramview.cpp" line="564"/>
         <source>These files could not be added:</source>
         <translation>Ces fichiers n&apos;ont pas pu être ajoutés :</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="1380"/>
+        <location filename="../sources/diagramview.cpp" line="1389"/>
         <source>X: %1 Y: %2</source>
         <translation>X: %1 Y: %2</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="1721"/>
+        <location filename="../sources/diagramview.cpp" line="1845"/>
         <source>Connect the selected terminals</source>
         <translation>Connecter les bornes sélectionnées</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="2169"/>
+        <location filename="../sources/diagramview.cpp" line="2293"/>
         <source>Untitled</source>
         <comment>what to display for untitled diagrams</comment>
         <translation>Sans titre</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3328"/>
+        <location filename="../sources/diagramview.cpp" line="3407"/>
+        <source>Assign to layer</source>
+        <translation>Affecter au calque</translation>
+    </message>
+    <message>
+        <location filename="../sources/diagramview.cpp" line="3455"/>
+        <source>&lt;None&gt;</source>
+        <translation>&lt;Aucun&gt;</translation>
+    </message>
+    <message>
+        <location filename="../sources/diagramview.cpp" line="3561"/>
         <source>Remove this core from the line</source>
         <translation>Retirer cette âme de la ligne</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3613"/>
+        <location filename="../sources/diagramview.cpp" line="3706"/>
+        <source>Unlock layer &quot;%1&quot;</source>
+        <translation>Déverrouiller le calque « %1 »</translation>
+    </message>
+    <message>
+        <location filename="../sources/diagramview.cpp" line="3908"/>
         <source>Registered template</source>
         <translation>Modèle enregistré</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3614"/>
+        <location filename="../sources/diagramview.cpp" line="3909"/>
         <source>The template has been successfully saved as :
 %1</source>
         <translation>Le modèle a été enregistré avec succès sous :
 %1</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3617"/>
+        <location filename="../sources/diagramview.cpp" line="3912"/>
         <source>Error</source>
         <translation>Erreur</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3617"/>
+        <location filename="../sources/diagramview.cpp" line="3912"/>
         <source>The file could not be written.</source>
         <translation>Le fichier n&apos;a pas pu être écrit.</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="235"/>
+        <location filename="../sources/diagramview.cpp" line="238"/>
         <source>Choose the new color for this conductor</source>
         <translation>Choisir la nouvelle couleur de ce conducteur</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="258"/>
+        <location filename="../sources/diagramview.cpp" line="261"/>
         <source>Edit conductor properties</source>
         <comment>undo caption</comment>
         <translation>Modifier les propriétés d&apos;un conducteur</translation>
@@ -6432,7 +6477,7 @@ Maintenir Maj et faire glisser pour déplacer ce texte seul</translation>
 <context>
     <name>DimensionPropertiesDialog</name>
     <message>
-        <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="508"/>
+        <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="512"/>
         <source>Edit dimension properties</source>
         <translation>Éditer les propriétés de la cotation</translation>
     </message>
@@ -6455,6 +6500,11 @@ Maintenir Maj et faire glisser pour déplacer ce texte seul</translation>
         <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="76"/>
         <source>Horizontal</source>
         <translation>Horizontale</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="83"/>
+        <source>Calculate automatically (to scale)</source>
+        <translation>Calculer automatiquement (à l&apos;échelle)</translation>
     </message>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="14"/>
@@ -6679,6 +6729,7 @@ Maintenir Maj et faire glisser pour déplacer ce texte seul</translation>
     </message>
     <message>
         <location filename="../sources/ui/dimensionpropertieswidget.ui" line="63"/>
+        <location filename="../sources/ui/dimensionpropertieswidget.cpp" line="120"/>
         <source>Automatic calculation (2px = 1mm)</source>
         <translation>Calcul automatique (2 px = 1 mm)</translation>
     </message>
@@ -6729,6 +6780,11 @@ Maintenir Maj et faire glisser pour déplacer ce texte seul</translation>
         <location filename="../sources/ui/dimensionpropertieswidget.cpp" line="50"/>
         <source>Architectural Slashes</source>
         <translation>Barres obliques (CAD)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/dimensionpropertieswidget.cpp" line="119"/>
+        <source>Automatic calculation (to scale)</source>
+        <translation>Calcul automatique (à l&apos;échelle)</translation>
     </message>
     <message>
         <source>Auto (parallel to line)</source>
@@ -6977,17 +7033,17 @@ Maintenir Maj et faire glisser pour déplacer ce texte seul</translation>
 <context>
     <name>DynamicElementTextItem</name>
     <message>
-        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="109"/>
+        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="110"/>
         <source>Text</source>
         <translation>Texte</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="120"/>
+        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="121"/>
         <source>Edit an element text</source>
         <translation>Éditer un texte d&apos;élément</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="1496"/>
+        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="1515"/>
         <source>Resize an element text</source>
         <translation>Redimensionner un texte d&apos;élément</translation>
     </message>
@@ -7067,240 +7123,250 @@ Maintenir Maj et faire glisser pour déplacer ce texte seul</translation>
 <context>
     <name>DynamicElementTextModel</name>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="345"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="404"/>
         <source>Height</source>
         <translation>Hauteur</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="342"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="401"/>
         <source>Width fixed</source>
         <translation>Largeur fixe</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="345"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="404"/>
         <source>Height fixed</source>
         <translation>Hauteur fixe</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="343"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="402"/>
         <source>Ticked, the text field keeps the width above and the text wraps inside it. Not ticked, it is as wide as the text.</source>
         <translation>Cochée, le champ de texte garde la largeur ci-dessus et le texte y passe à la ligne. Non cochée, il est aussi large que le texte.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="346"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="405"/>
         <source>Ticked, the text field keeps the height above and the lines that do not fit are cut off. Not ticked, it is as high as the text.</source>
         <translation>Cochée, le champ de texte garde la hauteur ci-dessus et les lignes qui ne tiennent pas sont coupées. Non cochée, il est aussi haut que le texte.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="680"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="779"/>
         <source>Change the height of an element text</source>
         <translation>Modifier la hauteur d&apos;un texte d&apos;élément</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="88"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="124"/>
         <source>Property</source>
         <translation>Propriété</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="89"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="125"/>
         <source>Value</source>
         <translation>Valeur</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="196"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="255"/>
         <source>Source of text</source>
         <translation>Source du texte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="201"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="610"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="617"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1403"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1563"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="260"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="684"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="691"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1529"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1693"/>
         <source>User text</source>
         <translation>Texte utilisateur</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="203"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="612"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="623"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1408"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1564"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="262"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="686"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="697"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1534"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1694"/>
         <source>Element information</source>
         <translation>Information de l&apos;élément</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="204"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="249"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="614"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="629"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1565"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="263"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="308"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="688"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="703"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1695"/>
         <source>Composite text</source>
         <translation>Texte composé</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="215"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="274"/>
         <source>Text</source>
         <translation>Texte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="229"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="288"/>
         <source>Information</source>
         <translation>Information</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="256"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="315"/>
         <source>My composite text</source>
         <translation>Mon texte composé</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="273"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="332"/>
         <source>Size</source>
         <translation>Taille</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="288"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="347"/>
         <source>Font</source>
         <translation>Police</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="342"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="401"/>
         <source>Width</source>
         <translation>Largeur</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="424"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="483"/>
         <source>Maintain visual rotation</source>
         <translation>Conserver la rotation visuel</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="441"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="500"/>
         <source>Edit</source>
         <translation>Éditer</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="649"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="514"/>
+        <source>Layer</source>
+        <translation>Calque</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="748"/>
         <source>Change the font of an element text</source>
         <translation>Modifier la police d&apos;un texte d&apos;élément</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="714"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="813"/>
         <source>Change the way item text stays rotated</source>
         <translation>Modifier le maintient de la rotation d&apos;un texte d&apos;élément</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="725"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="824"/>
         <source>Modify the alignment of an element text</source>
         <translation>Modifier l&apos;alignement d&apos;un texte d&apos;élément</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="642"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="737"/>
         <source>Change the size of an element text</source>
         <translation>Modifier la taille d&apos;un texte d&apos;élément</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="656"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="755"/>
         <source>Change the color of an element text</source>
         <translation>Modifier la couleur d&apos;un texte d&apos;élément</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="663"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="762"/>
         <source>Modify the frame of an element text</source>
         <translation>Modifier le cadre d&apos;un texte d&apos;élément</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="672"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="771"/>
         <source>Change the width of an element text</source>
         <translation>Modifier la largeur d&apos;un texte d&apos;élément</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="692"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="791"/>
         <source>Move an item text</source>
         <translation>Déplacer un texte d&apos;élément</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="704"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="803"/>
         <source>Rotate element text</source>
         <translation>Pivoter un texte d&apos;élément</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="749"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="850"/>
+        <source>Change the layer of an element text</source>
+        <translation>Changer le calque d&apos;un texte d&apos;élément</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="875"/>
         <source>Edit a group of texts</source>
         <translation>Éditer un groupe de textes</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="757"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="835"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1675"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="883"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="961"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1822"/>
         <source>Left</source>
         <translation>Gauche</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="759"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="836"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1676"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="885"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="962"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1823"/>
         <source>Right</source>
         <translation>Droite</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="761"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="837"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1677"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="887"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="963"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1824"/>
         <source>Middle</source>
         <translation>Centre</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="438"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="830"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="497"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="956"/>
         <source>Alignment</source>
         <translation>Alignement</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="895"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1021"/>
         <source>Vertical adjustment</source>
         <translation>Ajustement vertical</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="925"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1051"/>
         <source>Keep at the bottom of the page</source>
         <translation>Maintenir en bas de page</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1231"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1357"/>
         <source>Move a text to another group</source>
         <translation>Déplacer un texte dans un autre groupe</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="302"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="361"/>
         <source>Color</source>
         <translation>Couleur</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="320"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="909"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="379"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1035"/>
         <source>Frame</source>
         <translation>Cadre</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="378"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="851"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="437"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="977"/>
         <source>Position X</source>
         <translation>Position X</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="393"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="866"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="452"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="992"/>
         <source>Position Y</source>
         <translation>Position Y</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="408"/>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="881"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="467"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1007"/>
         <source>Rotation</source>
         <translation>Rotation</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="602"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="676"/>
         <source>Edit an element text</source>
         <translation>Éditer un texte d&apos;élément</translation>
     </message>
@@ -7459,34 +7525,39 @@ Maintenir Maj et faire glisser pour déplacer ce texte seul</translation>
 <context>
     <name>DynamicTextItemDelegate</name>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1742"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1889"/>
         <source>User text</source>
         <translation>Texte utilisateur</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1743"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1890"/>
         <source>Element information</source>
         <translation>Information de l&apos;élément</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1744"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1891"/>
         <source>Composite text</source>
         <translation>Texte composé</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1904"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="2109"/>
         <source>Left</source>
         <translation>Gauche</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1905"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="2110"/>
         <source>Middle</source>
         <translation>Centre</translation>
     </message>
     <message>
-        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="1906"/>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="2111"/>
         <source>Right</source>
         <translation>Droite</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="2158"/>
+        <source>%1 mm</source>
+        <translation>%1 mm</translation>
     </message>
 </context>
 <context>
@@ -7522,12 +7593,12 @@ Maintenir Maj et faire glisser pour déplacer ce texte seul</translation>
 <context>
     <name>EditorDelegate</name>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="77"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="80"/>
         <source>e.g. 80.5</source>
         <translation>ex. 80.5</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="78"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="81"/>
         <source>Decimal number with a dot as separator (e.g. 80.5)</source>
         <translation>Nombre décimal avec un point comme séparateur (ex. 80.5)</translation>
     </message>
@@ -7568,7 +7639,7 @@ Maintenir Maj et faire glisser pour déplacer ce texte seul</translation>
 <context>
     <name>Element</name>
     <message>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="3510"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="3577"/>
         <source>Automatically number an element</source>
         <comment>undo caption</comment>
         <translation>Numéroter automatiquement un élément</translation>
@@ -8291,10 +8362,10 @@ Continuer ?</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="27"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="193"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="225"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1416"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1553"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="211"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="243"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1478"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1615"/>
         <source>Type</source>
         <translation>Type</translation>
     </message>
@@ -8305,8 +8376,8 @@ Continuer ?</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="60"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="255"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="265"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="273"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="283"/>
         <source>margin: 5px; font-weight: bold;</source>
         <translation>margin: 5px; font-weight: bold;</translation>
     </message>
@@ -8316,120 +8387,125 @@ Continuer ?</translation>
         <translation>Exclure de la nomenclature</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="70"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="72"/>
+        <source>Default layer:</source>
+        <translation>Calque par défaut :</translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="88"/>
         <source>Slave element</source>
         <translation>Élément esclave</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="85"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="103"/>
         <source>Switch number represented</source>
         <translation>Nombre de contact représenté</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="92"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="110"/>
         <source>Type of switch</source>
         <translation>Type de contact</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="99"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="117"/>
         <source>switch state</source>
         <translation>État du contact</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="117"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="135"/>
         <source>Master element</source>
         <translation>Élément maître</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="125"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="143"/>
         <source>concrete type</source>
         <translation>Type concret</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="150"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="168"/>
         <source>Set the maximum number of slaves</source>
         <translation>Définir le nombre maximal d&apos;esclaves</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="167"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="185"/>
         <source>Define the slave elements</source>
         <translation>Définir les éléments esclave</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="198"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="216"/>
         <source>Contact</source>
         <translation>Contact</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="203"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="221"/>
         <source>No. of contacts</source>
         <translation>Nb. contacts</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="208"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="226"/>
         <source>No. of terminals</source>
         <translation>Nb. bornes</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="219"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="237"/>
         <source>Terminal block element</source>
         <translation>Élément bornier</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="232"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1416"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1553"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="250"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1478"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1615"/>
         <source>Function</source>
         <translation>Fonction</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="245"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="263"/>
         <source>Form</source>
         <translation>Forme</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="258"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="276"/>
         <source>Lock automatic numbering</source>
         <translation>Verrouiller la numérotation automatique</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="268"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="286"/>
         <source>Function separation</source>
         <translation>Séparation des fonctions</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="275"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="293"/>
         <source>Section (mm²)</source>
         <translation>Section (mm²)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="292"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="310"/>
         <source>Width / manufacturer</source>
         <translation>Largeur / fabricant</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="309"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="327"/>
         <source>Color</source>
         <translation>Couleur</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="329"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="358"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="347"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="367"/>
         <source>Junction</source>
         <translation>Jonction</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="335"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="353"/>
         <source>Which connection the wire comes in at, and which ones it goes on to. Nothing is assigned until you choose it.</source>
         <translation>Par quelle connexion le fil arrive, et vers lesquelles il continue. Rien n&apos;est affecté tant que vous ne l&apos;avez pas choisi.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="358"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="376"/>
         <source>Connection</source>
         <translation>Connexion</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="363"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="381"/>
         <source>Role</source>
         <translation>Rôle</translation>
     </message>
@@ -8438,450 +8514,455 @@ Continuer ?</translation>
         <translation type="vanished">Séparation de potentiel</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="375"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="393"/>
         <source>Informations</source>
         <translation>Informations</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="385"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="403"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="390"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="408"/>
         <source>Values</source>
         <translation>Valeurs</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="352"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="368"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1243"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="361"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="423"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1305"/>
         <source>Simple</source>
         <translation>Simple</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="353"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="362"/>
         <source>Master</source>
         <translation>Maître</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="354"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="363"/>
         <source>Slave</source>
         <translation>Esclave</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="355"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="364"/>
         <source>Next sheet reference</source>
         <translation>Renvoi de folio suivant</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="356"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="365"/>
         <source>Previous sheet reference</source>
         <translation>Renvoi de folio précédent</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="357"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="366"/>
         <source>Terminal block</source>
         <translation>Bornier</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="359"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="368"/>
         <source>Thumbnail</source>
         <translation>Vignette</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="360"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="369"/>
         <source>Conductor definition</source>
         <translation>Définition de conducteur</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="363"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1234"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="413"/>
+        <source>None (optional, e.g. 70, 80, EDV)</source>
+        <translation>Aucun (facultatif, ex. 70, 80, EDV)</translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="418"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1296"/>
         <source>Switch normally open</source>
         <translation>Normalement ouvert</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="364"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1235"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="419"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1297"/>
         <source>Switch normally closed</source>
         <translation>Normalement fermé</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="365"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1236"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="420"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1298"/>
         <source>switch</source>
         <translation>Inverseur</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="366"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="421"/>
         <source>Other</source>
         <translation>Other</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="367"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="422"/>
         <source>PLC slave</source>
         <translation>Esclave PLC</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="369"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1244"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="424"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1306"/>
         <source>Power switch</source>
         <translation>Puissance</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="370"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1245"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="425"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1307"/>
         <source>Switch-on delayed</source>
         <translation>Temporisé travail</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="371"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1246"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="426"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1308"/>
         <source>Switch-off delayed</source>
         <translation>Temporisé repos</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="372"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1247"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="427"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1309"/>
         <source>Switch-on  and off delayed</source>
         <translation>Temporisé travail &amp; repos</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="375"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="430"/>
         <source>coil</source>
         <translation>Bobine</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="376"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="431"/>
         <source>Organ of protection</source>
         <translation>Organe de protection</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="377"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="432"/>
         <source>Switch / button</source>
         <translation>Commutateur / bouton</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="378"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="433"/>
         <source>PLC module</source>
         <translation>Module PLC</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="382"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="393"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="437"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="448"/>
         <source>Generic</source>
         <translation>Générique</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="383"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="438"/>
         <source>Fuse</source>
         <translation>Fusible</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="384"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="439"/>
         <source>Sectionable</source>
         <translation>Séctionnable</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="385"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="440"/>
         <source>Diode</source>
         <translation>Diode</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="387"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="442"/>
         <source>Anti-parallel diodes</source>
         <translation>Diodes antiparallèles</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="388"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="443"/>
         <source>Resistor</source>
         <translation>Résistance</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="389"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="444"/>
         <source>Varistor</source>
         <translation>Varistance</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="390"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="445"/>
         <source>Test socket</source>
         <translation>Prise de test</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="391"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="446"/>
         <source>Diode (reversed)</source>
         <translation>Diode (inversée)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="394"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="449"/>
         <source>Phase</source>
         <translation>Phase</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="395"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="450"/>
         <source>Neutral</source>
         <translation>Neutre</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="475"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="524"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="531"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="541"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="530"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="579"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="586"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="596"/>
         <source>Add a custom property</source>
         <translation>Ajouter une propriété personnalisée</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="476"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="531"/>
         <source>Remove the custom property</source>
         <translation>Supprimer la propriété personnalisée</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="509"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="564"/>
         <source>Custom property: every placed copy of this symbol has it</source>
         <translation>Propriété personnalisée : chaque copie posée de ce symbole la possède</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="525"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="580"/>
         <source>Name of the property:</source>
         <translation>Nom de la propriété :</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="532"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="587"/>
         <source>Use letters, numbers, &quot;-&quot; or &quot;_&quot; in the name.</source>
         <translation>Utilisez des lettres, des chiffres, « - » ou « _ » dans le nom.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="542"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="597"/>
         <source>This symbol already has a property &quot;%1&quot;.</source>
         <translation>Ce symbole a déjà une propriété « %1 ».</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="653"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="703"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="765"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="708"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="758"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="820"/>
         <source>None (default)</source>
         <translation>Aucun (par défaut)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="656"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="711"/>
         <source>%1 mm²</source>
         <translation>%1 mm²</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="659"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="714"/>
         <source> mm²</source>
         <translation> mm²</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="672"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="727"/>
         <source>All manufacturers</source>
         <translation>Tous les fabricants</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="742"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="797"/>
         <source>%1 mm</source>
         <translation>%1 mm</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="869"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="924"/>
         <source>top</source>
         <translation>haut</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="870"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="925"/>
         <source>right</source>
         <translation>droite</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="871"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="926"/>
         <source>bottom</source>
         <translation>bas</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="872"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="927"/>
         <source>left</source>
         <translation>gauche</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="892"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="947"/>
         <source>Not assigned</source>
         <translation>Non affectée</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="894"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="949"/>
         <source>Source</source>
         <translation>Source</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="895"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="950"/>
         <source>Target 1</source>
         <translation>Cible 1</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="896"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="951"/>
         <source>Target 2</source>
         <translation>Cible 2</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="897"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="952"/>
         <source>Target 3</source>
         <translation>Cible 3</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1216"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1301"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1370"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1373"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1916"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1278"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1363"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1432"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1435"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1978"/>
         <source>T%1</source>
         <translation>T%1</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1237"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1299"/>
         <source>Other</source>
         <comment>fr: Autre</comment>
         <translation>Autre</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1388"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1450"/>
         <source>PLC Configuration</source>
         <translation>Configuration PLC</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1393"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1455"/>
         <source>+</source>
         <translation>+</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1394"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1456"/>
         <source>-</source>
         <translation>-</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1416"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1553"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1478"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1615"/>
         <source>Address</source>
         <translation>Adresse</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1417"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1554"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1479"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1616"/>
         <source>Annotation</source>
         <translation>Commentaire</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1417"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1479"/>
         <source>Cross-reference</source>
         <translation>Réf. croisée</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1436"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1914"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1498"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1976"/>
         <source>Nb.</source>
         <translation>Nb.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1436"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1498"/>
         <source>T1</source>
         <translation>T1</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1503"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1565"/>
         <source>Header font</source>
         <translation>Police des en-têtes</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1504"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1566"/>
         <source>Set the font for column headers</source>
         <translation>Configurer la police des en-têtes de colonnes</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1508"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1570"/>
         <source>Text font</source>
         <translation>Police du texte</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1509"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1571"/>
         <source>Set the text font in the cells</source>
         <translation>Configurer la police du texte dans les cellules</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1513"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1575"/>
         <source>Show headers on the sheet</source>
         <translation>Afficher les en-têtes sur la feuille</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1514"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1576"/>
         <source>Show or hide the column headings of the PLC table on the sheet</source>
         <translation>Afficher ou masquer les en-têtes de colonnes du tableau PLC sur la feuille</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1526"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1588"/>
         <source>Jump to %1 after:</source>
         <translation>Saut %1 après:</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1532"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1594"/>
         <source>None</source>
         <translation>Aucun</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1540"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1602"/>
         <source>Line H:</source>
         <translation>H. ligne:</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="688"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="775"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1545"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1574"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="743"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="830"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1607"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1636"/>
         <source> mm</source>
         <translation> mm</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1554"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1616"/>
         <source>Ref.</source>
         <translation>Réf.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1561"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1623"/>
         <source>Custom column name (blank = default)</source>
         <translation>Nom personnalisé de la colonne (vide = par défaut)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1565"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1627"/>
         <source>Visible</source>
         <translation>Visible</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1598"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1660"/>
         <source>Paste from the clipboard</source>
         <translation>Coller depuis le presse-papiers</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1690"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2067"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1752"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2129"/>
         <source>Heading font size: %1 %2pt</source>
         <translation>Police des en-têtes: %1 %2pt</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1692"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2083"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1754"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2145"/>
         <source>Font size: %1 %2pt</source>
         <translation>Police du texte: %1 %2pt</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2064"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2126"/>
         <source>Column header formatting</source>
         <translation>Police des en-têtes de colonnes</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2080"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2142"/>
         <source>Cell text font</source>
         <translation>Police du texte des cellules</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="386"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="441"/>
         <source>Ground</source>
         <translation>Terre</translation>
     </message>
@@ -8889,134 +8970,144 @@ Continuer ?</translation>
 <context>
     <name>ElementPropertiesWidget</name>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="446"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="449"/>
         <source>General</source>
         <translation>Général</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="456"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="459"/>
         <source>Element
 </source>
         <translation>Élément
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="459"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="462"/>
         <source>Name : %1
 </source>
         <translation>Nom : %1
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="462"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="465"/>
         <source>Sheet : %1
 </source>
         <translation>Folio : %1
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="464"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="467"/>
         <source>Type: %1
 </source>
         <translation>Type : %1
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="465"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="468"/>
         <source>Sub-type : %1
 </source>
         <translation>Sous-type : %1
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="466"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="469"/>
         <source>Position : %1
 </source>
         <translation>Position : %1
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="467"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="470"/>
         <source>Rotation : %1°
 </source>
         <translation>Rotation : %1°
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="468"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="471"/>
         <source>Dimensions : %1 × %2
 </source>
         <translation>Dimensions : %1 × %2
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="469"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="472"/>
         <source>Terminals : %1
 </source>
         <translation>Bornes : %1
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="476"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="479"/>
         <source>Maximum number of slave contacts defined:  not defined
 </source>
         <translation>Nombre maximum de contacts esclaves définis : non défini
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="477"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="480"/>
         <source>Maximum number of slave contacts defined:  %1
 </source>
         <translation>Nombre maximum de contacts esclaves définis : %1
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="482"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="485"/>
         <source>Number of slave contacts used : %1
 </source>
         <translation>Nombre de contacts esclaves utilisés : %1
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="497"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="500"/>
         <source>    Contacts : NO : %1/%2, NC : %3/%4, changeover : %5/%6, other : %7/%8
 </source>
         <translation>    Contacts : NO : %1/%2, NC : %3/%4, inverseurs : %5/%6, autres : %7/%8
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="506"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="509"/>
         <source>    Contacts : NO : %1, NC : %2, changeover : %3, other : %4
 </source>
         <translation>    Contacts : NO : %1, NC : %2, inverseurs : %3, autres : %4
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="522"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="525"/>
         <source>Last changed: save %1, %2, by %3
 </source>
         <translation>Dernière modification : enregistrement %1, %2, par %3
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="534"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="537"/>
         <source>Location : %1
 </source>
         <translation>Emplacement : %1
 </translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="558"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="561"/>
         <source>Lock Position</source>
         <translation>Verrouiller la position</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="574"/>
+        <source>Layer:</source>
+        <translation>Calque :</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="577"/>
+        <source>Default (none)</source>
+        <translation>Par défaut (aucun)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="620"/>
         <source>Find in the panel</source>
         <translation>Retrouver dans le panel</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementpropertieswidget.cpp" line="576"/>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="622"/>
         <source>Edit element</source>
         <translation>Éditer l&apos;élément</translation>
     </message>
@@ -9336,24 +9427,24 @@ Continuer ?</translation>
         <translation>déplacement</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="980"/>
+        <location filename="../sources/editor/elementscene.cpp" line="983"/>
         <source>Edit author information</source>
         <comment>window title</comment>
         <translation>Éditer les informations sur l&apos;auteur</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="985"/>
+        <location filename="../sources/editor/elementscene.cpp" line="988"/>
         <source>You can use this field to specify the authors of this element, its license, or any other information you may find useful.</source>
         <translation>Vous pouvez utiliser ce champ libre pour mentionner les auteurs de l&apos;élément, sa licence, ou tout autre renseignement que vous jugerez utile.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="1094"/>
+        <location filename="../sources/editor/elementscene.cpp" line="1097"/>
         <source>Edit names</source>
         <comment>window title</comment>
         <translation>Éditer les noms</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="1096"/>
+        <location filename="../sources/editor/elementscene.cpp" line="1099"/>
         <source>You may enter the element name in several languages.</source>
         <translation>Vous pouvez spécifier le nom de l&apos;élément dans plusieurs langues.</translation>
     </message>
@@ -10353,7 +10444,7 @@ Written to %4</source>
 <context>
     <name>ExportConfigPage</name>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="683"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="698"/>
         <source>Export</source>
         <comment>configuration page title</comment>
         <translation>Export</translation>
@@ -13168,59 +13259,59 @@ Toutes valeurs autre que ‘Pas d’arrondi’ peut causer des erreurs de rendu 
 <context>
     <name>GenericPanel</name>
     <message>
-        <location filename="../sources/genericpanel.cpp" line="220"/>
+        <location filename="../sources/genericpanel.cpp" line="223"/>
         <source>No file</source>
         <comment>tooltip for a file-less project in the element panel</comment>
         <translation>Pas de fichier</translation>
     </message>
     <message>
-        <location filename="../sources/genericpanel.cpp" line="226"/>
+        <location filename="../sources/genericpanel.cpp" line="229"/>
         <source>This is a QElectroTech project, ie. a .qet file containing several sheets. It also embeds elements and title block templates used in the sheets.</source>
         <comment>&quot;What&apos;s this&quot; tip</comment>
         <translation>Ceci est un projet QElectroTech, c&apos;est-à-dire un fichier d&apos;extension .qet regroupant plusieurs folios. Il embarque également les éléments et modèles de cartouches utilisés dans ces folios.</translation>
     </message>
     <message>
-        <location filename="../sources/genericpanel.cpp" line="459"/>
+        <location filename="../sources/genericpanel.cpp" line="462"/>
         <source>Folio group: %1</source>
         <translation>Groupe de folios : %1</translation>
     </message>
     <message>
-        <location filename="../sources/genericpanel.cpp" line="460"/>
+        <location filename="../sources/genericpanel.cpp" line="463"/>
         <source>Folio sub-group: %1</source>
         <translation>Sous-groupe de folios : %1</translation>
     </message>
     <message>
-        <location filename="../sources/genericpanel.cpp" line="550"/>
+        <location filename="../sources/genericpanel.cpp" line="553"/>
         <source>Untitled sheet</source>
         <comment>Fallback label when a diagram has no title</comment>
         <translation>Folio sans titre</translation>
     </message>
     <message>
-        <location filename="../sources/genericpanel.cpp" line="562"/>
-        <location filename="../sources/genericpanel.cpp" line="579"/>
+        <location filename="../sources/genericpanel.cpp" line="565"/>
+        <location filename="../sources/genericpanel.cpp" line="582"/>
         <source>%1 - %2</source>
         <comment>label displayed for a diagram in the panel ; %1 is the folio index, %2 is the diagram title</comment>
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../sources/genericpanel.cpp" line="700"/>
+        <location filename="../sources/genericpanel.cpp" line="703"/>
         <source>Title block templates</source>
         <translation>Modèles de cartouche</translation>
     </message>
     <message>
-        <location filename="../sources/genericpanel.cpp" line="838"/>
+        <location filename="../sources/genericpanel.cpp" line="841"/>
         <source>&quot;%1&quot; template</source>
         <comment>used to display a title block template</comment>
         <translation>Modèle &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../sources/genericpanel.cpp" line="841"/>
+        <location filename="../sources/genericpanel.cpp" line="844"/>
         <source>This is a title block template, which can be applied to a sheet.</source>
         <comment>&quot;What&apos;s this&quot; tip</comment>
         <translation>Ceci est un modèle de cartouche, qui peut être appliqué à un folio.</translation>
     </message>
     <message>
-        <location filename="../sources/genericpanel.cpp" line="1150"/>
+        <location filename="../sources/genericpanel.cpp" line="1166"/>
         <source>%1 [unused in the project]</source>
         <translation>%1 [non utilisé dans le projet]</translation>
     </message>
@@ -13563,7 +13654,7 @@ Toutes valeurs autre que ‘Pas d’arrondi’ peut causer des erreurs de rendu 
     </message>
     <message>
         <location filename="../sources/ui/imagepropertieswidget.ui" line="46"/>
-        <location filename="../sources/ui/imagepropertieswidget.cpp" line="299"/>
+        <location filename="../sources/ui/imagepropertieswidget.cpp" line="361"/>
         <source>Locked: changing the width or height adjusts the other to keep proportions. Click to unlock.</source>
         <translation>Verrouillé : modifier la largeur ou la hauteur ajuste l&apos;autre pour conserver les proportions. Cliquer pour déverrouiller.</translation>
     </message>
@@ -13611,52 +13702,67 @@ Toutes valeurs autre que ‘Pas d’arrondi’ peut causer des erreurs de rendu 
     </message>
     <message>
         <location filename="../sources/ui/imagepropertieswidget.ui" line="172"/>
+        <source>Layer</source>
+        <translation>Calque</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/imagepropertieswidget.ui" line="182"/>
         <source>Lock Position</source>
         <translation>Verrouiller la position</translation>
     </message>
     <message>
-        <location filename="../sources/ui/imagepropertieswidget.ui" line="179"/>
+        <location filename="../sources/ui/imagepropertieswidget.ui" line="189"/>
         <source>Adapt the picture to the dark theme</source>
         <translation>Adapter l’image au thème sombre</translation>
     </message>
     <message>
-        <location filename="../sources/ui/imagepropertieswidget.ui" line="182"/>
+        <location filename="../sources/ui/imagepropertieswidget.ui" line="192"/>
         <source>Adapts the colors for the dark display only. The original picture, exports and printouts stay unchanged.</source>
         <translation>Adapte les couleurs à l’affichage sombre uniquement. L’image originale, les exports et les impressions restent inchangés.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/imagepropertieswidget.cpp" line="223"/>
+        <location filename="../sources/ui/imagepropertieswidget.cpp" line="240"/>
         <source>Change the width of an image</source>
         <translation>Modifier la largeur d&apos;une image</translation>
     </message>
     <message>
-        <location filename="../sources/ui/imagepropertieswidget.cpp" line="224"/>
+        <location filename="../sources/ui/imagepropertieswidget.cpp" line="241"/>
         <source>Change the height of an image</source>
         <translation>Modifier la hauteur d&apos;une image</translation>
     </message>
     <message>
-        <location filename="../sources/ui/imagepropertieswidget.cpp" line="225"/>
+        <location filename="../sources/ui/imagepropertieswidget.cpp" line="242"/>
         <source>Change the angle of an image</source>
         <translation>Modifier l&apos;angle d&apos;une image</translation>
     </message>
     <message>
-        <location filename="../sources/ui/imagepropertieswidget.cpp" line="226"/>
-        <location filename="../sources/ui/imagepropertieswidget.cpp" line="227"/>
+        <location filename="../sources/ui/imagepropertieswidget.cpp" line="243"/>
+        <location filename="../sources/ui/imagepropertieswidget.cpp" line="244"/>
         <source>Change the skew of an image</source>
         <translation>Modifier l&apos;inclinaison d&apos;une image</translation>
     </message>
     <message>
-        <location filename="../sources/ui/imagepropertieswidget.cpp" line="238"/>
+        <location filename="../sources/ui/imagepropertieswidget.cpp" line="255"/>
         <source>Edit an image label</source>
         <translation>Modifier le libellé d&apos;une image</translation>
     </message>
     <message>
-        <location filename="../sources/ui/imagepropertieswidget.cpp" line="246"/>
+        <location filename="../sources/ui/imagepropertieswidget.cpp" line="263"/>
         <source>Change a picture&apos;s dark theme adaptation</source>
         <translation>Modifier l&apos;adaptation d&apos;une image au thème sombre</translation>
     </message>
     <message>
-        <location filename="../sources/ui/imagepropertieswidget.cpp" line="300"/>
+        <location filename="../sources/ui/imagepropertieswidget.cpp" line="284"/>
+        <source>Change the layer of an image</source>
+        <translation>Changer le calque d&apos;une image</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/imagepropertieswidget.cpp" line="328"/>
+        <source>&lt;None&gt;</source>
+        <translation>&lt;Aucun&gt;</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/imagepropertieswidget.cpp" line="362"/>
         <source>Unlocked: width and height can be changed independently. Click to lock.</source>
         <translation>Déverrouillé : largeur et hauteur peuvent être modifiées indépendamment. Cliquer pour verrouiller.</translation>
     </message>
@@ -13821,67 +13927,88 @@ Veuillez utiliser l&apos;éditeur avancé pour cela.</translation>
         <translation type="vanished">Texte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="421"/>
-        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="460"/>
-        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="510"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="575"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="615"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="696"/>
         <source>Font</source>
         <translation>Police</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="197"/>
-        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="202"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="262"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="267"/>
         <source>Move a text field</source>
         <translation>Déplacer un champ texte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="207"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="104"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="127"/>
+        <source>Layer:</source>
+        <translation>Calque :</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="272"/>
         <source>Rotate a text field</source>
         <translation>Pivoter un champ texte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="211"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="276"/>
         <source>Edit the text field</source>
         <translation>Modifier un champ texte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="217"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="282"/>
         <source>Change the size of a text field</source>
         <translation>Modifier la taille d&apos;un champ texte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="222"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="287"/>
         <source>Change the font of a text field</source>
         <translation>Modifier la police d&apos;un champ texte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="226"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="291"/>
         <source>Change the width of a text field</source>
         <translation>Modifier la largeur d&apos;un champ texte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="266"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="310"/>
+        <source>Change the layer of a text</source>
+        <translation>Changer le calque d&apos;un texte</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="351"/>
         <source>Rotate multiple text fields</source>
         <translation>Pivoter plusieurs champs texte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="281"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="366"/>
         <source>Change the size of multiple text fields</source>
         <translation>Modifier la taille de plusieurs champs texte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="297"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="382"/>
         <source>Change the font of several text fields</source>
         <translation>Modifier la police de plusieurs champs texte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="311"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="396"/>
         <source>Change the width of several text fields</source>
         <translation>Modifier la largeur de plusieurs champs texte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="323"/>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="424"/>
+        <source>Change the layer of multiple text fields</source>
+        <translation>Changer le calque de plusieurs champs de texte</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="440"/>
         <source>Modify the properties of a text</source>
         <translation>Modifier les propriétés d&apos;un texte</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/inditextpropertieswidget.cpp" line="627"/>
+        <source>&lt;None&gt;</source>
+        <translation>&lt;Aucun&gt;</translation>
     </message>
 </context>
 <context>
@@ -14201,6 +14328,425 @@ Veuillez utiliser l&apos;éditeur avancé pour cela.</translation>
 %2</source>
         <translation>Impossible d&apos;écrire %1 :
 %2</translation>
+    </message>
+</context>
+<context>
+    <name>LayersDialog</name>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="120"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="131"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="338"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="359"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="570"/>
+        <source>Layers</source>
+        <translation>Calques</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="126"/>
+        <source>A layer holds lines, shapes, free texts and pictures. What is on a layer switched off is hidden on the screen, in print and in exports.</source>
+        <translation>Un calque contient des traits, des formes, des textes libres et des images. Ce qui se trouve sur un calque désactivé est masqué à l&apos;écran, à l&apos;impression et dans les exports.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="136"/>
+        <source>Filter:</source>
+        <translation>Filtre :</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="139"/>
+        <source>Search by name or description...</source>
+        <translation>Rechercher par nom ou description...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="148"/>
+        <source>Layer</source>
+        <translation>Calque</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="149"/>
+        <source>Description</source>
+        <translation>Description</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="150"/>
+        <source>Color</source>
+        <translation>Couleur</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="151"/>
+        <source>Shown</source>
+        <translation>Affiché</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="152"/>
+        <source>Print</source>
+        <translation>Impression</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="153"/>
+        <source>Locked</source>
+        <translation>Verrouillé</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="186"/>
+        <source>Add new layer...</source>
+        <translation>Ajouter un nouveau calque...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="188"/>
+        <source>Rename layer...</source>
+        <translation>Renommer le calque...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="189"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="383"/>
+        <source>Remove layer</source>
+        <translation>Supprimer le calque</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="190"/>
+        <source>Add to layer</source>
+        <translation>Ajouter au calque</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="191"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="228"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="498"/>
+        <source>Remove from layer</source>
+        <translation>Retirer du calque</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="192"/>
+        <source>Import...</source>
+        <translation>Importer...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="193"/>
+        <source>Export...</source>
+        <translation>Exporter...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="195"/>
+        <source>Load standard layers</source>
+        <translation>Charger les calques standard</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="200"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="807"/>
+        <source>Elements on selected layer</source>
+        <translation>Éléments du calque sélectionné</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="205"/>
+        <source>Folio</source>
+        <translation>Folio</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="205"/>
+        <source>Type</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="205"/>
+        <source>Element / Text</source>
+        <translation>Élément / Texte</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="224"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="494"/>
+        <source>Select all</source>
+        <translation>Tout sélectionner</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="225"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="492"/>
+        <source>Show</source>
+        <translation>Afficher</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="231"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="501"/>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="245"/>
+        <source>Layer groups: the layers to show together</source>
+        <translation>Groupes de calques : les calques à afficher ensemble</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="260"/>
+        <source>Add...</source>
+        <translation>Ajouter...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="261"/>
+        <source>Remove</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="263"/>
+        <source>Show this group</source>
+        <translation>Afficher ce groupe</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="305"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="1492"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="1517"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="1524"/>
+        <source>Import layers</source>
+        <translation>Importer des calques</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="307"/>
+        <source>Layer files (*.csv *.qetlayers *.xml);;CSV files (*.csv);;XML files (*.qetlayers *.xml)</source>
+        <translation>Fichiers de calques (*.csv *.qetlayers *.xml);;Fichiers CSV (*.csv);;Fichiers XML (*.qetlayers *.xml)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="319"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="1460"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="1479"/>
+        <source>Export layers</source>
+        <translation>Exporter les calques</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="321"/>
+        <source>CSV files (*.csv);;XML files (*.qetlayers *.xml)</source>
+        <translation>Fichiers CSV (*.csv);;Fichiers XML (*.qetlayers *.xml)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="333"/>
+        <source>Add a layer</source>
+        <translation>Ajouter un calque</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="334"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="352"/>
+        <source>Name of the layer:</source>
+        <translation>Nom du calque :</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="339"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="360"/>
+        <source>There already is a layer of this name.</source>
+        <translation>Il existe déjà un calque portant ce nom.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="351"/>
+        <source>Rename the layer</source>
+        <translation>Renommer le calque</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="384"/>
+        <source>Layer &quot;%1&quot; still contains %2 element(s).
+Do you really want to remove this layer?
+(The elements will remain on the sheet without a layer.)</source>
+        <translation>Le calque « %1 » contient encore %2 élément(s).
+Voulez-vous vraiment supprimer ce calque ?
+(Les éléments resteront sur la feuille sans calque.)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="565"/>
+        <source>Add a layer group</source>
+        <translation>Ajouter un groupe de calques</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="566"/>
+        <source>Name of the group:</source>
+        <translation>Nom du groupe :</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="571"/>
+        <source>There already is a group of this name.</source>
+        <translation>Il existe déjà un groupe portant ce nom.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="745"/>
+        <source>Reset to individual color</source>
+        <translation>Rétablir la couleur individuelle</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="746"/>
+        <source>Choose color...</source>
+        <translation>Choisir une couleur...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="839"/>
+        <source>Folio %1</source>
+        <translation>Folio %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="848"/>
+        <source>Frame and title block</source>
+        <translation>Cadre et cartouche</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="849"/>
+        <source>Sheet border</source>
+        <translation>Bordure de la feuille</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="892"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="894"/>
+        <source>Structure box</source>
+        <translation>Boîte de structure</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="900"/>
+        <source>Line</source>
+        <translation>Trait</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="902"/>
+        <source>Rectangle</source>
+        <translation>Rectangle</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="904"/>
+        <source>Ellipse</source>
+        <translation>Ellipse</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="905"/>
+        <source>Polygon</source>
+        <translation>Polygone</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="906"/>
+        <source>Path</source>
+        <translation>Tracé</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="907"/>
+        <source>Shape</source>
+        <translation>Forme</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="916"/>
+        <source>Free text</source>
+        <translation>Texte libre</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="921"/>
+        <source>Picture</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="930"/>
+        <source>Symbol text</source>
+        <translation>Texte de symbole</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="947"/>
+        <source>Wire number</source>
+        <translation>Numéro de fil</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="952"/>
+        <location filename="../sources/ui/layersdialog.cpp" line="967"/>
+        <source>Cross-reference</source>
+        <translation>Référence croisée</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="971"/>
+        <source>Symbol</source>
+        <translation>Symbole</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="979"/>
+        <source>Text</source>
+        <translation>Texte</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="984"/>
+        <source>Element</source>
+        <translation>Élément</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="997"/>
+        <source>Elements on layer &quot;%1&quot; (%2)</source>
+        <translation>Éléments du calque « %1 » (%2)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1192"/>
+        <source>Delete selected layer elements</source>
+        <translation>Supprimer les éléments sélectionnés du calque</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1340"/>
+        <source>Choose layer color</source>
+        <translation>Choisir la couleur du calque</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1461"/>
+        <source>Unable to open file for writing: %1</source>
+        <translation>Impossible d&apos;ouvrir le fichier en écriture : %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1480"/>
+        <source>Layers exported successfully.</source>
+        <translation>Calques exportés avec succès.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1493"/>
+        <source>Unable to open file for reading: %1</source>
+        <translation>Impossible d&apos;ouvrir le fichier en lecture : %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1518"/>
+        <source>No valid layers found in file.</source>
+        <translation>Aucun calque valide trouvé dans le fichier.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1525"/>
+        <source>Successfully imported %1 layers.</source>
+        <translation>%1 calques importés avec succès.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1579"/>
+        <source>Unknown layer</source>
+        <translation>Calque inconnu</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1583"/>
+        <source>The symbol uses layer &quot;%1&quot;, which does not exist in this project yet.
+How would you like to proceed?</source>
+        <translation>Le symbole utilise le calque « %1 », qui n&apos;existe pas encore dans ce projet.
+Comment souhaitez-vous procéder ?</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1591"/>
+        <source>Create new layer &quot;%1&quot;</source>
+        <translation>Créer le nouveau calque « %1 »</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1597"/>
+        <source>Description:</source>
+        <translation>Description :</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1599"/>
+        <source>Optional (e.g. Klimatechnik)</source>
+        <translation>Facultatif (ex. Klimatechnik)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1605"/>
+        <source>Assign to existing layer:</source>
+        <translation>Affecter à un calque existant :</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1633"/>
+        <source>Place without a layer (default)</source>
+        <translation>Placer sans calque (par défaut)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1654"/>
+        <source>Use this choice as default for further unknown layers in this project (do not ask again)</source>
+        <translation>Utiliser ce choix par défaut pour les prochains calques inconnus de ce projet (ne plus demander)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="1658"/>
+        <source>You can re-enable this prompt anytime in Project &gt; Properties.</source>
+        <translation>Vous pouvez réactiver cette question à tout moment dans Projet &gt; Propriétés.</translation>
     </message>
 </context>
 <context>
@@ -15388,59 +15934,70 @@ Ignorées : %3</translation>
 <context>
     <name>MultiElementInfoWidget</name>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="458"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="463"/>
+        <source>Layer:</source>
+        <translation>Calque :</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="501"/>
         <source>Exclude from the bill of materials</source>
         <translation>Exclure de la nomenclature</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="459"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="502"/>
         <source>Function separation</source>
         <translation>Séparation des fonctions</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="460"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="503"/>
         <source>Exclude from automatic numbering</source>
         <translation>Exclure de la numérotation auto</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="461"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="504"/>
         <source>Show name</source>
         <translation>Afficher le nom</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="471"/>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="515"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="514"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="558"/>
         <source>Restore the values the elements had</source>
         <translation>Restaurer les valeurs qu&apos;avaient les éléments</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="511"/>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="795"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="554"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="908"/>
         <source>Delete this text</source>
         <translation>Supprimer ce texte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="519"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="562"/>
         <source>Decimal number with a dot as separator (e.g. 80.5)</source>
         <translation>Nombre décimal avec un point comme séparateur (ex. 80.5)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="634"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="717"/>
+        <source>Default (none)</source>
+        <translation>Par défaut (aucun)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="747"/>
         <source>Elements edited: %1</source>
         <translation>Éléments modifiés : %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="637"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="750"/>
         <source>Other selected items, left unchanged: %1</source>
         <translation>Autres éléments sélectionnés, laissés inchangés : %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="797"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="715"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="910"/>
         <source>Multiple values</source>
         <translation>Valeurs multiples</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.h" line="62"/>
+        <location filename="../sources/ui/multielementinfowidget.h" line="63"/>
         <source>Information</source>
         <translation>Informations</translation>
     </message>
@@ -15548,109 +16105,109 @@ Ignorées : %3</translation>
 <context>
     <name>NewDiagramPage</name>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="148"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="163"/>
         <source>Display of the terminal labelling</source>
         <comment>group box title</comment>
         <translation>Affichage du repérage des bornes</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="150"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="165"/>
         <source>Show the label and the terminal number in one field</source>
         <comment>radio button label</comment>
         <translation>Afficher le repère et le numéro de borne dans un seul champ</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="151"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="166"/>
         <source>A terminal&apos;s label (X1:1) is drawn as a whole, the way it has always been.</source>
         <comment>tooltip</comment>
         <translation>Le repère d&apos;une borne (X1:1) est dessiné en entier, comme il l&apos;a toujours été.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="154"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="169"/>
         <source>Split the label and the terminal number</source>
         <comment>radio button label</comment>
         <translation>Séparer le repère et le numéro de borne</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="156"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="171"/>
         <source>The label (X1) is drawn in one field and the terminal number (1) in another, which a terminal symbol may place where it wants -- and hide when it must. A symbol without such a field shows the two, one under the other.</source>
         <comment>tooltip</comment>
         <translation>Le repère (X1) est dessiné dans un champ et le numéro de borne (1) dans un autre, qu&apos;un symbole de borne peut placer où il veut -- et masquer quand il le faut. Un symbole sans un tel champ affiche les deux, l&apos;un sous l&apos;autre.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="161"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="176"/>
         <source>Only the drawing changes: what is written in the element, the numbering, the sorting and the exports keep the whole label.</source>
         <comment>informative label</comment>
         <translation>Seul le dessin change : ce qui est écrit dans l&apos;élément, la numérotation, le tri et les exports gardent le repère complet.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="232"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="247"/>
         <source>Sheet</source>
         <translation>Folio</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="233"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="248"/>
         <source>Conductor</source>
         <translation>Conducteur</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="234"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="249"/>
         <source>Sheet references</source>
         <translation>Reports de folio</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="235"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="250"/>
         <source>Cross-references</source>
         <translation>Références croisées</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="236"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="251"/>
         <source>Guides</source>
         <translation>Guides</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="237"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="252"/>
         <source>Potential types</source>
         <translation>Types de potentiel</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="243"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="258"/>
         <source>Set the default automatic numbering rules for new projects:</source>
         <translation>Définir les règles de numérotation automatique par défaut pour les nouveaux projets :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="245"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="260"/>
         <source>Conductors</source>
         <translation>Conducteurs</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="246"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="261"/>
         <source>Elements</source>
         <translation>Eléments</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="247"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="262"/>
         <source>Sheets</source>
         <translation>Folios</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="248"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="263"/>
         <source>Cables</source>
         <translation>Câbles</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="250"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="265"/>
         <source>Auto Numbering</source>
         <translation>Numérotation auto</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="419"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="434"/>
         <source>New sheet</source>
         <comment>configuration page title</comment>
         <translation>Nouveau folio</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="420"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="435"/>
         <source>New project</source>
         <comment>configuration page title</comment>
         <translation>Nouveau projet</translation>
@@ -17481,7 +18038,7 @@ Sa copie a été conservée sous :
 <context>
     <name>PrintConfigPage</name>
     <message>
-        <location filename="../sources/ui/configpage/configpages.cpp" line="742"/>
+        <location filename="../sources/ui/configpage/configpages.cpp" line="757"/>
         <source>Printing</source>
         <comment>configuration page title</comment>
         <translation>Impression</translation>
@@ -17490,106 +18047,106 @@ Sa copie a été conservée sous :
 <context>
     <name>ProjectAutoNumConfigPage</name>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="805"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1030"/>
         <source>Auto Numbering</source>
         <translation>Numérotation auto</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="878"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1552"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1103"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1777"/>
         <source>Conductors</source>
         <translation>Conducteurs</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="893"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1118"/>
         <source>No.</source>
         <translation>N°</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="893"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1118"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="893"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1118"/>
         <source>Sheet</source>
         <translation>Folio</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="893"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1118"/>
         <source>Element</source>
         <translation>Élément</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="893"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1118"/>
         <source>Frozen</source>
         <translation>Figé</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="900"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1125"/>
         <source>Assign a free number…</source>
         <translation>Attribuer un numéro libre…</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="901"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1205"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1126"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1430"/>
         <source>Give the selected element a number nobody has: it keeps its numbering, only its number changes.</source>
         <translation>Donner à l&apos;élément sélectionné un numéro que personne n&apos;a : il garde sa numérotation, seul son numéro change.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="909"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1554"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1134"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1779"/>
         <source>Elements</source>
         <translation>Eléments</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="914"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1556"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1139"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1781"/>
         <source>Sheets</source>
         <translation>Folios</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="920"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1145"/>
         <source>Cables</source>
         <translation>Câbles</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="924"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1149"/>
         <source>Sheet Auto Numbering</source>
         <translation>Numérotation auto des folios</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="927"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1152"/>
         <source>Import from another project...</source>
         <translation>Importer depuis un autre projet...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="929"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1154"/>
         <source>Reuse the automatic numbering saved in another project</source>
         <translation>Reprendre les numérotations automatiques enregistrées dans un autre projet</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1152"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1377"/>
         <source>frozen</source>
         <translation>figé</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1160"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1385"/>
         <source>— free —</source>
         <translation>— libre —</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1161"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1386"/>
         <source>no element has this number (deleted or renumbered)</source>
         <translation>aucun élément n&apos;a ce numéro (supprimé ou renuméroté)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1178"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1403"/>
         <source>No element follows this numbering</source>
         <translation>Aucun élément ne suit cette numérotation</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1179"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1404"/>
         <source>%n elements follow this numbering, %1 with a frozen name</source>
         <translation>
             <numerusform>%n élément suivent cette numérotation, dont %1 au nom figé</numerusform>
@@ -17597,7 +18154,7 @@ Sa copie a été conservée sous :
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1181"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1406"/>
         <source>; %n numbers without an element</source>
         <translation>
             <numerusform> ; %n numéro sans élément</numerusform>
@@ -17605,49 +18162,49 @@ Sa copie a été conservée sous :
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1203"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1428"/>
         <source>This numbering has several numbers (or one number per sheet): one cannot be chosen by hand.</source>
         <translation>Cette numérotation a plusieurs numéros (ou un numéro par folio) : on ne peut pas en choisir un à la main.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1220"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1445"/>
         <source>Assign a free number</source>
         <translation>Attribuer un numéro libre</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1226"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1451"/>
         <source>This element&apos;s name is frozen: unfreeze it first.</source>
         <translation>Le nom de cet élément est figé : dégelez-le d&apos;abord.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1231"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1456"/>
         <source>No number is free.</source>
         <translation>Aucun numéro n&apos;est libre.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1236"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1461"/>
         <source>%1  →  %2</source>
         <translation>%1  →  %2</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1242"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1467"/>
         <source>Free number for element “%1” (%2):</source>
         <translation>Numéro libre pour l&apos;élément « %1 » (%2) :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1293"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1988"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1518"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2213"/>
         <source>Numbering name:</source>
         <translation>Nom de la numérotation :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1322"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1412"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1547"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1637"/>
         <source>Modify numbering</source>
         <translation>Modifier la numérotation</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1323"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1548"/>
         <source>%n elements follow this numbering and will change formula and name.</source>
         <translation>
             <numerusform>%n élément suivent cette numérotation et vont changer de formule et de nom.</numerusform>
@@ -17655,21 +18212,21 @@ Sa copie a été conservée sous :
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1344"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1397"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2010"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2061"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1569"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1622"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2235"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2286"/>
         <source>New numbering</source>
         <translation>Nouvelle numérotation</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1369"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2032"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1594"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2257"/>
         <source>Rename numbering</source>
         <translation>Renommer la numérotation</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1413"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1638"/>
         <source>The “%1” numbering cannot be modified: %n elements with a frozen name follow it.
 Unfreeze them first (see the list), or just rename the numbering.</source>
         <translation>
@@ -17680,7 +18237,7 @@ Dégelez-les d&apos;abord (voir la liste), ou renommez seulement la numérotatio
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1727"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1952"/>
         <source>%n numberings followed by elements with a frozen name were not replaced.</source>
         <translation>
             <numerusform>%n numérotation suivie par des éléments au nom figé n&apos;ont pas été remplacées.</numerusform>
@@ -17688,7 +18245,7 @@ Dégelez-les d&apos;abord (voir la liste), ou renommez seulement la numérotatio
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1731"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1956"/>
         <source>%n elements changed formula.</source>
         <translation>
             <numerusform>%n élément ont changé de formule.</numerusform>
@@ -17696,13 +18253,13 @@ Dégelez-les d&apos;abord (voir la liste), ou renommez seulement la numérotatio
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1748"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2090"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1973"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2315"/>
         <source>Delete numbering</source>
         <translation>Supprimer la numérotation</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1749"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1974"/>
         <source>%n elements follow the “%1” numbering, so it cannot be deleted.
 Give them another numbering or a fixed name first.</source>
         <translation>
@@ -17713,12 +18270,12 @@ Donnez-leur une autre numérotation ou un nom fixe d&apos;abord.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1973"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2198"/>
         <source>No sheet names this numbering</source>
         <translation>Aucun folio ne nomme cette numérotation</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1974"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2199"/>
         <source>%n sheets name this numbering</source>
         <translation>
             <numerusform>%n folio nomment cette numérotation</numerusform>
@@ -17726,12 +18283,12 @@ Donnez-leur une autre numérotation ou un nom fixe d&apos;abord.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1977"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2202"/>
         <source>No sheet follows this numbering</source>
         <translation>Aucun folio ne suit cette numérotation</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1978"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2203"/>
         <source>%n sheets follow this numbering</source>
         <translation>
             <numerusform>%n folio suivent cette numérotation</numerusform>
@@ -17739,7 +18296,7 @@ Donnez-leur une autre numérotation ou un nom fixe d&apos;abord.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2091"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2316"/>
         <source>%n sheets follow the “%1” numbering, so it cannot be deleted.
 Give them another numbering first.</source>
         <translation>
@@ -17750,7 +18307,7 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1512"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1737"/>
         <source>Import numbering from a project</source>
         <translation>Importer les numérotations d&apos;un projet</translation>
     </message>
@@ -17759,75 +18316,75 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
         <translation type="vanished">Projet QElectroTech (*.qet)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1521"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1528"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1746"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1753"/>
         <source>Import not possible</source>
         <translation>Import impossible</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1522"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1747"/>
         <source>Unable to open %1</source>
         <translation>Impossible d&apos;ouvrir %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1529"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1754"/>
         <source>%1 is not a valid QElectroTech project.</source>
         <translation>%1 n&apos;est pas un projet QElectroTech valide.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1538"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1620"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1763"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1845"/>
         <source>No numbering</source>
         <translation>Aucune numérotation</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1539"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1621"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1764"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1846"/>
         <source>This project does not contain any automatic numbering.</source>
         <translation>Ce projet ne contient aucune numérotation automatique.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1560"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1785"/>
         <source>Numbering to import</source>
         <translation>Numérotations à importer</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1563"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1788"/>
         <source>Numbering found in %1:</source>
         <translation>Numérotations trouvées dans %1 :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1601"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1826"/>
         <source>%1: %2 (already exists)</source>
         <translation>%1 : %2 (existe déjà)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1626"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1851"/>
         <source>Replace numbering with the same name</source>
         <translation>Remplacer les numérotations de même nom</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1640"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1865"/>
         <source>Import numberings</source>
         <translation>Importer des numérotations</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1721"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1946"/>
         <source>Import complete</source>
         <translation>Import terminé</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1722"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1947"/>
         <source>%1 numbering(s) imported, %2 kept unchanged.</source>
         <translation>%1 numérotation(s) importée(s), %2 conservée(s) telles quelles.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1725"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1950"/>
         <source>%1 numbering(s) imported.</source>
         <translation>%1 numérotation(s) importée(s).</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="873"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1098"/>
         <source>Management</source>
         <translation>Management</translation>
     </message>
@@ -17839,155 +18396,175 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
 <context>
     <name>ProjectCheck</name>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="118"/>
+        <location filename="../sources/projectcheck.cpp" line="124"/>
         <source>Duplicate signals and components</source>
         <translation>Signaux et composants en double</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="119"/>
+        <location filename="../sources/projectcheck.cpp" line="125"/>
         <source>Potential types</source>
         <translation>Types de potentiel</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="120"/>
+        <location filename="../sources/projectcheck.cpp" line="126"/>
         <source>Open wire ends</source>
         <translation>Extrémités de fils ouvertes</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="121"/>
+        <location filename="../sources/projectcheck.cpp" line="127"/>
         <source>Symbols with no wire</source>
         <translation>Symboles sans fil</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="122"/>
+        <location filename="../sources/projectcheck.cpp" line="128"/>
         <source>Branches between strip terminals</source>
         <translation>Dérivations entre bornes de bornier</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="123"/>
+        <location filename="../sources/projectcheck.cpp" line="129"/>
         <source>Device types</source>
         <translation>Types d&apos;appareils</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="124"/>
+        <location filename="../sources/projectcheck.cpp" line="130"/>
         <source>Wires per terminal</source>
         <translation>Fils par borne</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="125"/>
+        <location filename="../sources/projectcheck.cpp" line="131"/>
         <source>Terminal names</source>
         <translation>Noms de bornes</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="126"/>
+        <location filename="../sources/projectcheck.cpp" line="132"/>
         <source>Wires in two cables</source>
         <translation>Fils dans deux câbles</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="127"/>
+        <location filename="../sources/projectcheck.cpp" line="133"/>
         <source>Symbols with no part number</source>
         <translation>Symboles sans référence</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="128"/>
+        <location filename="../sources/projectcheck.cpp" line="134"/>
         <source>Unanswered prompts</source>
         <translation>Questions sans réponse</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="150"/>
+        <location filename="../sources/projectcheck.cpp" line="135"/>
+        <source>Wire clearances</source>
+        <translation>Distances entre fils</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="136"/>
+        <source>Texts on wires</source>
+        <translation>Textes sur les fils</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="158"/>
         <source>Project &gt; Find duplicate signals and components... has the options of this check.</source>
         <translation>Projet &gt; Trouver les signaux et composants en double... a les options de cette vérification.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="152"/>
+        <location filename="../sources/projectcheck.cpp" line="160"/>
         <source>Wires of different potential types joined on one potential. Project &gt; Check potential types... lists them too.</source>
         <translation>Fils de types de potentiel différents réunis sur un même potentiel. Projet &gt; Vérifier les types de potentiel... les liste aussi.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="155"/>
+        <location filename="../sources/projectcheck.cpp" line="163"/>
         <source>Wires that run to an unlinked folio report, into a junction on one side only, or reach one symbol terminal. Project &gt; Check open wire ends... lists them too.</source>
         <translation>Fils qui vont vers un renvoi de folio non lié, dans une jonction d&apos;un seul côté, ou qui n&apos;atteignent qu&apos;une borne de symbole. Projet &gt; Vérifier les extrémités de fils ouvertes... les liste aussi.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="159"/>
+        <location filename="../sources/projectcheck.cpp" line="167"/>
         <source>Symbols none of whose terminals has a wire. Folio reports are never listed; Options chooses what else is left out.</source>
         <translation>Symboles dont aucune borne n&apos;a de fil. Les renvois de folio ne sont jamais listés ; Options choisit ce qui est écarté en plus.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="162"/>
+        <location filename="../sources/projectcheck.cpp" line="170"/>
         <source>Junctions with three wires or more, and no chain set in their symbol, on a wire between two terminal strip terminals. A wire cannot be split between two terminals: make the branch on a terminal.</source>
         <translation>Jonctions de trois fils ou plus, sans chaînage défini dans leur symbole, sur un fil entre deux bornes de bornier. Un fil ne peut pas être partagé entre deux bornes : faites la dérivation sur une borne.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="166"/>
+        <location filename="../sources/projectcheck.cpp" line="174"/>
         <source>Devices not drawn the way their device type says. Project &gt; Check device types... can place the missing parts.</source>
         <translation>Appareils non dessinés comme l&apos;indique leur type d&apos;appareil. Projet &gt; Vérifier les types d&apos;appareils... peut placer les parties manquantes.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="169"/>
+        <location filename="../sources/projectcheck.cpp" line="177"/>
         <source>Terminals with more wires than the limit set in Project properties &gt; Wiring.</source>
         <translation>Bornes avec plus de fils que la limite définie dans Propriétés du projet &gt; Câblage.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="172"/>
+        <location filename="../sources/projectcheck.cpp" line="180"/>
         <source>Symbols of the project with two terminals of one name, which a wiring list cannot tell apart.</source>
         <translation>Symboles du projet ayant deux bornes de même nom, qu&apos;une liste de câblage ne peut pas distinguer.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="175"/>
+        <location filename="../sources/projectcheck.cpp" line="183"/>
         <source>Wires set as a core of more than one cable. A wire runs in one cable: the cable core list would show it twice.</source>
         <translation>Fils définis comme âme de plus d&apos;un câble. Un fil passe dans un seul câble : la liste des âmes de câble le montrerait deux fois.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="178"/>
+        <location filename="../sources/projectcheck.cpp" line="186"/>
         <source>Symbols the parts list holds that have no part number. Folio reports, junctions and symbols set to be left out of the bill of materials are not listed.</source>
         <translation>Symboles de la liste des pièces qui n&apos;ont pas de référence. Les renvois de folio, les jonctions et les symboles exclus de la nomenclature ne sont pas listés.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="182"/>
+        <location filename="../sources/projectcheck.cpp" line="190"/>
         <source>Labels and texts of symbols, wires and folios that still hold a question mark or a ?name: what a macro asks for when it is placed, left unanswered.</source>
         <translation>Labels et textes de symboles, de fils et de folios contenant encore un point d&apos;interrogation ou un ?nom : ce qu&apos;une macro demande lors de sa pose, resté sans réponse.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="236"/>
+        <location filename="../sources/projectcheck.cpp" line="194"/>
+        <source>Parallel wires of a folio closer than 1 M where they run side by side, or closer than 2 M with a text between them (IEC 61082-1, 7.1.3.4). Off until the project is drawn to scale: switch it on in Project properties.</source>
+        <translation>Fils parallèles d&apos;un folio distants de moins de 1 M là où ils courent côte à côte, ou de moins de 2 M avec un texte entre eux (IEC 61082-1, 7.1.3.4). Désactivé tant que le projet n&apos;est pas dessiné à l&apos;échelle : activez-le dans les propriétés du projet.</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="199"/>
+        <source>Wire texts and free texts that cross a wire other than their own (IEC 61082-1, 7.1.3.5). Off until the project is drawn to scale: switch it on in Project properties.</source>
+        <translation>Textes de fils et textes libres qui croisent un fil autre que le leur (IEC 61082-1, 7.1.3.5). Désactivé tant que le projet n&apos;est pas dessiné à l&apos;échelle : activez-le dans les propriétés du projet.</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="260"/>
         <source>Duplicate signal: %1</source>
         <translation>Signal en double : %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="237"/>
+        <location filename="../sources/projectcheck.cpp" line="261"/>
         <source>Duplicate component: %1</source>
         <translation>Composant en double : %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="240"/>
+        <location filename="../sources/projectcheck.cpp" line="264"/>
         <source>Duplicate signal: %1 in %2</source>
         <extracomment>%2 is the plant, or the plant and location, such as &quot;=P1+UV1&quot;.</extracomment>
         <translation>Signal en double : %1 dans %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="241"/>
+        <location filename="../sources/projectcheck.cpp" line="265"/>
         <source>Duplicate component: %1 in %2</source>
         <translation>Composant en double : %1 dans %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="244"/>
+        <location filename="../sources/projectcheck.cpp" line="268"/>
         <source>%1 — different part numbers: %2</source>
         <extracomment>%1 is the finding above, %2 the part numbers, &quot;A9, B1&quot;.</extracomment>
         <translation>%1 — références différentes : %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="265"/>
+        <location filename="../sources/projectcheck.cpp" line="289"/>
         <source>Potential types are off for this project.</source>
         <translation>Les types de potentiel sont désactivés pour ce projet.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="271"/>
+        <location filename="../sources/projectcheck.cpp" line="295"/>
         <source>One potential with wires of types %1</source>
         <extracomment>%1 is the potential types, such as &quot;L1 / N&quot;</extracomment>
         <translation>Un potentiel avec des fils de types %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="274"/>
+        <location filename="../sources/projectcheck.cpp" line="298"/>
         <source>%n wire(s)</source>
         <translation>
             <numerusform>%n fil</numerusform>
@@ -17995,10 +18572,10 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="301"/>
-        <location filename="../sources/projectcheck.cpp" line="368"/>
-        <location filename="../sources/projectcheck.cpp" line="398"/>
-        <location filename="../sources/projectcheck.cpp" line="693"/>
+        <location filename="../sources/projectcheck.cpp" line="325"/>
+        <location filename="../sources/projectcheck.cpp" line="392"/>
+        <location filename="../sources/projectcheck.cpp" line="422"/>
+        <location filename="../sources/projectcheck.cpp" line="717"/>
         <source>%1: %2</source>
         <extracomment>%1 is the problem, %2 the report, junction or symbol terminal
 ----------
@@ -18008,24 +18585,24 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
         <translation>%1 : %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="392"/>
-        <location filename="../sources/projectcheck.cpp" line="405"/>
+        <location filename="../sources/projectcheck.cpp" line="416"/>
+        <location filename="../sources/projectcheck.cpp" line="429"/>
         <source>a terminal</source>
         <translation>une borne</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="395"/>
+        <location filename="../sources/projectcheck.cpp" line="419"/>
         <source>Branch between %1</source>
         <extracomment>%1 lists the strip terminals, such as &quot;X1:1, X2:4&quot;</extracomment>
         <translation>Dérivation entre %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="400"/>
+        <location filename="../sources/projectcheck.cpp" line="424"/>
         <source>Junction</source>
         <translation>Jonction</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="407"/>
+        <location filename="../sources/projectcheck.cpp" line="431"/>
         <source>%n other terminal(s) on the same wire</source>
         <translation>
             <numerusform>%n autre borne sur le même fil</numerusform>
@@ -18033,18 +18610,18 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="427"/>
+        <location filename="../sources/projectcheck.cpp" line="451"/>
         <source>No device of the project has a device type.</source>
         <translation>Aucun appareil du projet n&apos;a de type d&apos;appareil.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="438"/>
+        <location filename="../sources/projectcheck.cpp" line="462"/>
         <source>%1: the project has no device type %2</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;; %2 its device type</extracomment>
         <translation>%1 : le projet n&apos;a pas de type d&apos;appareil %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="448"/>
+        <location filename="../sources/projectcheck.cpp" line="472"/>
         <source>%1: %2 of %n pins drawn</source>
         <extracomment>%1 is the connector, such as &quot;=P1+CP1-X1&quot;</extracomment>
         <translation>
@@ -18053,12 +18630,12 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="452"/>
+        <location filename="../sources/projectcheck.cpp" line="476"/>
         <source>Free pin: %1</source>
         <translation>Broche libre : %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="456"/>
+        <location filename="../sources/projectcheck.cpp" line="480"/>
         <source>%1: %2 of %n parts drawn</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;</extracomment>
         <translation>
@@ -18067,13 +18644,13 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="460"/>
+        <location filename="../sources/projectcheck.cpp" line="484"/>
         <source>Not drawn: %1</source>
         <extracomment>%1 describes the part, such as &quot;simple NO 13 14&quot;</extracomment>
         <translation>Non dessinée : %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="464"/>
+        <location filename="../sources/projectcheck.cpp" line="488"/>
         <source>%n contact(s) more than the device type has</source>
         <translation>
             <numerusform>%n contact de plus que n&apos;en a le type d&apos;appareil</numerusform>
@@ -18081,28 +18658,28 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="472"/>
+        <location filename="../sources/projectcheck.cpp" line="496"/>
         <source>Pin %1 is drawn twice</source>
         <translation>La broche %1 est dessinée deux fois</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="475"/>
+        <location filename="../sources/projectcheck.cpp" line="499"/>
         <source>%1 has no pin %2</source>
         <extracomment>%1 is a connector, such as &quot;X1&quot;, %2 a pin name, such as &quot;7&quot;</extracomment>
         <translation>%1 n&apos;a pas de broche %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="477"/>
+        <location filename="../sources/projectcheck.cpp" line="501"/>
         <source>%1: a terminal drawn without a pin name</source>
         <translation>%1 : une borne dessinée sans nom de broche</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="479"/>
+        <location filename="../sources/projectcheck.cpp" line="503"/>
         <source>Beyond the type: %1</source>
         <translation>Hors du type : %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="486"/>
+        <location filename="../sources/projectcheck.cpp" line="510"/>
         <source>%n contact(s) linked to no master</source>
         <translation>
             <numerusform>%n contact lié à aucun maître</numerusform>
@@ -18110,78 +18687,102 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="492"/>
+        <location filename="../sources/projectcheck.cpp" line="516"/>
         <source>%1 %2</source>
         <extracomment>%1 is the symbol&apos;s name, %2 its label</extracomment>
         <translation>%1 %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="512"/>
+        <location filename="../sources/projectcheck.cpp" line="536"/>
         <source>The wiring rules are switched off in Settings &gt; Configure QElectroTech.</source>
         <translation>Les règles de câblage sont désactivées dans Configuration &gt; Configurer QElectroTech.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="518"/>
+        <location filename="../sources/projectcheck.cpp" line="542"/>
         <source>No limit is set for the wires of a terminal.</source>
         <translation>Aucune limite n&apos;est définie pour les fils d&apos;une borne.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="550"/>
+        <location filename="../sources/projectcheck.cpp" line="574"/>
         <source>terminal %1</source>
         <extracomment>%1 numbers the terminals of a symbol, from 1</extracomment>
         <translation>borne %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="554"/>
+        <location filename="../sources/projectcheck.cpp" line="578"/>
         <source>%1: %2 wires, the limit is %3</source>
         <extracomment>%1 is the symbol&apos;s label and terminal, such as &quot;-K1:A1&quot;; %2 and %3 count wires</extracomment>
         <translation>%1 : %2 fils, la limite est %3</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="595"/>
+        <location filename="../sources/projectcheck.cpp" line="619"/>
         <source>%1: terminals of one name: %2</source>
         <extracomment>%1 is the symbol&apos;s name; %2 the names, such as &quot;L (2), N (2)&quot;</extracomment>
         <translation>%1 : bornes de même nom : %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="643"/>
+        <location filename="../sources/projectcheck.cpp" line="667"/>
         <source>A wire is a core of two cables: %1</source>
         <extracomment>%1 is the wire&apos;s number, %2 the cables, such as &quot;W1, W2&quot;</extracomment>
         <translation>Un fil est l&apos;âme de deux câbles : %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="644"/>
+        <location filename="../sources/projectcheck.cpp" line="668"/>
         <source>Wire %1 is a core of two cables: %2</source>
         <translation>Le fil %1 est l&apos;âme de deux câbles : %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="646"/>
-        <location filename="../sources/projectcheck.cpp" line="761"/>
+        <location filename="../sources/projectcheck.cpp" line="670"/>
+        <location filename="../sources/projectcheck.cpp" line="785"/>
+        <location filename="../sources/projectcheck.cpp" line="803"/>
         <source>Wire</source>
         <translation>Fil</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="752"/>
+        <location filename="../sources/projectcheck.cpp" line="776"/>
         <source>Unanswered: %1</source>
         <extracomment>%1 is the symbol&apos;s label, %2 the text that still asks, such as &quot;-K?&quot;</extracomment>
         <translation>Sans réponse : %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="753"/>
+        <location filename="../sources/projectcheck.cpp" line="777"/>
         <source>%1: unanswered %2</source>
         <translation>%1 : %2 sans réponse</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="756"/>
+        <location filename="../sources/projectcheck.cpp" line="780"/>
         <source>Wire: unanswered %1</source>
         <extracomment>%1 is the wire&apos;s text that still asks, such as &quot;?wire&quot;</extracomment>
         <translation>Fil : %1 sans réponse</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="759"/>
+        <location filename="../sources/projectcheck.cpp" line="783"/>
         <source>Text: unanswered %1</source>
         <extracomment>%1 is the folio text that still asks</extracomment>
         <translation>Texte : %1 sans réponse</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="812"/>
+        <source>%1 more on folio %2 are not listed</source>
+        <extracomment>%1 is the number of findings left out, %2 the folio (&quot;3 - Power&quot;)</extracomment>
+        <translation>%1 autre(s) sur le folio %2 ne sont pas listé(s)</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="851"/>
+        <source>%1 and %2 are %3 mm apart with a text between them, less than 2 M (%4 mm)</source>
+        <translation>%1 et %2 sont distants de %3 mm avec un texte entre eux, moins de 2 M (%4 mm)</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="855"/>
+        <source>%1 and %2 are %3 mm apart, less than 1 M (%4 mm)</source>
+        <extracomment>%1 and %2 are the wires&apos; numbers, %3 the distance in mm, such as &quot;1.5&quot;, %4 one module M in mm, such as &quot;2.5&quot;</extracomment>
+        <translation>%1 et %2 sont distants de %3 mm, moins de 1 M (%4 mm)</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="884"/>
+        <source>Text &quot;%1&quot; crosses %2</source>
+        <extracomment>%1 is the text, %2 the wire&apos;s number</extracomment>
+        <translation>Le texte « %1 » croise %2</translation>
     </message>
 </context>
 <context>
@@ -18194,7 +18795,7 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="53"/>
-        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="449"/>
+        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="457"/>
         <source>Description</source>
         <translation>Description</translation>
     </message>
@@ -18302,37 +18903,37 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
         <translation>Folios</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="447"/>
+        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="455"/>
         <source>Revision</source>
         <translation>Révision</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="448"/>
+        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="456"/>
         <source>Date</source>
         <translation>Date</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="450"/>
+        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="458"/>
         <source>Author</source>
         <translation>Auteur</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="451"/>
+        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="459"/>
         <source>Approved by</source>
         <translation>Approuvé par</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="455"/>
+        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="463"/>
         <source>Position</source>
         <translation>Position</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="457"/>
+        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="465"/>
         <source>Sheet position</source>
         <translation>Position du folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="461"/>
+        <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="469"/>
         <source>Type PLC in full</source>
         <translation>Type d&apos;automate complet</translation>
     </message>
@@ -18507,7 +19108,7 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
 <context>
     <name>ProjectMainConfigPage</name>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="394"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="456"/>
         <source>Enable chained folio reports for report elements</source>
         <comment>checkbox label</comment>
         <translation>Activer le chaînage des renvois de folio pour les éléments de rapport</translation>
@@ -18518,383 +19119,462 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
         <translation type="vanished">Chaîne automatiquement les éléments de renvoi de folio avec le même label dans une séquence avant/arrière.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="149"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="151"/>
         <source>General</source>
         <comment>configuration page title</comment>
         <translation>Général</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="303"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="338"/>
         <source>Project title :</source>
         <comment>label when configuring</comment>
         <translation>Titre du projet :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="305"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="340"/>
         <source>This title is made available to all child sheets as %projecttitle.</source>
         <comment>informative label</comment>
         <translation>Ce titre sera disponible pour tous les folios de ce projet en tant que %projecttitle.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="307"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="342"/>
         <source>You may define below custom properties that will be made available to all sheets of the project (typically to use within title blocks).</source>
         <comment>informative label</comment>
         <translation>Vous pouvez définir ci-dessous des propriétés personnalisées qui seront disponibles pour tous les folios de ce projet (typiquement pour les cartouches).</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="316"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="351"/>
         <source>Time spent on this project:</source>
         <comment>label when configuring</comment>
         <translation>Temps passé sur ce projet :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="318"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="353"/>
         <source>Track the time spent on this project (recorded locally in this file only)</source>
         <comment>checkbox label</comment>
         <translation>Suivre le temps passé sur ce projet (uniquement enregistré localement dans ce fichier)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="319"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="354"/>
         <source>Reset</source>
         <comment>button label</comment>
         <translation>Réinitialiser</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="323"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="358"/>
         <source>Conductor crossings:</source>
         <comment>label when configuring</comment>
         <translation>Croisements de conducteurs :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="325"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="360"/>
         <source>No hop</source>
         <comment>wire crossings</comment>
         <translation>Sans saut</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="327"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="362"/>
         <source>Hop on horizontal conductors</source>
         <comment>wire crossings</comment>
         <translation>Saut sur les conducteurs horizontaux</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="329"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="364"/>
         <source>Hop on vertical conductors</source>
         <comment>wire crossings</comment>
         <translation>Saut sur les conducteurs verticaux</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="331"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="366"/>
         <source>Draws a small arc where two conductors cross without being connected. Only the drawing changes: no element is added and no conductor is cut.</source>
         <comment>tooltip</comment>
         <translation>Dessine un petit arc là où deux conducteurs se croisent sans être reliés. Seul le dessin change : aucun élément n&apos;est ajouté et aucun conducteur n&apos;est coupé.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="336"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="371"/>
         <source>Keep the texts of rotated elements horizontal</source>
         <comment>checkbox label</comment>
         <translation>Garder horizontaux les textes des symboles pivotés</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="338"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="373"/>
         <source>Texts drawn in an element and the names of its terminals stay readable when the element is rotated: their frame turns with the element, not the text. Uncheck to make them turn with the element, as before.</source>
         <comment>tooltip</comment>
         <translation>Les textes dessinés dans un symbole et les noms de ses bornes restent lisibles quand le symbole est pivoté : leur cadre tourne avec le symbole, pas le texte. Décochez pour qu&apos;ils tournent avec le symbole, comme avant.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="344"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="379"/>
         <source>Elements without their own plant or location show those of their structure box or folio</source>
         <comment>checkbox label</comment>
         <translation>Les éléments sans installation ni emplacement propre affichent ceux de leur boîte de structure ou de leur folio</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="347"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="382"/>
         <source>The variables %{plant} and %{location} of an element that has none of its own give the plant and location of the structure box around it, else of its folio, as %{structure_id_full} does. Uncheck to show only the element&apos;s own, as before.</source>
         <comment>tooltip</comment>
         <translation>Les variables %{plant} et %{location} d&apos;un élément qui n&apos;en a pas en propre donnent l&apos;installation et l&apos;emplacement de la boîte de structure qui l&apos;entoure, sinon de son folio, comme le fait %{structure_id_full}. Décochez pour n&apos;afficher que ceux propres à l&apos;élément, comme avant.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="354"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="389"/>
         <source>Drawing standard:</source>
         <comment>label when configuring</comment>
         <translation>Norme de dessin :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="357"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="392"/>
         <source>As before</source>
         <comment>drawing standard</comment>
         <translation>Comme avant</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="358"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="393"/>
         <source>IEC</source>
         <comment>drawing standard</comment>
         <translation>CEI</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="360"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="395"/>
         <source>NFPA</source>
         <comment>drawing standard</comment>
         <translation>NFPA</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="362"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="397"/>
         <source>The standard this project is drawn to. It changes nothing by itself: features to come will follow it. As before keeps the project exactly as it always was.</source>
         <comment>drawing standard tooltip</comment>
         <translation>La norme selon laquelle ce projet est dessiné. Elle ne change rien en soi : les fonctionnalités à venir la suivront. « Comme avant » garde le projet exactement tel qu&apos;il a toujours été.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="366"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="401"/>
+        <source>Drawing scale:</source>
+        <comment>label when configuring</comment>
+        <translation>Échelle du dessin :</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="404"/>
+        <source>As before (pixels)</source>
+        <comment>drawing scale</comment>
+        <translation>Comme avant (pixels)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="405"/>
+        <source>Millimetres (10 px grid = M)</source>
+        <comment>drawing scale</comment>
+        <translation>Millimètres (grille de 10 px = M)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="407"/>
+        <source>What a pixel of the drawing means on paper. It applies to printing and PDF and DXF export to scale, paper sizes, the widths and text heights shown in mm, dimensions and the clearance checks. Drawings already made do not move. As before keeps the project exactly as it always was.</source>
+        <comment>drawing scale tooltip</comment>
+        <translation>Ce que représente un pixel du dessin sur le papier. S&apos;applique à l&apos;impression et à l&apos;export PDF et DXF à l&apos;échelle, aux formats de papier, aux épaisseurs et hauteurs de texte affichées en mm, aux cotes et aux contrôles de distances. Les dessins déjà réalisés ne bougent pas. « Comme avant » conserve le projet exactement tel qu&apos;il a toujours été.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="413"/>
+        <source>Module M:</source>
+        <comment>label when configuring</comment>
+        <translation>Module M :</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="419"/>
+        <source>%1 mm (recommended)</source>
+        <comment>drawing module</comment>
+        <translation>%1 mm (recommandé)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="420"/>
+        <source>%1 mm</source>
+        <comment>drawing module</comment>
+        <translation>%1 mm</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="422"/>
+        <source>The module M of IEC 61082-1 (5.7.3.2): the length on paper of the 10 px grid step, which symbols, line widths and clearances are measured in. 2.5 mm is recommended. Only used when the drawing scale is Millimetres. The drawing itself is not resized: only what its pixels mean on paper changes.</source>
+        <comment>drawing module tooltip</comment>
+        <translation>Le module M de la norme IEC 61082-1 (5.7.3.2) : la longueur sur papier du pas de grille de 10 px, dans laquelle sont mesurés les symboles, les épaisseurs de trait et les distances. 2,5 mm est recommandé. Utilisé uniquement lorsque l&apos;échelle du dessin est en millimètres. Le dessin lui-même n&apos;est pas redimensionné : seule change la signification de ses pixels sur le papier.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="428"/>
         <source>Element labels show:</source>
         <comment>label when configuring</comment>
         <translation>Les labels des éléments affichent :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="369"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="431"/>
         <source>The label only (K1)</source>
         <comment>designation display</comment>
         <translation>Le label seul (K1)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="371"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="433"/>
         <source>Short reference designation, IEC 81346 (=+-), without what the folio or structure box already gives</source>
         <comment>designation display</comment>
         <translation>Repère abrégé, CEI 81346 (=+-), sans ce que le folio ou la boîte de structure donne déjà</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="375"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="437"/>
         <source>Full reference designation, IEC 81346 (=A1+B2-K1)</source>
         <comment>designation display</comment>
         <translation>Repère complet, CEI 81346 (=A1+B2-K1)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="378"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="440"/>
         <source>What the label field of each element shows. The plant and location are the element&apos;s own, else those of its structure box or folio. Only the drawing changes: the label stays as typed, and a text written with %{label} still shows the label only.</source>
         <comment>tooltip</comment>
         <translation>Ce que montre le champ label de chaque élément. L&apos;installation et l&apos;emplacement sont ceux de l&apos;élément, sinon ceux de sa boîte de structure ou de son folio. Seul le dessin change : le label reste tel que saisi, et un texte écrit avec %{label} n&apos;affiche toujours que le label.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="386"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="448"/>
         <source>Follow device types when placing and linking</source>
         <comment>checkbox label</comment>
         <translation>Suivre les types d&apos;appareils au placement et à la liaison</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="389"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="451"/>
         <source>A contact is linked only to a device whose type has a free part for it, and takes that part&apos;s terminals; a master symbol placed is asked its device type. Uncheck to place and link as before.</source>
         <comment>tooltip</comment>
         <translation>Un contact n&apos;est lié qu&apos;à un appareil dont le type a une partie libre pour lui, et prend les bornes de cette partie ; on demande son type d&apos;appareil à un symbole maître placé. Décochez pour placer et lier comme avant.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="395"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="457"/>
         <source>Automatically chains folio report elements that share a name in a forward/backward sequence.</source>
         <comment>tooltip</comment>
         <translation>Chaîne automatiquement les renvois de folio qui partagent un nom dans une séquence aller/retour.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="398"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="460"/>
         <source>Chain folio report elements by</source>
         <comment>group box title</comment>
         <translation>Chaîner les renvois de folio par</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="399"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="461"/>
         <source>What two folio report elements must share to be chained together: the label each of them carries, or the function of the wire its terminal holds. A report without a value of its own is never chained. Changing this dissolves the chains of this project and makes them again from the new key.</source>
         <comment>tooltip</comment>
         <translation>Ce que deux renvois de folio doivent avoir en commun pour être chaînés : le label que chacun porte, ou la fonction du fil que tient sa borne. Un renvoi sans valeur propre n&apos;est jamais chaîné. Modifier ce choix dissout les chaînes de ce projet et les refait à partir de la nouvelle clé.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="404"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="466"/>
         <source>Their label</source>
         <comment>radio button label</comment>
         <translation>Leur label</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="405"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="467"/>
         <source>The function of their conductor</source>
         <comment>radio button label</comment>
         <translation>La fonction de leur conducteur</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="418"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="480"/>
         <source>Display of the terminal labelling</source>
         <comment>group box title</comment>
         <translation>Affichage du repérage des bornes</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="420"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="482"/>
         <source>Show the label and the terminal number in one field</source>
         <comment>radio button label</comment>
         <translation>Afficher le repère et le numéro de borne dans un seul champ</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="421"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="483"/>
         <source>A terminal&apos;s label (X1:1) is drawn as a whole, the way it has always been.</source>
         <comment>tooltip</comment>
         <translation>Le repère d&apos;une borne (X1:1) est dessiné en entier, comme il l&apos;a toujours été.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="424"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="486"/>
         <source>Split the label and the terminal number</source>
         <comment>radio button label</comment>
         <translation>Séparer le repère et le numéro de borne</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="426"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="488"/>
         <source>The label (X1) is drawn in one field and the terminal number (1) in another, which a terminal symbol may place where it wants -- and hide when it must. A symbol without such a field shows the two, one under the other.</source>
         <comment>tooltip</comment>
         <translation>Le repère (X1) est dessiné dans un champ et le numéro de borne (1) dans un autre, qu&apos;un symbole de borne peut placer où il veut -- et masquer quand il le faut. Un symbole sans un tel champ affiche les deux, l&apos;un sous l&apos;autre.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="431"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="493"/>
         <source>Only the drawing changes: what is written in the element, the numbering, the sorting and the exports keep the whole label.</source>
         <comment>informative label</comment>
         <translation>Seul le dessin change : ce qui est écrit dans l&apos;élément, la numérotation, le tri et les exports gardent le repère complet.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="437"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="499"/>
         <source>Conductors per terminal</source>
         <comment>group box title</comment>
         <translation>Conducteurs par borne</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="438"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="472"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="500"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="534"/>
         <source>Use the application settings</source>
         <comment>checkbox label</comment>
         <translation>Utiliser les réglages de l&apos;application</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="439"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="501"/>
         <source>The settings in Configure QElectroTech &gt; General apply. Untick to give this project its own settings, saved in the project.</source>
         <comment>tooltip</comment>
         <translation>Les réglages de Configurer QElectroTech &gt; Général s&apos;appliquent. Décochez pour donner à ce projet ses propres réglages, enregistrés dans le projet.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="452"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="514"/>
         <source>Maximum conductors per terminal:</source>
         <comment>label when configuring</comment>
         <translation>Nombre maximal de conducteurs par borne :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="455"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="517"/>
         <source>No limit</source>
         <comment>wires per terminal</comment>
         <translation>Sans limite</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="456"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="518"/>
         <source>A new conductor that would take a terminal past this number is refused. Conductors already drawn are not changed. 4 means two twin ferrules, one on each side of the screw.</source>
         <comment>tooltip</comment>
         <translation>Un nouveau conducteur qui dépasserait ce nombre sur une borne est refusé. Les conducteurs déjà dessinés ne sont pas modifiés. 4 correspond à deux embouts doubles, un de chaque côté de la vis.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="460"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="522"/>
         <source>Only one conductor per sheet reference</source>
         <comment>checkbox label</comment>
         <translation>Un seul conducteur par renvoi de folio</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="461"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="523"/>
         <source>A sheet reference is a virtual point: it takes only one conductor, the one that continues on the other sheet.</source>
         <comment>tooltip</comment>
         <translation>Un renvoi de folio est un point virtuel : il ne reçoit qu&apos;un conducteur, celui qui continue sur l&apos;autre folio.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="464"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="526"/>
         <source>These rules are turned off for every project (Configure QElectroTech &gt; General).</source>
         <comment>informative label</comment>
         <translation>Ces règles sont désactivées pour tous les projets (Configurer QElectroTech &gt; Général).</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="471"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="533"/>
         <source>Checks</source>
         <comment>group box title</comment>
         <translation>Vérifications</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="474"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="536"/>
         <source>The options last chosen in the Check panel and in Find duplicate signals and components apply, and may differ from one computer to another. Untick to give this project its own, saved in the project.</source>
         <comment>tooltip</comment>
         <translation>Les dernières options choisies dans le panneau de vérification et dans « Trouver les signaux et composants en double » s&apos;appliquent, et peuvent différer d&apos;un ordinateur à l&apos;autre. Décochez pour donner à ce projet les siennes, enregistrées dans le projet.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="491"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="553"/>
         <source>Duplicates: case-sensitive comparison</source>
         <comment>checkbox label</comment>
         <translation>Doublons : comparaison sensible à la casse</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="493"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="555"/>
         <source>Duplicates: one designation is one device; report different part numbers</source>
         <comment>checkbox label</comment>
         <translation>Doublons : une désignation est un appareil ; signaler les références différentes</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="496"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="558"/>
         <source>Duplicates: a wire number is unique within its plant (=)</source>
         <comment>checkbox label</comment>
         <translation>Doublons : un numéro de fil est unique dans son installation (=)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="498"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="560"/>
         <source>Symbols with no wire: leave out folios with no wire</source>
         <comment>checkbox label</comment>
         <translation>Symboles sans fil : écarter les folios sans fil</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="500"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="562"/>
         <source>Symbols with no wire: leave out strip terminals</source>
         <comment>checkbox label</comment>
         <translation>Symboles sans fil : écarter les bornes de bornier</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="502"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="564"/>
         <source>Symbols with no wire: leave out auxiliary contacts</source>
         <comment>checkbox label</comment>
         <translation>Symboles sans fil : écarter les contacts auxiliaires</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="504"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="566"/>
         <source>Checks the Check panel runs on this project:</source>
         <comment>label when configuring</comment>
         <translation>Vérifications lancées par le panneau de vérification sur ce projet :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="513"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="599"/>
         <source>Cell numbering starts from:</source>
         <translation>Numérotation des cases à partir de :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="523"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="609"/>
         <source>From which corner to start numbering the cells: Top - Left corner(default), Top - Right, Bottom - Left, Bottom - Right.</source>
         <comment>tooltip</comment>
         <translation>Coin à partir duquel numéroter les cases : en haut à gauche (par défaut), en haut à droite, en bas à gauche, en bas à droite.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="615"/>
+        <source>Unknown symbol layer:</source>
+        <comment>label when configuring</comment>
+        <translation>Calque de symbole inconnu :</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="619"/>
+        <source>Ask every time</source>
+        <translation>Demander à chaque fois</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="622"/>
+        <source>Create new layer automatically</source>
+        <translation>Créer automatiquement un nouveau calque</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="625"/>
+        <source>Assign to existing layer:</source>
+        <translation>Affecter à un calque existant :</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="628"/>
+        <source>Place without a layer</source>
+        <translation>Placer sans calque</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="631"/>
+        <source>Controls what happens when a symbol with a default layer is placed and that layer does not exist in this project yet.</source>
+        <translation>Détermine ce qui se passe lorsqu&apos;un symbole ayant un calque par défaut est placé et que ce calque n&apos;existe pas encore dans ce projet.</translation>
     </message>
     <message>
         <source>Origin (of a coordinate system):</source>
         <translation type="vanished">Origine (d&apos;un système de coordonnées) :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="515"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="601"/>
         <source>Top-Left</source>
         <comment>project origin</comment>
         <translation>En haut à gauche</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="517"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="603"/>
         <source>Top-Right</source>
         <comment>project origin</comment>
         <translation>En haut à droite</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="519"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="605"/>
         <source>Bottom-Left</source>
         <comment>project origin</comment>
         <translation>En bas à gauche</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="521"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="607"/>
         <source>Bottom-Right</source>
         <comment>project origin</comment>
         <translation>En bas à droite</translation>
@@ -18905,8 +19585,8 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
         <translation type="vanished">Coin à utiliser comme origine (origine du système de coordonnées) : en haut à gauche (par défaut), en haut à droite, en bas à gauche, en bas à droite.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="660"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="749"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="847"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="965"/>
         <source>%1 h %2 min</source>
         <comment>hours and minutes of time spent on a project</comment>
         <translation>%1 h %2 min</translation>
@@ -18926,11 +19606,13 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="70"/>
+        <location filename="../sources/print/projectprintwindow.cpp" line="284"/>
         <source>Check all</source>
         <translation>Tout cocher</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="77"/>
+        <location filename="../sources/print/projectprintwindow.cpp" line="285"/>
         <source>Uncheck all</source>
         <translation>Tout décocher</translation>
     </message>
@@ -18996,144 +19678,190 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="227"/>
+        <source>To scale (M = %1 mm)</source>
+        <translation>À l&apos;échelle (M = %1 mm)</translation>
+    </message>
+    <message>
+        <location filename="../sources/print/projectprintwindow.ui" line="237"/>
+        <source>If this option is checked, the sheet is printed at its real size: %1 px of the drawing are %2 mm on paper. Printed on paper, a sheet larger than the page is split over several pages, never shrunk; in a PDF each sheet gets a page of its own size, unless it is centred.</source>
+        <translation>Si cette option est cochée, la feuille est imprimée à sa taille réelle : %1 px du dessin valent %2 mm sur le papier. Imprimée sur papier, une feuille plus grande que la page est répartie sur plusieurs pages, jamais réduite ; dans un PDF, chaque feuille obtient une page à sa propre taille, sauf si elle est centrée.</translation>
+    </message>
+    <message>
+        <location filename="../sources/print/projectprintwindow.ui" line="247"/>
+        <source>Centre on the sheet</source>
+        <translation>Centrer sur la feuille</translation>
+    </message>
+    <message>
+        <location filename="../sources/print/projectprintwindow.ui" line="257"/>
+        <source>If this option is checked, a sheet printed to scale is centred on the page it fits on. In a PDF, each sheet gets the smallest A-size page that holds it.</source>
+        <translation>Si cette option est cochée, une feuille imprimée à l&apos;échelle est centrée sur la page où elle tient. Dans un PDF, chaque feuille obtient la plus petite page au format A qui la contient.</translation>
+    </message>
+    <message>
+        <location filename="../sources/print/projectprintwindow.ui" line="267"/>
         <source>Use the whole page</source>
         <translation>Utiliser toute la feuille</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="234"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="274"/>
         <source>If this option is checked, the sheet will be enlarged or shrunk to fill the entire printable surface of one and only one page. &quot;</source>
         <translation>Si cette option est cochée, le folio sera agrandi ou rétréci de façon à remplir toute la surface imprimable d&apos;une et une seule page.&quot;</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="244"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="284"/>
         <source>If this option is checked, the margins of the sheet will be ignored and its entire surface will be used for printing. This may not be supported by your printer.</source>
         <translation>Si cette option est cochée, les marges de la feuille seront  ignorées et toute sa surface sera utilisée pour l&apos;impression.  Cela peut ne pas être supporté par votre imprimante.</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="278"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="318"/>
         <source>toolBar</source>
         <translation>toolBar</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="310"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="350"/>
         <source>Fit to width</source>
         <translation>Ajuster la largeur</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="318"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="358"/>
         <source>Fit to page</source>
         <translation>Ajuster la page</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="326"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="366"/>
         <source>Zoom Out</source>
         <translation>Zoom arrière</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="334"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="374"/>
         <source>Zoom In</source>
         <translation>Zoom avant</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="342"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="382"/>
         <source>Landscape</source>
         <translation>Paysage</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="350"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="390"/>
         <source>Portrait</source>
         <translation>Portrait</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="358"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="398"/>
         <source>First page</source>
         <translation>Première page</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="366"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="406"/>
         <source>Previous page</source>
         <translation>Page précédente</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="374"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="414"/>
         <source>Next page</source>
         <translation>Page suivante</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="382"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="422"/>
         <source>Last page</source>
         <translation>Dernière page</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="390"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="430"/>
         <source>Show single page</source>
         <translation>Afficher une seule page</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="398"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="438"/>
         <source>Display facing pages</source>
         <translation>Afficher deux pages</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="406"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="446"/>
         <source>Display all pages</source>
         <translation>Afficher un aperçu de toutes les pages</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.ui" line="414"/>
+        <location filename="../sources/print/projectprintwindow.ui" line="454"/>
         <source>Page layout</source>
         <translation>mise en page</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.cpp" line="70"/>
+        <location filename="../sources/print/projectprintwindow.cpp" line="76"/>
         <source>Print options</source>
         <comment>window title</comment>
         <translation>Options d&apos;impression</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.cpp" line="104"/>
+        <location filename="../sources/print/projectprintwindow.cpp" line="111"/>
         <source>project</source>
         <comment>string used to generate a filename</comment>
         <translation>projet</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.cpp" line="135"/>
+        <location filename="../sources/print/projectprintwindow.cpp" line="148"/>
         <source>Print preview</source>
         <comment>window title</comment>
         <translation>Aperçu avant impression</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.cpp" line="136"/>
+        <location filename="../sources/print/projectprintwindow.cpp" line="149"/>
+        <location filename="../sources/print/projectprintwindow.cpp" line="273"/>
         <source>Print</source>
         <translation>Imprimer</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.cpp" line="142"/>
+        <location filename="../sources/print/projectprintwindow.cpp" line="155"/>
         <source>Export to PDF</source>
         <comment>window title</comment>
         <translation>Exporter en PDF</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.cpp" line="143"/>
+        <location filename="../sources/print/projectprintwindow.cpp" line="156"/>
         <source>Export in pdf</source>
         <translation>Exporter en pdf</translation>
+    </message>
+    <message>
+        <location filename="../sources/print/projectprintwindow.cpp" line="264"/>
+        <source>Sheets to print</source>
+        <translation>Feuilles à imprimer</translation>
+    </message>
+    <message>
+        <location filename="../sources/print/projectprintwindow.cpp" line="273"/>
+        <source>Layer</source>
+        <translation>Calque</translation>
+    </message>
+    <message>
+        <location filename="../sources/print/projectprintwindow.cpp" line="273"/>
+        <source>Show</source>
+        <translation>Afficher</translation>
+    </message>
+    <message>
+        <location filename="../sources/print/projectprintwindow.cpp" line="289"/>
+        <source>Layers</source>
+        <translation>Calques</translation>
+    </message>
+    <message>
+        <location filename="../sources/print/projectprintwindow.cpp" line="421"/>
+        <source>Layers as shown</source>
+        <translation>Calques tels qu&apos;affichés</translation>
     </message>
     <message>
         <source>Layout (not available on Windows for PDF export)</source>
         <translation type="vanished">Mise en page (non disponible sous Windows pour l&apos;export PDF)</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.cpp" line="553"/>
+        <location filename="../sources/print/projectprintwindow.cpp" line="1006"/>
         <source>Untitled sheet</source>
         <translation>Folio sans titre</translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.cpp" line="736"/>
+        <location filename="../sources/print/projectprintwindow.cpp" line="1193"/>
         <source>Export as : </source>
         <translation>Exporter sous : </translation>
     </message>
     <message>
-        <location filename="../sources/print/projectprintwindow.cpp" line="736"/>
+        <location filename="../sources/print/projectprintwindow.cpp" line="1193"/>
         <source>File (*.pdf)</source>
         <translation>Fichier (*.pdf)</translation>
     </message>
@@ -20095,95 +20823,95 @@ Options disponibles :
 <context>
     <name>QETDiagramEditor</name>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="745"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="752"/>
         <source>Place symbol texts</source>
         <translation>Placer les textes du symbole</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="746"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="753"/>
         <source>Place the label and the notes of the selected symbols as one block beside them</source>
         <comment>status bar tip</comment>
         <translation>Place le repère et les notes des symboles sélectionnés en un seul bloc à côté d&apos;eux</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="755"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="762"/>
         <source>Above, left</source>
         <translation>En haut à gauche</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="756"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="763"/>
         <source>Above</source>
         <translation>En haut</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="757"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="764"/>
         <source>Above, right</source>
         <translation>En haut à droite</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="758"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="765"/>
         <source>Left</source>
         <translation>À gauche</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="759"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="766"/>
         <source>On the symbol</source>
         <translation>Sur le symbole</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="760"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="767"/>
         <source>Right</source>
         <translation>À droite</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="761"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="768"/>
         <source>Below, left</source>
         <translation>En bas à gauche</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="762"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="769"/>
         <source>Below</source>
         <translation>En bas</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="763"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="770"/>
         <source>Below, right</source>
         <translation>En bas à droite</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="725"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="732"/>
         <source>Copy text format</source>
         <translation>Copier le style de texte</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="726"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="733"/>
         <source>Apply text format</source>
         <translation>Appliquer le style de texte</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="731"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="738"/>
         <source>Copy the text format of the selected element as a template</source>
         <comment>status bar tip</comment>
         <translation>Copie le format de texte de l&apos;élément sélectionné comme modèle</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="732"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="739"/>
         <source>Apply the copied text format to the selected elements</source>
         <comment>status bar tip</comment>
         <translation>Applique le format de texte copié aux éléments sélectionnés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6571"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6753"/>
         <source>Dimension format copied</source>
         <translation>Format de cotation copié</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6581"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6763"/>
         <source>Text format of &quot;%1&quot; copied</source>
         <translation>Style de texte de « %1 » copié</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6680"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6862"/>
         <source>Dimension format applied to %n dimension(s)</source>
         <translation>
             <numerusform>Format de cotation appliqué à %n cotation</numerusform>
@@ -20191,7 +20919,7 @@ Options disponibles :
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6696"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6878"/>
         <source>Text format applied to %n element(s)</source>
         <translation>
             <numerusform>Style de texte appliqué à %n élément</numerusform>
@@ -20199,1743 +20927,1786 @@ Options disponibles :
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="337"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5563"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5566"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="344"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5650"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5653"/>
         <source>QElectroTech</source>
         <comment>window title</comment>
         <translation>QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="374"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="381"/>
         <source>QElectroTech</source>
         <comment>status bar message</comment>
         <translation>QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="431"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="438"/>
         <source>Projects</source>
         <comment>dock title</comment>
         <translation>Projets</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="466"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="473"/>
         <source>Collections</source>
         <translation>Collections</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="497"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="504"/>
         <source>No modification</source>
         <translation>Aucune modification</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="498"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="505"/>
         <source>Click an action to get back in the changes you made to your diagram</source>
         <comment>Status tip</comment>
         <translation>Cliquez sur une action pour revenir en arrière dans l&apos;édition de votre schéma</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="499"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="506"/>
         <source>This panel lists the various changes applied to the current sheet. Clicking a change gets the sheet back to its state right after it was applied.</source>
         <comment>&quot;What&apos;s this&quot; tip</comment>
         <translation>Ce panneau liste les différentes actions effectuées sur le folio courant. Cliquer sur une action permet de revenir à l&apos;état du schéma juste après son application.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="501"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="508"/>
         <source>Undo</source>
         <comment>dock title</comment>
         <translation>Annulations</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="594"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="601"/>
         <source>&amp;Export</source>
         <translation>E&amp;xporter</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="605"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="612"/>
         <source>Print</source>
         <translation>Imprimer</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="627"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="634"/>
         <source>&amp;Quit</source>
         <translation>&amp;Quitter</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="633"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="640"/>
         <source>Undo</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="638"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="645"/>
         <source>Redo</source>
         <translation>Refaire</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="636"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="643"/>
         <source>Undoes the previous action</source>
         <comment>status bar tip</comment>
         <translation>Annule l&apos;action précédente</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="641"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="648"/>
         <source>Restores the undone action</source>
         <comment>status bar tip</comment>
         <translation>Restaure l&apos;action annulée</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="644"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="651"/>
         <source>Cu&amp;t</source>
         <translation>Co&amp;uper</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="645"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="652"/>
         <source>&amp;Copy</source>
         <translation>Cop&amp;ier</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="646"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="653"/>
         <source>&amp;Paste</source>
         <translation>C&amp;oller</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="671"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="678"/>
         <source>Puts selected elements into the clipboard</source>
         <comment>status bar tip</comment>
         <translation>Transfère les éléments sélectionnés dans le presse-papier</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="672"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="679"/>
         <source>Copies selected elements</source>
         <comment>status bar tip</comment>
         <translation>Copie les éléments sélectionnés dans le presse-papier</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="673"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="680"/>
         <source>Pastes elements from the clipboard into the sheet</source>
         <comment>status bar tip</comment>
         <translation>Place les éléments du presse-papier sur le folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="901"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="908"/>
         <source>Reset conductors</source>
         <translation>Réinitialiser les conducteurs</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="910"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="917"/>
         <source>Automatic creation conductor (s)</source>
         <comment>Tool tip of auto conductor</comment>
         <translation>Création automatique de conducteur(s)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="911"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="918"/>
         <source>Using the automatic creation of conductor (s) when possible</source>
         <comment>Status tip of auto conductor</comment>
         <translation>Utiliser la création automatique de conducteur(s) quand cela est possible</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="990"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="997"/>
         <source>Display the grid</source>
         <translation>Afficher la grille</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="992"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="999"/>
         <source>Display or hide the grid of sheet</source>
         <translation>Affiche ou masque la grille des folios</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1007"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1014"/>
         <source>Folio-wide crosshair</source>
         <translation>Réticule sur tout le folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1009"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1016"/>
         <source>Show two lines across the whole folio under the mouse, to see whether parts are in line</source>
         <translation>Affiche deux lignes sur tout le folio sous la souris, pour voir si les éléments sont alignés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1246"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1266"/>
         <source>Sheet properties</source>
         <translation>Propriétés du folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1258"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1278"/>
         <source>Project properties</source>
         <translation>Propriétés du projet</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1406"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1438"/>
         <source>Add a sheet</source>
         <translation>Ajouter un folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1415"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5213"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5236"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1447"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5300"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5323"/>
         <source>Delete this sheet</source>
         <translation>Supprimer le folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1420"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1452"/>
         <source>Clean project</source>
         <translation>Nettoyer le projet</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1448"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1480"/>
         <source>Add a summary</source>
         <translation>Ajouter un sommaire</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1684"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1716"/>
         <source>using tabs</source>
         <translation>en utilisant des onglets</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1690"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1722"/>
         <source>using windows</source>
         <translation>en utilisant des fenêtres</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1712"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1744"/>
         <source>Select</source>
         <translation>Mode Selection</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1725"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1757"/>
         <source>Move</source>
         <translation>Mode Visualisation</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1701"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1733"/>
         <source>&amp;Tile</source>
         <translation>&amp;Mosaïque</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="344"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="351"/>
         <source>What the mouse points at, or else what is selected</source>
         <translation>Ce que pointe la souris, ou à défaut ce qui est sélectionné</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="394"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="397"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="595"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="606"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="617"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="628"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="401"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="404"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="602"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="613"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="624"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="635"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="640"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="650"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="651"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="652"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="653"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="655"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="642"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="647"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="657"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="658"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="659"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="660"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="662"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="669"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="728"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="729"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="747"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="795"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="819"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="824"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="836"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="847"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="891"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="902"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="923"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="927"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="951"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="968"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="978"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="987"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="991"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1008"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1021"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1049"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1103"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1117"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1130"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1247"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1259"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1272"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1291"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1302"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1314"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1330"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1340"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1352"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1364"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1375"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1386"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1397"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1402"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="676"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="735"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="736"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="754"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="802"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="826"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="831"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="843"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="854"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="898"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="909"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="930"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="934"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="958"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="975"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="985"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="994"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="998"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1015"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1028"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1056"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1110"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1124"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1137"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1267"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1279"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1292"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1311"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1322"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1334"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1346"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1362"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1372"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1384"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1396"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="1407"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1416"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1421"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1432"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1440"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1449"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1457"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1468"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1532"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1544"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1555"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1567"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1579"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1592"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1600"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1606"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1614"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1643"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1660"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1665"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1677"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1685"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1691"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1702"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1707"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1713"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1726"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1744"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1749"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1764"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1765"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1766"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1767"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1768"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1769"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1770"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1785"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1826"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1845"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1846"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1847"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1848"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1850"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1851"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1852"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1853"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1854"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1855"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1872"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1418"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1429"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1434"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1439"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1448"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1453"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1464"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1472"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1481"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1489"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1500"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1564"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1576"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1587"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1599"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1611"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1624"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1632"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1638"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1646"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1675"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1692"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1697"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1709"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1717"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1723"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1734"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1739"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1745"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1758"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1776"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1781"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1796"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1797"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1798"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1799"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1800"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1801"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1802"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1817"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1858"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1877"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1878"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1879"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1880"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1882"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1883"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1884"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="1885"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1919"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1942"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1956"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1971"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1999"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2000"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2010"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2030"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2044"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2045"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2046"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2049"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2050"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2051"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1886"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1887"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1904"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1917"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1951"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1974"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1988"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2003"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2031"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2032"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2042"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2062"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2076"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2077"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="2078"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2079"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2080"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="2081"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="2082"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="2083"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2202"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2214"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2225"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2110"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2111"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2112"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2113"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2114"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2115"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2234"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2246"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2257"/>
         <source>Diagram editors</source>
         <translation>Éditeur de schémas</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="616"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="623"/>
         <source>Export in pdf</source>
         <translation>Exporter en pdf</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="618"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="625"/>
         <source>Export one or more sheets of the current project</source>
         <comment>status bar tip</comment>
         <translation>Exporte un ou plusieurs folios du projet courant</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="647"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="654"/>
         <source>Paste at the original position</source>
         <translation>Coller au point d&apos;origine</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="648"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4743"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="655"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4830"/>
         <source>Paste element information</source>
         <translation>Coller les informations de l&apos;élément</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="657"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="664"/>
         <source>Lock X axis (paste mode)</source>
         <translation>Verrouiller l&apos;axe X (mode collage)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="658"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="665"/>
         <source>Locks the X coordinate while positioning a paste, so items move only along Y</source>
         <comment>status bar tip</comment>
         <translation>Verrouille la coordonnée X pendant le positionnement d&apos;un collage, les objets ne se déplacent donc que selon Y</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="664"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="671"/>
         <source>Lock Y axis (paste mode)</source>
         <translation>Verrouiller l&apos;axe Y (mode collage)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="665"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="672"/>
         <source>Locks the Y coordinate while positioning a paste, so items move only along X</source>
         <comment>status bar tip</comment>
         <translation>Verrouille la coordonnée Y pendant le positionnement d&apos;un collage, les objets ne se déplacent donc que selon X</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="674"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="681"/>
         <source>Places the clipboard&apos;s items at their original position and moves the cursor to that point</source>
         <comment>status bar tip</comment>
         <translation>Place les éléments du presse-papier à leur position d&apos;origine et déplace le curseur vers ce point</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="675"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="682"/>
         <source>Copies the filled-in information of the element on the clipboard to the selected elements</source>
         <comment>status bar tip</comment>
         <translation>Copie les informations renseignées de l&apos;élément du presse-papier sur les éléments sélectionnés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="793"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="800"/>
         <source>Reference destination...</source>
         <translation>Destination du renvoi...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="794"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="801"/>
         <source>Make the selected free texts links to a folio: Ctrl-click opens it, and a PDF export keeps the link</source>
         <comment>status bar tip</comment>
         <translation>Faire des textes libres sélectionnés des liens vers un folio : Ctrl+clic l&apos;ouvre, et un export PDF garde le lien</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="806"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="813"/>
         <source>Remove reference destination</source>
         <translation>Retirer la destination du renvoi</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="807"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="814"/>
         <source>Assign reference destination</source>
         <translation>Attribuer une destination de renvoi</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="816"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6595"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="823"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6777"/>
         <source>Show as a dot</source>
         <translation>Afficher comme un point</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="818"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="825"/>
         <source>Draws the selected T-junctions as their lines and a dot where they meet</source>
         <comment>status bar tip</comment>
         <translation>Dessine les dérivations en T sélectionnées avec leurs lignes et un point à leur jonction</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="822"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="829"/>
         <source>Keep texts clear of wires...</source>
         <translation>Écarter les textes des fils...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="823"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="830"/>
         <source>Move the texts that sit on a wire off it, in one undo step</source>
         <comment>status bar tip</comment>
         <translation>Déplacer les textes posés sur un fil en dehors de celui-ci, en une seule étape d&apos;annulation</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="834"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="841"/>
         <source>Replace the symbols...</source>
         <translation>Remplacer les symboles...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="835"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="842"/>
         <source>Replaces the selected symbols by a symbol from a collection, keeping their place, label and wires</source>
         <comment>status bar tip</comment>
         <translation>Remplace les symboles sélectionnés par un symbole d&apos;une collection, en gardant leur place, leur label et leurs fils</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="846"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="853"/>
         <source>&amp;Duplicate</source>
         <translation>Dupli&amp;quer</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="848"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="855"/>
         <source>Copies the selection, offset by the configured spacing</source>
         <comment>status bar tip</comment>
         <translation>Copie la sélection, décalée de l&apos;espacement configuré</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="890"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="897"/>
         <source>Configure duplication...</source>
         <translation>Configurer la duplication...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="892"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="899"/>
         <source>Choose the spacing and direction used by Duplicate</source>
         <comment>status bar tip</comment>
         <translation>Choisir l&apos;espacement et la direction utilisés par Dupliquer</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="926"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="933"/>
         <source>Automatic disconnection of conductor(s)</source>
         <comment>Tool tip of auto break conductor</comment>
         <translation>Coupure automatique de conducteur(s)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="928"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="935"/>
         <source>Automatically cut existing conductors when placing an element</source>
         <comment>Status tip of auto break conductor</comment>
         <translation>Couper automatiquement les conducteurs existants lors du placement d&apos;un élément</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="944"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="951"/>
         <source>Automatic connections (chosen when the project is created)</source>
         <translation>Connexions automatiques (choisies à la création du projet)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="945"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="952"/>
         <source>Terminals in line connect to the next free terminal they face, and are disconnected again when moved out of line</source>
         <translation>Les bornes alignées se connectent à la borne libre suivante qui leur fait face, et sont à nouveau déconnectées quand elles sont désalignées</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="949"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="956"/>
         <source>Connect aligned terminals on this folio</source>
         <translation>Connecter les bornes alignées de ce folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="950"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="957"/>
         <source>Connect every free terminal of the folio to the next free terminal it faces</source>
         <translation>Connecter chaque borne libre du folio à la borne libre suivante qui lui fait face</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="957"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="964"/>
         <source>Connect aligned terminals</source>
         <translation>Connecter les bornes alignées</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="965"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="972"/>
         <source>Show terminal strip labels at their first terminal</source>
         <translation>Afficher le repère des borniers à leur première borne</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="966"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="973"/>
         <source>The label of each terminal strip stands at its first terminal on every folio and moves with it</source>
         <translation>Le repère de chaque bornier se place à sa première borne sur chaque folio et se déplace avec elle</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="975"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="982"/>
         <source>Show terminal strip bridges between their terminals</source>
         <translation>Afficher les ponts des borniers entre leurs bornes</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="976"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="983"/>
         <source>Two bridged terminals side by side in a row are joined by a line on every folio</source>
         <translation>Deux bornes pontées côte à côte dans une rangée sont reliées par un trait sur chaque folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1066"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1073"/>
         <source>Text grid</source>
         <translation>Grille des textes</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1073"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1080"/>
         <source>Snap grid for texts moved with the mouse.
 Hold Ctrl while moving to place freely.</source>
         <translation>Grille d&apos;accrochage des textes déplacés à la souris.
 Maintenir Ctrl pendant le déplacement pour placer librement.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1079"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1086"/>
         <source>Disabled</source>
         <translation>Désactivée</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1089"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1096"/>
         <source>Snap the middle of the text</source>
         <translation>Aimanter le milieu du texte</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1090"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1097"/>
         <source>Puts the middle of a moved text on the grid instead of the top left corner of its frame, e.g. a terminal number centred on a grid line.</source>
         <translation>Place le milieu d&apos;un texte déplacé sur la grille au lieu du coin supérieur gauche de son cadre, p. ex. un numéro de borne centré sur une ligne de grille.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1102"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1109"/>
         <source>View the guides</source>
         <translation>Afficher les guides</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1104"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1111"/>
         <source>Shows or hides the guides</source>
         <translation>Affiche ou masque les guides</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1116"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1123"/>
         <source>Keep headers visible</source>
         <translation>Garder les en-têtes visibles</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1118"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1125"/>
         <source>Keeps the sheet&apos;s column numbers and row letters visible at the edge of the view</source>
         <translation>Garde les numéros de colonne et les lettres de ligne du folio visibles au bord de la vue</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1129"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1136"/>
         <source>Show cell boundaries</source>
         <translation>Afficher les limites des cases</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1131"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1138"/>
         <source>Draws the boundaries of the sheet&apos;s columns and rows on the diagram, on screen only</source>
         <translation>Trace les limites des colonnes et des lignes du folio sur le schéma, à l&apos;écran seulement</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1142"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1149"/>
         <source>Show</source>
         <translation>Afficher</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1144"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1151"/>
         <source>Element texts</source>
         <translation>Textes des éléments</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1145"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1152"/>
         <source>Conductor texts</source>
         <translation>Textes des conducteurs</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1146"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1153"/>
         <source>Text fields</source>
         <translation>Champs de texte</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1147"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1154"/>
         <source>Shapes</source>
         <translation>Formes</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1148"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1155"/>
         <source>Pictures</source>
         <translation>Images</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1149"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1156"/>
         <source>Tables</source>
         <translation>Tableaux</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1150"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1157"/>
         <source>Cross-references</source>
         <translation>Références croisées</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1151"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1158"/>
         <source>Drawing aids</source>
         <translation>Aides au dessin</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1168"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1175"/>
         <source>See Display &gt; Show</source>
         <translation>Voir Affichage &gt; Afficher</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1172"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1179"/>
         <source>Selection filter</source>
         <translation>Filtre de sélection</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1175"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1182"/>
         <source>Everything</source>
         <translation>Tout</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1176"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1183"/>
         <source>Automatic: symbols with their texts</source>
         <translation>Automatique : les symboles avec leurs textes</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1177"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2496"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1184"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2571"/>
         <source>Symbols</source>
         <translation>Symboles</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1178"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1185"/>
         <source>Conductors</source>
         <translation>Conducteurs</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1179"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1186"/>
         <source>Free texts</source>
         <translation>Textes libres</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1180"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1187"/>
         <source>Symbol texts</source>
         <translation>Textes de symboles</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1196"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1198"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1203"/>
+        <source>Layers</source>
+        <translation>Calques</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1208"/>
+        <source>Show or hide drawing layers, or open layer settings</source>
+        <translation>Afficher ou masquer les calques du dessin, ou ouvrir les réglages des calques</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1216"/>
         <source>What a click, a selection rectangle and Select All pick</source>
         <translation>Ce que sélectionnent un clic, un rectangle de sélection et « Tout sélectionner »</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1223"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1243"/>
         <source>Zoom of the folio on screen; a click offers fixed ones</source>
         <translation>Zoom du folio à l&apos;écran ; un clic propose des valeurs fixes</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1229"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1249"/>
         <source>%1 %</source>
         <translation>%1 %</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1235"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1255"/>
         <source>Whole folio</source>
         <translation>Folio entier</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1288"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1308"/>
         <source>Device types...</source>
         <translation>Types d&apos;appareils...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1290"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1310"/>
         <source>Make and change the device types of the project and of your library</source>
         <comment>status bar tip</comment>
         <translation>Créer et modifier les types d&apos;appareils du projet et de votre bibliothèque</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1299"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1319"/>
+        <source>Layers...</source>
+        <translation>Calques...</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1321"/>
+        <source>Shows and hides the layers of the free drawing, and their groups</source>
+        <comment>status bar tip</comment>
+        <translation>Affiche et masque les calques du dessin libre, et leurs groupes</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1331"/>
         <source>Reports...</source>
         <translation>Rapports...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1301"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1333"/>
         <source>Shows the project&apos;s lists and exports them to CSV or PDF</source>
         <comment>status bar tip</comment>
         <translation>Affiche les listes du projet et les exporte en CSV ou en PDF</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1311"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1343"/>
         <source>Plants and locations...</source>
         <translation>Installations et localisations...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1313"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1345"/>
         <source>Lists the project&apos;s plants and locations with their symbol and folio counts</source>
         <comment>status bar tip</comment>
         <translation>Liste les installations et localisations du projet avec leur nombre de symboles et de folios</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1327"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1359"/>
         <source>Parts without a device type...</source>
         <translation>Pièces sans type d&apos;appareil...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1329"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1361"/>
         <source>Lists the parts of your material list which do not say their device type</source>
         <translation>Liste les pièces de votre liste de matériels qui n&apos;indiquent pas leur type d&apos;appareil</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1337"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1369"/>
         <source>Check device types...</source>
         <translation>Vérifier les types d&apos;appareils...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1339"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1371"/>
         <source>Lists the parts of each device&apos;s type which are not drawn, and the symbols beyond it</source>
         <comment>status bar tip</comment>
         <translation>Liste les parties du type de chaque appareil qui ne sont pas dessinées, et les symboles hors du type</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1349"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1381"/>
         <source>Check project</source>
         <translation>Vérifier le projet</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1351"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1383"/>
         <source>Runs every check on the project and lists the findings in the Check panel</source>
         <comment>status bar tip</comment>
         <translation>Lance toutes les vérifications sur le projet et liste les constats dans le panneau de vérification</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1361"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1393"/>
         <source>Check open wire ends...</source>
         <translation>Vérifier les extrémités de fils ouvertes...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1363"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1395"/>
         <source>Lists the wires that run to an unlinked folio report, into a junction on one side only, or reach one symbol terminal</source>
         <comment>status bar tip</comment>
         <translation>Liste les fils qui vont vers un renvoi de folio non lié, dans une jonction d&apos;un seul côté, ou qui n&apos;atteignent qu&apos;une borne de symbole</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1373"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1405"/>
         <source>Check potential types...</source>
         <translation>Vérifier les types de potentiel...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1384"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1416"/>
         <source>Project languages...</source>
         <translation>Langues du projet...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1385"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1417"/>
         <source>Show the texts of the project in another language</source>
         <translation>Afficher les textes du projet dans une autre langue</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1396"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1428"/>
         <source>History of saves...</source>
         <translation>Historique des enregistrements...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1400"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1432"/>
         <source>Export for delivery...</source>
         <translation>Exporter pour livraison...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1401"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1433"/>
         <source>Write a copy of the project without the history of its saves</source>
         <translation>Écrire une copie du projet sans l&apos;historique de ses enregistrements</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1431"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1463"/>
         <source>Export to CSV</source>
         <translation>Exporter au format CSV</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1456"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1488"/>
         <source>Terminal block manager (DEV)</source>
         <translation>Gestionnaire de borniers (DEV)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1467"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1499"/>
         <source>Launch the terminal block creation plugin</source>
         <translation>Lancer le plugin de création de borniers</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1472"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1504"/>
         <source>Add a revision table</source>
         <translation>Ajouter un tableau de révisions</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1480"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1512"/>
         <source>Add a device list</source>
         <translation>Ajouter une liste d&apos;appareils</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1488"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1520"/>
         <source>Add a wiring table</source>
         <translation>Ajouter un tableau de câblage</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1496"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1528"/>
         <source>Add a PLC list</source>
         <translation>Ajouter une liste d&apos;automates</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1502"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1534"/>
         <source>Add a signal list</source>
         <translation>Ajouter une liste de signaux</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1510"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1542"/>
         <source>Add a cable list</source>
         <translation>Ajouter une liste de câbles</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1518"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1550"/>
         <source>Export the cable list to CSV format</source>
         <translation>Exporter la liste de câbles au format CSV</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1531"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1563"/>
         <source>Export the list of names of wires</source>
         <translation>Exporter la liste des noms de conducteurs</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1543"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1575"/>
         <source>Export labels for printing...</source>
         <translation>Exporter les étiquettes pour impression...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1554"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1586"/>
         <source>Export the wiring diagram</source>
         <translation>Exporter le plan de câblage</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1566"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1598"/>
         <source>Wiring list (database)</source>
         <translation>Liste de câblage (base de données)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1578"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1610"/>
         <source>Automatic numbering of terminals</source>
         <translation>Numérotation automatique des bornes</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1584"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1616"/>
         <source>Cable numbering</source>
         <translation>Numérotation des câbles</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1586"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1618"/>
         <source>Shows the cable numbering rule of the project and renumbers its cables with it</source>
         <translation>Affiche la règle de numérotation des câbles du projet et renumérote ses câbles avec elle</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1591"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5937"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1623"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6038"/>
         <source>Reload element drawings</source>
         <translation>Recharger les dessins des éléments</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1594"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1626"/>
         <source>Redraws each placed element from its current definition, without having to close and reopen the project (action cannot be undone)</source>
         <translation>Redessine chaque élément placé d&apos;après sa définition actuelle, sans avoir à fermer et rouvrir le projet (action non annulable)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1599"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5993"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1631"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6094"/>
         <source>Update elements from the collections</source>
         <translation>Mettre à jour les éléments depuis les collections</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1602"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1634"/>
         <source>Replaces each element of the project that changed in its collection since it was placed, and redraws it (action cannot be undone)</source>
         <translation>Remplace chaque élément du projet qui a changé dans sa collection depuis qu&apos;il a été posé, et le redessine (action irréversible)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1605"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5961"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1637"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6062"/>
         <source>Lay out the symbol texts as in the symbol</source>
         <translation>Disposer les textes des symboles comme dans le symbole</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1608"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1640"/>
         <source>Puts the texts of the selected symbols, or of every symbol of the project, where their symbol places them: a placed symbol keeps its own copy of the texts otherwise</source>
         <translation>Place les textes des symboles sélectionnés, ou de chaque symbole du projet, là où leur symbole les place : sinon, un symbole posé garde sa propre copie des textes</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1613"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1645"/>
         <source>Run a script...</source>
         <translation>Exécuter un script...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1616"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1648"/>
         <source>Runs a JavaScript script on the current project (see qet.* in the script for the available API)</source>
         <translation>Exécute un script JavaScript sur le projet courant (voir qet.* dans le script pour l&apos;API disponible)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1630"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1662"/>
         <source>Record a macro</source>
         <translation>Enregistrer une macro</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1633"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1665"/>
         <source>Records what you do on the project, for an AI assistant to make a script of; click again to stop</source>
         <translation>Enregistre ce que vous faites sur le projet, pour qu&apos;un assistant IA en fasse un script ; recliquez pour arrêter</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1646"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1678"/>
         <source>Manage scripts…</source>
         <translation>Gérer les scripts…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1647"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1679"/>
         <source>Write a script and make it a button with an icon</source>
         <translation>Écrire un script et en faire un bouton avec une icône</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1664"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1696"/>
         <source>Open the scripts folder</source>
         <translation>Ouvrir le dossier des scripts</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1667"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1699"/>
         <source>Every .js file in this folder that starts with a // ==QETScript== header becomes a button</source>
         <translation>Chaque fichier .js de ce dossier qui commence par un en-tête // ==QETScript== devient un bouton</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1676"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1708"/>
         <source>Export the internal project database</source>
         <translation>Exporter la base de donnée interne du projet</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1706"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1738"/>
         <source>&amp;Cascade</source>
         <translation>&amp;Cascade</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1743"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1775"/>
         <source>Next project</source>
         <translation>Projet suivant</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1748"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1780"/>
         <source>Previous project</source>
         <translation>Projet précédent</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1754"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1786"/>
         <source>&amp;New</source>
         <translation>&amp;Nouveau</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1755"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1787"/>
         <source>New project with automatic connections</source>
         <translation>Nouveau projet avec connexions automatiques</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1756"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1788"/>
         <source>New from template...</source>
         <translation>Nouveau à partir d&apos;un modèle...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1757"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1789"/>
         <source>&amp;Open</source>
         <translation>&amp;Ouvrir</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1758"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1790"/>
         <source>&amp;Save</source>
         <translation>&amp;Enregistrer</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1759"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1791"/>
         <source>Save as</source>
         <translation>Enregistrer sous</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1762"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6341"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1794"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6442"/>
         <source>&amp;Close</source>
         <translation>&amp;Fermer</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1772"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1804"/>
         <source>Creates a new project</source>
         <comment>status bar tip</comment>
         <translation>Crée un nouveau projet</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1773"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1805"/>
         <source>Creates a new project in which terminals in line connect by themselves; a project is of one kind or the other for good</source>
         <comment>status bar tip</comment>
         <translation>Crée un nouveau projet dans lequel les bornes alignées se connectent d&apos;elles-mêmes ; un projet est définitivement de l&apos;un ou l&apos;autre type</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1775"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1807"/>
         <source>Creates a new project from a template: its folios, title block, numbering and properties</source>
         <comment>status bar tip</comment>
         <translation>Crée un nouveau projet à partir d&apos;un modèle : ses folios, son cartouche, sa numérotation et ses propriétés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1777"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1809"/>
         <source>Opens an existing project</source>
         <comment>status bar tip</comment>
         <translation>Ouvre un projet existant</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1778"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1810"/>
         <source>Closes the current project</source>
         <comment>status bar tip</comment>
         <translation>Ferme le projet courant</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1779"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1811"/>
         <source>Saves the current project and all its sheets</source>
         <comment>status bar tip</comment>
         <translation>Enregistre le projet courant et tous ses folios</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1780"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1812"/>
         <source>Saves the current project with a different file name</source>
         <comment>status bar tip</comment>
         <translation>Enregistre le projet courant avec un autre nom de fichier</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1808"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1840"/>
         <source>Add a column</source>
         <translation>Ajouter une colonne</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1809"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1841"/>
         <source>Remove a column</source>
         <translation>Enlever une colonne</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1810"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1842"/>
         <source>Add row</source>
         <comment>Add row</comment>
         <translation>Ajouter une ligne</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1811"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1843"/>
         <source>Remove a row</source>
         <comment>Remove row</comment>
         <translation>Enlever une ligne</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1813"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1845"/>
         <source>Add a column to the sheet</source>
         <comment>status bar tip</comment>
         <translation>Ajoute une colonne au folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1814"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1846"/>
         <source>Remove a column from the sheet</source>
         <comment>status bar tip</comment>
         <translation>Enlève une colonne au folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1815"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1847"/>
         <source>Expands the sheet height</source>
         <comment>status bar tip</comment>
         <translation>Agrandit le folio en hauteur</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1816"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1848"/>
         <source>Shrinks the sheet height</source>
         <comment>status bar tip</comment>
         <translation>Rétrécit le folio en hauteur</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1832"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4032"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1864"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4117"/>
         <source>Delete</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1833"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1865"/>
         <source>Rotate</source>
         <translation>Pivoter</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1834"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1866"/>
         <source>Rotate the group</source>
         <translation>Pivoter le groupe</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1835"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1867"/>
         <source>Choose texts orientation</source>
         <translation>Orienter les textes</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1836"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1868"/>
         <source>Horizontal mirror</source>
         <translation>Miroir horizontal</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1837"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1869"/>
         <source>Vertical mirror</source>
         <translation>Miroir vertical</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1838"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1870"/>
         <source>Find in the panel</source>
         <translation>Retrouver dans le panel</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1839"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1871"/>
         <source>Relay contact display...</source>
         <translation>Affichage des contacts du relais...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1840"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1872"/>
         <source>Edit the selected item</source>
         <translation>Éditer l&apos;item sélectionné</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1842"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2501"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1874"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2576"/>
         <source>Group</source>
         <comment>fr: Grouper</comment>
         <translation>Grouper</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1843"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1875"/>
         <source>Ungroup</source>
         <translation>Dégrouper</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1865"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1897"/>
         <source>Insert the last element</source>
         <translation>Insérer le dernier élément</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1867"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1899"/>
         <source>Places the last inserted element again</source>
         <comment>status bar tip</comment>
         <translation>Place à nouveau le dernier élément inséré</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1888"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1920"/>
         <source>Use the symbol highlighted in the collection</source>
         <translation>Utiliser le symbole mis en surbrillance dans la collection</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1893"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1925"/>
         <source>Highlight a symbol in the collection first.</source>
         <translation>Mettez d&apos;abord un symbole en surbrillance dans la collection.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1900"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1932"/>
         <source>Default symbol</source>
         <translation>Symbole par défaut</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1913"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1945"/>
         <source>Search for a command…</source>
         <translation>Rechercher une commande…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1915"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1947"/>
         <source>Type part of a command name and press Enter to launch it</source>
         <comment>status bar tip</comment>
         <translation>Tapez une partie du nom d&apos;une commande et appuyez sur Entrée pour la lancer</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1935"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1967"/>
         <source>Insert an element…</source>
         <translation>Insérer un élément…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1937"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1969"/>
         <source>Opens the element picker at the cursor position</source>
         <comment>status bar tip</comment>
         <translation>Ouvre le sélecteur d&apos;éléments à la position du curseur</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1950"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1982"/>
         <source>Shortcut bar</source>
         <translation>Barre de raccourcis</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1952"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1984"/>
         <source>Opens, at the cursor position, the commands useful for the selection, and the element picker</source>
         <comment>status bar tip</comment>
         <translation>Ouvre à la position du curseur les commandes utiles pour la sélection, et le sélecteur d&apos;éléments</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1964"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1996"/>
         <source>Repeat the last command</source>
         <translation>Répéter la dernière commande</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1966"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1998"/>
         <source>Relaunches the last drawing tool or element insertion (Enter on the sheet)</source>
         <comment>status bar tip</comment>
         <translation>Relance le dernier outil de dessin ou la dernière insertion d&apos;élément (Entrée sur le folio)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1976"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2008"/>
         <source>Removes selected elements from the sheet</source>
         <comment>status bar tip</comment>
         <translation>Enlève les éléments sélectionnés du folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1977"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2009"/>
         <source>Rotate selected elements and texts</source>
         <comment>status bar tip</comment>
         <translation>Pivote les éléments et textes sélectionnés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1978"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2010"/>
         <source>Rotates the selection as a group around its centre, rather than each element in place</source>
         <comment>status bar tip</comment>
         <translation>Pivote la sélection comme un groupe autour de son centre, au lieu de chaque élément sur place</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1979"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2011"/>
         <source>Rotate selected texts to a specific angle</source>
         <comment>status bar tip</comment>
         <translation>Pivote les textes sélectionnés à un angle précis</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1980"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2012"/>
         <source>Flips the selected elements from left to right</source>
         <comment>status bar tip</comment>
         <translation>Retourne les éléments sélectionnés de gauche à droite</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1981"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2013"/>
         <source>Flips the selected elements from top to bottom</source>
         <comment>status bar tip</comment>
         <translation>Retourne les éléments sélectionnés de haut en bas</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1982"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2014"/>
         <source>Find the selected item in the panel</source>
         <comment>status bar tip</comment>
         <translation>Retrouve l&apos;élément sélectionné dans le panel</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1983"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2015"/>
         <source>Choose how the contacts of the selected relay are shown</source>
         <comment>status bar tip</comment>
         <translation>Choisir comment les contacts du relais sélectionné sont affichés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2001"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2033"/>
         <source>Groups the selected elements, texts, shapes and images: they are selected, moved and copied together</source>
         <comment>status bar tip</comment>
         <translation>Groupe les éléments, textes, formes et images sélectionnés : ils se sélectionnent, se déplacent et se copient ensemble</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2002"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2034"/>
         <source>Breaks up the selected groups</source>
         <comment>status bar tip</comment>
         <translation>Défait les groupes sélectionnés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2009"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2041"/>
         <source>Align to grid</source>
         <translation>Aligner sur la grille</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2011"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2043"/>
         <source>Puts the selected elements, images and texts back on the grid</source>
         <comment>status bar tip</comment>
         <translation>Remet les éléments, images et textes sélectionnés sur la grille</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2020"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2052"/>
         <source>Align left</source>
         <translation>Aligner à gauche</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2020"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2052"/>
         <source>Aligns the left edges of the selected items</source>
         <comment>status bar tip</comment>
         <translation>Aligne les bords gauches des objets sélectionnés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2021"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2053"/>
         <source>Centre horizontally</source>
         <translation>Centrer horizontalement</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2021"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2053"/>
         <source>Aligns the selected items on one vertical line, by their origin point for elements</source>
         <comment>status bar tip</comment>
         <translation>Aligne les objets sélectionnés sur une même verticale, par leur point d&apos;origine pour les éléments</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2022"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2054"/>
         <source>Align right</source>
         <translation>Aligner à droite</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2022"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2054"/>
         <source>Aligns the right edges of the selected items</source>
         <comment>status bar tip</comment>
         <translation>Aligne les bords droits des objets sélectionnés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2023"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2055"/>
         <source>Align top</source>
         <translation>Aligner en haut</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2023"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2055"/>
         <source>Aligns the top edges of the selected items</source>
         <comment>status bar tip</comment>
         <translation>Aligne les bords supérieurs des objets sélectionnés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2024"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2056"/>
         <source>Centre vertically</source>
         <translation>Centrer verticalement</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2024"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2056"/>
         <source>Aligns the selected items on one horizontal line, by their origin point for elements</source>
         <comment>status bar tip</comment>
         <translation>Aligne les objets sélectionnés sur une même horizontale, par leur point d&apos;origine pour les éléments</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2025"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2057"/>
         <source>Align bottom</source>
         <translation>Aligner en bas</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2025"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2057"/>
         <source>Aligns the bottom edges of the selected items</source>
         <comment>status bar tip</comment>
         <translation>Aligne les bords inférieurs des objets sélectionnés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2037"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2069"/>
         <source>Select All</source>
         <translation>Tout sélectionner</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2038"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2070"/>
         <source>Select none</source>
         <translation>Désélectionner tout</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2039"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2071"/>
         <source>Invert selection</source>
         <translation>Inverser la sélection</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2040"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2072"/>
         <source>Select all conductors</source>
         <translation>Sélectionner tous les conducteurs</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2041"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2073"/>
         <source>Select all text fields</source>
         <translation>Sélectionner tous les champs de texte</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2042"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2074"/>
         <source>Select the same symbols</source>
         <translation>Sélectionner les mêmes symboles</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2053"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2085"/>
         <source>Selects all elements on the sheet</source>
         <comment>status bar tip</comment>
         <translation>Sélectionne tous les éléments du folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2054"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2086"/>
         <source>Deselect all elements on the sheet</source>
         <comment>status bar tip</comment>
         <translation>Désélectionne tous les éléments du folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2055"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2087"/>
         <source>Inverts selection of elements</source>
         <comment>status bar tip</comment>
         <translation>Désélectionne les éléments sélectionnés et sélectionne les éléments non sélectionnés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2056"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2088"/>
         <source>Selects all conductors on the sheet, deselects the rest</source>
         <comment>status bar tip</comment>
         <translation>Sélectionne tous les conducteurs du folio, désélectionne le reste</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2057"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2089"/>
         <source>Selects all text fields on the sheet, deselects the rest</source>
         <comment>status bar tip</comment>
         <translation>Sélectionne tous les champs de texte du folio, désélectionne le reste</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2058"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2090"/>
         <source>Selects every symbol on the sheet of the same kind as a selected one, deselects the rest</source>
         <comment>status bar tip</comment>
         <translation>Sélectionne chaque symbole du folio du même type qu&apos;un symbole sélectionné, désélectionne le reste</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2070"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2102"/>
         <source>Zoom In</source>
         <translation>Zoom avant</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2071"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2103"/>
         <source>Zoom Out</source>
         <translation>Zoom arrière</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2072"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2104"/>
         <source>Zoom content</source>
         <translation>Zoom sur le contenu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2073"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2105"/>
         <source>Fit in view</source>
         <translation>Zoom adapté</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2074"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2106"/>
         <source>Reset zoom</source>
         <translation>Pas de zoom</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2075"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2107"/>
         <source>Centre on the cursor</source>
         <translation>Centrer sur le curseur</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2085"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2117"/>
         <source>Expand the sheet</source>
         <comment>status bar tip</comment>
         <translation>Agrandit le folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2086"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2118"/>
         <source>Shrinks the sheet</source>
         <comment>status bar tip</comment>
         <translation>Rétrécit le folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2087"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2119"/>
         <source>Adjusts the zoom to display all the contents of sheet regardless of context</source>
         <translation>Adapte le zoom de façon à afficher tout le contenu du folio indépendamment du cadre</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2088"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2120"/>
         <source>Adjusts the zoom on exactly the part of the sheet</source>
         <comment>status bar tip</comment>
         <translation>Adapte le zoom exactement sur le cadre du folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2089"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2121"/>
         <source>Restores default zoom level</source>
         <comment>status bar tip</comment>
         <translation>Restaure le zoom par défaut</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2090"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2122"/>
         <source>Centres the sheet on the point under the mouse cursor, without changing the zoom</source>
         <comment>status bar tip</comment>
         <translation>Centre le folio sur le point sous le curseur de la souris, sans changer le zoom</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2115"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2147"/>
         <source>Add a textfield</source>
         <translation>Ajouter un champ de texte</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2116"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2148"/>
         <source>Add a picture</source>
         <translation>Ajouter une image</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2118"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2150"/>
         <source>Add a PDF</source>
         <translation>Ajouter un PDF</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2120"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2152"/>
         <source>Add line</source>
         <comment>Draw line</comment>
         <translation>Ajouter une ligne</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2121"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2153"/>
         <source>Add a rectangle</source>
         <translation>Ajouter un rectangle</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2122"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2154"/>
         <source>Add an ellipse</source>
         <translation>Ajouter une ellipse</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2123"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2155"/>
         <source>Add an arc</source>
         <translation>Ajouter un arc</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2124"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2156"/>
         <source>Add a polygon</source>
         <translation>Ajouter une polyligne</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2126"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2158"/>
         <source>Add a fillet</source>
         <translation>Ajouter un arrondi</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2128"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2160"/>
         <source>Add a generic device…</source>
         <translation>Ajouter un appareil générique…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2131"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2163"/>
         <source>Draw a cable</source>
         <translation>Dessiner un câble</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2136"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2168"/>
         <source>Draw a bridge</source>
         <translation>Dessiner un pont</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2146"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2178"/>
         <source>Adds an arc on the current sheet</source>
         <translation>Ajoute un arc sur le folio actuel</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2149"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2181"/>
         <source>Rounds the corner between two lines of the current sheet</source>
         <translation>Arrondit le coin entre deux lignes du folio actuel</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2151"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2183"/>
         <source>Makes a box symbol with terminals on any side and places it on the current sheet</source>
         <translation>Crée un symbole en forme de boîte avec des bornes sur n&apos;importe quel côté et le place sur le folio courant</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2152"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2184"/>
         <source>Draws the main line of a cable: every conductor crossed becomes one of its cores</source>
         <translation>Dessine la ligne principale d&apos;un câble : chaque conducteur traversé devient l&apos;une de ses âmes</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2155"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2187"/>
         <source>Draws a bridge over terminals: every terminal crossed becomes one of its connections</source>
         <translation>Dessine un pont sur des bornes : chaque borne traversée devient l&apos;une de ses connexions</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2158"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2190"/>
         <source>Add a structure box</source>
         <translation>Ajouter une boîte de structure</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2159"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2191"/>
         <source>Adds a structure box (plant, location, prefix) to the current sheet: the symbols inside it take its plant and location</source>
         <translation>Ajoute une boîte de structure (installation, emplacement, préfixe) au folio courant : les symboles qu&apos;elle contient prennent son installation et son emplacement</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2258"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2290"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="76"/>
         <source>Connections</source>
         <comment>toolbar title</comment>
         <translation>Connexions</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2291"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2323"/>
         <source>Scripts</source>
         <comment>toolbar title</comment>
         <translation>Scripts</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2368"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2400"/>
         <source>Numbering</source>
         <translation>Numérotation</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2369"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2401"/>
         <source>Lists</source>
         <translation>Listes</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2404"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2435"/>
+        <source>Import sPlan schematic (.spl8)…</source>
+        <translation>Importer un schéma sPlan (.spl8)…</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2437"/>
+        <source>Reads an sPlan 8 schematic and draws it anew as a QElectroTech project</source>
+        <translation>Lit un schéma sPlan 8 et le redessine sous forme de projet QElectroTech</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2456"/>
+        <source>Import WSCAD project…</source>
+        <translation>Importer un projet WSCAD…</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2458"/>
+        <source>Reads a WSCAD project (schematic pages, symbols, wires, cross references) as an editable QElectroTech project</source>
+        <translation>Lit un projet WSCAD (pages de schéma, symboles, fils, références croisées) comme un projet QElectroTech modifiable</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2479"/>
         <source>Import EPLAN project (.epdz)…</source>
         <translation>Importer un projet EPLAN (.epdz)…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2406"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2481"/>
         <source>Reads an EPLAN export archive and opens it as a QElectroTech project</source>
         <translation>Lit une archive d&apos;export EPLAN et l&apos;ouvre comme projet QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2421"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2496"/>
         <source>Import FluidSIM circuit (.circ)…</source>
         <translation>Importer un circuit FluidSIM (.circ)…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2423"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2498"/>
         <source>Reads FluidSIM circuits with their parts, wires, links, values and GRAFCET and opens them as a QElectroTech project</source>
         <translation>Lit des circuits FluidSIM avec leurs pièces, fils, liens, valeurs et GRAFCET et les ouvre comme projet QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2447"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2522"/>
         <source>Paste special</source>
         <translation>Collage spécial</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2475"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2550"/>
         <source>Selection</source>
         <translation>Sélection</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2482"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2557"/>
         <source>Rotate and mirror</source>
         <translation>Rotation et symétrie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2488"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2563"/>
         <source>Texts</source>
         <translation>Textes</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2523"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2598"/>
         <source>Depth</source>
         <translation>Profondeur</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2570"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6254"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2646"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6355"/>
         <source>Scripts</source>
         <translation>Scripts</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2613"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2689"/>
         <source>Show or hide the device navigator</source>
         <translation>Afficher ou masquer le navigateur d&apos;appareils</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2616"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2692"/>
         <source>Show or hide the Check panel</source>
         <translation>Afficher ou masquer le panneau de vérification</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2797"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2807"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2828"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2836"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2882"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2892"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2913"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2921"/>
         <source>New from template</source>
         <translation>Nouveau à partir d&apos;un modèle</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2798"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2883"/>
         <source>There is no project template yet. A template is a project saved as a .qet file in the folder %1</source>
         <translation>Il n&apos;y a pas encore de modèle de projet. Un modèle est un projet enregistré en fichier .qet dans le dossier %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2805"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2890"/>
         <source>%1 (%2)</source>
         <translation>%1 (%2)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2808"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2893"/>
         <source>Start the new project from:</source>
         <translation>Démarrer le nouveau projet à partir de :</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2829"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2914"/>
         <source>Cannot make a copy of the template.</source>
         <translation>Impossible de faire une copie du modèle.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2837"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2922"/>
         <source>Cannot open the template %1.</source>
         <translation>Impossible d&apos;ouvrir le modèle %1.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2886"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2971"/>
         <source>XML Files (*.xml);;All files (*)</source>
         <translation>Fichiers XML (*.xml) ;; Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2942"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3027"/>
         <source>%1 is being opened by another session of QElectroTech.</source>
         <translation>%1 est en cours d&apos;ouverture par une autre session de QElectroTech.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2945"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3030"/>
         <source>%1 is open by %2 on %3 since %4</source>
         <translation>%1 est ouvert par %2 sur %3 depuis %4</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2951"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3036"/>
         <source> (active just now).</source>
         <translation> (actif à l&apos;instant).</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="2952"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3037"/>
         <source> (active %n minute(s) ago).</source>
         <translation>
             <numerusform> (actif il y a %n minute).</numerusform>
@@ -21943,125 +22714,125 @@ Maintenir Ctrl pendant le déplacement pour placer librement.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2958"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3043"/>
         <source>Project in use</source>
         <comment>message box title</comment>
         <translation>Projet en cours d&apos;utilisation</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2959"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3044"/>
         <source>Open it read-only to look at it without changing it. Open it anyway only if you know that session is not using it any more: both of you could then save over each other.</source>
         <translation>Ouvrez-le en lecture seule pour le consulter sans le modifier. Ne l&apos;ouvrez quand même que si vous savez que cette session ne l&apos;utilise plus : sinon, chacun pourrait écraser les enregistrements de l&apos;autre.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2962"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3047"/>
         <source>Open read-only</source>
         <translation>Ouvrir en lecture seule</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2963"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3048"/>
         <source>Open anyway</source>
         <translation>Ouvrir quand même</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2989"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3017"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3028"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3137"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3074"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3102"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3113"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3222"/>
         <source>Cannot open %1</source>
         <translation>Impossible d&apos;ouvrir %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2991"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3076"/>
         <source>The file %1 cannot be read as a QElectroTech project.</source>
         <translation>Le fichier %1 ne peut pas être lu comme un projet QElectroTech.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2992"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3077"/>
         <source>The project file is damaged:
 %1</source>
         <translation>Le fichier du projet est endommagé :
 %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2997"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3082"/>
         <source>Open the version saved %1</source>
         <translation>Ouvrir la version enregistrée %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3002"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3087"/>
         <source>Recover what can be read</source>
         <translation>Récupérer ce qui peut être lu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3004"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3089"/>
         <source>Either opens as a new project, &quot;%1&quot;; %2 is left as it is.</source>
         <translation>L&apos;un ou l&apos;autre s&apos;ouvre comme un nouveau projet, « %1 » ; %2 reste tel quel.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3018"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3103"/>
         <source>Nothing can be recovered from it:
 %1</source>
         <translation>Rien ne peut en être récupéré :
 %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3032"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3117"/>
         <source>Project recovered</source>
         <translation>Projet récupéré</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3033"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3118"/>
         <source>What could be read of %1 is open as a new project. Some parts could not be read and were left out: see the details.</source>
         <translation>Ce qui a pu être lu de %1 est ouvert comme un nouveau projet. Certaines parties n&apos;ont pas pu être lues et ont été omises : voir les détails.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3058"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3143"/>
         <source>%1 was changed</source>
         <translation>%1 a été modifié</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3060"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3145"/>
         <source>Another program changed %1 since QElectroTech saved it.</source>
         <translation>Un autre programme a modifié %1 depuis que QElectroTech l&apos;a enregistré.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3061"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3146"/>
         <source>The content of %1 is not what QElectroTech saved: another program changed it, or it is damaged.</source>
         <translation>Le contenu de %1 n&apos;est pas celui que QElectroTech a enregistré : un autre programme l&apos;a modifié, ou il est endommagé.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3066"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3151"/>
         <source>Go back to the saved state</source>
         <translation>Revenir à l&apos;état enregistré</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3067"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3152"/>
         <source>Open it with its changes</source>
         <translation>L&apos;ouvrir avec ses modifications</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3069"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3154"/>
         <source>Going back rebuilds the project as QElectroTech saved it, from the repair data the file keeps. The file is written only when you save.</source>
         <translation>Revenir en arrière reconstruit le projet tel que QElectroTech l&apos;a enregistré, à partir des données de réparation que garde le fichier. Le fichier n&apos;est écrit que lorsque vous enregistrez.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3071"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3156"/>
         <source>The file is written only when you save.</source>
         <translation>Le fichier n&apos;est écrit que lorsque vous enregistrez.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3094"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3179"/>
         <source>%1 is open with the changes another program made to it.</source>
         <translation>%1 est ouvert avec les modifications qu&apos;un autre programme y a apportées.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3099"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3184"/>
         <source>The changes another program made to %1 were undone: it is open as QElectroTech saved it.</source>
         <translation>Les modifications apportées à %1 par un autre programme ont été annulées : il est ouvert tel que QElectroTech l&apos;a enregistré.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3101"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3186"/>
         <source>%1 was damaged: QElectroTech repaired %n page(s) of it from the repair data the file keeps.</source>
         <translation>
             <numerusform>%1 était endommagé : QElectroTech en a réparé %n page à partir des données de réparation que garde le fichier.</numerusform>
@@ -22069,69 +22840,69 @@ Maintenir Ctrl pendant le déplacement pour placer librement.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3104"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3189"/>
         <source>%1 was damaged: QElectroTech repaired its header.</source>
         <translation>%1 était endommagé : QElectroTech a réparé son en-tête.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3106"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3191"/>
         <source>The repair data %1 keeps was damaged; the project itself was not.</source>
         <translation>Les données de réparation que garde %1 étaient endommagées ; le projet lui-même ne l&apos;était pas.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3107"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3192"/>
         <source>Project repaired</source>
         <translation>Projet réparé</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3108"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3193"/>
         <source>Save the project to keep it so.</source>
         <translation>Enregistrez le projet pour le garder ainsi.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3119"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3204"/>
         <source>%1 (recovered)</source>
         <translation>%1 (récupéré)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3122"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3207"/>
         <source>%1 (recovered %2)</source>
         <translation>%1 (récupéré %2)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3287"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3372"/>
         <source>Cannot go back to the saved state</source>
         <translation>Impossible de revenir à l&apos;état enregistré</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3288"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3373"/>
         <source>The other program rewrote too much of %1 for its repair data to rebuild the state QElectroTech saved.</source>
         <translation>L&apos;autre programme a trop réécrit %1 pour que ses données de réparation puissent reconstruire l&apos;état enregistré par QElectroTech.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3329"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3414"/>
         <source>%1 on %2 has taken over %3. Save your changes with Save As to keep them.</source>
         <translation>%1 sur %2 a pris la main sur %3. Enregistrez vos modifications avec Enregistrer sous pour les conserver.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3349"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3434"/>
         <source>This project was saved by a later version of QElectroTech. It is opened read-only, so that saving it cannot lose what this version does not know. Use Save As to keep a copy in this version&apos;s format.</source>
         <translation>Ce projet a été enregistré par une version plus récente de QElectroTech. Il s&apos;ouvre en lecture seule, afin que son enregistrement ne puisse pas entraîner la perte d&apos;informations que cette version ne contient pas. Utilisez la commande « Enregistrer sous » pour conserver une copie au format de cette version.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3398"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3402"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3483"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3487"/>
         <source>Sheet %1: %2</source>
         <translation>Folio %1 : %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3408"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3493"/>
         <source>Elements not loaded</source>
         <comment>message box title</comment>
         <translation>Éléments non chargés</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3409"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3494"/>
         <source>%n elements could not be loaded: their definition is missing from the project and from the collections.
 
 They are not shown, but they are kept in the file as they are, with their conductors, and come back once their definition is available again.</source>
@@ -22146,18 +22917,18 @@ Ils ne sont pas affichés, mais ils sont conservés tels quels dans le fichier, 
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3425"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3510"/>
         <source>Conductors not loaded</source>
         <comment>message box title</comment>
         <translation>Conducteurs non chargés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5965"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6066"/>
         <source>Every symbol text already lies where its symbol places it.</source>
         <translation>Chaque texte de symbole est déjà là où son symbole le place.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="5969"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6070"/>
         <source>%n texts of the project&apos;s symbols lie elsewhere than their symbol places them. Lay them out as in the symbol?</source>
         <translation>
             <numerusform>%n texte des symboles du projet se trouve ailleurs que là où son symbole le place. Le disposer comme dans le symbole ?</numerusform>
@@ -22165,12 +22936,12 @@ Ils ne sont pas affichés, mais ils sont conservés tels quels dans le fichier, 
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5999"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6100"/>
         <source>Every element of the project matches the collection it was taken from.</source>
         <translation>Tous les éléments du projet correspondent à la collection dont ils sont issus.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6008"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6109"/>
         <source>%n elements of the project differ from the collection they were taken from. Replace them with the version of the collection?</source>
         <translation>
             <numerusform>%n élément du projet diffère de la collection dont il est issu. Le remplacer par la version de la collection ?</numerusform>
@@ -22178,17 +22949,17 @@ Ils ne sont pas affichés, mais ils sont conservés tels quels dans le fichier, 
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6013"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6114"/>
         <source>Placed elements are redrawn and keep their conductors, as long as their terminals have not moved or moved all together with the insertion point: such an element is moved back so its terminals stay where they are. This action cannot be undone.</source>
         <translation>Les éléments placés sont redessinés et gardent leurs conducteurs, tant que leurs bornes n&apos;ont pas bougé ou ont bougé toutes ensemble avec le point d&apos;insertion : un tel élément est replacé pour que ses bornes restent où elles sont. Cette action est irréversible.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6018"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6119"/>
         <source>Placed elements are redrawn and keep their conductors, as long as their terminals have not moved. This action cannot be undone.</source>
         <translation>Les éléments posés sont redessinés et gardent leurs conducteurs, tant que leurs bornes n&apos;ont pas bougé. Cette action est irréversible.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6031"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6132"/>
         <source>%n elements updated.</source>
         <translation>
             <numerusform>%n élément mis à jour.</numerusform>
@@ -22196,7 +22967,7 @@ Ils ne sont pas affichés, mais ils sont conservés tels quels dans le fichier, 
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6106"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6207"/>
         <source>%n of them moved with their insertion point: their terminals and conductors stayed where they were.</source>
         <translation>
             <numerusform>%n d&apos;entre eux a bougé avec son point d&apos;insertion : ses bornes et conducteurs sont restés où ils étaient.</numerusform>
@@ -22204,7 +22975,7 @@ Ils ne sont pas affichés, mais ils sont conservés tels quels dans le fichier, 
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6125"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6226"/>
         <source>%n elements not redrawn: their terminals have changed (a terminal was added, removed or moved).</source>
         <translation>
             <numerusform>%n élément non redessiné : ses bornes ont changé (une borne a été ajoutée, supprimée ou déplacée).</numerusform>
@@ -22212,23 +22983,28 @@ Ils ne sont pas affichés, mais ils sont conservés tels quels dans le fichier, 
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6525"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6626"/>
         <source>Select: %1</source>
         <translation>Sélectionner : %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6595"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6704"/>
+        <source>Layer settings...</source>
+        <translation>Réglages des calques...</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6777"/>
         <source>Show the T-junction symbol</source>
         <translation>Afficher le symbole de dérivation en T</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6631"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6637"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6813"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6819"/>
         <source>Replace the symbols</source>
         <translation>Remplacer les symboles</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6638"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6820"/>
         <source>%n wire(s) found no terminal on the new symbol and were removed. Undo brings them back.</source>
         <translation>
             <numerusform>%n fil n&apos;a trouvé aucune borne sur le nouveau symbole et a été supprimé. Annuler le rétablit.</numerusform>
@@ -22236,228 +23012,228 @@ Ils ne sont pas affichés, mais ils sont conservés tels quels dans le fichier, 
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6715"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6801"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6809"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6821"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6898"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6920"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6897"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6983"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6991"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7003"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7080"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7102"/>
         <source>History of saves</source>
         <translation>Historique des enregistrements</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6717"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6899"/>
         <source>Keep a history of saves in this file</source>
         <translation>Garder un historique des enregistrements dans ce fichier</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6721"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6903"/>
         <source>all</source>
         <translation>tous</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6722"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6904"/>
         <source>The oldest saves are dropped from the history at each save beyond this number</source>
         <translation>Les enregistrements les plus anciens sont retirés de l&apos;historique à chaque enregistrement au-delà de ce nombre</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6723"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6905"/>
         <source>Saves to keep:</source>
         <translation>Enregistrements à garder :</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6729"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6911"/>
         <source>No.</source>
         <translation>N°</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6729"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6911"/>
         <source>Saved</source>
         <translation>Enregistré</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6729"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6911"/>
         <source>By</source>
         <translation>Par</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6729"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6911"/>
         <source>Changes</source>
         <translation>Modifications</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6738"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6920"/>
         <source>Open as it was</source>
         <translation>Ouvrir tel qu&apos;il était</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6739"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6921"/>
         <source>Open the project as it was after the selected save, read-only</source>
         <translation>Ouvrir le projet tel qu&apos;il était après l&apos;enregistrement sélectionné, en lecture seule</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6740"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6922"/>
         <source>Compare</source>
         <translation>Comparer</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6741"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6923"/>
         <source>What the selected save changed, or what changed between two selected saves</source>
         <translation>Ce que l&apos;enregistrement sélectionné a modifié, ou ce qui a changé entre deux enregistrements sélectionnés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6780"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6962"/>
         <source>A history is kept only in a project saved as .qetdb (File &gt; Save as).</source>
         <translation>Un historique n&apos;est gardé que dans un projet enregistré en .qetdb (Fichier &gt; Enregistrer sous).</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6781"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6963"/>
         <source>This file keeps no history. Switched on, each save records who saved, when and what changed.</source>
         <translation>Ce fichier ne garde pas d&apos;historique. Une fois activé, chaque enregistrement note qui a enregistré, quand et ce qui a changé.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6783"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6965"/>
         <source>Each save records who saved, when and what changed. Copies of the file carry this history: use File &gt; Export for delivery to send a project without it.</source>
         <translation>Chaque enregistrement note qui a enregistré, quand et ce qui a changé. Les copies du fichier emportent cet historique : utilisez Fichier &gt; Exporter pour livraison pour envoyer un projet sans lui.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6793"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6975"/>
         <source>History started</source>
         <translation>Historique commencé</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6802"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6984"/>
         <source>Delete the history this file keeps? It cannot be undone.</source>
         <translation>Supprimer l&apos;historique que garde ce fichier ? Cette action est irréversible.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6810"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6822"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6992"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7004"/>
         <source>The history could not be changed: %1</source>
         <translation>L&apos;historique n&apos;a pas pu être modifié : %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6843"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6849"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6857"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6863"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6869"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7025"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7031"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7039"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7045"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7051"/>
         <source>Export for delivery</source>
         <translation>Exporter pour livraison</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6844"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7026"/>
         <source>Only a project saved as .qetdb keeps a history to leave out (File &gt; Save as).</source>
         <translation>Seul un projet enregistré en .qetdb garde un historique à exclure (Fichier &gt; Enregistrer sous).</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6850"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7032"/>
         <source>The copy is made from the saved file. Save the project first?</source>
         <translation>La copie est faite à partir du fichier enregistré. Enregistrer d&apos;abord le projet ?</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6858"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7040"/>
         <source>%1 - delivery.qetdb</source>
         <translation>%1 - livraison.qetdb</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6859"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7041"/>
         <source>QElectroTech project (*.qetdb)</source>
         <translation>Projet QElectroTech (*.qetdb)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6864"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7046"/>
         <source>Choose another file than the project&apos;s own.</source>
         <translation>Choisissez un autre fichier que celui du projet.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6870"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7052"/>
         <source>The copy could not be written: %1</source>
         <translation>La copie n&apos;a pas pu être écrite : %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6873"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7055"/>
         <source>Copy without history written to %1</source>
         <translation>Copie sans historique écrite dans %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6887"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7069"/>
         <source>%1 - save %2.qetdb</source>
         <translation>%1 - enregistrement %2.qetdb</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6899"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7081"/>
         <source>Save %1 could not be written again: %2</source>
         <translation>L&apos;enregistrement %1 n&apos;a pas pu être réécrit : %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6921"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7103"/>
         <source>The saves could not be compared: %1</source>
         <translation>Les enregistrements n&apos;ont pas pu être comparés : %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6944"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7126"/>
         <source>Changes from save %1 to save %2</source>
         <translation>Modifications de l&apos;enregistrement %1 à l&apos;enregistrement %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6949"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7131"/>
         <source>Kind</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6949"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6960"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7131"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7142"/>
         <source>Folio</source>
         <translation>Folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6949"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7131"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6949"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7131"/>
         <source>Change</source>
         <translation>Modification</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6958"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7140"/>
         <source>Symbol</source>
         <translation>Symbole</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6959"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7141"/>
         <source>Wire</source>
         <translation>Fil</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6961"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7143"/>
         <source>Drawn item</source>
         <translation>Élément dessiné</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6962"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7144"/>
         <source>added</source>
         <translation>ajouté</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6963"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7145"/>
         <source>removed</source>
         <translation>supprimé</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6964"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7146"/>
         <source>changed</source>
         <translation>modifié</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6977"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7159"/>
         <source>Not in the project now</source>
         <translation>N&apos;est plus dans le projet</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7040"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7222"/>
         <source>%n more</source>
         <translation>
             <numerusform>%n de plus</numerusform>
@@ -22465,18 +23241,18 @@ Ils ne sont pas affichés, mais ils sont conservés tels quels dans le fichier, 
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7043"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7225"/>
         <source>Untitled sheet</source>
         <comment>Fallback label when a diagram has no title</comment>
         <translation>Folio sans titre</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7047"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7229"/>
         <source>%1 - %2: %3</source>
         <translation>%1 - %2 : %3</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7070"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7252"/>
         <source>... and %n more folio(s)</source>
         <translation>
             <numerusform>... et %n autre folio</numerusform>
@@ -22484,12 +23260,12 @@ Ils ne sont pas affichés, mais ils sont conservés tels quels dans le fichier, 
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7073"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7255"/>
         <source>Outside the sheet</source>
         <translation>Hors du folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7074"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7256"/>
         <source>These items lie outside the sheet and are cut off or left out:
 
 %1
@@ -22502,7 +23278,7 @@ Go on anyway?</source>
 Continuer quand même ?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7095"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7277"/>
         <source>Project saved; %n folio(s) with items outside the sheet, named when printing or exporting</source>
         <translation>
             <numerusform>Projet enregistré ; %n folio a des objets hors du folio, nommés à l&apos;impression ou à l&apos;export</numerusform>
@@ -22524,19 +23300,19 @@ Si vous enregistrez le projet, ces conducteurs disparaîtront du fichier. Fermez
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3770"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3855"/>
         <source>Automatic numbering</source>
         <comment>window title</comment>
         <translation>Numérotation automatique</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3771"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3856"/>
         <source>No automatic cable numbering is defined.</source>
         <comment>shown when a project has no cable numbering rule</comment>
         <translation>Aucune numérotation automatique des câbles n&apos;est définie.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3775"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3860"/>
         <source>Do you want to define one now?
 
 You can also number the cables automatically later: the rule is set at any time in the project properties, on the &quot;Auto Numbering&quot; page.</source>
@@ -22546,25 +23322,25 @@ You can also number the cables automatically later: the rule is set at any time 
 Vous pourrez aussi numéroter les câbles automatiquement plus tard : la règle se définit à tout moment dans les propriétés du projet, sur la page « Numérotation auto ».</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3781"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3866"/>
         <source>Yes</source>
         <comment>yes</comment>
         <translation>Oui</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3782"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3867"/>
         <source>No</source>
         <comment>no</comment>
         <translation>Non</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3783"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3868"/>
         <source>Cancel</source>
         <comment>cancel</comment>
         <translation>Annuler</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4171"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4256"/>
         <source>%n items aligned</source>
         <translation>
             <numerusform>%n objet aligné</numerusform>
@@ -22572,59 +23348,59 @@ Vous pourrez aussi numéroter les câbles automatiquement plus tard : la règle 
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4179"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4264"/>
         <source>Select at least two unlocked elements, images, texts, shapes or groups</source>
         <translation>Sélectionnez au moins deux éléments, images, textes, formes ou groupes non verrouillés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4181"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4266"/>
         <source>The selection is already aligned, to the nearest grid step</source>
         <translation>La sélection est déjà alignée, à la grille près</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4513"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4600"/>
         <source>Edit the information of the elements</source>
         <comment>edit several elements</comment>
         <translation>Modifier les informations des éléments</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4544"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4631"/>
         <source>Edit the cable</source>
         <comment>edit cable</comment>
         <translation>Modifier le câble</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5616"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5703"/>
         <source>No symbol is chosen for this button. Highlight one in the collection, then choose &quot;Use the symbol highlighted in the collection&quot; from the arrow beside the button.</source>
         <translation>Aucun symbole n&apos;est choisi pour ce bouton. Mettez-en un en surbrillance dans la collection, puis choisissez « Utiliser le symbole mis en surbrillance dans la collection » dans la flèche à côté du bouton.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5640"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5741"/>
         <source>%1: place &quot;%2&quot;. The arrow beside it chooses the symbol.</source>
         <translation>%1 : placer « %2 ». La flèche à côté permet de choisir le symbole.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5641"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5742"/>
         <source>%1: no symbol chosen yet. The arrow beside it chooses one.</source>
         <translation>%1 : aucun symbole choisi pour l&apos;instant. La flèche à côté permet d&apos;en choisir un.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5672"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5773"/>
         <source>Repeat: insert &quot;%1&quot;</source>
         <translation>Répéter : insérer « %1 »</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5673"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5774"/>
         <source>Repeat: %1</source>
         <translation>Répéter : %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6095"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6196"/>
         <source>sheet %1</source>
         <translation>folio %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6103"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6204"/>
         <source>%n elements redrawn.</source>
         <translation>
             <numerusform>%n élément redessiné.</numerusform>
@@ -22632,7 +23408,7 @@ Vous pourrez aussi numéroter les câbles automatiquement plus tard : la règle 
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6113"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6214"/>
         <source>%n elements for which no definition could be found or which were illegible: their current design has been retained.</source>
         <translation>
             <numerusform>%n élément dont la définition est introuvable ou illisible : son dessin actuel a été conservé.</numerusform>
@@ -22640,7 +23416,7 @@ Vous pourrez aussi numéroter les câbles automatiquement plus tard : la règle 
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6128"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6229"/>
         <source>%n elements not redrawn: their size, grip point or terminals have changed (a terminal was added, removed or moved).</source>
         <translation>
             <numerusform>%n élément non redessiné : sa taille, son point de saisie ou ses bornes ont changé (borne ajoutée, supprimée ou déplacée).</numerusform>
@@ -22648,18 +23424,18 @@ Vous pourrez aussi numéroter les câbles automatiquement plus tard : la règle 
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6132"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6233"/>
         <source>To update them, they must be deleted then reinserted. Warning: this operation removes the conductors already connected to these elements, which will need to be redrawn.</source>
         <translation>Pour les mettre à jour, il faut les supprimer puis les réinsérer. Attention : cette opération supprime les conducteurs déjà reliés à ces éléments, qu&apos;il faudra retracer.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6161"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6165"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6262"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6266"/>
         <source>Run a script</source>
         <translation>Exécuter un script</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6191"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6292"/>
         <source>Scripts are disabled.
 
 A script runs with your permissions: it can read and modify the open project and write files. Only run scripts whose origin you know.
@@ -22672,33 +23448,33 @@ Un script s&apos;exécute avec vos droits : il peut lire et modifier le projet o
 Activer les scripts ? Ce réglage est modifiable dans Configurer QElectroTech &gt; Général &gt; Projets.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6389"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6490"/>
         <source>Remembered after a restart</source>
         <translation>Retenu après un redémarrage</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6167"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6268"/>
         <source>JavaScript scripts (*.js);;All files (*)</source>
         <translation>Scripts JavaScript (*.js);;Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6268"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6369"/>
         <source>Ignored: %1</source>
         <translation>Ignoré : %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6303"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6364"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6404"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6465"/>
         <source>Stop</source>
         <translation>Arrêter</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6304"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6405"/>
         <source>Stop recording the macro</source>
         <translation>Arrêter l&apos;enregistrement de la macro</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6314"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6415"/>
         <source>● Recording: %n steps</source>
         <translation>
             <numerusform>● Enregistrement : %n étape</numerusform>
@@ -22706,12 +23482,12 @@ Activer les scripts ? Ce réglage est modifiable dans Configurer QElectroTech &g
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6329"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6430"/>
         <source>Macro recorded</source>
         <translation>Macro enregistrée</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6330"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6431"/>
         <source>“%1”: %n steps.
 
 To make a script of it, ask your AI assistant: the button below copies the request, just paste it into its window.</source>
@@ -22725,53 +23501,53 @@ Pour en faire un script, demandez-le à votre assistant IA : le bouton ci-dessou
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6339"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6440"/>
         <source>&amp;Copy the request for the assistant</source>
         <translation>&amp;Copier la demande pour l&apos;assistant</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6340"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6441"/>
         <source>&amp;Open the folder</source>
         <translation>&amp;Ouvrir le dossier</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6346"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6447"/>
         <source>Request copied: paste it into the assistant&apos;s window</source>
         <translation>Demande copiée : collez-la dans la fenêtre de l&apos;assistant</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6365"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6466"/>
         <source>Close the assistant&apos;s connection for the rest of the session</source>
         <translation>Couper la connexion de l&apos;assistant pour le reste de la session</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6374"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6475"/>
         <source>Live mode: assistant connected</source>
         <translation>Mode direct : assistant connecté</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6375"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6476"/>
         <source>Live mode: waiting for an assistant</source>
         <translation>Mode direct : en attente d&apos;un assistant</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6383"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6427"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6484"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6528"/>
         <source>Assistant</source>
         <translation>Assistant</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6387"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6488"/>
         <source>Ask before running a script the assistant wrote</source>
         <translation>Demander avant d&apos;exécuter un script écrit par l&apos;assistant</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6444"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6545"/>
         <source>Live mode: %1 %2 at %3</source>
         <translation>Mode direct : %1 %2 à %3</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6486"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6587"/>
         <source>%n kinds of items hidden</source>
         <translation>
             <numerusform>%n type d&apos;objets masqué</numerusform>
@@ -22779,284 +23555,284 @@ Pour en faire un script, demandez-le à votre assistant IA : le bouton ci-dessou
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6541"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6546"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6723"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6728"/>
         <source>Texts %1</source>
         <translation>Textes %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="596"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="603"/>
         <source>Exports the current sheet to another format</source>
         <comment>status bar tip</comment>
         <translation>Exporte le folio courant dans un autre format</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="607"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="614"/>
         <source>Prints one or more sheet of the current project</source>
         <comment>status bar tip</comment>
         <translation>Imprime un ou plusieurs folios du projet courant</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="629"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="636"/>
         <source>Closes QElectroTech</source>
         <comment>status bar tip</comment>
         <translation>Ferme l&apos;application QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="903"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="910"/>
         <source>Reset the conductors path ignoring the user changes</source>
         <comment>status bar tip</comment>
         <translation>Recalcule les chemins des conducteurs sans tenir compte des modifications</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1248"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1268"/>
         <source>Edits the properties of the sheet (size, title block information, conductor properties...)</source>
         <comment>status bar tip</comment>
         <translation>Édite les propriétés du folio (dimensions, informations du cartouche, propriétés des conducteurs...)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1692"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1724"/>
         <source>Shows the various opened projects in windows</source>
         <comment>status bar tip</comment>
         <translation>Présente les différents projets ouverts dans des sous-fenêtres</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1686"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1718"/>
         <source>Shows the various opened projects in tabs</source>
         <comment>status bar tip</comment>
         <translation>Présente les différents projets ouverts des onglets</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1714"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1746"/>
         <source>Allows to select elements</source>
         <comment>status bar tip</comment>
         <translation>Permet de sélectionner les éléments</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1727"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1759"/>
         <source>Allows to view the sheet without modifying it</source>
         <comment>status bar tip</comment>
         <translation>Permet de visualiser le folio sans pouvoir le modifier</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1703"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1735"/>
         <source>Arranges windows in a tile pattern</source>
         <comment>status bar tip</comment>
         <translation>Dispose les fenêtres en mosaïque</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1439"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1471"/>
         <source>Add a nomenclature</source>
         <translation>Ajouter une nomenclature</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1708"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1740"/>
         <source>Arranges windows in a cascade pattern</source>
         <comment>status bar tip</comment>
         <translation>Dispose les fenêtres en cascade</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1745"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1777"/>
         <source>Activates the next project</source>
         <comment>status bar tip</comment>
         <translation>Active le projet suivant</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1750"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1782"/>
         <source>Activates the previous project</source>
         <comment>status bar tip</comment>
         <translation>Active le projet précédent</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1841"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1873"/>
         <source>Group selected texts</source>
         <translation>Grouper les textes sélectionnés</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2125"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2157"/>
         <source>Add a curve</source>
         <translation>Ajouter une courbe</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2127"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2159"/>
         <source>Add a terminal plan</source>
         <translation>Ajouter un plan de bornes</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2138"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2170"/>
         <source>Adds a text field to the current sheet</source>
         <translation>Ajoute un champ de texte sur le folio actuel</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2139"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2171"/>
         <source>Add an image to the current sheet</source>
         <translation>Ajoute une image sur le folio actuel</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2141"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2173"/>
         <source>Adds a PDF page to the current sheet</source>
         <translation>Ajoute une page PDF sur le folio actuel</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2143"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2175"/>
         <source>Add a line to the current sheet</source>
         <translation>Ajoute une ligne sur le folio actuel</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2144"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2176"/>
         <source>Adds a rectangle on the current sheet</source>
         <translation>Ajoute un rectangle sur le folio actuel</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2145"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2177"/>
         <source>Add an ellipse to the current sheet</source>
         <translation>Ajoute une ellipse sur le folio actuel</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2147"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2179"/>
         <source>Adds a polyline to the current sheet</source>
         <translation>Ajoute une polyligne sur le folio actuel</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2148"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2180"/>
         <source>Adds a Bézier curve to the current sheet</source>
         <translation>Ajoute une courbe de Bézier sur le folio actuel</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2150"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2182"/>
         <source>Adds a terminal plan to the current sheet</source>
         <translation>Ajoute un plan de bornier sur le folio actuel</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2213"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2245"/>
         <source>Search / Replace</source>
         <translation>Chercher/remplacer</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2224"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2256"/>
         <source>Navigate to an element</source>
         <translation>Atteindre un élément</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2226"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2258"/>
         <source>Quickly search for and select an element in the sheet</source>
         <comment>status bar tip</comment>
         <translation>Recherche et sélectionne rapidement un élément du folio</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2243"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2275"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="68"/>
         <source>Tools</source>
         <translation>Outils</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2246"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2278"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="70"/>
         <source>Display</source>
         <translation>Affichage</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2249"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2281"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="72"/>
         <source>Diagram</source>
         <translation>Schéma</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2252"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2284"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="74"/>
         <source>Add</source>
         <translation>Ajouter</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2255"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2287"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="78"/>
         <source>Depth</source>
         <comment>toolbar title</comment>
         <translation>Profondeur</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2363"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2395"/>
         <source>&amp;File</source>
         <translation>&amp;Fichier</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2364"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2396"/>
         <source>&amp;Edit</source>
         <translation>&amp;Édition</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2365"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2397"/>
         <source>&amp;Project</source>
         <translation>&amp;Projet</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2370"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2402"/>
         <source>Displ&amp;ay</source>
         <translation>Afficha&amp;ge</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2373"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2405"/>
         <source>Wi&amp;ndows</source>
         <translation>Fe&amp;nêtres</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2395"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2427"/>
         <source>&amp;Latest files</source>
         <translation>&amp;Récemment ouverts</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2461"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2536"/>
         <source>&amp;Add</source>
         <translation>A&amp;jouter</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2506"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2581"/>
         <source>Align</source>
         <translation>Aligner</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2520"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2595"/>
         <source>Rows and columns</source>
         <translation>Lignes et colonnes</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2607"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2683"/>
         <source>Display or hide the main toolbar</source>
         <translation>Affiche ou non la barre d&apos;outils principale</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2608"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2684"/>
         <source>Display or hide the Display toolbar</source>
         <translation>Affiche ou non la barre d&apos;outils Affichage</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2609"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2685"/>
         <source>Display or hide the Diagram toolbar</source>
         <translation>Affiche ou non la barre d&apos;outils Schéma</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2610"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2686"/>
         <source>Show or hide the elements panel</source>
         <translation>Affiche ou non le panel d&apos;appareils</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2611"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2687"/>
         <source>Display or hide the undo list</source>
         <translation>Affiche ou non la liste des modifications</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2621"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2697"/>
         <source>Display projects</source>
         <translation>Afficher les projets</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2736"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2760"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2821"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2845"/>
         <source>Project %1 registered in the directory: %2.</source>
         <translation>Projet %1 enregistré dans le repertoire: %2.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2884"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2969"/>
         <source>Open a file</source>
         <translation>Ouvrir un fichier</translation>
     </message>
@@ -23065,50 +23841,50 @@ Pour en faire un script, demandez-le à votre assistant IA : le bouton ci-dessou
         <translation type="vanished">Projets QElectroTech (*.qet);;Fichiers XML (*.xml);;Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3189"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3205"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3274"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3290"/>
         <source>Unable to open file</source>
         <comment>message box title</comment>
         <translation>Impossible d&apos;ouvrir le fichier</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3191"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3276"/>
         <source>It appears the %1 file which you are trying to open does not exist or does not exist anymore.</source>
         <translation>Il semblerait que le fichier %1 que vous essayez d&apos;ouvrir n&apos;existe pas ou plus.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3206"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3291"/>
         <source>The file you try to open does not seem readable and can not be opened. Please check the file permissions.</source>
         <translation>Il semblerait que le fichier que vous essayez d&apos;ouvrir ne soit pas accessible en lecture. Il est donc impossible de l&apos;ouvrir. Veuillez vérifier les permissions du fichier.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3219"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3348"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3304"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3433"/>
         <source>Opening the file read-only</source>
         <comment>message box title</comment>
         <translation>Ouverture du projet en lecture seule</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3220"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3305"/>
         <source>The project you try to open does not seem writable. It will be opened read-only.</source>
         <translation>Il semblerait que le projet que vous essayez d&apos;ouvrir ne soit pas accessible en écriture. Il sera donc ouvert en lecture seule.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3310"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4894"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4942"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3395"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4981"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5029"/>
         <source>Unable to open project</source>
         <comment>message box title</comment>
         <translation>Échec de l&apos;ouverture du projet</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3312"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3397"/>
         <source>The file %1 does not appear to be a QElectroTech project file. Thus it cannot be opened.</source>
         <comment>message box content</comment>
         <translation>Il semblerait que le fichier %1 ne soit pas un fichier projet QElectroTech. Il ne peut donc être ouvert.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3370"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3455"/>
         <source>%n font descriptions written in a foreign or corrupted format have been restored. They will be rewritten in a stable format the next time the project is saved.</source>
         <comment>message box content</comment>
         <translation>
@@ -23117,7 +23893,7 @@ Pour en faire un script, demandez-le à votre assistant IA : le bouton ci-dessou
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3378"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3463"/>
         <source>%n font descriptions could not be read; the default font will be used for these texts.</source>
         <comment>message box content</comment>
         <translation>
@@ -23126,13 +23902,13 @@ Pour en faire un script, demandez-le à votre assistant IA : le bouton ci-dessou
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3385"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3470"/>
         <source>Project fonts</source>
         <comment>message box title</comment>
         <translation>Polices du projet</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3426"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3511"/>
         <source>%n conductors could not be joined to their terminals and were not loaded. The element&apos;s definition is missing, or was replaced by another one with different terminals.
 
 They are not shown, but they are kept in the file as they are, and join their terminals again once the definition has them where they were.</source>
@@ -23147,29 +23923,29 @@ Ils ne sont pas affichés, mais ils sont conservés tels quels dans le fichier, 
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3980"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4065"/>
         <source>Unable to delete the terminal</source>
         <translation>Suppression de borne impossible</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3981"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4066"/>
         <source>The deletion cannot be performed because the selection contains one or more terminals that are bridged and/or belong to a multi-level terminal.
 Unbridge and/or remove the levels from the affected terminals so that they can be deleted</source>
         <translation>La suppression ne peut être effectué car la selection possède une ou plusieurs bornes ponté et/ou appartenant à une borne à niveau multiple.
 Déponter et/ou supprimer les niveaux des bornes concerné afin de pouvoir les supprimer</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4077"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4162"/>
         <source>Change relay contact display</source>
         <translation>Modifier l&apos;affichage des contacts du relais</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4131"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4216"/>
         <source>Group</source>
         <translation>Groupe</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4170"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4255"/>
         <source>%n items put back on the grid</source>
         <translation>
             <numerusform>%n objet remis sur la grille</numerusform>
@@ -23177,12 +23953,12 @@ Déponter et/ou supprimer les niveaux des bornes concerné afin de pouvoir les s
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4177"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4262"/>
         <source>The selection is already on the grid</source>
         <translation>La sélection est déjà sur la grille</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4185"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4270"/>
         <source>(%n locked objects left in place)</source>
         <translation>
             <numerusform>(%n objet verrouillé laissé en place)</numerusform>
@@ -23190,91 +23966,91 @@ Déponter et/ou supprimer les niveaux des bornes concerné afin de pouvoir les s
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4523"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4610"/>
         <source>Edit the element</source>
         <comment>edit element</comment>
         <translation>Éditer l&apos;élement</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4530"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4617"/>
         <source>Edit the text field</source>
         <comment>edit text field</comment>
         <translation>Éditer le champ de texte</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4537"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4624"/>
         <source>Edit the image</source>
         <comment>edit image</comment>
         <translation>Éditer l&apos;image</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4551"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4638"/>
         <source>Edit conductor</source>
         <comment>edit conductor</comment>
         <translation>Éditer le conducteur</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4559"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4646"/>
         <source>Edit the selected object</source>
         <comment>edit selected item</comment>
         <translation>Éditer l&apos;objet sélectionné</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4895"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4943"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4982"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5030"/>
         <source>An error occurred while opening file %1.</source>
         <comment>message box content</comment>
         <translation>Une erreur est survenue lors de l&apos;ouverture du fichier %1.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4990"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5077"/>
         <source>Activates the project « %1 »</source>
         <translation>Active le projet « %1 »</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5214"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5301"/>
         <source>Are you sure you want to delete this sheet?</source>
         <translation>Êtes-vous sûr de vouloir supprimer ce folio ?</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5219"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5306"/>
         <source>Delete the sheets</source>
         <translation>Supprimer les folios</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5220"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5307"/>
         <source>Are you sure you want to delete the selected %1 sheets ?</source>
         <translation>Êtes-vous sûr de vouloir supprimer les %1 folios sélectionnés ?</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5237"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5324"/>
         <source>Delete %1 sheets</source>
         <translation>Supprimer %1 folios</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5275"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5293"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5311"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5329"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5347"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5365"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5383"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5362"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5380"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5398"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5416"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5434"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5452"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5470"/>
         <source>Move the sheets</source>
         <translation>Déplacer les folios</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5497"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5584"/>
         <source>Error</source>
         <comment>message box title</comment>
         <translation>Erreur</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1761"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1793"/>
         <source>Save a copy for an older QElectroTech</source>
         <translation>Enregistrer une copie pour une version antérieure de QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1781"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1813"/>
         <source>Writes a copy of the current project as a .qet file, which versions of QElectroTech that cannot open a .qetz open</source>
         <comment>status bar tip</comment>
         <translation>Enregistre une copie du projet courant au format .qet, que savent ouvrir les versions de QElectroTech qui ne peuvent pas ouvrir un .qetz</translation>
@@ -23284,7 +24060,7 @@ Déponter et/ou supprimer les niveaux des bornes concerné afin de pouvoir les s
         <translation type="vanished">Projets QElectroTech (*.qet *.qetz);;Fichiers XML (*.xml);;Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5468"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5555"/>
         <source>Zoom %1 %</source>
         <translation>Zoom %1 %</translation>
     </message>
@@ -23293,77 +24069,77 @@ Déponter et/ou supprimer les niveaux des bornes concerné afin de pouvoir les s
         <translation type="vanished">Zoom du folio affiché</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1020"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1027"/>
         <source>Snap to the grid</source>
         <translation>Aimanter à la grille</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1023"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1030"/>
         <source>Snap the pointer and what is moved or placed to the grid; off, they go to the nearest point</source>
         <translation>Aimante le pointeur et ce qui est déplacé ou posé à la grille ; désactivé, au point le plus proche</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1033"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1040"/>
         <source>Grid step</source>
         <translation>Pas de la grille</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1039"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1046"/>
         <source>The step of the grid that symbols, conductors and the pointer snap to</source>
         <translation>Le pas de la grille sur lequel s&apos;aimantent symboles, conducteurs et pointeur</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1042"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1049"/>
         <source>Fine (5)</source>
         <translation>Fin (5)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1043"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1050"/>
         <source>Medium (10)</source>
         <translation>Moyen (10)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1044"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1051"/>
         <source>Coarse (20)</source>
         <translation>Grossier (20)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6503"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6604"/>
         <source>Grid %1</source>
         <translation>Grille %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6504"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6605"/>
         <source>Grid %1 × %2</source>
         <translation>Grille %1 × %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1266"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1286"/>
         <source>Find duplicate signals and components...</source>
         <translation>Trouver les signaux et composants en double...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2465"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2540"/>
         <source>Tape measure</source>
         <translation>Mètre à ruban</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2132"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2164"/>
         <source>Add linear dimension</source>
         <translation>Cotation linéaire</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2133"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2165"/>
         <source>Add chain dimension</source>
         <translation>Cotation en continu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2153"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2185"/>
         <source>Adds a linear dimension to the current sheet</source>
         <translation>Ajoute une cotation linéaire au folio courant</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2154"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2186"/>
         <source>Adds a chain dimension to the current sheet</source>
         <translation>Ajoute une cotation en continu au folio courant</translation>
     </message>
@@ -24531,42 +25307,42 @@ Souhaitez-vous activer les renvois de folio chaînés pour ce projet ?
 (Les éléments de rapport correspondants à travers les folios seront chaînés.)</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1482"/>
+        <location filename="../sources/qetproject.cpp" line="1484"/>
         <source>Project « %1 : %2»</source>
         <comment>displayed title for a ProjectView - %1 is the project title, -%2 is the project path</comment>
         <translation>Projet « %1 : %2»</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1489"/>
+        <location filename="../sources/qetproject.cpp" line="1491"/>
         <source>Project %1</source>
         <comment>displayed title for a title-less project - %1 is the file name</comment>
         <translation>Projet %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1496"/>
+        <location filename="../sources/qetproject.cpp" line="1498"/>
         <source>Untitled project</source>
         <comment>displayed title for a project-less, file-less project</comment>
         <translation>Projet sans titre</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1505"/>
+        <location filename="../sources/qetproject.cpp" line="1507"/>
         <source>%1 [read-only]</source>
         <comment>displayed title for a read-only project - %1 is a displayable title</comment>
         <translation>%1 [lecture seule]</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1515"/>
+        <location filename="../sources/qetproject.cpp" line="1517"/>
         <source>%1 [modified]</source>
         <comment>displayed title for a modified project - %1 is a displayable title</comment>
         <translation>%1 [modifié]</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1879"/>
+        <location filename="../sources/qetproject.cpp" line="1881"/>
         <source>Renumber elements</source>
         <translation>Renuméroter les &apos; éléments</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1880"/>
+        <location filename="../sources/qetproject.cpp" line="1882"/>
         <source>Renumber elements (%1)</source>
         <translation>Renuméroter l &apos; élément (%1)</translation>
     </message>
@@ -24575,44 +25351,44 @@ Souhaitez-vous activer les renvois de folio chaînés pour ce projet ?
         <translation type="vanished">QElectroTech projet (*.qet *.qetz)</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3241"/>
+        <location filename="../sources/qetproject.cpp" line="3244"/>
         <source>QElectroTech project (*.qet *.qetz *.qetdb)</source>
         <translation>Projet QElectroTech (*.qet *.qetz *.qetdb)</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3269"/>
-        <location filename="../sources/qetproject.cpp" line="3291"/>
+        <location filename="../sources/qetproject.cpp" line="3272"/>
+        <location filename="../sources/qetproject.cpp" line="3294"/>
         <source>a history is kept only in a project saved as .qetdb</source>
         <translation>un historique n&apos;est gardé que dans un projet enregistré en .qetdb</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3273"/>
-        <location filename="../sources/qetproject.cpp" line="3295"/>
+        <location filename="../sources/qetproject.cpp" line="3276"/>
+        <location filename="../sources/qetproject.cpp" line="3298"/>
         <source>the file was changed on disk since it was opened or saved</source>
         <translation>le fichier a été modifié sur le disque depuis qu&apos;il a été ouvert ou enregistré</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3444"/>
+        <location filename="../sources/qetproject.cpp" line="3447"/>
         <source>%1 was opened read-only because someone else has it open. Use Save As to keep your changes in another file.</source>
         <translation>%1 a été ouvert en lecture seule car quelqu&apos;un d&apos;autre l&apos;a ouvert. Utilisez Enregistrer sous pour conserver vos modifications dans un autre fichier.</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3449"/>
+        <location filename="../sources/qetproject.cpp" line="3452"/>
         <source>Cannot save %1: %2</source>
         <translation>Impossible d&apos;enregistrer %1 : %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3476"/>
+        <location filename="../sources/qetproject.cpp" line="3479"/>
         <source>someone else changed the file on disk at %1 since it was opened, and saving would overwrite that. Save to another name, or set QET_OVERWRITE_CHANGED=1 to overwrite it.</source>
         <translation>quelqu&apos;un d&apos;autre a modifié le fichier sur le disque à %1 depuis son ouverture, et l&apos;enregistrement l&apos;écraserait. Enregistrez sous un autre nom, ou définissez QET_OVERWRITE_CHANGED=1 pour l&apos;écraser.</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3698"/>
+        <location filename="../sources/qetproject.cpp" line="3702"/>
         <source>Modified contact system</source>
         <translation>Système de contacts modifié</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3699"/>
+        <location filename="../sources/qetproject.cpp" line="3703"/>
         <source>The new element defines slave contact groups.
 Existing slave elements will not be automatically assigned. You will need to link the slaves manually and assign the contact groups.
 
@@ -24623,19 +25399,19 @@ Les éléments esclaves existants ne seront pas automatiquement assignés. Vous 
 Voulez-vous continuer ?</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3788"/>
+        <location filename="../sources/qetproject.cpp" line="3792"/>
         <source>An error occurred during the template integration.</source>
         <comment>error message</comment>
         <translation>Une erreur s&apos;est produite durant l&apos;intégration du modèle.</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4196"/>
+        <location filename="../sources/qetproject.cpp" line="4200"/>
         <source>Warning</source>
         <comment>message box title</comment>
         <translation>Avertissement</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4198"/>
+        <location filename="../sources/qetproject.cpp" line="4202"/>
         <source>This document appears to have been saved with version %1
  which is later than your version ! 
 You are currently using QElectroTech in version %2</source>
@@ -24644,7 +25420,7 @@ You are currently using QElectroTech in version %2</source>
 Vous utilisez actuellement QElectroTech en version %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4202"/>
+        <location filename="../sources/qetproject.cpp" line="4206"/>
         <source>.
  It is then possible that the opening of all or part of this document fails.
 What do you wish to do ?</source>
@@ -24653,32 +25429,32 @@ What do you wish to do ?</source>
 Que désirez vous faire ?</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4223"/>
+        <location filename="../sources/qetproject.cpp" line="4227"/>
         <source>Warning </source>
         <comment>message box title</comment>
         <translation>Avertissement </translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4224"/>
+        <location filename="../sources/qetproject.cpp" line="4228"/>
         <source>The project you are trying to open is partially compatible with your version %1 of QElectroTech.
 </source>
         <translation>Le projet que vous tentez d&apos;ouvrir est partiellement compatible avec votre version %1 de QElectroTech.
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4227"/>
+        <location filename="../sources/qetproject.cpp" line="4231"/>
         <source>In order to make it fully compatible please open this same project with version 0.8, or 0.80 of QElectroTech and save the project and open it again with this version.
 What do you wish to do ?</source>
         <translation>Afin de le rendre totalement compatible veuillez ouvrir ce même projet avec la version 0.8, ou 0.80 de QElectroTech et sauvegarder le projet et l&apos;ouvrir à  nouveau avec cette version.
 Que désirez vous faire ?</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4681"/>
+        <location filename="../sources/qetproject.cpp" line="4686"/>
         <source>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;Opening the project ...&lt;/b&gt;&lt;br/&gt;Creation of sheets&lt;/p&gt;</source>
         <translation>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;Ouverture du projet en cours...&lt;/b&gt;&lt;br/&gt;Création des folios&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4811"/>
+        <location filename="../sources/qetproject.cpp" line="4816"/>
         <source>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;Opening the project ...&lt;/b&gt;&lt;br/&gt;Setting up cross references&lt;/p&gt;</source>
         <translation>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;Ouverture du projet en cours...&lt;/b&gt;&lt;br/&gt;Mise en place des références croisées&lt;/p&gt;</translation>
     </message>
@@ -25362,38 +26138,38 @@ the translated name of this folder could not be read, so its folder name is disp
         <translation>supprimer %1</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="61"/>
+        <location filename="../sources/diagramcommands.cpp" line="62"/>
         <source>paste %1</source>
         <comment>undo caption - %1 is a sentence listing the content to paste</comment>
         <translation>coller %1</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="356"/>
+        <location filename="../sources/diagramcommands.cpp" line="364"/>
         <source>cut %1</source>
         <comment>undo caption - %1 is a sentence listing the content to cut</comment>
         <translation>couper %1</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="469"/>
+        <location filename="../sources/diagramcommands.cpp" line="477"/>
         <location filename="../sources/undocommand/movegraphicsitemcommand.cpp" line="56"/>
         <source>move %1</source>
         <comment>undo caption - %1 is a sentence listing the moved content</comment>
         <translation>déplacer %1</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="491"/>
+        <location filename="../sources/diagramcommands.cpp" line="499"/>
         <source>modify text</source>
         <comment>undo caption</comment>
         <translation>modifier le texte</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="543"/>
+        <location filename="../sources/diagramcommands.cpp" line="551"/>
         <source>modify a conductor</source>
         <comment>undo caption</comment>
         <translation>modifier un conducteur</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="613"/>
+        <location filename="../sources/diagramcommands.cpp" line="621"/>
         <source>Reset %1</source>
         <comment>undo caption - %1 is a sentence listing the reset content</comment>
         <translation>Réinitialiser %1</translation>
@@ -25405,7 +26181,7 @@ the translated name of this folder could not be read, so its folder name is disp
         <translation>modifier le cartouche</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="664"/>
+        <location filename="../sources/diagramcommands.cpp" line="672"/>
         <source>change the sheet size</source>
         <comment>undo caption</comment>
         <translation>modifier les dimensions du folio</translation>
@@ -25447,7 +26223,7 @@ the translated name of this folder could not be read, so its folder name is disp
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="391"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="850"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1075"/>
         <source>Title</source>
         <translation>Titre</translation>
     </message>
@@ -25710,8 +26486,8 @@ the translated name of this folder could not be read, so its folder name is disp
         <translation>Numéro de folio</translation>
     </message>
     <message>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="309"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="1037"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="355"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="1065"/>
         <source>Warning: the element has been saved with a more recent version of QElectroTech.</source>
         <translation>Avertissement : l&apos;élément  a été enregistré avec une version ultérieure de QElectroTech.</translation>
     </message>
@@ -26108,35 +26884,35 @@ Voulez-vous la remplacer ?</translation>
     </message>
     <message>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="209"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1453"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1511"/>
         <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1871"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4204"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4272"/>
         <source>Type</source>
         <translation>Type</translation>
     </message>
     <message>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="210"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1454"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1512"/>
         <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1872"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4205"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4273"/>
         <source>Address</source>
         <translation>Adresse</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="417"/>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="212"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1456"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1514"/>
         <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1874"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4207"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4275"/>
         <source>Annotation</source>
         <translation>Commentaire</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="483"/>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="213"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1457"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1515"/>
         <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1875"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4208"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4276"/>
         <source>Cross-reference</source>
         <translation>Réf. croisée</translation>
     </message>
@@ -26144,9 +26920,9 @@ Voulez-vous la remplacer ?</translation>
         <location filename="../sources/qetinformation.cpp" line="418"/>
         <location filename="../sources/qetinformation.cpp" line="435"/>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="211"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1455"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1513"/>
         <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1873"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4206"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4274"/>
         <source>Function</source>
         <translation>Fonction</translation>
     </message>
@@ -26474,7 +27250,7 @@ Voulez-vous la remplacer ?</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="421"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="141"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="144"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="67"/>
         <source>Manufacturer</source>
         <translation>Fabricant</translation>
@@ -26551,27 +27327,27 @@ Voulez-vous la remplacer ?</translation>
         <translation>Création de conducteurs</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4008"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4093"/>
         <source>Delete</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5820"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5921"/>
         <source>To install the plugin qet_tb_generator&lt;br&gt;Visit :&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;Requires python 3.5 or above.&lt;br&gt;&lt;B&gt;&lt;U&gt; First install on Windows&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. Install, if required, python 3.5 or above&lt;br&gt; Visit :&lt;br&gt;&lt;a href=&apos;https://www.python.org/downloads/&apos;&gt;python.org&lt;/a&gt;&lt;br&gt;2. pip install qet_tb_generator&lt;br&gt;&lt;B&gt;&lt;U&gt; Update on Windows&lt;/B&gt;&lt;/U&gt;&lt;br&gt;python -m pip install --upgrade qet_tb_generator&lt;br&gt;&gt;&gt;user could launch in a terminal this script in this directory&lt;br&gt; C:\users\XXXX\AppData\Local\Programs\Python\Python36-32\Scripts   &lt;br&gt;</source>
         <translation>Pour installer le plugin qet_tb_generator &lt;br&gt; : visitez le site: &lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt; qet-tb-generateur &lt;/a&gt;&lt;br&gt; requiert Python version 3.5 ou supérieure. &lt;br&gt;&lt;B&gt;&lt;U&gt; Premièrement , installation sous Windows &lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. Installez, si nécessaire, Python 3.5 ou version ultérieure &lt;br&gt;&lt;br&gt;&lt;a href=&apos;https://www.python.org/downloads/&apos;&gt; python.org &lt;/a&gt;&lt;br&gt; 2. pip installer qet_tb_generator &lt;br&gt;&lt;B&gt;&lt;U&gt; Mise à jour sous Windows &lt;/B&gt;&lt;/U&gt;&lt;br&gt; python -m installation de pip --upgrade qet_tb_generator &lt;br&gt; &gt;&gt; l&apos;utilisateur peut lancer dans un terminal ce script dans cette Répertoire &lt;br&gt; C: \ Utilisateurs \ XXXX \ AppData \ Local \ Programmes \ Python \ Python36-32 \ Scripts &lt;br&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5840"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5941"/>
         <source>To install the plugin qet_tb_generator&lt;br&gt;Visit  :&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; First install on macOSX&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. Install, if required, python 3.11 bundle only, &lt;a href=&apos;https://www.python.org/ftp/python/3.11.2/python-3.11.2-macos11.pkg&apos;&gt;python-3.11.2-macos11.pkg&lt;/a&gt;&lt;br&gt;2 Run Profile.command script&lt;br&gt;because program use hardcoded PATH for localise qet-tb-generator plugin &lt;br&gt; Visit :&lt;br&gt;&lt;a href=&apos;https://qelectrotech.org/forum/viewtopic.php?pid=5674#p5674&apos;&gt;howto&lt;/a&gt;&lt;br&gt;2. pip3 install qet_tb_generator&lt;br&gt;&lt;B&gt;&lt;U&gt; Update on macOSX&lt;/B&gt;&lt;/U&gt;&lt;br&gt; pip3 install --upgrade qet_tb_generator&lt;br&gt;</source>
         <translation>To install the plugin qet_tb_generator&lt;br&gt;Visit  :&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; First install on macOSX&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. Install, if required, python 3.11 bundle only, &lt;a href=&apos;https://www.python.org/ftp/python/3.11.2/python-3.11.2-macos11.pkg&apos;&gt;python-3.11.2-macos11.pkg&lt;/a&gt;&lt;br&gt;2 Run Profile.command script&lt;br&gt;because program use hardcoded PATH for localise qet-tb-generator plugin &lt;br&gt; Visit :&lt;br&gt;&lt;a href=&apos;https://qelectrotech.org/forum/viewtopic.php?pid=5674#p5674&apos;&gt;howto&lt;/a&gt;&lt;br&gt;2. pip3 install qet_tb_generator&lt;br&gt;&lt;B&gt;&lt;U&gt; Update on macOSX&lt;/B&gt;&lt;/U&gt;&lt;br&gt; pip3 install --upgrade qet_tb_generator&lt;br&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5859"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5960"/>
         <source>To install the plugin qet_tb_generator&lt;br&gt;Visit :&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;&lt;br&gt;Requires python 3.5 or above.&lt;br&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; First install on Linux&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. check you have pip3 installed: pip3 --version&lt;br&gt;If not install with: sudo apt-get install python3-pip&lt;br&gt;2. Install the program: sudo pip3 install qet_tb_generator&lt;br&gt;3. Run the program: qet_tb_generator&lt;br&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; Update on Linux&lt;/B&gt;&lt;/U&gt;&lt;br&gt;sudo pip3 install --upgrade qet_tb_generator&lt;br&gt;</source>
         <translation>Pour installer le plugin qet_tb_generator&lt;br&gt;Visitez:&lt;br&gt;&lt;a.href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;&lt;br&gt;Nécessite python 3.5 ou supérieur.&lt;br&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt;Première installation sous Linux&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. vérifiez que pip3 est installé: pip3 --version &lt;br&gt;Si ce n&apos;est pas le cas, installez avec: sudo apt-get install python3-pip &lt;br&gt;2. Installez le programme: sudo pip3 install qet_tb_generator &lt;br&gt; 3. Exécutez le programme: qet_tb_generator &lt;br&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; Mise à jour sous Linux &lt;/B&gt;&lt;/U&gt;&lt;br&gt;sudo pip3 install --upgrade qet_tb_generator&lt;br&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5879"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5980"/>
         <source>Error launching qet_tb_generator plugin</source>
         <translation>Erreur lors du lancement du plugin qet_tb_generator</translation>
     </message>
@@ -26654,7 +27430,7 @@ Voulez-vous la remplacer ?</translation>
         <location filename="../sources/conductorproperties.cpp" line="1189"/>
         <location filename="../sources/qetapp.cpp" line="3507"/>
         <location filename="../sources/ElementsCollection/elementslocation.cpp" line="405"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="809"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="867"/>
         <location filename="../sources/SearchAndReplace/searchandreplaceworker.cpp" line="408"/>
         <location filename="../sources/SearchAndReplace/searchandreplaceworker.cpp" line="531"/>
         <location filename="../sources/SearchAndReplace/searchandreplaceworker.cpp" line="566"/>
@@ -26695,174 +27471,174 @@ Voulez-vous la remplacer ?</translation>
         <translation>Trier le bornier %1</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1093"/>
-        <location filename="../sources/properties/elementdata.cpp" line="1113"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1098"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1118"/>
         <source>Generic</source>
         <comment>generic terminal element type</comment>
         <translation>Générique</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1095"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1100"/>
         <source>Fuse</source>
         <comment>fuse terminal element type</comment>
         <translation>Fusible</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1097"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1102"/>
         <source>Sectionable</source>
         <comment>sectional terminal element type</comment>
         <translation>Sectionable</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1099"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1104"/>
         <source>Diode</source>
         <comment>diode terminal element type</comment>
         <translation>Diode</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1101"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1106"/>
         <source>Ground</source>
         <comment>ground terminal element type</comment>
         <translation>Terre</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1103"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1108"/>
         <source>Anti-parallel diodes</source>
         <comment>anti-parallel diodes terminal element type</comment>
         <translation>Diodes antiparallèles</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1105"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1110"/>
         <source>Resistor</source>
         <comment>resistor terminal element type</comment>
         <translation>Résistance</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1107"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1112"/>
         <source>Varistor</source>
         <comment>varistor terminal element type</comment>
         <translation>Varistance</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1109"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1114"/>
         <source>Test socket</source>
         <comment>test socket terminal element type</comment>
         <translation>Prise de test</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1111"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1116"/>
         <source>Diode (reversed)</source>
         <comment>reversed diode terminal element type</comment>
         <translation>Diode (inversée)</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1171"/>
-        <location filename="../sources/properties/elementdata.cpp" line="1191"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1176"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1196"/>
         <source>Not specified</source>
         <comment>no terminal form chosen</comment>
         <translation>Non spécifié</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1173"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1178"/>
         <source>2-conductor feed-through terminal</source>
         <comment>terminal form</comment>
         <translation>Borne de traversée 2 conducteurs</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1175"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1180"/>
         <source>3-conductor feed-through terminal</source>
         <comment>terminal form</comment>
         <translation>Borne de traversée 3 conducteurs</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1177"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1182"/>
         <source>4-conductor feed-through terminal</source>
         <comment>terminal form</comment>
         <translation>Borne de traversée 4 conducteurs</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1179"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1184"/>
         <source>Multi-level terminal</source>
         <comment>terminal form</comment>
         <translation>Borne multi-étages</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1181"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1186"/>
         <source>Sectionable terminal</source>
         <comment>terminal form</comment>
         <translation>Borne sectionnable</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1183"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1188"/>
         <source>Fuse terminal</source>
         <comment>terminal form</comment>
         <translation>Borne porte-fusible</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1185"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1190"/>
         <source>Terminal block</source>
         <comment>terminal form</comment>
         <translation>Bornier</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1187"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1192"/>
         <source>Sensor/actuator terminal</source>
         <comment>terminal form</comment>
         <translation>Borne capteur/actionneur</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1189"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1194"/>
         <source>Pluggable terminal</source>
         <comment>terminal form</comment>
         <translation>Borne enfichable</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1226"/>
-        <location filename="../sources/properties/elementdata.cpp" line="1230"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1231"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1235"/>
         <source>Generic</source>
         <comment>generic terminal element function</comment>
         <translation>Générique</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1227"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1232"/>
         <source>Phase</source>
         <comment>phase terminal element function</comment>
         <translation>Phase</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1228"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1233"/>
         <source>Neutral</source>
         <comment>neutral terminal element function</comment>
         <translation>Neutre</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1520"/>
-        <location filename="../sources/properties/elementdata.cpp" line="1532"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1525"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1537"/>
         <source>Digital input</source>
         <translation>Entrée digitale</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1522"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1527"/>
         <source>Digital output</source>
         <translation>Sortie digitale</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1524"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1529"/>
         <source>Analogue input</source>
         <translation>Entrée analogique</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1526"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1531"/>
         <source>Analogue output</source>
         <translation>Sortie analogique</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1528"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1533"/>
         <source>Universal input</source>
         <translation>Entrée universelle</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1530"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1535"/>
         <source>Universal output</source>
         <translation>Sortie universelle</translation>
     </message>
@@ -27389,15 +28165,14 @@ Pour l&apos;activer : Configurer QElectroTech &gt; Général &gt; Projets, ou d�
         <translation>Dégeler le nom de l&apos;élément</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="850"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1075"/>
         <source>Sheet</source>
         <translation>Folio</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="49"/>
         <source>(No action)</source>
         <comment>spacemouse config: unbound button</comment>
-        <translation>(Aucune action)</translation>
+        <translation type="vanished">(Aucune action)</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/mirrorselectioncommand.cpp" line="58"/>
@@ -28084,17 +28859,17 @@ Pour l&apos;activer : Configurer QElectroTech &gt; Général &gt; Projets, ou d�
         <translation>Ligne %1 (%2) : les champs %{...} diffèrent de la source ; ignorée.</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/dimensionitem.cpp" line="1216"/>
+        <location filename="../sources/qetgraphicsitem/dimensionitem.cpp" line="1292"/>
         <source>Apply dimension format</source>
         <translation>Appliquer le format de cotation</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/dimensionitem.cpp" line="1477"/>
+        <location filename="../sources/qetgraphicsitem/dimensionitem.cpp" line="1553"/>
         <source>Move dimension point</source>
         <translation>Déplacer le point de cotation</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/dimensionitem.cpp" line="1505"/>
+        <location filename="../sources/qetgraphicsitem/dimensionitem.cpp" line="1581"/>
         <source>Change dimension offset</source>
         <translation>Modifier le décalage de la cotation</translation>
     </message>
@@ -28645,6 +29420,126 @@ Comment voulez-vous les placer ?</translation>
         <source>Change the name or the drawing of a terminal</source>
         <translation>Modifier le nom ou le dessin d&apos;une borne</translation>
     </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="181"/>
+        <source>Frame and title block</source>
+        <translation>Cadre et cartouche</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="182"/>
+        <source>Wire numbers</source>
+        <translation>Numéros de fils</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="183"/>
+        <source>Symbol texts</source>
+        <translation>Textes de symboles</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="184"/>
+        <source>Cross-references</source>
+        <translation>Références croisées</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="185"/>
+        <source>Graphics</source>
+        <translation>Graphismes</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="186"/>
+        <source>Pictures</source>
+        <translation>Images</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="188"/>
+        <source>Installation symbols</source>
+        <translation>Symboles d&apos;installation</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="189"/>
+        <source>Building</source>
+        <translation>Bâtiment</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1234"/>
+        <source>Graphics.General</source>
+        <translation>Graphismes.Général</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1239"/>
+        <source>Graphics.Wide lines</source>
+        <translation>Graphismes.Traits épais</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1244"/>
+        <source>Graphics.Thin lines</source>
+        <translation>Graphismes.Traits fins</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1249"/>
+        <source>Graphics.Dimensions</source>
+        <translation>Graphismes.Cotes</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1254"/>
+        <source>Graphics.Texts</source>
+        <translation>Graphismes.Textes</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1259"/>
+        <source>Graphics.Comments</source>
+        <translation>Graphismes.Commentaires</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1264"/>
+        <source>Graphics.Folio border</source>
+        <translation>Graphismes.Bordure du folio</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1269"/>
+        <source>Symbols.Structure boxes</source>
+        <translation>Symboles.Boîtes de structure</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1274"/>
+        <source>Element texts.Device tags (BMK)</source>
+        <translation>Textes d&apos;éléments.Repères d&apos;appareil (BMK)</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1279"/>
+        <source>Conductor texts.Wire numbers</source>
+        <translation>Textes de conducteurs.Numéros de fils</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1284"/>
+        <source>Element texts.Cross-references</source>
+        <translation>Textes d&apos;éléments.Références croisées</translation>
+    </message>
+    <message>
+        <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1305"/>
+        <source>Without device tags</source>
+        <translation>Sans repère d&apos;appareil</translation>
+    </message>
+    <message>
+        <location filename="../sources/undocommand/drawinglayerscommand.cpp" line="29"/>
+        <source>Change the layers</source>
+        <translation>Changer les calques</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="90"/>
+        <source>Right-click to reset</source>
+        <translation>Clic droit pour réinitialiser</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="103"/>
+        <source>Default</source>
+        <translation>Par défaut</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/layersdialog.cpp" line="105"/>
+        <source>Individual element color (default: #000000)</source>
+        <translation>Couleur individuelle de l&apos;élément (par défaut : #000000)</translation>
+    </message>
 </context>
 <context>
     <name>QTextOrientationWidget</name>
@@ -28683,7 +29578,7 @@ Veuillez ajouter un nouveau tableau ou regler le tableau existant afin d&apos;af
         <translation>Limitation de tableau</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/qetgraphicstableitem.cpp" line="1041"/>
+        <location filename="../sources/qetgraphicsitem/ViewItem/qetgraphicstableitem.cpp" line="1054"/>
         <source>Modify the geometry of a table</source>
         <translation>Modifier la géometrie d&apos;un tableau</translation>
     </message>
@@ -28749,354 +29644,354 @@ rien n&apos;a été modifié.</translation>
 <context>
     <name>QetShapeItem</name>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="75"/>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1126"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="78"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1144"/>
         <source>Add a point</source>
         <translation>Ajouter un point</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="78"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="81"/>
         <source>Delete this point</source>
         <translation>Supprimer ce point</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="925"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="943"/>
         <source>Deform a curve</source>
         <translation>Déformer une courbe</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1130"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1148"/>
         <source>Nearest node</source>
         <translation>Nœud le plus proche</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1131"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1149"/>
         <source>Smooth</source>
         <translation>Lisse</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1132"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1150"/>
         <source>Symmetric</source>
         <translation>Symétrique</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1133"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1151"/>
         <source>Corner</source>
         <translation>Anguleux</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1152"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1170"/>
         <source>Delete the nearest node</source>
         <translation>Supprimer le nœud le plus proche</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1169"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1187"/>
         <source>Convert to polyline</source>
         <translation>Convertir en polyligne</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1169"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1187"/>
         <source>Convert to Bézier curve</source>
         <translation>Convertir en courbe de Bézier</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1182"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1200"/>
         <source>Horizontal mirror</source>
         <translation>Miroir horizontal</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1184"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1202"/>
         <source>Vertical mirror</source>
         <translation>Miroir vertical</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1259"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1277"/>
         <source>Size</source>
         <translation>Taille</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1260"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1278"/>
         <source>Rounded corners</source>
         <translation>Coins arrondis</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1261"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1279"/>
         <source>Node editing</source>
         <translation>Édition des nœuds</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1262"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1280"/>
         <source>Rotation/Skew</source>
         <translation>Rotation/Inclinaison</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1280"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1298"/>
         <source>Click: mode %1</source>
         <translation>Cliquer : mode %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1360"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1378"/>
         <source>Drag a corner/edge: resize (Ctrl = from center, Shift = proportions, Alt = detach into a polyline)</source>
         <translation>Glisser un coin/bord : redimensionner (Ctrl = depuis le centre, Maj = proportions, Alt = détacher en polyligne)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1363"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1381"/>
         <source> ; turquoise point: arc</source>
         <translation> ; point turquoise : arc</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1367"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1385"/>
         <source>Drag an endpoint: move it</source>
         <translation>Glisser une extrémité : la déplacer</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1371"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1389"/>
         <source>Drag a point: move it</source>
         <translation>Glisser un point : le déplacer</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1376"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1394"/>
         <source>Drag the purple point: round the corners</source>
         <translation>Glisser le point violet : arrondir les coins</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1380"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1398"/>
         <source>Drag a handle or the curve: deform (Alt = break the tangent); Alt+drag a corner point: create handles; right click: nearest node menu</source>
         <translation>Glisser une poignée ou la courbe : déformer (Alt = briser la tangente) ; Alt+glisser un point anguleux : créer des poignées ; clic droit : menu du nœud le plus proche</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1390"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1408"/>
         <source>an endpoint</source>
         <translation>une extrémité</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1391"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1409"/>
         <source>a corner</source>
         <translation>un coin</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1392"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1410"/>
         <source>a point</source>
         <translation>un point</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1393"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1411"/>
         <source>Drag %1: rotation (Shift = 15°)</source>
         <translation>Glisser %1 : rotation (Maj = 15°)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1395"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1413"/>
         <source> ; an edge: skew</source>
         <translation> ; un bord : inclinaison</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1396"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1414"/>
         <source> ; red point: drag to reposition the rotation center</source>
         <translation> ; point rouge : glisser pour repositionner le centre de rotation</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1408"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1426"/>
         <source> (Ctrl while dragging = free position, no grid snapping)</source>
         <translation> (Ctrl pendant le glissement = position libre, sans accrochage à la grille)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1409"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1427"/>
         <source> — Click: mode %1</source>
         <translation> — Cliquer : mode %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1439"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1457"/>
         <source>Drag: move this point</source>
         <translation>Glisser : déplacer ce point</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1440"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1458"/>
         <source>Drag: resize (Ctrl = from center + free position, Shift = proportions</source>
         <translation>Glisser : redimensionner (Ctrl = depuis le centre + position libre, Maj = proportions</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1442"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1460"/>
         <source>, Alt = detach into a polyline</source>
         <translation>, Alt = détacher en polyligne</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1447"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1465"/>
         <source>Drag: rotation (Ctrl = free position, Shift = 15°)</source>
         <translation>Glisser : rotation (Ctrl = position libre, Maj = 15°)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1449"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1467"/>
         <source>Drag: skew (Ctrl = free position, Shift = 15°)</source>
         <translation>Glisser : inclinaison (Ctrl = position libre, Maj = 15°)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1451"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1469"/>
         <source>Drag: reposition the rotation center (Ctrl = free position)</source>
         <translation>Glisser : repositionner le centre de rotation (Ctrl = position libre)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1453"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1471"/>
         <source>Drag: round the corners (Ctrl = free position)</source>
         <translation>Glisser : arrondir les coins (Ctrl = position libre)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1455"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1473"/>
         <source>Drag: adjust the arc (Ctrl = free position, Shift = 15°)</source>
         <translation>Glisser : ajuster l&apos;arc (Ctrl = position libre, Maj = 15°)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1457"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1475"/>
         <source>Drag: deepen or flatten the arc, its ends stay in place (Ctrl = free position)</source>
         <translation>Glisser : creuser ou aplatir l&apos;arc, ses extrémités restent en place (Ctrl = position libre)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1460"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1478"/>
         <source>Drag: move the point (Ctrl = free position</source>
         <translation>Glisser : déplacer le point (Ctrl = position libre</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1462"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1480"/>
         <source>, Alt = create handles</source>
         <translation>, Alt = créer des poignées</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1468"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1486"/>
         <source>Drag: deform the curve (Ctrl = free position, Alt = break the tangent)</source>
         <translation>Glisser : déformer la courbe (Ctrl = position libre, Alt = briser la tangente)</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1817"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1835"/>
         <source>Add a point to a polygon</source>
         <translation>Ajouter un point à un polygone</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1851"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="1869"/>
         <source>Delete a point from a polygon</source>
         <translation>Supprimer un point d&apos;un polygone</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2024"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2042"/>
         <source>Add a point to a curve</source>
         <translation>Ajouter un point à une courbe</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2053"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2071"/>
         <source>Delete a point from a curve</source>
         <translation>Supprimer un point d&apos;une courbe</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2144"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2162"/>
         <source>Convert %1 to a Bézier curve</source>
         <translation>Convertir %1 en courbe de Bézier</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2145"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2163"/>
         <source>Convert %1 to a polyline</source>
         <translation>Convertir %1 en polyligne</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2332"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2350"/>
         <source>Mirror not possible: skew too extreme for this shape</source>
         <translation>Miroir impossible : inclinaison trop extrême pour cette forme</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2347"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2365"/>
         <source>Horizontal mirror of %1</source>
         <translation>Miroir horizontal de %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2347"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2365"/>
         <source>Vertical mirror of %1</source>
         <translation>Miroir vertical de %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2420"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2438"/>
         <source>Change the type of a node</source>
         <translation>Modifier le type d&apos;un nœud</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2902"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2920"/>
         <source>Resize %1</source>
         <translation>Redimensionner %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2909"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2927"/>
         <source>Rotate %1</source>
         <translation>Faire pivoter %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2919"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2937"/>
         <source>Skew %1</source>
         <translation>Incliner %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2925"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2943"/>
         <source>Move the rotation center</source>
         <translation>Deplacer le centre de rotation</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2941"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2959"/>
         <source>Round the corners of %1</source>
         <translation>Arrondir les coins d&apos;%1</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2964"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2982"/>
         <source>Change the angle of an arc</source>
         <translation>Modifier l&apos;angle d&apos;un arc</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2970"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2988"/>
         <source>Change the curve of an arc</source>
         <translation>Modifier la courbure d&apos;un arc</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2981"/>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2996"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="2999"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3014"/>
         <source>Change the shape of %1</source>
         <translation>Modifier la forme d&apos;%1</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3010"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3028"/>
         <source>Change the curvature of %1</source>
         <translation>Modifier la courbure d&apos;%1</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3025"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3043"/>
         <source>Edit %1</source>
         <translation>Modifier %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3403"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3425"/>
         <source>a line</source>
         <translation>une ligne</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3404"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3426"/>
         <source>rectangle</source>
         <translation>un rectangle</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3405"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3427"/>
         <source>an ellipse</source>
         <translation>une éllipse</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3405"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3427"/>
         <source>an arc</source>
         <translation>un arc</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3406"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3428"/>
         <source>polyline</source>
         <translation>une polyligne</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3407"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3429"/>
         <source>a curve</source>
         <translation>une courbe</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3408"/>
+        <location filename="../sources/qetgraphicsitem/qetshapeitem.cpp" line="3430"/>
         <source>an shape</source>
         <translation>une shape</translation>
     </message>
@@ -30711,13 +31606,13 @@ Les autres champs ne sont pas utilisés.</translation>
     </message>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.ui" line="26"/>
-        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="442"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="539"/>
         <source>Width</source>
         <translation>Largeur</translation>
     </message>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.ui" line="46"/>
-        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="443"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="540"/>
         <source>Height</source>
         <translation>Hauteur</translation>
     </message>
@@ -30812,63 +31707,84 @@ Les autres champs ne sont pas utilisés.</translation>
         <translation>Forme fermée</translation>
     </message>
     <message>
-        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="183"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="46"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="60"/>
+        <source>Layer</source>
+        <translation>Calque</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="200"/>
         <source>Change the length of a line</source>
         <translation>Modifier la longueur d&apos;une ligne</translation>
     </message>
     <message>
-        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="202"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="219"/>
         <source>Change the size of a shape</source>
         <translation>Modifier la taille d&apos;une forme</translation>
     </message>
     <message>
-        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="215"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="232"/>
         <source>Change the angle of a shape</source>
         <translation>Modifier l&apos;angle d&apos;une forme</translation>
     </message>
     <message>
-        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="236"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="253"/>
         <source>Edit line of a form</source>
         <translation>Modifier le trait d&apos;une forme</translation>
     </message>
     <message>
-        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="252"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="269"/>
         <source>Edit filling a form</source>
         <translation>Modifier le remplissage d&apos;une forme</translation>
     </message>
     <message>
-        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="264"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="281"/>
         <source>Close the polygon</source>
         <translation>Fermer le polygone</translation>
     </message>
     <message>
-        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="320"/>
-        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="352"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="310"/>
+        <source>Change the layer of a shape</source>
+        <translation>Changer le calque d&apos;une forme</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="366"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="398"/>
         <source>Modify a simple form</source>
         <translation>Modifier une forme simple</translation>
     </message>
     <message>
-        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="364"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="426"/>
+        <source>Change the layer of multiple shapes</source>
+        <translation>Changer le calque de plusieurs formes</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="442"/>
         <source>Modify the properties of a simple form</source>
         <translation>Modifier les propriétés d&apos;une forme simple</translation>
     </message>
     <message>
-        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="433"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="530"/>
         <source>Length</source>
         <translation>Longueur</translation>
     </message>
     <message>
-        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="442"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="539"/>
         <source>X radius</source>
         <translation>Rayon X</translation>
     </message>
     <message>
-        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="443"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="540"/>
         <source>Y radius</source>
         <translation>Rayon Y</translation>
     </message>
     <message>
-        <location filename="../sources/ui/shapegraphicsitempropertieswidget.h" line="50"/>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="630"/>
+        <source>&lt;None&gt;</source>
+        <translation>&lt;Aucun&gt;</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/shapegraphicsitempropertieswidget.h" line="51"/>
         <source>Edit the properties of a primitive </source>
         <translation>Éditer les propriétés d&apos;une primitive </translation>
     </message>
@@ -31058,96 +31974,377 @@ Les autres champs ne sont pas utilisés.</translation>
 <context>
     <name>SpaceMouseConfigPage</name>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="71"/>
         <source>Link a button number on your 3D mouse (SpaceMouse, SpacePilot...) to a QElectroTech action. The button number depends on your device and its driver -- see its documentation, or try the values one by one starting from 0.</source>
         <comment>spacemouse config page intro</comment>
-        <translation>Associez un numéro de bouton de votre souris 3D (SpaceMouse, SpacePilot...) à une action de QElectroTech. Le numéro de bouton dépend de votre appareil et de son pilote -- reportez-vous à sa documentation, ou essayez successivement les valeurs à partir de 0.</translation>
+        <translation type="vanished">Associez un numéro de bouton de votre souris 3D (SpaceMouse, SpacePilot...) à une action de QElectroTech. Le numéro de bouton dépend de votre appareil et de son pilote -- reportez-vous à sa documentation, ou essayez successivement les valeurs à partir de 0.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="81"/>
         <source>Button no.</source>
-        <translation>N° bouton</translation>
+        <translation type="vanished">N° bouton</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="81"/>
         <source>Action</source>
-        <translation>Action</translation>
+        <translation type="vanished">Action</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="90"/>
         <source>Add a link</source>
-        <translation>Ajouter une association</translation>
+        <translation type="vanished">Ajouter une association</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="98"/>
         <source>Buttons</source>
-        <translation>Boutons</translation>
+        <translation type="vanished">Boutons</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="134"/>
         <source>Small movements below this threshold are ignored. Raise it if the view drifts when you are not touching the mouse.</source>
-        <translation>Les petits mouvements en dessous de ce seuil sont ignorés. Augmentez-le si la vue dérive quand vous ne touchez pas la souris.</translation>
+        <translation type="vanished">Les petits mouvements en dessous de ce seuil sont ignorés. Augmentez-le si la vue dérive quand vous ne touchez pas la souris.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="138"/>
         <source>Push / pull the cap</source>
-        <translation>Pousser / tirer le capuchon</translation>
+        <translation type="vanished">Pousser / tirer le capuchon</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="140"/>
         <source>Twist the cap</source>
-        <translation>Tourner le capuchon</translation>
+        <translation type="vanished">Tourner le capuchon</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="145"/>
         <source>Reverse horizontal movement</source>
-        <translation>Inverser le déplacement horizontal</translation>
+        <translation type="vanished">Inverser le déplacement horizontal</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="147"/>
         <source>Reverse vertical movement</source>
-        <translation>Inverser le déplacement vertical</translation>
+        <translation type="vanished">Inverser le déplacement vertical</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="149"/>
         <source>Reverse zoom</source>
-        <translation>Inverser le zoom</translation>
+        <translation type="vanished">Inverser le zoom</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="153"/>
         <source>Pan speed:</source>
-        <translation>Vitesse de déplacement :</translation>
+        <translation type="vanished">Vitesse de déplacement :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="154"/>
         <source>Zoom speed:</source>
-        <translation>Vitesse du zoom :</translation>
+        <translation type="vanished">Vitesse du zoom :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="155"/>
         <source>Zoom by:</source>
-        <translation>Zoomer en :</translation>
+        <translation type="vanished">Zoomer en :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="156"/>
         <source>Dead zone:</source>
-        <translation>Zone morte :</translation>
+        <translation type="vanished">Zone morte :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="161"/>
         <source>Movement</source>
-        <translation>Mouvement</translation>
+        <translation type="vanished">Mouvement</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="219"/>
         <source>Remove this link</source>
-        <translation>Supprimer cette association</translation>
+        <translation type="vanished">Supprimer cette association</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="295"/>
         <source>3D mouse</source>
         <comment>configuration page title</comment>
-        <translation>Souris 3D</translation>
+        <translation type="vanished">Souris 3D</translation>
+    </message>
+</context>
+<context>
+    <name>SplanImportDialog</name>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="118"/>
+        <source>Change…</source>
+        <translation>Modifier…</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="133"/>
+        <source>Import a WSCAD project</source>
+        <translation>Importer un projet WSCAD</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="134"/>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="407"/>
+        <source>Import an sPlan schematic</source>
+        <translation>Importer un schéma sPlan</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="140"/>
+        <source>Reads a WSCAD project (the project folder with Database/WSCAD6.db and the .wsELD schematic pages, WSCAD ELECTRIX / SUITE 6 and later) and turns it into an editable QElectroTech project: every schematic page a folio with its frame and title block, every symbol an element with its terminals, the wires of the WSCAD connection list, linked cross references and coil/contact links. Device and connection lists (CSV) and &lt;name&gt;_open_questions.txt are written next to the project.</source>
+        <translation>Lit un projet WSCAD (le dossier du projet avec Database/WSCAD6.db et les pages de schéma .wsELD, WSCAD ELECTRIX / SUITE 6 et suivants) et le transforme en projet QElectroTech modifiable : chaque page de schéma devient un folio avec son cadre et son cartouche, chaque symbole un élément avec ses bornes, avec les fils de la liste de connexions WSCAD, les références croisées liées et les liens bobine/contact. Les listes d&apos;appareils et de connexions (CSV) et &lt;nom&gt;_open_questions.txt sont écrits à côté du projet.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="151"/>
+        <source>Reads an sPlan 8 schematic (.spl8) and draws it anew as a QElectroTech project: the same devices and connections on the grid, with cross references between coils and contacts. What the schematic leaves open is listed in a file &lt;name&gt;_open_questions.txt next to the project.</source>
+        <translation>Lit un schéma sPlan 8 (.spl8) et le redessine sous forme de projet QElectroTech : les mêmes appareils et connexions sur la grille, avec des références croisées entre bobines et contacts. Ce que le schéma laisse ouvert est listé dans un fichier &lt;nom&gt;_open_questions.txt à côté du projet.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="165"/>
+        <source>WSCAD project folder:</source>
+        <translation>Dossier du projet WSCAD :</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="166"/>
+        <source>sPlan schematic (.spl8):</source>
+        <translation>Schéma sPlan (.spl8) :</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="168"/>
+        <source>Save as:</source>
+        <translation>Enregistrer sous :</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="171"/>
+        <source>Also write a PDF</source>
+        <translation>Écrire aussi un PDF</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="172"/>
+        <source>Also write a PDF and a comparison with the original</source>
+        <translation>Écrire aussi un PDF et une comparaison avec l&apos;original</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="177"/>
+        <source>Import program:</source>
+        <translation>Programme d&apos;import :</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="181"/>
+        <source>Python:</source>
+        <translation>Python :</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="183"/>
+        <source>found when the import starts</source>
+        <translation>trouvé au lancement de l&apos;import</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="195"/>
+        <source>The output of the import appears here.</source>
+        <translation>La sortie de l&apos;import apparaît ici.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="198"/>
+        <source>Import</source>
+        <translation>Importer</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="367"/>
+        <source>Reading the WSCAD project</source>
+        <translation>Lecture du projet WSCAD</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="368"/>
+        <source>Reading the sPlan schematic</source>
+        <translation>Lecture du schéma sPlan</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="370"/>
+        <source>Reading the schematic pages and their symbols</source>
+        <translation>Lecture des pages de schéma et de leurs symboles</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="372"/>
+        <source>Pairing the cross reference arrows</source>
+        <translation>Appariement des flèches de références croisées</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="374"/>
+        <source>Drawing the wires of the connection list</source>
+        <translation>Dessin des fils de la liste de connexions</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="376"/>
+        <source>Writing the device and connection lists</source>
+        <translation>Écriture des listes d&apos;appareils et de connexions</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="378"/>
+        <source>Recognising devices and connections, laying out the sheets</source>
+        <translation>Reconnaissance des appareils et des connexions, mise en page des feuilles</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="381"/>
+        <source>Writing the QElectroTech project</source>
+        <translation>Écriture du projet QElectroTech</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="383"/>
+        <source>Checking and tidying the layout</source>
+        <translation>Vérification et remise en ordre de la mise en page</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="385"/>
+        <source>Writing the PDF</source>
+        <translation>Écriture du PDF</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="387"/>
+        <source>Done</source>
+        <translation>Terminé</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="399"/>
+        <source>Choose the WSCAD project folder (with Database/WSCAD6.db)</source>
+        <translation>Choisissez le dossier du projet WSCAD (avec Database/WSCAD6.db)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="408"/>
+        <source>sPlan 8 schematics (*.spl8);;All files (*)</source>
+        <translation>Schémas sPlan 8 (*.spl8);;Tous les fichiers (*)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="426"/>
+        <source>Save the imported project as</source>
+        <translation>Enregistrer le projet importé sous</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="427"/>
+        <source>QElectroTech projects (*.qet)</source>
+        <translation>Projets QElectroTech (*.qet)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="439"/>
+        <source>Where is the import program?</source>
+        <translation>Où se trouve le programme d&apos;import ?</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="441"/>
+        <source>Import program (%1)</source>
+        <translation>Programme d&apos;import (%1)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="451"/>
+        <source>Programs (*.exe)</source>
+        <translation>Programmes (*.exe)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="456"/>
+        <source>Which Python should run the import?</source>
+        <translation>Quel Python doit exécuter l&apos;import ?</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="470"/>
+        <source>Choose the WSCAD project folder.</source>
+        <translation>Choisissez le dossier du projet WSCAD.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="471"/>
+        <source>Choose the sPlan schematic (.spl8).</source>
+        <translation>Choisissez le schéma sPlan (.spl8).</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="473"/>
+        <source>%1 is not a WSCAD project folder (Database/WSCAD6.db is missing).</source>
+        <translation>%1 n&apos;est pas un dossier de projet WSCAD (Database/WSCAD6.db est absent).</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="476"/>
+        <source>The sPlan schematic %1 does not exist.</source>
+        <translation>Le schéma sPlan %1 n&apos;existe pas.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="478"/>
+        <source>Choose where the QElectroTech project is to be saved.</source>
+        <translation>Choisissez où enregistrer le projet QElectroTech.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="481"/>
+        <source>The import program (%1) was not found. Choose it with &quot;Change…&quot;.</source>
+        <translation>Le programme d&apos;import (%1) est introuvable. Choisissez-le avec « Modifier… ».</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="486"/>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="486"/>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="526"/>
+        <source>%1 does not start.</source>
+        <translation>%1 ne démarre pas.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="532"/>
+        <source>%1 did not answer.</source>
+        <translation>%1 n&apos;a pas répondu.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="594"/>
+        <source>Checking %1 …</source>
+        <translation>Vérification de %1 …</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="602"/>
+        <source>No Python runs the import program:</source>
+        <translation>Aucun Python n&apos;exécute le programme d&apos;import :</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="607"/>
+        <source>Install Python 3.10 or newer and the package cryptography (&quot;py -m pip install cryptography&quot;), or choose another Python.</source>
+        <translation>Installez Python 3.10 ou plus récent et le paquet cryptography (« py -m pip install cryptography »), ou choisissez un autre Python.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="610"/>
+        <source>Install Python 3.10 or newer, or choose another Python.</source>
+        <translation>Installez Python 3.10 ou plus récent, ou choisissez un autre Python.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="625"/>
+        <source>%1 is open in QElectroTech. Close it first or choose another file.</source>
+        <translation>%1 est ouvert dans QElectroTech. Fermez-le d&apos;abord ou choisissez un autre fichier.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="633"/>
+        <source>%1 already exists. Replace it?</source>
+        <translation>%1 existe déjà. Le remplacer ?</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="640"/>
+        <source>The folder %1 cannot be created.</source>
+        <translation>Le dossier %1 ne peut pas être créé.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="658"/>
+        <source>No usable Python found.</source>
+        <translation>Aucun Python utilisable trouvé.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="678"/>
+        <source>The import does not start: %1</source>
+        <translation>L&apos;import ne démarre pas : %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="683"/>
+        <source>The import did not start.</source>
+        <translation>L&apos;import n&apos;a pas démarré.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="692"/>
+        <source>Importing %1 … this can take a few minutes.</source>
+        <translation>Import de %1 … cela peut prendre quelques minutes.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="746"/>
+        <source>Done: %1</source>
+        <translation>Terminé : %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="752"/>
+        <source>The import was stopped.</source>
+        <translation>L&apos;import a été arrêté.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="753"/>
+        <source>The import failed (exit code %1). The reason is in the output below.</source>
+        <translation>L&apos;import a échoué (code de sortie %1). La raison figure dans la sortie ci-dessous.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/splan/splanimportdialog.cpp" line="761"/>
+        <source>Stop the running import?</source>
+        <translation>Arrêter l&apos;import en cours ?</translation>
     </message>
 </context>
 <context>
@@ -35073,6 +36270,14 @@ Ctrl+Entrée valide la cellule, Échap abandonne le texte.</translation>
     </message>
 </context>
 <context>
+    <name>TextSizeBox</name>
+    <message>
+        <location filename="../sources/utils/textsizebox.cpp" line="45"/>
+        <source> mm</source>
+        <translation> mm</translation>
+    </message>
+</context>
+<context>
     <name>ThirdPartyBinaryInstallDialog</name>
     <message>
         <location filename="../sources/ui/thirdpartybinaryinstalldialog.ui" line="14"/>
@@ -36668,17 +37873,17 @@ associer le nom &quot;volta&quot; et la valeur &quot;1745&quot; remplacera %{vol
         <translation>Une seule requête SELECT est autorisée (le caractère &apos;;&apos; ne peut apparaître qu&apos;à la toute fin).</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/projectdatabase.cpp" line="2841"/>
+        <location filename="../sources/dataBase/projectdatabase.cpp" line="2845"/>
         <source>Only read-only queries (SELECT or WITH ... SELECT) are allowed.</source>
         <translation>Seules les requêtes en lecture seule (SELECT ou WITH ... SELECT) sont autorisées.</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/projectdatabase.cpp" line="9535"/>
+        <location filename="../sources/dataBase/projectdatabase.cpp" line="9545"/>
         <source>Export the internal project database</source>
         <translation>Exporter la base de données interne du projet</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/projectdatabase.cpp" line="9542"/>
+        <location filename="../sources/dataBase/projectdatabase.cpp" line="9552"/>
         <source>untitled</source>
         <translation>sans_nom</translation>
     </message>
