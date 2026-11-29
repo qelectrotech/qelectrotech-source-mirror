@@ -15,6 +15,8 @@
 #include "undocommand/changeelementinformationcommand.h"
 
 #include <QDockWidget>
+#include <QFile>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QStackedWidget>
 #include <QTabWidget>
@@ -331,6 +333,53 @@ class tst_elementarticleswidget : public QObject
 			QCOMPARE(m_element->elementInformations().value(QETInformation::ELMT_FUNCTION).toString(), QStringLiteral("Circuit breaker"));
 			QCOMPARE(findPart(info_widget, QETInformation::ELMT_FUNCTION)->text(), QStringLiteral("Circuit breaker"));
 			QCOMPARE(findPart(info_widget, QETInformation::ELMT_PLANT)->text(), QStringLiteral("P2"));
+		}
+
+		void autoFillOnMatchingArticleNumber()
+		{
+			const QString prev_path = MaterialList::configuredPath();
+			const QString csv_path = m_dir.filePath(QStringLiteral("autofill_materials.csv"));
+			{
+				QFile f(csv_path);
+				QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
+				f.write("designation;description;manufacturer;manufacturer_reference;category;width;height;depth\n"
+						"ETN.23642;MCB 25A 3p C;Eaton;23642;Schutzeinrichtung;54;80;70.5\n"
+						"ETN.236426;MCB 16A 3p C;Eaton;236426;Schutzeinrichtung;54;80;70.5\n");
+			}
+			MaterialList::setConfiguredPath(csv_path);
+
+			ElementArticlesWidget widget(m_element);
+			ElementInfoPartWidget *desig_part = findPart(&widget, QETInformation::ELMT_DESIGNATION);
+			ElementInfoPartWidget *desc_part = findPart(&widget, QETInformation::ELMT_DESCRIPTION);
+			ElementInfoPartWidget *mfr_part = findPart(&widget, QETInformation::ELMT_MANUFACTURER);
+			ElementInfoPartWidget *cat_part = findPart(&widget, QETInformation::ELMT_CATEGORY);
+			QVERIFY(desig_part && desc_part && mfr_part && cat_part);
+
+			// Category suggestions include categories from the configured materials list.
+			QVERIFY(cat_part->suggestions().contains(QStringLiteral("Schutzeinrichtung")));
+
+			auto *desig_edit = desig_part->findChild<QLineEdit *>();
+			QVERIFY(desig_edit);
+
+			// Typing/pasting a matching article number auto-fills the other fields immediately.
+			desig_edit->setText(QStringLiteral("ETN.23642"));
+			emit desig_edit->textEdited(QStringLiteral("ETN.23642"));
+			QCOMPARE(desc_part->text(), QStringLiteral("MCB 25A 3p C"));
+			QCOMPARE(mfr_part->text(), QStringLiteral("Eaton"));
+			QCOMPARE(cat_part->text(), QStringLiteral("Schutzeinrichtung"));
+
+			// Extending to a longer matching article number updates cleanly without clobbering input.
+			desig_edit->setText(QStringLiteral("ETN.236426"));
+			emit desig_edit->textEdited(QStringLiteral("ETN.236426"));
+			QCOMPARE(desig_edit->text(), QStringLiteral("ETN.236426"));
+			QCOMPARE(desc_part->text(), QStringLiteral("MCB 16A 3p C"));
+
+			// Leaving the designation field without editing it must not overwrite manual edits.
+			desc_part->setText(QStringLiteral("Custom description"));
+			emit desig_edit->editingFinished();
+			QCOMPARE(desc_part->text(), QStringLiteral("Custom description"));
+
+			MaterialList::setConfiguredPath(prev_path);
 		}
 };
 

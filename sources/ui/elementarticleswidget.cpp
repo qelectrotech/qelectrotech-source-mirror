@@ -40,6 +40,7 @@
 #include <QApplication>
 #include <QCursor>
 #include <QDialog>
+#include <QFileInfo>
 #include <QHash>
 #include <QMenu>
 #include <QPointer>
@@ -291,6 +292,7 @@ void ElementArticlesWidget::setElement(Element *element)
 	}
 
 	m_explicitly_added.fill(false);
+	m_designation_edited.fill(false);
 	m_pending_extra_info.clear();
 	m_element = element;
 	updateUi();
@@ -323,6 +325,7 @@ void ElementArticlesWidget::reset()
 {
 	if (m_element) {
 		m_explicitly_added.fill(false);
+		m_designation_edited.fill(false);
 		m_pending_extra_info.clear();
 		updateUi();
 	}
@@ -828,6 +831,24 @@ QWidget *ElementArticlesWidget::buildBlockPage(int block)
 			connect(part, &ElementInfoPartWidget::materialButtonClicked, this,
 					[this, block]() { materialFromFile(block); });
 		}
+		if (column == QLatin1String("designation")) {
+			connect(part, &ElementInfoPartWidget::textEdited, this,
+					[this, block](const QString &text) {
+				if (m_applying_material) {
+					return;
+				}
+				m_designation_edited[block] = true;
+				autoFillFromArticleNumber(block, text, true);
+			});
+			connect(part, &ElementInfoPartWidget::editingFinished, this,
+					[this, block, part]() {
+				if (m_applying_material || !m_designation_edited[block]) {
+					return;
+				}
+				autoFillFromArticleNumber(block, part->text(), false);
+				m_designation_edited[block] = false;
+			});
+		}
 		if (column == QLatin1String("manufacturer")
 				|| column == QLatin1String("description")
 				|| column == QLatin1String("designation")
@@ -922,7 +943,9 @@ void ElementArticlesWidget::updateUi()
 		part->setText(val);
 	}
 
+	m_designation_edited.fill(false);
 	ElementInfoWidget::populateSuggestions(m_element, m_parts);
+	mergeMaterialListSuggestions();
 	refreshArticleList(selected_before);
 	updateTypeRow();
 
@@ -1284,8 +1307,149 @@ void ElementArticlesWidget::materialFromFile(int block)
 	}
 
 	MaterialSelectionDialog dialog(path, this);
+	const QString desig_key = MaterialList::elementInfoKey(QStringLiteral("designation"), block);
+	if (ElementInfoPartWidget *desig_part = partForKey(desig_key)) {
+		const QString current_num = desig_part->text().trimmed();
+		if (!current_num.isEmpty()) {
+			dialog.selectByArticleNumber(current_num);
+		}
+	}
 	if (dialog.exec() == QDialog::Accepted) {
 		applyMaterialRecord(dialog.selectedRecord(), block);
+	}
+	mergeMaterialListSuggestions();
+}
+
+/**
+	@brief ElementArticlesWidget::refreshMaterialCache
+	Reload the configured materials list only when its path, timestamp, or size changed.
+*/
+void ElementArticlesWidget::refreshMaterialCache() const
+{
+	QString path = MaterialList::configuredPath();
+	if (path.isEmpty()) {
+		path = MaterialList::defaultPath();
+	}
+	if (path.isEmpty()) {
+		m_material_cache_path.clear();
+		m_material_cache_mtime = QDateTime();
+		m_material_cache_size = -1;
+		m_material_cache = MaterialListData();
+		return;
+	}
+
+	const QFileInfo fi(path);
+	if (!fi.exists() || !fi.isFile()) {
+		m_material_cache_path = path;
+		m_material_cache_mtime = QDateTime();
+		m_material_cache_size = -1;
+		m_material_cache = MaterialListData();
+		return;
+	}
+
+	if (path == m_material_cache_path
+			&& fi.lastModified() == m_material_cache_mtime
+			&& fi.size() == m_material_cache_size) {
+		return;
+	}
+
+	MaterialListData data;
+	if (MaterialList::load(path, &data)) {
+		m_material_cache = data;
+	} else {
+		m_material_cache = MaterialListData();
+	}
+	m_material_cache_path = path;
+	m_material_cache_mtime = fi.lastModified();
+	m_material_cache_size = fi.size();
+}
+
+/**
+	@brief ElementArticlesWidget::findMaterialByArticleNumber
+	Look up an exact (case-insensitive) article number in the materials list.
+*/
+bool ElementArticlesWidget::findMaterialByArticleNumber(const QString &article_number,
+														MaterialRecord *out) const
+{
+	const QString target = article_number.trimmed();
+	if (target.isEmpty()) {
+		return false;
+	}
+	refreshMaterialCache();
+	for (const MaterialRecord &rec : std::as_const(m_material_cache.records)) {
+		if (rec.value(QStringLiteral("designation")).trimmed().compare(target, Qt::CaseInsensitive) == 0) {
+			if (out) {
+				*out = rec;
+			}
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+	@brief ElementArticlesWidget::autoFillFromArticleNumber
+	If @p article_number exists in the materials list, populate @p block with its data.
+*/
+void ElementArticlesWidget::autoFillFromArticleNumber(int block,
+													  const QString &article_number,
+													  bool preserve_designation_field)
+{
+	if (m_applying_material || block < 0 || block >= kBlockCount) {
+		return;
+	}
+	MaterialRecord matched;
+	if (!findMaterialByArticleNumber(article_number, &matched)) {
+		return;
+	}
+	applyMaterialRecord(matched, block, preserve_designation_field);
+	m_designation_edited[block] = false;
+}
+
+/**
+	@brief ElementArticlesWidget::mergeMaterialListSuggestions
+	Add existing article numbers and categories from the materials list to the
+	corresponding field completers across all article blocks.
+*/
+void ElementArticlesWidget::mergeMaterialListSuggestions()
+{
+	refreshMaterialCache();
+	if (m_material_cache.records.isEmpty()) {
+		return;
+	}
+
+	QStringList material_designations;
+	QStringList material_categories;
+	for (const MaterialRecord &rec : std::as_const(m_material_cache.records)) {
+		const QString desig = rec.value(QStringLiteral("designation")).trimmed();
+		if (!desig.isEmpty() && !material_designations.contains(desig, Qt::CaseInsensitive)) {
+			material_designations.append(desig);
+		}
+		const QString cat = rec.value(QStringLiteral("category")).trimmed();
+		if (!cat.isEmpty() && !material_categories.contains(cat, Qt::CaseInsensitive)) {
+			material_categories.append(cat);
+		}
+	}
+
+	auto mergeInto = [](ElementInfoPartWidget *part, const QStringList &extra) {
+		if (!part || extra.isEmpty()) {
+			return;
+		}
+		QStringList merged = part->suggestions();
+		for (const QString &val : extra) {
+			if (!merged.contains(val, Qt::CaseInsensitive)) {
+				merged.append(val);
+			}
+		}
+		merged.sort(Qt::CaseInsensitive);
+		part->setSuggestions(merged);
+	};
+
+	for (int block = 0; block < kBlockCount; ++block) {
+		mergeInto(partForKey(MaterialList::elementInfoKey(QStringLiteral("designation"), block)),
+				  material_designations);
+		mergeInto(partForKey(MaterialList::elementInfoKey(QStringLiteral("category"), block)),
+				  material_categories);
 	}
 }
 
@@ -1293,22 +1457,32 @@ void ElementArticlesWidget::materialFromFile(int block)
 	@brief ElementArticlesWidget::applyMaterialRecord
 	Write a catalogue entry into @p block as a single atomic change.
 */
-void ElementArticlesWidget::applyMaterialRecord(const MaterialRecord &record, int block)
+void ElementArticlesWidget::applyMaterialRecord(const MaterialRecord &record,
+												int block,
+												bool preserve_designation_field)
 {
 	if (record.values.isEmpty()) {
 		return;
 	}
 
+	m_applying_material = true;
 	const bool live_edit = m_live_edit;
 	if (live_edit) {
 		disableLiveEdit();
 	}
 
+	const QString desig_key = MaterialList::elementInfoKey(QStringLiteral("designation"), block);
 	const QHash<QString, QString> infos = MaterialList::elementInfoFor(record, block);
 	for (auto it = infos.cbegin(); it != infos.cend(); ++it) {
 		const QString &key = it.key();
 		const QString &value = it.value();
 		if (ElementInfoPartWidget *part = partForKey(key)) {
+			if (preserve_designation_field
+					&& key == desig_key
+					&& part->text().trimmed().compare(value.trimmed(), Qt::CaseInsensitive) == 0) {
+				m_pending_extra_info.remove(key);
+				continue;
+			}
 			part->setText(value);
 			m_pending_extra_info.remove(key);
 		} else {
@@ -1322,6 +1496,7 @@ void ElementArticlesWidget::applyMaterialRecord(const MaterialRecord &record, in
 		enableLiveEdit();
 		bringTypeNow();
 	}
+	m_applying_material = false;
 }
 
 /**
