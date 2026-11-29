@@ -2849,5 +2849,5 @@ target_compile_definitions(tst_splanimportdialog PRIVATE
 qet_add_app_test(tst_wscadimportdialog tst_wscadimportdialog.cpp)
 target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")
-# Format painter for shapes, cables and terminal strip plans.
+# Format painter for shapes, cables, and direct text items.
 qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)

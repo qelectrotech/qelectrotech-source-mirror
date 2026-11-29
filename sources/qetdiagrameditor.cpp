@@ -139,7 +139,6 @@
 #include "undocommand/rotatetextscommand.h"
 #include "diagram.h"
 #include "TerminalStrip/ui/terminalstripeditorwindow.h"
-#include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 #include "formatpainter.h"
 #include "ui/diagrameditorhandlersizewidget.h"
 #include "TerminalStrip/ui/addterminalstripitemdialog.h"
@@ -4484,15 +4483,12 @@ void QETDiagramEditor::slot_updateComplexActions()
 	                         + dc.count(DiagramContent::ElementTextFields);
 	int selected_cables = 0;
 	int selected_bridge_parts = 0;
-	int selected_terminal_strips_count = 0;
 	for (QGraphicsItem *item : diagram_->selectedItems()) {
 		if (!item) continue;
 		if (item->type() == CablePart::Type) {
 			selected_cables++;
 		} else if (item->type() == BridgePart::Type) {
 			selected_bridge_parts++;
-		} else if (item->type() == TerminalStripItem::Type) {
-			selected_terminal_strips_count++;
 		}
 	}
 	m_find_element->setEnabled(selected_elements_count == 1);
@@ -4501,14 +4497,12 @@ void QETDiagramEditor::slot_updateComplexActions()
 	                               || selected_dimensions_count >= 1
 	                               || selected_shapes_count >= 1
 	                               || selected_texts_count >= 1
-	                               || selected_cables >= 1
-	                               || selected_terminal_strips_count >= 1);
+	                               || selected_cables >= 1);
 	m_apply_text_format->setEnabled(!ro && ((selected_elements_count >= 1 && ElementTextFormatPattern::hasPattern())
 	                                        || (selected_dimensions_count >= 1 && DimensionFormatPattern::hasPattern())
 	                                        || (selected_shapes_count >= 1 && ShapeFormatPattern::hasPattern())
 	                                        || (selected_texts_count >= 1 && TextFormatPattern::hasPattern())
-	                                        || (selected_cables >= 1 && CableFormatPattern::hasPattern())
-	                                        || (selected_terminal_strips_count >= 1 && TerminalStripFormatPattern::hasPattern())));
+	                                        || (selected_cables >= 1 && CableFormatPattern::hasPattern())));
 	m_place_texts->setEnabled(!ro && selected_elements_count >= 1);
 	m_replace_symbols->setEnabled(!ro && selected_elements_count >= 1);
 	m_select_same_symbols->setEnabled(selected_elements_count >= 1);
@@ -6733,7 +6727,6 @@ void QETDiagramEditor::copyTextFormat()
 	Element *sourceElmt = nullptr;
 	QetShapeItem *sourceShape = nullptr;
 	CablePart *sourceCable = nullptr;
-	TerminalStripItem *sourceStrip = nullptr;
 	DiagramTextItem *sourceText = nullptr;
 
 	for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
@@ -6745,8 +6738,6 @@ void QETDiagramEditor::copyTextFormat()
 			sourceShape = shape;
 		} else if (CablePart *cable = qgraphicsitem_cast<CablePart *>(item)) {
 			sourceCable = cable;
-		} else if (TerminalStripItem *strip = qgraphicsitem_cast<TerminalStripItem *>(item)) {
-			sourceStrip = strip;
 		} else if (auto *iti = qgraphicsitem_cast<IndependentTextItem *>(item)) {
 			sourceText = iti;
 		} else if (auto *deti = qgraphicsitem_cast<DynamicElementTextItem *>(item)) {
@@ -6759,7 +6750,6 @@ void QETDiagramEditor::copyTextFormat()
 		ElementTextFormatPattern::clearPattern();
 		ShapeFormatPattern::clearPattern();
 		CableFormatPattern::clearPattern();
-		TerminalStripFormatPattern::clearPattern();
 		TextFormatPattern::clearPattern();
 	};
 
@@ -6777,17 +6767,6 @@ void QETDiagramEditor::copyTextFormat()
 		slot_updateComplexActions();
 		statusBar()->showMessage(tr("Cable format copied"), 3000);
 		return;
-	}
-
-	if (sourceStrip) {
-		TerminalStripFormatPattern pattern = TerminalStripFormatPattern::fromTerminalStripItem(sourceStrip);
-		if (pattern.isValid()) {
-			clearAllPatterns();
-			TerminalStripFormatPattern::setCurrentPattern(pattern);
-			slot_updateComplexActions();
-			statusBar()->showMessage(tr("Terminal strip format copied"), 3000);
-			return;
-		}
 	}
 
 	if (sourceShape) {
@@ -6984,23 +6963,6 @@ void QETDiagramEditor::applyTextFormat()
 			dv->diagram()->undoStack().push(new ApplyCableFormatCommand(targetCables, pattern));
 			if (!applied) {
 				statusBar()->showMessage(tr("Cable format applied to %n cable(s)", "", targetCables.size()), 3000);
-			}
-			applied = true;
-		}
-	}
-
-	if (TerminalStripFormatPattern::hasPattern()) {
-		QList<TerminalStripItem *> targetStrips;
-		for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
-			if (TerminalStripItem *strip = qgraphicsitem_cast<TerminalStripItem *>(item)) {
-				targetStrips.append(strip);
-			}
-		}
-		if (!targetStrips.isEmpty()) {
-			const TerminalStripFormatPattern &pattern = TerminalStripFormatPattern::currentPattern();
-			dv->diagram()->undoStack().push(new ApplyTerminalStripFormatCommand(targetStrips, pattern));
-			if (!applied) {
-				statusBar()->showMessage(tr("Terminal strip format applied to %n terminal strip(s)", "", targetStrips.size()), 3000);
 			}
 			applied = true;
 		}

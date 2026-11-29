@@ -23,7 +23,6 @@
 #include <qetgraphicsitem/diagramtextitem.h>
 #include <qetgraphicsitem/dynamicelementtextitem.h>
 #include <qetgraphicsitem/independenttextitem.h>
-#include <TerminalStrip/GraphicsItem/terminalstripitem.h>
 
 // ============================================================================
 // ShapeFormatPattern & ApplyShapeFormatCommand
@@ -218,93 +217,6 @@ void ApplyCableFormatCommand::redo()
 	for (const CableChange &ch : m_changes) {
 		if (!ch.cable) continue;
 		ch.cable->setProperties(ch.newProps);
-	}
-}
-
-// ============================================================================
-// TerminalStripFormatPattern & ApplyTerminalStripFormatCommand
-// ============================================================================
-
-TerminalStripFormatPattern TerminalStripFormatPattern::s_current_pattern;
-bool TerminalStripFormatPattern::s_has_pattern = false;
-
-TerminalStripFormatPattern TerminalStripFormatPattern::fromTerminalStripItem(const TerminalStripItem *item)
-{
-	TerminalStripFormatPattern p;
-	if (!item) return p;
-
-	if (const auto srcLayout = item->layout()) {
-		p.layout = QSharedPointer<TerminalStripLayoutPattern>::create(*srcLayout);
-	}
-	p.drawStyle = item->drawStyle();
-	return p;
-}
-
-bool TerminalStripFormatPattern::hasPattern()
-{
-	return s_has_pattern && s_current_pattern.isValid();
-}
-
-const TerminalStripFormatPattern &TerminalStripFormatPattern::currentPattern()
-{
-	return s_current_pattern;
-}
-
-void TerminalStripFormatPattern::setCurrentPattern(const TerminalStripFormatPattern &pattern)
-{
-	s_current_pattern = pattern;
-	s_has_pattern = pattern.isValid();
-}
-
-void TerminalStripFormatPattern::clearPattern()
-{
-	s_current_pattern = TerminalStripFormatPattern();
-	s_has_pattern = false;
-}
-
-ApplyTerminalStripFormatCommand::ApplyTerminalStripFormatCommand(
-	const QList<TerminalStripItem *> &items,
-	const TerminalStripFormatPattern &pattern,
-	QUndoCommand *parent) :
-	QUndoCommand(QObject::tr("Apply terminal strip format"), parent)
-{
-	QSet<TerminalStripItem *> seen;
-	for (TerminalStripItem *item : items) {
-		if (!item || seen.contains(item)) continue;
-		seen.insert(item);
-		StripChange ch;
-		ch.item = item;
-		if (const auto curLayout = item->layout()) {
-			ch.oldLayout = QSharedPointer<TerminalStripLayoutPattern>::create(*curLayout);
-		}
-		ch.oldStyle = item->drawStyle();
-		if (pattern.layout) {
-			ch.newLayout = QSharedPointer<TerminalStripLayoutPattern>::create(*pattern.layout);
-		}
-		ch.newStyle = pattern.drawStyle;
-		m_changes.append(ch);
-	}
-}
-
-void ApplyTerminalStripFormatCommand::undo()
-{
-	for (const StripChange &ch : m_changes) {
-		if (!ch.item) continue;
-		if (ch.oldLayout) {
-			ch.item->setLayout(QSharedPointer<TerminalStripLayoutPattern>::create(*ch.oldLayout));
-		}
-		ch.item->setDrawStyle(ch.oldStyle);
-	}
-}
-
-void ApplyTerminalStripFormatCommand::redo()
-{
-	for (const StripChange &ch : m_changes) {
-		if (!ch.item) continue;
-		if (ch.newLayout) {
-			ch.item->setLayout(QSharedPointer<TerminalStripLayoutPattern>::create(*ch.newLayout));
-		}
-		ch.item->setDrawStyle(ch.newStyle);
 	}
 }
 

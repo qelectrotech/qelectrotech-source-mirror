@@ -26,16 +26,13 @@
 #include <QPen>
 #include <QPointF>
 #include <QPointer>
-#include <QSharedPointer>
 #include <QUndoCommand>
 
 #include <cable/cable.h>
 #include <qetgraphicsitem/qetshapeitem.h>
-#include <TerminalStrip/GraphicsItem/properties/terminalstriplayoutpattern.h>
 
 class CablePart;
 class DiagramTextItem;
-class TerminalStripItem;
 
 /**
  * @brief Stores the visual formatting captured from a QetShapeItem
@@ -146,54 +143,6 @@ class ApplyCableFormatCommand : public QUndoCommand
 			CableProperties newProps;
 		};
 		QList<CableChange> m_changes;
-};
-
-/**
- * @brief Stores the visual layout and draw style captured from a TerminalStripItem.
- */
-class TerminalStripFormatPattern
-{
-	public:
-		TerminalStripFormatPattern() = default;
-
-		static TerminalStripFormatPattern fromTerminalStripItem(const TerminalStripItem *item);
-		static bool hasPattern();
-		static const TerminalStripFormatPattern &currentPattern();
-		static void setCurrentPattern(const TerminalStripFormatPattern &pattern);
-		static void clearPattern();
-
-		bool isValid() const { return !layout.isNull(); }
-
-		QSharedPointer<TerminalStripLayoutPattern> layout;
-		TerminalStripLayoutPattern::DrawStyle drawStyle = TerminalStripLayoutPattern::DrawStyle::Schematic;
-
-	private:
-		static TerminalStripFormatPattern s_current_pattern;
-		static bool s_has_pattern;
-};
-
-/**
- * @brief Undo command that applies a TerminalStripFormatPattern to one or more TerminalStripItems.
- */
-class ApplyTerminalStripFormatCommand : public QUndoCommand
-{
-	public:
-		ApplyTerminalStripFormatCommand(const QList<TerminalStripItem *> &items,
-		                                const TerminalStripFormatPattern &pattern,
-		                                QUndoCommand *parent = nullptr);
-
-		void undo() override;
-		void redo() override;
-
-	private:
-		struct StripChange {
-			QPointer<TerminalStripItem> item;
-			QSharedPointer<TerminalStripLayoutPattern> oldLayout;
-			TerminalStripLayoutPattern::DrawStyle oldStyle = TerminalStripLayoutPattern::DrawStyle::Schematic;
-			QSharedPointer<TerminalStripLayoutPattern> newLayout;
-			TerminalStripLayoutPattern::DrawStyle newStyle = TerminalStripLayoutPattern::DrawStyle::Schematic;
-		};
-		QList<StripChange> m_changes;
 };
 
 /**

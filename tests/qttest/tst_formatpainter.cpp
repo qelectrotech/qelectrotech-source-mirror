@@ -30,8 +30,6 @@
 #include <qetgraphicsitem/qetshapeitem.h>
 #include <qetgraphicsitem/structureboxitem.h>
 #include <qetproject.h>
-#include <TerminalStrip/GraphicsItem/terminalstripitem.h>
-#include <TerminalStrip/terminalstrip.h>
 
 class tst_formatpainter : public QObject
 {
@@ -134,46 +132,6 @@ class tst_formatpainter : public QObject
 			QCOMPARE(dst->properties(), dstProps);
 		}
 
-		void terminalStripFormatCopyApplyAndUndo()
-		{
-			TerminalStripFormatPattern::clearPattern();
-			QVERIFY(!TerminalStripFormatPattern::hasPattern());
-
-			QETProject project;
-			Diagram *folio = project.addNewDiagram();
-			TerminalStrip *strip1 = project.newTerminalStrip(QStringLiteral("X1"));
-			TerminalStrip *strip2 = project.newTerminalStrip(QStringLiteral("X2"));
-
-			auto *item1 = new TerminalStripItem(strip1);
-			auto *item2 = new TerminalStripItem(strip2);
-			folio->addItem(item1);
-			folio->addItem(item2);
-
-			auto customLayout = QSharedPointer<TerminalStripLayoutPattern>::create();
-			customLayout->m_realistic_px_per_mm = 6.5;
-			customLayout->m_realistic_end_stops = false;
-			item1->setLayout(customLayout);
-			item1->setDrawStyle(TerminalStripLayoutPattern::DrawStyle::RealisticPushIn);
-
-			QCOMPARE(item2->drawStyle(), TerminalStripLayoutPattern::DrawStyle::Schematic);
-			const qreal origPxPerMm = item2->layout()->m_realistic_px_per_mm;
-
-			TerminalStripFormatPattern::setCurrentPattern(
-				TerminalStripFormatPattern::fromTerminalStripItem(item1));
-			QVERIFY(TerminalStripFormatPattern::hasPattern());
-
-			QUndoStack stack;
-			stack.push(new ApplyTerminalStripFormatCommand({item2}, TerminalStripFormatPattern::currentPattern()));
-
-			QCOMPARE(item2->drawStyle(), TerminalStripLayoutPattern::DrawStyle::RealisticPushIn);
-			QCOMPARE(item2->layout()->m_realistic_px_per_mm, 6.5);
-			QCOMPARE(item2->layout()->m_realistic_end_stops, false);
-
-			stack.undo();
-			QCOMPARE(item2->drawStyle(), TerminalStripLayoutPattern::DrawStyle::Schematic);
-			QCOMPARE(item2->layout()->m_realistic_px_per_mm, origPxPerMm);
-		}
-
 		void multiObjectFormatApplyAndSingleUndo()
 		{
 			// Multiple shapes (including StructureBoxItem) applied in one Undo step
@@ -241,7 +199,7 @@ class tst_formatpainter : public QObject
 			QCOMPARE(t2.font(), origFont);
 			QCOMPARE(t3.font(), origFont);
 
-			// Multiple cables & terminal strips applied in one Undo step
+			// Multiple cables applied in one Undo step
 			QETProject project;
 			Cable *cSrc = project.newCable();
 			Cable *c1 = project.newCable();
