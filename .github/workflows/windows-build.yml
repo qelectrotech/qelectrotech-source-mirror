@@ -271,6 +271,22 @@ jobs:
           [ -f "$FILES/mcp/python/python.exe" ] \
             || { echo "ERROR: python.exe missing from the embeddable package"; exit 1; }
 
+          # The import tools (EPLAN .epdz, FluidSIM, sPlan, WSCAD), as the
+          # Linux and macOS packages install them: eplan_import/,
+          # fluidsim_import/ and import/{qet_sheet,splan_import,wscad_import}
+          # next to elements/ and mcp/. Plain files (Python scripts, README,
+          # .elmt), no compilation needed.
+          for T in eplan_import:eplan_import fluidsim_import:fluidsim_import \
+                   qet_sheet:import/qet_sheet splan_import:import/splan_import \
+                   wscad_import:import/wscad_import; do
+            SRC="${T%%:*}"; DST="${T##*:}"
+            [ -d "$GITHUB_WORKSPACE/tools/$SRC" ] \
+              || { echo "ERROR: tools/$SRC not found (import tools)"; exit 1; }
+            mkdir -p "$FILES/$(dirname "$DST")"
+            cp -r "$GITHUB_WORKSPACE/tools/$SRC" "$FILES/$DST"
+          done
+          find "$FILES" -type d -name __pycache__ -prune -exec rm -rf {} +
+
           # --- Translations ---
           # Since PR #751 the .qm files are no longer tracked in git: lrelease
           # generates them in build/lang/ (OUTPUT_LOCATION "lang", relative to
@@ -348,7 +364,7 @@ jobs:
               && echo "  OK      : $f" \
               || echo "  MISSING: $f"
           done
-          for d in ico elements lang titleblocks fonts examples bin mcp; do
+          for d in ico elements lang titleblocks fonts examples bin mcp eplan_import fluidsim_import import; do
             [ -d "$FILES/$d" ] \
               && echo "  OK      : $d/" \
               || echo "  MISSING: $d/"

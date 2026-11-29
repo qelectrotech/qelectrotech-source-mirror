@@ -206,6 +206,13 @@ SectionIn RO  ; Read-only - always installed
     SetOutPath "$INSTDIR"
     File /nonfatal /r "./files/ico"
 
+    ; Import tools (EPLAN .epdz, FluidSIM, sPlan, WSCAD): small Python
+    ; scripts, always installed with the program, next to elements\ and mcp\.
+    SetOutPath "$INSTDIR"
+    File /nonfatal /r "./files/eplan_import"
+    File /nonfatal /r "./files/fluidsim_import"
+    File /nonfatal /r "./files/import"
+
 SectionEnd
 
 ;---------------------------
