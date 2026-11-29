@@ -373,6 +373,23 @@ ElementTextFormatPattern ElementTextFormatPattern::fromElement(Element *element)
 		}
 	}
 
+	// 3. Capture terminal designation label formatting (names themselves are not copied)
+	for (Terminal *t : element->terminals()) {
+		if (!t) continue;
+		const TerminalLabel lbl = t->label();
+		TerminalLabelFormatItem tlItem;
+		tlItem.orientation = t->orientation();
+		tlItem.showName = lbl.m_show_name;
+		tlItem.labelPos = lbl.m_label_pos;
+		tlItem.labelFont = lbl.m_label_font;
+		tlItem.labelRotation = lbl.m_label_rotation;
+		tlItem.hAlignment = lbl.m_label_halignment;
+		tlItem.vAlignment = lbl.m_label_valignment;
+		tlItem.labelFrame = lbl.m_label_frame;
+		tlItem.labelColor = lbl.m_label_color;
+		pattern.m_terminal_labels.append(tlItem);
+	}
+
 	return pattern;
 }
 
@@ -717,6 +734,68 @@ ApplyElementTextFormatCommand::ApplyElementTextFormatCommand(
 		// Non-matching target texts (such as additional poles on 3-pole/4-pole elements)
 		// are never hidden and retain their exact positions and visibilities!
 
+		// Pass 6: Apply terminal designation label formatting (preserving each terminal's own name)
+		const QList<TerminalLabelFormatItem> &srcTermLabels = pattern.terminalLabels();
+		if (!srcTermLabels.isEmpty()) {
+			const QList<Terminal *> targetTerms = element->terminals();
+			const QHash<QUuid, TerminalLabel> existingOverrides = element->terminalLabels();
+			const bool sameCount = (srcTermLabels.size() == targetTerms.size());
+
+			auto pickSourceLabel = [&srcTermLabels, sameCount](int targetIdx, Qet::Orientation orient) -> const TerminalLabelFormatItem & {
+				if (sameCount) {
+					return srcTermLabels.at(targetIdx);
+				}
+				const TerminalLabelFormatItem *firstSameOrient = nullptr;
+				const TerminalLabelFormatItem *firstShown = nullptr;
+				for (const TerminalLabelFormatItem &item : srcTermLabels) {
+					if (item.orientation == orient) {
+						if (item.showName) {
+							return item;
+						}
+						if (!firstSameOrient) {
+							firstSameOrient = &item;
+						}
+					}
+					if (!firstShown && item.showName) {
+						firstShown = &item;
+					}
+				}
+				if (firstSameOrient) return *firstSameOrient;
+				if (firstShown) return *firstShown;
+				return srcTermLabels.first();
+			};
+
+			for (int ti = 0; ti < targetTerms.size(); ++ti) {
+				Terminal *t = targetTerms.at(ti);
+				if (!t) continue;
+
+				const TerminalLabelFormatItem &src = pickSourceLabel(ti, t->orientation());
+				TerminalLabel updated = t->label();
+				updated.m_show_name = src.showName;
+				updated.m_label_font = src.labelFont;
+				updated.m_label_rotation = src.labelRotation;
+				updated.m_label_halignment = src.hAlignment;
+				updated.m_label_valignment = src.vAlignment;
+				updated.m_label_frame = src.labelFrame;
+				updated.m_label_color = src.labelColor;
+				if (src.orientation == t->orientation()) {
+					updated.m_label_pos = src.labelPos;
+				}
+
+				const QUuid uuid = t->stableUuid();
+				const auto found = existingOverrides.constFind(uuid);
+				const std::optional<TerminalLabel> was = (found == existingOverrides.constEnd())
+					? std::nullopt
+					: std::optional<TerminalLabel>(found.value());
+				const std::optional<TerminalLabel> want = (updated == t->definitionLabel())
+					? std::nullopt
+					: std::optional<TerminalLabel>(updated);
+				if (was != want) {
+					elChange.terminalChanges.append({uuid, was, want});
+				}
+			}
+		}
+
 		m_changes.append(elChange);
 	}
 }
@@ -827,6 +906,15 @@ void ApplyElementTextFormatCommand::redo()
 			deti->update();
 		}
 
+		// 3. Apply terminal label formatting
+		for (const ElementFormatChange::TerminalLabelChange &tlc : elChange.terminalChanges) {
+			if (tlc.newLabel) {
+				element->setTerminalLabel(tlc.terminalUuid, *tlc.newLabel);
+			} else {
+				element->removeTerminalLabel(tlc.terminalUuid);
+			}
+		}
+
 		element->update();
 		if (element->diagram()) {
 			element->diagram()->update();
@@ -903,6 +991,15 @@ void ApplyElementTextFormatCommand::undo()
 			group->setVerticalAdjustment(gc.oldVAdjust);
 			group->setFrame(gc.oldFrame);
 			group->setHoldToBottomPage(gc.oldHoldBottom);
+		}
+
+		// 3. Restore terminal label formatting
+		for (const ElementFormatChange::TerminalLabelChange &tlc : elChange.terminalChanges) {
+			if (tlc.oldLabel) {
+				element->setTerminalLabel(tlc.terminalUuid, *tlc.oldLabel);
+			} else {
+				element->removeTerminalLabel(tlc.terminalUuid);
+			}
 		}
 
 		element->update();
