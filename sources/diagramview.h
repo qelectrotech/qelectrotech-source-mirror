@@ -67,6 +67,7 @@ class DiagramView : public PaletteGraphicsView
 		QAction          *m_create_template = nullptr;
 		QAction          *m_generate_cabinet_thumbnail = nullptr;
 		QMenu            *m_folio_report_menu = nullptr;
+		mutable QPointer<QMenu> m_assign_layer_menu;
 		QPoint            m_paste_here_pos;
 		QPoint            m_press_pos;
 		DiagramContextToolbar *m_context_toolbar = nullptr;
@@ -121,6 +122,11 @@ class DiagramView : public PaletteGraphicsView
 		bool              m_pointer_set = false;
 		void updatePointer(const QPoint &viewport_pos, Qt::MouseButtons buttons);
 		void drawPointer(QPainter *painter) const;
+		bool    m_locked_hover_visible = false;
+		QPoint  m_locked_hover_viewport_pos;
+		QString m_locked_hover_layer;
+		void updateLockedHover(const QPoint &viewport_pos);
+		void drawLockedHoverBadge(QPainter *painter) const;
 		QPointF           m_drag_last_pos;
 		QPoint            m_band_origin;
 		void updateRubberBandMode(const QPoint &viewport_pos);

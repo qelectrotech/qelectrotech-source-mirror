@@ -1,4 +1,4 @@
-﻿/*
+/*
 	Copyright 2006-2026 The QElectroTech Team
 	This file is part of QElectroTech.
 
@@ -22,6 +22,7 @@
 
 #include <QPointer>
 class IndependentTextItem;
+class QComboBox;
 
 namespace Ui {
 	class IndiTextPropertiesWidget;
@@ -63,6 +64,7 @@ class IndiTextPropertiesWidget : public PropertiesEditorWidget
 										m_edit_connection;
 		QFont m_selected_font;
 		bool m_font_is_selected = false;
+		QComboBox *m_layer_cb = nullptr;
 };
 
 #endif // INDITEXTPROPERTIESWIDGET_H
