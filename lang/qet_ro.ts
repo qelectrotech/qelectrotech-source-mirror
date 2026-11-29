@@ -489,7 +489,7 @@
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="128"/>
         <source>%1 (connector)</source>
         <extracomment>%1 is the label of a connector drawn as a device, such as &quot;-XP1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 (conector)</translation>
     </message>
 </context>
 <context>
@@ -1183,12 +1183,12 @@ Notă: aceste opțiuni NU permit și nu blochează numerotările automate, ci do
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="62"/>
         <source>Adds the unit price and labour time of each part, their totals for the quantity used, and a last line with the totals for the project. Parts with no price or labour time count as nothing.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă prețul unitar și timpul de manoperă al fiecărui articol, totalurile lor pentru cantitatea folosită și o ultimă linie cu totalurile proiectului. Articolele fără preț sau fără timp de manoperă contează ca zero.</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="65"/>
         <source>Add prices and labour time, with project totals</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă prețurile și manopera, cu totalurile proiectului</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="75"/>
@@ -1253,7 +1253,7 @@ Notă: aceste opțiuni NU permit și nu blochează numerotările automate, ci do
         <location filename="../sources/ui/bomexportdialog.cpp" line="177"/>
         <source>Total</source>
         <comment>last line of the parts list with prices</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Total</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="187"/>
@@ -1293,22 +1293,22 @@ Notă: aceste opțiuni NU permit și nu blochează numerotările automate, ci do
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="194"/>
         <source>Unit price</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Preț unitar</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="195"/>
         <source>Total price</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Preț total</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="196"/>
         <source>Labour time [h]</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Manoperă [h]</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="197"/>
         <source>Total labour [h]</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Manoperă totală [h]</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="223"/>
@@ -1476,7 +1476,7 @@ Notă: aceste opțiuni NU permit și nu blochează numerotările automate, ci do
     <message>
         <location filename="../sources/ui/borderpropertieswidget.cpp" line="416"/>
         <source>, %1 mm in from each edge of the sheet</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">, la %1 mm de fiecare margine a foii</translation>
     </message>
     <message>
         <location filename="../sources/ui/borderpropertieswidget.cpp" line="439"/>
@@ -1725,7 +1725,7 @@ Notă: aceste opțiuni NU permit și nu blochează numerotările automate, ci do
     <message>
         <location filename="../sources/bridge/bridgemanager.cpp" line="227"/>
         <source>The line crosses terminals of different stages (%1). A bridge lies at one stage only: draw it along one stage.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Linia traversează cleme de pe etaje diferite (%1). O punte se află pe un singur etaj: desenați-o de-a lungul unui singur etaj.</translation>
     </message>
 </context>
 <context>
@@ -2143,7 +2143,7 @@ Dacă confirmați, celălalt cablu va pierde aceste fire. Doriți să continuaț
     <message>
         <location filename="../sources/cablelist/cablelistrows.cpp" line="197"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adnotare</translation>
     </message>
 </context>
 <context>
@@ -2495,12 +2495,12 @@ Doriți să le renumerotați și pe ele?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="93"/>
         <source>The number this cable is ordered by. The parts list counts the cable under it, like the part number of an element.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Codul după care se comandă acest cablu. Lista de materiale numără cablul sub acest cod, la fel ca pentru codul de produs al unui element.</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="97"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adnotare</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="102"/>
@@ -2875,62 +2875,62 @@ Doriți să le renumerotați și pe ele?</numerusform>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="52"/>
         <source>Check</source>
         <comment>dock title</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verificare</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="60"/>
         <source>Run checks</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rulează verificările</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="62"/>
         <source>Run every check on the current project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rulează toate verificările pe proiectul curent</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="67"/>
         <source>Options</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Opțiuni</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="70"/>
         <source>Symbols with no wire</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Simboluri fără fir</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="86"/>
         <source>The options changed. Run the checks again.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Opțiunile s-au schimbat. Rulați din nou verificările.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="89"/>
         <source>Leave out folios with no wire</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Omite foile fără fire</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="91"/>
         <source>Leave out strip terminals</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Omite clemele din șiruri</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="93"/>
         <source>Leave out auxiliary contacts</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Omite contactele auxiliare</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="95"/>
         <source>Accepted findings</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Constatări acceptate</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="96"/>
         <source>Show accepted findings</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Arată constatările acceptate</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="113"/>
         <source>Finding</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Constatare</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="113"/>
@@ -2940,12 +2940,12 @@ Doriți să le renumerotați și pe ele?</numerusform>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="113"/>
         <source>Cell</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Celulă</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="120"/>
         <source>Double-click a finding to show it on its folio. Right-click to accept it, or to switch its check off for this project.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dublu clic pe o constatare pentru a o arăta pe foaia ei. Clic dreapta pentru a o accepta sau pentru a dezactiva verificarea respectivă în acest proiect.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="131"/>
@@ -2959,7 +2959,7 @@ Doriți să le renumerotați și pe ele?</numerusform>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="147"/>
         <source>Press Run checks to check the project.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Apăsați Rulează verificările pentru a verifica proiectul.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="168"/>
@@ -2975,7 +2975,7 @@ Doriți să le renumerotați și pe ele?</numerusform>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="298"/>
         <source>%1: switched off for this project</source>
         <extracomment>%1 is the check</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: dezactivată pentru acest proiect</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="306"/>
@@ -2987,99 +2987,99 @@ Doriți să le renumerotați și pe ele?</numerusform>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="321"/>
         <source>%1 (accepted)</source>
         <extracomment>%1 is a finding the project accepted</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 (acceptată)</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="323"/>
         <source>%1 (accepted: %2)</source>
         <extracomment>%1 is a finding the project accepted, %2 the note given then</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 (acceptată: %2)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="337"/>
         <source>%1: nothing found, %n accepted</source>
         <extracomment>%1 is the check; %n counts the findings the project accepted</extracomment>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%1: nimic găsit, %n acceptată</numerusform>
+            <numerusform>%1: nimic găsit, %n acceptate</numerusform>
+            <numerusform>%1: nimic găsit, %n de acceptate</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="339"/>
         <source>%1: nothing found</source>
         <extracomment>%1 is the check</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: nimic găsit</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="345"/>
         <source>%1 (%2, %n accepted)</source>
         <extracomment>%1 is the check, %2 how many findings it has; %n counts those accepted</extracomment>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%1 (%2, %n acceptată)</numerusform>
+            <numerusform>%1 (%2, %n acceptate)</numerusform>
+            <numerusform>%1 (%2, %n de acceptate)</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="347"/>
         <source>%1 (%2)</source>
         <extracomment>%1 is the check, %2 how many findings it has</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 (%2)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="361"/>
         <source>%n finding(s). Run the checks again after a change.</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n constatare. Rulați din nou verificările după o modificare.</numerusform>
+            <numerusform>%n constatări. Rulați din nou verificările după o modificare.</numerusform>
+            <numerusform>%n de constatări. Rulați din nou verificările după o modificare.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="362"/>
         <source>Nothing found.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nimic găsit.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="477"/>
         <source>List this finding again</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listează din nou această constatare</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="483"/>
         <source>Accept this finding...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acceptă această constatare...</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="484"/>
         <source>The finding is not listed any more in this project, until Options &gt; Show accepted findings.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Constatarea nu mai este listată în acest proiect, până la Opțiuni &gt; Arată constatările acceptate.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="490"/>
         <source>Accept this finding</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acceptă această constatare</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="491"/>
         <source>Why it is right as it is (kept in the project):</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">De ce este corect așa cum este (păstrat în proiect):</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="499"/>
         <source>Switch this check off for this project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dezactivează această verificare pentru acest proiect</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="500"/>
         <source>Switch this check on for this project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Activează această verificare pentru acest proiect</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="565"/>
         <source>This is no longer in the project. Run the checks again.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acest lucru nu mai există în proiect. Rulați din nou verificările.</translation>
     </message>
 </context>
 <context>
@@ -3177,7 +3177,7 @@ Doriți să le renumerotați și pe ele?</numerusform>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="47"/>
         <source>Green-yellow</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde-galben</translation>
     </message>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="48"/>
@@ -3197,7 +3197,7 @@ Doriți să le renumerotați și pe ele?</numerusform>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="51"/>
         <source>Yellow</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben</translation>
     </message>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="52"/>
@@ -3212,22 +3212,22 @@ Doriți să le renumerotați și pe ele?</numerusform>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="54"/>
         <source>Pink</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roz</translation>
     </message>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="55"/>
         <source>Turquoise</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Turcoaz</translation>
     </message>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="56"/>
         <source>Gold</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Auriu</translation>
     </message>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="57"/>
         <source>Silver</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Argintiu</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorcolortoolbutton.cpp" line="52"/>
@@ -3446,13 +3446,13 @@ Blocat de opțiunea „Afișează un singur text de potențial pe foaie” a ace
         <location filename="../sources/ui/conductorpropertieswidget.cpp" line="613"/>
         <source>Line widths of ISO 128-20</source>
         <comment>tooltip of the conductor width presets</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grosimi de linie conform ISO 128-20</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.cpp" line="614"/>
         <source>Preset</source>
         <comment>conductor width presets, nothing chosen</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Presetare</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.cpp" line="616"/>
@@ -3560,12 +3560,12 @@ Blocat de opțiunea „Afișează un singur text de potențial pe foaie” a ace
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="263"/>
         <source>Choose the shapes and texts drawn at the stroke. The drawing is saved with the project as soon as you accept its editor, even if this dialog is cancelled then.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alegeți formele și textele desenate pe liniuță. Desenul se salvează în proiect imediat ce acceptați editorul, chiar dacă apoi anulați acest dialog.</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="266"/>
         <source>Customize...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Personalizează...</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="273"/>
@@ -3605,7 +3605,7 @@ Blocat de opțiunea „Afișează un singur text de potențial pe foaie” a ace
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="343"/>
         <source>IEC 60757 colour codes</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Coduri de culori IEC 60757</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="346"/>
@@ -4019,92 +4019,92 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="14"/>
         <source>Customize the stroke and its texts</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Personalizează liniuța și textele ei</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="20"/>
         <source>The stroke as the conductors show it. Drag the shapes and texts to move them.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Liniuța așa cum o arată conductoarele. Trageți formele și textele pentru a le muta.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="30"/>
         <source>Draw the stroke with the shapes and texts below instead of the standard slanted stroke. The drawing is saved with the project.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Desenează liniuța cu formele și textele de mai jos în locul liniuței oblice standard. Desenul se salvează în proiect.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="33"/>
         <source>Use a customized drawing</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Folosește un desen personalizat</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="42"/>
         <source>On a vertical conductor :</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pe un conductor vertical :</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="49"/>
         <source>Where the conductor runs up and down, the drawing turns by this much: shapes, texts and their places turn with it.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acolo unde conductorul merge în sus și în jos, desenul se rotește cu atât: formele, textele și pozițiile lor se rotesc odată cu el.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="53"/>
         <source>As designed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Așa cum a fost desenat</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="58"/>
         <source>Turns 90°</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rotit cu 90°</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="63"/>
         <source>Turns 180°</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rotit cu 180°</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="68"/>
         <source>Turns 270°</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rotit cu 270°</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="91"/>
         <source>Items</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Obiecte</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="102"/>
         <source>Add a text whose words come from a formula</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă un text ale cărui cuvinte provin dintr-o formulă</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="105"/>
         <source>Add a text</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă text</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="112"/>
         <source>Add a line, a circle or a rectangle to the stroke</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă liniuței o linie, un cerc sau un dreptunghi</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="115"/>
         <source>Add a shape</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă o formă</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="122"/>
         <source>Remove the selected item</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Elimină obiectul selectat</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="125"/>
         <source>Remove</source>
-        <translation type="unfinished">Elimină</translation>
+        <translation type="unfinished">Șterge</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="145"/>
         <source>Shape :</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Formă :</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="153"/>
@@ -4131,13 +4131,13 @@ Continuați?</translation>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="171"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="359"/>
         <source>Position X :</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Poziția X :</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="188"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="376"/>
         <source>Position Y :</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Poziția Y :</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="205"/>
@@ -4153,60 +4153,60 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="242"/>
         <source>Height :</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Înălțime:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="262"/>
         <source>Pen width :</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grosimea liniei :</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="269"/>
         <source>The width of the shape&apos;s own outline, whatever the conductor&apos;s width is.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grosimea conturului propriu al formei, indiferent de grosimea conductorului.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="272"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="420"/>
         <source>Conductor&apos;s</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">A conductorului</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="288"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="487"/>
         <source>Colour :</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Culoare :</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="298"/>
         <source>Draw the shape in the conductor&apos;s own colour.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Desenează forma în culoarea proprie a conductorului.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="301"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="500"/>
         <source>Conductor&apos;s own colour</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Culoarea proprie a conductorului</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="308"/>
         <source>Filled</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Umplut</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="319"/>
         <source>Text :</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Text :</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="326"/>
         <source>The words of the text, with the variables of a conductor&apos;s formula: %wc is its colour, %ws its section and so on.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cuvintele textului, cu variabilele din formula unui conductor: %wc este culoarea, %ws secțiunea și așa mai departe.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="339"/>
         <source>Insert a variable</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Inserează o variabilă</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="410"/>
@@ -4216,22 +4216,22 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="417"/>
         <source>The size of the text in points, whatever the conductor&apos;s own text size is.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dimensiunea textului în puncte, indiferent de dimensiunea textului propriu al conductorului.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="436"/>
         <source>Alignment :</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Aliniere:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="443"/>
         <source>Where the text stands around its place: Left, so the text grows to the right from it.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cum se așază textul față de poziția lui: Stânga, deci textul crește spre dreapta de la ea.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="447"/>
         <source>Left</source>
-        <translation type="unfinished">Stânga</translation>
+        <translation type="unfinished">La stânga</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="452"/>
@@ -4241,12 +4241,12 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="457"/>
         <source>Right</source>
-        <translation type="unfinished">Dreapta</translation>
+        <translation type="unfinished">La dreapta</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="465"/>
         <source>Where the text stands around its place: Top, so the text grows downwards from it.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cum se așază textul față de poziția lui: Sus, deci textul crește în jos de la ea.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="469"/>
@@ -4261,83 +4261,83 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="479"/>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dedesubt</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="497"/>
         <source>Write the text in the conductor&apos;s own text colour.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Scrie textul în culoarea proprie a textului conductorului.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="507"/>
         <source>Keep the text horizontal whatever the drawing does. When off, the text turns with it, for example on a conductor that runs up and down.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Păstrează textul orizontal orice ar face desenul. Când este dezactivat, textul se rotește odată cu desenul, de exemplu pe un conductor care merge în sus și în jos.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="510"/>
         <source>Text stays horizontal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Textul rămâne orizontal</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="523"/>
         <source>Go back to the standard slanted stroke, with the colour above and the section below.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Revino la liniuța oblică standard, cu culoarea deasupra și secțiunea dedesubt.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="526"/>
         <source>Back to the standard drawing</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Înapoi la desenul standard</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="533"/>
         <source>The projects you create from now on start with this drawing; the open one keeps its own.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Proiectele pe care le creați de acum încolo pornesc cu acest desen; cel deschis își păstrează desenul propriu.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="536"/>
         <source>Use for new projects</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Folosește pentru proiectele noi</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="94"/>
         <source>Customize the stroke with colour and section</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Personalizează liniuța cu culoare și secțiune</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="289"/>
         <source>Colour of the wire (%wc)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Culoarea firului (%wc)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="290"/>
         <source>Section of the wire (%ws)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Secțiunea firului (%ws)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="291"/>
         <source>Function (%wf)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Funcție (%wf)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="292"/>
         <source>Voltage / protocol (%wv)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tensiune / protocol (%wv)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="293"/>
         <source>Conductor type (%wt)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tipul conductorului (%wt)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="294"/>
         <source>Cable (%wb)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cablu (%wb)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="631"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="751"/>
         <source>Text: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Text: %1</translation>
     </message>
 </context>
 <context>
@@ -4587,27 +4587,27 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1491"/>
         <source>Place on the current folio</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Plasează pe foaia curentă</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1619"/>
         <source>free: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">liber: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1635"/>
         <source>Place PLC points with the PLC Manager.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Plasați punctele PLC cu managerul PLC.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1636"/>
         <source>The project does not have a symbol for this part.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Proiectul nu are un simbol pentru această parte.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1638"/>
         <source>Not drawn yet. Double-click to place it on the current folio.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nedesenat încă. Dublu clic pentru a-l plasa pe foaia curentă.</translation>
     </message>
 </context>
 <context>
@@ -4740,12 +4740,12 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="234"/>
         <source>Only the devices with a part of their device type which is not drawn yet</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Doar aparatele care au o parte din tipul lor de aparat încă nedesenată</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="237"/>
         <source>Only devices with free parts</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Doar aparatele cu părți libere</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="258"/>
@@ -4829,12 +4829,12 @@ Continuați?</translation>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="43"/>
         <source>Change the device type to %1</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Schimbă tipul de aparat în %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="45"/>
         <source>Choose, for each symbol of the device, the part of the new device type it draws. It takes that part&apos;s terminals. A symbol left beyond the type stays as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alegeți, pentru fiecare simbol al aparatului, partea din noul tip de aparat pe care o desenează. Simbolul preia bornele acelei părți. Un simbol rămas în afara tipului rămâne așa cum este.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="53"/>
@@ -4844,12 +4844,12 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="53"/>
         <source>Part of the new type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Partea din noul tip</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="62"/>
         <source>Beyond the type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">În afara tipului</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="65"/>
@@ -4863,27 +4863,27 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="52"/>
         <source>Check device types</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verifică tipurile de aparate</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="59"/>
         <source>A device takes the device type named on its Parts tab. Click a device or a symbol to select and show it on its sheet. Double-click a part not drawn to place it on the current folio. Refresh after editing the project.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un aparat preia tipul de aparat indicat în fila sa Părți. Faceți clic pe un aparat sau pe un simbol pentru a-l selecta și a-l arăta pe foaia lui. Dublu clic pe o parte nedesenată pentru a o plasa pe foaia curentă. Reîmprospătați după ce editați proiectul.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="66"/>
         <source>Also list the complete devices</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listează și aparatele complete</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="71"/>
         <source>Device / part</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Aparat / parte</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="71"/>
         <source>Device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tip de aparat</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="71"/>
@@ -4898,17 +4898,17 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="88"/>
         <source>Refresh</source>
-        <translation type="unfinished">Reîmprospătează</translation>
+        <translation type="unfinished">Actualizează</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="90"/>
         <source>Place on the current folio</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Plasează pe foaia curentă</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="92"/>
         <source>Place the selected part: the symbol follows the mouse until you click</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Plasează partea selectată: simbolul urmează mouse-ul până când faceți clic</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="111"/>
@@ -4929,16 +4929,16 @@ Continuați?</translation>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="171"/>
         <source>%1: the project has no device type %2</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;; %2 its device type</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: proiectul nu are tipul de aparat %2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="181"/>
         <source>%1: %2 of %n pins drawn</source>
         <extracomment>%1 is the connector, such as &quot;=P1+CP1-X1&quot;</extracomment>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%1: %2 din %n pin desenați</numerusform>
+            <numerusform>%1: %2 din %n pini desenați</numerusform>
+            <numerusform>%1: %2 din %n de pini desenați</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -4946,86 +4946,86 @@ Continuați?</translation>
         <source>%1: %2 of %n parts drawn</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;</extracomment>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%1: %2 din %n parte desenate</numerusform>
+            <numerusform>%1: %2 din %n părți desenate</numerusform>
+            <numerusform>%1: %2 din %n de părți desenate</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="196"/>
         <source>Free pin: %1</source>
         <extracomment>%1 is the name of a pin of a connector, such as &quot;C2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pin liber: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="202"/>
         <source>Not drawn: %1</source>
         <extracomment>%1 describes the part, such as &quot;simple NO 13 14&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nedesenat: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="207"/>
         <source>Place PLC points with the PLC Manager.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Plasați punctele PLC cu managerul PLC.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="208"/>
         <source>The project does not have a symbol for this part.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Proiectul nu are un simbol pentru această parte.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="210"/>
         <source>Double-click to place it on the current folio.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dublu clic pentru a o plasa pe foaia curentă.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="216"/>
         <source>%n contact(s) more than the device type has</source>
         <extracomment>%n counts the contacts linked to the device&apos;s master beyond the ones its type has</extracomment>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n contact în plus față de tipul de aparat</numerusform>
+            <numerusform>%n contacte în plus față de tipul de aparat</numerusform>
+            <numerusform>%n de contacte în plus față de tipul de aparat</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="225"/>
         <source>Pin %1 is drawn twice</source>
         <extracomment>%1 is the name of a pin of a connector, such as &quot;C1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pinul %1 este desenat de două ori</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="228"/>
         <source>%1 has no pin %2</source>
         <extracomment>%1 is a connector, such as &quot;X1&quot;, %2 a pin name, such as &quot;7&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 nu are pinul %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="231"/>
         <source>%1: a terminal drawn without a pin name</source>
         <extracomment>%1 is a connector, such as &quot;X1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: o bornă desenată fără nume de pin</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="234"/>
         <source>Beyond the type: %1</source>
         <extracomment>%1 is the symbol&apos;s name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">În afara tipului: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="244"/>
         <source>%n contact(s) linked to no master</source>
         <extracomment>%n counts the contacts linked to no master</extracomment>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n contact nelegat la niciun master</numerusform>
+            <numerusform>%n contacte nelegate la niciun master</numerusform>
+            <numerusform>%n de contacte nelegate la niciun master</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="245"/>
         <source>A contact belongs to a device once it is linked to the device&apos;s master.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un contact aparține unui aparat odată ce este legat la masterul aparatului.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="252"/>
@@ -5038,9 +5038,9 @@ Continuați?</translation>
         <source>%n device(s) with a device type: %1 complete, %2 incomplete, %3 of a type the project does not have.</source>
         <extracomment>%n counts the devices which have a device type</extracomment>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n aparat cu tip de aparat: %1 complete, %2 incomplete, %3 de un tip pe care proiectul nu îl are.</numerusform>
+            <numerusform>%n aparate cu tip de aparat: %1 complete, %2 incomplete, %3 de un tip pe care proiectul nu îl are.</numerusform>
+            <numerusform>%n de aparate cu tip de aparat: %1 complete, %2 incomplete, %3 de un tip pe care proiectul nu îl are.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -5048,9 +5048,9 @@ Continuați?</translation>
         <source>%n with too many contacts.</source>
         <extracomment>%n counts the devices whose master has more contacts linked than their type has</extracomment>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n cu prea multe contacte.</numerusform>
+            <numerusform>%n cu prea multe contacte.</numerusform>
+            <numerusform>%n cu prea multe contacte.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -5058,25 +5058,25 @@ Continuați?</translation>
         <source>%n contact(s) linked to no master.</source>
         <extracomment>%n counts the contacts linked to no master</extracomment>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n contact nelegat la niciun master.</numerusform>
+            <numerusform>%n contacte nelegate la niciun master.</numerusform>
+            <numerusform>%n de contacte nelegate la niciun master.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="329"/>
         <source>Open a folio of this project to place the part.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Deschideți o foaie a acestui proiect pentru a plasa partea.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="339"/>
         <source>This part cannot be placed.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Această parte nu poate fi plasată.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="359"/>
         <source>This symbol no longer exists. Refresh the results.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acest simbol nu mai există. Reîmprospătați rezultatele.</translation>
     </message>
 </context>
 <context>
@@ -5084,44 +5084,44 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="147"/>
         <source>Device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tip de aparat</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="127"/>
         <source>Which device type is this device? Its parts are then checked against it.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ce tip de aparat este acest aparat? Părțile lui sunt apoi verificate după acesta.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="129"/>
         <source>Which device type is %1? Its parts are then checked against it.</source>
         <extracomment>%1 is the device&apos;s label, such as &quot;-K1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ce tip de aparat este %1? Părțile lui sunt apoi verificate după acesta.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="140"/>
         <source>Which device type is this connector? Its pins are then checked against it.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ce tip de aparat este acest conector? Pinii lui sunt apoi verificați după acesta.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="142"/>
         <source>Which device type is %1? Its pins are then checked against it.</source>
         <extracomment>%1 is the connector&apos;s name, such as &quot;X1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ce tip de aparat este %1? Pinii lui sunt apoi verificați după acesta.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="154"/>
         <source>Filter, * for any characters</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Filtru, * pentru orice caractere</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="160"/>
         <source>Show every device type, not only those with pins</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Arată toate tipurile de aparate, nu doar pe cele cu pini</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="161"/>
         <source>Show every device type, not only those this symbol can draw</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Arată toate tipurile de aparate, nu doar pe cele pe care acest simbol le poate desena</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="267"/>
@@ -5132,7 +5132,7 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="268"/>
         <source>%1 - %2 (your library)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 - %2 (biblioteca dvs.)</translation>
     </message>
 </context>
 <context>
@@ -5140,12 +5140,12 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="71"/>
         <source>Master</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Master</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="72"/>
         <source>Slave</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Sclav</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="73"/>
@@ -5155,7 +5155,7 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="74"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Bornă</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="80"/>
@@ -5180,57 +5180,57 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="84"/>
         <source>Simple contact</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Contact simplu</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="85"/>
         <source>Power contact</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Contact de putere</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="86"/>
         <source>Delay on</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Temporizat la anclanșare</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="87"/>
         <source>Delay off</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Temporizat la declanșare</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="88"/>
         <source>Delay on and off</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Temporizat la anclanșare și declanșare</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="94"/>
         <source>NO</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ND</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="95"/>
         <source>NC</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">NÎ</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="96"/>
         <source>Changeover</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Inversor</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="121"/>
         <source>Device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tip de aparat</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="127"/>
         <source>The name devices give in their Device type field, such as CONTR10</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numele pe care aparatele îl dau în câmpul Tip de aparat, de exemplu CONTR10</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="128"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nume:</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="131"/>
@@ -5240,7 +5240,7 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="134"/>
         <source>Given to the symbols of its devices</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Atribuit simbolurilor aparatelor sale</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="138"/>
@@ -5255,13 +5255,13 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="144"/>
         <source>Add</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="145"/>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="182"/>
         <source>Remove</source>
-        <translation type="unfinished">Elimină</translation>
+        <translation type="unfinished">Șterge</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="154"/>
@@ -5271,27 +5271,27 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="157"/>
         <source>One row per way to draw a part. Rows with the same part number are the ways one part may be drawn, such as a contact as NO, NC or changeover. The first master part is the device&apos;s head.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un rând pentru fiecare mod de a desena o parte. Rândurile cu același număr de parte sunt modurile în care poate fi desenată o parte, de exemplu un contact ca ND, NÎ sau comutator. Prima parte master este capul aparatului.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="164"/>
         <source>Part</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Parte</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="164"/>
         <source>Role</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rol</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="164"/>
         <source>Kind</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fel</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="164"/>
         <source>State</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Stare</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="165"/>
@@ -5301,22 +5301,22 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="165"/>
         <source>Pins</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pini</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="178"/>
         <source>Add a part</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă o parte</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="180"/>
         <source>Add a way to draw it</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă un mod de desenare</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="181"/>
         <source>Another way to draw the selected part, such as the same contact as NC</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un alt mod de a desena partea selectată, de exemplu același contact ca NÎ</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="183"/>
@@ -5331,41 +5331,41 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="185"/>
         <source>Choose the symbol...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alegeți simbolul...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="352"/>
         <source>Give the device type a name.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dați un nume tipului de aparat.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="355"/>
         <source>A device type named %1 already exists.</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Există deja un tip de aparat numit %1.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="357"/>
         <source>A device type needs at least one part.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un tip de aparat are nevoie de cel puțin o parte.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="362"/>
         <source>Part %1 has no role.</source>
         <extracomment>%1 is a part&apos;s number in the device type</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Partea %1 nu are un rol.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="368"/>
         <source>Part %1: the symbol %2 cannot be found.</source>
         <extracomment>%1 is a part&apos;s number, %2 the symbol it names</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Partea %1: simbolul %2 nu poate fi găsit.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="371"/>
         <source>Part %1: %2 pins for a symbol with %3 terminals.</source>
         <extracomment>%1 is a part&apos;s number, %2 its pins, %3 the symbol&apos;s terminals</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Partea %1: %2 pini pentru un simbol cu %3 borne.</translation>
     </message>
 </context>
 <context>
@@ -5393,37 +5393,37 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="72"/>
         <source>Device types</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tipuri de aparate</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="75"/>
         <source>A device type says what a kind of device is made of. The project keeps the types its devices use; your library keeps the ones you make and share. A device takes a type in its Device type field on the Parts tab.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un tip de aparat spune din ce este alcătuit un fel de aparat. Proiectul păstrează tipurile folosite de aparatele sale; biblioteca dvs. le păstrează pe cele pe care le creați și le partajați. Un aparat primește un tip în câmpul Tip de aparat din fila Părți.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="86"/>
         <source>This project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acest proiect</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="87"/>
         <source>Your library</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Biblioteca dvs.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="91"/>
         <source>New...</source>
-        <translation type="unfinished">Nouă...</translation>
+        <translation type="unfinished">Nou...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="92"/>
         <source>Duplicate...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Duplică...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="93"/>
         <source>Edit...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Editează...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="94"/>
@@ -5433,69 +5433,69 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="97"/>
         <source>Export list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Exportă lista</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="99"/>
         <source>Save the device types of this tab as a CSV list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Salvează tipurile de aparate din această filă ca listă CSV</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="101"/>
         <source>Full list (every part and its terminals)...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listă completă (fiecare parte și bornele ei)...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="103"/>
         <source>Brief list (name and description)...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listă scurtă (nume și descriere)...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="303"/>
         <source>Delete the device type %1 from your library? This cannot be undone.</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ștergeți tipul de aparat %1 din biblioteca dvs.? Acțiunea nu poate fi anulată.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="304"/>
         <source>Delete the device type %1 from the project? Its devices keep their Device type field and are listed as of a type the project does not have.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ștergeți tipul de aparat %1 din proiect? Aparatele lui își păstrează câmpul Tip de aparat și sunt listate ca fiind de un tip pe care proiectul nu îl are.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="306"/>
         <source>Delete a device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Șterge un tip de aparat</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="320"/>
         <source>The project already has a device type %1. Replace it?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Proiectul are deja un tip de aparat %1. Îl înlocuiți?</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="321"/>
         <source>Your library already has a device type %1. Replace it?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Biblioteca dvs. are deja un tip de aparat %1. Îl înlocuiți?</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="322"/>
         <source>Copy a device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Copiază un tip de aparat</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="348"/>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="355"/>
         <source>Export the list of device types</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Exportă lista tipurilor de aparate</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="349"/>
         <source>device_types.csv</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">tipuri_aparate.csv</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="350"/>
         <source>device_types_brief.csv</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">tipuri_aparate_scurt.csv</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="351"/>
@@ -5506,17 +5506,17 @@ Continuați?</translation>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="357"/>
         <source>Cannot write %1: %2</source>
         <extracomment>%1 is a file, %2 why it cannot be written</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu se poate scrie %1: %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="367"/>
         <source>Copy to the project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Copiază în proiect</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="367"/>
         <source>Copy to your library</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Copiază în biblioteca dvs.</translation>
     </message>
 </context>
 <context>
@@ -5562,7 +5562,7 @@ Continuați?</translation>
     <message>
         <location filename="../sources/diagram.cpp" line="360"/>
         <source>a structure box</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">o casetă de structură</translation>
     </message>
     <message>
         <location filename="../sources/diagram.cpp" line="361"/>
@@ -5882,25 +5882,25 @@ Continuați?</translation>
         <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="349"/>
         <source>Original position (X+Y locked)</source>
         <comment>status bar lock state</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Poziția originală (X+Y blocate)</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="351"/>
         <source>Original X locked (move along Y)</source>
         <comment>status bar lock state</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">X original blocat (deplasare pe Y)</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="353"/>
         <source>Original Y locked (move along X)</source>
         <comment>status bar lock state</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Y original blocat (deplasare pe X)</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="356"/>
         <source>Click to place, Esc or right-click to cancel. [%1]: lock X, [%2]: lock Y, [%1]+[%2]: original position</source>
         <comment>status bar tip while positioning a paste</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clic pentru a plasa, Esc sau clic dreapta pentru a anula. [%1]: blochează X, [%2]: blochează Y, [%1]+[%2]: poziția originală</translation>
     </message>
 </context>
 <context>
@@ -5964,7 +5964,7 @@ Continuați?</translation>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddstructurebox.cpp" line="62"/>
         <source>New structure box</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Casetă de structură nouă</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddstructurebox.cpp" line="70"/>
@@ -6444,12 +6444,12 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/diagramview.cpp" line="3407"/>
         <source>Assign to layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Atribuie unui strat</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3455"/>
         <source>&lt;None&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">&lt;Niciunul&gt;</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3561"/>
@@ -6459,7 +6459,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/diagramview.cpp" line="3706"/>
         <source>Unlock layer &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Deblochează stratul „%1”</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3908"/>
@@ -6725,7 +6725,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="83"/>
         <source>Calculate automatically (to scale)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Calculează automat (la scară)</translation>
     </message>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="512"/>
@@ -6797,7 +6797,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dimensionpropertieswidget.cpp" line="119"/>
         <source>Automatic calculation (to scale)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Calcul automat (la scară)</translation>
     </message>
 </context>
 <context>
@@ -7279,7 +7279,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="514"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Strat</translation>
     </message>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="676"/>
@@ -7334,7 +7334,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="850"/>
         <source>Change the layer of an element text</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modifică stratul unui text de element</translation>
     </message>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="875"/>
@@ -7657,56 +7657,56 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="170"/>
         <source>Article %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Articol %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="433"/>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="442"/>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="460"/>
         <source>Change the device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Schimbă tipul de aparat</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="435"/>
         <source>The part number of this device names the device type %1. Change it to %2 anyway?</source>
         <extracomment>%1 and %2 are device types&apos; names, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Codul de produs al acestui aparat indică tipul de aparat %1. Îl schimbați totuși în %2?</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="443"/>
         <source>Copy the existing contacts to the new device type automatically?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Copiați automat contactele existente în noul tip de aparat?</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="494"/>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="517"/>
         <source>Set this symbol from the device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Setează acest simbol după tipul de aparat</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="495"/>
         <source>Every part of this device type is already drawn.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fiecare parte a acestui tip de aparat este deja desenată.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="581"/>
         <source>Device type %1 of your library: the project keeps a copy once applied.</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tipul de aparat %1 din biblioteca dvs.: proiectul păstrează o copie după aplicare.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="583"/>
         <source>No device type %1 in the project or your library.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu există tipul de aparat %1 în proiect sau în biblioteca dvs.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/elementarticleswidget.cpp" line="590"/>
         <source>%1 (%n part(s))</source>
         <extracomment>%1 is the type&apos;s text, %n its number of parts</extracomment>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%1 (%n parte)</numerusform>
+            <numerusform>%1 (%n părți)</numerusform>
+            <numerusform>%1 (%n de părți)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -7714,29 +7714,29 @@ Hold Shift and drag to move this text on its own</source>
         <source>%1: %2 of %n part(s) drawn</source>
         <extracomment>%1 is the type&apos;s text, %2 the parts drawn, %n all of its parts</extracomment>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%1: %2 din %n parte desenate</numerusform>
+            <numerusform>%1: %2 din %n părți desenate</numerusform>
+            <numerusform>%1: %2 din %n de părți desenate</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="599"/>
         <source>Not drawn: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nedesenat: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/elementarticleswidget.cpp" line="601"/>
         <source>%n symbol(s) beyond the type</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n simbol în afara tipului</numerusform>
+            <numerusform>%n simboluri în afara tipului</numerusform>
+            <numerusform>%n de simboluri în afara tipului</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="677"/>
         <source>Article</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Articol</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="677"/>
@@ -7746,78 +7746,78 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="700"/>
         <source>Add article</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă articol</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="702"/>
         <source>Remove</source>
-        <translation type="unfinished">Elimină</translation>
+        <translation type="unfinished">Șterge</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="732"/>
         <source>List…</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listă…</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="732"/>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="735"/>
         <source>Choose from materials list…</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alege din lista de materiale…</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="851"/>
         <source>What this device is made of: its device type, from the project or your library</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Din ce este alcătuit acest aparat: tipul lui de aparat, din proiect sau din biblioteca dvs.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="867"/>
         <source>Set this symbol from the device type...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Setează acest simbol după tipul de aparat...</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="869"/>
         <source>Choose which part of the device type this symbol draws: it takes that part&apos;s terminals.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alegeți ce parte a tipului de aparat desenează acest simbol: simbolul preia bornele acelei părți.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="871"/>
         <source>Change the device type...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Schimbă tipul de aparat...</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="873"/>
         <source>Give the device another device type: its symbols take the parts of the new one.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dați aparatului alt tip de aparat: simbolurile lui preiau părțile noului tip.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1043"/>
         <source>Empty article</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Articol gol</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1047"/>
         <source>Main article (empty)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Articol principal (gol)</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1154"/>
         <source>Add another article slot (up to %1)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă încă un loc de articol (până la %1)</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1155"/>
         <source>All %1 native article slots are already shown</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Toate cele %1 locuri native de articol sunt deja afișate</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1161"/>
         <source>Clear and remove the selected auxiliary article</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Golește și elimină articolul auxiliar selectat</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1162"/>
         <source>Clear the fields of Article 1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Golește câmpurile Articolului 1</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1264"/>
@@ -7846,7 +7846,7 @@ Create it?</source>
         <source>Cannot create the file:
 %1
 %2</source>
-        <translation type="unfinished">Nu se poate crea fișierul:
+        <translation type="unfinished">Fișierul nu poate fi creat:
 %1
 %2</translation>
     </message>
@@ -8177,7 +8177,7 @@ Create it?</source>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="92"/>
         <source>A drawing aid (an interruption point) has no label: it is not printed, and is left out of every list.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un ajutor de desenare (un punct de întrerupere) nu are etichetă: nu se tipărește și este omis din toate listele.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="706"/>
@@ -8395,7 +8395,7 @@ Continuați?</translation>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="72"/>
         <source>Default layer:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Strat implicit:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="88"/>
@@ -8498,22 +8498,22 @@ Continuați?</translation>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="347"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="367"/>
         <source>Junction</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Joncțiune</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="353"/>
         <source>Which connection the wire comes in at, and which ones it goes on to. Nothing is assigned until you choose it.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pe ce conexiune intră firul și pe care merge mai departe. Nimic nu este atribuit până nu alegeți.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="376"/>
         <source>Connection</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Conexiune</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="381"/>
         <source>Role</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rol</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="393"/>
@@ -8575,7 +8575,7 @@ Continuați?</translation>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="413"/>
         <source>None (optional, e.g. 70, 80, EDV)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Niciunul (opțional, de ex. 70, 80, EDV)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="418"/>
@@ -8768,27 +8768,27 @@ Continuați?</translation>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="924"/>
         <source>top</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">sus</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="925"/>
         <source>right</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">dreapta</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="926"/>
         <source>bottom</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">jos</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="927"/>
         <source>left</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">stânga</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="947"/>
         <source>Not assigned</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Neatribuit</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="949"/>
@@ -8798,17 +8798,17 @@ Continuați?</translation>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="950"/>
         <source>Target 1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Destinația 1</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="951"/>
         <source>Target 2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Destinația 2</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="952"/>
         <source>Target 3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Destinația 3</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1278"/>
@@ -9096,12 +9096,12 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="574"/>
         <source>Layer:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Strat:</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="577"/>
         <source>Default (none)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Implicit (niciunul)</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="620"/>
@@ -9456,12 +9456,12 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="48"/>
         <source>What a row changes belongs to this copy of the symbol: the definition keeps its own values, and so do the other copies of the symbol.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ce modifică un rând aparține acestei copii a simbolului: definiția își păstrează valorile proprii, la fel și celelalte copii ale simbolului.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="53"/>
         <source>This symbol has no terminal.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acest simbol nu are nicio bornă.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="58"/>
@@ -9476,7 +9476,7 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="59"/>
         <source>Text properties</source>
-        <translation type="unfinished">Proprietățile textului</translation>
+        <translation type="unfinished">Proprietăți text</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="59"/>
@@ -9487,22 +9487,22 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="108"/>
         <source>Terminals</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Borne</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="149"/>
         <source>Set where the name sits, how big and how turned it is, how aligned, whether it is framed and in which colour</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Stabilește unde se află numele, cât de mare și cât de rotit este, cum este aliniat, dacă are chenar și în ce culoare</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="153"/>
         <source>Take back the values the definition of the symbol gives</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Readu valorile date de definiția simbolului</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="187"/>
         <source>The name comes from the master this terminal is linked to</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numele provine de la masterul la care este legată această bornă</translation>
     </message>
 </context>
 <context>
@@ -9673,7 +9673,7 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="253"/>
         <source>Export symbol list…</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Exportă lista de simboluri…</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="653"/>
@@ -9789,12 +9789,12 @@ Importând acest fișier, confirmați că:
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1017"/>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1027"/>
         <source>Export symbol list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Exportă lista de simboluri</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="990"/>
         <source>symbols</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">simboluri</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="992"/>
@@ -9804,7 +9804,7 @@ Importând acest fișier, confirmați că:
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="997"/>
         <source>Reading the symbols…</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se citesc simbolurile…</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="997"/>
@@ -9815,13 +9815,15 @@ Importând acest fișier, confirmați că:
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1018"/>
         <source>Unable to write %1:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu se poate scrie %1:
+%2</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1028"/>
         <source>Symbols: %1, macros: %2, files that could not be read: %3.
 Written to %4</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Simboluri: %1, macrocomenzi: %2, fișiere care nu au putut fi citite: %3.
+Scris în %4</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1053"/>
@@ -10112,42 +10114,42 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/epdzimport.cpp" line="64"/>
         <source>No temporary folder</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Niciun dosar temporar</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzimport.cpp" line="69"/>
         <source>%1 cannot be unpacked: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 nu poate fi dezarhivat: %2</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzimport.cpp" line="97"/>
         <source>Page %1: no drawing in the archive</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pagina %1: niciun desen în arhivă</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzimport.cpp" line="102"/>
         <source>Page %1: the drawing cannot be read</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pagina %1: desenul nu poate fi citit</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzimport.cpp" line="163"/>
         <source>%1 page(s), %2 function(s), %3 connection(s), %4 3D installation space(s)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 pagină(i), %2 funcție(i), %3 conexiune(i), %4 spațiu(i) de instalare 3D</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzmanifest.cpp" line="61"/>
         <source>The archive holds no manifest.db: it is no EPLAN export archive</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Arhiva nu conține manifest.db: nu este o arhivă de export EPLAN</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzmanifest.cpp" line="71"/>
         <source>manifest.db cannot be read</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">manifest.db nu poate fi citit</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzmanifest.cpp" line="155"/>
         <source>The manifest lists no page</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Manifestul nu listează nicio pagină</translation>
     </message>
 </context>
 <context>
@@ -10155,37 +10157,37 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="93"/>
         <source>Unpacking and reading the EPLAN archive</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se dezarhivează și se citește arhiva EPLAN</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="95"/>
         <source>Reading the pages, symbols and connections</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se citesc paginile, simbolurile și conexiunile</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="97"/>
         <source>Interruption points</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Puncte de întrerupere</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="99"/>
         <source>Drawing connections</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se desenează conexiunile</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="101"/>
         <source>Writing the QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se scrie proiectul QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="103"/>
         <source>Device list, connection list and 3D installation spaces</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Lista de aparate, lista de conexiuni și spațiile de instalare 3D</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="105"/>
         <source>Writing the PDF</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se scrie PDF-ul</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="107"/>
@@ -10195,103 +10197,103 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="85"/>
         <source>Change…</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Schimbă…</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="101"/>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="193"/>
         <source>Import an EPLAN project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importă un proiect EPLAN</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="105"/>
         <source>Reads an EPLAN export archive (.epdz) and writes a QElectroTech project with its pages, parts, conductors and interruption points. The import opens in QElectroTech when it is done. Without Python 3 the pages come in as pictures.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Citește o arhivă de export EPLAN (.epdz) și scrie un proiect QElectroTech cu paginile, piesele, conductoarele și punctele de întrerupere. Importul se deschide în QElectroTech când este gata. Fără Python 3, paginile vin ca imagini.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="114"/>
         <source>EPLAN export archive (.epdz):</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Arhivă de export EPLAN (.epdz):</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="115"/>
         <source>Save as:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Salvează ca:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="118"/>
         <source>Also write a PDF (takes a while on big projects)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Scrie și un PDF (durează mai mult la proiectele mari)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="120"/>
         <source>Keep the parts made from the EPLAN symbols in the user collection</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Păstrează în colecția utilizatorului piesele create din simbolurile EPLAN</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="125"/>
         <source>Import program:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Program de import:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="128"/>
         <source>Python:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Python:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="130"/>
         <source>found when the import starts</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">găsit la pornirea importului</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="141"/>
         <source>The output of the import appears here.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rezultatul importului apare aici.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="144"/>
         <source>Import</source>
-        <translation type="unfinished">Import</translation>
+        <translation type="unfinished">Importă</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="194"/>
         <source>EPLAN export archives (*.epdz);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Arhive de export EPLAN (*.epdz);;Toate fișierele (*)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="210"/>
         <source>Save the imported project as</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Salvează proiectul importat ca</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="211"/>
         <source>QElectroTech projects (*.qet)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Proiecte QElectroTech (*.qet)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="220"/>
         <source>Where is the import program?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Unde este programul de import?</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="221"/>
         <source>Import program (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Program de import (%1)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="230"/>
         <source>Programs (*.exe)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Programe (*.exe)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="234"/>
         <source>Which Python should run the import?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ce Python să ruleze importul?</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="246"/>
         <source>Choose the EPLAN export archive (.epdz).</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alegeți arhiva de export EPLAN (.epdz).</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="248"/>
@@ -10301,12 +10303,12 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="250"/>
         <source>%1 is no EPLAN export archive (.epdz).</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 nu este o arhivă de export EPLAN (.epdz).</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="252"/>
         <source>Choose where the QElectroTech project is to be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alegeți unde să fie salvat proiectul QElectroTech.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="255"/>
@@ -10316,127 +10318,127 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="255"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Închide</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="273"/>
         <source>%1 does not start.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 nu pornește.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="279"/>
         <source>%1 did not answer.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 nu a răspuns.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="329"/>
         <source>Checking %1 …</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se verifică %1 …</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="336"/>
         <source>No Python 3 was found.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu a fost găsit Python 3.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="337"/>
         <source>No Python runs the import program:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Niciun Python nu rulează programul de import:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="350"/>
         <source>%1 is open in QElectroTech. Close it first or choose another file.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 este deschis în QElectroTech. Închideți-l mai întâi sau alegeți alt fișier.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="356"/>
         <source>%1 already exists. Replace it?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 există deja. Îl înlocuiți?</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="361"/>
         <source>The folder %1 cannot be created.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dosarul %1 nu poate fi creat.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="378"/>
         <source>The import program (%1) was not found.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Programul de import (%1) nu a fost găsit.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="382"/>
         <source>This QElectroTech is built without scripting, which the import program needs.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acest QElectroTech este compilat fără suport de scripting, de care are nevoie programul de import.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="389"/>
         <source>No Python 3 runs the import program; the reasons are in the output. Import the pages as pictures instead?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Niciun Python 3 nu rulează programul de import; motivele sunt în rezultat. Importați în schimb paginile ca imagini?</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="391"/>
         <source>No usable Python found.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu s-a găsit niciun Python utilizabil.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="401"/>
         <source>Unpacking %1 …</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se dezarhivează %1 …</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="409"/>
         <source>%1 cannot be unpacked: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 nu poate fi dezarhivat: %2</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="410"/>
         <source>The import failed.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importul a eșuat.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="429"/>
         <source>The import does not start: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importul nu pornește: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="434"/>
         <source>The import did not start.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importul nu a pornit.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="441"/>
         <source>Importing %1 … this can take several minutes.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se importă %1 … poate dura câteva minute.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="450"/>
         <source>Without the import program and a Python 3 that runs it, the pages of %1 come in as pictures; parts and conductors need them.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fără programul de import și un Python 3 care să-l ruleze, paginile din %1 vin ca imagini; piesele și conductoarele au nevoie de ele.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="452"/>
         <source>Importing %1 …</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se importă %1 …</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="459"/>
         <source>The import failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importul a eșuat: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="520"/>
         <source>The import was stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importul a fost oprit.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="521"/>
         <source>The import failed (exit code %1). The reason is in the output below.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importul a eșuat (cod de ieșire %1). Motivul este în rezultatul de mai jos.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="532"/>
         <source>Stop the running import?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Opriți importul în curs?</translation>
     </message>
 </context>
 <context>
@@ -10686,17 +10688,17 @@ Written to %4</source>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="109"/>
         <source>Find part</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Găsește piesa</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="110"/>
         <source>Find part for %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Găsește piesa pentru %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="117"/>
         <source>Type words: part number, description, manufacturer...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tastați cuvinte: cod produs, descriere, producător...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="121"/>
@@ -10713,17 +10715,17 @@ Written to %4</source>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="121"/>
         <source>Device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tip de aparat</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="122"/>
         <source>Voltage</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tensiune</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="122"/>
         <source>Current</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Curent</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="122"/>
@@ -10733,22 +10735,22 @@ Written to %4</source>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="145"/>
         <source>Suits this symbol</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Potrivit pentru acest simbol</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="151"/>
         <source>No device type lists this symbol: every part is offered</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Niciun tip de aparat nu listează acest simbol: sunt oferite toate piesele</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="152"/>
         <source>Reset filters</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Resetează filtrele</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="155"/>
         <source>Show all parts</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Arată toate piesele</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="181"/>
@@ -10763,47 +10765,47 @@ Written to %4</source>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="182"/>
         <source>Rating</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Valoare nominală</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="197"/>
         <source>No parts match.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nicio piesă nu corespunde.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="208"/>
         <source>Clear filters</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Golește filtrele</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="211"/>
         <source>Search all parts</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Caută în toate piesele</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="407"/>
         <source>%1 of %2 parts</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 din %2 piese</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="409"/>
         <source>Filters on: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Filtre active: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="432"/>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">toate</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="457"/>
         <source>Remove this filter</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Elimină acest filtru</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="481"/>
         <source>Already used in this project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Deja folosit în acest proiect</translation>
     </message>
 </context>
 <context>
@@ -10947,7 +10949,23 @@ In a conductor&apos;s formula also:
 You can also assign any other titleblock variable 
 that you create. Text and number inputs are
  also available.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Puteți folosi următoarele variabile în formulă:
+ -%prefix: prefixul implicit al elementului
+ -%l: linia elementului
+ -%c: coloana elementului
+ -%F: numele foii
+ -%f sau %id: ID-ul foii
+ -%total: numărul total de foi
+În formula unui conductor, de asemenea:
+ -%wf: funcția conductorului
+ -%wv: tensiunea / protocolul conductorului
+ -%wc: culoarea conductorului
+ -%ws: secțiunea conductorului
+ -%wt: tipul conductorului
+ -%wb: cablul conductorului
+Puteți atribui și orice altă variabilă de cartuș 
+pe care o creați. Sunt disponibile și
+ câmpuri de text și numerice.</translation>
     </message>
     <message>
         <source>You can use the following variables to your formula:
@@ -11064,37 +11082,37 @@ pe care o creați. Sunt disponibile și
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="92"/>
         <source>Not specified</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nespecificat</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="97"/>
         <source>2-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă de trecere cu 2 conductoare</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="102"/>
         <source>3-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă de trecere cu 3 conductoare</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="107"/>
         <source>4-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă de trecere cu 4 conductoare</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="112"/>
         <source>Multi-level terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă cu mai multe etaje</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="117"/>
         <source>Sectionable terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă separabilă</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="122"/>
         <source>Fuse terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă cu siguranță</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="127"/>
@@ -11104,12 +11122,12 @@ pe care o creați. Sunt disponibile și
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="132"/>
         <source>Sensor/actuator terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă pentru senzori/actuatori</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="137"/>
         <source>Pluggable terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă debroșabilă</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="145"/>
@@ -11521,27 +11539,27 @@ pe care o creați. Sunt disponibile și
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="720"/>
         <source>When enabled, report elements (cross-references) across folios with a matching name are automatically chained together. Newly created projects will have this enabled automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Când este activat, elementele de referință (referințe încrucișate) de pe foi diferite cu același nume sunt înlănțuite automat. Proiectele nou create vor avea această opțiune activată automat.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="727"/>
         <source>Chain folio report elements by</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Înlănțuie elementele de referință de foaie după</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="730"/>
         <source>What two folio report elements must share to be chained together: the label each of them carries, or the function of the wire its terminal holds. A report without a value of its own is never chained. Newly created projects will start with this choice.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ce trebuie să aibă în comun două elemente de referință de foaie pentru a fi înlănțuite: eticheta pe care o poartă fiecare sau funcția firului de la borna lor. O referință fără valoare proprie nu este înlănțuită niciodată. Proiectele nou create vor porni cu această alegere.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="736"/>
         <source>Their label</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Eticheta lor</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="743"/>
         <source>The function of their conductor</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Funcția conductorului lor</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="848"/>
@@ -11597,7 +11615,7 @@ pe care o creați. Sunt disponibile și
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1554"/>
         <source>Designation:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Denumire:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1574"/>
@@ -11607,7 +11625,7 @@ pe care o creați. Sunt disponibile și
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1746"/>
         <source>Font of this text written along the cable line; a cable which has its own keeps it.</source>
         <extracomment>tooltip of the font button of one text of a cable in the preferences</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fontul acestui text scris de-a lungul liniei cablului; un cablu care are fontul propriu îl păstrează.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1584"/>
@@ -11618,25 +11636,25 @@ pe care o creați. Sunt disponibile și
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1802"/>
         <source>Set this text back to the default font of the cable texts</source>
         <extracomment>tooltip of the reset button beside a text of a cable in the preferences</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Readu acest text la fontul implicit al textelor de cablu</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1597"/>
         <source>Type:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tip:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1640"/>
         <source>Plant (=):</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Instalație (=):</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1683"/>
         <source>Location (+):</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Locație (+):</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1726"/>
@@ -11782,22 +11800,22 @@ pe care o creați. Sunt disponibile și
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="229"/>
         <source>Outline white and very pale wires in black</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Conturează cu negru firele albe și foarte deschise</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="232"/>
         <source>Unchecked, a white wire cannot be seen on a white folio. Applies to every wire, drawing, printing and export.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Debifat, un fir alb nu poate fi văzut pe o foaie albă. Se aplică fiecărui fir, la desenare, tipărire și export.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="249"/>
         <source>Show the destination terminal of each cable core in terminal strip plans</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Arată borna de destinație a fiecărui fir de cablu în planurile șirurilor de cleme</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="252"/>
         <source>Show the destination device and terminal for each connected core in the cable&apos;s destination box.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Arată aparatul și borna de destinație pentru fiecare fir conectat în caseta de destinație a cablului.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="262"/>
@@ -11807,22 +11825,22 @@ pe care o creați. Sunt disponibile și
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="271"/>
         <source>Colour of new structure boxes</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Culoarea casetelor de structură noi</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="278"/>
         <source>A structure box is drawn in this colour, its name too, so that it is told apart from wires and drawn shapes. Each box can take another colour in its properties. Black by default.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">O casetă de structură se desenează în această culoare, inclusiv numele ei, ca să se deosebească de fire și de formele desenate. Fiecare casetă poate primi altă culoare în proprietățile ei. Implicit negru.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="294"/>
         <source>As soon as a structure box is drawn, its plant, location and prefix are asked for. Cancelled, the box stays empty. Unticked by default: they are entered afterwards in its properties.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Imediat ce este desenată o casetă de structură, se cer instalația, locația și prefixul ei. La anulare, caseta rămâne goală. Implicit debifat: se introduc ulterior în proprietățile ei.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="297"/>
         <source>Ask for the place of a structure box when it is drawn</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cere locul unei casete de structură când este desenată</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="321"/>
@@ -11837,12 +11855,12 @@ pe care o creați. Sunt disponibile și
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="378"/>
         <source>Zoom when following a cross reference:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Zoom la urmărirea unei referințe încrucișate:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="394"/>
         <source>A jump along a cross reference or a folio report shows its target in the middle of the view, at this zoom at least; closer views stay as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un salt de-a lungul unei referințe încrucișate sau al unei referințe de foaie arată destinația în mijlocul vederii, cel puțin la acest zoom; vederile mai apropiate rămân așa cum sunt.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="397"/>
@@ -11857,7 +11875,7 @@ pe care o creați. Sunt disponibile și
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="508"/>
         <source>Frame selected symbols clearly, in the highlight colour</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Încadrează clar simbolurile selectate, în culoarea de evidențiere</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="518"/>
@@ -11867,42 +11885,42 @@ pe care o creați. Sunt disponibile și
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="534"/>
         <source>The pointer and the crosshair jump from grid point to grid point only while something is placed or dragged; otherwise they follow the mouse, so small items are easy to grab. What is placed still lands on the grid.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Indicatorul și reticulul sar din punct în punct al grilei doar cât timp ceva este plasat sau tras; altfel urmează mouse-ul, ca obiectele mici să fie ușor de prins. Ce se plasează ajunge totuși pe grilă.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="537"/>
         <source>Pointer on the grid only while placing</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Indicatorul pe grilă doar la plasare</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="574"/>
         <source>In a project with &quot;auto conductor&quot; but without automatic connections: dragging a corner, T-junction or folio report being placed puts one on every wire the drag crosses, each joined once by an ordinary wire.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Într-un proiect cu „conductor automat”, dar fără conexiuni automate: tragerea unui colț, a unei ramificații în T sau a unei referințe de foaie în curs de plasare pune câte unul pe fiecare fir traversat, fiecare legat o dată printr-un fir obișnuit.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="577"/>
         <source>With &quot;auto conductor&quot;, a drag places a connection symbol on every wire it crosses</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cu „conductor automat”, o tragere plasează un simbol de conexiune pe fiecare fir traversat</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="584"/>
         <source>Dragging with Ctrl held copies the selection</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tragerea cu Ctrl apăsat copiază selecția</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="591"/>
         <source>Duplicate: the copy follows the mouse until a click</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Duplicare: copia urmează mouse-ul până la un clic</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="598"/>
         <source>After placing a device&apos;s head, ask how to place the parts of its device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">După plasarea capului unui aparat, întreabă cum să fie plasate părțile tipului său de aparat</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="601"/>
         <source>One by one, each following the mouse; all side by side to the right of the head; or not now, which leaves them free in the Device Navigator. Unticked by default: placing the head places nothing more.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Una câte una, fiecare urmând mouse-ul; toate alăturate, la dreapta capului; sau nu acum, ceea ce le lasă libere în Navigatorul de aparate. Implicit debifat: plasarea capului nu plasează nimic altceva.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="667"/>
@@ -12017,22 +12035,22 @@ pe care o creați. Sunt disponibile și
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="855"/>
         <source>List folios by group and sub-group in the Projects panel</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listează foile pe grupuri și subgrupuri în panoul Proiecte</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="858"/>
         <source>A folio with no group of its own is listed under its plant and location. A level is shown only where it splits the folios, so a project without groups stays a flat list.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">O foaie fără grup propriu este listată sub instalația și locația ei. Un nivel apare doar acolo unde împarte foile, astfel încât un proiect fără grupuri rămâne o listă simplă.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="875"/>
         <source>Ask the label and the part of a symbol when it is placed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cere eticheta și piesa unui simbol când este plasat</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="878"/>
         <source>One small dialog per symbol: its label (the next free one is proposed) and its part number, which brings the device type. Unchecked, a symbol is placed without asking.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un mic dialog pentru fiecare simbol: eticheta lui (se propune următoarea liberă) și codul de produs, care aduce tipul de aparat. Debifat, simbolul se plasează fără întrebări.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="888"/>
@@ -12058,7 +12076,7 @@ button opening the dialog where the folder prefixes of the company collection ar
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1054"/>
         <source>Create or change the prefix of the company collection&apos;s folders (qet_labels.xml file)</source>
         <extracomment>tooltip of the button opening the prefix configuration dialog of the company collection</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Creează sau modifică prefixul dosarelor colecției companiei (fișierul qet_labels.xml)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1162"/>
@@ -12117,12 +12135,12 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1293"/>
         <source>Updating the elements moves a symbol whose insertion point moved</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Actualizarea elementelor mută un simbol al cărui punct de inserție s-a mutat</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1296"/>
         <source>Project &gt; Update elements from the collections: when a symbol&apos;s drawing was moved as a whole, its insertion point set elsewhere, each placed symbol is moved back by the same offset, so its terminals, conductors and texts stay where they are. Unticked by default: such a symbol keeps its old drawing and is listed.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Proiect &gt; Actualizează elementele din colecții: când desenul unui simbol a fost mutat în întregime, cu punctul de inserție pus în altă parte, fiecare simbol plasat este mutat înapoi cu același decalaj, astfel încât bornele, conductoarele și textele lui să rămână pe loc. Implicit debifat: un astfel de simbol își păstrează desenul vechi și este listat.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1303"/>
@@ -12196,12 +12214,12 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2427"/>
         <source>Off, the default: every dialog starts where it always did -- the pictures folder for a picture, the documents folder for a PDF, and for the others the folder it always opened in. On: it starts in the folder the last file was picked from; pictures and PDFs keep a folder of their own, and a folder that no longer exists sends the dialog back to the standard one. Saving and exporting are not affected.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dezactivat, implicit: fiecare dialog pornește unde a pornit mereu -- dosarul de imagini pentru o imagine, dosarul de documente pentru un PDF, iar pentru celelalte dosarul în care s-a deschis mereu. Activat: pornește în dosarul din care a fost ales ultimul fișier; imaginile și PDF-urile au dosarul lor propriu, iar un dosar care nu mai există trimite dialogul înapoi la cel standard. Salvarea și exportul nu sunt afectate.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2430"/>
         <source>Remember the last folder a file was picked from</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ține minte ultimul dosar din care a fost ales un fișier</translation>
     </message>
     <message>
         <source>Font of the texts written along the cable line; a cable which has its own keeps it.</source>
@@ -12655,14 +12673,18 @@ hint shown when no cable type file is configured yet</extracomment>
         <source>The company collection folder:
 %1
 does not exist or cannot be reached.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dosarul colecției companiei:
+%1
+nu există sau nu poate fi accesat.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1092"/>
         <source>The company collection folder:
 %1
 does not exist and could not be created.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dosarul colecției companiei:
+%1
+nu există și nu a putut fi creat.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1094"/>
@@ -12676,14 +12698,16 @@ nu există și nu a putut fi creat.</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1114"/>
         <source>Prefix file cannot be written</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fișierul de prefixe nu poate fi scris</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1115"/>
         <source>The prefixes of the company collection are kept in:
 %1
 This folder cannot be written, so the prefixes cannot be changed here. Ask whoever manages the company collection, or change the file with write access.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Prefixele colecției companiei sunt păstrate în:
+%1
+Acest dosar nu poate fi scris, deci prefixele nu pot fi modificate aici. Întrebați persoana care administrează colecția companiei sau modificați fișierul având drept de scriere.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1126"/>
@@ -12695,7 +12719,9 @@ This folder cannot be written, so the prefixes cannot be changed here. Ask whoev
         <source>The company collection:
 %1
 has no subfolder, so there is no prefix to configure.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Colecția companiei:
+%1
+nu are niciun subdosar, deci nu există niciun prefix de configurat.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1130"/>
@@ -12844,27 +12870,27 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/genericdevice/genericdevice.cpp" line="126"/>
         <source>Digital inputs</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Intrări digitale</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevice.cpp" line="127"/>
         <source>Digital outputs</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ieșiri digitale</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevice.cpp" line="128"/>
         <source>Analog inputs</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Intrări analogice</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevice.cpp" line="129"/>
         <source>Analog outputs</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ieșiri analogice</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevice.cpp" line="132"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Niciunul</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevice.cpp" line="161"/>
@@ -13084,12 +13110,12 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="348"/>
         <source>PLC inputs and outputs:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Intrări și ieșiri PLC:</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="352"/>
         <source>Marking a side makes the device a PLC: its terminals become the PLC&apos;s inputs or outputs, in the order they are listed.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Marcarea unei părți face din aparat un PLC: bornele lui devin intrările sau ieșirile PLC-ului, în ordinea în care sunt listate.</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="369"/>
@@ -13232,12 +13258,12 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/genericpanel.cpp" line="462"/>
         <source>Folio group: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grup de foi: %1</translation>
     </message>
     <message>
         <location filename="../sources/genericpanel.cpp" line="463"/>
         <source>Folio sub-group: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Subgrup de foi: %1</translation>
     </message>
     <message>
         <location filename="../sources/genericpanel.cpp" line="553"/>
@@ -13588,7 +13614,7 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/ui/imagepropertieswidget.ui" line="172"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Strat</translation>
     </message>
     <message>
         <location filename="../sources/ui/imagepropertieswidget.ui" line="182"/>
@@ -13639,12 +13665,12 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/ui/imagepropertieswidget.cpp" line="284"/>
         <source>Change the layer of an image</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modifică stratul unei imagini</translation>
     </message>
     <message>
         <location filename="../sources/ui/imagepropertieswidget.cpp" line="328"/>
         <source>&lt;None&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">&lt;Niciunul&gt;</translation>
     </message>
     <message>
         <location filename="../sources/ui/imagepropertieswidget.cpp" line="362"/>
@@ -13786,7 +13812,7 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="104"/>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="127"/>
         <source>Layer:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Strat:</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="272"/>
@@ -13816,7 +13842,7 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="310"/>
         <source>Change the layer of a text</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modifică stratul unui text</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="351"/>
@@ -13841,7 +13867,7 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="424"/>
         <source>Change the layer of multiple text fields</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modifică stratul mai multor câmpuri de text</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="440"/>
@@ -13851,7 +13877,7 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="627"/>
         <source>&lt;None&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">&lt;Niciunul&gt;</translation>
     </message>
 </context>
 <context>
@@ -13940,7 +13966,7 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/itemdescription.cpp" line="52"/>
         <source>Junction</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Joncțiune</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="53"/>
@@ -14020,12 +14046,12 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/itemdescription.cpp" line="123"/>
         <source>Structure box</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Casetă de structură</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="124"/>
         <source>Structure box %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Casetă de structură %1</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="127"/>
@@ -14091,71 +14117,71 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/labellistexport.cpp" line="342"/>
         <source>Export labels for printing</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Exportă etichete pentru tipărire</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="345"/>
         <source>One label per line, for label printer software:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">O etichetă pe linie, pentru programele de imprimante de etichete:</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="349"/>
         <source>Device tags (one per device, in folio order)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Marcaje de aparat (unul pe aparat, în ordinea foilor)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="350"/>
         <source>Terminal markers (strip by strip, in strip order)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Marcaje de clemă (șir cu șir, în ordinea șirurilor)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="351"/>
         <source>Cable numbers (in folio order)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numere de cablu (în ordinea foilor)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="352"/>
         <source>Wire numbers (one per wire)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numere de fir (unul pe fir)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="364"/>
         <source>Full designation (=plant+location-tag)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Denumire completă (=instalație+locație-marcaj)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="372"/>
         <source>Save as CSV...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Salvează ca CSV...</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="397"/>
         <source>This project has none.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acest proiect nu are niciunul.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/labellistexport.cpp" line="399"/>
         <source>%n label(s), the first: %1</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n etichetă, prima: %1</numerusform>
+            <numerusform>%n etichete, prima: %1</numerusform>
+            <numerusform>%n de etichete, prima: %1</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="411"/>
         <source>There are no labels of this kind to export.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu există etichete de acest fel de exportat.</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="419"/>
         <source>labels</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">etichete</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="421"/>
         <source>Save As...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Salvează ca...</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="422"/>
@@ -14171,7 +14197,8 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
         <location filename="../sources/labellistexport.cpp" line="427"/>
         <source>Unable to write %1:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu se poate scrie %1:
+%2</translation>
     </message>
 </context>
 <context>
@@ -14183,12 +14210,12 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
         <location filename="../sources/ui/layersdialog.cpp" line="359"/>
         <location filename="../sources/ui/layersdialog.cpp" line="570"/>
         <source>Layers</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Straturi</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="126"/>
         <source>A layer holds lines, shapes, free texts and pictures. What is on a layer switched off is hidden on the screen, in print and in exports.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un strat conține linii, forme, texte libere și imagini. Ce se află pe un strat dezactivat este ascuns pe ecran, la tipărire și în exporturi.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="136"/>
@@ -14198,12 +14225,12 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="139"/>
         <source>Search by name or description...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Căutați după nume sau descriere...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="148"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Strat</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="149"/>
@@ -14218,7 +14245,7 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="151"/>
         <source>Shown</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Afișat</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="152"/>
@@ -14228,35 +14255,35 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="153"/>
         <source>Locked</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Blocat</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="186"/>
         <source>Add new layer...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă un strat nou...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="188"/>
         <source>Rename layer...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Redenumește stratul...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="189"/>
         <location filename="../sources/ui/layersdialog.cpp" line="383"/>
         <source>Remove layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Elimină stratul</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="190"/>
         <source>Add to layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă în strat</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="191"/>
         <location filename="../sources/ui/layersdialog.cpp" line="228"/>
         <location filename="../sources/ui/layersdialog.cpp" line="498"/>
         <source>Remove from layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Elimină din strat</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="192"/>
@@ -14271,13 +14298,13 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="195"/>
         <source>Load standard layers</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Încarcă straturile standard</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="200"/>
         <location filename="../sources/ui/layersdialog.cpp" line="807"/>
         <source>Elements on selected layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Elementele de pe stratul selectat</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="205"/>
@@ -14292,7 +14319,7 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="205"/>
         <source>Element / Text</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Element / Text</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="224"/>
@@ -14315,22 +14342,22 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="245"/>
         <source>Layer groups: the layers to show together</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grupuri de straturi: straturile de afișat împreună</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="260"/>
         <source>Add...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="261"/>
         <source>Remove</source>
-        <translation type="unfinished">Elimină</translation>
+        <translation type="unfinished">Șterge</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="263"/>
         <source>Show this group</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Afișează acest grup</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="305"/>
@@ -14338,99 +14365,101 @@ Orice setare diferită de „Fără rotunjire” poate provoca erori de afișare
         <location filename="../sources/ui/layersdialog.cpp" line="1517"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1524"/>
         <source>Import layers</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importă straturi</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="307"/>
         <source>Layer files (*.csv *.qetlayers *.xml);;CSV files (*.csv);;XML files (*.qetlayers *.xml)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fișiere de straturi (*.csv *.qetlayers *.xml);;Fișiere CSV (*.csv);;Fișiere XML (*.qetlayers *.xml)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="319"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1460"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1479"/>
         <source>Export layers</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Exportă straturi</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="321"/>
         <source>CSV files (*.csv);;XML files (*.qetlayers *.xml)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fișiere CSV (*.csv);;Fișiere XML (*.qetlayers *.xml)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="333"/>
         <source>Add a layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă un strat</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="334"/>
         <location filename="../sources/ui/layersdialog.cpp" line="352"/>
         <source>Name of the layer:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numele stratului:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="339"/>
         <location filename="../sources/ui/layersdialog.cpp" line="360"/>
         <source>There already is a layer of this name.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Există deja un strat cu acest nume.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="351"/>
         <source>Rename the layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Redenumește stratul</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="384"/>
         <source>Layer &quot;%1&quot; still contains %2 element(s).
 Do you really want to remove this layer?
 (The elements will remain on the sheet without a layer.)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Stratul „%1” conține încă %2 element(e).
+Sigur doriți să eliminați acest strat?
+(Elementele vor rămâne pe foaie, fără strat.)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="565"/>
         <source>Add a layer group</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă un grup de straturi</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="566"/>
         <source>Name of the group:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numele grupului:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="571"/>
         <source>There already is a group of this name.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Există deja un grup cu acest nume.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="745"/>
         <source>Reset to individual color</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Revino la culoarea individuală</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="746"/>
         <source>Choose color...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alege culoarea...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="839"/>
         <source>Folio %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Foaia %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="848"/>
         <source>Frame and title block</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Chenar și cartuș</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="849"/>
         <source>Sheet border</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Marginea foii</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="892"/>
         <location filename="../sources/ui/layersdialog.cpp" line="894"/>
         <source>Structure box</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Casetă de structură</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="900"/>
@@ -14455,7 +14484,7 @@ Do you really want to remove this layer?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="906"/>
         <source>Path</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Traseu</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="907"/>
@@ -14465,7 +14494,7 @@ Do you really want to remove this layer?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="916"/>
         <source>Free text</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Text liber</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="921"/>
@@ -14475,7 +14504,7 @@ Do you really want to remove this layer?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="930"/>
         <source>Symbol text</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Text de simbol</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="947"/>
@@ -14506,58 +14535,59 @@ Do you really want to remove this layer?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="997"/>
         <source>Elements on layer &quot;%1&quot; (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Elementele de pe stratul „%1” (%2)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1192"/>
         <source>Delete selected layer elements</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Șterge elementele stratului selectat</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1340"/>
         <source>Choose layer color</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alege culoarea stratului</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1461"/>
         <source>Unable to open file for writing: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fișierul nu poate fi deschis pentru scriere: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1480"/>
         <source>Layers exported successfully.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Straturile au fost exportate cu succes.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1493"/>
         <source>Unable to open file for reading: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fișierul nu poate fi deschis pentru citire: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1518"/>
         <source>No valid layers found in file.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu s-au găsit straturi valide în fișier.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1525"/>
         <source>Successfully imported %1 layers.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">S-au importat cu succes %1 straturi.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1579"/>
         <source>Unknown layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Strat necunoscut</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1583"/>
         <source>The symbol uses layer &quot;%1&quot;, which does not exist in this project yet.
 How would you like to proceed?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Simbolul folosește stratul „%1”, care nu există încă în acest proiect.
+Cum doriți să continuați?</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1591"/>
         <source>Create new layer &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Creează stratul nou „%1”</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1597"/>
@@ -14567,27 +14597,27 @@ How would you like to proceed?</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1599"/>
         <source>Optional (e.g. Klimatechnik)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Opțional (de ex. Klimatechnik)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1605"/>
         <source>Assign to existing layer:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Atribuie unui strat existent:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1633"/>
         <source>Place without a layer (default)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Plasează fără strat (implicit)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1654"/>
         <source>Use this choice as default for further unknown layers in this project (do not ask again)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Folosește această alegere ca implicită pentru celelalte straturi necunoscute din acest proiect (nu mai întreba)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1658"/>
         <source>You can re-enable this prompt anytime in Project &gt; Properties.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Puteți reactiva oricând această întrebare din Proiect &gt; Proprietăți.</translation>
     </message>
 </context>
 <context>
@@ -14800,7 +14830,7 @@ Aduceți-le mai întâi într-un singur șir de cleme.</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="697"/>
         <source>This device has no free contact of this kind: every part of its device type is drawn.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acest aparat nu are niciun contact liber de acest fel: fiecare parte a tipului său de aparat este desenată.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="747"/>
@@ -14863,22 +14893,22 @@ Aduceți-le mai întâi într-un singur șir de cleme.</translation>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="72"/>
         <source>The table shows the project&apos;s devices, one row each: reference, description, designation, article, number of symbols and first sheet. It follows the labels and the information of the symbols.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tabelul arată aparatele proiectului, câte unul pe rând: referință, descriere, denumire, articol, numărul de simboluri și prima foaie. Urmează etichetele și informațiile simbolurilor.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="76"/>
         <source>The table shows the project&apos;s wires, one row each: wire number, both ends as device:terminal, cable, core and sheet. It follows the wiring and the labels.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tabelul arată firele proiectului, câte unul pe rând: numărul firului, ambele capete ca aparat:bornă, cablul, firul din cablu și foaia. Urmează cablajul și etichetele.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="80"/>
         <source>The table shows the I/O of the project&apos;s PLCs, one row per entry: PLC, address, type, function, comment, the device wired to it and its sheet. It follows the PLC&apos;s I/O table.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tabelul arată intrările/ieșirile PLC-urilor proiectului, câte una pe rând: PLC, adresă, tip, funcție, comentariu, aparatul cablat la ea și foaia lui. Urmează tabelul de I/O al PLC-ului.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="84"/>
         <source>The table shows the project&apos;s signals, one row each: the wire numbers and names of one potential, its type, the terminals it joins and the sheets it is on. It follows the wiring.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tabelul arată semnalele proiectului, câte unul pe rând: numerele și numele firelor unui potențial, tipul lui, bornele pe care le leagă și foile pe care se află. Urmează cablajul.</translation>
     </message>
 </context>
 <context>
@@ -15002,7 +15032,7 @@ Această setare se află în Configurare QElectroTech &gt; General &gt; Proiecte
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="35"/>
         <source>Enter the labels, texts and values of this macro. Accept All takes the labels proposed.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Introduceți etichetele, textele și valorile acestei macrocomenzi. Acceptă tot preia etichetele propuse.</translation>
     </message>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="42"/>
@@ -15182,7 +15212,7 @@ Cu serverul MCP qet: citește-o cu qet_recording_read, scrie un script care face
     <message>
         <location filename="../sources/ui/masterpropertieswidget.cpp" line="316"/>
         <source>This device has no free contact of this kind: every part of its device type is drawn.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acest aparat nu are niciun contact liber de acest fel: fiecare parte a tipului său de aparat este desenată.</translation>
     </message>
     <message>
         <location filename="../sources/ui/masterpropertieswidget.cpp" line="349"/>
@@ -15259,17 +15289,17 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="61"/>
         <source>Edit the item. Fields left empty stay empty in the file.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Editați articolul. Câmpurile lăsate goale rămân goale în fișier.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="104"/>
         <source>e.g. 80.5</source>
-        <translation type="unfinished">ex. 80.5</translation>
+        <translation type="unfinished">de ex. 80.5</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="105"/>
         <source>Decimal number with a dot as separator (e.g. 80.5)</source>
-        <translation type="unfinished">Număr zecimal cu punct ca separator (ex. 80.5)</translation>
+        <translation type="unfinished">Număr zecimal cu punct ca separator (de ex. 80.5)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="122"/>
@@ -15284,12 +15314,12 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="178"/>
         <source>Unfinished number</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Număr neterminat</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="179"/>
         <source>Finish the number or empty the field.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Terminați numărul sau goliți câmpul.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="189"/>
@@ -15325,12 +15355,12 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materiallist.cpp" line="905"/>
         <source>The entry to edit no longer exists in the file.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Intrarea de editat nu mai există în fișier.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materiallist.cpp" line="983"/>
         <source>The selected entry no longer exists in the file.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Intrarea selectată nu mai există în fișier.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materiallist.cpp" line="1136"/>
@@ -15365,12 +15395,12 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="79"/>
         <source>Group:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grup:</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="86"/>
         <source>Group list entries by manufacturer, category, or show a flat list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grupează intrările listei după producător, categorie sau arată o listă simplă</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="93"/>
@@ -15380,12 +15410,12 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="102"/>
         <source>Disable filtering or choose a field to filter by</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dezactivați filtrarea sau alegeți un câmp după care să filtrați</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="118"/>
         <source>Select the value to filter by</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Selectați valoarea după care să filtrați</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="142"/>
@@ -15405,7 +15435,7 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="191"/>
         <source>Field</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Câmp</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="196"/>
@@ -15416,40 +15446,40 @@ Doriți totuși să legați acest contact secundar?</translation>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="210"/>
         <source>New — Add a new item to the list</source>
         <extracomment>button adding a new row to the material list file</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nou — Adaugă un articol nou în listă</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="223"/>
         <source>Edit — Edit the selected item in the list</source>
         <extracomment>button editing the selected row in the material list file</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Editează — Editează articolul selectat din listă</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="236"/>
         <source>Duplicate — Duplicate the selected item in the list</source>
         <extracomment>button duplicating the selected row in the material list file</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Duplică — Duplică articolul selectat din listă</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="249"/>
         <source>Remove — Remove selected item(s) from the list</source>
         <extracomment>button removing the selected row(s) from the material list file</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Elimină — Elimină articolul (articolele) selectat(e) din listă</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="259"/>
         <source>Import... — Import entries from a CSV file into the materials list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importă... — Importă intrări dintr-un fișier CSV în lista de materiale</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="269"/>
         <source>Export... — Export all, visible, or selected entries to a CSV file</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Exportă... — Exportă toate intrările, pe cele vizibile sau pe cele selectate într-un fișier CSV</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="279"/>
         <source>Settings — Open QElectroTech settings to configure the materials list file</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Setări — Deschide setările QElectroTech pentru a configura fișierul listei de materiale</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="330"/>
@@ -15480,12 +15510,12 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="85"/>
         <source>e.g. 80.5</source>
-        <translation type="unfinished">ex. 80.5</translation>
+        <translation type="unfinished">de ex. 80.5</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="196"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Niciunul</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="197"/>
@@ -15501,7 +15531,7 @@ Doriți totuși să legați acest contact secundar?</translation>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="201"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="279"/>
         <source>Off</source>
-        <translation type="unfinished">Dezactivat</translation>
+        <translation type="unfinished">Dezactivată</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="259"/>
@@ -15521,13 +15551,13 @@ Doriți totuși să legați acest contact secundar?</translation>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="298"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="304"/>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">toate</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="325"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="385"/>
         <source>(Empty)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">(Gol)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="456"/>
@@ -15542,12 +15572,12 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="514"/>
         <source>Edit on several lines</source>
-        <translation type="unfinished">Editează pe mai multe rânduri</translation>
+        <translation type="unfinished">Editează pe mai multe linii</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="556"/>
         <source>Editing entry</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se editează intrarea</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="753"/>
@@ -15562,12 +15592,12 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="804"/>
         <source>Unfinished number</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Număr neterminat</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="805"/>
         <source>Finish the number or empty the field.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Terminați numărul sau goliți câmpul.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="817"/>
@@ -15597,46 +15627,46 @@ Doriți totuși să legați acest contact secundar?</translation>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="944"/>
         <source>Export Materials List (%n item(s) selected for export)</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>Exportă lista de materiale (%n articol selectat pentru export)</numerusform>
+            <numerusform>Exportă lista de materiale (%n articole selectate pentru export)</numerusform>
+            <numerusform>Exportă lista de materiale (%n de articole selectate pentru export)</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="946"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1011"/>
         <source>CSV files (*.csv);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fișiere CSV (*.csv);;Toate fișierele (*)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="960"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="967"/>
         <source>Export Materials List</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Exportă lista de materiale</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="961"/>
         <source>Unable to write the export file.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fișierul de export nu poate fi scris.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="968"/>
         <source>Exported %n entry(s) to %1.</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>S-a exportat %n intrare în %1.</numerusform>
+            <numerusform>S-au exportat %n intrări în %1.</numerusform>
+            <numerusform>S-au exportat %n de intrări în %1.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="983"/>
         <source>Export Visible (%1)...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Exportă cele vizibile (%1)...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="987"/>
         <source>Export All (%1)...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Exportă tot (%1)...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1009"/>
@@ -15646,46 +15676,46 @@ Doriți totuși să legați acest contact secundar?</translation>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1064"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1072"/>
         <source>Import Materials List</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importă lista de materiale</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1022"/>
         <source>Unable to read the import file.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fișierul de import nu poate fi citit.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1029"/>
         <source>The selected file contains no entries.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fișierul selectat nu conține nicio intrare.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1040"/>
         <source>%n imported entry(s) share an existing item number with different values.</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n intrare importată are același număr de articol ca un articol existent, dar cu alte valori.</numerusform>
+            <numerusform>%n intrări importate au același număr de articol ca articole existente, dar cu alte valori.</numerusform>
+            <numerusform>%n de intrări importate au același număr de articol ca articole existente, dar cu alte valori.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1043"/>
         <source>Update existing</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Actualizează existentele</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1044"/>
         <source>Skip existing</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Sari peste existente</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1045"/>
         <source>Keep both</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Păstrează-le pe amândouă</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1065"/>
         <source>Unable to save the imported entries.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Intrările importate nu pot fi salvate.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1073"/>
@@ -15693,12 +15723,15 @@ Doriți totuși să legați acest contact secundar?</translation>
 Added: %1
 Updated: %2
 Skipped: %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Import finalizat.
+Adăugate: %1
+Actualizate: %2
+Sărite: %3</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1133"/>
         <source>Copy</source>
-        <translation type="unfinished">Copiază</translation>
+        <translation type="unfinished">Copie</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1137"/>
@@ -15708,43 +15741,43 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1161"/>
         <source>Duplicate material entry</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Duplică intrarea de material</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1162"/>
         <source>Unable to duplicate selected entry in the material list.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Intrarea selectată nu poate fi duplicată în lista de materiale.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1183"/>
         <source>Are you sure you want to remove &quot;%1&quot; from the material list?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Sigur doriți să eliminați „%1” din lista de materiale?</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1184"/>
         <source>selected item</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">articolul selectat</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1186"/>
         <source>Are you sure you want to remove %1 selected items from the material list?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Sigur doriți să eliminați cele %1 articole selectate din lista de materiale?</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1192"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1210"/>
         <source>Remove material entry</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Elimină intrarea de material</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1211"/>
         <source>Unable to remove selected entry from the material list.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Intrarea selectată nu poate fi eliminată din lista de materiale.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1225"/>
         <source>New</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nou</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1229"/>
@@ -15759,7 +15792,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1237"/>
         <source>Remove</source>
-        <translation type="unfinished">Elimină</translation>
+        <translation type="unfinished">Șterge</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1242"/>
@@ -15780,7 +15813,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="463"/>
         <source>Layer:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Strat:</translation>
     </message>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="501"/>
@@ -15822,7 +15855,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="717"/>
         <source>Default (none)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Implicit (niciunul)</translation>
     </message>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="747"/>
@@ -16324,17 +16357,17 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="45"/>
         <source>Check open wire ends</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verifică capetele de fir deschise</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="52"/>
         <source>Each row is a wire that leads nowhere: to a folio report linked to no other report, into a junction on one side only, or on a potential that reaches one symbol terminal or none. Click a row to select its wires.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fiecare rând este un fir care nu duce nicăieri: la o referință de foaie nelegată de altă referință, într-o joncțiune doar pe o parte sau pe un potențial care ajunge la o singură bornă de simbol sau la niciuna. Faceți clic pe un rând pentru a-i selecta firele.</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Problem</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Problemă</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
@@ -16354,45 +16387,45 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Wires</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fire</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="71"/>
         <source>Refresh</source>
-        <translation type="unfinished">Reîmprospătează</translation>
+        <translation type="unfinished">Actualizează</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="86"/>
         <source>Folio report linked to no other report</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Referință de foaie nelegată de altă referință</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="88"/>
         <source>Junction with one wire</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Joncțiune cu un singur fir</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="93"/>
         <source>Wires that reach no symbol terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fire care nu ajung la nicio bornă de simbol</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="94"/>
         <source>Wires that reach only one symbol terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fire care ajung doar la o bornă de simbol</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="119"/>
         <source>Every wire leads somewhere.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fiecare fir duce undeva.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/openwireendsdialog.cpp" line="121"/>
         <source>%n place(s) where wires stop and go nowhere.</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n loc în care firele se opresc și nu duc nicăieri.</numerusform>
+            <numerusform>%n locuri în care firele se opresc și nu duc nicăieri.</numerusform>
+            <numerusform>%n de locuri în care firele se opresc și nu duc nicăieri.</numerusform>
         </translation>
     </message>
     <message>
@@ -16417,37 +16450,37 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="37"/>
         <source>Power cable</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cablu de forță</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="38"/>
         <source>Instrument cable</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cablu de instrumentație</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="39"/>
         <source>Control cable</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cablu de comandă</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="40"/>
         <source>Data cable</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cablu de date</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="41"/>
         <source>Contactor</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Contactor</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="42"/>
         <source>Relay</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Releu</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="43"/>
         <source>Power supply</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Sursă de alimentare</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="44"/>
@@ -16457,27 +16490,27 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="45"/>
         <source>Overload</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Releu termic</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="46"/>
         <source>Circuit breaker</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Întreruptor automat</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="47"/>
         <source>Motor starter</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Demaror motor</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="48"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Bornă</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="49"/>
         <source>Connector</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Conector</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="50"/>
@@ -16487,67 +16520,67 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="51"/>
         <source>Sensor</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Senzor</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="52"/>
         <source>Switch</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Comutator</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="53"/>
         <source>Push button</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Buton</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="54"/>
         <source>Pilot light</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Lampă de semnalizare</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="55"/>
         <source>Motor</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Motor</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="56"/>
         <source>Transformers</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Transformatoare</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="57"/>
         <source>Enclosure</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Carcasă</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="58"/>
         <source>Drive</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Convertizor</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="59"/>
         <source>Valve</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ventil</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="60"/>
         <source>Busbar and link</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Bare și punți</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="61"/>
         <source>Rail and trunking</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Șine și canale de cablu</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="62"/>
         <source>Marking</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Marcare</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="63"/>
         <source>Accessory</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Accesoriu</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="64"/>
@@ -16655,37 +16688,37 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="83"/>
         <source>Parts without a device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Piese fără tip de aparat</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="105"/>
         <source>Search part, description or manufacturer...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Căutați piesă, descriere sau producător...</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="106"/>
         <source>Only the parts this project uses</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Doar piesele folosite de acest proiect</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="107"/>
         <source>Use the suggestions</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Folosește sugestiile</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="108"/>
         <source>Takes the device type of the parts whose devices in this project all have the same one.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Preia tipul de aparat al pieselor ale căror aparate din acest proiect au toate același tip.</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="119"/>
         <source>Also give each type to the symbols of this project with that part and no device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Atribuie fiecare tip și simbolurilor acestui proiect care au acea piesă și niciun tip de aparat</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="141"/>
         <source>The material list %1 does not exist yet.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Lista de materiale %1 nu există încă.</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="149"/>
@@ -16705,46 +16738,46 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="150"/>
         <source>Devices here</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Aparate aici</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="150"/>
         <source>Suggested type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tip sugerat</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="150"/>
         <source>Device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tip de aparat</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="158"/>
         <source>%1 (others too)</source>
         <comment>a suggested device type some devices do not share</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 (și altele)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/parttypesdialog.cpp" line="183"/>
         <source>%n part(s) of the material list have no device type:</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n piesă din lista de materiale nu are tip de aparat:</numerusform>
+            <numerusform>%n piese din lista de materiale nu au tip de aparat:</numerusform>
+            <numerusform>%n de piese din lista de materiale nu au tip de aparat:</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/parttypesdialog.cpp" line="184"/>
         <source>%n shown.</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n afișată.</numerusform>
+            <numerusform>%n afișate.</numerusform>
+            <numerusform>%n de afișate.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="222"/>
         <source>There is no device type called: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu există niciun tip de aparat numit: %1</translation>
     </message>
 </context>
 <context>
@@ -16777,12 +16810,12 @@ Le importați? Elementele vor primi atunci numerele următoare, începând de la
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="57"/>
         <source>PDF page layout</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Așezarea paginii PDF</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="60"/>
         <source>Paper</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Hârtie</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="77"/>
@@ -16797,12 +16830,12 @@ Le importați? Elementele vor primi atunci numerele următoare, începând de la
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="92"/>
         <source>Width:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Lățime:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="93"/>
         <source>Height:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Înălțime:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="96"/>
@@ -16822,32 +16855,32 @@ Le importați? Elementele vor primi atunci numerele următoare, începând de la
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="110"/>
         <source>Margins</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Margini</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="118"/>
         <source>Left:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Stânga:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="120"/>
         <source>Right:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dreapta:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="122"/>
         <source>Top:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Sus:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="124"/>
         <source>Bottom:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Jos:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="141"/>
         <source>Margins are not used while &quot;Use the whole page&quot; is ticked.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Marginile nu sunt folosite cât timp „Folosește toată pagina” este bifat.</translation>
     </message>
 </context>
 <context>
@@ -16902,42 +16935,42 @@ Le importați? Elementele vor primi atunci numerele următoare, începând de la
     <message>
         <location filename="../sources/placecopy.cpp" line="72"/>
         <source>Give the copied plant its wire counters</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dă instalației copiate contoarele ei de fire</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="240"/>
         <source>The project is read-only.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Proiectul este doar pentru citire.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="242"/>
         <source>A symbol with no plant has no plant to copy.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un simbol fără instalație nu are nicio instalație de copiat.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="245"/>
         <source>The new name is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numele nou este gol.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="247"/>
         <source>The new name starts or ends with a space.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numele nou începe sau se termină cu un spațiu.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="249"/>
         <source>The new name is the old one.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numele nou este cel vechi.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="253"/>
         <source>The plant &quot;%1&quot; already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Instalația „%1” există deja.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="310"/>
         <source>Copy plant %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Copiază instalația %1 în %2</translation>
     </message>
 </context>
 <context>
@@ -16945,7 +16978,7 @@ Le importați? Elementele vor primi atunci numerele următoare, începând de la
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="211"/>
         <source>Label and part</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Etichetă și piesă</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="219"/>
@@ -16955,7 +16988,7 @@ Le importați? Elementele vor primi atunci numerele următoare, începând de la
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="235"/>
         <source>Choose...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alege...</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="241"/>
@@ -16971,34 +17004,35 @@ Le importați? Elementele vor primi atunci numerele următoare, începând de la
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="374"/>
         <source>There is no materials list file at this location:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu există niciun fișier de listă de materiale în această locație:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="396"/>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="402"/>
         <source>Device type: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tip de aparat: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="400"/>
         <source>Place: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Plasare: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="404"/>
         <source>No free part of %1 for this symbol</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nicio parte liberă din %1 pentru acest simbol</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="406"/>
         <source>Part: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Parte: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="424"/>
         <source>Terminal %1 already exists. Use it again?</source>
         <extracomment>%1 is a terminal&apos;s label, such as &quot;X1:3&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Borna %1 există deja. O folosiți din nou?</translation>
     </message>
 </context>
 <context>
@@ -17006,42 +17040,42 @@ Le importați? Elementele vor primi atunci numerele următoare, începând de la
     <message>
         <location filename="../sources/placerename.cpp" line="73"/>
         <source>Change the new folio defaults and wire counters</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modifică valorile implicite pentru foile noi și contoarele de fire</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="224"/>
         <source>A symbol with no plant has nothing to rename.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un simbol fără instalație nu are nimic de redenumit.</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="226"/>
         <source>A symbol with no location has nothing to rename.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un simbol fără locație nu are nimic de redenumit.</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="228"/>
         <source>The new name is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numele nou este gol.</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="230"/>
         <source>The new name starts or ends with a space.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numele nou începe sau se termină cu un spațiu.</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="233"/>
         <source>The new name is the old one.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numele nou este cel vechi.</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="344"/>
         <source>Rename location %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Redenumește locația %1 în %2</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="345"/>
         <source>Rename plant %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Redenumește instalația %1 în %2</translation>
     </message>
 </context>
 <context>
@@ -17049,60 +17083,60 @@ Le importați? Elementele vor primi atunci numerele următoare, începând de la
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="54"/>
         <source>Plants and locations</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Instalații și locații</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="67"/>
         <source>Double-click a row to go to its first folio</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dublu clic pe un rând pentru a merge la prima lui foaie</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="72"/>
         <source>Refresh</source>
-        <translation type="unfinished">Reîmprospătează</translation>
+        <translation type="unfinished">Actualizează</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="73"/>
         <source>Rename plant...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Redenumește instalația...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="75"/>
         <source>Changes this plant&apos;s name everywhere in the project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Schimbă numele acestei instalații peste tot în proiect</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="76"/>
         <source>Rename location...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Redenumește locația...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="78"/>
         <source>Changes this location&apos;s name in its plant, everywhere in the project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Schimbă numele acestei locații în instalația ei, peste tot în proiect</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="79"/>
         <source>Copy plant...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Copiază instalația...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="81"/>
         <source>Copies this plant&apos;s folios with everything on them under a new plant name</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Copiază foile acestei instalații, cu tot ce conțin, sub un nume nou de instalație</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="111"/>
         <source>(none)</source>
-        <translation type="unfinished">(niciunul)</translation>
+        <translation type="unfinished">(niciuna)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="128"/>
         <source>%n plant and location row(s).</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n rând de instalație și locație.</numerusform>
+            <numerusform>%n rânduri de instalații și locații.</numerusform>
+            <numerusform>%n de rânduri de instalații și locații.</numerusform>
         </translation>
     </message>
     <message>
@@ -17118,90 +17152,90 @@ Le importați? Elementele vor primi atunci numerele următoare, începând de la
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="221"/>
         <source>Rename location</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Redenumește locația</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="221"/>
         <source>Rename plant</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Redenumește instalația</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="222"/>
         <source>New name for the location %1 of plant %2:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nume nou pentru locația %1 a instalației %2:</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="223"/>
         <source>New name for the plant %1:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nume nou pentru instalația %1:</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="234"/>
         <source>&quot;%1&quot; already exists. The two will become one. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">„%1” există deja. Cele două vor deveni una singură. Continuați?</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="241"/>
         <source>Both plants have wire numbers counted. Which counters should &quot;%1&quot; keep?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ambele instalații au numere de fire numărate. Ce contoare să păstreze „%1”?</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="243"/>
         <source>The higher number of each</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numărul mai mare din fiecare</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="244"/>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="245"/>
         <source>Those of %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pe cele ale lui %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="256"/>
         <source>Not every folio could be read, so nothing was renamed.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu toate foile au putut fi citite, deci nu s-a redenumit nimic.</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="257"/>
         <source>The project does not store &quot;%1&quot; anywhere that can be renamed.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Proiectul nu stochează „%1” nicăieri unde poate fi redenumit.</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="288"/>
         <source>Copy plant</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Copiază instalația</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="289"/>
         <source>Name of the copy of plant %1:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numele copiei instalației %1:</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="303"/>
         <source>Not every folio could be read, so nothing was copied.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu toate foile au putut fi citite, deci nu s-a copiat nimic.</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="304"/>
         <source>No folio has &quot;%1&quot; as its plant, so there is nothing to copy.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nicio foaie nu are „%1” ca instalație, deci nu există nimic de copiat.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="307"/>
         <source>%n folio(s) of plant %1 will be copied as plant %2. Labels are kept: -K1 of the copy is =%2-K1.</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n foaie a instalației %1 va fi copiată ca instalația %2. Etichetele se păstrează: -K1 din copie este =%2-K1.</numerusform>
+            <numerusform>%n foi ale instalației %1 vor fi copiate ca instalația %2. Etichetele se păstrează: -K1 din copie este =%2-K1.</numerusform>
+            <numerusform>%n de foi ale instalației %1 vor fi copiate ca instalația %2. Etichetele se păstrează: -K1 din copie este =%2-K1.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="311"/>
         <source>%n symbol(s) on these folios belong to another plant. Their copies keep it, so they have the same designations as the originals.</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n simbol de pe aceste foi aparține altei instalații. Copia lui o păstrează, deci are aceeași denumire ca originalul.</numerusform>
+            <numerusform>%n simboluri de pe aceste foi aparțin altei instalații. Copiile lor o păstrează, deci au aceleași denumiri ca originalele.</numerusform>
+            <numerusform>%n de simboluri de pe aceste foi aparțin altei instalații. Copiile lor o păstrează, deci au aceleași denumiri ca originalele.</numerusform>
         </translation>
     </message>
 </context>
@@ -17328,7 +17362,7 @@ Le importați? Elementele vor primi atunci numerele următoare, începând de la
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="230"/>
         <source>Sheet position</source>
-        <translation type="unfinished">Poziția în foaie</translation>
+        <translation type="unfinished">Poziția foii</translation>
     </message>
 </context>
 <context>
@@ -17621,12 +17655,12 @@ Următoarele variabile sunt incompatibile:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="79"/>
         <source>Also give each type a conductor colour, section and type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Atribuie fiecărui tip și o culoare, o secțiune și un tip de conductor</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="82"/>
         <source>Three more columns in the table. Choosing a type on a conductor writes them to the conductor: the wire colour, the section and the kind of wire. A column left empty clears the conductor&apos;s value.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Trei coloane în plus în tabel. Alegerea unui tip pe un conductor le scrie în conductor: culoarea firului, secțiunea și felul firului. O coloană lăsată goală șterge valoarea conductorului.</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="89"/>
@@ -17651,7 +17685,7 @@ Următoarele variabile sunt incompatibile:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="90"/>
         <source>Conductor colour</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Culoare conductor</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="90"/>
@@ -17661,7 +17695,7 @@ Următoarele variabile sunt incompatibile:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="91"/>
         <source>Conductor type</source>
-        <translation type="unfinished">Tip de conductor</translation>
+        <translation type="unfinished">Tipul conductorului</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="106"/>
@@ -17740,7 +17774,7 @@ Următoarele variabile sunt incompatibile:
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="90"/>
         <source>Company collection prefixes</source>
         <comment>title of the dialog configuring the prefixes of the company collection</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Prefixele colecției companiei</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="92"/>
@@ -17783,7 +17817,7 @@ Un câmp gol înseamnă că dosarul preia prefixul dosarului părinte.</translat
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="137"/>
         <source>The last column shows the prefix the user collection gives a folder: the user collection is read first, so that prefix is the one used.</source>
         <comment>hint of the company prefix dialog</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ultima coloană arată prefixul pe care colecția utilizatorului îl dă unui dosar: colecția utilizatorului este citită prima, deci acel prefix este cel folosit.</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="162"/>
@@ -17830,18 +17864,18 @@ le păstrați sau le ștergeți?</numerusform>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="283"/>
         <source>Used instead (user collection)</source>
         <comment>column header: the prefix the user collection gives the folder, which wins over the company one</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Folosit în schimb (colecția utilizatorului)</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="288"/>
         <source>no prefix</source>
         <comment>the user collection explicitly gives the folder no prefix</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">fără prefix</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="291"/>
         <source>The user collection gives this folder the prefix &quot;%1&quot;. The user collection is read first, so its symbols get that prefix, not the one set here.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Colecția utilizatorului dă acestui dosar prefixul „%1”. Colecția utilizatorului este citită prima, deci simbolurile lui primesc acel prefix, nu cel setat aici.</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="335"/>
@@ -17858,14 +17892,16 @@ le păstrați sau le ștergeți?</numerusform>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="343"/>
         <source>Prefix file updated</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fișierul de prefixe a fost actualizat</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="344"/>
         <source>The file %1 has been rewritten in the form this dialog uses. Every folder keeps its prefix.
 Its previous version was kept as:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fișierul %1 a fost rescris în forma folosită de acest dialog. Fiecare dosar își păstrează prefixul.
+Versiunea lui anterioară a fost păstrată ca:
+%2</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="351"/>
@@ -18260,122 +18296,122 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="126"/>
         <source>Open wire ends</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Capete de fir deschise</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="127"/>
         <source>Symbols with no wire</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Simboluri fără fir</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="128"/>
         <source>Branches between strip terminals</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ramificații între clemele din șiruri</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="129"/>
         <source>Device types</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tipuri de aparate</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="130"/>
         <source>Wires per terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fire pe bornă</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="131"/>
         <source>Terminal names</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numele bornelor</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="132"/>
         <source>Wires in two cables</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fire în două cabluri</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="133"/>
         <source>Symbols with no part number</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Simboluri fără cod de produs</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="134"/>
         <source>Unanswered prompts</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Întrebări fără răspuns</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="135"/>
         <source>Wire clearances</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Distanțe între fire</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="136"/>
         <source>Texts on wires</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Texte pe fire</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="158"/>
         <source>Project &gt; Find duplicate signals and components... has the options of this check.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Proiect &gt; Găsește semnale și componente duplicate... are opțiunile acestei verificări.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="160"/>
         <source>Wires of different potential types joined on one potential. Project &gt; Check potential types... lists them too.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fire cu tipuri de potențial diferite unite pe același potențial. Proiect &gt; Verifică tipurile de potențial... le listează și el.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="163"/>
         <source>Wires that run to an unlinked folio report, into a junction on one side only, or reach one symbol terminal. Project &gt; Check open wire ends... lists them too.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fire care merg la o referință de foaie nelegată, într-o joncțiune doar pe o parte, sau ajung la o singură bornă de simbol. Proiect &gt; Verifică capetele de fir deschise... le listează și el.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="167"/>
         <source>Symbols none of whose terminals has a wire. Folio reports are never listed; Options chooses what else is left out.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Simboluri la ale căror borne nu este legat niciun fir. Referințele de foaie nu sunt listate niciodată; Opțiuni alege ce altceva se omite.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="170"/>
         <source>Junctions with three wires or more, and no chain set in their symbol, on a wire between two terminal strip terminals. A wire cannot be split between two terminals: make the branch on a terminal.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Joncțiuni cu trei sau mai multe fire și fără înlănțuire setată în simbolul lor, pe un fir între două cleme ale unui șir de cleme. Un fir nu poate fi împărțit între două cleme: faceți ramificația pe o clemă.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="174"/>
         <source>Devices not drawn the way their device type says. Project &gt; Check device types... can place the missing parts.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Aparate care nu sunt desenate așa cum spune tipul lor de aparat. Proiect &gt; Verifică tipurile de aparate... poate plasa părțile lipsă.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="177"/>
         <source>Terminals with more wires than the limit set in Project properties &gt; Wiring.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Borne cu mai multe fire decât limita setată în Proprietățile proiectului &gt; Cablaj.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="180"/>
         <source>Symbols of the project with two terminals of one name, which a wiring list cannot tell apart.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Simboluri ale proiectului cu două borne cu același nume, pe care o listă de cablaj nu le poate deosebi.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="183"/>
         <source>Wires set as a core of more than one cable. A wire runs in one cable: the cable core list would show it twice.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fire setate ca fir al mai multor cabluri. Un fir trece printr-un singur cablu: lista firelor din cabluri l-ar arăta de două ori.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="186"/>
         <source>Symbols the parts list holds that have no part number. Folio reports, junctions and symbols set to be left out of the bill of materials are not listed.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Simboluri din lista de piese care nu au cod de produs. Referințele de foaie, joncțiunile și simbolurile setate să fie excluse din lista de materiale nu sunt listate.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="190"/>
         <source>Labels and texts of symbols, wires and folios that still hold a question mark or a ?name: what a macro asks for when it is placed, left unanswered.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Etichete și texte ale simbolurilor, firelor și foilor care conțin încă un semn de întrebare sau un ?nume: ce cere o macrocomandă la plasare, rămas fără răspuns.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="194"/>
         <source>Parallel wires of a folio closer than 1 M where they run side by side, or closer than 2 M with a text between them (IEC 61082-1, 7.1.3.4). Off until the project is drawn to scale: switch it on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fire paralele ale unei foi mai apropiate de 1 M acolo unde merg alăturat, sau mai apropiate de 2 M cu un text între ele (IEC 61082-1, 7.1.3.4). Dezactivată până când proiectul este desenat la scară: activați-o în Proprietățile proiectului.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="199"/>
         <source>Wire texts and free texts that cross a wire other than their own (IEC 61082-1, 7.1.3.5). Off until the project is drawn to scale: switch it on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Texte de fir și texte libere care traversează alt fir decât al lor (IEC 61082-1, 7.1.3.5). Dezactivată până când proiectul este desenat la scară: activați-o în Proprietățile proiectului.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="260"/>
@@ -18402,26 +18438,26 @@ Dați-le mai întâi altă numerotare.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="268"/>
         <source>%1 — different part numbers: %2</source>
         <extracomment>%1 is the finding above, %2 the part numbers, &quot;A9, B1&quot;.</extracomment>
-        <translation type="unfinished">%1 — coduri de piesă diferite: %2</translation>
+        <translation type="unfinished">%1 — coduri de produs diferite: %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="289"/>
         <source>Potential types are off for this project.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tipurile de potențial sunt dezactivate pentru acest proiect.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="295"/>
         <source>One potential with wires of types %1</source>
         <extracomment>%1 is the potential types, such as &quot;L1 / N&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un potențial cu fire de tipurile %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="298"/>
         <source>%n wire(s)</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n fir</numerusform>
+            <numerusform>%n fire</numerusform>
+            <numerusform>%n de fire</numerusform>
         </translation>
     </message>
     <message>
@@ -18441,107 +18477,107 @@ Dați-le mai întâi altă numerotare.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="416"/>
         <location filename="../sources/projectcheck.cpp" line="429"/>
         <source>a terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">o bornă</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="419"/>
         <source>Branch between %1</source>
         <extracomment>%1 lists the strip terminals, such as &quot;X1:1, X2:4&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ramificație între %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="424"/>
         <source>Junction</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Joncțiune</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="431"/>
         <source>%n other terminal(s) on the same wire</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n altă bornă pe același fir</numerusform>
+            <numerusform>%n alte borne pe același fir</numerusform>
+            <numerusform>%n de alte borne pe același fir</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="451"/>
         <source>No device of the project has a device type.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Niciun aparat al proiectului nu are tip de aparat.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="462"/>
         <source>%1: the project has no device type %2</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;; %2 its device type</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: proiectul nu are tipul de aparat %2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="472"/>
         <source>%1: %2 of %n pins drawn</source>
         <extracomment>%1 is the connector, such as &quot;=P1+CP1-X1&quot;</extracomment>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%1: %2 din %n pin desenați</numerusform>
+            <numerusform>%1: %2 din %n pini desenați</numerusform>
+            <numerusform>%1: %2 din %n de pini desenați</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="476"/>
         <source>Free pin: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pin liber: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="480"/>
         <source>%1: %2 of %n parts drawn</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;</extracomment>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%1: %2 din %n parte desenate</numerusform>
+            <numerusform>%1: %2 din %n părți desenate</numerusform>
+            <numerusform>%1: %2 din %n de părți desenate</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="484"/>
         <source>Not drawn: %1</source>
         <extracomment>%1 describes the part, such as &quot;simple NO 13 14&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nedesenat: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="488"/>
         <source>%n contact(s) more than the device type has</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n contact în plus față de tipul de aparat</numerusform>
+            <numerusform>%n contacte în plus față de tipul de aparat</numerusform>
+            <numerusform>%n de contacte în plus față de tipul de aparat</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="496"/>
         <source>Pin %1 is drawn twice</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pinul %1 este desenat de două ori</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="499"/>
         <source>%1 has no pin %2</source>
         <extracomment>%1 is a connector, such as &quot;X1&quot;, %2 a pin name, such as &quot;7&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 nu are pinul %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="501"/>
         <source>%1: a terminal drawn without a pin name</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: o bornă desenată fără nume de pin</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="503"/>
         <source>Beyond the type: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">În afara tipului: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="510"/>
         <source>%n contact(s) linked to no master</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n contact nelegat la niciun master</numerusform>
+            <numerusform>%n contacte nelegate la niciun master</numerusform>
+            <numerusform>%n de contacte nelegate la niciun master</numerusform>
         </translation>
     </message>
     <message>
@@ -18553,41 +18589,41 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="536"/>
         <source>The wiring rules are switched off in Settings &gt; Configure QElectroTech.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Regulile de cablaj sunt dezactivate în Setări &gt; Configurare QElectroTech.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="542"/>
         <source>No limit is set for the wires of a terminal.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu este setată nicio limită pentru firele unei borne.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="574"/>
         <source>terminal %1</source>
         <extracomment>%1 numbers the terminals of a symbol, from 1</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">borna %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="578"/>
         <source>%1: %2 wires, the limit is %3</source>
         <extracomment>%1 is the symbol&apos;s label and terminal, such as &quot;-K1:A1&quot;; %2 and %3 count wires</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: %2 fire, limita este %3</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="619"/>
         <source>%1: terminals of one name: %2</source>
         <extracomment>%1 is the symbol&apos;s name; %2 the names, such as &quot;L (2), N (2)&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: borne cu același nume: %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="667"/>
         <source>A wire is a core of two cables: %1</source>
         <extracomment>%1 is the wire&apos;s number, %2 the cables, such as &quot;W1, W2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un fir este fir al două cabluri: %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="668"/>
         <source>Wire %1 is a core of two cables: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Firul %1 este fir al două cabluri: %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="670"/>
@@ -18600,47 +18636,47 @@ Dați-le mai întâi altă numerotare.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="776"/>
         <source>Unanswered: %1</source>
         <extracomment>%1 is the symbol&apos;s label, %2 the text that still asks, such as &quot;-K?&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fără răspuns: %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="777"/>
         <source>%1: unanswered %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: fără răspuns %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="780"/>
         <source>Wire: unanswered %1</source>
         <extracomment>%1 is the wire&apos;s text that still asks, such as &quot;?wire&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fir: fără răspuns %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="783"/>
         <source>Text: unanswered %1</source>
         <extracomment>%1 is the folio text that still asks</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Text: fără răspuns %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="812"/>
         <source>%1 more on folio %2 are not listed</source>
         <extracomment>%1 is the number of findings left out, %2 the folio (&quot;3 - Power&quot;)</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Încă %1 pe foaia %2 nu sunt listate</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="851"/>
         <source>%1 and %2 are %3 mm apart with a text between them, less than 2 M (%4 mm)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 și %2 sunt la %3 mm unul de altul, cu un text între ele, sub 2 M (%4 mm)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="855"/>
         <source>%1 and %2 are %3 mm apart, less than 1 M (%4 mm)</source>
         <extracomment>%1 and %2 are the wires&apos; numbers, %3 the distance in mm, such as &quot;1.5&quot;, %4 one module M in mm, such as &quot;2.5&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 și %2 sunt la %3 mm unul de altul, sub 1 M (%4 mm)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="884"/>
         <source>Text &quot;%1&quot; crosses %2</source>
         <extracomment>%1 is the text, %2 the wire&apos;s number</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Textul „%1” traversează %2</translation>
     </message>
 </context>
 <context>
@@ -18649,7 +18685,7 @@ Dați-le mai întâi altă numerotare.</numerusform>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="52"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="71"/>
         <source>Device</source>
-        <translation type="unfinished">Dispozitiv</translation>
+        <translation type="unfinished">Aparat</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="53"/>
@@ -18665,7 +18701,7 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="55"/>
         <source>Article</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Articol</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="56"/>
@@ -18702,7 +18738,7 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="63"/>
         <source>Core</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fir de cablu</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="66"/>
@@ -18728,32 +18764,32 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="70"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adnotare</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="74"/>
         <source>Wire numbers</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numere de fir</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="75"/>
         <source>Names</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nume</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="77"/>
         <source>Terminals</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Borne</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="78"/>
         <source>Wires</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fire</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="79"/>
         <source>First sheet</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Prima foaie</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="80"/>
@@ -18763,7 +18799,7 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="455"/>
         <source>Revision</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Revizie</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="456"/>
@@ -18778,7 +18814,7 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="459"/>
         <source>Approved by</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Aprobat de</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="463"/>
@@ -18793,7 +18829,7 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="469"/>
         <source>Type PLC in full</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tipul PLC complet</translation>
     </message>
 </context>
 <context>
@@ -19051,79 +19087,79 @@ Dați-le mai întâi altă numerotare.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="379"/>
         <source>Elements without their own plant or location show those of their structure box or folio</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Elementele fără instalație sau locație proprie le arată pe cele ale casetei de structură sau ale foii lor</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="382"/>
         <source>The variables %{plant} and %{location} of an element that has none of its own give the plant and location of the structure box around it, else of its folio, as %{structure_id_full} does. Uncheck to show only the element&apos;s own, as before.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Variabilele %{plant} și %{location} ale unui element care nu le are pe ale lui dau instalația și locația casetei de structură din jurul lui, altfel ale foii lui, așa cum face %{structure_id_full}. Debifați pentru a arăta doar valorile proprii ale elementului, ca înainte.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="389"/>
         <source>Drawing standard:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Standard de desenare:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="392"/>
         <source>As before</source>
         <comment>drawing standard</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ca înainte</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="393"/>
         <source>IEC</source>
         <comment>drawing standard</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">IEC</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="395"/>
         <source>NFPA</source>
         <comment>drawing standard</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">NFPA</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="397"/>
         <source>The standard this project is drawn to. It changes nothing by itself: features to come will follow it. As before keeps the project exactly as it always was.</source>
         <comment>drawing standard tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Standardul după care este desenat acest proiect. Nu schimbă nimic de la sine: funcțiile viitoare îl vor urma. Ca înainte păstrează proiectul exact cum a fost mereu.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="401"/>
         <source>Drawing scale:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Scara desenului:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="404"/>
         <source>As before (pixels)</source>
         <comment>drawing scale</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ca înainte (pixeli)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="405"/>
         <source>Millimetres (10 px grid = M)</source>
         <comment>drawing scale</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Milimetri (grila de 10 px = M)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="407"/>
         <source>What a pixel of the drawing means on paper. It applies to printing and PDF and DXF export to scale, paper sizes, the widths and text heights shown in mm, dimensions and the clearance checks. Drawings already made do not move. As before keeps the project exactly as it always was.</source>
         <comment>drawing scale tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ce înseamnă un pixel al desenului pe hârtie. Se aplică la tipărire și la exportul PDF și DXF la scară, la formatele de hârtie, la grosimile și înălțimile de text afișate în mm, la cote și la verificările de distanță. Desenele deja făcute nu se mută. Ca înainte păstrează proiectul exact cum a fost mereu.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="413"/>
         <source>Module M:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modulul M:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="419"/>
         <source>%1 mm (recommended)</source>
         <comment>drawing module</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 mm (recomandat)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="420"/>
@@ -19135,49 +19171,49 @@ Dați-le mai întâi altă numerotare.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="422"/>
         <source>The module M of IEC 61082-1 (5.7.3.2): the length on paper of the 10 px grid step, which symbols, line widths and clearances are measured in. 2.5 mm is recommended. Only used when the drawing scale is Millimetres. The drawing itself is not resized: only what its pixels mean on paper changes.</source>
         <comment>drawing module tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modulul M din IEC 61082-1 (5.7.3.2): lungimea pe hârtie a pasului de grilă de 10 px, în care se măsoară simbolurile, grosimile de linie și distanțele. Se recomandă 2,5 mm. Folosit doar când scara desenului este Milimetri. Desenul în sine nu este redimensionat: se schimbă doar ce înseamnă pixelii lui pe hârtie.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="428"/>
         <source>Element labels show:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Etichetele elementelor arată:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="431"/>
         <source>The label only (K1)</source>
         <comment>designation display</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Doar eticheta (K1)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="433"/>
         <source>Short reference designation, IEC 81346 (=+-), without what the folio or structure box already gives</source>
         <comment>designation display</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Marcaj de referință scurt, IEC 81346 (=+-), fără ce dau deja foaia sau caseta de structură</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="437"/>
         <source>Full reference designation, IEC 81346 (=A1+B2-K1)</source>
         <comment>designation display</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Marcaj de referință complet, IEC 81346 (=A1+B2-K1)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="440"/>
         <source>What the label field of each element shows. The plant and location are the element&apos;s own, else those of its structure box or folio. Only the drawing changes: the label stays as typed, and a text written with %{label} still shows the label only.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ce arată câmpul de etichetă al fiecărui element. Instalația și locația sunt cele proprii elementului, altfel cele ale casetei de structură sau ale foii lui. Se schimbă doar desenul: eticheta rămâne cum a fost tastată, iar un text scris cu %{label} arată tot doar eticheta.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="448"/>
         <source>Follow device types when placing and linking</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Respectă tipurile de aparate la plasare și legare</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="451"/>
         <source>A contact is linked only to a device whose type has a free part for it, and takes that part&apos;s terminals; a master symbol placed is asked its device type. Uncheck to place and link as before.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Un contact se leagă doar la un aparat al cărui tip are o parte liberă pentru el și preia bornele acelei părți; la plasarea unui simbol master se cere tipul lui de aparat. Debifați pentru a plasa și lega ca înainte.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="456"/>
@@ -19189,62 +19225,62 @@ Dați-le mai întâi altă numerotare.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="457"/>
         <source>Automatically chains folio report elements that share a name in a forward/backward sequence.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Înlănțuie automat, într-o secvență înainte/înapoi, elementele de referință de foaie care au același nume.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="460"/>
         <source>Chain folio report elements by</source>
         <comment>group box title</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Înlănțuie elementele de referință de foaie după</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="461"/>
         <source>What two folio report elements must share to be chained together: the label each of them carries, or the function of the wire its terminal holds. A report without a value of its own is never chained. Changing this dissolves the chains of this project and makes them again from the new key.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ce trebuie să aibă în comun două elemente de referință de foaie pentru a fi înlănțuite: eticheta pe care o poartă fiecare sau funcția firului de la borna lor. O referință fără valoare proprie nu este înlănțuită niciodată. Schimbarea acestei opțiuni desface lanțurile acestui proiect și le reface după noua cheie.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="466"/>
         <source>Their label</source>
         <comment>radio button label</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Eticheta lor</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="467"/>
         <source>The function of their conductor</source>
         <comment>radio button label</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Funcția conductorului lor</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="615"/>
         <source>Unknown symbol layer:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Strat de simbol necunoscut:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="619"/>
         <source>Ask every time</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Întreabă de fiecare dată</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="622"/>
         <source>Create new layer automatically</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Creează automat un strat nou</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="625"/>
         <source>Assign to existing layer:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Atribuie unui strat existent:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="628"/>
         <source>Place without a layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Plasează fără strat</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="631"/>
         <source>Controls what happens when a symbol with a default layer is placed and that layer does not exist in this project yet.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Stabilește ce se întâmplă când este plasat un simbol cu un strat implicit, iar acel strat nu există încă în acest proiect.</translation>
     </message>
     <message>
         <source>Automatically chains folio report elements with the same label in a forward/backward sequence.</source>
@@ -19346,55 +19382,55 @@ Dați-le mai întâi altă numerotare.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="533"/>
         <source>Checks</source>
         <comment>group box title</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verificări</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="536"/>
         <source>The options last chosen in the Check panel and in Find duplicate signals and components apply, and may differ from one computer to another. Untick to give this project its own, saved in the project.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se aplică opțiunile alese ultima dată în panoul Verificare și în Găsește semnale și componente duplicate, care pot diferi de la un calculator la altul. Debifați pentru a da acestui proiect opțiunile lui proprii, salvate în proiect.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="553"/>
         <source>Duplicates: case-sensitive comparison</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Duplicate: comparație sensibilă la majuscule</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="555"/>
         <source>Duplicates: one designation is one device; report different part numbers</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Duplicate: o denumire este un singur aparat; raportează coduri de produs diferite</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="558"/>
         <source>Duplicates: a wire number is unique within its plant (=)</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Duplicate: un număr de fir este unic în instalația lui (=)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="560"/>
         <source>Symbols with no wire: leave out folios with no wire</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Simboluri fără fir: omite foile fără fire</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="562"/>
         <source>Symbols with no wire: leave out strip terminals</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Simboluri fără fir: omite clemele din șiruri</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="564"/>
         <source>Symbols with no wire: leave out auxiliary contacts</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Simboluri fără fir: omite contactele auxiliare</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="566"/>
         <source>Checks the Check panel runs on this project:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verificările pe care panoul Verificare le rulează pe acest proiect:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="599"/>
@@ -19535,22 +19571,22 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="227"/>
         <source>To scale (M = %1 mm)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">La scară (M = %1 mm)</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="237"/>
         <source>If this option is checked, the sheet is printed at its real size: %1 px of the drawing are %2 mm on paper. Printed on paper, a sheet larger than the page is split over several pages, never shrunk; in a PDF each sheet gets a page of its own size, unless it is centred.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dacă această opțiune este bifată, foaia se tipărește la dimensiunea ei reală: %1 px din desen înseamnă %2 mm pe hârtie. Pe hârtie, o foaie mai mare decât pagina este împărțită pe mai multe pagini, niciodată micșorată; într-un PDF fiecare foaie primește o pagină de dimensiunea ei, dacă nu este centrată.</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="247"/>
         <source>Centre on the sheet</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Centrează pe pagină</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="257"/>
         <source>If this option is checked, a sheet printed to scale is centred on the page it fits on. In a PDF, each sheet gets the smallest A-size page that holds it.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dacă această opțiune este bifată, o foaie tipărită la scară este centrată pe pagina pe care încape. Într-un PDF, fiecare foaie primește cea mai mică pagină de format A care o cuprinde.</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="267"/>
@@ -19680,12 +19716,12 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="264"/>
         <source>Sheets to print</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Foi de tipărit</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="273"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Strat</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="273"/>
@@ -19695,12 +19731,12 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="289"/>
         <source>Layers</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Straturi</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="421"/>
         <source>Layers as shown</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Straturile așa cum sunt afișate</translation>
     </message>
     <message>
         <source>Layout (not available on Windows for PDF export)</source>
@@ -19727,12 +19763,12 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="145"/>
         <source>Parts list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listă de piese</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="149"/>
         <source>Device</source>
-        <translation type="unfinished">Dispozitiv</translation>
+        <translation type="unfinished">Aparat</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="150"/>
@@ -19776,7 +19812,7 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="161"/>
         <source>Wire list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listă de fire</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="165"/>
@@ -19788,7 +19824,7 @@ Dați-le mai întâi altă numerotare.</numerusform>
         <location filename="../sources/reports/projectreports.cpp" line="166"/>
         <location filename="../sources/reports/projectreports.cpp" line="248"/>
         <source>Section</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Secțiune</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="167"/>
@@ -19799,7 +19835,7 @@ Dați-le mai întâi altă numerotare.</numerusform>
         <location filename="../sources/reports/projectreports.cpp" line="168"/>
         <location filename="../sources/reports/projectreports.cpp" line="249"/>
         <source>From</source>
-        <translation type="unfinished">De la</translation>
+        <translation type="unfinished">La</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="169"/>
@@ -19817,33 +19853,33 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="179"/>
         <source>Potential list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listă de potențiale</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="199"/>
         <source>Wire numbers</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numere de fir</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="200"/>
         <source>Names</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nume</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="201"/>
         <source>Pins</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pini</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="202"/>
         <location filename="../sources/reports/projectreports.cpp" line="218"/>
         <source>Connected</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Conectat</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="203"/>
         <source>First sheet</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Prima foaie</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="204"/>
@@ -19853,22 +19889,22 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="210"/>
         <source>Terminal list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listă de cleme</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="214"/>
         <source>Strip</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Bloc terminal</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="216"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Bornă</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="217"/>
         <source>Wires</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fire</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="225"/>
@@ -19884,12 +19920,12 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="231"/>
         <source>Cores</source>
-        <translation type="unfinished">Fire</translation>
+        <translation type="unfinished">Fire de cablu</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="232"/>
         <source>Wired</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cablate</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="233"/>
@@ -19899,22 +19935,22 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="235"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adnotare</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="241"/>
         <source>Cable core list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Lista firelor din cabluri</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="246"/>
         <source>Core</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fir de cablu</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="257"/>
         <source>PLC input and output list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Lista intrărilor și ieșirilor PLC</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="261"/>
@@ -19924,7 +19960,7 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="263"/>
         <source>Entry</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Intrare</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="264"/>
@@ -19939,37 +19975,37 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="287"/>
         <source>Panel space list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Lista spațiului din tablou</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="331"/>
         <source>(no place)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">(fără loc)</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="331"/>
         <source>Place</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Loc</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="332"/>
         <source>Parts with a size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Piese cu dimensiuni</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="333"/>
         <source>Area [m²]</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Suprafață [m²]</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="334"/>
         <source>Deepest [mm]</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cea mai mare adâncime [mm]</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="335"/>
         <source>Parts without a size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Piese fără dimensiuni</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="398"/>
@@ -19989,17 +20025,17 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="399"/>
         <source>Folios</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Foi</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="399"/>
         <source>First folio</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Prima foaie</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="401"/>
         <source>The project has no database.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Proiectul nu are bază de date.</translation>
     </message>
 </context>
 <context>
@@ -20007,17 +20043,17 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/utils/projecttemplates.cpp" line="50"/>
         <source>Cannot read %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu se poate citi %1: %2</translation>
     </message>
     <message>
         <location filename="../sources/utils/projecttemplates.cpp" line="54"/>
         <source>%1 is not a QElectroTech project in the .qet format.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 nu este un proiect QElectroTech în format .qet.</translation>
     </message>
     <message>
         <location filename="../sources/utils/projecttemplates.cpp" line="64"/>
         <source>Cannot write %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu se poate scrie %1: %2</translation>
     </message>
 </context>
 <context>
@@ -20091,7 +20127,7 @@ Doriți să se salveze modificările ?</translation>
         <location filename="../sources/projectview.cpp" line="773"/>
         <source>Save over a newer project?</source>
         <comment>message box title</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Salvați peste un proiect mai nou?</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="774"/>
@@ -20101,7 +20137,11 @@ Saving it here may lose what that version added and this one does not know.
 
 To keep the newer file as it is, cancel and use File &gt; Save as.</source>
         <comment>message box content</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acest proiect a fost salvat cu QElectroTech %1, care este mai nou decât acesta (%2).
+
+Salvarea aici poate pierde ce a adăugat acea versiune și această versiune nu cunoaște.
+
+Pentru a păstra fișierul mai nou așa cum este, anulați și folosiți Fișier &gt; Salvează ca.</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="849"/>
@@ -20381,12 +20421,12 @@ Doriți să continuați?</translation>
     <message>
         <location filename="../sources/qetapp.cpp" line="1039"/>
         <source>My templates</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Șabloanele mele</translation>
     </message>
     <message>
         <location filename="../sources/qetapp.cpp" line="1042"/>
         <source>Shared</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Partajate</translation>
     </message>
     <message>
         <location filename="../sources/qetapp.cpp" line="2793"/>
@@ -21355,24 +21395,24 @@ Opțiuni disponibile:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="664"/>
         <source>Lock X axis (paste mode)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Blochează axa X (mod lipire)</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="665"/>
         <source>Locks the X coordinate while positioning a paste, so items move only along Y</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Blochează coordonata X la poziționarea unei lipiri, astfel încât obiectele se mută doar pe Y</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="671"/>
         <source>Lock Y axis (paste mode)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Blochează axa Y (mod lipire)</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="672"/>
         <source>Locks the Y coordinate while positioning a paste, so items move only along X</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Blochează coordonata Y la poziționarea unei lipiri, astfel încât obiectele se mută doar pe X</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="680"/>
@@ -21461,13 +21501,13 @@ Opțiuni disponibile:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="841"/>
         <source>Replace the symbols...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Înlocuiește simbolurile...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="842"/>
         <source>Replaces the selected symbols by a symbol from a collection, keeping their place, label and wires</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Înlocuiește simbolurile selectate cu un simbol dintr-o colecție, păstrându-le locul, eticheta și firele</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="933"/>
@@ -21566,12 +21606,12 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1096"/>
         <source>Snap the middle of the text</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Aliniază mijlocul textului la grilă</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1097"/>
         <source>Puts the middle of a moved text on the grid instead of the top left corner of its frame, e.g. a terminal number centred on a grid line.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pune pe grilă mijlocul unui text mutat în locul colțului din stânga sus al chenarului lui, de ex. un număr de bornă centrat pe o linie a grilei.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1109"/>
@@ -21646,7 +21686,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1158"/>
         <source>Drawing aids</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ajutoare de desenare</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1175"/>
@@ -21693,12 +21733,12 @@ Hold Ctrl while moving to place freely.</source>
         <location filename="../sources/qetdiagrameditor.cpp" line="1198"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="1203"/>
         <source>Layers</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Straturi</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1208"/>
         <source>Show or hide drawing layers, or open layer settings</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Arată sau ascunde straturile desenului ori deschide setările straturilor</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1216"/>
@@ -21734,89 +21774,89 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1308"/>
         <source>Device types...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tipuri de aparate...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1310"/>
         <source>Make and change the device types of the project and of your library</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Creează și modifică tipurile de aparate ale proiectului și ale bibliotecii dvs.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1319"/>
         <source>Layers...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Straturi...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1321"/>
         <source>Shows and hides the layers of the free drawing, and their groups</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Arată și ascunde straturile desenului liber și grupurile lor</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1331"/>
         <source>Reports...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rapoarte...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1333"/>
         <source>Shows the project&apos;s lists and exports them to CSV or PDF</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Arată listele proiectului și le exportă în CSV sau PDF</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1343"/>
         <source>Plants and locations...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Instalații și locații...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1345"/>
         <source>Lists the project&apos;s plants and locations with their symbol and folio counts</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listează instalațiile și locațiile proiectului, cu numărul lor de simboluri și de foi</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1359"/>
         <source>Parts without a device type...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Piese fără tip de aparat...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1361"/>
         <source>Lists the parts of your material list which do not say their device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listează piesele din lista dvs. de materiale care nu își indică tipul de aparat</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1369"/>
         <source>Check device types...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verifică tipurile de aparate...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1371"/>
         <source>Lists the parts of each device&apos;s type which are not drawn, and the symbols beyond it</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listează părțile din tipul fiecărui aparat care nu sunt desenate și simbolurile din afara lui</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1381"/>
         <source>Check project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verifică proiectul</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1383"/>
         <source>Runs every check on the project and lists the findings in the Check panel</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rulează toate verificările pe proiect și listează constatările în panoul Verificare</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1393"/>
         <source>Check open wire ends...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verifică capetele de fir deschise...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1395"/>
         <source>Lists the wires that run to an unlinked folio report, into a junction on one side only, or reach one symbol terminal</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listează firele care merg la o referință de foaie nelegată, într-o joncțiune doar pe o parte sau ajung la o singură bornă de simbol</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1405"/>
@@ -21883,27 +21923,27 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1504"/>
         <source>Add a revision table</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă un tabel de revizii</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1512"/>
         <source>Add a device list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă o listă de aparate</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1520"/>
         <source>Add a wiring table</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă un tabel de cablaj</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1528"/>
         <source>Add a PLC list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă o listă PLC</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1534"/>
         <source>Add a signal list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă o listă de semnale</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1542"/>
@@ -21923,7 +21963,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1575"/>
         <source>Export labels for printing...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Exportă etichete pentru tipărire...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1586"/>
@@ -22060,7 +22100,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1788"/>
         <source>New from template...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nou din șablon...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1793"/>
@@ -22083,7 +22123,7 @@ Hold Ctrl while moving to place freely.</source>
         <location filename="../sources/qetdiagrameditor.cpp" line="1807"/>
         <source>Creates a new project from a template: its folios, title block, numbering and properties</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Creează un proiect nou dintr-un șablon: foile, cartușul, numerotarea și proprietățile lui</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1809"/>
@@ -22582,12 +22622,12 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2190"/>
         <source>Add a structure box</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă o casetă de structură</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2191"/>
         <source>Adds a structure box (plant, location, prefix) to the current sheet: the symbols inside it take its plant and location</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă pe foaia curentă o casetă de structură (instalație, locație, prefix): simbolurile din interiorul ei preiau instalația și locația ei</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2245"/>
@@ -22661,47 +22701,47 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2435"/>
         <source>Import sPlan schematic (.spl8)…</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importă schemă sPlan (.spl8)…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2437"/>
         <source>Reads an sPlan 8 schematic and draws it anew as a QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Citește o schemă sPlan 8 și o redesenează ca proiect QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2456"/>
         <source>Import WSCAD project…</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importă proiect WSCAD…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2458"/>
         <source>Reads a WSCAD project (schematic pages, symbols, wires, cross references) as an editable QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Citește un proiect WSCAD (pagini de schemă, simboluri, fire, referințe încrucișate) ca proiect QElectroTech editabil</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2479"/>
         <source>Import EPLAN project (.epdz)…</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importă proiect EPLAN (.epdz)…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2481"/>
         <source>Reads an EPLAN export archive and opens it as a QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Citește o arhivă de export EPLAN și o deschide ca proiect QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2496"/>
         <source>Import FluidSIM circuit (.circ)…</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importă circuit FluidSIM (.circ)…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2498"/>
         <source>Reads FluidSIM circuits with their parts, wires, links, values and GRAFCET and opens them as a QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Citește circuite FluidSIM cu piesele, firele, legăturile, valorile și GRAFCET-ul lor și le deschide ca proiect QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2522"/>
         <source>Paste special</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Lipire specială</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2536"/>
@@ -22721,12 +22761,12 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2557"/>
         <source>Rotate and mirror</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rotire și oglindire</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2563"/>
         <source>Texts</source>
-        <translation type="unfinished">Texte</translation>
+        <translation type="unfinished">texte</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2581"/>
@@ -22782,7 +22822,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2692"/>
         <source>Show or hide the Check panel</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Arată sau ascunde panoul Verificare</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2697"/>
@@ -22795,32 +22835,32 @@ Hold Ctrl while moving to place freely.</source>
         <location filename="../sources/qetdiagrameditor.cpp" line="2913"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="2921"/>
         <source>New from template</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nou din șablon</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2883"/>
         <source>There is no project template yet. A template is a project saved as a .qet file in the folder %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu există încă niciun șablon de proiect. Un șablon este un proiect salvat ca fișier .qet în dosarul %1</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2890"/>
         <source>%1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 (%2)</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2893"/>
         <source>Start the new project from:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pornește proiectul nou de la:</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2914"/>
         <source>Cannot make a copy of the template.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu se poate face o copie a șablonului.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2922"/>
         <source>Cannot open the template %1.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Șablonul %1 nu poate fi deschis.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2971"/>
@@ -23196,7 +23236,7 @@ Puteți numerota cablurile automat și mai târziu: regula se stabilește oricâ
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6114"/>
         <source>Placed elements are redrawn and keep their conductors, as long as their terminals have not moved or moved all together with the insertion point: such an element is moved back so its terminals stay where they are. This action cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Elementele plasate sunt redesenate și își păstrează conductoarele, atâta timp cât bornele lor nu s-au mutat sau s-au mutat toate împreună cu punctul de inserție: un astfel de element este mutat înapoi astfel încât bornele lui să rămână pe loc. Această acțiune nu poate fi anulată.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6119"/>
@@ -23230,9 +23270,9 @@ Puteți numerota cablurile automat și mai târziu: regula se stabilește oricâ
         <location filename="../sources/qetdiagrameditor.cpp" line="6207"/>
         <source>%n of them moved with their insertion point: their terminals and conductors stayed where they were.</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n dintre ele s-a mutat cu punctul de inserție: bornele și conductoarele au rămas pe loc.</numerusform>
+            <numerusform>%n dintre ele s-au mutat cu punctul de inserție: bornele și conductoarele au rămas pe loc.</numerusform>
+            <numerusform>%n dintre ele s-au mutat cu punctul de inserție: bornele și conductoarele au rămas pe loc.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -23299,7 +23339,7 @@ Activați scripturile? Această setare poate fi modificată în Configurare QEle
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6704"/>
         <source>Layer settings...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Setări straturi...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6753"/>
@@ -23320,15 +23360,15 @@ Activați scripturile? Această setare poate fi modificată în Configurare QEle
         <location filename="../sources/qetdiagrameditor.cpp" line="6813"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="6819"/>
         <source>Replace the symbols</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Înlocuiește simbolurile</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="6820"/>
         <source>%n wire(s) found no terminal on the new symbol and were removed. Undo brings them back.</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n fir nu a găsit nicio bornă pe noul simbol și a fost eliminat. Anularea îl readuce.</numerusform>
+            <numerusform>%n fire nu au găsit nicio bornă pe noul simbol și au fost eliminate. Anularea le readuce.</numerusform>
+            <numerusform>%n de fire nu au găsit nicio bornă pe noul simbol și au fost eliminate. Anularea le readuce.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -26609,13 +26649,13 @@ numele tradus al acestui dosar nu a putut fi citit, așa că este afișat numele
     <message>
         <location filename="../sources/qetinformation.cpp" line="382"/>
         <source>Remote endpoint</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Capăt la distanță</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="384"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="67"/>
         <source>Device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tip de aparat</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="395"/>
@@ -26650,22 +26690,22 @@ numele tradus al acestui dosar nu a putut fi citit, așa că este afișat numele
     <message>
         <location filename="../sources/qetinformation.cpp" line="430"/>
         <source>Unit price</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Preț unitar</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="431"/>
         <source>Labour time [h]</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Manoperă [h]</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="433"/>
         <source>Higher-level function (==)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Funcție de nivel superior (==)</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="434"/>
         <source>Higher-level location (++)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Locație de nivel superior (++)</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="439"/>
@@ -26994,12 +27034,12 @@ numele tradus al acestui dosar nu a putut fi citit, așa că este afișat numele
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="95"/>
         <source>Add a revision table</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă un tabel de revizii</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="96"/>
         <source>Revisions</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Revizii</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="115"/>
@@ -27014,42 +27054,42 @@ numele tradus al acestui dosar nu a putut fi citit, așa că este afișat numele
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="144"/>
         <source>Add a device list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă o listă de aparate</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="145"/>
         <source>Device list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listă de aparate</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="148"/>
         <source>Add a wiring table</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă un tabel de cablaj</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="149"/>
         <source>Wiring table</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tabel de cablaj</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="152"/>
         <source>Add a PLC list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă o listă PLC</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="153"/>
         <source>PLC list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listă PLC</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="156"/>
         <source>Add a signal list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă o listă de semnale</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="157"/>
         <source>Signal list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listă de semnale</translation>
     </message>
     <message>
         <location filename="../sources/machine_info.cpp" line="95"/>
@@ -27127,43 +27167,43 @@ numele tradus al acestui dosar nu a putut fi citit, așa că este afișat numele
         <location filename="../sources/properties/elementdata.cpp" line="1196"/>
         <source>Not specified</source>
         <comment>no terminal form chosen</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nespecificat</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1178"/>
         <source>2-conductor feed-through terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă de trecere cu 2 conductoare</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1180"/>
         <source>3-conductor feed-through terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă de trecere cu 3 conductoare</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1182"/>
         <source>4-conductor feed-through terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă de trecere cu 4 conductoare</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1184"/>
         <source>Multi-level terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă cu mai multe etaje</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1186"/>
         <source>Sectionable terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă separabilă</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1188"/>
         <source>Fuse terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă cu siguranță</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1190"/>
@@ -27175,13 +27215,13 @@ numele tradus al acestui dosar nu a putut fi citit, așa că este afișat numele
         <location filename="../sources/properties/elementdata.cpp" line="1192"/>
         <source>Sensor/actuator terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă pentru senzori/actuatori</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1194"/>
         <source>Pluggable terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă debroșabilă</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1231"/>
@@ -27428,7 +27468,7 @@ Doriți să o înlocuiți?</translation>
     <message>
         <location filename="../sources/TerminalStrip/GraphicsItem/properties/terminalstriplayoutshandler.cpp" line="48"/>
         <source>Connector layout</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Configurația conectorului</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminalstripcommand.cpp" line="38"/>
@@ -28936,7 +28976,7 @@ Pentru a o activa: Configurare QElectroTech &gt; General &gt; Proiecte sau seta�
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.cpp" line="71"/>
         <source>Devices with free parts</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Aparate cu părți libere</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/resetsymboltextscommand.cpp" line="42"/>
@@ -28947,215 +28987,216 @@ Pentru a o activa: Configurare QElectroTech &gt; General &gt; Proiecte sau seta�
         <location filename="../sources/ui/devicetypechooser.cpp" line="287"/>
         <source>Give the device type %1</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Atribuie tipul de aparat %1</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="136"/>
         <source>%1: keep this drawing</source>
         <comment>a part of a device type</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: păstrează acest desen</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="139"/>
         <source>This drawing has %n terminal(s), which do not fit this part.</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>Acest desen are %n bornă, care nu se potrivește acestei părți.</numerusform>
+            <numerusform>Acest desen are %n borne, care nu se potrivesc acestei părți.</numerusform>
+            <numerusform>Acest desen are %n de borne, care nu se potrivesc acestei părți.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="144"/>
         <source>%1: use the type&apos;s drawing</source>
         <comment>a part of a device type</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: folosește desenul tipului</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="169"/>
         <source>This folio cannot be changed.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Această foaie nu poate fi modificată.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="177"/>
         <source>The device type gives no usable drawing for this part.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tipul de aparat nu dă niciun desen utilizabil pentru această parte.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="184"/>
         <source>The drawing of this part could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Desenul acestei părți nu a putut fi citit.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="190"/>
         <source>This drawing has other terminals than the symbol, and the symbol is wired: disconnect its wires first.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acest desen are alte borne decât simbolul, iar simbolul este cablat: deconectați-i mai întâi firele.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="197"/>
         <source>A terminal of this symbol belongs to a bridge or a strip, so it cannot be replaced.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">O bornă a acestui simbol aparține unei punți sau unui șir, deci nu poate fi înlocuită.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="241"/>
         <source>Give a symbol the terminals of its part</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dă unui simbol bornele părții lui</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypelink.cpp" line="114"/>
         <source>This device has no free contact of this kind.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acest aparat nu are niciun contact liber de acest fel.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypelink.cpp" line="140"/>
         <source>The free part&apos;s terminals do not fit this symbol.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Bornele părții libere nu se potrivesc acestui simbol.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypechange.cpp" line="114"/>
         <source>folio %1, %2</source>
         <extracomment>%1 is a folio&apos;s number, %2 a position on it such as &quot;C5&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">foaia %1, %2</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypechange.cpp" line="120"/>
         <source>%1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 (%2)</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypechange.cpp" line="130"/>
         <source>This device cannot be changed.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acest aparat nu poate fi modificat.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypechange.cpp" line="135"/>
         <source>Change the device type to %1</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Schimbă tipul de aparat în %1</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="360"/>
         <source>Place the parts of %1</source>
         <extracomment>%1 is the device&apos;s label, such as &quot;-K1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Plasează părțile lui %1</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="445"/>
         <source>Parts of %1</source>
         <extracomment>%1 is the device&apos;s label, such as &quot;-K1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Părțile lui %1</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="447"/>
         <source>%1 has parts not drawn yet: %2.
 How do you want to place them?</source>
         <extracomment>%1 is the device&apos;s label, %2 its parts, as &quot;power contacts 1 2 3 4 5 6, NO 13 14&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 are părți încă nedesenate: %2.
+Cum doriți să le plasați?</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="450"/>
         <source>One by one</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Una câte una</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="451"/>
         <source>Each part follows the mouse until a click; Escape stops, the rest stay free</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fiecare parte urmează mouse-ul până la un clic; Escape oprește, restul rămân libere</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="452"/>
         <source>All side by side</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Toate alăturate</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="453"/>
         <source>All parts to the right of the head, to be moved where they belong</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Toate părțile la dreapta capului, pentru a fi mutate unde le e locul</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="454"/>
         <source>Not now</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu acum</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="455"/>
         <source>The parts stay free in the Device Navigator</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Părțile rămân libere în Navigatorul de aparate</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/setdevicetypecommand.cpp" line="32"/>
         <location filename="../sources/undocommand/setdevicetypecommand.cpp" line="68"/>
         <source>Add the device type %1 to the project</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă tipul de aparat %1 în proiect</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/setdevicetypecommand.cpp" line="66"/>
         <source>Delete the device type %1</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Șterge tipul de aparat %1</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/setdevicetypecommand.cpp" line="70"/>
         <source>Edit the device type %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Editează tipul de aparat %1</translation>
     </message>
     <message>
         <location filename="../sources/replacesymbols.cpp" line="162"/>
         <source>A terminal to replace is bridged or belongs to a multi-level terminal.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">O bornă de înlocuit are punte sau aparține unei cleme cu mai multe etaje.</translation>
     </message>
     <message>
         <location filename="../sources/replacesymbols.cpp" line="170"/>
         <source>The symbol could not be added to the project.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Simbolul nu a putut fi adăugat în proiect.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/replacesymbols.cpp" line="174"/>
         <source>Replace %n symbol(s)</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>Înlocuiește %n simbol</numerusform>
+            <numerusform>Înlocuiește %n simboluri</numerusform>
+            <numerusform>Înlocuiește %n de simboluri</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/replacesymbols.cpp" line="190"/>
         <source>The symbol could not be loaded.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Simbolul nu a putut fi încărcat.</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="454"/>
         <source>The project has no database.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Proiectul nu are bază de date.</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="529"/>
         <source>Cannot write the file.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fișierul nu poate fi scris.</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="627"/>
         <source>Page %1 of %2</source>
         <comment>project report</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pagina %1 din %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="575"/>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="676"/>
         <source>Set the label and the part</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Setează eticheta și piesa</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/connectorpinplan.cpp" line="67"/>
         <location filename="../sources/TerminalStrip/connectorpinplan.cpp" line="121"/>
         <source>Plug</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fișă</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/connectorpinplan.cpp" line="67"/>
         <location filename="../sources/TerminalStrip/connectorpinplan.cpp" line="122"/>
         <source>Socket</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mufă</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/connectorpinplan.cpp" line="97"/>
@@ -29168,33 +29209,33 @@ How do you want to place them?</source>
         <location filename="../sources/undocommand/dissolvereportlinkscommand.cpp" line="36"/>
         <source>Take away the folio report links of a potential</source>
         <comment>undo caption</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Elimină legăturile de referință de foaie ale unui potențial</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/reportlinkkeycommand.cpp" line="37"/>
         <source>Change what chains folio report elements together</source>
         <comment>undo caption</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modifică după ce se înlănțuie elementele de referință de foaie</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="63"/>
         <source>Search: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Căutare: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="65"/>
         <source>Suits this symbol</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Potrivit pentru acest simbol</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="68"/>
         <source>Voltage</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tensiune</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="68"/>
         <source>Current</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Curent</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="73"/>
@@ -29209,40 +29250,40 @@ How do you want to place them?</source>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="143"/>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="190"/>
         <source>Import FluidSIM circuit</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importă circuit FluidSIM</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="106"/>
         <source>The import program (%1) was not found next to QElectroTech. Set QET_FLUIDSIM_IMPORT to its path.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Programul de import (%1) nu a fost găsit lângă QElectroTech. Setați QET_FLUIDSIM_IMPORT la calea lui.</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="112"/>
         <source>FluidSIM circuits (*.circ);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Circuite FluidSIM (*.circ);;Toate fișierele (*)</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="120"/>
         <source>Save the imported project as</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Salvează proiectul importat ca</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="122"/>
         <source>QElectroTech projects (*.qet)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Proiecte QElectroTech (*.qet)</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="134"/>
         <source>%1 already exists. Replace it?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 există deja. Îl înlocuiți?</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="140"/>
         <source>Importing %n FluidSIM circuit(s) …</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>Se importă %n circuit FluidSIM …</numerusform>
+            <numerusform>Se importă %n circuite FluidSIM …</numerusform>
+            <numerusform>Se importă %n de circuite FluidSIM …</numerusform>
         </translation>
     </message>
     <message>
@@ -29254,33 +29295,35 @@ How do you want to place them?</source>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="191"/>
         <source>No Python 3 could run the import program:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Niciun Python 3 nu a putut rula programul de import:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="192"/>
         <source>The import did not finish:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importul nu s-a terminat:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/parttypes.cpp" line="162"/>
         <source>Give the symbols of these parts their device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dă simbolurilor acestor piese tipul lor de aparat</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/setterminallabelcommand.cpp" line="67"/>
         <source>Change the name or the drawing of a terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modifică numele sau desenul unei borne</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="181"/>
         <source>Frame and title block</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Chenar și cartuș</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="182"/>
         <source>Wire numbers</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Numere de fir</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="183"/>
@@ -29290,12 +29333,12 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="184"/>
         <source>Cross-references</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Referință încrucișată</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="185"/>
         <source>Graphics</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grafică</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="186"/>
@@ -29305,82 +29348,82 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="188"/>
         <source>Installation symbols</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Simboluri de instalații</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="189"/>
         <source>Building</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clădire</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1234"/>
         <source>Graphics.General</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grafică.General</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1239"/>
         <source>Graphics.Wide lines</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grafică.Linii groase</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1244"/>
         <source>Graphics.Thin lines</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grafică.Linii subțiri</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1249"/>
         <source>Graphics.Dimensions</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grafică.Cote</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1254"/>
         <source>Graphics.Texts</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grafică.Texte</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1259"/>
         <source>Graphics.Comments</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grafică.Comentarii</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1264"/>
         <source>Graphics.Folio border</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grafică.Marginea foii</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1269"/>
         <source>Symbols.Structure boxes</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Simboluri.Casete de structură</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1274"/>
         <source>Element texts.Device tags (BMK)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Texte de element.Marcaje de aparat (BMK)</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1279"/>
         <source>Conductor texts.Wire numbers</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Texte de conductor.Numere de fir</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1284"/>
         <source>Element texts.Cross-references</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Texte de element.Referințe încrucișate</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1305"/>
         <source>Without device tags</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fără marcaje de aparat</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/drawinglayerscommand.cpp" line="29"/>
         <source>Change the layers</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modifică straturile</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="90"/>
         <source>Right-click to reset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clic dreapta pentru resetare</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="103"/>
@@ -29390,7 +29433,7 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="105"/>
         <source>Individual element color (default: #000000)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Culoare individuală a elementului (implicit: #000000)</translation>
     </message>
 </context>
 <context>
@@ -30494,37 +30537,37 @@ Creați-vă propriul text folosind următoarele variabile:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="48"/>
         <source>Reports</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rapoarte</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="53"/>
         <source>List:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Listă:</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="58"/>
         <source>Place:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Loc:</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="75"/>
         <source>Refresh</source>
-        <translation type="unfinished">Reîmprospătează</translation>
+        <translation type="unfinished">Actualizează</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="76"/>
         <source>Export to CSV...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Exportă în CSV...</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="78"/>
         <source>Export to PDF...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Exportă în PDF...</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="90"/>
         <source>Whole project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tot proiectul</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="105"/>
@@ -30540,15 +30583,15 @@ Creați-vă propriul text folosind următoarele variabile:
         <location filename="../sources/ui/reportsdialog.cpp" line="150"/>
         <source>%n row(s).</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n rând.</numerusform>
+            <numerusform>%n rânduri.</numerusform>
+            <numerusform>%n de rânduri.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="165"/>
         <source>Export the list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Exportă lista</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="174"/>
@@ -30565,15 +30608,16 @@ Creați-vă propriul text folosind următoarele variabile:
         <location filename="../sources/ui/reportsdialog.cpp" line="200"/>
         <source>Cannot write the file:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fișierul nu poate fi scris:
+%1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/reportsdialog.cpp" line="182"/>
         <source>%n row(s) written to %1.</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n rând scris în %1.</numerusform>
+            <numerusform>%n rânduri scrise în %1.</numerusform>
+            <numerusform>%n de rânduri scrise în %1.</numerusform>
         </translation>
     </message>
     <message>
@@ -30584,15 +30628,15 @@ Creați-vă propriul text folosind următoarele variabile:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="200"/>
         <source>Export to PDF</source>
-        <translation type="unfinished">Export în PDF</translation>
+        <translation type="unfinished">Exportă în PDF</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/reportsdialog.cpp" line="203"/>
         <source>%n page(s) written to %1.</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n pagină scrisă în %1.</numerusform>
+            <numerusform>%n pagini scrise în %1.</numerusform>
+            <numerusform>%n de pagini scrise în %1.</numerusform>
         </translation>
     </message>
 </context>
@@ -30601,7 +30645,7 @@ Creați-vă propriul text folosind următoarele variabile:
     <message>
         <location filename="../sources/factory/ui/revisionquerywidget.h" line="40"/>
         <source>The table shows the project&apos;s revision history: revision, date, description, author and approver, the latest last. Edit it in Project properties &gt; Revisions.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tabelul arată istoricul reviziilor proiectului: revizie, dată, descriere, autor și aprobator, cea mai recentă la final. Editați-l în Proprietățile proiectului &gt; Revizii.</translation>
     </message>
 </context>
 <context>
@@ -30610,12 +30654,12 @@ Creați-vă propriul text folosind următoarele variabile:
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="43"/>
         <source>Revisions</source>
         <comment>configuration page title</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Revizii</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="55"/>
         <source>Revision</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Revizie</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="55"/>
@@ -30635,22 +30679,22 @@ Creați-vă propriul text folosind următoarele variabile:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="56"/>
         <source>Approved by</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Aprobat de</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="60"/>
         <source>Add a revision</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă o revizie</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="62"/>
         <source>Remove</source>
-        <translation type="unfinished">Elimină</translation>
+        <translation type="unfinished">Șterge</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="75"/>
         <source>The project&apos;s revision history, the latest last. A table on a folio can print it.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Istoricul reviziilor proiectului, cea mai recentă la final. Un tabel pe o foaie îl poate tipări.</translation>
     </message>
 </context>
 <context>
@@ -31551,7 +31595,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="46"/>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="60"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Strat</translation>
     </message>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="200"/>
@@ -31586,7 +31630,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="310"/>
         <source>Change the layer of a shape</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modifică stratul unei forme</translation>
     </message>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="366"/>
@@ -31597,7 +31641,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="426"/>
         <source>Change the layer of multiple shapes</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modifică stratul mai multor forme</translation>
     </message>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="442"/>
@@ -31622,7 +31666,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="630"/>
         <source>&lt;None&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">&lt;Niciunul&gt;</translation>
     </message>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.h" line="51"/>
@@ -31825,73 +31869,73 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="118"/>
         <source>Change…</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Schimbă…</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="133"/>
         <source>Import a WSCAD project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importă un proiect WSCAD</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="134"/>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="407"/>
         <source>Import an sPlan schematic</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importă o schemă sPlan</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="140"/>
         <source>Reads a WSCAD project (the project folder with Database/WSCAD6.db and the .wsELD schematic pages, WSCAD ELECTRIX / SUITE 6 and later) and turns it into an editable QElectroTech project: every schematic page a folio with its frame and title block, every symbol an element with its terminals, the wires of the WSCAD connection list, linked cross references and coil/contact links. Device and connection lists (CSV) and &lt;name&gt;_open_questions.txt are written next to the project.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Citește un proiect WSCAD (dosarul proiectului cu Database/WSCAD6.db și paginile de schemă .wsELD, WSCAD ELECTRIX / SUITE 6 și ulterioare) și îl transformă într-un proiect QElectroTech editabil: fiecare pagină de schemă devine o foaie cu chenarul și cartușul ei, fiecare simbol un element cu bornele lui, firele din lista de conexiuni WSCAD, referințele încrucișate legate și legăturile bobină/contact. Listele de aparate și de conexiuni (CSV) și &lt;nume&gt;_open_questions.txt sunt scrise lângă proiect.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="151"/>
         <source>Reads an sPlan 8 schematic (.spl8) and draws it anew as a QElectroTech project: the same devices and connections on the grid, with cross references between coils and contacts. What the schematic leaves open is listed in a file &lt;name&gt;_open_questions.txt next to the project.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Citește o schemă sPlan 8 (.spl8) și o redesenează ca proiect QElectroTech: aceleași aparate și conexiuni pe grilă, cu referințe încrucișate între bobine și contacte. Ce lasă schema neclar este listat într-un fișier &lt;nume&gt;_open_questions.txt lângă proiect.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="165"/>
         <source>WSCAD project folder:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dosarul proiectului WSCAD:</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="166"/>
         <source>sPlan schematic (.spl8):</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Schemă sPlan (.spl8):</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="168"/>
         <source>Save as:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Salvează ca:</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="171"/>
         <source>Also write a PDF</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Scrie și un PDF</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="172"/>
         <source>Also write a PDF and a comparison with the original</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Scrie și un PDF și o comparație cu originalul</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="177"/>
         <source>Import program:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Program de import:</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="181"/>
         <source>Python:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Python:</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="183"/>
         <source>found when the import starts</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">găsit la pornirea importului</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="195"/>
         <source>The output of the import appears here.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rezultatul importului apare aici.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="198"/>
@@ -31901,52 +31945,52 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="367"/>
         <source>Reading the WSCAD project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se citește proiectul WSCAD</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="368"/>
         <source>Reading the sPlan schematic</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se citește schema sPlan</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="370"/>
         <source>Reading the schematic pages and their symbols</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se citesc paginile de schemă și simbolurile lor</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="372"/>
         <source>Pairing the cross reference arrows</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se împerechează săgețile de referință încrucișată</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="374"/>
         <source>Drawing the wires of the connection list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se desenează firele din lista de conexiuni</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="376"/>
         <source>Writing the device and connection lists</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se scriu listele de aparate și de conexiuni</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="378"/>
         <source>Recognising devices and connections, laying out the sheets</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se recunosc aparatele și conexiunile, se așază foile</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="381"/>
         <source>Writing the QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se scrie proiectul QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="383"/>
         <source>Checking and tidying the layout</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se verifică și se ordonează așezarea</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="385"/>
         <source>Writing the PDF</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se scrie PDF-ul</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="387"/>
@@ -31956,72 +32000,72 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="399"/>
         <source>Choose the WSCAD project folder (with Database/WSCAD6.db)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alegeți dosarul proiectului WSCAD (cu Database/WSCAD6.db)</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="408"/>
         <source>sPlan 8 schematics (*.spl8);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Scheme sPlan 8 (*.spl8);;Toate fișierele (*)</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="426"/>
         <source>Save the imported project as</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Salvează proiectul importat ca</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="427"/>
         <source>QElectroTech projects (*.qet)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Proiecte QElectroTech (*.qet)</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="439"/>
         <source>Where is the import program?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Unde este programul de import?</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="441"/>
         <source>Import program (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Program de import (%1)</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="451"/>
         <source>Programs (*.exe)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Programe (*.exe)</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="456"/>
         <source>Which Python should run the import?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ce Python să ruleze importul?</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="470"/>
         <source>Choose the WSCAD project folder.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alegeți dosarul proiectului WSCAD.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="471"/>
         <source>Choose the sPlan schematic (.spl8).</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alegeți schema sPlan (.spl8).</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="473"/>
         <source>%1 is not a WSCAD project folder (Database/WSCAD6.db is missing).</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 nu este un dosar de proiect WSCAD (lipsește Database/WSCAD6.db).</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="476"/>
         <source>The sPlan schematic %1 does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Schema sPlan %1 nu există.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="478"/>
         <source>Choose where the QElectroTech project is to be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alegeți unde să fie salvat proiectul QElectroTech.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="481"/>
         <source>The import program (%1) was not found. Choose it with &quot;Change…&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Programul de import (%1) nu a fost găsit. Alegeți-l cu „Schimbă…”.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="486"/>
@@ -32031,92 +32075,92 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="486"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Închide</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="526"/>
         <source>%1 does not start.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 nu pornește.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="532"/>
         <source>%1 did not answer.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 nu a răspuns.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="594"/>
         <source>Checking %1 …</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se verifică %1 …</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="602"/>
         <source>No Python runs the import program:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Niciun Python nu rulează programul de import:</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="607"/>
         <source>Install Python 3.10 or newer and the package cryptography (&quot;py -m pip install cryptography&quot;), or choose another Python.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Instalați Python 3.10 sau mai nou și pachetul cryptography („py -m pip install cryptography”) sau alegeți alt Python.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="610"/>
         <source>Install Python 3.10 or newer, or choose another Python.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Instalați Python 3.10 sau mai nou sau alegeți alt Python.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="625"/>
         <source>%1 is open in QElectroTech. Close it first or choose another file.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 este deschis în QElectroTech. Închideți-l mai întâi sau alegeți alt fișier.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="633"/>
         <source>%1 already exists. Replace it?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 există deja. Îl înlocuiți?</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="640"/>
         <source>The folder %1 cannot be created.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dosarul %1 nu poate fi creat.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="658"/>
         <source>No usable Python found.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu s-a găsit niciun Python utilizabil.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="678"/>
         <source>The import does not start: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importul nu pornește: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="683"/>
         <source>The import did not start.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importul nu a pornit.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="692"/>
         <source>Importing %1 … this can take a few minutes.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Se importă %1 … poate dura câteva minute.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="746"/>
         <source>Done: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gata: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="752"/>
         <source>The import was stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importul a fost oprit.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="753"/>
         <source>The import failed (exit code %1). The reason is in the output below.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Importul a eșuat (cod de ieșire %1). Motivul este în rezultatul de mai jos.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="761"/>
         <source>Stop the running import?</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Opriți importul în curs?</translation>
     </message>
 </context>
 <context>
@@ -32124,7 +32168,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/qetgraphicsitem/structureboxitem.cpp" line="529"/>
         <source>a structure box</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">o casetă de structură</translation>
     </message>
 </context>
 <context>
@@ -32132,7 +32176,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/qetgraphicsitem/structureboxitem.cpp" line="608"/>
         <source>Move the name of a structure box</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mută numele unei casete de structură</translation>
     </message>
 </context>
 <context>
@@ -32140,7 +32184,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="47"/>
         <source>Higher-level function (==)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Funcție de nivel superior (==)</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="48"/>
@@ -32150,7 +32194,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="49"/>
         <source>Higher-level location (++)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Locație de nivel superior (++)</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="50"/>
@@ -32166,7 +32210,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="54"/>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="55"/>
         <source>Left empty, the folio&apos;s</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Lăsat gol, cel al foii</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="64"/>
@@ -32176,7 +32220,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="65"/>
         <source>Size of its name</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dimensiunea numelui</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="68"/>
@@ -32188,12 +32232,12 @@ Celelalte câmpuri nu sunt folosite.</translation>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="98"/>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="104"/>
         <source>Modify a structure box</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modifică o casetă de structură</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.h" line="43"/>
         <source>Edit the properties of a structure box</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Editează proprietățile unei casete de structură</translation>
     </message>
 </context>
 <context>
@@ -32244,19 +32288,19 @@ Celelalte câmpuri nu sunt folosite.</translation>
         <location filename="../sources/editor/styleeditor.cpp" line="48"/>
         <source>Yellow</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="49"/>
         <source>Cyan</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="50"/>
         <source>Magenta</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Magenta</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="51"/>
@@ -32280,841 +32324,841 @@ Celelalte câmpuri nu sunt folosite.</translation>
         <location filename="../sources/editor/styleeditor.cpp" line="55"/>
         <source>Pink: Pink</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roz : Roz</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="56"/>
         <source>Pink : LightPink</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roz : LightPink</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="57"/>
         <source>Pink : HotPink</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roz : HotPink</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="58"/>
         <source>Pink : DeepPink</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roz : DeepPink</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="59"/>
         <source>Pink : PaleVioletRed</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roz : PaleVioletRed</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="60"/>
         <source>Pink : MediumVioletRed</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roz : MediumVioletRed</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="61"/>
         <source>Red : LightSalmon</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : LightSalmon</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="62"/>
         <source>Red : Salmon</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : Salmon</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="63"/>
         <source>Red : DarkSalmon</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : DarkSalmon</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="64"/>
         <source>Red : LightCoral</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : LightCoral</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="65"/>
         <source>Red : IndianRed</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : IndianRed</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="66"/>
         <source>Red : Crimson</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : Crimson</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="67"/>
         <source>Red : Firebrick</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : Firebrick</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="68"/>
         <source>Red : DarkRed</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : DarkRed</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="69"/>
         <source>Red : Red</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : Roșu</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="70"/>
         <source>Orange : OrangeRed</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Portocaliu : OrangeRed</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="71"/>
         <source>Orange : Tomato</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Portocaliu : Tomato</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="72"/>
         <source>Orange : Coral</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Portocaliu : Coral</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="73"/>
         <source>Orange : DarkOrange</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Portocaliu : DarkOrange</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="74"/>
         <source>Orange : Orange</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Portocaliu : Portocaliu</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="75"/>
         <source>Yellow : Yellow</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : Galben</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="76"/>
         <source>Yellow : LightYellow</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : LightYellow</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="77"/>
         <source>Yellow : LemonChiffon</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : LemonChiffon</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="78"/>
         <source>Yellow : LightGoldenrodYellow</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : LightGoldenrodYellow</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="79"/>
         <source>Yellow : PapayaWhip</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : PapayaWhip</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="80"/>
         <source>Yellow : Moccasin</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : Moccasin</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="81"/>
         <source>Yellow : PeachPuff</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : PeachPuff</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="82"/>
         <source>Yellow : PaleGoldenrod</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : PaleGoldenrod</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="83"/>
         <source>Yellow : Khaki</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : Khaki</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="84"/>
         <source>Yellow : DarkKhaki</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : DarkKhaki</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="85"/>
         <source>Yellow : Gold</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : Gold</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="86"/>
         <source>Brown : Cornsilk</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Cornsilk</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="87"/>
         <source>Brown : BlanchedAlmond</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : BlanchedAlmond</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="88"/>
         <source>Brown : Bisque</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Bisque</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="89"/>
         <source>Brown : NavajoWhite</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : NavajoWhite</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="90"/>
         <source>Brown : Wheat</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Wheat</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="91"/>
         <source>Brown : Burlywood</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Burlywood</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="92"/>
         <source>Brown : Tan</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Tan</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="93"/>
         <source>Brown : RosyBrown</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : RosyBrown</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="94"/>
         <source>Brown : SandyBrown</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : SandyBrown</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="95"/>
         <source>Brown : Goldenrod</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Goldenrod</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="96"/>
         <source>Brown : DarkGoldenrod</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : DarkGoldenrod</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="97"/>
         <source>Brown : Peru</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Peru</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="98"/>
         <source>Brown : Chocolate</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Chocolate</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="99"/>
         <source>Brown : SaddleBrown</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : SaddleBrown</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="100"/>
         <source>Brown : Sienna</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Sienna</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="101"/>
         <source>Brown : Brown</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Maro</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="102"/>
         <source>Brown : Maroon</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Maroon</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="103"/>
         <source>Green : DarkOliveGreen</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : DarkOliveGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="104"/>
         <source>Green : Olive</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : Olive</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="105"/>
         <source>Green : OliveDrab</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : OliveDrab</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="106"/>
         <source>Green : YellowGreen</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : YellowGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="107"/>
         <source>Green : LimeGreen</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : LimeGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="108"/>
         <source>Green : Lime</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : Lime</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="109"/>
         <source>Green : LawnGreen</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : LawnGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="110"/>
         <source>Green : Chartreuse</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : Chartreuse</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="111"/>
         <source>Green : GreenYellow</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : GreenYellow</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="112"/>
         <source>Green : SpringGreen</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : SpringGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="113"/>
         <source>Green : MediumSpringGreen</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : MediumSpringGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="114"/>
         <source>Green : LightGreen</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : LightGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="115"/>
         <source>Green : PaleGreen</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : PaleGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="116"/>
         <source>Green : DarkSeaGreen</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : DarkSeaGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="117"/>
         <source>Green : MediumAquamarine</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : MediumAquamarine</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="118"/>
         <source>Green : MediumSeaGreen</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : MediumSeaGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="119"/>
         <source>Green : SeaGreen</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : SeaGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="120"/>
         <source>Green : ForestGreen</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : ForestGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="121"/>
         <source>Green : Green</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : Verde</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="122"/>
         <source>Green : DarkGreen</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : DarkGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="123"/>
         <source>Cyan : Aqua</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : Aqua</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="124"/>
         <source>Cyan : Cyan</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : Cyan</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="125"/>
         <source>Cyan : LightCyan</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : LightCyan</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="126"/>
         <source>Cyan : PaleTurquoise</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : PaleTurquoise</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="127"/>
         <source>Cyan : Aquamarine</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : Aquamarine</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="128"/>
         <source>Cyan : Turquoise</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : Turquoise</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="129"/>
         <source>Cyan : MediumTurquoise</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : MediumTurquoise</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="130"/>
         <source>Cyan : DarkTurquoise</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : DarkTurquoise</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="131"/>
         <source>Cyan : LightSeaGreen</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : LightSeaGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="132"/>
         <source>Cyan : CadetBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : CadetBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="133"/>
         <source>Cyan : DarkCyan</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : DarkCyan</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="134"/>
         <source>Cyan : Teal</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : Teal</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="135"/>
         <source>Blue : LightSteelBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : LightSteelBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="136"/>
         <source>Blue : PowderBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : PowderBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="137"/>
         <source>Blue : LightBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : LightBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="138"/>
         <source>Blue : SkyBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : SkyBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="139"/>
         <source>Blue : LightSkyBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : LightSkyBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="140"/>
         <source>Blue : DeepSkyBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : DeepSkyBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="141"/>
         <source>Blue : DodgerBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : DodgerBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="142"/>
         <source>Blue : CornflowerBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : CornflowerBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="143"/>
         <source>Blue : SteelBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : SteelBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="144"/>
         <source>Blue : RoyalBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : RoyalBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="145"/>
         <source>Blue : Blue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : Albastru</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="146"/>
         <source>Blue : MediumBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : MediumBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="147"/>
         <source>Blue : DarkBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : DarkBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="148"/>
         <source>Blue : Navy</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : Navy</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="149"/>
         <source>Blue : MidnightBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : MidnightBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="150"/>
         <source>Purple : Lavender</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Lavender</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="151"/>
         <source>Purple : Thistle</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Thistle</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="152"/>
         <source>Purple : Plum</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Plum</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="153"/>
         <source>Purple : Violet</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Violet</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="154"/>
         <source>Purple : Orchid</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Orchid</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="155"/>
         <source>Purple : Fuchsia</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Fuchsia</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="156"/>
         <source>Purple : Magenta</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Magenta</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="157"/>
         <source>Purple : MediumOrchid</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : MediumOrchid</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="158"/>
         <source>Purple : MediumPurple</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : MediumPurple</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="159"/>
         <source>Purple : BlueViolet</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : BlueViolet</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="160"/>
         <source>Purple : DarkViolet</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : DarkViolet</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="161"/>
         <source>Purple : DarkOrchid</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : DarkOrchid</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="162"/>
         <source>Purple : DarkMagenta</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : DarkMagenta</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="163"/>
         <source>Purple : Purple</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Mov</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="164"/>
         <source>Purple : Indigo</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Indigo</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="165"/>
         <source>Purple : DarkSlateBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : DarkSlateBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="166"/>
         <source>Purple : SlateBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : SlateBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="167"/>
         <source>Purple : MediumSlateBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : MediumSlateBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="168"/>
         <source>White : White</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Alb</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="169"/>
         <source>White : Snow</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Snow</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="170"/>
         <source>White : Honeydew</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Honeydew</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="171"/>
         <source>White : MintCream</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : MintCream</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="172"/>
         <source>White : Azure</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Azure</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="173"/>
         <source>White : AliceBlue</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : AliceBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="174"/>
         <source>White : GhostWhite</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : GhostWhite</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="175"/>
         <source>White : WhiteSmoke</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : WhiteSmoke</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="176"/>
         <source>White : Seashell</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Seashell</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="177"/>
         <source>White : Beige</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Beige</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="178"/>
         <source>White : OldLace</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : OldLace</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="179"/>
         <source>White : FloralWhite</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : FloralWhite</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="180"/>
         <source>White : Ivory</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Ivory</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="181"/>
         <source>White : AntiqueWhite</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : AntiqueWhite</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="182"/>
         <source>White : Linen</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Linen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="183"/>
         <source>White : LavenderBlush</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : LavenderBlush</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="184"/>
         <source>White : MistyRose</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : MistyRose</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="185"/>
         <source>Gray : Gainsboro</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : Gainsboro</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="186"/>
         <source>Gray : LightGray</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : LightGray</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="187"/>
         <source>Gray : Silver</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : Silver</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="188"/>
         <source>Gray : DarkGray</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : DarkGray</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="189"/>
         <source>Gray : Gray</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : Gri</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="190"/>
         <source>Gray : DimGray</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : DimGray</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="191"/>
         <source>Gray : LightSlateGray</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : LightSlateGray</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="192"/>
         <source>Gray : SlateGray</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : SlateGray</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="193"/>
         <source>Gray : DarkSlateGray</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : DarkSlateGray</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="194"/>
         <source>Gray : Black</source>
         <comment>element part color</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : Negru</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="196"/>
@@ -33228,19 +33272,19 @@ Celelalte câmpuri nu sunt folosite.</translation>
         <location filename="../sources/editor/styleeditor.cpp" line="224"/>
         <source>Yellow</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="225"/>
         <source>Cyan</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="226"/>
         <source>Magenta</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Magenta</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="227"/>
@@ -33264,865 +33308,865 @@ Celelalte câmpuri nu sunt folosite.</translation>
         <location filename="../sources/editor/styleeditor.cpp" line="231"/>
         <source>Pink: Pink</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roz : Roz</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="232"/>
         <source>Pink : LightPink</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roz : LightPink</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="233"/>
         <source>Pink : HotPink</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roz : HotPink</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="234"/>
         <source>Pink : DeepPink</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roz : DeepPink</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="235"/>
         <source>Pink : PaleVioletRed</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roz : PaleVioletRed</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="236"/>
         <source>Pink : MediumVioletRed</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roz : MediumVioletRed</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="237"/>
         <source>Red : LightSalmon</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : LightSalmon</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="238"/>
         <source>Red : Salmon</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : Salmon</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="239"/>
         <source>Red : DarkSalmon</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : DarkSalmon</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="240"/>
         <source>Red : LightCoral</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : LightCoral</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="241"/>
         <source>Red : IndianRed</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : IndianRed</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="242"/>
         <source>Red : Crimson</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : Crimson</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="243"/>
         <source>Red : Firebrick</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : Firebrick</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="244"/>
         <source>Red : DarkRed</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : DarkRed</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="245"/>
         <source>Red : Red</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roșu : Roșu</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="246"/>
         <source>Orange : OrangeRed</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Portocaliu : OrangeRed</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="247"/>
         <source>Orange : Tomato</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Portocaliu : Tomato</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="248"/>
         <source>Orange : Coral</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Portocaliu : Coral</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="249"/>
         <source>Orange : DarkOrange</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Portocaliu : DarkOrange</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="250"/>
         <source>Orange : Orange</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Portocaliu : Portocaliu</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="251"/>
         <source>Yellow : Yellow</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : Galben</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="252"/>
         <source>Yellow : LightYellow</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : LightYellow</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="253"/>
         <source>Yellow : LemonChiffon</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : LemonChiffon</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="254"/>
         <source>Yellow : LightGoldenrodYellow</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : LightGoldenrodYellow</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="255"/>
         <source>Yellow : PapayaWhip</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : PapayaWhip</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="256"/>
         <source>Yellow : Moccasin</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : Moccasin</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="257"/>
         <source>Yellow : PeachPuff</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : PeachPuff</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="258"/>
         <source>Yellow : PaleGoldenrod</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : PaleGoldenrod</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="259"/>
         <source>Yellow : Khaki</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : Khaki</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="260"/>
         <source>Yellow : DarkKhaki</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : DarkKhaki</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="261"/>
         <source>Yellow : Gold</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Galben : Gold</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="262"/>
         <source>Brown : Cornsilk</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Cornsilk</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="263"/>
         <source>Brown : BlanchedAlmond</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : BlanchedAlmond</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="264"/>
         <source>Brown : Bisque</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Bisque</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="265"/>
         <source>Brown : NavajoWhite</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : NavajoWhite</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="266"/>
         <source>Brown : Wheat</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Wheat</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="267"/>
         <source>Brown : Burlywood</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Burlywood</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="268"/>
         <source>Brown : Tan</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Tan</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="269"/>
         <source>Brown : RosyBrown</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : RosyBrown</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="270"/>
         <source>Brown : SandyBrown</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : SandyBrown</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="271"/>
         <source>Brown : Goldenrod</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Goldenrod</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="272"/>
         <source>Brown : DarkGoldenrod</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : DarkGoldenrod</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="273"/>
         <source>Brown : Peru</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Peru</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="274"/>
         <source>Brown : Chocolate</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Chocolate</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="275"/>
         <source>Brown : SaddleBrown</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : SaddleBrown</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="276"/>
         <source>Brown : Sienna</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Sienna</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="277"/>
         <source>Brown : Brown</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Maro</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="278"/>
         <source>Brown : Maroon</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Maro : Maroon</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="279"/>
         <source>Green : DarkOliveGreen</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : DarkOliveGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="280"/>
         <source>Green : Olive</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : Olive</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="281"/>
         <source>Green : OliveDrab</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : OliveDrab</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="282"/>
         <source>Green : YellowGreen</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : YellowGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="283"/>
         <source>Green : LimeGreen</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : LimeGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="284"/>
         <source>Green : Lime</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : Lime</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="285"/>
         <source>Green : LawnGreen</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : LawnGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="286"/>
         <source>Green : Chartreuse</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : Chartreuse</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="287"/>
         <source>Green : GreenYellow</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : GreenYellow</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="288"/>
         <source>Green : SpringGreen</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : SpringGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="289"/>
         <source>Green : MediumSpringGreen</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : MediumSpringGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="290"/>
         <source>Green : LightGreen</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : LightGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="291"/>
         <source>Green : PaleGreen</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : PaleGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="292"/>
         <source>Green : DarkSeaGreen</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : DarkSeaGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="293"/>
         <source>Green : MediumAquamarine</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : MediumAquamarine</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="294"/>
         <source>Green : MediumSeaGreen</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : MediumSeaGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="295"/>
         <source>Green : SeaGreen</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : SeaGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="296"/>
         <source>Green : ForestGreen</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : ForestGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="297"/>
         <source>Green : Green</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : Verde</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="298"/>
         <source>Green : DarkGreen</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Verde : DarkGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="299"/>
         <source>Cyan : Aqua</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : Aqua</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="300"/>
         <source>Cyan : Cyan</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : Cyan</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="301"/>
         <source>Cyan : LightCyan</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : LightCyan</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="302"/>
         <source>Cyan : PaleTurquoise</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : PaleTurquoise</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="303"/>
         <source>Cyan : Aquamarine</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : Aquamarine</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="304"/>
         <source>Cyan : Turquoise</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : Turquoise</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="305"/>
         <source>Cyan : MediumTurquoise</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : MediumTurquoise</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="306"/>
         <source>Cyan : DarkTurquoise</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : DarkTurquoise</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="307"/>
         <source>Cyan : LightSeaGreen</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : LightSeaGreen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="308"/>
         <source>Cyan : CadetBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : CadetBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="309"/>
         <source>Cyan : DarkCyan</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : DarkCyan</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="310"/>
         <source>Cyan : Teal</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cyan : Teal</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="311"/>
         <source>Blue : LightSteelBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : LightSteelBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="312"/>
         <source>Blue : PowderBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : PowderBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="313"/>
         <source>Blue : LightBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : LightBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="314"/>
         <source>Blue : SkyBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : SkyBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="315"/>
         <source>Blue : LightSkyBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : LightSkyBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="316"/>
         <source>Blue : DeepSkyBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : DeepSkyBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="317"/>
         <source>Blue : DodgerBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : DodgerBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="318"/>
         <source>Blue : CornflowerBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : CornflowerBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="319"/>
         <source>Blue : SteelBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : SteelBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="320"/>
         <source>Blue : RoyalBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : RoyalBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="321"/>
         <source>Blue : Blue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : Albastru</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="322"/>
         <source>Blue : MediumBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : MediumBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="323"/>
         <source>Blue : DarkBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : DarkBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="324"/>
         <source>Blue : Navy</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : Navy</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="325"/>
         <source>Blue : MidnightBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Albastru : MidnightBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="326"/>
         <source>Purple : Lavender</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Lavender</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="327"/>
         <source>Purple : Thistle</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Thistle</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="328"/>
         <source>Purple : Plum</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Plum</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="329"/>
         <source>Purple : Violet</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Violet</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="330"/>
         <source>Purple : Orchid</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Orchid</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="331"/>
         <source>Purple : Fuchsia</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Fuchsia</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="332"/>
         <source>Purple : Magenta</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Magenta</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="333"/>
         <source>Purple : MediumOrchid</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : MediumOrchid</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="334"/>
         <source>Purple : MediumPurple</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : MediumPurple</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="335"/>
         <source>Purple : BlueViolet</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : BlueViolet</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="336"/>
         <source>Purple : DarkViolet</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : DarkViolet</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="337"/>
         <source>Purple : DarkOrchid</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : DarkOrchid</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="338"/>
         <source>Purple : DarkMagenta</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : DarkMagenta</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="339"/>
         <source>Purple : Purple</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Mov</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="340"/>
         <source>Purple : Indigo</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : Indigo</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="341"/>
         <source>Purple : DarkSlateBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : DarkSlateBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="342"/>
         <source>Purple : SlateBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : SlateBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="343"/>
         <source>Purple : MediumSlateBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mov : MediumSlateBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="344"/>
         <source>White : White</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Alb</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="345"/>
         <source>White : Snow</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Snow</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="346"/>
         <source>White : Honeydew</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Honeydew</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="347"/>
         <source>White : MintCream</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : MintCream</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="348"/>
         <source>White : Azure</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Azure</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="349"/>
         <source>White : AliceBlue</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : AliceBlue</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="350"/>
         <source>White : GhostWhite</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : GhostWhite</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="351"/>
         <source>White : WhiteSmoke</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : WhiteSmoke</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="352"/>
         <source>White : Seashell</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Seashell</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="353"/>
         <source>White : Beige</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Beige</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="354"/>
         <source>White : OldLace</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : OldLace</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="355"/>
         <source>White : FloralWhite</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : FloralWhite</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="356"/>
         <source>White : Ivory</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Ivory</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="357"/>
         <source>White : AntiqueWhite</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : AntiqueWhite</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="358"/>
         <source>White : Linen</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : Linen</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="359"/>
         <source>White : LavenderBlush</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : LavenderBlush</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="360"/>
         <source>White : MistyRose</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alb : MistyRose</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="361"/>
         <source>Gray : Gainsboro</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : Gainsboro</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="362"/>
         <source>Gray : LightGray</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : LightGray</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="363"/>
         <source>Gray : Silver</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : Silver</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="364"/>
         <source>Gray : DarkGray</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : DarkGray</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="365"/>
         <source>Gray : Gray</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : Gri</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="366"/>
         <source>Gray : DimGray</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : DimGray</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="367"/>
         <source>Gray : LightSlateGray</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : LightSlateGray</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="368"/>
         <source>Gray : SlateGray</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : SlateGray</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="369"/>
         <source>Gray : DarkSlateGray</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : DarkSlateGray</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="370"/>
         <source>Gray : Black</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gri : Negru</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="372"/>
         <source>Horizontal lines</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Linii orizontale</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="373"/>
         <source>Vertical Lines</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Linii verticale</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="374"/>
         <source>Hatch left</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Hașuri spre stânga</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="375"/>
         <source>Hatch right</source>
         <comment>element part filling</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Hașuri spre dreapta</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="378"/>
@@ -34147,12 +34191,12 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="394"/>
         <source>Style:</source>
-        <translation type="unfinished">Stil :</translation>
+        <translation type="unfinished">Stil:</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="396"/>
         <source>Thickness :</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grosime :</translation>
     </message>
     <message>
         <location filename="../sources/editor/styleeditor.cpp" line="403"/>
@@ -34494,7 +34538,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="6"/>
         <source>Text properties</source>
-        <translation type="unfinished">Proprietățile textului</translation>
+        <translation type="unfinished">Proprietăți text</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="12"/>
@@ -34529,7 +34573,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="99"/>
         <source>Color :</source>
-        <translation type="unfinished">Culoare:</translation>
+        <translation type="unfinished">Culoare :</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="116"/>
@@ -34601,7 +34645,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="14"/>
         <location filename="../sources/ui/terminalpropertieswidget.h" line="50"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Bornă</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="20"/>
@@ -34646,7 +34690,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="116"/>
         <source>LED</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">LED</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="132"/>
@@ -34663,12 +34707,12 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="138"/>
         <source>0 (PE)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">0 (PE)</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="281"/>
         <source>Terminal properties</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Proprietățile clemei</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="389"/>
@@ -34686,7 +34730,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/TerminalStrip/terminalstripautoimport.cpp" line="209"/>
         <source>Group the terminals by their stages</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Grupează clemele după etaje</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/terminalstripautoimport.cpp" line="346"/>
@@ -34839,37 +34883,37 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="168"/>
         <source>Not specified</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nespecificat</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="173"/>
         <source>2-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă de trecere cu 2 conductoare</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="178"/>
         <source>3-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă de trecere cu 3 conductoare</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="183"/>
         <source>4-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă de trecere cu 4 conductoare</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="188"/>
         <source>Multi-level terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă cu mai multe etaje</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="193"/>
         <source>Sectionable terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă separabilă</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="198"/>
         <source>Fuse terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă cu siguranță</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="203"/>
@@ -34879,12 +34923,12 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="208"/>
         <source>Sensor/actuator terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă pentru senzori/actuatori</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="213"/>
         <source>Pluggable terminal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemă debroșabilă</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="221"/>
@@ -34934,7 +34978,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="289"/>
         <source>Cable sides...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Părțile cablurilor...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="309"/>
@@ -34984,22 +35028,22 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="414"/>
         <source>Kind:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fel:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="424"/>
         <source>Device type:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tip de aparat:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="440"/>
         <source>Choose...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alege...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="447"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Niciunul</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="456"/>
@@ -35033,32 +35077,32 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="80"/>
         <source>Terminal strip</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Bloc terminal</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="81"/>
         <source>Plug</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fișă</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="82"/>
         <source>A plug: the male side of a connector</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">O fișă: partea tată a unui conector</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="83"/>
         <source>Socket</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mufă</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="84"/>
         <source>A socket: the female side of a connector</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">O mufă: partea mamă a unui conector</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="87"/>
         <source>The device type says the pins of this connector: the check of the device types reports a pin it does not have, a pin drawn twice and the pins not drawn.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tipul de aparat indică pinii acestui conector: verificarea tipurilor de aparate raportează un pin pe care nu îl are, un pin desenat de două ori și pinii nedesenați.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="127"/>
@@ -35078,7 +35122,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="382"/>
         <source>Add a device type</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă un tip de aparat</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="692"/>
@@ -35147,17 +35191,17 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1441"/>
         <source>Cable sides</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Părțile cablurilor</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1445"/>
         <source>This strip has no cables.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Acest șir nu are cabluri.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1452"/>
         <source>Below</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dedesubt</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1453"/>
@@ -35167,7 +35211,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1485"/>
         <source>Change the sides of terminal strip cables</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modifică părțile cablurilor din șirul de cleme</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1545"/>
@@ -35270,12 +35314,12 @@ O definiți aici totuși?</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.ui" line="98"/>
         <source>Add the free terminals to the terminal strips named after their labels (&quot;X1:2&quot; goes to the strip &quot;X1&quot;), creating the strips when needed. Terminals already assigned to a strip are never touched; terminals whose stages continue one another are joined into one block. Asks for confirmation.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaugă clemele libere în șirurile de cleme numite după etichetele lor („X1:2” merge în șirul „X1”), creând șirurile când este nevoie. Clemele deja atribuite unui șir nu sunt atinse niciodată; clemele ale căror etaje se continuă unele pe altele sunt unite într-un singur bloc. Cere confirmare.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.ui" line="109"/>
         <source>Assign the free terminals and also move every terminal whose label prefix or plant and location no longer match its strip. Existing strips are never re-sorted; terminals whose stages continue one another are joined into one block. Asks for confirmation.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Atribuie clemele libere și mută, de asemenea, fiecare clemă al cărei prefix de etichetă sau ale cărei instalație și locație nu mai corespund șirului ei. Șirurile existente nu sunt niciodată resortate; clemele ale căror etaje se continuă unele pe altele sunt unite într-un singur bloc. Cere confirmare.</translation>
     </message>
     <message>
         <source>Add the free terminals to the terminal strips named after their labels (&quot;X1:2&quot; goes to the strip &quot;X1&quot;), creating the strips when needed. Terminals already assigned to a strip are never touched. Asks for confirmation.</source>
@@ -35321,28 +35365,36 @@ O definiți aici totuși?</translation>
         <source>
 
 Terminals whose stages continue one another are joined into one block.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">
+
+Clemele ale căror etaje se continuă unele pe altele sunt unite într-un singur bloc.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="217"/>
         <source>Free terminals will be added to the terminal strips named after their labels, and every terminal whose label prefix or plant and location no longer match its strip will be moved to the right strip.
 
 Terminals you placed by hand in a strip whose name does not match their label will be moved too. Existing strips are never re-sorted.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clemele libere vor fi adăugate în șirurile de cleme numite după etichetele lor, iar fiecare clemă al cărei prefix de etichetă sau ale cărei instalație și locație nu mai corespund șirului ei va fi mutată în șirul potrivit.
+
+Vor fi mutate și clemele pe care le-ați pus manual într-un șir al cărui nume nu corespunde etichetei lor. Șirurile existente nu sunt niciodată resortate.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="224"/>
         <source>Every free terminal will be added to the terminal strip named after its label (&quot;X1:2&quot; goes to the strip &quot;X1&quot;), creating the strips when needed.
 
 Terminals that already belong to a strip are not touched and no strip is re-sorted.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fiecare clemă liberă va fi adăugată în șirul de cleme numit după eticheta ei („X1:2” merge în șirul „X1”), creând șirurile când este nevoie.
+
+Clemele care aparțin deja unui șir nu sunt atinse și niciun șir nu este resortat.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="229"/>
         <source>
 
 This action can be undone with a single Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">
+
+Această acțiune poate fi anulată cu o singură Anulare.</translation>
     </message>
     <message>
         <source>Free terminals will be added to the terminal strips named after their labels, and every terminal whose label prefix or plant and location no longer match its strip will be moved to the right strip.
@@ -35784,7 +35836,7 @@ Ctrl+Enter validează celula, Escape renunță la text.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="71"/>
         <source>Unfold every plant, location and terminal strip of the tree</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Desfășoară fiecare instalație, locație și șir de cleme din arbore</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="73"/>
@@ -35794,7 +35846,7 @@ Ctrl+Enter validează celula, Escape renunță la text.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="74"/>
         <source>Fold every plant, location and terminal strip of the tree</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pliază fiecare instalație, locație și șir de cleme din arbore</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="355"/>
@@ -35809,7 +35861,7 @@ Ctrl+Enter validează celula, Escape renunță la text.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="478"/>
         <source>(no label) %1, folio %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">(fără etichetă) %1, foaia %2</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.ui" line="14"/>
@@ -36239,32 +36291,32 @@ Ctrl+Enter validează celula, Escape renunță la text.</translation>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="254"/>
         <source>Higher-level function (==):</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Funcție de nivel superior (==):</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="261"/>
         <source>The IEC 81346 level above the plant: ==A1 in ==A1=P1+L1-K1. Left empty, there is none. Available as variable %{higher_plant} for title blocks</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nivelul IEC 81346 de deasupra instalației: ==A1 în ==A1=P1+L1-K1. Lăsat gol, nu există. Disponibil ca variabila %{higher_plant} pentru cartușe</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="268"/>
         <source>Higher-level location (++):</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Locație de nivel superior (++):</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="275"/>
         <source>The IEC 81346 level above the location: ++S1 in =P1++S1+L1-K1. Left empty, there is none. Available as variable %{higher_location} for title blocks</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nivelul IEC 81346 de deasupra locației: ++S1 în =P1++S1+L1-K1. Lăsat gol, nu există. Disponibil ca variabila %{higher_location} pentru cartușe</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="282"/>
         <source>Document kind (&amp;):</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tipul documentului (&amp;):</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="289"/>
         <source>What kind of document this folio is, as an IEC 61355 code. Left empty, none. Available as variable %{document_kind} for title blocks</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ce tip de document este această foaie, sub formă de cod IEC 61355. Lăsat gol, niciunul. Disponibil ca variabila %{document_kind} pentru cartușe</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="296"/>
@@ -37119,7 +37171,7 @@ asociind numele &quot;volta&quot; cu valoarea &quot;1745&quot; se va înlocui %{
         <location filename="../sources/ui/wiringlistdialog.cpp" line="89"/>
         <source>The wiring list could not be read: %1</source>
         <comment>wiring list read error</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Lista de cablaj nu a putut fi citită: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/wiringlistdialog.cpp" line="92"/>
@@ -37146,9 +37198,9 @@ asociind numele &quot;volta&quot; cu valoarea &quot;1745&quot; se va înlocui %{
         <source>%n junction(s) have rows that still end at a junction: no source connection set, or no way on to follow.</source>
         <comment>wiring list junction warning</comment>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n joncțiune are rânduri care se termină încă într-o joncțiune: nicio conexiune sursă setată sau nicio cale de urmat.</numerusform>
+            <numerusform>%n joncțiuni au rânduri care se termină încă într-o joncțiune: nicio conexiune sursă setată sau nicio cale de urmat.</numerusform>
+            <numerusform>%n de joncțiuni au rânduri care se termină încă într-o joncțiune: nicio conexiune sursă setată sau nicio cale de urmat.</numerusform>
         </translation>
     </message>
 </context>
@@ -37184,9 +37236,9 @@ asociind numele &quot;volta&quot; cu valoarea &quot;1745&quot; se va înlocui %{
         <location filename="../sources/wiringlistexport.cpp" line="365"/>
         <source>Note: %n junction(s) have rows that still end at a junction: no source connection set, or no way on to follow.</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>Notă: %n joncțiune are rânduri care se termină încă într-o joncțiune: nicio conexiune sursă setată sau nicio cale de urmat.</numerusform>
+            <numerusform>Notă: %n joncțiuni au rânduri care se termină încă într-o joncțiune: nicio conexiune sursă setată sau nicio cale de urmat.</numerusform>
+            <numerusform>Notă: %n de joncțiuni au rânduri care se termină încă într-o joncțiune: nicio conexiune sursă setată sau nicio cale de urmat.</numerusform>
         </translation>
     </message>
     <message>
