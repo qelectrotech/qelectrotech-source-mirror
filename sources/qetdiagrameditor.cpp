@@ -25,6 +25,7 @@
 #include "symboltextplacement.h"
 #include "ui/textclearancedialog.h"
 #include "autoconnect.h"
+#include "qetpalette.h"
 #include "import/fluidsim/fluidsimimport.h"
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
@@ -2788,6 +2789,15 @@ bool QETDiagramEditor::event(QEvent *e)
 	{
 		m_first_show = false;
 		QTimer::singleShot(250, m_element_collection_widget, &ElementsCollectionWidget::reload);
+	}
+	if (e->type() == QEvent::ApplicationPaletteChange || e->type() == QEvent::PaletteChange)
+	{
+		for (ConnectionSymbols::Kind kind : ConnectionSymbols::kinds())
+			updateConnectionAction(kind);
+		if (m_grid_snap)
+			m_grid_snap->setIcon(gridSnapIcon());
+		if (m_snap_status_button)
+			m_snap_status_button->setIcon(magnetIcon());
 	}
 	return(QETMainWindow::event(e));
 }
@@ -5712,7 +5722,21 @@ void QETDiagramEditor::updateConnectionAction(int kind)
 	const auto k = static_cast<ConnectionSymbols::Kind>(kind);
 	const ElementsLocation location = ConnectionSymbols::location(k);
 	const bool chosen = location.exist();
-	action->setIcon(chosen ? location.icon() : QET::Icons::ElementNew);
+	QIcon icon = chosen ? location.icon() : QET::Icons::ElementNew;
+	if (chosen && !icon.isNull() && QET::Palette::isDark(palette()))
+	{
+		QIcon adapted;
+		const QList<QSize> sizes = icon.availableSizes();
+		if (!sizes.isEmpty()) {
+			for (const QSize &sz : sizes)
+				adapted.addPixmap(QET::Palette::forPalette(icon.pixmap(sz), palette()));
+		} else {
+			adapted.addPixmap(QET::Palette::forPalette(icon.pixmap(32, 32), palette()));
+		}
+		if (!adapted.isNull())
+			icon = adapted;
+	}
+	action->setIcon(icon);
 	const QString tip = chosen
 		? tr("%1: place \"%2\". The arrow beside it chooses the symbol.").arg(ConnectionSymbols::title(k), location.name())
 		: tr("%1: no symbol chosen yet. The arrow beside it chooses one.").arg(ConnectionSymbols::title(k));
