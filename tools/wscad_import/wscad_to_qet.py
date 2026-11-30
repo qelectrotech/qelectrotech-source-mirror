@@ -2,6 +2,7 @@
 editable QElectroTech project.
 
     python wscad_to_qet.py <WSCAD project folder> [<target.qet>] [--pdf]
+                           [--collection]
 
 The source may also be a page file of the project or its database. Without a
 target: <project folder>/QET/<folder name>.qet. Next to the project the
@@ -20,7 +21,9 @@ The translation (FORMAT_WSCAD.md):
   its texts (designator as label, terminal numbers, function text, cross
   reference) and terminals in the WSCAD direction (connDir 1 up, 2 right,
   4 down, 8 left); article and manufacturer as element information. The
-  elements are written into the user collection, below Imported/WSCAD/;
+  elements live only in the project (QElectroTech embeds them); with
+  --collection they are also kept in the user collection, below
+  Imported/WSCAD/;
 - wires: the connection list of the database (Connection: symbol/terminal
   -> symbol/terminal, per page) becomes QET conductors, with the colour,
   cross section and potential of the connection;
@@ -1091,9 +1094,18 @@ def _plan_of(P, folder, target):
                   "drawn": drawn, "questions": questions, "sym_db": sym_db}
 
 
-def convert(folder, target, pdf=False):
+def convert(folder, target, pdf=False, collection=False):
+    """collection: keep the elements made from the WSCAD symbols in the user
+    collection; otherwise they live only in the project."""
     _progress(2, "read")
     os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
+    if collection:
+        return _convert(folder, target, pdf)
+    with S.project_only(os.path.dirname(os.path.abspath(target))):
+        return _convert(folder, target, pdf)
+
+
+def _convert(folder, target, pdf):
     P = W.Project(folder)
     try:
         plan, d = _plan_of(P, folder, target)
@@ -1227,7 +1239,7 @@ def main(argv):
     folder = project_folder(args[0])
     target = args[1] if len(args) > 1 else default_target(folder)
     try:
-        result = convert(folder, target, pdf="--pdf" in argv)
+        result = convert(folder, target, pdf="--pdf" in argv, collection="--collection" in argv)
     except (OSError, RuntimeError, W.FormatError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

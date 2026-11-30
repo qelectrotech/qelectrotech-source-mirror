@@ -20,12 +20,17 @@
 // program found in the source tree, and the menu command. The translation
 // itself (tools/splan_import) has its own tests.
 
+#include "import/importconsent.h"
 #include "import/splan/splanimportdialog.h"
 #include "qetapptest.h"
 
+#include <QCheckBox>
+#include <QDialog>
 #include <QFile>
 #include <QLineEdit>
 #include <QPushButton>
+
+#include <memory>
 
 class TestSplanImportDialog : public QObject
 {
@@ -33,6 +38,15 @@ class TestSplanImportDialog : public QObject
 
 	QTemporaryDir m_dir;
 	QString m_schematic;	///< an empty .spl8 with a space in its name
+
+	/// the "Keep the elements … in the user collection" box of @p dialog
+	static QCheckBox *collectionBox(const QDialog &dialog)
+	{
+		for (QCheckBox *b : dialog.findChildren<QCheckBox *>())
+			if (b->text().contains(QStringLiteral("user collection")))
+				return b;
+		return nullptr;
+	}
 
 	private slots:
 		void initTestCase()
@@ -130,6 +144,57 @@ class TestSplanImportDialog : public QObject
 			dialog.setSource(QDir(m_dir.path()).filePath(
 						 QStringLiteral("missing.spl8")));
 			QVERIFY(!start->isEnabled());
+		}
+
+		void elementsOnlyInTheProjectByDefault()
+		{
+			using D = SplanImportDialog;
+			const QStringList plain = D::arguments(
+						QStringLiteral("s.py"), m_schematic,
+						QStringLiteral("t.qet"), false, D::Kind::Splan);
+			QVERIFY(!plain.contains(QStringLiteral("--collection")));
+			QCOMPARE(D::arguments(QStringLiteral("s.py"), m_schematic,
+					      QStringLiteral("t.qet"), false,
+					      D::Kind::Splan, true).last(),
+				 QStringLiteral("--collection"));
+
+				// the box is off unless it was ticked last time
+			QSettings().remove(QStringLiteral("splanimport/keep_elements"));
+			{
+				SplanImportDialog dialog(QetAppTest::editor());
+				QCheckBox *keep = collectionBox(dialog);
+				QVERIFY(keep);
+				QVERIFY(!keep->isChecked());
+			}
+			QSettings().setValue(QStringLiteral("splanimport/keep_elements"), true);
+			{
+				SplanImportDialog dialog(QetAppTest::editor());
+				QVERIFY(collectionBox(dialog)->isChecked());
+			}
+			QSettings().remove(QStringLiteral("splanimport/keep_elements"));
+		}
+
+		void consentNotice()
+		{
+				// built, not shown: Import only after the box is ticked
+			std::unique_ptr<QDialog> notice(ImportConsent::dialog(
+						QetAppTest::editor(), ImportConsent::Source::Splan));
+			QCOMPARE(notice->windowTitle(),
+				 ImportConsent::title(ImportConsent::Source::Splan));
+			QVERIFY(notice->windowTitle().contains(QStringLiteral("sPlan")));
+			QVERIFY(ImportConsent::text(ImportConsent::Source::Splan)
+				.contains(QStringLiteral("publish or redistribute")));
+			QPushButton *import = nullptr;
+			for (QPushButton *b : notice->findChildren<QPushButton *>())
+				if (b->text() == QStringLiteral("Import")) import = b;
+			QVERIFY(import);
+			QVERIFY(!import->isEnabled());
+			const QList<QCheckBox *> boxes = notice->findChildren<QCheckBox *>();
+			QCOMPARE(boxes.size(), 1);
+			boxes.first()->setChecked(true);
+			QVERIFY(import->isEnabled());
+			boxes.first()->setChecked(false);
+			QVERIFY(!import->isEnabled());
 		}
 
 		void menuHasTheCommand()
