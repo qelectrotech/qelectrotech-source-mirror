@@ -573,17 +573,27 @@ bool ElementView::gestures() const
 
 /**
 	@brief ElementView::wheelEvent
+	Zoom in proportion to the wheel delta, as on the folio: one notch
+	(120) is a factor of 1 + 120/1000, and the small turns of a smooth
+	wheel add up to nearly that, instead of each being a whole step of
+	a third. A wheel event without a vertical delta is scrolled, not
+	zoomed out.
 	@param e
 */
 void ElementView::wheelEvent(QWheelEvent *e) {
+	const int delta = e -> angleDelta().y();
+	if (!delta) {
+		QGraphicsView::wheelEvent(e);
+		return;
+	}
 	//Zoom and scrolling
 	if ( gestures() ) {
 		if (e -> modifiers() & Qt::ControlModifier)
-			e -> angleDelta().y() > 0 ? zoomInSlowly() : zoomOutSlowly();
+			zoom(1 + delta / 1000.0);
 		else
 			QGraphicsView::wheelEvent(e);
 	} else {
-		e -> angleDelta().y() > 0 ? zoomIn(): zoomOut();
+		zoom(1 + delta / 1000.0);
 	}
 }
 

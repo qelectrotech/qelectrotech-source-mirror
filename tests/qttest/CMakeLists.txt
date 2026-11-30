@@ -837,6 +837,10 @@ qet_add_app_test(tst_importdirs tst_importdirs.cpp)
 # of percent, also from between two steps and from a smooth mouse wheel.
 qet_add_app_test(tst_zoomstep tst_zoomstep.cpp)
 
+# The mouse wheel zooms the symbol editor in proportion to the wheel delta,
+# as on the folio: one notch, and a smooth wheel's small turns add up.
+qet_add_app_test(tst_wheelzoom tst_wheelzoom.cpp)
+
 # A conductor between two terminals on the same point (symbols placed
 # against each other) connects them but is not drawn nor clicked.
 qet_add_app_test(tst_touchingconductor tst_touchingconductor.cpp)
