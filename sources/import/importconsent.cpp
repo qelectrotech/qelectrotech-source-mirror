@@ -77,6 +77,7 @@ QDialog *ImportConsent::dialog(QWidget *parent, Source source)
 {
 	QDialog *dialog = new QDialog(parent);
 	dialog->setWindowTitle(title(source));
+	dialog->setMinimumWidth(480);
 
 	QLabel *label = new QLabel(text(source), dialog);
 	label->setWordWrap(true);
@@ -89,6 +90,7 @@ QDialog *ImportConsent::dialog(QWidget *parent, Source source)
 	QPushButton *import_button = buttons->addButton(
 		tr("Import"), QDialogButtonBox::AcceptRole);
 	import_button->setDefault(true);
+	import_button->setObjectName(QStringLiteral("import_consent_accept"));
 	import_button->setEnabled(false);
 
 	QObject::connect(accept_box, &QCheckBox::toggled,

@@ -22,7 +22,7 @@ The translation (FORMAT_WSCAD.md):
   reference) and terminals in the WSCAD direction (connDir 1 up, 2 right,
   4 down, 8 left); article and manufacturer as element information. The
   elements live only in the project (QElectroTech embeds them); with
-  --collection they are also kept in the user collection, below
+  --collection they are written into the user collection instead, below
   Imported/WSCAD/;
 - wires: the connection list of the database (Connection: symbol/terminal
   -> symbol/terminal, per page) becomes QET conductors, with the colour,

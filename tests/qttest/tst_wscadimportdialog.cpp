@@ -199,9 +199,8 @@ class TestWscadImportDialog : public QObject
 			QVERIFY(notice->windowTitle().contains(QStringLiteral("WSCAD")));
 			QVERIFY(ImportConsent::text(ImportConsent::Source::Wscad)
 				.contains(QStringLiteral("publish or redistribute")));
-			QPushButton *import = nullptr;
-			for (QPushButton *b : notice->findChildren<QPushButton *>())
-				if (b->text() == QStringLiteral("Import")) import = b;
+			QPushButton *import = notice->findChild<QPushButton *>(
+						QStringLiteral("import_consent_accept"));
 			QVERIFY(import);
 			QVERIFY(!import->isEnabled());
 			const QList<QCheckBox *> boxes = notice->findChildren<QCheckBox *>();

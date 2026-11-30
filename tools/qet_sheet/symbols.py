@@ -21,6 +21,7 @@ import os
 import re
 import shutil
 import tempfile
+import time
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -65,6 +66,25 @@ def _copy_from_user(rel, target):
         shutil.copyfile(source, target)
 
 
+def _remove_stale_folders(work_folder, max_age=24 * 3600):
+    """Folders of an earlier run that was killed before it could clean up
+    (the Cancel of the import dialog): removed when they are old enough
+    not to belong to a run in progress."""
+    now = time.time()
+    try:
+        names = os.listdir(work_folder)
+    except OSError:
+        return
+    for name in names:
+        path = os.path.join(work_folder, name)
+        try:
+            if (name.startswith("_import_elements_") and os.path.isdir(path)
+                    and now - os.path.getmtime(path) > max_age):
+                shutil.rmtree(path, ignore_errors=True)
+        except OSError:
+            pass
+
+
 @contextlib.contextmanager
 def project_only(work_folder):
     """Within the block, custom:// is a new folder below @p work_folder:
@@ -73,6 +93,7 @@ def project_only(work_folder):
     folder is removed afterwards. The user collection is left as it was."""
     global CUSTOM
     os.makedirs(work_folder, exist_ok=True)
+    _remove_stale_folders(work_folder)
     folder = tempfile.mkdtemp(prefix="_import_elements_", dir=work_folder)
     saved, saved_env = CUSTOM, os.environ.get("QET_CUSTOM_ELEMENTS_DIR")
     CUSTOM = os.path.abspath(folder)

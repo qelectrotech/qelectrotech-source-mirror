@@ -19,7 +19,7 @@ The position in sPlan decides the order only, not the coordinates.
 Without a target: <folder of the schematic>/QET/<name>.qet, and next to it
 <name>_open_questions.txt. The device boxes and helpers the import makes
 live only in the project (QElectroTech embeds them); with --collection they
-are also kept in the user collection, below Imported/sPlan/.
+are written into the user collection instead, below Imported/sPlan/.
 "PROGRESS <percent> <step>" lines feed the progress bar of QElectroTech's
 import dialog; the last line is "done: <project>".
 """
