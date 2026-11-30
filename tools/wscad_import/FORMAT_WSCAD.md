@@ -13,7 +13,7 @@ translated. Reader: `wscad.py`; translation: `wscad_to_qet.py`; tests:
 ## Use
 
 ```
-python wscad_to_qet.py <WSCAD project folder> [<target.qet>] [--pdf]
+python wscad_to_qet.py <WSCAD project folder> [<target.qet>] [--pdf] [--collection]
 ```
 
 In QElectroTech: **File > Import WSCAD project…**. Without a target the
@@ -23,8 +23,18 @@ project goes to `<project folder>/QET/<folder name>.qet`; next to it
 
 Requirements: Python 3.10 or newer with the package `cryptography` (or
 `pycryptodome`) for AES; a QElectroTech built with scripting, as for the
-sPlan import (`tools/splan_import/README.md`). The elements of the project
-are written into the user collection below `Imported/WSCAD/`.
+sPlan import (`tools/splan_import/README.md`). The elements made from the
+WSCAD symbols live only in the project: the program writes them into a
+temporary folder next to the target, QElectroTech embeds them, and the
+folder is removed. With `--collection` (in the dialog: "Keep the elements
+made from the WSCAD symbols in the user collection", off by default) they
+are written into the user collection below `Imported/WSCAD/` instead.
+
+**Third-party data.** QElectroTech does not provide or host any
+manufacturer or third-party data. You are responsible for being allowed to
+read and convert the files you import and for the terms of use of their
+source; elements built from third-party symbols must not be published or
+redistributed unless that source allows it.
 
 ## Project folder
 
@@ -154,7 +164,8 @@ separated by `#|#`: 1 bit addressing, 3 prefix per language
   graphics, with an empty title block template embedded in the project;
   page title, sheet, plant and location into the folio properties.
 - A symbol with `hid` and terminals → an element (its own graphics, texts,
-  terminals in the WSCAD direction) in `custom://Imported/WSCAD/`; the
+  terminals in the WSCAD direction) in `custom://Imported/WSCAD/` (a
+  temporary collection of the run, see `--collection`); the
   designator as label; article, manufacturer, designation and function text
   as element information. Right-aligned labels lie by their width to the
   right in the element (QET keeps the right edge when the value is set).

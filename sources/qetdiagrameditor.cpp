@@ -27,6 +27,7 @@
 #include "autoconnect.h"
 #include "qetpalette.h"
 #include "import/fluidsim/fluidsimimport.h"
+#include "import/importconsent.h"
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
 #include "scripting/scriptlibrary.h"
@@ -2437,6 +2438,8 @@ void QETDiagramEditor::setUpMenu()
 	import_splan->setStatusTip(tr("Reads an sPlan 8 schematic and draws it "
 				      "anew as a QElectroTech project"));
 	connect(import_splan, &QAction::triggered, this, [this]() {
+		if (!ImportConsent::confirm(this, ImportConsent::Source::Splan))
+			return;
 		SplanImportDialog dialog(this);
 		QTimer::singleShot(0, &dialog, [&dialog]() {
 			dialog.chooseSource();
@@ -2444,7 +2447,8 @@ void QETDiagramEditor::setUpMenu()
 		if (dialog.exec() != QDialog::Accepted
 			|| dialog.resultPath().isEmpty())
 			return;
-			// the import writes its device boxes into the user collection
+			// with its box ticked, the import keeps its device boxes in
+			// the user collection
 		if (m_element_collection_widget)
 			m_element_collection_widget->reload();
 		openAndAddProject(dialog.resultPath());
@@ -2459,6 +2463,8 @@ void QETDiagramEditor::setUpMenu()
 				      "symbols, wires, cross references) as an "
 				      "editable QElectroTech project"));
 	connect(import_wscad, &QAction::triggered, this, [this]() {
+		if (!ImportConsent::confirm(this, ImportConsent::Source::Wscad))
+			return;
 		SplanImportDialog dialog(this, SplanImportDialog::Kind::Wscad);
 		QTimer::singleShot(0, &dialog, [&dialog]() {
 			dialog.chooseSource();
@@ -2466,8 +2472,8 @@ void QETDiagramEditor::setUpMenu()
 		if (dialog.exec() != QDialog::Accepted
 			|| dialog.resultPath().isEmpty())
 			return;
-			// the import writes the WSCAD symbols into the user
-			// collection
+			// with its box ticked, the import keeps the WSCAD symbols
+			// in the user collection
 		if (m_element_collection_widget)
 			m_element_collection_widget->reload();
 		openAndAddProject(dialog.resultPath());
@@ -2480,6 +2486,7 @@ void QETDiagramEditor::setUpMenu()
 	import_eplan_project->setObjectName(QStringLiteral("import_eplan_project"));
 	import_eplan_project->setStatusTip(tr("Reads an EPLAN export archive and opens it as a QElectroTech project"));
 	connect(import_eplan_project, &QAction::triggered, this, [this]() {
+		if (!ImportConsent::confirm(this, ImportConsent::Source::EplanProject)) return;
 		EplanProjectImportDialog dialog(this);
 			// the file dialog over the import dialog: cancelled, the import
 			// dialog still takes a dropped file

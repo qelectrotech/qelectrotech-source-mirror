@@ -21,12 +21,17 @@
 // the target and --pdf; its progress steps read as text; the menu has the
 // command. The translation itself (tools/wscad_import) has its own tests.
 
+#include "import/importconsent.h"
 #include "import/splan/splanimportdialog.h"
 #include "qetapptest.h"
 
+#include <QCheckBox>
+#include <QDialog>
 #include <QFile>
 #include <QLineEdit>
 #include <QPushButton>
+
+#include <memory>
 
 class TestWscadImportDialog : public QObject
 {
@@ -34,6 +39,15 @@ class TestWscadImportDialog : public QObject
 
 	QTemporaryDir m_dir;
 	QString m_project;	///< a WSCAD project folder with a space in its name
+
+	/// the "Keep the elements … in the user collection" box of @p dialog
+	static QCheckBox *collectionBox(const QDialog &dialog)
+	{
+		for (QCheckBox *b : dialog.findChildren<QCheckBox *>())
+			if (b->text().contains(QStringLiteral("user collection")))
+				return b;
+		return nullptr;
+	}
 
 	private slots:
 		void initTestCase()
@@ -145,6 +159,57 @@ class TestWscadImportDialog : public QObject
 			QVERIFY(start->isEnabled());
 			dialog.setSource(m_dir.path());		// no WSCAD project
 			QVERIFY(!start->isEnabled());
+		}
+
+		void elementsOnlyInTheProjectByDefault()
+		{
+			using D = SplanImportDialog;
+			const QStringList plain = D::arguments(
+						QStringLiteral("s.py"), m_project,
+						QStringLiteral("t.qet"), false, D::Kind::Wscad);
+			QVERIFY(!plain.contains(QStringLiteral("--collection")));
+			QCOMPARE(D::arguments(QStringLiteral("s.py"), m_project,
+					      QStringLiteral("t.qet"), false,
+					      D::Kind::Wscad, true).last(),
+				 QStringLiteral("--collection"));
+
+				// the box is off unless it was ticked last time
+			QSettings().remove(QStringLiteral("wscadimport/keep_elements"));
+			{
+				SplanImportDialog dialog(QetAppTest::editor(), D::Kind::Wscad);
+				QCheckBox *keep = collectionBox(dialog);
+				QVERIFY(keep);
+				QVERIFY(!keep->isChecked());
+			}
+			QSettings().setValue(QStringLiteral("wscadimport/keep_elements"), true);
+			{
+				SplanImportDialog dialog(QetAppTest::editor(), D::Kind::Wscad);
+				QVERIFY(collectionBox(dialog)->isChecked());
+			}
+			QSettings().remove(QStringLiteral("wscadimport/keep_elements"));
+		}
+
+		void consentNotice()
+		{
+				// built, not shown: Import only after the box is ticked
+			std::unique_ptr<QDialog> notice(ImportConsent::dialog(
+						QetAppTest::editor(), ImportConsent::Source::Wscad));
+			QCOMPARE(notice->windowTitle(),
+				 ImportConsent::title(ImportConsent::Source::Wscad));
+			QVERIFY(notice->windowTitle().contains(QStringLiteral("WSCAD")));
+			QVERIFY(ImportConsent::text(ImportConsent::Source::Wscad)
+				.contains(QStringLiteral("publish or redistribute")));
+			QPushButton *import = nullptr;
+			for (QPushButton *b : notice->findChildren<QPushButton *>())
+				if (b->text() == QStringLiteral("Import")) import = b;
+			QVERIFY(import);
+			QVERIFY(!import->isEnabled());
+			const QList<QCheckBox *> boxes = notice->findChildren<QCheckBox *>();
+			QCOMPARE(boxes.size(), 1);
+			boxes.first()->setChecked(true);
+			QVERIFY(import->isEnabled());
+			boxes.first()->setChecked(false);
+			QVERIFY(!import->isEnabled());
 		}
 
 		void menuHasTheCommand()

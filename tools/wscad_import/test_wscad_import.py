@@ -403,6 +403,55 @@ class Layout(unittest.TestCase):
             qet_runner.project_new, qet_runner.edit = saved
         self.assertEqual([c[0] for c in calls], ["new", "edit"])
 
+    def _run_with_own_user_collection(self, *options):
+        """main() with a stand-in for QElectroTech and a new, empty user
+        collection: (the .elmt files in the user collection afterwards, the
+        collection QElectroTech was given, the .elmt files it held then,
+        the folder of the project afterwards)."""
+        from qet_sheet import qet_runner
+        seen = {}
+
+        def project_new(output, title, folios, author="", timeout=600):
+            return {"ok": True}
+
+        def edit(project_, operations, output, timeout=3000):
+            given = os.environ["QET_CUSTOM_ELEMENTS_DIR"]
+            seen["collection"] = given
+            seen["files"] = [f for _, _, fs in os.walk(given) for f in fs if f.endswith(".elmt")]
+            with open(output, "w", encoding="utf-8") as f:
+                f.write('<project>\n    <diagram title="x">\n        <shapes/>\n        <inputs/>\n'
+                        '    </diagram>\n</project>\n')
+            return {"ok": True, "operations": []}
+        saved = qet_runner.project_new, qet_runner.edit, Q.S.CUSTOM, Q.S.USER
+        with tempfile.TemporaryDirectory() as user, tempfile.TemporaryDirectory() as d:
+            qet_runner.project_new, qet_runner.edit = project_new, edit
+            Q.S.CUSTOM = Q.S.USER = os.environ["QET_CUSTOM_ELEMENTS_DIR"] = user
+            try:
+                src = os.path.join(d, "demo")
+                project(src)
+                target = os.path.join(d, "out", "demo.qet")
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(Q.main([src, target, *options]), 0)
+                in_user = [f for _, _, fs in os.walk(user) for f in fs if f.endswith(".elmt")]
+                left = sorted(os.listdir(os.path.dirname(target)))
+            finally:
+                qet_runner.project_new, qet_runner.edit = saved[0], saved[1]
+                Q.S.CUSTOM, Q.S.USER = saved[2], saved[3]
+                os.environ["QET_CUSTOM_ELEMENTS_DIR"] = _CUSTOM.name
+        return in_user, seen["collection"], seen["files"], left, user
+
+    def test_elements_live_only_in_the_project_by_default(self):
+        in_user, given, files, left, user = self._run_with_own_user_collection()
+        self.assertEqual(in_user, [])                         # the user collection stays as it was
+        self.assertNotEqual(os.path.normcase(given), os.path.normcase(user))
+        self.assertEqual(len(files), 2)                       # QElectroTech found -Q1 and -K1 there
+        self.assertFalse([f for f in left if f.startswith("_import_elements_")])   # and it is gone
+
+    def test_collection_option_keeps_the_elements(self):
+        in_user, given, files, _, user = self._run_with_own_user_collection("--collection")
+        self.assertEqual(len(in_user), 2)
+        self.assertEqual(os.path.normcase(given), os.path.normcase(user))
+
 
 if __name__ == "__main__":
     unittest.main()
