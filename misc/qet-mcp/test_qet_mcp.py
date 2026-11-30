@@ -3257,6 +3257,31 @@ class LaunchExecutable(unittest.TestCase):
         self.assertTrue(m._copies_executable("linux", self.src, str(self.sandbox)))
         self.assertTrue(m._copies_executable("linux", self.src, None))
 
+    def test_appimage_folder_runs_the_original_without_appdir(self):
+        """An unpacked AppImage named from outside has no APPDIR (#2037):
+        its AppRun marks it, whether QET_BINARY is AppRun or the program."""
+        root = Path(self.tmp.name) / "squashfs-root"
+        prog = root / "usr" / "bin" / "qelectrotech"
+        prog.parent.mkdir(parents=True)
+        prog.write_text("")
+        apprun = root / "AppRun"
+        apprun.write_text("")
+        self.assertEqual(m._appimage_root(prog), root.resolve())
+        self.assertEqual(m._appimage_root(apprun), root.resolve())
+        self.assertFalse(m._copies_executable("linux", prog, None))
+        self.assertFalse(m._copies_executable("linux", apprun, None))
+        self.assertIsNone(m._appimage_root(self.src))
+        self.assertTrue(m._copies_executable("linux", self.src, None))
+
+    def test_a_failed_start_says_why(self):
+        """A missing library used to surface as a tool's guess (#2037)."""
+        for line in ("x: error while loading shared libraries: libQt6PrintSupport.so.6: "
+                     "cannot open shared object file",
+                     "x: /usr/lib/libQt6Core.so.6: version `Qt_6.11' not found (required by x)",
+                     "AppRun: line 45: /t/usr/bin/qelectrotech: No such file or directory"):
+            self.assertIsNotNone(m._START_FAILURE.search(line), line)
+        self.assertIsNone(m._START_FAILURE.search("QET_ENABLE_SCRIPTING is off"))
+
     def test_windows_keeps_its_own_qt_platform(self):
         """The Windows packages have no offscreen plugin; asking for it
         leaves QElectroTech stuck at a message box."""

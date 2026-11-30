@@ -986,8 +986,8 @@ def _copies_executable(platform: str = sys.platform, src: Path | None = None,
                        appdir: str | None = None) -> bool:
     """Whether _run_qet() runs a private copy of QElectroTech @p src on
     @p platform: not on Windows or macOS, nor when @p src lies inside
-    @p appdir, the mounted AppImage QElectroTech runs from (see
-    _launch_executable())."""
+    @p appdir, the mounted AppImage QElectroTech runs from, nor inside any
+    AppImage folder (see _appimage_root() and _launch_executable())."""
     if platform in ("win32", "darwin"):
         return False
     if src is not None and appdir:
@@ -996,7 +996,27 @@ def _copies_executable(platform: str = sys.platform, src: Path | None = None,
             return False
         except ValueError:
             pass
+    if src is not None and _appimage_root(Path(src)) is not None:
+        return False
     return True
+
+
+def _appimage_root(src: Path) -> Path | None:
+    """The AppImage folder @p src belongs to, or None.
+
+    An AppImage unpacked with --appimage-extract, or mounted, is a folder
+    with AppRun at its top and the program in usr/bin. APPDIR names that
+    folder only inside a process AppRun started, so a QET_BINARY pointing
+    into an unpacked folder from outside arrives without it: @p src is
+    AppRun itself, or a program two levels under a folder that has one
+    (#2037)."""
+    path = src.resolve()
+    if path.name == "AppRun":
+        return path.parent
+    for parent in list(path.parents)[:3]:
+        if (parent / "AppRun").is_file():
+            return parent
+    return None
 
 
 def _launch_executable(src: Path, sandbox: Path, copy: bool) -> Path:
@@ -1113,6 +1133,14 @@ def _keep_tail(text: str, tail: int) -> str:
     return "\n".join([ln for ln in marked if ln not in kept] + [rest])
 
 
+# How a failed start reads on stderr: the loader missing a library or a
+# version of one, or AppRun not finding the program beside it.
+_START_FAILURE = re.compile(
+    r"error while loading shared libraries:[^\n]*"
+    r"|version `[^']+' not found[^\n]*"
+    r"|usr/bin/qelectrotech: No such file or directory")
+
+
 def _run_qet(binary: str, args: list[str], timeout: int = 180,
              elements_dir: str | None = None,
              script: str | None = None, tail: int = 4000,
@@ -1193,6 +1221,15 @@ def _run_qet(binary: str, args: list[str], timeout: int = 180,
                             "run; check the project's format version"}
         result = {"ok": p.returncode == 0, "exit_code": p.returncode,
                   "stdout": _keep_tail(p.stdout, tail), "stderr": _keep_tail(p.stderr, tail)}
+        # A program that cannot load its libraries never reaches main(), so
+        # a tool reading its output finds nothing and guesses at why. Say
+        # what the loader said instead (#2037).
+        if not result["ok"] and _START_FAILURE.search(p.stderr):
+            result["hint"] = (
+                "QElectroTech did not start: "
+                + _START_FAILURE.search(p.stderr).group(0).strip()
+                + ". Point QET_BINARY at an installed QElectroTech, or at "
+                "AppRun or usr/bin/qelectrotech inside an AppImage folder.")
         # QElectroTech refuses --run when scripting is switched off, which
         # it is by default. Its own message is clear but French, and it
         # names a settings dialog that nobody driving this server is
