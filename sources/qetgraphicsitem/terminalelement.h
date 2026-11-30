@@ -74,6 +74,9 @@ class TerminalElement : public Element
 		QGraphicsLineItem *m_bridge_line = nullptr;
 		QPointer<TerminalStrip> m_watched_strip;
 		QMetaObject::Connection m_watched_strip_connection;
+			/// Name, installation and location of the strip as the texts
+			/// show them now
+		QStringList m_shown_strip_values{QString(), QString(), QString()};
 };
 
 #endif // TERMINALELEMENT_H

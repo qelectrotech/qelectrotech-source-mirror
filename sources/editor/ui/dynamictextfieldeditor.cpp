@@ -304,6 +304,7 @@ void DynamicTextFieldEditor::fillInfoComboBox()
 
 			//The custom properties this symbol defines (discussion #561)
 		strl << ed.m_custom_info_keys;
+		strl.removeDuplicates();
 	}
 
 	for (int i=0; i<strl.size();++i) {

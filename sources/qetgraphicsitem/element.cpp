@@ -3860,7 +3860,7 @@ QString Element::infoForDisplay(const QString &info_name, const Element *drawn_o
 		&& QETInformation::isTerminalConductorInfo(info_name)) {
 		return conductorInfoForDisplay(info_name);
 	}
-	if (QETInformation::terminalStripInfoKeys().contains(info_name)) {
+	if (showsTerminalStripInfo(info_name)) {
 		return terminalStripInfoForDisplay(info_name);
 	}
 
@@ -3916,6 +3916,21 @@ QString Element::conductorInfoForDisplay(const QString &info_name)
 }
 
 /**
+	@brief Element::showsTerminalStripInfo
+	@return true when @p info_name is one of
+	QETInformation::terminalStripInfoKeys() and this is a terminal symbol
+	which does not store an information of that name itself: a project
+	where a symbol already has a custom property called "terminal_strip"
+	keeps showing it.
+*/
+bool Element::showsTerminalStripInfo(const QString &info_name) const
+{
+	return m_data.m_type == ElementData::Terminal
+			&& QETInformation::terminalStripInfoKeys().contains(info_name)
+			&& !m_data.m_informations.contains(info_name);
+}
+
+/**
 	@brief Element::terminalStripInfoForDisplay
 	@param info_name : one of QETInformation::terminalStripInfoKeys()
 	@return the name, installation or location of the terminal strip this
@@ -3959,7 +3974,9 @@ void Element::addDisplayValues(DiagramContext &dc)
 		}
 	}
 	for (const QString &key : QETInformation::terminalStripInfoKeys()) {
-		dc.addValue(key, terminalStripInfoForDisplay(key));
+		if (showsTerminalStripInfo(key)) {
+			dc.addValue(key, terminalStripInfoForDisplay(key));
+		}
 	}
 }
 
@@ -4239,7 +4256,7 @@ void Element::updateTerminalStripTexts()
 	for (ElementTextItemGroup *group : textGroups())
 		texts.append(group->texts());
 	for (DynamicElementTextItem *deti : std::as_const(texts)) {
-		if (deti && (QETInformation::terminalStripInfoKeys().contains(deti->infoName())
+		if (deti && (showsTerminalStripInfo(deti->infoName())
 					 || QETInformation::usesTerminalStripInfo(deti->compositeText()))) {
 			deti->refreshConductorText();
 		}

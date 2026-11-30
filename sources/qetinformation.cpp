@@ -294,9 +294,10 @@ bool QETInformation::usesTerminalConductorInfo(const QString &composite_text)
 */
 QStringList QETInformation::terminalStripInfoKeys()
 {
-	return { ELMT_TERMINAL_STRIP,
-			 ELMT_TERMINAL_STRIP_INSTALLATION,
-			 ELMT_TERMINAL_STRIP_LOCATION };
+	static const QStringList keys { ELMT_TERMINAL_STRIP,
+									ELMT_TERMINAL_STRIP_INSTALLATION,
+									ELMT_TERMINAL_STRIP_LOCATION };
+	return keys;
 }
 
 /**

@@ -1,4 +1,21 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
 #include "qetapptest.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
@@ -7,6 +24,7 @@
 #include "diagram.h"
 #include "properties/elementdata.h"
 #include "qetgraphicsitem/elementtextitemgroup.h"
+#include "diagramcontext.h"
 #include "qetinformation.h"
 #include "qetproject.h"
 #include "qetresult.h"
@@ -165,6 +183,37 @@ private slots:
 		e->addTextToGroup(name, group);
 		strip->setName(QStringLiteral("XG1"));
 		QCOMPARE(name->toPlainText(), QStringLiteral("XG1"));
+	}
+
+		/// A symbol that already stores an information of one of these
+		/// names (a custom property) keeps showing its own value: old
+		/// projects look unchanged
+	void storedPropertyWins()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		Element *terminal = terminalOf(project.terminalStrip().value(0));
+		QVERIFY(terminal);
+		Element *other = nullptr;
+		for (Diagram *d : project.diagrams())
+			for (Element *e : d->elements())
+				if (!other && e->elementData().m_type == ElementData::Simple)
+					other = e;
+		QVERIFY(other);
+
+		for (Element *e : {terminal, other}) {
+			DiagramContext dc = e->elementInformations();
+			dc.addValue(QETInformation::ELMT_TERMINAL_STRIP, QStringLiteral("MINE"));
+			e->setElementInformations(dc);
+			DynamicElementTextItem *info = addInfo(e, QETInformation::ELMT_TERMINAL_STRIP);
+			DynamicElementTextItem *composite = addComposite(e, QStringLiteral("<%{terminal_strip}>"));
+			QCOMPARE(e->infoForDisplay(QETInformation::ELMT_TERMINAL_STRIP), QStringLiteral("MINE"));
+			QCOMPARE(info->toPlainText(), QStringLiteral("MINE"));
+			QCOMPARE(composite->toPlainText(), QStringLiteral("<MINE>"));
+		}
+			//The strip changing does not overwrite it
+		project.terminalStrip().value(0)->setName(QStringLiteral("XZ"));
+		QCOMPARE(terminal->infoForDisplay(QETInformation::ELMT_TERMINAL_STRIP), QStringLiteral("MINE"));
 	}
 
 		/// Any other symbol, and a terminal in no strip, show nothing

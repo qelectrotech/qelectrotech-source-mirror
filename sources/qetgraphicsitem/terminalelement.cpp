@@ -54,7 +54,10 @@ TerminalElement::TerminalElement(const ElementsLocation &location,
 }
 
 TerminalElement::~TerminalElement()
-{}
+{
+		//Its texts go before QObject would drop this connection
+	disconnect(m_watched_strip_connection);
+}
 
 /**
 	@brief TerminalElement::initLink
@@ -96,11 +99,23 @@ void TerminalElement::terminalStripChanged()
 	if (strip != m_watched_strip) {
 		disconnect(m_watched_strip_connection);
 		m_watched_strip = strip;
+			//dataChanged also comes for every change of a terminal of
+			//the strip: the texts are drawn again only when what they
+			//show changed (below)
 		if (strip) {
 			m_watched_strip_connection = connect(strip, &TerminalStrip::dataChanged,
-												 this, &Element::updateTerminalStripTexts);
+												 this, &TerminalElement::terminalStripChanged);
 		}
 	}
+
+	const QStringList shown = strip ? QStringList{strip->name(),
+												  strip->installation(),
+												  strip->location()}
+									: QStringList{QString(), QString(), QString()};
+	if (shown == m_shown_strip_values) {
+		return;
+	}
+	m_shown_strip_values = shown;
 	updateTerminalStripTexts();
 }
 
