@@ -42,6 +42,7 @@
 #include <autoconnect.h>
 #include <textgrid.h>
 #include <qetgraphicsitem/element.h>
+#include <elementtextpattern.h>
 #include <qetgraphicsitem/structureboxitem.h>
 #include <wiringrules.h>
 #include <ui/wiringruleswarning.h>
@@ -205,6 +206,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_zoom_step_sb->setValue(DiagramView::zoomStep());
 	ui->m_jump_zoom_sb->setValue(DiagramView::jumpZoom());
 	ui->m_terminal_conductor_color->setChecked(Terminal::takesConductorColor());
+	ui->m_format_painter_terminal_labels_cb->setChecked(ElementTextFormatPattern::copiesTerminalLabels());
 	ui->m_outline_light_wires_cb->setChecked(Conductor::outlinesLightWires());
 	ui->m_strip_wires->setChecked(QetSettings::stripWiresShown());
 	ui->m_strip_cable_core_targets->setChecked(
@@ -544,6 +546,8 @@ void GeneralConfigurationPage::applyConf()
 			for (Diagram *diagram : project->diagrams())
 				diagram->update();
 	}
+	ElementTextFormatPattern::setCopiesTerminalLabels(
+		ui->m_format_painter_terminal_labels_cb->isChecked());
 	if (ui->m_outline_light_wires_cb->isChecked() != Conductor::outlinesLightWires()) {
 		Conductor::setOutlinesLightWires(ui->m_outline_light_wires_cb->isChecked());
 		for (QETProject *project : QETApp::registeredProjects())
