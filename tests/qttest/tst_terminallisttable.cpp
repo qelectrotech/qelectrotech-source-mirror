@@ -527,6 +527,72 @@ private slots:
 		QVERIFY(!rows.at(1).value(QStringLiteral("cable")).isEmpty());
 	}
 
+		//A wire which is no core of a cable has two columns of its
+		//own: what it is made of, and what its other end is called.
+		//A cable's core stays out of both -- where a cable goes is
+		//what the target columns say, and a cable says what its own
+		//cores are made of
+	void wireWithoutACableHasItsOwnColumns()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Element *plain_from = terminal(folio, QStringLiteral("X7:1"));
+		Element *plain_to = terminal(folio, QStringLiteral("X7:2"));
+		Element *cabled_from = terminal(folio, QStringLiteral("X8:1"));
+		Element *cabled_to = terminal(folio, QStringLiteral("X8:2"));
+		QVERIFY(plain_from && plain_to && cabled_from && cabled_to);
+
+			//A wire between two terminals with no cable behind it
+		auto *wire = new Conductor(plain_from->terminals().at(0),
+								   plain_to->terminals().at(0));
+		folio->addItem(wire);
+		ConductorProperties wire_properties = wire->ownProperties();
+		wire_properties.m_conductor_type = QStringLiteral("H05VK");
+		wire_properties.m_wire_color = QStringLiteral("blau");
+		wire_properties.m_wire_section = QStringLiteral("1.5");
+		wire->setProperties(wire_properties);
+
+			//A cable between two other terminals: its cores are no
+			//wires of their own, the cable says where they go
+		auto *cable = new Cable(&project);
+		cable->setDesignation(QStringLiteral("W9"));
+		project.addCable(cable);
+		auto *core = new Conductor(cabled_from->terminals().at(0),
+								   cabled_to->terminals().at(0));
+		folio->addItem(core);
+		ConductorProperties core_properties = core->ownProperties();
+		core_properties.m_cable_uuid = cable->uuid();
+		core->setProperties(core_properties);
+
+		const auto rows = TerminalList::rows(&project);
+		QCOMPARE(rows.size(), 4);
+		auto row_of = [&rows](const QString &label) {
+			for (const auto &row : rows) {
+				if (row.value(QStringLiteral("bmk_terminal")) == label) {
+					return row;
+				}
+			}
+			return QMap<QString, QString>();
+		};
+
+			//The wire: what it is made of, in the order the strip
+			//draws it, and the label of the terminal at its other end
+		const auto plain = row_of(QStringLiteral("X7:1"));
+		QCOMPARE(plain.value(QStringLiteral("wire")),
+				 QStringLiteral("H05VK, blau, 1.5"));
+		QCOMPARE(plain.value(QStringLiteral("wire_target")),
+				 QStringLiteral("X7:2"));
+
+			//The cable core: neither column says anything, while the
+			//cable is named in its own columns all the same
+		const auto cabled = row_of(QStringLiteral("X8:1"));
+		QVERIFY2(!cabled.value(QStringLiteral("cable")).isEmpty(),
+				 "the terminal should have a cable to prove the "
+				 "wire columns are empty because of it, not by chance");
+		QVERIFY(cabled.value(QStringLiteral("wire")).isEmpty());
+		QVERIFY(cabled.value(QStringLiteral("wire_target")).isEmpty());
+	}
+
 		//Making a chain of tables leaves the check for rows which do
 		//not fit runnable again: it waits for the build to end, and
 		//must not wait for ever

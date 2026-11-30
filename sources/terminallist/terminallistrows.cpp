@@ -154,6 +154,8 @@ const QList<TerminalList::Column> &TerminalList::allColumns()
 		{QStringLiteral("bmk_target"),                   tr("Label (target)")},
 		{QStringLiteral("location_target"),              tr("Location (target)")},
 		{QStringLiteral("installation_target"),          tr("Plant (target)")},
+		{QStringLiteral("wire"),                         tr("Wire")},
+		{QStringLiteral("wire_target"),                  tr("Internal target")},
 		{QStringLiteral("position"),                     tr("Position")},
 		{QStringLiteral("stage"),                        tr("Stage")},
 		{QStringLiteral("type"),                         tr("Type")},
@@ -346,6 +348,26 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 			row.insert(QStringLiteral("bmk_target"), target_fields.value(2));
 			row.insert(QStringLiteral("location_target"), target_fields.value(1));
 			row.insert(QStringLiteral("installation_target"), target_fields.value(0));
+
+				//The wire of this terminal which is no core of a
+				//cable: what it is made of -- type, colour, section
+				//the way the strip draws it over such a wire -- and
+				//what its other end is called. A cable's core is not
+				//a wire of its own here: where a cable goes is what
+				//the three columns above say, and a cable says what
+				//its cores are made of itself
+			QStringList wire_parts, wire_ends;
+			for (const auto &entry : real->wires())
+			{
+				for (const QString &part : entry.second) {
+					wire_parts << part;
+				}
+				if (!entry.first.isEmpty()) {
+					wire_ends << entry.first;
+				}
+			}
+			row.insert(QStringLiteral("wire"), joined(wire_parts));
+			row.insert(QStringLiteral("wire_target"), joined(wire_ends));
 
 				//Where the terminal sits on its sheet, as the sheet
 				//numbers it (B4): the very address every other place
