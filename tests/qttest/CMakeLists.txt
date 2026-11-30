@@ -636,6 +636,10 @@ qet_add_app_test(tst_stripplacefrombox tst_stripplacefrombox.cpp)
 qet_add_app_test(tst_devicelist tst_devicelist.cpp)
 # qet_terminals: one row per terminal of a strip, in the strip's order.
 qet_add_app_test(tst_terminallist tst_terminallist.cpp)
+# the terminal list as a table on a folio: its rows read the strips the
+# way the terminal strip manager does, its pages break at the strips and
+# its CSV export writes the columns it is asked for
+qet_add_app_test(tst_terminallisttable tst_terminallisttable.cpp)
 # qet_cables: one row per cable, in its own place or its first folio's (tst_cablelist, above).
 # The labels file behind a symbol's prefix is read once, and again only when it changes.
 qet_add_app_test(tst_labelsfilecache tst_labelsfilecache.cpp)

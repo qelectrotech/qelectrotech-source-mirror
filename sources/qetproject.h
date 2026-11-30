@@ -569,6 +569,12 @@ class QETProject : public QObject
 			/// bridges listen to both to work their rows out again.
 		void bridgeAdded(Bridge *bridge);
 		void bridgeRemoved(Bridge *bridge);
+			/// A terminal strip joined or left this project. Views over
+			/// the strips -- the terminal list table -- listen to both to
+			/// work their rows out again; during a load the strips arrive
+			/// one signal at a time, after the folios were read.
+		void terminalStripAdded(TerminalStrip *strip);
+		void terminalStripRemoved(TerminalStrip *strip);
 
 	private slots:
 		void updateDiagramsFolioData();

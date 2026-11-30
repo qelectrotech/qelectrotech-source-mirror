@@ -28,6 +28,9 @@
 #include <qetgraphicsitem/ViewItem/projectdbmodel.h>
 #include <qetgraphicsitem/ViewItem/qetgraphicsheaderitem.h>
 #include <qetgraphicsitem/ViewItem/qetgraphicstableitem.h>
+#include <terminallist/terminallistmodel.h>
+#include <terminallist/terminallistrows.h>
+#include <terminallist/terminalquerywidget.h>
 #include <utils/qetutils.h>
 #include "ui/addtabledialog.h"
 #include "ui/revisionquerywidget.h"
@@ -121,6 +124,26 @@ void QetGraphicsTableFactory::createAndAddCableList(Diagram *diagram)
 }
 
 /**
+	@brief QetGraphicsTableFactory::createAndAddTerminalList
+	Open a dialog for ask user the config of the table,
+	create a terminal list table and add it to diagram
+	@param diagram
+*/
+void QetGraphicsTableFactory::createAndAddTerminalList(Diagram *diagram)
+{
+	QScopedPointer<AddTableDialog> d(
+				new AddTableDialog(
+					new TerminalQueryWidget(),
+					diagram->views().first()));
+	d->setWindowTitle(QObject::tr("Add a terminal list"));
+	d->setTableName(QObject::tr("Terminal list"));
+
+	if (d->exec()) {
+		create(diagram, d.data());
+	}
+}
+
+/**
 	@brief QetGraphicsTableFactory::createAndAddListTable
 	Open the usual table dialog for a list of the project database
 	(device list, ...) and add the table it makes to @p diagram
@@ -192,6 +215,15 @@ namespace {
 	QVector<QString> groupValues(Diagram *diagram, AddTableDialog *dialog,
 								 const QAbstractItemModel *model)
 	{
+			//The terminal list: its group -- the terminal strip each
+			//row names -- travels with the rows, so the model is
+			//asked rather than a query beside the dialog. The rows and
+			//their strips are built together, which is what keeps a
+			//page from breaking in the middle of a strip
+		if (auto *terminal_model = dynamic_cast<const TerminalListModel *>(model)) {
+			return terminal_model->groupValues();
+		}
+
 		auto *widget = dynamic_cast<PlcQueryWidget *>(dialog->contentWidget());
 		if (!widget || !diagram || !diagram->project() || !diagram->project()->dataBase()) {
 			return {};
@@ -234,6 +266,42 @@ namespace {
 }
 
 /**
+	@brief QetGraphicsTableFactory::refitChain
+	Fit the whole chain @p table belongs to the way it was made: every
+	table of it to its own sheet and to the group boundaries of the rows
+	it shows. Fitting or copying the geometry of one table alone leaves
+	the rest of the chain out of step with it -- the rows the next one
+	starts with are counted from the one before it -- and a list whose
+	pages break where a terminal strip ends cannot have one page's row
+	count copied to the others at all.
+	@param table any table of the chain
+	@return true when the chain was fitted again, false when the list
+	has no groups to keep and its tables were left the way they are
+*/
+bool QetGraphicsTableFactory::refitChain(QetGraphicsTableItem *table)
+{
+	if (!table || !table->model()) {
+		return false;
+	}
+	const auto *terminal_model =
+			dynamic_cast<const TerminalListModel *>(table->model());
+	if (!terminal_model || terminal_model->groupValues().isEmpty()) {
+		return false;
+	}
+	const QVector<QString> groups = terminal_model->groupValues();
+
+	auto first = table;
+	while (first->previousTable()) {
+		first = first->previousTable();
+	}
+	for (auto current = first; current; current = current->nextTable()) {
+		QetGraphicsTableItem::adjustTableToFolio(current);
+		fitToGroupBoundaries(current, groups);
+	}
+	return true;
+}
+
+/**
 	@brief QetGraphicsTableFactory::rowsOnPage
 	How many rows a page of a list whose rows are grouped takes: the
 	whole of the group the page starts with, so that a page holds one
@@ -261,6 +329,12 @@ int QetGraphicsTableFactory::rowsOnPage(const QVector<QString> &groups, int star
 
 void QetGraphicsTableFactory::create(Diagram *diagram, AddTableDialog *dialog)
 {
+		//The check for rows which do not fit waits until the chain is
+		//whole: made once per table on the way, it would ask about a
+		//chain which is not finished yet -- and again for every table
+		//added after it
+	QetGraphicsTableItem::setBuildInProgress(true);
+
 	auto table_ = newTable(diagram, dialog);
 	const QVector<QString> groups = dialog->addNewTableToNewDiagram()
 			? groupValues(diagram, dialog, table_->model()) : QVector<QString>();
@@ -300,6 +374,11 @@ void QetGraphicsTableFactory::create(Diagram *diagram, AddTableDialog *dialog)
 			++table_number;
 		}
 	}
+
+		//The chain is whole: the one check for the whole of it, made
+		//here rather than once per table while it was built
+	QetGraphicsTableItem::setBuildInProgress(false);
+	QetGraphicsTableItem::checkInsufficientRowsCount(table_);
 }
 
 /**
@@ -355,6 +434,18 @@ QetGraphicsTableItem *QetGraphicsTableFactory::newTable(Diagram *diagram, AddTab
 				//frame a nomenclature table makes without entries
 			cable_model->setFields(query_widget->selectedKeys());
 			model = cable_model;
+		} else if (auto query_widget = dynamic_cast<TerminalQueryWidget *>(dialog->contentWidget())) {
+				//The terminal list, whose rows come from the terminal
+				//symbols of the project the way the terminal strip
+				//manager reads them, rather than from the project
+				//database. No entries chosen is no mistake to correct:
+				//an empty set of columns makes an empty table, the same
+				//grey frame a nomenclature table makes without entries
+			auto *terminal_model = new TerminalListModel(diagram->project(), diagram->project());
+			terminal_model->setIdentifier(TerminalQueryWidget::modelIdentifier());
+			terminal_model->setSortByPlan(query_widget->sortByPlan());
+			terminal_model->setFields(query_widget->selectedKeys());
+			model = terminal_model;
 		} else {
 				//A content widget this factory does not know leaves an
 				//empty database model behind, which is what it has

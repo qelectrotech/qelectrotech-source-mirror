@@ -1208,6 +1208,17 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/cablelist/cablequerywidget.cpp
   ${QET_DIR}/sources/cablelist/cablequerywidget.h
 
+  ${QET_DIR}/sources/terminallist/terminalexportdialog.cpp
+  ${QET_DIR}/sources/terminallist/terminalexportdialog.h
+  ${QET_DIR}/sources/terminallist/terminallistmodel.cpp
+  ${QET_DIR}/sources/terminallist/terminallistmodel.h
+  ${QET_DIR}/sources/terminallist/terminallistmodelpropertieswidget.cpp
+  ${QET_DIR}/sources/terminallist/terminallistmodelpropertieswidget.h
+  ${QET_DIR}/sources/terminallist/terminallistrows.cpp
+  ${QET_DIR}/sources/terminallist/terminallistrows.h
+  ${QET_DIR}/sources/terminallist/terminalquerywidget.cpp
+  ${QET_DIR}/sources/terminallist/terminalquerywidget.h
+
   ${QET_DIR}/sources/bridge/addbridgecommand.cpp
   ${QET_DIR}/sources/bridge/addbridgecommand.h
   ${QET_DIR}/sources/bridge/bridge.cpp
