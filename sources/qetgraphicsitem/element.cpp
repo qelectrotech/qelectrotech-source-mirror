@@ -3860,6 +3860,9 @@ QString Element::infoForDisplay(const QString &info_name, const Element *drawn_o
 		&& QETInformation::isTerminalConductorInfo(info_name)) {
 		return conductorInfoForDisplay(info_name);
 	}
+	if (showsTerminalStripInfo(info_name)) {
+		return terminalStripInfoForDisplay(info_name);
+	}
 
 	return m_data.m_informations.value(info_name).toString();
 }
@@ -3913,6 +3916,48 @@ QString Element::conductorInfoForDisplay(const QString &info_name)
 }
 
 /**
+	@brief Element::showsTerminalStripInfo
+	@return true when @p info_name is one of
+	QETInformation::terminalStripInfoKeys() and this is a terminal symbol
+	which does not store an information of that name itself: a project
+	where a symbol already has a custom property called "terminal_strip"
+	keeps showing it.
+*/
+bool Element::showsTerminalStripInfo(const QString &info_name) const
+{
+	return m_data.m_type == ElementData::Terminal
+			&& QETInformation::terminalStripInfoKeys().contains(info_name)
+			&& !m_data.m_informations.contains(info_name);
+}
+
+/**
+	@brief Element::terminalStripInfoForDisplay
+	@param info_name : one of QETInformation::terminalStripInfoKeys()
+	@return the name, installation or location of the terminal strip this
+	terminal symbol is assigned to in the terminal strip editor; empty
+	while it is in no strip, and for any other symbol. Display only,
+	nothing is stored (issue #2046).
+*/
+QString Element::terminalStripInfoForDisplay(const QString &info_name) const
+{
+	const auto *terminal = qobject_cast<const TerminalElement *>(this);
+	const TerminalStrip *strip = terminal ? terminal->parentTerminalStrip() : nullptr;
+	if (!strip) {
+		return QString();
+	}
+	if (info_name == QETInformation::ELMT_TERMINAL_STRIP) {
+		return strip->name();
+	}
+	if (info_name == QETInformation::ELMT_TERMINAL_STRIP_INSTALLATION) {
+		return strip->installation();
+	}
+	if (info_name == QETInformation::ELMT_TERMINAL_STRIP_LOCATION) {
+		return strip->location();
+	}
+	return QString();
+}
+
+/**
 	@brief Element::addDisplayValues
 	Add to @p dc the values a text shows differently from how they are stored.
 */
@@ -3926,6 +3971,11 @@ void Element::addDisplayValues(DiagramContext &dc)
 		for (const QString &key
 			 : QETInformation::terminalConductorInfoKeys(m_terminals.size())) {
 			dc.addValue(key, conductorInfoForDisplay(key));
+		}
+	}
+	for (const QString &key : QETInformation::terminalStripInfoKeys()) {
+		if (showsTerminalStripInfo(key)) {
+			dc.addValue(key, terminalStripInfoForDisplay(key));
 		}
 	}
 }
@@ -4191,6 +4241,26 @@ void Element::watchConductorText(Conductor *conductor)
 		connect(conductor, &Conductor::propertiesChange, this, &Element::updateConductorTexts, Qt::UniqueConnection);
 	}
 	updateConductorTexts();
+}
+
+/**
+	@brief Element::updateTerminalStripTexts
+	Refresh the texts of this symbol that show the terminal strip it is
+	assigned to (@sa QETInformation::terminalStripInfoKeys): called when
+	it joins or leaves a strip, and when its strip is renamed or moved.
+*/
+void Element::updateTerminalStripTexts()
+{
+		//Grouped texts too: a group takes its texts out of the list
+	QList<DynamicElementTextItem *> texts = dynamicTextItems();
+	for (ElementTextItemGroup *group : textGroups())
+		texts.append(group->texts());
+	for (DynamicElementTextItem *deti : std::as_const(texts)) {
+		if (deti && (showsTerminalStripInfo(deti->infoName())
+					 || QETInformation::usesTerminalStripInfo(deti->compositeText()))) {
+			deti->refreshConductorText();
+		}
+	}
 }
 
 /**

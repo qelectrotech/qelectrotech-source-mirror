@@ -776,6 +776,9 @@ qet_add_app_test(tst_terminalcableauto tst_terminalcableauto.cpp)
 # the whole label.
 qet_add_app_test(tst_terminallabeldisplay tst_terminallabeldisplay.cpp)
 qet_add_app_test(tst_terminalconductortext tst_terminalconductortext.cpp)
+# A terminal symbol shows the name, installation and location of the
+# terminal strip it is assigned to (#2046).
+qet_add_app_test(tst_terminalstriptext tst_terminalstriptext.cpp)
 
 # A symbol's user-defined custom property (#642) can be shown on the
 # drawing (discussion #561): picked as the information of a text, or
