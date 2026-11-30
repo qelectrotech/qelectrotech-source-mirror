@@ -286,6 +286,31 @@ bool QETInformation::usesTerminalConductorInfo(const QString &composite_text)
 }
 
 /**
+	@brief QETInformation::terminalStripInfoKeys
+	@return the information a text of a terminal symbol can read from the
+	terminal strip it is assigned to: its name, installation and location.
+	Nothing of it is stored in the symbol; it is empty while the terminal
+	is in no strip.
+*/
+QStringList QETInformation::terminalStripInfoKeys()
+{
+	static const QStringList keys { ELMT_TERMINAL_STRIP,
+									ELMT_TERMINAL_STRIP_INSTALLATION,
+									ELMT_TERMINAL_STRIP_LOCATION };
+	return keys;
+}
+
+/**
+	@brief QETInformation::usesTerminalStripInfo
+	@return true if @p composite_text reads one of terminalStripInfoKeys(),
+	and so changes when the strip, or the terminal's place in one, does
+*/
+bool QETInformation::usesTerminalStripInfo(const QString &composite_text)
+{
+	return composite_text.contains(QLatin1String("%{terminal_strip"));
+}
+
+/**
  * @brief QETInformation::elementInfoToVar
  * @param info
  * @return The info to a variable or %{void} if @info
@@ -483,6 +508,9 @@ QString QETInformation::translatedInfoKey(const QString &info)
 	else if (info == ELMT_XREF)                          return QObject::tr("Cross-reference");
 	else if (info == QLatin1String("exclude_from_bom"))  return QObject::tr("Exclude from the bill of materials");
 	else if (info == ELMT_CONDUCTOR_TEXT)                return QObject::tr("Wire number");
+	else if (info == ELMT_TERMINAL_STRIP)                return QObject::tr("Terminal strip");
+	else if (info == ELMT_TERMINAL_STRIP_INSTALLATION)   return QObject::tr("Terminal strip installation");
+	else if (info == ELMT_TERMINAL_STRIP_LOCATION)       return QObject::tr("Terminal strip location");
 
 	QString property;
 	int connection = 0;
