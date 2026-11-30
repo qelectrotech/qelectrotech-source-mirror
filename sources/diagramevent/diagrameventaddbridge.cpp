@@ -507,7 +507,8 @@ void DiagramEventAddBridge::finishLine(const QPointF &end)
 	}
 	if (!own_bridge) {
 		for (const BridgeTerminal &terminal : bridge->terminals())
-			blocks << BridgeManager::elementFor(m_diagram->project(), terminal);
+			if (!terminal.reference)
+				blocks << BridgeManager::elementFor(m_diagram->project(), terminal);
 	}
 	BridgeManager::JoinedNumber number;
 	if (!BridgeManager::chooseJoinedNumber(m_diagram->project(), blocks, &number,

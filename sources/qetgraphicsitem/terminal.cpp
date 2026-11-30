@@ -1272,9 +1272,11 @@ namespace {
 			ticked is never joined -- nothing tells which of its sides
 			the bridge sits on, and a separation made on purpose stays.
 		*/
-	QList<Element *> directlyBridgedBlocks(Element *element, QETProject *project)
+	QList<Element *> directlyBridgedBlocks(Element *element, QETProject *project,
+										   bool all_diagram)
 	{
 		QList<Element *> blocks;
+		Diagram *diagram_of = element->diagram();
 
 			//The bridges of the terminal strip editor, the ones the drawing
 			//brought into the strip included
@@ -1285,7 +1287,8 @@ namespace {
 				for (const auto &bridge : strip->bridgesOf(real)) {
 					for (const auto &other : bridge->realTerminals()) {
 						Element *other_element = other ? other->element() : nullptr;
-						if (other_element && other_element != element)
+						if (other_element && other_element != element
+							&& (all_diagram || other_element->diagram() == diagram_of))
 							blocks << other_element;
 					}
 				}
@@ -1308,6 +1311,9 @@ namespace {
 			for (const BridgePartData &part : bridge->parts()) {
 				Diagram *folio = project->diagramByUuid(part.diagram);
 				if (!folio) continue;
+					//Asked for one folio: the blocks on it only, and no
+					//other folio is built (the rule a folio report follows)
+				if (!all_diagram && folio != diagram_of) continue;
 					//A folio not built yet is built, the way the partner of
 					//a folio report is, so that a potential is followed as
 					//far as when every folio is
@@ -1327,11 +1333,12 @@ namespace {
 	}
 
 		/**
-			As directlyBridgedBlocks(), and on over the blocks reached:
+			As directlyBridgedBlocks(), and on over the blocks reached
+			(@p all_diagram false: on the element's own folio only):
 			two bridges meeting at a block with no wire of its own still
 			make one potential, though no wire leads the walk on from it.
 		*/
-	QList<Element *> bridgedBlocks(Element *element)
+	QList<Element *> bridgedBlocks(Element *element, bool all_diagram)
 	{
 		QList<Element *> joined;
 		Diagram *diagram = element ? element->diagram() : nullptr;
@@ -1343,7 +1350,7 @@ namespace {
 		QList<Element *> pending {element};
 		QSet<Element *> seen {element};
 		while (!pending.isEmpty()) {
-			for (Element *block : directlyBridgedBlocks(pending.takeLast(), project)) {
+			for (Element *block : directlyBridgedBlocks(pending.takeLast(), project, all_diagram)) {
 				if (seen.contains(block) || isolatesItsTerminals(block)) continue;
 				seen.insert(block);
 				joined << block;
@@ -1459,7 +1466,7 @@ QList<Terminal *> relatedPotentialTerminal (
 		terminals.removeAll(const_cast<Terminal *>(terminal));
 			//A bridge joins the circuit when the project says so (#2048):
 			//the blocks it lies across are one potential with this one
-		for (Element *block : bridgedBlocks(terminal->parentElement()))
+		for (Element *block : bridgedBlocks(terminal->parentElement(), all_diagram))
 			terminals += block->terminals();
 		return terminals;
 	}

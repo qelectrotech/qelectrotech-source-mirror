@@ -994,8 +994,16 @@ void QETDiagramEditor::setUpActions()
 	m_bridges_join_potential->setCheckable(true);
 	ShortcutManager::instance().registerAction(m_bridges_join_potential, "diagrameditor.bridges_join_potential", tr("Diagram editors"), QKeySequence());
 	connect(m_bridges_join_potential, &QAction::triggered, [this](bool on) {
-		if (ProjectView *pv = currentProjectView())
-			pv->project()->setBridgesJoinPotential(on);
+		if (ProjectView *pv = currentProjectView()) {
+			QETProject *project = pv->project();
+			if (project->bridgesJoinPotential() == on) return;
+				//Ticking it changes what is one potential: one undo step
+			auto *undo = new QPropertyUndoCommand(project, "bridgesJoinPotential",
+												  !on, on);
+			undo->setText(on ? tr("Make bridges join the circuit")
+							 : tr("Make bridges documentation only"));
+			project->undoStack()->push(undo);
+		}
 	});
 
 		//Diagram background color picker

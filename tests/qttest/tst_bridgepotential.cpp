@@ -37,6 +37,7 @@
 #include <QDialog>
 #include <QDomDocument>
 #include <QPointer>
+#include <QSharedPointer>
 #include <QTimer>
 #include <QUndoStack>
 #include <QTemporaryDir>
@@ -105,8 +106,10 @@ class tst_bridgepotential : public QObject
 	}
 
 		//Answer the next modal dialog, OK or Cancel, and say whether one
-		//came at all: a dialog nobody answers would hang the test
-	static void answerNextDialog(bool accept, bool *asked, int tries = 40)
+		//came at all: a dialog nobody answers would hang the test. The
+		//flag is shared, so a retry still pending when the test is over
+		//writes to nothing that is gone
+	static void answerNextDialog(bool accept, QSharedPointer<bool> asked, int tries = 40)
 	{
 		QTimer::singleShot(25, qApp, [accept, asked, tries]() {
 			auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
@@ -280,12 +283,12 @@ private slots:
 		project.setBridgesJoinPotential(true);
 		TerminalStrip *strip = project.terminalStrip().first();
 
-		bool asked = false;
-		answerNextDialog(true, &asked);
+		auto asked = QSharedPointer<bool>::create(false);
+		answerNextDialog(true, asked);
 		BridgeManager::JoinedNumber answer;
 		QVERIFY(BridgeManager::chooseJoinedNumber(
 					&project, {f.first->element(), f.second->element()}, &answer));
-		QVERIFY2(asked, "two numbers meet: the user is asked");
+		QVERIFY2(*asked, "two numbers meet: the user is asked");
 		QVERIFY(!answer.isEmpty());
 
 		auto *command = new QUndoCommand();
@@ -314,12 +317,12 @@ private slots:
 		number(f.second_wire, QStringLiteral("205"));
 		project.setBridgesJoinPotential(true);
 
-		bool asked = false;
-		answerNextDialog(false, &asked);
+		auto asked = QSharedPointer<bool>::create(false);
+		answerNextDialog(false, asked);
 		BridgeManager::JoinedNumber answer;
 		QVERIFY(!BridgeManager::chooseJoinedNumber(
 					&project, {f.first->element(), f.second->element()}, &answer));
-		QVERIFY(asked);
+		QVERIFY(*asked);
 		QVERIFY(answer.isEmpty());
 	}
 
@@ -352,13 +355,45 @@ private slots:
 		}
 		project.setBridgesJoinPotential(join);
 
-		bool asked = false;
-		answerNextDialog(false, &asked, 8);
+		auto asked = QSharedPointer<bool>::create(false);
+		answerNextDialog(false, asked, 8);
 		BridgeManager::JoinedNumber answer;
 		QVERIFY(BridgeManager::chooseJoinedNumber(
 					&project, {f.first->element(), f.second->element()}, &answer));
-		QTRY_VERIFY_WITH_TIMEOUT(true, 400);
-		QVERIFY2(!asked, "nothing clashes: nobody is asked");
+		QTest::qWait(300);	//every retry of the answer has run
+		QVERIFY2(!*asked, "nothing clashes: nobody is asked");
+		QVERIFY(answer.isEmpty());
+	}
+
+		//A bridge to a spare block joins nothing new: a potential that
+		//carries two numbers already is not asked about again (review of
+		//the branch: the question counted numbers, not potentials)
+	void spareBlockAsksNothing()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+			//The second block becomes the spare one; its contactor pin
+			//joins the first wire's potential through a second wire
+		Terminal *spare_pin = f.second_wire->terminal2;
+		f.folio->removeItem(f.second_wire);
+		delete f.second_wire;
+		f.second_wire = nullptr;
+		Terminal *first_pin = f.first->element()->terminals().last();
+		auto *mixed = new Conductor(first_pin, spare_pin);
+		f.folio->addItem(mixed);
+		number(f.first_wire, QStringLiteral("101"));
+		number(mixed, QStringLiteral("102"));
+		project.setBridgesJoinPotential(true);
+		QVERIFY(f.first_wire->relatedPotentialConductors(true).contains(mixed));
+
+		auto asked = QSharedPointer<bool>::create(false);
+		answerNextDialog(false, asked, 8);
+		BridgeManager::JoinedNumber answer;
+		QVERIFY(BridgeManager::chooseJoinedNumber(
+					&project, {f.first->element(), f.second->element()}, &answer));
+		QTest::qWait(300);	//every retry of the answer has run
+		QVERIFY2(!*asked, "one potential only: nothing to choose between");
 		QVERIFY(answer.isEmpty());
 	}
 

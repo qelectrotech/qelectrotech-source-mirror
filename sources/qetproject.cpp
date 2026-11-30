@@ -2829,6 +2829,11 @@ void QETProject::setBridgesJoinPotential(bool join)
 		return;
 	m_bridges_join_potential = join;
 	storeSettings();
+		//What is worked out from a potential and shown already follows:
+		//the wire texts shown once per folio and per potential
+	for (Diagram *diagram : builtFolios())
+		for (Conductor *wire : diagram->conductors())
+			wire->calculateTextItemPosition();
 	setModified(true);
 }
 

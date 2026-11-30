@@ -1607,7 +1607,13 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 		return true;
 	}
 
-	QSet<Conductor *> wires;
+		//The potentials the bridge would join, each found as it stands
+		//now -- the ones bridged together already are one -- with the
+		//rule a rename follows: a project that chains folio reports by
+		//wire function names each folio's part of a potential on its own
+	const bool stop_at_report_links = project->chainsByWireFunction();
+	QHash<Conductor *, int> potential_of;
+	QList<QList<Conductor *>> potentials;
 	for (Element *block : blocks) {
 		if (!block || QET::infoFlagIsTrue(block->elementInformations()
 				.value(QStringLiteral("potential_isolating")).toString())) {
@@ -1615,29 +1621,43 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 		}
 		for (Terminal *pin : block->terminals()) {
 			for (Conductor *wire : pin->conductors()) {
-				if (!wire || wires.contains(wire)) continue;
-				wires.insert(wire);
-				wires.unite(wire->relatedPotentialConductors(true));
+				if (!wire || potential_of.contains(wire)) continue;
+				QList<Conductor *> potential {wire};
+				const auto others = wire->relatedPotentialConductors(
+							true, nullptr, false, stop_at_report_links);
+				for (Conductor *other : others)
+					if (!potential_of.contains(other)) potential << other;
+				for (Conductor *member : std::as_const(potential))
+					potential_of.insert(member, static_cast<int>(potentials.size()));
+				potentials << potential;
 			}
 		}
 	}
 
-		//One wire for each number, in the order of the numbers so that
-		//the question reads the same every time
+		//The number each potential carries -- the first in order when it
+		//carries several already -- and one wire holding it. Two
+		//potentials of one number, or a number against none, ask nothing
 	QMap<QString, Conductor *> holder_of;
-	for (Conductor *wire : std::as_const(wires)) {
-		const QString number = wire->properties().text;
-		if (!number.isEmpty() && !holder_of.contains(number)) {
-			holder_of.insert(number, wire);
-		}
+	for (const QList<Conductor *> &potential : std::as_const(potentials)) {
+		QMap<QString, Conductor *> own;
+		for (Conductor *wire : potential)
+			if (!wire->properties().text.isEmpty())
+				own.insert(wire->properties().text, wire);
+		if (!own.isEmpty() && !holder_of.contains(own.firstKey()))
+			holder_of.insert(own.firstKey(), own.first());
 	}
 	if (holder_of.size() < 2) {
 		return true;
 	}
 
+		//The number is all that is given, so the number is all that is
+		//shown to choose from
 	QList<ConductorProperties> choices;
 	for (Conductor *wire : std::as_const(holder_of)) {
-		choices << wire->properties();
+		ConductorProperties number;
+		number.text = wire->properties().text;
+		number.m_formula = wire->properties().m_formula;
+		choices << number;
 	}
 	bool cancelled = false;
 	const ConductorProperties chosen =
@@ -1649,7 +1669,7 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 	if (!source) {
 		return true;
 	}
-	answer->wires = wires.values();
+	answer->wires = potential_of.keys();
 	answer->chosen = chosen;
 	answer->sequence = source->sequenceNum();
 	return true;
