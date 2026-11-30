@@ -73,11 +73,15 @@
 #include <TerminalStrip/UndoCommand/addterminalstripcommand.h>
 #include <TerminalStrip/UndoCommand/addterminaltostripcommand.h>
 #include <TerminalStrip/UndoCommand/bridgeterminalscommand.h>
+#include <TerminalStrip/UndoCommand/changeterminalstripdata.h>
 #include <TerminalStrip/UndoCommand/groupterminalscommand.h>
 #include <TerminalStrip/UndoCommand/sortterminalstripcommand.h>
+#include <TerminalStrip/GraphicsItem/terminalstripitem.h>
 #include <TerminalStrip/physicalterminal.h>
 #include <TerminalStrip/realterminal.h>
 #include <TerminalStrip/terminalstrip.h>
+#include <TerminalStrip/terminalstripbridge.h>
+#include <undocommand/changeelementdatacommand.h>
 #include <autoNum/autonumschemecommand.h>
 #include <autoNum/elementautonumschemecommand.h>
 #include <autoNum/assignvariables.h>
@@ -3390,18 +3394,21 @@ QStringList QetScriptApi::stripRealTerminals(int stripIndex) const
 namespace {
 /**
 	Resolve a list of indices into stripRealTerminals() to the RealTerminal
-	objects groupTerminals()/bridgeTerminals() need, or an empty (and
+	objects the group and bridge operations need, or an empty (and
 	therefore refusable) list if any index is out of range or the list has
-	fewer than the two terminals either operation requires.
+	fewer than @a minimum terminals: two to group or bridge, one to
+	ungroup or unbridge.
 */
 QVector<QSharedPointer<RealTerminal>> resolveRealTerminals(
 		TerminalStrip *strip, const QVariantList &indices, const QString &caller,
-		QetScriptApi *api)
+		QetScriptApi *api, int minimum = 2)
 {
 	QVector<QSharedPointer<RealTerminal>> out;
 	const QVector<QSharedPointer<RealTerminal>> all = strip->realTerminals();
-	if (indices.count() < 2) {
-		api->log(QStringLiteral("qet.%1: at least two real terminals are required").arg(caller));
+	if (indices.count() < minimum) {
+		api->log(minimum == 1
+				 ? QStringLiteral("qet.%1: at least one real terminal is required").arg(caller)
+				 : QStringLiteral("qet.%1: at least two real terminals are required").arg(caller));
 		return {};
 	}
 	for (const QVariant &v : indices) {
@@ -3524,6 +3531,341 @@ bool QetScriptApi::sortTerminalStrip(int stripIndex)
 	}
 	m_project->undoStack()->push(new SortTerminalStripCommand(strips.at(stripIndex)));
 	return true;
+}
+
+namespace {
+/**
+	The strip at @a stripIndex, or nullptr, said in the log, when there is
+	none.
+*/
+TerminalStrip *scriptStrip(QETProject *project, int stripIndex, const QString &caller,
+						   QetScriptApi *api)
+{
+	const QVector<TerminalStrip *> strips = project->terminalStrip();
+	if (stripIndex < 0 || stripIndex >= strips.count()) {
+		api->log(QStringLiteral("qet.%1: no strip at index %2").arg(caller).arg(stripIndex));
+		return nullptr;
+	}
+	return strips.at(stripIndex);
+}
+
+/**
+	The real terminal at @a index in stripRealTerminals() order, or a null
+	pointer, said in the log, when there is none.
+*/
+QSharedPointer<RealTerminal> scriptRealTerminal(TerminalStrip *strip, int index,
+												const QString &caller, QetScriptApi *api)
+{
+	const QVector<QSharedPointer<RealTerminal>> all = strip->realTerminals();
+	if (index < 0 || index >= all.count()) {
+		api->log(QStringLiteral("qet.%1: %2 is not a valid real terminal index (strip has %3)")
+			.arg(caller).arg(index).arg(all.count()));
+		return {};
+	}
+	return all.at(index);
+}
+} // namespace
+
+/**
+	@brief QetScriptApi::terminalStripProperty
+	One of the properties the terminal strip editor shows for a strip:
+	installation, location, name, comment or description. An empty string,
+	said in the log, for any other property or a strip that does not exist.
+*/
+QString QetScriptApi::terminalStripProperty(int stripIndex, const QString &property) const
+{
+	if (!m_project) return QString();
+	const QString caller = QStringLiteral("terminalStripProperty");
+	TerminalStrip *strip = scriptStrip(m_project, stripIndex, caller,
+									   const_cast<QetScriptApi *>(this));
+	if (!strip) return QString();
+
+	if (property == QLatin1String("installation")) return strip->installation();
+	if (property == QLatin1String("location"))     return strip->location();
+	if (property == QLatin1String("name"))         return strip->name();
+	if (property == QLatin1String("comment"))      return strip->comment();
+	if (property == QLatin1String("description"))  return strip->description();
+	const_cast<QetScriptApi *>(this)->log(
+		QStringLiteral("qet.%1: unknown property '%2' (installation, location, name, "
+					   "comment, description)").arg(caller, property));
+	return QString();
+}
+
+/**
+	@brief QetScriptApi::setTerminalStripProperty
+	Rename a strip, or change its installation, location, comment or
+	description, through ChangeTerminalStripData -- the undo step the
+	terminal strip editor's Apply button pushes. Setting the value a strip
+	already has is a success that pushes nothing.
+*/
+bool QetScriptApi::setTerminalStripProperty(int stripIndex, const QString &property,
+											const QString &value)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("setTerminalStripProperty");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	TerminalStrip *strip = scriptStrip(m_project, stripIndex, caller, this);
+	if (!strip) return false;
+
+		//Start from the current data: keep the uuid of the strip
+	TerminalStripData data = strip->data();
+	QString *field = nullptr;
+	if (property == QLatin1String("installation"))     field = &data.m_installation;
+	else if (property == QLatin1String("location"))    field = &data.m_location;
+	else if (property == QLatin1String("name"))        field = &data.m_name;
+	else if (property == QLatin1String("comment"))     field = &data.m_comment;
+	else if (property == QLatin1String("description")) field = &data.m_description;
+	if (!field) {
+		log(QStringLiteral("qet.%1: unknown property '%2' (installation, location, name, "
+						   "comment, description)").arg(caller, property));
+		return false;
+	}
+	if (*field == value) return true;
+	*field = value;
+	m_project->undoStack()->push(new ChangeTerminalStripData(strip, data));
+	return true;
+}
+
+/**
+	@brief QetScriptApi::removeTerminalFromStrip
+	Take a terminal out of its strip, so that it is a free terminal again,
+	through RemoveTerminalFromStripCommand as the editor's move to
+	"Independent terminals" does. Like the editor, it removes the whole physical
+	position the terminal sits on: the terminals grouped with it leave the
+	strip too. Ungroup it first (ungroupTerminals()) to take out only one.
+	Refused for a spare terminal, which exists only in its strip.
+*/
+bool QetScriptApi::removeTerminalFromStrip(int stripIndex, int realTerminalIndex)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("removeTerminalFromStrip");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	TerminalStrip *strip = scriptStrip(m_project, stripIndex, caller, this);
+	if (!strip) return false;
+	QSharedPointer<RealTerminal> real = scriptRealTerminal(strip, realTerminalIndex, caller, this);
+	if (!real) return false;
+	if (real->isSpare()) {
+		log(QStringLiteral("qet.%1: terminal %2 is a spare terminal, it has no folio to go back to")
+			.arg(caller).arg(realTerminalIndex));
+		return false;
+	}
+	QSharedPointer<PhysicalTerminal> physical = real->physicalTerminal();
+	if (!physical) return false;
+	for (const QSharedPointer<RealTerminal> &rt : physical->realTerminals()) {
+		if (rt->isSpare()) {
+			log(QStringLiteral("qet.%1: terminal %2 is grouped with a spare terminal; ungroup it first")
+				.arg(caller).arg(realTerminalIndex));
+			return false;
+		}
+	}
+	m_project->undoStack()->push(new RemoveTerminalFromStripCommand(physical, strip));
+	return real->parentStrip() == nullptr;
+}
+
+/**
+	@brief QetScriptApi::stripTerminals
+	The strip's real terminals, in the same order and with the same indices
+	as stripRealTerminals(), one object each:
+	- index, element (its uuid, empty for a spare terminal), spare, label
+	- position: the index of the physical position (clamp) it sits on,
+	  terminalsAtPosition: how many real terminals share that position,
+	  level: its level within that position
+	- type and function, as the symbol editor writes them ("generic",
+	  "fuse", ... and "generic", "phase", "neutral")
+	- bridge: the uuid of the bridge it is on, empty when none, and
+	  automaticBridge: true when that bridge comes from the drawing, which
+	  the strip cannot unbridge
+*/
+QVariantList QetScriptApi::stripTerminals(int stripIndex) const
+{
+	QVariantList list;
+	if (!m_project) return list;
+	const QVector<TerminalStrip *> strips = m_project->terminalStrip();
+	if (stripIndex < 0 || stripIndex >= strips.count()) return list;
+	TerminalStrip *strip = strips.at(stripIndex);
+
+	const QVector<QSharedPointer<PhysicalTerminal>> physical = strip->physicalTerminal();
+	const QVector<QSharedPointer<RealTerminal>> real = strip->realTerminals();
+	for (int i = 0 ; i < real.count() ; ++i)
+	{
+		const QSharedPointer<RealTerminal> rt = real.at(i);
+		const QSharedPointer<PhysicalTerminal> pt = rt->physicalTerminal();
+		const QSharedPointer<TerminalStripBridge> bridge = strip->isBridged(rt);
+		const ElementData data = rt->terminalData();
+
+		QVariantMap map;
+		map.insert(QStringLiteral("index"), i);
+		map.insert(QStringLiteral("element"), rt->element() ? rt->element()->uuid().toString()
+														   : QString());
+		map.insert(QStringLiteral("spare"), rt->isSpare());
+		map.insert(QStringLiteral("label"), rt->label());
+		map.insert(QStringLiteral("position"), pt ? physical.indexOf(pt) : -1);
+		map.insert(QStringLiteral("terminalsAtPosition"), pt ? pt->realTerminalCount() : 0);
+		map.insert(QStringLiteral("level"), rt->level());
+		map.insert(QStringLiteral("type"), ElementData::terminalTypeToString(data.terminalType()));
+		map.insert(QStringLiteral("function"),
+				   ElementData::terminalFunctionToString(data.terminalFunction()));
+		map.insert(QStringLiteral("bridge"), bridge ? bridge->uuid().toString() : QString());
+		map.insert(QStringLiteral("automaticBridge"), bridge ? bridge->automatic() : false);
+		list << map;
+	}
+	return list;
+}
+
+/**
+	@brief QetScriptApi::setStripTerminalProperty
+	Set the type ("generic", "fuse", "sectional", "diode", "ground",
+	"antiparallel_diodes", "resistor", "varistor", "test_socket",
+	"diode_reversed") or the function ("generic", "phase", "neutral") of one
+	terminal of a strip, the two columns the terminal strip editor edits,
+	through the same undo step: ChangeElementDataCommand for a drawn
+	terminal, ChangeSpareTerminalDataCommand for a spare one.
+*/
+bool QetScriptApi::setStripTerminalProperty(int stripIndex, int realTerminalIndex,
+											const QString &property, const QString &value)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("setStripTerminalProperty");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	TerminalStrip *strip = scriptStrip(m_project, stripIndex, caller, this);
+	if (!strip) return false;
+	QSharedPointer<RealTerminal> real = scriptRealTerminal(strip, realTerminalIndex, caller, this);
+	if (!real) return false;
+
+	const ElementData old_data = real->terminalData();
+	ElementData new_data = old_data;
+		//The parsers fall back to "generic" on a word they do not know:
+		//a value is only taken when it reads back the same
+	if (property == QLatin1String("type")) {
+		const ElementData::TerminalType type = ElementData::terminalTypeFromString(value);
+		if (ElementData::terminalTypeToString(type) != value) {
+			log(QStringLiteral("qet.%1: unknown terminal type '%2'").arg(caller, value));
+			return false;
+		}
+		new_data.setTerminalType(type);
+	} else if (property == QLatin1String("function")) {
+		const ElementData::TerminalFunction function = ElementData::terminalFunctionFromString(value);
+		if (ElementData::terminalFunctionToString(function) != value) {
+			log(QStringLiteral("qet.%1: unknown terminal function '%2'").arg(caller, value));
+			return false;
+		}
+		new_data.setTerminalFunction(function);
+	} else {
+		log(QStringLiteral("qet.%1: unknown property '%2' (type, function)").arg(caller, property));
+		return false;
+	}
+
+	if (new_data == old_data) return true;
+	if (Element *element = real->element()) {
+		m_project->undoStack()->push(new ChangeElementDataCommand(element, new_data));
+	} else if (real->isSpare()) {
+		m_project->undoStack()->push(new ChangeSpareTerminalDataCommand(real, new_data));
+	} else {
+		return false;
+	}
+	return true;
+}
+
+/**
+	@brief QetScriptApi::ungroupTerminals
+	Give each named real terminal a physical position of its own again,
+	through UnGroupTerminalsCommand as the editor's "ungroup" button does.
+	Refused when none of them shares its position with another terminal.
+*/
+bool QetScriptApi::ungroupTerminals(int stripIndex, const QVariantList &realTerminalIndices)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("ungroupTerminals");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	TerminalStrip *strip = scriptStrip(m_project, stripIndex, caller, this);
+	if (!strip) return false;
+	const QVector<QSharedPointer<RealTerminal>> chosen =
+			resolveRealTerminals(strip, realTerminalIndices, caller, this, 1);
+	if (chosen.isEmpty()) return false;
+
+	const bool any_grouped = std::any_of(chosen.cbegin(), chosen.cend(),
+		[](const QSharedPointer<RealTerminal> &rt) {
+			return rt->physicalTerminal() && rt->physicalTerminal()->realTerminalCount() > 1;
+		});
+	if (!any_grouped) {
+		log(QStringLiteral("qet.%1: none of these terminals is grouped with another").arg(caller));
+		return false;
+	}
+	const int before = strip->physicalTerminalCount();
+	m_project->undoStack()->push(new UnGroupTerminalsCommand(strip, chosen));
+	return strip->physicalTerminalCount() > before;
+}
+
+/**
+	@brief QetScriptApi::unbridgeTerminals
+	Take terminals off their bridge, through UnBridgeTerminalsCommand as
+	the editor's "unbridge" button does. Refused, via
+	TerminalStrip::canUnBridge() -- the editor's own check --, unless they
+	are all on the same bridge, next to each other, at one or both ends of
+	it, and the bridge was made in the strip, not brought by the drawing.
+*/
+bool QetScriptApi::unbridgeTerminals(int stripIndex, const QVariantList &realTerminalIndices)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("unbridgeTerminals");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	TerminalStrip *strip = scriptStrip(m_project, stripIndex, caller, this);
+	if (!strip) return false;
+	const QVector<QSharedPointer<RealTerminal>> chosen =
+			resolveRealTerminals(strip, realTerminalIndices, caller, this, 1);
+	if (chosen.isEmpty()) return false;
+
+	if (!strip->canUnBridge(chosen)) {
+		log(QStringLiteral("qet.%1: these terminals cannot be unbridged -- they must be on one "
+						   "bridge made in the strip, next to each other, at an end of it")
+			.arg(caller));
+		return false;
+	}
+	m_project->undoStack()->push(new UnBridgeTerminalsCommand(strip, chosen));
+	return true;
+}
+
+/**
+	@brief QetScriptApi::addTerminalStripDrawing
+	Place the drawing of a terminal strip on a folio, its top left corner
+	at @a x, @a y, as "Add a terminal plan" does after its dialog: the
+	same TerminalStripItem, in its default style, pushed as one undo step.
+*/
+bool QetScriptApi::addTerminalStripDrawing(int folioIndex, int stripIndex, double x, double y)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("addTerminalStripDrawing");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) {
+		log(QStringLiteral("qet.%1: no folio at index %2").arg(caller).arg(folioIndex));
+		return false;
+	}
+	TerminalStrip *strip = scriptStrip(m_project, stripIndex, caller, this);
+	if (!strip) return false;
+
+	Diagram *diagram = built(diagrams.at(folioIndex));
+	auto *item = new TerminalStripItem(strip);
+	diagram->undoStack().push(new AddGraphicsObjectCommand(item, diagram, QPointF(x, y)));
+	return item->scene() == diagram;
 }
 
 QList<QetGraphicsTableItem *> QetScriptApi::sortedTables(int folioIndex) const
