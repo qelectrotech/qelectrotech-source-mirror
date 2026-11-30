@@ -64,6 +64,7 @@ class ElementInfoPartWidget : public QWidget
 		void textEdited  (const QString & text);
 		void textChanged (const QString & text);
 		void editingFinished();
+		void suggestionActivated(const QString &text);
 		void materialButtonClicked();
 
 		//ATTRIBUTES

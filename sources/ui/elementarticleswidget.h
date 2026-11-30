@@ -89,12 +89,8 @@ class ElementArticlesWidget : public AbstractElementPropertiesEditorWidget
 		QString articleSubtitle(int block) const;
 		QString articleQuantity(int block) const;
 		void materialFromFile(int block);
-		void applyMaterialRecord(const MaterialRecord &record,
-								 int block,
-								 bool preserve_designation_field = false);
-		void autoFillFromArticleNumber(int block,
-									   const QString &article_number,
-									   bool preserve_designation_field);
+		void applyMaterialRecord(const MaterialRecord &record, int block);
+		void autoFillFromArticleNumber(int block, const QString &article_number);
 		void refreshMaterialCache() const;
 		bool findMaterialByArticleNumber(const QString &article_number,
 										 MaterialRecord *out) const;

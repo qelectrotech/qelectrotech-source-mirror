@@ -197,7 +197,7 @@ void ElementInfoPartWidget::setSuggestions(const QStringList &suggestions)
 		m_completer->setCaseSensitivity(Qt::CaseInsensitive);
 		m_completer->setFilterMode(Qt::MatchContains);
 		connect(m_completer, qOverload<const QString &>(&QCompleter::activated),
-				this, &ElementInfoPartWidget::textEdited);
+				this, &ElementInfoPartWidget::suggestionActivated);
 			//After the completer's own filter, so this one is asked first
 		m_completer->popup()->installEventFilter(this);
 	}

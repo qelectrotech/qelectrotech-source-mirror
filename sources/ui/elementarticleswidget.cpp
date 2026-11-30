@@ -833,19 +833,25 @@ QWidget *ElementArticlesWidget::buildBlockPage(int block)
 		}
 		if (column == QLatin1String("designation")) {
 			connect(part, &ElementInfoPartWidget::textEdited, this,
-					[this, block](const QString &text) {
+					[this, block](const QString &) {
 				if (m_applying_material) {
 					return;
 				}
 				m_designation_edited[block] = true;
-				autoFillFromArticleNumber(block, text, true);
+			});
+			connect(part, &ElementInfoPartWidget::suggestionActivated, this,
+					[this, block](const QString &text) {
+				if (m_applying_material) {
+					return;
+				}
+				autoFillFromArticleNumber(block, text);
 			});
 			connect(part, &ElementInfoPartWidget::editingFinished, this,
 					[this, block, part]() {
 				if (m_applying_material || !m_designation_edited[block]) {
 					return;
 				}
-				autoFillFromArticleNumber(block, part->text(), false);
+				autoFillFromArticleNumber(block, part->text());
 				m_designation_edited[block] = false;
 			});
 		}
@@ -1389,11 +1395,11 @@ bool ElementArticlesWidget::findMaterialByArticleNumber(const QString &article_n
 
 /**
 	@brief ElementArticlesWidget::autoFillFromArticleNumber
-	If @p article_number exists in the materials list, populate @p block with its data.
+	If @p article_number exists in the materials list, populate @p block with its data
+	using the catalogue's canonical spelling of the article number.
 */
 void ElementArticlesWidget::autoFillFromArticleNumber(int block,
-													  const QString &article_number,
-													  bool preserve_designation_field)
+													  const QString &article_number)
 {
 	if (m_applying_material || block < 0 || block >= kBlockCount) {
 		return;
@@ -1402,7 +1408,7 @@ void ElementArticlesWidget::autoFillFromArticleNumber(int block,
 	if (!findMaterialByArticleNumber(article_number, &matched)) {
 		return;
 	}
-	applyMaterialRecord(matched, block, preserve_designation_field);
+	applyMaterialRecord(matched, block);
 	m_designation_edited[block] = false;
 }
 
@@ -1457,9 +1463,7 @@ void ElementArticlesWidget::mergeMaterialListSuggestions()
 	@brief ElementArticlesWidget::applyMaterialRecord
 	Write a catalogue entry into @p block as a single atomic change.
 */
-void ElementArticlesWidget::applyMaterialRecord(const MaterialRecord &record,
-												int block,
-												bool preserve_designation_field)
+void ElementArticlesWidget::applyMaterialRecord(const MaterialRecord &record, int block)
 {
 	if (record.values.isEmpty()) {
 		return;
@@ -1471,18 +1475,11 @@ void ElementArticlesWidget::applyMaterialRecord(const MaterialRecord &record,
 		disableLiveEdit();
 	}
 
-	const QString desig_key = MaterialList::elementInfoKey(QStringLiteral("designation"), block);
 	const QHash<QString, QString> infos = MaterialList::elementInfoFor(record, block);
 	for (auto it = infos.cbegin(); it != infos.cend(); ++it) {
 		const QString &key = it.key();
 		const QString &value = it.value();
 		if (ElementInfoPartWidget *part = partForKey(key)) {
-			if (preserve_designation_field
-					&& key == desig_key
-					&& part->text().trimmed().compare(value.trimmed(), Qt::CaseInsensitive) == 0) {
-				m_pending_extra_info.remove(key);
-				continue;
-			}
 			part->setText(value);
 			m_pending_extra_info.remove(key);
 		} else {
