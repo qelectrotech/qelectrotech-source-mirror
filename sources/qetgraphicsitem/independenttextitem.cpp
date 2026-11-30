@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "independenttextitem.h"
+#include "../drawinglayers/drawinglayers.h"
 #include <shownkinds.h>
 
 #include <diagram.h>
@@ -40,6 +41,7 @@ IndependentTextItem::IndependentTextItem() :
 	DiagramTextItem(nullptr)
 {
 	ShownKinds::tag(this, ShownKinds::FreeTexts);
+	setLayer(QStringLiteral("50"));
 	wrapAtWords();
 		//Start from the font last applied to a text item this session,
 		//falling back to the app-wide Preferences default otherwise.
@@ -58,6 +60,7 @@ IndependentTextItem::IndependentTextItem(const QString &text) :
 	DiagramTextItem(text, nullptr)
 {
 	ShownKinds::tag(this, ShownKinds::FreeTexts);
+	setLayer(QStringLiteral("50"));
 	wrapAtWords();
 }
 
@@ -85,6 +88,7 @@ IndependentTextItem::~IndependentTextItem()
 	@param e L'element XML representant le champ de texte
 */
 void IndependentTextItem::fromXml(const QDomElement &e) {
+	DrawingLayers::readAttribute(this, e);
 	const QUuid uuid(e.attribute(QStringLiteral("uuid")));
 	if (!uuid.isNull() && uuid != m_uuid) setUuid(uuid);
 		//"nan" and "inf" parse as numbers; a non-finite position or
@@ -121,6 +125,7 @@ QDomElement IndependentTextItem::toXml(QDomDocument &document) const
 	result.setAttribute("text", toHtml());
 	result.setAttribute("rotation", QString::number(QET::correctAngle(rotation())));
 	result.setAttribute("font", QETUtils::fontToString(font()));
+	DrawingLayers::writeAttribute(this, result);
 		//Only when set, so a text with the automatic width is saved as before
 	if (m_text_width > 0)
 		result.setAttribute("text_width", QString::number(m_text_width));
@@ -129,6 +134,21 @@ QDomElement IndependentTextItem::toXml(QDomDocument &document) const
 		result.setAttribute(QStringLiteral("destination"), m_destination.toString());
 	
 	return(result);
+}
+
+QString IndependentTextItem::layer() const
+{
+	return DrawingLayers::layerOf(this);
+}
+
+void IndependentTextItem::setLayer(const QString &l)
+{
+	if (DrawingLayers::layerOf(this) == l) return;
+	DrawingLayers::setLayerOf(this, l);
+	if (diagram() && diagram()->project()) {
+		DrawingLayers::apply(this, diagram()->project()->drawingLayers());
+	}
+	emit layerChanged();
 }
 
 /**

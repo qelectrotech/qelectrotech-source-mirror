@@ -10,10 +10,18 @@ QElectroTech sets it:
   QET_COMMON_ELEMENTS_DIR   common://   (the collection shipped with QET)
   QET_CUSTOM_ELEMENTS_DIR   custom://   (the user collection)
   QET_COMPANY_ELEMENTS_DIR  company://  (the company collection, optional)
+
+project_only() points custom:// at a folder of the run instead: the
+elements an importer writes then live only in the project QElectroTech
+makes (it embeds every element it places), not in the user collection.
 """
+import contextlib
 import functools
 import os
 import re
+import shutil
+import tempfile
+import time
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,6 +37,7 @@ def _default_common():
 COMMON = os.environ.get("QET_COMMON_ELEMENTS_DIR") or _default_common()
 CUSTOM = os.environ.get("QET_CUSTOM_ELEMENTS_DIR", "")
 COMPANY = os.environ.get("QET_COMPANY_ELEMENTS_DIR", "")
+USER = CUSTOM                     # the user collection, also while project_only() redirects custom://
 
 
 def file(path):
@@ -38,8 +47,68 @@ def file(path):
             if not root:
                 raise FileNotFoundError(f"{path}: the {scheme[:-3]} collection is not set "
                                         f"(QET_{scheme[:-3].upper()}_ELEMENTS_DIR)")
-            return os.path.join(root, path[len(scheme):])
+            found = os.path.join(root, path[len(scheme):])
+            if scheme == "custom://" and not os.path.exists(found):
+                _copy_from_user(path[len(scheme):], found)
+            return found
     return path
+
+
+def _copy_from_user(rel, target):
+    """An element of the user collection that a run with project_only()
+    places (a mapping may name one): copied into the folder of the run, so
+    that QElectroTech finds it there and embeds it."""
+    if not USER or os.path.normcase(os.path.abspath(USER)) == os.path.normcase(os.path.abspath(CUSTOM)):
+        return
+    source = os.path.join(USER, rel)
+    if os.path.isfile(source):
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.copyfile(source, target)
+
+
+def _remove_stale_folders(work_folder, max_age=24 * 3600):
+    """Folders of an earlier run that was killed before it could clean up
+    (the Cancel of the import dialog): removed when they are old enough
+    not to belong to a run in progress."""
+    now = time.time()
+    try:
+        names = os.listdir(work_folder)
+    except OSError:
+        return
+    for name in names:
+        path = os.path.join(work_folder, name)
+        try:
+            if (name.startswith("_import_elements_") and os.path.isdir(path)
+                    and now - os.path.getmtime(path) > max_age):
+                shutil.rmtree(path, ignore_errors=True)
+        except OSError:
+            pass
+
+
+@contextlib.contextmanager
+def project_only(work_folder):
+    """Within the block, custom:// is a new folder below @p work_folder:
+    the elements the import writes (and the user elements it places) go
+    there, QElectroTech embeds them into the project it makes, and the
+    folder is removed afterwards. The user collection is left as it was."""
+    global CUSTOM
+    os.makedirs(work_folder, exist_ok=True)
+    _remove_stale_folders(work_folder)
+    folder = tempfile.mkdtemp(prefix="_import_elements_", dir=work_folder)
+    saved, saved_env = CUSTOM, os.environ.get("QET_CUSTOM_ELEMENTS_DIR")
+    CUSTOM = os.path.abspath(folder)
+    os.environ["QET_CUSTOM_ELEMENTS_DIR"] = CUSTOM
+    symbol.cache_clear()
+    try:
+        yield CUSTOM
+    finally:
+        CUSTOM = saved
+        if saved_env is None:
+            os.environ.pop("QET_CUSTOM_ELEMENTS_DIR", None)
+        else:
+            os.environ["QET_CUSTOM_ELEMENTS_DIR"] = saved_env
+        symbol.cache_clear()
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 class Terminal:

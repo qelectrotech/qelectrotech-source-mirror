@@ -8,6 +8,11 @@ contacts as linked masters and slaves, and the page frame and the other graphics
 In QElectroTech: **File > Import EPLAN project (.epdz)…**. Without Python 3, or in a build without
 scripting, the dialog still imports the archive, with each page as a picture (`EpdzImport`).
 
+**Third-party data.** QElectroTech does not provide or host any manufacturer or third-party data. You
+are responsible for being allowed to read and convert the files you import and for the terms of use of
+their source; elements built from third-party symbols must not be published or redistributed unless that
+source allows it.
+
 ## Layout
 
 - `eplan_zw1/epdz_nach_qet.py` - the import program (reading the archive, translating it).

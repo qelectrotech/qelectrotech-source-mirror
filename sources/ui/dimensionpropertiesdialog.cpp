@@ -78,6 +78,10 @@ DimensionPropertiesDialog::DimensionPropertiesDialog(DimensionItem *item, QWidge
 	ui->m_text_rotation_cb->addItem(QStringLiteral("180°"), 180);
 	ui->m_text_rotation_cb->addItem(QStringLiteral("270°"), 270);
 
+	if (item && item->isToScale())
+			//2 px = 1 mm is only true of a project in pixels
+		ui->m_auto_cb->setText(tr("Calculate automatically (to scale)"));
+
 	if (item) {
 		m_segments = item->findChainSegments();
 	}

@@ -17,6 +17,7 @@
 */
 #include "diagramcommands.h"
 
+#include "autoconnect.h"
 #include "autoNum/elementautonumschemecommand.h"
 #include "diagram.h"
 #include "itemgroups.h"
@@ -318,6 +319,13 @@ void PasteDiagramCommand::redo()
 				renewed_groups.insert(source_group, QUuid::createUuid());
 			}
 			diagram -> setItemGroup(item, renewed_groups.value(source_group));
+		}
+
+			//Keep automatic connections up to date when elements are pasted
+			//(splits automatic wires they land on and connects free aligned
+			//terminals in the same undo step).
+		if (!content.m_elements.isEmpty() && AutoConnect::isOn(diagram)) {
+			AutoConnect::update(diagram, content.m_elements, {}, this);
 		}
 	}
 	else
