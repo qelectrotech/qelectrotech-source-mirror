@@ -9,8 +9,8 @@ A WSCAD project is a folder:
   wsFLD fluid, wsTEC terminal diagram ...).
 
 Page file (FORMAT_WSCAD.md): 4 bytes file mark, 4 bytes version, 4 bytes
-counter, 5 section entries of 19 bytes (used, index, kind, offset, length,
-time). Kind 2 (page) and 5 (info) are packed: 4 bytes version, 4 bytes
+unknown, 5 section entries of 19 bytes (used, index, kind, offset, length,
+8 bytes unknown). Kind 2 (page) and 5 (info) are packed: 4 bytes version, 4 bytes
 length, key length, IV length, key, IV, 3 check bytes, then AES-CBC
 (PKCS7) over GZip. Key and IV are stored in the section itself. Unpacked:
 4 bytes version + UTF-8 XML <WS><Solution><Project><File>.
