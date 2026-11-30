@@ -298,7 +298,8 @@ void DynamicTextFieldEditor::fillInfoComboBox()
 
 			//Read from the wires, never stored (#1585)
 		if (type == ElementData::Terminal) {
-			strl << QETInformation::terminalConductorInfoKeys(terminalCount());
+			strl << QETInformation::terminalConductorInfoKeys(terminalCount())
+				 << QETInformation::terminalStripInfoKeys(); //#2046
 		}
 
 			//The custom properties this symbol defines (discussion #561)

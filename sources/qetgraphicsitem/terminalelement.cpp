@@ -85,6 +85,26 @@ TerminalStrip *TerminalElement::parentTerminalStrip() const {
 }
 
 /**
+	@brief TerminalElement::terminalStripChanged
+	This terminal joined, left or changed terminal strip: its texts that
+	show the strip's name, installation or location are drawn again, and
+	follow the new strip when it is renamed (issue #2046).
+*/
+void TerminalElement::terminalStripChanged()
+{
+	TerminalStrip *strip = parentTerminalStrip();
+	if (strip != m_watched_strip) {
+		disconnect(m_watched_strip_connection);
+		m_watched_strip = strip;
+		if (strip) {
+			m_watched_strip_connection = connect(strip, &TerminalStrip::dataChanged,
+												 this, &Element::updateTerminalStripTexts);
+		}
+	}
+	updateTerminalStripTexts();
+}
+
+/**
 	@brief TerminalElement::setStripLabel
 	Show @a text, the label of the terminal strip, beside this terminal;
 	an empty text takes it away.

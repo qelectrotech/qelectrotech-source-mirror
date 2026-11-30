@@ -97,12 +97,15 @@ void CompositeTextEditDialog::setUpComboBox(bool is_report)
 /**
 	@brief CompositeTextEditDialog::addTerminalConductorInfo
 	Add to the combo box the information a terminal symbol with
-	@p connection_count connection points reads from its wires
-	(@sa QETInformation::terminalConductorInfoKeys)
+	@p connection_count connection points reads from its wires, and from
+	the terminal strip it is in (@sa QETInformation::terminalConductorInfoKeys,
+	QETInformation::terminalStripInfoKeys)
 */
 void CompositeTextEditDialog::addTerminalConductorInfo(int connection_count)
 {
-	for (const QString &key : QETInformation::terminalConductorInfoKeys(connection_count)) {
+	const QStringList keys = QETInformation::terminalConductorInfoKeys(connection_count)
+			+ QETInformation::terminalStripInfoKeys();
+	for (const QString &key : keys) {
 		ui->m_info_cb->addItem(QETInformation::translatedInfoKey(key),
 							   QETInformation::infoToVar(key));
 	}

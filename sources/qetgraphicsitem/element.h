@@ -134,6 +134,7 @@ class Element : public QetGraphicsItem
 
 	public slots:
 		void updateConductorTexts();
+		void updateTerminalStripTexts();
 		void watchConductorText(Conductor *conductor);
 
 	public:
@@ -227,6 +228,7 @@ class Element : public QetGraphicsItem
 		QString terminalNumberForDisplay();
 		QString conductorTextForDisplay();
 		QString conductorInfoForDisplay(const QString &info_name);
+		QString terminalStripInfoForDisplay(const QString &info_name) const;
 		void addDisplayValues(DiagramContext &dc);
 		QString infoForDisplay(const QString &info_name,
 							   const Element *drawn_on = nullptr);
