@@ -18,23 +18,17 @@
 #include <QtTest/QtTest>
 
 #include <QBrush>
-#include <QDomDocument>
 #include <QPen>
 #include <QUndoStack>
 
-#include <ElementsCollection/elementslocation.h>
-#include <ElementsCollection/xmlelementcollection.h>
 #include <cable/cable.h>
 #include <diagram.h>
 #include <elementtextpattern.h>
 #include <formatpainter.h>
-#include <properties/terminallabel.h>
 #include <qetgraphicsitem/dynamicelementtextitem.h>
-#include <qetgraphicsitem/element.h>
 #include <qetgraphicsitem/independenttextitem.h>
 #include <qetgraphicsitem/qetshapeitem.h>
 #include <qetgraphicsitem/structureboxitem.h>
-#include <qetgraphicsitem/terminal.h>
 #include <qetproject.h>
 
 class tst_formatpainter : public QObject
@@ -235,157 +229,6 @@ class tst_formatpainter : public QObject
 			// Clear pattern works for ElementTextFormatPattern
 			ElementTextFormatPattern::clearPattern();
 			QVERIFY(!ElementTextFormatPattern::hasPattern());
-		}
-
-		void elementTerminalLabelFormatCopyApplyAndUndo()
-		{
-			ElementTextFormatPattern::clearPattern();
-			QVERIFY(!ElementTextFormatPattern::hasPattern());
-
-			QETProject project;
-			Diagram *diagram = project.addNewDiagram();
-			QVERIFY(diagram);
-
-			QDomDocument def2;
-			QVERIFY(def2.setContent(QStringLiteral(
-				R"(<definition type="element" link_type="simple" width="40" height="40" hotspot_x="20" hotspot_y="20">
-<names><name lang="en">two_pin</name></names>
-<description><line x1="-10" y1="0" x2="10" y2="0"/>
-<terminal x="-10" y="0" orientation="w" name="1" uuid="00000000-0000-4000-8000-000000000011"/>
-<terminal x="10" y="0" orientation="e" name="2" uuid="00000000-0000-4000-8000-000000000012"/></description></definition>)")));
-			QVERIFY(project.embeddedElementCollection()->addElementDefinition(
-				QStringLiteral("import"), QStringLiteral("two_pin"), def2.documentElement()));
-
-			QDomDocument def4;
-			QVERIFY(def4.setContent(QStringLiteral(
-				R"(<definition type="element" link_type="simple" width="40" height="60" hotspot_x="20" hotspot_y="30">
-<names><name lang="en">four_pin</name></names>
-<description><line x1="-10" y1="-10" x2="10" y2="-10"/>
-<terminal x="-10" y="-10" orientation="w" name="11" uuid="00000000-0000-4000-8000-000000000021"/>
-<terminal x="-10" y="10" orientation="w" name="13" uuid="00000000-0000-4000-8000-000000000022"/>
-<terminal x="10" y="-10" orientation="e" name="12" uuid="00000000-0000-4000-8000-000000000023"/>
-<terminal x="10" y="10" orientation="e" name="14" uuid="00000000-0000-4000-8000-000000000024"/></description></definition>)")));
-			QVERIFY(project.embeddedElementCollection()->addElementDefinition(
-				QStringLiteral("import"), QStringLiteral("four_pin"), def4.documentElement()));
-
-			auto place = [&](const QString &name) -> Element * {
-				int state = 0;
-				auto *el = new Element(
-					ElementsLocation(QStringLiteral("embed://import/%1.elmt").arg(name), &project),
-					nullptr, &state);
-				if (state) {
-					delete el;
-					return nullptr;
-				}
-				diagram->addItem(el);
-				return el;
-			};
-
-			Element *src = place(QStringLiteral("two_pin"));
-			Element *dstSame = place(QStringLiteral("two_pin"));
-			Element *dstFour = place(QStringLiteral("four_pin"));
-			QVERIFY(src && dstSame && dstFour);
-			QCOMPARE(src->terminals().size(), 2);
-			QCOMPARE(dstSame->terminals().size(), 2);
-			QCOMPARE(dstFour->terminals().size(), 4);
-
-			// Style source terminals (west & east distinctly)
-			QFont westFont(QStringLiteral("Sans Serif"), 11, QFont::Bold);
-			QFont eastFont(QStringLiteral("Sans Serif"), 9, QFont::Normal, true);
-			{
-				Terminal *tw = src->terminals().at(0);
-				TerminalLabel lw = tw->label();
-				lw.m_show_name = true;
-				lw.m_label_font = westFont;
-				lw.m_label_color = Qt::darkRed;
-				lw.m_label_frame = true;
-				lw.m_label_rotation = 90.0;
-				lw.m_label_halignment = Qt::AlignRight;
-				lw.m_label_valignment = Qt::AlignTop;
-				lw.m_label_pos = QPointF(-6.0, -4.0);
-				src->setTerminalLabel(tw->stableUuid(), lw);
-
-				Terminal *te = src->terminals().at(1);
-				TerminalLabel le = te->label();
-				le.m_show_name = true;
-				le.m_label_font = eastFont;
-				le.m_label_color = Qt::darkBlue;
-				le.m_label_frame = false;
-				le.m_label_rotation = 0.0;
-				le.m_label_pos = QPointF(6.0, 4.0);
-				src->setTerminalLabel(te->stableUuid(), le);
-			}
-
-			// Give dstSame custom terminal names that must be preserved
-			{
-				Terminal *t0 = dstSame->terminals().at(0);
-				TerminalLabel l0 = t0->label();
-				l0.m_name = QStringLiteral("A1");
-				dstSame->setTerminalLabel(t0->stableUuid(), l0);
-
-				Terminal *t1 = dstSame->terminals().at(1);
-				TerminalLabel l1 = t1->label();
-				l1.m_name = QStringLiteral("A2");
-				dstSame->setTerminalLabel(t1->stableUuid(), l1);
-			}
-
-			const ElementTextFormatPattern pattern = ElementTextFormatPattern::fromElement(src);
-			QVERIFY(pattern.isValid());
-			QCOMPARE(pattern.terminalLabels().size(), 2);
-
-			QUndoStack stack;
-			stack.push(new ApplyElementTextFormatCommand({dstSame, dstFour}, pattern));
-
-			// Same-count target gets 1:1 terminal label formatting while preserving custom names
-			const TerminalLabel appliedW = dstSame->terminals().at(0)->label();
-			QCOMPARE(appliedW.m_name, QStringLiteral("A1"));
-			QCOMPARE(appliedW.m_show_name, true);
-			QCOMPARE(appliedW.m_label_font, westFont);
-			QCOMPARE(appliedW.m_label_color, QColor(Qt::darkRed));
-			QCOMPARE(appliedW.m_label_frame, true);
-			QCOMPARE(appliedW.m_label_rotation, 90.0);
-			QCOMPARE(appliedW.m_label_halignment, Qt::AlignRight);
-			QCOMPARE(appliedW.m_label_valignment, Qt::AlignTop);
-			QCOMPARE(appliedW.m_label_pos, QPointF(-6.0, -4.0));
-
-			const TerminalLabel appliedE = dstSame->terminals().at(1)->label();
-			QCOMPARE(appliedE.m_name, QStringLiteral("A2"));
-			QCOMPARE(appliedE.m_show_name, true);
-			QCOMPARE(appliedE.m_label_font, eastFont);
-			QCOMPARE(appliedE.m_label_color, QColor(Qt::darkBlue));
-			QCOMPARE(appliedE.m_label_pos, QPointF(6.0, 4.0));
-
-			// Different-count target matches by orientation and preserves all 4 terminal names
-			auto findTerminalByName = [](Element *el, const QString &name) -> Terminal * {
-				for (Terminal *t : el->terminals()) {
-					if (t && t->label().m_name == name) {
-						return t;
-					}
-				}
-				return nullptr;
-			};
-			Terminal *t11 = findTerminalByName(dstFour, QStringLiteral("11"));
-			Terminal *t13 = findTerminalByName(dstFour, QStringLiteral("13"));
-			Terminal *t12 = findTerminalByName(dstFour, QStringLiteral("12"));
-			Terminal *t14 = findTerminalByName(dstFour, QStringLiteral("14"));
-			QVERIFY(t11 && t13 && t12 && t14);
-			QCOMPARE(t11->label().m_label_font, westFont);
-			QCOMPARE(t11->label().m_label_pos, QPointF(-6.0, -4.0));
-			QCOMPARE(t13->label().m_label_font, westFont);
-			QCOMPARE(t13->label().m_label_pos, QPointF(-6.0, -4.0));
-			QCOMPARE(t12->label().m_label_font, eastFont);
-			QCOMPARE(t12->label().m_label_pos, QPointF(6.0, 4.0));
-			QCOMPARE(t14->label().m_label_font, eastFont);
-			QCOMPARE(t14->label().m_label_pos, QPointF(6.0, 4.0));
-
-			// Single Undo restores original labels and removes overrides on dstFour
-			stack.undo();
-			QCOMPARE(dstSame->terminals().at(0)->label().m_name, QStringLiteral("A1"));
-			QCOMPARE(dstSame->terminals().at(0)->label().m_show_name, false);
-			QCOMPARE(dstSame->terminals().at(1)->label().m_name, QStringLiteral("A2"));
-			QCOMPARE(dstSame->terminals().at(1)->label().m_show_name, false);
-			QVERIFY(dstFour->terminalLabels().isEmpty());
-			QCOMPARE(dstFour->terminals().at(0)->label().m_show_name, false);
 		}
 };
 

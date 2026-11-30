@@ -6785,6 +6785,17 @@ void QETDiagramEditor::copyTextFormat()
 		return;
 	}
 
+	if (sourceElmt) {
+		ElementTextFormatPattern pattern = ElementTextFormatPattern::fromElement(sourceElmt);
+		if (pattern.isValid()) {
+			clearAllPatterns();
+			ElementTextFormatPattern::setCurrentPattern(pattern);
+			slot_updateComplexActions();
+			statusBar()->showMessage(tr("Text format of \"%1\" copied").arg(sourceElmt->name()), 3000);
+		}
+		return;
+	}
+
 	if (sourceCable && sourceCable->cable()) {
 		clearAllPatterns();
 		CableFormatPattern::setCurrentPattern(CableFormatPattern::fromCable(sourceCable->cable()));
@@ -6798,17 +6809,6 @@ void QETDiagramEditor::copyTextFormat()
 		ShapeFormatPattern::setCurrentPattern(ShapeFormatPattern::fromShape(sourceShape));
 		slot_updateComplexActions();
 		statusBar()->showMessage(tr("Shape format copied"), 3000);
-		return;
-	}
-
-	if (sourceElmt) {
-		ElementTextFormatPattern pattern = ElementTextFormatPattern::fromElement(sourceElmt);
-		if (pattern.isValid()) {
-			clearAllPatterns();
-			ElementTextFormatPattern::setCurrentPattern(pattern);
-			slot_updateComplexActions();
-			statusBar()->showMessage(tr("Text format of \"%1\" copied").arg(sourceElmt->name()), 3000);
-		}
 		return;
 	}
 
