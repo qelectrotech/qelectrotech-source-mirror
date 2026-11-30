@@ -2817,6 +2817,22 @@ void QETProject::setTerminalStripBridgesShown(bool shown)
 }
 
 /**
+	@brief QETProject::setBridgesJoinPotential
+	Make the terminals a bridge joins one potential, or not (#2048). Only
+	what is worked out from the potential changes -- the numbers and the
+	properties of wires drawn or edited from now on, the lists, the checks;
+	no wire already drawn is renamed.
+*/
+void QETProject::setBridgesJoinPotential(bool join)
+{
+	if (join == m_bridges_join_potential)
+		return;
+	m_bridges_join_potential = join;
+	storeSettings();
+	setModified(true);
+}
+
+/**
 	@brief QETProject::autoFolioNumberingNewFolios
 	emit Signal to add new Diagram with autonum
 	properties
@@ -5020,6 +5036,8 @@ void QETProject::readDefaultPropertiesXml(QDomDocument &xml_project)
 			.attribute(QStringLiteral("at_first_terminal")) == QLatin1String("true");
 	m_terminal_strip_bridges = newdiagrams_elmt.firstChildElement(QStringLiteral("terminal_strip_bridges"))
 			.attribute(QStringLiteral("between_terminals")) == QLatin1String("true");
+	m_bridges_join_potential = newdiagrams_elmt.firstChildElement(QStringLiteral("bridge_potential"))
+			.attribute(QStringLiteral("join")) == QLatin1String("true");
 
 		// By default, use value find in the global conf of QElectroTech
 	default_border_properties_	   = BorderProperties::    defaultProperties();
@@ -6198,6 +6216,13 @@ void QETProject::writeDefaultPropertiesXml(QDomElement &xml_element)
 		QDomElement bridges = xml_document.createElement(QStringLiteral("terminal_strip_bridges"));
 		bridges.setAttribute(QStringLiteral("between_terminals"), QStringLiteral("true"));
 		xml_element.appendChild(bridges);
+	}
+		//Written only when on, so a project that never used it saves as
+		//before; an older QElectroTech skips it and keeps bridges apart
+	if (m_bridges_join_potential) {
+		QDomElement join = xml_document.createElement(QStringLiteral("bridge_potential"));
+		join.setAttribute(QStringLiteral("join"), QStringLiteral("true"));
+		xml_element.appendChild(join);
 	}
 
 		//The numbering is written from the project database, its only
