@@ -3636,7 +3636,11 @@ bool QetScriptApi::setTerminalStripProperty(int stripIndex, const QString &prope
 	"Independent terminals" does. Like the editor, it removes the whole physical
 	position the terminal sits on: the terminals grouped with it leave the
 	strip too. Ungroup it first (ungroupTerminals()) to take out only one.
-	Refused for a spare terminal, which exists only in its strip.
+	Refused for a spare terminal, which exists only in its strip, and for a
+	terminal on a bridge: taking it out would drop it from the bridge, and
+	undo would not put it back. Unbridge it first (unbridgeTerminals()).
+	Undo puts the position back at the end of the strip, as it does in the
+	editor; sortTerminalStrip() puts it back in drawing order.
 */
 bool QetScriptApi::removeTerminalFromStrip(int stripIndex, int realTerminalIndex)
 {
@@ -3661,6 +3665,11 @@ bool QetScriptApi::removeTerminalFromStrip(int stripIndex, int realTerminalIndex
 		if (rt->isSpare()) {
 			log(QStringLiteral("qet.%1: terminal %2 is grouped with a spare terminal; ungroup it first")
 				.arg(caller).arg(realTerminalIndex));
+			return false;
+		}
+		if (strip->isBridged(rt)) {
+			log(QStringLiteral("qet.%1: terminal %2, or one grouped with it, is on a bridge; "
+							   "unbridge it first").arg(caller).arg(realTerminalIndex));
 			return false;
 		}
 	}
@@ -3770,6 +3779,8 @@ bool QetScriptApi::setStripTerminalProperty(int stripIndex, int realTerminalInde
 	} else if (real->isSpare()) {
 		m_project->undoStack()->push(new ChangeSpareTerminalDataCommand(real, new_data));
 	} else {
+		log(QStringLiteral("qet.%1: terminal %2 has no symbol and is no spare terminal")
+			.arg(caller).arg(realTerminalIndex));
 		return false;
 	}
 	return true;

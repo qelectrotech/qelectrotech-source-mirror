@@ -83,9 +83,9 @@ class tst_scriptterminalstrip : public QObject
 			"out.first = rows();\n"
 			"out.uuids = t;\n"
 			// the strip's properties, one undo step each
-			"out.renamed = qet.setTerminalStripProperty(s, 'name', 'X2');\n"
+			"out.renamed = qet.setTerminalStripProperty(s, 'name', 'XQ47');\n"
 			"out.name = qet.terminalStripProperty(s, 'name');\n"
-			"out.unchanged = qet.setTerminalStripProperty(s, 'name', 'X2');\n"
+			"out.unchanged = qet.setTerminalStripProperty(s, 'name', 'XQ47');\n"
 			"out.badProperty = qet.setTerminalStripProperty(s, 'colour', 'red');\n"
 			"out.badStrip = qet.setTerminalStripProperty(99, 'name', 'X3');\n"
 			"qet.undo();\n"
@@ -110,6 +110,8 @@ class tst_scriptterminalstrip : public QObject
 			"out.bridge1 = at(t[1]).bridge;\n"
 			"out.bridge2 = at(t[2]).bridge;\n"
 			"out.automatic = at(t[0]).automaticBridge;\n"
+			"out.removeBridged = qet.removeTerminalFromStrip(s, at(t[0]).index);\n"
+			"out.afterRemoveBridged = rows().length;\n"
 			"out.unbridgeNotBridged = qet.unbridgeTerminals(s, [at(t[2]).index]);\n"
 			"out.unbridged = qet.unbridgeTerminals(s, [at(t[0]).index, at(t[1]).index]);\n"
 			"out.bridgeAfter = at(t[0]).bridge + at(t[1]).bridge;\n"
@@ -128,6 +130,8 @@ class tst_scriptterminalstrip : public QObject
 			"out.badIndex = qet.removeTerminalFromStrip(s, 42);\n"
 			"qet.undo();\n"
 			"out.afterRemoveUndo = rows().length;\n"
+			"out.backAlone = at(t[3]) !== null && at(t[3]).terminalsAtPosition === 1;\n"
+			"out.backType = at(t[0]).type;\n"
 			"qet.redo();\n"
 			// the strip's drawing on the folio
 			"out.drawing = qet.addTerminalStripDrawing(0, s, 100, 100);\n"
@@ -155,7 +159,7 @@ class tst_scriptterminalstrip : public QObject
 		QCOMPARE(row.value(QStringLiteral("bridge")).toString(), QString());
 
 		QVERIFY(r.value(QStringLiteral("renamed")).toBool());
-		QCOMPARE(r.value(QStringLiteral("name")).toString(), QStringLiteral("X2"));
+		QCOMPARE(r.value(QStringLiteral("name")).toString(), QStringLiteral("XQ47"));
 		QVERIFY(r.value(QStringLiteral("unchanged")).toBool());
 		QVERIFY(!r.value(QStringLiteral("badProperty")).toBool());
 		QVERIFY(!r.value(QStringLiteral("badStrip")).toBool());
@@ -178,6 +182,8 @@ class tst_scriptterminalstrip : public QObject
 		QCOMPARE(r.value(QStringLiteral("bridge1")).toString(), bridge);
 		QCOMPARE(r.value(QStringLiteral("bridge2")).toString(), QString());
 		QCOMPARE(r.value(QStringLiteral("automatic")).toBool(), false);
+		QVERIFY(!r.value(QStringLiteral("removeBridged")).toBool());
+		QCOMPARE(r.value(QStringLiteral("afterRemoveBridged")).toInt(), 4);
 		QVERIFY(!r.value(QStringLiteral("unbridgeNotBridged")).toBool());
 		QVERIFY(r.value(QStringLiteral("unbridged")).toBool());
 		QCOMPARE(r.value(QStringLiteral("bridgeAfter")).toString(), QString());
@@ -195,6 +201,8 @@ class tst_scriptterminalstrip : public QObject
 		QVERIFY(r.value(QStringLiteral("removedGone")).toBool());
 		QVERIFY(!r.value(QStringLiteral("badIndex")).toBool());
 		QCOMPARE(r.value(QStringLiteral("afterRemoveUndo")).toInt(), 4);
+		QVERIFY(r.value(QStringLiteral("backAlone")).toBool());
+		QCOMPARE(r.value(QStringLiteral("backType")).toString(), QStringLiteral("fuse"));
 
 		QVERIFY(r.value(QStringLiteral("drawing")).toBool());
 		QVERIFY(!r.value(QStringLiteral("drawingBadStrip")).toBool());
@@ -206,8 +214,8 @@ class tst_scriptterminalstrip : public QObject
 		QVERIFY(file.open(QIODevice::ReadOnly));
 		const QByteArray xml = file.readAll();
 		QCOMPARE(xml.count("<terminal_strip_item>"), 1);
-		QVERIFY(xml.contains("X2"));
-		QVERIFY(xml.contains("cabinet door"));
+		QVERIFY(xml.contains("<information name=\"name\">XQ47</information>"));
+		QVERIFY(xml.contains("<information name=\"comment\">cabinet door</information>"));
 	}
 };
 
