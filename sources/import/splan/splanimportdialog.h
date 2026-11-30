@@ -76,12 +76,15 @@ class SplanImportDialog : public QDialog
 		/// the WSCAD project folder of @p path (the folder, a page in
 		/// it, its Database folder or Database/WSCAD6.db), or empty
 		static QString wscadProjectFolder(const QString &path);
-		/// the command line for the program
+		/// the command line for the program; @p collection: keep the
+		/// elements the import makes in the user collection
+		/// (--collection), otherwise they live only in the project
 		static QStringList arguments(const QString &script,
 					     const QString &source,
 					     const QString &target,
 					     bool pdf,
-					     Kind kind = Kind::Splan);
+					     Kind kind = Kind::Splan,
+					     bool collection = false);
 		/// the path after "done: " in the program's output, or empty
 		static QString resultFromOutput(const QString &output);
 		/// the text for a progress line "PROGRESS <percent> <step>" of the
@@ -114,6 +117,7 @@ class SplanImportDialog : public QDialog
 		QLineEdit *m_script = nullptr;
 		QLineEdit *m_python = nullptr;
 		QCheckBox *m_pdf = nullptr;
+		QCheckBox *m_collection = nullptr;	///< off: elements only in the project
 		QLabel *m_status = nullptr;
 		QPlainTextEdit *m_log = nullptr;
 		QProgressBar *m_progress = nullptr;

@@ -1,4 +1,4 @@
-"""Elements the importers write themselves into the user collection.
+"""Elements the importers write themselves into the custom:// collection.
 
 - device_box(): a labelled box with the terminals of a device that has no
   matching standard symbol, terminals on top and at the bottom;
@@ -7,7 +7,9 @@
   that join a device to a potential rail, and a corner for routed wires.
 
 Both go below custom://<IMPORT_FOLDER>/ (QET_CUSTOM_ELEMENTS_DIR), from where
-QElectroTech embeds them into the project like any element.
+QElectroTech embeds them into the project like any element. Within
+symbols.project_only() custom:// is a folder of the run, so they live only
+in the project.
 """
 import os
 import uuid
