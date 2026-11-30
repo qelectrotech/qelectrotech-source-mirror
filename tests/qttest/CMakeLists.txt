@@ -819,6 +819,7 @@ target_compile_definitions(tst_linkundoafterfolioremoval PRIVATE
 # drawn crosses, and which parallel track a new bridge takes at them --
 # the first free one, side by side with the bridges already there.
 qet_add_app_test(tst_bridgetool tst_bridgetool.cpp)
+qet_add_app_test(tst_bridgepotential tst_bridgepotential.cpp)
 
 # Escape during a picture's resize, rotate or pivot drag puts it back, keeps
 # it selected and records no undo step (#1414); the key goes to the view.
