@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     # The runner's own toolchains are mounted in so the first step can delete
     # them: the Debug build and the save tests' files in /tmp outgrow the free
-    # space otherwise ("database or disk is full", 2026-11-29/30).
+    # space otherwise ("database or disk is full").
     container:
       image: ubuntu:26.04
       volumes:
@@ -35,7 +35,8 @@ jobs:
       - name: Free disk space
         run: |
           df -h /
-          rm -rf /host/android/* /host/dotnet/* /host/ghc/* /host/ghcup/* /host/toolcache/*
+          # The mount points stay; everything under them goes, hidden files too.
+          find /host -mindepth 2 -delete
           df -h /
 
       - name: Install build and test dependencies
@@ -83,18 +84,16 @@ jobs:
             -DQET_EXPORT_PROJECT_DB=ON 
 
       - name: Build
-        run: |
-          cmake --build build --parallel $(nproc)
-          df -h /
-
+        run: cmake --build build --parallel $(nproc)
 
       - name: Unit tests
         # One job per processor: the tests that must run alone say so in
         # tests/qttest/CMakeLists.txt.
-        run: |
-          xvfb-run -a ctest --test-dir build --output-on-failure -j $(nproc) || status=$?
-          df -h /
-          exit ${status:-0}
+        run: xvfb-run -a ctest --test-dir build --output-on-failure -j $(nproc)
+
+      - name: Free disk space left
+        if: always()
+        run: df -h /
 
       - name: IPC open-forwarding regression (#868)
         # Fails the job only on an actual crash. An inconclusive run means the
