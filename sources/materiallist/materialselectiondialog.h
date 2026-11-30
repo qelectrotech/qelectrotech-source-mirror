@@ -22,6 +22,7 @@
 
 #include <QDialog>
 
+class QShowEvent;
 class QTreeWidgetItem;
 
 namespace Ui {
@@ -47,8 +48,13 @@ class MaterialSelectionDialog : public QDialog
 		~MaterialSelectionDialog() override;
 
 		MaterialRecord selectedRecord() const;
+		bool selectByArticleNumber(const QString &article_number);
+		QStringList existingCategories() const;
 		void accept() override;
 		void done(int result) override;
+
+	protected:
+		void showEvent(QShowEvent *event) override;
 
 	private slots:
 		void on_m_new_entry_btn_clicked();
@@ -81,6 +87,7 @@ class MaterialSelectionDialog : public QDialog
 		MaterialRecord detailsRecord() const;
 		int selectedSourceRow() const;
 		QList<int> selectedSourceRows() const;
+		bool selectSourceRow(int target_row);
 		bool selectRecord(const MaterialRecord &record);
 		void updateButtons();
 		void updateCount(int visible_count);
@@ -98,6 +105,7 @@ class MaterialSelectionDialog : public QDialog
 		EditMode m_edit_mode = EditMode::View;
 		int m_editing_row = -1;
 		MaterialRecord m_editing_original;
+		bool m_shown_once = false;
 };
 
 #endif // MATERIALSELECTIONDIALOG_H
