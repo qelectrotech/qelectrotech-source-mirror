@@ -2419,7 +2419,12 @@ QStringList DynamicTextItemDelegate::availableInfo(
 
 			//Read from the wires, never stored (#1585)
 		if (elmt->elementData().m_type == ElementData::Terminal)
-			qstrl << QETInformation::terminalConductorInfoKeys(elmt->terminals().size());
+		{
+			qstrl << QETInformation::terminalConductorInfoKeys(elmt->terminals().size())
+				  << QETInformation::terminalStripInfoKeys(); //#2046
+				//A symbol storing a custom "terminal_strip" lists it once
+			qstrl.removeDuplicates();
+		}
 	}
 	return qstrl;
 }
