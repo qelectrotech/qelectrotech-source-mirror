@@ -19,7 +19,8 @@
 	The mouse wheel zooms the symbol editor in proportion to the wheel
 	delta, as on the folio: one notch (120) is a factor of 1 + 120/1000,
 	and the small turns of a smooth wheel add up to nearly that instead of
-	each being a whole step of a third.
+	each being a whole step of a third. Neither editor zooms while the
+	middle button pans: some drivers turn that drag into wheel events.
 */
 #include "qetapptest.h"
 
@@ -70,6 +71,29 @@ class tst_wheelzoom : public QObject
 			}
 			QVERIFY2(qAbs(view.transform().m11() / start - 1.12) < 0.01,
 					 qPrintable(QString::number(view.transform().m11() / start)));
+		}
+
+			//The wheel does not zoom while the middle button pans:
+			//some drivers turn that drag into wheel events. After the
+			//pan, the wheel zooms again.
+		void noZoomWhileMiddlePanning()
+		{
+			ElementScene scene(nullptr, nullptr);
+			ElementView element_view(&scene);
+			DiagramView *diagram_view = QetAppTest::view();
+			QVERIFY(diagram_view);
+			QList<QGraphicsView *> views{&element_view, diagram_view};
+			for (QGraphicsView *view : views) {
+				const qreal start = view->transform().m11();
+				QTest::mousePress(view->viewport(), Qt::MiddleButton, Qt::NoModifier, QPoint(50, 50));
+				wheel(view, 120);
+				QVERIFY2(qAbs(view->transform().m11() - start) < 1e-9,
+						 qPrintable(QString::number(view->transform().m11())));
+				QTest::mouseRelease(view->viewport(), Qt::MiddleButton, Qt::NoModifier, QPoint(50, 50));
+				wheel(view, 120);
+				QVERIFY2(view->transform().m11() > start,
+						 qPrintable(QString::number(view->transform().m11())));
+			}
 		}
 };
 

@@ -122,6 +122,8 @@ class ElementView : public PaletteGraphicsView {
 	int offset_paste_count_;
 	QPointF start_top_left_corner_;
 	QPointF reference_view_;
+		/// True while the middle button pans the view
+	bool m_panning = false;
 	bool gestures() const;
 };
 #endif

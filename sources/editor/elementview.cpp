@@ -503,6 +503,7 @@ void ElementView::mousePressEvent(QMouseEvent* e)
 	{
 		setCursor( (Qt::ClosedHandCursor));
 		reference_view_ = e->pos();
+		m_panning = true;
 	}
 	else {
 		if (e->button() == Qt::LeftButton)
@@ -525,6 +526,7 @@ void ElementView::mouseMoveEvent(QMouseEvent* e)
 		reference_view_ = e -> pos();
 		h -> setValue(h -> value() + pos.x());
 		v -> setValue(v -> value() + pos.y());
+		adjustSceneRect();
 	}
 	else {
 			//The selection rectangle as on the folio (Settings > General):
@@ -554,6 +556,7 @@ void ElementView::mouseReleaseEvent(QMouseEvent* e)
 	if (e->button() == Qt::MiddleButton)
 	{
 		setCursor(Qt::ArrowCursor);
+		m_panning = false;
 		adjustSceneRect();
 		return;
 	}
@@ -581,6 +584,12 @@ bool ElementView::gestures() const
 	@param e
 */
 void ElementView::wheelEvent(QWheelEvent *e) {
+		//Some drivers turn the middle-button pan into wheel events:
+		//they must not zoom the view being panned
+	if (m_panning) {
+		e -> accept();
+		return;
+	}
 	const int delta = e -> angleDelta().y();
 	if (!delta) {
 		QGraphicsView::wheelEvent(e);
