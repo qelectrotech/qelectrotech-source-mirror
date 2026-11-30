@@ -36,6 +36,7 @@
 #include <properties/elementdata.h>
 #include "bridgepart.h"
 #include <qetxml.h>
+#include <ui/potentialselectordialog.h>
 
 #include <QPainterPath>
 #include <QCoreApplication>
@@ -1588,3 +1589,98 @@ QString BridgeManager::tensionOf(QETProject *project, Bridge *bridge)
 	return bridge ? bridge->tensionText() : QString();
 }
 
+
+/**
+	@brief BridgeManager::chooseJoinedNumber
+	@see bridgemanager.h. Only numbers are compared: two potentials of
+	which at most one carries a number are joined as they are, and the
+	numbering gives the rest one number when it is next run. A terminal
+	block whose function separation is ticked is never joined
+	(relatedPotentialTerminal()) and brings no wire here either.
+*/
+bool BridgeManager::chooseJoinedNumber(QETProject *project,
+									   const QList<Element *> &blocks,
+									   JoinedNumber *answer,
+									   QWidget *widget)
+{
+	if (!project || !project->bridgesJoinPotential() || !answer) {
+		return true;
+	}
+
+	QSet<Conductor *> wires;
+	for (Element *block : blocks) {
+		if (!block || QET::infoFlagIsTrue(block->elementInformations()
+				.value(QStringLiteral("potential_isolating")).toString())) {
+			continue;
+		}
+		for (Terminal *pin : block->terminals()) {
+			for (Conductor *wire : pin->conductors()) {
+				if (!wire || wires.contains(wire)) continue;
+				wires.insert(wire);
+				wires.unite(wire->relatedPotentialConductors(true));
+			}
+		}
+	}
+
+		//One wire for each number, in the order of the numbers so that
+		//the question reads the same every time
+	QMap<QString, Conductor *> holder_of;
+	for (Conductor *wire : std::as_const(wires)) {
+		const QString number = wire->properties().text;
+		if (!number.isEmpty() && !holder_of.contains(number)) {
+			holder_of.insert(number, wire);
+		}
+	}
+	if (holder_of.size() < 2) {
+		return true;
+	}
+
+	QList<ConductorProperties> choices;
+	for (Conductor *wire : std::as_const(holder_of)) {
+		choices << wire->properties();
+	}
+	bool cancelled = false;
+	const ConductorProperties chosen =
+			PotentialSelectorDialog::chosenProperties(choices, widget, &cancelled);
+	if (cancelled) {
+		return false;
+	}
+	const Conductor *source = holder_of.value(chosen.text);
+	if (!source) {
+		return true;
+	}
+	answer->wires = wires.values();
+	answer->chosen = chosen;
+	answer->sequence = source->sequenceNum();
+	return true;
+}
+
+/**
+	@brief BridgeManager::giveJoinedNumber
+	@see bridgemanager.h. The number only -- text, formula, sequence: the
+	colour, section, function... of each wire stay its own until the user
+	edits them for the whole potential.
+*/
+void BridgeManager::giveJoinedNumber(const JoinedNumber &answer, QUndoCommand *parent)
+{
+	if (answer.isEmpty() || !parent) {
+		return;
+	}
+	QVariant new_sequence;
+	new_sequence.setValue(answer.sequence);
+	for (Conductor *wire : answer.wires) {
+		if (!wire) continue;
+		ConductorProperties properties = wire->properties();
+		properties.text = answer.chosen.text;
+		properties.m_formula = answer.chosen.m_formula;
+		if (properties == wire->properties() && wire->sequenceNum() == answer.sequence) {
+			continue;
+		}
+		QVariant old_value, new_value, old_sequence;
+		old_value.setValue(wire->properties());
+		new_value.setValue(properties);
+		old_sequence.setValue(wire->sequenceNum());
+		new QPropertyUndoCommand(wire, "sequenceNum", old_sequence, new_sequence, parent);
+		new QPropertyUndoCommand(wire, "properties", old_value, new_value, parent);
+	}
+}

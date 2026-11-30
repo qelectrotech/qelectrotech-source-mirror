@@ -19,17 +19,26 @@
 #include "qetapptest.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
+#include "TerminalStrip/UndoCommand/bridgeterminalscommand.h"
+#include "bridge/bridgemanager.h"
 #include "bridge/bridge.h"
 #include "dataBase/projectdatabase.h"
 #include "diagram.h"
 #include "diagramcontext.h"
+#include "conductorautonumerotation.h"
+#include "conductorproperties.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "qetresult.h"
 
+#include <QApplication>
+#include <QDialog>
 #include <QDomDocument>
+#include <QPointer>
+#include <QTimer>
+#include <QUndoStack>
 #include <QTemporaryDir>
 
 /**
@@ -71,7 +80,13 @@ class tst_bridgepotential : public QObject
 		Fixture f;
 		TerminalStrip *strip = project.terminalStrip().value(0);
 		Element *contactor = elementOf(project, QStringLiteral("{6b7684d2"));
-		if (!strip || !contactor || contactor->terminals().size() < 2) return f;
+			//Two pins of the contactor no wire of the fixture uses: a wire
+			//already there would bring its own potential and number
+		QList<Terminal *> free_pins;
+		if (contactor)
+			for (Terminal *pin : contactor->terminals())
+				if (pin->conductors().isEmpty()) free_pins << pin;
+		if (!strip || free_pins.size() < 2) return f;
 		for (const auto &real : strip->realTerminals()) {
 			if (!real || !real->element()) continue;
 			const QString uuid = real->element()->uuid().toString();
@@ -81,12 +96,34 @@ class tst_bridgepotential : public QObject
 		if (!f.first || !f.second) return f;
 		f.folio = contactor->diagram();
 		f.first_wire = new Conductor(f.first->element()->terminals().first(),
-									 contactor->terminals().at(0));
+									 free_pins.at(0));
 		f.second_wire = new Conductor(f.second->element()->terminals().first(),
-									  contactor->terminals().at(1));
+									  free_pins.at(1));
 		f.folio->addItem(f.first_wire);
 		f.folio->addItem(f.second_wire);
 		return f;
+	}
+
+		//Answer the next modal dialog, OK or Cancel, and say whether one
+		//came at all: a dialog nobody answers would hang the test
+	static void answerNextDialog(bool accept, bool *asked, int tries = 40)
+	{
+		QTimer::singleShot(25, qApp, [accept, asked, tries]() {
+			auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+			if (!dialog) {
+				if (tries > 0) answerNextDialog(accept, asked, tries - 1);
+				return;
+			}
+			*asked = true;
+			accept ? dialog->accept() : dialog->reject();
+		});
+	}
+
+	static void number(Conductor *wire, const QString &text)
+	{
+		ConductorProperties properties = wire->properties();
+		properties.text = text;
+		wire->setProperties(properties);
 	}
 
 	static bool joinedInDrawing(const Fixture &f)
@@ -192,6 +229,137 @@ private slots:
 		project.setBridgesJoinPotential(true);
 		QVERIFY2(joinedInDrawing(f), "a drawn bridge joins the circuit too");
 		QVERIFY2(joinedInDatabase(project, f), "and the database follows it");
+	}
+
+		//A wire drawn to a bridged block takes the number of the wire on
+		//the block it is bridged to -- the reason the user ticks the box
+	void newWireTakesTheBridgedNumber_data()
+	{
+		QTest::addColumn<bool>("join");
+		QTest::newRow("off") << false;
+		QTest::newRow("on") << true;
+	}
+	void newWireTakesTheBridgedNumber()
+	{
+		QFETCH(bool, join);
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+			//Only the first block keeps a wire: the second one is about to
+			//get its first
+		Terminal *second_pin = f.second_wire->terminal1;
+		Terminal *contactor_pin = f.second_wire->terminal2;
+		f.folio->removeItem(f.second_wire);
+		delete f.second_wire;
+		f.second_wire = nullptr;
+
+		ConductorProperties numbered = f.first_wire->properties();
+		numbered.text = QStringLiteral("101");
+		f.first_wire->setProperties(numbered);
+		QVERIFY(project.terminalStrip().first()->setBridge({f.first, f.second}));
+		project.setBridgesJoinPotential(join);
+
+		auto *fresh = new Conductor(second_pin, contactor_pin);
+		f.folio->addItem(fresh);
+		ConductorAutoNumerotation(fresh, f.folio, nullptr).numerate();
+		if (join)
+			QCOMPARE(fresh->properties().text, QStringLiteral("101"));
+		else
+			QVERIFY(fresh->properties().text != QStringLiteral("101"));
+	}
+
+		//Two numbers meeting over a new bridge: asked once, one number for
+		//all, and one undo puts the bridge and both numbers back
+	void numbersMeetingAreAsked()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		const Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+		number(f.first_wire, QStringLiteral("101"));
+		number(f.second_wire, QStringLiteral("205"));
+		project.setBridgesJoinPotential(true);
+		TerminalStrip *strip = project.terminalStrip().first();
+
+		bool asked = false;
+		answerNextDialog(true, &asked);
+		BridgeManager::JoinedNumber answer;
+		QVERIFY(BridgeManager::chooseJoinedNumber(
+					&project, {f.first->element(), f.second->element()}, &answer));
+		QVERIFY2(asked, "two numbers meet: the user is asked");
+		QVERIFY(!answer.isEmpty());
+
+		auto *command = new QUndoCommand();
+		new BridgeTerminalsCommand(strip, {f.first, f.second}, command);
+		BridgeManager::giveJoinedNumber(answer, command);
+		project.undoStack()->push(command);
+
+		const QString chosen = f.first_wire->properties().text;
+		QVERIFY(chosen == QStringLiteral("101") || chosen == QStringLiteral("205"));
+		QCOMPARE(f.second_wire->properties().text, chosen);
+		QVERIFY(strip->isBridged(f.first));
+
+		project.undoStack()->undo();
+		QCOMPARE(f.first_wire->properties().text, QStringLiteral("101"));
+		QCOMPARE(f.second_wire->properties().text, QStringLiteral("205"));
+		QVERIFY(!strip->isBridged(f.first));
+	}
+
+		//Cancel: nothing to build
+	void cancellingTheQuestionBuildsNothing()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		const Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+		number(f.first_wire, QStringLiteral("101"));
+		number(f.second_wire, QStringLiteral("205"));
+		project.setBridgesJoinPotential(true);
+
+		bool asked = false;
+		answerNextDialog(false, &asked);
+		BridgeManager::JoinedNumber answer;
+		QVERIFY(!BridgeManager::chooseJoinedNumber(
+					&project, {f.first->element(), f.second->element()}, &answer));
+		QVERIFY(asked);
+		QVERIFY(answer.isEmpty());
+	}
+
+		//Nothing asked: box off, one number only, or a function-separated
+		//block on one side
+	void noQuestionWhenNothingClashes_data()
+	{
+		QTest::addColumn<bool>("join");
+		QTest::addColumn<QString>("second_number");
+		QTest::addColumn<bool>("separated");
+		QTest::newRow("box off") << false << QStringLiteral("205") << false;
+		QTest::newRow("same number") << true << QStringLiteral("101") << false;
+		QTest::newRow("no number") << true << QString() << false;
+		QTest::newRow("separated") << true << QStringLiteral("205") << true;
+	}
+	void noQuestionWhenNothingClashes()
+	{
+		QFETCH(bool, join);
+		QFETCH(QString, second_number);
+		QFETCH(bool, separated);
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		const Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+		number(f.first_wire, QStringLiteral("101"));
+		number(f.second_wire, second_number);
+		if (separated) {
+			DiagramContext info = f.second->element()->elementInformations();
+			info.addValue(QStringLiteral("potential_isolating"), QStringLiteral("true"));
+			f.second->element()->setElementInformations(info);
+		}
+		project.setBridgesJoinPotential(join);
+
+		bool asked = false;
+		answerNextDialog(false, &asked, 8);
+		BridgeManager::JoinedNumber answer;
+		QVERIFY(BridgeManager::chooseJoinedNumber(
+					&project, {f.first->element(), f.second->element()}, &answer));
+		QTRY_VERIFY_WITH_TIMEOUT(true, 400);
+		QVERIFY2(!asked, "nothing clashes: nobody is asked");
+		QVERIFY(answer.isEmpty());
 	}
 
 		//Saved only when ticked, and read back
