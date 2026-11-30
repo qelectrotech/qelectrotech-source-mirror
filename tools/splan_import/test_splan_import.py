@@ -248,6 +248,90 @@ class Layout(unittest.TestCase):
             self.assertTrue(os.path.isfile(lines[-1][len("done: "):]))
 
 
+class ElementDestination(unittest.TestCase):
+    """Where the elements the import makes go: by default into a folder of
+    the run that QElectroTech embeds into the project, with --collection
+    into the user collection."""
+
+    def _run(self, *options):
+        from qet_sheet import qet_runner
+        seen = {}
+
+        def project_new(output, title, folios, author="", timeout=600):
+            return {"ok": True}
+
+        def edit(project_, operations, output, timeout=3000):
+            given = os.environ["QET_CUSTOM_ELEMENTS_DIR"]
+            seen.setdefault("collection", given)
+            seen.setdefault("files", [f for _, _, fs in os.walk(given) for f in fs
+                                      if f.endswith(".elmt")])
+            with open(output, "w", encoding="utf-8") as f:
+                f.write("<project/>\n")
+            return {"ok": True, "operations": []}
+
+        def layout_check(project_, limit=50, timeout=1800):
+            return {"fixes": []}
+        # two devices without a standard symbol, joined by two wires: device
+        # boxes and wire corners, all written by the import (no common element)
+        def device(tag, x, ident):
+            return part([rectangle(x, 600, x + 100, 700), contact("1", x + 30, 610),
+                         contact("2", x + 30, 690)], tag, "", "Netzteil", ident=ident, pos=(x, 600))
+        objects = [device("A1", 500, 5), device("A2", 1000, 6),
+                   line([(530, 610), (530, 500), (1030, 500), (1030, 610)]),
+                   line([(530, 690), (530, 800), (1030, 800), (1030, 690)])]
+        saved = (qet_runner.project_new, qet_runner.edit, qet_runner.layout_check,
+                 Q.S.CUSTOM, Q.S.USER)
+        with tempfile.TemporaryDirectory() as user, tempfile.TemporaryDirectory() as d:
+            qet_runner.project_new, qet_runner.edit = project_new, edit
+            qet_runner.layout_check = layout_check
+            Q.S.CUSTOM = Q.S.USER = os.environ["QET_CUSTOM_ELEMENTS_DIR"] = user
+            try:
+                src = os.path.join(d, "box.spl8")
+                with open(src, "wb") as f:
+                    f.write(schematic([("Supply", objects)]))
+                target = os.path.join(d, "QET", "box.qet")
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(Q.main([src, target, *options]), 0)
+                in_user = [f for _, _, fs in os.walk(user) for f in fs if f.endswith(".elmt")]
+                left = sorted(os.listdir(os.path.dirname(target)))
+            finally:
+                (qet_runner.project_new, qet_runner.edit, qet_runner.layout_check,
+                 Q.S.CUSTOM, Q.S.USER) = saved
+                os.environ["QET_CUSTOM_ELEMENTS_DIR"] = _CUSTOM.name
+        return in_user, seen["collection"], seen["files"], left, user
+
+    def test_elements_live_only_in_the_project_by_default(self):
+        in_user, given, files, left, user = self._run()
+        self.assertEqual(in_user, [])                         # the user collection stays as it was
+        self.assertNotEqual(os.path.normcase(given), os.path.normcase(user))
+        self.assertTrue(files)                                # QElectroTech found the box there
+        self.assertFalse([f for f in left if f.startswith("_import_elements_")])   # and it is gone
+
+    def test_collection_option_keeps_the_elements(self):
+        in_user, given, files, _, user = self._run("--collection")
+        self.assertTrue(in_user)
+        self.assertEqual(sorted(in_user), sorted(files))
+        self.assertEqual(os.path.normcase(given), os.path.normcase(user))
+
+    def test_user_element_of_a_mapping_is_taken_along(self):
+        """An element of the user collection that a mapping names is
+        copied into the folder of the run, so the project embeds it too."""
+        saved = Q.S.CUSTOM, Q.S.USER
+        with tempfile.TemporaryDirectory() as user, tempfile.TemporaryDirectory() as d:
+            Q.S.CUSTOM = Q.S.USER = user
+            os.makedirs(os.path.join(user, "plc"))
+            with open(os.path.join(user, "plc", "cpu_DI_1.elmt"), "w", encoding="utf-8") as f:
+                f.write("<definition/>")
+            try:
+                with Q.S.project_only(d) as run:
+                    found = Q.S.file("custom://plc/cpu_DI_1.elmt")
+                    self.assertTrue(found.startswith(run))
+                    self.assertTrue(os.path.isfile(found))
+                self.assertFalse(os.path.exists(run))
+                self.assertEqual(Q.S.CUSTOM, user)
+            finally:
+                Q.S.CUSTOM, Q.S.USER = saved
+
 
 class DeviceBoxText(unittest.TestCase):
     """sPlan text in the attributes of a written element: a " stays inside its attribute, and a broken file from

@@ -776,6 +776,9 @@ qet_add_app_test(tst_terminalcableauto tst_terminalcableauto.cpp)
 # the whole label.
 qet_add_app_test(tst_terminallabeldisplay tst_terminallabeldisplay.cpp)
 qet_add_app_test(tst_terminalconductortext tst_terminalconductortext.cpp)
+# A terminal symbol shows the name, installation and location of the
+# terminal strip it is assigned to (#2046).
+qet_add_app_test(tst_terminalstriptext tst_terminalstriptext.cpp)
 
 # A symbol's user-defined custom property (#642) can be shown on the
 # drawing (discussion #561): picked as the information of a text, or
@@ -1246,10 +1249,11 @@ add_executable(
   tst_eplanprojectimport
   tst_eplanprojectimport.cpp
   ${QET_DIR}/sources/import/eplanproject/epdzmanifest.cpp
-  ${QET_DIR}/sources/import/eplanproject/eplanprojectimport.cpp)
+  ${QET_DIR}/sources/import/eplanproject/eplanprojectimport.cpp
+  ${QET_DIR}/sources/import/importconsent.cpp)
 add_test(NAME tst_eplanprojectimport COMMAND tst_eplanprojectimport)
 target_include_directories(tst_eplanprojectimport PRIVATE ${QET_DIR}/sources)
-target_link_libraries(tst_eplanprojectimport PRIVATE Qt::Test Qt::Sql)
+target_link_libraries(tst_eplanprojectimport PRIVATE Qt::Test Qt::Sql Qt::Widgets)
 
 # scriptheader.h is header-only: the // ==QETScript== block that turns a
 # stored script into a button; and ShortcutManager::unregisterAction(), which

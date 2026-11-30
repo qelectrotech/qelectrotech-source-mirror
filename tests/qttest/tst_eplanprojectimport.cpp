@@ -17,6 +17,7 @@
 */
 #include "import/eplanproject/epdzmanifest.h"
 #include "import/eplanproject/eplanprojectimport.h"
+#include "import/importconsent.h"
 
 #include <QDir>
 #include <QFile>
@@ -144,6 +145,23 @@ private slots:
 										   QStringLiteral("--stop-on-eof")}));
 		QCOMPARE(EplanProjectImport::arguments(QStringLiteral("s.py"), archive, QStringLiteral("t.qet"),
 											   QString(), false, true).size(), 5);
+			// the dialog's default (box off): the parts live only in the project
+		QVERIFY(EplanProjectImport::arguments(QStringLiteral("s.py"), archive, QStringLiteral("t.qet"),
+											  QString(), false, false)
+					.contains(QStringLiteral("--no-collection")));
+	}
+
+	void consentText()
+	{
+			// the notice File > Import EPLAN project shows before the import
+			// (the dialog itself is tested with the sPlan and WSCAD imports)
+		using C = ImportConsent;
+		QVERIFY(C::title(C::Source::EplanProject).contains(QStringLiteral(".epdz")));
+		const QString text = C::text(C::Source::EplanProject);
+		QVERIFY(text.contains(QStringLiteral("EPLAN project")));
+		QVERIFY(text.contains(QStringLiteral("right to use")));
+		QVERIFY(text.contains(QStringLiteral("publish or redistribute")));
+		QVERIFY(text != C::text(C::Source::Wscad));
 	}
 
 	void output()
