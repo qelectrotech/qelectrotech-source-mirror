@@ -3932,6 +3932,213 @@ class HouseStyleLayoutRules(unittest.TestCase):
         self.assertEqual(self.rules({"elements": els, "conductors": wires}), [])
 
 
+class NeighbourAndTextLayoutRules(unittest.TestCase):
+    """neighbours_out_of_line, text_far_from_symbol, text_apart_from_label
+    (discussion #2037), on made-up geometry."""
+
+    RULES = ("neighbours_out_of_line", "text_far_from_symbol", "text_apart_from_label")
+
+    def folio(self, elements, conductors=()):
+        return m._layout_folio({"folio": 0, "elements": elements,
+                                "conductors": list(conductors)}, 40)
+
+    def findings(self, elements, conductors=()):
+        return [f for f in self.folio(elements, conductors)["findings"]
+                if f["rule"] in self.RULES]
+
+    def move(self, element, dx=0.0, dy=0.0):
+        return {"op": "move_element", "folio": 0, "element": element, "dx": dx, "dy": dy}
+
+    def test_two_terminals_side_by_side_a_few_units_out(self):
+        r = self.folio([_sym("A", 100, 100, name="X"), _sym("B", 120, 104, name="X")])
+        [f] = [f for f in r["findings"] if f["rule"] in self.RULES]
+        self.assertEqual((f["rule"], f["axis"], f["offset"]), ("neighbours_out_of_line", "y", 4.0))
+        # B, the one off the grid, moves onto A's line; the move is in "fixes".
+        self.assertEqual(f["fix"], self.move("B", dy=-4.0))
+        self.assertEqual(r["fixes"], [self.move("B", dy=-4.0)])
+        [f] = self.findings([_sym("A", 100, 103, name="X"), _sym("B", 120, 100, name="X")])
+        self.assertEqual(f["fix"], self.move("A", dy=-3.0))
+        # borne_2 is 30 px wide: two of them 20 px apart share 10 px of box.
+        [f] = self.findings([_sym("A", 100, 100, w=30, name="X"),
+                             _sym("B", 120, 104, w=30, name="X")])
+        self.assertEqual(f["offset"], 4.0)
+
+    def test_in_line_far_apart_or_different_symbols_pass(self):
+        self.assertEqual(self.findings([_sym("A", 100, 100, name="X"),
+                                        _sym("B", 120, 100, name="X")]), [])
+        self.assertEqual(self.findings([_sym("A", 100, 100, name="X"),
+                                        _sym("B", 300, 104, name="X")]), [])
+        self.assertEqual(self.findings([_sym("A", 100, 100, name="X"),
+                                        _sym("B", 120, 104, name="Y")]), [])
+        # Half a symbol or more out of line is a staggered layout, on purpose.
+        self.assertEqual(self.findings([_sym("A", 100, 100, name="X"),
+                                        _sym("B", 120, 125, name="X")]), [])
+
+    def test_boxes_in_line_pass_whatever_the_origins(self):
+        # Same name and size, different definitions: origins 5 px apart,
+        # boxes in line. What shows is the box.
+        b = _sym("B", 120, 105, name="X")
+        for k in ("top", "bottom"):
+            b["g"][k] -= 5
+        self.assertEqual(self.findings([_sym("A", 100, 100, name="X"), b]), [])
+
+    def test_one_above_the_other_and_next_door_pairs_only(self):
+        [f] = self.findings([_sym("A", 100, 100, name="X"), _sym("B", 103, 160, name="X")])
+        self.assertEqual((f["axis"], f["offset"], f["fix"]), ("x", 3.0, self.move("B", dx=-3.0)))
+        # A row of three with the last one out: only its next-door pair.
+        found = self.findings([_sym("A", 100, 100, name="X"), _sym("B", 120, 100, name="X"),
+                               _sym("C", 140, 104, name="X")])
+        self.assertEqual([f["elements"] for f in found], [["B", "C"]])
+
+    def test_a_symbol_held_by_a_straight_wire_is_not_the_one_moved(self):
+        # A (off the grid at y 103) is held by a straight wire to D, which
+        # sits on the grid, so neither snaps. A cannot move, and B moving
+        # to 103 would leave the grid: reported, no move.
+        els = [_sym("A", 100, 103, name="X"), _sym("B", 120, 100, name="X"),
+               _sym("D", 30, 100, name="Z")]
+        r = self.folio(els, [_wire("V", "A", "D", [(90, 103), (40, 103)])])
+        [f] = [f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"]
+        self.assertEqual((f["offset"], f["conflict"], f["fix"]), (3.0, True, None))
+        self.assertEqual(r["fixes"], [])
+
+    def test_no_move_off_the_grid(self):
+        # Same name and size, hotspots 3 px apart: both origins on the grid,
+        # box middles at 100 and 103. Lining B up would put its origin at
+        # 97, off the grid; A is held by a straight wire: reported, no move.
+        b = _sym("B", 120, 100, name="X")
+        b["g"]["top"] += 3
+        b["g"]["bottom"] += 3
+        r = self.folio([_sym("A", 100, 100, name="X"), b, _sym("D", 30, 100, name="Z")],
+                       [_wire("V", "A", "D", [(90, 100), (40, 100)])])
+        [f] = [f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"]
+        self.assertEqual((f["offset"], f["conflict"]), (3.0, True))
+        self.assertEqual(r["fixes"], [])
+
+    def test_a_grid_step_or_more_is_a_staggered_layout(self):
+        for y in (110, 120):
+            self.assertEqual(self.findings([_sym("A", 100, 100, name="X"),
+                                            _sym("B", 120, y, name="X")]), [], y)
+
+    def test_a_snap_that_would_split_a_straight_row_is_undone(self):
+        # A and B are in line at y 104. A alone would snap to 100; B is held
+        # by a straight wire to C, which is on the grid, so B cannot. The
+        # snap is dropped so the row stays straight, and nothing is reported
+        # for the pair.
+        els = [_sym("A", 100, 104, name="X"), _sym("B", 120, 104, name="X"),
+               _sym("C", 200, 100, name="Y")]
+        r = self.folio(els, [_wire("W", "B", "C", [(130, 104), (190, 104)])])
+        self.assertEqual([f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"],
+                         [])
+        self.assertEqual(r["fixes"], [])
+        [grid] = [f for f in r["findings"] if f["rule"] == "off_grid" and f["element"] == "A"]
+        self.assertEqual((grid["fix"], grid["conflict"]), (None, True))
+
+    def test_a_pair_joined_by_its_own_wire_is_avoidable_bends(self):
+        r = self.folio([_sym("A", 100, 100, name="X"), _sym("B", 103, 180, name="X")],
+                       [_vjog("W", "A", "B", 100, 103)])
+        self.assertEqual([f["rule"] for f in r["findings"]], ["avoidable_bend"])
+        # Also when the wire between them cannot be read.
+        self.assertEqual(self.findings(
+            [_sym("A", 100, 100, name="X"), _sym("B", 103, 160, name="X")],
+            [{"uuid": "U", "ends": ["A terminal 1", "B terminal 0"],
+              "path": None, "segs": None}]), [])
+
+    def test_a_pair_the_grid_snap_lines_up_points_at_that_move(self):
+        # B and C, held together by a straight wire at y 104, snap to the
+        # grid as one: that move already puts B on A's line.
+        els = [_sym("A", 100, 100, name="X"), _sym("B", 120, 104, name="X"),
+               _sym("C", 200, 104, name="Y")]
+        r = self.folio(els, [_wire("W", "B", "C", [(130, 104), (190, 104)])])
+        [f] = [f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"]
+        self.assertEqual(f["fix"], self.move("B", dy=-4.0))
+        self.assertIn(self.move("C", dy=-4.0), r["fixes"])
+
+    def test_a_wired_group_snaps_whole_never_one_member(self):
+        # B and C, held by a straight wire at y 106, snap together to 110.
+        # B's neighbour A (6 px out) is the one moved; B never moves alone,
+        # so the wire B-C stays straight.
+        els = [_sym("A", 100, 100, name="X"), _sym("B", 120, 106, name="X"),
+               _sym("C", 200, 106, name="Y")]
+        r = self.folio(els, [_wire("W", "B", "C", [(130, 106), (190, 106)])])
+        [f] = [f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"]
+        self.assertEqual(f["fix"], self.move("A", dy=10.0))
+        self.assertIn(self.move("B", dy=4.0), r["fixes"])
+        self.assertIn(self.move("C", dy=4.0), r["fixes"])
+
+    def test_a_split_the_plan_cannot_mend_is_reported(self):
+        # A and B are in line at y 104, each held by a straight wire. A's
+        # group (A, D) snaps to 100; B's (B, C) cannot, C is on the grid.
+        # Neither can follow, so applying "fixes" would split the row:
+        # said, with no move, and not scored (the drawing is in line).
+        els = [_sym("A", 100, 104, name="X"), _sym("B", 120, 104, name="X"),
+               _sym("C", 200, 100, name="Y"), _sym("D", 30, 104, name="Z")]
+        wires = [_wire("W", "B", "C", [(130, 104), (190, 104)]),
+                 _wire("V", "A", "D", [(90, 104), (40, 104)])]
+        r = self.folio(els, wires)
+        [f] = [f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"]
+        self.assertEqual((f["offset"], f["after_fixes"], f["conflict"], f["fix"]),
+                         (4.0, True, True, None))
+        self.assertIn(self.move("A", dy=-4.0), r["fixes"])
+        self.assertNotIn("B", r["dirty_symbols"])     # on the grid, in line
+
+    def test_rotation_compares_whole_turns(self):
+        b = _sym("B", 120, 104, name="X")
+        for turn in (360, -0.0000001, 359.9999999):
+            b["g"]["rotation"] = turn
+            [f] = self.findings([_sym("A", 100, 100, name="X"), b])
+            self.assertEqual(f["offset"], 4.0, turn)
+
+    def symbol_with_texts(self, *texts):
+        el = _sym("K", 100, 100, label="-K1")       # box 90..110 x 80..120
+        el["texts"] = [{"index": i, "source": src, "info": info,
+                        "box": dict(zip(("left", "top", "right", "bottom"), box))}
+                       for i, (src, info, box) in enumerate(texts)]
+        return el
+
+    LABEL_LEFT = ("info", "label", (60, 90, 85, 100))
+
+    def test_texts_together_on_the_label_side_pass(self):
+        el = self.symbol_with_texts(self.LABEL_LEFT,
+                                    ("info", "manufacturer_reference", (50, 100, 85, 110)))
+        self.assertEqual(self.findings([el]), [])
+        # A build without elementTextGeometry() sends no texts at all.
+        self.assertEqual(self.findings([_sym("K", 100, 100)]), [])
+
+    def test_a_text_on_the_other_side_of_the_label(self):
+        el = self.symbol_with_texts(self.LABEL_LEFT,
+                                    ("info", "manufacturer_reference", (115, 95, 150, 105)))
+        [f] = self.findings([el])
+        self.assertEqual((f["rule"], f["text"], f["side"], f["label_side"]),
+                         ("text_apart_from_label", 1, "e", "w"))
+
+    def test_two_texts_at_one_corner_are_together(self):
+        # The label is past the west side only; the text above it is past
+        # the west a little and the north more: one block at the top left.
+        el = self.symbol_with_texts(("info", "label", (40, 85, 88, 95)),
+                                    ("info", "comment", (80, 60, 88, 70)))
+        self.assertEqual(self.findings([el]), [])
+
+    def test_a_far_label_or_a_label_holder_says_nothing_about_sides(self):
+        el = self.symbol_with_texts(("info", "label", (180, 95, 200, 105)),
+                                    ("info", "comment", (60, 95, 85, 105)))
+        self.assertEqual([f["rule"] for f in self.findings([el])], ["text_far_from_symbol"])
+        holder = self.symbol_with_texts(("text", "", (300, 95, 340, 105)))
+        holder["terminals"] = 0
+        self.assertEqual(self.findings([holder]), [])
+
+    def test_a_text_far_from_its_symbol(self):
+        el = self.symbol_with_texts(self.LABEL_LEFT, ("composite", "", (10, 95, 40, 105)))
+        r = self.folio([el])
+        [f] = [f for f in r["findings"] if f["rule"] in self.RULES]
+        self.assertEqual((f["rule"], f["text"], f["gap"], f["source"]),
+                         ("text_far_from_symbol", 1, 50.0, "composite"))
+        self.assertNotIn("info", f)
+        # Reported, but a text placed far on purpose does not lower the score.
+        self.assertEqual(r["dirty_symbols"], set())
+        a = m._layout_answer([r], "auto", 50)
+        self.assertEqual(a["summary"]["texts_far_from_symbols"], 1)
+
+
 class StandardSymbols(unittest.TestCase):
     def test_absent_listed_and_broken(self):
         with tempfile.TemporaryDirectory() as d:
