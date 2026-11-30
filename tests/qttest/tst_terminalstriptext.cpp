@@ -11,8 +11,10 @@
 #include "qetproject.h"
 #include "qetresult.h"
 #include "ui/compositetexteditdialog.h"
+#include "ui/dynamicelementtextmodel.h"
 
 #include <QComboBox>
+#include <QStandardItem>
 #include <QTemporaryDir>
 
 /**
@@ -198,6 +200,40 @@ private slots:
 			QVERIFY2(vars.contains(QETInformation::infoToVar(key)), qPrintable(key));
 			//Still all the wire ones before them
 		QVERIFY(vars.contains(QStringLiteral("%{conductor_text_1}")));
+	}
+
+		/// The source list of a text in the selection properties panel
+	void selectionPanelOffersThem()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		Element *e = terminalOf(project.terminalStrip().value(0));
+		QVERIFY(e);
+		DynamicElementTextItem *deti = addInfo(e, QETInformation::ELMT_TERMINAL_STRIP);
+
+		DynamicElementTextModel model(e);
+		QStandardItem *row = model.itemFromIndex(model.indexFromText(deti));
+		QVERIFY(row);
+		QStandardItem *info_cell = nullptr;
+		for (int r = 0; r < row->rowCount(); ++r)
+			if (QStandardItem *c = row->child(r, 1))
+				if (c->data(Qt::UserRole + 1).toInt() == DynamicElementTextModel::infoText)
+					info_cell = c;
+		QVERIFY(info_cell);
+		QCOMPARE(info_cell->data(Qt::DisplayRole).toString(),
+				 QETInformation::translatedInfoKey(QETInformation::ELMT_TERMINAL_STRIP));
+
+		QWidget parent;
+		DynamicTextItemDelegate delegate;
+		std::unique_ptr<QWidget> editor(delegate.createEditor(
+					&parent, QStyleOptionViewItem(), info_cell->index()));
+		auto *combo = qobject_cast<QComboBox *>(editor.get());
+		QVERIFY(combo);
+		for (const QString &key : QETInformation::terminalStripInfoKeys()) {
+			const int index = combo->findData(key);
+			QVERIFY2(index >= 0, qPrintable(key));
+			QCOMPARE(combo->itemText(index), QETInformation::translatedInfoKey(key));
+		}
 	}
 
 	void offeredWithTranslatedNames()
