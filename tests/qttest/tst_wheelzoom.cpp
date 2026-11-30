@@ -20,7 +20,8 @@
 	delta, as on the folio: one notch (120) is a factor of 1 + 120/1000,
 	and the small turns of a smooth wheel add up to nearly that instead of
 	each being a whole step of a third. Neither editor zooms while the
-	middle button pans: some drivers turn that drag into wheel events.
+	middle button pans: some drivers turn that drag into wheel events. A
+	zoom step (Settings > Mouse and input) drives the symbol editor too.
 */
 #include "qetapptest.h"
 
@@ -34,18 +35,30 @@ class tst_wheelzoom : public QObject
 	Q_OBJECT
 
 	private:
-		static void wheel(QGraphicsView *view, int delta)
+		static void wheel(QGraphicsView *view, int delta,
+						  Qt::KeyboardModifiers modifiers = Qt::NoModifier)
 		{
 			QWheelEvent event(QPointF(50, 50), view->viewport()->mapToGlobal(QPointF(50, 50)),
-							  QPoint(), QPoint(0, delta), Qt::NoButton, Qt::NoModifier,
+							  QPoint(), QPoint(0, delta), Qt::NoButton, modifiers,
 							  Qt::NoScrollPhase, false);
 			QApplication::sendEvent(view->viewport(), &event);
+		}
+
+		static qreal percent(const QGraphicsView *view)
+		{
+			return view->transform().m11() * 100;
+		}
+
+		static void setPercent(QGraphicsView *view, qreal p)
+		{
+			view->scale(p / percent(view), p / percent(view));
 		}
 
 	private slots:
 		void initTestCase()
 		{
 			QSettings().setValue(QStringLiteral("diagramview/gestures"), false);
+			DiagramView::setZoomStep(0);
 		}
 
 			//One notch is the folio's factor of 1 + 120/1000
@@ -94,6 +107,48 @@ class tst_wheelzoom : public QObject
 				QVERIFY2(view->transform().m11() > start,
 						 qPrintable(QString::number(view->transform().m11())));
 			}
+		}
+
+			//A zoom step drives the symbol editor too: one notch is one
+			//step of that many percent, the small turns of a smooth
+			//wheel add up to one, and Alt is four steps at a time
+		void elementZoomSteps()
+		{
+			ElementScene scene(nullptr, nullptr);
+			ElementView view(&scene);
+			setPercent(&view, 100);
+			DiagramView::setZoomStep(5);
+			wheel(&view, 120);
+			QVERIFY2(qAbs(percent(&view) - 105) < 1e-6, qPrintable(QString::number(percent(&view))));
+			wheel(&view, 60);
+			QVERIFY2(qAbs(percent(&view) - 105) < 1e-6, qPrintable(QString::number(percent(&view))));
+			wheel(&view, 60);
+			QVERIFY2(qAbs(percent(&view) - 110) < 1e-6, qPrintable(QString::number(percent(&view))));
+			wheel(&view, -240);
+			QVERIFY2(qAbs(percent(&view) - 100) < 1e-6, qPrintable(QString::number(percent(&view))));
+			wheel(&view, 120, Qt::AltModifier);
+			QVERIFY2(qAbs(percent(&view) - 120) < 1e-6, qPrintable(QString::number(percent(&view))));
+			DiagramView::setZoomStep(0);
+		}
+
+			//The zoom buttons follow the same setting, and the factor of
+			//1.15 with it off, as on the folio
+		void elementZoomButtons()
+		{
+			ElementScene scene(nullptr, nullptr);
+			ElementView view(&scene);
+			setPercent(&view, 100);
+			DiagramView::setZoomStep(5);
+			view.zoomIn();
+			QVERIFY2(qAbs(percent(&view) - 105) < 1e-6, qPrintable(QString::number(percent(&view))));
+			view.zoomOut();
+			QVERIFY2(qAbs(percent(&view) - 100) < 1e-6, qPrintable(QString::number(percent(&view))));
+			DiagramView::setZoomStep(0);
+			view.zoomIn();
+			QVERIFY2(qAbs(percent(&view) - 115) < 1e-6, qPrintable(QString::number(percent(&view))));
+			setPercent(&view, 100);
+			view.zoomOut();
+			QVERIFY2(qAbs(percent(&view) - 85) < 1e-6, qPrintable(QString::number(percent(&view))));
 		}
 };
 
