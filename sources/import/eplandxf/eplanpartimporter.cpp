@@ -35,6 +35,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
@@ -978,18 +979,18 @@ QString EplanPartImporter::shortManufacturer(const QString &name)
 
 /**
 	Import the part of an Asset Administration Shell package (.aasx, IEC
-	63278 / IDTA): manufacturer, order and type number from the Digital
-	Nameplate; the element from an EPLAN part (.edz) the package carries,
-	else from a DXF or DWG of it; a STEP model into
-	<3D folder>/<maker>/<order>.stp; the documents and
-	the other files with a JSON summary of all submodels into
-	<raw folder>/<maker>/<order>/. A package without a
-	schematic still gives the part data, the 3D model and the documents.
+	63278 / IDTA). Always: manufacturer, order and type number and the
+	designation from the Digital Nameplate, written with the values of all
+	submodels and the license information of the package as a JSON summary
+	<raw folder>/<maker>/<order>/aasx.json. Only on request (@p options):
+	the element from an EPLAN part (.edz) the package carries, else from a
+	DXF or DWG of it; the STEP model into <3D folder>/<maker>/<order>.stp
+	and the documents and other files into <raw folder>/<maker>/<order>/.
 	The raw and 3D folders are "manufacturer_data" and "3D" next to the
 	collection folder imported into.
 */
 bool EplanPartImporter::importAasx(const QString &aasx_path, const QString &category,
-				   const QString &collection_dir)
+				   const QString &collection_dir, const AasxImportOptions &options)
 {
 	clear();
 	AasxPackage package;
@@ -1043,11 +1044,20 @@ bool EplanPartImporter::importAasx(const QString &aasx_path, const QString &cate
 	}
 	QStringList edz, dxf, dwg, step;
 	QStringList written, messages;
+	int documents = 0, drawings = 0, models = 0;
 	for (const QString &name : package.files()) {
 			// the package's own file name, as one folder level: never a path
 		const QString base = dataLevel(QFileInfo(name).fileName());
 		if (base.isEmpty()) continue;
 		const QString ext = QFileInfo(base).suffix().toLower();
+		const bool drawing = ext == QLatin1String("edz") || ext == QLatin1String("dxf")
+				     || ext == QLatin1String("dwg");
+		const bool model3d = ext == QLatin1String("stp") || ext == QLatin1String("step");
+		if (drawing) ++drawings;
+		else if (model3d) ++models;
+		else ++documents;
+			// what is neither built nor copied stays in the package
+		if (!options.copy_files && !(drawing && options.build_element)) continue;
 		const QByteArray data = package.file(name);
 		const QString unpacked = QDir(tmp.path()).filePath(safe(QFileInfo(base).completeBaseName())
 								     + QLatin1Char('.') + ext);
@@ -1057,7 +1067,8 @@ bool EplanPartImporter::importAasx(const QString &aasx_path, const QString &cate
 		if (ext == QLatin1String("edz")) edz << unpacked;
 		else if (ext == QLatin1String("dxf")) dxf << unpacked;
 		else if (ext == QLatin1String("dwg")) dwg << unpacked;
-		else if (ext == QLatin1String("stp") || ext == QLatin1String("step")) step << unpacked;
+		else if (model3d) step << unpacked;
+		if (!options.copy_files) continue;
 		const QString kept = QDir(raw).filePath(base);
 		if (m_force || !QFileInfo::exists(kept)) {
 			QFile::remove(kept);
@@ -1073,16 +1084,23 @@ bool EplanPartImporter::importAasx(const QString &aasx_path, const QString &cate
 		if (ok) built = true;
 		else messages << QStringLiteral("%1: %2").arg(QFileInfo(source).fileName(), m_error);
 	};
-	for (const QString &f : edz) take(importEdz(f, maker, category, type_nr, collection_dir), f);
-	if (!built)
-		for (const QString &f : dxf) take(importDxf(f, QString(), maker, category, type_nr, collection_dir), f);
-	if (!built)
-		for (const QString &f : dwg) take(importDwg(f, QString(), maker, category, type_nr, collection_dir), f);
-	if (!built)
-		messages << QStringLiteral("The package holds no EPLAN part, DXF or DWG: only the part data, "
-					   "the 3D model and the documents were taken");
+	if (options.build_element) {
+		for (const QString &f : edz) take(importEdz(f, maker, category, type_nr, collection_dir), f);
+		if (!built)
+			for (const QString &f : dxf) take(importDxf(f, QString(), maker, category, type_nr, collection_dir), f);
+		if (!built)
+			for (const QString &f : dwg) take(importDwg(f, QString(), maker, category, type_nr, collection_dir), f);
+		if (!built && !drawings)
+			messages << QStringLiteral("The package holds no EPLAN part, DXF or DWG: no element was built");
+	} else if (drawings) {
+		messages << QStringLiteral("No element built: %1 EPLAN part/DXF/DWG file(s) in the package "
+					   "(option \"build element\" is off)").arg(drawings);
+	}
+	if (!options.copy_files && (documents || models))
+		messages << QStringLiteral("Not copied: %1 document(s), %2 3D model(s) "
+					   "(option \"copy documents\" is off)").arg(documents).arg(models);
 
-	if (!step.isEmpty()) {
+	if (options.copy_files && !step.isEmpty()) {
 		QDir().mkpath(QFileInfo(model).path());
 		if (m_force || !QFileInfo::exists(model)) {
 			QFile::remove(model);
@@ -1099,6 +1117,20 @@ bool EplanPartImporter::importAasx(const QString &aasx_path, const QString &cate
 		{QStringLiteral("order"), order},
 		{QStringLiteral("type"), type_nr},
 		{QStringLiteral("designation"), package.designation()}};
+		// the license or usage terms the package states, if any
+	QJsonArray license;
+	for (const AasxElement &e : package.licenseInfo()) {
+		license.append(QJsonObject {{QStringLiteral("path"), e.path},
+					    {QStringLiteral("value"), e.value},
+					    {QStringLiteral("semanticId"), e.semantic_id}});
+		messages << QStringLiteral("License information: %1 = %2").arg(e.path, e.value);
+	}
+	if (license.isEmpty())
+		messages << QStringLiteral("The package states no license or terms of use: the manufacturer's "
+					   "terms apply, check them before using or passing on its files");
+	summary.insert(QStringLiteral("license"), license);
+	summary.insert(QStringLiteral("element_built"), built);
+	summary.insert(QStringLiteral("files_copied"), options.copy_files);
 	QJsonObject submodels;
 	for (const AasxSubmodel &s : package.submodels()) {
 		QJsonObject values;

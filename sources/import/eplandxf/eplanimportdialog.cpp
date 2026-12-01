@@ -33,6 +33,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
+#include <QGroupBox>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -117,15 +118,53 @@ EplanImportDialog::EplanImportDialog(QWidget *parent) :
 		this);
 	hint->setWordWrap(true);
 
+	// an .aasx: the part data of its Digital Nameplate always, the element
+	// and the manufacturer's files only on request
+	auto *aasx_box = new QGroupBox(tr("Asset Administration Shell package"), this);
+	m_aasx_box = aasx_box;
+	m_aasx_license = new QLabel(aasx_box);
+	m_aasx_license->setWordWrap(true);
+	m_aasx_license->setTextInteractionFlags(Qt::TextSelectableByMouse);
+	m_aasx_license->setObjectName(QStringLiteral("aasx_license"));
+	auto *aasx_part = new QLabel(
+		tr("The part data of the Digital Nameplate (manufacturer, order number, "
+		   "type, designation) is always written to manufacturer_data/ next to "
+		   "the collection."),
+		aasx_box);
+	aasx_part->setWordWrap(true);
+	m_aasx_element = new QCheckBox(tr("Build the element from the EPLAN part, DXF or DWG of the package"),
+				       aasx_box);
+	m_aasx_files = new QCheckBox(tr("Copy the documents and the 3D model (data sheets, manuals, pictures, STEP)"),
+				     aasx_box);
+	m_aasx_element->setObjectName(QStringLiteral("aasx_build_element"));
+	m_aasx_files->setObjectName(QStringLiteral("aasx_copy_files"));
+	auto *aasx_files_note = new QLabel(
+		tr("These files are the manufacturer's. You are responsible for respecting "
+		   "the manufacturer's terms of use, and must not republish them unless "
+		   "the source allows it."),
+		aasx_box);
+	aasx_files_note->setWordWrap(true);
+	aasx_files_note->setIndent(20);
+	auto *aasx_layout = new QVBoxLayout(aasx_box);
+	aasx_layout->addWidget(m_aasx_license);
+	aasx_layout->addWidget(aasx_part);
+	aasx_layout->addWidget(m_aasx_element);
+	aasx_layout->addWidget(m_aasx_files);
+	aasx_layout->addWidget(aasx_files_note);
+	aasx_box->hide();
+
 	// a check box text does not wrap: the terms go into a label above it
-	auto *terms_label = new QLabel(
+	m_eplan_terms =
 		tr("Manufacturer data from the EPLAN Data Portal or a manufacturer's "
 		   "website is subject to the terms of use of that source. By importing "
 		   "you confirm that you are authorised to use it here; the import is "
-		   "at your own responsibility."),
-		this);
+		   "at your own responsibility.");
+	auto *terms_label = new QLabel(m_eplan_terms, this);
+	m_terms_label = terms_label;
 	terms_label->setWordWrap(true);
 	m_terms = new QCheckBox(tr("I accept these terms."), this);
+	m_terms->setObjectName(QStringLiteral("import_terms"));
+	m_terms_label->setObjectName(QStringLiteral("import_terms_text"));
 	connect(m_terms, &QCheckBox::toggled, this, &EplanImportDialog::updateButtons);
 	m_missing = new QLabel(this);
 	m_missing->setStyleSheet(QStringLiteral("color: #c0392b;"));
@@ -139,6 +178,7 @@ EplanImportDialog::EplanImportDialog(QWidget *parent) :
 	auto *layout = new QVBoxLayout(this);
 	layout->addLayout(form);
 	layout->addWidget(hint);
+	layout->addWidget(aasx_box);
 	layout->addSpacing(8);
 	layout->addWidget(terms_label);
 	layout->addWidget(m_terms);
@@ -250,6 +290,15 @@ void EplanImportDialog::sourceChanged()
 	// a package names manufacturer and type itself, so does an AASX
 	m_manufacturer->setReadOnly(package || m_kind == Source::Aasx);
 	m_type->setReadOnly(package || m_kind == Source::Aasx);
+	m_aasx_box->setVisible(m_kind == Source::Aasx);
+	m_aasx_element->setChecked(false);
+	m_aasx_files->setChecked(false);
+	// other terms are accepted anew
+	const QString terms = m_kind == Source::Aasx ? aasxTerms() : m_eplan_terms;
+	if (m_terms_label->text() != terms) {
+		m_terms_label->setText(terms);
+		m_terms->setChecked(false);
+	}
 	if (m_kind == Source::Aasx) {
 		AasxPackage aasx;
 		if (!aasx.open(path)) {
@@ -258,9 +307,11 @@ void EplanImportDialog::sourceChanged()
 						    .arg(aasx.errorString()));
 			m_manufacturer->clear();
 			m_type->clear();
+			m_aasx_license->clear();
 		} else {
 			m_manufacturer->setText(EplanPartImporter::shortManufacturer(aasx.manufacturer()));
 			m_type->setText(aasx.typeNumber().isEmpty() ? aasx.orderNumber() : aasx.typeNumber());
+			showAasx(aasx);
 		}
 	} else if (package) {
 		QString error;
@@ -319,6 +370,47 @@ void EplanImportDialog::sourceChanged()
 		if (m_type->text().isEmpty()) m_type->setText(QFileInfo(path).completeBaseName());
 	}
 	updateButtons();
+}
+
+/// the consent of an .aasx import, like the one of the .edz import
+QString EplanImportDialog::aasxTerms()
+{
+	return tr("An Asset Administration Shell package comes from a manufacturer or a "
+		  "distributor and is subject to the terms of use of that source; "
+		  "QElectroTech cannot determine them. By importing you confirm that you "
+		  "are authorised to use its data here and that you are responsible for "
+		  "the terms of its source; elements and files taken from it must not be "
+		  "published or redistributed unless the source allows it. The import is "
+		  "at your own risk and responsibility.");
+}
+
+/**
+	What an .aasx holds beyond its nameplate: the license information it
+	states, shown before anything is copied, and whether there is an
+	element source or any file to copy at all.
+*/
+void EplanImportDialog::showAasx(const AasxPackage &aasx)
+{
+	const QVector<AasxElement> license = aasx.licenseInfo();
+	if (license.isEmpty()) {
+		m_aasx_license->setText(tr("The package states no license or terms of use. "
+					   "The manufacturer's terms apply: check them before "
+					   "using or passing on its files."));
+	} else {
+		QStringList lines;
+		for (const AasxElement &e : license)
+			lines << QStringLiteral("%1: %2").arg(e.path, e.value);
+		m_aasx_license->setText(tr("License information in the package:\n%1")
+					.arg(lines.join(QLatin1Char('\n'))));
+	}
+	int drawings = 0;
+	for (const QString &f : aasx.files()) {
+		const QString ext = QFileInfo(f).suffix().toLower();
+		if (ext == QLatin1String("edz") || ext == QLatin1String("dxf") || ext == QLatin1String("dwg"))
+			++drawings;
+	}
+	m_aasx_element->setEnabled(drawings > 0);
+	m_aasx_files->setEnabled(!aasx.files().isEmpty());
 }
 
 void EplanImportDialog::chooseEdz()
@@ -418,9 +510,13 @@ void EplanImportDialog::runImport()
 			ok = importer.importDwg(source, QDir::fromNativeSeparators(m_edz->text()),
 						manufacturer, category, type, dir);
 			break;
-		case Source::Aasx:
-			ok = importer.importAasx(source, category, dir);
+		case Source::Aasx: {
+			AasxImportOptions options;
+			options.build_element = m_aasx_element->isChecked();
+			options.copy_files = m_aasx_files->isChecked();
+			ok = importer.importAasx(source, category, dir, options);
 			break;
+		}
 	}
 	QGuiApplication::restoreOverrideCursor();
 	if (!ok) {
@@ -431,8 +527,18 @@ void EplanImportDialog::runImport()
 	m_written = importer.writtenPaths();
 	// all of them may be kept, edited since an earlier import
 	const QString folder = (m_written.isEmpty() ? importer.keptPaths() : m_written).value(0);
-	QString text = tr("%n element(s) imported into\n%1", "", int(m_written.size()))
+	QString text;
+	if (m_kind == Source::Aasx) {
+		// the part data always, elements only on request
+		const int elements = int(m_written.filter(QStringLiteral(".elmt")).size());
+		text = tr("Part data written to\n%1").arg(QDir::toNativeSeparators(
+			QFileInfo(m_written.filter(QStringLiteral("aasx.json")).value(0)).absolutePath()));
+		if (elements)
+			text += QStringLiteral("\n") + tr("%n element(s) imported", "", elements);
+	} else {
+		text = tr("%n element(s) imported into\n%1", "", int(m_written.size()))
 			       .arg(QDir::toNativeSeparators(QFileInfo(folder).absolutePath()));
+	}
 	if (!importer.messages().isEmpty())
 		text += QStringLiteral("\n\n") + importer.messages().join(QLatin1Char('\n'));
 	QET::QetMessageBox::information(this, tr("Part import"), text);

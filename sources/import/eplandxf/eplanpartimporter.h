@@ -24,6 +24,20 @@
 #include <QStringList>
 
 /**
+	@brief What the import of an Asset Administration Shell package takes
+	beyond the part data of its Digital Nameplate, which it always reads.
+	Both are off by default: the files of a package are the manufacturer's
+	documents, under the manufacturer's terms of use.
+*/
+struct AasxImportOptions
+{
+	/// build the element from an EPLAN part (.edz), DXF or DWG in the package
+	bool build_element = false;
+	/// copy the documents, pictures and the STEP model of the package
+	bool copy_files = false;
+};
+
+/**
 	@brief Imports manufacturer EPLAN DXF data as QET elements.
 
 	Five sources:
@@ -61,10 +75,12 @@ class EplanPartImporter
 			       const QString &type, const QString &collection_dir);
 		/// manufacturer, order, type and description from a WSCAD Universe package (.wspak)
 		static QMap<QString, QString> wspakPartInfo(const QString &path);
-		/// an Asset Administration Shell package (.aasx): part data, the element
-		/// from its EDZ/DXF/DWG, STEP and documents into folders next to the collection
+		/// an Asset Administration Shell package (.aasx): the part data of its
+		/// Digital Nameplate; on request (@p options) the element from its
+		/// EDZ/DXF/DWG, and its STEP model and documents next to the collection
 		bool importAasx(const QString &aasx_path, const QString &category,
-				const QString &collection_dir);
+				const QString &collection_dir,
+				const AasxImportOptions &options = AasxImportOptions());
 		/// "Phoenix Contact GmbH & Co. KG" -> "Phoenix Contact"
 		static QString shortManufacturer(const QString &name);
 		/// display name of a manufacturer ("SIE" -> "Siemens")

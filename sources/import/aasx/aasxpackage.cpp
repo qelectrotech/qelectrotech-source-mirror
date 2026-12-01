@@ -382,6 +382,21 @@ QVector<AasxElement> AasxPackage::fileElements() const
 	return list;
 }
 
+QVector<AasxElement> AasxPackage::licenseInfo() const
+{
+	static const QString semantic = QStringLiteral("https://admin-shell.io/idta/SimulationModels/LicenseModel/");
+	QVector<AasxElement> list;
+	for (const AasxSubmodel &s : m_submodels)
+		for (AasxElement e : s.elements) {
+			if (e.value.isEmpty()) continue;
+			if (e.id_short != QLatin1String("LicenseModel") && !e.semantic_id.startsWith(semantic))
+				continue;
+			e.path = (s.id_short.isEmpty() ? s.id : s.id_short) + QLatin1Char('/') + e.path;
+			list << e;
+		}
+	return list;
+}
+
 QString AasxPackage::manufacturer() const
 {
 	return value({QStringLiteral("ManufacturerName")}, QStringLiteral("Nameplate"));

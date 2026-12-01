@@ -10371,6 +10371,63 @@ Written to %4</source>
         <translation>Das ist kein Verwaltungsschalen-Paket:
 %1</translation>
     </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Asset Administration Shell package</source>
+        <translation>Verwaltungsschalen-Paket</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>The part data of the Digital Nameplate (manufacturer, order number, type, designation) is always written to manufacturer_data/ next to the collection.</source>
+        <translation>Die Artikeldaten des Digitalen Typenschilds (Hersteller, Bestellnummer, Typ, Bezeichnung) werden immer nach manufacturer_data/ neben der Sammlung geschrieben.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Build the element from the EPLAN part, DXF or DWG of the package</source>
+        <translation>Bauteil aus dem EPLAN-Artikel, der DXF oder DWG des Pakets erzeugen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Copy the documents and the 3D model (data sheets, manuals, pictures, STEP)</source>
+        <translation>Dokumente und 3D-Modell kopieren (Datenblätter, Handbücher, Bilder, STEP)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>These files are the manufacturer&apos;s. You are responsible for respecting the manufacturer&apos;s terms of use, and must not republish them unless the source allows it.</source>
+        <translation>Diese Dateien gehören dem Hersteller. Du bist für die Einhaltung seiner Nutzungsbedingungen verantwortlich und darfst sie nicht erneut veröffentlichen, sofern die Quelle es nicht erlaubt.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>An Asset Administration Shell package comes from a manufacturer or a distributor and is subject to the terms of use of that source; QElectroTech cannot determine them. By importing you confirm that you are authorised to use its data here and that you are responsible for the terms of its source; elements and files taken from it must not be published or redistributed unless the source allows it. The import is at your own risk and responsibility.</source>
+        <translation>Ein Verwaltungsschalen-Paket stammt von einem Hersteller oder Händler und unterliegt den Nutzungsbedingungen dieser Quelle; QElectroTech kann sie nicht ermitteln. Mit dem Import bestätigst du, dass du seine Daten hier verwenden darfst und für die Bedingungen der Quelle verantwortlich bist; daraus übernommene Bauteile und Dateien dürfen nicht veröffentlicht oder weitergegeben werden, sofern die Quelle es nicht erlaubt. Der Import erfolgt auf eigenes Risiko und eigene Verantwortung.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>The package states no license or terms of use. The manufacturer&apos;s terms apply: check them before using or passing on its files.</source>
+        <translation>Das Paket nennt keine Lizenz und keine Nutzungsbedingungen. Es gelten die Bedingungen des Herstellers: Prüfe sie, bevor du seine Dateien verwendest oder weitergibst.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>License information in the package:
+%1</source>
+        <translation>Lizenzangaben im Paket:
+%1</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Part data written to
+%1</source>
+        <translation>Artikeldaten geschrieben nach
+%1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>%n element(s) imported</source>
+        <translation>
+            <numerusform>%n Bauteil importiert</numerusform>
+            <numerusform>%n Bauteile importiert</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>EpdzImport</name>

@@ -20,6 +20,7 @@
 
 #include <QDialog>
 
+class AasxPackage;
 class QCheckBox;
 class QComboBox;
 class QDragEnterEvent;
@@ -64,6 +65,8 @@ class EplanImportDialog : public QDialog
 		void readEdz(const QString &path);
 		void readWspak(const QString &path);
 		void updateButtons();
+		void showAasx(const AasxPackage &aasx);
+		static QString aasxTerms();
 		void runImport();
 		QString targetDir();
 
@@ -76,6 +79,12 @@ class EplanImportDialog : public QDialog
 		QPushButton *m_edz_button = nullptr;
 		QComboBox *m_target = nullptr;
 		QCheckBox *m_terms = nullptr;
+		QLabel *m_terms_label = nullptr;
+		QString m_eplan_terms;         ///< the terms of the EPLAN sources
+		QWidget *m_aasx_box = nullptr; ///< what an .aasx import takes, shown for one only
+		QLabel *m_aasx_license = nullptr;
+		QCheckBox *m_aasx_element = nullptr;
+		QCheckBox *m_aasx_files = nullptr;
 		QLabel *m_missing = nullptr;   ///< what still has to be filled in
 		QPushButton *m_import = nullptr;
 		QString m_other_dir;
