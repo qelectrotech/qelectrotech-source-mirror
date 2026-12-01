@@ -991,6 +991,24 @@ void QETDiagramEditor::setUpActions()
 			pv->project()->setTerminalStripBridgesShown(on);
 	});
 
+		//Bridges as electrical connections: one potential, one wire number
+	m_bridges_join_potential = new QAction(QET::Icons::TerminalStrip, tr("Bridges join the circuit"), this);
+	m_bridges_join_potential->setStatusTip(tr("Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge"));
+	m_bridges_join_potential->setCheckable(true);
+	ShortcutManager::instance().registerAction(m_bridges_join_potential, "diagrameditor.bridges_join_potential", tr("Diagram editors"), QKeySequence());
+	connect(m_bridges_join_potential, &QAction::triggered, [this](bool on) {
+		if (ProjectView *pv = currentProjectView()) {
+			QETProject *project = pv->project();
+			if (project->bridgesJoinPotential() == on) return;
+				//Ticking it changes what is one potential: one undo step
+			auto *undo = new QPropertyUndoCommand(project, "bridgesJoinPotential",
+												  !on, on);
+			undo->setText(on ? tr("Make bridges join the circuit")
+							 : tr("Make bridges documentation only"));
+			project->undoStack()->push(undo);
+		}
+	});
+
 		//Diagram background color picker
 	m_background_color_button = new DiagramBgColorToolButton(this, this);
 	ShortcutManager::instance().registerAction(m_background_color_button->darkModeAction(),
@@ -2642,6 +2660,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_project -> addAction(m_connect_aligned);
 	menu_project -> addAction(m_terminal_strip_labels);
 	menu_project -> addAction(m_terminal_strip_bridges);
+	menu_project -> addAction(m_bridges_join_potential);
 	menu_project -> addSeparator();
 	menu_project -> addAction(m_project_add_diagram);
 	menu_project -> addAction(m_remove_diagram_from_project);
@@ -4743,12 +4762,15 @@ void QETDiagramEditor::slot_updateModeActions()
 		m_terminal_strip_labels -> setChecked (pv -> project() -> terminalStripLabelsShown());
 		m_terminal_strip_bridges -> setEnabled (true);
 		m_terminal_strip_bridges -> setChecked (pv -> project() -> terminalStripBridgesShown());
+		m_bridges_join_potential -> setEnabled (true);
+		m_bridges_join_potential -> setChecked (pv -> project() -> bridgesJoinPotential());
 	}
 	else
 	{
 		m_auto_conductor -> setDisabled(true);
 		m_terminal_strip_labels -> setDisabled(true);
 		m_terminal_strip_bridges -> setDisabled(true);
+		m_bridges_join_potential -> setDisabled(true);
 		m_auto_break_conductor -> setDisabled(true);
 		m_live_auto_connect -> setChecked(false);
 		m_connect_aligned -> setDisabled(true);
