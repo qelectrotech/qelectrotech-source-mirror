@@ -7,6 +7,7 @@
 #include <diagramcontext.h>
 #include <qetinformation.h>
 #include <qet.h>
+#include <utils/qetutils.h>
 #include "ui_compositetexteditdialog.h"
 
 #include <utility>
@@ -67,6 +68,8 @@ QString CompositeTextEditDialog::plainText() const
 */
 void CompositeTextEditDialog::setUpComboBox(bool is_report)
 {
+	QETUtils::fitLongComboList(ui->m_info_cb); //#2061
+
 	QStringList qstrl;
 
 	if(is_report) //Special treatment for text owned by a folio report

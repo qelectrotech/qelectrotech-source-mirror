@@ -799,6 +799,12 @@ set_tests_properties(tst_dialogplacement PROPERTIES ENVIRONMENT
 # (#1979).
 qet_add_app_test(tst_textdialogs tst_textdialogs.cpp)
 
+# The list of information a text can show is longer than a screen: the
+# combo boxes that show it open a plain list 20 rows high under the box,
+# not over the box where on Linux its first entries could be off the
+# screen (#2061).
+qet_add_app_test(tst_infocombopopup tst_infocombopopup.cpp)
+
 # A symbol can define its own custom properties (discussion #561): every
 # placed copy has them, filled in or not, an empty one adds nothing to
 # the saved project, and a typed name becomes a key every version opens.
