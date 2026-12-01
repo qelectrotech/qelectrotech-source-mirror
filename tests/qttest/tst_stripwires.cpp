@@ -42,9 +42,11 @@
 #include "qetproject.h"
 #include "utils/qetsettings.h"
 
+#include <QFile>
 #include <QImage>
 #include <QPainter>
 #include <QPen>
+#include <QTemporaryDir>
 
 class tst_stripwires : public QObject
 {
@@ -135,6 +137,8 @@ private slots:
 	void onlyTheTerminalWithAWireHasOne();
 	void whatTheFarEndIsCalled();
 	void aTerminalIsNamedByItsOwnLabel();
+	void aLinkedContactIsNamedByItsCoil();
+	void aCoilOnAFolioNotBuiltStillNamesIt();
 	void whatTheWireIsMadeOf();
 	void theEmptyValuesAreLeftOut();
 	void theStubGrowsWithWhatTheWireIsMadeOf();
@@ -243,6 +247,140 @@ void tst_stripwires::aTerminalIsNamedByItsOwnLabel()
 
 	QVERIFY(wired->hasWire());
 	QCOMPARE(firstWire(wired).first, QStringLiteral("X1:99"));
+}
+
+/**
+ * A contact linked to a coil has no label of its own: its text on the
+ * folio shows the label of the coil. The wire from a strip terminal to
+ * it is named the same way, not left blank (#2063).
+ */
+void tst_stripwires::aLinkedContactIsNamedByItsCoil()
+{
+	Element *contact = nullptr;
+	for (Diagram *diagram : m_project->diagrams())
+	{
+		for (Element *element : diagram->elements())
+		{
+			if (element->linkType() == Element::Slave
+				&& !element->linkedElements().isEmpty()) {
+				contact = element;
+				break;
+			}
+		}
+		if (contact) {
+			break;
+		}
+	}
+	QVERIFY(contact);
+	QVERIFY(!contact->terminals().isEmpty());
+	setLabel(contact, QString());
+	QVERIFY(contact->actualLabel().isEmpty());
+	setLabel(contact->linkedElements().first(), QStringLiteral("31K7"));
+
+		//891b70f2 carries a core of the cable W1 and nothing else, so
+		//this is the first wire of its own
+	const auto wired = terminalOf(QStringLiteral("891b70f2"));
+	QVERIFY(wired);
+	QVERIFY(!wired->hasWire());
+	Terminal *far_terminal = contact->terminals().first();
+	auto *conductor = new Conductor(wired->element()->terminals().first(),
+					far_terminal);
+	wired->element()->diagram()->addItem(conductor);
+
+	QVERIFY(wired->hasWire());
+	const QString expected = far_terminal->name().isEmpty()
+		? QStringLiteral("31K7")
+		: QStringLiteral("31K7:") + far_terminal->name();
+	QCOMPARE(firstWire(wired).first, expected);
+}
+
+/**
+ * The same with lazy folios, when the coil stands on a folio which is
+ * not built: the contact is not linked to it yet, and its label is read
+ * from the project database instead, without building that folio.
+ *
+ * A copy of the fixture links the power contact 6b7684d2 (first folio,
+ * the folio of the strip) to the coil 770e931a (second folio).
+ */
+void tst_stripwires::aCoilOnAFolioNotBuiltStillNamesIt()
+{
+	QFile source(QFINDTESTDATA("fixtures/every_feature.qet"));
+	QVERIFY(source.open(QIODevice::ReadOnly));
+	QString xml = QString::fromUtf8(source.readAll());
+		//Both opening tags are found before either is changed: the link
+		//written into the first names the second
+	const auto endOfTag = [&xml](const QString &element) {
+		const int at = xml.indexOf(QStringLiteral("uuid=\"{") + element);
+		return at < 0 ? -1 : xml.indexOf(QLatin1Char('>'), at) + 1;
+	};
+	const int contact_at = endOfTag(QStringLiteral("6b7684d2"));
+	const int coil_at = endOfTag(QStringLiteral("770e931a"));
+	QVERIFY(contact_at > 0 && coil_at > contact_at);
+	const QString link = QStringLiteral(
+		"<links_uuids><link_uuid uuid=\"{%1}\"/></links_uuids>");
+	xml.insert(coil_at, link.arg(QStringLiteral(
+		"6b7684d2-cf40-497e-835e-1dba5b6a77b5")));
+	xml.insert(contact_at, link.arg(QStringLiteral(
+		"770e931a-9c1c-4ca9-9017-10a7e9c7ee1b")));
+	QTemporaryDir dir;
+	QVERIFY(dir.isValid());
+	const QString path = dir.filePath(QStringLiteral("linked.qet"));
+	QFile copy(path);
+	QVERIFY(copy.open(QIODevice::WriteOnly));
+	copy.write(xml.toUtf8());
+	copy.close();
+
+		//What the coil is called, every folio built
+	QString coil_label;
+	{
+		QETProject eager(path);
+		QCOMPARE(eager.state(), QETProject::Ok);
+		for (Diagram *diagram : eager.diagrams())
+			for (Element *element : diagram->elements())
+				if (uuidOf(element).contains(QStringLiteral("770e931a")))
+					coil_label = element->actualLabel();
+	}
+	QVERIFY(!coil_label.isEmpty());
+
+	QETProject lazy(path);
+	QCOMPARE(lazy.state(), QETProject::Ok);
+	Diagram *strip_folio = lazy.folios().value(0);
+	Diagram *coil_folio = lazy.folios().value(1);
+	QVERIFY(strip_folio && coil_folio);
+	lazy.buildFolios({strip_folio});
+	if (!lazy.unloadedFolioCount()) {
+		QSKIP("folios are built eagerly here (QET_EAGER_FOLIOS)");
+	}
+	QVERIFY(!coil_folio->isLoaded());
+
+	Element *contact = nullptr;
+	Element *strip_terminal = nullptr;
+	for (Element *element : strip_folio->elements())
+	{
+		if (uuidOf(element).contains(QStringLiteral("6b7684d2"))) {
+			contact = element;
+		} else if (uuidOf(element).contains(QStringLiteral("891b70f2"))) {
+			strip_terminal = element;
+		}
+	}
+	QVERIFY(contact);
+	QVERIFY(strip_terminal);
+	QCOMPARE(contact->linkType(), Element::Slave);
+	QVERIFY(contact->linkedElements().isEmpty());
+	QVERIFY(contact->actualLabel().isEmpty());
+
+	auto *conductor = new Conductor(strip_terminal->terminals().first(),
+					contact->terminals().first());
+	strip_folio->addItem(conductor);
+
+	auto *terminal_element = qobject_cast<TerminalElement *>(strip_terminal);
+	QVERIFY(terminal_element);
+	const auto wired = terminal_element->realTerminal();
+	QVERIFY(wired);
+	QVERIFY(wired->hasWire());
+	QVERIFY(firstWire(wired).first.startsWith(coil_label));
+		//Read, not built
+	QVERIFY(!coil_folio->isLoaded());
 }
 
 void tst_stripwires::whatTheWireIsMadeOf()
