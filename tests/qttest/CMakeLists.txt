@@ -1249,10 +1249,11 @@ add_executable(
   tst_eplanprojectimport
   tst_eplanprojectimport.cpp
   ${QET_DIR}/sources/import/eplanproject/epdzmanifest.cpp
-  ${QET_DIR}/sources/import/eplanproject/eplanprojectimport.cpp)
+  ${QET_DIR}/sources/import/eplanproject/eplanprojectimport.cpp
+  ${QET_DIR}/sources/import/importconsent.cpp)
 add_test(NAME tst_eplanprojectimport COMMAND tst_eplanprojectimport)
 target_include_directories(tst_eplanprojectimport PRIVATE ${QET_DIR}/sources)
-target_link_libraries(tst_eplanprojectimport PRIVATE Qt::Test Qt::Sql)
+target_link_libraries(tst_eplanprojectimport PRIVATE Qt::Test Qt::Sql Qt::Widgets)
 
 # scriptheader.h is header-only: the // ==QETScript== block that turns a
 # stored script into a button; and ShortcutManager::unregisterAction(), which
