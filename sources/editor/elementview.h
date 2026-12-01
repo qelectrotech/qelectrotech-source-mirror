@@ -89,6 +89,7 @@ class ElementView : public PaletteGraphicsView {
 	public slots:
 	void setVisualisationMode();
 	void setSelectionMode();
+	void zoomBy(int steps);
 	void zoomIn();
 	void zoomOut();
 	void zoomInSlowly();
@@ -122,6 +123,11 @@ class ElementView : public PaletteGraphicsView {
 	int offset_paste_count_;
 	QPointF start_top_left_corner_;
 	QPointF reference_view_;
+		/// True while the middle button pans the view
+	bool m_panning = false;
+		/// Fraction of a wheel notch left over from the previous turn,
+		/// for the zoom step setting
+	int m_wheel_rest = 0;
 	bool gestures() const;
 };
 #endif
