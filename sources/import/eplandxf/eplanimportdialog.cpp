@@ -56,7 +56,7 @@ EplanImportDialog::EplanImportDialog(QWidget *parent) :
 	connect(change, &QPushButton::clicked, this, &EplanImportDialog::chooseSource);
 	// an unpacked package is a folder, which a file dialog cannot pick
 	auto *folder = new QPushButton(tr("Folder…"), this);
-	folder->setToolTip(tr("Unpacked EPLAN DXF package (folder)"));
+	folder->setToolTip(tr("Unpacked DXF package from the EPLAN Data Portal (folder)"));
 	connect(folder, &QPushButton::clicked, this, &EplanImportDialog::chooseFolder);
 	auto *source_row = new QHBoxLayout;
 	source_row->addWidget(m_source);
@@ -111,20 +111,39 @@ EplanImportDialog::EplanImportDialog(QWidget *parent) :
 
 	auto *hint = new QLabel(
 		tr("The elements are stored in manufacturer / category / type folders. "
-		   "Each empty EPLAN field (PLC address, symbolic address, function "
-		   "text) becomes a text of its own that is filled in per placement."),
+		   "By default only the technical data of the part is taken over "
+		   "(manufacturer, order and type number, description, terminals, PLC "
+		   "channels), with a generic symbol drawn by QElectroTech."),
 		this);
 	hint->setWordWrap(true);
 
+	// the manufacturer's own drawing: a separate choice, off by default
+	m_graphics = new QCheckBox(tr("Also reproduce the manufacturer's drawing (DXF, macro)"), this);
+	m_graphics->setObjectName(QStringLiteral("manufacturer_graphics"));
+	m_graphics->setChecked(false);
+	m_graphics_warning = new QLabel(
+		tr("Warning: the manufacturer's drawings (DXF files, macros) are protected "
+		   "works of their owner. Reproduce them only where the terms of use of the "
+		   "source allow it, and do not redistribute or publish the elements made "
+		   "from them."),
+		this);
+	m_graphics_warning->setObjectName(QStringLiteral("graphics_warning"));
+	m_graphics_warning->setWordWrap(true);
+	m_graphics_warning->setStyleSheet(QStringLiteral("color: #c0392b; font-weight: bold;"));
+	m_graphics_warning->setVisible(false);
+	connect(m_graphics, &QCheckBox::toggled, m_graphics_warning, &QLabel::setVisible);
+
 	// a check box text does not wrap: the terms go into a label above it
 	auto *terms_label = new QLabel(
-		tr("Manufacturer data from the EPLAN Data Portal or a manufacturer's "
-		   "website is subject to the terms of use of that source. By importing "
-		   "you confirm that you are authorised to use it here; the import is "
-		   "at your own responsibility."),
+		tr("Manufacturer data (from the EPLAN Data Portal, a manufacturer's website "
+		   "or any other source) is subject to the terms of use of that source. You "
+		   "are responsible for complying with them. The elements imported from it "
+		   "must not be redistributed or published unless the source allows it. "
+		   "QElectroTech ships no manufacturer data."),
 		this);
 	terms_label->setWordWrap(true);
-	m_terms = new QCheckBox(tr("I accept these terms."), this);
+	m_terms = new QCheckBox(tr("I have read this and take the responsibility."), this);
+	m_terms->setObjectName(QStringLiteral("accept_terms"));
 	connect(m_terms, &QCheckBox::toggled, this, &EplanImportDialog::updateButtons);
 	m_missing = new QLabel(this);
 	m_missing->setStyleSheet(QStringLiteral("color: #c0392b;"));
@@ -138,6 +157,8 @@ EplanImportDialog::EplanImportDialog(QWidget *parent) :
 	auto *layout = new QVBoxLayout(this);
 	layout->addLayout(form);
 	layout->addWidget(hint);
+	layout->addWidget(m_graphics);
+	layout->addWidget(m_graphics_warning);
 	layout->addSpacing(8);
 	layout->addWidget(terms_label);
 	layout->addWidget(m_terms);
@@ -160,8 +181,8 @@ bool EplanImportDialog::chooseSource()
 	const QString last = settings.value(QStringLiteral("eplanimport/lastdir")).toString();
 	const QStringList filters {
 		tr("Parts (*.zip *.edz *.dxf *.dwg)"),
-		tr("EPLAN Data Portal DXF package (*.zip)"),
-		tr("EPLAN parts (*.edz)"),
+		tr("DXF package from the EPLAN Data Portal (*.zip)"),
+		tr("Parts in EPLAN format (*.edz)"),
 		tr("DXF drawings (*.dxf)"),
 		tr("DWG drawings, e.g. WSCAD Universe (*.dwg)")};
 	const QString path = QFileDialog::getOpenFileName(this, tr("Import part"), last,
@@ -179,7 +200,7 @@ bool EplanImportDialog::chooseFolder()
 {
 	QSettings settings;
 	const QString last = settings.value(QStringLiteral("eplanimport/lastdir")).toString();
-	const QString path = QFileDialog::getExistingDirectory(this, tr("Unpacked EPLAN DXF package"), last);
+	const QString path = QFileDialog::getExistingDirectory(this, tr("Unpacked DXF package from the EPLAN Data Portal"), last);
 	if (path.isEmpty()) return false;
 	settings.setValue(QStringLiteral("eplanimport/lastdir"), path);
 	return setSource(path);
@@ -252,7 +273,7 @@ void EplanImportDialog::sourceChanged()
 		const QMap<QString, QString> art = EplanPartImporter::packageInfo(path, &error);
 		if (art.isEmpty()) {
 			QET::QetMessageBox::warning(this, tr("Part import"),
-						    tr("This is no EPLAN DXF package:\n%1").arg(error));
+						    tr("This is no DXF package from the EPLAN Data Portal:\n%1").arg(error));
 			m_manufacturer->clear();
 			m_type->clear();
 			updateButtons();
@@ -310,9 +331,9 @@ void EplanImportDialog::chooseEdz()
 {
 	QSettings settings;
 	const QString path = QFileDialog::getOpenFileName(
-		this, tr("EPLAN part"),
+		this, tr("Part in EPLAN format"),
 		settings.value(QStringLiteral("eplanimport/lastdir")).toString(),
-		m_kind == Source::Dwg ? tr("WSCAD Universe packages (*.wspak)") : tr("EPLAN parts (*.edz)"));
+		m_kind == Source::Dwg ? tr("WSCAD Universe packages (*.wspak)") : tr("Parts in EPLAN format (*.edz)"));
 	if (path.isEmpty()) return;
 	m_edz->setText(QDir::toNativeSeparators(path));
 	if (m_kind == Source::Dwg) readWspak(path);
@@ -385,6 +406,7 @@ void EplanImportDialog::runImport()
 	const QString type = m_type->text().trimmed();
 
 	EplanPartImporter importer;
+	importer.setManufacturerGraphics(m_graphics->isChecked());
 	QGuiApplication::setOverrideCursor(Qt::WaitCursor);
 	bool ok = false;
 	switch (m_kind) {

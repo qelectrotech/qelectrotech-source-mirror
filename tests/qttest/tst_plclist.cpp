@@ -37,6 +37,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QSqlQuery>
 #include <QSqlRecord>
 #include <QStandardItemModel>
@@ -377,6 +378,24 @@ private slots:
 		saved set with {"fields": ...}, lost the name it was saved under,
 		and left the list offering "fields" and loading nothing.
 	*/
+	void everyColumnHasAName()
+	{
+			//A column with no name of its own showed its database key,
+			//plc_type_full, in the dialog while the table on the sheet
+			//read "Type PLC in full"
+		PlcQueryWidget widget;
+		int items = 0;
+		for (auto *list : widget.findChildren<QListWidget *>()) {
+			for (int row = 0 ; row < list->count() ; ++row) {
+				const QListWidgetItem *item = list->item(row);
+				QVERIFY2(!item->text().contains(QLatin1Char('_')),
+						 qPrintable(item->text()));
+				++items;
+			}
+		}
+		QVERIFY(items > 0);
+	}
+
 	void savedSetsLoadBack()
 	{
 		const QString path = QETApp::configDir() + QStringLiteral("/plc_list.json");

@@ -25,7 +25,9 @@
 #include "symboltextplacement.h"
 #include "ui/textclearancedialog.h"
 #include "autoconnect.h"
+#include "qetpalette.h"
 #include "import/fluidsim/fluidsimimport.h"
+#include "import/importconsent.h"
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
 #include "scripting/scriptlibrary.h"
@@ -39,9 +41,12 @@
 #include <QTemporaryDir>
 #include <QCoreApplication>
 #include <QToolButton>
+#include <QCheckBox>
+#include <QScrollArea>
 #include <QWidgetAction>
 #include <QGridLayout>
 #include "ElementsCollection/elementscollectionwidget.h"
+#include "import/splan/splanimportdialog.h"
 #include "ElementsCollection/elementpickerpopup.h"
 #include "shortcutbarsettings.h"
 #include "diagramtoolbarsettings.h"
@@ -110,6 +115,9 @@
 #include "ui/duplicatelabelsdialog.h"
 #include "ui/devicetypecheckdialog.h"
 #include "ui/devicetypesdialog.h"
+#include "drawinglayers/drawinglayers.h"
+#include "undocommand/drawinglayerscommand.h"
+#include "ui/layersdialog.h"
 #include "materiallist/materiallist.h"
 #include "ui/parttypesdialog.h"
 #include "ui/reportsdialog.h"
@@ -134,6 +142,7 @@
 #include "undocommand/rotatetextscommand.h"
 #include "diagram.h"
 #include "TerminalStrip/ui/terminalstripeditorwindow.h"
+#include "formatpainter.h"
 #include "ui/diagrameditorhandlersizewidget.h"
 #include "TerminalStrip/ui/addterminalstripitemdialog.h"
 #include "wiringlistexport.h"
@@ -982,6 +991,24 @@ void QETDiagramEditor::setUpActions()
 			pv->project()->setTerminalStripBridgesShown(on);
 	});
 
+		//Bridges as electrical connections: one potential, one wire number
+	m_bridges_join_potential = new QAction(QET::Icons::TerminalStrip, tr("Bridges join the circuit"), this);
+	m_bridges_join_potential->setStatusTip(tr("Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge"));
+	m_bridges_join_potential->setCheckable(true);
+	ShortcutManager::instance().registerAction(m_bridges_join_potential, "diagrameditor.bridges_join_potential", tr("Diagram editors"), QKeySequence());
+	connect(m_bridges_join_potential, &QAction::triggered, [this](bool on) {
+		if (ProjectView *pv = currentProjectView()) {
+			QETProject *project = pv->project();
+			if (project->bridgesJoinPotential() == on) return;
+				//Ticking it changes what is one potential: one undo step
+			auto *undo = new QPropertyUndoCommand(project, "bridgesJoinPotential",
+												  !on, on);
+			undo->setText(on ? tr("Make bridges join the circuit")
+							 : tr("Make bridges documentation only"));
+			project->undoStack()->push(undo);
+		}
+	});
+
 		//Diagram background color picker
 	m_background_color_button = new DiagramBgColorToolButton(this, this);
 	ShortcutManager::instance().registerAction(m_background_color_button->darkModeAction(),
@@ -1189,6 +1216,19 @@ void QETDiagramEditor::setUpActions()
 			updateSelectionFilterButton();
 		});
 	}
+	m_layers_status_menu = new QMenu(tr("Layers"), this);
+	m_layers_status_menu->setObjectName(QStringLiteral("layers_status_menu"));
+	connect(m_layers_status_menu, &QMenu::aboutToShow, this, &QETDiagramEditor::populateLayersStatusMenu);
+	m_layers_status_button = new QToolButton(this);
+	m_layers_status_button->setObjectName(QStringLiteral("layers_status_button"));
+	m_layers_status_button->setText(tr("Layers"));
+	m_layers_status_button->setMenu(m_layers_status_menu);
+	m_layers_status_button->setPopupMode(QToolButton::InstantPopup);
+	m_layers_status_button->setToolButtonStyle(Qt::ToolButtonTextOnly);
+	m_layers_status_button->setAutoRaise(true);
+	m_layers_status_button->setToolTip(tr("Show or hide drawing layers, or open layer settings"));
+	statusBar()->addPermanentWidget(m_layers_status_button);
+
 	m_selection_filter_button = new QToolButton(this);
 	m_selection_filter_button->setMenu(m_selection_filter_menu);
 	m_selection_filter_button->setPopupMode(QToolButton::InstantPopup);
@@ -1294,6 +1334,18 @@ void QETDiagramEditor::setUpActions()
 		if (ProjectView *view = currentProjectView()) {
 			DeviceTypesDialog dialog(view->project(), this);
 			dialog.exec();
+		}
+	});
+	// Named layers of the free drawing
+	m_layers = new QAction(tr("Layers..."), this);
+	m_layers->setObjectName(QStringLiteral("projectLayers"));
+	m_layers->setStatusTip(tr("Shows and hides the layers of the free drawing, and their groups", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_layers, "diagrameditor.layers", tr("Diagram editors"), QKeySequence());
+	connect(m_layers, &QAction::triggered, this, [this]() {
+		if (ProjectView *view = currentProjectView()) {
+			auto *dialog = new LayersDialog(view->project(), this);
+			dialog->setAttribute(Qt::WA_DeleteOnClose);
+			dialog->show();
 		}
 	});
 	// The project's lists: parts, wires, terminals, cables, PLC
@@ -2381,14 +2433,14 @@ void QETDiagramEditor::setUpMenu()
 	insertMenu(settings_menu_, menu_affichage);
 	insertMenu(help_menu_, windows_menu);
 
-	// Part import: manufacturer EPLAN data as elements of a collection
+	// Part import: manufacturer data in EPLAN formats as elements of a collection
 	QMenu *menu_part_import = new QMenu(tr("Part import"), this);
 	menu_part_import->setObjectName(QStringLiteral("part_import_menu"));
 	insertMenu(settings_menu_, menu_part_import);
 	// one entry for every file kind: the dialog tells it by the file
 	QAction *import_part = menu_part_import->addAction(tr("Import part…"));
 	import_part->setObjectName(QStringLiteral("import_part"));
-	import_part->setStatusTip(tr("Builds elements from an EPLAN Data Portal DXF package, a DXF, an EPLAN part (.edz) or a DWG"));
+	import_part->setStatusTip(tr("Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz) or a DWG"));
 	connect(import_part, &QAction::triggered, this, [this]() {
 		EplanImportDialog dialog(this);
 		// the file dialog over the import dialog: cancelled, the import
@@ -2416,6 +2468,54 @@ void QETDiagramEditor::setUpMenu()
 	connect(QETApp::projectsRecentFiles(), &RecentFiles::fileOpeningRequested, this, &QETDiagramEditor::openRecentFile);
 	menu_fichier -> addActions(m_file_actions_group.actions());
 	menu_fichier -> addSeparator();
+		//An sPlan 8 schematic (.spl8, Abacom) drawn anew as a project
+	QAction *import_splan = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import sPlan schematic (.spl8)…"));
+	import_splan->setObjectName(QStringLiteral("import_splan"));
+	import_splan->setStatusTip(tr("Reads an sPlan 8 schematic and draws it "
+				      "anew as a QElectroTech project"));
+	connect(import_splan, &QAction::triggered, this, [this]() {
+		if (!ImportConsent::confirm(this, ImportConsent::Source::Splan))
+			return;
+		SplanImportDialog dialog(this);
+		QTimer::singleShot(0, &dialog, [&dialog]() {
+			dialog.chooseSource();
+		});
+		if (dialog.exec() != QDialog::Accepted
+			|| dialog.resultPath().isEmpty())
+			return;
+			// with its box ticked, the import keeps its device boxes in
+			// the user collection
+		if (m_element_collection_widget)
+			m_element_collection_widget->reload();
+		openAndAddProject(dialog.resultPath());
+	});
+		//A WSCAD project (a folder with Database/WSCAD6.db and the
+		//.wsELD pages) as an editable project; the dialog of the sPlan
+		//import in its WSCAD kind
+	QAction *import_wscad = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import WSCAD project…"));
+	import_wscad->setObjectName(QStringLiteral("import_wscad"));
+	import_wscad->setStatusTip(tr("Reads a WSCAD project (schematic pages, "
+				      "symbols, wires, cross references) as an "
+				      "editable QElectroTech project"));
+	connect(import_wscad, &QAction::triggered, this, [this]() {
+		if (!ImportConsent::confirm(this, ImportConsent::Source::Wscad))
+			return;
+		SplanImportDialog dialog(this, SplanImportDialog::Kind::Wscad);
+		QTimer::singleShot(0, &dialog, [&dialog]() {
+			dialog.chooseSource();
+		});
+		if (dialog.exec() != QDialog::Accepted
+			|| dialog.resultPath().isEmpty())
+			return;
+			// with its box ticked, the import keeps the WSCAD symbols
+			// in the user collection
+		if (m_element_collection_widget)
+			m_element_collection_widget->reload();
+		openAndAddProject(dialog.resultPath());
+	});
+	menu_fichier -> addSeparator();
 	//menu_fichier -> addAction(import_diagram);
 		//An EPLAN export archive (.epdz) as a new QElectroTech project
 	QAction *import_eplan_project = menu_fichier->addAction(
@@ -2423,6 +2523,7 @@ void QETDiagramEditor::setUpMenu()
 	import_eplan_project->setObjectName(QStringLiteral("import_eplan_project"));
 	import_eplan_project->setStatusTip(tr("Reads an EPLAN export archive and opens it as a QElectroTech project"));
 	connect(import_eplan_project, &QAction::triggered, this, [this]() {
+		if (!ImportConsent::confirm(this, ImportConsent::Source::EplanProject)) return;
 		EplanProjectImportDialog dialog(this);
 			// the file dialog over the import dialog: cancelled, the import
 			// dialog still takes a dropped file
@@ -2559,6 +2660,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_project -> addAction(m_connect_aligned);
 	menu_project -> addAction(m_terminal_strip_labels);
 	menu_project -> addAction(m_terminal_strip_bridges);
+	menu_project -> addAction(m_bridges_join_potential);
 	menu_project -> addSeparator();
 	menu_project -> addAction(m_project_add_diagram);
 	menu_project -> addAction(m_remove_diagram_from_project);
@@ -2579,6 +2681,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_project -> addAction(m_project_export_label_lists);
 	menu_project -> addAction(m_project_export_wiring_list);
 	menu_project -> addAction(m_project_wiring_list_view);
+	menu_project -> addAction(m_layers);
 	menu_project -> addAction(m_reports);
 	menu_project -> addAction(m_plants_locations);
 	menu_project -> addAction(m_reload_element_drawings);
@@ -2731,6 +2834,15 @@ bool QETDiagramEditor::event(QEvent *e)
 	{
 		m_first_show = false;
 		QTimer::singleShot(250, m_element_collection_widget, &ElementsCollectionWidget::reload);
+	}
+	if (e->type() == QEvent::ApplicationPaletteChange || e->type() == QEvent::PaletteChange)
+	{
+		for (ConnectionSymbols::Kind kind : ConnectionSymbols::kinds())
+			updateConnectionAction(kind);
+		if (m_grid_snap)
+			m_grid_snap->setIcon(gridSnapIcon());
+		if (m_snap_status_button)
+			m_snap_status_button->setIcon(magnetIcon());
 	}
 	return(QETMainWindow::event(e));
 }
@@ -4282,6 +4394,8 @@ void QETDiagramEditor::slot_updateActions()
 	m_check_open_wire_ends->setEnabled(opened_project);
 	m_device_types->setEnabled(opened_project);
 	m_check_device_types->setEnabled(opened_project);
+	m_layers->setEnabled(opened_project);
+	if (m_layers_status_button) m_layers_status_button->setEnabled(opened_project);
 	m_part_types->setEnabled(opened_project);
 	m_reports->setEnabled(opened_project);
 	m_plants_locations->setEnabled(opened_project);
@@ -4418,11 +4532,31 @@ void QETDiagramEditor::slot_updateComplexActions()
 	// number of selected elements and dimensions
 	int selected_elements_count = dc.count(DiagramContent::Elements);
 	int selected_dimensions_count = dc.count(DiagramContent::Dimensions);
+	int selected_shapes_count = dc.count(DiagramContent::Shapes);
+	int selected_texts_count = dc.count(DiagramContent::TextFields)
+	                         + dc.count(DiagramContent::ElementTextFields);
+	int selected_cables = 0;
+	int selected_bridge_parts = 0;
+	for (QGraphicsItem *item : diagram_->selectedItems()) {
+		if (!item) continue;
+		if (item->type() == CablePart::Type) {
+			selected_cables++;
+		} else if (item->type() == BridgePart::Type) {
+			selected_bridge_parts++;
+		}
+	}
 	m_find_element->setEnabled(selected_elements_count == 1);
 	m_contact_display->setEnabled(!ro && selectedContactMaster(diagram_));
-	m_copy_text_format->setEnabled(selected_elements_count >= 1 || selected_dimensions_count >= 1);
-	m_apply_text_format->setEnabled(!ro && ((selected_elements_count >= 1 && ElementTextFormatPattern::hasPattern()) ||
-	                                        (selected_dimensions_count >= 1 && DimensionFormatPattern::hasPattern())));
+	m_copy_text_format->setEnabled(selected_elements_count >= 1
+	                               || selected_dimensions_count >= 1
+	                               || selected_shapes_count >= 1
+	                               || selected_texts_count >= 1
+	                               || selected_cables >= 1);
+	m_apply_text_format->setEnabled(!ro && ((selected_elements_count >= 1 && ElementTextFormatPattern::hasPattern())
+	                                        || (selected_dimensions_count >= 1 && DimensionFormatPattern::hasPattern())
+	                                        || (selected_shapes_count >= 1 && ShapeFormatPattern::hasPattern())
+	                                        || (selected_texts_count >= 1 && TextFormatPattern::hasPattern())
+	                                        || (selected_cables >= 1 && CableFormatPattern::hasPattern())));
 	m_place_texts->setEnabled(!ro && selected_elements_count >= 1);
 	m_replace_symbols->setEnabled(!ro && selected_elements_count >= 1);
 	m_select_same_symbols->setEnabled(selected_elements_count >= 1);
@@ -4445,16 +4579,6 @@ void QETDiagramEditor::slot_updateComplexActions()
 		//A cable line is drawn on the folio but held by the cable, not
 		//by DiagramContent: it counts on its own for deleting and editing.
 		//A bridge line the same way: deleting it takes its whole bridge.
-	int selected_cables = 0;
-	int selected_bridge_parts = 0;
-	for (QGraphicsItem *item : diagram_->selectedItems()) {
-		if (item && item->type() == CablePart::Type) {
-			selected_cables++;
-		}
-		if (item && item->type() == BridgePart::Type) {
-			selected_bridge_parts++;
-		}
-	}
 
 		//A drawn cable line is copyable, cuttable and duplicatable on
 		//its own, although it belongs to its cable rather than to the
@@ -4638,12 +4762,15 @@ void QETDiagramEditor::slot_updateModeActions()
 		m_terminal_strip_labels -> setChecked (pv -> project() -> terminalStripLabelsShown());
 		m_terminal_strip_bridges -> setEnabled (true);
 		m_terminal_strip_bridges -> setChecked (pv -> project() -> terminalStripBridgesShown());
+		m_bridges_join_potential -> setEnabled (true);
+		m_bridges_join_potential -> setChecked (pv -> project() -> bridgesJoinPotential());
 	}
 	else
 	{
 		m_auto_conductor -> setDisabled(true);
 		m_terminal_strip_labels -> setDisabled(true);
 		m_terminal_strip_bridges -> setDisabled(true);
+		m_bridges_join_potential -> setDisabled(true);
 		m_auto_break_conductor -> setDisabled(true);
 		m_live_auto_connect -> setChecked(false);
 		m_connect_aligned -> setDisabled(true);
@@ -5653,7 +5780,21 @@ void QETDiagramEditor::updateConnectionAction(int kind)
 	const auto k = static_cast<ConnectionSymbols::Kind>(kind);
 	const ElementsLocation location = ConnectionSymbols::location(k);
 	const bool chosen = location.exist();
-	action->setIcon(chosen ? location.icon() : QET::Icons::ElementNew);
+	QIcon icon = chosen ? location.icon() : QET::Icons::ElementNew;
+	if (chosen && !icon.isNull() && QET::Palette::isDark(palette()))
+	{
+		QIcon adapted;
+		const QList<QSize> sizes = icon.availableSizes();
+		if (!sizes.isEmpty()) {
+			for (const QSize &sz : sizes)
+				adapted.addPixmap(QET::Palette::forPalette(icon.pixmap(sz), palette()));
+		} else {
+			adapted.addPixmap(QET::Palette::forPalette(icon.pixmap(32, 32), palette()));
+		}
+		if (!adapted.isNull())
+			icon = adapted;
+	}
+	action->setIcon(icon);
 	const QString tip = chosen
 		? tr("%1: place \"%2\". The arrow beside it chooses the symbol.").arg(ConnectionSymbols::title(k), location.name())
 		: tr("%1: no symbol chosen yet. The arrow beside it chooses one.").arg(ConnectionSymbols::title(k));
@@ -6544,6 +6685,87 @@ void QETDiagramEditor::updateSelectionFilterButton()
 }
 
 /**
+	@brief QETDiagramEditor::populateLayersStatusMenu
+	Rebuild the status-bar Layers popup with live visibility checkboxes
+	for every layer of the active project and a button to open LayersDialog.
+*/
+void QETDiagramEditor::populateLayersStatusMenu()
+{
+	if (!m_layers_status_menu) return;
+	m_layers_status_menu->clear();
+
+	ProjectView *view = currentProjectView();
+	QETProject *project = view ? view->project() : nullptr;
+	if (!project) return;
+
+	const DrawingLayers::Set &layers_set = project->drawingLayers();
+
+	auto *list_widget = new QWidget(m_layers_status_menu);
+	auto *list_layout = new QVBoxLayout(list_widget);
+	list_layout->setContentsMargins(6, 4, 6, 4);
+	list_layout->setSpacing(2);
+
+	QPointer<QETProject> proj_ptr(project);
+	for (const DrawingLayers::Layer &l : layers_set.layers) {
+		auto *row_widget = new QWidget(list_widget);
+		auto *row_layout = new QHBoxLayout(row_widget);
+		row_layout->setContentsMargins(2, 1, 2, 1);
+		row_layout->setSpacing(6);
+
+		auto *swatch = new QLabel(row_widget);
+		swatch->setFixedSize(12, 12);
+		const QColor c = l.color.isValid() ? l.color : QColor(Qt::black);
+		swatch->setStyleSheet(
+			QStringLiteral("background-color: %1; border: 1px solid #666666; border-radius: 2px;")
+				.arg(c.name()));
+		row_layout->addWidget(swatch);
+
+		const QString label = l.description.isEmpty()
+			? l.name
+			: QStringLiteral("%1 - %2").arg(l.name, l.description);
+		auto *cb = new QCheckBox(label, row_widget);
+		cb->setChecked(l.visible);
+		const QString layer_name = l.name;
+		connect(cb, &QCheckBox::toggled, this, [proj_ptr, layer_name](bool checked) {
+			if (!proj_ptr) return;
+			DrawingLayers::Set set = proj_ptr->drawingLayers();
+			for (auto &layer : set.layers) {
+				if (layer.name == layer_name) {
+					layer.visible = checked;
+					break;
+				}
+			}
+			if (set != proj_ptr->drawingLayers()) {
+				proj_ptr->undoStack()->push(new DrawingLayersCommand(proj_ptr, set));
+			}
+		});
+		row_layout->addWidget(cb, 1);
+		list_layout->addWidget(row_widget);
+	}
+
+	auto *widget_action = new QWidgetAction(m_layers_status_menu);
+	if (layers_set.layers.size() > 12) {
+		auto *scroll = new QScrollArea(m_layers_status_menu);
+		scroll->setFrameShape(QFrame::NoFrame);
+		scroll->setWidgetResizable(true);
+		scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+		scroll->setWidget(list_widget);
+		scroll->setFixedHeight(300);
+		scroll->setMinimumWidth(list_widget->sizeHint().width() + 24);
+		widget_action->setDefaultWidget(scroll);
+	} else {
+		widget_action->setDefaultWidget(list_widget);
+	}
+	m_layers_status_menu->addAction(widget_action);
+
+	m_layers_status_menu->addSeparator();
+	QAction *settings_action = m_layers_status_menu->addAction(tr("Layer settings..."));
+	connect(settings_action, &QAction::triggered, this, [this]() {
+		if (m_layers) m_layers->trigger();
+	});
+}
+
+/**
 	@brief QETDiagramEditor::updateTextGridButton
 	Show the current text grid on its toolbar button and check it in its menu.
 */
@@ -6574,29 +6796,74 @@ void QETDiagramEditor::copyTextFormat()
 
 	DimensionItem *sourceDim = nullptr;
 	Element *sourceElmt = nullptr;
+	QetShapeItem *sourceShape = nullptr;
+	CablePart *sourceCable = nullptr;
+	DiagramTextItem *sourceText = nullptr;
 
 	for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
 		if (DimensionItem *dim = qgraphicsitem_cast<DimensionItem *>(item)) {
 			sourceDim = dim;
 		} else if (Element *elmt = qgraphicsitem_cast<Element *>(item)) {
 			sourceElmt = elmt;
+		} else if (QetShapeItem *shape = dynamic_cast<QetShapeItem *>(item)) {
+			sourceShape = shape;
+		} else if (CablePart *cable = qgraphicsitem_cast<CablePart *>(item)) {
+			sourceCable = cable;
+		} else if (auto *iti = qgraphicsitem_cast<IndependentTextItem *>(item)) {
+			sourceText = iti;
+		} else if (auto *deti = qgraphicsitem_cast<DynamicElementTextItem *>(item)) {
+			sourceText = deti;
 		}
 	}
 
+	auto clearAllPatterns = []() {
+		DimensionFormatPattern::clearPattern();
+		ElementTextFormatPattern::clearPattern();
+		ShapeFormatPattern::clearPattern();
+		CableFormatPattern::clearPattern();
+		TextFormatPattern::clearPattern();
+	};
+
 	if (sourceDim) {
+		clearAllPatterns();
 		DimensionFormatPattern::setCurrentPattern(sourceDim->properties());
 		slot_updateComplexActions();
 		statusBar()->showMessage(tr("Dimension format copied"), 3000);
 		return;
 	}
 
-	if (!sourceElmt) return;
+	if (sourceElmt) {
+		ElementTextFormatPattern pattern = ElementTextFormatPattern::fromElement(sourceElmt);
+		if (pattern.isValid()) {
+			clearAllPatterns();
+			ElementTextFormatPattern::setCurrentPattern(pattern);
+			slot_updateComplexActions();
+			statusBar()->showMessage(tr("Text format of \"%1\" copied").arg(sourceElmt->name()), 3000);
+		}
+		return;
+	}
 
-	ElementTextFormatPattern pattern = ElementTextFormatPattern::fromElement(sourceElmt);
-	if (pattern.isValid()) {
-		ElementTextFormatPattern::setCurrentPattern(pattern);
+	if (sourceCable && sourceCable->cable()) {
+		clearAllPatterns();
+		CableFormatPattern::setCurrentPattern(CableFormatPattern::fromCable(sourceCable->cable()));
 		slot_updateComplexActions();
-		statusBar()->showMessage(tr("Text format of \"%1\" copied").arg(sourceElmt->name()), 3000);
+		statusBar()->showMessage(tr("Cable format copied"), 3000);
+		return;
+	}
+
+	if (sourceShape) {
+		clearAllPatterns();
+		ShapeFormatPattern::setCurrentPattern(ShapeFormatPattern::fromShape(sourceShape));
+		slot_updateComplexActions();
+		statusBar()->showMessage(tr("Shape format copied"), 3000);
+		return;
+	}
+
+	if (sourceText) {
+		clearAllPatterns();
+		TextFormatPattern::setCurrentPattern(TextFormatPattern::fromText(sourceText));
+		slot_updateComplexActions();
+		statusBar()->showMessage(tr("Text format copied"), 3000);
 	}
 }
 
@@ -6712,6 +6979,61 @@ void QETDiagramEditor::applyTextFormat()
 			dv->diagram()->undoStack().push(new ApplyElementTextFormatCommand(targetElements, pattern));
 			if (!applied) {
 				statusBar()->showMessage(tr("Text format applied to %n element(s)", "", targetElements.size()), 3000);
+			}
+			applied = true;
+		}
+	}
+
+	if (ShapeFormatPattern::hasPattern()) {
+		QList<QetShapeItem *> targetShapes;
+		for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
+			if (QetShapeItem *shape = dynamic_cast<QetShapeItem *>(item)) {
+				targetShapes.append(shape);
+			}
+		}
+		if (!targetShapes.isEmpty()) {
+			const ShapeFormatPattern &pattern = ShapeFormatPattern::currentPattern();
+			dv->diagram()->undoStack().push(new ApplyShapeFormatCommand(targetShapes, pattern));
+			if (!applied) {
+				statusBar()->showMessage(tr("Shape format applied to %n shape(s)", "", targetShapes.size()), 3000);
+			}
+			applied = true;
+		}
+	}
+
+	if (TextFormatPattern::hasPattern()) {
+		QList<DiagramTextItem *> targetTexts;
+		for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
+			if (auto *iti = qgraphicsitem_cast<IndependentTextItem *>(item)) {
+				targetTexts.append(iti);
+			} else if (auto *deti = qgraphicsitem_cast<DynamicElementTextItem *>(item)) {
+				targetTexts.append(deti);
+			}
+		}
+		if (!targetTexts.isEmpty()) {
+			const TextFormatPattern &pattern = TextFormatPattern::currentPattern();
+			dv->diagram()->undoStack().push(new ApplyTextFormatCommand(targetTexts, pattern));
+			if (!applied) {
+				statusBar()->showMessage(tr("Text format applied to %n text(s)", "", targetTexts.size()), 3000);
+			}
+			applied = true;
+		}
+	}
+
+	if (CableFormatPattern::hasPattern()) {
+		QList<Cable *> targetCables;
+		for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
+			if (CablePart *part = qgraphicsitem_cast<CablePart *>(item)) {
+				if (part->cable() && !targetCables.contains(part->cable())) {
+					targetCables.append(part->cable());
+				}
+			}
+		}
+		if (!targetCables.isEmpty()) {
+			const CableFormatPattern &pattern = CableFormatPattern::currentPattern();
+			dv->diagram()->undoStack().push(new ApplyCableFormatCommand(targetCables, pattern));
+			if (!applied) {
+				statusBar()->showMessage(tr("Cable format applied to %n cable(s)", "", targetCables.size()), 3000);
 			}
 			applied = true;
 		}

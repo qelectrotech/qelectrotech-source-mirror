@@ -114,6 +114,10 @@ void DimensionPropertiesWidget::updateUi()
 	qreal valMM = m_item->dimensionValueMM();
 	ui->m_length_label->setText(QStringLiteral("%1 mm").arg(QString::number(valMM, 'f', 1)));
 
+		//2 px = 1 mm is only true of a project in pixels
+	ui->m_auto_cb->setText(m_item->isToScale()
+			       ? tr("Automatic calculation (to scale)")
+			       : tr("Automatic calculation (2px = 1mm)"));
 	ui->m_auto_cb->setChecked(m_item->isAutoValue());
 	ui->m_custom_text_le->setEnabled(!m_item->isAutoValue());
 	ui->m_custom_text_le->setText(m_item->customText());

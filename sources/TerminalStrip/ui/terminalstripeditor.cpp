@@ -59,6 +59,7 @@
 
 #include <algorithm>
 #include <limits>
+#include <bridge/bridgemanager.h>
 
 /**
  * @brief TerminalStripEditor::TerminalStripEditor
@@ -1551,7 +1552,21 @@ void TerminalStripEditor::on_m_bridge_terminals_pb_clicked()
 				if (answer != QMessageBox::Yes) {
 					return;
 				}
-				m_project->undoStack()->push(new BridgeTerminalsCommand(m_current_strip, match_vector));
+					//Bridges joining the circuit (#2048): the wires of the
+					//terminals bridged here may carry different numbers,
+					//asked about and given in the same undo step
+				QList<Element *> blocks;
+				for (const auto &real_t : std::as_const(match_vector)) {
+					if (real_t && real_t->element()) blocks << real_t->element();
+				}
+				BridgeManager::JoinedNumber number;
+				if (!BridgeManager::chooseJoinedNumber(m_project, blocks, &number, this)) {
+					return;
+				}
+				auto *command = new QUndoCommand(tr("Bridging terminals together"));
+				new BridgeTerminalsCommand(m_current_strip, match_vector, command);
+				BridgeManager::giveJoinedNumber(number, command);
+				m_project->undoStack()->push(command);
 			}
 		}
 	}

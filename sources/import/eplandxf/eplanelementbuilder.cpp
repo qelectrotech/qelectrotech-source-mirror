@@ -181,6 +181,37 @@ QStringList EplanElementBuilder::terminalNames(const QVector<EplanDxfPin> &pins)
 	return out;
 }
 
+EplanSymbolData EplanElementBuilder::genericSymbol(const QVector<EplanDxfPin> &pins)
+{
+	EplanSymbolData data;
+	data.source = QStringLiteral("Generic symbol built from the part data "
+				     "(no manufacturer drawing)");
+	if (pins.isEmpty()) return data;
+	const double S = data.scale;    // px per mm
+	const double step = 20 / S;     // one terminal every 20 px
+	// up to 12 terminals on the left side; more are split over both sides
+	const int count = int(pins.size());
+	const int left_count = count > 12 ? (count + 1) / 2 : count;
+	const bool two_sides = left_count < count;
+	int longest = 0;
+	for (const EplanDxfPin &p : pins) longest = qMax(longest, int(p.function.size()));
+	// room for the connection descriptions written inside the frame
+	const double text_px = longest * 3.2 * (two_sides ? 2 : 1) + 30;
+	const double width = qMax(60.0, std::ceil(text_px / 10) * 10) / S;
+	const double top = step / 2;
+	const double bottom = -(left_count - 1) * step - step / 2;
+	data.lines << QLineF(0, top, width, top) << QLineF(width, top, width, bottom)
+		   << QLineF(width, bottom, 0, bottom) << QLineF(0, bottom, 0, top);
+	for (int i = 0; i < count; ++i) {
+		EplanDxfPin p = pins.at(i);
+		const bool right = i >= left_count;
+		const int row = right ? i - left_count : i;
+		p.pos = QPointF(right ? width : 0, -row * step);
+		data.pins << p;
+	}
+	return data;
+}
+
 QDomDocument EplanElementBuilder::build(const EplanSymbolData &raw,
 					const QMap<QString, QString> &names,
 					const QVector<QPair<QString, QString>> &info)
