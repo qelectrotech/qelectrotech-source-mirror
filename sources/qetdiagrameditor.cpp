@@ -142,6 +142,7 @@
 #include "undocommand/rotatetextscommand.h"
 #include "diagram.h"
 #include "TerminalStrip/ui/terminalstripeditorwindow.h"
+#include "formatpainter.h"
 #include "ui/diagrameditorhandlersizewidget.h"
 #include "TerminalStrip/ui/addterminalstripitemdialog.h"
 #include "wiringlistexport.h"
@@ -4512,11 +4513,31 @@ void QETDiagramEditor::slot_updateComplexActions()
 	// number of selected elements and dimensions
 	int selected_elements_count = dc.count(DiagramContent::Elements);
 	int selected_dimensions_count = dc.count(DiagramContent::Dimensions);
+	int selected_shapes_count = dc.count(DiagramContent::Shapes);
+	int selected_texts_count = dc.count(DiagramContent::TextFields)
+	                         + dc.count(DiagramContent::ElementTextFields);
+	int selected_cables = 0;
+	int selected_bridge_parts = 0;
+	for (QGraphicsItem *item : diagram_->selectedItems()) {
+		if (!item) continue;
+		if (item->type() == CablePart::Type) {
+			selected_cables++;
+		} else if (item->type() == BridgePart::Type) {
+			selected_bridge_parts++;
+		}
+	}
 	m_find_element->setEnabled(selected_elements_count == 1);
 	m_contact_display->setEnabled(!ro && selectedContactMaster(diagram_));
-	m_copy_text_format->setEnabled(selected_elements_count >= 1 || selected_dimensions_count >= 1);
-	m_apply_text_format->setEnabled(!ro && ((selected_elements_count >= 1 && ElementTextFormatPattern::hasPattern()) ||
-	                                        (selected_dimensions_count >= 1 && DimensionFormatPattern::hasPattern())));
+	m_copy_text_format->setEnabled(selected_elements_count >= 1
+	                               || selected_dimensions_count >= 1
+	                               || selected_shapes_count >= 1
+	                               || selected_texts_count >= 1
+	                               || selected_cables >= 1);
+	m_apply_text_format->setEnabled(!ro && ((selected_elements_count >= 1 && ElementTextFormatPattern::hasPattern())
+	                                        || (selected_dimensions_count >= 1 && DimensionFormatPattern::hasPattern())
+	                                        || (selected_shapes_count >= 1 && ShapeFormatPattern::hasPattern())
+	                                        || (selected_texts_count >= 1 && TextFormatPattern::hasPattern())
+	                                        || (selected_cables >= 1 && CableFormatPattern::hasPattern())));
 	m_place_texts->setEnabled(!ro && selected_elements_count >= 1);
 	m_replace_symbols->setEnabled(!ro && selected_elements_count >= 1);
 	m_select_same_symbols->setEnabled(selected_elements_count >= 1);
@@ -4539,16 +4560,6 @@ void QETDiagramEditor::slot_updateComplexActions()
 		//A cable line is drawn on the folio but held by the cable, not
 		//by DiagramContent: it counts on its own for deleting and editing.
 		//A bridge line the same way: deleting it takes its whole bridge.
-	int selected_cables = 0;
-	int selected_bridge_parts = 0;
-	for (QGraphicsItem *item : diagram_->selectedItems()) {
-		if (item && item->type() == CablePart::Type) {
-			selected_cables++;
-		}
-		if (item && item->type() == BridgePart::Type) {
-			selected_bridge_parts++;
-		}
-	}
 
 		//A drawn cable line is copyable, cuttable and duplicatable on
 		//its own, although it belongs to its cable rather than to the
@@ -6763,29 +6774,74 @@ void QETDiagramEditor::copyTextFormat()
 
 	DimensionItem *sourceDim = nullptr;
 	Element *sourceElmt = nullptr;
+	QetShapeItem *sourceShape = nullptr;
+	CablePart *sourceCable = nullptr;
+	DiagramTextItem *sourceText = nullptr;
 
 	for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
 		if (DimensionItem *dim = qgraphicsitem_cast<DimensionItem *>(item)) {
 			sourceDim = dim;
 		} else if (Element *elmt = qgraphicsitem_cast<Element *>(item)) {
 			sourceElmt = elmt;
+		} else if (QetShapeItem *shape = dynamic_cast<QetShapeItem *>(item)) {
+			sourceShape = shape;
+		} else if (CablePart *cable = qgraphicsitem_cast<CablePart *>(item)) {
+			sourceCable = cable;
+		} else if (auto *iti = qgraphicsitem_cast<IndependentTextItem *>(item)) {
+			sourceText = iti;
+		} else if (auto *deti = qgraphicsitem_cast<DynamicElementTextItem *>(item)) {
+			sourceText = deti;
 		}
 	}
 
+	auto clearAllPatterns = []() {
+		DimensionFormatPattern::clearPattern();
+		ElementTextFormatPattern::clearPattern();
+		ShapeFormatPattern::clearPattern();
+		CableFormatPattern::clearPattern();
+		TextFormatPattern::clearPattern();
+	};
+
 	if (sourceDim) {
+		clearAllPatterns();
 		DimensionFormatPattern::setCurrentPattern(sourceDim->properties());
 		slot_updateComplexActions();
 		statusBar()->showMessage(tr("Dimension format copied"), 3000);
 		return;
 	}
 
-	if (!sourceElmt) return;
+	if (sourceElmt) {
+		ElementTextFormatPattern pattern = ElementTextFormatPattern::fromElement(sourceElmt);
+		if (pattern.isValid()) {
+			clearAllPatterns();
+			ElementTextFormatPattern::setCurrentPattern(pattern);
+			slot_updateComplexActions();
+			statusBar()->showMessage(tr("Text format of \"%1\" copied").arg(sourceElmt->name()), 3000);
+		}
+		return;
+	}
 
-	ElementTextFormatPattern pattern = ElementTextFormatPattern::fromElement(sourceElmt);
-	if (pattern.isValid()) {
-		ElementTextFormatPattern::setCurrentPattern(pattern);
+	if (sourceCable && sourceCable->cable()) {
+		clearAllPatterns();
+		CableFormatPattern::setCurrentPattern(CableFormatPattern::fromCable(sourceCable->cable()));
 		slot_updateComplexActions();
-		statusBar()->showMessage(tr("Text format of \"%1\" copied").arg(sourceElmt->name()), 3000);
+		statusBar()->showMessage(tr("Cable format copied"), 3000);
+		return;
+	}
+
+	if (sourceShape) {
+		clearAllPatterns();
+		ShapeFormatPattern::setCurrentPattern(ShapeFormatPattern::fromShape(sourceShape));
+		slot_updateComplexActions();
+		statusBar()->showMessage(tr("Shape format copied"), 3000);
+		return;
+	}
+
+	if (sourceText) {
+		clearAllPatterns();
+		TextFormatPattern::setCurrentPattern(TextFormatPattern::fromText(sourceText));
+		slot_updateComplexActions();
+		statusBar()->showMessage(tr("Text format copied"), 3000);
 	}
 }
 
@@ -6901,6 +6957,61 @@ void QETDiagramEditor::applyTextFormat()
 			dv->diagram()->undoStack().push(new ApplyElementTextFormatCommand(targetElements, pattern));
 			if (!applied) {
 				statusBar()->showMessage(tr("Text format applied to %n element(s)", "", targetElements.size()), 3000);
+			}
+			applied = true;
+		}
+	}
+
+	if (ShapeFormatPattern::hasPattern()) {
+		QList<QetShapeItem *> targetShapes;
+		for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
+			if (QetShapeItem *shape = dynamic_cast<QetShapeItem *>(item)) {
+				targetShapes.append(shape);
+			}
+		}
+		if (!targetShapes.isEmpty()) {
+			const ShapeFormatPattern &pattern = ShapeFormatPattern::currentPattern();
+			dv->diagram()->undoStack().push(new ApplyShapeFormatCommand(targetShapes, pattern));
+			if (!applied) {
+				statusBar()->showMessage(tr("Shape format applied to %n shape(s)", "", targetShapes.size()), 3000);
+			}
+			applied = true;
+		}
+	}
+
+	if (TextFormatPattern::hasPattern()) {
+		QList<DiagramTextItem *> targetTexts;
+		for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
+			if (auto *iti = qgraphicsitem_cast<IndependentTextItem *>(item)) {
+				targetTexts.append(iti);
+			} else if (auto *deti = qgraphicsitem_cast<DynamicElementTextItem *>(item)) {
+				targetTexts.append(deti);
+			}
+		}
+		if (!targetTexts.isEmpty()) {
+			const TextFormatPattern &pattern = TextFormatPattern::currentPattern();
+			dv->diagram()->undoStack().push(new ApplyTextFormatCommand(targetTexts, pattern));
+			if (!applied) {
+				statusBar()->showMessage(tr("Text format applied to %n text(s)", "", targetTexts.size()), 3000);
+			}
+			applied = true;
+		}
+	}
+
+	if (CableFormatPattern::hasPattern()) {
+		QList<Cable *> targetCables;
+		for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
+			if (CablePart *part = qgraphicsitem_cast<CablePart *>(item)) {
+				if (part->cable() && !targetCables.contains(part->cable())) {
+					targetCables.append(part->cable());
+				}
+			}
+		}
+		if (!targetCables.isEmpty()) {
+			const CableFormatPattern &pattern = CableFormatPattern::currentPattern();
+			dv->diagram()->undoStack().push(new ApplyCableFormatCommand(targetCables, pattern));
+			if (!applied) {
+				statusBar()->showMessage(tr("Cable format applied to %n cable(s)", "", targetCables.size()), 3000);
 			}
 			applied = true;
 		}

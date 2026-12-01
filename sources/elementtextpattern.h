@@ -111,6 +111,7 @@ class ElementTextFormatPattern
 		static bool hasPattern();
 		static const ElementTextFormatPattern &currentPattern();
 		static void setCurrentPattern(const ElementTextFormatPattern &pattern);
+		static void clearPattern();
 		static bool isTerminalTextItem(const DynamicElementTextItem *deti, const Element *element);
 
 		bool isValid() const { return !m_text_items.isEmpty(); }
