@@ -1882,6 +1882,20 @@ if(QET_HAS_SCRIPTING)
     "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
     "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\"")
 
+  # A script renames a terminal strip, takes a terminal out of it, reads
+  # and sets each terminal's type, function, level and bridge, ungroups,
+  # unbridges and puts the strip's drawing on a folio (issue #2047).
+  add_executable(
+    tst_scriptterminalstrip
+    tst_scriptterminalstrip.cpp)
+  add_test(NAME tst_scriptterminalstrip COMMAND tst_scriptterminalstrip)
+  add_dependencies(tst_scriptterminalstrip qelectrotech)
+  target_link_libraries(tst_scriptterminalstrip PRIVATE Qt::Test)
+  target_compile_definitions(tst_scriptterminalstrip PRIVATE
+    "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+    "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
+    "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+
   # A project can keep the texts of its turned symbols horizontal: the
   # DXF of a turned folio of tremie_vibrante.qet with the setting off and on.
   add_executable(
