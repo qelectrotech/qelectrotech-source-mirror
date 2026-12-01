@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include <QtTest>
 
+#include <QDomDocument>
 #include <functional>
 
 #include "conductorproperties.h"
@@ -138,7 +139,9 @@ class tst_conductorapplychanges : public QObject
 		}
 
 			// Every field edited: the wire ends up exactly as edited, so
-			// no field compared by operator== is left out of applyChanges
+			// no field of the edit is left out of applyChanges -- the
+			// block of a global overwrite excepted, which no edit copies
+			// (@see blockIsNeverCopied)
 		void everyFieldEdited()
 		{
 			ConductorProperties other = all(2);
@@ -309,6 +312,107 @@ class tst_conductorapplychanges : public QObject
 		QCOMPARE(single.color, one.color);
 		QCOMPARE(single.m_tension_protocol, one.m_tension_protocol);
 		QCOMPARE(single.text, QStringLiteral("text0"));
+	}
+
+		// The block of a global overwrite belongs to one wire alone: no
+		// copy of an edit may take it, or ticking it on one wire would
+		// tick it on every wire the edit reaches
+	void blockIsNeverCopied()
+	{
+		ConductorProperties before;
+		ConductorProperties after = before;
+		after.m_block_global_overwrite = true;
+		after.m_function = QStringLiteral("PWR");
+			//Two fields which do cross, so the partial copies below have
+			//something to copy at all
+		after.color = QColor(255, 0, 0);
+		after.m_tension_protocol = QStringLiteral("24V");
+
+			//A wire taking the edit keeps its own block
+		ConductorProperties other;
+		other.m_function = QStringLiteral("old");
+		other.applyChanges(before, after);
+		QCOMPARE(other.m_function, QStringLiteral("PWR"));
+		QCOMPARE(other.m_block_global_overwrite, false);
+
+			//A wire which is blocked keeps its block while the rest of
+			//the edit reaches it
+		ConductorProperties blocked;
+		blocked.m_function = QStringLiteral("old");
+		blocked.m_block_global_overwrite = true;
+		const ConductorProperties kept = blocked;
+		blocked.applyChanges(before, after);
+		QCOMPARE(blocked.m_function, QStringLiteral("PWR"));
+		QVERIFY(blocked.m_block_global_overwrite);
+		QVERIFY(blocked != kept);
+
+			//Neither of the two partial copies crosses a separation or
+			//a bridge, and a new wire does not take it either
+		ConductorProperties node;
+		node.applyNodePropertiesChange(before, after);
+		QCOMPARE(node.color, after.color);
+		QCOMPARE(node.m_block_global_overwrite, false);
+
+		ConductorProperties bridge;
+		bridge.applyTensionProtocolChange(before, after);
+		QCOMPARE(bridge.m_tension_protocol, after.m_tension_protocol);
+		QCOMPARE(bridge.m_block_global_overwrite, false);
+
+		ConductorProperties agreed;
+		agreed.applyAgreedNodeProperties({after});
+		QCOMPARE(agreed.color, after.color);
+		QCOMPARE(agreed.m_block_global_overwrite, false);
+	}
+
+		// The block is saved only when a wire is blocked, so a project
+		// made before this existed is written exactly as it was and reads
+		// back with every wire unblocked
+	void blockIsWrittenOnlyWhenSet()
+	{
+		QDomDocument document;
+
+			//A wire's second colour has no colour of its own until it
+			//is read back, where it comes out black -- settled here so
+			//this test is about the block and nothing else
+		ConductorProperties plain;
+		plain.m_color_2 = QColor(Qt::black);
+		QDomElement plain_element = document.createElement(
+			QStringLiteral("conductor"));
+		plain.toXml(plain_element);
+		QVERIFY(!plain_element.hasAttribute(
+			QStringLiteral("block_global_overwrite")));
+
+		ConductorProperties blocked = plain;
+		blocked.m_block_global_overwrite = true;
+		QDomElement blocked_element = document.createElement(
+			QStringLiteral("conductor"));
+		blocked.toXml(blocked_element);
+		QCOMPARE(blocked_element.attribute(
+			 QStringLiteral("block_global_overwrite")),
+			 QStringLiteral("true"));
+
+		ConductorProperties read_back;
+		read_back.fromXml(blocked_element);
+		QVERIFY(read_back.m_block_global_overwrite);
+		QCOMPARE(read_back.attributes(), blocked.attributes());
+		QVERIFY(read_back == blocked);
+
+		ConductorProperties read_old;
+		read_old.fromXml(plain_element);
+		QVERIFY(!read_old.m_block_global_overwrite);
+		QVERIFY(read_old == plain);
+	}
+
+		// Ticking the checkbox alone is a change of its own, so the edit
+		// reaches the undo stack even when nothing else is edited
+	void blockIsPartOfEquality()
+	{
+		ConductorProperties one, two;
+		QVERIFY(one == two);
+
+		two.m_block_global_overwrite = true;
+		QVERIFY(two != one);
+		QVERIFY(!(one == two));
 	}
 };
 

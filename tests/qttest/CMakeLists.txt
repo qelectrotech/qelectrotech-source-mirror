@@ -1006,6 +1006,10 @@ qet_add_app_test(tst_potentialchoices tst_potentialchoices.cpp)
 # A double-click on the middle of a wire opens its properties.
 qet_add_app_test(tst_wiredoubleclick tst_wiredoubleclick.cpp)
 
+# Blocking a global overwrite: the checkbox of the conductor properties
+# dialog marks one wire, which an edit of the whole potential leaves alone.
+qet_add_app_test(tst_conductorblockoverwrite tst_conductorblockoverwrite.cpp)
+
 # Copying a cable leaves the cable it was copied from whole.
 qet_add_app_test(tst_cablecopy tst_cablecopy.cpp)
 
