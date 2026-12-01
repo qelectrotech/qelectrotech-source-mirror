@@ -38,6 +38,7 @@
 #include "import/macropackage/macropackage.h"
 #include "exportproperties.h"
 #include "pdf_links.h"
+#include "print/printdrawing.h"
 #include "container/qetcontainer.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/diagramimageitem.h"
@@ -242,13 +243,13 @@ int exportPdf(QETProject &project, const QString &output,
 		// folio is matched upright and turned: otherwise an A3 landscape
 		// folio became a 1190 x 841 pt page while an A3 portrait one was
 		// 842 x 1191, the sheet.
-		QSizeF points(r.width() * 72.0 / 96.0, r.height() * 72.0 / 96.0);
-		const bool wide = points.width() > points.height();
-		if (wide) points.transpose();
-		writer.setPageLayout(QPageLayout(QPageSize(points, QPageSize::Point),
-										 wide ? QPageLayout::Landscape
-											  : QPageLayout::Portrait,
-										 QMarginsF(0, 0, 0, 0)));
+		// A project drawn in millimetres has the page in mm instead: 1 px =
+		// M / 10 mm (QETProject::pxPerMm()), and the page is the smallest
+		// A sheet that holds the folio, which is centred on it, as the
+		// print window does by default.
+		const qreal px_per_mm = project.paperPxPerMm();
+		writer.setPageLayout(QetPrint::folioPageLayout(
+			r.size(), px_per_mm, true));
 
 		if (first) {
 			if (!painter.begin(&writer)) {
@@ -259,8 +260,10 @@ int exportPdf(QETProject &project, const QString &output,
 		} else {
 			writer.newPage();
 		}
-		const QRectF target(0, 0,
-							writer.width(), writer.height());
+		const QRectF target = px_per_mm > 0
+			? QetPrint::folioRectOnPage(r.size(), writer.pageLayout(),
+						    writer.resolution(), px_per_mm)
+			: QRectF(0, 0, writer.width(), writer.height());
 		renderDiagram(diagram, painter, target, showTerminals);
 
 		// Inject clickable cross-reference / folio-report hyperlinks for this
@@ -288,7 +291,7 @@ int exportPdf(QETProject &project, const QString &output,
 			PdfLinks::PageGeometry geom;
 			geom.sceneToDevice = fit;
 			geom.target        = target;
-			geom.pageBounds    = QRectF(0, 0, target.width(), target.height());
+			geom.pageBounds    = QRectF(0, 0, writer.width(), writer.height());
 			geom.devToPdf = [=](const QPointF &d) -> QPointF {
 				qreal dx = d.x(), dy = d.y();
 				if (!fullPageMode) { dx += paintPx.left(); dy += paintPx.top(); }
@@ -297,6 +300,31 @@ int exportPdf(QETProject &project, const QString &output,
 			geom.sourceRectOf = [](Diagram *dg) {
 				return QRectF(diagramRect(dg));
 			};
+			// In millimetres each folio has a sheet of its own size, so a
+			// link's target is on a page that is not like this one: its
+			// own page matrix, and the folio fitted to its own page. Pages
+			// of pixels are all asked of this page, as ever.
+			if (project.scale() == QETProject::Scale::Mm) {
+				const int resolution = writer.resolution();
+				const QPageLayout::Mode mode = writer.pageLayout().mode();
+				auto layoutOf = [px_per_mm, mode](Diagram *dg) {
+					QPageLayout layout = QetPrint::folioPageLayout(
+						diagramRect(dg).size(), px_per_mm, true);
+					layout.setMode(mode);
+					return layout;
+				};
+				geom.devToPdfOf = [=](Diagram *dg) {
+					return PdfLinks::devToPdfOnPage(layoutOf(dg), resolution);
+				};
+				geom.sceneToDeviceOf = [=](Diagram *dg, QTransform *out) {
+					const QRectF src(diagramRect(dg));
+					if (src.width() <= 0.0 || src.height() <= 0.0)
+						return false;
+					*out = PdfLinks::fitToPage(src, QetPrint::folioRectOnPage(
+						src.size(), layoutOf(dg), resolution, px_per_mm));
+					return true;
+				};
+			}
 			PdfLinks::injectCrossRefLinks(engine, diagram, geom, pageMap, output);
 		}
 	}
@@ -1416,19 +1444,29 @@ int run(const QStringList &args)
 		return 0;
 	}
 
-	// --import-eplan turns manufacturer EPLAN data into elements of a
-	// collection folder, as Part import > Import part... does.
+	// --import-eplan turns manufacturer data in EPLAN formats into elements
+	// of a collection folder, as Part import > Import part... does: by
+	// default the technical data with a generic symbol, the manufacturer's
+	// own drawing only with --manufacturer-graphics.
 	if (format == "importeplan") {
 		QStringList positional;
 		QHash<QString, QString> opts;
 		bool force = false;
 		QStringList types;   // --type may be given several times (macro package)
+		AasxImportOptions aasx_options;
+		bool graphics = false;
 		for (int i = 0; i < rest.size(); ++i) {
 			const QString &a = rest.at(i);
 			if (a == "--force") {
 				force = true;
 			} else if (a == "--all") {
 				opts.insert("all", "1");
+			} else if (a == "--aasx-element") {
+				aasx_options.build_element = true;
+			} else if (a == "--aasx-files") {
+				aasx_options.copy_files = true;
+			} else if (a == "--manufacturer-graphics") {
+				graphics = true;
 			} else if (a.startsWith("--") && i + 1 < rest.size()) {
 				if (a == "--type") types << rest.at(i + 1);
 				opts.insert(a.mid(2), rest.at(++i));
@@ -1442,7 +1480,7 @@ int run(const QStringList &args)
 			const bool all = opts.contains("all");
 			if (positional.size() != 1 || (types.isEmpty() && !all)) {
 				err << "Usage: qelectrotech --import-eplan <collection_dir> --macro-package <zip | folder> "
-				       "(--type T [--type T2 ...] | --all) [--category C]\n";
+				       "(--type T [--type T2 ...] | --all) [--category C] [--manufacturer-graphics]\n";
 				return 2;
 			}
 			MacroPackage package;
@@ -1455,6 +1493,14 @@ int run(const QStringList &args)
 				for (const MacroPackageArticle &a : package.articles()) types << a.type();
 			}
 			EplanPartImporter importer;
+			// the macro drawings as the other sources: generic symbols
+			// unless --manufacturer-graphics
+			importer.setManufacturerGraphics(graphics);
+			if (graphics)
+				err << "Warning: --manufacturer-graphics reproduces the manufacturer's own "
+				       "drawings. They are protected by the rights of their owner: you are "
+				       "responsible for the terms of use of the source, and the elements must "
+				       "not be redistributed or published unless the source allows it.\n";
 			const bool ok = importer.importMacroPackage(
 				package, types, opts.value("category"), positional.at(0),
 				[all](int done, int total, const QString &type) {
@@ -1483,15 +1529,27 @@ int run(const QStringList &args)
 		if (positional.size() < 2) {
 			err << "Usage: qelectrotech --import-eplan <package.zip | folder | file.dxf | file.edz | file.dwg | file.aasx> "
 			       "<collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] "
-			       "[--wspak part.wspak] [--force]\n"
+			       "[--wspak part.wspak] [--manufacturer-graphics] [--aasx-element] [--aasx-files] [--force]\n"
 			       "       qelectrotech --import-eplan <collection_dir> --macro-package <zip | folder> "
-			       "(--type T [--type T2 ...] | --all) [--category C]\n"
-			       "  --force  also overwrite elements edited since their import\n";
+			       "(--type T [--type T2 ...] | --all) [--category C] [--manufacturer-graphics]\n"
+			       "  --manufacturer-graphics  also reproduce the manufacturer's drawing "
+			       "(DXF, DWG, macro); off: generic symbols from the technical data\n"
+			       "  --force         also overwrite elements edited since their import\n"
+			       "  --aasx-element  .aasx: also build the element from its EDZ/DXF/DWG\n"
+			       "  --aasx-files    .aasx: also copy its documents and STEP model; you are\n"
+			       "                  responsible for the manufacturer's terms of use and must\n"
+			       "                  not republish them unless the source allows it\n";
 			return 2;
 		}
 		EplanPartImporter importer;
 		// elements edited since their import are kept unless forced
 		importer.setForce(force);
+		importer.setManufacturerGraphics(graphics);
+		if (graphics)
+			err << "Warning: --manufacturer-graphics reproduces the manufacturer's own "
+			       "drawings. They are protected by the rights of their owner: you are "
+			       "responsible for the terms of use of the source, and the elements must "
+			       "not be redistributed or published unless the source allows it.\n";
 		const QString source = positional.at(0);
 		const QString suffix = QFileInfo(source).suffix();
 		const bool single_dxf = suffix.compare("dxf", Qt::CaseInsensitive) == 0;
@@ -1500,8 +1558,14 @@ int run(const QStringList &args)
 		const bool aasx = suffix.compare("aasx", Qt::CaseInsensitive) == 0;
 		bool ok;
 		if (aasx) {
-			// the Digital Nameplate of the package names manufacturer and type
-			ok = importer.importAasx(source, opts.value("category", "General"), positional.at(1));
+			// the Digital Nameplate of the package names manufacturer and type;
+			// element, documents and 3D model only on request
+			ok = importer.importAasx(source, opts.value("category", "General"), positional.at(1),
+						 aasx_options);
+			if (aasx_options.copy_files)
+				out << "The copied documents and 3D model are the manufacturer's: you are "
+				       "responsible for their terms of use; do not republish them unless the "
+				       "source allows it.\n";
 		} else if (dwg) {
 			// manufacturer and type may come from the WSCAD Universe package instead
 			ok = importer.importDwg(source, opts.value("wspak"), opts.value("manufacturer"),

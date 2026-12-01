@@ -27,9 +27,34 @@
 
 class MacroPackage;
 struct MacroPackageArticle;
+struct EplanSymbolData;
 
 /**
-	@brief Imports manufacturer EPLAN DXF data as QET elements.
+	@brief What the import of an Asset Administration Shell package takes
+	beyond the part data of its Digital Nameplate, which it always reads.
+	Both are off by default: the files of a package are the manufacturer's
+	documents, under the manufacturer's terms of use.
+*/
+struct AasxImportOptions
+{
+	/// build the element from an EPLAN part (.edz), DXF or DWG in the package
+	bool build_element = false;
+	/// copy the documents, pictures and the STEP model of the package
+	bool copy_files = false;
+};
+
+/**
+	@brief Imports manufacturer data in EPLAN and other formats as QET elements.
+
+	Two kinds of import:
+	- by default only the technical data is taken over: manufacturer,
+	  order and type number, description, terminals with their
+	  connection descriptions and PLC channels; the symbol is a generic
+	  one drawn by QElectroTech (EplanElementBuilder::genericSymbol());
+	- with setManufacturerGraphics(true) the manufacturer's own drawing
+	  (DXF, DWG, macro schematic, panel layout) is reproduced as well. The
+	  drawings are works of the manufacturer; the user is responsible
+	  for the terms of use of the source.
 
 	Five sources:
 	- an EPLAN Data Portal DXF package (MAC_<part>.zip or its unpacked
@@ -86,10 +111,12 @@ class EplanPartImporter
 			       const QString &type, const QString &collection_dir);
 		/// manufacturer, order, type and description from a WSCAD Universe package (.wspak)
 		static QMap<QString, QString> wspakPartInfo(const QString &path);
-		/// an Asset Administration Shell package (.aasx): part data, the element
-		/// from its EDZ/DXF/DWG, STEP and documents into folders next to the collection
+		/// an Asset Administration Shell package (.aasx): the part data of its
+		/// Digital Nameplate; on request (@p options) the element from its
+		/// EDZ/DXF/DWG, and its STEP model and documents next to the collection
 		bool importAasx(const QString &aasx_path, const QString &category,
-				const QString &collection_dir);
+				const QString &collection_dir,
+				const AasxImportOptions &options = AasxImportOptions());
 		/// "Phoenix Contact GmbH & Co. KG" -> "Phoenix Contact"
 		static QString shortManufacturer(const QString &name);
 		/// display name of a manufacturer ("SIE" -> "Siemens")
@@ -108,6 +135,13 @@ class EplanPartImporter
 			uuids, names and element information of the old file stay.
 		*/
 		void setForce(bool force) { m_force = force; }
+		/**
+			Off (the default): generic symbols from the technical data only;
+			drawings without terminals (overview, panel layout) are skipped.
+			On: the manufacturer's drawing is reproduced.
+		*/
+		void setManufacturerGraphics(bool on) { m_graphics = on; }
+		bool manufacturerGraphics() const { return m_graphics; }
 		QStringList writtenPaths() const { return m_written; }
 		/// existing elements left as they are (edited since their import)
 		QStringList keptPaths() const { return m_kept; }
@@ -119,8 +153,12 @@ class EplanPartImporter
 		Stored store(QDomDocument &doc, const QString &path, int indent = 4);
 		void clear();
 		bool finish();
+		/// @p drawn as it is with manufacturer graphics, else the generic
+		/// symbol of its terminals
+		EplanSymbolData shape(const EplanSymbolData &drawn) const;
 
 		bool m_force = false;
+		bool m_graphics = false;	///< reproduce the manufacturer's drawing
 		QStringList m_written;
 		QStringList m_kept;
 		QStringList m_from_macro;	///< elements with the channel table of their EPLAN macro

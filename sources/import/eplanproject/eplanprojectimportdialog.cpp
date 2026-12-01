@@ -121,6 +121,10 @@ EplanProjectImportDialog::EplanProjectImportDialog(QWidget *parent) :
 	m_keep_parts->setChecked(settings.value(KEEP_KEY, false).toBool());
 	form->addRow(QString(), m_pdf);
 	form->addRow(QString(), m_keep_parts);
+	auto *keep_note = new QLabel(tr("Elements built from third-party symbols must not be "
+									"published or redistributed unless their source allows it."), this);
+	keep_note->setWordWrap(true);
+	form->addRow(QString(), keep_note);
 
 	m_script = pathRow(this, form, tr("Import program:"), &script_button);
 	m_script->setText(QDir::toNativeSeparators(EplanProjectImport::findScript(

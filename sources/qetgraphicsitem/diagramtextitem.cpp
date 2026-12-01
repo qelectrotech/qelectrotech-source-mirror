@@ -19,6 +19,7 @@
 
 #include <diagram.h>
 #include <diagramcommands.h>
+#include <drawinglayers/drawinglayers.h>
 #include "dynamicelementtextitem.h"
 #include <qetproject.h>
 #include <qetapp.h>
@@ -344,6 +345,14 @@ void DiagramTextItem::setHtml(const QString &text)
 
 void DiagramTextItem::setPlainText(const QString &text)
 {
+		//The same text is drawn again as it is: rebuilding the document
+		//would cost the text layout again for nothing. A conductor's text
+		//is re-set on every project information change and every clean or
+		//dirty turn of the undo stack, which reaches every text of every
+		//folio built (Conductor::refreshText).
+	if (!m_is_html && text == toPlainText()) {
+		return;
+	}
 	QGraphicsTextItem::setPlainText(text);
 	m_is_html = false;
 }
@@ -507,7 +516,9 @@ void DiagramTextItem::focusOutEvent(QFocusEvent *event)
 		//Bad hack to be re-entrant
 	setTextInteractionFlags(Qt::NoTextInteraction);
 
-	setFlag(QGraphicsItem::ItemIsMovable, true);
+	const bool locked = DrawingLayers::isLocked(this);
+	setFlag(QGraphicsItem::ItemIsMovable, ! locked);
+	setFlag(QGraphicsItem::ItemIsSelectable, ! locked);
 	setFlag(QGraphicsTextItem::ItemIsFocusable, false);
 	refreshTextResizeHandles();
 }
@@ -599,6 +610,10 @@ void DiagramTextItem::pushResizeCommand(qreal old_width, qreal new_width,
 	@param event un QGraphicsSceneMouseEvent decrivant le double-clic
 */
 void DiagramTextItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) {
+	if (DrawingLayers::isLocked(this)) {
+		event->ignore();
+		return;
+	}
 	if (!(textInteractionFlags() & Qt::TextEditable) && !m_no_editable) {
 		// rend le champ de texte editable
 		setTextInteractionFlags(Qt::TextEditorInteraction);
@@ -616,6 +631,11 @@ void DiagramTextItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) {
 */
 void DiagramTextItem::mousePressEvent (QGraphicsSceneMouseEvent *event)
 {
+	if (DrawingLayers::isLocked(this))
+	{
+		event->ignore();
+		return;
+	}
 	if (event->button() == Qt::LeftButton)
 	{
 		m_first_move = true;

@@ -180,12 +180,13 @@ void MacroPackageTree::activate(QTreeWidgetItem *item)
 		const auto answer = QET::QetMessageBox::question(
 			this, tr("Manufacturer macro package"),
 			QCoreApplication::translate("EplanImportDialog",
-				"Manufacturer data from the EPLAN Data Portal or a manufacturer's "
-				"website is subject to the terms of use of that source. By importing "
-				"you confirm that you are authorised to use it here; the import is "
-				"at your own responsibility.")
+				"Manufacturer data (from the EPLAN Data Portal, a manufacturer's website "
+				"or any other source) is subject to the terms of use of that source. You "
+				"are responsible for complying with them. The elements imported from it "
+				"must not be redistributed or published unless the source allows it. "
+				"QElectroTech ships no manufacturer data.")
 				+ QStringLiteral("\n\n")
-				+ QCoreApplication::translate("EplanImportDialog", "I accept these terms."),
+				+ QCoreApplication::translate("EplanImportDialog", "I have read this and take the responsibility."),
 			QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
 		if (answer != QMessageBox::Yes) return;
 		m_terms_accepted = true;

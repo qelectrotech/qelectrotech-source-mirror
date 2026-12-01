@@ -45,6 +45,8 @@ class tst_materiallistedit : public QObject
 		void testImportAndExportCsv();
 		void testRemoveEntry();
 		void testDuplicateEntry();
+		void testSelectByArticleNumber();
+		void testCategoryComboOffersExistingAndSavesNew();
 };
 
 void tst_materiallistedit::testUpdateRecordPreservesRowsAndExtra()
@@ -535,6 +537,108 @@ void tst_materiallistedit::testDuplicateEntry()
 	QCOMPARE(reloaded.records.at(2).value(QStringLiteral("designation")), QStringLiteral("ART100 (2)"));
 	QCOMPARE(reloaded.records.at(3).value(QStringLiteral("designation")), QStringLiteral("ART100 (3)"));
 	QCOMPARE(reloaded.records.at(3).value(QStringLiteral("manufacturer")), QStringLiteral("Siemens"));
+}
+
+void tst_materiallistedit::testSelectByArticleNumber()
+{
+	QTemporaryDir dir;
+	QVERIFY(dir.isValid());
+	const QString csv_path = dir.filePath(QStringLiteral("select_article.csv"));
+
+	{
+		QFile f(csv_path);
+		QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
+		f.write("designation;description;manufacturer;category\n"
+				"ETN.236420;MCB 6A 3p C;Eaton;Schutzeinrichtung\n"
+				"ETN.236426;MCB 16A 3p C;Eaton;Schutzeinrichtung\n"
+				"SIE.3RT2015;Contactor 7A;Siemens;Relais\n"
+				"PHX.3209510;Terminal 2.5mm2;Phoenix;Klemmen\n");
+	}
+
+	MaterialSelectionDialog dialog(csv_path);
+	auto *tree = dialog.findChild<QTreeWidget *>(QStringLiteral("m_tree_widget"));
+	QVERIFY(tree);
+	QVERIFY(dialog.selectedRecord().values.isEmpty());
+
+	// Case-insensitive jump expands the matching category group and selects the article.
+	QVERIFY(dialog.selectByArticleNumber(QStringLiteral("etn.236426")));
+	QCOMPARE(dialog.selectedRecord().value(QStringLiteral("designation")),
+			 QStringLiteral("ETN.236426"));
+	QCOMPARE(dialog.selectedRecord().value(QStringLiteral("description")),
+			 QStringLiteral("MCB 16A 3p C"));
+	QTreeWidgetItem *current = tree->currentItem();
+	QVERIFY(current && current->parent());
+	QVERIFY(current->parent()->isExpanded());
+
+	// Unknown article returns false without breaking selection.
+	QVERIFY(!dialog.selectByArticleNumber(QStringLiteral("DOES.NOT.EXIST")));
+}
+
+void tst_materiallistedit::testCategoryComboOffersExistingAndSavesNew()
+{
+	QTemporaryDir dir;
+	QVERIFY(dir.isValid());
+	const QString csv_path = dir.filePath(QStringLiteral("category_combo.csv"));
+
+	{
+		QFile f(csv_path);
+		QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
+		f.write("designation;description;category\n"
+				"A1;Breaker;Schutzeinrichtung\n"
+				"A2;Relay;Relais\n"
+				"A3;Breaker 2;schutzeinrichtung\n");
+	}
+
+	MaterialSelectionDialog dialog(csv_path);
+	QCOMPARE(dialog.existingCategories(),
+			 QStringList({QStringLiteral("Relais"), QStringLiteral("Schutzeinrichtung")}));
+
+	auto *table = dialog.findChild<QTableWidget *>(QStringLiteral("m_details_table"));
+	auto *new_btn = dialog.findChild<QPushButton *>(QStringLiteral("m_new_entry_btn"));
+	auto *save_btn = dialog.findChild<QPushButton *>(QStringLiteral("m_save_entry_btn"));
+	QVERIFY(table && new_btn && save_btn);
+
+	auto findRow = [table](const QString &col_key) {
+		for (int r = 0; r < table->rowCount(); ++r) {
+			if (table->item(r, 0) && table->item(r, 0)->data(Qt::UserRole).toString() == col_key) {
+				return r;
+			}
+		}
+		return -1;
+	};
+
+	new_btn->click();
+	const int desig_row = findRow(QStringLiteral("designation"));
+	const int cat_row = findRow(QStringLiteral("category"));
+	QVERIFY(desig_row >= 0 && cat_row >= 0);
+
+	// Persistent editable QComboBox is shown for the category field with all existing categories.
+	auto *cat_combo = qobject_cast<QComboBox *>(table->indexWidget(table->model()->index(cat_row, 1)));
+	QVERIFY(cat_combo);
+	QVERIFY(cat_combo->isEditable());
+	QCOMPARE(cat_combo->count(), 2);
+	QCOMPARE(cat_combo->itemText(0), QStringLiteral("Relais"));
+	QCOMPARE(cat_combo->itemText(1), QStringLiteral("Schutzeinrichtung"));
+
+	// Enter a brand-new custom category and save.
+	table->item(desig_row, 1)->setText(QStringLiteral("A4"));
+	cat_combo->setCurrentText(QStringLiteral("Sensorik"));
+	save_btn->click();
+
+	QCOMPARE(dialog.selectedRecord().value(QStringLiteral("designation")), QStringLiteral("A4"));
+	QCOMPARE(dialog.selectedRecord().value(QStringLiteral("category")), QStringLiteral("Sensorik"));
+
+	// Subsequent New entry must now offer the newly saved category in the dropdown.
+	new_btn->click();
+	const int cat_row_after = findRow(QStringLiteral("category"));
+	QVERIFY(cat_row_after >= 0);
+	auto *cat_combo_after = qobject_cast<QComboBox *>(
+		table->indexWidget(table->model()->index(cat_row_after, 1)));
+	QVERIFY(cat_combo_after);
+	QCOMPARE(cat_combo_after->count(), 3);
+	QCOMPARE(cat_combo_after->itemText(0), QStringLiteral("Relais"));
+	QCOMPARE(cat_combo_after->itemText(1), QStringLiteral("Schutzeinrichtung"));
+	QCOMPARE(cat_combo_after->itemText(2), QStringLiteral("Sensorik"));
 }
 
 QET_APP_TEST_MAIN(tst_materiallistedit)

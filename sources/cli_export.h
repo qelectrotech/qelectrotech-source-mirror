@@ -59,8 +59,8 @@ namespace CLIExport {
 		  qelectrotech --info           <project.qet> [output.json]
 		  qelectrotech --check-elements <element.elmt | directory> [--grid]
 		  qelectrotech --export-library <directory> <output.csv>
-		  qelectrotech --import-eplan   <package.zip | folder | file.dxf | file.edz | file.dwg | file.aasx> <collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] [--wspak part.wspak] [--force]
-		  qelectrotech --import-eplan   <collection_dir> --macro-package <zip | folder> (--type T [--type T2 ...] | --all) [--category C]
+		  qelectrotech --import-eplan   <package.zip | folder | file.dxf | file.edz | file.dwg | file.aasx> <collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] [--wspak part.wspak] [--manufacturer-graphics] [--aasx-element] [--aasx-files] [--force]
+		  qelectrotech --import-eplan   <collection_dir> --macro-package <zip | folder> (--type T [--type T2 ...] | --all) [--category C] [--manufacturer-graphics]
 		  qelectrotech --resave         <project.qet> <output.qet>
 		  qelectrotech --recover        <damaged.qetz> <output.qet>
 		  qelectrotech --set-titleblock <project.qet> <output.qet> key=value...
@@ -120,22 +120,35 @@ namespace CLIExport {
 		      kind, type, class letter (from the nearest qet_labels.xml),
 		      terminals and their names, the labels a macro places, and why
 		      a file could not be read.
-		import-eplan: build elements from manufacturer EPLAN data into
-		      <collection_dir>/<manufacturer>/<category>/<type>/: an EPLAN
-		      Data Portal DXF package (ZIP or unpacked folder, manufacturer
-		      and type from its commercialdata.csv), or a single DXF or an
-		      EPLAN part (.edz) with --manufacturer and --type. --edz gives
-		      a single DXF its part data. A DWG drawing (e.g. the "Download
-		      DWG" of WSCAD Universe) takes manufacturer and type from
-		      --wspak, a WSCAD Universe package, where they are not given.
+		import-eplan: build elements from manufacturer data in EPLAN and other
+		      formats into <collection_dir>/<manufacturer>/<category>/<type>/:
+		      a DXF package from the EPLAN Data Portal (ZIP or unpacked
+		      folder, manufacturer and type from its commercialdata.csv), or
+		      a single DXF or a part in EPLAN format (.edz) with
+		      --manufacturer and --type. --edz gives a single DXF its part
+		      data. A DWG drawing (e.g. the "Download DWG" of WSCAD Universe)
+		      takes manufacturer and type from --wspak, a WSCAD Universe
+		      package, where they are not given. By default only the
+		      technical data is taken over (manufacturer, order and type
+		      number, description, terminals, PLC channels) with a generic
+		      symbol; --manufacturer-graphics also reproduces the
+		      manufacturer's drawing (DXF, DWG, macro), which is subject to
+		      the terms of use of its source.
 		      An Asset Administration Shell package (.aasx) names
-		      manufacturer and type in its Digital Nameplate; its STEP
-		      model goes to 3D/ and its documents to manufacturer_data/
-		      next to <collection_dir>.
+		      manufacturer and type in its Digital Nameplate; its part
+		      data and the license information it states go to
+		      manufacturer_data/<maker>/<order>/aasx.json next to
+		      <collection_dir>. Only on request: --aasx-element builds
+		      the element from its EDZ/DXF/DWG, --aasx-files copies its
+		      documents to manufacturer_data/ and its STEP model to 3D/
+		      (the user is responsible for the manufacturer's terms of
+		      use and must not republish the files unless the source
+		      allows it).
 		      With --macro-package, articles out of a manufacturer's macro
 		      package (a ZIP of EPLAN macros and article data): by type or
 		      order number, or --all; an article whose type folder exists
-		      already is left as it is.
+		      already is left as it is. Its macro drawings follow
+		      --manufacturer-graphics like the other sources.
 		      An element edited since its
 		      import is kept; --force overwrites it.
 		resave: load and rewrite the project XML (round-trip integrity).

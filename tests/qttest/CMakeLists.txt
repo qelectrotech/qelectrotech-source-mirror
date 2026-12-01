@@ -527,6 +527,25 @@ function(qet_add_app_test name)
   target_link_libraries(${name} PRIVATE qelectrotech_objects Qt::Test)
 endfunction()
 
+# Like qet_add_app_test(), for several test classes in one program: each
+# program linking the whole application is hundreds of MB in a Debug build.
+# ctest runs each class on its own, named as its file, in a process of its
+# own: <suite> <class> [QTest arguments].
+function(qet_add_app_test_suite suite)
+  set(sources qetapptestsuite.cpp qetapptest.h)
+  foreach(name ${ARGN})
+    list(APPEND sources ${name}.cpp)
+  endforeach()
+  add_executable(${suite} ${sources})
+  target_compile_definitions(${suite} PRIVATE QET_APP_TEST_SUITE)
+  target_include_directories(${suite} PRIVATE ${QET_DIR}/sources)
+  target_link_libraries(${suite} PRIVATE qelectrotech_objects Qt::Test)
+  foreach(name ${ARGN})
+    add_test(NAME ${name} COMMAND ${suite} ${name})
+    set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+  endforeach()
+endfunction()
+
 # The Connections toolbar: a button per symbol on the wires, a click
 # places it, and the symbol of a button can be changed.
 qet_add_app_test(tst_connectionsymbols tst_connectionsymbols.cpp)
@@ -550,6 +569,20 @@ qet_add_app_test(tst_folioautonumcopy tst_folioautonumcopy.cpp)
 # block variables, kept by .qet and .qetdb, absent from older files.
 qet_add_app_test(tst_foliogroup tst_foliogroup.cpp)
 qet_add_app_test(tst_drawingstandard tst_drawingstandard.cpp)
+# A project drawn to scale (docs/mm-scale.md), one program:
+# tst_mmscale, step 1: the scale and module M of the project;
+# tst_mmscaleprint, step 3: print and --export-pdf to scale;
+# tst_mmscalelines, step 5: line widths in mm;
+# tst_mmscaletext, step 6: text heights in mm;
+# tst_mmscaledimension, step 7: dimensions at 4 px per mm;
+# tst_clearancecheck, step 8: IEC 61082-1 clearance checks in the project check;
+# tst_dxfmm: the DXF in mm.
+qet_add_app_test_suite(tst_mmscalesuite
+  tst_mmscale tst_mmscaleprint tst_mmscalelines tst_mmscaletext
+  tst_mmscaledimension tst_clearancecheck tst_dxfmm)
+add_dependencies(tst_mmscalesuite qelectrotech)
+target_compile_definitions(tst_mmscalesuite PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
 # Project templates (#852, #1878 B13): a new project from a .qet template
 # has its folios, title block, paper size, numbering and drawing standard.
 qet_add_app_test(tst_projecttemplates tst_projecttemplates.cpp)
@@ -559,6 +592,9 @@ qet_add_app_test(tst_documentkind tst_documentkind.cpp)
 qet_add_app_test(tst_revisionlist tst_revisionlist.cpp)
 # The device, wiring, PLC and signal lists as tables on a folio (#1878 B9-B11)
 qet_add_app_test(tst_listtables tst_listtables.cpp)
+# Redoing no work: a text is not written again unchanged, and a clean or
+# dirty turn of the undo stack is not a project information change.
+qet_add_app_test(tst_textrefresh tst_textrefresh.cpp)
 # The project panel lists folios as a tree by folio group and sub-group
 # (#1878 C9); a level shows only where it splits the folios.
 qet_add_app_test(tst_foliotree tst_foliotree.cpp)
@@ -608,6 +644,8 @@ qet_add_app_test(tst_partdata tst_partdata.cpp)
 qet_add_app_test(tst_pasteaxislock tst_pasteaxislock.cpp)
 # Split-view materials list dialog with inline editing and creation.
 qet_add_app_test(tst_materiallistedit tst_materiallistedit.cpp)
+# Layers of the free drawing: kept, shown and hidden.
+qet_add_app_test(tst_drawinglayers tst_drawinglayers.cpp)
 # Saying once the device type of a part of the material list.
 qet_add_app_test(tst_parttypes tst_parttypes.cpp)
 # The project's lists: on screen, per place, to CSV and PDF.
@@ -738,6 +776,9 @@ qet_add_app_test(tst_terminalcableauto tst_terminalcableauto.cpp)
 # the whole label.
 qet_add_app_test(tst_terminallabeldisplay tst_terminallabeldisplay.cpp)
 qet_add_app_test(tst_terminalconductortext tst_terminalconductortext.cpp)
+# A terminal symbol shows the name, installation and location of the
+# terminal strip it is assigned to (#2046).
+qet_add_app_test(tst_terminalstriptext tst_terminalstriptext.cpp)
 
 # A symbol's user-defined custom property (#642) can be shown on the
 # drawing (discussion #561): picked as the information of a text, or
@@ -781,6 +822,7 @@ target_compile_definitions(tst_linkundoafterfolioremoval PRIVATE
 # drawn crosses, and which parallel track a new bridge takes at them --
 # the first free one, side by side with the bridges already there.
 qet_add_app_test(tst_bridgetool tst_bridgetool.cpp)
+qet_add_app_test(tst_bridgepotential tst_bridgepotential.cpp)
 
 # Escape during a picture's resize, rotate or pivot drag puts it back, keeps
 # it selected and records no undo step (#1414); the key goes to the view.
@@ -1208,10 +1250,11 @@ add_executable(
   tst_eplanprojectimport
   tst_eplanprojectimport.cpp
   ${QET_DIR}/sources/import/eplanproject/epdzmanifest.cpp
-  ${QET_DIR}/sources/import/eplanproject/eplanprojectimport.cpp)
+  ${QET_DIR}/sources/import/eplanproject/eplanprojectimport.cpp
+  ${QET_DIR}/sources/import/importconsent.cpp)
 add_test(NAME tst_eplanprojectimport COMMAND tst_eplanprojectimport)
 target_include_directories(tst_eplanprojectimport PRIVATE ${QET_DIR}/sources)
-target_link_libraries(tst_eplanprojectimport PRIVATE Qt::Test Qt::Sql)
+target_link_libraries(tst_eplanprojectimport PRIVATE Qt::Test Qt::Sql Qt::Widgets)
 
 # scriptheader.h is header-only: the // ==QETScript== block that turns a
 # stored script into a button; and ShortcutManager::unregisterAction(), which
@@ -1839,6 +1882,20 @@ if(QET_HAS_SCRIPTING)
   target_compile_definitions(tst_scriptplacerename PRIVATE
     "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
     "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\"")
+
+  # A script renames a terminal strip, takes a terminal out of it, reads
+  # and sets each terminal's type, function, level and bridge, ungroups,
+  # unbridges and puts the strip's drawing on a folio (issue #2047).
+  add_executable(
+    tst_scriptterminalstrip
+    tst_scriptterminalstrip.cpp)
+  add_test(NAME tst_scriptterminalstrip COMMAND tst_scriptterminalstrip)
+  add_dependencies(tst_scriptterminalstrip qelectrotech)
+  target_link_libraries(tst_scriptterminalstrip PRIVATE Qt::Test)
+  target_compile_definitions(tst_scriptterminalstrip PRIVATE
+    "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+    "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
+    "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
 
   # A project can keep the texts of its turned symbols horizontal: the
   # DXF of a turned folio of tremie_vibrante.qet with the setting off and on.
@@ -2833,7 +2890,20 @@ qet_add_app_test(tst_labellistexport tst_labellistexport.cpp)
 target_compile_definitions(tst_labellistexport PRIVATE
   QET_EXAMPLES_DIR="${QET_DIR}/examples"
   QET_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
-# Part import of manufacturer EPLAN data: a Data Portal DXF package, a
+# Part import of manufacturer data in EPLAN formats: a DXF package, a
 # single DXF with black-box frames, the part data of an .edz, and the
 # fingerprint that keeps elements edited since their import.
 qet_add_app_test(tst_eplanpartimport tst_eplanpartimport.cpp)
+# File > Import sPlan schematic: target, command line, progress and result
+# of the import program, and the menu command (tools/splan_import has the
+# tests of the translation itself).
+qet_add_app_test(tst_splanimportdialog tst_splanimportdialog.cpp)
+target_compile_definitions(tst_splanimportdialog PRIVATE
+  QET_SPLAN_SCRIPT="${QET_DIR}/tools/splan_import/splan_to_qet.py")
+# File > Import WSCAD project: the sPlan import dialog in its WSCAD kind
+# (project folder, target, arguments, progress, menu command).
+qet_add_app_test(tst_wscadimportdialog tst_wscadimportdialog.cpp)
+target_compile_definitions(tst_wscadimportdialog PRIVATE
+  QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")
+# Format painter for shapes, cables, and direct text items.
+qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)

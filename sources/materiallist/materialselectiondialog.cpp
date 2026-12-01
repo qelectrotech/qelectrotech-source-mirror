@@ -27,6 +27,7 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QComboBox>
+#include <QCompleter>
 #include <QDialogButtonBox>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -42,6 +43,8 @@
 #include <QScrollBar>
 #include <QSet>
 #include <QShortcut>
+#include <QShowEvent>
+#include <QSignalBlocker>
 #include <QStyledItemDelegate>
 #include <QTableWidgetItem>
 #include <QToolButton>
@@ -49,6 +52,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <functional>
 
 namespace {
 
@@ -57,13 +61,16 @@ constexpr int ColumnKeyRole = Qt::UserRole;
 
 /**
 	@brief Delegate attaching QETInformation::NumericInfoValidator when editing
-	numeric columns in the right-hand Field/Value table.
+	numeric columns and an editable category QComboBox for the category column
+	in the right-hand Field/Value table.
 */
 class MaterialValueDelegate : public QStyledItemDelegate
 {
 	public:
-		explicit MaterialValueDelegate(QObject *parent = nullptr) :
-			QStyledItemDelegate(parent)
+		explicit MaterialValueDelegate(std::function<QStringList()> categories_provider,
+									   QObject *parent = nullptr) :
+			QStyledItemDelegate(parent),
+			m_categories_provider(std::move(categories_provider))
 		{
 		}
 
@@ -71,12 +78,37 @@ class MaterialValueDelegate : public QStyledItemDelegate
 							  const QStyleOptionViewItem &option,
 							  const QModelIndex &index) const override
 		{
+			const QModelIndex field_index = index.sibling(index.row(), 0);
+			const QString column = field_index.data(ColumnKeyRole).toString();
+
+			if (column == QETInformation::ELMT_CATEGORY)
+			{
+				auto *combo = new QComboBox(parent);
+				combo->setEditable(true);
+				combo->setInsertPolicy(QComboBox::NoInsert);
+				if (m_categories_provider) {
+					combo->addItems(m_categories_provider());
+				}
+				if (QLineEdit *edit = combo->lineEdit()) {
+					edit->setClearButtonEnabled(true);
+					edit->setPlaceholderText(
+						MaterialSelectionDialog::tr("Choose or enter a category"));
+				}
+				if (QCompleter *completer = combo->completer()) {
+					completer->setCaseSensitivity(Qt::CaseInsensitive);
+					completer->setFilterMode(Qt::MatchContains);
+					completer->setCompletionMode(QCompleter::PopupCompletion);
+				}
+				connect(combo, &QComboBox::currentTextChanged, this, [this, combo]() {
+					emit const_cast<MaterialValueDelegate *>(this)->commitData(combo);
+				});
+				return combo;
+			}
+
 			QWidget *editor = QStyledItemDelegate::createEditor(parent, option, index);
 			if (auto *line_edit = qobject_cast<QLineEdit *>(editor))
 			{
 				line_edit->setClearButtonEnabled(true);
-				const QModelIndex field_index = index.sibling(index.row(), 0);
-				const QString column = field_index.data(ColumnKeyRole).toString();
 				if (QETInformation::isNumericInfoKey(column))
 				{
 					line_edit->setValidator(
@@ -87,6 +119,41 @@ class MaterialValueDelegate : public QStyledItemDelegate
 			}
 			return editor;
 		}
+
+		void setEditorData(QWidget *editor, const QModelIndex &index) const override
+		{
+			if (auto *combo = qobject_cast<QComboBox *>(editor))
+			{
+				const QString text = index.data(Qt::EditRole).toString();
+				if (combo->currentText() == text) {
+					return;
+				}
+				const QSignalBlocker blocker(combo);
+				const int found = combo->findText(text, Qt::MatchFixedString);
+				if (found >= 0) {
+					combo->setCurrentIndex(found);
+				} else {
+					combo->setCurrentText(text);
+				}
+				return;
+			}
+			QStyledItemDelegate::setEditorData(editor, index);
+		}
+
+		void setModelData(QWidget *editor,
+						  QAbstractItemModel *model,
+						  const QModelIndex &index) const override
+		{
+			if (auto *combo = qobject_cast<QComboBox *>(editor))
+			{
+				model->setData(index, combo->currentText().trimmed(), Qt::EditRole);
+				return;
+			}
+			QStyledItemDelegate::setModelData(editor, model, index);
+		}
+
+	private:
+		std::function<QStringList()> m_categories_provider;
 };
 
 bool recordMatchesTokens(const MaterialRecord &record,
@@ -179,7 +246,10 @@ MaterialSelectionDialog::MaterialSelectionDialog(const QString &path,
 	ui->m_export_btn->setIcon(QET::Icons::DocumentExport);
 	ui->m_settings_btn->setIcon(QET::Icons::Configure);
 
-	ui->m_details_table->setItemDelegateForColumn(1, new MaterialValueDelegate(ui->m_details_table));
+	ui->m_details_table->setItemDelegateForColumn(
+		1,
+		new MaterialValueDelegate([this]() { return existingCategories(); },
+								  ui->m_details_table));
 	ui->m_details_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
 	ui->m_details_table->horizontalHeader()->setStretchLastSection(true);
 	ui->m_details_table->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -235,6 +305,32 @@ void MaterialSelectionDialog::done(int result)
 {
 	MaterialList::saveDialogSize(size());
 	QDialog::done(result);
+}
+
+void MaterialSelectionDialog::showEvent(QShowEvent *event)
+{
+	QDialog::showEvent(event);
+	if (!m_shown_once) {
+		m_shown_once = true;
+		if (QTreeWidgetItem *current = ui->m_tree_widget->currentItem()) {
+			ui->m_tree_widget->scrollToItem(current, QAbstractItemView::PositionAtCenter);
+		}
+	}
+}
+
+QStringList MaterialSelectionDialog::existingCategories() const
+{
+	QStringList categories;
+	for (const MaterialRecord &record : std::as_const(m_data.records)) {
+		const QString cat = record.value(QETInformation::ELMT_CATEGORY).trimmed();
+		if (!cat.isEmpty() && !categories.contains(cat, Qt::CaseInsensitive)) {
+			categories.append(cat);
+		}
+	}
+	std::sort(categories.begin(), categories.end(), [](const QString &a, const QString &b) {
+		return QString::compare(a, b, Qt::CaseInsensitive) < 0;
+	});
+	return categories;
 }
 
 QStringList MaterialSelectionDialog::effectiveColumns() const
@@ -499,13 +595,18 @@ void MaterialSelectionDialog::populateDetails(const MaterialRecord &record)
 		value_item->setFlags(flags);
 		ui->m_details_table->setItem(i, 1, value_item);
 
+		if (editable && column == QETInformation::ELMT_CATEGORY) {
+			ui->m_details_table->openPersistentEditor(value_item);
+		}
+
 		if (editable)
 		{
 			auto *btn_item = new QTableWidgetItem();
 			btn_item->setFlags(Qt::ItemIsEnabled);
 			ui->m_details_table->setItem(i, 2, btn_item);
 
-			if (!QETInformation::isNumericInfoKey(column))
+			if (!QETInformation::isNumericInfoKey(column)
+					&& column != QETInformation::ELMT_CATEGORY)
 			{
 				auto *multiline_btn = new QToolButton(ui->m_details_table);
 				multiline_btn->setIcon(QET::Icons::EditText);
@@ -701,6 +802,71 @@ MaterialRecord MaterialSelectionDialog::selectedRecord() const
 	return row >= 0 ? m_data.records.at(row) : MaterialRecord();
 }
 
+bool MaterialSelectionDialog::selectSourceRow(int target_row)
+{
+	if (target_row < 0 || target_row >= m_data.records.size()) {
+		return false;
+	}
+
+	for (int i = 0; i < ui->m_tree_widget->topLevelItemCount(); ++i)
+	{
+		QTreeWidgetItem *top = ui->m_tree_widget->topLevelItem(i);
+		if (top->data(0, SourceRowRole).toInt() == target_row)
+		{
+			ui->m_tree_widget->setCurrentItem(top);
+			ui->m_tree_widget->scrollToItem(top, QAbstractItemView::PositionAtCenter);
+			populateDetails(selectedRecord());
+			updateButtons();
+			return true;
+		}
+		for (int c = 0; c < top->childCount(); ++c)
+		{
+			QTreeWidgetItem *child = top->child(c);
+			if (child->data(0, SourceRowRole).toInt() == target_row)
+			{
+				top->setExpanded(true);
+				ui->m_tree_widget->setCurrentItem(child);
+				ui->m_tree_widget->scrollToItem(child, QAbstractItemView::PositionAtCenter);
+				populateDetails(selectedRecord());
+				updateButtons();
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+bool MaterialSelectionDialog::selectByArticleNumber(const QString &article_number)
+{
+	const QString target = article_number.trimmed();
+	if (target.isEmpty()) {
+		return false;
+	}
+
+	int target_row = -1;
+	for (int i = 0; i < m_data.records.size(); ++i)
+	{
+		if (m_data.records.at(i).value(QStringLiteral("designation")).trimmed()
+				.compare(target, Qt::CaseInsensitive) == 0)
+		{
+			target_row = i;
+			break;
+		}
+	}
+	if (target_row < 0)
+	{
+		for (int i = 0; i < m_data.records.size(); ++i)
+		{
+			if (articleNumberLabel(m_data.records.at(i)).compare(target, Qt::CaseInsensitive) == 0)
+			{
+				target_row = i;
+				break;
+			}
+		}
+	}
+	return selectSourceRow(target_row);
+}
+
 bool MaterialSelectionDialog::selectRecord(const MaterialRecord &record)
 {
 	int target_row = -1;
@@ -712,34 +878,7 @@ bool MaterialSelectionDialog::selectRecord(const MaterialRecord &record)
 			break;
 		}
 	}
-	if (target_row < 0) {
-		return false;
-	}
-
-	for (int i = 0; i < ui->m_tree_widget->topLevelItemCount(); ++i)
-	{
-		QTreeWidgetItem *top = ui->m_tree_widget->topLevelItem(i);
-		if (top->data(0, SourceRowRole).toInt() == target_row)
-		{
-			ui->m_tree_widget->setCurrentItem(top);
-			ui->m_tree_widget->scrollToItem(top);
-			updateButtons();
-			return true;
-		}
-		for (int c = 0; c < top->childCount(); ++c)
-		{
-			QTreeWidgetItem *child = top->child(c);
-			if (child->data(0, SourceRowRole).toInt() == target_row)
-			{
-				top->setExpanded(true);
-				ui->m_tree_widget->setCurrentItem(child);
-				ui->m_tree_widget->scrollToItem(child);
-				updateButtons();
-				return true;
-			}
-		}
-	}
-	return false;
+	return selectSourceRow(target_row);
 }
 
 void MaterialSelectionDialog::accept()

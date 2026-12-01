@@ -545,12 +545,22 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE int addTerminalStrip(const QString &installation, const QString &location,
 										 const QString &name);
 		Q_INVOKABLE bool removeTerminalStrip(int stripIndex);
+		Q_INVOKABLE QString terminalStripProperty(int stripIndex, const QString &property) const;
+		Q_INVOKABLE bool setTerminalStripProperty(int stripIndex, const QString &property,
+												  const QString &value);
 		Q_INVOKABLE bool addTerminalToStrip(int stripIndex, int folioIndex,
 											const QString &elementUuid);
+		Q_INVOKABLE bool removeTerminalFromStrip(int stripIndex, int realTerminalIndex);
 		Q_INVOKABLE QStringList stripRealTerminals(int stripIndex) const;
+		Q_INVOKABLE QVariantList stripTerminals(int stripIndex) const;
+		Q_INVOKABLE bool setStripTerminalProperty(int stripIndex, int realTerminalIndex,
+												  const QString &property, const QString &value);
 		Q_INVOKABLE bool groupTerminals(int stripIndex, const QVariantList &realTerminalIndices);
+		Q_INVOKABLE bool ungroupTerminals(int stripIndex, const QVariantList &realTerminalIndices);
 		Q_INVOKABLE bool bridgeTerminals(int stripIndex, const QVariantList &realTerminalIndices);
+		Q_INVOKABLE bool unbridgeTerminals(int stripIndex, const QVariantList &realTerminalIndices);
 		Q_INVOKABLE bool sortTerminalStrip(int stripIndex);
+		Q_INVOKABLE bool addTerminalStripDrawing(int folioIndex, int stripIndex, double x, double y);
 
 		// -- a BOM/nomenclature or summary table placed on a folio --
 		Q_INVOKABLE QStringList tables(int folioIndex) const;

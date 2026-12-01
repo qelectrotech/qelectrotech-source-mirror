@@ -51,6 +51,12 @@ namespace QETInformation
 		//followed by _N for the wires of the Nth connection point only
 		//(@sa terminalConductorInfoKeys)
 	static QString ELMT_CONDUCTOR_TEXT               = "conductor_text";
+		//Not stored: read from the terminal strip a terminal symbol is
+		//assigned to in the terminal strip editor (issue #2046)
+		//(@sa terminalStripInfoKeys)
+	static QString ELMT_TERMINAL_STRIP               = "terminal_strip";
+	static QString ELMT_TERMINAL_STRIP_INSTALLATION  = "terminal_strip_installation";
+	static QString ELMT_TERMINAL_STRIP_LOCATION      = "terminal_strip_location";
 	static QString ELMT_FORMULA                      = "formula";
 	/**
 		Uuid of the project's element numbering scheme the element's
@@ -203,6 +209,8 @@ namespace QETInformation
 								 QString *property = nullptr,
 								 int *connection = nullptr);
 	bool usesTerminalConductorInfo(const QString &composite_text);
+	QStringList terminalStripInfoKeys();
+	bool usesTerminalStripInfo(const QString &composite_text);
 	QString elementInfoToVar(const QString &info);
 
 	bool isNumericInfoKey(const QString &key);

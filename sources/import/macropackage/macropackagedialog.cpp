@@ -110,13 +110,15 @@ MacroPackageDialog::MacroPackageDialog(QWidget *parent) :
 	// the terms and their check box as in the other part import dialogs
 	auto *terms_label = new QLabel(
 		QCoreApplication::translate("EplanImportDialog",
-			"Manufacturer data from the EPLAN Data Portal or a manufacturer's "
-			"website is subject to the terms of use of that source. By importing "
-			"you confirm that you are authorised to use it here; the import is "
-			"at your own responsibility."),
+			"Manufacturer data (from the EPLAN Data Portal, a manufacturer's website "
+			"or any other source) is subject to the terms of use of that source. You "
+			"are responsible for complying with them. The elements imported from it "
+			"must not be redistributed or published unless the source allows it. "
+			"QElectroTech ships no manufacturer data."),
 		this);
 	terms_label->setWordWrap(true);
-	m_terms = new QCheckBox(QCoreApplication::translate("EplanImportDialog", "I accept these terms."), this);
+	m_terms = new QCheckBox(QCoreApplication::translate("EplanImportDialog", "I have read this and take the responsibility."), this);
+	m_terms->setObjectName(QStringLiteral("accept_terms"));
 	connect(m_terms, &QCheckBox::toggled, this, &MacroPackageDialog::updateButtons);
 
 	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);

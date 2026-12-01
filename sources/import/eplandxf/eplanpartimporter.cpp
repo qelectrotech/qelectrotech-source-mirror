@@ -37,6 +37,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
@@ -554,6 +555,12 @@ bool EplanPartImporter::importPackage(const QString &path, const QString &catego
 		if (!ensureDirs(collection_dir, {manufacturer, folder_category, type}, &folder, &m_error))
 			return false;
 
+		// overview, single-line and panel layout drawings are graphics only
+		if (!m_graphics && v.repr != QLatin1String("1")) {
+			m_messages << QStringLiteral("%1 %2%3: drawing only, skipped (manufacturer graphics off)")
+					      .arg(type, v.var, v.repr);
+			continue;
+		}
 		EplanDxfReader reader;
 		if (!reader.read(v.data)) {
 			m_messages << QStringLiteral("%1 %2%3: %4").arg(type, v.var, v.repr, reader.errorString());
@@ -587,7 +594,7 @@ bool EplanPartImporter::importPackage(const QString &path, const QString &catego
 			{QStringLiteral("description"), descr},
 			{QStringLiteral("label"), QLatin1Char('-') + codeLetters(reader.deviceTag())}};
 		QDomDocument doc = EplanElementBuilder::build(
-			data, {{QStringLiteral("de"), name}, {QStringLiteral("en"), name}}, info);
+			shape(data), {{QStringLiteral("de"), name}, {QStringLiteral("en"), name}}, info);
 		const QString out = QDir(folder).filePath(safe(name) + QStringLiteral(".elmt"));
 		const Stored stored = store(doc, out);
 		if (stored == Stored::Failed) return false;
@@ -659,7 +666,7 @@ bool EplanPartImporter::importDxf(const QString &dxf_path, const QString &edz_pa
 
 	auto write = [&](const EplanSymbolData &data, const QString &element_name) {
 		QDomDocument doc = EplanElementBuilder::build(
-			data, {{QStringLiteral("de"), element_name}, {QStringLiteral("en"), element_name}}, info);
+			shape(data), {{QStringLiteral("de"), element_name}, {QStringLiteral("en"), element_name}}, info);
 		const QString out = QDir(folder).filePath(safe(element_name) + QStringLiteral(".elmt"));
 		const Stored stored = store(doc, out);
 		if (stored == Stored::Failed) return false;
@@ -680,6 +687,11 @@ bool EplanPartImporter::importDxf(const QString &dxf_path, const QString &edz_pa
 		// (overview, panel layout)
 		if (data.pins.isEmpty() && data.lines.isEmpty()) {
 			m_error = QStringLiteral("The DXF holds neither EPLAN connection points nor a drawing");
+			return false;
+		}
+		if (data.pins.isEmpty() && !m_graphics) {
+			m_error = QStringLiteral("The DXF holds no EPLAN connection points: its drawing "
+						 "alone is imported only with the manufacturer graphics");
 			return false;
 		}
 		sortPins(data.pins);
@@ -745,8 +757,9 @@ bool EplanPartImporter::importDxf(const QString &dxf_path, const QString &edz_pa
 /**
 	Import an AutoCAD DWG drawing as an element, e.g. the "Download DWG" of
 	WSCAD Universe: the block inserted in model space with its connection
-	stubs as terminals. A drawing without terminals (a panel layout view)
-	is still imported as a graphic.
+	stubs as terminals. By default the element gets the generic symbol of
+	these terminals; the drawing itself, and a drawing without terminals
+	(a panel layout view), only with the manufacturer graphics.
 	@param wspak_path optional WSCAD Universe package (.wspak) with the part
 	data; manufacturer and type are taken from it where not given
 */
@@ -795,6 +808,12 @@ bool EplanPartImporter::importDwg(const QString &dwg_path, const QString &wspak_
 		if (s == QLatin1String("...") || s == QStringLiteral("…")) continue;
 		data.texts << t;
 	}
+	// a view without terminals is nothing but the manufacturer's drawing
+	if (data.pins.isEmpty() && !m_graphics) {
+		m_error = QStringLiteral("The DWG holds no terminals: its drawing alone is imported "
+					 "only with the manufacturer graphics");
+		return false;
+	}
 	const QString kind = data.pins.isEmpty() ? QStringLiteral("Panel layout") : QStringLiteral("Schematic");
 	const QString element_name = type_nr + QLatin1Char(' ') + kind;
 	const QString description = part.value(QStringLiteral("description"), reader.blockName());
@@ -809,7 +828,7 @@ bool EplanPartImporter::importDwg(const QString &dwg_path, const QString &wspak_
 	QString folder;
 	if (!ensureDirs(collection_dir, {maker, category, type_nr}, &folder, &m_error)) return false;
 	QDomDocument doc = EplanElementBuilder::build(
-		data, {{QStringLiteral("de"), element_name}, {QStringLiteral("en"), element_name}}, info);
+		shape(data), {{QStringLiteral("de"), element_name}, {QStringLiteral("en"), element_name}}, info);
 	const QString out = QDir(folder).filePath(safe(element_name) + QStringLiteral(".elmt"));
 	const Stored stored = store(doc, out);
 	if (stored == Stored::Failed) return false;
@@ -840,9 +859,10 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 	}
 	if (store(generic, QDir(folder).filePath(generic_name), 0) == Stored::Failed) return false;
 
-	// The EDZ may carry the manufacturer's EPLAN macro: its schematic is the
-	// symbol the manufacturer draws, next to the generic one built from the
-	// part data above
+	// The EDZ may carry the manufacturer's EPLAN macro: its connection
+	// points and PLC channels give an element of their own next to the one
+	// built from the part data above -- a generic symbol, or the drawing
+	// of the macro where manufacturer graphics are on
 	EdzArchive archive;
 	if (!archive.extract(edz_path)) return finish();
 	EdzPart part;
@@ -894,8 +914,12 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 		// ("<type>_2D.ema") or next to the schematic in the same one
 		EplanMacroReader layout;
 		const bool has_layout = layout.readLayout(ema);
+		if (has_layout && !m_graphics) {
+			m_messages << QStringLiteral("%1: panel layout skipped (manufacturer graphics off)")
+					      .arg(QFileInfo(ema).fileName());
+		}
 		{
-			if (has_layout) {
+			if (has_layout && m_graphics) {
 				const EplanSymbolData data = layout.symbol();
 				const QString element_name = QStringLiteral("%1 Panel layout").arg(owner);
 				const QVector<QPair<QString, QString>> info {
@@ -928,6 +952,9 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 			}
 			EplanSymbolData data = reader.symbol();
 			sortPins(data.pins);
+			// a variant without terminals is a drawing only
+			if (!m_graphics && data.pins.isEmpty()) continue;
+			data = shape(data);
 			const QString letters = reader.deviceLetters();
 			const QVector<QPair<QString, QString>> info {
 				{QStringLiteral("manufacturer"), manufacturer},
@@ -954,7 +981,9 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 			if (stored == Stored::Failed) return false;
 			if (stored == Stored::Kept) continue;
 			m_from_macro.removeAll(out);
-			m_messages << QStringLiteral("%1: %2 terminals from the EPLAN macro").arg(element_name).arg(data.pins.size());
+			m_messages << (m_graphics ? QStringLiteral("%1: %2 terminals, drawing from the EPLAN macro")
+						  : QStringLiteral("%1: %2 terminals from the EPLAN macro, generic symbol"))
+					      .arg(element_name).arg(data.pins.size());
 			if (channels.size() >= 2) {
 				m_from_macro << out;
 				m_messages << QStringLiteral("%1: PLC module with %2 channels (%3..%4) from the EPLAN macro")
@@ -981,18 +1010,18 @@ QString EplanPartImporter::shortManufacturer(const QString &name)
 
 /**
 	Import the part of an Asset Administration Shell package (.aasx, IEC
-	63278 / IDTA): manufacturer, order and type number from the Digital
-	Nameplate; the element from an EPLAN part (.edz) the package carries,
-	else from a DXF or DWG of it; a STEP model into
-	<3D folder>/<maker>/<order>.stp; the documents and
-	the other files with a JSON summary of all submodels into
-	<raw folder>/<maker>/<order>/. A package without a
-	schematic still gives the part data, the 3D model and the documents.
+	63278 / IDTA). Always: manufacturer, order and type number and the
+	designation from the Digital Nameplate, written with the values of all
+	submodels and the license information of the package as a JSON summary
+	<raw folder>/<maker>/<order>/aasx.json. Only on request (@p options):
+	the element from an EPLAN part (.edz) the package carries, else from a
+	DXF or DWG of it; the STEP model into <3D folder>/<maker>/<order>.stp
+	and the documents and other files into <raw folder>/<maker>/<order>/.
 	The raw and 3D folders are "manufacturer_data" and "3D" next to the
 	collection folder imported into.
 */
 bool EplanPartImporter::importAasx(const QString &aasx_path, const QString &category,
-				   const QString &collection_dir)
+				   const QString &collection_dir, const AasxImportOptions &options)
 {
 	clear();
 	AasxPackage package;
@@ -1046,11 +1075,20 @@ bool EplanPartImporter::importAasx(const QString &aasx_path, const QString &cate
 	}
 	QStringList edz, dxf, dwg, step;
 	QStringList written, messages;
+	int documents = 0, drawings = 0, models = 0;
 	for (const QString &name : package.files()) {
 			// the package's own file name, as one folder level: never a path
 		const QString base = dataLevel(QFileInfo(name).fileName());
 		if (base.isEmpty()) continue;
 		const QString ext = QFileInfo(base).suffix().toLower();
+		const bool drawing = ext == QLatin1String("edz") || ext == QLatin1String("dxf")
+				     || ext == QLatin1String("dwg");
+		const bool model3d = ext == QLatin1String("stp") || ext == QLatin1String("step");
+		if (drawing) ++drawings;
+		else if (model3d) ++models;
+		else ++documents;
+			// what is neither built nor copied stays in the package
+		if (!options.copy_files && !(drawing && options.build_element)) continue;
 		const QByteArray data = package.file(name);
 		const QString unpacked = QDir(tmp.path()).filePath(safe(QFileInfo(base).completeBaseName())
 								     + QLatin1Char('.') + ext);
@@ -1060,7 +1098,8 @@ bool EplanPartImporter::importAasx(const QString &aasx_path, const QString &cate
 		if (ext == QLatin1String("edz")) edz << unpacked;
 		else if (ext == QLatin1String("dxf")) dxf << unpacked;
 		else if (ext == QLatin1String("dwg")) dwg << unpacked;
-		else if (ext == QLatin1String("stp") || ext == QLatin1String("step")) step << unpacked;
+		else if (model3d) step << unpacked;
+		if (!options.copy_files) continue;
 		const QString kept = QDir(raw).filePath(base);
 		if (m_force || !QFileInfo::exists(kept)) {
 			QFile::remove(kept);
@@ -1076,16 +1115,23 @@ bool EplanPartImporter::importAasx(const QString &aasx_path, const QString &cate
 		if (ok) built = true;
 		else messages << QStringLiteral("%1: %2").arg(QFileInfo(source).fileName(), m_error);
 	};
-	for (const QString &f : edz) take(importEdz(f, maker, category, type_nr, collection_dir), f);
-	if (!built)
-		for (const QString &f : dxf) take(importDxf(f, QString(), maker, category, type_nr, collection_dir), f);
-	if (!built)
-		for (const QString &f : dwg) take(importDwg(f, QString(), maker, category, type_nr, collection_dir), f);
-	if (!built)
-		messages << QStringLiteral("The package holds no EPLAN part, DXF or DWG: only the part data, "
-					   "the 3D model and the documents were taken");
+	if (options.build_element) {
+		for (const QString &f : edz) take(importEdz(f, maker, category, type_nr, collection_dir), f);
+		if (!built)
+			for (const QString &f : dxf) take(importDxf(f, QString(), maker, category, type_nr, collection_dir), f);
+		if (!built)
+			for (const QString &f : dwg) take(importDwg(f, QString(), maker, category, type_nr, collection_dir), f);
+		if (!built && !drawings)
+			messages << QStringLiteral("The package holds no EPLAN part, DXF or DWG: no element was built");
+	} else if (drawings) {
+		messages << QStringLiteral("No element built: %1 EPLAN part/DXF/DWG file(s) in the package "
+					   "(option \"build element\" is off)").arg(drawings);
+	}
+	if (!options.copy_files && (documents || models))
+		messages << QStringLiteral("Not copied: %1 document(s), %2 3D model(s) "
+					   "(option \"copy documents\" is off)").arg(documents).arg(models);
 
-	if (!step.isEmpty()) {
+	if (options.copy_files && !step.isEmpty()) {
 		QDir().mkpath(QFileInfo(model).path());
 		if (m_force || !QFileInfo::exists(model)) {
 			QFile::remove(model);
@@ -1102,6 +1148,20 @@ bool EplanPartImporter::importAasx(const QString &aasx_path, const QString &cate
 		{QStringLiteral("order"), order},
 		{QStringLiteral("type"), type_nr},
 		{QStringLiteral("designation"), package.designation()}};
+		// the license or usage terms the package states, if any
+	QJsonArray license;
+	for (const AasxElement &e : package.licenseInfo()) {
+		license.append(QJsonObject {{QStringLiteral("path"), e.path},
+					    {QStringLiteral("value"), e.value},
+					    {QStringLiteral("semanticId"), e.semantic_id}});
+		messages << QStringLiteral("License information: %1 = %2").arg(e.path, e.value);
+	}
+	if (license.isEmpty())
+		messages << QStringLiteral("The package states no license or terms of use: the manufacturer's "
+					   "terms apply, check them before using or passing on its files");
+	summary.insert(QStringLiteral("license"), license);
+	summary.insert(QStringLiteral("element_built"), built);
+	summary.insert(QStringLiteral("files_copied"), options.copy_files);
 	QJsonObject submodels;
 	for (const AasxSubmodel &s : package.submodels()) {
 		QJsonObject values;
@@ -1122,6 +1182,11 @@ bool EplanPartImporter::importAasx(const QString &aasx_path, const QString &cate
 	m_messages = messages;
 	m_error.clear();
 	return true;
+}
+
+EplanSymbolData EplanPartImporter::shape(const EplanSymbolData &drawn) const
+{
+	return m_graphics ? drawn : EplanElementBuilder::genericSymbol(drawn.pins);
 }
 
 void EplanPartImporter::clear()
@@ -1364,6 +1429,10 @@ bool EplanPartImporter::importMacroPackage(MacroPackage &package, const QStringL
 				}
 				EplanSymbolData data = reader.symbol();
 				sortPins(data.pins);
+				// as the other sources: a variant without terminals is a
+				// drawing only, the manufacturer's drawing only on request
+				if (!m_graphics && data.pins.isEmpty()) continue;
+				data = shape(data);
 				QStringList name_parts {type, MACRO_REPRESENTATION.value(v.func_type)};
 				if (per_type.value(v.func_type) > 1) {
 					QStringList funcs;

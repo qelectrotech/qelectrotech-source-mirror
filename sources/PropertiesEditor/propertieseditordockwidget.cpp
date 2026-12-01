@@ -54,6 +54,16 @@ PropertiesEditorDockWidget::PropertiesEditorDockWidget(QWidget *parent) :
 		this, &PropertiesEditorDockWidget::updateSizeConstraint);
 	connect(this, &QDockWidget::visibilityChanged,
 		this, &PropertiesEditorDockWidget::updateSizeConstraint);
+		// The heights kept for the docks of the area are out of date once
+		// this dock floats: the user may resize them meanwhile. Floated
+		// while empty, the window is only its title bar high
+	connect(this, &QDockWidget::topLevelChanged, this, [this](bool floating) {
+		m_grow_when_filled = floating && m_editor_list.isEmpty();
+		if (floating) {
+			m_area_docks.clear();
+			m_area_heights.clear();
+		}
+	});
 }
 
 /**
@@ -211,6 +221,20 @@ void PropertiesEditorDockWidget::restoreHeight()
 {
 	if (m_restore_pending)
 		return;
+		// Floating, the window keeps the height the user gave it; but
+		// floated while empty, it is only its title bar high: as high as
+		// the editors then, once
+	if (isFloating()) {
+		if (!m_grow_when_filled)
+			return;
+		m_grow_when_filled = false;
+		QTimer::singleShot(0, this, [this]() {
+			if (isFloating() && isVisible() && !m_editor_list.isEmpty()
+				&& height() < sizeHint().height())
+				resize(width(), sizeHint().height());
+		});
+		return;
+	}
 		// Nothing to give back (the first editor): the editors' height,
 		// which the scroll area alone would not ask for
 	if (m_area_docks.isEmpty()) {
@@ -258,12 +282,14 @@ void PropertiesEditorDockWidget::restoreHeight()
 	stack with other docks: the stack takes the smallest maximum height of
 	its tabs, so the empty dock would hold every other tab at its title bar
 	and the stack could not be resized.
+	Nor while it floats: a window of its own has no other dock to give the
+	room to, and shrunk it lost the height the user gave it (#2039).
 */
 void PropertiesEditorDockWidget::updateSizeConstraint()
 {
-	const bool tabbed = isTabbed();
+	const bool unbounded = isTabbed() || isFloating();
 	fitScrollArea();
-	const QLayout::SizeConstraint constraint = tabbed
+	const QLayout::SizeConstraint constraint = unbounded
 			? QLayout::SetDefaultConstraint
 			: QLayout::SetMaximumSize;
 	if (ui->verticalLayout->sizeConstraint() == constraint)
@@ -271,7 +297,7 @@ void PropertiesEditorDockWidget::updateSizeConstraint()
 
 	ui->verticalLayout->setSizeConstraint(constraint);
 		// SetMaximumSize left its maximum on the contents
-	if (tabbed)
+	if (unbounded)
 		ui->dockWidgetContents->setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
 }
 
@@ -340,9 +366,10 @@ void PropertiesEditorDockWidget::fitScrollArea()
 		if ((editor->sizePolicy().verticalPolicy() & QSizePolicy::ExpandFlag)
 		    || editor->findChild<QAbstractScrollArea *>())
 			grows = true;
-		// Tabbed, the stack takes the smallest maximum height of its tabs
-		// (see updateSizeConstraint()): no maximum here then either
-	ui->m_scroll_area->setMaximumHeight(isTabbed() || grows
+		// Tabbed, the stack takes the smallest maximum height of its tabs,
+		// and floating, the window keeps its height (see
+		// updateSizeConstraint()): no maximum here then either
+	ui->m_scroll_area->setMaximumHeight(isTabbed() || isFloating() || grows
 			? QWIDGETSIZE_MAX
 			: m_editor_list.isEmpty() ? 0 : hint.height());
 		// One bar for one lot of rows: an editor which brings a scroll area

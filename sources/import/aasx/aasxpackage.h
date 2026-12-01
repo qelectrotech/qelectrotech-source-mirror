@@ -78,6 +78,16 @@ class AasxPackage
 		QString value(const QStringList &id_shorts, const QString &submodel = QString()) const;
 		/// the File elements of all submodels (documents, CAD models, pictures)
 		QVector<AasxElement> fileElements() const;
+		/**
+			The license or usage terms the package states, by the fields
+			the published IDTA submodel templates define for them: only
+			LicenseModel of Provision of Simulation Models (IDTA 02005-1-0,
+			semanticId https://admin-shell.io/idta/SimulationModels/LicenseModel/1/0).
+			Digital Nameplate 3.0, Handover Documentation 2.0 and Provision
+			of 3D Models 1.0 define none. Each path starts with the idShort
+			of its submodel; empty when the package states nothing.
+		*/
+		QVector<AasxElement> licenseInfo() const;
 
 			/// the part as the IDTA templates name it
 		QString manufacturer() const;
