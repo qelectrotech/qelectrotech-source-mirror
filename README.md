@@ -202,6 +202,19 @@ Export of the wiring list
 
 In order to be able to use the wiring number printers more easily, the names of conductors can be exported in CSV format, the export respects the quantity of conductors in order to print the right quantity of numbers, for example a potential numbered 240 composed of 3 wires will give 6 × 240 (2 numbers per wire × 3 wires) in the CSV. 
 
+Cabinet layout (2D)
+
+The menu "Cabinet layout" draws the mounting layout of a control cabinet on an ordinary folio, to scale:
+- a mounting surface (plate, door or wall) of its real size, with its zero point and sheet thickness;
+- DIN rails (35 mm, EN 60715) and cable ducts, each with its row of fixing holes (tapped or through holes, spacing, end distance, one or two rows), or a grid of ducts and rails in one step;
+- the devices of the schematic as rectangles of their size, taken from their informations `width_mm`, `height_mm` and `depth_mm` (custom informations of the symbol) or typed in the placing dialog, put side by side on the DIN rails;
+- the terminal strips of the project, as long as the widths of their terminals in the terminal strip editor add up to;
+- cut-outs (round, tapped, rectangular, slot) and keep-out areas where no hole may be drilled.
+
+A device screwed to the plate leaves the holes of a drilling pattern its symbol may hold (`<drillingpatterns>` in the element definition); a device on a DIN rail leaves none. The drilling view shows every hole over the layout, and "Export drilling patterns (DXF)" writes one DXF R12 file per mounting surface in millimetres from its zero point, with a layer per hole size. Every step is one undo step, a part's data are edited in the properties panel, and scripts reach the same functions (`qet.addPanelSurface`, `qet.addPanelGrid`, `qet.placePanelDevices`, `qet.placePanelTerminalStrip`, `qet.setShapePanel`, `qet.panelReport`, `qet.exportPanelDxf`).
+
+The layout uses only what the project holds: no part data, drawings or files of manufacturers are shipped or fetched.
+
 
 
 ### Story

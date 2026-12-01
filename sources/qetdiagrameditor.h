@@ -70,6 +70,7 @@ class QETDiagramEditor : public QETMainWindow
         friend class TerminalStripEditorWindow;
         friend class LiveServer;
         friend class MacroRecorder;
+        friend class PanelMenu;
 	
 	public:
 			/// Warn about what lies outside the sheet (Settings > General)
