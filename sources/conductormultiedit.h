@@ -78,7 +78,11 @@ namespace ConductorMultiEdit
 		full edit however remote it is from the other selected ones --
 		picking a wire on each side of a separation and editing them is
 		exactly that. Nor is a conductor that belongs to a potential, on
-		any path, however far that potential is reached.
+		any path, however far that potential is reached. A conductor
+		blocking a global overwrite
+		(ConductorProperties::m_block_global_overwrite) is left out the
+		same way, unless the user picked it themselves: the block only
+		stops an edit reaching it from elsewhere.
 		@return each conductor an edit reaches, once
 	*/
 	template <typename T>
@@ -141,8 +145,19 @@ namespace ConductorMultiEdit
 				}
 			}
 		}
+		//A conductor blocking a global overwrite is edited only when the
+		//user picked it themselves: what a potential or a separation
+		//reached on the way leaves it alone, however far that reaches.
+		QSet<T *> blocked;
+		for (T *conductor : list)
+			if (!chosen.contains(conductor)
+				&& conductor->properties().m_block_global_overwrite)
+				blocked.insert(conductor);
+		for (T *conductor : blocked)
+			list.removeAll(conductor);
+
 		if (function_separated)
-			*function_separated = separated_reached - potential_reached - chosen;
+			*function_separated = separated_reached - potential_reached - chosen - blocked;
 		return list;
 	}
 
@@ -160,6 +175,11 @@ namespace ConductorMultiEdit
 		the edited conductors: they get the voltage / protocol and
 		nothing else, since only it crosses a bridge
 		(@see ConductorProperties::applyTensionProtocolChange)
+		@param picked : the conductors the user picked themselves. Only
+		those take the block of a global overwrite from @p edited
+		(ConductorProperties::m_block_global_overwrite): it marks the
+		wires it is set on and no other, so a wire the potential
+		reached keeps the block it has, or the lack of one
 		@param parent : the undo step to make, its children, instead of
 		a new one -- a caller with something of its own to undo with the
 		edit (DissolveReportLinksCommand) makes the step first and gives
@@ -173,7 +193,8 @@ namespace ConductorMultiEdit
 			   const ConductorProperties &edited,
 			   const QSet<T *> &function_separated = QSet<T *>(),
 			   QUndoCommand *parent = nullptr,
-			   const QSet<T *> &bridge_reached = QSet<T *>())
+			   const QSet<T *> &bridge_reached = QSet<T *>(),
+			   const QSet<T *> &picked = QSet<T *>())
 	{
 		if (edited == shown)
 			return nullptr;
@@ -190,6 +211,12 @@ namespace ConductorMultiEdit
 				properties.applyTensionProtocolChange(shown, edited);
 			else
 				properties.applyChanges(shown, edited);
+				//The block belongs to the picked wires alone: an
+				//edit reaching a wire from elsewhere never sets
+				//it and never clears it either
+			if (picked.contains(conductor))
+				properties.m_block_global_overwrite =
+					edited.m_block_global_overwrite;
 			if (properties == old_properties)
 				continue;
 

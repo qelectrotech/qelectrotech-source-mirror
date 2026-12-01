@@ -87,6 +87,20 @@ ConductorPropertiesEditorWidget::ConductorPropertiesEditorWidget(
 	m_count_label->setWordWrap(true);
 	m_count_label->hide();
 
+		//The block of a global overwrite, the modal dialog's checkbox in
+		//the dock (#see ConductorPropertiesDialog): it is a property of
+		//the conductors the panel edits, so ticking it here pushes an
+		//edit of its own, unlike the "apply to all" setting above it.
+	m_block_overwrite_cb = new QCheckBox(
+		tr("Block global overwrite"), this);
+	m_block_overwrite_cb->setObjectName(
+		QStringLiteral("m_block_overwrite_cb"));
+	m_block_overwrite_cb->setToolTip(
+		tr("An edit made on the whole potential leaves this conductor "
+		   "alone. The other conductors of the potential are edited as "
+		   "usual, and no other conductor is blocked."));
+	m_block_overwrite_cb->hide();
+
 	auto *scroll = new QScrollArea(this);
 	scroll->setWidgetResizable(true);
 	scroll->setFrameShape(QFrame::NoFrame);
@@ -95,6 +109,7 @@ ConductorPropertiesEditorWidget::ConductorPropertiesEditorWidget(
 	layout->setContentsMargins(0, 0, 0, 0);
 	layout->addWidget(m_count_label);
 	layout->addWidget(m_apply_all_cb);
+	layout->addWidget(m_block_overwrite_cb);
 	layout->addWidget(scroll);
 	setMinimumWidth(120);
 	// Expand vertically to fill the dock like the other editors do (otherwise
@@ -277,6 +292,11 @@ void ConductorPropertiesEditorWidget::connectChangeSignals()
 
 	add(connect(m_cpw, &ConductorPropertiesWidget::colorCodePicked,
 				this, &ConductorPropertiesEditorWidget::apply));
+		//The block of a global overwrite is a property of the
+		//conductors this panel edits, so ticking it is an edit like any
+		//other -- unlike the "apply to all" setting above it
+	add(connect(m_block_overwrite_cb, &QCheckBox::toggled, this,
+				&ConductorPropertiesEditorWidget::apply));
 	for (auto *w : m_cpw->findChildren<QLineEdit *>())
 		add(connect(w, &QLineEdit::editingFinished,
 					this, &ConductorPropertiesEditorWidget::apply));
@@ -326,6 +346,7 @@ void ConductorPropertiesEditorWidget::reset()
 	if (!firstConductor()) return;
 	m_updating = true;
 	m_cpw->setProperties(m_shown);
+	m_block_overwrite_cb->setChecked(m_shown.m_block_global_overwrite);
 	m_updating = false;
 }
 
@@ -352,6 +373,12 @@ void ConductorPropertiesEditorWidget::updateUi()
 		//Read back rather than keep the conductor's own values: a value the
 		//widget cannot show exactly must not count as an edit.
 	m_shown = m_cpw->properties();
+		//The block has no field of its own in the widget: the panel shows
+		//it from the first conductor, the way it shows the first one's
+		//values, and ticking or unticking it is an edit of its own
+	m_shown.m_block_global_overwrite = list.first().m_block_global_overwrite;
+	m_block_overwrite_cb->setChecked(m_shown.m_block_global_overwrite);
+	m_block_overwrite_cb->setVisible(true);
 	m_updating = false;
 }
 
@@ -376,13 +403,18 @@ QUndoCommand *ConductorPropertiesEditorWidget::associatedUndo() const
 {
 		//Most calls are a field losing focus with nothing edited: answer
 		//before walking the potentials.
-	const ConductorProperties edited = m_cpw->properties();
+	ConductorProperties edited = m_cpw->properties();
+		//The block is not one of the widget's fields: it comes from the
+		//checkbox of the panel, and only the conductors the user picked
+		//themselves take it (@see ConductorMultiEdit::undo)
+	edited.m_block_global_overwrite = m_block_overwrite_cb->isChecked();
 	if (edited == m_shown) return nullptr;
 
 	QList<Conductor *> selected;
 	for (const QPointer<Conductor> &c : m_conductors)
 		if (c)
 			selected << c.data();
+	const QSet<Conductor *> picked(selected.begin(), selected.end());
 
 		//A name written over a potential stays on the folio it is written
 		//on in a project chaining its reports by the wire function: the
@@ -412,7 +444,10 @@ QUndoCommand *ConductorPropertiesEditorWidget::associatedUndo() const
 					targets.first()->diagram()->project(), targets);
 		for (Conductor *conductor : over_bridges)
 		{
-			if (conductor && !all_targets.contains(conductor))
+				//A conductor blocking a global overwrite is left alone,
+				//the way targets() already left it out of the list
+			if (conductor && !all_targets.contains(conductor)
+				&& !conductor->properties().m_block_global_overwrite)
 			{
 				all_targets << conductor;
 				bridge_reached.insert(conductor);
@@ -427,7 +462,8 @@ QUndoCommand *ConductorPropertiesEditorWidget::associatedUndo() const
 		new DissolveReportLinksCommand(selected, undo);
 	}
 	return ConductorMultiEdit::undo(all_targets, m_shown, edited,
-					function_separated, undo, bridge_reached);
+					function_separated, undo, bridge_reached,
+					picked);
 }
 
 /**

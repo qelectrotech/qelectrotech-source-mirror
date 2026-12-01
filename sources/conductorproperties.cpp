@@ -357,6 +357,10 @@ QList<QPair<QString, QString>> ConductorProperties::attributes() const
 		if (m_definition_mark_hides_text)
 			add("definition_mark_hides_text", QStringLiteral("1"));
 	}
+		//Only written when set: a project which blocks nothing is saved
+		//exactly as before
+	if (m_block_global_overwrite)
+		add("block_global_overwrite", QStringLiteral("true"));
 
 	QMetaEnum me = QMetaEnum::fromType<Qt::Alignment>();
 	add("horizontal-alignment", QString::fromLatin1(me.valueToKey(m_horizontal_alignment)));
@@ -433,6 +437,7 @@ void ConductorProperties::fromXml(QDomElement &e)
 	m_definition_mark    = e.attribute("definition_mark").toInt();
 	m_definition_mark_at = e.attribute("definition_mark_at", QStringLiteral("-1")).toDouble();
 	m_definition_mark_hides_text = e.attribute("definition_mark_hides_text").toInt();
+	m_block_global_overwrite = e.attribute("block_global_overwrite") == QLatin1String("true");
 	if (!qIsFinite(m_definition_mark_at) || m_definition_mark_at > 1) m_definition_mark_at = -1;
 
 	QMetaEnum me = QMetaEnum::fromType<Qt::Alignment>();
@@ -1159,7 +1164,8 @@ bool ConductorProperties::operator==(const ConductorProperties &other) const
 		other.m_vertical_alignment == m_vertical_alignment &&\
 		other.m_definition_mark == m_definition_mark &&\
 		other.m_definition_mark_at == m_definition_mark_at &&\
-		other.m_definition_mark_hides_text == m_definition_mark_hides_text
+		other.m_definition_mark_hides_text == m_definition_mark_hides_text &&\
+		other.m_block_global_overwrite == m_block_global_overwrite
 	);
 }
 

@@ -25,6 +25,16 @@
     </widget>
    </item>
    <item>
+    <widget class="QCheckBox" name="m_block_overwrite_cb">
+     <property name="toolTip">
+      <string>An edit made on the whole potential leaves this conductor alone. The other conductors of the potential are edited as usual, and no other conductor is blocked.</string>
+     </property>
+     <property name="text">
+      <string>Block global overwrite</string>
+     </property>
+    </widget>
+   </item>
+   <item>
     <widget class="QDialogButtonBox" name="buttonBox">
      <property name="orientation">
       <enum>Qt::Horizontal</enum>

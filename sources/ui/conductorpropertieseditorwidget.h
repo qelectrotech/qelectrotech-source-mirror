@@ -71,6 +71,7 @@ class ConductorPropertiesEditorWidget : public PropertiesEditorWidget
 	private:
 		ConductorPropertiesWidget *m_cpw = nullptr;
 		QCheckBox *m_apply_all_cb = nullptr;
+		QCheckBox *m_block_overwrite_cb = nullptr;
 		QLabel *m_count_label = nullptr;
 		QList<QPointer<Conductor>> m_conductors;
 			//What the widget showed before the edit: the fields that

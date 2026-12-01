@@ -141,6 +141,16 @@ class ConductorProperties
 			/// The stroke stands in for the conductor's own text
 		bool m_definition_mark_hides_text = false;
 
+			/// True when an edit made on the whole potential must leave
+			/// this conductor alone (@see ConductorPropertiesDialog).
+			/// It is a property of this conductor only and no edit copies
+			/// it over: applyChanges(), applyNodePropertiesChange() and
+			/// applyTensionProtocolChange() all leave it as it is, so
+			/// the block never spreads to the other conductors of the
+			/// potential. False for every conductor not marked so, which
+			/// is how a project made before this existed reads back.
+		bool m_block_global_overwrite = false;
+
 		Qt::Alignment
 		m_horizontal_alignment = Qt::AlignBottom,
 		m_vertical_alignment = Qt::AlignRight;
