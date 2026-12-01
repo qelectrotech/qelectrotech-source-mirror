@@ -28,6 +28,7 @@
 #include <utils/dialogplacement.h>
 #include "qetelementeditor.h"
 #include <editor/elementscene.h>
+#include <utils/qetutils.h>
 #include "ui_dynamictextfieldeditor.h"
 
 #include <QColorDialog>
@@ -44,6 +45,7 @@ DynamicTextFieldEditor::DynamicTextFieldEditor(QETElementEditor *editor,
 	ui -> setupUi(this);
 	ui -> m_composite_text_pb -> setDisabled(true);
 	ui -> m_elmt_info_cb -> setDisabled(true);
+	QETUtils::fitLongComboList(ui -> m_elmt_info_cb); //#2061
 	setupWidget();
 	if(text_field) {
 		setPart(text_field);
