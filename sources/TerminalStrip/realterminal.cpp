@@ -494,6 +494,8 @@ void RealTerminal::setPhysicalTerminal(const QSharedPointer<PhysicalTerminal> &p
 		//head, or no longer head, a strip on its folio
 	if (m_element && m_element->diagram())
 		TerminalStripLabels::schedule(m_element->diagram());
+	if (auto *terminal = qobject_cast<TerminalElement *>(m_element.data()))
+		terminal->terminalStripChanged();
 }
 
 /**

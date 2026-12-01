@@ -54,7 +54,10 @@ TerminalElement::TerminalElement(const ElementsLocation &location,
 }
 
 TerminalElement::~TerminalElement()
-{}
+{
+		//Its texts go before QObject would drop this connection
+	disconnect(m_watched_strip_connection);
+}
 
 /**
 	@brief TerminalElement::initLink
@@ -82,6 +85,38 @@ TerminalStrip *TerminalElement::parentTerminalStrip() const {
 		return m_real_terminal->parentStrip();
 	}
 	return nullptr;
+}
+
+/**
+	@brief TerminalElement::terminalStripChanged
+	This terminal joined, left or changed terminal strip: its texts that
+	show the strip's name, installation or location are drawn again, and
+	follow the new strip when it is renamed (issue #2046).
+*/
+void TerminalElement::terminalStripChanged()
+{
+	TerminalStrip *strip = parentTerminalStrip();
+	if (strip != m_watched_strip) {
+		disconnect(m_watched_strip_connection);
+		m_watched_strip = strip;
+			//dataChanged also comes for every change of a terminal of
+			//the strip: the texts are drawn again only when what they
+			//show changed (below)
+		if (strip) {
+			m_watched_strip_connection = connect(strip, &TerminalStrip::dataChanged,
+												 this, &TerminalElement::terminalStripChanged);
+		}
+	}
+
+	const QStringList shown = strip ? QStringList{strip->name(),
+												  strip->installation(),
+												  strip->location()}
+									: QStringList{QString(), QString(), QString()};
+	if (shown == m_shown_strip_values) {
+		return;
+	}
+	m_shown_strip_values = shown;
+	updateTerminalStripTexts();
 }
 
 /**

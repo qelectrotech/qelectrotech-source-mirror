@@ -36,10 +36,13 @@
 #include <QApplication>
 #include <QCoreApplication>
 #include <QDir>
+#include <QMap>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QtTest>
+
+#include <cstdio>
 
 namespace QetAppTest {
 
@@ -118,12 +121,56 @@ int run(int argc, char **argv, void (*prepare)() = nullptr)
 	return QTest::qExec(&test, argc, argv);
 }
 
+/**
+	Several test classes in one program (qet_add_app_test_suite() in
+	CMakeLists.txt): each program of these links the whole application,
+	hundreds of MB in a Debug build. The first argument names the class
+	to run, so each still runs alone, in a QETApp of its own.
+*/
+using Runner = int (*)(int, char **);
+
+inline QMap<QString, Runner> &suite()
+{
+	static QMap<QString, Runner> runners;
+	return runners;
+}
+
+struct SuiteEntry
+{
+	SuiteEntry(const char *name, Runner runner)
+	{ suite().insert(QString::fromLatin1(name), runner); }
+};
+
+inline int runSuite(int argc, char **argv)
+{
+	const Runner runner = argc > 1 ? suite().value(QString::fromLocal8Bit(argv[1])) : nullptr;
+	if (!runner) {
+		fprintf(stderr, "Usage: %s <test class> [QTest arguments]\nTest classes: %s\n",
+				argv[0], qPrintable(suite().keys().join(QLatin1Char(' '))));
+		return 2;
+	}
+		//QTest reads its own arguments after the class name
+	for (int i = 1; i + 1 < argc; ++i)
+		argv[i] = argv[i + 1];
+	return runner(argc - 1, argv);
+}
+
 } // namespace QetAppTest
 
+#ifdef QET_APP_TEST_SUITE
+#define QET_APP_TEST_MAIN(Test) \
+	static const QetAppTest::SuiteEntry qet_suite_entry_##Test(#Test, \
+		[](int argc, char **argv) { return QetAppTest::run<Test>(argc, argv); });
+
+#define QET_APP_TEST_MAIN_PREPARED(Test, prepare) \
+	static const QetAppTest::SuiteEntry qet_suite_entry_##Test(#Test, \
+		[](int argc, char **argv) { return QetAppTest::run<Test>(argc, argv, prepare); });
+#else
 #define QET_APP_TEST_MAIN(Test) \
 	int main(int argc, char **argv) { return QetAppTest::run<Test>(argc, argv); }
 
 #define QET_APP_TEST_MAIN_PREPARED(Test, prepare) \
 	int main(int argc, char **argv) { return QetAppTest::run<Test>(argc, argv, prepare); }
+#endif
 
 #endif

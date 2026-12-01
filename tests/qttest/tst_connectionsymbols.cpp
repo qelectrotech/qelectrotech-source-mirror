@@ -23,6 +23,7 @@
 #include "qetapptest.h"
 #include "connectionsymbols.h"
 #include "qetmessagebox.h"
+#include "qetpalette.h"
 #include "diagramevent/diagrameventaddelement.h"
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
@@ -240,6 +241,38 @@ class TstConnectionSymbols : public QObject
 				 "a junction is no terminal, so the terminal plan stays free of it");
 
 			diagram->undoStack().undo();
+		}
+
+		void iconsAdaptToDarkPalette()
+		{
+			QETDiagramEditor *editor = QetAppTest::editor();
+			const QPalette orig_palette = editor->palette();
+
+			editor->setPalette(QET::Palette::fusionDark());
+			QApplication::processEvents();
+
+			QAction *corner = button(ConnectionSymbols::Corner);
+			QVERIFY(corner);
+			const QImage img = corner->icon().pixmap(24, 24).toImage().convertToFormat(QImage::Format_ARGB32);
+			int bright_pixels = 0;
+			int visible_pixels = 0;
+			for (int y = 0; y < img.height(); ++y) {
+				for (int x = 0; x < img.width(); ++x) {
+					const QRgb px = img.pixel(x, y);
+					if (qAlpha(px) > 64) {
+						++visible_pixels;
+						if (QColor(px).lightness() > 150) {
+							++bright_pixels;
+						}
+					}
+				}
+			}
+			QVERIFY(visible_pixels > 0);
+			QVERIFY2(bright_pixels > visible_pixels / 2,
+					 "connection symbol icon strokes must be light in dark palette");
+
+			editor->setPalette(orig_palette);
+			QApplication::processEvents();
 		}
 };
 

@@ -166,6 +166,7 @@ class GenericPanel : public QTreeWidget {
 	// slots used to receive change notifications from added objects
 	protected slots:
 	virtual void projectInformationsChanged(QETProject *);
+	virtual void projectModified(QETProject *, bool);
 	virtual void diagramAdded(QETProject *, Diagram *);
 	virtual void diagramRemoved(QETProject *, Diagram *);
 	virtual void projectDiagramsOrderChanged(QETProject *, int, int);

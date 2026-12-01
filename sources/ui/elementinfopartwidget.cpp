@@ -172,6 +172,11 @@ void ElementInfoPartWidget::setPlaceHolderText(const QString &text)
 	ui->line_edit->setPlaceholderText(text);
 }
 
+QStringList ElementInfoPartWidget::suggestions() const
+{
+	return m_suggestions_model ? m_suggestions_model->stringList() : QStringList();
+}
+
 /**
 	@brief ElementInfoPartWidget::setSuggestions
 	Offer suggestions as a drop-down list while typing in the line edit,
@@ -191,6 +196,8 @@ void ElementInfoPartWidget::setSuggestions(const QStringList &suggestions)
 		m_completer = new QCompleter(m_suggestions_model, this);
 		m_completer->setCaseSensitivity(Qt::CaseInsensitive);
 		m_completer->setFilterMode(Qt::MatchContains);
+		connect(m_completer, qOverload<const QString &>(&QCompleter::activated),
+				this, &ElementInfoPartWidget::suggestionActivated);
 			//After the completer's own filter, so this one is asked first
 		m_completer->popup()->installEventFilter(this);
 	}
