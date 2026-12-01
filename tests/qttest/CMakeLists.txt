@@ -822,6 +822,7 @@ target_compile_definitions(tst_linkundoafterfolioremoval PRIVATE
 # drawn crosses, and which parallel track a new bridge takes at them --
 # the first free one, side by side with the bridges already there.
 qet_add_app_test(tst_bridgetool tst_bridgetool.cpp)
+qet_add_app_test(tst_bridgepotential tst_bridgepotential.cpp)
 
 # Escape during a picture's resize, rotate or pivot drag puts it back, keeps
 # it selected and records no undo step (#1414); the key goes to the view.
@@ -2889,7 +2890,7 @@ qet_add_app_test(tst_labellistexport tst_labellistexport.cpp)
 target_compile_definitions(tst_labellistexport PRIVATE
   QET_EXAMPLES_DIR="${QET_DIR}/examples"
   QET_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
-# Part import of manufacturer EPLAN data: a Data Portal DXF package, a
+# Part import of manufacturer data in EPLAN formats: a DXF package, a
 # single DXF with black-box frames, the part data of an .edz, and the
 # fingerprint that keeps elements edited since their import.
 qet_add_app_test(tst_eplanpartimport tst_eplanpartimport.cpp)
@@ -2904,3 +2905,5 @@ target_compile_definitions(tst_splanimportdialog PRIVATE
 qet_add_app_test(tst_wscadimportdialog tst_wscadimportdialog.cpp)
 target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")
+# Format painter for shapes, cables, and direct text items.
+qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)

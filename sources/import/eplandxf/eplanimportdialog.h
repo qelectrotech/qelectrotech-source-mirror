@@ -30,11 +30,13 @@ class QLineEdit;
 class QPushButton;
 
 /**
-	@brief Dialog of the "Part import" menu: imports manufacturer EPLAN data
-	(Data Portal DXF package as ZIP or folder, single DXF, .edz part,
-	DWG drawing, Asset Administration Shell package) into
-	an element collection, sorted into manufacturer / category / type
-	folders. The kind of source is told by the file itself; a file or
+	@brief Dialog of the "Part import" menu: imports manufacturer data in
+	EPLAN and other formats (DXF package from the EPLAN Data Portal as ZIP
+	or folder, single DXF, .edz part, DWG drawing, Asset Administration
+	Shell package) into an element collection, sorted into
+	manufacturer / category / type folders. By default only the technical
+	data is taken over, with a generic symbol; the manufacturer's drawing
+	is a separate option, off by default and shown with a warning. The kind of source is told by the file itself; a file or
 	folder may also be dropped onto the dialog.
 */
 class EplanImportDialog : public QDialog
@@ -78,6 +80,8 @@ class EplanImportDialog : public QDialog
 		QLineEdit *m_edz = nullptr;
 		QPushButton *m_edz_button = nullptr;
 		QComboBox *m_target = nullptr;
+		QCheckBox *m_graphics = nullptr;	///< also the manufacturer's drawing
+		QLabel *m_graphics_warning = nullptr;
 		QCheckBox *m_terms = nullptr;
 		QLabel *m_terms_label = nullptr;
 		QString m_eplan_terms;         ///< the terms of the EPLAN sources
