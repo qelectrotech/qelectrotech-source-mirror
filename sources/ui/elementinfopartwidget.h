@@ -49,6 +49,7 @@ class ElementInfoPartWidget : public QWidget
 		bool hasAcceptableInput() const;
 		void setText (const QString &);
 		void setPlaceHolderText (const QString &text);
+		QStringList suggestions () const;
 		void setSuggestions (const QStringList &suggestions);
 		void setFocusTolineEdit();
 		void setEnabled(bool e);
@@ -63,6 +64,7 @@ class ElementInfoPartWidget : public QWidget
 		void textEdited  (const QString & text);
 		void textChanged (const QString & text);
 		void editingFinished();
+		void suggestionActivated(const QString &text);
 		void materialButtonClicked();
 
 		//ATTRIBUTES

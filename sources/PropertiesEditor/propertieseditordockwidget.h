@@ -64,6 +64,8 @@ class PropertiesEditorDockWidget : public QDockWidget
 		QList<QPointer<QDockWidget>> m_area_docks;
 		QList<int> m_area_heights;
 		bool m_restore_pending = false;
+			// Floated while empty: grow to the editors when they come
+		bool m_grow_when_filled = false;
 };
 
 #endif // SELECTIONPROPERTIESDOCKWIDGET_H

@@ -19,9 +19,26 @@ jobs:
   linux:
     name: Build and test (Qt 6, Debug)
     runs-on: ubuntu-latest
-    container: ubuntu:26.04
+    # The runner's own toolchains are mounted in so the first step can delete
+    # them: the Debug build and the save tests' files in /tmp outgrow the free
+    # space otherwise ("database or disk is full").
+    container:
+      image: ubuntu:26.04
+      volumes:
+        - /usr/local/lib/android:/host/android
+        - /usr/share/dotnet:/host/dotnet
+        - /opt/ghc:/host/ghc
+        - /usr/local/.ghcup:/host/ghcup
+        - /opt/hostedtoolcache:/host/toolcache
 
     steps:
+      - name: Free disk space
+        run: |
+          df -h /
+          # The mount points stay; everything under them goes, hidden files too.
+          find /host -mindepth 2 -delete
+          df -h /
+
       - name: Install build and test dependencies
         run: |
           apt-get update
@@ -73,6 +90,10 @@ jobs:
         # One job per processor: the tests that must run alone say so in
         # tests/qttest/CMakeLists.txt.
         run: xvfb-run -a ctest --test-dir build --output-on-failure -j $(nproc)
+
+      - name: Free disk space left
+        if: always()
+        run: df -h /
 
       - name: IPC open-forwarding regression (#868)
         # Fails the job only on an actual crash. An inconclusive run means the

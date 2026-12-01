@@ -15,12 +15,14 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "drawinglayers/drawinglayers.h"
 #include "dxfexport.h"
 #include "shownkinds.h"
 
 #include "conductorsegment.h"
 #include "createdxf.h"
 #include "diagram.h"
+#include "qetproject.h"
 #include "dxfpaintdevice.h"
 #include "exportproperties.h"
 #include "factory/elementpicturefactory.h"
@@ -37,10 +39,13 @@
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetinformation.h"
+#include "qetproject.h"
+#include "qetunits.h"
 #include "textlines.h"
 
 #include <QFontMetricsF>
 #include <QGraphicsSimpleTextItem>
+#include <QScopeGuard>
 #include <QSet>
 #include <QtMath>
 #include <cmath>
@@ -59,7 +64,9 @@ namespace {
 	void drawSymbol(const QString &file_path, Element *elmt,
 					qreal elem_pos_x, qreal elem_pos_y,
 					double rotation_angle, bool draw_terminals,
-					bool as_placed = false)
+					bool as_placed = false,
+					const QString &symbol_layer = DxfExport::Layer::Symbols,
+					const QString &text_layer = DxfExport::Layer::SymbolTexts)
 	{
 		using namespace DxfExport;
 			//The mirrors of an element are about its own axes, before it is
@@ -76,7 +83,7 @@ namespace {
 		const qreal mirror_y = mirror_v ? -1 : 1;
 		ElementPictureFactory::primitives primitives = ElementPictureFactory::instance()->getPrimitives(elmt->location());
 
-		Createdxf::layer = Layer::SymbolTexts;
+		Createdxf::layer = text_layer;
 		for(QGraphicsSimpleTextItem *text : primitives.m_texts)
 		{
 			qreal fontSize = text->font().pointSizeF();
@@ -125,7 +132,7 @@ namespace {
 			}
 		}
 
-		Createdxf::layer = Layer::Symbols;
+		Createdxf::layer = symbol_layer;
 		for (QLineF line : primitives.m_lines)
 		{
 			QTransform t = QTransform().translate(elem_pos_x,elem_pos_y).rotate(rotation_angle).scale(mirror_x, mirror_y);
@@ -187,7 +194,9 @@ namespace {
 			Createdxf::drawArcEllipse(file_path, r, startAngle, spanAngle, hotspot, rotation_angle, 0);
 		}
 		if (draw_terminals) {
-			Createdxf::layer = Layer::Terminals;
+			Createdxf::layer = (symbol_layer == QLatin1String("0"))
+				? QStringLiteral("0")
+				: (symbol_layer != Layer::Symbols ? symbol_layer : Layer::Terminals);
 			// Draw terminals
 			QList<Terminal *> list_terminals = elmt->terminals();
 			QColor col("red");
@@ -315,16 +324,98 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 {
 		//Non-const: BorderTitleBlock::drawDxf() takes a QString &.
 	QString file_path = path;
+		//The height set below is that of this export: it does not stay for
+		//what reads Createdxf::sheetHeight later, however write() returns
+	const auto reset_height = qScopeGuard([]() {
+		Createdxf::sheetHeight = Createdxf::fitSheetHeight;
+	});
 	const ExportProperties previous = diagram -> applyProperties(properties);
+
+	const DrawingLayers::Set dlayers = diagram && diagram->project()
+			? diagram->project()->drawingLayers()
+			: DrawingLayers::Set();
+	const bool has_drawing_layers = !dlayers.isEmpty();
+
+	auto findLayerByName = [&](const QString& name) -> const DrawingLayers::Layer* {
+		for (const auto& l : dlayers.layers) {
+			if (l.name == name) return &l;
+		}
+		return nullptr;
+	};
+
+	auto findLayerByKind = [&](DrawingLayers::FixedKind kind) -> const DrawingLayers::Layer* {
+		for (const auto& l : dlayers.layers) {
+			if (l.fixed_kind == kind) return &l;
+		}
+		return nullptr;
+	};
+
+	auto dxfLayerForKind = [&](DrawingLayers::FixedKind kind, const QString& fallback) -> QString {
+		if (!has_drawing_layers) {
+			return fallback;
+		}
+		if (const auto* l = findLayerByKind(kind)) {
+			return DrawingLayers::dxfLayerName(*l);
+		}
+		return fallback;
+	};
+
+	auto dxfLayerForItem = [&](const QGraphicsItem* item, const QString& default_layer_name, const QString& fallback) -> QString {
+		QString l_name = DrawingLayers::layerOf(item);
+		if (l_name.isEmpty() && has_drawing_layers) {
+			l_name = default_layer_name;
+		}
+		if (!l_name.isEmpty()) {
+			if (const auto* l = findLayerByName(l_name)) {
+				return DrawingLayers::dxfLayerName(*l);
+			}
+			return l_name;
+		}
+		return fallback;
+	};
+
+	auto layerColorForItem = [&](const QGraphicsItem* item, const QString& default_layer_name) -> QColor {
+		QString l_name = DrawingLayers::layerOf(item);
+		if (l_name.isEmpty() && has_drawing_layers) {
+			l_name = default_layer_name;
+		}
+		if (!l_name.isEmpty()) {
+			if (const auto* l = findLayerByName(l_name)) {
+				if (l->color.isValid()) return l->color;
+			}
+		}
+		return QColor();
+	};
+
+	auto layerColorForKind = [&](DrawingLayers::FixedKind kind) -> QColor {
+		if (!has_drawing_layers) {
+			return QColor();
+		}
+		if (const auto* l = findLayerByKind(kind)) {
+			if (l->color.isValid()) return l->color;
+		}
+		return QColor();
+	};
 
 	width  -= 2*Diagram::margin;
 	height -= 2*Diagram::margin;
 
-		//One scale for both axes, the largest that fits the sheet: two
-		//scales stretched the drawing and turned every circle into an oval
-		//(issue #1339).
-	const double scale = qMin(Createdxf::sheetWidth  / double(width),
-							  Createdxf::sheetHeight / double(height));
+		//A project drawn to scale is written 1:1 in millimetres. One scale
+		//for both axes in any case: two scales stretched the drawing and
+		//turned every circle into an oval (issue #1339).
+	const qreal paper_px_per_mm = diagram -> project()
+		? diagram -> project() -> paperPxPerMm() : 0;
+	const bool millimetres = paper_px_per_mm > 0;
+	double scale;
+	if (millimetres) {
+		scale = QetUnits::pxToMm(1, paper_px_per_mm);
+		Createdxf::sheetHeight = height * scale;
+	} else {
+			//The largest scale that fits the sheet
+		scale = qMin(Createdxf::sheetWidth  / double(width),
+					 Createdxf::fitSheetHeight / double(height));
+		Createdxf::sheetHeight = Createdxf::fitSheetHeight;
+	}
 	Createdxf::xScale = scale;
 	Createdxf::yScale = scale;
 
@@ -373,7 +464,7 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 	}
 	for (QGraphicsItem *qgi : std::as_const(stacked_items)) {
 			//Left out like on screen and in print (View > Show, #301)
-		if (ShownKinds::isHidden(qgi)) {
+		if (ShownKinds::isHidden(qgi) || DrawingLayers::isHidden(qgi)) {
 			continue;
 		}
 		if (Element *elmt = qgraphicsitem_cast<Element *>(qgi)) {
@@ -396,7 +487,7 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 		} else if (DynamicElementTextItem *deti = qgraphicsitem_cast<DynamicElementTextItem *>(qgi)) {
 			list_texts << deti;
 			QGraphicsTextItem *xref = deti->slaveXrefItem();
-			if (xref && !ShownKinds::isHidden(xref)) {
+			if (xref && !ShownKinds::isHidden(xref) && !DrawingLayers::isHidden(xref)) {
 				list_xref_texts << xref;
 			}
 		} else if (QetGraphicsTableItem *gti = qgraphicsitem_cast<QetGraphicsTableItem *>(qgi)) {
@@ -499,7 +590,16 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 				attribute.rotation = 360 - line.angle;
 				attribute.xScaleW = 0.72;
 				attribute.colour = Createdxf::dxfColor(dti -> color());
-				attribute.layer = Layer::SymbolTexts;
+				const QString dti_layer = DrawingLayers::layerOf(dti);
+				if (!dti_layer.isEmpty()) {
+					attribute.layer = dxfLayerForItem(dti, QString(), Layer::SymbolTexts);
+					const QColor l_col = layerColorForItem(dti, QString());
+					if (l_col.isValid()) attribute.colour = Createdxf::dxfColor(l_col);
+				} else {
+					attribute.layer = dxfLayerForKind(DrawingLayers::FixedKind::SymbolTexts, Layer::SymbolTexts);
+					const QColor l_col = layerColorForKind(DrawingLayers::FixedKind::SymbolTexts);
+					if (l_col.isValid()) attribute.colour = Createdxf::dxfColor(l_col);
+				}
 				attributes[elmt] << attribute;
 
 				if (!defined_tags[block].contains(tag)) {
@@ -545,7 +645,7 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 				attribute.y = insert.y();
 				attribute.height = 9 * Createdxf::yScale;
 				attribute.invisible = true;
-				attribute.layer = Layer::SymbolTexts;
+				attribute.layer = dxfLayerForKind(DrawingLayers::FixedKind::SymbolTexts, Layer::SymbolTexts);
 				attributes[elmt] << attribute;
 
 				if (!defined_tags[block].contains(tag)) {
@@ -560,39 +660,102 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 		}
 	}
 
+		// Prepare all DXF layer definitions.
+		// Projects without drawing layers keep the classic QET_* layers unchanged.
+	QList<Createdxf::LayerDef> dxf_layer_defs;
+	QSet<QString> seen_dxf_layers;
+	auto addLayerDef = [&](const DrawingLayers::Layer &l) {
+		Createdxf::LayerDef def;
+		def.name = DrawingLayers::dxfLayerName(l);
+		if (seen_dxf_layers.contains(def.name)) return;
+		seen_dxf_layers.insert(def.name);
+		int col = l.color.isValid() ? Createdxf::dxfColor(l.color) : 7;
+		if (col == 0) col = 7;
+		if (!l.visible) col = -std::abs(col);
+		def.color = col;
+		def.flags = l.locked ? 4 : 0;
+		dxf_layer_defs.append(def);
+	};
+	bool any_symbol_has_layer = false;
+	if (has_drawing_layers) {
+		for (const auto &l : dlayers.layers) {
+			addLayerDef(l);
+		}
+	} else {
+		for (const QGraphicsItem *qgi : std::as_const(stacked_items)) {
+			const QString item_layer = DrawingLayers::layerOf(qgi);
+			if (item_layer.isEmpty()) continue;
+			if (const auto *l = findLayerByName(item_layer)) {
+				addLayerDef(*l);
+			} else if (!seen_dxf_layers.contains(item_layer)) {
+				seen_dxf_layers.insert(item_layer);
+				dxf_layer_defs.append({item_layer, 7, 0});
+			}
+		}
+	}
+	for (const Element *elmt : std::as_const(list_elements)) {
+		if (!DrawingLayers::layerOf(elmt).isEmpty()) {
+			any_symbol_has_layer = true;
+			break;
+		}
+	}
+	for (const QString &fixed_layer : Layer::all()) {
+		if (seen_dxf_layers.contains(fixed_layer)) continue;
+		seen_dxf_layers.insert(fixed_layer);
+		dxf_layer_defs.append({fixed_layer, 7, 0});
+	}
+
 		//A block is drawn as if its symbol sat unturned at the folio's
 		//origin, which is DXF (0, sheetHeight); that is its base point.
-	Createdxf::dxfBegin(file_path, Layer::all(), [&]() {
+		//When drawing layers are in use, entities inside a BLOCK are written
+		//on layer "0" so each INSERT inherits its own DrawingLayer.
+	const QString block_symbol_layer = (has_drawing_layers || any_symbol_has_layer)
+			? QStringLiteral("0") : Layer::Symbols;
+	const QString block_text_layer = (has_drawing_layers || any_symbol_has_layer)
+			? QStringLiteral("0") : Layer::SymbolTexts;
+	Createdxf::dxfBegin(file_path, dxf_layer_defs, [&]() {
 		for (Element *model : std::as_const(block_models)) {
 			const QString block = block_names.value(model -> location().toString());
 			const QList<Createdxf::Attribute> definitions = attribute_definitions.value(block);
 			Createdxf::dxfBlockBegin(file_path, block, 0, Createdxf::sheetHeight,
 									 !definitions.isEmpty());
-			drawSymbol(file_path, model, 0, 0, 0, properties.draw_terminals);
+			drawSymbol(file_path, model, 0, 0, 0, properties.draw_terminals,
+					   false, block_symbol_layer, block_text_layer);
 			for (const Createdxf::Attribute &definition : definitions)
 				Createdxf::drawAttdef(file_path, definition);
 			Createdxf::dxfBlockEnd(file_path);
 		}
-	});
+	}, millimetres ? QSizeF(width * scale, height * scale) : QSizeF());
 
 		//Each kind of content on its own layer (discussion #1071). The
-		//border's title block switches to Layer::TitleBlock itself, see
+		//border's title block switches to its drawing layer itself, see
 		//BorderTitleBlock::drawDxf().
-	Createdxf::layer = Layer::Border;
+	Createdxf::layer = dxfLayerForKind(DrawingLayers::FixedKind::FrameAndTitleBlock, Layer::Border);
+	const QColor border_layer_col = layerColorForKind(DrawingLayers::FixedKind::FrameAndTitleBlock);
+	const int border_color_code = border_layer_col.isValid() ? Createdxf::dxfColor(border_layer_col) : 0;
 	//Add project elements (lines, rectangles, circles, texts) to dxf file
 	if (properties.draw_border) {
 		QRectF rect(Diagram::margin,Diagram::margin,width,height);
-		Createdxf::drawRectangle(file_path,rect,0);
+		Createdxf::drawRectangle(file_path,rect,border_color_code);
 	}
-	diagram -> border_and_titleblock.drawDxf(file_path, 0);
+	if (diagram->useBorder()) {
+		diagram -> border_and_titleblock.drawDxf(file_path, border_color_code);
+	}
 
 	// Draw shapes
-	Createdxf::layer = Layer::Shapes;
-	foreach (QetShapeItem *qsi, list_shapes) qsi->toDXF(file_path, qsi->pen());
+	foreach (QetShapeItem *qsi, list_shapes) {
+		Createdxf::layer = dxfLayerForItem(qsi, QStringLiteral("50"), Layer::Shapes);
+		QPen pen = qsi->pen();
+		const QColor l_col = layerColorForItem(qsi, QStringLiteral("50"));
+		if (l_col.isValid()) {
+			pen.setColor(l_col);
+		}
+		qsi->toDXF(file_path, pen);
+	}
 
 	// Draw tables
-	Createdxf::layer = Layer::Tables;
 	foreach (QetGraphicsTableItem *gti, list_tables) {
+		Createdxf::layer = dxfLayerForItem(gti, QString(), Layer::Tables);
 		gti->toDXF(file_path);
 	}
 
@@ -602,13 +765,18 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 		const double rotation_angle = elmt -> orientation() * 90;
 		const qreal elem_pos_x = elmt -> pos().x();
 		const qreal elem_pos_y = elmt -> pos().y();
+		const QString elmt_layer = dxfLayerForItem(elmt, QString(), Layer::Symbols);
+		const QString elmt_text_layer = DrawingLayers::layerOf(elmt).isEmpty()
+			? dxfLayerForKind(DrawingLayers::FixedKind::SymbolTexts, Layer::SymbolTexts)
+			: elmt_layer;
 
 		const QString block = blockOf(elmt);
 		if (block.isEmpty()) {
 			drawSymbol(file_path, elmt, elem_pos_x, elem_pos_y,
-					   rotation_angle, properties.draw_terminals, true);
+					   rotation_angle, properties.draw_terminals, true,
+					   elmt_layer, elmt_text_layer);
 		} else {
-			Createdxf::layer = Layer::Symbols;
+			Createdxf::layer = elmt_layer;
 				//QElectroTech turns a symbol clockwise, DXF counter-clockwise
 			Createdxf::drawInsert(file_path, block,
 								  elem_pos_x * Createdxf::xScale,
@@ -639,10 +807,12 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 		const ConductorProperties wire_properties = cond -> properties();
 		Createdxf::drawPolyline(file_path, poly, Createdxf::dxfColor(wire_properties.color));
 		//Draw conductor text item
-		Createdxf::layer = Layer::WireNumbers;
+		Createdxf::layer = dxfLayerForKind(DrawingLayers::FixedKind::WireNumbers, Layer::WireNumbers);
+		const QColor wn_color = layerColorForKind(DrawingLayers::FixedKind::WireNumbers);
+		const int wn_color_code = wn_color.isValid() ? Createdxf::dxfColor(wn_color) : Createdxf::dxfColor(wire_properties.text_color);
 		ConductorTextItem *textItem = cond -> textItem();
 
-		if (textItem && !ShownKinds::isHidden(textItem)) {
+		if (textItem && !ShownKinds::isHidden(textItem) && !DrawingLayers::isHidden(textItem)) {
 			qreal fontSize = textItem -> font().pointSizeF();
 			if (fontSize < 0)
 				fontSize = textItem -> font().pixelSize();
@@ -662,7 +832,7 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 			foreach (QString line, lines) {
 				if (line.size() > 0 && line != "_" )
 					Createdxf::drawText(file_path, line, QPointF(x, y), fontSize, 360-angle,
-										Createdxf::dxfColor(wire_properties.text_color), 0.72 );
+										wn_color_code, 0.72 );
 				x += offset * xdir;
 				y -= offset * ydir;
 			}
@@ -684,14 +854,30 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 		if (attribute_texts.contains(dti))
 			continue;
 			//A free text, or a symbol's own text (its label and the like)
-		Createdxf::layer = qgraphicsitem_cast<IndependentTextItem *>(dti)
-				? Layer::Texts : Layer::SymbolTexts;
+		QColor text_color = dti->color();
+		if (qgraphicsitem_cast<IndependentTextItem *>(dti)) {
+			Createdxf::layer = dxfLayerForItem(dti, QStringLiteral("50"), Layer::Texts);
+			const QColor l_col = layerColorForItem(dti, QStringLiteral("50"));
+			if (l_col.isValid()) text_color = l_col;
+		} else {
+			const QString item_layer = DrawingLayers::layerOf(dti);
+			if (!item_layer.isEmpty()) {
+				Createdxf::layer = dxfLayerForItem(dti, QString(), Layer::SymbolTexts);
+				const QColor l_col = layerColorForItem(dti, QString());
+				if (l_col.isValid()) text_color = l_col;
+			} else {
+				Createdxf::layer = dxfLayerForKind(DrawingLayers::FixedKind::SymbolTexts, Layer::SymbolTexts);
+				const QColor l_col = layerColorForKind(DrawingLayers::FixedKind::SymbolTexts);
+				if (l_col.isValid()) text_color = l_col;
+			}
+		}
 		for (const TextLine &line : textLines(dti))
-			Createdxf::drawText(file_path, line.text, line.pos, line.font_size, 360-line.angle, Createdxf::dxfColor(dti->color()), 0.72 );
+			Createdxf::drawText(file_path, line.text, line.pos, line.font_size, 360-line.angle, Createdxf::dxfColor(text_color), 0.72 );
 	}
 
 	//Draw the slave cross-reference labels
-	Createdxf::layer = Layer::Xrefs;
+	Createdxf::layer = dxfLayerForKind(DrawingLayers::FixedKind::CrossReferences, Layer::Xrefs);
+	const QColor xref_layer_color = layerColorForKind(DrawingLayers::FixedKind::CrossReferences);
 	for (QGraphicsTextItem *xref : std::as_const(list_xref_texts))
 	{
 		qreal fontSize = xref->font().pointSizeF();
@@ -717,10 +903,11 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 
 		const QStringList lines = xref->toPlainText().split('\n');
 		const qreal offset = fontSize * 1.6;
+		const int xref_col_code = xref_layer_color.isValid() ? Createdxf::dxfColor(xref_layer_color) : Createdxf::dxfColor(xref->defaultTextColor());
 		for (const QString &line : lines) {
 			if (line.size() > 0 && line != QLatin1String("_")) {
 				Createdxf::drawText(file_path, line, QPointF(x, y), fontSize,
-									360-angle, Createdxf::dxfColor(xref->defaultTextColor()), 0.72);
+									360-angle, xref_col_code, 0.72);
 			}
 			x += offset * xdir;
 			y -= offset * ydir;
@@ -730,7 +917,7 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 	//Draw the master-side cross-reference items (table/cross), replaying
 	//their existing paint() unmodified through DxfPaintEngine instead of
 	//hand-porting drawAsCross()/drawAsContacts()/drawAsPlcTable().
-	Createdxf::layer = Layer::Xrefs;
+	Createdxf::layer = dxfLayerForKind(DrawingLayers::FixedKind::CrossReferences, Layer::Xrefs);
 	for (CrossRefItem *xref : std::as_const(list_master_xrefs))
 	{
 		DxfPaintDevice dxf_device(file_path);
@@ -760,9 +947,9 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 		painter.end();
 	}
 
-	Createdxf::layer = Layer::Images;
 	for (DiagramImageItem *image : std::as_const(list_images))
 	{
+		Createdxf::layer = dxfLayerForItem(image, QStringLiteral("60"), Layer::Images);
 		DxfPaintDevice dxf_device(file_path);
 		QPainter painter(&dxf_device);
 		painter.setWorldTransform(image->sceneTransform());

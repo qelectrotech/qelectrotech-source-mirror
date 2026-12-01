@@ -162,6 +162,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/import/eplanproject/eplanprojectimport.h
   ${QET_DIR}/sources/import/eplanproject/eplanprojectimportdialog.cpp
   ${QET_DIR}/sources/import/eplanproject/eplanprojectimportdialog.h
+  ${QET_DIR}/sources/import/importconsent.cpp
+  ${QET_DIR}/sources/import/importconsent.h
   ${QET_DIR}/sources/import/fluidsim/fluidsimimport.cpp
   ${QET_DIR}/sources/import/fluidsim/fluidsimimport.h
   ${QET_DIR}/sources/import/elementfingerprint.cpp
@@ -178,10 +180,16 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/import/eplandxf/eplanpartimporter.h
   ${QET_DIR}/sources/import/plcchannels.cpp
   ${QET_DIR}/sources/import/plcchannels.h
+  ${QET_DIR}/sources/import/splan/splanimportdialog.cpp
+  ${QET_DIR}/sources/import/splan/splanimportdialog.h
   ${QET_DIR}/sources/diagramevent/macrolabels.cpp
   ${QET_DIR}/sources/diagramevent/macrolabels.h
   ${QET_DIR}/sources/ui/macrolabelsdialog.cpp
   ${QET_DIR}/sources/ui/macrolabelsdialog.h
+  ${QET_DIR}/sources/drawinglayers/drawinglayers.cpp
+  ${QET_DIR}/sources/drawinglayers/drawinglayers.h
+  ${QET_DIR}/sources/undocommand/drawinglayerscommand.cpp
+  ${QET_DIR}/sources/undocommand/drawinglayerscommand.h
   ${QET_DIR}/sources/import/edz/lzma/7zAlloc.c
   ${QET_DIR}/sources/import/edz/lzma/7zArcIn.c
   ${QET_DIR}/sources/import/edz/lzma/7zBuf.c
@@ -229,6 +237,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/checkpaneldockwidget.cpp
   ${QET_DIR}/sources/ui/duplicatelabelsdialog.h
   ${QET_DIR}/sources/ui/duplicatelabelsdialog.cpp
+  ${QET_DIR}/sources/ui/layersdialog.cpp
+  ${QET_DIR}/sources/ui/layersdialog.h
   ${QET_DIR}/sources/ui/reportsdialog.h
   ${QET_DIR}/sources/ui/reportsdialog.cpp
   ${QET_DIR}/sources/ui/plantslocationsdialog.h
@@ -388,6 +398,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/qetxml.cpp
   ${QET_DIR}/sources/qetxml.h
   ${QET_DIR}/sources/qetversion.cpp
+  ${QET_DIR}/sources/qetunits.cpp
+  ${QET_DIR}/sources/qetunits.h
   ${QET_DIR}/sources/qetversion.h
   ${QET_DIR}/sources/qfilenameedit.cpp
   ${QET_DIR}/sources/qfilenameedit.h
@@ -1077,6 +1089,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/openwireendsdialog.h
   ${QET_DIR}/sources/projectcheck/checksettings.cpp
   ${QET_DIR}/sources/projectcheck/checksettings.h
+  ${QET_DIR}/sources/projectcheck/clearancecheck.cpp
+  ${QET_DIR}/sources/projectcheck/clearancecheck.h
   ${QET_DIR}/sources/projectcheck/openwireends.cpp
   ${QET_DIR}/sources/projectcheck/openwireends.h
   ${QET_DIR}/sources/projectcheck/terminalbranches.cpp
@@ -1187,6 +1201,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/utils/qetsettings.cpp
   ${QET_DIR}/sources/utils/qetsettings.h
   ${QET_DIR}/sources/utils/qetutils.cpp
+  ${QET_DIR}/sources/utils/textsizebox.cpp
+  ${QET_DIR}/sources/utils/textsizebox.h
   ${QET_DIR}/sources/utils/previousversions.cpp
   ${QET_DIR}/sources/utils/previousversions.h
   ${QET_DIR}/sources/utils/projecttemplates.cpp

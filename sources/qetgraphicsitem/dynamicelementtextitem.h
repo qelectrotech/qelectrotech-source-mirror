@@ -54,6 +54,7 @@ class DynamicElementTextItem : public DiagramTextItem
 	Q_PROPERTY(qreal textHeight READ textHeight WRITE setTextHeight NOTIFY textHeightChanged)
 	Q_PROPERTY(bool keepVisualRotation READ keepVisualRotation WRITE setKeepVisualRotation NOTIFY keepVisualRotationChanged)
 	Q_PROPERTY(bool rotationPointCenter READ rotationPointCenter WRITE setRotationPointCenter NOTIFY rotationPointCenterChanged)
+	Q_PROPERTY(QString layer READ layer WRITE setLayer NOTIFY layerChanged)
 	public:
 
 		enum TextFrom {
@@ -76,6 +77,7 @@ class DynamicElementTextItem : public DiagramTextItem
 		void textHeightChanged(qreal height);
 		void keepVisualRotationChanged(bool keep);
 		void rotationPointCenterChanged(bool center);
+		void layerChanged();
 
 	public:
 		DynamicElementTextItem(Element *parent_element);
@@ -108,6 +110,8 @@ class DynamicElementTextItem : public DiagramTextItem
 		/// Re-evaluate the text of a folio report (label / cross reference).
 		void refreshReportText() { updateReportText(); }
 		void refreshLabelShown();
+		QString layer() const;
+		void setLayer(const QString &l);
 
 		DynamicElementTextItem::TextFrom textFrom() const;
 		void setTextFrom (DynamicElementTextItem::TextFrom text_from);

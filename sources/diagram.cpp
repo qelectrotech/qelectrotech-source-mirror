@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "drawinglayers/drawinglayers.h"
 #include "diagram.h"
 #include "bridge/bridgecopy.h"
 #include "bridge/bridgemanager.h"
@@ -54,6 +55,7 @@
 #include "qetgraphicsitem/structureboxitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetxml.h"
+#include "ui/layersdialog.h"
 #include "undocommand/addelementtextcommand.h"
 #include "qetinformation.h"
 #include "qetproject.h"
@@ -2917,6 +2919,9 @@ bool Diagram::fromXml(QDomElement &document,
 	}
 
 	adjustSceneRect();
+		//What is on a layer switched off is not shown
+	if (project()) DrawingLayers::applyTo(this, project()->drawingLayers());
+
 	return(true);
 }
 
@@ -3059,6 +3064,25 @@ void Diagram::addItem(QGraphicsItem *item)
 		{
 			Element *elmt = static_cast<Element *>(item);
 			m_project->dataBase()->addElement(elmt);
+			if (m_project) {
+				const QString el_layer = DrawingLayers::layerOf(elmt);
+				if (!el_layer.isEmpty()) {
+					if (!m_project->drawingLayers().contains(el_layer)) {
+						if (reading || m_project->state() == QETProject::ProjectParsingRunning) {
+							DrawingLayers::Set set = m_project->drawingLayers();
+							if (DrawingLayers::ensureLayer(set, el_layer, true)) {
+								m_project->setDrawingLayers(set);
+							}
+						} else {
+							const QString resolved = LayersDialog::resolveMissingLayer(m_project, el_layer);
+							if (resolved != el_layer) {
+								DrawingLayers::setLayerOf(elmt, resolved);
+							}
+						}
+					}
+					DrawingLayers::apply(elmt, m_project->drawingLayers());
+				}
+			}
 			if ((elmt->linkType() & Element::AllReport) && m_project->chainedReports()) {
 				m_project->scheduleAutoLink();
 			}
