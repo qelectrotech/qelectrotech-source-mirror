@@ -1164,8 +1164,16 @@ DiagramPosition BorderTitleBlock::convertPosition(const QPointF &pos)
 		return (DiagramPosition("", 0));
 
 	QPointF relative_pos = pos - insideBorderRect().topLeft();
-	int row_number    = int(ceil(relative_pos.x() / columnsWidth()));
-	int column_number = int(ceil(relative_pos.y() / rowsHeight()));
+		//draw() places the column headers after the row header width and
+		//the row headers after the column header height even when that
+		//header is hidden, while insideBorderRect() then starts without
+		//it. Count from where the drawn cells start, as a reader of the
+		//folio does; the strip of the hidden header belongs to the first
+		//column (row).
+	if (!display_rows_)    relative_pos.rx() -= rows_header_width_;
+	if (!display_columns_) relative_pos.ry() -= columns_header_height_;
+	int row_number    = qMax(1, int(ceil(relative_pos.x() / columnsWidth())));
+	int column_number = qMax(1, int(ceil(relative_pos.y() / rowsHeight())));
 
 		//The mirror image of the drawn labels, see columnAt() and rowAt()
 	row_number = columnAt(row_number);
