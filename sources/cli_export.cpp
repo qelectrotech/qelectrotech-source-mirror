@@ -1415,16 +1415,21 @@ int run(const QStringList &args)
 		return 0;
 	}
 
-	// --import-eplan turns manufacturer EPLAN data into elements of a
-	// collection folder, as Part import > Import part... does.
+	// --import-eplan turns manufacturer data in EPLAN formats into elements
+	// of a collection folder, as Part import > Import part... does: by
+	// default the technical data with a generic symbol, the manufacturer's
+	// own drawing only with --manufacturer-graphics.
 	if (format == "importeplan") {
 		QStringList positional;
 		QHash<QString, QString> opts;
 		bool force = false;
+		bool graphics = false;
 		for (int i = 0; i < rest.size(); ++i) {
 			const QString &a = rest.at(i);
 			if (a == "--force") {
 				force = true;
+			} else if (a == "--manufacturer-graphics") {
+				graphics = true;
 			} else if (a.startsWith("--") && i + 1 < rest.size()) {
 				opts.insert(a.mid(2), rest.at(++i));
 			} else {
@@ -1434,13 +1439,21 @@ int run(const QStringList &args)
 		if (positional.size() < 2) {
 			err << "Usage: qelectrotech --import-eplan <package.zip | folder | file.dxf | file.edz> "
 			       "<collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] "
-			       "[--force]\n"
+			       "[--manufacturer-graphics] [--force]\n"
+			       "  --manufacturer-graphics  also reproduce the manufacturer's drawing "
+			       "(DXF, macro); off: generic symbols from the technical data\n"
 			       "  --force  also overwrite elements edited since their import\n";
 			return 2;
 		}
 		EplanPartImporter importer;
 		// elements edited since their import are kept unless forced
 		importer.setForce(force);
+		importer.setManufacturerGraphics(graphics);
+		if (graphics)
+			err << "Warning: --manufacturer-graphics reproduces the manufacturer's own "
+			       "drawings. They are protected by the rights of their owner: you are "
+			       "responsible for the terms of use of the source, and the elements must "
+			       "not be redistributed or published unless the source allows it.\n";
 		const QString source = positional.at(0);
 		const QString suffix = QFileInfo(source).suffix();
 		const bool single_dxf = suffix.compare("dxf", Qt::CaseInsensitive) == 0;

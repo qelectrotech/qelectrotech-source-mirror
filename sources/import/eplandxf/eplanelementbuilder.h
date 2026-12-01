@@ -59,6 +59,15 @@ class EplanElementBuilder
 		/// the names build() gives the terminals of @p pins, in their order:
 		/// repeated names numbered "1.1", "1.2"
 		static QStringList terminalNames(const QVector<EplanDxfPin> &pins);
+		/**
+			A generic QET symbol for @p pins: a plain rectangle drawn here,
+			with the terminals on its left side (on both sides when there
+			are many), each with its designation and connection
+			description. Nothing of the manufacturer's drawing is used,
+			only the technical data of the terminals (name, function, PLC
+			data). No lines and no pins when @p pins is empty.
+		*/
+		static EplanSymbolData genericSymbol(const QVector<EplanDxfPin> &pins);
 };
 
 #endif // EPLANELEMENTBUILDER_H

@@ -486,6 +486,12 @@ bool EplanPartImporter::importPackage(const QString &path, const QString &catego
 		if (!ensureDirs(collection_dir, {manufacturer, folder_category, type}, &folder, &m_error))
 			return false;
 
+		// overview, single-line and panel layout drawings are graphics only
+		if (!m_graphics && v.repr != QLatin1String("1")) {
+			m_messages << QStringLiteral("%1 %2%3: drawing only, skipped (manufacturer graphics off)")
+					      .arg(type, v.var, v.repr);
+			continue;
+		}
 		EplanDxfReader reader;
 		if (!reader.read(v.data)) {
 			m_messages << QStringLiteral("%1 %2%3: %4").arg(type, v.var, v.repr, reader.errorString());
@@ -519,7 +525,7 @@ bool EplanPartImporter::importPackage(const QString &path, const QString &catego
 			{QStringLiteral("description"), descr},
 			{QStringLiteral("label"), QLatin1Char('-') + codeLetters(reader.deviceTag())}};
 		QDomDocument doc = EplanElementBuilder::build(
-			data, {{QStringLiteral("de"), name}, {QStringLiteral("en"), name}}, info);
+			shape(data), {{QStringLiteral("de"), name}, {QStringLiteral("en"), name}}, info);
 		const QString out = QDir(folder).filePath(safe(name) + QStringLiteral(".elmt"));
 		const Stored stored = store(doc, out);
 		if (stored == Stored::Failed) return false;
@@ -591,7 +597,7 @@ bool EplanPartImporter::importDxf(const QString &dxf_path, const QString &edz_pa
 
 	auto write = [&](const EplanSymbolData &data, const QString &element_name) {
 		QDomDocument doc = EplanElementBuilder::build(
-			data, {{QStringLiteral("de"), element_name}, {QStringLiteral("en"), element_name}}, info);
+			shape(data), {{QStringLiteral("de"), element_name}, {QStringLiteral("en"), element_name}}, info);
 		const QString out = QDir(folder).filePath(safe(element_name) + QStringLiteral(".elmt"));
 		const Stored stored = store(doc, out);
 		if (stored == Stored::Failed) return false;
@@ -612,6 +618,11 @@ bool EplanPartImporter::importDxf(const QString &dxf_path, const QString &edz_pa
 		// (overview, panel layout)
 		if (data.pins.isEmpty() && data.lines.isEmpty()) {
 			m_error = QStringLiteral("The DXF holds neither EPLAN connection points nor a drawing");
+			return false;
+		}
+		if (data.pins.isEmpty() && !m_graphics) {
+			m_error = QStringLiteral("The DXF holds no EPLAN connection points: its drawing "
+						 "alone is imported only with the manufacturer graphics");
 			return false;
 		}
 		sortPins(data.pins);
@@ -690,9 +701,10 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 	}
 	if (store(generic, QDir(folder).filePath(generic_name), 0) == Stored::Failed) return false;
 
-	// The EDZ may carry the manufacturer's EPLAN macro: its schematic is the
-	// symbol the manufacturer draws, next to the generic one built from the
-	// part data above
+	// The EDZ may carry the manufacturer's EPLAN macro: its connection
+	// points and PLC channels give an element of their own next to the one
+	// built from the part data above -- a generic symbol, or the drawing
+	// of the macro where manufacturer graphics are on
 	EdzArchive archive;
 	if (!archive.extract(edz_path)) return finish();
 	EdzPart part;
@@ -744,8 +756,12 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 		// ("<type>_2D.ema") or next to the schematic in the same one
 		EplanMacroReader layout;
 		const bool has_layout = layout.readLayout(ema);
+		if (has_layout && !m_graphics) {
+			m_messages << QStringLiteral("%1: panel layout skipped (manufacturer graphics off)")
+					      .arg(QFileInfo(ema).fileName());
+		}
 		{
-			if (has_layout) {
+			if (has_layout && m_graphics) {
 				const EplanSymbolData data = layout.symbol();
 				const QString element_name = QStringLiteral("%1 Panel layout").arg(owner);
 				const QVector<QPair<QString, QString>> info {
@@ -778,6 +794,9 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 			}
 			EplanSymbolData data = reader.symbol();
 			sortPins(data.pins);
+			// a variant without terminals is a drawing only
+			if (!m_graphics && data.pins.isEmpty()) continue;
+			data = shape(data);
 			const QString letters = reader.deviceLetters();
 			const QVector<QPair<QString, QString>> info {
 				{QStringLiteral("manufacturer"), manufacturer},
@@ -804,7 +823,9 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 			if (stored == Stored::Failed) return false;
 			if (stored == Stored::Kept) continue;
 			m_from_macro.removeAll(out);
-			m_messages << QStringLiteral("%1: %2 terminals from the EPLAN macro").arg(element_name).arg(data.pins.size());
+			m_messages << (m_graphics ? QStringLiteral("%1: %2 terminals, drawing from the EPLAN macro")
+						  : QStringLiteral("%1: %2 terminals from the EPLAN macro, generic symbol"))
+					      .arg(element_name).arg(data.pins.size());
 			if (channels.size() >= 2) {
 				m_from_macro << out;
 				m_messages << QStringLiteral("%1: PLC module with %2 channels (%3..%4) from the EPLAN macro")
@@ -816,6 +837,11 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 		}
 	}
 	return finish();
+}
+
+EplanSymbolData EplanPartImporter::shape(const EplanSymbolData &drawn) const
+{
+	return m_graphics ? drawn : EplanElementBuilder::genericSymbol(drawn.pins);
 }
 
 void EplanPartImporter::clear()

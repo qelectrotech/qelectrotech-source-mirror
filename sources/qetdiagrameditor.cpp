@@ -2381,14 +2381,14 @@ void QETDiagramEditor::setUpMenu()
 	insertMenu(settings_menu_, menu_affichage);
 	insertMenu(help_menu_, windows_menu);
 
-	// Part import: manufacturer EPLAN data as elements of a collection
+	// Part import: manufacturer data in EPLAN formats as elements of a collection
 	QMenu *menu_part_import = new QMenu(tr("Part import"), this);
 	menu_part_import->setObjectName(QStringLiteral("part_import_menu"));
 	insertMenu(settings_menu_, menu_part_import);
 	// one entry for every file kind: the dialog tells it by the file
 	QAction *import_part = menu_part_import->addAction(tr("Import part…"));
 	import_part->setObjectName(QStringLiteral("import_part"));
-	import_part->setStatusTip(tr("Builds elements from an EPLAN Data Portal DXF package, a DXF or an EPLAN part (.edz)"));
+	import_part->setStatusTip(tr("Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF or a part in EPLAN format (.edz)"));
 	connect(import_part, &QAction::triggered, this, [this]() {
 		EplanImportDialog dialog(this);
 		// the file dialog over the import dialog: cancelled, the import

@@ -9377,8 +9377,8 @@ Mit dem Import dieser Datei bestätigen Sie, dass:
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
-        <source>Unpacked EPLAN DXF package (folder)</source>
-        <translation>Entpacktes EPLAN-DXF-Paket (Ordner)</translation>
+        <source>Unpacked DXF package from the EPLAN Data Portal (folder)</source>
+        <translation>Entpacktes DXF-Paket aus dem EPLAN Data Portal (Ordner)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
@@ -9442,18 +9442,28 @@ Mit dem Import dieser Datei bestätigen Sie, dass:
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
-        <source>The elements are stored in manufacturer / category / type folders. Each empty EPLAN field (PLC address, symbolic address, function text) becomes a text of its own that is filled in per placement.</source>
-        <translation>Die Bauteile werden in Ordnern Hersteller / Kategorie / Typ abgelegt. Jedes leere EPLAN-Feld (SPS-Adresse, symbolische Adresse, Funktionstext) wird ein eigener Text, der je Platzierung im Plan ausgefüllt wird.</translation>
+        <source>The elements are stored in manufacturer / category / type folders. By default only the technical data of the part is taken over (manufacturer, order and type number, description, terminals, PLC channels), with a generic symbol drawn by QElectroTech.</source>
+        <translation>Die Bauteile werden in Ordnern Hersteller / Kategorie / Typ abgelegt. Standardmäßig werden nur die technischen Daten des Bauteils übernommen (Hersteller, Bestell- und Typnummer, Beschreibung, Anschlüsse, SPS-Kanäle), mit einem von QElectroTech gezeichneten allgemeinen Symbol.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
-        <source>Manufacturer data from the EPLAN Data Portal or a manufacturer&apos;s website is subject to the terms of use of that source. By importing you confirm that you are authorised to use it here; the import is at your own responsibility.</source>
-        <translation>Herstellerdaten aus dem EPLAN Data Portal oder von einer Herstellerseite unterliegen den Nutzungsbedingungen dieser Quelle. Mit dem Import bestätigen Sie, dass Sie die Daten hier verwenden dürfen; der Import erfolgt in eigener Verantwortung.</translation>
+        <source>Manufacturer data (from the EPLAN Data Portal, a manufacturer&apos;s website or any other source) is subject to the terms of use of that source. You are responsible for complying with them. The elements imported from it must not be redistributed or published unless the source allows it. QElectroTech ships no manufacturer data.</source>
+        <translation>Herstellerdaten (aus dem EPLAN Data Portal, von einer Herstellerseite oder aus einer anderen Quelle) unterliegen den Nutzungsbedingungen dieser Quelle. Sie sind dafür verantwortlich, sie einzuhalten. Die daraus importierten Bauteile dürfen nicht weitergegeben oder veröffentlicht werden, sofern die Quelle das nicht erlaubt. QElectroTech liefert keine Herstellerdaten mit.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
-        <source>I accept these terms.</source>
-        <translation>Ich akzeptiere diese Bedingungen.</translation>
+        <source>I have read this and take the responsibility.</source>
+        <translation>Ich habe das gelesen und übernehme die Verantwortung.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Also reproduce the manufacturer&apos;s drawing (DXF, macro)</source>
+        <translation>Auch die Zeichnung des Herstellers übernehmen (DXF, Makro)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Warning: the manufacturer&apos;s drawings (DXF files, macros) are protected works of their owner. Reproduce them only where the terms of use of the source allow it, and do not redistribute or publish the elements made from them.</source>
+        <translation>Achtung: Die Zeichnungen des Herstellers (DXF-Dateien, Makros) sind geschützte Werke ihres Inhabers. Übernehmen Sie sie nur, wenn die Nutzungsbedingungen der Quelle das erlauben, und geben Sie die daraus erzeugten Bauteile nicht weiter und veröffentlichen Sie sie nicht.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
@@ -9467,13 +9477,13 @@ Mit dem Import dieser Datei bestätigen Sie, dass:
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
-        <source>EPLAN Data Portal DXF package (*.zip)</source>
-        <translation>EPLAN-Data-Portal-DXF-Paket (*.zip)</translation>
+        <source>DXF package from the EPLAN Data Portal (*.zip)</source>
+        <translation>DXF-Paket aus dem EPLAN Data Portal (*.zip)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
-        <source>EPLAN parts (*.edz)</source>
-        <translation>EPLAN-Bauteile (*.edz)</translation>
+        <source>Parts in EPLAN format (*.edz)</source>
+        <translation>Bauteile im EPLAN-Format (*.edz)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
@@ -9487,8 +9497,8 @@ Mit dem Import dieser Datei bestätigen Sie, dass:
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
-        <source>Unpacked EPLAN DXF package</source>
-        <translation>Entpacktes EPLAN-DXF-Paket</translation>
+        <source>Unpacked DXF package from the EPLAN Data Portal</source>
+        <translation>Entpacktes DXF-Paket aus dem EPLAN Data Portal</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
@@ -9497,15 +9507,15 @@ Mit dem Import dieser Datei bestätigen Sie, dass:
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
-        <source>This is no EPLAN DXF package:
+        <source>This is no DXF package from the EPLAN Data Portal:
 %1</source>
-        <translation>Das ist kein EPLAN-DXF-Paket:
+        <translation>Das ist kein DXF-Paket aus dem EPLAN Data Portal:
 %1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
-        <source>EPLAN part</source>
-        <translation>EPLAN-Bauteil</translation>
+        <source>Part in EPLAN format</source>
+        <translation>Bauteil im EPLAN-Format</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
@@ -20966,8 +20976,8 @@ Um daraus ein Skript zu machen, bitten Sie Ihren KI-Assistenten: Die Schaltfläc
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp"/>
-        <source>Builds elements from an EPLAN Data Portal DXF package, a DXF or an EPLAN part (.edz)</source>
-        <translation>Erzeugt Bauteile aus einem EPLAN-Data-Portal-DXF-Paket, einer DXF oder einem EPLAN-Artikel (.edz)</translation>
+        <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF or a part in EPLAN format (.edz)</source>
+        <translation>Erzeugt Bauteile aus Herstellerdaten: einem DXF-Paket aus dem EPLAN Data Portal, einer DXF oder einem Bauteil im EPLAN-Format (.edz)</translation>
     </message>
 </context>
 <context>

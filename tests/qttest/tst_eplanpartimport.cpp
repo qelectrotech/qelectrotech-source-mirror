@@ -24,14 +24,17 @@
 #include "import/elementfingerprint.h"
 #include "import/eplandxf/eplandxfreader.h"
 #include "import/eplandxf/eplanelementbuilder.h"
+#include "import/eplandxf/eplanimportdialog.h"
 #include "import/eplandxf/eplanmacroreader.h"
 #include "import/eplandxf/eplanpartimporter.h"
 #include "import/plcchannels.h"
 
+#include <QCheckBox>
 #include <QDirIterator>
 #include <QDomDocument>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QLabel>
 #include <QRegularExpression>
 
 /**
@@ -40,7 +43,9 @@
 	single DXF with black-box frames, the part data of an .edz, and the
 	element fingerprint that keeps elements edited since their import.
 	All the data is made up here: a few lines of ASCII DXF and a
-	commercialdata.csv.
+	commercialdata.csv. By default the import takes over the technical
+	data with a generic symbol; the manufacturer's drawing only with
+	setManufacturerGraphics(true).
 */
 class TstEplanPartImport : public QObject
 {
@@ -136,6 +141,26 @@ class TstEplanPartImport : public QObject
 		       "  <O17 A185=\"2\" A186=\"en_US@DI1;\"><S40x1201 A762=\"0/8\"/></O17>\n"
 		       " </MacroVariant>\n"
 		       "</EplanPxfRoot>\n";
+	}
+
+	/// a drawing without connection points, as a panel layout or a
+	/// manufacturer's front view
+	static QByteArray drawingOnlyDxf()
+	{
+		return code(0, "SECTION") + code(2, "ENTITIES")
+			+ line(0, 0, 30, 0) + line(30, 0, 30, 50) + line(30, 50, 0, 50) + line(0, 50, 0, 0)
+			+ code(0, "ENDSEC") + code(0, "EOF");
+	}
+
+	/// deviceDxf() with a text of the manufacturer's drawing in its frame
+	static QByteArray deviceDxfWithText()
+	{
+		QByteArray dxf = deviceDxf();
+		const QByteArray text = code(0, "TEXT") + code(8, "0") + code(10, "8") + code(20, "12")
+					+ code(40, "2.5") + code(1, "DRAWN-BY-MAKER");
+		const QByteArray end = code(0, "ENDSEC") + code(0, "EOF");
+		dxf.chop(end.size());
+		return dxf + text + end;
 	}
 
 	static QByteArray commercialData()
@@ -631,6 +656,125 @@ class TstEplanPartImport : public QObject
 			QCOMPARE(ElementFingerprint::state(doc), ElementFingerprint::Edited);
 		}
 
+		/// By default a package gives generic symbols with the technical
+		/// data only: nothing of the manufacturer's drawing, and drawings
+		/// without terminals (panel layout) are skipped. The manufacturer
+		/// graphics are a choice of their own.
+		void genericByDefault()
+		{
+			const QString zip = m_dir.filePath(QStringLiteral("graphics.zip"));
+			QVERIFY(QetZip::write(zip, {{QStringLiteral("commercialdata.csv"), commercialData()},
+						    {QStringLiteral("dxf/1234567/1/1234567_A1.dxf"), deviceDxfWithText()},
+						    {QStringLiteral("dxf/1234567/6/1234567_A6.dxf"), drawingOnlyDxf()}}));
+
+			const QString generic = m_dir.filePath(QStringLiteral("generic"));
+			EplanPartImporter importer;
+			QVERIFY(!importer.manufacturerGraphics());
+			QVERIFY2(importer.importPackage(zip, QString(), generic), qPrintable(importer.errorString()));
+			const QString element = generic + QStringLiteral("/Acme/PLC/TYPE-1/TYPE-1.elmt");
+			QCOMPARE(importer.writtenPaths(), QStringList{element});
+			const QDomDocument doc = readXml(element);
+			const QString xml = doc.toString();
+			QVERIFY2(!xml.contains(QStringLiteral("DRAWN-BY-MAKER")), qPrintable(xml));
+			QVERIFY(doc.documentElement().firstChildElement(QStringLiteral("informations"))
+					.text().startsWith(QStringLiteral("Generic symbol")));
+			// the technical data is all there
+			QCOMPARE(terminalNames(doc), (QStringList{"1", "2", "3"}));
+			QVERIFY(xml.contains(QStringLiteral("text=\"DI0\"")));
+			QCOMPARE(info(doc, QStringLiteral("manufacturer")), QStringLiteral("Acme"));
+			QCOMPARE(info(doc, QStringLiteral("manufacturer_reference")), QStringLiteral("1234567"));
+			QCOMPARE(info(doc, QStringLiteral("designation")), QStringLiteral("TYPE-1"));
+
+			const QString drawn = m_dir.filePath(QStringLiteral("drawn"));
+			importer.setManufacturerGraphics(true);
+			QVERIFY2(importer.importPackage(zip, QString(), drawn), qPrintable(importer.errorString()));
+			QStringList written = importer.writtenPaths();
+			written.sort();
+			const QString folder = drawn + QStringLiteral("/Acme/PLC/TYPE-1/");
+			QCOMPARE(written, (QStringList{folder + QStringLiteral("TYPE-1.elmt"),
+						       folder + QStringLiteral("TYPE-1_Panel_layout.elmt")}));
+			QVERIFY(readXml(folder + QStringLiteral("TYPE-1.elmt")).toString()
+					.contains(QStringLiteral("DRAWN-BY-MAKER")));
+		}
+
+		/// A single DXF without connection points is a drawing only: by
+		/// default refused, with the manufacturer graphics an element
+		void drawingOnlyNeedsGraphics()
+		{
+			const QString dxf = writeFile(QStringLiteral("front.dxf"), drawingOnlyDxf());
+			const QString collection = m_dir.filePath(QStringLiteral("front"));
+			EplanPartImporter importer;
+			QVERIFY(!importer.importDxf(dxf, QString(), QStringLiteral("Acme"), QStringLiteral("PLC"),
+						    QStringLiteral("FRONT-1"), collection));
+			QVERIFY(importer.errorString().contains(QStringLiteral("manufacturer graphics")));
+			QVERIFY(importer.writtenPaths().isEmpty());
+
+			importer.setManufacturerGraphics(true);
+			QVERIFY2(importer.importDxf(dxf, QString(), QStringLiteral("Acme"), QStringLiteral("PLC"),
+						    QStringLiteral("FRONT-1"), collection),
+				 qPrintable(importer.errorString()));
+			QCOMPARE(importer.writtenPaths(),
+				 QStringList{collection + QStringLiteral("/Acme/PLC/FRONT-1/FRONT-1_Panel_layout.elmt")});
+		}
+
+		/// The generic symbol: a frame drawn here, the terminals on its
+		/// left side, on both sides when there are many, each kept with
+		/// its name, function and PLC data
+		void genericSymbol()
+		{
+			QVERIFY(EplanElementBuilder::genericSymbol({}).pins.isEmpty());
+			QVector<EplanDxfPin> pins;
+			for (int i = 0; i < 20; ++i) {
+				EplanDxfPin p;
+				p.pos = QPointF(100 + i * 7, -3 * i);	// wherever the drawing had them
+				p.name = QString::number(i + 1);
+				p.function = QStringLiteral("DI%1").arg(i);
+				pins << p;
+			}
+			const EplanSymbolData data = EplanElementBuilder::genericSymbol(pins);
+			QCOMPARE(data.pins.size(), 20);
+			QCOMPARE(data.lines.size(), 4);
+			QVERIFY(data.texts.isEmpty());
+			QVERIFY(data.fields.isEmpty());
+			int left = 0, right = 0;
+			for (int i = 0; i < data.pins.size(); ++i) {
+				QCOMPARE(data.pins.at(i).name, pins.at(i).name);
+				QCOMPARE(data.pins.at(i).function, pins.at(i).function);
+				if (data.pins.at(i).pos.x() == 0) ++left;
+				else ++right;
+			}
+			QCOMPARE(left, 10);
+			QCOMPARE(right, 10);
+
+			const QDomDocument doc = EplanElementBuilder::build(
+				data, {{QStringLiteral("en"), QStringLiteral("x")}}, {});
+			QCOMPARE(terminalNames(doc).size(), 20);
+			const QDomNodeList terminals = doc.elementsByTagName(QStringLiteral("terminal"));
+			QStringList sides;
+			for (int i = 0; i < terminals.size(); ++i)
+				sides << terminals.at(i).toElement().attribute(QStringLiteral("orientation"));
+			QCOMPARE(sides.count(QStringLiteral("w")), 10);
+			QCOMPARE(sides.count(QStringLiteral("e")), 10);
+		}
+
+		/// The dialog: manufacturer graphics off and no warning until they
+		/// are chosen; nothing is accepted beforehand
+		void dialogDefaults()
+		{
+			EplanImportDialog dialog;
+			auto *graphics = dialog.findChild<QCheckBox *>(QStringLiteral("manufacturer_graphics"));
+			auto *warning = dialog.findChild<QLabel *>(QStringLiteral("graphics_warning"));
+			auto *terms = dialog.findChild<QCheckBox *>(QStringLiteral("accept_terms"));
+			QVERIFY(graphics && warning && terms);
+			QVERIFY(!graphics->isChecked());
+			QVERIFY(!terms->isChecked());
+			QVERIFY(warning->isHidden());
+			graphics->setChecked(true);
+			QVERIFY(!warning->isHidden());
+			graphics->setChecked(false);
+			QVERIFY(warning->isHidden());
+		}
+
 		/// qelectrotech --import-eplan
 		void commandLine()
 		{
@@ -645,6 +789,17 @@ class TstEplanPartImport : public QObject
 						 QStringLiteral("--manufacturer"), QStringLiteral("Acme"),
 						 QStringLiteral("--type"), QStringLiteral("DEV-2")}), 0);
 			QVERIFY(QFile::exists(collection + QStringLiteral("/Acme/General/DEV-2/DEV-2_Inputs_+_Supply.elmt")));
+
+				//A drawing alone only with --manufacturer-graphics
+			const QString front = writeFile(QStringLiteral("cli_front.dxf"), drawingOnlyDxf());
+			QCOMPARE(CLIExport::run({QStringLiteral("--import-eplan"), front, collection,
+						 QStringLiteral("--manufacturer"), QStringLiteral("Acme"),
+						 QStringLiteral("--type"), QStringLiteral("FRONT-2")}), 1);
+			QCOMPARE(CLIExport::run({QStringLiteral("--import-eplan"), front, collection,
+						 QStringLiteral("--manufacturer"), QStringLiteral("Acme"),
+						 QStringLiteral("--type"), QStringLiteral("FRONT-2"),
+						 QStringLiteral("--manufacturer-graphics")}), 0);
+			QVERIFY(QFile::exists(collection + QStringLiteral("/Acme/General/FRONT-2/FRONT-2_Panel_layout.elmt")));
 
 				//A single DXF needs manufacturer and type, a collection folder
 			QCOMPARE(CLIExport::run({QStringLiteral("--import-eplan"), dxf, collection}), 2);

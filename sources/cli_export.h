@@ -59,7 +59,7 @@ namespace CLIExport {
 		  qelectrotech --info           <project.qet> [output.json]
 		  qelectrotech --check-elements <element.elmt | directory> [--grid]
 		  qelectrotech --export-library <directory> <output.csv>
-		  qelectrotech --import-eplan   <package.zip | folder | file.dxf | file.edz> <collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] [--force]
+		  qelectrotech --import-eplan   <package.zip | folder | file.dxf | file.edz> <collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] [--manufacturer-graphics] [--force]
 		  qelectrotech --resave         <project.qet> <output.qet>
 		  qelectrotech --recover        <damaged.qetz> <output.qet>
 		  qelectrotech --set-titleblock <project.qet> <output.qet> key=value...
@@ -119,12 +119,17 @@ namespace CLIExport {
 		      kind, type, class letter (from the nearest qet_labels.xml),
 		      terminals and their names, the labels a macro places, and why
 		      a file could not be read.
-		import-eplan: build elements from manufacturer EPLAN data into
-		      <collection_dir>/<manufacturer>/<category>/<type>/: an EPLAN
-		      Data Portal DXF package (ZIP or unpacked folder, manufacturer
-		      and type from its commercialdata.csv), or a single DXF or an
-		      EPLAN part (.edz) with --manufacturer and --type. --edz gives
-		      a single DXF its part data. An element edited since its
+		import-eplan: build elements from manufacturer data in EPLAN formats
+		      into <collection_dir>/<manufacturer>/<category>/<type>/: a DXF
+		      package from the EPLAN Data Portal (ZIP or unpacked folder,
+		      manufacturer and type from its commercialdata.csv), or a
+		      single DXF or a part in EPLAN format (.edz) with
+		      --manufacturer and --type. --edz gives a single DXF its part
+		      data. By default only the technical data is taken over
+		      (manufacturer, order and type number, description, terminals,
+		      PLC channels) with a generic symbol; --manufacturer-graphics
+		      also reproduces the manufacturer's drawing, which is subject to
+		      the terms of use of its source. An element edited since its
 		      import is kept; --force overwrites it.
 		resave: load and rewrite the project XML (round-trip integrity).
 		--ignore-lock: resave and set-titleblock leave a file alone when a lock
