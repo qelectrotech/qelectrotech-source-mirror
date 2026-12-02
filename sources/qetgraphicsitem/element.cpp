@@ -848,6 +848,21 @@ void Element::setShownAsDot(bool dot)
 }
 
 /**
+	@brief Element::setReportStar
+	Make this folio report a star, linked to every report of the other kind
+	it is given, or again one linked to a single report (@sa ReportElement).
+	Kept with the project.
+*/
+void Element::setReportStar(bool star)
+{
+	if (m_report_star == star)
+		return;
+	m_report_star = star;
+	scheduleTextsStore();
+	emit linkedElementChanged();
+}
+
+/**
 	@brief Element::drawAsDot
 	The lines from each terminal to @a meet and a filled dot there, the
 	size of the dot a wire junction gets.
@@ -1645,6 +1660,7 @@ bool Element::fromXml(QDomElement &e,
 	QString fl = e.attribute(QStringLiteral("freezeLabel"), QStringLiteral("false"));
 	m_freeze_label = fl == QLatin1String("false") ? false : true;
 	m_shown_as_dot = e.attribute(QStringLiteral("shownAsDot")) == QLatin1String("true");
+	m_report_star = e.attribute(QStringLiteral("reportStar")) == QLatin1String("true");
 
 		//Load Sequential Values
 	if (e.hasAttribute(QStringLiteral("sequ_1"))
@@ -1880,6 +1896,8 @@ QDomElement Element::toXml(
 	} else if (!m_data.m_default_layer.isEmpty()) {
 		element.setAttribute(QStringLiteral("layer"), QString());
 	}
+	if (m_report_star)
+		element.setAttribute(QStringLiteral("reportStar"), QStringLiteral("true"));
 
 		// sequential num
 	QDomElement seq = m_autoNum_seq.toXml(document);
@@ -2997,6 +3015,8 @@ QDomElement Element::ownValuesXml(QDomDocument &document) const
 	element.setAttribute(QStringLiteral("is_movable"), bool(is_movable_));
 	if (m_shown_as_dot)
 		element.setAttribute(QStringLiteral("shownAsDot"), QStringLiteral("true"));
+	if (m_report_star)
+		element.setAttribute(QStringLiteral("reportStar"), QStringLiteral("true"));
 	appendDataXml(document, element);
 	appendTerminalLabelsXml(document, element);
 	return element;

@@ -58,6 +58,7 @@ class Element : public QetGraphicsItem
 	Q_PROPERTY(QVariantMap potentialSources READ potentialSourcesMap WRITE setPotentialSourcesMap)
 	Q_PROPERTY(bool shownAsDot READ isShownAsDot WRITE setShownAsDot)
 	Q_PROPERTY(QString layer READ layer WRITE setLayer)
+	Q_PROPERTY(bool reportStar READ isReportStar WRITE setReportStar)
 
 	public:
 			/**
@@ -404,6 +405,11 @@ class Element : public QetGraphicsItem
 		bool isShownAsDot() const {return m_shown_as_dot;}
 		void setShownAsDot(bool dot);
 		std::optional<QPointF> dotPoint() const;
+			/// A folio report linked to every report of the other kind
+			/// it is given, not only to one (a star: one +24V going out
+			/// to many sheets). Only a report uses it; kept with the project.
+		bool isReportStar() const {return m_report_star;}
+		virtual void setReportStar(bool star);
 		/**
 		 * @brief takesSchemeNumber
 		 * Whether this element is given a number by an element numbering
@@ -484,6 +490,7 @@ class Element : public QetGraphicsItem
 		autonum::sequentialNumbers m_autoNum_seq;
 		bool m_freeze_label = false;
 		bool m_shown_as_dot = false;
+		bool m_report_star = false;
 		void drawAsDot(QPainter *painter, const QPointF &meet) const;
 		QHash<QUuid, QString> m_potential_sources;
 			/// The names of the terminals and how they are drawn, as

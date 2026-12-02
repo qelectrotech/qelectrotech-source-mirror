@@ -7125,6 +7125,9 @@ QList<projectDataBase::ProjectSetting> projectDataBase::elementValueRowsOf(const
 	rows.append({section, 0, QStringLiteral("is_movable"),
 				 QString::number(int(bool(element.attribute(QStringLiteral("is_movable"), QStringLiteral("1")).toInt())))});
 	rows.append({section, 0, QStringLiteral("prefix"), element.attribute(QStringLiteral("prefix"))});
+		//Only a folio report linked as a star has the row
+	if (element.attribute(QStringLiteral("reportStar")) == QLatin1String("true"))
+		rows.append({section, 0, QStringLiteral("reportStar"), QStringLiteral("true")});
 		//Only a T-junction shown as a dot has the row
 	if (element.attribute(QStringLiteral("shownAsDot")) == QLatin1String("true"))
 		rows.append({section, 0, QStringLiteral("shownAsDot"), QStringLiteral("true")});

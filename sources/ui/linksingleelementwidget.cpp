@@ -16,6 +16,8 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "linksingleelementwidget.h"
+#include "../undocommand/reportstarcommand.h"
+#include "../qetgraphicsitem/reportelement.h"
 #include "contactgroupselectiondialog.h"
 #include <qetgraphicsitem/conductor.h>
 #include <diagram.h>
@@ -108,6 +110,22 @@ LinkSingleElementWidget::LinkSingleElementWidget(Element *elmt,
 
 	connect(ui->m_hide_full_masters_cb, &QCheckBox::toggled,
 		this, &LinkSingleElementWidget::hideFullMastersToggled);
+
+		//A folio report may be a star: linked to every free report of the
+		//other kind with its name on another folio (@sa ReportStar)
+	m_star_cb = new QCheckBox(tr("Star: link every report of this name on the other folios"), this);
+	m_star_cb->setToolTip(tr("One source going out to many folios, a +24V say: the report "
+							 "is linked to every free report of the other kind with its "
+							 "name and shows all their positions."));
+	ui->gridLayout->addWidget(m_star_cb, ui->gridLayout->rowCount(), 0, 1, -1);
+	m_star_cb->setVisible(elmt && (elmt->elementData().m_type & ElementData::AllReport));
+
+	connect(m_star_cb, &QCheckBox::toggled, this, [this](bool star) {
+		auto *report = dynamic_cast<ReportElement *>(m_element.data());
+		if (!report || !report->diagram()) return;
+		if (QUndoCommand *cmd = ReportStar::command(report, star))
+			report->diagram()->undoStack().push(cmd);
+	});
 	
 	connect(m_show_qtwi, &QAction::triggered, this, [this]()
 	{
@@ -303,7 +321,11 @@ QUndoCommand *LinkSingleElementWidget::associatedUndo() const
 	if (m_element_to_link || m_unlink)
 	{
 		if (m_element_to_link) {
-			undo->setLink(m_element_to_link);
+				//A star keeps the reports it has and takes this one too
+			if (m_element->isReportStar())
+				undo->setLink(m_element->linkedElements() << m_element_to_link);
+			else
+				undo->setLink(m_element_to_link);
 			if (m_pending_group_index >= 0) {
 				undo->setGroupIndex(m_pending_group_index);
 			}
@@ -342,6 +364,16 @@ void LinkSingleElementWidget::updateUi()
 		hideButtons();
 	else
 		showButtons();
+
+	if (m_star_cb) {
+		const bool report = m_element->elementData().m_type & ElementData::AllReport;
+		m_star_cb->setVisible(report);
+		const QSignalBlocker blocker(m_star_cb);
+		m_star_cb->setChecked(report && m_element->isReportStar());
+			//A star takes more reports while it has some
+		if (report && m_element->isReportStar())
+			ui->m_search_field->show();
+	}
 	
 	buildTree();
 }

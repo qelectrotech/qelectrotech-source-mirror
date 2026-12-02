@@ -15314,6 +15314,16 @@ Bringen Sie sie zuerst auf eine Klemmleiste.</translation>
         <source>Unlink</source>
         <translation>Trennen</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="119"/>
+        <source>Star: link every report of this name on the other folios</source>
+        <translation type="unfinished">Stern: alle gleichnamigen Unterbrechungspunkte der anderen Blätter verbinden</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="120"/>
+        <source>One source going out to many folios, a +24V say: the report is linked to every free report of the other kind with its name and shows all their positions.</source>
+        <translation type="unfinished">Eine Quelle auf viele Blätter, etwa +24V: der Unterbrechungspunkt wird mit allen freien gleichnamigen Gegenstücken verbunden und zeigt alle ihre Positionen.</translation>
+    </message>
 </context>
 <context>
     <name>ListQueryWidget</name>
@@ -39371,6 +39381,19 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
         <location filename="../sources/panel/panelshapewidget.cpp"/>
         <source>a cabinet layout part</source>
         <translation>einem Teil des Schaltschrankaufbaus</translation>
+    </message>
+</context>
+<context>
+    <name>ReportStar</name>
+    <message>
+        <location filename="../sources/undocommand/reportstarcommand.cpp" line="39"/>
+        <source>Star folio report</source>
+        <translation type="unfinished">Stern-Unterbrechungspunkt</translation>
+    </message>
+    <message>
+        <location filename="../sources/undocommand/reportstarcommand.cpp" line="40"/>
+        <source>Folio report with one partner</source>
+        <translation type="unfinished">Unterbrechungspunkt mit einem Gegenstück</translation>
     </message>
 </context>
 </TS>

@@ -1683,7 +1683,32 @@ void DynamicElementTextItem::reportChanged()
 	if(text_have_label)
 	{
 		setConnectionForReportFormula(m_report_formula);
+		watchStarReports();
 		updateReportText();
+	}
+}
+
+/**
+	@brief DynamicElementTextItem::watchStarReports
+	A star report names every report it is linked to: the text follows
+	each of them, not only the first one setConnectionForReportFormula()
+	watches.
+*/
+void DynamicElementTextItem::watchStarReports()
+{
+	for (const QMetaObject::Connection &c : std::as_const(m_star_connections))
+		disconnect(c);
+	m_star_connections.clear();
+	if (!m_parent_element || !m_parent_element.data()->isReportStar())
+		return;
+	const QList<Element *> linked = m_parent_element.data()->linkedElements();
+	for (Element *elmt : linked) {
+		if (elmt == m_other_report.data()) continue;
+		m_star_connections << connect(elmt, &Element::xChanged, this, &DynamicElementTextItem::updateReportText);
+		m_star_connections << connect(elmt, &Element::yChanged, this, &DynamicElementTextItem::updateReportText);
+		if (Diagram *d = elmt->diagram())
+			m_star_connections << connect(&d->border_and_titleblock, &BorderTitleBlock::titleBlockFolioChanged,
+										  this, &DynamicElementTextItem::updateReportText);
 	}
 }
 
@@ -1863,10 +1888,7 @@ void DynamicElementTextItem::updateReportText()
 		{
 			if(m_other_report)
 			{
-				Element *elmt = m_other_report.data();
-				QString label = m_report_formula;
-				autonum::sequentialNumbers seq_copy = elmt->sequenceStruct();
-				label = autonum::AssignVariables::formulaToLabel(label, seq_copy, elmt->diagram(), elmt);
+				QString label = otherReportText();
 				setPlainText(label);
 			}
 			else
@@ -1885,20 +1907,14 @@ void DynamicElementTextItem::updateReportText()
 	{
 		if (m_info_name == "cross_ref") {
 			if (m_other_report) {
-				Element *elmt = m_other_report.data();
-				QString xref_str = m_report_formula;
-				autonum::sequentialNumbers seq_copy = elmt->sequenceStruct();
-				xref_str = autonum::AssignVariables::formulaToLabel(xref_str, seq_copy, elmt->diagram(), elmt);
+				QString xref_str = otherReportText();
 				setPlainText(xref_str);
 			} else {
 				setPlainText("");
 			}
 		} else if (m_info_name == "label") {
 			if (m_other_report) {
-				Element *elmt = m_other_report.data();
-				QString xref_str = m_report_formula;
-				autonum::sequentialNumbers seq_copy = elmt->sequenceStruct();
-				xref_str = autonum::AssignVariables::formulaToLabel(xref_str, seq_copy, elmt->diagram(), elmt);
+				QString xref_str = otherReportText();
 				QString lbl = m_parent_element ? m_parent_element.data()->actualLabel() : "";
 				if (!lbl.isEmpty() && !xref_str.isEmpty()) {
 					if (m_parent_element && m_parent_element.data()->linkType() == Element::PreviousReport) {
@@ -2276,6 +2292,39 @@ bool DynamicElementTextItem::refreshRemoteEndpoint()
 	return true;
 }
 
+/**
+	@brief DynamicElementTextItem::otherReportText
+	@return where the report linked to the parent report is, by the
+	project's report formula. A star (@sa Element::isReportStar()) names
+	every report it is linked to, in folio order, apart by a space.
+*/
+QString DynamicElementTextItem::otherReportText() const
+{
+	const auto one = [this](Element *elmt) {
+		autonum::sequentialNumbers seq_copy = elmt->sequenceStruct();
+		return autonum::AssignVariables::formulaToLabel(
+				m_report_formula, seq_copy, elmt->diagram(), elmt);
+	};
+	Element *parent = m_parent_element.data();
+	if (parent && parent->isReportStar() && parent->linkedElements().size() > 1) {
+		QList<Element *> linked = parent->linkedElements();
+		std::sort(linked.begin(), linked.end(), [](Element *a, Element *b) {
+			const int fa = a->diagram() ? a->diagram()->folioIndex() : -1;
+			const int fb = b->diagram() ? b->diagram()->folioIndex() : -1;
+			if (fa != fb) return fa < fb;
+			if (a->pos().x() != b->pos().x()) return a->pos().x() < b->pos().x();
+			return a->pos().y() < b->pos().y();
+		});
+		QStringList texts;
+		for (Element *elmt : std::as_const(linked))
+			texts << one(elmt);
+		return texts.join(QLatin1Char(' '));
+	}
+	if (!m_other_report)
+		return QString();
+	return one(m_other_report.data());
+}
+
 QString DynamicElementTextItem::reportReplacedCompositeText() const
 {
 	QString string;
@@ -2287,10 +2336,7 @@ QString DynamicElementTextItem::reportReplacedCompositeText() const
 		
 		if (string.contains("%{label}") && m_other_report)
 		{
-			Element *elmt = m_other_report.data();
-			QString label = m_report_formula;
-			autonum::sequentialNumbers seq_copy = elmt->sequenceStruct();
-			label = autonum::AssignVariables::formulaToLabel(label, seq_copy, elmt->diagram(), elmt);
+			QString label = otherReportText();
 			string.replace("%{label}", label);
 		}
 			// if element is not linked, replace an empty string
