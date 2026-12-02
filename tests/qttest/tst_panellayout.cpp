@@ -903,8 +903,8 @@ private slots:
 		QCOMPARE(by_name.value(QStringLiteral("-Q1")).watts, 12.5);
 		QCOMPARE(by_name.value(QStringLiteral("-Q2")).watts, 7.0);
 		QCOMPARE(by_name.value(QStringLiteral("-Q3")).watts, 3.5);
-		QCOMPARE(by_name.value(QStringLiteral("-Q1")).source, QStringLiteral("layout"));
-		QCOMPARE(by_name.value(QStringLiteral("-Q2")).source, QStringLiteral("schematic"));
+		QCOMPARE(by_name.value(QStringLiteral("-Q1")).source, PanelClimate::tr("layout"));
+		QCOMPARE(by_name.value(QStringLiteral("-Q2")).source, PanelClimate::tr("schematic"));
 		QCOMPARE(c.without_loss, 0);
 		QCOMPARE(c.device_w, 23.0);
 			// no size given: the plate and 50 mm on every side, the deepest
@@ -949,8 +949,10 @@ private slots:
 		QVERIFY(table);
 		QCOMPARE(table->rowCount(), 1);
 		QCOMPARE(dialog.current().without_loss, 1);
-		table->item(0, 1)->setData(Qt::EditRole, 20.0);
+		QVERIFY(table->item(0, 1)->text().isEmpty());
+		table->item(0, 1)->setText(QStringLiteral("20"));
 		QCOMPARE(dialog.current().device_w, 20.0);
+		QCOMPARE(dialog.current().without_loss, 0);
 		auto *installation = dialog.findChild<QComboBox *>();
 		QVERIFY(installation);
 		installation->setCurrentIndex(1);
@@ -965,6 +967,160 @@ private slots:
 		project()->undoStack()->undo();
 		QCOMPARE(plate->panelData().climate.installation, 1);
 		QCOMPARE(PanelLayout::infoNumber(device, QStringLiteral("power_loss_w")), 0.0);
+	}
+
+		/// a layout device -Q2 on @p folio's surface @p plate, standing for
+		/// a device -Q2 of the schematic that has 7 W
+	static Element *deviceWithSchematicLoss(QETProject *project, Diagram *folio, QetShapeItem *plate)
+	{
+		const PanelLayout layout(plate);
+		PanelBuilder::addPart(folio, layout.toSceneRect(QRectF(50, 400 - 17.5, 500, 35)),
+							  PanelData::defaults(PanelData::DinRail), QStringLiteral("profile"));
+		PanelBuilder::Candidate c;
+		c.label = QStringLiteral("-Q2");
+		c.width_mm = 18;
+		c.height_mm = 90;
+		if (PanelBuilder::placeDevices(plate, {c}) != 1) return nullptr;
+		Element *device = PanelLayout(plate).devices().first().element;
+		Diagram *schematic = project->addNewDiagram();
+		const int index = int(project->folios().indexOf(schematic));
+		QetScriptApi api(project);
+		const QString uuid = api.addElement(index, device->location().toString(), 100, 100);
+		if (uuid.isEmpty()) return nullptr;
+		api.setElementLabel(index, uuid, QStringLiteral("-Q2"));
+		api.setElementInfo(index, uuid, QStringLiteral("power_loss_w"), QStringLiteral("7"));
+		return device;
+	}
+
+	void climateZeroPowerLoss()
+	{
+			// a device valued by the schematic set to 0 W in the dialog
+			// stays at 0 W; clearing the cell brings the 7 W back
+		QetShapeItem *plate = surface(600, 800);
+		Element *device = deviceWithSchematicLoss(project(), m_folio, plate);
+		QVERIFY(device);
+		const PanelClimate before = PanelClimate::compute(plate);
+		QCOMPARE(before.devices.size(), 1);
+		QCOMPARE(before.devices.first().watts, 7.0);
+		QCOMPARE(before.devices.first().source, PanelClimate::tr("schematic"));
+		QVERIFY(!before.devices.first().own);
+		const int steps = project()->undoStack()->index();
+		{
+			PanelClimateDialog dialog(plate);
+			auto *table = dialog.findChild<QTableWidget *>();
+			QVERIFY(table);
+			QCOMPARE(table->item(0, 1)->text(), QStringLiteral("7"));
+			table->item(0, 1)->setText(QStringLiteral("0"));
+			QCOMPARE(dialog.current().device_w, 0.0);
+			QCOMPARE(dialog.current().without_loss, 0);
+			QCOMPARE(table->item(0, 2)->text(), PanelClimate::tr("layout"));
+			dialog.accept();
+		}
+		QCOMPARE(project()->undoStack()->index(), steps + 1);
+		QCOMPARE(device->elementInformations().value(QStringLiteral("power_loss_w")).toString(), QStringLiteral("0"));
+		const PanelClimate zero = PanelClimate::compute(plate);
+		QCOMPARE(zero.devices.first().watts, 0.0);
+		QVERIFY(zero.devices.first().own);
+		QCOMPARE(zero.devices.first().source, PanelClimate::tr("layout"));
+		QCOMPARE(zero.devices.first().fallback_watts, 7.0);
+		QCOMPARE(zero.device_w, 0.0);
+		QCOMPARE(zero.without_loss, 0);
+		{
+				// opened again: 0 shown, OK records nothing
+			PanelClimateDialog dialog(plate);
+			auto *table = dialog.findChild<QTableWidget *>();
+			QCOMPARE(table->item(0, 1)->text(), QStringLiteral("0"));
+			QCOMPARE(dialog.current().device_w, 0.0);
+			dialog.accept();
+		}
+		QCOMPARE(project()->undoStack()->index(), steps + 1);
+		{
+				// cleared: the schematic's 7 W again, the information gone
+			PanelClimateDialog dialog(plate);
+			auto *table = dialog.findChild<QTableWidget *>();
+			table->item(0, 1)->setText(QString());
+			QCOMPARE(table->item(0, 1)->text(), QStringLiteral("7"));
+			QCOMPARE(table->item(0, 2)->text(), PanelClimate::tr("schematic"));
+			QCOMPARE(dialog.current().device_w, 7.0);
+			dialog.accept();
+		}
+		QCOMPARE(project()->undoStack()->index(), steps + 2);
+		QVERIFY(!device->elementInformations().contains(QStringLiteral("power_loss_w")));
+		QCOMPARE(PanelClimate::compute(plate).device_w, 7.0);
+		project()->undoStack()->undo();
+		QCOMPARE(PanelClimate::compute(plate).device_w, 0.0);
+	}
+
+	void climateZeroPowerLossSaved()
+	{
+			// 0 W on the layout device written and read back is still 0 W
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const QString path = dir.filePath(QStringLiteral("zero.qet"));
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			PanelData data = PanelData::defaults(PanelData::Surface);
+			data.designation = QStringLiteral("-MP1");
+			data.mm_per_unit = 1;
+			QetShapeItem *plate = PanelBuilder::addSurface(folio, 600, 800, data);
+			QVERIFY(plate);
+			Element *device = deviceWithSchematicLoss(&project, folio, plate);
+			QVERIFY(device);
+			DiagramContext info = device->elementInformations();
+			info.addValue(QStringLiteral("power_loss_w"), QStringLiteral("0"), false);
+			device->setElementInformations(info);
+			QCOMPARE(PanelClimate::compute(plate).device_w, 0.0);
+			project.setFilePath(path);
+			QVERIFY(project.write().isOk());
+		}
+		QETProject project(path);
+		QCOMPARE(project.state(), QETProject::Ok);
+		QetShapeItem *plate = nullptr;
+		for (Diagram *folio : project.diagrams())
+			if (!PanelLayout::surfaces(folio).isEmpty()) plate = PanelLayout::surfaces(folio).first();
+		QVERIFY(plate);
+		const PanelClimate c = PanelClimate::compute(plate);
+		QCOMPARE(c.devices.size(), 1);
+		QVERIFY(c.devices.first().own);
+		QCOMPARE(c.devices.first().watts, 0.0);
+		QCOMPARE(c.devices.first().fallback_watts, 7.0);
+		QCOMPARE(c.device_w, 0.0);
+	}
+
+	void climateDialogKeepsUnstoredRounding()
+	{
+			// values the spin boxes round or clamp: OK without a change
+			// records nothing and keeps them as they are
+		QetShapeItem *plate = surface(600, 800);
+		PanelData data = plate->panelData();
+		data.climate.ambient_c = 30.55;
+		data.climate.k = 0.05;
+		data.climate.simultaneity = 0.875;
+		plate->setPanelData(data);
+		const PanelClimateSettings stored = plate->panelData().climate;
+		const int steps = project()->undoStack()->index();
+		{
+			PanelClimateDialog dialog(plate);
+			QVERIFY(dialog.current().settings == stored);
+			dialog.accept();
+		}
+		QCOMPARE(project()->undoStack()->index(), steps);
+		QVERIFY(plate->panelData().climate == stored);
+		{
+				// a box changed by the user: that value, the others kept
+			PanelClimateDialog dialog(plate);
+			QDoubleSpinBox *ambient = nullptr;
+			for (QDoubleSpinBox *b : dialog.findChildren<QDoubleSpinBox *>())
+				if (qAbs(b->value() - 30.6) < 1e-9 || qAbs(b->value() - 30.5) < 1e-9) ambient = b;
+			QVERIFY(ambient);
+			ambient->setValue(31);
+			dialog.accept();
+		}
+		QCOMPARE(project()->undoStack()->index(), steps + 1);
+		QCOMPARE(plate->panelData().climate.ambient_c, 31.0);
+		QCOMPARE(plate->panelData().climate.k, 0.05);
+		QCOMPARE(plate->panelData().climate.simultaneity, 0.875);
 	}
 
 	void menu()

@@ -39430,6 +39430,11 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
         <source>schematic</source>
         <translation type="unfinished">Schaltplan</translation>
     </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>symbol</source>
+        <translation type="unfinished">Symbol</translation>
+    </message>
 </context>
 <context>
     <name>PanelClimateDialog</name>
@@ -39550,8 +39555,8 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp"/>
-        <source>The power loss of each device; a value typed here is kept by the device on the layout (information power_loss_w)</source>
-        <translation type="unfinished">Die Verlustleistung jedes Geräts; ein hier eingegebener Wert wird am Gerät des Aufbaus gespeichert (Information power_loss_w)</translation>
+        <source>The power loss of each device; a value typed here, 0 included, is kept by the device on the layout (information power_loss_w). Clear the cell to take the value of the symbol or the schematic again.</source>
+        <translation type="unfinished">Die Verlustleistung jedes Geräts; ein hier eingegebener Wert, auch 0, wird am Gerät des Aufbaus gespeichert (Information power_loss_w). Zelle leeren, um wieder den Wert des Symbols oder des Schaltplans zu nehmen.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp"/>

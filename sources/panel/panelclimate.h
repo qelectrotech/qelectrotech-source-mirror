@@ -31,6 +31,7 @@ class QComboBox;
 class QDoubleSpinBox;
 class QLabel;
 class QTableWidget;
+class QTableWidgetItem;
 class QetShapeItem;
 
 /**
@@ -53,8 +54,9 @@ class QetShapeItem;
 	own enclosure constants.
 
 	The power loss of a device is its element information power_loss_w
-	(W): on the device of the layout, else in its definition, else on the
-	device of the schematic it stands for (information panel_of).
+	(W): on the device of the layout, else in its definition (the symbol),
+	else on the device of the schematic it stands for (information
+	panel_of). A value present counts, 0 included; an empty one is none.
 	Terminal strips are left out.
 */
 struct PanelClimate
@@ -67,6 +69,11 @@ struct PanelClimate
 			QString designation;
 			double watts = 0;
 			QString source;                ///< where the value comes from, empty when none
+			bool own = false;              ///< watts is the layout device's own power_loss_w (0 included)
+				/// the value without the device's own one: its symbol or the
+				/// schematic; source empty when there is none
+			double fallback_watts = 0;
+			QString fallback_source;
 		};
 
 		PanelClimateSettings settings;
@@ -74,7 +81,7 @@ struct PanelClimate
 		double width_mm = 0, height_mm = 0, depth_mm = 0;
 		bool size_estimated = false;       ///< a size worked out, not given
 		QList<Device> devices;
-		int without_loss = 0;              ///< devices with no power loss
+		int without_loss = 0;              ///< devices with no power loss known
 		double device_w = 0;               ///< sum of the devices' power loss
 		double power_w = 0;                ///< counted: simultaneity * devices + extra
 		double area_m2 = 0;                ///< effective surface A_e
@@ -98,8 +105,10 @@ struct PanelClimate
 			/// A_e in m² for installation 1..7, sizes in m
 		static double effectiveArea(int installation, double width_m, double height_m, double depth_m);
 		static QString installationName(int installation);
-			/// the power loss an element carries itself (information, else definition), W
-		static double ownPowerLoss(Element *element);
+			/// the power loss in W @p element carries in its information
+			/// power_loss_w (@p in_definition false) or in the one of its
+			/// definition; false when there is none. 0 is a value.
+		static bool powerLoss(Element *element, bool in_definition, double *watts);
 			/// m³ K / (W h): air flow of a fan per watt and kelvin, air at @p air_c
 		static double airFactor(double air_c);
 
@@ -132,9 +141,20 @@ class PanelClimateDialog : public QDialog
 	private:
 		PanelClimateSettings settings() const;
 		void recompute();
+		void powerLossEdited(QTableWidgetItem *item);
+
+			/// a row of the table: the device's own value or none (then
+			/// the symbol's or the schematic's counts)
+		struct Row {
+			bool own = false;
+			double watts = 0;
+		};
 
 		QPointer<QetShapeItem> m_surface;
 		PanelClimate m_base;               ///< devices and the sizes worked out
+		PanelClimateSettings m_stored;     ///< the conditions as the surface keeps them
+		int m_stored_installation = 0;     ///< index of the combo box on opening
+		QList<Row> m_rows;
 		QComboBox *m_installation = nullptr;
 		QDoubleSpinBox *m_ambient = nullptr, *m_inside = nullptr,
 			*m_ambient_min = nullptr, *m_inside_min = nullptr, *m_k = nullptr,

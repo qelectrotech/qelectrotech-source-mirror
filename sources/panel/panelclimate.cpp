@@ -36,6 +36,7 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QLocale>
+#include <QSignalBlocker>
 #include <QTableWidget>
 #include <QUndoStack>
 #include <QVBoxLayout>
@@ -46,9 +47,26 @@ QString fmt(double v, int decimals = 1)
 	return QLocale().toString(v, 'f', decimals);
 }
 
-double number(QString text)
+double number(QString text, bool *ok = nullptr)
 {
-	return text.replace(QLatin1Char(','), QLatin1Char('.')).trimmed().toDouble();
+	return text.replace(QLatin1Char(','), QLatin1Char('.')).trimmed().toDouble(ok);
+}
+
+	// a power loss as typed into the table, in the decimal point of the locale
+QString editText(double watts)
+{
+	return QString::number(watts, 'g', 10).replace(QLatin1Char('.'), QLocale().decimalPoint());
+}
+
+	// a power loss read from text: false when empty or not a number
+bool lossFrom(const QString &text, double *watts)
+{
+	if (text.trimmed().isEmpty()) return false;
+	bool ok = false;
+	const double v = number(text, &ok);
+	if (!ok) return false;
+	*watts = qMax(0.0, v);
+	return true;
 }
 
 	// The surface factors b of IEC/TR 60890 (table of the effective
@@ -98,18 +116,18 @@ QString PanelClimate::installationName(int installation)
 	}
 }
 
-double PanelClimate::ownPowerLoss(Element *element)
+bool PanelClimate::powerLoss(Element *element, bool in_definition, double *watts)
 {
-	if (!element) return 0;
-	const double own = PanelLayout::infoNumber(element, QStringLiteral("power_loss_w"));
-	if (own > 0) return own;
-		// placed before its definition had the value: the definition's
+	if (!element) return false;
+	if (!in_definition)
+		return lossFrom(element->elementInformations().value(QStringLiteral("power_loss_w")).toString(), watts);
+		// an element placed before its definition had the value
 	const QDomElement infos = element->location().xml().firstChildElement(QStringLiteral("elementInformations"));
 	for (QDomElement i = infos.firstChildElement(QStringLiteral("elementInformation")); !i.isNull();
 		 i = i.nextSiblingElement(QStringLiteral("elementInformation")))
 		if (i.attribute(QStringLiteral("name")) == QLatin1String("power_loss_w"))
-			return qMax(0.0, number(i.text()));
-	return 0;
+			return lossFrom(i.text(), watts);
+	return false;
 }
 
 /**
@@ -160,9 +178,12 @@ PanelClimate PanelClimate::compute(QetShapeItem *surface, const PanelClimateSett
 	c.depth_mm = settings.depth_mm > 0 ? settings.depth_mm : qMax(kMinDepthMm, deepest + kDepthMarginMm);
 	c.size_estimated = settings.width_mm <= 0 || settings.height_mm <= 0 || settings.depth_mm <= 0;
 
-		// the devices of the schematic by their label, for the power loss
-		// a device of the layout does not carry itself
-	QHash<QString, double> wanted;
+		// the value of a device: its own on the layout, else its symbol's,
+		// else the one of the device of the schematic of the same label
+		// (the largest, when several elements carry one: a coil and its
+		// contacts). The fallback is kept for the dialog, where clearing
+		// the own value brings it back.
+	QHash<QString, double> wanted;      // label -> W, < 0: none found
 	for (const PanelDevice &d : layout.devices()) {
 		if (!d.element) continue;
 		const QString of = d.element->elementInformations().value(QStringLiteral("panel_of")).toString();
@@ -171,9 +192,9 @@ PanelClimate PanelClimate::compute(QetShapeItem *surface, const PanelClimateSett
 		Device x;
 		x.element = d.element;
 		x.designation = d.designation;
-		x.watts = ownPowerLoss(d.element);
-		if (x.watts > 0) x.source = tr("layout");
-		else if (!of.isEmpty()) wanted.insert(of, 0);
+		x.own = powerLoss(d.element, false, &x.watts);
+		if (powerLoss(d.element, true, &x.fallback_watts)) x.fallback_source = tr("symbol");
+		else if (!of.isEmpty()) wanted.insert(of, -1);
 		c.devices << x;
 	}
 	auto *diagram = qobject_cast<Diagram *>(surface->scene());
@@ -182,13 +203,25 @@ PanelClimate PanelClimate::compute(QetShapeItem *surface, const PanelClimateSett
 			if (!PanelLayout::surfaces(folio).isEmpty()) continue;
 			for (Element *e : folio->elements()) {
 				const auto it = wanted.find(e->actualLabel().trimmed());
-				if (it != wanted.end() && it.value() <= 0) it.value() = ownPowerLoss(e);
+				double w = 0;
+				if (it != wanted.end() && (powerLoss(e, false, &w) || powerLoss(e, true, &w)))
+					it.value() = qMax(it.value(), w);
 			}
 		}
-		for (Device &x : c.devices) {
-			if (x.watts > 0) continue;
-			x.watts = wanted.value(x.element->elementInformations().value(QStringLiteral("panel_of")).toString());
-			if (x.watts > 0) x.source = tr("schematic");
+	}
+	for (Device &x : c.devices) {
+		if (x.fallback_source.isEmpty()) {
+			const double w = wanted.value(x.element->elementInformations()
+											  .value(QStringLiteral("panel_of")).toString(), -1);
+			if (w >= 0) {
+				x.fallback_watts = w;
+				x.fallback_source = tr("schematic");
+			}
+		}
+		if (x.own) x.source = tr("layout");
+		else {
+			x.watts = x.fallback_watts;
+			x.source = x.fallback_source;
 		}
 	}
 	c.evaluate();
@@ -232,7 +265,7 @@ void PanelClimate::evaluate()
 	without_loss = 0;
 	for (const Device &d : std::as_const(devices)) {
 		device_w += qMax(0.0, d.watts);
-		if (d.watts <= 0) ++without_loss;
+		if (d.watts <= 0 && d.source.isEmpty()) ++without_loss;
 	}
 	const PanelClimateSettings &s = settings;
 	power_w = s.simultaneity * device_w + s.extra_w;                            // 1
@@ -260,6 +293,7 @@ PanelClimateDialog::PanelClimateDialog(QetShapeItem *surface, QWidget *parent) :
 {
 	setWindowTitle(tr("Heat balance of the enclosure"));
 	const PanelClimateSettings own = surface ? surface->panelData().climate : PanelClimateSettings();
+	m_stored = own;
 	PanelClimateSettings worked_out = own;
 	worked_out.width_mm = worked_out.height_mm = worked_out.depth_mm = 0;
 	m_base = PanelClimate::compute(surface, worked_out);
@@ -270,6 +304,9 @@ PanelClimateDialog::PanelClimateDialog(QetShapeItem *surface, QWidget *parent) :
 		b->setDecimals(decimals);
 		b->setSuffix(suffix);
 		b->setValue(value);
+			// rounded to its decimals and clamped to its range: settings()
+			// keeps the stored value while the box still shows this one
+		b->setProperty("loaded", b->value());
 		connect(b, &QDoubleSpinBox::valueChanged, this, &PanelClimateDialog::recompute);
 		return b;
 	};
@@ -277,6 +314,7 @@ PanelClimateDialog::PanelClimateDialog(QetShapeItem *surface, QWidget *parent) :
 	m_installation = new QComboBox(this);
 	for (int i = 1; i <= 7; ++i) m_installation->addItem(PanelClimate::installationName(i), i);
 	m_installation->setCurrentIndex(qBound(1, own.installation, 7) - 1);
+	m_stored_installation = m_installation->currentIndex();
 	m_installation->setToolTip(tr("Which faces of the enclosure give off heat (surface factors of IEC/TR 60890)"));
 	connect(m_installation, &QComboBox::currentIndexChanged, this, &PanelClimateDialog::recompute);
 	m_ambient = spin(own.ambient_c, -50, 80, 1, celsius);
@@ -320,21 +358,22 @@ PanelClimateDialog::PanelClimateDialog(QetShapeItem *surface, QWidget *parent) :
 	m_table->setHorizontalHeaderLabels({tr("Device"), tr("Power loss (W)"), tr("From")});
 	m_table->verticalHeader()->hide();
 	m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
-	m_table->setToolTip(tr("The power loss of each device; a value typed here is kept by the device "
-						   "on the layout (information power_loss_w)"));
+	m_table->setToolTip(tr("The power loss of each device; a value typed here, 0 included, is kept by "
+						   "the device on the layout (information power_loss_w). Clear the cell to take "
+						   "the value of the symbol or the schematic again."));
 	for (int i = 0; i < m_base.devices.size(); ++i) {
 		const PanelClimate::Device &d = m_base.devices.at(i);
+		m_rows << Row{d.own, d.own ? d.watts : 0};
 		auto *name = new QTableWidgetItem(d.designation);
 		name->setFlags(name->flags() & ~Qt::ItemIsEditable);
 		m_table->setItem(i, 0, name);
-		auto *watts = new QTableWidgetItem;
-		watts->setData(Qt::EditRole, d.watts);
-		m_table->setItem(i, 1, watts);
+			// text, so that a cell can be cleared; empty: no value known
+		m_table->setItem(i, 1, new QTableWidgetItem(d.source.isEmpty() ? QString() : editText(d.watts)));
 		auto *from = new QTableWidgetItem(d.source);
 		from->setFlags(from->flags() & ~Qt::ItemIsEditable);
 		m_table->setItem(i, 2, from);
 	}
-	connect(m_table, &QTableWidget::itemChanged, this, &PanelClimateDialog::recompute);
+	connect(m_table, &QTableWidget::itemChanged, this, &PanelClimateDialog::powerLossEdited);
 
 	m_result = new QLabel(this);
 	m_result->setObjectName(QStringLiteral("panel_climate_result"));
@@ -360,20 +399,31 @@ PanelClimateDialog::PanelClimateDialog(QetShapeItem *surface, QWidget *parent) :
 	recompute();
 }
 
+/**
+	@brief PanelClimateDialog::settings
+	The conditions as the dialog shows them. A box the user has not
+	changed gives the value the surface keeps, not the one it shows
+	rounded to its decimals or clamped to its range, so that OK does not
+	record a change that was not made.
+*/
 PanelClimateSettings PanelClimateDialog::settings() const
 {
+	auto value = [](const QDoubleSpinBox *b, double stored) {
+		return b->value() == b->property("loaded").toDouble() ? stored : b->value();
+	};
 	PanelClimateSettings s;
-	s.installation = m_installation->currentData().toInt();
-	s.ambient_c = m_ambient->value();
-	s.inside_c = m_inside->value();
-	s.ambient_min_c = m_ambient_min->value();
-	s.inside_min_c = m_inside_min->value();
-	s.k = m_k->value();
-	s.simultaneity = m_simultaneity->value();
-	s.extra_w = m_extra->value();
-	s.width_mm = m_width->value();
-	s.height_mm = m_height->value();
-	s.depth_mm = m_depth->value();
+	s.installation = m_installation->currentIndex() == m_stored_installation
+			? m_stored.installation : m_installation->currentData().toInt();
+	s.ambient_c = value(m_ambient, m_stored.ambient_c);
+	s.inside_c = value(m_inside, m_stored.inside_c);
+	s.ambient_min_c = value(m_ambient_min, m_stored.ambient_min_c);
+	s.inside_min_c = value(m_inside_min, m_stored.inside_min_c);
+	s.k = value(m_k, m_stored.k);
+	s.simultaneity = value(m_simultaneity, m_stored.simultaneity);
+	s.extra_w = value(m_extra, m_stored.extra_w);
+	s.width_mm = value(m_width, m_stored.width_mm);
+	s.height_mm = value(m_height, m_stored.height_mm);
+	s.depth_mm = value(m_depth, m_stored.depth_mm);
 	return s;
 }
 
@@ -385,11 +435,39 @@ PanelClimate PanelClimateDialog::current() const
 	if (c.settings.height_mm > 0) c.height_mm = c.settings.height_mm;
 	if (c.settings.depth_mm > 0) c.depth_mm = c.settings.depth_mm;
 	c.size_estimated = c.settings.width_mm <= 0 || c.settings.height_mm <= 0 || c.settings.depth_mm <= 0;
-	for (int i = 0; i < c.devices.size() && i < m_table->rowCount(); ++i)
-		if (QTableWidgetItem *item = m_table->item(i, 1))
-			c.devices[i].watts = qMax(0.0, item->data(Qt::EditRole).toDouble());
+	for (int i = 0; i < c.devices.size() && i < m_rows.size(); ++i) {
+		PanelClimate::Device &d = c.devices[i];
+		d.own = m_rows.at(i).own;
+		d.watts = d.own ? m_rows.at(i).watts : d.fallback_watts;
+		d.source = d.own ? PanelClimate::tr("layout") : d.fallback_source;
+	}
 	c.evaluate();
 	return c;
+}
+
+/**
+	@brief PanelClimateDialog::powerLossEdited
+	A power loss typed in, 0 included, is the device's own value; a cell
+	cleared drops it and shows the symbol's or the schematic's again;
+	text that is not a number puts the cell back.
+*/
+void PanelClimateDialog::powerLossEdited(QTableWidgetItem *item)
+{
+	const int i = item ? item->row() : -1;
+	if (!item || item->column() != 1 || i < 0 || i >= m_rows.size()) return;
+	const PanelClimate::Device &d = m_base.devices.at(i);
+	Row &row = m_rows[i];
+	double w = 0;
+	if (item->text().trimmed().isEmpty()) row.own = false;
+	else if (lossFrom(item->text(), &w)) row = Row{true, w};
+	{
+		const QSignalBlocker blocker(m_table);
+		if (row.own) item->setText(editText(row.watts));
+		else item->setText(d.fallback_source.isEmpty() ? QString() : editText(d.fallback_watts));
+		if (QTableWidgetItem *from = m_table->item(i, 2))
+			from->setText(row.own ? PanelClimate::tr("layout") : d.fallback_source);
+	}
+	recompute();
 }
 
 void PanelClimateDialog::recompute()
@@ -448,15 +526,20 @@ void PanelClimateDialog::accept()
 			data.climate = s;
 			new ChangePanelDataCommand(m_surface, data, macro);
 		}
-			// a power loss typed in: kept by the device on the layout
-		for (int i = 0; i < m_base.devices.size() && i < m_table->rowCount(); ++i) {
+			// a power loss typed in, 0 included, is kept by the device on
+			// the layout; a cleared one is removed from it, so that the
+			// symbol's or the schematic's counts again
+		for (int i = 0; i < m_base.devices.size() && i < m_rows.size(); ++i) {
 			const PanelClimate::Device &dev = m_base.devices.at(i);
-			const double typed = qMax(0.0, m_table->item(i, 1)->data(Qt::EditRole).toDouble());
-			if (!dev.element || qAbs(typed - dev.watts) < 1e-9) continue;
+			const Row &row = m_rows.at(i);
+			const bool same = row.own == dev.own && (!row.own || qAbs(row.watts - dev.watts) < 1e-9);
+			if (!dev.element || same) continue;
 			const DiagramContext old_info = dev.element->elementInformations();
 			DiagramContext new_info = old_info;
-			new_info.addValue(QStringLiteral("power_loss_w"),
-							  typed > 0 ? QString::number(typed, 'g', 10) : QString(), false);
+			if (row.own)
+				new_info.addValue(QStringLiteral("power_loss_w"), QString::number(row.watts, 'g', 10), false);
+			else
+				new_info.remove(QStringLiteral("power_loss_w"));
 			new ChangeElementInformationCommand(dev.element, old_info, new_info, macro);
 		}
 		if (macro->childCount()) d->undoStack().push(macro);

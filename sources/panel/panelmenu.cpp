@@ -664,24 +664,6 @@ void PanelMenu::refreshHoleView()
 	not share a file); the paths written, what was left out and the cut
 	list are shown after.
 */
-/**
-	@brief PanelMenu::showHeatBalance
-	The heat balance of the enclosure of the selected mounting surface,
-	else of the first one of the folio.
-*/
-void PanelMenu::showHeatBalance()
-{
-	Diagram *d = diagram();
-	if (!d) return;
-	QetShapeItem *surface = targetSurface(d);
-	if (!surface) {
-		QMessageBox::information(m_editor, tr("Cabinet layout"), tr("This folio has no mounting surface."));
-		return;
-	}
-	PanelClimateDialog dialog(surface, m_editor);
-	dialog.exec();
-}
-
 void PanelMenu::exportDxf()
 {
 	Diagram *d = diagram();
@@ -721,4 +703,22 @@ void PanelMenu::exportDxf()
 		for (const QString &w : layout.warnings()) report << QStringLiteral("  ! ") + w;
 	}
 	QMessageBox::information(m_editor, tr("Export drilling patterns (DXF)"), report.join(QLatin1Char('\n')));
+}
+
+/**
+	@brief PanelMenu::showHeatBalance
+	The heat balance of the enclosure of the selected mounting surface,
+	else of the first one of the folio.
+*/
+void PanelMenu::showHeatBalance()
+{
+	Diagram *d = diagram();
+	if (!d) return;
+	QetShapeItem *surface = targetSurface(d);
+	if (!surface) {
+		QMessageBox::information(m_editor, tr("Cabinet layout"), tr("This folio has no mounting surface."));
+		return;
+	}
+	PanelClimateDialog dialog(surface, m_editor);
+	dialog.exec();
 }
