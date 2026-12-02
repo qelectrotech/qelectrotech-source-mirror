@@ -1992,6 +1992,71 @@ projectDataBase::PotentialGroups projectDataBase::potentialGroupsOf(const QSqlDa
 		}
 	}
 
+		//Bridges, when the project says they join the circuit (#2048): the
+		//terminal blocks one lies across are one potential, as
+		//relatedPotentialTerminal() follows them. A block whose function
+		//separation is ticked is never joined
+	if (bridgesJoinPotentialOf(db)) {
+		QList<QStringList> bridges;
+		{
+				//Bridges of the terminal strip editor: one per strip and
+				//section, the bridge's own [n] in the section when a strip
+				//holds several
+			QSqlQuery query(db);
+			query.exec(QStringLiteral("SELECT strip_uuid, section, value FROM terminal_strip_value "
+									  "WHERE section LIKE 'terminal_strip/terminal_strip_bridge%/real_terminals/real_terminal' "
+									  "AND name = 'uuid' ORDER BY strip_uuid, section, ord"));
+			QHash<QString, int> bridge_of;
+			while (query.next()) {
+				const QString key = query.value(0).toString() + QLatin1Char('|') + query.value(1).toString();
+				auto known = bridge_of.find(key);
+				if (known == bridge_of.end()) {
+					known = bridge_of.insert(key, static_cast<int>(bridges.size()));
+					bridges.append(QStringList());
+				}
+				bridges[known.value()] << query.value(2).toString();
+			}
+		}
+		{
+				//Bridges drawn on the folios, sheet references left out:
+				//they carry the bridge to the next folio, they are no block
+			QSqlQuery query(db);
+			query.exec(QStringLiteral("SELECT bridge_uuid, ord, name, value FROM bridge_value "
+									  "WHERE section = 'bridge/terminals/terminal' "
+									  "AND name IN ('element', 'reference') ORDER BY bridge_uuid, ord"));
+			QHash<std::pair<QString, int>, std::pair<QString, bool>> landing;
+			while (query.next()) {
+				const std::pair<QString, int> key {query.value(0).toString(), query.value(1).toInt()};
+				auto &value = landing[key];
+				if (query.value(2).toString() == QLatin1String("element"))
+					value.first = query.value(3).toString();
+				else
+					value.second = query.value(3).toString() == QLatin1String("1");
+			}
+			QHash<QString, int> bridge_of;
+			for (auto it = landing.cbegin() ; it != landing.cend() ; ++it) {
+				if (it.value().second || it.value().first.isEmpty()) continue;
+				auto known = bridge_of.find(it.key().first);
+				if (known == bridge_of.end()) {
+					known = bridge_of.insert(it.key().first, static_cast<int>(bridges.size()));
+					bridges.append(QStringList());
+				}
+				bridges[known.value()] << it.value().first;
+			}
+		}
+		for (const QStringList &blocks : std::as_const(bridges)) {
+			int first = -1;
+			for (const QString &block : blocks) {
+				if (isolating.contains(block)) continue;
+				const auto own = nodes_of.constFind(block);
+				if (own == nodes_of.constEnd()) continue;
+				if (first < 0) first = own->first();
+				for (int a : *own)
+					join(first, a);
+			}
+		}
+	}
+
 	PotentialGroups groups;
 	QHash<int, int> number_of;
 	for (const auto &wire : std::as_const(wires)) {
@@ -2142,6 +2207,20 @@ void projectDataBase::refreshPotentialMembers()
 		//newQuery() writes the pending wire properties first
 	flushConductorProperties();
 	refreshPotentialMembersOf(m_data_base);
+}
+
+/**
+	@brief projectDataBase::bridgesJoinPotentialOf
+	@return true when the project whose project_setting rows @p db holds
+	says that bridges join the circuit (<bridge_potential join="true"/> in
+	its defaults for new folios, #2048). False when there is none.
+*/
+bool projectDataBase::bridgesJoinPotentialOf(const QSqlDatabase &db)
+{
+	QSqlQuery query(db);
+	query.exec(QStringLiteral("SELECT value FROM project_setting "
+							  "WHERE section = 'newdiagrams/bridge_potential' AND name = 'join'"));
+	return query.next() && query.value(0).toString() == QLatin1String("true");
 }
 
 /**

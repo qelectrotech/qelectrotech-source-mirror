@@ -30,6 +30,11 @@
 #include "conductortextitem.h"
 #include <wiringrules.h>
 #include <autoconnect.h>
+#include <qetgraphicsitem/terminalelement.h>
+#include <TerminalStrip/terminalstrip.h>
+#include <TerminalStrip/terminalstripbridge.h>
+#include <TerminalStrip/realterminal.h>
+#include <bridge/bridge.h>
 
 #include <QSettings>
 #include <QToolTip>
@@ -1249,6 +1254,113 @@ void Terminal::setMasterLabelIndex(int index)
 	update();
 }
 
+namespace {
+		/// True when @p element is a terminal block whose function
+		/// separation is ticked: its terminals are kept apart on purpose
+	bool isolatesItsTerminals(const Element *element)
+	{
+		return element && (element->linkType() & Element::Terminale)
+			&& QET::infoFlagIsTrue(element->elementInformations()
+				.value(QStringLiteral("potential_isolating")).toString());
+	}
+
+		/**
+			The terminal blocks a bridge joins to @p element, when its
+			project says bridges join the circuit (#2048): the bridges of
+			the terminal strip editor it sits in, and the bridges drawn
+			over it on the folios. A block whose function separation is
+			ticked is never joined -- nothing tells which of its sides
+			the bridge sits on, and a separation made on purpose stays.
+		*/
+	QList<Element *> directlyBridgedBlocks(Element *element, QETProject *project,
+										   bool all_diagram)
+	{
+		QList<Element *> blocks;
+		Diagram *diagram_of = element->diagram();
+
+			//The bridges of the terminal strip editor, the ones the drawing
+			//brought into the strip included
+		if (auto *block = qobject_cast<TerminalElement *>(element)) {
+			const auto real = block->realTerminal();
+			TerminalStrip *strip = block->parentTerminalStrip();
+			if (real && strip) {
+				for (const auto &bridge : strip->bridgesOf(real)) {
+					for (const auto &other : bridge->realTerminals()) {
+						Element *other_element = other ? other->element() : nullptr;
+						if (other_element && other_element != element
+							&& (all_diagram || other_element->diagram() == diagram_of))
+							blocks << other_element;
+					}
+				}
+			}
+		}
+
+			//The bridges drawn over terminals: a bridge holds them by uuid,
+			//on the folios its lines are drawn on
+		const QUuid uuid = element->uuid();
+		for (Bridge *bridge : project->bridges()) {
+			if (!bridge) continue;
+			const auto terminals = bridge->terminals();
+			QSet<QUuid> wanted;
+			bool lands_here = false;
+			for (const BridgeTerminal &terminal : terminals) {
+				if (terminal.element == uuid) lands_here = true;
+				else wanted.insert(terminal.element);
+			}
+			if (!lands_here || wanted.isEmpty()) continue;
+			for (const BridgePartData &part : bridge->parts()) {
+				Diagram *folio = project->diagramByUuid(part.diagram);
+				if (!folio) continue;
+					//Asked for one folio: the blocks on it only, and no
+					//other folio is built (the rule a folio report follows)
+				if (!all_diagram && folio != diagram_of) continue;
+					//A folio not built yet is built, the way the partner of
+					//a folio report is, so that a potential is followed as
+					//far as when every folio is
+				if (!folio->isLoaded()
+					&& project->state() != QETProject::ProjectParsingRunning) {
+					project->buildFolios({folio});
+				}
+				for (Element *other : folio->elements()) {
+					if (other && wanted.remove(other->uuid()))
+						blocks << other;
+				}
+				if (wanted.isEmpty()) break;
+			}
+		}
+
+		return blocks;
+	}
+
+		/**
+			As directlyBridgedBlocks(), and on over the blocks reached
+			(@p all_diagram false: on the element's own folio only):
+			two bridges meeting at a block with no wire of its own still
+			make one potential, though no wire leads the walk on from it.
+		*/
+	QList<Element *> bridgedBlocks(Element *element, bool all_diagram)
+	{
+		QList<Element *> joined;
+		Diagram *diagram = element ? element->diagram() : nullptr;
+		QETProject *project = diagram ? diagram->project() : nullptr;
+		if (!project || !project->bridgesJoinPotential()
+			|| isolatesItsTerminals(element)) {
+			return joined;
+		}
+		QList<Element *> pending {element};
+		QSet<Element *> seen {element};
+		while (!pending.isEmpty()) {
+			for (Element *block : directlyBridgedBlocks(pending.takeLast(), project, all_diagram)) {
+				if (seen.contains(block) || isolatesItsTerminals(block)) continue;
+				seen.insert(block);
+				joined << block;
+				pending << block;
+			}
+		}
+		return joined;
+	}
+}
+
 /**
 	@brief Conductor::relatedPotentialTerminal
 	Return terminal at the same potential from the same
@@ -1352,6 +1464,10 @@ QList<Terminal *> relatedPotentialTerminal (
 
 		QList <Terminal *> terminals = terminal->parentElement()->terminals();
 		terminals.removeAll(const_cast<Terminal *>(terminal));
+			//A bridge joins the circuit when the project says so (#2048):
+			//the blocks it lies across are one potential with this one
+		for (Element *block : bridgedBlocks(terminal->parentElement(), all_diagram))
+			terminals += block->terminals();
 		return terminals;
 	}
 

@@ -325,6 +325,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_auto_break_conductor,	///< Enable/Disable the use of auto break conductor
 		*m_terminal_strip_labels = nullptr,	///< Show each strip's label at its first terminal
 		*m_terminal_strip_bridges = nullptr,	///< Draw the strips' bridges between their terminals
+		*m_bridges_join_potential = nullptr,	///< Bridged terminals are one potential (#2048)
 		*m_crosshair,			///< Show the folio-wide crosshair
 		*m_live_auto_connect,		///< Keep automatic wires up to date (AutoConnect)
 		*m_connect_aligned,		///< Connect the aligned free terminals of the folio
