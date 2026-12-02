@@ -772,8 +772,8 @@ void PanelMenu::exportWireList()
 	auto *form = new QFormLayout;
 	form->addRow(tr("Reserve at each end"), reserve);
 	auto *hint = new QLabel(tr("The wires join the devices of a mounting surface that one potential of the schematic "
-							   "joins, the shortest way through the cable ducts. A conductor without a cross-section "
-							   "counts with %1 mm².").arg(QString::number(PanelWiring::kDefaultSection)), &dialog);
+							   "joins, the shortest way through the cable ducts. The cross-section is the one written "
+							   "on the conductors of the potential."), &dialog);
 	hint->setWordWrap(true);
 	auto *box = new QVBoxLayout(&dialog);
 	box->addLayout(form);

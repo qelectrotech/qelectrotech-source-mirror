@@ -42,13 +42,16 @@
 #include <queue>
 
 /*
-	Sources of the numbers (FORMELN.md of the cabinet layout work, rows
-	W1 to W5, W9 and W10):
+	Sources of the numbers:
 
-	- Outer diameter: the upper limit of the mean overall diameter of
-	  single core PVC wires with flexible conductor, EN 50525-2-31
-	  (H05V-K up to 1 mm², H07V-K from 1.5 mm²). The upper limit, so the
-	  fill is never worked out too low.
+	- Outer diameter: the nominal outer diameters of single core PVC
+	  wires with flexible conductor (EN 50525-2-31) as one manufacturer's
+	  data sheets print them: Lapp, "Power and control cables - Control
+	  Cabinet Applications", ÖLFLEX catalogue Asia FY20/21, page 59
+	  "H05V-K <VDE>" (0.5 to 1 mm²) and page 60 "H07V-K <VDE>" (1.5 to
+	  240 mm²), PDF of 23 July 2020, lappapac.lappgroup.com. Only these
+	  sizes; for any other cross-section the diameter is not known and
+	  the wire is left out of the fill with a warning.
 	- Room a wire takes in a duct: the square of its outer diameter, d².
 	  Round wires lying side by side and on each other in a square
 	  packing each fill their square, the gaps between them included; a
@@ -155,22 +158,18 @@ double PanelWiring::innerArea(double width_mm, double depth_mm)
 
 double PanelWiring::outerDiameter(double s)
 {
-		// mm² -> mm, upper limit of the mean overall diameter,
-		// EN 50525-2-31 (H05V-K to 1 mm², H07V-K from 1.5 mm²); between
-		// two sizes linear, above the last one growing with the square
-		// root of the cross-section
+		// mm² -> mm, nominal outer diameter as printed in the data sheets
+		// named at the top of this file: H05V-K page 59 (0.5 to 1 mm²),
+		// H07V-K page 60 (1.5 to 240 mm²). No value between or beyond
+		// them is made up.
 	static const double table[][2] = {
-		{0.5, 2.5}, {0.75, 2.7}, {1.0, 2.8}, {1.5, 3.4}, {2.5, 4.1}, {4, 4.8}, {6, 5.3},
-		{10, 6.8}, {16, 8.1}, {25, 10.2}, {35, 11.7}, {50, 13.9}, {70, 16.0}, {95, 18.2},
-		{120, 20.2}};
-	const int n = int(sizeof(table) / sizeof(table[0]));
-	if (s <= table[0][0]) return table[0][1];
-	for (int i = 1; i < n; ++i)
-		if (s <= table[i][0]) {
-			const double t = (s - table[i - 1][0]) / (table[i][0] - table[i - 1][0]);
-			return table[i - 1][1] + t * (table[i][1] - table[i - 1][1]);
-		}
-	return table[n - 1][1] * std::sqrt(s / table[n - 1][0]);
+		{0.5, 2.2}, {0.75, 2.3}, {1.0, 2.5},
+		{1.5, 3.2}, {2.5, 3.6}, {4, 4.6}, {6, 5.3}, {10, 6.3}, {16, 7.4}, {25, 9.2},
+		{35, 10.5}, {50, 12.5}, {70, 14.4}, {95, 16.6}, {120, 18.3}, {150, 20.6},
+		{185, 22.8}, {240, 26.0}};
+	for (const auto &row : table)
+		if (qAbs(row[0] - s) < 1e-6) return row[1];
+	return 0;
 }
 
 double PanelWiring::sectionOf(const QString &text)
@@ -194,6 +193,7 @@ Element *PanelWiring::partHolder(Element *e)
 PanelWiring PanelWiring::route(const PanelLayout &layout)
 {
 	PanelWiring out;
+	out.surface = layout.name();
 	QetShapeItem *surface = layout.surface();
 	auto *diagram = surface ? qobject_cast<Diagram *>(surface->scene()) : nullptr;
 	if (!diagram || !diagram->project()) return out;
@@ -325,7 +325,7 @@ PanelWiring PanelWiring::route(const PanelLayout &layout)
 		device_point.insert(i, dev);
 		return dev;
 	};
-	struct Net {QList<int> devices; double s; bool assumed; double mm2; QString text;};
+	struct Net {QList<int> devices; double s; bool known; double mm2; QString text;};
 	QList<Net> nets;
 	for (Terminal *r : std::as_const(net_order)) {
 		const QList<int> &list = net_devices.value(r);
@@ -333,9 +333,8 @@ PanelWiring PanelWiring::route(const PanelLayout &layout)
 		Net n;
 		n.devices = list;
 		n.s = net_section.value(r);
-		n.assumed = n.s <= 0;
-		if (n.assumed) n.s = kDefaultSection;
-		const double d = outerDiameter(n.s);
+		const double d = n.s > 0 ? outerDiameter(n.s) : 0;
+		n.known = d > 0;
 		n.mm2 = d * d;
 		n.text = net_text.value(r);
 		nets << n;
@@ -371,12 +370,12 @@ PanelWiring PanelWiring::route(const PanelLayout &layout)
 		run.from = devices.at(a).designation;
 		run.to = devices.at(b).designation;
 		run.section_mm2 = n.s;
-		run.assumed_section = n.assumed;
+		run.known_diameter = n.known;
 		run.length_mm = length;
 		run.in_duct = in_duct;
 		out.runs << run;
 		out.length_mm += length;
-		if (n.assumed) ++out.assumed_section;
+		if (!n.known) ++out.unknown_diameter;
 		if (in_duct) ++out.in_ducts; else ++out.outside;
 	};
 	for (const Net &n : std::as_const(nets)) {
@@ -399,7 +398,7 @@ PanelWiring PanelWiring::route(const PanelLayout &layout)
 			addRun(n, bd, target, best, true);
 			for (int p = device_point.value(target); p != bt && p >= 0; p = prev_point[bt].at(p)) {
 				const int s = prev_stretch[bt].at(p);
-				if (s >= 0) {used[s] += n.mm2; ++count[s];}
+				if (s >= 0 && n.known) {used[s] += n.mm2; ++count[s];}
 			}
 		}
 			// what no duct joins: the right-angled way between the centres
@@ -434,8 +433,7 @@ QString PanelWiring::wireListCsv(double reserve_mm) const
 							  tr("Length mm"), tr("Cut length mm"), tr("Way")}.join(QLatin1Char(';'))
 				  + QLatin1Char('\n');
 	for (const PanelWireRun &r : runs) {
-		QString section = QString::number(r.section_mm2, 'g', 4);
-		if (r.assumed_section) section = tr("%1 (assumed)").arg(section);
+		const QString section = r.section_mm2 > 0 ? QString::number(r.section_mm2, 'g', 4) : QString();
 		out += QStringList{QString::number(r.order), cell(r.wire), cell(r.from), cell(r.to), section,
 						   num(r.length_mm), num(r.cutLength(reserve_mm)),
 						   r.in_duct ? tr("duct") : tr("no duct")}.join(QLatin1Char(';'))
@@ -454,6 +452,9 @@ QStringList PanelWiring::warnings(double limit_percent) const
 		else if (f.used_mm2 > 0 && f.percent() >= limit_percent)
 			list << tr("%1: filled to %2 % (%n wire(s), %3 of %4 mm², limit %5 %)", nullptr, f.wires)
 						.arg(f.name, num(f.percent()), num(f.used_mm2), num(f.inner_mm2), num(limit_percent));
+	if (unknown_diameter)
+		list << tr("%1: %n wire(s) without a known outer diameter, not counted in the duct fill",
+				   nullptr, unknown_diameter).arg(surface);
 	return list;
 }
 
@@ -468,9 +469,6 @@ QString PanelWiring::summary() const
 	if (full && full->used_mm2 > 0)
 		parts << tr("fullest duct %1 at %2 %").arg(full->name, num(full->percent()));
 	if (outside) parts << tr("%n not joined by a duct", nullptr, outside);
-	if (assumed_section)
-		parts << tr("%n without a cross-section (%1 mm² assumed)", nullptr, assumed_section)
-					 .arg(QString::number(kDefaultSection));
 	return tr("Wiring: %1").arg(parts.join(QStringLiteral(", ")));
 }
 
@@ -493,14 +491,14 @@ QJsonObject PanelWiring::toJson(double limit_percent) const
 									 {QStringLiteral("from"), r.from},
 									 {QStringLiteral("to"), r.to},
 									 {QStringLiteral("section_mm2"), r.section_mm2},
-									 {QStringLiteral("assumed_section"), r.assumed_section},
+									 {QStringLiteral("known_diameter"), r.known_diameter},
 									 {QStringLiteral("length_mm"), qRound(r.length_mm)},
 									 {QStringLiteral("in_duct"), r.in_duct}});
 	return QJsonObject{{QStringLiteral("ducts"), list},
 					   {QStringLiteral("runs"), wire_runs},
 					   {QStringLiteral("in_ducts"), in_ducts},
 					   {QStringLiteral("outside"), outside},
-					   {QStringLiteral("assumed_section"), assumed_section},
+					   {QStringLiteral("unknown_diameter"), unknown_diameter},
 					   {QStringLiteral("length_mm"), qRound(length_mm)},
 					   {QStringLiteral("limit_percent"), limit_percent},
 					   {QStringLiteral("warnings"), QJsonArray::fromStringList(warnings(limit_percent))}};

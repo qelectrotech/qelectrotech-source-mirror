@@ -702,11 +702,14 @@ private slots:
 
 	void wireSizes()
 	{
-			// EN 50525-2-31, upper limit of the mean overall diameter
-		QCOMPARE(PanelWiring::outerDiameter(1.5), 3.4);
-		QCOMPARE(PanelWiring::outerDiameter(2.5), 4.1);
-		QCOMPARE(PanelWiring::outerDiameter(0.25), 2.5);
-		QVERIFY(near(PanelWiring::outerDiameter(2), 3.75));
+			// the data sheet values, nothing in between or beyond
+		QCOMPARE(PanelWiring::outerDiameter(0.5), 2.2);
+		QCOMPARE(PanelWiring::outerDiameter(1.5), 3.2);
+		QCOMPARE(PanelWiring::outerDiameter(2.5), 3.6);
+		QCOMPARE(PanelWiring::outerDiameter(240), 26.0);
+		QCOMPARE(PanelWiring::outerDiameter(0.25), 0.0);
+		QCOMPARE(PanelWiring::outerDiameter(2), 0.0);
+		QCOMPARE(PanelWiring::outerDiameter(300), 0.0);
 		QCOMPARE(PanelWiring::sectionOf(QStringLiteral("1,5")), 1.5);
 		QCOMPARE(PanelWiring::sectionOf(QStringLiteral("2.5 mm²")), 2.5);
 		QCOMPARE(PanelWiring::sectionOf(QStringLiteral("3x1,5")), 1.5);
@@ -741,14 +744,14 @@ private slots:
 		const PanelWireRun run = w.runs.first();
 		QCOMPARE(QSet<QString>({run.from, run.to}), QSet<QString>({QStringLiteral("-WA1"), QStringLiteral("-WA2")}));
 		QVERIFY(run.in_duct);
-		QVERIFY(!run.assumed_section);
+		QVERIFY(run.known_diameter);
 		QCOMPARE(run.section_mm2, 2.5);
 			// centre (125 | 625) up into the duct, 300 mm along it, down to (425 | 625)
 		QVERIFY(near(run.length_mm, 75 + 300 + 75));
 		QCOMPARE(w.ducts.size(), 1);
 		QCOMPARE(w.ducts.first().wires, 1);
-		QVERIFY(near(w.ducts.first().used_mm2, 4.1 * 4.1));
-		QVERIFY(near(w.ducts.first().percent(), 100 * 4.1 * 4.1 / (36.0 * 56.0)));
+		QVERIFY(near(w.ducts.first().used_mm2, 3.6 * 3.6));
+		QVERIFY(near(w.ducts.first().percent(), 100 * 3.6 * 3.6 / (36.0 * 56.0)));
 		QVERIFY(w.warnings().isEmpty());
 		QCOMPARE(w.warnings(0.5).size(), 1);
 		QVERIFY(w.warnings(0.5).first().startsWith(QStringLiteral("-KK1:")));
@@ -756,12 +759,18 @@ private slots:
 		QCOMPARE(csv.count(QLatin1Char('\n')), 2);
 		QVERIFY2(csv.contains(QStringLiteral(";450;480;")), qPrintable(csv));
 
-			// a second potential without a cross-section
+			// a second potential without a cross-section: listed, not in
+			// the fill, a warning
 		wire(a1, 0, a2, 0, QString());
 		w = PanelWiring::route(PanelLayout(plate));
 		QCOMPARE(w.runs.size(), 2);
-		QCOMPARE(w.assumed_section, 1);
-		QVERIFY(near(w.ducts.first().used_mm2, 4.1 * 4.1 + 3.4 * 3.4));
+		QCOMPARE(w.unknown_diameter, 1);
+		QCOMPARE(w.ducts.first().wires, 1);
+		QVERIFY(near(w.ducts.first().used_mm2, 3.6 * 3.6));
+		QCOMPARE(w.warnings().size(), 1);
+		QVERIFY(w.warnings().first().startsWith(QStringLiteral("-MP1:")));
+		QVERIFY(hasFinding(PanelCheck::check(PanelLayout(plate), 70), QStringLiteral("-MP1"),
+						   QStringLiteral("without a known outer diameter")));
 
 			// without a duct: the right-angled way between the centres
 		project()->undoStack()->push(new ChangePanelDataCommand(duct_shape, PanelData()));

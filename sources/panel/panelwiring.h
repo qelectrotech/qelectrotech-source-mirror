@@ -53,7 +53,7 @@ struct PanelWireRun
 	QString wire;               ///< the text of the conductors of the potential, empty when none
 	QString from, to;           ///< labels of the two devices
 	double section_mm2 = 0;
-	bool assumed_section = false;
+	bool known_diameter = true; ///< false: no outer diameter known for the cross-section, not in the fill
 	double length_mm = 0;       ///< device to device, without a reserve
 	bool in_duct = true;        ///< false: no duct joins the two devices
 		/// the length with @p reserve_mm at each end, rounded up to 10 mm
@@ -75,7 +75,9 @@ struct PanelWireRun
 	  centre lines to where ducts meet, the shortest way (Dijkstra), and
 	  leaves into the duct nearest the other device;
 	- its cross-section is the largest one written on the conductors of
-	  the potential, kDefaultSection when none is.
+	  the potential. A wire whose cross-section has no outer diameter in
+	  outerDiameter() (none written, or a size the table lacks) counts in
+	  no duct fill and is a warning.
 
 	A wire no duct joins is listed with the right-angled distance of the
 	two device centres and counts in no duct. Wires to devices off this
@@ -86,11 +88,12 @@ class PanelWiring
 	Q_DECLARE_TR_FUNCTIONS(PanelWiring)
 
 	public:
+		QString surface;            ///< the name of the mounting surface
 		QList<PanelDuctFill> ducts;
 		QList<PanelWireRun> runs;   ///< every wire, in the order the tree grows
 		int in_ducts = 0;           ///< wires routed through ducts
 		int outside = 0;            ///< wires no duct joins
-		int assumed_section = 0;    ///< wires without a cross-section in the schematic
+		int unknown_diameter = 0;   ///< wires without a known outer diameter, not in the fill
 		double length_mm = 0;       ///< all wires together, device to device
 
 			/// one finding per duct filled to @p limit_percent or above
@@ -104,8 +107,9 @@ class PanelWiring
 			/// The room inside a duct of @p width_mm x @p depth_mm: 2 mm
 			/// less on each side wall, on the bottom and under the cover
 		static double innerArea(double width_mm, double depth_mm);
-			/// the largest mean outer diameter of a single core PVC wire of
-			/// @p section_mm2 (EN 50525-2-31), mm
+			/// the outer diameter of a single core PVC wire of @p section_mm2
+			/// (H05V-K / H07V-K, from a manufacturer's data sheet, see
+			/// panelwiring.cpp), mm; 0 for a cross-section not in the table
 		static double outerDiameter(double section_mm2);
 			/// the cross-section written on a conductor ("1,5", "2.5 mm²",
 			/// "3x1,5" -> the part after the x); 0 when none
@@ -117,8 +121,6 @@ class PanelWiring
 			/// a duct this full is a finding unless the user sets another
 			/// limit (see the source in panelwiring.cpp)
 		static constexpr double kDefaultLimitPercent = 70;
-			/// mm², for potentials without a cross-section
-		static constexpr double kDefaultSection = 1.5;
 };
 
 #endif // PANELWIRING_H

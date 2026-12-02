@@ -17109,11 +17109,6 @@ Ignoriert: %3</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp"/>
-        <source>%1 (assumed)</source>
-        <translation type="unfinished">%1 (angenommen)</translation>
-    </message>
-    <message>
-        <location filename="../sources/panel/panelwiring.cpp"/>
         <source>duct</source>
         <translation type="unfinished">Kanal</translation>
     </message>
@@ -17156,18 +17151,18 @@ Ignoriert: %3</translation>
             <numerusform>%n ohne Kanalweg</numerusform>
         </translation>
     </message>
-    <message numerus="yes">
-        <location filename="../sources/panel/panelwiring.cpp"/>
-        <source>%n without a cross-section (%1 mm² assumed)</source>
-        <translation type="unfinished">
-            <numerusform>%n ohne Querschnitt (%1 mm² angenommen)</numerusform>
-            <numerusform>%n ohne Querschnitt (%1 mm² angenommen)</numerusform>
-        </translation>
-    </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp"/>
         <source>Wiring: %1</source>
         <translation type="unfinished">Verdrahtung: %1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>%1: %n wire(s) without a known outer diameter, not counted in the duct fill</source>
+        <translation type="unfinished">
+            <numerusform>%1: %n Leitung ohne bekannten Außendurchmesser, nicht im Kanalfüllgrad gezählt</numerusform>
+            <numerusform>%1: %n Leitungen ohne bekannten Außendurchmesser, nicht im Kanalfüllgrad gezählt</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -39337,11 +39332,6 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp"/>
-        <source>The wires join the devices of a mounting surface that one potential of the schematic joins, the shortest way through the cable ducts. A conductor without a cross-section counts with %1 mm².</source>
-        <translation type="unfinished">Die Leitungen verbinden die Geräte einer Montagefläche, die ein Potential des Schaltplans verbindet, auf dem kürzesten Weg durch die Kabelkanäle. Ein Leiter ohne Querschnitt zählt mit %1 mm².</translation>
-    </message>
-    <message>
-        <location filename="../sources/panel/panelmenu.cpp"/>
         <source>CSV files (*.csv)</source>
         <translation type="unfinished">CSV-Dateien (*.csv)</translation>
     </message>
@@ -39352,6 +39342,11 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
             <numerusform>%1: %n Leitung</numerusform>
             <numerusform>%1: %n Leitungen</numerusform>
         </translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>The wires join the devices of a mounting surface that one potential of the schematic joins, the shortest way through the cable ducts. The cross-section is the one written on the conductors of the potential.</source>
+        <translation type="unfinished">Die Leitungen verbinden die Geräte einer Montagefläche, die ein Potential des Schaltplans verbindet, auf dem kürzesten Weg durch die Kabelkanäle. Der Querschnitt ist der an den Leitern des Potentials eingetragene.</translation>
     </message>
 </context>
 <context>
