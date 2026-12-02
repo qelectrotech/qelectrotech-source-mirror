@@ -60,6 +60,7 @@ namespace CLIExport {
 		  qelectrotech --check-elements <element.elmt | directory> [--grid]
 		  qelectrotech --export-library <directory> <output.csv>
 		  qelectrotech --import-eplan   <package.zip | folder | file.dxf | file.edz | file.dwg | file.aasx> <collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] [--wspak part.wspak] [--manufacturer-graphics] [--aasx-element] [--aasx-files] [--force]
+		  qelectrotech --import-eplan   <collection_dir> --macro-package <zip | folder> (--type T [--type T2 ...] | --all) [--category C] [--manufacturer-graphics]
 		  qelectrotech --resave         <project.qet> <output.qet>
 		  qelectrotech --recover        <damaged.qetz> <output.qet>
 		  qelectrotech --set-titleblock <project.qet> <output.qet> key=value...
@@ -142,7 +143,13 @@ namespace CLIExport {
 		      documents to manufacturer_data/ and its STEP model to 3D/
 		      (the user is responsible for the manufacturer's terms of
 		      use and must not republish the files unless the source
-		      allows it). An element edited since its
+		      allows it).
+		      With --macro-package, articles out of a manufacturer's macro
+		      package (a ZIP of EPLAN macros and article data): by type or
+		      order number, or --all; an article whose type folder exists
+		      already is left as it is. Its macro drawings follow
+		      --manufacturer-graphics like the other sources.
+		      An element edited since its
 		      import is kept; --force overwrites it.
 		resave: load and rewrite the project XML (round-trip integrity).
 		--ignore-lock: resave and set-titleblock leave a file alone when a lock
