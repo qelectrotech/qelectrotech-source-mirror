@@ -17,6 +17,9 @@
 */
 #include "linksingleelementwidget.h"
 #include "../undocommand/reportstarcommand.h"
+#include "../undocommand/pairrepresentation.h"
+#include <QMessageBox>
+#include <QPushButton>
 #include "../qetgraphicsitem/reportelement.h"
 #include "contactgroupselectiondialog.h"
 #include <qetgraphicsitem/conductor.h>
@@ -119,6 +122,47 @@ LinkSingleElementWidget::LinkSingleElementWidget(Element *elmt,
 							 "name and shows all their positions."));
 	ui->gridLayout->addWidget(m_star_cb, ui->gridLayout->rowCount(), 0, 1, -1);
 	m_star_cb->setVisible(elmt && (elmt->elementData().m_type & ElementData::AllReport));
+		//A contact may be shown on another folio as a pair
+		//cross-reference (@sa PairRepresentation)
+	m_pair_pb = new QPushButton(tr("Show as pair cross-reference..."), this);
+	m_pair_pb->setToolTip(tr("Draw this contact once more on another folio, as a drawing "
+							 "only: it follows the label and terminals of this contact, "
+							 "and the two point at each other"));
+	ui->gridLayout->addWidget(m_pair_pb, ui->gridLayout->rowCount(), 0, 1, -1);
+	connect(m_pair_pb, &QPushButton::clicked, this, [this]() {
+		Element *real = m_element.data();
+		if (!real || !real->diagram()) return;
+		if (real->isPairRepresentation()) {
+				//On a representation the button goes to the real contact
+			if (Element *other = PairRepresentation::realOf(real)) {
+				other->diagram()->showMe();
+				other->setHighlighted(true);
+			}
+			return;
+		}
+		QETProject *project = real->diagram()->project();
+		QStringList names;
+		const QList<Diagram *> folios = project->diagrams();
+		for (Diagram *d : folios)
+			names << QStringLiteral("%1 - %2").arg(d->folioIndex() + 1).arg(d->title());
+		bool ok = false;
+		const QString chosen = QInputDialog::getItem(this, tr("Pair cross-reference"),
+				tr("Folio to show the contact on:"), names,
+				int(folios.indexOf(real->diagram())), false, &ok);
+		if (!ok) return;
+		Diagram *folio = folios.value(int(names.indexOf(chosen)));
+		if (!folio) return;
+			//Beside the contact on its own folio, at its place on another
+		const QPointF pos = folio == real->diagram() ? real->pos() + QPointF(40, 0) : real->pos();
+		QString problem;
+		Element *rep = PairRepresentation::create(real, folio, pos, &problem);
+		if (!rep) {
+			QMessageBox::warning(this, tr("Pair cross-reference"), problem);
+			return;
+		}
+		folio->showMe();
+		rep->setSelected(true);
+	});
 
 	connect(m_star_cb, &QCheckBox::toggled, this, [this](bool star) {
 		auto *report = dynamic_cast<ReportElement *>(m_element.data());
@@ -364,7 +408,19 @@ void LinkSingleElementWidget::updateUi()
 		hideButtons();
 	else
 		showButtons();
+		//A pair cross-reference lives only through its link: unlinking it
+		//would leave an orphan drawing, so it is deleted instead
+	if (m_element->isPairRepresentation())
+		ui->m_unlink_pb->hide();
 
+	if (m_pair_pb) {
+		const bool slave = m_element->elementData().m_type == ElementData::Slave
+				&& m_element->elementData().m_slave_type != ElementData::PLCSlave;
+		m_pair_pb->setVisible(slave && (m_element->isPairRepresentation() || !m_element->isFree()));
+		m_pair_pb->setText(m_element->isPairRepresentation()
+				? tr("Go to the real contact (this is its pair cross-reference)")
+				: tr("Show as pair cross-reference..."));
+	}
 	if (m_star_cb) {
 		const bool report = m_element->elementData().m_type & ElementData::AllReport;
 		m_star_cb->setVisible(report);

@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../undocommand/pairrepresentation.h"
 #include "dynamicelementtextitem.h"
 #include "../drawinglayers/drawinglayers.h"
 
@@ -2459,6 +2460,43 @@ void DynamicElementTextItem::thisRotationChanged() {
 }
 
 /**
+	@brief DynamicElementTextItem::slaveXrefText
+	The cross-reference a contact shows: where its master is, by the
+	project's slave label. A pair cross-reference shows where the contact
+	it stands for is (@sa PairRepresentation), and that contact adds where
+	its representations are.
+*/
+QString DynamicElementTextItem::slaveXrefText(const XRefProperties &xrp, Element *master_elmt)
+{
+	Element *self = m_parent_element.data();
+	const auto one = [&xrp](Element *target) {
+		autonum::sequentialNumbers seq_copy = target->sequenceStruct();
+		return autonum::AssignVariables::formulaToLabel(
+				xrp.slaveLabel(), seq_copy, target->diagram(), target);
+	};
+	for (const QMetaObject::Connection &c : std::as_const(m_pair_connections))
+		disconnect(c);
+	m_pair_connections.clear();
+	const auto watch = [this](Element *other) {
+		m_pair_connections << connect(other, &Element::xChanged, this, &DynamicElementTextItem::updateXref);
+		m_pair_connections << connect(other, &Element::yChanged, this, &DynamicElementTextItem::updateXref);
+	};
+	if (self && self->isPairRepresentation()) {
+		if (Element *real = PairRepresentation::realOf(self)) {
+			watch(real);
+			return one(real);
+		}
+		return QStringLiteral("(?)");
+	}
+	QString text = one(master_elmt);
+	for (Element *rep : PairRepresentation::representationsOf(self)) {
+		watch(rep);
+		text += QLatin1Char(' ') + one(rep);
+	}
+	return text;
+}
+
+/**
 	@brief DynamicElementTextItem::updateXref
 	Create or delete the Xref according to the current properties of the project
 */
@@ -2499,9 +2537,7 @@ void DynamicElementTextItem::updateXref()
 				{
 					if(m_text_from == DynamicElementTextItem::ElementInfo && m_info_name == "xref")
 					{
-						QString xref_label = xrp.slaveLabel();
-						autonum::sequentialNumbers seq_copy = master_elmt->sequenceStruct();
-						xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt);
+						QString xref_label = slaveXrefText(xrp, master_elmt);
 
 						DiagramContext dc = m_parent_element->elementInformations();
 						if(dc.value("xref").toString() != xref_label)
@@ -2530,9 +2566,7 @@ void DynamicElementTextItem::updateXref()
 				   (m_text_from == DynamicElementTextItem::CompositeText && m_composite_text.contains("%{label}"))
 			   )
 				{
-					QString xref_label = xrp.slaveLabel();
-					autonum::sequentialNumbers seq_copy = master_elmt->sequenceStruct();
-					xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt);
+					QString xref_label = slaveXrefText(xrp, master_elmt);
 					
 					if(!m_slave_Xref_item)
 					{
@@ -2595,9 +2629,7 @@ void DynamicElementTextItem::updateXref()
 				XRefProperties xrp = diagram()->project()->defaultXRefProperties(master_elmt->kindInformations()["type"].toString());
 				if(xrp.getXrefPos() == Qt::AlignHCenter)
 				{
-					QString xref_label = xrp.slaveLabel();
-					autonum::sequentialNumbers seq_copy = master_elmt->sequenceStruct();
-					xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt);
+					QString xref_label = slaveXrefText(xrp, master_elmt);
 
 					DiagramContext dc = m_parent_element->elementInformations();
 					if(dc.value("xref").toString() != xref_label)

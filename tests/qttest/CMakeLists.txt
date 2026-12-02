@@ -2751,7 +2751,8 @@ target_compile_definitions(tst_terminalbranches PRIVATE
 # function of the wires their terminals hold.
 qet_add_app_test(tst_chainedreportkey tst_chainedreportkey.cpp)
 # Star folio reports (one report linked to every report of its name on
-# the other folios): links, undo, save and load.
+# the other folios) and pair cross-references (a contact drawn once more,
+# left out of its master's contact mirror): links, undo, save and load.
 qet_add_app_test(tst_starandpairxref tst_starandpairxref.cpp)
 
 # A core of a cable: section, colour and type are locked in the dialog and

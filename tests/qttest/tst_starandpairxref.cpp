@@ -23,6 +23,8 @@
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "qetresult.h"
+#include "undocommand/linkelementcommand.h"
+#include "undocommand/pairrepresentation.h"
 #include "undocommand/reportstarcommand.h"
 
 #include <QDomDocument>
@@ -30,11 +32,14 @@
 #include <QUndoStack>
 
 /**
-	Cross-references as EPLAN draws them: a star folio report is linked
-	to every free report of the other kind with its name on the other
-	folios, not only to one. It is kept in the project file as an
-	attribute an element without it never writes, so older projects
-	load and save as before.
+	Cross-references as EPLAN draws them:
+	- a star folio report is linked to every free report of the other
+	  kind with its name on the other folios, not only to one;
+	- a pair cross-reference is a contact drawn once more on another
+	  place, linked to the same master but left out of its contact
+	  mirror, and pointing at the contact it shows.
+	Both are kept in the project file as attributes an element without
+	them never writes, so older projects load and save as before.
 */
 class tst_starandpairxref : public QObject
 {
@@ -47,6 +52,12 @@ class tst_starandpairxref : public QObject
 	static QString reportsFixture()
 	{
 		return QFINDTESTDATA("fixtures/free_reports.qet");
+	}
+
+	/// A coil and a contact on one folio, the contact linked to the coil
+	static QString coilFixture()
+	{
+		return QFINDTESTDATA("fixtures/coil_contact_wired.qet");
 	}
 
 	static Element *byUuid(QETProject &project, const QString &uuid)
@@ -110,8 +121,10 @@ class tst_starandpairxref : public QObject
 			for (Diagram *diagram : project.diagrams())
 				for (Element *element : diagram->elements()) {
 					QVERIFY(!element->isReportStar());
+					QVERIFY(!element->isPairRepresentation());
 					const QDomElement xml = element->toXml(document, terminals);
 					QVERIFY(!xml.hasAttribute(QStringLiteral("reportStar")));
+					QVERIFY(!xml.hasAttribute(QStringLiteral("pairOf")));
 				}
 		}
 
@@ -185,6 +198,90 @@ class tst_starandpairxref : public QObject
 			QVERIFY(star->isReportStar());
 			QCOMPARE(star->linkedElements().size(), 2);
 			QVERIFY(!goingA(project)->isReportStar());
+		}
+
+		/// A pair cross-reference is linked to the master of the contact
+		/// it shows, but left out of the master's linked elements; the
+		/// two point at each other, and it is one undo step
+		void pairRepresentationOfAContact()
+		{
+			QETProject project(coilFixture());
+			QCOMPARE(project.state(), QETProject::Ok);
+			Element *coil = byUuid(project, QStringLiteral("{ee860e7c-eaf3-404a-9c71-5ae4b296bdde}"));
+			Element *contact = byUuid(project, QStringLiteral("{8f8831dc-ebbe-48e0-8916-c014c9dd31eb}"));
+			QVERIFY(coil && contact);
+			auto *link = new LinkElementCommand(contact);
+			link->setLink(coil);
+			project.undoStack()->push(link);
+			QCOMPARE(PairRepresentation::masterOf(contact), coil);
+
+			QString problem;
+			Element *rep = PairRepresentation::create(
+					contact, contact->diagram(), QPointF(600, 200), &problem);
+			QVERIFY2(rep, qPrintable(problem));
+			QVERIFY(rep->isPairRepresentation());
+			QCOMPARE(rep->pairOf(), contact->uuid());
+			QCOMPARE(PairRepresentation::realOf(rep), contact);
+			QCOMPARE(PairRepresentation::representationsOf(contact),
+					 QList<Element *>() << rep);
+			QCOMPARE(PairRepresentation::masterOf(rep), coil);
+			QCOMPARE(coil->linkedElements(), QList<Element *>() << contact);
+
+			project.undoStack()->undo();
+			QVERIFY(PairRepresentation::representationsOf(contact).isEmpty());
+			QCOMPARE(coil->linkedElements(), QList<Element *>() << contact);
+		}
+
+		/// A coil or a contact without a master cannot get a pair
+		/// cross-reference
+		void pairNeedsALinkedContact()
+		{
+			QETProject project(coilFixture());
+			Element *coil = byUuid(project, QStringLiteral("{ee860e7c-eaf3-404a-9c71-5ae4b296bdde}"));
+			Element *contact = byUuid(project, QStringLiteral("{8f8831dc-ebbe-48e0-8916-c014c9dd31eb}"));
+			QVERIFY(coil && contact);
+			QString problem;
+			QVERIFY(!PairRepresentation::create(coil, coil->diagram(),
+												QPointF(600, 200), &problem));
+			QVERIFY(!problem.isEmpty());
+			problem.clear();
+			auto *unlink = new LinkElementCommand(contact);
+			unlink->unlinkAll();
+			project.undoStack()->push(unlink);
+			QVERIFY(contact->isFree());
+			QVERIFY(!PairRepresentation::create(contact, contact->diagram(),
+												QPointF(600, 200), &problem));
+			QVERIFY(!problem.isEmpty());
+		}
+
+		/// The pair cross-reference is kept with the project
+		void pairSurvivesSaveAndLoad()
+		{
+			const QString path = m_dir.filePath(QStringLiteral("pair.qet"));
+			QUuid rep_uuid;
+			{
+				QETProject project(coilFixture());
+				Element *coil = byUuid(project, QStringLiteral("{ee860e7c-eaf3-404a-9c71-5ae4b296bdde}"));
+				Element *contact = byUuid(project, QStringLiteral("{8f8831dc-ebbe-48e0-8916-c014c9dd31eb}"));
+				QVERIFY(coil && contact);
+				auto *link = new LinkElementCommand(contact);
+				link->setLink(coil);
+				project.undoStack()->push(link);
+				Element *rep = PairRepresentation::create(
+						contact, contact->diagram(), QPointF(600, 200));
+				QVERIFY(rep);
+				rep_uuid = rep->uuid();
+				project.setFilePath(path);
+				QVERIFY(project.write().isOk());
+			}
+			QETProject project(path);
+			QCOMPARE(project.state(), QETProject::Ok);
+			Element *coil = byUuid(project, QStringLiteral("{ee860e7c-eaf3-404a-9c71-5ae4b296bdde}"));
+			Element *contact = byUuid(project, QStringLiteral("{8f8831dc-ebbe-48e0-8916-c014c9dd31eb}"));
+			Element *rep = byUuid(project, rep_uuid.toString());
+			QVERIFY(coil && contact && rep);
+			QCOMPARE(PairRepresentation::realOf(rep), contact);
+			QCOMPARE(coil->linkedElements(), QList<Element *>() << contact);
 		}
 };
 

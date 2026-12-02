@@ -15324,6 +15324,31 @@ Bringen Sie sie zuerst auf eine Klemmleiste.</translation>
         <source>One source going out to many folios, a +24V say: the report is linked to every free report of the other kind with its name and shows all their positions.</source>
         <translation type="unfinished">Eine Quelle auf viele Blätter, etwa +24V: der Unterbrechungspunkt wird mit allen freien gleichnamigen Gegenstücken verbunden und zeigt alle ihre Positionen.</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="127"/>
+        <source>Show as pair cross-reference...</source>
+        <translation type="unfinished">Als Paarquerverweis darstellen …</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="128"/>
+        <source>Draw this contact once more on another folio, as a drawing only: it follows the label and terminals of this contact, and the two point at each other</source>
+        <translation type="unfinished">Diesen Kontakt auf einem anderen Blatt noch einmal zeichnen, nur als Darstellung: sie folgt BMK und Anschlüssen dieses Kontakts, und beide verweisen aufeinander</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="149"/>
+        <source>Pair cross-reference</source>
+        <translation type="unfinished">Paarquerverweis</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="150"/>
+        <source>Folio to show the contact on:</source>
+        <translation type="unfinished">Blatt, auf dem der Kontakt dargestellt wird:</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="421"/>
+        <source>Go to the real contact (this is its pair cross-reference)</source>
+        <translation type="unfinished">Zum echten Kontakt (dies ist sein Paarquerverweis)</translation>
+    </message>
 </context>
 <context>
     <name>ListQueryWidget</name>
@@ -39381,6 +39406,39 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
         <location filename="../sources/panel/panelshapewidget.cpp"/>
         <source>a cabinet layout part</source>
         <translation>einem Teil des Schaltschrankaufbaus</translation>
+    </message>
+</context>
+<context>
+    <name>PairRepresentation</name>
+    <message>
+        <location filename="../sources/undocommand/pairrepresentation.cpp" line="70"/>
+        <source>No contact or no folio</source>
+        <translation type="unfinished">Kein Kontakt oder kein Blatt</translation>
+    </message>
+    <message>
+        <location filename="../sources/undocommand/pairrepresentation.cpp" line="73"/>
+        <source>Only a contact can be shown as a pair cross-reference</source>
+        <translation type="unfinished">Nur ein Kontakt kann als Paarquerverweis dargestellt werden</translation>
+    </message>
+    <message>
+        <location filename="../sources/undocommand/pairrepresentation.cpp" line="77"/>
+        <source>Link the contact to its coil or main function first</source>
+        <translation type="unfinished">Zuerst den Kontakt mit seiner Spule bzw. Hauptfunktion verbinden</translation>
+    </message>
+    <message>
+        <location filename="../sources/undocommand/pairrepresentation.cpp" line="79"/>
+        <source>The project is read-only</source>
+        <translation type="unfinished">Das Projekt ist schreibgeschützt</translation>
+    </message>
+    <message>
+        <location filename="../sources/undocommand/pairrepresentation.cpp" line="86"/>
+        <source>The symbol of the contact cannot be built</source>
+        <translation type="unfinished">Das Symbol des Kontakts lässt sich nicht erzeugen</translation>
+    </message>
+    <message>
+        <location filename="../sources/undocommand/pairrepresentation.cpp" line="94"/>
+        <source>Pair cross-reference of %1</source>
+        <translation type="unfinished">Paarquerverweis von %1</translation>
     </message>
 </context>
 <context>

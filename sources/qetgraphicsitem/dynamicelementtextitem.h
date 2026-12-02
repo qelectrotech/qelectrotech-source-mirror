@@ -201,6 +201,7 @@ class DynamicElementTextItem : public DiagramTextItem
 		QString reportReplacedCompositeText() const;
 		QString otherReportText() const;
 		void watchStarReports();
+		QString slaveXrefText(const XRefProperties &xrp, Element *master_elmt);
 		QString remoteEndpoint() const;
 		bool refreshRemoteEndpoint();
 		void zoomToLinkedElement();
@@ -237,7 +238,8 @@ class DynamicElementTextItem : public DiagramTextItem
 		QList<QMetaObject::Connection>
 		m_formula_connection,
 		m_update_slave_Xref_connection,
-		m_star_connections;
+		m_star_connections,
+		m_pair_connections;
 		QColor m_user_color;
 		bool
 		m_frame = false,

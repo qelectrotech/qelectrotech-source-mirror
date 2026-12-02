@@ -848,6 +848,22 @@ void Element::setShownAsDot(bool dot)
 }
 
 /**
+	@brief Element::setPairOf
+	Make this contact the pair cross-reference of the contact @p real, or
+	(a null uuid) a contact of its own again. Kept with the project.
+*/
+void Element::setPairOf(const QUuid &real)
+{
+	if (m_pair_of == real)
+		return;
+	m_pair_of = real;
+	scheduleTextsStore();
+	emit linkedElementChanged();
+	for (Element *elmt : std::as_const(connected_elements))
+		if (elmt) emit elmt->linkedElementChanged();
+}
+
+/**
 	@brief Element::setReportStar
 	Make this folio report a star, linked to every report of the other kind
 	it is given, or again one linked to a single report (@sa ReportElement).
@@ -1661,6 +1677,7 @@ bool Element::fromXml(QDomElement &e,
 	m_freeze_label = fl == QLatin1String("false") ? false : true;
 	m_shown_as_dot = e.attribute(QStringLiteral("shownAsDot")) == QLatin1String("true");
 	m_report_star = e.attribute(QStringLiteral("reportStar")) == QLatin1String("true");
+	m_pair_of = QUuid(e.attribute(QStringLiteral("pairOf")));
 
 		//Load Sequential Values
 	if (e.hasAttribute(QStringLiteral("sequ_1"))
@@ -1898,6 +1915,8 @@ QDomElement Element::toXml(
 	}
 	if (m_report_star)
 		element.setAttribute(QStringLiteral("reportStar"), QStringLiteral("true"));
+	if (!m_pair_of.isNull())
+		element.setAttribute(QStringLiteral("pairOf"), m_pair_of.toString());
 
 		// sequential num
 	QDomElement seq = m_autoNum_seq.toXml(document);
@@ -3017,6 +3036,8 @@ QDomElement Element::ownValuesXml(QDomDocument &document) const
 		element.setAttribute(QStringLiteral("shownAsDot"), QStringLiteral("true"));
 	if (m_report_star)
 		element.setAttribute(QStringLiteral("reportStar"), QStringLiteral("true"));
+	if (!m_pair_of.isNull())
+		element.setAttribute(QStringLiteral("pairOf"), m_pair_of.toString());
 	appendDataXml(document, element);
 	appendTerminalLabelsXml(document, element);
 	return element;
