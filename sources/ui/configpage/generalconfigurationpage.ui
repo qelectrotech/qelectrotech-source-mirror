@@ -224,6 +224,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_format_painter_terminal_labels_cb">
+            <property name="text">
+             <string>Copy terminal designation label formatting with Format Painter</string>
+            </property>
+            <property name="toolTip">
+             <string>Unchecked by default: Format Painter leaves a symbol's terminal names and their display settings alone. Checked: Copy Format and Apply Format also transfer terminal label visibility, font, colour, rotation, alignment, frame and (for matching terminal orientations) position while keeping each terminal's own name.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_outline_light_wires_cb">
             <property name="text">
              <string>Outline white and very pale wires in black</string>
@@ -876,6 +886,16 @@
             </property>
             <property name="toolTip">
              <string>One small dialog per symbol: its label (the next free one is proposed) and its part number, which brings the device type. Unchecked, a symbol is placed without asking.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_cell_from_drawn_headers_cb">
+            <property name="text">
+             <string>Count the cell of a position from the drawn headers when the row or column header is hidden</string>
+            </property>
+            <property name="toolTip">
+             <string>Cross references and the cells in Navigate to an element then give the column and row drawn around the point. Unchecked, the cells are counted from the inside of the border, as before: with a hidden header, the last part of each column or row then counts as the next one.</string>
             </property>
            </widget>
           </item>
