@@ -88,6 +88,12 @@ namespace QetSettings
 		// label and its part number. Off by default.
 	bool askLabelAndPartPlacingSymbol();
 	void setAskLabelAndPartPlacingSymbol(bool ask);
+		// Whether the cell of a position (cross references, a cell typed in
+		// "Navigate to an element") counts from the drawn row and column
+		// headers when one of them is hidden. Off by default, so existing
+		// projects keep their positions.
+	bool cellFromDrawnHeaders();
+	void setCellFromDrawnHeaders(bool drawn);
 
 	/**
 		Which remembered folder a dialog that asks for a file starts in.

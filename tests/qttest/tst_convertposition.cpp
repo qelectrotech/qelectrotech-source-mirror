@@ -20,15 +20,18 @@
 #include "diagram.h"
 #include "diagramposition.h"
 #include "qetapptest.h"
+#include "utils/qetsettings.h"
 
 #include <QtTest>
 
 /**
-	BorderTitleBlock::convertPosition(): the column and row of a point
-	are the ones drawn around it. draw() places the column headers after
-	the row header width and the row headers after the column header
-	height, whether that header is shown or not, so hiding the row (or
-	column) header must not shift the counted column (or row).
+	BorderTitleBlock::convertPosition() and its reverse cellRect().
+	draw() places the column headers after the row header width and the
+	row headers after the column header height, whether that header is
+	shown or not. With QetSettings::cellFromDrawnHeaders() on, the cells
+	are counted from there, so hiding a header does not shift the counted
+	column (row). Off, the default, they are counted from
+	insideBorderRect() as before.
 */
 class tst_convertposition : public QObject
 {
@@ -37,65 +40,158 @@ class tst_convertposition : public QObject
 	static constexpr qreal header = 50.0;
 	static constexpr qreal column_width = 60.0;
 	static constexpr qreal row_height = 80.0;
+	static constexpr int columns = 4;
+	static constexpr int rows = 3;
 
-	static void setUp(BorderTitleBlock &border, bool rows, bool columns)
+	static void setUp(BorderTitleBlock &border, bool rows_shown,
+			  bool columns_shown)
 	{
+		border.setColumnsCount(columns);
+		border.setRowsCount(rows);
 		border.setColumnsWidth(column_width);
 		border.setRowsHeight(row_height);
 		border.setRowsHeaderWidth(header);
 		border.setColumnsHeaderHeight(header);
-		border.displayRows(rows);
-		border.displayColumns(columns);
+		border.displayRows(rows_shown);
+		border.displayColumns(columns_shown);
 	}
 
 		/// The middle of the drawn cell in column 2, row B (see draw()).
 	static QPointF middleOfColumn2RowB()
 	{
 		return QPointF(Diagram::margin + header + 1.5 * column_width,
-					   Diagram::margin + header + 1.5 * row_height);
+			       Diagram::margin + header + 1.5 * row_height);
+	}
+
+	static QString cellOf(BorderTitleBlock &border, const QPointF &point)
+	{
+		const DiagramPosition position = border.convertPosition(point);
+		return position.letter() + QString::number(position.number());
 	}
 
 private slots:
-	void columnWithHiddenRowHeader()
+	void cleanup()
 	{
-		BorderTitleBlock border;
-		setUp(border, false, true);
-		DiagramPosition position = border.convertPosition(middleOfColumn2RowB());
-		QCOMPARE(position.number(), 2u);
-		QCOMPARE(position.letter(), QStringLiteral("B"));
+		QetSettings::setCellFromDrawnHeaders(false);
 	}
 
-	void rowWithHiddenColumnHeader()
+	void offByDefault()
 	{
-		BorderTitleBlock border;
-		setUp(border, true, false);
-		DiagramPosition position = border.convertPosition(middleOfColumn2RowB());
-		QCOMPARE(position.number(), 2u);
-		QCOMPARE(position.letter(), QStringLiteral("B"));
+		QSettings().remove("diagrameditor/cell_from_drawn_headers");
+		QVERIFY(!QetSettings::cellFromDrawnHeaders());
 	}
 
-	void bothHeadersHidden()
+	void middleOfCell_data()
+	{
+		QTest::addColumn<bool>("drawn");
+		QTest::addColumn<bool>("rows_shown");
+		QTest::addColumn<bool>("columns_shown");
+		QTest::addColumn<QString>("cell");
+
+			// off: the values before the setting existed
+		QTest::newRow("off, both shown") << false << true << true << "B2";
+		QTest::newRow("off, row header hidden") << false << false << true << "B3";
+		QTest::newRow("off, column header hidden") << false << true << false << "C2";
+		QTest::newRow("off, both hidden") << false << false << false << "C3";
+			// on: the cell drawn around the point
+		QTest::newRow("on, both shown") << true << true << true << "B2";
+		QTest::newRow("on, row header hidden") << true << false << true << "B2";
+		QTest::newRow("on, column header hidden") << true << true << false << "B2";
+		QTest::newRow("on, both hidden") << true << false << false << "B2";
+	}
+
+	void middleOfCell()
+	{
+		QFETCH(bool, drawn);
+		QFETCH(bool, rows_shown);
+		QFETCH(bool, columns_shown);
+		QFETCH(QString, cell);
+
+		QetSettings::setCellFromDrawnHeaders(drawn);
+		BorderTitleBlock border;
+		setUp(border, rows_shown, columns_shown);
+		QCOMPARE(cellOf(border, middleOfColumn2RowB()), cell);
+	}
+
+		/// The strip of the hidden headers belongs to the first cell.
+	void hiddenHeaderStrip()
+	{
+		const QPointF corner(Diagram::margin + 1.0, Diagram::margin + 1.0);
+		BorderTitleBlock border;
+		setUp(border, false, false);
+
+		QCOMPARE(cellOf(border, corner), QStringLiteral("A1"));
+		QetSettings::setCellFromDrawnHeaders(true);
+		QCOMPARE(cellOf(border, corner), QStringLiteral("A1"));
+	}
+
+		/// Just inside the right and bottom edge of the border, both
+		/// headers hidden.
+	void lastCell()
 	{
 		BorderTitleBlock border;
 		setUp(border, false, false);
-		DiagramPosition position = border.convertPosition(middleOfColumn2RowB());
-		QCOMPARE(position.number(), 2u);
-		QCOMPARE(position.letter(), QStringLiteral("B"));
+		const QRectF inside = border.insideBorderRect();
+		const QPointF point(inside.right() - 1.0, inside.bottom() - 1.0);
 
-			// the strip of the hidden headers belongs to the first cell
-		position = border.convertPosition(
-			QPointF(Diagram::margin + 1.0, Diagram::margin + 1.0));
-		QCOMPARE(position.number(), 1u);
-		QCOMPARE(position.letter(), QStringLiteral("A"));
+			// off: one past the last column and row, as before
+		QCOMPARE(cellOf(border, point), QStringLiteral("D5"));
+		QetSettings::setCellFromDrawnHeaders(true);
+		QCOMPARE(cellOf(border, point), QStringLiteral("C4"));
+
+			// the last drawn cell ends at the edge of the border
+		const QRectF last = border.cellRect(QStringLiteral("C4"));
+		QCOMPARE(last.right(), inside.right());
+		QCOMPARE(last.bottom(), inside.bottom());
 	}
 
-	void headersShownUnchanged()
+	void cellRectStart()
 	{
 		BorderTitleBlock border;
-		setUp(border, true, true);
-		DiagramPosition position = border.convertPosition(middleOfColumn2RowB());
-		QCOMPARE(position.number(), 2u);
-		QCOMPARE(position.letter(), QStringLiteral("B"));
+		setUp(border, false, false);
+
+		QCOMPARE(border.cellRect(QStringLiteral("A1")).topLeft(),
+			 QPointF(Diagram::margin, Diagram::margin));
+		QetSettings::setCellFromDrawnHeaders(true);
+		QCOMPARE(border.cellRect(QStringLiteral("A1")).topLeft(),
+			 QPointF(Diagram::margin + header, Diagram::margin + header));
+	}
+
+	void roundTrip_data()
+	{
+		QTest::addColumn<bool>("drawn");
+		QTest::addColumn<bool>("rows_shown");
+		QTest::addColumn<bool>("columns_shown");
+
+		for (const bool drawn : {false, true})
+			for (const bool rows_shown : {false, true})
+				for (const bool columns_shown : {false, true})
+					QTest::addRow("%s, rows %s, columns %s",
+						      drawn ? "on" : "off",
+						      rows_shown ? "shown" : "hidden",
+						      columns_shown ? "shown" : "hidden")
+						<< drawn << rows_shown << columns_shown;
+	}
+
+		/// convertPosition(cellRect(cell).center()) is cell, for every cell.
+	void roundTrip()
+	{
+		QFETCH(bool, drawn);
+		QFETCH(bool, rows_shown);
+		QFETCH(bool, columns_shown);
+
+		QetSettings::setCellFromDrawnHeaders(drawn);
+		BorderTitleBlock border;
+		setUp(border, rows_shown, columns_shown);
+		for (int row = 0; row < rows; ++row) {
+			for (int column = 1; column <= columns; ++column) {
+				const QString cell =
+					QString(QChar('A' + row)) + QString::number(column);
+				const QRectF rect = border.cellRect(cell);
+				QVERIFY2(!rect.isNull(), qPrintable(cell));
+				QCOMPARE(cellOf(border, rect.center()), cell);
+			}
+		}
 	}
 };
 
