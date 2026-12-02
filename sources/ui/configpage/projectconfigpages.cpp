@@ -27,6 +27,7 @@
 #include <autoNum/ui/folioautonumbering.h>
 #include <autoNum/ui/formulaautonumberingw.h>
 #include <autoNum/ui/selectautonumw.h>
+#include <autoNum/wirenumberpattern.h>
 #include <project/projectpropertieshandler.h>
 #include <qet.h>
 #include <qeticons.h>
@@ -203,6 +204,12 @@ void ProjectMainConfigPage::applyProjectConf()
 		//none of them
 	for (const QString &key : new_properties.keys())
 		if (CheckSettings::isCheckKey(key)) new_properties.remove(key);
+		//The wire number pattern has its own dialog: kept as it is
+	for (const QString &key : new_properties.keys())
+		if (WireNumberPattern::isKey(key)) new_properties.remove(key);
+	for (const QString &key : m_project -> projectProperties().keys())
+		if (WireNumberPattern::isKey(key))
+			new_properties.addValue(key, m_project -> projectProperties().value(key));
 	QHash<CheckSettings::Option, bool> check_options;
 	if (!m_check_options_application_cb -> isChecked())
 		for (auto it = m_check_option_cbs.cbegin() ; it != m_check_option_cbs.cend() ; ++it)
@@ -815,7 +822,8 @@ void ProjectMainConfigPage::readValuesFromProject()
 	variables.remove(QETProject::drawingScaleKey());
 	variables.remove(QETProject::drawingModuleKey());
 	for (const QString &key : variables.keys())
-		if (CheckSettings::isCheckKey(key)) variables.remove(key);
+		if (CheckSettings::isCheckKey(key)
+		    || WireNumberPattern::isKey(key)) variables.remove(key);
 	project_variables_ -> setContext(variables);
 		//A stored value this QElectroTech does not know shows as it is
 		//typed, an entry without data, and stays unless another is chosen
