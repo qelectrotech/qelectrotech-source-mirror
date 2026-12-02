@@ -224,6 +224,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_format_painter_terminal_labels_cb">
+            <property name="text">
+             <string>Copy terminal designation label formatting with Format Painter</string>
+            </property>
+            <property name="toolTip">
+             <string>Unchecked by default: Format Painter leaves a symbol's terminal names and their display settings alone. Checked: Copy Format and Apply Format also transfer terminal label visibility, font, colour, rotation, alignment, frame and (for matching terminal orientations) position while keeping each terminal's own name.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_outline_light_wires_cb">
             <property name="text">
              <string>Outline white and very pale wires in black</string>
