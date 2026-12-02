@@ -38358,6 +38358,11 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp"/>
+        <source>%1: a hole spacing of %2 mm is too small, only the end holes are drilled</source>
+        <translation>%1: Lochabstand %2 mm ist zu klein, nur die Endlöcher werden gebohrt</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp"/>
         <source>DIN rail %1 mm</source>
         <translation>Hutschiene %1 mm</translation>
     </message>
@@ -38374,6 +38379,11 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
 </context>
 <context>
     <name>PanelMenu</name>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>insert mounting surface %1</source>
+        <translation>Montagefläche %1 einfügen</translation>
+    </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp"/>
         <source>Ca&amp;binet layout</source>

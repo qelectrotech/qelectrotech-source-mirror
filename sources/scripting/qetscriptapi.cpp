@@ -3161,7 +3161,8 @@ QString QetScriptApi::panelReport(int folioIndex) const
 /**
 	@brief QetScriptApi::exportPanelDxf
 	One DXF file of the drilling pattern per mounting surface of the folio
-	into @p outDir, named after the surface.
+	into @p outDir, named after the surface; two surfaces of the same name
+	get distinct files (PanelDxf::fileNames()).
 	@return the files written
 */
 QStringList QetScriptApi::exportPanelDxf(int folioIndex, const QString &outDir, bool labels)
@@ -3176,15 +3177,14 @@ QStringList QetScriptApi::exportPanelDxf(int folioIndex, const QString &outDir, 
 	}
 	PanelDxf::Options options;
 	options.labels = labels;
-	int n = 0;
-	for (QetShapeItem *surface : PanelLayout::surfaces(built(diagrams.at(folioIndex))))
+	const QList<QetShapeItem *> surfaces = PanelLayout::surfaces(built(diagrams.at(folioIndex)));
+	QStringList names;
+	for (QetShapeItem *surface : surfaces) names << PanelLayout(surface).name();
+	const QStringList files = PanelDxf::fileNames(names);
+	for (int i = 0; i < surfaces.size(); ++i)
 	{
-		const PanelLayout layout(surface);
-		QString name = layout.name();
-		name.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9_+=.-]")), QStringLiteral("_"));
-		++n;
-		if (name.isEmpty() || name.startsWith(QLatin1Char('.'))) name = QStringLiteral("surface%1").arg(n);
-		const QString path = QDir(outDir).filePath(name + QStringLiteral(".dxf"));
+		const PanelLayout layout(surfaces.at(i));
+		const QString path = QDir(outDir).filePath(files.at(i));
 		QString error;
 		if (PanelDxf::write(layout, path, options, &error)) written << path;
 		else log(QStringLiteral("qet.exportPanelDxf: %1: %2").arg(path, error));

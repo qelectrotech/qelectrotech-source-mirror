@@ -17,7 +17,9 @@
 */
 #include "panelbuilder.h"
 
+#include "panelcommands.h"
 #include "panellayout.h"
+#include "../QPropertyUndoCommand/qpropertyundocommand.h"
 #include "../ElementsCollection/elementslocation.h"
 #include "../ElementsCollection/xmlelementcollection.h"
 #include "../NameList/nameslist.h"
@@ -35,8 +37,10 @@
 #include "../qetproject.h"
 #include "../qetversion.h"
 #include "../undocommand/addgraphicsobjectcommand.h"
+#include "../undocommand/promoteshapecommand.h"
 
 #include <QHash>
+#include <QMetaEnum>
 #include <QSet>
 #include <QUndoStack>
 #include <QUuid>
@@ -52,6 +56,13 @@ QRectF sceneRectOf(QetShapeItem *shape)
 QString num(double v)
 {
 	return QString::number(v, 'f', 1);
+}
+
+	/// a drilled or a tapped hole: drawn as an ellipse
+bool isRound(const PanelData &data)
+{
+	return data.role == PanelData::Cutout
+			&& (data.cutout.type == PanelHole::Drill || data.cutout.type == PanelHole::Thread);
 }
 
 	/// width of a 35 mm DIN rail (EN 60715)
@@ -117,10 +128,8 @@ QetShapeItem *PanelBuilder::addPart(Diagram *d, const QRectF &r, const PanelData
 									const QString &undo_text)
 {
 	if (!d || r.isEmpty()) return nullptr;
-	const bool round = data.role == PanelData::Cutout
-			&& (data.cutout.type == PanelHole::Drill || data.cutout.type == PanelHole::Thread);
 	auto *shape = new QetShapeItem(r.topLeft(), r.bottomRight(),
-								   round ? QetShapeItem::Ellipse : QetShapeItem::Rectangle);
+								   isRound(data) ? QetShapeItem::Ellipse : QetShapeItem::Rectangle);
 	if (data.role == PanelData::Keepout) {
 		QPen pen = shape->pen();
 		pen.setStyle(Qt::DashLine);
@@ -228,6 +237,54 @@ QetShapeItem *PanelBuilder::addKeepout(QetShapeItem *surface, const QRectF &rect
 	const PanelLayout layout(surface);
 	return addPart(d, layout.toSceneRect(rect_mm), PanelData::defaults(PanelData::Keepout),
 				   tr("insert keep-out area"));
+}
+
+QUndoCommand *PanelBuilder::changeData(QetShapeItem *shape, const PanelData &data, double k)
+{
+	if (!shape) return nullptr;
+	const PanelData old = shape->panelData();
+	const QRectF r = shape->rect().normalized();
+	QRectF n = r;
+	if (data.role == PanelData::Cutout && data.cutout.d1 > 0 && k > 0) {
+		const bool long_cut = data.cutout.type == PanelHole::Rectangle || data.cutout.type == PanelHole::Slot;
+		const double w = data.cutout.d1 / k;
+		const double h = (long_cut && data.cutout.d2 > 0 ? data.cutout.d2 : data.cutout.d1) / k;
+		n = QRectF(r.center() - QPointF(w / 2, h / 2), QSizeF(w, h));
+	}
+	const QetShapeItem::ShapeType type = isRound(data) ? QetShapeItem::Ellipse : QetShapeItem::Rectangle;
+	const bool new_type = data.role == PanelData::Cutout && shape->shapeType() != type
+						  && (shape->shapeType() == QetShapeItem::Rectangle
+							  || shape->shapeType() == QetShapeItem::Ellipse);
+	if (data == old && n == r && !new_type) return nullptr;
+
+	const QString text = QCoreApplication::translate("ChangePanelDataCommand", "edit cabinet layout data");
+	if (new_type) {
+			// round <-> rectangular: another kind of shape, so the whole
+			// state of the shape (kind, geometry, data) in one snapshot
+		const QDomElement before = shape->snapshotXml();
+		QDomDocument doc;
+		QDomElement after = doc.importNode(before, true).toElement();
+		doc.appendChild(after);
+		const QMetaEnum me = QMetaEnum::fromType<QetShapeItem::ShapeType>();
+		after.setAttribute(QStringLiteral("type"), QString::fromLatin1(me.valueToKey(type)));
+		after.setAttribute(QStringLiteral("x1"), n.left());
+		after.setAttribute(QStringLiteral("y1"), n.top());
+		after.setAttribute(QStringLiteral("x2"), n.right());
+		after.setAttribute(QStringLiteral("y2"), n.bottom());
+		after.removeAttribute(QStringLiteral("rx"));
+		after.removeAttribute(QStringLiteral("ry"));
+		const QDomElement arc = after.firstChildElement(QStringLiteral("arc"));
+		if (!arc.isNull()) after.removeChild(arc);
+		const QDomElement panel = after.firstChildElement(QStringLiteral("panel"));
+		if (!panel.isNull()) after.replaceChild(data.toXml(doc), panel);
+		else after.appendChild(data.toXml(doc));
+		auto *cmd = new PromoteShapeCommand(shape, before, after);
+		cmd->setText(text);
+		return cmd;
+	}
+	auto *cmd = new ChangePanelDataCommand(shape, data);
+	if (n != r) new QPropertyUndoCommand(shape, "rect", QVariant(r), QVariant(n), cmd);
+	return cmd;
 }
 
 QList<PanelBuilder::Candidate> PanelBuilder::candidates(Diagram *diagram)
@@ -454,7 +511,9 @@ QDomElement PanelBuilder::deviceDefinition(QDomDocument &doc, const QString &lab
 /**
 	@brief PanelBuilder::addDevice
 	The element of @p definition in the project's embedded collection
-	(folder import/cabinet_layout), placed at @p pos.
+	(folder import/cabinet_layout), placed at @p pos. The definition
+	belongs to the undo step (EmbedPanelElementCommand): undoing the
+	placement leaves no unused element behind in the project.
 */
 Element *PanelBuilder::addDevice(Diagram *d, const QDomElement &definition, const QString &label,
 								 const QPointF &pos, QUndoCommand *parent)
@@ -463,7 +522,8 @@ Element *PanelBuilder::addDevice(Diagram *d, const QDomElement &definition, cons
 	if (!collection) return nullptr;
 	const QString dir_name = QStringLiteral("cabinet_layout");
 	const QString dir_path = QStringLiteral("import/") + dir_name;
-	if (!collection->exist(dir_path)) {
+	const bool made_dir = !collection->exist(dir_path);
+	if (made_dir) {
 		NamesList names;
 		names.addName(QStringLiteral("en"), QStringLiteral("Cabinet layout"));
 		if (!collection->createDir(QStringLiteral("import"), dir_name, names)) return nullptr;
@@ -472,22 +532,24 @@ Element *PanelBuilder::addDevice(Diagram *d, const QDomElement &definition, cons
 	if (base.isEmpty()) base = QStringLiteral("device");
 	const QString file_name = base + QLatin1Char('-') + QUuid::createUuid().toString(QUuid::Id128).left(8)
 							  + QStringLiteral(".elmt");
+	const QString path = dir_path + QLatin1Char('/') + file_name;
 	if (!collection->addElementDefinition(dir_path, file_name, definition)) return nullptr;
 	int state = 0;
 	Element *element = ElementFactory::Instance()->createElement(
-				ElementsLocation(dir_path + QLatin1Char('/') + file_name, d->project()), nullptr, &state);
+				ElementsLocation(path, d->project()), nullptr, &state);
 	if (state || !element) {
 		delete element;
+		collection->removeElement(path);
+		if (made_dir) collection->removeDir(dir_path);
 		return nullptr;
 	}
 	element->setPos(pos);
 	d->addItem(element);
-	if (parent) {
-		new AddGraphicsObjectCommand(element, d, pos, parent);
-	} else {
-		auto *cmd = new QUndoCommand(tr("place %1").arg(label));
-		new AddGraphicsObjectCommand(element, d, pos, cmd);
-		d->undoStack().push(cmd);
-	}
+	QUndoCommand *cmd = parent ? parent : new QUndoCommand(tr("place %1").arg(label));
+		// children are redone in order and undone in reverse: the
+		// definition comes before the element and goes after it
+	new EmbedPanelElementCommand(d->project(), dir_path, file_name, definition, made_dir, cmd);
+	new AddGraphicsObjectCommand(element, d, pos, cmd);
+	if (!parent) d->undoStack().push(cmd);
 	return element;
 }

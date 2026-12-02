@@ -66,6 +66,12 @@ class PanelBuilder
 		static QetShapeItem *addCutout(QetShapeItem *surface, const PanelHole &hole,
 									   const QString &designation);
 		static QetShapeItem *addKeepout(QetShapeItem *surface, const QRectF &rect_mm);
+			/// the undo command that gives @p shape the data @p data (not
+			/// pushed); a cut-out is drawn anew at its size around its
+			/// centre at @p mm_per_unit, as an ellipse when it is round and
+			/// as a rectangle else, so the folio shows what the DXF holds.
+			/// nullptr when nothing changes
+		static QUndoCommand *changeData(QetShapeItem *shape, const PanelData &data, double mm_per_unit);
 
 			/// a device of the schematic that can go on a layout
 		struct Candidate {
@@ -104,7 +110,8 @@ class PanelBuilder
 											const QList<double> &dividers_mm = QList<double>());
 
 			/// the element of @p definition, kept in the project's embedded
-			/// collection, at @p pos; a child of @p parent, else one undo step
+			/// collection, at @p pos; a child of @p parent, else one undo step.
+			/// Undoing it takes the definition out of the collection again.
 		static Element *addDevice(Diagram *diagram, const QDomElement &definition,
 								  const QString &label, const QPointF &pos,
 								  QUndoCommand *parent = nullptr);

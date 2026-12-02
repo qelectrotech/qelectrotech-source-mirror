@@ -17,6 +17,7 @@
 */
 #include "panelshapewidget.h"
 
+#include "panelbuilder.h"
 #include "panelcommands.h"
 #include "panellayout.h"
 #include "../QPropertyUndoCommand/qpropertyundocommand.h"
@@ -258,27 +259,18 @@ PanelData PanelShapePropertiesWidget::dataFromUi() const
 /**
 	@brief PanelShapePropertiesWidget::applyData
 	The data of the fields as one undo step; a cut-out is drawn anew at
-	its size, around its centre.
+	its size, around its centre, round or rectangular as its kind is
+	(PanelBuilder::changeData()).
 */
 void PanelShapePropertiesWidget::applyData()
 {
 	if (m_updating || !m_shape) return;
 	auto *d = qobject_cast<Diagram *>(m_shape->scene());
 	if (!d) return;
-	const PanelData old = m_shape->panelData();
 	const PanelData data = dataFromUi();
-	if (data == old) return;
-	auto *cmd = new ChangePanelDataCommand(m_shape, data);
-	if (data.role == PanelData::Cutout && data.cutout.d1 > 0) {
-		const double k = mmPerUnit();
-		const bool long_cut = data.cutout.type == PanelHole::Rectangle || data.cutout.type == PanelHole::Slot;
-		const double w = data.cutout.d1 / k;
-		const double h = (long_cut && data.cutout.d2 > 0 ? data.cutout.d2 : data.cutout.d1) / k;
-		const QRectF r = m_shape->rect().normalized();
-		const QRectF n(r.center() - QPointF(w / 2, h / 2), QSizeF(w, h));
-		if (n != r) new QPropertyUndoCommand(m_shape.data(), "rect", QVariant(r), QVariant(n), cmd);
-	}
-	d->undoStack().push(cmd);
+	if (data == m_shape->panelData()) return;
+	if (QUndoCommand *cmd = PanelBuilder::changeData(m_shape, data, mmPerUnit()))
+		d->undoStack().push(cmd);
 	updateUi();
 }
 

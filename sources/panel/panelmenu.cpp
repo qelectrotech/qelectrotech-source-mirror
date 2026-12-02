@@ -43,7 +43,7 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QPushButton>
-#include <QRegularExpression>
+#include <QSet>
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QUndoStack>
@@ -269,7 +269,15 @@ void PanelMenu::insertSurface()
 	QDialog dialog(m_editor);
 	dialog.setWindowTitle(tr("Insert mounting surface"));
 	auto *form = new QFormLayout;
-	auto *designation = new QLineEdit(QStringLiteral("-MP1"), &dialog);
+		// the first -MP<n> no surface of the project has yet
+	QSet<QString> taken;
+	if (d->project())
+		for (Diagram *folio : d->project()->diagrams())
+			for (QetShapeItem *s : PanelLayout::surfaces(folio))
+				taken << s->panelData().designation;
+	int number = 1;
+	while (taken.contains(QStringLiteral("-MP%1").arg(number))) ++number;
+	auto *designation = new QLineEdit(QStringLiteral("-MP%1").arg(number), &dialog);
 	auto *w = mmBox(600, 10000, 1, &dialog);
 	auto *h = mmBox(800, 10000, 1, &dialog);
 	auto *t = mmBox(3, 100, 1, &dialog);
@@ -300,19 +308,24 @@ void PanelMenu::insertSurface()
 	box->addWidget(okCancel(&dialog));
 	if (dialog.exec() != QDialog::Accepted) return;
 
-	if (own_folio && d->project()) {
-		if (Diagram *folio = d->project()->addNewDiagram()) {
-			d = folio;
-			if (ProjectView *view = m_editor->currentProjectView()) view->showDiagram(folio);
-		}
-	}
 	PanelData data = PanelData::defaults(PanelData::Surface);
 	data.designation = designation->text().trimmed();
 	data.thickness = t->value();
 	data.origin = origin->currentIndex();
 	data.article = article->text().trimmed();
 	data.mm_per_unit = scale->currentData().toDouble();
+		// the new folio and the surface on it are one undo step
+	QUndoStack &stack = d->undoStack();
+	const bool macro = own_folio && d->project();
+	if (macro) {
+		stack.beginMacro(tr("insert mounting surface %1").arg(data.designation).trimmed());
+		if (Diagram *folio = d->project()->addNewDiagram()) {
+			d = folio;
+			if (ProjectView *view = m_editor->currentProjectView()) view->showDiagram(folio);
+		}
+	}
 	PanelBuilder::addSurface(d, w->value(), h->value(), data);
+	if (macro) stack.endMacro();
 	refreshHoleView();
 }
 
@@ -641,7 +654,9 @@ void PanelMenu::refreshHoleView()
 /**
 	@brief PanelMenu::exportDxf
 	One DXF per mounting surface of the folio into a folder, named after
-	the surface; what was left out and the cut list are shown after.
+	the surface (PanelDxf::fileNames(): two surfaces of the same name do
+	not share a file); the paths written, what was left out and the cut
+	list are shown after.
 */
 void PanelMenu::exportDxf()
 {
@@ -667,15 +682,12 @@ void PanelMenu::exportDxf()
 	PanelDxf::Options options;
 	options.labels = labels->isChecked();
 	options.thread_core = core->isChecked();
-	QStringList report;
-	int n = 0;
-	for (QetShapeItem *surface : surfaces) {
-		const PanelLayout layout(surface);
-		QString name = layout.name();
-		name.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9_+=.-]")), QStringLiteral("_"));
-		if (name.isEmpty() || name.startsWith(QLatin1Char('.'))) name = QStringLiteral("surface%1").arg(n + 1);
-		++n;
-		const QString path = QDir(dir).filePath(name + QStringLiteral(".dxf"));
+	QStringList report, names;
+	for (QetShapeItem *surface : surfaces) names << PanelLayout(surface).name();
+	const QStringList files = PanelDxf::fileNames(names);
+	for (int i = 0; i < surfaces.size(); ++i) {
+		const PanelLayout layout(surfaces.at(i));
+		const QString path = QDir(dir).filePath(files.at(i));
 		QString error;
 		if (PanelDxf::write(layout, path, options, &error))
 			report << tr("%1: %n hole(s)", nullptr, int(layout.holes().size())).arg(QDir::toNativeSeparators(path));

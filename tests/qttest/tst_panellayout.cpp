@@ -26,10 +26,13 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "qetproject.h"
+#include "ElementsCollection/xmlelementcollection.h"
 #include "scripting/qetscriptapi.h"
 #include "TerminalStrip/terminalstrip.h"
 
+#include <QComboBox>
 #include <QDoubleSpinBox>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -218,6 +221,26 @@ private slots:
 		rail.end_distance = 10;
 		profile(plate, rail, 100, 400, 200, 35);
 		QCOMPARE(holePoints(PanelLayout(plate)), (QList<QPointF>{QPointF(110, 200), QPointF(390, 200)}));
+	}
+
+	void tooSmallSpacing()
+	{
+			// a spacing near 0 from a file or a script: the end holes only,
+			// not one hole every micrometre
+		QetShapeItem *plate = surface();
+		PanelData rail = PanelData::defaults(PanelData::DinRail);
+		rail.spacing = 1e-6;
+		rail.end_distance = 10;
+		QetShapeItem *shape = profile(plate, rail, 100, 400, 200, 35);
+		const PanelLayout layout(plate);
+		QCOMPARE(holePoints(layout), (QList<QPointF>{QPointF(110, 200), QPointF(390, 200)}));
+		QCOMPARE(layout.warnings().size(), 1);
+			// the smallest spacing still counts: 10, 11, ..., 290 mm along the rail
+		rail.spacing = PanelLayout::kMinSpacingMm;
+		project()->undoStack()->push(new ChangePanelDataCommand(shape, rail));
+		const PanelLayout fine(plate);
+		QCOMPARE(fine.holes().size(), 281);
+		QVERIFY(fine.warnings().isEmpty());
 	}
 
 	void ductTwoRows()
@@ -493,6 +516,119 @@ private slots:
 		QFile file(path);
 		QVERIFY(file.open(QIODevice::ReadOnly));
 		QVERIFY(file.size() > 0);
+	}
+
+	void cutoutKindChange()
+	{
+			// round -> rectangular: the folio shows what the DXF holds
+		QetShapeItem *plate = surface();
+		PanelHole round;
+		round.d1 = 22.5;
+		round.x = 300;
+		round.y = 300;
+		QetShapeItem *shape = PanelBuilder::addCutout(plate, round, QStringLiteral("-H1"));
+		QVERIFY(shape);
+		QCOMPARE(shape->shapeType(), QetShapeItem::Ellipse);
+		const QPointF centre = shape->mapToScene(shape->rect().normalized().center());
+		PanelData data = shape->panelData();
+		data.cutout.type = PanelHole::Rectangle;
+		data.cutout.d1 = 92;
+		data.cutout.d2 = 45;
+		QUndoCommand *cmd = PanelBuilder::changeData(shape, data, 1);
+		QVERIFY(cmd);
+		project()->undoStack()->push(cmd);
+		QCOMPARE(shape->shapeType(), QetShapeItem::Rectangle);
+		QCOMPARE(shape->rect().normalized().size(), QSizeF(92, 45));
+		QCOMPARE(shape->mapToScene(shape->rect().normalized().center()), centre);
+		QVERIFY(shape->panelData() == data);
+		QCOMPARE(PanelLayout(plate).holes().first().kindName(), QStringLiteral("R92x45"));
+		project()->undoStack()->undo();
+		QCOMPARE(shape->shapeType(), QetShapeItem::Ellipse);
+		QCOMPARE(shape->rect().normalized().size(), QSizeF(22.5, 22.5));
+		QCOMPARE(shape->panelData().cutout.type, PanelHole::Drill);
+		project()->undoStack()->redo();
+		QCOMPARE(shape->shapeType(), QetShapeItem::Rectangle);
+			// and back to round through the properties panel
+		PropertiesEditorWidget *editor = PropertiesEditorFactory::propertiesEditor(
+					QList<QGraphicsItem *>{shape}, nullptr, nullptr);
+		auto *widget = qobject_cast<PanelShapePropertiesWidget *>(editor);
+		QVERIFY(widget);
+		QComboBox *cut_kind = nullptr;
+		for (QComboBox *box : widget->findChildren<QComboBox *>())
+			if (box->findData(int(PanelHole::Slot)) >= 0) cut_kind = box;
+		QVERIFY(cut_kind);
+		cut_kind->setCurrentIndex(cut_kind->findData(int(PanelHole::Drill)));
+		QCOMPARE(shape->shapeType(), QetShapeItem::Ellipse);
+		QCOMPARE(shape->panelData().cutout.type, PanelHole::Drill);
+		delete widget;
+			// nothing to change: no command
+		QVERIFY(!PanelBuilder::changeData(shape, shape->panelData(), 1));
+	}
+
+	void dxfLabelOnOneLine()
+	{
+			// a designation of two lines must not break the group codes
+		QetShapeItem *plate = surface();
+		PanelHole hole;
+		hole.d1 = 8;
+		hole.x = 100;
+		hole.y = 100;
+		QVERIFY(PanelBuilder::addCutout(plate, hole, QStringLiteral("-H1\nsecond\tline")));
+		PanelDxf::Options options;
+		options.labels = true;
+		const QString text = PanelDxf::text(PanelLayout(plate), options);
+		QVERIFY(text.contains(QStringLiteral("\n1\n-H1 second line ")));
+			// still pairs of a group code and a value
+		const QStringList lines = text.split(QLatin1Char('\n'));
+		for (int i = 0; i + 1 < lines.size(); i += 2) {
+			bool ok = false;
+			lines.at(i).trimmed().toInt(&ok);
+			QVERIFY2(ok, qPrintable(QStringLiteral("line %1: %2").arg(i).arg(lines.at(i))));
+		}
+	}
+
+	void dxfFileNames()
+	{
+		QCOMPARE(PanelDxf::fileNames({QStringLiteral("-MP1"), QStringLiteral("-MP1"), QStringLiteral("-mp1"),
+									  QString(), QStringLiteral("a b"), QStringLiteral("a_b"),
+									  QStringLiteral("-MP1_2")}),
+				 (QStringList{QStringLiteral("-MP1.dxf"), QStringLiteral("-MP1_2.dxf"), QStringLiteral("-mp1_3.dxf"),
+							  QStringLiteral("surface4.dxf"), QStringLiteral("a_b.dxf"), QStringLiteral("a_b_2.dxf"),
+							  QStringLiteral("-MP1_2_2.dxf")}));
+
+			// two surfaces without a designation: two files, not one
+		const int folio = int(project()->folios().indexOf(m_folio));
+		QetScriptApi api(project());
+		QVERIFY(api.addPanelSurface(folio, 600, 800) >= 0);
+		QVERIFY(api.addPanelSurface(folio, 300, 300) >= 0);
+		QTemporaryDir dir;
+		const QStringList files = api.exportPanelDxf(folio, dir.path());
+		QCOMPARE(files.size(), 2);
+		QVERIFY(files.at(0) != files.at(1));
+		for (const QString &f : files) QVERIFY2(QFileInfo::exists(f), qPrintable(f));
+		QCOMPARE(QDir(dir.path()).entryList({QStringLiteral("*.dxf")}).size(), 2);
+	}
+
+	void undoLeavesNoElement()
+	{
+			// a placed device leaves no definition behind when undone
+		QetShapeItem *plate = surface();
+		XmlElementCollection *collection = project()->embeddedElementCollection();
+		QDomDocument doc;
+		const QDomElement def = PanelBuilder::deviceDefinition(doc, QStringLiteral("-A7"), QStringLiteral("-A7"),
+															   50, 80, 0, 1, QStringLiteral("-A7"));
+		Element *device = PanelBuilder::addDevice(m_folio, def, QStringLiteral("-A7"),
+												  PanelLayout(plate).toScene(QPointF(100, 700)));
+		QVERIFY(device);
+		const QString path = device->location().collectionPath(false);
+		QVERIFY(collection->exist(path));
+		project()->undoStack()->undo();
+		QVERIFY(!collection->exist(path));
+		QVERIFY(!m_folio->elements().contains(device));
+		project()->undoStack()->redo();
+		QVERIFY(collection->exist(path));
+		QVERIFY(m_folio->elements().contains(device));
+		QCOMPARE(PanelLayout(plate).devices().size(), 1);
 	}
 
 	void scriptApi()

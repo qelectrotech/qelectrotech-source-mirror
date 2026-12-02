@@ -20,9 +20,11 @@
 
 #include "paneldata.h"
 
+#include <QDomDocument>
 #include <QPointer>
 #include <QUndoCommand>
 
+class QETProject;
 class QetShapeItem;
 
 /**
@@ -40,6 +42,30 @@ class ChangePanelDataCommand : public QUndoCommand
 	private:
 		QPointer<QetShapeItem> m_shape;
 		PanelData m_old, m_new;
+};
+
+/**
+	@brief The definition of a layout element in the project's embedded
+	collection, there as long as the step that placed the element is
+	done: undo takes it (and the folder, when the step made it) out
+	again, redo puts it back. Made a child before the command that adds
+	the element, so the element leaves the folio before its definition
+	goes and comes back after it.
+*/
+class EmbedPanelElementCommand : public QUndoCommand
+{
+	public:
+		EmbedPanelElementCommand(QETProject *project, const QString &dir_path, const QString &file_name,
+								 const QDomElement &definition, bool made_dir,
+								 QUndoCommand *parent = nullptr);
+		void undo() override;
+		void redo() override;
+
+	private:
+		QPointer<QETProject> m_project;
+		QString m_dir_path, m_file_name;
+		QDomDocument m_definition;
+		bool m_made_dir;
 };
 
 #endif // PANELCOMMANDS_H

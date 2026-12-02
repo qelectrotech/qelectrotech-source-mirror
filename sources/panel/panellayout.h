@@ -76,6 +76,9 @@ class PanelLayout
 	Q_DECLARE_TR_FUNCTIONS(PanelLayout)
 
 	public:
+			/// the smallest spacing of a fixing row; a smaller one counts as 0
+		static constexpr double kMinSpacingMm = 1;
+
 		explicit PanelLayout(QetShapeItem *surface);
 
 			/// the mounting surfaces of @p diagram, top to bottom, left to right

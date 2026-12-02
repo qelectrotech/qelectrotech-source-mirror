@@ -251,14 +251,22 @@ void PanelLayout::collect()
 	each end and between them one every spacing, measured from the start;
 	a part not longer than twice the end distance gets one hole in its
 	middle. Two rows lie a quarter of the width either side of the centre
-	line.
+	line. A spacing below kMinSpacingMm (from a file or a script) is taken
+	as 0, with a warning, instead of a hole every hair's breadth.
 */
 void PanelLayout::addProfileHoles(const PanelProfile &p)
 {
 	const double L = p.length_mm;
 	if (L <= 0 || p.data.fixing.d1 <= 0) return;
+	const QString source = !p.data.designation.isEmpty() ? p.data.designation
+						 : p.data.role == PanelData::DinRail ? tr("DIN rail") : tr("Cable duct");
 	const double e = p.data.end_distance;
-	const double s = p.data.spacing;
+	double s = p.data.spacing;
+	if (s > 0 && s < kMinSpacingMm) {
+		m_warnings << tr("%1: a hole spacing of %2 mm is too small, only the end holes are drilled")
+					  .arg(source, QString::number(s, 'g', 6));
+		s = 0;
+	}
 	QList<double> ts;
 	if (L <= 2 * e + 1e-6) {
 		ts << L / 2;
@@ -273,8 +281,6 @@ void PanelLayout::addProfileHoles(const PanelProfile &p)
 	QList<double> offsets;
 	if (p.data.rows >= 2) offsets << -p.width_mm / 4 << p.width_mm / 4;
 	else offsets << 0;
-	const QString source = !p.data.designation.isEmpty() ? p.data.designation
-						 : p.data.role == PanelData::DinRail ? tr("DIN rail") : tr("Cable duct");
 	for (double t : std::as_const(ts))
 		for (double o : std::as_const(offsets)) {
 			PanelHole h = p.data.fixing;

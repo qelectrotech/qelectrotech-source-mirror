@@ -21,7 +21,9 @@
 
 #include <QMap>
 #include <QPointF>
+#include <QRegularExpression>
 #include <QSaveFile>
+#include <QSet>
 #include <QStringList>
 #include <QtMath>
 
@@ -77,12 +79,14 @@ QString layerName(const QString &s)
 	return out;
 }
 
-	/// DXF R12 texts: ASCII only
+	/// DXF R12 texts: printable ASCII on one line; a line break or another
+	/// control character would end the group value and break the file
 QString ascii(const QString &s)
 {
 	QString out;
 	for (const QChar c : s.normalized(QString::NormalizationForm_D)) {
-		if (c.unicode() < 128) out += c;
+		if (c.unicode() < 32 || c.unicode() == 127) out += QLatin1Char(' ');
+		else if (c.unicode() < 128) out += c;
 		else if (!c.isMark()) out += QLatin1Char('_');
 	}
 	return out;
@@ -197,6 +201,24 @@ QString PanelDxf::text(const PanelLayout &layout, const Options &options)
 	w.pair(0, QStringLiteral("ENDSEC"));
 	w.pair(0, QStringLiteral("EOF"));
 	return w.out;
+}
+
+QStringList PanelDxf::fileNames(const QStringList &names)
+{
+	static const QRegularExpression unsafe(QStringLiteral("[^A-Za-z0-9_+=.-]"));
+	QStringList out;
+	QSet<QString> taken;
+	for (int i = 0; i < names.size(); ++i) {
+		QString base = names.at(i);
+		base.replace(unsafe, QStringLiteral("_"));
+		if (base.isEmpty() || base.startsWith(QLatin1Char('.'))) base = QStringLiteral("surface%1").arg(i + 1);
+		QString name = base;
+		for (int n = 2; taken.contains(name.toLower()); ++n)
+			name = QStringLiteral("%1_%2").arg(base).arg(n);
+		taken << name.toLower();
+		out << name + QStringLiteral(".dxf");
+	}
+	return out;
 }
 
 bool PanelDxf::write(const PanelLayout &layout, const QString &path,

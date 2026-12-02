@@ -19,6 +19,7 @@
 #define PANELDXF_H
 
 #include <QString>
+#include <QStringList>
 
 class PanelLayout;
 
@@ -43,6 +44,11 @@ class PanelDxf
 		static bool write(const PanelLayout &layout, const QString &path,
 						  const Options &options, QString *error = nullptr);
 		static QString text(const PanelLayout &layout, const Options &options);
+			/// the file names (with ".dxf") for surfaces named @p names, in
+			/// that order: what a file name may not hold becomes '_', an
+			/// empty name "surface<n>", and a name already given (compared
+			/// without case) gets "_2", "_3", ... so no file overwrites another
+		static QStringList fileNames(const QStringList &names);
 			/// core drill of a metric ISO coarse thread (ISO 2306); the
 			/// nominal size for a size the table does not hold
 		static double coreDiameter(double thread);

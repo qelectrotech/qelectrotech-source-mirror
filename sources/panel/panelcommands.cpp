@@ -17,7 +17,10 @@
 */
 #include "panelcommands.h"
 
+#include "../ElementsCollection/xmlelementcollection.h"
+#include "../NameList/nameslist.h"
 #include "../qetgraphicsitem/qetshapeitem.h"
+#include "../qetproject.h"
 
 #include <QCoreApplication>
 
@@ -41,4 +44,42 @@ void ChangePanelDataCommand::redo()
 {
 	if (m_shape) m_shape->setPanelData(m_new);
 	QUndoCommand::redo();
+}
+
+EmbedPanelElementCommand::EmbedPanelElementCommand(QETProject *project, const QString &dir_path,
+												   const QString &file_name, const QDomElement &definition,
+												   bool made_dir, QUndoCommand *parent) :
+	QUndoCommand(parent),
+	m_project(project),
+	m_dir_path(dir_path),
+	m_file_name(file_name),
+	m_made_dir(made_dir)
+{
+	m_definition.appendChild(m_definition.importNode(definition, true));
+}
+
+void EmbedPanelElementCommand::undo()
+{
+	XmlElementCollection *collection = m_project ? m_project->embeddedElementCollection() : nullptr;
+	if (!collection) return;
+	collection->removeElement(m_dir_path + QLatin1Char('/') + m_file_name);
+	if (m_made_dir) {
+		const QDomElement dir = collection->directory(m_dir_path);
+		if (!dir.isNull() && collection->elements(dir).isEmpty() && collection->directories(dir).isEmpty())
+			collection->removeDir(m_dir_path);
+	}
+}
+
+void EmbedPanelElementCommand::redo()
+{
+	XmlElementCollection *collection = m_project ? m_project->embeddedElementCollection() : nullptr;
+	if (!collection) return;
+	if (!collection->exist(m_dir_path)) {
+		const int slash = m_dir_path.lastIndexOf(QLatin1Char('/'));
+		NamesList names;
+		names.addName(QStringLiteral("en"), QStringLiteral("Cabinet layout"));
+		collection->createDir(m_dir_path.left(slash), m_dir_path.mid(slash + 1), names);
+	}
+	if (!collection->exist(m_dir_path + QLatin1Char('/') + m_file_name))
+		collection->addElementDefinition(m_dir_path, m_file_name, m_definition.documentElement());
 }
