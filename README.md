@@ -29,6 +29,10 @@ You are free to use, copy, modify and redistribute it under the terms of the lic
 
 Like many other open source software, QElectroTech is provided as is, without any warranty.
 
+### Trademarks
+
+EPLAN, EPLAN Data Portal, FluidSIM, sPlan and WSCAD, and the names of manufacturers whose part data can be imported, are trademarks or registered trademarks of their respective owners. They are named only to say which files QElectroTech can read. QElectroTech is not affiliated with, endorsed or sponsored by any of them. The imports read the files by their published or observed format; no code of these products is included.
+
 ### Development / technical choices
 
 The development follows the classical way of free and open source software: the source code, written by a community of users, is freely accessible.
