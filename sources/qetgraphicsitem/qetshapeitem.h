@@ -20,6 +20,7 @@
 
 #include <QetGraphicsItemModeler/qetgraphicshandleritem.h>
 #include "qetgraphicsitem.h"
+#include "../panel/paneldata.h"
 #include "shapetransform.h"
 
 #include <QPen>
@@ -170,6 +171,12 @@ class QetShapeItem : public QetGraphicsItem
 
 		void editProperty() override;
 		QString name() const override;
+
+			//Cabinet layout: what the shape stands for (mounting surface,
+			//DIN rail, duct, cut-out, keep-out area), none by default
+		PanelData panelData() const {return m_panel;}
+		void setPanelData(const PanelData &data);
+		bool isPanelPart() const {return !m_panel.isNull();}
 		QString layer() const;
 		void setLayer(const QString &l);
 
@@ -329,6 +336,7 @@ class QetShapeItem : public QetGraphicsItem
 				 m_old_P2,
 				 m_context_menu_pos;
 		QPolygonF	 m_polygon, m_old_polygon;
+		PanelData	 m_panel;
 		bool		 m_hovered;
 		int		 m_vector_index;
 		bool		 m_closed = false,

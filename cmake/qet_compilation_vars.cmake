@@ -142,6 +142,20 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/logging/qetlogger.h
   ${QET_DIR}/sources/logging/ui/diagnosticsreportdialog.cpp
   ${QET_DIR}/sources/logging/ui/diagnosticsreportdialog.h
+  ${QET_DIR}/sources/panel/panelbuilder.cpp
+  ${QET_DIR}/sources/panel/panelbuilder.h
+  ${QET_DIR}/sources/panel/panelcommands.cpp
+  ${QET_DIR}/sources/panel/panelcommands.h
+  ${QET_DIR}/sources/panel/paneldata.cpp
+  ${QET_DIR}/sources/panel/paneldata.h
+  ${QET_DIR}/sources/panel/paneldxf.cpp
+  ${QET_DIR}/sources/panel/paneldxf.h
+  ${QET_DIR}/sources/panel/panellayout.cpp
+  ${QET_DIR}/sources/panel/panellayout.h
+  ${QET_DIR}/sources/panel/panelmenu.cpp
+  ${QET_DIR}/sources/panel/panelmenu.h
+  ${QET_DIR}/sources/panel/panelshapewidget.cpp
+  ${QET_DIR}/sources/panel/panelshapewidget.h
   ${QET_DIR}/sources/pdf_links.cpp
   ${QET_DIR}/sources/pdf_links.h
   ${QET_DIR}/sources/import/edz/edzarchive.cpp
@@ -166,6 +180,30 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/import/importconsent.h
   ${QET_DIR}/sources/import/fluidsim/fluidsimimport.cpp
   ${QET_DIR}/sources/import/fluidsim/fluidsimimport.h
+  ${QET_DIR}/sources/import/aasx/aasxpackage.cpp
+  ${QET_DIR}/sources/import/aasx/aasxpackage.h
+  ${QET_DIR}/sources/import/elementfingerprint.cpp
+  ${QET_DIR}/sources/import/elementfingerprint.h
+  ${QET_DIR}/sources/import/eplandxf/dwgreader.cpp
+  ${QET_DIR}/sources/import/eplandxf/dwgreader.h
+  ${QET_DIR}/sources/import/eplandxf/eplandxfreader.cpp
+  ${QET_DIR}/sources/import/eplandxf/eplandxfreader.h
+  ${QET_DIR}/sources/import/eplandxf/eplanelementbuilder.cpp
+  ${QET_DIR}/sources/import/eplandxf/eplanelementbuilder.h
+  ${QET_DIR}/sources/import/eplandxf/eplanimportdialog.cpp
+  ${QET_DIR}/sources/import/eplandxf/eplanimportdialog.h
+  ${QET_DIR}/sources/import/eplandxf/eplanmacroreader.cpp
+  ${QET_DIR}/sources/import/eplandxf/eplanmacroreader.h
+  ${QET_DIR}/sources/import/eplandxf/eplanpartimporter.cpp
+  ${QET_DIR}/sources/import/eplandxf/eplanpartimporter.h
+  ${QET_DIR}/sources/import/macropackage/macropackage.cpp
+  ${QET_DIR}/sources/import/macropackage/macropackage.h
+  ${QET_DIR}/sources/import/macropackage/macropackagedialog.cpp
+  ${QET_DIR}/sources/import/macropackage/macropackagedialog.h
+  ${QET_DIR}/sources/import/macropackage/macropackagetree.cpp
+  ${QET_DIR}/sources/import/macropackage/macropackagetree.h
+  ${QET_DIR}/sources/import/plcchannels.cpp
+  ${QET_DIR}/sources/import/plcchannels.h
   ${QET_DIR}/sources/import/splan/splanimportdialog.cpp
   ${QET_DIR}/sources/import/splan/splanimportdialog.h
   ${QET_DIR}/sources/diagramevent/macrolabels.cpp
@@ -322,6 +360,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/elementspanelwidget.h
   ${QET_DIR}/sources/elementtextpattern.cpp
   ${QET_DIR}/sources/elementtextpattern.h
+  ${QET_DIR}/sources/formatpainter.cpp
+  ${QET_DIR}/sources/formatpainter.h
   ${QET_DIR}/sources/elementtextsmover.cpp
   ${QET_DIR}/sources/elementtextsmover.h
   ${QET_DIR}/sources/exportdialog.cpp

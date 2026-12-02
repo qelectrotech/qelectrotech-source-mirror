@@ -523,6 +523,18 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE bool setShapePathNodes(int folioIndex, int shapeIndex, const QVariantList &nodes);
 		Q_INVOKABLE bool setShapeClosed(int folioIndex, int shapeIndex, bool closed);
 
+		// -- cabinet layout: a shape's meaning (<panel role=...>, see
+		// PanelData), the parts drawn to scale and the drilling patterns --
+		Q_INVOKABLE bool setShapePanel(int folioIndex, int shapeIndex, const QString &panelXml);
+		Q_INVOKABLE QString shapePanel(int folioIndex, int shapeIndex) const;
+		Q_INVOKABLE int addPanelSurface(int folioIndex, double widthMm, double heightMm,
+										const QString &designation = QString(), double mmPerUnit = 0);
+		Q_INVOKABLE int addPanelGrid(int folioIndex, int rows = 2, double ductMm = 40);
+		Q_INVOKABLE int placePanelDevices(int folioIndex);
+		Q_INVOKABLE bool placePanelTerminalStrip(int folioIndex, const QString &name, double heightMm = 50);
+		Q_INVOKABLE QString panelReport(int folioIndex) const;
+		Q_INVOKABLE QStringList exportPanelDxf(int folioIndex, const QString &outDir, bool labels = false);
+
 		// -- query the project database --
 		Q_INVOKABLE QStringList tables() const;
 		Q_INVOKABLE QVariantList query(const QString &sql);
@@ -545,12 +557,22 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE int addTerminalStrip(const QString &installation, const QString &location,
 										 const QString &name);
 		Q_INVOKABLE bool removeTerminalStrip(int stripIndex);
+		Q_INVOKABLE QString terminalStripProperty(int stripIndex, const QString &property) const;
+		Q_INVOKABLE bool setTerminalStripProperty(int stripIndex, const QString &property,
+												  const QString &value);
 		Q_INVOKABLE bool addTerminalToStrip(int stripIndex, int folioIndex,
 											const QString &elementUuid);
+		Q_INVOKABLE bool removeTerminalFromStrip(int stripIndex, int realTerminalIndex);
 		Q_INVOKABLE QStringList stripRealTerminals(int stripIndex) const;
+		Q_INVOKABLE QVariantList stripTerminals(int stripIndex) const;
+		Q_INVOKABLE bool setStripTerminalProperty(int stripIndex, int realTerminalIndex,
+												  const QString &property, const QString &value);
 		Q_INVOKABLE bool groupTerminals(int stripIndex, const QVariantList &realTerminalIndices);
+		Q_INVOKABLE bool ungroupTerminals(int stripIndex, const QVariantList &realTerminalIndices);
 		Q_INVOKABLE bool bridgeTerminals(int stripIndex, const QVariantList &realTerminalIndices);
+		Q_INVOKABLE bool unbridgeTerminals(int stripIndex, const QVariantList &realTerminalIndices);
 		Q_INVOKABLE bool sortTerminalStrip(int stripIndex);
+		Q_INVOKABLE bool addTerminalStripDrawing(int folioIndex, int stripIndex, double x, double y);
 
 		// -- a BOM/nomenclature or summary table placed on a folio --
 		Q_INVOKABLE QStringList tables(int folioIndex) const;
@@ -695,6 +717,7 @@ class QetScriptApi : public QObject
 								 const QString &caller);
 		QList<IndependentTextItem *> sortedTexts(int folioIndex) const;
 		QList<QetShapeItem *> sortedShapes(int folioIndex) const;
+		QetShapeItem *panelSurface(int folioIndex, const QString &caller);
 		QList<QetGraphicsTableItem *> sortedTables(int folioIndex) const;
 		QList<DiagramImageItem *> sortedImages(int folioIndex) const;
 		DynamicElementTextItem *findElementText(int folioIndex, const QString &elementUuid,

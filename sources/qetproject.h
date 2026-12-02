@@ -121,6 +121,7 @@ class QETProject : public QObject
 
 		Q_PROPERTY(bool autoConductor READ autoConductor WRITE setAutoConductor)
 	Q_PROPERTY(bool autoBreakConductor READ autoBreakConductor WRITE setAutoBreakConductor)
+	Q_PROPERTY(bool bridgesJoinPotential READ bridgesJoinPotential WRITE setBridgesJoinPotential)
 
 		// constructors, destructor
 	public:
@@ -505,6 +506,13 @@ class QETProject : public QObject
 			/// by default
 		bool terminalStripBridgesShown() const { return m_terminal_strip_bridges; }
 		void setTerminalStripBridgesShown(bool shown);
+			/// Terminals joined by a bridge -- of the terminal strip editor
+			/// or drawn on a folio -- are one potential, as if a wire ran
+			/// between them: one wire number, and edits made to the whole
+			/// potential cross the bridge (relatedPotentialTerminal()).
+			/// Off by default: a bridge is then what it always was (#2048)
+		bool bridgesJoinPotential() const { return m_bridges_join_potential; }
+		void setBridgesJoinPotential(bool join);
 		void setAutoElement (bool ae);
 		void autoFolioNumberingNewFolios ();
 		void autoFolioNumberingSelectedFolios(int, int, const QString&);
@@ -868,6 +876,7 @@ class QETProject : public QObject
 		WiringRules::Settings m_wiring_rules;
 	bool m_terminal_strip_labels = false;
 	bool m_terminal_strip_bridges = false;
+	bool m_bridges_join_potential = false;
 		XmlElementCollection *m_elements_collection = nullptr;
 		QTimer m_save_backup_timer,
 			   m_autosave_timer;

@@ -283,6 +283,11 @@ void ProjectMainConfigPage::applyProjectConf()
 		modified_project = true;
 	}
 
+	if (m_project -> bridgesJoinPotential() != m_bridges_join_cb -> isChecked()) {
+		m_project -> setBridgesJoinPotential(m_bridges_join_cb -> isChecked());
+		modified_project = true;
+	}
+
 	const bool by_function = chained_key_function_rb_ -> isChecked();
 	const QETProject::ReportLinkKey wanted_key = by_function
 			? QETProject::ReportLinkKey::Function
@@ -452,6 +457,9 @@ void ProjectMainConfigPage::initWidgets()
 											  "it, and takes that part's terminals; a master symbol placed is asked "
 											  "its device type. Uncheck to place and link as before.",
 											  "tooltip"));
+
+	m_bridges_join_cb = new QCheckBox(tr("Bridges join the circuit", "checkbox label"));
+	m_bridges_join_cb -> setToolTip(tr("Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge. Off: a bridge is documentation only.", "tooltip"));
 
 	chained_reports_cb_ = new QCheckBox(tr("Enable chained folio reports for report elements", "checkbox label"));
 	chained_reports_cb_ -> setToolTip(tr("Automatically chains folio report elements that share a name in a forward/backward sequence.", "tooltip"));
@@ -707,6 +715,9 @@ void ProjectMainConfigPage::initLayout()
 	main_layout0 -> addWidget(m_follow_device_types_cb);
 	main_layout0 -> addSpacing(10);
 
+	main_layout0 -> addWidget(m_bridges_join_cb);
+	main_layout0 -> addSpacing(10);
+
 	main_layout0 -> addWidget(chained_reports_cb_);
 	main_layout0 -> addSpacing(10);
 	main_layout0 -> addWidget(chained_key_gb_);
@@ -857,6 +868,7 @@ void ProjectMainConfigPage::readValuesFromProject()
 			static_cast<int>(m_project -> designationDisplay()))));
 	m_follow_device_types_cb -> setChecked(m_project -> followDeviceTypes());
 	chained_reports_cb_ -> setChecked(m_project -> chainedReports());
+	m_bridges_join_cb -> setChecked(m_project -> bridgesJoinPotential());
 	if (m_project -> chainedReportsKey() == QETProject::ReportLinkKey::Function) {
 		chained_key_function_rb_ -> setChecked(true);
 	} else {
@@ -984,6 +996,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	updateModuleEnabled();
 	m_follow_device_types_cb -> setDisabled(is_read_only);
 	chained_reports_cb_ -> setDisabled(is_read_only);
+	m_bridges_join_cb -> setDisabled(is_read_only);
 	chained_key_gb_ -> setDisabled(is_read_only || !(chained_reports_cb_ -> isChecked()));
 	terminal_label_gb_ -> setDisabled(is_read_only);
 	wiring_rules_gb_ -> setDisabled(is_read_only);

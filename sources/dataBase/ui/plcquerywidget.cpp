@@ -228,6 +228,7 @@ void PlcQueryWidget::setUpItems()
 		QString label;
 		if (key == QLatin1String("position")) label = tr("Position");
 		else if (key == QLatin1String("diagram_position")) label = tr("Sheet position");
+		else if (key == QLatin1String("plc_type_full")) label = tr("Type PLC in full");
 		else label = QETInformation::translatedInfoKey(key);
 		if (label.isEmpty()) label = key;
 
