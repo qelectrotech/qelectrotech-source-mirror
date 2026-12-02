@@ -105,7 +105,7 @@ QList<PanelFinding> PanelCheck::check(const PanelLayout &layout, double fill_lim
 	QHash<QString, double> schematic_clearance;
 	if (QetShapeItem *surface = layout.surface())
 		if (auto *diagram = qobject_cast<Diagram *>(surface->scene()); diagram && diagram->project())
-			for (Diagram *folio : diagram->project()->folios()) {
+			for (Diagram *folio : diagram->project()->diagrams()) {
 				if (!PanelLayout::surfaces(folio).isEmpty()) continue;
 				for (Element *e : folio->elements()) {
 					const double c = PanelLayout::infoNumber(e, QStringLiteral("clearance_mm"));
@@ -205,7 +205,7 @@ QStringList PanelCheck::notPlaced(Diagram *diagram)
 	QETProject *project = diagram ? diagram->project() : nullptr;
 	if (!project) return out;
 	QSet<QString> placed;
-	for (Diagram *folio : project->folios())
+	for (Diagram *folio : project->diagrams())
 		if (!PanelLayout::surfaces(folio).isEmpty())
 			for (Element *e : folio->elements())
 				placed << e->elementInformations().value(QStringLiteral("panel_of")).toString();
