@@ -9881,6 +9881,11 @@ Written to %4</source>
         <source>Property of the folder %1</source>
         <translation>Eigenschaften vom Ordner %1</translation>
     </message>
+    <message>
+        <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp"/>
+        <source>Manufacturer packages</source>
+        <translation>Herstellerpakete</translation>
+    </message>
 </context>
 <context>
     <name>ElementsPanel</name>
@@ -10658,8 +10663,8 @@ Written to %4</source>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
-        <source>ZIP package, .edz part, DXF or DWG; or drop it here</source>
-        <translation>ZIP-Paket, .edz-Artikel, DXF oder DWG; oder hier ablegen</translation>
+        <source>ZIP package, .edz part, DXF, DWG or .aasx; or drop it here</source>
+        <translation>ZIP-Paket, .edz-Artikel, DXF, DWG oder .aasx; oder hier ablegen</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
@@ -10668,8 +10673,8 @@ Written to %4</source>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
-        <source>Parts (*.zip *.edz *.dxf *.dwg)</source>
-        <translation>Artikel (*.zip *.edz *.dxf *.dwg)</translation>
+        <source>Parts (*.zip *.edz *.dxf *.dwg *.aasx)</source>
+        <translation>Artikel (*.zip *.edz *.dxf *.dwg *.aasx)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
@@ -10678,13 +10683,82 @@ Written to %4</source>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
-        <source>%1 is no part file: choose a ZIP package, an .edz part, a DXF, a DWG or the folder of an unpacked package.</source>
-        <translation>%1 ist keine Artikeldatei: Ein ZIP-Paket, einen .edz-Artikel, eine DXF, eine DWG oder den Ordner eines entpackten Pakets wählen.</translation>
+        <source>Asset Administration Shell (*.aasx)</source>
+        <translation>Verwaltungsschale (*.aasx)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>%1 is no part file: choose a ZIP package, an .edz part, a DXF, a DWG, an .aasx or the folder of an unpacked package.</source>
+        <translation>%1 ist keine Artikeldatei: Ein ZIP-Paket, einen .edz-Artikel, eine DXF, eine DWG, eine .aasx oder den Ordner eines entpackten Pakets wählen.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
         <source>WSCAD Universe packages (*.wspak)</source>
         <translation>WSCAD-Universe-Pakete (*.wspak)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>This is no Asset Administration Shell package:
+%1</source>
+        <translation>Das ist kein Verwaltungsschalen-Paket:
+%1</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Asset Administration Shell package</source>
+        <translation>Verwaltungsschalen-Paket</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>The part data of the Digital Nameplate (manufacturer, order number, type, designation) is always written to manufacturer_data/ next to the collection.</source>
+        <translation>Die Artikeldaten des Digitalen Typenschilds (Hersteller, Bestellnummer, Typ, Bezeichnung) werden immer nach manufacturer_data/ neben der Sammlung geschrieben.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Build the element from the EPLAN part, DXF or DWG of the package</source>
+        <translation>Bauteil aus dem EPLAN-Artikel, der DXF oder DWG des Pakets erzeugen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Copy the documents and the 3D model (data sheets, manuals, pictures, STEP)</source>
+        <translation>Dokumente und 3D-Modell kopieren (Datenblätter, Handbücher, Bilder, STEP)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>These files are the manufacturer&apos;s. You are responsible for respecting the manufacturer&apos;s terms of use, and must not republish them unless the source allows it.</source>
+        <translation>Diese Dateien gehören dem Hersteller. Sie sind für die Einhaltung seiner Nutzungsbedingungen verantwortlich und dürfen sie nicht erneut veröffentlichen, sofern die Quelle es nicht erlaubt.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>An Asset Administration Shell package comes from a manufacturer or a distributor and is subject to the terms of use of that source; QElectroTech cannot determine them. By importing you confirm that you are authorised to use its data here and that you are responsible for the terms of its source; elements and files taken from it must not be published or redistributed unless the source allows it. The import is at your own risk and responsibility.</source>
+        <translation>Ein Verwaltungsschalen-Paket stammt von einem Hersteller oder Händler und unterliegt den Nutzungsbedingungen dieser Quelle; QElectroTech kann sie nicht ermitteln. Mit dem Import bestätigen Sie, dass Sie seine Daten hier verwenden dürfen und für die Bedingungen der Quelle verantwortlich sind; daraus übernommene Bauteile und Dateien dürfen nicht veröffentlicht oder weitergegeben werden, sofern die Quelle es nicht erlaubt. Der Import erfolgt auf eigenes Risiko und eigene Verantwortung.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>The package states no license or terms of use. The manufacturer&apos;s terms apply: check them before using or passing on its files.</source>
+        <translation>Das Paket nennt keine Lizenz und keine Nutzungsbedingungen. Es gelten die Bedingungen des Herstellers: Prüfen Sie sie, bevor Sie seine Dateien verwenden oder weitergeben.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>License information in the package:
+%1</source>
+        <translation>Lizenzangaben im Paket:
+%1</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Part data written to
+%1</source>
+        <translation>Artikeldaten geschrieben nach
+%1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>%n element(s) imported</source>
+        <translation>
+            <numerusform>%n Bauteil importiert</numerusform>
+            <numerusform>%n Bauteile importiert</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -15420,6 +15494,211 @@ Diese Einstellung finden Sie unter QElectroTech Einstellungen &gt; Allgemein &gt
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="62"/>
         <source>Accept All</source>
         <translation>Alle übernehmen</translation>
+    </message>
+</context>
+<context>
+    <name>MacroPackageDialog</name>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Part import from a manufacturer macro package</source>
+        <translation>Bauteil-Import aus einem Hersteller-Makropaket</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>ZIP file with the EPLAN macros of a manufacturer</source>
+        <translation>ZIP-Datei mit den EPLAN-Makros eines Herstellers</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Choose ZIP…</source>
+        <translation>ZIP wählen…</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Folder…</source>
+        <translation>Ordner…</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Unpacked macro package (folder)</source>
+        <translation>Entpacktes Makropaket (Ordner)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Some manufacturers offer all their EPLAN macros in one download instead of single parts in the EPLAN Data Portal. Beckhoff: on beckhoff.com open any product page &gt; Documentation and downloads &gt; Macros &gt; &quot;EPLAN macros from 2.7&quot; (ZIP; needs a myBeckhoff login). Download it once and choose it here; the package is remembered.</source>
+        <translation>Manche Hersteller bieten alle ihre EPLAN-Makros als einen Download an statt einzelner Artikel im EPLAN Data Portal. Beckhoff: auf beckhoff.com eine beliebige Produktseite öffnen &gt; Dokumentation und Downloads &gt; Makros &gt; „EPLAN Makros ab 2.7“ (ZIP; Anmeldung bei myBeckhoff nötig). Einmal herunterladen und hier wählen; das Paket wird gemerkt.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Type, order number or text, e.g. EL1809 or &quot;analog 4-channel&quot;</source>
+        <translation>Typ, Bestellnummer oder Text, z. B. EL1809 oder „Analog 4-Kanal“</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Type</source>
+        <translation>Typ</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Description</source>
+        <translation>Beschreibung</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Category</source>
+        <translation>Kategorie</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Package:</source>
+        <translation>Paket:</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Search:</source>
+        <translation>Suchen:</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Import selected</source>
+        <translation>Auswahl importieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Import all</source>
+        <translation>Alle importieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Every article of the package. Articles whose type folder exists already are left as they are.</source>
+        <translation>Alle Artikel des Pakets. Artikel, deren Typordner schon vorhanden ist, bleiben unverändert.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Choose the macro package first.</source>
+        <translation>Zuerst das Makropaket wählen.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Unpacked macro package</source>
+        <translation>Entpacktes Makropaket</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Manufacturer macro package</source>
+        <translation>Hersteller-Makropaket</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Macro packages (*.zip)</source>
+        <translation>Makropakete (*.zip)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Reading the package…</source>
+        <translation>Paket wird gelesen…</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>This is no macro package:
+%1</source>
+        <translation>Das ist kein Makropaket:
+%1</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Order number: %1</source>
+        <translation>Bestellnummer: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>no macro: terminals from the part data only</source>
+        <translation>kein Makro: nur Anschlüsse aus den Artikeldaten</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>%1 of %2 articles</source>
+        <translation>%1 von %2 Artikeln</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>the first %1 are shown, narrow the search</source>
+        <translation>die ersten %1 werden angezeigt, Suche eingrenzen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Accept the terms first.</source>
+        <translation>Zuerst die Bedingungen akzeptieren.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Importing the macro package…</source>
+        <translation>Makropaket wird importiert…</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>The import failed:
+%1</source>
+        <translation>Der Import ist fehlgeschlagen:
+%1</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>%1 articles imported (%2 elements), %3 left as they were because their type folder exists already, %4 failed.</source>
+        <translation>%1 Artikel importiert (%2 Bauteile), %3 unverändert gelassen, weil ihr Typordner schon vorhanden ist, %4 fehlgeschlagen.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/import/macropackage/macropackagedialog.cpp"/>
+        <source>%n element(s) imported into</source>
+        <translation>
+            <numerusform>%n Bauteil importiert nach</numerusform>
+            <numerusform>%n Bauteile importiert nach</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>MacroPackageTree</name>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagetree.cpp"/>
+        <source>Type or text, e.g. EL1809</source>
+        <translation>Typ oder Text, z. B. EL1809</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagetree.cpp"/>
+        <source>No macro package chosen yet: Part import &gt; From a manufacturer macro package (ZIP)…</source>
+        <translation>Noch kein Makropaket gewählt: Bauteil-Import &gt; Aus einem Hersteller-Makropaket (ZIP)…</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagetree.cpp"/>
+        <source>%1 articles in %2. Grey entries are not converted yet: a double click converts the type and shows it in the company collection.</source>
+        <translation>%1 Artikel in %2. Graue Einträge sind noch nicht umgewandelt: Ein Doppelklick wandelt den Typ um und zeigt ihn in der Firmensammlung.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagetree.cpp"/>
+        <source>In the company collection. Double click: show it there.</source>
+        <translation>In der Firmensammlung. Doppelklick: dort anzeigen.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagetree.cpp"/>
+        <source>Not converted yet. Double click: convert this type into the company collection.</source>
+        <translation>Noch nicht umgewandelt. Doppelklick: diesen Typ in die Firmensammlung umwandeln.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagetree.cpp"/>
+        <source>Manufacturer macro package</source>
+        <translation>Hersteller-Makropaket</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/macropackage/macropackagetree.cpp"/>
+        <source>%1 could not be converted:
+%2</source>
+        <translation>%1 konnte nicht umgewandelt werden:
+%2</translation>
     </message>
 </context>
 <context>
@@ -24322,8 +24601,8 @@ Um daraus ein Skript zu machen, bitten Sie Ihren KI-Assistenten: Die Schaltfläc
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp"/>
-        <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF or a part in EPLAN format (.edz)</source>
-        <translation>Erzeugt Bauteile aus Herstellerdaten: einem DXF-Paket aus dem EPLAN Data Portal, einer DXF oder einem Bauteil im EPLAN-Format (.edz)</translation>
+        <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz), a DWG or an Asset Administration Shell (.aasx)</source>
+        <translation>Erzeugt Bauteile aus Herstellerdaten: einem DXF-Paket aus dem EPLAN Data Portal, einer DXF, einem Bauteil im EPLAN-Format (.edz), einer DWG oder einer Verwaltungsschale (.aasx)</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2435"/>
@@ -24347,8 +24626,8 @@ Um daraus ein Skript zu machen, bitten Sie Ihren KI-Assistenten: Die Schaltfläc
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp"/>
-        <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz) or a DWG</source>
-        <translation>Erzeugt Bauteile aus Herstellerdaten: einem DXF-Paket aus dem EPLAN Data Portal, einer DXF, einem Bauteil im EPLAN-Format (.edz) oder einer DWG</translation>
+        <source>From a manufacturer macro package (ZIP)…</source>
+        <translation>Aus einem Hersteller-Makropaket (ZIP)…</translation>
     </message>
 </context>
 <context>
