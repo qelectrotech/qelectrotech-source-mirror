@@ -1451,11 +1451,16 @@ int run(const QStringList &args)
 		QStringList positional;
 		QHash<QString, QString> opts;
 		bool force = false;
+		AasxImportOptions aasx_options;
 		bool graphics = false;
 		for (int i = 0; i < rest.size(); ++i) {
 			const QString &a = rest.at(i);
 			if (a == "--force") {
 				force = true;
+			} else if (a == "--aasx-element") {
+				aasx_options.build_element = true;
+			} else if (a == "--aasx-files") {
+				aasx_options.copy_files = true;
 			} else if (a == "--manufacturer-graphics") {
 				graphics = true;
 			} else if (a.startsWith("--") && i + 1 < rest.size()) {
@@ -1465,12 +1470,16 @@ int run(const QStringList &args)
 			}
 		}
 		if (positional.size() < 2) {
-			err << "Usage: qelectrotech --import-eplan <package.zip | folder | file.dxf | file.edz | file.dwg> "
+			err << "Usage: qelectrotech --import-eplan <package.zip | folder | file.dxf | file.edz | file.dwg | file.aasx> "
 			       "<collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] "
-			       "[--wspak part.wspak] [--manufacturer-graphics] [--force]\n"
+			       "[--wspak part.wspak] [--manufacturer-graphics] [--aasx-element] [--aasx-files] [--force]\n"
 			       "  --manufacturer-graphics  also reproduce the manufacturer's drawing "
 			       "(DXF, DWG, macro); off: generic symbols from the technical data\n"
-			       "  --force  also overwrite elements edited since their import\n";
+			       "  --force         also overwrite elements edited since their import\n"
+			       "  --aasx-element  .aasx: also build the element from its EDZ/DXF/DWG\n"
+			       "  --aasx-files    .aasx: also copy its documents and STEP model; you are\n"
+			       "                  responsible for the manufacturer's terms of use and must\n"
+			       "                  not republish them unless the source allows it\n";
 			return 2;
 		}
 		EplanPartImporter importer;
@@ -1487,8 +1496,18 @@ int run(const QStringList &args)
 		const bool single_dxf = suffix.compare("dxf", Qt::CaseInsensitive) == 0;
 		const bool edz = suffix.compare("edz", Qt::CaseInsensitive) == 0;
 		const bool dwg = suffix.compare("dwg", Qt::CaseInsensitive) == 0;
+		const bool aasx = suffix.compare("aasx", Qt::CaseInsensitive) == 0;
 		bool ok;
-		if (dwg) {
+		if (aasx) {
+			// the Digital Nameplate of the package names manufacturer and type;
+			// element, documents and 3D model only on request
+			ok = importer.importAasx(source, opts.value("category", "General"), positional.at(1),
+						 aasx_options);
+			if (aasx_options.copy_files)
+				out << "The copied documents and 3D model are the manufacturer's: you are "
+				       "responsible for their terms of use; do not republish them unless the "
+				       "source allows it.\n";
+		} else if (dwg) {
 			// manufacturer and type may come from the WSCAD Universe package instead
 			ok = importer.importDwg(source, opts.value("wspak"), opts.value("manufacturer"),
 						opts.value("category", "General"), opts.value("type"),

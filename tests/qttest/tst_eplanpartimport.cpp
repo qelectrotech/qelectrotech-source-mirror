@@ -23,6 +23,7 @@
 #include "container/qetzip.h"
 #include "import/edz/edzpart.h"
 #include "import/elementfingerprint.h"
+#include "import/aasx/aasxpackage.h"
 #include "import/eplandxf/dwgreader.h"
 #include "import/eplandxf/eplandxfreader.h"
 #include "import/eplandxf/eplanelementbuilder.h"
@@ -36,6 +37,9 @@
 #include <QDomDocument>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
 #include <QRegularExpression>
 
@@ -888,6 +892,284 @@ class TstEplanPartImport : public QObject
 			QCOMPARE(CLIExport::run({QStringLiteral("--import-eplan"), dwg, collection,
 						 QStringLiteral("--manufacturer"), QStringLiteral("Acme"),
 						 QStringLiteral("--type"), QStringLiteral("REL-5")}), 1);
+		}
+
+		/// An .aasx made here: the OPC relationships naming @p spec as the
+		/// AAS file, and @p files beside it under aasx/files/
+		bool writeAasx(const QString &path, const QString &spec, const QByteArray &content,
+			       const QList<std::pair<QString, QByteArray>> &files)
+		{
+			const QByteArray rels =
+				"<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+				"<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+				"<Relationship Type=\"http://www.admin-shell.io/aasx/relationships/aasx-origin\""
+				" Target=\"/aasx/aasx-origin\" Id=\"r1\"/></Relationships>";
+			const QByteArray origin_rels =
+				"<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+				"<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+				"<Relationship Type=\"http://www.admin-shell.io/aasx/relationships/aas-spec\""
+				" Target=\"/" + spec.toUtf8() + "\" Id=\"r2\"/></Relationships>";
+			QList<QetZip::Entry> entries {
+				{QStringLiteral("_rels/.rels"), rels},
+				{QStringLiteral("aasx/aasx-origin"), "Intentionally empty."},
+				{QStringLiteral("aasx/_rels/aasx-origin.rels"), origin_rels},
+				{spec, content}};
+			for (const auto &f : files) entries.append({QStringLiteral("aasx/files/") + f.first, f.second});
+			return QetZip::write(path, entries);
+		}
+
+		static QJsonObject readJson(const QString &path)
+		{
+			QFile f(path);
+			if (!f.open(QIODevice::ReadOnly)) return {};
+			return QJsonDocument::fromJson(f.readAll()).object();
+		}
+
+		/// An Asset Administration Shell package: the Digital Nameplate
+		/// names the part and is all that is taken by default; the element
+		/// from its DXF, its STEP model and its documents only on request
+		void aasxPackage()
+		{
+			const QByteArray content =
+				"{\"submodels\": [{\"idShort\": \"Nameplate\", \"id\": \"urn:example:nameplate\","
+				" \"submodelElements\": ["
+				"{\"modelType\": \"MultiLanguageProperty\", \"idShort\": \"ManufacturerName\","
+				" \"value\": [{\"language\": \"en\", \"text\": \"Acme GmbH\"}]},"
+				"{\"modelType\": \"Property\", \"idShort\": \"OrderCodeOfManufacturer\", \"value\": \"AX-100\"},"
+				"{\"modelType\": \"Property\", \"idShort\": \"ManufacturerProductType\", \"value\": \"AX 100\"},"
+				"{\"modelType\": \"MultiLanguageProperty\", \"idShort\": \"ManufacturerProductDesignation\","
+				" \"value\": [{\"language\": \"en\", \"text\": \"Input module\"}]}]}]}";
+			const QString aasx = m_dir.filePath(QStringLiteral("part.aasx"));
+			QVERIFY(writeAasx(aasx, QStringLiteral("aasx/json/content.json"), content, {
+				{QStringLiteral("AX-100.dxf"), deviceDxf()},
+				{QStringLiteral("AX-100.stp"), "ISO-10303-21;\nEND-ISO-10303-21;\n"},
+				{QStringLiteral("manual.pdf"), "%PDF-1.4\n"}}));
+
+			AasxPackage package;
+			QVERIFY2(package.open(aasx), qPrintable(package.errorString()));
+			QCOMPARE(package.manufacturer(), QStringLiteral("Acme GmbH"));
+			QCOMPARE(package.orderNumber(), QStringLiteral("AX-100"));
+			QCOMPARE(package.typeNumber(), QStringLiteral("AX 100"));
+			QCOMPARE(EplanPartImporter::shortManufacturer(package.manufacturer()), QStringLiteral("Acme"));
+
+			QVERIFY(package.licenseInfo().isEmpty());
+
+				//By default only the part data: no element, no document, no 3D model
+			const QString nameplate = m_dir.filePath(QStringLiteral("aasx_nameplate"));
+			EplanPartImporter importer;
+			QVERIFY2(importer.importAasx(aasx, QStringLiteral("PLC"), nameplate + QStringLiteral("/collection")),
+				 qPrintable(importer.errorString()));
+			const QString summary_path = nameplate + QStringLiteral("/manufacturer_data/Acme/AX-100/aasx.json");
+			QCOMPARE(importer.writtenPaths(), QStringList{summary_path});
+			QVERIFY(!QFileInfo::exists(nameplate + QStringLiteral("/collection")));
+			QVERIFY(!QFileInfo::exists(nameplate + QStringLiteral("/3D")));
+			const QJsonObject summary = readJson(summary_path);
+			QCOMPARE(summary.value(QStringLiteral("manufacturer")).toString(), QStringLiteral("Acme GmbH"));
+			QCOMPARE(summary.value(QStringLiteral("order")).toString(), QStringLiteral("AX-100"));
+			QCOMPARE(summary.value(QStringLiteral("type")).toString(), QStringLiteral("AX 100"));
+			QCOMPARE(summary.value(QStringLiteral("designation")).toString(), QStringLiteral("Input module"));
+			QVERIFY(summary.value(QStringLiteral("license")).toArray().isEmpty());
+			QCOMPARE(summary.value(QStringLiteral("element_built")).toBool(), false);
+			QCOMPARE(summary.value(QStringLiteral("files_copied")).toBool(), false);
+			const QString said = importer.messages().join(QLatin1Char('\n'));
+			QVERIFY2(said.contains(QStringLiteral("states no license")), qPrintable(said));
+			QVERIFY2(said.contains(QStringLiteral("No element built: 1")), qPrintable(said));
+			QVERIFY2(said.contains(QStringLiteral("Not copied: 1 document(s), 1 3D model(s)")), qPrintable(said));
+
+				//On request: the element from its DXF, the documents and the STEP model
+			const QString base = m_dir.filePath(QStringLiteral("aasx"));
+			const QString collection = base + QStringLiteral("/collection");
+			AasxImportOptions all;
+			all.build_element = true;
+			all.copy_files = true;
+			QVERIFY2(importer.importAasx(aasx, QStringLiteral("PLC"), collection, all),
+				 qPrintable(importer.errorString()));
+			const QString element = collection + QStringLiteral("/Acme/PLC/AX 100/AX_100_Inputs_+_Supply.elmt");
+			QVERIFY2(importer.writtenPaths().contains(element), qPrintable(importer.writtenPaths().join('\n')));
+			QCOMPARE(info(readXml(element), QStringLiteral("manufacturer")), QStringLiteral("Acme"));
+			QVERIFY(QFile::exists(base + QStringLiteral("/3D/Acme/AX-100.stp")));
+			QVERIFY(QFile::exists(base + QStringLiteral("/manufacturer_data/Acme/AX-100/manual.pdf")));
+			QVERIFY(QFile::exists(base + QStringLiteral("/manufacturer_data/Acme/AX-100/aasx.json")));
+
+				//The command line does the same, the files only with --aasx-files;
+				//no Digital Nameplate, no import
+			QCOMPARE(CLIExport::run({QStringLiteral("--import-eplan"), aasx,
+						 m_dir.filePath(QStringLiteral("aasx_cli/collection"))}), 0);
+			QVERIFY(QFile::exists(m_dir.filePath(QStringLiteral("aasx_cli/manufacturer_data/Acme/AX-100/aasx.json"))));
+			QVERIFY(!QFileInfo::exists(m_dir.filePath(QStringLiteral("aasx_cli/3D"))));
+			QVERIFY(!QFileInfo::exists(m_dir.filePath(QStringLiteral("aasx_cli/collection"))));
+			QCOMPARE(CLIExport::run({QStringLiteral("--import-eplan"), aasx,
+						 m_dir.filePath(QStringLiteral("aasx_cli_files/collection")),
+						 QStringLiteral("--aasx-files")}), 0);
+			QVERIFY(QFile::exists(m_dir.filePath(QStringLiteral("aasx_cli_files/3D/Acme/AX-100.stp"))));
+			QVERIFY(QFile::exists(m_dir.filePath(QStringLiteral("aasx_cli_files/manufacturer_data/Acme/AX-100/manual.pdf"))));
+			QVERIFY(!QFileInfo::exists(m_dir.filePath(QStringLiteral("aasx_cli_files/collection"))));
+			const QString bare = m_dir.filePath(QStringLiteral("bare.aasx"));
+			QVERIFY(QetZip::write(bare, {{QStringLiteral("aasx/json/content.json"),
+				"{\"submodels\": [{\"idShort\": \"TechnicalData\", \"submodelElements\": []}]}"}}));
+			QVERIFY(!importer.importAasx(bare, QStringLiteral("PLC"), collection));
+			QVERIFY(!importer.errorString().isEmpty());
+
+				//A nameplate whose manufacturer or order number is ".." writes
+				//nothing outside the data folders: it is refused before anything
+			for (const auto &names : {std::pair<const char *, const char *>{"..", "AX-100"},
+						  std::pair<const char *, const char *>{"Acme", ".."}}) {
+				const QByteArray crafted = QByteArray(
+					"{\"submodels\": [{\"idShort\": \"Nameplate\", \"submodelElements\": ["
+					"{\"modelType\": \"Property\", \"idShort\": \"ManufacturerName\", \"value\": \"")
+					+ names.first + "\"},"
+					"{\"modelType\": \"Property\", \"idShort\": \"OrderCodeOfManufacturer\", \"value\": \""
+					+ names.second + "\"}]}]}";
+				const QString root = m_dir.filePath(QStringLiteral("aasx_dots/%1_%2")
+								    .arg(qstrlen(names.first)).arg(qstrlen(names.second)));
+				QVERIFY(QDir().mkpath(root + QStringLiteral("/inner")));
+				const QString evil = root + QStringLiteral("/evil.aasx");
+				QVERIFY(QetZip::write(evil, {
+					{QStringLiteral("aasx/json/content.json"), crafted},
+					{QStringLiteral("aasx/files/AX-100.stp"), "ISO-10303-21;\nEND-ISO-10303-21;\n"},
+					{QStringLiteral("aasx/files/manual.pdf"), "%PDF-1.4\n"}}));
+				const QString inner = root + QStringLiteral("/inner/collection");
+				QVERIFY(!importer.importAasx(evil, QStringLiteral("PLC"), inner, all));
+				QVERIFY(!importer.errorString().isEmpty());
+				QStringList files;
+				QDirIterator it(root, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+				while (it.hasNext()) files << it.next();
+				QCOMPARE(files, QStringList{evil});
+			}
+		}
+
+		/// The XML form of an AAS, metamodel 3.0 and 2.0, written here by
+		/// hand: the same nameplate, and the license information of the
+		/// package (LicenseModel of IDTA 02005) in the JSON summary
+		void aasxXml()
+		{
+			const QByteArray v3 =
+				"<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+				"<environment xmlns=\"https://admin-shell.io/aas/3/0\"><submodels>"
+				"<submodel><idShort>Nameplate</idShort><id>urn:example:nameplate</id>"
+				"<semanticId><type>ExternalReference</type><keys><key><type>GlobalReference</type>"
+				"<value>https://admin-shell.io/idta/nameplate/3/0/Nameplate</value></key></keys></semanticId>"
+				"<submodelElements>"
+				"<multiLanguageProperty><idShort>ManufacturerName</idShort><value>"
+				"<langStringTextType><language>de</language><text>Acme GmbH</text></langStringTextType>"
+				"</value></multiLanguageProperty>"
+				"<property><idShort>OrderCodeOfManufacturer</idShort><valueType>xs:string</valueType>"
+				"<value>AX-100</value></property>"
+				"<property><idShort>ManufacturerProductType</idShort><valueType>xs:string</valueType>"
+				"<value>AX 100</value></property>"
+				"<multiLanguageProperty><idShort>ManufacturerProductDesignation</idShort><value>"
+				"<langStringTextType><language>en</language><text>Input module</text></langStringTextType>"
+				"</value></multiLanguageProperty>"
+				"</submodelElements></submodel>"
+				"<submodel><idShort>SimulationModels</idShort><id>urn:example:simulation</id>"
+				"<submodelElements><submodelElementCollection><idShort>SimulationModel</idShort><value>"
+				"<property><idShort>LicenseModel</idShort>"
+				"<semanticId><type>ExternalReference</type><keys><key><type>GlobalReference</type>"
+				"<value>https://admin-shell.io/idta/SimulationModels/LicenseModel/1/0</value></key></keys></semanticId>"
+				"<valueType>xs:string</valueType><value>free</value></property>"
+				"</value></submodelElementCollection></submodelElements></submodel>"
+				"</submodels></environment>";
+			const QByteArray v2 =
+				"<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+				"<aas:aasenv xmlns:aas=\"http://www.admin-shell.io/aas/2/0\"><aas:submodels>"
+				"<aas:submodel><aas:idShort>Nameplate</aas:idShort>"
+				"<aas:identification idType=\"IRI\">urn:example:nameplate</aas:identification>"
+				"<aas:kind>Instance</aas:kind><aas:submodelElements>"
+				"<aas:submodelElement><aas:multiLanguageProperty><aas:idShort>ManufacturerName</aas:idShort>"
+				"<aas:value><aas:langString lang=\"EN\">Acme GmbH</aas:langString></aas:value>"
+				"</aas:multiLanguageProperty></aas:submodelElement>"
+				"<aas:submodelElement><aas:property><aas:idShort>OrderCodeOfManufacturer</aas:idShort>"
+				"<aas:valueType>string</aas:valueType><aas:value>AX-100</aas:value></aas:property></aas:submodelElement>"
+				"<aas:submodelElement><aas:property><aas:idShort>ManufacturerProductType</aas:idShort>"
+				"<aas:valueType>string</aas:valueType><aas:value>AX 100</aas:value></aas:property></aas:submodelElement>"
+				"<aas:submodelElement><aas:multiLanguageProperty><aas:idShort>ManufacturerProductDesignation</aas:idShort>"
+				"<aas:value><aas:langString lang=\"EN\">Input module</aas:langString></aas:value>"
+				"</aas:multiLanguageProperty></aas:submodelElement>"
+				"</aas:submodelElements></aas:submodel>"
+				"<aas:submodel><aas:idShort>SimulationModels</aas:idShort>"
+				"<aas:identification idType=\"IRI\">urn:example:simulation</aas:identification>"
+				"<aas:submodelElements><aas:submodelElement><aas:submodelElementCollection>"
+				"<aas:idShort>SimulationModel</aas:idShort><aas:value>"
+				"<aas:submodelElement><aas:property><aas:idShort>License</aas:idShort>"
+				"<aas:semanticId><aas:keys><aas:key type=\"GlobalReference\" local=\"false\" idType=\"IRI\">"
+				"https://admin-shell.io/idta/SimulationModels/LicenseModel/1/0</aas:key></aas:keys></aas:semanticId>"
+				"<aas:valueType>string</aas:valueType><aas:value>subscription</aas:value></aas:property>"
+				"</aas:submodelElement></aas:value></aas:submodelElementCollection></aas:submodelElement>"
+				"</aas:submodelElements></aas:submodel>"
+				"</aas:submodels></aas:aasenv>";
+			const QList<std::pair<QString, QByteArray>> files {
+				{QStringLiteral("AX-100.stp"), "ISO-10303-21;\nEND-ISO-10303-21;\n"},
+				{QStringLiteral("manual.pdf"), "%PDF-1.4\n"}};
+			for (const auto &form : {std::pair<const char *, QByteArray>{"v3", v3},
+						 std::pair<const char *, QByteArray>{"v2", v2}}) {
+				const QString name = QString::fromLatin1(form.first);
+				const QString aasx = m_dir.filePath(QStringLiteral("xml_%1.aasx").arg(name));
+				QVERIFY(writeAasx(aasx, QStringLiteral("aasx/xml/content.xml"), form.second, files));
+				AasxPackage package;
+				QVERIFY2(package.open(aasx), qPrintable(package.errorString()));
+				QCOMPARE(package.specPath(), QStringLiteral("aasx/xml/content.xml"));
+				QCOMPARE(package.manufacturer(), QStringLiteral("Acme GmbH"));
+				QCOMPARE(package.orderNumber(), QStringLiteral("AX-100"));
+				QCOMPARE(package.typeNumber(), QStringLiteral("AX 100"));
+				QCOMPARE(package.designation(), QStringLiteral("Input module"));
+				const QVector<AasxElement> license = package.licenseInfo();
+				QCOMPARE(license.size(), 1);
+				const QString path = name == QLatin1String("v3")
+					? QStringLiteral("SimulationModels/SimulationModel/LicenseModel")
+					: QStringLiteral("SimulationModels/SimulationModel/License");
+				QCOMPARE(license.first().path, path);
+				const QString value = name == QLatin1String("v3") ? QStringLiteral("free")
+										    : QStringLiteral("subscription");
+				QCOMPARE(license.first().value, value);
+
+					//the license goes into the summary and the messages; nothing copied
+				const QString base = m_dir.filePath(QStringLiteral("xml_%1").arg(name));
+				EplanPartImporter importer;
+				QVERIFY2(importer.importAasx(aasx, QStringLiteral("PLC"), base + QStringLiteral("/collection")),
+					 qPrintable(importer.errorString()));
+				const QString summary_path = base + QStringLiteral("/manufacturer_data/Acme/AX-100/aasx.json");
+				QCOMPARE(importer.writtenPaths(), QStringList{summary_path});
+				const QJsonObject summary = readJson(summary_path);
+				QCOMPARE(summary.value(QStringLiteral("designation")).toString(), QStringLiteral("Input module"));
+				const QJsonArray terms = summary.value(QStringLiteral("license")).toArray();
+				QCOMPARE(terms.size(), 1);
+				QCOMPARE(terms.first().toObject().value(QStringLiteral("path")).toString(), path);
+				QCOMPARE(terms.first().toObject().value(QStringLiteral("value")).toString(), value);
+				QCOMPARE(terms.first().toObject().value(QStringLiteral("semanticId")).toString(),
+					 QStringLiteral("https://admin-shell.io/idta/SimulationModels/LicenseModel/1/0"));
+				const QString said = importer.messages().join(QLatin1Char('\n'));
+				QVERIFY2(said.contains(QStringLiteral("License information: %1 = %2").arg(path, value)),
+					 qPrintable(said));
+				QVERIFY(!said.contains(QStringLiteral("states no license")));
+				QVERIFY(!QFileInfo::exists(base + QStringLiteral("/3D")));
+				QVERIFY(!QFileInfo::exists(base + QStringLiteral("/manufacturer_data/Acme/AX-100/manual.pdf")));
+			}
+		}
+
+		/// The import dialog with an .aasx: element and files off, the
+		/// license information shown before the import, its own consent
+		void aasxDialog()
+		{
+			const QString aasx = m_dir.filePath(QStringLiteral("xml_v3.aasx"));
+			QVERIFY(QFile::exists(aasx));
+			EplanImportDialog dialog;
+			auto *element = dialog.findChild<QCheckBox *>(QStringLiteral("aasx_build_element"));
+			auto *files = dialog.findChild<QCheckBox *>(QStringLiteral("aasx_copy_files"));
+			auto *license = dialog.findChild<QLabel *>(QStringLiteral("aasx_license"));
+			auto *terms = dialog.findChild<QCheckBox *>(QStringLiteral("accept_terms"));
+			auto *terms_text = dialog.findChild<QLabel *>(QStringLiteral("import_terms_text"));
+			QVERIFY(element && files && license && terms && terms_text);
+			const QString eplan_terms = terms_text->text();
+			terms->setChecked(true);
+			QVERIFY(dialog.setSource(aasx));
+			QVERIFY(!element->isChecked());
+			QVERIFY(!files->isChecked());
+			QVERIFY(!element->isEnabled());	// no EDZ, DXF or DWG in it
+			QVERIFY(files->isEnabled());
+			QVERIFY2(license->text().contains(QStringLiteral("free")), qPrintable(license->text()));
+			QVERIFY(terms_text->text() != eplan_terms);
+			QVERIFY(terms_text->text().contains(QStringLiteral("redistributed")));
+			QVERIFY(!terms->isChecked());	// other terms are accepted anew
 		}
 
 		/// The editor has the menu entry

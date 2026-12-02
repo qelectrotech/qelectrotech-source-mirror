@@ -59,7 +59,7 @@ namespace CLIExport {
 		  qelectrotech --info           <project.qet> [output.json]
 		  qelectrotech --check-elements <element.elmt | directory> [--grid]
 		  qelectrotech --export-library <directory> <output.csv>
-		  qelectrotech --import-eplan   <package.zip | folder | file.dxf | file.edz | file.dwg> <collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] [--wspak part.wspak] [--manufacturer-graphics] [--force]
+		  qelectrotech --import-eplan   <package.zip | folder | file.dxf | file.edz | file.dwg | file.aasx> <collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] [--wspak part.wspak] [--manufacturer-graphics] [--aasx-element] [--aasx-files] [--force]
 		  qelectrotech --resave         <project.qet> <output.qet>
 		  qelectrotech --recover        <damaged.qetz> <output.qet>
 		  qelectrotech --set-titleblock <project.qet> <output.qet> key=value...
@@ -132,7 +132,17 @@ namespace CLIExport {
 		      number, description, terminals, PLC channels) with a generic
 		      symbol; --manufacturer-graphics also reproduces the
 		      manufacturer's drawing (DXF, DWG, macro), which is subject to
-		      the terms of use of its source. An element edited since its
+		      the terms of use of its source.
+		      An Asset Administration Shell package (.aasx) names
+		      manufacturer and type in its Digital Nameplate; its part
+		      data and the license information it states go to
+		      manufacturer_data/<maker>/<order>/aasx.json next to
+		      <collection_dir>. Only on request: --aasx-element builds
+		      the element from its EDZ/DXF/DWG, --aasx-files copies its
+		      documents to manufacturer_data/ and its STEP model to 3D/
+		      (the user is responsible for the manufacturer's terms of
+		      use and must not republish the files unless the source
+		      allows it). An element edited since its
 		      import is kept; --force overwrites it.
 		resave: load and rewrite the project XML (round-trip integrity).
 		--ignore-lock: resave and set-titleblock leave a file alone when a lock

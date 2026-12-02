@@ -10658,8 +10658,8 @@ Written to %4</source>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
-        <source>ZIP package, .edz part, DXF or DWG; or drop it here</source>
-        <translation>ZIP-Paket, .edz-Artikel, DXF oder DWG; oder hier ablegen</translation>
+        <source>ZIP package, .edz part, DXF, DWG or .aasx; or drop it here</source>
+        <translation>ZIP-Paket, .edz-Artikel, DXF, DWG oder .aasx; oder hier ablegen</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
@@ -10668,8 +10668,8 @@ Written to %4</source>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
-        <source>Parts (*.zip *.edz *.dxf *.dwg)</source>
-        <translation>Artikel (*.zip *.edz *.dxf *.dwg)</translation>
+        <source>Parts (*.zip *.edz *.dxf *.dwg *.aasx)</source>
+        <translation>Artikel (*.zip *.edz *.dxf *.dwg *.aasx)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
@@ -10678,13 +10678,82 @@ Written to %4</source>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
-        <source>%1 is no part file: choose a ZIP package, an .edz part, a DXF, a DWG or the folder of an unpacked package.</source>
-        <translation>%1 ist keine Artikeldatei: Ein ZIP-Paket, einen .edz-Artikel, eine DXF, eine DWG oder den Ordner eines entpackten Pakets wählen.</translation>
+        <source>Asset Administration Shell (*.aasx)</source>
+        <translation>Verwaltungsschale (*.aasx)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>%1 is no part file: choose a ZIP package, an .edz part, a DXF, a DWG, an .aasx or the folder of an unpacked package.</source>
+        <translation>%1 ist keine Artikeldatei: Ein ZIP-Paket, einen .edz-Artikel, eine DXF, eine DWG, eine .aasx oder den Ordner eines entpackten Pakets wählen.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
         <source>WSCAD Universe packages (*.wspak)</source>
         <translation>WSCAD-Universe-Pakete (*.wspak)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>This is no Asset Administration Shell package:
+%1</source>
+        <translation>Das ist kein Verwaltungsschalen-Paket:
+%1</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Asset Administration Shell package</source>
+        <translation>Verwaltungsschalen-Paket</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>The part data of the Digital Nameplate (manufacturer, order number, type, designation) is always written to manufacturer_data/ next to the collection.</source>
+        <translation>Die Artikeldaten des Digitalen Typenschilds (Hersteller, Bestellnummer, Typ, Bezeichnung) werden immer nach manufacturer_data/ neben der Sammlung geschrieben.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Build the element from the EPLAN part, DXF or DWG of the package</source>
+        <translation>Bauteil aus dem EPLAN-Artikel, der DXF oder DWG des Pakets erzeugen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Copy the documents and the 3D model (data sheets, manuals, pictures, STEP)</source>
+        <translation>Dokumente und 3D-Modell kopieren (Datenblätter, Handbücher, Bilder, STEP)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>These files are the manufacturer&apos;s. You are responsible for respecting the manufacturer&apos;s terms of use, and must not republish them unless the source allows it.</source>
+        <translation>Diese Dateien gehören dem Hersteller. Sie sind für die Einhaltung seiner Nutzungsbedingungen verantwortlich und dürfen sie nicht erneut veröffentlichen, sofern die Quelle es nicht erlaubt.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>An Asset Administration Shell package comes from a manufacturer or a distributor and is subject to the terms of use of that source; QElectroTech cannot determine them. By importing you confirm that you are authorised to use its data here and that you are responsible for the terms of its source; elements and files taken from it must not be published or redistributed unless the source allows it. The import is at your own risk and responsibility.</source>
+        <translation>Ein Verwaltungsschalen-Paket stammt von einem Hersteller oder Händler und unterliegt den Nutzungsbedingungen dieser Quelle; QElectroTech kann sie nicht ermitteln. Mit dem Import bestätigen Sie, dass Sie seine Daten hier verwenden dürfen und für die Bedingungen der Quelle verantwortlich sind; daraus übernommene Bauteile und Dateien dürfen nicht veröffentlicht oder weitergegeben werden, sofern die Quelle es nicht erlaubt. Der Import erfolgt auf eigenes Risiko und eigene Verantwortung.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>The package states no license or terms of use. The manufacturer&apos;s terms apply: check them before using or passing on its files.</source>
+        <translation>Das Paket nennt keine Lizenz und keine Nutzungsbedingungen. Es gelten die Bedingungen des Herstellers: Prüfen Sie sie, bevor Sie seine Dateien verwenden oder weitergeben.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>License information in the package:
+%1</source>
+        <translation>Lizenzangaben im Paket:
+%1</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Part data written to
+%1</source>
+        <translation>Artikeldaten geschrieben nach
+%1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>%n element(s) imported</source>
+        <translation>
+            <numerusform>%n Bauteil importiert</numerusform>
+            <numerusform>%n Bauteile importiert</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -24322,8 +24391,8 @@ Um daraus ein Skript zu machen, bitten Sie Ihren KI-Assistenten: Die Schaltfläc
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp"/>
-        <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF or a part in EPLAN format (.edz)</source>
-        <translation>Erzeugt Bauteile aus Herstellerdaten: einem DXF-Paket aus dem EPLAN Data Portal, einer DXF oder einem Bauteil im EPLAN-Format (.edz)</translation>
+        <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz), a DWG or an Asset Administration Shell (.aasx)</source>
+        <translation>Erzeugt Bauteile aus Herstellerdaten: einem DXF-Paket aus dem EPLAN Data Portal, einer DXF, einem Bauteil im EPLAN-Format (.edz), einer DWG oder einer Verwaltungsschale (.aasx)</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2435"/>
@@ -24344,11 +24413,6 @@ Um daraus ein Skript zu machen, bitten Sie Ihren KI-Assistenten: Die Schaltfläc
         <location filename="../sources/qetdiagrameditor.cpp" line="2458"/>
         <source>Reads a WSCAD project (schematic pages, symbols, wires, cross references) as an editable QElectroTech project</source>
         <translation type="unfinished">Liest ein WSCAD-Projekt (Schaltplanseiten, Symbole, Leitungen, Querverweise) als bearbeitbares QElectroTech-Projekt</translation>
-    </message>
-    <message>
-        <location filename="../sources/qetdiagrameditor.cpp"/>
-        <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz) or a DWG</source>
-        <translation>Erzeugt Bauteile aus Herstellerdaten: einem DXF-Paket aus dem EPLAN Data Portal, einer DXF, einem Bauteil im EPLAN-Format (.edz) oder einer DWG</translation>
     </message>
 </context>
 <context>
