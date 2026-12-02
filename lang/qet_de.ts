@@ -38865,6 +38865,16 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
         <source>%1: not written: %2</source>
         <translation>%1: nicht geschrieben: %2</translation>
     </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Heat balance of the enclosure...</source>
+        <translation type="unfinished">Wärmebilanz des Schaltschranks...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Power loss of the devices, temperature inside the enclosure and the cooling or heating it needs</source>
+        <translation type="unfinished">Verlustleistung der Geräte, Temperatur im Schaltschrank und nötige Kühlung oder Heizung</translation>
+    </message>
 </context>
 <context>
     <name>PanelShapePropertiesWidget</name>
@@ -39057,6 +39067,287 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
         <location filename="../sources/panel/panelshapewidget.cpp"/>
         <source>a cabinet layout part</source>
         <translation>einem Teil des Schaltschrankaufbaus</translation>
+    </message>
+</context>
+<context>
+    <name>PanelClimate</name>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Single enclosure, free-standing</source>
+        <translation type="unfinished">Einzelschrank, frei stehend</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Single enclosure, against a wall</source>
+        <translation type="unfinished">Einzelschrank, an der Wand</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>First or last of a row, free-standing</source>
+        <translation type="unfinished">Anfang oder Ende einer Reihe, frei stehend</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>First or last of a row, against a wall</source>
+        <translation type="unfinished">Anfang oder Ende einer Reihe, an der Wand</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Middle of a row, free-standing</source>
+        <translation type="unfinished">Mitte einer Reihe, frei stehend</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Middle of a row, against a wall</source>
+        <translation type="unfinished">Mitte einer Reihe, an der Wand</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Middle of a row, against a wall, top covered</source>
+        <translation type="unfinished">Mitte einer Reihe, an der Wand, Dach abgedeckt</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>layout</source>
+        <translation type="unfinished">Aufbau</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>schematic</source>
+        <translation type="unfinished">Schaltplan</translation>
+    </message>
+</context>
+<context>
+    <name>PanelClimateDialog</name>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Heat balance of the enclosure</source>
+        <translation type="unfinished">Wärmebilanz des Schaltschranks</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Which faces of the enclosure give off heat (surface factors of IEC/TR 60890)</source>
+        <translation type="unfinished">Welche Flächen des Schaltschranks Wärme abgeben (Flächenfaktoren nach IEC/TR 60890)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>The warmest air the devices allow inside the enclosure</source>
+        <translation type="unfinished">Die wärmste Luft, die die Geräte im Schaltschrank zulassen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>The coldest air the devices allow inside the enclosure</source>
+        <translation type="unfinished">Die kälteste Luft, die die Geräte im Schaltschrank zulassen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Heat transfer coefficient of the walls. 3.85 is 1/(0.13 + 0.13): still air on both sides of a thin metal wall (EN ISO 6946)</source>
+        <translation type="unfinished">Wärmedurchgangskoeffizient der Wände. 3,85 ist 1/(0,13 + 0,13): ruhende Luft auf beiden Seiten einer dünnen Metallwand (EN ISO 6946)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>The share of the devices' power loss there at the same time (1: all at full load)</source>
+        <translation type="unfinished">Der Anteil der Verlustleistung der Geräte, der gleichzeitig auftritt (1: alle unter Volllast)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Power loss not in the table: wiring, busbars, devices not on the layout</source>
+        <translation type="unfinished">Verlustleistung, die nicht in der Tabelle steht: Verdrahtung, Sammelschienen, Geräte außerhalb des Aufbaus</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>estimated: %1 mm</source>
+        <translation type="unfinished">geschätzt: %1 mm</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Enclosure</source>
+        <translation type="unfinished">Schaltschrank</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Installation:</source>
+        <translation type="unfinished">Aufstellung:</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Width:</source>
+        <translation type="unfinished">Breite:</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Height:</source>
+        <translation type="unfinished">Höhe:</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Depth:</source>
+        <translation type="unfinished">Tiefe:</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Heat transfer of the walls k:</source>
+        <translation type="unfinished">Wärmedurchgang der Wände k:</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Highest ambient temperature:</source>
+        <translation type="unfinished">Höchste Umgebungstemperatur:</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Highest inside temperature allowed:</source>
+        <translation type="unfinished">Höchste zulässige Innentemperatur:</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Lowest ambient temperature:</source>
+        <translation type="unfinished">Niedrigste Umgebungstemperatur:</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Lowest inside temperature allowed:</source>
+        <translation type="unfinished">Niedrigste zulässige Innentemperatur:</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Simultaneity factor:</source>
+        <translation type="unfinished">Gleichzeitigkeitsfaktor:</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Further power loss:</source>
+        <translation type="unfinished">Weitere Verlustleistung:</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Device</source>
+        <translation type="unfinished">Gerät</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Power loss (W)</source>
+        <translation type="unfinished">Verlustleistung (W)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>From</source>
+        <translation type="unfinished">Herkunft</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>The power loss of each device; a value typed here is kept by the device on the layout (information power_loss_w)</source>
+        <translation type="unfinished">Die Verlustleistung jedes Geräts; ein hier eingegebener Wert wird am Gerät des Aufbaus gespeichert (Information power_loss_w)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>A guide value for planning: even power loss, mixed air inside, sea level. It does not replace the verification of the temperature rise of IEC 61439-1.</source>
+        <translation type="unfinished">Ein Richtwert für die Planung: gleichmäßig verteilte Verlustleistung, durchmischte Innenluft, Meereshöhe. Er ersetzt nicht den Erwärmungsnachweis nach IEC 61439-1.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>A size not given is estimated from the mounting surface.</source>
+        <translation type="unfinished">Ein nicht angegebenes Maß wird aus der Montagefläche geschätzt.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Power loss of the devices</source>
+        <translation type="unfinished">Verlustleistung der Geräte</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>%1 W</source>
+        <translation type="unfinished">%1 W</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Devices without power loss</source>
+        <translation type="unfinished">Geräte ohne Verlustleistung</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Power loss counted P</source>
+        <translation type="unfinished">Gerechnete Verlustleistung P</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Effective surface A&lt;sub&gt;e&lt;/sub&gt;</source>
+        <translation type="unfinished">Wirksame Oberfläche A&lt;sub&gt;e&lt;/sub&gt;</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>%1 m²</source>
+        <translation type="unfinished">%1 m²</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Heat through the walls k·A&lt;sub&gt;e&lt;/sub&gt;</source>
+        <translation type="unfinished">Wärmedurchgang der Wände k·A&lt;sub&gt;e&lt;/sub&gt;</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>%1 W/K</source>
+        <translation type="unfinished">%1 W/K</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Temperature rise without cooling</source>
+        <translation type="unfinished">Übertemperatur ohne Kühlung</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>%1 K</source>
+        <translation type="unfinished">%1 K</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Inside without cooling</source>
+        <translation type="unfinished">Innen ohne Kühlung</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>%1 °C</source>
+        <translation type="unfinished">%1 °C</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>No cooling needed: the walls give off the power loss below %1 °C inside.</source>
+        <translation type="unfinished">Keine Kühlung nötig: die Wände geben die Verlustleistung unter %1 °C innen ab.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Cooling needed: take away %1 W to keep %2 °C inside.</source>
+        <translation type="unfinished">Kühlung nötig: %1 W abführen, um innen %2 °C zu halten.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Filter fan: at least %1 m³/h</source>
+        <translation type="unfinished">Filterlüfter: mindestens %1 m³/h</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Air/air heat exchanger: at least %1 W/K</source>
+        <translation type="unfinished">Luft/Luft-Wärmetauscher: mindestens %1 W/K</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>The air outside is not cooler than allowed inside: a fan or a heat exchanger cannot do it.</source>
+        <translation type="unfinished">Die Luft außen ist nicht kühler als innen zulässig: ein Lüfter oder Wärmetauscher reicht nicht.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>Heating needed: bring in %1 W to keep %2 °C inside at %3 °C outside, devices off.</source>
+        <translation type="unfinished">Heizung nötig: %1 W zuführen, um innen %2 °C bei %3 °C außen zu halten, Geräte aus.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>No heating needed.</source>
+        <translation type="unfinished">Keine Heizung nötig.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp"/>
+        <source>edit heat balance of %1</source>
+        <translation type="unfinished">Wärmebilanz von %1 bearbeiten</translation>
     </message>
 </context>
 </TS>

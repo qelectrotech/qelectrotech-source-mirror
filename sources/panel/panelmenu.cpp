@@ -18,6 +18,7 @@
 #include "panelmenu.h"
 
 #include "panelbuilder.h"
+#include "panelclimate.h"
 #include "paneldxf.h"
 #include "panellayout.h"
 #include "../TerminalStrip/terminalstrip.h"
@@ -221,6 +222,11 @@ PanelMenu::PanelMenu(QETDiagramEditor *editor) :
 	exp->setObjectName(QStringLiteral("panel_export_dxf"));
 	exp->setStatusTip(tr("One DXF file per mounting surface of the folio with every hole and cut-out"));
 	connect(exp, &QAction::triggered, this, &PanelMenu::exportDxf);
+	addSeparator();
+	QAction *climate = addAction(tr("Heat balance of the enclosure..."));
+	climate->setObjectName(QStringLiteral("panel_heat_balance"));
+	climate->setStatusTip(tr("Power loss of the devices, temperature inside the enclosure and the cooling or heating it needs"));
+	connect(climate, &QAction::triggered, this, &PanelMenu::showHeatBalance);
 	connect(this, &QMenu::aboutToShow, this, &PanelMenu::updateActions);
 }
 
@@ -658,6 +664,24 @@ void PanelMenu::refreshHoleView()
 	not share a file); the paths written, what was left out and the cut
 	list are shown after.
 */
+/**
+	@brief PanelMenu::showHeatBalance
+	The heat balance of the enclosure of the selected mounting surface,
+	else of the first one of the folio.
+*/
+void PanelMenu::showHeatBalance()
+{
+	Diagram *d = diagram();
+	if (!d) return;
+	QetShapeItem *surface = targetSurface(d);
+	if (!surface) {
+		QMessageBox::information(m_editor, tr("Cabinet layout"), tr("This folio has no mounting surface."));
+		return;
+	}
+	PanelClimateDialog dialog(surface, m_editor);
+	dialog.exec();
+}
+
 void PanelMenu::exportDxf()
 {
 	Diagram *d = diagram();

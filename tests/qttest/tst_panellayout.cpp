@@ -17,6 +17,7 @@
 */
 #include "qetapptest.h"
 #include "panel/panelbuilder.h"
+#include "panel/panelclimate.h"
 #include "panel/panelcommands.h"
 #include "panel/paneldxf.h"
 #include "panel/panellayout.h"
@@ -26,17 +27,21 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "qetproject.h"
+#include "qetresult.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "scripting/qetscriptapi.h"
 #include "TerminalStrip/terminalstrip.h"
 
 #include <QComboBox>
+#include <QDomDocument>
 #include <QDoubleSpinBox>
+#include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLineEdit>
+#include <QTableWidget>
 #include <QTemporaryDir>
 #include <QUndoStack>
 
@@ -44,7 +49,8 @@
 	The 2D cabinet layout: shapes of a folio standing for a mounting
 	surface, DIN rails, ducts, cut-outs and keep-out areas, devices and
 	terminal strips as rectangles of their size, the holes they leave and
-	the DXF of the drilling pattern. Every value is made up by the test.
+	the DXF of the drilling pattern, the heat balance of the enclosure.
+	Every value is made up by the test.
 */
 class tst_panellayout : public QObject
 {
@@ -661,6 +667,306 @@ private slots:
 		QVERIFY(!api.placePanelTerminalStrip(folio, QStringLiteral("no such strip")));
 	}
 
+		/// the heat balance of an enclosure of the given size with
+		/// devices of the given power loss, nothing from a layout
+	static PanelClimate climateOf(double w_mm, double h_mm, double d_mm, const QList<double> &watts,
+								  const PanelClimateSettings &settings = PanelClimateSettings())
+	{
+		PanelClimate c;
+		c.settings = settings;
+		c.width_mm = w_mm;
+		c.height_mm = h_mm;
+		c.depth_mm = d_mm;
+		for (double w : watts) {
+			PanelClimate::Device d;
+			d.watts = w;
+			c.devices << d;
+		}
+		c.evaluate();
+		return c;
+	}
+
+	static bool close(double a, double b, double tolerance = 1e-3) {return qAbs(a - b) < tolerance;}
+
+	void climateSurfaceFactors_data()
+	{
+			// the effective surface of the seven installations written out
+			// face by face with the surface factors of IEC/TR 60890 (top
+			// 1.4 or covered 0.7, side free 0.9 or covered 0.5, no floor),
+			// B width, H height, T depth
+		QTest::addColumn<int>("installation");
+		QTest::addColumn<double>("expected");
+		const double b = 0.6, h = 0.8, t = 0.3;
+		QTest::newRow("1 single, free") << 1 << 1.8 * h * (b + t) + 1.4 * b * t;
+		QTest::newRow("2 single, wall") << 2 << 1.4 * b * (h + t) + 1.8 * t * h;
+		QTest::newRow("3 end of row, free") << 3 << 1.4 * t * (h + b) + 1.8 * b * h;
+		QTest::newRow("4 end of row, wall") << 4 << 1.4 * h * (b + t) + 1.4 * b * t;
+		QTest::newRow("5 middle, free") << 5 << 1.8 * b * h + 1.4 * b * t + t * h;
+		QTest::newRow("6 middle, wall") << 6 << 1.4 * b * (h + t) + t * h;
+		QTest::newRow("7 middle, wall, top covered") << 7 << 1.4 * b * h + 0.7 * b * t + t * h;
+	}
+
+	void climateSurfaceFactors()
+	{
+		QFETCH(int, installation);
+		QFETCH(double, expected);
+		QVERIFY(close(PanelClimate::effectiveArea(installation, 0.6, 0.8, 0.3), expected, 1e-9));
+	}
+
+	void climateAirFactor()
+	{
+			// dry air of ISO 2533 at 25 °C: rho = 101325 / (287.05287 * 298.15)
+			// = 1.18390 kg/m³, c_p = 1.4 * 287.05287 / 0.4 = 1004.685 J/(kg K),
+			// f = 3600 / (rho * c_p) = 3.0266 m³ K / (W h); at 35 °C 3.1281
+		QVERIFY(close(PanelClimate::airFactor(25), 3.0266));
+		QVERIFY(close(PanelClimate::airFactor(35), 3.1281));
+	}
+
+	void climateExample()
+	{
+			// worked out by hand: 600 x 800 x 300 mm, single and free,
+			// A_e = 1.4 * 0.6 * 0.3 + 1.8 * 0.6 * 0.8 + 1.8 * 0.3 * 0.8
+			// = 0.252 + 0.864 + 0.432 = 1.548 m²; k = 3.85, k * A_e = 5.9598 W/K;
+			// P = 100 + 50 = 150 W, dT = 150 / 5.9598 = 25.169 K, 50.169 °C inside;
+			// to keep 35 °C at 25 °C outside: 150 - 5.9598 * 10 = 90.402 W,
+			// fan 3.0266 * 90.402 / 10 = 27.361 m³/h, exchanger 9.0402 W/K
+		const PanelClimate c = climateOf(600, 800, 300, {100, 50});
+		QVERIFY(close(c.area_m2, 1.548));
+		QVERIFY(close(c.wall_w_k, 5.9598));
+		QVERIFY(close(c.power_w, 150));
+		QVERIFY(close(c.rise_k, 25.169));
+		QVERIFY(close(c.inside_c, 50.169));
+		QVERIFY(c.needsCooling());
+		QVERIFY(close(c.cooling_w, 90.402));
+		QVERIFY(close(c.fan_m3h, 27.361));
+		QVERIFY(close(c.exchanger_w_k, 9.0402));
+		QVERIFY(!c.needsHeating());
+
+			// half of it at the same time, 20 W of wiring: P = 75 + 20
+		PanelClimateSettings s;
+		s.simultaneity = 0.5;
+		s.extra_w = 20;
+		QVERIFY(close(climateOf(600, 800, 300, {100, 50}, s).power_w, 95));
+	}
+
+	void climateEdgeCases()
+	{
+			// no power loss: nothing to cool, inside as warm as outside
+		const PanelClimate none = climateOf(600, 800, 300, {0, 0});
+		QCOMPARE(none.without_loss, 2);
+		QCOMPARE(none.power_w, 0.0);
+		QCOMPARE(none.rise_k, 0.0);
+		QCOMPARE(none.inside_c, 25.0);
+		QVERIFY(!none.needsCooling());
+		QCOMPARE(none.fan_m3h, 0.0);
+
+			// inside allowed as warm as outside: all of P to take away, by
+			// a cooling unit only (no fan, no division by zero)
+		PanelClimateSettings same;
+		same.ambient_c = same.inside_c = 35;
+		const PanelClimate equal = climateOf(600, 800, 300, {100, 50}, same);
+		QVERIFY(close(equal.cooling_w, 150));
+		QCOMPARE(equal.fan_m3h, 0.0);
+		QCOMPARE(equal.exchanger_w_k, 0.0);
+
+			// outside warmer than allowed inside: the walls bring heat in,
+			// 150 + 5.9598 * 5 = 179.799 W
+		PanelClimateSettings hot;
+		hot.ambient_c = 40;
+		QVERIFY(close(climateOf(600, 800, 300, {100, 50}, hot).cooling_w, 179.799));
+
+			// heating with the devices off: 5.9598 * (5 - (-10)) = 89.397 W
+		PanelClimateSettings cold;
+		cold.ambient_min_c = -10;
+		const PanelClimate heated = climateOf(600, 800, 300, {100, 50}, cold);
+		QVERIFY(heated.needsHeating());
+		QVERIFY(close(heated.heating_w, 89.397));
+
+			// no size: no surface, no division by zero
+		const PanelClimate empty = climateOf(0, 0, 0, {});
+		QCOMPARE(empty.area_m2, 0.0);
+		QCOMPARE(empty.rise_k, 0.0);
+	}
+
+	void climateSettingsRoundTrip()
+	{
+		PanelClimateSettings s;
+		QDomDocument doc;
+		QVERIFY(PanelClimateSettings::fromXml(s.toXml(doc)) == s);
+		s.installation = 6;
+		s.ambient_c = 30.5;
+		s.inside_c = 40;
+		s.ambient_min_c = -15;
+		s.inside_min_c = 10;
+		s.k = 5.5;
+		s.simultaneity = 0.8;
+		s.extra_w = 12.5;
+		s.width_mm = 800;
+		s.height_mm = 2000;
+		s.depth_mm = 600;
+		QVERIFY(PanelClimateSettings::fromXml(s.toXml(doc)) == s);
+			// only a surface keeps it, and only when not the default
+		PanelData plate = PanelData::defaults(PanelData::Surface);
+		QVERIFY(plate.toXml(doc).firstChildElement(QStringLiteral("climate")).isNull());
+		plate.climate = s;
+		QVERIFY(!plate.toXml(doc).firstChildElement(QStringLiteral("climate")).isNull());
+		QVERIFY(PanelData::fromXml(plate.toXml(doc)) == plate);
+	}
+
+	void climateSavedUnchanged()
+	{
+			// a project written, opened and written again keeps <climate>
+			// as it was, attribute for attribute
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		auto climateText = [](const QString &path) {
+			QFile f(path);
+			if (!f.open(QIODevice::ReadOnly)) return QString();
+			const QString text = QString::fromUtf8(f.readAll());
+			const int start = int(text.indexOf(QLatin1String("<climate")));
+			if (start < 0) return QString();
+			return text.mid(start, text.indexOf(QLatin1Char('>'), start) - start + 1);
+		};
+		PanelClimateSettings s;
+		s.installation = 4;
+		s.ambient_c = 28;
+		s.ambient_min_c = -5;
+		s.k = 4.5;
+		s.extra_w = 10;
+		s.width_mm = 600;
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			PanelData data = PanelData::defaults(PanelData::Surface);
+			data.designation = QStringLiteral("-MP1");
+			data.climate = s;
+			QVERIFY(PanelBuilder::addSurface(folio, 500, 700, data));
+			project.setFilePath(dir.filePath(QStringLiteral("first.qet")));
+			QVERIFY(project.write().isOk());
+		}
+		const QString first = climateText(dir.filePath(QStringLiteral("first.qet")));
+		QVERIFY(first.startsWith(QLatin1String("<climate")));
+		{
+			QETProject project(dir.filePath(QStringLiteral("first.qet")));
+			QCOMPARE(project.state(), QETProject::Ok);
+			QCOMPARE(project.diagrams().size(), 1);
+			const QList<QetShapeItem *> surfaces = PanelLayout::surfaces(project.diagrams().first());
+			QCOMPARE(surfaces.size(), 1);
+			QVERIFY(surfaces.first()->panelData().climate == s);
+			project.setFilePath(dir.filePath(QStringLiteral("second.qet")));
+			QVERIFY(project.write().isOk());
+		}
+		QCOMPARE(climateText(dir.filePath(QStringLiteral("second.qet"))), first);
+	}
+
+	void climateFromLayout()
+	{
+		QetShapeItem *plate = surface(600, 800);
+		PanelData rail = PanelData::defaults(PanelData::DinRail);
+		profile(plate, rail, 50, 550, 400, 35);
+		QList<PanelBuilder::Candidate> devices;
+		for (int i = 1; i <= 3; ++i) {
+			PanelBuilder::Candidate c;
+			c.label = QStringLiteral("-Q%1").arg(i);
+			c.width_mm = 18;
+			c.height_mm = 90;
+			c.depth_mm = 70 + 10 * i;
+			devices << c;
+		}
+		QCOMPARE(PanelBuilder::placeDevices(plate, devices), 3);
+		QHash<QString, Element *> placed;
+		for (const PanelDevice &d : PanelLayout(plate).devices()) placed.insert(d.designation, d.element);
+		QVERIFY(placed.value(QStringLiteral("-Q1")));
+		QVERIFY(placed.value(QStringLiteral("-Q2")));
+		QVERIFY(placed.value(QStringLiteral("-Q3")));
+		auto setLoss = [](Element *e, const QString &value) {
+			DiagramContext info = e->elementInformations();
+			info.addValue(QStringLiteral("power_loss_w"), value);
+			e->setElementInformations(info);
+		};
+		setLoss(placed.value(QStringLiteral("-Q1")), QStringLiteral("12.5"));
+		setLoss(placed.value(QStringLiteral("-Q3")), QStringLiteral("3,5"));
+
+			// -Q2 carries nothing; its device in the schematic has 7 W
+		Diagram *schematic = project()->addNewDiagram();
+		const int index = int(project()->folios().indexOf(schematic));
+		QetScriptApi api(project());
+		const QString uuid = api.addElement(index, placed.value(QStringLiteral("-Q2"))->location().toString(), 100, 100);
+		QVERIFY(!uuid.isEmpty());
+		QVERIFY(api.setElementLabel(index, uuid, QStringLiteral("-Q2")));
+		QVERIFY(api.setElementInfo(index, uuid, QStringLiteral("power_loss_w"), QStringLiteral("7")));
+
+		const PanelClimate c = PanelClimate::compute(plate);
+		QCOMPARE(c.devices.size(), 3);
+		QHash<QString, PanelClimate::Device> by_name;
+		for (const PanelClimate::Device &d : c.devices) by_name.insert(d.designation, d);
+		QCOMPARE(by_name.value(QStringLiteral("-Q1")).watts, 12.5);
+		QCOMPARE(by_name.value(QStringLiteral("-Q2")).watts, 7.0);
+		QCOMPARE(by_name.value(QStringLiteral("-Q3")).watts, 3.5);
+		QCOMPARE(by_name.value(QStringLiteral("-Q1")).source, QStringLiteral("layout"));
+		QCOMPARE(by_name.value(QStringLiteral("-Q2")).source, QStringLiteral("schematic"));
+		QCOMPARE(c.without_loss, 0);
+		QCOMPARE(c.device_w, 23.0);
+			// no size given: the plate and 50 mm on every side, the deepest
+			// device (100 mm) and 100 mm, at least 300 mm
+		QVERIFY(c.size_estimated);
+		QCOMPARE(c.width_mm, 700.0);
+		QCOMPARE(c.height_mm, 900.0);
+		QCOMPARE(c.depth_mm, 300.0);
+	}
+
+	void climateLeavesTerminalStripsOut()
+	{
+		QetShapeItem *plate = surface(600, 800);
+		PanelData rail = PanelData::defaults(PanelData::DinRail);
+		profile(plate, rail, 50, 550, 400, 35);
+		PanelBuilder::Candidate c;
+		c.label = QStringLiteral("-K1");
+		c.width_mm = 45;
+		c.height_mm = 90;
+		QCOMPARE(PanelBuilder::placeDevices(plate, {c}), 1);
+		Element *strip = PanelBuilder::placeTerminalStrip(plate, QStringLiteral("-X1"), {5.2, 5.2}, 50);
+		QVERIFY(strip);
+		QCOMPARE(PanelLayout(plate).devices().size(), 2);
+		const PanelClimate climate = PanelClimate::compute(plate);
+		QCOMPARE(climate.devices.size(), 1);
+		QCOMPARE(climate.devices.first().designation, QStringLiteral("-K1"));
+	}
+
+	void climateDialog()
+	{
+		QetShapeItem *plate = surface(600, 800);
+		PanelBuilder::Candidate c;
+		c.label = QStringLiteral("-K1");
+		c.width_mm = 45;
+		c.height_mm = 90;
+		QCOMPARE(PanelBuilder::placeDevices(plate, {c}), 1);
+		Element *device = PanelLayout(plate).devices().first().element;
+		const int steps = project()->undoStack()->index();
+
+		PanelClimateDialog dialog(plate);
+		auto *table = dialog.findChild<QTableWidget *>();
+		QVERIFY(table);
+		QCOMPARE(table->rowCount(), 1);
+		QCOMPARE(dialog.current().without_loss, 1);
+		table->item(0, 1)->setData(Qt::EditRole, 20.0);
+		QCOMPARE(dialog.current().device_w, 20.0);
+		auto *installation = dialog.findChild<QComboBox *>();
+		QVERIFY(installation);
+		installation->setCurrentIndex(1);
+		QCOMPARE(dialog.current().settings.installation, 2);
+		dialog.accept();
+
+			// the conditions on the plate, the power loss on the device, one step
+		QCOMPARE(plate->panelData().climate.installation, 2);
+		QCOMPARE(PanelLayout::infoNumber(device, QStringLiteral("power_loss_w")), 20.0);
+		QCOMPARE(project()->undoStack()->index(), steps + 1);
+		QCOMPARE(PanelClimate::compute(plate).device_w, 20.0);
+		project()->undoStack()->undo();
+		QCOMPARE(plate->panelData().climate.installation, 1);
+		QCOMPARE(PanelLayout::infoNumber(device, QStringLiteral("power_loss_w")), 0.0);
+	}
+
 	void menu()
 	{
 		auto *menu = QetAppTest::editor()->findChild<PanelMenu *>(QStringLiteral("cabinet_layout_menu"));
@@ -668,7 +974,7 @@ private slots:
 		for (const char *name : {"panel_insert_surface", "panel_insert_din_rail", "panel_insert_duct",
 								 "panel_insert_grid", "panel_place_devices", "panel_place_terminal_strips",
 								 "panel_insert_cutout", "panel_insert_keepout", "panel_drilling_view",
-								 "panel_export_dxf"})
+								 "panel_export_dxf", "panel_heat_balance"})
 			QVERIFY2(menu->findChild<QAction *>(QLatin1String(name)), name);
 	}
 };
