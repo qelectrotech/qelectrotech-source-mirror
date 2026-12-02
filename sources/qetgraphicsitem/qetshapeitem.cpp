@@ -32,6 +32,7 @@
 #include <qetdiagrameditor.h>
 #include <qetxml.h>
 #include <ui/shapegraphicsitempropertieswidget.h>
+#include <panel/panelshapewidget.h>
 #include <utils/qetutils.h>
 #include <undocommand/promoteshapecommand.h>
 #include <qetgraphicsitem/structureboxitem.h>
@@ -688,7 +689,13 @@ QPainterPath QetShapeItem::shape() const
 	QPainterPathStroker pps;
 	pps.setWidth(m_hovered? m_pen.widthF()+10 : m_pen.widthF());
 	pps.setJoinStyle(Qt::RoundJoin);
-	return pps.createStroke(outline());
+	QPainterPath path = pps.createStroke(outline());
+		//A rail, duct, cut-out or keep-out area of a cabinet layout is
+		//picked over its whole area; a mounting surface only at its edge,
+		//so what lies on it stays reachable
+	if (!m_panel.isNull() && m_panel.role != PanelData::Surface)
+		path = path.united(outline());
+	return path;
 }
 
 /**
@@ -709,7 +716,20 @@ void QetShapeItem::paint(
 	painter->save();
 	painter->setRenderHint(QPainter::Antialiasing, true);
 	painter->setPen(m_pen);
-	painter->setBrush(m_brush);
+		//A part of a cabinet layout without a fill of its own gets the
+		//colour of its kind
+	QBrush brush = m_brush;
+	if (brush.style() == Qt::NoBrush) {
+		switch (m_panel.role) {
+			case PanelData::Surface: brush = QColor(228, 228, 228); break;
+			case PanelData::Duct:    brush = QColor(72, 160, 160); break;
+			case PanelData::DinRail: brush = QColor(240, 140, 50); break;
+			case PanelData::Cutout:  brush = QColor(255, 255, 255); break;
+			case PanelData::Keepout: brush = QBrush(QColor(200, 0, 0), Qt::BDiagPattern); break;
+			default: break;
+		}
+	}
+	painter->setBrush(brush);
 
 		//Draw hovered shadow
 	if (m_hovered)
@@ -724,6 +744,24 @@ void QetShapeItem::paint(
 	}
 
 	painter->drawPath(outline());
+
+		//Rails and ducts show their designation along their length
+	if (m_panel.isLengthPart() && !m_panel.designation.isEmpty() && m_shapeType == Rectangle)
+	{
+		const QRectF r = rect().normalized();
+		const bool vertical = r.height() > r.width();
+		painter->save();
+		painter->translate(r.center());
+		if (vertical) painter->rotate(-90);
+		QFont font = painter->font();
+		font.setPixelSize(qBound(4, int((vertical ? r.width() : r.height()) * 0.55), 12));
+		painter->setFont(font);
+		painter->setPen(QColor(20, 40, 140));
+		const double len = vertical ? r.height() : r.width();
+		const double wid = vertical ? r.width() : r.height();
+		painter->drawText(QRectF(-len / 2, -wid / 2, len, wid), Qt::AlignCenter, m_panel.designation);
+		painter->restore();
+	}
 
 	// Segment midpoint markers: a small, distinct diamond at the middle
 	// of every segment -- straight or already curved -- shown only in
@@ -3087,6 +3125,7 @@ bool QetShapeItem::fromXml(const QDomElement &e)
 
 	is_movable_ = (e.attribute("is_movable").toInt());
 	m_closed = e.attribute("closed", "0").toInt();
+	m_panel = PanelData::fromXml(e.firstChildElement(QStringLiteral("panel")));
 	m_pen = QETXML::penFromXml(e.firstChildElement("pen"));
 	m_brush = QETXML::brushFromXml(e.firstChildElement("brush"));
 
@@ -3321,7 +3360,21 @@ QDomElement QetShapeItem::toXml(QDomDocument &document) const
 
 	result.setAttribute("z", QString::number(this->zValue()));
 
+	if (!m_panel.isNull())
+		result.appendChild(m_panel.toXml(document));
+
 	return(result);
+}
+
+/**
+	@brief QetShapeItem::setPanelData
+	Give this shape its meaning in a cabinet layout and redraw it.
+*/
+void QetShapeItem::setPanelData(const PanelData &data)
+{
+	m_panel = data;
+	prepareGeometryChange();
+	update();
 }
 
 /**
@@ -3411,6 +3464,11 @@ void QetShapeItem::editProperty()
 {
 	if (diagram() -> isReadOnly()) return;
 
+	if (isPanelPart()) {
+		PropertiesEditorDialog ped(new PanelShapePropertiesWidget(this), diagram()->views().at(0));
+		ped.exec();
+		return;
+	}
 	PropertiesEditorDialog ped(new ShapeGraphicsItemPropertiesWidget(this), diagram()->views().at(0));
 	ped.exec();
 }

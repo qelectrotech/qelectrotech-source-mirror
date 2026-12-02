@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetdiagrameditor.h"
+#include "panel/panelmenu.h"
 #include "itemdescription.h"
 #include "container/qetcontainer.h"
 #include "container/qetzip.h"
@@ -2462,6 +2463,10 @@ void QETDiagramEditor::setUpMenu()
 		if (!dialog.writtenPaths().isEmpty())
 			m_element_collection_widget->reload();
 	});
+
+	// Cabinet layout: mounting surfaces, DIN rails, ducts and devices drawn
+	// to scale, and their drilling patterns as DXF
+	insertMenu(settings_menu_, new PanelMenu(this));
 
 	// File menu
 		// Add the RecentFiles menu itself, not a copy of the actions it

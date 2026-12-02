@@ -34,6 +34,7 @@
 #include "diagram.h"
 #include "qetproject.h"
 #include "dataBase/projectdatabase.h"
+#include "utils/qetsettings.h"
 
 #include <QLocale>
 #include <QPainter>
@@ -270,6 +271,29 @@ QRectF BorderTitleBlock::insideBorderRect() const
 	display_columns_ ? top += columns_header_height_ : height += columns_header_height_;
 
 	return QRectF (left, top, width, height);
+}
+
+/**
+	@brief BorderTitleBlock::cellsTopLeft
+	Where convertPosition() and cellRect() start counting the cells.
+	By default the top left of insideBorderRect(), as before.
+	With QetSettings::cellFromDrawnHeaders() on, the top left of the
+	first cell as draw() paints it: draw() puts the column headers after
+	the row header width and the row headers after the column header
+	height even when that header is hidden (CellRuler does the same, see
+	cellruler.cpp), while insideBorderRect() then starts without it.
+	Counting from insideBorderRect() gives the next column (row) in the
+	last header width (height) of each one.
+	@return the point the cells are counted from, in scene coordinate
+*/
+QPointF BorderTitleBlock::cellsTopLeft() const
+{
+	QPointF top_left = insideBorderRect().topLeft();
+	if (QetSettings::cellFromDrawnHeaders()) {
+		if (!display_rows_)    top_left.rx() += rows_header_width_;
+		if (!display_columns_) top_left.ry() += columns_header_height_;
+	}
+	return top_left;
 }
 
 /**
@@ -1163,9 +1187,16 @@ DiagramPosition BorderTitleBlock::convertPosition(const QPointF &pos)
 	if(!insideBorderRect().contains(pos))
 		return (DiagramPosition("", 0));
 
-	QPointF relative_pos = pos - insideBorderRect().topLeft();
+	const QPointF relative_pos = pos - cellsTopLeft();
 	int row_number    = int(ceil(relative_pos.x() / columnsWidth()));
 	int column_number = int(ceil(relative_pos.y() / rowsHeight()));
+	if (QetSettings::cellFromDrawnHeaders()) {
+			//cellsTopLeft() then lies a hidden header's width (height)
+			//inside the border, so a point in that strip comes out at 0
+			//or below; the strip belongs to the first column (row)
+		row_number    = qMax(1, row_number);
+		column_number = qMax(1, column_number);
+	}
 
 		//The mirror image of the drawn labels, see columnAt() and rowAt()
 	row_number = columnAt(row_number);
@@ -1299,7 +1330,7 @@ QRectF BorderTitleBlock::cellRect(const QString &cell) const
 	row = rowAt(row);
 	column = columnAt(column);
 
-	const QPointF top_left = insideBorderRect().topLeft();
+	const QPointF top_left = cellsTopLeft();
 	return QRectF(top_left.x() + (column - 1) * columns_width_,
 		      top_left.y() + (row - 1) * rows_height_,
 		      columns_width_,

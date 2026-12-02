@@ -128,6 +128,8 @@ class DiagramView : public PaletteGraphicsView
 		void updateLockedHover(const QPoint &viewport_pos);
 		void drawLockedHoverBadge(QPainter *painter) const;
 		QPointF           m_drag_last_pos;
+		/// True while the middle button drags the view
+		bool              m_panning = false;
 		QPoint            m_band_origin;
 		void updateRubberBandMode(const QPoint &viewport_pos);
 		bool              m_fresh_focus_in = false,
