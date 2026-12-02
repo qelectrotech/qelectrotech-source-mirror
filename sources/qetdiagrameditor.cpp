@@ -2440,7 +2440,7 @@ void QETDiagramEditor::setUpMenu()
 	// one entry for every file kind: the dialog tells it by the file
 	QAction *import_part = menu_part_import->addAction(tr("Import part…"));
 	import_part->setObjectName(QStringLiteral("import_part"));
-	import_part->setStatusTip(tr("Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF or a part in EPLAN format (.edz)"));
+	import_part->setStatusTip(tr("Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz) or a DWG"));
 	connect(import_part, &QAction::triggered, this, [this]() {
 		EplanImportDialog dialog(this);
 		// the file dialog over the import dialog: cancelled, the import
