@@ -299,6 +299,12 @@ void ElementTextFormatPattern::setCurrentPattern(const ElementTextFormatPattern 
 	s_has_pattern = pattern.isValid();
 }
 
+void ElementTextFormatPattern::clearPattern()
+{
+	s_current_pattern = ElementTextFormatPattern();
+	s_has_pattern = false;
+}
+
 ElementTextFormatPattern ElementTextFormatPattern::fromElement(Element *element)
 {
 	ElementTextFormatPattern pattern;

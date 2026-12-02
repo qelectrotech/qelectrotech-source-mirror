@@ -18,7 +18,10 @@
 #include "qetutils.h"
 #include <QString>
 #include <QStringList>
+#include <QComboBox>
 #include <QGraphicsView>
+#include <QStyle>
+#include <QStyleOptionComboBox>
 #include <qetapp.h>
 #include <qetdiagrameditor.h>
 
@@ -202,6 +205,32 @@ bool QETUtils::naturalLessThan(const QString &str_a, const QString &str_b)
 		return (len_a - i) < (len_b - j); //The shortest remaining part first
 	}
 	return zeros_diff > 0 ? false : zeros_diff < 0; //"1" before "01"
+}
+
+/**
+	@brief QETUtils::fitLongComboList
+	For a combo box whose list is longer than a screen, such as the
+	information a text can show (#2061). Fusion, Breeze and GTK open the
+	list over the box with the current entry on it and ignore
+	maxVisibleItems, so the list is as tall as the screen, and on Linux
+	its top can open off the screen with its first entries out of reach.
+	With those styles the list opens as a plain list under the box
+	instead. Every style shows at most 20 rows and a scroll bar. macOS
+	keeps its native list, which stays on the screen.
+	@param combo
+*/
+void QETUtils::fitLongComboList(QComboBox *combo)
+{
+#ifndef Q_OS_MACOS
+	QStyleOptionComboBox option;
+	option.initFrom(combo);
+	option.editable = combo->isEditable();
+	if (combo->style()->styleHint(QStyle::SH_ComboBox_Popup, &option, combo)) {
+			//Re-applied on a light/dark switch, see QET::Palette::refreshStyleSheets()
+		combo->setStyleSheet(QStringLiteral("combobox-popup: 0;"));
+	}
+#endif
+	combo->setMaxVisibleItems(20);
 }
 
 /**

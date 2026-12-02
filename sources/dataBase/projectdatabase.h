@@ -523,6 +523,7 @@ class projectDataBase : public QObject
 		static DerivedPotentialTypes derivedPotentialTypesOf(const QSqlDatabase &db,
 															   const PotentialGroups &groups);
 			/// The mode the project_setting rows of @p db name
+		static bool bridgesJoinPotentialOf(const QSqlDatabase &db);
 		static PotentialTypes::Mode potentialModeOf(const QSqlDatabase &db);
 			/// (Re)build the TEMP table potential_member and the TEMP view
 			/// wire_potential_view; neither is ever saved

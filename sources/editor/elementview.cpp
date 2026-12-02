@@ -30,6 +30,7 @@
 
 #include <QMimeData>
 #include <QSettings>
+#include <QtMath>
 /**
 	Constructeur
 	@param scene ElementScene visualisee par cette ElementView
@@ -140,21 +141,56 @@ void ElementView::zoom(qreal zoom_factor)
 }
 
 /**
-	Agrandit le schema (+33% = inverse des -25 % de zoomMoins())
+	@brief ElementView::zoomBy
+	Zoom in (@p steps > 0) or out (< 0) by @p steps steps of the zoom step
+	setting (Settings > Mouse and input, DiagramView::zoomStep()): each one
+	zooms by that many percent of the zoom shown, so a step feels the same
+	at 50 % and at 400 %. The result is rounded to whole fives (whole
+	percents below 20 %), the zoom shown stays a round number. With the
+	setting off, by a factor of 1.15 in and 0.85 out, as on the folio.
+	@param steps
 */
-void ElementView::zoomIn()
+void ElementView::zoomBy(int steps)
 {
-	adjustSceneRect();
-	scaleClamped(4.0/3.0);
+	if (!steps)
+		return;
+	const int step = DiagramView::zoomStep();
+	if (!step) {
+		for (int i = 0; i < qAbs(steps); ++i)
+			zoom(steps > 0 ? 1.15 : 0.85);
+		return;
+	}
+	const qreal percent = transform().m11() * 100;
+	qreal target = percent * qPow(1 + step / 100.0, steps);
+	const qreal grid = target < 20 ? 1 : 5;
+	target = qRound(target / grid) * grid;
+		//Always a move, however small the step: a little leeway, as 100 %
+		//may be 99.9999 % after a few scalings
+	if (steps > 0 && target <= percent + 1e-6)
+		target = (qFloor(percent / grid + 1e-6) + 1) * grid;
+	else if (steps < 0 && target >= percent - 1e-6)
+		target = (qCeil(percent / grid - 1e-6) - 1) * grid;
+	if (target <= 0)
+		return;
+	zoom(target / percent);
 }
 
 /**
-	Retrecit le schema (-25% = inverse des +33 % de zoomPlus())
+	Agrandit le schema d'un cran de l'option "Zoom step"
+	Zoom in by one step of the zoom step setting
+*/
+void ElementView::zoomIn()
+{
+	zoomBy(1);
+}
+
+/**
+	Retrecit le schema d'un cran de l'option "Zoom step"
+	Zoom out by one step of the zoom step setting
 */
 void ElementView::zoomOut()
 {
-	adjustSceneRect();
-	scaleClamped(0.75);
+	zoomBy(-1);
 }
 
 /**
@@ -503,6 +539,7 @@ void ElementView::mousePressEvent(QMouseEvent* e)
 	{
 		setCursor( (Qt::ClosedHandCursor));
 		reference_view_ = e->pos();
+		m_panning = true;
 	}
 	else {
 		if (e->button() == Qt::LeftButton)
@@ -525,6 +562,7 @@ void ElementView::mouseMoveEvent(QMouseEvent* e)
 		reference_view_ = e -> pos();
 		h -> setValue(h -> value() + pos.x());
 		v -> setValue(v -> value() + pos.y());
+		adjustSceneRect();
 	}
 	else {
 			//The selection rectangle as on the folio (Settings > General):
@@ -554,6 +592,7 @@ void ElementView::mouseReleaseEvent(QMouseEvent* e)
 	if (e->button() == Qt::MiddleButton)
 	{
 		setCursor(Qt::ArrowCursor);
+		m_panning = false;
 		adjustSceneRect();
 		return;
 	}
@@ -573,18 +612,48 @@ bool ElementView::gestures() const
 
 /**
 	@brief ElementView::wheelEvent
+	Zoom in proportion to the wheel delta, as on the folio: one notch
+	(120) is a factor of 1 + 120/1000, and the small turns of a smooth
+	wheel add up to nearly that, instead of each being a whole step of
+	a third. With a zoom step set (Settings > Mouse and input), one notch
+	zooms by that step and the small turns add up to it; with Alt, four
+	steps at a time. A wheel event without a vertical delta is scrolled,
+	not zoomed out.
 	@param e
 */
 void ElementView::wheelEvent(QWheelEvent *e) {
+		//Some drivers turn the middle-button pan into wheel events:
+		//they must not zoom the view being panned
+	if (m_panning) {
+		e -> accept();
+		return;
+	}
+
 	//Zoom and scrolling
+	const QPoint angle = e -> angleDelta();
+	const int step = DiagramView::zoomStep();
 	if ( gestures() ) {
 		if (e -> modifiers() & Qt::ControlModifier)
-			e -> angleDelta().y() > 0 ? zoomInSlowly() : zoomOutSlowly();
+			zoom(1 + angle.y() / 1000.0);
 		else
 			QGraphicsView::wheelEvent(e);
-	} else {
-		e -> angleDelta().y() > 0 ? zoomIn(): zoomOut();
+		return;
 	}
+	if (step) {
+			//One step per notch (120); a smooth wheel's small turns add
+			//up to one. With Alt, four steps per notch: some platforms
+			//turn the wheel sideways then
+		const bool coarse = e -> modifiers() == Qt::AltModifier;
+		m_wheel_rest += coarse && !angle.y() ? angle.x() : angle.y();
+		const int notches = m_wheel_rest / 120;
+		m_wheel_rest -= notches * 120;
+		zoomBy(coarse ? notches * 4 : notches);
+		return;
+	}
+	if (angle.y())
+		zoom(1 + angle.y() / 1000.0);
+	else
+		QGraphicsView::wheelEvent(e);
 }
 
 /**

@@ -84,6 +84,46 @@ namespace
 	}
 
 		/**
+		 * The name of the device @p element belongs to, as the folio
+		 * shows it: its own label, or for a contact linked to a coil,
+		 * which has no label of its own, the label of that coil -- the
+		 * very name its text shows on the folio (#2063).
+		 *
+		 * A coil on a folio not built yet (lazy folios) is not linked to
+		 * the contact until its folio is built: its label is then read
+		 * from the project database, without building it.
+		 */
+	QString deviceLabel(const Element *element)
+	{
+		if (!element) {
+			return QString();
+		}
+		const QString own = element->actualLabel();
+		if (!own.isEmpty() || element->linkType() != Element::Slave) {
+			return own;
+		}
+
+		const auto masters = element->linkedElements();
+		if (!masters.isEmpty()) {
+			return masters.first()->actualLabel();
+		}
+
+			//Only a coil which is not built: one which is, and is not
+			//linked, was unlinked, and the link rows may not say so yet
+		Diagram *diagram = element->diagram();
+		QETProject *project = diagram ? diagram->project() : nullptr;
+		if (!project || !project->unloadedFolioCount()) {
+			return own;
+		}
+		projectDataBase *data_base = project->dataBase();
+		const auto saved = data_base->linkedSymbols(element->uuid());
+		if (saved.isEmpty() || !data_base->unbuiltSymbols().contains(saved.first())) {
+			return own;
+		}
+		return data_base->elementLabel(saved.first());
+	}
+
+		/**
 		 * What the far end of a wire standing at @p terminal is called:
 		 * a terminal of a strip by its strip and its position on it
 		 * ("X1:7"), anything else by its element and its terminal
@@ -149,7 +189,7 @@ namespace
 		}
 
 		const QString name = terminal->name();
-		QString label = element->actualLabel();
+		QString label = deviceLabel(element);
 		if (label.isEmpty()) {
 			return name;
 		}
@@ -1058,7 +1098,10 @@ QVector<QString> RealTerminal::automaticCableTarget(QUuid cable_uuid_) const
 	const auto place_{placeOf(target_)};
 	const auto installation_{place_.first};
 	const auto location_{place_.second};
-	const auto label_{informations_.value(QETInformation::ELMT_LABEL).toString()};
+	auto label_{informations_.value(QETInformation::ELMT_LABEL).toString()};
+	if (label_.isEmpty()) {
+		label_ = deviceLabel(target_);
+	}
 
 	QVector<QString> lines_;
 	if (!installation_.isEmpty()) {

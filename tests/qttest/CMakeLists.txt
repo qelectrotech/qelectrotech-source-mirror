@@ -802,6 +802,12 @@ set_tests_properties(tst_dialogplacement PROPERTIES ENVIRONMENT
 # (#1979).
 qet_add_app_test(tst_textdialogs tst_textdialogs.cpp)
 
+# The list of information a text can show is longer than a screen: the
+# combo boxes that show it open a plain list 20 rows high under the box,
+# not over the box where on Linux its first entries could be off the
+# screen (#2061).
+qet_add_app_test(tst_infocombopopup tst_infocombopopup.cpp)
+
 # A symbol can define its own custom properties (discussion #561): every
 # placed copy has them, filled in or not, an empty one adds nothing to
 # the saved project, and a typed name becomes a key every version opens.
@@ -825,6 +831,7 @@ target_compile_definitions(tst_linkundoafterfolioremoval PRIVATE
 # drawn crosses, and which parallel track a new bridge takes at them --
 # the first free one, side by side with the bridges already there.
 qet_add_app_test(tst_bridgetool tst_bridgetool.cpp)
+qet_add_app_test(tst_bridgepotential tst_bridgepotential.cpp)
 
 # Escape during a picture's resize, rotate or pivot drag puts it back, keeps
 # it selected and records no undo step (#1414); the key goes to the view.
@@ -839,6 +846,10 @@ qet_add_app_test(tst_importdirs tst_importdirs.cpp)
 # The zoom step (a setting, off by default): zooming goes by a fixed number
 # of percent, also from between two steps and from a smooth mouse wheel.
 qet_add_app_test(tst_zoomstep tst_zoomstep.cpp)
+
+# The mouse wheel zooms the symbol editor in proportion to the wheel delta,
+# as on the folio: one notch, and a smooth wheel's small turns add up.
+qet_add_app_test(tst_wheelzoom tst_wheelzoom.cpp)
 
 # A conductor between two terminals on the same point (symbols placed
 # against each other) connects them but is not drawn nor clicked.
@@ -2907,3 +2918,5 @@ target_compile_definitions(tst_splanimportdialog PRIVATE
 qet_add_app_test(tst_wscadimportdialog tst_wscadimportdialog.cpp)
 target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")
+# Format painter for shapes, cables, and direct text items.
+qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)
