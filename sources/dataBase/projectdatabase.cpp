@@ -5533,14 +5533,25 @@ void projectDataBase::createSummaryView()
 */
 void projectDataBase::createWiringListView()
 {
-	QString create_view ("CREATE VIEW wiring_list_view AS SELECT "
+		//A contact linked to a coil has no label of its own: the folio
+		//shows the coil's, and so does the list (#2070)
+	const auto label = [](const QString &info, const QString &end) {
+		return QStringLiteral("COALESCE(NULLIF(%1.label, ''), "
+			"(SELECT mi.label FROM link l JOIN element m ON m.uuid = l.linked_uuid "
+			"JOIN element_info mi ON mi.element_uuid = m.uuid "
+			"WHERE l.element_uuid = %2 AND m.type = 'master' AND COALESCE(mi.label, '') <> '' LIMIT 1), "
+			"%1.label)").arg(info, end);
+	};
+	QString create_view (QStringLiteral("CREATE VIEW wiring_list_view AS SELECT "
 						 "c.uuid AS conductor_uuid,"
 						 "c.text AS wire_number,"
-						 "t1.element_uuid AS from_element_uuid,"
-						 "ei1.label AS from_element_label,"
+						 "t1.element_uuid AS from_element_uuid,")
+						 + label(QStringLiteral("ei1"), QStringLiteral("t1.element_uuid"))
+						 + QStringLiteral(" AS from_element_label,"
 						 "t1.name AS from_terminal,"
-						 "t2.element_uuid AS to_element_uuid,"
-						 "ei2.label AS to_element_label,"
+						 "t2.element_uuid AS to_element_uuid,")
+						 + label(QStringLiteral("ei2"), QStringLiteral("t2.element_uuid"))
+						 + QStringLiteral(" AS to_element_label,"
 						 "t2.name AS to_terminal,"
 						 "d.pos AS diagram_position,"
 						 "t1.uuid AS from_terminal_uuid,"
@@ -5552,7 +5563,7 @@ void projectDataBase::createWiringListView()
 						 " JOIN terminal t2 ON c.terminal2_uuid = t2.uuid AND c.terminal2_element_uuid = t2.element_uuid"
 						 " LEFT JOIN element_info ei1 ON t1.element_uuid = ei1.element_uuid"
 						 " LEFT JOIN element_info ei2 ON t2.element_uuid = ei2.element_uuid"
-						 " LEFT JOIN diagram d ON c.diagram_uuid = d.uuid");
+						 " LEFT JOIN diagram d ON c.diagram_uuid = d.uuid"));
 
 	QSqlQuery query(m_data_base);
 	if (!query.exec(create_view)) {
@@ -5620,7 +5631,9 @@ QStringList projectDataBase::publicViews()
 	smallest structure box it is in, else its folio's, as in the parts list
 	and in its texts (StructureBoxItem::placeOf()), and structure_id composes them with its label
 	(=plant+location-label) as %{structure_id} does in its texts; each
-	end of a wire has its own (from_structure_id, to_structure_id). The
+	end of a wire has its own (from_structure_id, to_structure_id). An end
+	on a contact linked to a coil, with no label of its own, is the coil's
+	label and structure_id, as the folio names it (#2070). The
 	IEC 81346 levels above the plant (==) and the location (++) are the
 	symbol's own, else the smallest structure box's that has one, else
 	the folio's; structure_id
@@ -5703,6 +5716,17 @@ QStringList projectDataBase::publicViewStatements()
 							  " WHERE p.conductor_uuid = c.uuid AND p.name = '%1') AS %2")
 				.arg(name, column);
 	};
+		//A contact linked to a coil, with no label of its own, is named by
+		//the coil as the folio names it (#2070): its column @p column in
+		//qet_devices, NULL for any other end
+	const auto coil = [](const QString &info, const QString &end, const QString &column) {
+		return QStringLiteral("CASE WHEN COALESCE(%1.label, '') = '' THEN "
+			"(SELECT m.%3 FROM link l JOIN qet_devices m ON m.device_uuid = l.linked_uuid "
+			"WHERE l.element_uuid = %2 AND m.kind = 'master' AND COALESCE(m.label, '') <> '' LIMIT 1) END")
+				.arg(info, end, column);
+	};
+	const QString coil1_label = coil(QStringLiteral("ei1"), QStringLiteral("c.terminal1_element_uuid"), QStringLiteral("label"));
+	const QString coil2_label = coil(QStringLiteral("ei2"), QStringLiteral("c.terminal2_element_uuid"), QStringLiteral("label"));
 	const QStringList views {
 		QStringLiteral(
 			"CREATE VIEW qet_folios AS SELECT "
@@ -5759,8 +5783,8 @@ QStringList projectDataBase::publicViewStatements()
 		QStringLiteral(
 			"CREATE VIEW qet_wires AS SELECT "
 			"d.pos AS folio_number, di.folio AS folio, c.text AS wire_number, "
-			"ei1.label AS from_device, t1.name AS from_terminal, "
-			"ei2.label AS to_device, t2.name AS to_terminal, ")
+			"COALESCE(") + coil1_label + QStringLiteral(", ei1.label) AS from_device, t1.name AS from_terminal, "
+			"COALESCE(") + coil2_label + QStringLiteral(", ei2.label) AS to_device, t2.name AS to_terminal, ")
 			+ property(QStringLiteral("conductor_color"), QStringLiteral("colour")) + QStringLiteral(", ")
 			+ property(QStringLiteral("conductor_section"), QStringLiteral("section")) + QStringLiteral(", ")
 			+ property(QStringLiteral("cable"), QStringLiteral("cable")) + QStringLiteral(", ")
@@ -5768,17 +5792,21 @@ QStringList projectDataBase::publicViewStatements()
 			+ property(QStringLiteral("function"), QStringLiteral("function")) + QStringLiteral(", ")
 			+ property(QStringLiteral("tension_protocol"), QStringLiteral("voltage")) + QStringLiteral(
 			", c.uuid AS wire_uuid, t1.element_uuid AS from_device_uuid, "
-			"t2.element_uuid AS to_device_uuid, ")
+			"t2.element_uuid AS to_device_uuid, COALESCE(")
+			+ coil(QStringLiteral("ei1"), QStringLiteral("c.terminal1_element_uuid"), QStringLiteral("structure_id"))
+			+ QStringLiteral(", ")
 			+ elementStructureIdSql(effectiveStructureSql(QStringLiteral("ei1.plant"), QStringLiteral("es1.plant"), QStringLiteral("di.plant")),
 							 effectiveStructureSql(QStringLiteral("ei1.location"), QStringLiteral("es1.location"), QStringLiteral("di.locmach")),
 							 QStringLiteral("ei1.label"), QStringLiteral("ei1"), QStringLiteral("es1"),
 							 QStringLiteral("c.diagram_uuid"))
-			+ QStringLiteral(" AS from_structure_id, ")
+			+ QStringLiteral(") AS from_structure_id, COALESCE(")
+			+ coil(QStringLiteral("ei2"), QStringLiteral("c.terminal2_element_uuid"), QStringLiteral("structure_id"))
+			+ QStringLiteral(", ")
 			+ elementStructureIdSql(effectiveStructureSql(QStringLiteral("ei2.plant"), QStringLiteral("es2.plant"), QStringLiteral("di.plant")),
 							 effectiveStructureSql(QStringLiteral("ei2.location"), QStringLiteral("es2.location"), QStringLiteral("di.locmach")),
 							 QStringLiteral("ei2.label"), QStringLiteral("ei2"), QStringLiteral("es2"),
 							 QStringLiteral("c.diagram_uuid"))
-			+ QStringLiteral(" AS to_structure_id "
+			+ QStringLiteral(") AS to_structure_id "
 			"FROM conductor c "
 			"LEFT JOIN terminal t1 ON t1.uuid = c.terminal1_uuid AND t1.element_uuid = c.terminal1_element_uuid "
 			"LEFT JOIN terminal t2 ON t2.uuid = c.terminal2_uuid AND t2.element_uuid = c.terminal2_element_uuid "
