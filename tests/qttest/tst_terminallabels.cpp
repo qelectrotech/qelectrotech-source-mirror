@@ -542,6 +542,79 @@ class tst_terminallabels : public QObject
 				QVERIFY(other_sym->terminalLabels().isEmpty());
 			}
 		}
+
+		// m_label_pos is in symbol-definition coordinates (before rotation/mirror).
+		// Comparing definition orientations ensures:
+		// 1) A rotated W/E source does NOT copy its (-12, -6) offset onto an unrotated
+		//    N/S target even though both terminals point North on the page.
+		// 2) A rotated W/E source DOES copy its (-12, -6) offset onto an unrotated copy
+		//    of the same W/E symbol, because both terminals face West in the definition.
+		void formatPainterRespectsRotationForTerminalLabelPos()
+		{
+			const bool prev_setting = ElementTextFormatPattern::copiesTerminalLabels();
+			auto restore = qScopeGuard([prev_setting]() {
+				ElementTextFormatPattern::setCopiesTerminalLabels(prev_setting);
+			});
+			ElementTextFormatPattern::setCopiesTerminalLabels(true);
+
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			define(diagram, QStringLiteral("fp_rot_we"));
+
+			{
+				QDomDocument def_ns;
+				QVERIFY(def_ns.setContent(QStringLiteral(
+					R"(<definition type="element" link_type="simple" width="40" height="40" hotspot_x="20" hotspot_y="20">
+<names><name lang="en">fp_rot_ns</name></names>
+<description><line x1="0" y1="-10" x2="0" y2="10"/>
+<terminal x="0" y="-10" orientation="n" name="N1" uuid="00000000-0000-4000-8000-000000000041"/>
+<terminal x="0" y="10" orientation="s" name="S1" uuid="00000000-0000-4000-8000-000000000042"/></description></definition>)")));
+				QVERIFY(project.embeddedElementCollection()->addElementDefinition(
+					QStringLiteral("import"), QStringLiteral("fp_rot_ns"), def_ns.documentElement()));
+			}
+
+			Element *src_we_rot90 = place(diagram, QStringLiteral("fp_rot_we"));
+			Element *dst_we_rot0 = place(diagram, QStringLiteral("fp_rot_we"));
+			Element *dst_ns_rot0 = place(diagram, QStringLiteral("fp_rot_ns"));
+			QVERIFY(src_we_rot90 && dst_we_rot0 && dst_ns_rot0);
+
+			// Rotate source 90 degrees so its West terminal points North on the page
+			src_we_rot90->setRotation(90);
+			Terminal *src_t0 = named(src_we_rot90, QStringLiteral("X1:1"));
+			QVERIFY(src_t0);
+			QCOMPARE(src_t0->definitionOrientation(), Qet::West);
+			QCOMPARE(src_t0->orientation(), Qet::North);
+
+			const QPointF custom_pos(-12.0, -6.0);
+			TerminalLabel l0 = src_t0->label();
+			l0.m_show_name = true;
+			l0.m_label_color = Qt::red;
+			l0.m_label_pos = custom_pos;
+			src_we_rot90->setTerminalLabel(src_t0->stableUuid(), l0);
+
+			const QPointF ns_original_pos = named(dst_ns_rot0, QStringLiteral("N1"))->label().m_label_pos;
+
+			const ElementTextFormatPattern pat = ElementTextFormatPattern::fromElement(src_we_rot90);
+			QVERIFY(pat.isValid());
+			QUndoStack stack;
+			stack.push(new ApplyElementTextFormatCommand({dst_we_rot0, dst_ns_rot0}, pat));
+
+			// Same symbol at different rotation: visibility AND symbol-local position copied
+			Terminal *dst_we_t0 = named(dst_we_rot0, QStringLiteral("X1:1"));
+			QVERIFY(dst_we_t0);
+			QCOMPARE(dst_we_t0->label().m_show_name, true);
+			QCOMPARE(dst_we_t0->label().m_label_color, QColor(Qt::red));
+			QCOMPARE(dst_we_t0->label().m_label_pos, custom_pos);
+
+			// Different N/S symbol whose N1 matches page orientation (North) but NOT definition orientation (West):
+			// visibility & color copied, but symbol-local position must NOT be copied
+			Terminal *dst_ns_t0 = named(dst_ns_rot0, QStringLiteral("N1"));
+			QVERIFY(dst_ns_t0);
+			QCOMPARE(dst_ns_t0->orientation(), Qet::North);
+			QCOMPARE(dst_ns_t0->label().m_show_name, true);
+			QCOMPARE(dst_ns_t0->label().m_label_color, QColor(Qt::red));
+			QCOMPARE(dst_ns_t0->label().m_label_pos, ns_original_pos);
+		}
 };
 
 QET_APP_TEST_MAIN(tst_terminallabels)

@@ -36,6 +36,7 @@
 #include <properties/elementdata.h>
 #include "bridgepart.h"
 #include <qetxml.h>
+#include <ui/potentialselectordialog.h>
 
 #include <QPainterPath>
 #include <QCoreApplication>
@@ -1588,3 +1589,118 @@ QString BridgeManager::tensionOf(QETProject *project, Bridge *bridge)
 	return bridge ? bridge->tensionText() : QString();
 }
 
+
+/**
+	@brief BridgeManager::chooseJoinedNumber
+	@see bridgemanager.h. Only numbers are compared: two potentials of
+	which at most one carries a number are joined as they are, and the
+	numbering gives the rest one number when it is next run. A terminal
+	block whose function separation is ticked is never joined
+	(relatedPotentialTerminal()) and brings no wire here either.
+*/
+bool BridgeManager::chooseJoinedNumber(QETProject *project,
+									   const QList<Element *> &blocks,
+									   JoinedNumber *answer,
+									   QWidget *widget)
+{
+	if (!project || !project->bridgesJoinPotential() || !answer) {
+		return true;
+	}
+
+		//The potentials the bridge would join, each found as it stands
+		//now -- the ones bridged together already are one -- with the
+		//rule a rename follows: a project that chains folio reports by
+		//wire function names each folio's part of a potential on its own
+	const bool stop_at_report_links = project->chainsByWireFunction();
+	QHash<Conductor *, int> potential_of;
+	QList<QList<Conductor *>> potentials;
+	for (Element *block : blocks) {
+		if (!block || QET::infoFlagIsTrue(block->elementInformations()
+				.value(QStringLiteral("potential_isolating")).toString())) {
+			continue;
+		}
+		for (Terminal *pin : block->terminals()) {
+			for (Conductor *wire : pin->conductors()) {
+				if (!wire || potential_of.contains(wire)) continue;
+				QList<Conductor *> potential {wire};
+				const auto others = wire->relatedPotentialConductors(
+							true, nullptr, false, stop_at_report_links);
+				for (Conductor *other : others)
+					if (!potential_of.contains(other)) potential << other;
+				for (Conductor *member : std::as_const(potential))
+					potential_of.insert(member, static_cast<int>(potentials.size()));
+				potentials << potential;
+			}
+		}
+	}
+
+		//The number each potential carries -- the first in order when it
+		//carries several already -- and one wire holding it. Two
+		//potentials of one number, or a number against none, ask nothing
+	QMap<QString, Conductor *> holder_of;
+	for (const QList<Conductor *> &potential : std::as_const(potentials)) {
+		QMap<QString, Conductor *> own;
+		for (Conductor *wire : potential)
+			if (!wire->properties().text.isEmpty())
+				own.insert(wire->properties().text, wire);
+		if (!own.isEmpty() && !holder_of.contains(own.firstKey()))
+			holder_of.insert(own.firstKey(), own.first());
+	}
+	if (holder_of.size() < 2) {
+		return true;
+	}
+
+		//The number is all that is given, so the number is all that is
+		//shown to choose from
+	QList<ConductorProperties> choices;
+	for (Conductor *wire : std::as_const(holder_of)) {
+		ConductorProperties number;
+		number.text = wire->properties().text;
+		number.m_formula = wire->properties().m_formula;
+		choices << number;
+	}
+	bool cancelled = false;
+	const ConductorProperties chosen =
+			PotentialSelectorDialog::chosenProperties(choices, widget, &cancelled);
+	if (cancelled) {
+		return false;
+	}
+	const Conductor *source = holder_of.value(chosen.text);
+	if (!source) {
+		return true;
+	}
+	answer->wires = potential_of.keys();
+	answer->chosen = chosen;
+	answer->sequence = source->sequenceNum();
+	return true;
+}
+
+/**
+	@brief BridgeManager::giveJoinedNumber
+	@see bridgemanager.h. The number only -- text, formula, sequence: the
+	colour, section, function... of each wire stay its own until the user
+	edits them for the whole potential.
+*/
+void BridgeManager::giveJoinedNumber(const JoinedNumber &answer, QUndoCommand *parent)
+{
+	if (answer.isEmpty() || !parent) {
+		return;
+	}
+	QVariant new_sequence;
+	new_sequence.setValue(answer.sequence);
+	for (Conductor *wire : answer.wires) {
+		if (!wire) continue;
+		ConductorProperties properties = wire->properties();
+		properties.text = answer.chosen.text;
+		properties.m_formula = answer.chosen.m_formula;
+		if (properties == wire->properties() && wire->sequenceNum() == answer.sequence) {
+			continue;
+		}
+		QVariant old_value, new_value, old_sequence;
+		old_value.setValue(wire->properties());
+		new_value.setValue(properties);
+		old_sequence.setValue(wire->sequenceNum());
+		new QPropertyUndoCommand(wire, "sequenceNum", old_sequence, new_sequence, parent);
+		new QPropertyUndoCommand(wire, "properties", old_value, new_value, parent);
+	}
+}

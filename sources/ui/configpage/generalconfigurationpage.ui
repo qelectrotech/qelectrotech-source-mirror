@@ -889,6 +889,16 @@
             </property>
            </widget>
           </item>
+          <item>
+           <widget class="QCheckBox" name="m_cell_from_drawn_headers_cb">
+            <property name="text">
+             <string>Count the cell of a position from the drawn headers when the row or column header is hidden</string>
+            </property>
+            <property name="toolTip">
+             <string>Cross references and the cells in Navigate to an element then give the column and row drawn around the point. Unchecked, the cells are counted from the inside of the border, as before: with a hidden header, the last part of each column or row then counts as the next one.</string>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </item>

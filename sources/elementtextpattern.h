@@ -131,13 +131,13 @@ class ElementTextFormatPattern
 		static bool hasPattern();
 		static const ElementTextFormatPattern &currentPattern();
 		static void setCurrentPattern(const ElementTextFormatPattern &pattern);
+		static void clearPattern();
 		static bool isTerminalTextItem(const DynamicElementTextItem *deti, const Element *element);
 		static bool copiesTerminalLabels();
 		static void setCopiesTerminalLabels(bool copy);
 
 		bool isValid() const {
-			return !m_text_items.isEmpty()
-				|| (copiesTerminalLabels() && !m_terminal_labels.isEmpty());
+			return !m_text_items.isEmpty() || !m_terminal_labels.isEmpty();
 		}
 		QString sourceElementName() const { return m_source_element_name; }
 		QString sourceElementLocation() const { return m_source_element_location; }

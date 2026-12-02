@@ -496,6 +496,31 @@ void DiagramEventAddBridge::finishLine(const QPointF &end)
 		return;
 	}
 
+		//Bridges joining the circuit (#2048): the blocks this line lands on
+		//and the ones the bridge holds already may carry different
+		//numbers -- asked now, given in the same undo step, and a
+		//cancelled question builds nothing
+	QList<Element *> blocks;
+	for (const BridgeTerminal &terminal : std::as_const(terminals)) {
+		if (!terminal.reference)
+			blocks << BridgeManager::elementFor(m_diagram->project(), terminal);
+	}
+	if (!own_bridge) {
+		for (const BridgeTerminal &terminal : bridge->terminals())
+			if (!terminal.reference)
+				blocks << BridgeManager::elementFor(m_diagram->project(), terminal);
+	}
+	BridgeManager::JoinedNumber number;
+	if (!BridgeManager::chooseJoinedNumber(m_diagram->project(), blocks, &number,
+										   m_diagram->views().value(0))) {
+		if (own_bridge) {
+			m_diagram->project()->removeBridge(bridge);
+			delete bridge;
+		}
+		reset();
+		return;
+	}
+
 	BridgePartData part;
 	part.uuid = QUuid::createUuid();
 	part.diagram = m_diagram->uuid();
@@ -522,6 +547,8 @@ void DiagramEventAddBridge::finishLine(const QPointF &end)
 		//goes onto the wires it sits on, in the very same undo step
 	BridgeManager::writeInformation(m_diagram->project(), bridge->terminals(),
 									information, command);
+		//The number chosen above, in the very same undo step
+	BridgeManager::giveJoinedNumber(number, command);
 	m_diagram->project()->undoStack()->push(command);
 
 	reset();

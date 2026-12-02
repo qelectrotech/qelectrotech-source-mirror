@@ -32,6 +32,7 @@
 #include <qetinformation.h>
 #include <undocommand/addelementtextcommand.h>
 #include <utils/dialogplacement.h>
+#include <utils/qetutils.h>
 #include <utils/textsizebox.h>
 #include "alignmenttextdialog.h"
 #include "compositetexteditdialog.h"
@@ -1905,6 +1906,7 @@ QWidget *DynamicTextItemDelegate::createEditor(
 				
 			QComboBox *qcb = new QComboBox(parent);
 			qcb->setObjectName("info_text");
+			QETUtils::fitLongComboList(qcb); //#2061
 
 			QStringList strl = availableInfo(deti);
 			for (int i=0; i<strl.size();++i) {

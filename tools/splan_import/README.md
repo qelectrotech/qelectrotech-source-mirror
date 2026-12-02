@@ -7,6 +7,7 @@ schematic (.spl8)…**, or directly:
 
 ```
 python splan_to_qet.py <schematic.spl8> [<target.qet>] [--pdf] [--compare <original.pdf>]
+                       [--collection]
 ```
 
 Without a target the project goes to `<folder of the schematic>/QET/<name>.qet`.
@@ -17,6 +18,19 @@ with the original page and the new sheet side by side
 intermediate state to `<name>_tidy.qet`. Like the project itself, these
 files are written anew on every import and replace older ones; the dialog
 asks before it replaces an existing project.
+
+The device boxes and helpers the import makes live only in the project:
+the program writes them into a temporary folder next to the target,
+QElectroTech embeds them, and the folder is removed. With `--collection`
+(in the dialog: "Keep the elements made by the import in the user
+collection", off by default) they are written into the user collection
+below `Imported/` instead.
+
+**Third-party data.** QElectroTech does not provide or host any
+manufacturer or third-party data. You are responsible for being allowed to
+read and convert the files you import and for the terms of use of their
+source; elements built from third-party symbols must not be published or
+redistributed unless that source allows it.
 
 Cross references (master/slave labels and report arrows) are written in the
 form `/folio/column` (`/%F/%c`), as sPlan and EPLAN show them.
@@ -51,8 +65,8 @@ Tests: `python -m unittest discover -s tools/splan_import -p "test_*.py"`.
   level of a multi-level terminal), circuit breaker → 3-pole circuit
   breaker, RCD → RCBO 1P+N, motor (AC/DC), NTC. Everything else (power
   supplies, PLC modules, drives, devices shown as an image) becomes a
-  labelled device box with the terminals of the sPlan part, written into
-  the user collection below `Imported/sPlan/`.
+  labelled device box with the terminals of the sPlan part, below
+  `custom://Imported/sPlan/` (see `--collection`).
   sPlan's libraries are German; the function is recognised from those
   library names.
 - **Layout**: potentials such as 24 VDC, 48 VDC, L1 → a rail on top; GND,

@@ -27,6 +27,7 @@ class TerminalStripData : public PropertiesInterface
 {
 		friend class TerminalStrip;
 		friend class TerminalStripEditor;
+		friend class QetScriptApi;
 
 	public:
 			///Kind of strip : a terminal strip, or one side of a connector (plug = male, socket = female)

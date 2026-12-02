@@ -669,6 +669,9 @@ target_compile_definitions(tst_linklists PRIVATE
 qet_add_app_test(tst_structureid tst_structureid.cpp)
 # What a symbol's label field shows: the label, or its designation (#1878 C5).
 qet_add_app_test(tst_designationdisplay tst_designationdisplay.cpp)
+# BorderTitleBlock::convertPosition() and cellRect(): the column and row of a
+# point with a header hidden, with the drawn-headers setting off and on.
+qet_add_app_test(tst_convertposition tst_convertposition.cpp)
 qet_add_app_test(tst_stripplacefrombox tst_stripplacefrombox.cpp)
 # qet_device_list: one row per reference designation, a contact with its coil.
 qet_add_app_test(tst_devicelist tst_devicelist.cpp)
@@ -799,6 +802,12 @@ set_tests_properties(tst_dialogplacement PROPERTIES ENVIRONMENT
 # (#1979).
 qet_add_app_test(tst_textdialogs tst_textdialogs.cpp)
 
+# The list of information a text can show is longer than a screen: the
+# combo boxes that show it open a plain list 20 rows high under the box,
+# not over the box where on Linux its first entries could be off the
+# screen (#2061).
+qet_add_app_test(tst_infocombopopup tst_infocombopopup.cpp)
+
 # A symbol can define its own custom properties (discussion #561): every
 # placed copy has them, filled in or not, an empty one adds nothing to
 # the saved project, and a typed name becomes a key every version opens.
@@ -822,6 +831,7 @@ target_compile_definitions(tst_linkundoafterfolioremoval PRIVATE
 # drawn crosses, and which parallel track a new bridge takes at them --
 # the first free one, side by side with the bridges already there.
 qet_add_app_test(tst_bridgetool tst_bridgetool.cpp)
+qet_add_app_test(tst_bridgepotential tst_bridgepotential.cpp)
 
 # Escape during a picture's resize, rotate or pivot drag puts it back, keeps
 # it selected and records no undo step (#1414); the key goes to the view.
@@ -836,6 +846,10 @@ qet_add_app_test(tst_importdirs tst_importdirs.cpp)
 # The zoom step (a setting, off by default): zooming goes by a fixed number
 # of percent, also from between two steps and from a smooth mouse wheel.
 qet_add_app_test(tst_zoomstep tst_zoomstep.cpp)
+
+# The mouse wheel zooms the symbol editor in proportion to the wheel delta,
+# as on the folio: one notch, and a smooth wheel's small turns add up.
+qet_add_app_test(tst_wheelzoom tst_wheelzoom.cpp)
 
 # A conductor between two terminals on the same point (symbols placed
 # against each other) connects them but is not drawn nor clicked.
@@ -1249,10 +1263,11 @@ add_executable(
   tst_eplanprojectimport
   tst_eplanprojectimport.cpp
   ${QET_DIR}/sources/import/eplanproject/epdzmanifest.cpp
-  ${QET_DIR}/sources/import/eplanproject/eplanprojectimport.cpp)
+  ${QET_DIR}/sources/import/eplanproject/eplanprojectimport.cpp
+  ${QET_DIR}/sources/import/importconsent.cpp)
 add_test(NAME tst_eplanprojectimport COMMAND tst_eplanprojectimport)
 target_include_directories(tst_eplanprojectimport PRIVATE ${QET_DIR}/sources)
-target_link_libraries(tst_eplanprojectimport PRIVATE Qt::Test Qt::Sql)
+target_link_libraries(tst_eplanprojectimport PRIVATE Qt::Test Qt::Sql Qt::Widgets)
 
 # scriptheader.h is header-only: the // ==QETScript== block that turns a
 # stored script into a button; and ShortcutManager::unregisterAction(), which
@@ -1880,6 +1895,20 @@ if(QET_HAS_SCRIPTING)
   target_compile_definitions(tst_scriptplacerename PRIVATE
     "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
     "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\"")
+
+  # A script renames a terminal strip, takes a terminal out of it, reads
+  # and sets each terminal's type, function, level and bridge, ungroups,
+  # unbridges and puts the strip's drawing on a folio (issue #2047).
+  add_executable(
+    tst_scriptterminalstrip
+    tst_scriptterminalstrip.cpp)
+  add_test(NAME tst_scriptterminalstrip COMMAND tst_scriptterminalstrip)
+  add_dependencies(tst_scriptterminalstrip qelectrotech)
+  target_link_libraries(tst_scriptterminalstrip PRIVATE Qt::Test)
+  target_compile_definitions(tst_scriptterminalstrip PRIVATE
+    "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+    "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
+    "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
 
   # A project can keep the texts of its turned symbols horizontal: the
   # DXF of a turned folio of tremie_vibrante.qet with the setting off and on.
@@ -2874,6 +2903,14 @@ qet_add_app_test(tst_labellistexport tst_labellistexport.cpp)
 target_compile_definitions(tst_labellistexport PRIVATE
   QET_EXAMPLES_DIR="${QET_DIR}/examples"
   QET_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
+# Part import of manufacturer data in EPLAN formats: a DXF package, a
+# single DXF with black-box frames, the part data of an .edz, and the
+# fingerprint that keeps elements edited since their import.
+qet_add_app_test(tst_eplanpartimport tst_eplanpartimport.cpp)
+# Cabinet layout in 2D: mounting surfaces, DIN rails, ducts, cut-outs,
+# devices and terminal strips drawn to scale, their holes, the DXF of the
+# drilling pattern, undo, the properties panel and the script API.
+qet_add_app_test(tst_panellayout tst_panellayout.cpp)
 # File > Import sPlan schematic: target, command line, progress and result
 # of the import program, and the menu command (tools/splan_import has the
 # tests of the translation itself).
@@ -2885,3 +2922,5 @@ target_compile_definitions(tst_splanimportdialog PRIVATE
 qet_add_app_test(tst_wscadimportdialog tst_wscadimportdialog.cpp)
 target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")
+# Format painter for shapes, cables, and direct text items.
+qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)

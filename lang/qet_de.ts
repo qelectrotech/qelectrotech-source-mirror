@@ -10445,6 +10445,249 @@ Written to %4</source>
     </message>
 </context>
 <context>
+    <name>EplanImportDialog</name>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Part import</source>
+        <translation>Bauteil-Import</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>ZIP package, .edz part or DXF; or drop it here</source>
+        <translation>ZIP-Paket, .edz-Artikel oder DXF; oder hier ablegen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Change…</source>
+        <translation>Ändern…</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Folder…</source>
+        <translation>Ordner…</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Unpacked DXF package from the EPLAN Data Portal (folder)</source>
+        <translation>Entpacktes DXF-Paket aus dem EPLAN Data Portal (Ordner)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>optional: order number and description</source>
+        <translation>optional: Bestellnummer und Bezeichnung</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Choose…</source>
+        <translation>Wählen…</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>User collection</source>
+        <translation>Benutzersammlung</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Company collection</source>
+        <translation>Firmensammlung</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Other folder…</source>
+        <translation>Anderer Ordner…</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Folder of an element collection</source>
+        <translation>Ordner einer Bauteilsammlung</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Source:</source>
+        <translation>Quelle:</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Manufacturer:</source>
+        <translation>Hersteller:</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Category:</source>
+        <translation>Kategorie:</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Type:</source>
+        <translation>Typ:</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Part data (.edz):</source>
+        <translation>Artikeldaten (.edz):</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Import into:</source>
+        <translation>Importieren nach:</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>The elements are stored in manufacturer / category / type folders. By default only the technical data of the part is taken over (manufacturer, order and type number, description, terminals, PLC channels), with a generic symbol drawn by QElectroTech.</source>
+        <translation>Die Bauteile werden in Ordnern Hersteller / Kategorie / Typ abgelegt. Standardmäßig werden nur die technischen Daten des Bauteils übernommen (Hersteller, Bestell- und Typnummer, Beschreibung, Anschlüsse, SPS-Kanäle), mit einem von QElectroTech gezeichneten allgemeinen Symbol.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Manufacturer data (from the EPLAN Data Portal, a manufacturer&apos;s website or any other source) is subject to the terms of use of that source. You are responsible for complying with them. The elements imported from it must not be redistributed or published unless the source allows it. QElectroTech ships no manufacturer data.</source>
+        <translation>Herstellerdaten (aus dem EPLAN Data Portal, von einer Herstellerseite oder aus einer anderen Quelle) unterliegen den Nutzungsbedingungen dieser Quelle. Sie sind dafür verantwortlich, sie einzuhalten. Die daraus importierten Bauteile dürfen nicht weitergegeben oder veröffentlicht werden, sofern die Quelle das nicht erlaubt. QElectroTech liefert keine Herstellerdaten mit.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>I have read this and take the responsibility.</source>
+        <translation>Ich habe das gelesen und übernehme die Verantwortung.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Also reproduce the manufacturer&apos;s drawing (DXF, macro)</source>
+        <translation>Auch die Zeichnung des Herstellers übernehmen (DXF, Makro)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Warning: the manufacturer&apos;s drawings (DXF files, macros) are protected works of their owner. Reproduce them only where the terms of use of the source allow it, and do not redistribute or publish the elements made from them.</source>
+        <translation>Achtung: Die Zeichnungen des Herstellers (DXF-Dateien, Makros) sind geschützte Werke ihres Inhabers. Übernehmen Sie sie nur, wenn die Nutzungsbedingungen der Quelle das erlauben, und geben Sie die daraus erzeugten Bauteile nicht weiter und veröffentlichen Sie sie nicht.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Import</source>
+        <translation>Importieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Parts (*.zip *.edz *.dxf)</source>
+        <translation>Artikel (*.zip *.edz *.dxf)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>DXF package from the EPLAN Data Portal (*.zip)</source>
+        <translation>DXF-Paket aus dem EPLAN Data Portal (*.zip)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Parts in EPLAN format (*.edz)</source>
+        <translation>Bauteile im EPLAN-Format (*.edz)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>DXF drawings (*.dxf)</source>
+        <translation>DXF-Zeichnungen (*.dxf)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Import part</source>
+        <translation>Artikel importieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Unpacked DXF package from the EPLAN Data Portal</source>
+        <translation>Entpacktes DXF-Paket aus dem EPLAN Data Portal</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>%1 is no part file: choose a ZIP package, an .edz part, a DXF or the folder of an unpacked package.</source>
+        <translation>%1 ist keine Artikeldatei: Ein ZIP-Paket, einen .edz-Artikel, eine DXF oder den Ordner eines entpackten Pakets wählen.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>This is no DXF package from the EPLAN Data Portal:
+%1</source>
+        <translation>Das ist kein DXF-Paket aus dem EPLAN Data Portal:
+%1</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Part in EPLAN format</source>
+        <translation>Bauteil im EPLAN-Format</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>source</source>
+        <translation>Quelle</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>manufacturer</source>
+        <translation>Hersteller</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>type</source>
+        <translation>Typ</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>accept the terms</source>
+        <translation>Bedingungen akzeptieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Still missing: %1</source>
+        <translation>Es fehlt noch: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Choose the folder to import into.</source>
+        <translation>Bitte den Zielordner wählen.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>The import failed:
+%1</source>
+        <translation>Der Import ist fehlgeschlagen:
+%1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>%n element(s) imported into
+%1</source>
+        <translation>
+            <numerusform>%n Bauteil importiert nach
+%1</numerusform>
+            <numerusform>%n Bauteile importiert nach
+%1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>ZIP package, .edz part, DXF or DWG; or drop it here</source>
+        <translation>ZIP-Paket, .edz-Artikel, DXF oder DWG; oder hier ablegen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Part data (.edz, .wspak):</source>
+        <translation>Artikeldaten (.edz, .wspak):</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>Parts (*.zip *.edz *.dxf *.dwg)</source>
+        <translation>Artikel (*.zip *.edz *.dxf *.dwg)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>DWG drawings, e.g. WSCAD Universe (*.dwg)</source>
+        <translation>DWG-Zeichnungen, z. B. WSCAD Universe (*.dwg)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>%1 is no part file: choose a ZIP package, an .edz part, a DXF, a DWG or the folder of an unpacked package.</source>
+        <translation>%1 ist keine Artikeldatei: Ein ZIP-Paket, einen .edz-Artikel, eine DXF, eine DWG oder den Ordner eines entpackten Pakets wählen.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplandxf/eplanimportdialog.cpp"/>
+        <source>WSCAD Universe packages (*.wspak)</source>
+        <translation>WSCAD-Universe-Pakete (*.wspak)</translation>
+    </message>
+</context>
+<context>
     <name>ExportConfigPage</name>
     <message>
         <location filename="../sources/ui/configpage/configpages.cpp" line="698"/>
@@ -24068,6 +24311,21 @@ Um daraus ein Skript zu machen, bitten Sie Ihren KI-Assistenten: Die Schaltfläc
         <translation>Doppelte Signale und Bauteile suchen...</translation>
     </message>
     <message>
+        <location filename="../sources/qetdiagrameditor.cpp"/>
+        <source>Part import</source>
+        <translation>Bauteil-Import</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp"/>
+        <source>Import part…</source>
+        <translation>Artikel importieren…</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp"/>
+        <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF or a part in EPLAN format (.edz)</source>
+        <translation>Erzeugt Bauteile aus Herstellerdaten: einem DXF-Paket aus dem EPLAN Data Portal, einer DXF oder einem Bauteil im EPLAN-Format (.edz)</translation>
+    </message>
+    <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2435"/>
         <source>Import sPlan schematic (.spl8)…</source>
         <translation type="unfinished">sPlan-Plan importieren (.spl8)…</translation>
@@ -24086,6 +24344,11 @@ Um daraus ein Skript zu machen, bitten Sie Ihren KI-Assistenten: Die Schaltfläc
         <location filename="../sources/qetdiagrameditor.cpp" line="2458"/>
         <source>Reads a WSCAD project (schematic pages, symbols, wires, cross references) as an editable QElectroTech project</source>
         <translation type="unfinished">Liest ein WSCAD-Projekt (Schaltplanseiten, Symbole, Leitungen, Querverweise) als bearbeitbares QElectroTech-Projekt</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp"/>
+        <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz) or a DWG</source>
+        <translation>Erzeugt Bauteile aus Herstellerdaten: einem DXF-Paket aus dem EPLAN Data Portal, einer DXF, einem Bauteil im EPLAN-Format (.edz) oder einer DWG</translation>
     </message>
 </context>
 <context>
@@ -38023,6 +38286,812 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
         <location filename="../sources/SearchAndReplace/ui/replaceadvanceddialog.ui" line="92"/>
         <source>What:</source>
         <translation>Was:</translation>
+    </message>
+</context>
+<context>
+    <name>ChangePanelDataCommand</name>
+    <message>
+        <location filename="../sources/panel/panelcommands.cpp"/>
+        <source>edit cabinet layout data</source>
+        <translation>Daten des Schaltschrankaufbaus bearbeiten</translation>
+    </message>
+</context>
+<context>
+    <name>PanelBuilder</name>
+    <message>
+        <location filename="../sources/panel/panelbuilder.cpp"/>
+        <source>insert mounting surface %1</source>
+        <translation>Montagefläche %1 einfügen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelbuilder.cpp"/>
+        <source>insert DIN rail</source>
+        <translation>Hutschiene einfügen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelbuilder.cpp"/>
+        <source>insert cable duct</source>
+        <translation>Kabelkanal einfügen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelbuilder.cpp"/>
+        <source>insert DIN rails and cable ducts</source>
+        <translation>Hutschienen und Kabelkanäle einfügen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelbuilder.cpp"/>
+        <source>insert cut-out</source>
+        <translation>Ausschnitt einfügen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelbuilder.cpp"/>
+        <source>insert keep-out area</source>
+        <translation>Sperrfläche einfügen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelbuilder.cpp"/>
+        <source>place devices on %1</source>
+        <translation>Geräte auf %1 platzieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelbuilder.cpp"/>
+        <source>Without a size, not placed: %1</source>
+        <translation>Ohne Maße, nicht platziert: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelbuilder.cpp"/>
+        <source>Larger than the mounting surface, not placed: %1</source>
+        <translation>Größer als die Montagefläche, nicht platziert: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelbuilder.cpp"/>
+        <source>Terminal strip %1</source>
+        <translation>Klemmleiste %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelbuilder.cpp"/>
+        <source>place terminal strip %1</source>
+        <translation>Klemmleiste %1 platzieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelbuilder.cpp"/>
+        <source>place %1</source>
+        <translation>%1 platzieren</translation>
+    </message>
+</context>
+<context>
+    <name>PanelLayout</name>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp"/>
+        <source>Mounting surface</source>
+        <translation>Montagefläche</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp"/>
+        <source>Cut-out</source>
+        <translation>Ausschnitt</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp"/>
+        <source>DIN rail</source>
+        <translation>Hutschiene</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp"/>
+        <source>Cable duct</source>
+        <translation>Kabelkanal</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp"/>
+        <source>%1: hole %2 is outside the surface and is left out</source>
+        <translation>%1: Loch %2 liegt außerhalb der Fläche und entfällt</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp"/>
+        <source>%1: hole %2 is in a keep-out area and is left out</source>
+        <translation>%1: Loch %2 liegt in einer Sperrfläche und entfällt</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp"/>
+        <source>%1: a hole spacing of %2 mm is too small, only the end holes are drilled</source>
+        <translation>%1: Lochabstand %2 mm ist zu klein, nur die Endlöcher werden gebohrt</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp"/>
+        <source>DIN rail %1 mm</source>
+        <translation>Hutschiene %1 mm</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp"/>
+        <source>Cable duct %1 x %2 mm</source>
+        <translation>Kabelkanal %1 x %2 mm</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp"/>
+        <source>%1: %2 piece(s), %3 mm, total %4 mm</source>
+        <translation>%1: %2 Stück, %3 mm, gesamt %4 mm</translation>
+    </message>
+</context>
+<context>
+    <name>PanelMenu</name>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>insert mounting surface %1</source>
+        <translation>Montagefläche %1 einfügen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Ca&amp;binet layout</source>
+        <translation>Sc&amp;haltschrankaufbau</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Insert mounting surface...</source>
+        <translation>Montagefläche einfügen...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>A mounting plate, door or wall of its real size, drawn to scale</source>
+        <translation>Eine Montageplatte, Tür oder Wand in ihrer wirklichen Größe, maßstäblich gezeichnet</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Insert DIN rail...</source>
+        <translation>Hutschiene einfügen...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>A DIN rail on the mounting surface, with its fixing holes</source>
+        <translation>Eine Hutschiene auf der Montagefläche, mit ihren Befestigungslöchern</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Insert cable duct...</source>
+        <translation>Kabelkanal einfügen...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>A cable duct on the mounting surface, with its fixing holes</source>
+        <translation>Ein Kabelkanal auf der Montagefläche, mit seinen Befestigungslöchern</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Insert DIN rails and cable ducts...</source>
+        <translation>Hutschienen und Kabelkanäle einfügen...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Ducts along the edges and between rows of devices, one DIN rail per row</source>
+        <translation>Kanäle an den Rändern und zwischen den Gerätereihen, eine Hutschiene je Reihe</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Place devices from the schematic...</source>
+        <translation>Geräte aus dem Schaltplan platzieren...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>The devices of the project as rectangles of their size on the DIN rails</source>
+        <translation>Die Geräte des Projekts als Rechtecke ihrer Größe auf den Hutschienen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Place terminal strips...</source>
+        <translation>Klemmleisten platzieren...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>The terminal strips of the project on the DIN rails, as long as their terminals are wide</source>
+        <translation>Die Klemmleisten des Projekts auf den Hutschienen, so lang wie ihre Klemmen breit sind</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Insert cut-out...</source>
+        <translation>Ausschnitt einfügen...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>A hole or cut-out in the mounting surface</source>
+        <translation>Ein Loch oder Ausschnitt in der Montagefläche</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Insert keep-out area</source>
+        <translation>Sperrfläche einfügen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>An area of the mounting surface where no hole may be drilled</source>
+        <translation>Ein Bereich der Montagefläche, in dem kein Loch gebohrt werden darf</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Drilling view</source>
+        <translation>Bohransicht</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Show the holes and the outlines of the devices over the layout</source>
+        <translation>Die Löcher und die Umrisse der Geräte über dem Aufbau zeigen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Export drilling patterns (DXF)...</source>
+        <translation>Bohrbilder exportieren (DXF)...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>One DXF file per mounting surface of the folio with every hole and cut-out</source>
+        <translation>Eine DXF-Datei je Montagefläche des Blatts mit allen Löchern und Ausschnitten</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Insert mounting surface</source>
+        <translation>Montagefläche einfügen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Fit to the folio</source>
+        <translation>An das Blatt anpassen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>%1 mm per drawing unit</source>
+        <translation>%1 mm je Zeichnungseinheit</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>bottom left</source>
+        <translation>unten links</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>top left</source>
+        <translation>oben links</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>top right</source>
+        <translation>oben rechts</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>bottom right</source>
+        <translation>unten rechts</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Designation</source>
+        <translation>Kennzeichen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Width</source>
+        <translation>Breite</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Height</source>
+        <translation>Höhe</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Sheet thickness</source>
+        <translation>Blechdicke</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Scale</source>
+        <translation>Maßstab</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Zero point</source>
+        <translation>Nullpunkt</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Article</source>
+        <translation>Artikel</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>This folio holds a schematic: the mounting surface goes on a new folio.</source>
+        <translation>Dieses Blatt enthält einen Schaltplan: Die Montagefläche kommt auf ein neues Blatt.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Cabinet layout</source>
+        <translation>Schaltschrankaufbau</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Insert a mounting surface on this folio first.</source>
+        <translation>Fügen Sie zuerst eine Montagefläche auf diesem Blatt ein.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Insert DIN rail</source>
+        <translation>Hutschiene einfügen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Insert cable duct</source>
+        <translation>Kabelkanal einfügen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>horizontal</source>
+        <translation>waagerecht</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>vertical</source>
+        <translation>senkrecht</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Distance of the centre line from the zero edge of the surface</source>
+        <translation>Abstand der Mittellinie von der Nullkante der Fläche</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Tapped hole</source>
+        <translation>Gewindeloch</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Through hole</source>
+        <translation>Durchgangsloch</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Nominal size of the thread (M5: 5) or diameter of the hole</source>
+        <translation>Nenngröße des Gewindes (M5: 5) oder Durchmesser des Lochs</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>0: a hole at each end only</source>
+        <translation>0: nur je ein Loch an den Enden</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Orientation</source>
+        <translation>Ausrichtung</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Length</source>
+        <translation>Länge</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Height above the surface</source>
+        <translation>Höhe über der Fläche</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Position of the centre line</source>
+        <translation>Lage der Mittellinie</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Fixing</source>
+        <translation>Befestigung</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Fixing size</source>
+        <translation>Befestigungsgröße</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Hole spacing</source>
+        <translation>Lochabstand</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>End distance</source>
+        <translation>Randabstand</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Rows of holes</source>
+        <translation>Lochreihen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Insert DIN rails and cable ducts</source>
+        <translation>Hutschienen und Kabelkanäle einfügen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Rows of devices</source>
+        <translation>Gerätereihen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Width of the ducts</source>
+        <translation>Breite der Kanäle</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>The mounting surface is too small for %n row(s) of this duct width.</source>
+        <translation>
+            <numerusform>Die Montagefläche ist zu klein für %n Reihe bei dieser Kanalbreite.</numerusform>
+            <numerusform>Die Montagefläche ist zu klein für %n Reihen bei dieser Kanalbreite.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Insert cut-out</source>
+        <translation>Ausschnitt einfügen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Round hole</source>
+        <translation>Rundloch</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Rectangle</source>
+        <translation>Rechteck</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Slot</source>
+        <translation>Langloch</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>0: as high as wide</source>
+        <translation>0: so hoch wie breit</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Kind</source>
+        <translation>Art</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Diameter / width</source>
+        <translation>Durchmesser / Breite</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Corner radius</source>
+        <translation>Eckenradius</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Centre x</source>
+        <translation>Mitte x</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Centre y</source>
+        <translation>Mitte y</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>The project has no devices with a label.</source>
+        <translation>Das Projekt hat keine Geräte mit Kennzeichen.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Place devices on %1</source>
+        <translation>Geräte auf %1 platzieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Device</source>
+        <translation>Gerät</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Width mm</source>
+        <translation>Breite mm</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Height mm</source>
+        <translation>Höhe mm</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Depth mm</source>
+        <translation>Tiefe mm</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>%1 (already placed)</source>
+        <translation>%1 (schon platziert)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>The sizes come from the informations width_mm, height_mm and depth_mm of each device; type them here for a device that has none.</source>
+        <translation>Die Maße kommen aus den Informationen width_mm, height_mm und depth_mm jedes Geräts; für ein Gerät ohne sie hier eintragen.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Place</source>
+        <translation>Platzieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>The project has no terminal strip with terminals.</source>
+        <translation>Das Projekt hat keine Klemmleiste mit Klemmen.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Place terminal strips</source>
+        <translation>Klemmleisten platzieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Terminal strip</source>
+        <translation>Klemmleiste</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Terminals</source>
+        <translation>Klemmen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Length mm</source>
+        <translation>Länge mm</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>How far the terminals reach across the rail</source>
+        <translation>Wie weit die Klemmen quer über die Schiene reichen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Height of the terminals</source>
+        <translation>Höhe der Klemmen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>The width of each terminal is the one of the terminal strip editor; a terminal without one counts with the reference width.</source>
+        <translation>Die Breite jeder Klemme ist die aus dem Klemmleisten-Editor; eine Klemme ohne Breite zählt mit der Referenzbreite.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>No DIN rail with room for: %1</source>
+        <translation>Keine Hutschiene mit Platz für: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>This folio has no mounting surface.</source>
+        <translation>Dieses Blatt hat keine Montagefläche.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Export drilling patterns (DXF)</source>
+        <translation>Bohrbilder exportieren (DXF)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Label each hole with what made it (layer LABEL)</source>
+        <translation>Jedes Loch mit seiner Herkunft beschriften (Layer LABEL)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Tapped holes as their core drill instead of the nominal size</source>
+        <translation>Gewindelöcher als Kernloch statt in Nenngröße</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Folder for the DXF files</source>
+        <translation>Ordner für die DXF-Dateien</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>%1: %n hole(s)</source>
+        <translation>
+            <numerusform>%1: %n Loch</numerusform>
+            <numerusform>%1: %n Löcher</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>%1: not written: %2</source>
+        <translation>%1: nicht geschrieben: %2</translation>
+    </message>
+</context>
+<context>
+    <name>PanelShapePropertiesWidget</name>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Kind</source>
+        <translation>Art</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Free text: what is ordered for this part</source>
+        <translation>Freier Text: was für dieses Teil bestellt wird</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>bottom left</source>
+        <translation>unten links</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>top left</source>
+        <translation>oben links</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>top right</source>
+        <translation>oben rechts</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>bottom right</source>
+        <translation>unten rechts</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Tapped hole</source>
+        <translation>Gewindeloch</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Through hole</source>
+        <translation>Durchgangsloch</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Nominal size of the thread (M5: 5) or diameter of the hole</source>
+        <translation>Nenngröße des Gewindes (M5: 5) oder Durchmesser des Lochs</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>0: a hole at each end only</source>
+        <translation>0: nur je ein Loch an den Enden</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Round hole</source>
+        <translation>Rundloch</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Rectangle</source>
+        <translation>Rechteck</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Slot</source>
+        <translation>Langloch</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Designation</source>
+        <translation>Kennzeichen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Scale</source>
+        <translation>Maßstab</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Sheet thickness</source>
+        <translation>Blechdicke</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Zero point</source>
+        <translation>Nullpunkt</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Height above the surface</source>
+        <translation>Höhe über der Fläche</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Fixing</source>
+        <translation>Befestigung</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Fixing size</source>
+        <translation>Befestigungsgröße</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Hole spacing</source>
+        <translation>Lochabstand</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>End distance</source>
+        <translation>Randabstand</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Rows of holes</source>
+        <translation>Lochreihen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Cut-out</source>
+        <translation>Ausschnitt</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Diameter / width</source>
+        <translation>Durchmesser / Breite</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Height</source>
+        <translation>Höhe</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Corner radius</source>
+        <translation>Eckenradius</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Article</source>
+        <translation>Artikel</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Cabinet layout</source>
+        <translation>Schaltschrankaufbau</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Mounting surface</source>
+        <translation>Montagefläche</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>DIN rail</source>
+        <translation>Hutschiene</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Cable duct</source>
+        <translation>Kabelkanal</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Keep-out area</source>
+        <translation>Sperrfläche</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Length</source>
+        <translation>Länge</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>Width</source>
+        <translation>Breite</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>%1 mm per drawing unit</source>
+        <translation>%1 mm je Zeichnungseinheit</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>change the size of %1</source>
+        <translation>Größe von %1 ändern</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelshapewidget.cpp"/>
+        <source>a cabinet layout part</source>
+        <translation>einem Teil des Schaltschrankaufbaus</translation>
     </message>
 </context>
 </TS>

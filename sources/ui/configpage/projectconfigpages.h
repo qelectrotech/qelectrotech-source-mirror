@@ -163,6 +163,7 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QComboBox *m_module_cb;
 	QCheckBox *m_follow_device_types_cb;
 	QCheckBox *chained_reports_cb_;
+	QCheckBox *m_bridges_join_cb = nullptr;
 	QGroupBox *chained_key_gb_;
 	QRadioButton *chained_key_label_rb_;
 	QRadioButton *chained_key_function_rb_;

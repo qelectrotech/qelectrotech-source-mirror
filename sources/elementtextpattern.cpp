@@ -300,6 +300,12 @@ void ElementTextFormatPattern::setCurrentPattern(const ElementTextFormatPattern 
 	s_has_pattern = pattern.isValid();
 }
 
+void ElementTextFormatPattern::clearPattern()
+{
+	s_current_pattern = ElementTextFormatPattern();
+	s_has_pattern = false;
+}
+
 bool ElementTextFormatPattern::copiesTerminalLabels()
 {
 	return QSettings().value(
@@ -383,21 +389,25 @@ ElementTextFormatPattern ElementTextFormatPattern::fromElement(Element *element)
 		}
 	}
 
-	// 3. Capture terminal designation label formatting (names themselves are not copied)
-	for (Terminal *t : element->terminals()) {
-		if (!t) continue;
-		const TerminalLabel lbl = t->label();
-		TerminalLabelFormatItem tlItem;
-		tlItem.orientation = t->orientation();
-		tlItem.showName = lbl.m_show_name;
-		tlItem.labelPos = lbl.m_label_pos;
-		tlItem.labelFont = lbl.m_label_font;
-		tlItem.labelRotation = lbl.m_label_rotation;
-		tlItem.hAlignment = lbl.m_label_halignment;
-		tlItem.vAlignment = lbl.m_label_valignment;
-		tlItem.labelFrame = lbl.m_label_frame;
-		tlItem.labelColor = lbl.m_label_color;
-		pattern.m_terminal_labels.append(tlItem);
+	// 3. Capture terminal designation label formatting when opted in
+	// (names themselves are not copied; orientation is stored in symbol-definition
+	// coordinates to match TerminalLabel::m_label_pos).
+	if (copiesTerminalLabels()) {
+		for (Terminal *t : element->terminals()) {
+			if (!t) continue;
+			const TerminalLabel lbl = t->label();
+			TerminalLabelFormatItem tlItem;
+			tlItem.orientation = t->definitionOrientation();
+			tlItem.showName = lbl.m_show_name;
+			tlItem.labelPos = lbl.m_label_pos;
+			tlItem.labelFont = lbl.m_label_font;
+			tlItem.labelRotation = lbl.m_label_rotation;
+			tlItem.hAlignment = lbl.m_label_halignment;
+			tlItem.vAlignment = lbl.m_label_valignment;
+			tlItem.labelFrame = lbl.m_label_frame;
+			tlItem.labelColor = lbl.m_label_color;
+			pattern.m_terminal_labels.append(tlItem);
+		}
 	}
 
 	return pattern;
@@ -784,7 +794,8 @@ ApplyElementTextFormatCommand::ApplyElementTextFormatCommand(
 				Terminal *t = targetTerms.at(ti);
 				if (!t) continue;
 
-				const TerminalLabelFormatItem &src = pickSourceLabel(ti, t->orientation());
+				const Qet::Orientation targetDefOrient = t->definitionOrientation();
+				const TerminalLabelFormatItem &src = pickSourceLabel(ti, targetDefOrient);
 				TerminalLabel updated = t->label();
 				updated.m_show_name = src.showName;
 				updated.m_label_font = src.labelFont;
@@ -793,7 +804,7 @@ ApplyElementTextFormatCommand::ApplyElementTextFormatCommand(
 				updated.m_label_valignment = src.vAlignment;
 				updated.m_label_frame = src.labelFrame;
 				updated.m_label_color = src.labelColor;
-				if (src.orientation == t->orientation()) {
+				if (src.orientation == targetDefOrient) {
 					updated.m_label_pos = src.labelPos;
 				}
 
