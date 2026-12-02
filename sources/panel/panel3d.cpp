@@ -193,8 +193,14 @@ PanelMesh Panel3D::fitMesh(const PanelMesh &in, const QVector3D &lo, const QVect
 	for (QVector3D &v : out.vertices) v += shift;
 	out.min = mlo + shift;
 	out.max = mhi + shift;
-		// a mirrored model has its triangles the other way round
-	if (odd)
+		// Only a mirroring map turns the triangles the other way round.
+		// An odd axis order mirrors, and so does the x flip: together they
+		// are a rotation, so the order stays as it is. Swap it only if the
+		// map's determinant is negative.
+	const float det = QVector3D::dotProduct(
+		QVector3D::crossProduct(map(QVector3D(1, 0, 0)), map(QVector3D(0, 1, 0))),
+		map(QVector3D(0, 0, 1)));
+	if (det < 0)
 		for (int i = 0; i + 2 < out.vertices.size(); i += 3) {
 			std::swap(out.vertices[i + 1], out.vertices[i + 2]);
 			if (i + 2 < out.normals.size()) std::swap(out.normals[i + 1], out.normals[i + 2]);
@@ -398,6 +404,11 @@ QByteArray Panel3D::glb(const QList<Panel3DBody> &bodies)
 
 bool Panel3D::writeGlb(const QList<Panel3DBody> &bodies, const QString &path, QString *error)
 {
+		// glTF 2.0 does not allow a scene without nodes
+	if (bodies.isEmpty()) {
+		if (error) *error = tr("There is nothing to export: the folio has no mounting surface.");
+		return false;
+	}
 	QSaveFile file(path);
 	if (!file.open(QIODevice::WriteOnly)) {
 		if (error) *error = file.errorString();

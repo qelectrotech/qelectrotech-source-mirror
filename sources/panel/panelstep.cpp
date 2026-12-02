@@ -38,8 +38,13 @@
 #include <TopoDS.hxx>
 #include <TopoDS_Face.hxx>
 #include <TopoDS_Shape.hxx>
+#include <csignal>
 #ifdef _WIN32
 #include <float.h>
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 #endif
 #include <utility>
 #endif
@@ -60,6 +65,77 @@ QHash<QString, CachedMesh> &cache()
 }
 
 #ifdef QET_WITH_OCCT
+	// the signals OSD::SetSignal() takes over (Open CASCADE 7.9, OSD_signal.cxx)
+#ifdef _WIN32
+const int kOcctSignals[] = {SIGSEGV, SIGILL, SIGFPE};
+#else
+const int kOcctSignals[] = {SIGFPE, SIGHUP, SIGINT, SIGQUIT, SIGILL, SIGBUS, SIGSYS, SIGSEGV};
+#endif
+const int kOcctSignalCount = int(sizeof(kOcctSignals) / sizeof(kOcctSignals[0]));
+
+/**
+	Open CASCADE's signal handling for the lifetime of the object, on the
+	thread that creates it.
+
+	The STEP translator relies on Open CASCADE turning access violations
+	inside it into exceptions it catches itself; without its handlers some
+	files crash QElectroTech. But OSD::SetSignal() installs them for the
+	whole process: on Windows the unhandled-exception filter, signal() for
+	SIGSEGV, SIGILL and SIGFPE and a console control handler; elsewhere
+	sigaction() for the signals above. That would replace QElectroTech's
+	crash handler (logging/crashhandler.cpp) for the rest of the session.
+	OSD::SetThreadLocalSignal() alone is not enough: it only sets the
+	floating point flags (and _set_se_translator() with MSVC).
+
+	So the handlers in place are kept, Open CASCADE's are set for the read,
+	then taken away again (OSD_SignalMode_Unset, which also removes its
+	console control handler) and the kept ones put back. load() waits for
+	the read, so only a crash on another thread during the read would be
+	handled by Open CASCADE instead of QElectroTech.
+*/
+class OcctSignalScope
+{
+	public:
+		OcctSignalScope()
+		{
+#ifdef _WIN32
+			m_filter = ::SetUnhandledExceptionFilter(nullptr);
+			::SetUnhandledExceptionFilter(m_filter);
+			for (int i = 0; i < kOcctSignalCount; ++i) {
+				m_handlers[i] = std::signal(kOcctSignals[i], SIG_DFL);
+				std::signal(kOcctSignals[i], m_handlers[i]);
+			}
+#else
+			for (int i = 0; i < kOcctSignalCount; ++i)
+				sigaction(kOcctSignals[i], nullptr, &m_actions[i]);
+#endif
+				// floating point exceptions stay masked
+			OSD::SetSignal(OSD_SignalMode_Set, Standard_False);
+		}
+		~OcctSignalScope()
+		{
+			OSD::SetSignal(OSD_SignalMode_Unset, Standard_False);
+#ifdef _WIN32
+			::SetUnhandledExceptionFilter(m_filter);
+			for (int i = 0; i < kOcctSignalCount; ++i)
+				std::signal(kOcctSignals[i], m_handlers[i]);
+#else
+			for (int i = 0; i < kOcctSignalCount; ++i)
+				sigaction(kOcctSignals[i], &m_actions[i], nullptr);
+#endif
+		}
+		OcctSignalScope(const OcctSignalScope &) = delete;
+		OcctSignalScope &operator=(const OcctSignalScope &) = delete;
+
+	private:
+#ifdef _WIN32
+		LPTOP_LEVEL_EXCEPTION_FILTER m_filter = nullptr;
+		void (*m_handlers[sizeof(kOcctSignals) / sizeof(kOcctSignals[0])])(int) = {};
+#else
+		struct sigaction m_actions[sizeof(kOcctSignals) / sizeof(kOcctSignals[0])];
+#endif
+};
+
 /**
 	Read @p path with Open CASCADE and mesh every face (chord tolerance
 	about a 500th of the model size, at least 0.1 mm). Runs on the
@@ -168,16 +244,9 @@ PanelMesh PanelStep::load(const QString &path, QString *error)
 		// of its own with a large stack.
 	QString thread_error;
 	QThread *thread = QThread::create([&]() {
-			// The STEP translator relies on Open CASCADE turning access
-			// violations inside it into exceptions it catches itself;
-			// without its signal handling on this thread some files crash
-			// QElectroTech. Floating point exceptions stay masked.
-		static const bool signals_set = []() {
-			OSD::SetSignal(Standard_False);
-			return true;
-		}();
-		Q_UNUSED(signals_set)
-		OSD::SetThreadLocalSignal(OSD_SignalMode_Set, Standard_False);
+			// Open CASCADE's signal handling only while it reads: see
+			// OcctSignalScope
+		const OcctSignalScope signal_scope;
 #ifdef _WIN32
 		_clearfp();
 		_controlfp(_MCW_EM, _MCW_EM);

@@ -38,6 +38,22 @@
 #ifdef QET_WITH_OCCT
 #include <BRepPrimAPI_MakeBox.hxx>
 #include <STEPControl_Writer.hxx>
+#include <csignal>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
+namespace {
+	// stand-ins for QElectroTech's crash handler: still in place after a
+	// STEP model was read?
+void testSignalHandler(int) {}
+#ifdef _WIN32
+LONG WINAPI testExceptionFilter(EXCEPTION_POINTERS *) {return EXCEPTION_CONTINUE_SEARCH;}
+#endif
+}
 #endif
 
 /**
@@ -228,6 +244,44 @@ private slots:
 		QVERIFY(about(fitted.min.x(), 100));
 		QVERIFY(about(fitted.min.y(), 200));
 		QVERIFY(about(fitted.min.z(), 5));
+			// the odd axis order and the x flip together are a rotation:
+			// every triangle still turns outwards, the way its normal points
+		for (int i = 0; i + 2 < fitted.vertices.size(); i += 3) {
+			const QVector3D n = QVector3D::normal(fitted.vertices.at(i), fitted.vertices.at(i + 1),
+												  fitted.vertices.at(i + 2));
+			QVERIFY2(QVector3D::dotProduct(n, fitted.normals.at(i)) > 0.99f, qPrintable(QString::number(i)));
+		}
+	}
+
+	void fitMeshKeepsTheWinding_data()
+	{
+		QTest::addColumn<QVector3D>("size");
+			// one model size per axis order fitMesh can choose
+		QTest::newRow("xyz") << QVector3D(10, 40, 20);
+		QTest::newRow("xzy") << QVector3D(10, 20, 40);
+		QTest::newRow("yxz") << QVector3D(40, 10, 20);
+		QTest::newRow("yzx") << QVector3D(20, 10, 40);
+		QTest::newRow("zxy") << QVector3D(40, 20, 10);
+		QTest::newRow("zyx") << QVector3D(20, 40, 10);
+	}
+
+	void fitMeshKeepsTheWinding()
+	{
+		QFETCH(QVector3D, size);
+		const PanelMesh model = Panel3D::boxMesh(QVector3D(0, 0, 0), size);
+		const PanelMesh fitted = Panel3D::fitMesh(model, QVector3D(0, 0, 0), QVector3D(10, 40, 20));
+		const QVector3D got = fitted.max - fitted.min;
+		QVERIFY(about(got.x(), 10));
+		QVERIFY(about(got.y(), 40));
+		QVERIFY(about(got.z(), 20));
+		for (int i = 0; i + 2 < fitted.vertices.size(); i += 3) {
+			const QVector3D n = QVector3D::normal(fitted.vertices.at(i), fitted.vertices.at(i + 1),
+												  fitted.vertices.at(i + 2));
+			QVERIFY2(QVector3D::dotProduct(n, fitted.normals.at(i)) > 0.99f, qPrintable(QString::number(i)));
+				// and the normal points away from the middle of the box
+			const QVector3D centre = (fitted.vertices.at(i) + fitted.vertices.at(i + 1) + fitted.vertices.at(i + 2)) / 3;
+			QVERIFY(QVector3D::dotProduct(fitted.normals.at(i), centre - QVector3D(5, 20, 10)) > 0);
+		}
 	}
 
 	void glb()
@@ -282,6 +336,13 @@ private slots:
 		const QJsonObject json = glbJson(Panel3D::glb({}));
 		QVERIFY(!json.isEmpty());
 		QVERIFY(json.value(QStringLiteral("nodes")).toArray().isEmpty());
+			// but no file of it: glTF does not allow a scene without nodes
+		QTemporaryDir dir;
+		const QString path = dir.filePath(QStringLiteral("nothing.glb"));
+		QString error;
+		QVERIFY(!Panel3D::writeGlb({}, path, &error));
+		QVERIFY(!error.isEmpty());
+		QVERIFY(!QFile::exists(path));
 	}
 
 	void picture()
@@ -320,7 +381,28 @@ private slots:
 			QCOMPARE(writer.Write(QFile::encodeName(path).constData()), IFSelect_RetDone);
 		}
 		QString error;
+			// reading the model leaves the crash handler in place
+#ifdef _WIN32
+		const LPTOP_LEVEL_EXCEPTION_FILTER old_filter = ::SetUnhandledExceptionFilter(testExceptionFilter);
+		const auto old_segv = std::signal(SIGSEGV, testSignalHandler);
+#else
+		struct sigaction test_segv {}, old_segv {};
+		test_segv.sa_handler = testSignalHandler;
+		sigemptyset(&test_segv.sa_mask);
+		sigaction(SIGSEGV, &test_segv, &old_segv);
+#endif
 		const PanelMesh mesh = PanelStep::load(path, &error);
+#ifdef _WIN32
+		const LPTOP_LEVEL_EXCEPTION_FILTER filter_after = ::SetUnhandledExceptionFilter(old_filter);
+		const auto segv_after = std::signal(SIGSEGV, old_segv);
+		QVERIFY(filter_after == testExceptionFilter);
+		QVERIFY(segv_after == testSignalHandler);
+#else
+		struct sigaction segv_after {};
+		sigaction(SIGSEGV, &old_segv, &segv_after);
+		QVERIFY(!(segv_after.sa_flags & SA_SIGINFO));
+		QVERIFY(segv_after.sa_handler == testSignalHandler);
+#endif
 		QVERIFY2(!mesh.isEmpty(), qPrintable(error));
 		QVERIFY(about(mesh.max.x() - mesh.min.x(), 90));
 		QVERIFY(about(mesh.max.z() - mesh.min.z(), 54));

@@ -409,11 +409,19 @@ void Panel3DDialog::reload()
 
 void Panel3DDialog::exportGlb()
 {
+	const QList<Panel3DBody> bodies = Panel3D::build(m_diagram);
+		// like qet.exportPanel3D: a folio without a mounting surface gives
+		// no file (glTF does not allow a scene without nodes)
+	if (bodies.isEmpty()) {
+		QMessageBox::information(this, tr("Export 3D view"),
+								 tr("This folio has no mounting surface: there is nothing to export."));
+		return;
+	}
 	QString path = QFileDialog::getSaveFileName(this, tr("Export 3D view"), QString(),
 												tr("glTF binary (*.glb)"));
 	if (path.isEmpty()) return;
 	if (!path.endsWith(QLatin1String(".glb"), Qt::CaseInsensitive)) path += QStringLiteral(".glb");
 	QString error;
-	if (!Panel3D::writeGlb(Panel3D::build(m_diagram), path, &error))
+	if (!Panel3D::writeGlb(bodies, path, &error))
 		QMessageBox::warning(this, tr("Export 3D view"), error);
 }
