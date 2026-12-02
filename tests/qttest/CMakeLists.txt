@@ -669,6 +669,9 @@ target_compile_definitions(tst_linklists PRIVATE
 qet_add_app_test(tst_structureid tst_structureid.cpp)
 # What a symbol's label field shows: the label, or its designation (#1878 C5).
 qet_add_app_test(tst_designationdisplay tst_designationdisplay.cpp)
+# BorderTitleBlock::convertPosition() and cellRect(): the column and row of a
+# point with a header hidden, with the drawn-headers setting off and on.
+qet_add_app_test(tst_convertposition tst_convertposition.cpp)
 qet_add_app_test(tst_stripplacefrombox tst_stripplacefrombox.cpp)
 # qet_device_list: one row per reference designation, a contact with its coil.
 qet_add_app_test(tst_devicelist tst_devicelist.cpp)
@@ -799,6 +802,12 @@ set_tests_properties(tst_dialogplacement PROPERTIES ENVIRONMENT
 # (#1979).
 qet_add_app_test(tst_textdialogs tst_textdialogs.cpp)
 
+# The list of information a text can show is longer than a screen: the
+# combo boxes that show it open a plain list 20 rows high under the box,
+# not over the box where on Linux its first entries could be off the
+# screen (#2061).
+qet_add_app_test(tst_infocombopopup tst_infocombopopup.cpp)
+
 # A symbol can define its own custom properties (discussion #561): every
 # placed copy has them, filled in or not, an empty one adds nothing to
 # the saved project, and a typed name becomes a key every version opens.
@@ -837,6 +846,10 @@ qet_add_app_test(tst_importdirs tst_importdirs.cpp)
 # The zoom step (a setting, off by default): zooming goes by a fixed number
 # of percent, also from between two steps and from a smooth mouse wheel.
 qet_add_app_test(tst_zoomstep tst_zoomstep.cpp)
+
+# The mouse wheel zooms the symbol editor in proportion to the wheel delta,
+# as on the folio: one notch, and a smooth wheel's small turns add up.
+qet_add_app_test(tst_wheelzoom tst_wheelzoom.cpp)
 
 # A conductor between two terminals on the same point (symbols placed
 # against each other) connects them but is not drawn nor clicked.
@@ -2894,6 +2907,10 @@ target_compile_definitions(tst_labellistexport PRIVATE
 # single DXF with black-box frames, the part data of an .edz, and the
 # fingerprint that keeps elements edited since their import.
 qet_add_app_test(tst_eplanpartimport tst_eplanpartimport.cpp)
+# Cabinet layout in 2D: mounting surfaces, DIN rails, ducts, cut-outs,
+# devices and terminal strips drawn to scale, their holes, the DXF of the
+# drilling pattern, undo, the properties panel and the script API.
+qet_add_app_test(tst_panellayout tst_panellayout.cpp)
 # File > Import sPlan schematic: target, command line, progress and result
 # of the import program, and the menu command (tools/splan_import has the
 # tests of the translation itself).
