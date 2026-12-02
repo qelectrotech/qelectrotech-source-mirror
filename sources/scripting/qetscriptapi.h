@@ -534,6 +534,7 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE bool placePanelTerminalStrip(int folioIndex, const QString &name, double heightMm = 50);
 		Q_INVOKABLE QString panelReport(int folioIndex) const;
 		Q_INVOKABLE QStringList exportPanelDxf(int folioIndex, const QString &outDir, bool labels = false);
+		Q_INVOKABLE bool exportPanel3D(int folioIndex, const QString &path);
 
 		// -- query the project database --
 		Q_INVOKABLE QStringList tables() const;

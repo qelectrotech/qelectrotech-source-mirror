@@ -38900,6 +38900,61 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
         <source>%1: not written: %2</source>
         <translation>%1: nicht geschrieben: %2</translation>
     </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>3D view...</source>
+        <translation>3D-Ansicht...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>The layout of the folio in 3D, with an export as glTF</source>
+        <translation>Der Aufbau des Folios in 3D, mit Export als glTF</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Assign STEP model...</source>
+        <translation>STEP-Modell zuordnen...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Show the selected devices in the 3D view with a STEP file of your choice</source>
+        <translation>Die gewählten Geräte in der 3D-Ansicht mit einer frei gewählten STEP-Datei zeigen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Assign STEP model</source>
+        <translation>STEP-Modell zuordnen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Select the devices on the folio first.</source>
+        <translation>Zuerst die Geräte auf dem Folio auswählen.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>A selected device already has a STEP model.</source>
+        <translation>Ein gewähltes Gerät hat schon ein STEP-Modell.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Choose another file...</source>
+        <translation>Andere Datei wählen...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Remove the model</source>
+        <translation>Modell entfernen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>STEP files (*.stp *.step *.STP *.STEP)</source>
+        <translation>STEP-Dateien (*.stp *.step *.STP *.STEP)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Remove STEP model</source>
+        <translation>STEP-Modell entfernen</translation>
+    </message>
 </context>
 <context>
     <name>PanelShapePropertiesWidget</name>
@@ -39092,6 +39147,169 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
         <location filename="../sources/panel/panelshapewidget.cpp"/>
         <source>a cabinet layout part</source>
         <translation>einem Teil des Schaltschrankaufbaus</translation>
+    </message>
+</context>
+<context>
+    <name>Panel3D</name>
+    <message>
+        <location filename="../sources/panel/panel3d.cpp"/>
+        <source>Built without Open CASCADE: devices with a STEP model are shown as boxes.</source>
+        <translation>Ohne Open CASCADE gebaut: Geräte mit STEP-Modell werden als Quader gezeigt.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3d.cpp"/>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3d.cpp"/>
+        <source>%1: no depth given, shown %2 mm deep</source>
+        <translation>%1: keine Tiefe angegeben, %2 mm tief gezeigt</translation>
+    </message>
+</context>
+<context>
+    <name>Panel3DDialog</name>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>3D view of the cabinet layout</source>
+        <translation>3D-Ansicht des Schaltschrankaufbaus</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>Iso</source>
+        <translation>Iso</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>Isometric view</source>
+        <translation>Isometrische Ansicht</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>Front</source>
+        <translation>Vorne</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>View from the front</source>
+        <translation>Ansicht von vorne</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>Top</source>
+        <translation>Oben</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>View from above</source>
+        <translation>Ansicht von oben</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>Fit</source>
+        <translation>Einpassen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>Show the whole scene</source>
+        <translation>Die ganze Szene zeigen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>Refresh</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>Read the layout of the folio again</source>
+        <translation>Den Aufbau des Folios neu lesen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>Export glTF...</source>
+        <translation>glTF exportieren...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>Save the scene as glTF (.glb) for a 3D viewer or a CAD program</source>
+        <translation>Die Szene als glTF (.glb) für einen 3D-Betrachter oder ein CAD-Programm speichern</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>This folio has no mounting surface (Cabinet layout &gt; Insert mounting surface).</source>
+        <translation>Dieses Folio hat keine Montagefläche (Schaltschrankaufbau &gt; Montagefläche einfügen).</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>%n bodies; a click selects the part on the folio.</source>
+        <translation>
+            <numerusform>%n Körper; ein Klick wählt das Teil auf dem Folio aus.</numerusform>
+            <numerusform>%n Körper; ein Klick wählt das Teil auf dem Folio aus.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>... and %n more</source>
+        <translation>
+            <numerusform>... und %n weitere</numerusform>
+            <numerusform>... und %n weitere</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>Export 3D view</source>
+        <translation>3D-Ansicht exportieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>glTF binary (*.glb)</source>
+        <translation>glTF binär (*.glb)</translation>
+    </message>
+</context>
+<context>
+    <name>Panel3DWidget</name>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>Drag: turn, right drag: move, wheel: zoom, click: select on the folio</source>
+        <translation>Ziehen: drehen, rechts ziehen: verschieben, Rad: zoomen, Klick: auf dem Folio auswählen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp"/>
+        <source>Nothing to show</source>
+        <translation>Nichts zu zeigen</translation>
+    </message>
+</context>
+<context>
+    <name>PanelStep</name>
+    <message>
+        <location filename="../sources/panel/panelstep.cpp"/>
+        <source>Not a readable STEP file: %1</source>
+        <translation>Keine lesbare STEP-Datei: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelstep.cpp"/>
+        <source>The STEP file holds no shape: %1</source>
+        <translation>Die STEP-Datei enthält keinen Körper: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelstep.cpp"/>
+        <source>The STEP file has no faces to show: %1</source>
+        <translation>Die STEP-Datei hat keine darstellbaren Flächen: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelstep.cpp"/>
+        <source>Open CASCADE could not read %1: %2</source>
+        <translation>Open CASCADE konnte %1 nicht lesen: %2</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelstep.cpp"/>
+        <source>File not found: %1</source>
+        <translation>Datei nicht gefunden: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelstep.cpp"/>
+        <source>This QElectroTech was built without Open CASCADE: %1 is shown as a box.</source>
+        <translation>Dieses QElectroTech wurde ohne Open CASCADE gebaut: %1 wird als Quader gezeigt.</translation>
     </message>
 </context>
 </TS>

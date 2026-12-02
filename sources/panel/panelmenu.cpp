@@ -17,6 +17,7 @@
 */
 #include "panelmenu.h"
 
+#include "panel3dview.h"
 #include "panelbuilder.h"
 #include "paneldxf.h"
 #include "panellayout.h"
@@ -25,8 +26,10 @@
 #include "../diagramview.h"
 #include "../projectview.h"
 #include "../qetdiagrameditor.h"
+#include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/qetshapeitem.h"
 #include "../qetproject.h"
+#include "../undocommand/changeelementinformationcommand.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -35,6 +38,7 @@
 #include <QDir>
 #include <QDoubleSpinBox>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QGraphicsObject>
 #include <QHeaderView>
@@ -221,6 +225,14 @@ PanelMenu::PanelMenu(QETDiagramEditor *editor) :
 	exp->setObjectName(QStringLiteral("panel_export_dxf"));
 	exp->setStatusTip(tr("One DXF file per mounting surface of the folio with every hole and cut-out"));
 	connect(exp, &QAction::triggered, this, &PanelMenu::exportDxf);
+	addSeparator();
+	QAction *view3d = addAction(tr("3D view..."));
+	view3d->setObjectName(QStringLiteral("panel_3d_view"));
+	view3d->setStatusTip(tr("The layout of the folio in 3D, with an export as glTF"));
+	connect(view3d, &QAction::triggered, this, &PanelMenu::show3D);
+	add(QStringLiteral("panel_assign_model"), tr("Assign STEP model..."),
+		tr("Show the selected devices in the 3D view with a STEP file of your choice"),
+		&PanelMenu::assignModel);
 	connect(this, &QMenu::aboutToShow, this, &PanelMenu::updateActions);
 }
 
@@ -697,4 +709,75 @@ void PanelMenu::exportDxf()
 		for (const QString &w : layout.warnings()) report << QStringLiteral("  ! ") + w;
 	}
 	QMessageBox::information(m_editor, tr("Export drilling patterns (DXF)"), report.join(QLatin1Char('\n')));
+}
+
+/**
+	@brief PanelMenu::show3D
+	The 3D view of the layout of the current folio, in a window of its own.
+*/
+void PanelMenu::show3D()
+{
+	Diagram *d = diagram();
+	if (!d) return;
+	auto *dialog = new Panel3DDialog(d, m_editor);
+	dialog->setAttribute(Qt::WA_DeleteOnClose);
+	dialog->show();
+}
+
+/**
+	@brief PanelMenu::assignModel
+	Give the selected devices a STEP file of the user's choice for the 3D
+	view (their information step_file, relative to the project's folder
+	when the project is saved), or take it away again; one undo step.
+*/
+void PanelMenu::assignModel()
+{
+	Diagram *d = diagram();
+	if (!d) return;
+	QList<Element *> elements;
+	for (QGraphicsItem *item : d->selectedItems())
+		if (auto *e = dynamic_cast<Element *>(item))
+			if (!e->parentItem()) elements << e;
+	if (elements.isEmpty()) {
+		QMessageBox::information(m_editor, tr("Assign STEP model"),
+								 tr("Select the devices on the folio first."));
+		return;
+	}
+	bool have_model = false;
+	for (Element *e : std::as_const(elements))
+		have_model = have_model || !e->elementInformations().value(Panel3D::modelKey()).toString().isEmpty();
+
+	QString file;
+	if (have_model) {
+		QMessageBox box(QMessageBox::Question, tr("Assign STEP model"),
+						tr("A selected device already has a STEP model."), QMessageBox::Cancel, m_editor);
+		QPushButton *choose = box.addButton(tr("Choose another file..."), QMessageBox::AcceptRole);
+		QPushButton *remove = box.addButton(tr("Remove the model"), QMessageBox::DestructiveRole);
+		box.exec();
+		if (box.clickedButton() != choose && box.clickedButton() != remove) return;
+		if (box.clickedButton() == choose) have_model = false;
+	}
+	if (!have_model) {
+		QString dir;
+		if (d->project() && !d->project()->filePath().isEmpty())
+			dir = QFileInfo(d->project()->filePath()).absolutePath();
+		file = QFileDialog::getOpenFileName(m_editor, tr("Assign STEP model"), dir,
+											tr("STEP files (*.stp *.step *.STP *.STEP)"));
+		if (file.isEmpty()) return;
+			// kept relative to the project, so the two can move together
+		if (!dir.isEmpty()) file = QDir(dir).relativeFilePath(file);
+	}
+
+	QMap<QPointer<Element>, QPair<DiagramContext, DiagramContext>> changes;
+	for (Element *e : std::as_const(elements)) {
+		const DiagramContext old_info = e->elementInformations();
+		DiagramContext new_info = old_info;
+		if (file.isEmpty()) new_info.remove(Panel3D::modelKey());
+		else new_info.addValue(Panel3D::modelKey(), file);
+		if (new_info != old_info) changes.insert(e, qMakePair(old_info, new_info));
+	}
+	if (changes.isEmpty()) return;
+	auto *undo = new ChangeElementInformationCommand(changes);
+	undo->setText(file.isEmpty() ? tr("Remove STEP model") : tr("Assign STEP model"));
+	d->undoStack().push(undo);
 }

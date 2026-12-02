@@ -38,6 +38,8 @@ class QetShapeItem;
 	   size, and the terminal strips of the project.
 	4. Cut-outs and keep-out areas.
 	5. Look at the holes (drilling view) and export one DXF per surface.
+	6. Look at the layout in 3D and export it as glTF; a device may be
+	   shown with a STEP file the user assigns to it.
 */
 class PanelMenu : public QMenu
 {
@@ -61,6 +63,8 @@ class PanelMenu : public QMenu
 		void toggleHoleView(bool on);
 		void refreshHoleView();
 		void exportDxf();
+		void show3D();
+		void assignModel();
 
 		QETDiagramEditor *m_editor = nullptr;
 		QList<QAction *> m_edit_actions;

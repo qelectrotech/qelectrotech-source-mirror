@@ -206,7 +206,7 @@ Export of the wiring list
 
 In order to be able to use the wiring number printers more easily, the names of conductors can be exported in CSV format, the export respects the quantity of conductors in order to print the right quantity of numbers, for example a potential numbered 240 composed of 3 wires will give 6 × 240 (2 numbers per wire × 3 wires) in the CSV. 
 
-Cabinet layout (2D)
+Cabinet layout (2D and 3D)
 
 The menu "Cabinet layout" draws the mounting layout of a control cabinet on an ordinary folio, to scale:
 - a mounting surface (plate, door or wall) of its real size, with its zero point and sheet thickness;
@@ -218,6 +218,10 @@ The menu "Cabinet layout" draws the mounting layout of a control cabinet on an o
 A device screwed to the plate leaves the holes of a drilling pattern its symbol may hold (`<drillingpatterns>` in the element definition); a device on a DIN rail leaves none. The drilling view shows every hole over the layout, and "Export drilling patterns (DXF)" writes one DXF R12 file per mounting surface in millimetres from its zero point, with a layer per hole size. Every step is one undo step, a part's data are edited in the properties panel, and scripts reach the same functions (`qet.addPanelSurface`, `qet.addPanelGrid`, `qet.placePanelDevices`, `qet.placePanelTerminalStrip`, `qet.setShapePanel`, `qet.panelReport`, `qet.exportPanelDxf`).
 
 The layout uses only what the project holds: no part data, drawings or files of manufacturers are shipped or fetched.
+
+"Cabinet layout > 3D view..." shows the layout of the folio in 3D: the mounting surfaces with their holes, the DIN rails and ducts as boxes of their width and depth, the devices as boxes of their width, height and `depth_mm` (60 mm when none is given), standing on the DIN rail they are on. Drag to turn, right drag to move, wheel to zoom; a click selects the part on the folio. "Export glTF..." in that window, and `qet.exportPanel3D(folio, path)` in scripts, write the scene as a binary glTF file (`.glb`, in metres) for a 3D viewer or a CAD program.
+
+"Assign STEP model..." gives the selected devices a STEP file the user chooses; its path is kept in the information `step_file`, relative to the project file. The 3D view then shows the device as that model, turned to fit its footprint. Reading STEP needs [Open CASCADE](https://dev.opencascade.org) (7.6 or later, LGPL 2.1 with an exception), which is optional: CMake uses it when it finds it (`-DCMAKE_DISABLE_FIND_PACKAGE_OpenCASCADE=ON` builds without it). Without it the 3D view and the export work the same, with every device as a box. The view itself needs no OpenGL.
 
 
 
