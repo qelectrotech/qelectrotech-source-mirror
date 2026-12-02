@@ -16781,6 +16781,396 @@ Ignoriert: %3</translation>
     </message>
 </context>
 <context>
+    <name>PanelAssistant</name>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Build cabinet layout</source>
+        <translation type="unfinished">Schaltschrankaufbau erstellen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Mounting surface</source>
+        <translation type="unfinished">Montagefläche</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>A mounting plate, door or wall of its real size, drawn to scale.</source>
+        <translation type="unfinished">Eine Montageplatte, Tür oder Wand in ihrer echten Größe, maßstäblich gezeichnet.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Insert...</source>
+        <translation type="unfinished">Einfügen...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Rows of devices</source>
+        <translation type="unfinished">Gerätereihen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Width of the ducts</source>
+        <translation type="unfinished">Breite der Kanäle</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Insert</source>
+        <translation type="unfinished">Einfügen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Insert a mounting surface on this folio first.</source>
+        <translation type="unfinished">Fügen Sie zuerst eine Montagefläche auf diesem Folio ein.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>The mounting surface is too small for %n row(s) of this duct width.</source>
+        <translation type="unfinished">
+            <numerusform>Die Montagefläche ist zu klein für %n Reihe mit dieser Kanalbreite.</numerusform>
+            <numerusform>Die Montagefläche ist zu klein für %n Reihen mit dieser Kanalbreite.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>DIN rails and cable ducts</source>
+        <translation type="unfinished">Hutschienen und Kabelkanäle</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Ducts along the edges and between the rows, one DIN rail per row. Move or stretch them afterwards.</source>
+        <translation type="unfinished">Kanäle an den Rändern und zwischen den Reihen, eine Hutschiene je Reihe. Danach verschieben oder strecken.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Devices from the schematic</source>
+        <translation type="unfinished">Geräte aus dem Schaltplan</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>The devices of the project as rectangles of their size on the DIN rails.</source>
+        <translation type="unfinished">Die Geräte des Projekts als Rechtecke ihrer Größe auf den Hutschienen.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Place...</source>
+        <translation type="unfinished">Platzieren...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Terminal strips</source>
+        <translation type="unfinished">Klemmleisten</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>The terminal strips of the project, as long as their terminals are wide.</source>
+        <translation type="unfinished">Die Klemmleisten des Projekts, so lang wie ihre Klemmen breit sind.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Check</source>
+        <translation type="unfinished">Prüfung</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Parts on each other, in a duct, beyond the surface, without a hold, too close, full ducts.</source>
+        <translation type="unfinished">Teile aufeinander, im Kanal, über der Fläche hinaus, ohne Halt, zu nah, volle Kanäle.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Layout check</source>
+        <translation type="unfinished">Aufbauprüfung</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>DXF...</source>
+        <translation type="unfinished">DXF...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Wire list...</source>
+        <translation type="unfinished">Verdrahtungsliste...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Manufacturing</source>
+        <translation type="unfinished">Fertigung</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>The drilling patterns as DXF and the wire list as CSV.</source>
+        <translation type="unfinished">Die Bohrbilder als DXF und die Verdrahtungsliste als CSV.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Not yet.</source>
+        <translation type="unfinished">Noch nicht.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>%n mounting surface(s) on this folio.</source>
+        <translation type="unfinished">
+            <numerusform>%n Montagefläche auf diesem Folio.</numerusform>
+            <numerusform>%n Montageflächen auf diesem Folio.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>%n DIN rail(s) and duct(s).</source>
+        <translation type="unfinished">
+            <numerusform>%n Hutschiene bzw. Kanal.</numerusform>
+            <numerusform>%n Hutschienen und Kanäle.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>%n device(s) placed.</source>
+        <translation type="unfinished">
+            <numerusform>%n Gerät platziert.</numerusform>
+            <numerusform>%n Geräte platziert.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>%n terminal strip(s) placed.</source>
+        <translation type="unfinished">
+            <numerusform>%n Klemmleiste platziert.</numerusform>
+            <numerusform>%n Klemmleisten platziert.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>%n finding(s) to look at.</source>
+        <translation type="unfinished">
+            <numerusform>%n Befund zum Ansehen.</numerusform>
+            <numerusform>%n Befunde zum Ansehen.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>No findings.</source>
+        <translation type="unfinished">Keine Befunde.</translation>
+    </message>
+</context>
+<context>
+    <name>PanelCheck</name>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp"/>
+        <source>cable duct</source>
+        <translation type="unfinished">Kabelkanal</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp"/>
+        <source>(no label)</source>
+        <translation type="unfinished">(ohne Kennzeichen)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp"/>
+        <source>%1: reaches beyond the mounting surface</source>
+        <translation type="unfinished">%1: ragt über die Montagefläche hinaus</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp"/>
+        <source>%1: lies on %2 (%3)</source>
+        <translation type="unfinished">%1: liegt auf %2 (%3)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp"/>
+        <source>%1: %2 mm from %3, %4 mm needed</source>
+        <translation type="unfinished">%1: %2 mm von %3, %4 mm nötig</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp"/>
+        <source>%1: lies in %2 (%3)</source>
+        <translation type="unfinished">%1: liegt in %2 (%3)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp"/>
+        <source>%1: lies on a DIN rail but cannot be mounted on one</source>
+        <translation type="unfinished">%1: liegt auf einer Hutschiene, lässt sich aber nicht darauf montieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp"/>
+        <source>%1: screwed to the surface (&quot;%2&quot;) but lies on a DIN rail</source>
+        <translation type="unfinished">%1: auf die Fläche geschraubt („%2“), liegt aber auf einer Hutschiene</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp"/>
+        <source>%1: neither on a DIN rail nor with a drilling pattern</source>
+        <translation type="unfinished">%1: weder auf einer Hutschiene noch mit Bohrbild</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp"/>
+        <source>%1: hole %2 at (%3 | %4) cuts into a hole of %5</source>
+        <translation type="unfinished">%1: Loch %2 bei (%3 | %4) schneidet in ein Loch von %5</translation>
+    </message>
+</context>
+<context>
+    <name>PanelCheckDock</name>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Layout check</source>
+        <translation type="unfinished">Aufbauprüfung</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Click a finding to select the part on the folio</source>
+        <translation type="unfinished">Klicken Sie auf einen Befund, um das Teil auf dem Folio auszuwählen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>A cable duct filled to this or more is a finding</source>
+        <translation type="unfinished">Ein Kabelkanal, der so weit oder weiter gefüllt ist, ist ein Befund</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Duct fill limit</source>
+        <translation type="unfinished">Grenze Kanalfüllgrad</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Check again</source>
+        <translation type="unfinished">Erneut prüfen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>No folio.</source>
+        <translation type="unfinished">Kein Folio.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>This folio has no mounting surface. Use &quot;Build cabinet layout...&quot; to start.</source>
+        <translation type="unfinished">Dieses Folio hat keine Montagefläche. Beginnen Sie mit „Schaltschrankaufbau erstellen...“.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>Not on a layout yet: %1</source>
+        <translation type="unfinished">Noch auf keinem Aufbau: %1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>%n finding(s): click one to show the part.</source>
+        <translation type="unfinished">
+            <numerusform>%n Befund: anklicken, um das Teil zu zeigen.</numerusform>
+            <numerusform>%n Befunde: einen anklicken, um das Teil zu zeigen.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp"/>
+        <source>No findings.</source>
+        <translation type="unfinished">Keine Befunde.</translation>
+    </message>
+</context>
+<context>
+    <name>PanelWiring</name>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>Cable duct</source>
+        <translation type="unfinished">Kabelkanal</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>Order</source>
+        <translation type="unfinished">Reihenfolge</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>Wire</source>
+        <translation type="unfinished">Draht</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>From</source>
+        <translation type="unfinished">Von</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>To</source>
+        <translation type="unfinished">Nach</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>Cross-section mm²</source>
+        <translation type="unfinished">Querschnitt mm²</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>Length mm</source>
+        <translation type="unfinished">Länge mm</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>Cut length mm</source>
+        <translation type="unfinished">Zuschnitt mm</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>Way</source>
+        <translation type="unfinished">Weg</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>%1 (assumed)</source>
+        <translation type="unfinished">%1 (angenommen)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>duct</source>
+        <translation type="unfinished">Kanal</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>no duct</source>
+        <translation type="unfinished">ohne Kanal</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>%1: the duct has no room inside (width %2 mm, height %3 mm)</source>
+        <translation type="unfinished">%1: der Kanal hat innen keinen Platz (Breite %2 mm, Höhe %3 mm)</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>%1: filled to %2 % (%n wire(s), %3 of %4 mm², limit %5 %)</source>
+        <translation type="unfinished">
+            <numerusform>%1: zu %2 % gefüllt (%n Leitung, %3 von %4 mm², Grenze %5 %)</numerusform>
+            <numerusform>%1: zu %2 % gefüllt (%n Leitungen, %3 von %4 mm², Grenze %5 %)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>%n wire(s), %1 m</source>
+        <translation type="unfinished">
+            <numerusform>%n Leitung, %1 m</numerusform>
+            <numerusform>%n Leitungen, %1 m</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>fullest duct %1 at %2 %</source>
+        <translation type="unfinished">vollster Kanal %1 mit %2 %</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>%n not joined by a duct</source>
+        <translation type="unfinished">
+            <numerusform>%n ohne Kanalweg</numerusform>
+            <numerusform>%n ohne Kanalweg</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>%n without a cross-section (%1 mm² assumed)</source>
+        <translation type="unfinished">
+            <numerusform>%n ohne Querschnitt (%1 mm² angenommen)</numerusform>
+            <numerusform>%n ohne Querschnitt (%1 mm² angenommen)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp"/>
+        <source>Wiring: %1</source>
+        <translation type="unfinished">Verdrahtung: %1</translation>
+    </message>
+</context>
+<context>
     <name>PartArc</name>
     <message>
         <location filename="../sources/editor/graphicspart/partarc.cpp" line="414"/>
@@ -38899,6 +39289,69 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
         <location filename="../sources/panel/panelmenu.cpp"/>
         <source>%1: not written: %2</source>
         <translation>%1: nicht geschrieben: %2</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Build cabinet layout...</source>
+        <translation type="unfinished">Schaltschrankaufbau erstellen...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>The cabinet layout in a few guided steps, from the mounting surface to the manufacturing files</source>
+        <translation type="unfinished">Der Schaltschrankaufbau in wenigen geführten Schritten, von der Montagefläche bis zu den Fertigungsdaten</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Export wire list (CSV)...</source>
+        <translation type="unfinished">Verdrahtungsliste exportieren (CSV)...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>The wires between the devices of each mounting surface, routed through the cable ducts</source>
+        <translation type="unfinished">Die Leitungen zwischen den Geräten jeder Montagefläche, durch die Kabelkanäle geführt</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Layout check</source>
+        <translation type="unfinished">Aufbauprüfung</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Show the findings of the cabinet layout in a side panel</source>
+        <translation type="unfinished">Die Befunde des Schaltschrankaufbaus in einem Seitenfenster zeigen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Export wire list (CSV)</source>
+        <translation type="unfinished">Verdrahtungsliste exportieren (CSV)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Added at each end of a wire to its cut length</source>
+        <translation type="unfinished">Wird an jedem Ende einer Leitung zur Zuschnittlänge addiert</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>Reserve at each end</source>
+        <translation type="unfinished">Zugabe je Ende</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>The wires join the devices of a mounting surface that one potential of the schematic joins, the shortest way through the cable ducts. A conductor without a cross-section counts with %1 mm².</source>
+        <translation type="unfinished">Die Leitungen verbinden die Geräte einer Montagefläche, die ein Potential des Schaltplans verbindet, auf dem kürzesten Weg durch die Kabelkanäle. Ein Leiter ohne Querschnitt zählt mit %1 mm².</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>CSV files (*.csv)</source>
+        <translation type="unfinished">CSV-Dateien (*.csv)</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelmenu.cpp"/>
+        <source>%1: %n wire(s)</source>
+        <translation type="unfinished">
+            <numerusform>%1: %n Leitung</numerusform>
+            <numerusform>%1: %n Leitungen</numerusform>
+        </translation>
     </message>
 </context>
 <context>

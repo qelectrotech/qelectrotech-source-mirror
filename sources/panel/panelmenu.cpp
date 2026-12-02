@@ -17,9 +17,11 @@
 */
 #include "panelmenu.h"
 
+#include "panelassistant.h"
 #include "panelbuilder.h"
 #include "paneldxf.h"
 #include "panellayout.h"
+#include "panelwiring.h"
 #include "../TerminalStrip/terminalstrip.h"
 #include "../diagram.h"
 #include "../diagramview.h"
@@ -34,6 +36,7 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QDoubleSpinBox>
+#include <QFile>
 #include <QFileDialog>
 #include <QFormLayout>
 #include <QGraphicsObject>
@@ -184,6 +187,10 @@ PanelMenu::PanelMenu(QETDiagramEditor *editor) :
 		m_edit_actions << a;
 		return a;
 	};
+	add(QStringLiteral("panel_build_assistant"), tr("Build cabinet layout..."),
+		tr("The cabinet layout in a few guided steps, from the mounting surface to the manufacturing files"),
+		&PanelMenu::buildAssistant);
+	addSeparator();
 	add(QStringLiteral("panel_insert_surface"), tr("Insert mounting surface..."),
 		tr("A mounting plate, door or wall of its real size, drawn to scale"),
 		&PanelMenu::insertSurface);
@@ -221,6 +228,15 @@ PanelMenu::PanelMenu(QETDiagramEditor *editor) :
 	exp->setObjectName(QStringLiteral("panel_export_dxf"));
 	exp->setStatusTip(tr("One DXF file per mounting surface of the folio with every hole and cut-out"));
 	connect(exp, &QAction::triggered, this, &PanelMenu::exportDxf);
+	QAction *wires = addAction(tr("Export wire list (CSV)..."));
+	wires->setObjectName(QStringLiteral("panel_export_wire_list"));
+	wires->setStatusTip(tr("The wires between the devices of each mounting surface, routed through the cable ducts"));
+	connect(wires, &QAction::triggered, this, &PanelMenu::exportWireList);
+	addSeparator();
+	QAction *check = addAction(tr("Layout check"));
+	check->setObjectName(QStringLiteral("panel_layout_check"));
+	check->setStatusTip(tr("Show the findings of the cabinet layout in a side panel"));
+	connect(check, &QAction::triggered, this, &PanelMenu::showCheck);
 	connect(this, &QMenu::aboutToShow, this, &PanelMenu::updateActions);
 }
 
@@ -697,4 +713,92 @@ void PanelMenu::exportDxf()
 		for (const QString &w : layout.warnings()) report << QStringLiteral("  ! ") + w;
 	}
 	QMessageBox::information(m_editor, tr("Export drilling patterns (DXF)"), report.join(QLatin1Char('\n')));
+}
+
+/**
+	@brief PanelMenu::buildAssistant
+	"Build cabinet layout...": the steps of this menu in one window that
+	stays open beside the folio.
+*/
+void PanelMenu::buildAssistant()
+{
+	PanelAssistant::Actions a;
+	a.surface = [this]() {insertSurface();};
+	a.devices = [this]() {placeDevices();};
+	a.terminals = [this]() {placeTerminalStrips();};
+	a.check = [this]() {showCheck();};
+	a.dxf = [this]() {exportDxf();};
+	a.wire_list = [this]() {exportWireList();};
+	a.current = [this]() {return diagram();};
+	auto *assistant = new PanelAssistant(diagram(), a, m_editor);
+	assistant->show();
+}
+
+/**
+	@brief PanelMenu::showCheck
+	The layout check as a side panel of the editor, made the first time
+	it is asked for.
+*/
+void PanelMenu::showCheck()
+{
+	if (!m_check_dock) {
+		m_check_dock = new PanelCheckDock(m_editor);
+		m_check_dock->setDiagramSource([this]() {return diagram();});
+		m_editor->addDockWidget(Qt::RightDockWidgetArea, m_check_dock);
+	}
+	m_check_dock->show();
+	m_check_dock->raise();
+	m_check_dock->refresh();
+}
+
+/**
+	@brief PanelMenu::exportWireList
+	The wire list of every mounting surface of the folio in one CSV file
+	(PanelWiring), with a reserve at each end of a wire for the cut length.
+*/
+void PanelMenu::exportWireList()
+{
+	Diagram *d = diagram();
+	if (!d) return;
+	const QList<QetShapeItem *> surfaces = PanelLayout::surfaces(d);
+	if (surfaces.isEmpty()) {
+		QMessageBox::information(m_editor, tr("Cabinet layout"), tr("This folio has no mounting surface."));
+		return;
+	}
+	QDialog dialog(m_editor);
+	dialog.setWindowTitle(tr("Export wire list (CSV)"));
+	auto *reserve = mmBox(0, 1000, 0, &dialog);
+	reserve->setToolTip(tr("Added at each end of a wire to its cut length"));
+	auto *form = new QFormLayout;
+	form->addRow(tr("Reserve at each end"), reserve);
+	auto *hint = new QLabel(tr("The wires join the devices of a mounting surface that one potential of the schematic "
+							   "joins, the shortest way through the cable ducts. A conductor without a cross-section "
+							   "counts with %1 mm².").arg(QString::number(PanelWiring::kDefaultSection)), &dialog);
+	hint->setWordWrap(true);
+	auto *box = new QVBoxLayout(&dialog);
+	box->addLayout(form);
+	box->addWidget(hint);
+	box->addWidget(okCancel(&dialog));
+	if (dialog.exec() != QDialog::Accepted) return;
+	const QString path = QFileDialog::getSaveFileName(m_editor, tr("Export wire list (CSV)"), QString(),
+													  tr("CSV files (*.csv)"));
+	if (path.isEmpty()) return;
+
+	QString csv;
+	int wires = 0;
+	for (QetShapeItem *surface : surfaces) {
+		const PanelLayout layout(surface);
+		const PanelWiring wiring = PanelWiring::route(layout);
+		wires += int(wiring.runs.size());
+		if (surfaces.size() > 1) csv += layout.name() + QLatin1Char('\n');
+		csv += wiring.wireListCsv(reserve->value());
+	}
+	QFile file(path);
+	if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+		QMessageBox::warning(m_editor, tr("Export wire list (CSV)"), file.errorString());
+		return;
+	}
+	file.write(csv.toUtf8());
+	QMessageBox::information(m_editor, tr("Export wire list (CSV)"),
+							 tr("%1: %n wire(s)", nullptr, wires).arg(QDir::toNativeSeparators(path)));
 }
