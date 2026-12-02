@@ -1115,6 +1115,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/openwireendsdialog.h
   ${QET_DIR}/sources/projectcheck/checksettings.cpp
   ${QET_DIR}/sources/projectcheck/checksettings.h
+  ${QET_DIR}/sources/projectcheck/checkfixes.cpp
+  ${QET_DIR}/sources/projectcheck/checkfixes.h
+  ${QET_DIR}/sources/projectcheck/circuitcheck.cpp
+  ${QET_DIR}/sources/projectcheck/circuitcheck.h
   ${QET_DIR}/sources/projectcheck/clearancecheck.cpp
   ${QET_DIR}/sources/projectcheck/clearancecheck.h
   ${QET_DIR}/sources/projectcheck/openwireends.cpp

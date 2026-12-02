@@ -27,9 +27,11 @@
 #include "../qetgraphicsitem/independenttextitem.h"
 #include "../qetproject.h"
 #include "../dataBase/projectdatabase.h"
+#include "../projectcheck/checkfixes.h"
 #include "../projectcheck/checksettings.h"
 
 #include <QApplication>
+#include <QFont>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QInputDialog>
@@ -151,6 +153,7 @@ void CheckPanelDockWidget::setProject(QETProject *project)
 void CheckPanelDockWidget::clear(const QString &summary)
 {
 	m_places.clear();
+	m_findings.clear();
 	m_tree->clear();
 	m_finding_count = 0;
 	m_summary->setText(summary);
@@ -226,6 +229,10 @@ namespace {
 	constexpr int text_role = Qt::UserRole + 1;
 	constexpr int accepted_role = Qt::UserRole + 2;
 	constexpr int accepted_note_role = Qt::UserRole + 3;
+		/// The finding's index in its check's result, and what its
+		/// correction does (CheckFixes::label()), empty if none
+	constexpr int finding_role = Qt::UserRole + 4;
+	constexpr int fix_role = Qt::UserRole + 5;
 }
 
 /**
@@ -253,10 +260,20 @@ void CheckPanelDockWidget::fillCheck(QTreeWidgetItem *root, ProjectCheck::Kind k
 
 	const auto result = ProjectCheck::run(m_project, kind);
 	if (!result.note.isEmpty()) root->setData(0, note_role, result.note);
+	m_findings.insert(int(kind), result.findings);
 	const auto accepted = CheckSettings::acceptedFindings(m_project);
-	for (const auto &finding : result.findings) {
+	for (int index = 0 ; index < result.findings.size() ; ++index) {
+		const ProjectCheck::Finding &finding = result.findings.at(index);
 		auto *row = new QTreeWidgetItem(root);
 		const QString id = CheckSettings::findingId(kind, finding);
+		const QString fix = CheckFixes::label(m_project, kind, finding);
+		row->setData(0, finding_role, index);
+		row->setData(0, fix_role, fix);
+		if (!fix.isEmpty()) {
+			QFont font = row->font(0);
+			font.setBold(true);
+			row->setFont(0, font);
+		}
 		row->setData(0, id_role, id);
 		row->setData(0, text_role, finding.text);
 		row->setData(0, accepted_role, accepted.contains(id));
@@ -329,7 +346,11 @@ void CheckPanelDockWidget::updateCheck(QTreeWidgetItem *root)
 			row->setData(0, Qt::ForegroundRole, QVariant());
 			row->setHidden(false);
 		}
-		row->setToolTip(0, row->text(0));
+		const QString fix = row->data(0, fix_role).toString();
+		row->setToolTip(0, fix.isEmpty()
+			? row->text(0)
+			//: %1 is the finding, %2 what its correction does
+			: tr("%1\nFix: %2").arg(row->text(0), fix));
 	}
 	if (!open) {
 		root->setText(0, accepted
@@ -346,6 +367,9 @@ void CheckPanelDockWidget::updateCheck(QTreeWidgetItem *root)
 		//: %1 is the check, %2 how many findings it has
 		: tr("%1 (%2)").arg(title).arg(open));
 	root->setIcon(0, style()->standardIcon(QStyle::SP_MessageBoxWarning));
+	if (!note.isEmpty())
+		//: %1 is the check's tool tip, %2 what it could not check
+		root->setToolTip(0, tr("%1\n%2").arg(ProjectCheck::toolTip(kind), note));
 }
 
 /// The findings of the last run which are not accepted, in the summary
@@ -493,6 +517,16 @@ void CheckPanelDockWidget::showMenu(const QPoint &pos)
 				if (ok) setAccepted(findAgain(), true, note.trimmed());
 			});
 		}
+		const QString fix = fixOf(row);
+		if (!fix.isEmpty()) {
+			//: %1 is what the correction does, such as "Link it to -K1 on folio 3"
+			QAction *action = new QAction(tr("Fix: %1").arg(fix), &menu);
+			action->setObjectName(QStringLiteral("checkPanelFix"));
+			connect(action, &QAction::triggered, this, [this, findAgain]() {
+				applyFix(findAgain());
+			});
+			menu.insertAction(menu.actions().value(0), action);
+		}
 		menu.addSeparator();
 	}
 	const bool enabled = CheckSettings::ruleEnabled(m_project, kind);
@@ -584,5 +618,35 @@ bool CheckPanelDockWidget::showRow(QTreeWidgetItem *row)
 			view->centerOn(bounds.center());
 		}
 	}
+	return true;
+}
+
+QString CheckPanelDockWidget::fixOf(QTreeWidgetItem *row) const
+{
+	row = findingRow(row);
+	if (!row || !m_project || m_project->isReadOnly()) return QString();
+	return row->data(0, fix_role).toString();
+}
+
+/**
+	@brief CheckPanelDockWidget::applyFix
+	Put the finding of @p row right (CheckFixes::apply()), one step on the
+	project's undo stack, then run the checks again: the step may solve
+	or show other findings.
+	@return false when the finding has no correction or it failed
+*/
+bool CheckPanelDockWidget::applyFix(QTreeWidgetItem *row)
+{
+	row = findingRow(row);
+	if (fixOf(row).isEmpty() || m_building) return false;
+	const auto kind = ProjectCheck::Kind(row->parent()->data(0, kind_role).toInt());
+	const auto findings = m_findings.value(int(kind));
+	const int index = row->data(0, finding_role).toInt();
+	if (index < 0 || index >= findings.size()) return false;
+	const QString done = CheckFixes::apply(m_project, kind, findings.at(index));
+	run();
+	if (done.isEmpty()) return false;
+	//: %1 is what the correction did, %2 the summary of the new run
+	m_summary->setText(tr("Done: %1. %2").arg(done, m_summary->text()));
 	return true;
 }

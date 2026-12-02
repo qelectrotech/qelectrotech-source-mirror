@@ -35,7 +35,8 @@ namespace {
 		/// The ids of the checks switched off, comma separated
 	const QString rules_off_key = QStringLiteral("check_rules_off");
 		/// The checks switched on that are off unless the project is drawn
-		/// to scale (ProjectCheck::onlyForScale()), comma separated
+		/// to scale (ProjectCheck::onlyForScale()), or off until switched on
+		/// (ProjectCheck::offByDefault()), comma separated
 	const QString rules_on_key = QStringLiteral("check_rules_on");
 		/// The accepted findings: a JSON object, findingId() to note
 	const QString accepted_key = QStringLiteral("check_accepted");
@@ -185,6 +186,7 @@ namespace {
 
 bool CheckSettings::ruleDefaultOn(const DiagramContext &properties, ProjectCheck::Kind kind)
 {
+	if (ProjectCheck::offByDefault(kind)) return false;
 	return !ProjectCheck::onlyForScale(kind) || scaleOf(properties) == QETProject::Scale::Mm;
 }
 
