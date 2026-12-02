@@ -20,6 +20,7 @@
 
 #include <QDialog>
 
+class AasxPackage;
 class QCheckBox;
 class QComboBox;
 class QDragEnterEvent;
@@ -31,8 +32,8 @@ class QPushButton;
 /**
 	@brief Dialog of the "Part import" menu: imports manufacturer data in
 	EPLAN and other formats (DXF package from the EPLAN Data Portal as ZIP
-	or folder, single DXF, .edz part, DWG drawing) into an element
-	collection, sorted into
+	or folder, single DXF, .edz part, DWG drawing, Asset Administration
+	Shell package) into an element collection, sorted into
 	manufacturer / category / type folders. By default only the technical
 	data is taken over, with a generic symbol; the manufacturer's drawing
 	is a separate option, off by default and shown with a warning. The kind of source is told by the file itself; a file or
@@ -43,7 +44,7 @@ class EplanImportDialog : public QDialog
 	Q_OBJECT
 
 	public:
-		enum class Source { Package, Folder, Dxf, Edz, Dwg };
+		enum class Source { Package, Folder, Dxf, Edz, Dwg, Aasx };
 
 		explicit EplanImportDialog(QWidget *parent = nullptr);
 
@@ -66,6 +67,8 @@ class EplanImportDialog : public QDialog
 		void readEdz(const QString &path);
 		void readWspak(const QString &path);
 		void updateButtons();
+		void showAasx(const AasxPackage &aasx);
+		static QString aasxTerms();
 		void runImport();
 		QString targetDir();
 
@@ -80,6 +83,12 @@ class EplanImportDialog : public QDialog
 		QCheckBox *m_graphics = nullptr;	///< also the manufacturer's drawing
 		QLabel *m_graphics_warning = nullptr;
 		QCheckBox *m_terms = nullptr;
+		QLabel *m_terms_label = nullptr;
+		QString m_eplan_terms;         ///< the terms of the EPLAN sources
+		QWidget *m_aasx_box = nullptr; ///< what an .aasx import takes, shown for one only
+		QLabel *m_aasx_license = nullptr;
+		QCheckBox *m_aasx_element = nullptr;
+		QCheckBox *m_aasx_files = nullptr;
 		QLabel *m_missing = nullptr;   ///< what still has to be filled in
 		QPushButton *m_import = nullptr;
 		QString m_other_dir;

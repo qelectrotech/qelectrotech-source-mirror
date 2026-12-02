@@ -25,6 +25,7 @@
 #include "ElementsCollection/xmlelementcollection.h"
 #include "dataBase/projectdatabase.h"
 #include "diagram.h"
+#include "elementtextpattern.h"
 #include "factory/elementfactory.h"
 #include "properties/terminallabel.h"
 #include "qetgraphicsitem/conductor.h"
@@ -37,6 +38,7 @@
 #include <QDomDocument>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTableWidget>
@@ -428,6 +430,190 @@ class tst_terminallabels : public QObject
 			QVERIFY(named(element, QStringLiteral("X1:1")));
 			QVERIFY(!named(element, QStringLiteral("X1:1"))->labelIsOverridden());
 			QVERIFY(named(element, QStringLiteral("X1:2"))->label().m_show_name);
+		}
+
+		//Format Painter leaves terminal labels untouched by default (setting off),
+		//and when opted in transfers styling while preserving each target terminal's
+		//name, pairing by index only on copies of the same symbol definition.
+		void formatPainterCopiesTerminalLabelsOnlyWhenEnabled()
+		{
+			const bool prev_setting = ElementTextFormatPattern::copiesTerminalLabels();
+			auto restore = qScopeGuard([prev_setting]() {
+				ElementTextFormatPattern::setCopiesTerminalLabels(prev_setting);
+			});
+
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			define(diagram, QStringLiteral("fp_sym"));
+
+			// A different symbol with the same terminal count (2), but reversed orientations (east first, west second)
+			{
+				QDomDocument def_other;
+				QVERIFY(def_other.setContent(QStringLiteral(
+					R"(<definition type="element" link_type="simple" width="40" height="40" hotspot_x="20" hotspot_y="20">
+<names><name lang="en">fp_other</name></names>
+<description><line x1="-10" y1="0" x2="10" y2="0"/>
+<terminal x="-10" y="0" orientation="e" name="E1" uuid="00000000-0000-4000-8000-000000000031"/>
+<terminal x="10" y="0" orientation="w" name="W1" uuid="00000000-0000-4000-8000-000000000032"/></description></definition>)")));
+				QVERIFY(project.embeddedElementCollection()->addElementDefinition(
+					QStringLiteral("import"), QStringLiteral("fp_other"), def_other.documentElement()));
+			}
+
+			Element *plain_a = place(diagram, QStringLiteral("fp_sym"));
+			Element *styled_b = place(diagram, QStringLiteral("fp_sym"));
+			Element *other_sym = place(diagram, QStringLiteral("fp_other"));
+			QVERIFY(plain_a && styled_b && other_sym);
+
+			// Give styled_b visible red terminal names
+			const QFont west_font(QStringLiteral("Sans Serif"), 11, QFont::Bold);
+			const QFont east_font(QStringLiteral("Sans Serif"), 9, QFont::Normal, true);
+			{
+				Terminal *t0 = styled_b->terminals().at(0);
+				TerminalLabel l0 = t0->label();
+				l0.m_name = QStringLiteral("A1");
+				l0.m_show_name = true;
+				l0.m_label_font = west_font;
+				l0.m_label_color = Qt::red;
+				l0.m_label_frame = true;
+				l0.m_label_rotation = 90.0;
+				l0.m_label_pos = QPointF(-6.0, -4.0);
+				styled_b->setTerminalLabel(t0->stableUuid(), l0);
+
+				Terminal *t1 = styled_b->terminals().at(1);
+				TerminalLabel l1 = t1->label();
+				l1.m_name = QStringLiteral("A2");
+				l1.m_show_name = true;
+				l1.m_label_font = east_font;
+				l1.m_label_color = Qt::darkBlue;
+				l1.m_label_pos = QPointF(6.0, 4.0);
+				styled_b->setTerminalLabel(t1->stableUuid(), l1);
+			}
+
+			// 1) Setting OFF (default): copying from plain_a onto styled_b leaves styled_b's terminal labels alone
+			ElementTextFormatPattern::setCopiesTerminalLabels(false);
+			QVERIFY(!ElementTextFormatPattern::copiesTerminalLabels());
+			{
+				const ElementTextFormatPattern pat = ElementTextFormatPattern::fromElement(plain_a);
+				QUndoStack stack;
+				stack.push(new ApplyElementTextFormatCommand({styled_b}, pat));
+				QCOMPARE(styled_b->terminals().at(0)->label().m_show_name, true);
+				QCOMPARE(styled_b->terminals().at(0)->label().m_label_color, QColor(Qt::red));
+				QCOMPARE(styled_b->terminals().at(0)->label().m_name, QStringLiteral("A1"));
+			}
+
+			// 2) Setting ON: copying from styled_b onto plain_a (same symbol) and other_sym (different symbol, same count)
+			ElementTextFormatPattern::setCopiesTerminalLabels(true);
+			QVERIFY(ElementTextFormatPattern::copiesTerminalLabels());
+			{
+				const ElementTextFormatPattern pat = ElementTextFormatPattern::fromElement(styled_b);
+				QVERIFY(pat.isValid());
+				QUndoStack stack;
+				stack.push(new ApplyElementTextFormatCommand({plain_a, other_sym}, pat));
+
+				// Same symbol: 1:1 styling applied, original names kept
+				const TerminalLabel aw = plain_a->terminals().at(0)->label();
+				QCOMPARE(aw.m_name, QStringLiteral("X1:1"));
+				QCOMPARE(aw.m_show_name, true);
+				QCOMPARE(aw.m_label_font, west_font);
+				QCOMPARE(aw.m_label_color, QColor(Qt::red));
+				QCOMPARE(aw.m_label_frame, true);
+				QCOMPARE(aw.m_label_rotation, 90.0);
+				QCOMPARE(aw.m_label_pos, QPointF(-6.0, -4.0));
+
+				const TerminalLabel ae = plain_a->terminals().at(1)->label();
+				QCOMPARE(ae.m_name, QStringLiteral("X1:2"));
+				QCOMPARE(ae.m_show_name, true);
+				QCOMPARE(ae.m_label_font, east_font);
+				QCOMPARE(ae.m_label_color, QColor(Qt::darkBlue));
+				QCOMPARE(ae.m_label_pos, QPointF(6.0, 4.0));
+
+				// Different symbol with same terminal count: paired by ORIENTATION, not blindly by index!
+				Terminal *other_east = named(other_sym, QStringLiteral("E1"));
+				Terminal *other_west = named(other_sym, QStringLiteral("W1"));
+				QVERIFY(other_east && other_west);
+				QCOMPARE(other_east->label().m_label_color, QColor(Qt::darkBlue));
+				QCOMPARE(other_east->label().m_label_font, east_font);
+				QCOMPARE(other_west->label().m_label_color, QColor(Qt::red));
+				QCOMPARE(other_west->label().m_label_font, west_font);
+
+				// Single Undo restores both targets cleanly
+				stack.undo();
+				QVERIFY(plain_a->terminalLabels().isEmpty());
+				QVERIFY(other_sym->terminalLabels().isEmpty());
+			}
+		}
+
+		// m_label_pos is in symbol-definition coordinates (before rotation/mirror).
+		// Comparing definition orientations ensures:
+		// 1) A rotated W/E source does NOT copy its (-12, -6) offset onto an unrotated
+		//    N/S target even though both terminals point North on the page.
+		// 2) A rotated W/E source DOES copy its (-12, -6) offset onto an unrotated copy
+		//    of the same W/E symbol, because both terminals face West in the definition.
+		void formatPainterRespectsRotationForTerminalLabelPos()
+		{
+			const bool prev_setting = ElementTextFormatPattern::copiesTerminalLabels();
+			auto restore = qScopeGuard([prev_setting]() {
+				ElementTextFormatPattern::setCopiesTerminalLabels(prev_setting);
+			});
+			ElementTextFormatPattern::setCopiesTerminalLabels(true);
+
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			define(diagram, QStringLiteral("fp_rot_we"));
+
+			{
+				QDomDocument def_ns;
+				QVERIFY(def_ns.setContent(QStringLiteral(
+					R"(<definition type="element" link_type="simple" width="40" height="40" hotspot_x="20" hotspot_y="20">
+<names><name lang="en">fp_rot_ns</name></names>
+<description><line x1="0" y1="-10" x2="0" y2="10"/>
+<terminal x="0" y="-10" orientation="n" name="N1" uuid="00000000-0000-4000-8000-000000000041"/>
+<terminal x="0" y="10" orientation="s" name="S1" uuid="00000000-0000-4000-8000-000000000042"/></description></definition>)")));
+				QVERIFY(project.embeddedElementCollection()->addElementDefinition(
+					QStringLiteral("import"), QStringLiteral("fp_rot_ns"), def_ns.documentElement()));
+			}
+
+			Element *src_we_rot90 = place(diagram, QStringLiteral("fp_rot_we"));
+			Element *dst_we_rot0 = place(diagram, QStringLiteral("fp_rot_we"));
+			Element *dst_ns_rot0 = place(diagram, QStringLiteral("fp_rot_ns"));
+			QVERIFY(src_we_rot90 && dst_we_rot0 && dst_ns_rot0);
+
+			// Rotate source 90 degrees so its West terminal points North on the page
+			src_we_rot90->setRotation(90);
+			Terminal *src_t0 = named(src_we_rot90, QStringLiteral("X1:1"));
+			QVERIFY(src_t0);
+			QCOMPARE(src_t0->definitionOrientation(), Qet::West);
+			QCOMPARE(src_t0->orientation(), Qet::North);
+
+			const QPointF custom_pos(-12.0, -6.0);
+			TerminalLabel l0 = src_t0->label();
+			l0.m_show_name = true;
+			l0.m_label_color = Qt::red;
+			l0.m_label_pos = custom_pos;
+			src_we_rot90->setTerminalLabel(src_t0->stableUuid(), l0);
+
+			const QPointF ns_original_pos = named(dst_ns_rot0, QStringLiteral("N1"))->label().m_label_pos;
+
+			const ElementTextFormatPattern pat = ElementTextFormatPattern::fromElement(src_we_rot90);
+			QVERIFY(pat.isValid());
+			QUndoStack stack;
+			stack.push(new ApplyElementTextFormatCommand({dst_we_rot0, dst_ns_rot0}, pat));
+
+			// Same symbol at different rotation: visibility AND symbol-local position copied
+			Terminal *dst_we_t0 = named(dst_we_rot0, QStringLiteral("X1:1"));
+			QVERIFY(dst_we_t0);
+			QCOMPARE(dst_we_t0->label().m_show_name, true);
+			QCOMPARE(dst_we_t0->label().m_label_color, QColor(Qt::red));
+			QCOMPARE(dst_we_t0->label().m_label_pos, custom_pos);
+
+			// Different N/S symbol whose N1 matches page orientation (North) but NOT definition orientation (West):
+			// visibility & color copied, but symbol-local position must NOT be copied
+			Terminal *dst_ns_t0 = named(dst_ns_rot0, QStringLiteral("N1"));
+			QVERIFY(dst_ns_t0);
+			QCOMPARE(dst_ns_t0->orientation(), Qet::North);
+			QCOMPARE(dst_ns_t0->label().m_show_name, true);
+			QCOMPARE(dst_ns_t0->label().m_label_color, QColor(Qt::red));
+			QCOMPARE(dst_ns_t0->label().m_label_pos, ns_original_pos);
 		}
 };
 

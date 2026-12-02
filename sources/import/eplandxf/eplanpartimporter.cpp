@@ -22,9 +22,12 @@
 
 #include "../../container/miniz/miniz.h"
 #include "../../container/qetzip.h"
+#include "../aasx/aasxpackage.h"
 #include "../edz/edzarchive.h"
+#include "../edz/edzelementbuilder.h"
 #include "../edz/edzimporter.h"
 #include "../edz/edzpart.h"
+#include "../macropackage/macropackage.h"
 #include "dwgreader.h"
 #include "eplandxfreader.h"
 #include "eplanelementbuilder.h"
@@ -34,10 +37,13 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
+#include <QSet>
 #include <QStringDecoder>
+#include <QTemporaryDir>
 
 #include <algorithm>
 #include <cmath>
@@ -93,6 +99,21 @@ namespace {
 		while (name.startsWith(QLatin1Char('_'))) name.remove(0, 1);
 		while (name.endsWith(QLatin1Char('_'))) name.chop(1);
 		return name;
+	}
+
+	/**
+		One folder or file name taken from imported data, made safe for
+		exactly one path level: separators and reserved characters become
+		"-"; empty, "." and ".." (a name of dots only) give an empty string,
+		which the caller refuses.
+	*/
+	QString dataLevel(const QString &name)
+	{
+		static const QRegularExpression reserved(QStringLiteral("[<>:\"/\\\\|?*\\x00-\\x1f]"));
+		static const QRegularExpression dots_only(QStringLiteral("^[.\\s]*$"));
+		QString level = name;
+		level.replace(reserved, QStringLiteral("-"));
+		return dots_only.match(level).hasMatch() ? QString() : level;
 	}
 
 	/// @return whether @p path is @p root or lies below it (both clean, absolute)
@@ -976,6 +997,193 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 	return finish();
 }
 
+/// "Phoenix Contact GmbH & Co. KG" -> "Phoenix Contact": the folder name of a manufacturer
+QString EplanPartImporter::shortManufacturer(const QString &name)
+{
+	QString s = manufacturerName(name.simplified());
+	static const QRegularExpression legal(QStringLiteral(
+		"(,|\\s+(GmbH|AG|SE|KG|KGaA|mbH|Inc\\.?|Ltd\\.?|LLC|Corp\\.?|S\\.A\\.|S\\.p\\.A\\.|B\\.V\\.|e\\.K\\.|&\\s*Co\\.?)(\\s|$)).*$"),
+		QRegularExpression::CaseInsensitiveOption);
+	const QString cut = s.remove(legal).trimmed();
+	return cut.isEmpty() ? name.simplified() : cut;
+}
+
+/**
+	Import the part of an Asset Administration Shell package (.aasx, IEC
+	63278 / IDTA). Always: manufacturer, order and type number and the
+	designation from the Digital Nameplate, written with the values of all
+	submodels and the license information of the package as a JSON summary
+	<raw folder>/<maker>/<order>/aasx.json. Only on request (@p options):
+	the element from an EPLAN part (.edz) the package carries, else from a
+	DXF or DWG of it; the STEP model into <3D folder>/<maker>/<order>.stp
+	and the documents and other files into <raw folder>/<maker>/<order>/.
+	The raw and 3D folders are "manufacturer_data" and "3D" next to the
+	collection folder imported into.
+*/
+bool EplanPartImporter::importAasx(const QString &aasx_path, const QString &category,
+				   const QString &collection_dir, const AasxImportOptions &options)
+{
+	clear();
+	AasxPackage package;
+	if (!package.open(aasx_path)) {
+		m_error = package.errorString();
+		return false;
+	}
+	const QString maker = shortManufacturer(package.manufacturer());
+	const QString order = package.orderNumber();
+	const QString type_nr = package.typeNumber().isEmpty() ? order : package.typeNumber();
+	if (maker.isEmpty() || type_nr.isEmpty()) {
+		m_error = QStringLiteral("%1: the Digital Nameplate names no manufacturer or no order/type number")
+				  .arg(QFileInfo(aasx_path).fileName());
+		return false;
+	}
+	const QString key = safe(order.isEmpty() ? type_nr : order);
+		// the manufacturer and the key name folders of the raw and 3D data:
+		// from the package, so "." / ".." and separators are refused
+	const QString maker_folder = dataLevel(maker);
+	if (maker_folder.isEmpty() || dataLevel(key).isEmpty()) {
+		m_error = QStringLiteral("%1: the Digital Nameplate gives no usable folder name (%2 / %3)")
+				  .arg(QFileInfo(aasx_path).fileName(), maker, key);
+		return false;
+	}
+
+		// the files of the package, unpacked: EDZ, DXF, DWG for the element,
+		// STEP for the 3D folder, all of them for the raw folder
+	QTemporaryDir tmp;
+	if (!tmp.isValid()) {
+		m_error = QStringLiteral("Cannot create a temporary folder");
+		return false;
+	}
+		// next to the collection imported into (which need not exist yet)
+	const QDir beside(QFileInfo(QDir::cleanPath(QDir(collection_dir).absolutePath())).absolutePath());
+	const QString raw_base = beside.filePath(QStringLiteral("manufacturer_data"));
+	const QString model_base = beside.filePath(QStringLiteral("3D"));
+	const QString raw = QDir::cleanPath(QDir(raw_base).filePath(maker_folder + QLatin1Char('/') + key));
+	const QString model = QDir::cleanPath(QDir(model_base).filePath(maker_folder + QLatin1Char('/') + key
+									+ QStringLiteral(".stp")));
+	if (!isInside(raw, QDir::cleanPath(raw_base)) || !isInside(model, QDir::cleanPath(model_base))) {
+		m_error = QStringLiteral("%1: the data folder would lie outside %2")
+				  .arg(QFileInfo(aasx_path).fileName(), QDir::toNativeSeparators(beside.path()));
+		return false;
+	}
+	QDir().mkpath(raw);
+	if (!isInside(QFileInfo(raw).canonicalFilePath(), QFileInfo(raw_base).canonicalFilePath())) {
+		m_error = QStringLiteral("%1: the data folder %2 leads outside %3")
+				  .arg(QFileInfo(aasx_path).fileName(), QDir::toNativeSeparators(raw),
+				       QDir::toNativeSeparators(raw_base));
+		return false;
+	}
+	QStringList edz, dxf, dwg, step;
+	QStringList written, messages;
+	int documents = 0, drawings = 0, models = 0;
+	for (const QString &name : package.files()) {
+			// the package's own file name, as one folder level: never a path
+		const QString base = dataLevel(QFileInfo(name).fileName());
+		if (base.isEmpty()) continue;
+		const QString ext = QFileInfo(base).suffix().toLower();
+		const bool drawing = ext == QLatin1String("edz") || ext == QLatin1String("dxf")
+				     || ext == QLatin1String("dwg");
+		const bool model3d = ext == QLatin1String("stp") || ext == QLatin1String("step");
+		if (drawing) ++drawings;
+		else if (model3d) ++models;
+		else ++documents;
+			// what is neither built nor copied stays in the package
+		if (!options.copy_files && !(drawing && options.build_element)) continue;
+		const QByteArray data = package.file(name);
+		const QString unpacked = QDir(tmp.path()).filePath(safe(QFileInfo(base).completeBaseName())
+								     + QLatin1Char('.') + ext);
+		QFile out(unpacked);
+		if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size()) continue;
+		out.close();
+		if (ext == QLatin1String("edz")) edz << unpacked;
+		else if (ext == QLatin1String("dxf")) dxf << unpacked;
+		else if (ext == QLatin1String("dwg")) dwg << unpacked;
+		else if (model3d) step << unpacked;
+		if (!options.copy_files) continue;
+		const QString kept = QDir(raw).filePath(base);
+		if (m_force || !QFileInfo::exists(kept)) {
+			QFile::remove(kept);
+			if (QFile::copy(unpacked, kept)) written << kept;
+		}
+	}
+
+		// the element: the manufacturer's EPLAN part first, it carries the macro
+	bool built = false;
+	const auto take = [&](bool ok, const QString &source) {
+		written << m_written;
+		messages << m_messages;
+		if (ok) built = true;
+		else messages << QStringLiteral("%1: %2").arg(QFileInfo(source).fileName(), m_error);
+	};
+	if (options.build_element) {
+		for (const QString &f : edz) take(importEdz(f, maker, category, type_nr, collection_dir), f);
+		if (!built)
+			for (const QString &f : dxf) take(importDxf(f, QString(), maker, category, type_nr, collection_dir), f);
+		if (!built)
+			for (const QString &f : dwg) take(importDwg(f, QString(), maker, category, type_nr, collection_dir), f);
+		if (!built && !drawings)
+			messages << QStringLiteral("The package holds no EPLAN part, DXF or DWG: no element was built");
+	} else if (drawings) {
+		messages << QStringLiteral("No element built: %1 EPLAN part/DXF/DWG file(s) in the package "
+					   "(option \"build element\" is off)").arg(drawings);
+	}
+	if (!options.copy_files && (documents || models))
+		messages << QStringLiteral("Not copied: %1 document(s), %2 3D model(s) "
+					   "(option \"copy documents\" is off)").arg(documents).arg(models);
+
+	if (options.copy_files && !step.isEmpty()) {
+		QDir().mkpath(QFileInfo(model).path());
+		if (m_force || !QFileInfo::exists(model)) {
+			QFile::remove(model);
+			if (QFile::copy(step.first(), model)) written << model;
+		} else {
+			messages << QStringLiteral("3D model kept: %1").arg(model);
+		}
+	}
+
+		// all submodels as JSON, the part data where nothing else holds it
+	QJsonObject summary {
+		{QStringLiteral("source"), QFileInfo(aasx_path).fileName()},
+		{QStringLiteral("manufacturer"), package.manufacturer()},
+		{QStringLiteral("order"), order},
+		{QStringLiteral("type"), type_nr},
+		{QStringLiteral("designation"), package.designation()}};
+		// the license or usage terms the package states, if any
+	QJsonArray license;
+	for (const AasxElement &e : package.licenseInfo()) {
+		license.append(QJsonObject {{QStringLiteral("path"), e.path},
+					    {QStringLiteral("value"), e.value},
+					    {QStringLiteral("semanticId"), e.semantic_id}});
+		messages << QStringLiteral("License information: %1 = %2").arg(e.path, e.value);
+	}
+	if (license.isEmpty())
+		messages << QStringLiteral("The package states no license or terms of use: the manufacturer's "
+					   "terms apply, check them before using or passing on its files");
+	summary.insert(QStringLiteral("license"), license);
+	summary.insert(QStringLiteral("element_built"), built);
+	summary.insert(QStringLiteral("files_copied"), options.copy_files);
+	QJsonObject submodels;
+	for (const AasxSubmodel &s : package.submodels()) {
+		QJsonObject values;
+		for (const AasxElement &e : s.elements)
+			if (!e.value.isEmpty()) values.insert(e.path, e.value);
+		submodels.insert(s.id_short.isEmpty() ? s.id : s.id_short, values);
+	}
+	summary.insert(QStringLiteral("submodels"), submodels);
+	QFile json(QDir(raw).filePath(QStringLiteral("aasx.json")));
+	if (json.open(QIODevice::WriteOnly)) {
+		json.write(QJsonDocument(summary).toJson(QJsonDocument::Indented));
+		written << json.fileName();
+	}
+	messages.prepend(QStringLiteral("%1 %2 (%3): %4 submodels, %5 files")
+				 .arg(maker, type_nr, order).arg(package.submodels().size()).arg(package.files().size()));
+
+	m_written = written;
+	m_messages = messages;
+	m_error.clear();
+	return true;
+}
+
 EplanSymbolData EplanPartImporter::shape(const EplanSymbolData &drawn) const
 {
 	return m_graphics ? drawn : EplanElementBuilder::genericSymbol(drawn.pins);
@@ -1024,6 +1232,260 @@ EplanPartImporter::Stored EplanPartImporter::store(QDomDocument &doc, const QStr
 	if (!writeElement(doc, path, &m_error, indent)) return Stored::Failed;
 	m_written << path;
 	return Stored::Written;
+}
+
+namespace {
+	/// name of a representation type of a macro (MacroFuncType)
+	const QMap<int, QString> MACRO_REPRESENTATION {
+		{1, QStringLiteral("Schematic")}, {2, QStringLiteral("Single-line")},
+		{4, QStringLiteral("Overview")}, {6, QStringLiteral("Panel layout")}};
+
+	/**
+		The channel table of a PLC card from its part data: every function
+		template that is a PLC connection for a digital or analogue input
+		or output (EPLAN function definition 300.1.x and 300.99.x: 2 DI,
+		3 DQ, 4 AI, 5 AQ) is a channel, named by its connection description
+		("I1"); the other connection points of the same channel (idx1,
+		"Channel 1": its supply or reference) follow the signal terminal.
+		Empty when the designations are not unique, as they are the
+		terminal names of the elements.
+	*/
+	QVector<PlcChannels::Channel> channelsOf(const EdzPart &part)
+	{
+		auto io = [](const EdzPin &p) {
+			return p.def_category == 300 && (p.def_group == 1 || p.def_group == 99)
+			       && p.def_id >= 2 && p.def_id <= 5;
+		};
+		const QList<EdzPin> pins = part.pins();
+		QSet<QString> names;
+		for (const EdzPin &p : pins) {
+			if (names.contains(p.designation)) return {};
+			names.insert(p.designation);
+		}
+		static const QStringList types {
+			QStringLiteral("entree_digitale"), QStringLiteral("sortie_digitale"),
+			QStringLiteral("entree_analogique"), QStringLiteral("sortie_analogique")};
+		static const QRegularExpression digits(QStringLiteral("\\d+"));
+		struct Found { int kind; int number; PlcChannels::Channel channel; };
+		QVector<Found> found;
+		for (const EdzPin &p : pins) {
+			if (!io(p)) continue;
+			PlcChannels::Channel c;
+			c.type = types.at(p.def_id - 2);
+			c.name = p.description.isEmpty() ? p.designation : p.description;
+			c.terminals << p.designation;
+			if (!p.channel.isEmpty()) {
+				for (const EdzPin &other : pins)
+					if (!io(other) && other.channel == p.channel) c.terminals << other.designation;
+			}
+			const auto m = digits.match(c.name);
+			found.append({p.def_id, m.hasMatch() ? m.captured().toInt() : 0, c});
+		}
+		std::stable_sort(found.begin(), found.end(), [](const Found &a, const Found &b) {
+			return a.kind != b.kind ? a.kind < b.kind : a.number < b.number;
+		});
+		QVector<PlcChannels::Channel> out;
+		for (const Found &f : std::as_const(found)) out << f.channel;
+		return out;
+	}
+}
+
+QString EplanPartImporter::macroPackageFolder(const MacroPackage &package, const MacroPackageArticle &article,
+					      const QString &category, const QString &collection_dir)
+{
+	// the folder names as ensureDirs() makes them; empty when a level is
+	// not usable (".", "..", nothing) or the folder would leave the collection
+	QString folder_category = category.isEmpty() ? article.category : category;
+	if (folder_category.isEmpty()) folder_category = QStringLiteral("General");
+	QStringList levels;
+	for (const QString &name : {package.manufacturerName(article), folder_category, article.type()}) {
+		const QString level = dataLevel(name);
+		if (level.isEmpty()) return QString();
+		levels << level;
+	}
+	const QString base = QDir::cleanPath(QDir(collection_dir).absolutePath());
+	const QString folder = QDir::cleanPath(base + QLatin1Char('/') + levels.join(QLatin1Char('/')));
+	return isInside(folder, base) && folder != base ? folder : QString();
+}
+
+/**
+	Import articles out of a manufacturer's macro package (see MacroPackage):
+	of each article
+	- a generic element from its part data, as importEdz() builds it, and
+	- every variant of its macro as an element of its own -- multi-line and
+	  single-line schematics, overview, panel layout -- named after the
+	  representation, the connection points and the variant ("EL3064
+	  Schematic I1-GND (A1)"), as importPackage() names the variants of a
+	  Data Portal package.
+	A PLC card gets its channel table from the part data.
+	@param types type or order numbers of the articles
+	@param category folder below the manufacturer; empty: the folder of the
+	macro in the package
+*/
+bool EplanPartImporter::importMacroPackage(MacroPackage &package, const QStringList &types,
+					   const QString &category, const QString &collection_dir,
+					   const std::function<bool(int, int, const QString &)> &progress)
+{
+	m_written.clear();
+	m_messages.clear();
+	m_error.clear();
+	m_imported = 0;
+	m_skipped = 0;
+	m_failed.clear();
+
+	int done = 0;
+	for (const QString &wanted : types) {
+		if (progress && !progress(done++, int(types.size()), wanted)) {
+			m_messages << QStringLiteral("Stopped after %1 of %2 articles").arg(done - 1).arg(types.size());
+			break;
+		}
+		const MacroPackageArticle *found = package.article(wanted);
+		if (!found) {
+			m_failed << QStringLiteral("%1: not in the package").arg(wanted);
+			continue;
+		}
+		const MacroPackageArticle article = *found;
+		const QString type = article.type();
+		const QString manufacturer = package.manufacturerName(article);
+
+		QString folder_category = category.isEmpty() ? article.category : category;
+		if (folder_category.isEmpty()) folder_category = QStringLiteral("General");
+		const QString planned = macroPackageFolder(package, article, category, collection_dir);
+		if (planned.isEmpty()) {
+			m_failed << QStringLiteral("%1: the package names no usable folder (%2 / %3)")
+					      .arg(type, manufacturer, folder_category);
+			continue;
+		}
+		// what is there stays: elements may have been improved by hand
+		if (QDir(planned).exists()) {
+			++m_skipped;
+			continue;
+		}
+		// the folders this article creates, top first: only those may go
+		// again when nothing comes out of it
+		QStringList created;
+		{
+			QString level = QDir::cleanPath(QDir(collection_dir).absolutePath());
+			for (const QString &part : QDir(level).relativeFilePath(planned).split(QLatin1Char('/'))) {
+				level += QLatin1Char('/') + part;
+				if (!QFileInfo::exists(level)) created << level;
+			}
+		}
+
+		EdzPart part;
+		const bool has_part = !article.source.isEmpty() && part.parse(package.partXml(article));
+		if (!article.source.isEmpty() && !has_part)
+			m_messages << QStringLiteral("%1: no part data (%2)").arg(type, part.errorString());
+		if (has_part) part.setManufacturer(manufacturer);
+
+		QString folder;
+		if (!ensureDirs(collection_dir, {manufacturer, folder_category, type}, &folder, &m_error)) return false;
+		if (QDir::cleanPath(QDir(folder).absolutePath()) != planned) {
+			m_error = QStringLiteral("%1: the folder %2 is not the one planned (%3)")
+					  .arg(type, QDir::toNativeSeparators(folder), QDir::toNativeSeparators(planned));
+			return false;
+		}
+
+		QStringList written;
+		auto write = [&](QDomDocument doc, const QString &name) {
+			const QString out = QDir(folder).filePath(safe(name) + QStringLiteral(".elmt"));
+			// with the fingerprint: an element edited since its import stays
+			const Stored stored = store(doc, out);
+			if (stored == Stored::Failed) return false;
+			if (stored == Stored::Written) written << out;
+			return true;
+		};
+
+		if (has_part && !part.pins().isEmpty()) {
+			if (!write(EdzElementBuilder::build(part), type)) return false;
+			m_messages << QStringLiteral("%1: %2 terminals from the part data").arg(type).arg(part.pins().size());
+		}
+
+		EplanMacroReader reader;
+		const QByteArray macro = package.macro(article);
+		if (macro.isEmpty()) {
+			m_messages << QStringLiteral("%1: the package holds no macro for it").arg(type);
+		} else if (!reader.load(macro)) {
+			m_messages << QStringLiteral("%1: %2").arg(article.macro, reader.errorString());
+		} else {
+			const QVector<EplanMacroVariant> variants = reader.variants();
+			QMap<int, int> per_type;
+			for (const EplanMacroVariant &v : variants) ++per_type[v.func_type];
+			QString description = has_part ? part.names().value(QStringLiteral("de"), part.description())
+						       : QString();
+			for (const EplanMacroVariant &v : variants) {
+				// "A1", "B4": variant and representation, as EPLAN counts them
+				const QString mark = (v.id < 26 ? QString(QChar(char16_t('A' + v.id)))
+							       : QStringLiteral("V%1_").arg(v.id + 1))
+						     + QString::number(v.func_type);
+				if (!MACRO_REPRESENTATION.contains(v.func_type)) {
+					m_messages << QStringLiteral("%1 %2: representation %3 is not imported")
+							      .arg(type, mark).arg(v.func_type);
+					continue;
+				}
+				if (!reader.readVariant(v.func_type, v.id)) {
+					m_messages << QStringLiteral("%1 %2: %3").arg(type, mark, reader.errorString());
+					continue;
+				}
+				EplanSymbolData data = reader.symbol();
+				sortPins(data.pins);
+				// as the other sources: a variant without terminals is a
+				// drawing only, the manufacturer's drawing only on request
+				if (!m_graphics && data.pins.isEmpty()) continue;
+				data = shape(data);
+				QStringList name_parts {type, MACRO_REPRESENTATION.value(v.func_type)};
+				if (per_type.value(v.func_type) > 1) {
+					QStringList funcs;
+					for (const EplanDxfPin &p : std::as_const(data.pins))
+						funcs << (p.function.isEmpty() ? p.name : p.function);
+					if (!funcs.isEmpty())
+						name_parts << (funcs.size() > 1 ? funcs.first() + QLatin1Char('-') + funcs.last()
+										: funcs.first());
+					name_parts << QStringLiteral("(%1)").arg(mark);
+				}
+				const QString name = name_parts.join(QLatin1Char(' '));
+				const QString letters = reader.deviceLetters();
+				QVector<QPair<QString, QString>> info {
+					{QStringLiteral("manufacturer"), manufacturer},
+					{QStringLiteral("manufacturer_reference"), has_part ? part.orderNumber() : type},
+					{QStringLiteral("designation"), type},
+					{QStringLiteral("description"), description.isEmpty() ? reader.description() : description}};
+				if (v.func_type != 6)
+					info << qMakePair(QStringLiteral("label"),
+							  QLatin1Char('-') + (letters.isEmpty() ? QStringLiteral("K") : letters));
+				if (!write(EplanElementBuilder::build(
+						   data, {{QStringLiteral("de"), name}, {QStringLiteral("en"), name}}, info), name))
+					return false;
+				m_messages << QStringLiteral("%1: %2 terminals, %3 lines").arg(name)
+						      .arg(data.pins.size()).arg(data.lines.size());
+				if (!reader.skipped().isEmpty())
+					m_messages << QStringLiteral("  not taken over: %1").arg(reader.skipped().join(QStringLiteral(", ")));
+			}
+		}
+		if (written.isEmpty()) {
+			// only the folders made for this article just now, deepest
+			// first, and only when nothing but their qet_directory is in them
+			for (auto it = created.crbegin(); it != created.crend(); ++it) {
+				const QDir made(*it);
+				const QStringList rest = made.entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden);
+				if (!rest.isEmpty() && rest != QStringList{QStringLiteral("qet_directory")}) break;
+				QFile::remove(made.filePath(QStringLiteral("qet_directory")));
+				if (!QDir().rmdir(*it)) break;
+			}
+			m_failed << QStringLiteral("%1: %2").arg(
+				type, m_messages.isEmpty() ? QStringLiteral("neither terminals nor a drawing") : m_messages.last());
+			continue;
+		}
+		++m_imported;
+		// store() has put them into m_written already
+		m_messages << PlcChannels::applyToFolders(written, {}, has_part ? channelsOf(part) : QVector<PlcChannels::Channel>());
+	}
+	if (m_written.isEmpty() && m_skipped == 0) {
+		m_error = m_failed.isEmpty() ? QStringLiteral("No article given")
+					     : QStringLiteral("No element could be built:\n%1").arg(m_failed.join(QLatin1Char('\n')));
+		return false;
+	}
+	return true;
 }
 
 /**
