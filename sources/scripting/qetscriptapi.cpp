@@ -55,10 +55,13 @@
 #include "assistantinfo.h"
 #include "../panel/panel3d.h"
 #include "../panel/panelbuilder.h"
+#include "../panel/panelcheck.h"
 #include "../panel/panelcommands.h"
 #include "../panel/paneldxf.h"
 #include "../panel/panellayout.h"
+#include "../panel/panelwiring.h"
 #include <QDir>
+#include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -3191,6 +3194,83 @@ QStringList QetScriptApi::exportPanelDxf(int folioIndex, const QString &outDir, 
 		else log(QStringLiteral("qet.exportPanelDxf: %1: %2").arg(path, error));
 	}
 	return written;
+}
+
+/**
+	@brief QetScriptApi::panelCheck
+	The layout check of the folio (PanelCheck): a duct filled to
+	@p fillLimitPercent or more is a finding.
+	@return JSON: one entry per mounting surface with its findings (part,
+	text), and the devices and terminal strips no layout holds yet
+*/
+QString QetScriptApi::panelCheck(int folioIndex, double fillLimitPercent) const
+{
+	if (!m_project) return QString();
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return QString();
+	Diagram *diagram = built(diagrams.at(folioIndex));
+	QJsonArray surfaces;
+	for (QetShapeItem *surface : PanelLayout::surfaces(diagram))
+	{
+		const PanelLayout layout(surface);
+		QJsonArray findings;
+		for (const PanelFinding &f : PanelCheck::check(layout, fillLimitPercent))
+			findings.append(QJsonObject{{QStringLiteral("part"), f.part}, {QStringLiteral("text"), f.text}});
+		surfaces.append(QJsonObject{{QStringLiteral("name"), layout.name()},
+									{QStringLiteral("findings"), findings}});
+	}
+	const QJsonObject out{{QStringLiteral("surfaces"), surfaces},
+						  {QStringLiteral("not_placed"), QJsonArray::fromStringList(PanelCheck::notPlaced(diagram))}};
+	return QString::fromUtf8(QJsonDocument(out).toJson(QJsonDocument::Compact));
+}
+
+/**
+	@brief QetScriptApi::panelWiring
+	@return JSON: one entry per mounting surface of the folio with the
+	wires routed through its ducts and the fill of each duct (PanelWiring)
+*/
+QString QetScriptApi::panelWiring(int folioIndex) const
+{
+	if (!m_project) return QString();
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return QString();
+	QJsonArray surfaces;
+	for (QetShapeItem *surface : PanelLayout::surfaces(built(diagrams.at(folioIndex))))
+	{
+		const PanelLayout layout(surface);
+		QJsonObject o = PanelWiring::route(layout).toJson();
+		o.insert(QStringLiteral("name"), layout.name());
+		surfaces.append(o);
+	}
+	return QString::fromUtf8(QJsonDocument(surfaces).toJson(QJsonDocument::Compact));
+}
+
+/**
+	@brief QetScriptApi::exportPanelWireList
+	The wire list of the mounting surfaces of the folio as CSV into
+	@p path, with @p reserveMm at each end of a wire in its cut length.
+	@return false when the folio has no mounting surface or the file
+	cannot be written
+*/
+bool QetScriptApi::exportPanelWireList(int folioIndex, const QString &path, double reserveMm)
+{
+	QetShapeItem *first = panelSurface(folioIndex, QStringLiteral("exportPanelWireList"));
+	if (!first) return false;
+	const QList<QetShapeItem *> surfaces = PanelLayout::surfaces(qobject_cast<Diagram *>(first->scene()));
+	QString csv;
+	for (QetShapeItem *surface : surfaces)
+	{
+		const PanelLayout layout(surface);
+		if (surfaces.size() > 1) csv += layout.name() + QLatin1Char('\n');
+		csv += PanelWiring::route(layout).wireListCsv(reserveMm);
+	}
+	QFile file(path);
+	if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+		log(QStringLiteral("qet.exportPanelWireList: %1").arg(file.errorString()));
+		return false;
+	}
+	file.write(csv.toUtf8());
+	return true;
 }
 
 /**
