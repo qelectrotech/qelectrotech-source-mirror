@@ -665,6 +665,34 @@ private slots:
 		QCOMPARE(column(model, 2), QStringList({QStringLiteral("X1:1")}));
 	}
 
+		//A model copied the way a table split off its chain copies one
+		//keeps the order it was told to follow, and saves it too
+	void copiedModelKeepsThePlanOrder()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(terminal(folio, QStringLiteral("-X1:3")));
+		QVERIFY(terminal(folio, QStringLiteral("-X1:1")));
+		QVERIFY(terminal(folio, QStringLiteral("-X1:2")));
+
+		TerminalListModel original(&project);
+		original.setSortByPlan(true);
+		original.setFields(TerminalList::defaultKeys());
+
+		TerminalListModel copied(original);
+		QVERIFY2(copied.sortByPlan(),
+				 "the copy lost the order the model it was copied from followed");
+		QDomDocument document;
+		QVERIFY2(copied.toXml(document).hasAttribute(QStringLiteral("sort")),
+				 "the copy saves without sort=\"plan\"");
+
+			//And its rows come in the plan order, the copy works
+			//them out again with the flag it kept
+		QCOMPARE(column(&copied, 2), QStringList({QStringLiteral("-X1:3"),
+												  QStringLiteral("-X1:1"),
+												  QStringLiteral("-X1:2")}));
+	}
+
 		//The pages of the list break at the strips: a strip which does
 		//not fit carries on to the next sheet, and the strip after it
 		//begins on a sheet of its own

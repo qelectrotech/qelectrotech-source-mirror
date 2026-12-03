@@ -73,6 +73,9 @@ TerminalListModel::TerminalListModel(const TerminalListModel &other_model) :
 	setParent(other_model.parent());
 	m_project = other_model.m_project;
 	m_identifier = other_model.m_identifier;
+		//Before the fields are set: setFields() works the rows out,
+		//and in the order this flag chooses
+	m_sort_by_plan = other_model.m_sort_by_plan;
 	connectProject();
 	setFields(other_model.m_fields);
 	connectWatchers();
