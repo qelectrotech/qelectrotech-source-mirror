@@ -27,6 +27,7 @@
 
 #include <QFont>
 #include <QMetaEnum>
+#include <QTimer>
 
 #include <algorithm>
 #include <utility>
@@ -342,13 +343,13 @@ void TerminalListModel::connectWatchers()
 	for (TerminalStrip *strip : strips)
 	{
 		m_watchers << connect(strip, &TerminalStrip::dataChanged,
-							  this, &TerminalListModel::refresh);
+							  this, &TerminalListModel::scheduleRefresh);
 		m_watchers << connect(strip, &TerminalStrip::orderChanged,
-							  this, &TerminalListModel::refresh);
+							  this, &TerminalListModel::scheduleRefresh);
 		m_watchers << connect(strip, &TerminalStrip::bridgeChanged,
-							  this, &TerminalListModel::refresh);
+							  this, &TerminalListModel::scheduleRefresh);
 		m_watchers << connect(strip, &TerminalStrip::bridgeColorChanged,
-							  this, &TerminalListModel::refresh);
+							  this, &TerminalListModel::scheduleRefresh);
 	}
 
 	const QList<Diagram *> diagrams = m_project->diagrams();
@@ -356,7 +357,15 @@ void TerminalListModel::connectWatchers()
 	{
 			//The folio whose title block the sheet column reads
 		m_watchers << connect(diagram, &Diagram::diagramInformationChanged,
-							  this, &TerminalListModel::refresh);
+							  this, &TerminalListModel::scheduleRefresh);
+
+			//A symbol placed on this folio or taken off it after the
+			//list was made: without these the list only caught up on
+			//reopen or on a strip or folio change
+		m_watchers << connect(diagram, &Diagram::elementAdded,
+							  this, &TerminalListModel::scheduleRefresh);
+		m_watchers << connect(diagram, &Diagram::elementRemoved,
+							  this, &TerminalListModel::scheduleRefresh);
 
 			//The terminal symbols of this folio: every value of a row
 			//which does not come from the sheet reaches this model
@@ -366,7 +375,7 @@ void TerminalListModel::connectWatchers()
 		for (Element *element : elements) {
 			if (element->linkType() & Element::Terminale) {
 				m_watchers << connect(element, &Element::elementInfoChange,
-									  this, &TerminalListModel::refresh);
+									  this, &TerminalListModel::scheduleRefresh);
 			}
 		}
 	}
@@ -412,6 +421,27 @@ void TerminalListModel::refresh()
 }
 
 /**
+	@brief TerminalListModel::scheduleRefresh
+	Work the rows out again at the next turn of the event loop, and
+	only once for every signal which arrives before then: a project
+	being read in adds its elements one signal at a time, and a list
+	made over a big project hears about every folio it makes itself --
+	one reading for the whole burst rather than one per signal, which
+	is what made adding the list take 44 s on a 23-folio project.
+*/
+void TerminalListModel::scheduleRefresh()
+{
+	if (m_refresh_pending) {
+		return;
+	}
+	m_refresh_pending = true;
+	QTimer::singleShot(0, this, [this]() {
+		m_refresh_pending = false;
+		refresh();
+	});
+}
+
+/**
 	@brief TerminalListModel::connectProject
 	Watch the project itself: strips and folios coming and going reach
 	this model even though no refresh of ours was running to catch them
@@ -425,12 +455,16 @@ void TerminalListModel::connectProject()
 		return;
 	}
 
-	connect(m_project, &QETProject::terminalStripAdded, this, &TerminalListModel::refresh);
-	connect(m_project, &QETProject::terminalStripRemoved, this, &TerminalListModel::refresh);
-	connect(m_project, &QETProject::diagramAdded, this, &TerminalListModel::refresh);
-	connect(m_project, &QETProject::diagramRemoved, this, &TerminalListModel::refresh);
+	connect(m_project, &QETProject::terminalStripAdded,
+			this, &TerminalListModel::scheduleRefresh);
+	connect(m_project, &QETProject::terminalStripRemoved,
+			this, &TerminalListModel::scheduleRefresh);
+	connect(m_project, &QETProject::diagramAdded,
+			this, &TerminalListModel::scheduleRefresh);
+	connect(m_project, &QETProject::diagramRemoved,
+			this, &TerminalListModel::scheduleRefresh);
 	connect(m_project, &QETProject::projectDiagramsOrderChanged,
-			this, &TerminalListModel::refresh);
+			this, &TerminalListModel::scheduleRefresh);
 }
 
 /**

@@ -45,7 +45,10 @@ class QETProject;
 	worked out from changes: the data of one of the symbols (the label,
 	the stage, the manufacturer's details), a bridge drawn over one of
 	them, a strip one of them sits in, a folio renamed, a folio added or
-	removed, or the folios reordered.
+	removed, the folios reordered, or a symbol placed on a folio or
+	taken off one after the list was made. Refreshes which arrive
+	together are worked out once for all of them, at the next turn of
+	the event loop (scheduleRefresh()).
 
 	Its second job is the one the project database does for the lists it
 	answers: the terminal strip each row names, so that a table of this
@@ -113,6 +116,14 @@ class TerminalListModel : public QAbstractTableModel
 		void connectWatchers();
 			/// Work the rows and their strips out again
 		void fillRows();
+			/// The same as refresh(), but at the next turn of the
+			/// event loop and only once for all the signals which
+			/// arrive in this one: a folio read in adds its elements
+			/// one signal at a time, and a list made over a big
+			/// project rebuilt its rows for every new folio it made
+		void scheduleRefresh();
+			/// Whether a refresh is already waiting for the event loop
+		bool m_refresh_pending = false;
 
 		QPointer<QETProject> m_project;
 		QStringList m_fields;

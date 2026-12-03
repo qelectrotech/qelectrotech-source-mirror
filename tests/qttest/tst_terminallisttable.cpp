@@ -628,7 +628,41 @@ private slots:
 		QCOMPARE(column(model, 2), QStringList({QStringLiteral("X1:1")}));
 
 		setLabel(x1, QStringLiteral("X9"));
+			//The rows are worked out again at the next turn of the
+			//event loop, bundled with any other change of this turn:
+			//let it turn
+		QTest::qWait(1);
 		QCOMPARE(column(model, 2), QStringList({QStringLiteral("X9")}));
+	}
+
+		//A terminal placed after the list was made reaches it, and one
+		//taken off the sheet leaves it: the list follows the symbols
+		//themselves, not a snapshot taken when the list was made
+	void terminalPlacedAfterTheListIsListed()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Element *first = terminal(folio, QStringLiteral("X1:1"));
+		QVERIFY(first);
+
+		QetGraphicsTableItem *t = addList(folio, false);
+		QVERIFY(t);
+		auto *model = qobject_cast<TerminalListModel *>(t->model());
+		QVERIFY(model);
+		QCOMPARE(column(model, 2), QStringList({QStringLiteral("X1:1")}));
+
+			//Placed after the list exists: its row comes with the
+			//next turn of the event loop, the way any change does
+		Element *second = terminal(folio, QStringLiteral("X1:2"));
+		QVERIFY(second);
+		QTest::qWait(1);
+		QCOMPARE(column(model, 2), QStringList({QStringLiteral("X1:1"),
+												QStringLiteral("X1:2")}));
+
+			//Taken off the sheet again: the row leaves with it
+		folio->removeItem(second);
+		QTest::qWait(1);
+		QCOMPARE(column(model, 2), QStringList({QStringLiteral("X1:1")}));
 	}
 
 		//The pages of the list break at the strips: a strip which does
