@@ -21,6 +21,7 @@
 #include "diagrameventinterface.h"
 #include <diagramcontent.h>
 #include <autoNum/elementautonumschemecommand.h>
+#include <bridge/bridgemanager.h>
 
 #include <QHash>
 #include <QPointer>
@@ -172,6 +173,12 @@ class DiagramEventAddPaste : public DiagramEventInterface
 	QGraphicsLineItem *m_help_line_x{nullptr};
 	QGraphicsLineItem *m_help_line_y{nullptr};
 	QPointer<QStatusBar> m_status_bar;
+		///From the moment this placement reads the copy in until it is
+		///over: a copy answers to the symbol it was made of until the
+		///undo step gives it an identity of its own, and no end of a
+		///bridge may follow it while it is being placed here
+		///(BridgeManager::ReadingGuard)
+	BridgeManager::ReadingGuard m_reading;
 	bool m_finished{false};
 };
 
