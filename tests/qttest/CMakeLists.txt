@@ -1022,6 +1022,10 @@ qet_add_app_test(tst_wiredoubleclick tst_wiredoubleclick.cpp)
 # Copying a cable leaves the cable it was copied from whole.
 qet_add_app_test(tst_cablecopy tst_cablecopy.cpp)
 
+# A wire drawn across the line of an existing cable takes the core whose
+# mark it stands under, without the cable being moved first.
+qet_add_app_test(tst_cableorphan tst_cableorphan.cpp)
+
 # The default font of one text of a cable, each of the five having one of its
 # own on the "Texte" page; what an installation picked before they were set
 # apart still reaches all five.
