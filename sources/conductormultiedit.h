@@ -177,9 +177,11 @@ namespace ConductorMultiEdit
 		(@see ConductorProperties::applyTensionProtocolChange)
 		@param picked : the conductors the user picked themselves. Only
 		those take the block of a global overwrite from @p edited
-		(ConductorProperties::m_block_global_overwrite): it marks the
-		wires it is set on and no other, so a wire the potential
-		reached keeps the block it has, or the lack of one
+		(ConductorProperties::m_block_global_overwrite), and only when
+		the edit changed that block: it marks the wires it is set on and
+		no other, so an edit of any other field leaves each picked
+		wire's own block alone, and a wire the potential reached keeps
+		the block it has, or the lack of one
 		@param parent : the undo step to make, its children, instead of
 		a new one -- a caller with something of its own to undo with the
 		edit (DissolveReportLinksCommand) makes the step first and gives
@@ -211,10 +213,15 @@ namespace ConductorMultiEdit
 				properties.applyTensionProtocolChange(shown, edited);
 			else
 				properties.applyChanges(shown, edited);
-				//The block belongs to the picked wires alone: an
-				//edit reaching a wire from elsewhere never sets
-				//it and never clears it either
-			if (picked.contains(conductor))
+				//The block belongs to the picked wires alone, and
+				//only an edit of the checkbox itself writes it: an
+				//edit of any other field must leave each picked
+				//wire's own block alone, or a selection holding a
+				//blocked and an unblocked wire would give the first
+				//one's block to both
+			if (picked.contains(conductor)
+				&& edited.m_block_global_overwrite
+					!= shown.m_block_global_overwrite)
 				properties.m_block_global_overwrite =
 					edited.m_block_global_overwrite;
 			if (properties == old_properties)

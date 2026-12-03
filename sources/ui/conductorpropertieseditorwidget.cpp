@@ -99,7 +99,24 @@ ConductorPropertiesEditorWidget::ConductorPropertiesEditorWidget(
 		tr("An edit made on the whole potential leaves this conductor "
 		   "alone. The other conductors of the potential are edited as "
 		   "usual, and no other conductor is blocked."));
+		//Three states, so a selection holding a blocked and an
+		//unblocked wire says so with a dash instead of showing the
+		//first wire's state as if it were the selection's
+	m_block_overwrite_cb->setTristate(true);
 	m_block_overwrite_cb->hide();
+		//A click never leaves the box on the dash: from a selection
+		//that disagrees it goes straight to "blocked", so one click
+		//always means one thing whatever state Qt's own cycle lands on.
+		//The edit goes with it here rather than through toggled():
+		//from a dash Qt does not report the check box as having
+		//changed, so toggled() is not emitted and the click would do
+		//nothing.
+	connect(m_block_overwrite_cb, &QCheckBox::clicked, this, [this](bool) {
+		if (m_shown_block_state == Qt::PartiallyChecked)
+			m_block_overwrite_cb->setCheckState(Qt::Checked);
+		if (isLiveEdit())
+			apply();
+	});
 
 	auto *scroll = new QScrollArea(this);
 	scroll->setWidgetResizable(true);
@@ -346,7 +363,7 @@ void ConductorPropertiesEditorWidget::reset()
 	if (!firstConductor()) return;
 	m_updating = true;
 	m_cpw->setProperties(m_shown);
-	m_block_overwrite_cb->setChecked(m_shown.m_block_global_overwrite);
+	m_block_overwrite_cb->setCheckState(m_shown_block_state);
 	m_updating = false;
 }
 
@@ -373,11 +390,25 @@ void ConductorPropertiesEditorWidget::updateUi()
 		//Read back rather than keep the conductor's own values: a value the
 		//widget cannot show exactly must not count as an edit.
 	m_shown = m_cpw->properties();
-		//The block has no field of its own in the widget: the panel shows
-		//it from the first conductor, the way it shows the first one's
-		//values, and ticking or unticking it is an edit of its own
-	m_shown.m_block_global_overwrite = list.first().m_block_global_overwrite;
-	m_block_overwrite_cb->setChecked(m_shown.m_block_global_overwrite);
+		//The block has no field of its own in the widget: the box shows
+		//what the selected conductors agree on, a dash when they do
+		//not, and ticking or unticking it is an edit of its own
+	bool all_blocked = true;
+	bool none_blocked = true;
+	for (const ConductorProperties &p : std::as_const(list)) {
+		all_blocked = all_blocked && p.m_block_global_overwrite;
+		none_blocked = none_blocked && !p.m_block_global_overwrite;
+	}
+	m_shown_block_state = all_blocked ? Qt::Checked
+		: none_blocked ? Qt::Unchecked : Qt::PartiallyChecked;
+	m_block_overwrite_cb->setCheckState(m_shown_block_state);
+		//What the box reports is what the edit starts from, the dash
+		//included: as long as the user leaves it alone, no edit writes
+		//the block over any of the selected conductors. The state is
+		//read rather than isChecked(), which does not say what a dash
+		//means.
+	m_shown.m_block_global_overwrite =
+		m_shown_block_state == Qt::Checked;
 	m_block_overwrite_cb->setVisible(true);
 	m_updating = false;
 }
@@ -406,8 +437,11 @@ QUndoCommand *ConductorPropertiesEditorWidget::associatedUndo() const
 	ConductorProperties edited = m_cpw->properties();
 		//The block is not one of the widget's fields: it comes from the
 		//checkbox of the panel, and only the conductors the user picked
-		//themselves take it (@see ConductorMultiEdit::undo)
-	edited.m_block_global_overwrite = m_block_overwrite_cb->isChecked();
+		//themselves take it, and only when the box itself was ticked or
+		//unticked (@see ConductorMultiEdit::undo). A dash, which says
+		//the selection disagrees, changes nothing.
+	edited.m_block_global_overwrite =
+		m_block_overwrite_cb->checkState() == Qt::Checked;
 	if (edited == m_shown) return nullptr;
 
 	QList<Conductor *> selected;
