@@ -59,6 +59,7 @@
 #include "autoNum/ui/autonumberingdockwidget.h"
 #include "ui/devicenavigatordockwidget.h"
 #include "ui/checkpaneldockwidget.h"
+#include "ui/wirenumberpatterndialog.h"
 #include "ui/toolmenu.h"
 #include "conductornumexport.h"
 #include "labellistexport.h"
@@ -2670,6 +2671,7 @@ void QETDiagramEditor::setUpMenu()
 	// menu Projet
 	menu_project -> addAction(m_project_edit_properties);
 	menu_project -> addAction(m_project_history);
+	WireNumberPatternDialog::addMenu(this, menu_project);
 	menu_project -> addAction(m_auto_conductor);
 		//Sits beside m_auto_conductor, the setting it pairs with. It was
 		//toolbar-only and so had no keyboard route at all.

@@ -1,0 +1,269 @@
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
+#include "qetapptest.h"
+#include "ElementsCollection/xmlelementcollection.h"
+#include "autoNum/wirenumberpattern.h"
+#include "conductorproperties.h"
+#include "factory/elementfactory.h"
+#include "qetgraphicsitem/conductor.h"
+#include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/terminal.h"
+#include "qetproject.h"
+
+#include <QUndoCommand>
+#include <QUndoStack>
+
+/**
+	Wire numbers by pattern: the fields of a pattern, the settings kept
+	with the project (none when never used), and the numbers a plan gives
+	in fixed and in recalculate mode, as one undo step.
+*/
+class tst_wirenumberpattern : public QObject
+{
+	Q_OBJECT
+
+	Diagram *m_diagram = nullptr;
+	qreal m_x = 100;
+
+	Element *place(const QPointF &pos)
+	{
+		int state = 0;
+		Element *element = ElementFactory::Instance()->createElement(
+			ElementsLocation(QStringLiteral("embed://import/wn.elmt"),
+					 m_diagram->project()),
+			nullptr, &state);
+		if (state || !element)
+			return nullptr;
+		m_diagram->addItem(element);
+		element->setPos(pos);
+		return element;
+	}
+
+		/// A wire between two new symbols, left to right in the order
+		/// the wires are made, carrying @p text
+	Conductor *wire(const QString &text, bool add = true)
+	{
+		Element *a = place(QPointF(m_x, 100));
+		Element *b = place(QPointF(m_x, 300));
+		m_x += 100;
+		if (!a || !b)
+			return nullptr;
+		auto *conductor = new Conductor(a->terminals().first(),
+						b->terminals().first());
+		ConductorProperties properties = conductor->properties();
+		properties.text = text;
+		conductor->setProperties(properties);
+		if (add)
+			m_diagram->addItem(conductor);
+		return conductor;
+	}
+
+	void clearFolio()
+	{
+		m_diagram->project()->undoStack()->clear();
+		for (Conductor *conductor : m_diagram->conductors()) {
+			m_diagram->removeItem(conductor);
+			delete conductor;
+		}
+		for (Element *element : m_diagram->elements()) {
+			m_diagram->removeItem(element);
+			delete element;
+		}
+		m_x = 100;
+	}
+
+	static WireNumberPattern::Settings simple()
+	{
+		WireNumberPattern::Settings s;
+		s.pattern = QStringLiteral("W{n:3}");
+		return s;
+	}
+
+	private slots:
+		void initTestCase()
+		{
+			m_diagram = QetAppTest::diagram();
+			QVERIFY(m_diagram);
+			QDomDocument doc;
+			doc.setContent(QStringLiteral(
+				R"(<definition type="element" link_type="simple" width="10" height="10" hotspot_x="0" hotspot_y="5">
+<names><name lang="en">wn</name></names><description>
+<terminal x="0" y="0" orientation="s" name="1"/></description></definition>)"));
+			QVERIFY(m_diagram->project()->embeddedElementCollection()
+				->addElementDefinition(QStringLiteral("import"),
+						       QStringLiteral("wn"),
+						       doc.documentElement()));
+		}
+
+		void cleanup()
+		{
+			clearFolio();
+		}
+
+		void lettersCountLikeColumns()
+		{
+			QCOMPARE(WireNumberPattern::letters(0), QString());
+			QCOMPARE(WireNumberPattern::letters(1), QStringLiteral("A"));
+			QCOMPARE(WireNumberPattern::letters(26), QStringLiteral("Z"));
+			QCOMPARE(WireNumberPattern::letters(27), QStringLiteral("AA"));
+			QCOMPARE(WireNumberPattern::letters(702), QStringLiteral("ZZ"));
+			QCOMPARE(WireNumberPattern::letters(703), QStringLiteral("AAA"));
+		}
+
+		void formatReplacesTheFields()
+		{
+			WireNumberPattern::Context c;
+			c.page = QStringLiteral("200");
+			c.column = QStringLiteral("3");
+			c.row = QStringLiteral("B");
+			c.location = QStringLiteral("S1");
+			c.plant = QStringLiteral("A2");
+			QCOMPARE(WireNumberPattern::format(
+				QStringLiteral("{page}.{n:2}"), c, 1),
+				QStringLiteral("200.01"));
+			QCOMPARE(WireNumberPattern::format(
+				QStringLiteral("{page}{row}{column}-{n}"), c, 12),
+				QStringLiteral("200B3-12"));
+			QCOMPARE(WireNumberPattern::format(
+				QStringLiteral("{plant}+{location}/{n:A}"), c, 27),
+				QStringLiteral("A2+S1/AA"));
+			QCOMPARE(WireNumberPattern::format(
+				QStringLiteral("{n:a}"), c, 2),
+				QStringLiteral("b"));
+				//An unknown field is written as it is
+			QCOMPARE(WireNumberPattern::format(
+				QStringLiteral("{foo}{n}"), c, 5),
+				QStringLiteral("{foo}5"));
+		}
+
+		void problemNamesWhatIsWrong()
+		{
+			QVERIFY(WireNumberPattern::problem(
+				QStringLiteral("{page}.{n:2}")).isEmpty());
+			QVERIFY(!WireNumberPattern::problem(
+				QStringLiteral("{page}")).isEmpty());
+			QVERIFY(!WireNumberPattern::problem(
+				QStringLiteral("{foo}{n}")).isEmpty());
+		}
+
+		void settingsAreKeptWithTheProject()
+		{
+			QETProject *project = m_diagram->project();
+			const auto has_keys = [project]() {
+				for (const QString &key : project->projectProperties().keys())
+					if (WireNumberPattern::isKey(key))
+						return true;
+				return false;
+			};
+				//A project that never used them has none
+			QVERIFY(!has_keys());
+			QVERIFY(WireNumberPattern::settings(project)
+				== WireNumberPattern::Settings());
+
+			WireNumberPattern::Settings s;
+			s.active = true;
+			s.pattern = QStringLiteral("{location}{n:3}");
+			s.scope = WireNumberPattern::Scope::Location;
+			s.reserve = 10;
+			s.order = WireNumberPattern::Order::Rows;
+			s.mode = WireNumberPattern::Mode::Recalculate;
+			s.start = 0;
+			WireNumberPattern::setSettings(project, s);
+			QVERIFY(has_keys());
+			QVERIFY(WireNumberPattern::settings(project) == s);
+
+				//Back to the defaults: nothing stored again
+			WireNumberPattern::setSettings(project,
+						       WireNumberPattern::Settings());
+			QVERIFY(!has_keys());
+		}
+
+		void fixedGivesTheFirstFreeNumber()
+		{
+			Conductor *hand = wire(QStringLiteral("L1"));
+			Conductor *taken = wire(QStringLiteral("W001"));
+			Conductor *fresh = wire(QStringLiteral("_"));
+			QVERIFY(hand && taken && fresh);
+
+			const WireNumberPattern::Plan plan =
+				WireNumberPattern::plan(m_diagram->project(), simple());
+			QCOMPARE(plan.potentials, 3);
+			QCOMPARE(plan.kept, 2);
+			QCOMPARE(plan.changes.size(), 1);
+			QCOMPARE(plan.changes.first().wires,
+				 QList<Conductor *>{fresh});
+			QCOMPARE(plan.changes.first().new_text,
+				 QStringLiteral("W002"));
+
+			QUndoStack *stack = m_diagram->project()->undoStack();
+			QUndoCommand *command = WireNumberPattern::command(plan);
+			QVERIFY(command);
+			stack->push(command);
+			QCOMPARE(fresh->properties().text, QStringLiteral("W002"));
+			QCOMPARE(hand->properties().text, QStringLiteral("L1"));
+			stack->undo();
+			QCOMPARE(fresh->properties().text, QStringLiteral("_"));
+
+				//Nothing to change, no undo step
+			QVERIFY(!WireNumberPattern::command(WireNumberPattern::Plan()));
+		}
+
+		void recalculateNumbersInOrderAndKeepsNames()
+		{
+			Conductor *first = wire(QStringLiteral("W007"));
+			Conductor *hand = wire(QStringLiteral("+24V"));
+			Conductor *frozen = wire(QStringLiteral("W001"));
+			frozen->setFreezeLabel(true);
+			Conductor *last = wire(QStringLiteral("_"));
+			QVERIFY(first && hand && frozen && last);
+
+			WireNumberPattern::Settings s = simple();
+			s.mode = WireNumberPattern::Mode::Recalculate;
+			const WireNumberPattern::Plan plan =
+				WireNumberPattern::plan(m_diagram->project(), s);
+			QCOMPARE(plan.kept, 2);
+			QCOMPARE(plan.changes.size(), 2);
+				//W001 is the frozen wire's: the next ones follow
+			QCOMPARE(plan.changes.at(0).wires, QList<Conductor *>{first});
+			QCOMPARE(plan.changes.at(0).new_text, QStringLiteral("W002"));
+			QCOMPARE(plan.changes.at(1).wires, QList<Conductor *>{last});
+			QCOMPARE(plan.changes.at(1).new_text, QStringLiteral("W003"));
+		}
+
+		void aWireJustDrawnIsNumbered()
+		{
+			Conductor *numbered = wire(QStringLiteral("_"));
+				//Not on the folio yet, as when it is being drawn
+			Conductor *drawn = wire(QStringLiteral("_"), false);
+			QVERIFY(numbered && drawn);
+			QVERIFY(!drawn->diagram());
+
+			const WireNumberPattern::Plan plan = WireNumberPattern::plan(
+				m_diagram->project(), simple(), {drawn});
+				//Fixed: the wire drawn only, the other is left alone
+			QCOMPARE(plan.changes.size(), 1);
+			QCOMPARE(plan.changes.first().wires,
+				 QList<Conductor *>{drawn});
+			QCOMPARE(plan.changes.first().new_text,
+				 QStringLiteral("W001"));
+			m_diagram->addItem(drawn);
+		}
+};
+
+QET_APP_TEST_MAIN(tst_wirenumberpattern)
+#include "tst_wirenumberpattern.moc"
