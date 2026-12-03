@@ -7124,7 +7124,13 @@ QList<projectDataBase::ProjectSetting> projectDataBase::elementValueRowsOf(const
 				 ? QStringLiteral("false") : QStringLiteral("true")});
 	rows.append({section, 0, QStringLiteral("is_movable"),
 				 QString::number(int(bool(element.attribute(QStringLiteral("is_movable"), QStringLiteral("1")).toInt())))});
+		//Only a pair cross-reference has the row: the contact it shows
+	if (!element.attribute(QStringLiteral("pairOf")).isEmpty())
+		rows.append({section, 0, QStringLiteral("pairOf"), element.attribute(QStringLiteral("pairOf"))});
 	rows.append({section, 0, QStringLiteral("prefix"), element.attribute(QStringLiteral("prefix"))});
+		//Only a folio report linked as a star has the row
+	if (element.attribute(QStringLiteral("reportStar")) == QLatin1String("true"))
+		rows.append({section, 0, QStringLiteral("reportStar"), QStringLiteral("true")});
 		//Only a T-junction shown as a dot has the row
 	if (element.attribute(QStringLiteral("shownAsDot")) == QLatin1String("true"))
 		rows.append({section, 0, QStringLiteral("shownAsDot"), QStringLiteral("true")});
@@ -8460,7 +8466,7 @@ QStringList projectDataBase::linkRowMismatches()
 			continue;
 		}
 		QList<std::pair<QUuid, int>> expected;
-		for (Element *linked : element->linkedElements())
+		for (Element *linked : element->savedLinkPartners())
 			if (m_placed_elements.contains(linked->uuid(), linked) || builtAlone(linked))
 				expected.append({linked->uuid(), element->groupIndexForElement(linked)});
 		QList<std::pair<QUuid, int>> rows;
@@ -9036,7 +9042,7 @@ QList<std::pair<QUuid, int>> projectDataBase::rowsToWrite(Element *element, cons
 														   const QList<std::pair<QUuid, int>> &old_rows) const
 {
 	QList<Element *> built;
-	for (Element *linked : element->linkedElements())
+	for (Element *linked : element->savedLinkPartners())
 		if (m_placed_elements.contains(linked->uuid(), linked) || builtAlone(linked))
 			built << linked;
 	QList<std::pair<QUuid, int>> rows;
