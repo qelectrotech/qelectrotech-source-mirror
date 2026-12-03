@@ -30,6 +30,7 @@
 #include <QDomDocument>
 #include <QTemporaryDir>
 #include <QUndoStack>
+#include <QUuid>
 
 /**
 	Cross-references as EPLAN draws them:
@@ -267,9 +268,12 @@ class tst_starandpairxref : public QObject
 				auto *link = new LinkElementCommand(contact);
 				link->setLink(coil);
 				project.undoStack()->push(link);
+					//In contact group 1 of the coil: the copy is put in it too
+				coil->setGroupIndexForElement(contact, 1);
 				Element *rep = PairRepresentation::create(
 						contact, contact->diagram(), QPointF(600, 200));
 				QVERIFY(rep);
+				QCOMPARE(coil->groupIndexForElement(rep), 1);
 				rep_uuid = rep->uuid();
 				project.setFilePath(path);
 				QVERIFY(project.write().isOk());
@@ -282,6 +286,61 @@ class tst_starandpairxref : public QObject
 			QVERIFY(coil && contact && rep);
 			QCOMPARE(PairRepresentation::realOf(rep), contact);
 			QCOMPARE(coil->linkedElements(), QList<Element *>() << contact);
+				//The copy keeps its contact group, and with it the terminal
+				//names of the contact
+			QCOMPARE(coil->groupIndexForElement(contact), 1);
+			QCOMPARE(coil->groupIndexForElement(rep), 1);
+			QStringList real_names, rep_names;
+			for (Terminal *terminal : contact->terminals()) real_names << terminal->name();
+			for (Terminal *terminal : rep->terminals()) rep_names << terminal->name();
+			QCOMPARE(rep_names, real_names);
+		}
+
+		/// A pair cross-reference whose real contact is gone can be made
+		/// an ordinary contact again, one undo step
+		void orphanPairBecomesAContact()
+		{
+			QETProject project(coilFixture());
+			Element *coil = byUuid(project, QStringLiteral("{ee860e7c-eaf3-404a-9c71-5ae4b296bdde}"));
+			Element *contact = byUuid(project, QStringLiteral("{8f8831dc-ebbe-48e0-8916-c014c9dd31eb}"));
+			QVERIFY(coil && contact);
+			auto *link = new LinkElementCommand(contact);
+			link->setLink(coil);
+			project.undoStack()->push(link);
+			Element *rep = PairRepresentation::create(
+					contact, contact->diagram(), QPointF(600, 200));
+			QVERIFY(rep);
+			QVERIFY(!PairRepresentation::release(rep));
+				//Its real contact gone: it names one the project has not
+			const QString gone = QUuid::createUuid().toString();
+			rep->setPairOfText(gone);
+			QVERIFY(!PairRepresentation::realOf(rep));
+			QUndoCommand *undo = PairRepresentation::release(rep);
+			QVERIFY(undo);
+			project.undoStack()->push(undo);
+			QVERIFY(!rep->isPairRepresentation());
+			QVERIFY(coil->linkedElements().contains(rep));
+			project.undoStack()->undo();
+			QCOMPARE(rep->pairOfText(), gone);
+			QVERIFY(!coil->linkedElements().contains(rep));
+		}
+
+		/// A pair cross-reference is a drawing only: no wire goes to it
+		void pairTakesNoWire()
+		{
+			QETProject project(coilFixture());
+			Element *coil = byUuid(project, QStringLiteral("{ee860e7c-eaf3-404a-9c71-5ae4b296bdde}"));
+			Element *contact = byUuid(project, QStringLiteral("{8f8831dc-ebbe-48e0-8916-c014c9dd31eb}"));
+			QVERIFY(coil && contact);
+			auto *link = new LinkElementCommand(contact);
+			link->setLink(coil);
+			project.undoStack()->push(link);
+			Element *rep = PairRepresentation::create(
+					contact, contact->diagram(), QPointF(600, 200));
+			QVERIFY(rep && !rep->terminals().isEmpty() && !coil->terminals().isEmpty());
+			Terminal *coil_terminal = coil->terminals().first();
+			QVERIFY(!rep->terminals().first()->canBeLinkedTo(coil_terminal));
+			QVERIFY(!coil_terminal->canBeLinkedTo(rep->terminals().first()));
 		}
 };
 

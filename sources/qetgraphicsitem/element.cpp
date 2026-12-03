@@ -1982,7 +1982,7 @@ QDomElement Element::toXml(
 			//A partner whose folio is out of the project is not written:
 			//the file would name a symbol it does not hold, and the
 			//database drops those rows when the folio goes
-		for (Element *elmt : linkedElements())
+		for (Element *elmt : savedLinkPartners())
 			links.append({elmt->uuid(), m_group_index_map.value(elmt, -1)});
 	}
 	if (!links.isEmpty()) {

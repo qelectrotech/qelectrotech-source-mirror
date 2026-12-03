@@ -363,6 +363,10 @@ class Element : public QetGraphicsItem
 				there, and the link commands act on it.
 			*/
 		QList<Element *> allLinkedElements () const;
+			/// linkedElements() with a master's pair cross-references (@sa
+			/// pairOf()): the partners its links are saved with, each with
+			/// the contact group it stands in.
+		QList<Element *> savedLinkPartners () const;
 			/**
 				Whether this element still stands on a folio of its own
 				project.
@@ -612,6 +616,17 @@ inline QList <Element *> Element::linkedElements() const
 	for (Element *elmt : connected_elements)
 		if (elmt && elmt->standsInProject()
 				&& !(m_link_type == Master && !elmt->m_pair_of.isNull()))
+			sorted << elmt;
+	std::sort(sorted.begin(), sorted.end(), comparPos);
+	return sorted;
+}
+
+inline QList <Element *> Element::savedLinkPartners() const
+{
+	QList <Element *> sorted;
+	sorted.reserve(connected_elements.size());
+	for (Element *elmt : connected_elements)
+		if (elmt && elmt->standsInProject())
 			sorted << elmt;
 	std::sort(sorted.begin(), sorted.end(), comparPos);
 	return sorted;

@@ -25,6 +25,7 @@
 
 class Diagram;
 class Element;
+class QUndoCommand;
 
 /**
 	@brief The PairRepresentation namespace
@@ -50,6 +51,10 @@ namespace PairRepresentation
 		/// step. @return it, nullptr with @p problem said when it cannot be
 	Element *create(Element *real, Diagram *folio, const QPointF &pos,
 					QString *problem = nullptr);
+		/// The undo step that makes @p representation an ordinary
+		/// contact again, for one whose real contact is gone (realOf()
+		/// is null). Null for anything else.
+	QUndoCommand *release(Element *representation);
 }
 
 #endif // PAIRREPRESENTATION_H

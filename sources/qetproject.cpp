@@ -7294,10 +7294,35 @@ QList<ReportElement *> QETProject::starReportCandidates(const ReportElement *sta
 {
 	QList<ReportElement *> out;
 	if (!star) return out;
-		//Free reports on folios not built yet are looked at too
-	buildFoliosHolding(ElementData::Types(ElementData::AllReport), true);
 	const QString name = starReportName(star);
 	if (name.isEmpty()) return out;
+		//A folio not built yet is built only when the database rows of
+		//a free report of the other kind on it may give that name: its
+		//label, else its wire's function, else its wire's number
+	const ElementData::Types inverse_kind(star->linkType() == Element::NextReport
+			? ElementData::PreviousReport : ElementData::NextReport);
+	const QList<projectDataBase::FolioSymbol> unbuilt = unbuiltSymbols(inverse_kind, true);
+	if (!unbuilt.isEmpty()) {
+		QList<QUuid> uuids;
+		for (const projectDataBase::FolioSymbol &symbol : unbuilt)
+			uuids << symbol.uuid;
+		const QHash<QUuid, projectDataBase::LinkRow> rows = m_data_base.linkRows(uuids);
+		QSet<QUuid> named;
+		for (const QUuid &uuid : std::as_const(uuids)) {
+			const auto row = rows.constFind(uuid);
+			QString saved;
+			if (row != rows.constEnd()) {
+				saved = row->label.trimmed();
+				if (saved.isEmpty()) saved = row->wire_function.trimmed();
+				if (saved.isEmpty()) saved = row->wire_number.trimmed();
+			}
+				//No row or no name in it: built to look, as before
+			if (saved.isEmpty() || saved == name)
+				named.insert(uuid);
+		}
+		if (!named.isEmpty())
+			buildFoliosHoldingSymbols(named);
+	}
 	const int inverse = star->linkType() == Element::NextReport
 			? Element::PreviousReport : Element::NextReport;
 	for (Diagram *diagram : m_diagrams_list) {

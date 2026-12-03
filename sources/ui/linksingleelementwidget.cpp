@@ -137,6 +137,10 @@ LinkSingleElementWidget::LinkSingleElementWidget(Element *elmt,
 			if (Element *other = PairRepresentation::realOf(real)) {
 				other->diagram()->showMe();
 				other->setHighlighted(true);
+			} else if (QUndoCommand *undo = PairRepresentation::release(real)) {
+					//Its real contact is gone (deleted): it becomes one
+				real->diagram()->undoStack().push(undo);
+				updateUi();
 			}
 			return;
 		}
@@ -410,14 +414,18 @@ void LinkSingleElementWidget::updateUi()
 		showButtons();
 		//A pair cross-reference lives only through its link: unlinking it
 		//would leave an orphan drawing, so it is deleted instead
-	if (m_element->isPairRepresentation())
+	const bool orphan = m_element->isPairRepresentation()
+			&& !PairRepresentation::realOf(m_element.data());
+	if (m_element->isPairRepresentation() && !orphan)
 		ui->m_unlink_pb->hide();
 
 	if (m_pair_pb) {
 		const bool slave = m_element->elementData().m_type == ElementData::Slave
 				&& m_element->elementData().m_slave_type != ElementData::PLCSlave;
 		m_pair_pb->setVisible(slave && (m_element->isPairRepresentation() || !m_element->isFree()));
-		m_pair_pb->setText(m_element->isPairRepresentation()
+		m_pair_pb->setText(orphan
+				? tr("Make it an ordinary contact (its real contact is gone)")
+				: m_element->isPairRepresentation()
 				? tr("Go to the real contact (this is its pair cross-reference)")
 				: tr("Show as pair cross-reference..."));
 	}

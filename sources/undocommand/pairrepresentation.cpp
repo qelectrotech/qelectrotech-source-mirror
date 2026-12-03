@@ -20,6 +20,7 @@
 
 #include "addgraphicsobjectcommand.h"
 #include "linkelementcommand.h"
+#include "../QPropertyUndoCommand/qpropertyundocommand.h"
 #include "../diagram.h"
 #include "../factory/elementfactory.h"
 #include "../qetgraphicsitem/element.h"
@@ -101,4 +102,16 @@ Element *PairRepresentation::create(Element *real, Diagram *folio, const QPointF
 		//The real contact names its new partner in its cross-reference
 	emit real->linkedElementChanged();
 	return rep;
+}
+
+QUndoCommand *PairRepresentation::release(Element *representation)
+{
+	if (!representation || !representation->isPairRepresentation()
+		|| realOf(representation))
+		return nullptr;
+	auto *undo = new QPropertyUndoCommand(representation, "pairOf",
+			representation->pairOfText(), QString());
+	undo->setText(QCoreApplication::translate("PairRepresentation",
+			"Make %1 an ordinary contact").arg(representation->actualLabel()));
+	return undo;
 }

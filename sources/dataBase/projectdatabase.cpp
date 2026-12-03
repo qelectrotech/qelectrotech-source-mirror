@@ -8466,7 +8466,7 @@ QStringList projectDataBase::linkRowMismatches()
 			continue;
 		}
 		QList<std::pair<QUuid, int>> expected;
-		for (Element *linked : element->linkedElements())
+		for (Element *linked : element->savedLinkPartners())
 			if (m_placed_elements.contains(linked->uuid(), linked) || builtAlone(linked))
 				expected.append({linked->uuid(), element->groupIndexForElement(linked)});
 		QList<std::pair<QUuid, int>> rows;
@@ -9042,7 +9042,7 @@ QList<std::pair<QUuid, int>> projectDataBase::rowsToWrite(Element *element, cons
 														   const QList<std::pair<QUuid, int>> &old_rows) const
 {
 	QList<Element *> built;
-	for (Element *linked : element->linkedElements())
+	for (Element *linked : element->savedLinkPartners())
 		if (m_placed_elements.contains(linked->uuid(), linked) || builtAlone(linked))
 			built << linked;
 	QList<std::pair<QUuid, int>> rows;

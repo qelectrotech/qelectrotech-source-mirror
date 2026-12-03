@@ -2577,6 +2577,9 @@ bool Diagram::fromXml(QDomElement &document,
 		if (Element *nvel_elmt = buildElement(element_xml, table_adr_id, consider_informations)) {
 			added_elements << nvel_elmt;
 			if (consider_informations) read_symbols.append({nvel_elmt->uuid(), element_xml});
+				//A pasted pair cross-reference has no link to come with it:
+				//it is pasted as an ordinary contact (@sa Element::pairOf())
+			else nvel_elmt->setPairOf(QUuid());
 		} else if (consider_informations) {
 				//Its definition is missing: kept as read, saved back, so a
 				//save loses nothing (F127)
