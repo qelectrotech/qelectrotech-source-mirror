@@ -19,6 +19,7 @@
 
 #include "panelassistant.h"
 #include "panelbuilder.h"
+#include "panelclimate.h"
 #include "paneldxf.h"
 #include "panellayout.h"
 #include "panelwiring.h"
@@ -237,6 +238,11 @@ PanelMenu::PanelMenu(QETDiagramEditor *editor) :
 	check->setObjectName(QStringLiteral("panel_layout_check"));
 	check->setStatusTip(tr("Show the findings of the cabinet layout in a side panel"));
 	connect(check, &QAction::triggered, this, &PanelMenu::showCheck);
+	addSeparator();
+	QAction *climate = addAction(tr("Heat balance of the enclosure..."));
+	climate->setObjectName(QStringLiteral("panel_heat_balance"));
+	climate->setStatusTip(tr("Power loss of the devices, temperature inside the enclosure and the cooling or heating it needs"));
+	connect(climate, &QAction::triggered, this, &PanelMenu::showHeatBalance);
 	connect(this, &QMenu::aboutToShow, this, &PanelMenu::updateActions);
 }
 
@@ -801,4 +807,22 @@ void PanelMenu::exportWireList()
 	file.write(csv.toUtf8());
 	QMessageBox::information(m_editor, tr("Export wire list (CSV)"),
 							 tr("%1: %n wire(s)", nullptr, wires).arg(QDir::toNativeSeparators(path)));
+}
+
+/**
+	@brief PanelMenu::showHeatBalance
+	The heat balance of the enclosure of the selected mounting surface,
+	else of the first one of the folio.
+*/
+void PanelMenu::showHeatBalance()
+{
+	Diagram *d = diagram();
+	if (!d) return;
+	QetShapeItem *surface = targetSurface(d);
+	if (!surface) {
+		QMessageBox::information(m_editor, tr("Cabinet layout"), tr("This folio has no mounting surface."));
+		return;
+	}
+	PanelClimateDialog dialog(surface, m_editor);
+	dialog.exec();
 }
