@@ -945,7 +945,8 @@ void QetGraphicsTableItem::modelReseted()
 
 	if (!previousTable()) //this is the head table
 	{
-			//While a chain of tables is being made, its rows are///			//worked out one signal at a time and every table added
+			//While a chain of tables is being made, its rows are
+			//worked out one signal at a time and every table added
 			//would ask about a chain which is not finished yet: the
 			//check waits for the build to end and is made once there
 		if (s_build_in_progress) {
