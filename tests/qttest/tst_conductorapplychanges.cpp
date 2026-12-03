@@ -414,6 +414,33 @@ class tst_conductorapplychanges : public QObject
 		QVERIFY(two != one);
 		QVERIFY(!(one == two));
 	}
+
+		// The block marks one wire and never travels: the comparisons
+		// that ask whether the wires of a potential hold the same
+		// properties must not be answered by it, and what a new wire
+		// takes from an existing potential leaves it behind
+	void theBlockIsNoValueAndNeverTravels()
+	{
+		ConductorProperties one;
+		one.m_function = QStringLiteral("24V");
+		ConductorProperties two = one;
+		QVERIFY(one.sameValuesAs(two));
+
+		two.m_block_global_overwrite = true;
+			//Different, but the same values
+		QVERIFY(two != one);
+		QVERIFY(one.sameValuesAs(two));
+		QVERIFY(two.sameValuesAs(one));
+
+			//A field they really disagree on still shows
+		two.m_function = QStringLiteral("0V");
+		QVERIFY(!one.sameValuesAs(two));
+
+		const ConductorProperties inherited = two.withoutBlock();
+		QVERIFY(!inherited.m_block_global_overwrite);
+		QCOMPARE(inherited.m_function, QStringLiteral("0V"));
+		QVERIFY(!one.withoutBlock().m_block_global_overwrite);
+	}
 };
 
 QTEST_GUILESS_MAIN(tst_conductorapplychanges)

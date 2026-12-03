@@ -30,6 +30,7 @@
 #include "diagram.h"
 #include "qetapptest.h"
 #include "qetgraphicsitem/conductor.h"
+#include "qetgraphicsitem/conductortextitem.h"
 #include "qetproject.h"
 #include "ui/conductorpropertiesdialog.h"
 #include "ui/conductorpropertieseditorwidget.h"
@@ -259,6 +260,82 @@ private slots:
 
 		box->setChecked(false);
 		QVERIFY(!conductor->properties().m_block_global_overwrite);
+		QVERIFY(!other->properties().m_block_global_overwrite);
+	}
+
+		// Typing a wire number on the folio writes it over the wires of
+		// the potential -- but never over one that blocks a global
+		// overwrite, which is the label case the block is for
+	void aBlockedWireKeepsItsLabel()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		Conductor *edited = wire(project, true);
+		QVERIFY(edited);
+		const QSet<Conductor *> potential =
+			edited->relatedPotentialConductors();
+		QVERIFY(!potential.isEmpty());
+		Conductor *blocked = *potential.constBegin();
+
+		ConductorProperties block = blocked->properties();
+		block.m_block_global_overwrite = true;
+		blocked->setProperties(block);
+		const QString held = blocked->properties().text;
+
+		edited->textItem()->setPlainText(QStringLiteral("LABEL-TEST"));
+		edited->displayedTextChanged();
+
+		QCOMPARE(edited->properties().text, QStringLiteral("LABEL-TEST"));
+		QCOMPARE(blocked->properties().text, held);
+		QVERIFY(blocked->properties().m_block_global_overwrite);
+	}
+
+		// A selection holding a blocked and an unblocked wire says so
+		// with a dash, and an edit of any other field leaves both
+		// blocks exactly as they are
+	void thePanelLeavesAloneAWireItDoesNotShow()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		Conductor *one = wire(project, true);
+		QVERIFY(one);
+		const QSet<Conductor *> potential =
+			one->relatedPotentialConductors();
+		QVERIFY(!potential.isEmpty());
+		Conductor *other = *potential.constBegin();
+		QVERIFY(other != one);
+
+		ConductorProperties block = one->properties();
+		block.m_block_global_overwrite = true;
+		one->setProperties(block);
+		QVERIFY(one->properties().m_block_global_overwrite);
+		QVERIFY(!other->properties().m_block_global_overwrite);
+
+		ConductorPropertiesEditorWidget editor({one, other});
+		editor.setLiveEdit(true);
+		auto *box = editor.findChild<QCheckBox *>(
+			QStringLiteral("m_block_overwrite_cb"));
+		QVERIFY(box);
+			//The two disagree, so the box shows the dash
+		QCOMPARE(box->checkState(), Qt::PartiallyChecked);
+
+		auto *field = editor.findChild<QLineEdit *>(
+			QStringLiteral("m_function_le"));
+		QVERIFY(field);
+		field->setText(QStringLiteral("MIXED-EDIT"));
+		editor.apply();
+
+			//The edit reached both wires, and neither block moved
+		QCOMPARE(one->properties().m_function, QStringLiteral("MIXED-EDIT"));
+		QCOMPARE(other->properties().m_function,
+			 QStringLiteral("MIXED-EDIT"));
+		QVERIFY(one->properties().m_block_global_overwrite);
+		QVERIFY(!other->properties().m_block_global_overwrite);
+
+			//Ticking the box blocks both, unticking it unblocks both
+		box->click();
+		QVERIFY(one->properties().m_block_global_overwrite);
+		QVERIFY(other->properties().m_block_global_overwrite);
+		box->click();
+		QVERIFY(!one->properties().m_block_global_overwrite);
 		QVERIFY(!other->properties().m_block_global_overwrite);
 	}
 
