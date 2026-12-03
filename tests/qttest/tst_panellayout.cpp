@@ -16,16 +16,25 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetapptest.h"
+#include "panel/panelassistant.h"
 #include "panel/panelbuilder.h"
+#include "panel/panelcheck.h"
 #include "panel/panelclimate.h"
 #include "panel/panelcommands.h"
 #include "panel/paneldxf.h"
 #include "panel/panellayout.h"
 #include "panel/panelmenu.h"
 #include "panel/panelshapewidget.h"
+#include "panel/panelwiring.h"
+#include "conductorproperties.h"
+#include "diagramcontext.h"
+#include "factory/elementfactory.h"
 #include "factory/propertieseditorfactory.h"
+#include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/qetshapeitem.h"
+#include "qetgraphicsitem/terminal.h"
+#include "qetinformation.h"
 #include "qetproject.h"
 #include "qetresult.h"
 #include "ElementsCollection/xmlelementcollection.h"
@@ -41,6 +50,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QUndoStack>
@@ -84,6 +94,65 @@ class tst_panellayout : public QObject
 		QList<QPointF> out;
 		for (const PanelHole &h : layout.holes()) out << QPointF(h.x, h.y);
 		return out;
+	}
+
+		/// a device of @p w x @p h mm on the layout, its top left corner at
+		/// (@p x | @p y) mm of @p plate, standing for the schematic device
+		/// of the same label
+	Element *device(QetShapeItem *plate, const QString &label, double x, double y, double w = 50, double h = 50)
+	{
+		QDomDocument doc;
+		const QDomElement def = PanelBuilder::deviceDefinition(doc, label, label, w, h, 0, 1, label);
+		return PanelBuilder::addDevice(m_folio, def, label, PanelLayout(plate).toScene(QPointF(x, y)));
+	}
+
+		/// a schematic symbol with two terminals, top and bottom
+	static Element *symbol(Diagram *folio, const QString &label, const QPointF &pos)
+	{
+		auto *collection = folio->project()->embeddedElementCollection();
+		const QString name = QStringLiteral("test_panel_wiring");
+		if (!collection->exist(QStringLiteral("import/%1.elmt").arg(name))) {
+			QDomDocument definition;
+			definition.setContent(
+				QString(R"(<definition type="element" link_type="simple" uuid="%1" width="20" height="40" hotspot_x="10" hotspot_y="20">
+<names><name lang="en">Test</name></names>
+<description><line x1="0" y1="-10" x2="0" y2="10"/>
+<terminal x="0" y="-20" orientation="n" uuid="%2"/><terminal x="0" y="20" orientation="s" uuid="%3"/>
+</description></definition>)")
+					.arg(QUuid::createUuid().toString(), QUuid::createUuid().toString(),
+						 QUuid::createUuid().toString()));
+			if (!collection->addElementDefinition(QStringLiteral("import"), name, definition.documentElement()))
+				return nullptr;
+		}
+		int state = 0;
+		Element *element = ElementFactory::Instance()->createElement(
+			ElementsLocation(QStringLiteral("embed://import/%1.elmt").arg(name), folio->project()),
+			nullptr, &state);
+		if (state || !element) return nullptr;
+		folio->addItem(element);
+		element->setPos(pos);
+		DiagramContext info = element->elementInformations();
+		info.addValue(QETInformation::ELMT_LABEL, label);
+		element->setElementInformations(info);
+		return element;
+	}
+
+		/// a conductor between terminal @p ta of @p a and @p tb of @p b
+	static Conductor *wire(Element *a, int ta, Element *b, int tb, const QString &section)
+	{
+		auto *c = new Conductor(a->terminals().at(ta), b->terminals().at(tb));
+		a->diagram()->addItem(c);
+		ConductorProperties p = c->properties();
+		p.m_wire_section = section;
+		c->setProperties(p);
+		return c;
+	}
+
+	static bool hasFinding(const QList<PanelFinding> &list, const QString &part, const QString &text)
+	{
+		for (const PanelFinding &f : list)
+			if (f.part == part && f.text.contains(text)) return true;
+		return false;
 	}
 
 	static bool near(double a, double b) {return qAbs(a - b) < 1e-6;}
@@ -637,6 +706,174 @@ private slots:
 		QCOMPARE(PanelLayout(plate).devices().size(), 1);
 	}
 
+	void wireSizes()
+	{
+			// the data sheet values, nothing in between or beyond
+		QCOMPARE(PanelWiring::outerDiameter(0.5), 2.2);
+		QCOMPARE(PanelWiring::outerDiameter(1.5), 3.2);
+		QCOMPARE(PanelWiring::outerDiameter(2.5), 3.6);
+		QCOMPARE(PanelWiring::outerDiameter(240), 26.0);
+		QCOMPARE(PanelWiring::outerDiameter(0.25), 0.0);
+		QCOMPARE(PanelWiring::outerDiameter(2), 0.0);
+		QCOMPARE(PanelWiring::outerDiameter(300), 0.0);
+		QCOMPARE(PanelWiring::sectionOf(QStringLiteral("1,5")), 1.5);
+		QCOMPARE(PanelWiring::sectionOf(QStringLiteral("2.5 mm²")), 2.5);
+		QCOMPARE(PanelWiring::sectionOf(QStringLiteral("3x1,5")), 1.5);
+		QCOMPARE(PanelWiring::sectionOf(QString()), 0.0);
+		QCOMPARE(PanelWiring::innerArea(40, 60), 36.0 * 56.0);
+		QCOMPARE(PanelWiring::innerArea(3, 60), 0.0);
+		PanelWireRun run;
+		run.length_mm = 451;
+		QCOMPARE(run.cutLength(0), 460.0);
+		QCOMPARE(run.cutLength(15), 490.0);
+	}
+
+	void wiringThroughDucts()
+	{
+		QetShapeItem *plate = surface(600, 800);
+		PanelData duct = PanelData::defaults(PanelData::Duct);
+		duct.designation = QStringLiteral("-KK1");
+		QetShapeItem *duct_shape = profile(plate, duct, 0, 600, 700, 40);
+		QVERIFY(device(plate, QStringLiteral("-WA1"), 100, 650));
+		QVERIFY(device(plate, QStringLiteral("-WA2"), 400, 650));
+
+		Diagram *schematic = project()->addNewDiagram();
+		Element *a1 = symbol(schematic, QStringLiteral("-WA1"), QPointF(100, 100));
+		Element *a2 = symbol(schematic, QStringLiteral("-WA2"), QPointF(300, 100));
+		Element *off = symbol(schematic, QStringLiteral("-WM9"), QPointF(500, 100));
+		QVERIFY(a1 && a2 && off);
+		wire(a1, 1, a2, 1, QStringLiteral("2,5"));
+		wire(a2, 1, off, 0, QString());   // a device off the plate: no wire on it
+
+		PanelWiring w = PanelWiring::route(PanelLayout(plate));
+		QCOMPARE(w.runs.size(), 1);
+		const PanelWireRun run = w.runs.first();
+		QCOMPARE(QSet<QString>({run.from, run.to}), QSet<QString>({QStringLiteral("-WA1"), QStringLiteral("-WA2")}));
+		QVERIFY(run.in_duct);
+		QVERIFY(run.known_diameter);
+		QCOMPARE(run.section_mm2, 2.5);
+			// centre (125 | 625) up into the duct, 300 mm along it, down to (425 | 625)
+		QVERIFY(near(run.length_mm, 75 + 300 + 75));
+		QCOMPARE(w.ducts.size(), 1);
+		QCOMPARE(w.ducts.first().wires, 1);
+		QVERIFY(near(w.ducts.first().used_mm2, 3.6 * 3.6));
+		QVERIFY(near(w.ducts.first().percent(), 100 * 3.6 * 3.6 / (36.0 * 56.0)));
+		QVERIFY(w.warnings().isEmpty());
+		QCOMPARE(w.warnings(0.5).size(), 1);
+		QVERIFY(w.warnings(0.5).first().startsWith(QStringLiteral("-KK1:")));
+		const QString csv = w.wireListCsv(15);
+		QCOMPARE(csv.count(QLatin1Char('\n')), 2);
+		QVERIFY2(csv.contains(QStringLiteral(";450;480;")), qPrintable(csv));
+
+			// a second potential without a cross-section: listed, not in
+			// the fill, a warning
+		wire(a1, 0, a2, 0, QString());
+		w = PanelWiring::route(PanelLayout(plate));
+		QCOMPARE(w.runs.size(), 2);
+		QCOMPARE(w.unknown_diameter, 1);
+		QCOMPARE(w.ducts.first().wires, 1);
+		QVERIFY(near(w.ducts.first().used_mm2, 3.6 * 3.6));
+		QCOMPARE(w.warnings().size(), 1);
+		QVERIFY(w.warnings().first().startsWith(QStringLiteral("-MP1:")));
+		QVERIFY(hasFinding(PanelCheck::check(PanelLayout(plate), 70), QStringLiteral("-MP1"),
+						   QStringLiteral("without a known outer diameter")));
+
+			// without a duct: the right-angled way between the centres
+		project()->undoStack()->push(new ChangePanelDataCommand(duct_shape, PanelData()));
+		w = PanelWiring::route(PanelLayout(plate));
+		QCOMPARE(w.outside, 2);
+		QCOMPARE(w.in_ducts, 0);
+		QVERIFY(near(w.runs.first().length_mm, 300));
+		QVERIFY(!w.runs.first().in_duct);
+	}
+
+	void layoutCheck()
+	{
+		QetShapeItem *plate = surface(600, 800);
+		PanelData duct = PanelData::defaults(PanelData::Duct);
+		duct.designation = QStringLiteral("-KK1");
+		profile(plate, duct, 0, 600, 700, 40);
+		profile(plate, PanelData::defaults(PanelData::DinRail), 50, 550, 400, 35);
+		QVERIFY(device(plate, QStringLiteral("-CA1"), 100, 445, 18, 90));     // on the rail
+		QVERIFY(device(plate, QStringLiteral("-CA2"), 110, 445, 18, 90));     // on -CA1
+		QVERIFY(device(plate, QStringLiteral("-CA3"), 300, 715, 40, 40));     // in the duct
+		QVERIFY(device(plate, QStringLiteral("-CA4"), 580, 200, 40, 40));     // beyond the edge
+		QVERIFY(device(plate, QStringLiteral("-CA5"), 300, 200, 40, 40));     // nothing holds it
+		Element *close = device(plate, QStringLiteral("-CA6"), 400, 445, 18, 90);
+		QVERIFY(close);
+		QVERIFY(device(plate, QStringLiteral("-CA7"), 428, 445, 18, 90));     // 10 mm right of -CA6
+		DiagramContext info = close->elementInformations();
+		info.addValue(QStringLiteral("clearance_mm"), QStringLiteral("20"));
+		close->setElementInformations(info);
+		PanelHole h = PanelData::defaults(PanelData::Cutout).cutout;
+		h.x = 300;
+		h.y = 100;
+		QVERIFY(PanelBuilder::addCutout(plate, h, QStringLiteral("-CO1")));
+		h.x = 310;
+		QVERIFY(PanelBuilder::addCutout(plate, h, QStringLiteral("-CO2")));
+
+		const QList<PanelFinding> f = PanelCheck::check(PanelLayout(plate), 70);
+		QStringList texts;
+		for (const PanelFinding &x : f) texts << x.part + QStringLiteral(" | ") + x.text;
+		const QByteArray all = texts.join(QLatin1Char('\n')).toUtf8();
+		QVERIFY2(hasFinding(f, QStringLiteral("-CA1"), QStringLiteral("lies on -CA2")), all.constData());
+		QVERIFY2(hasFinding(f, QStringLiteral("-CA3"), QStringLiteral("lies in -KK1")), all.constData());
+		QVERIFY2(hasFinding(f, QStringLiteral("-CA4"), QStringLiteral("beyond the mounting surface")), all.constData());
+		QVERIFY2(hasFinding(f, QStringLiteral("-CA5"), QStringLiteral("neither on a DIN rail")), all.constData());
+		QVERIFY2(hasFinding(f, QStringLiteral("-CA6"), QStringLiteral("10.0 mm from -CA7, 20.0 mm needed")), all.constData());
+		QVERIFY2(hasFinding(f, QStringLiteral("-CO2"), QStringLiteral("cuts into a hole of -CO1"))
+				 || hasFinding(f, QStringLiteral("-CO1"), QStringLiteral("cuts into a hole of -CO2")), all.constData());
+			// a device on the rail with room around it is fine
+		QVERIFY2(!hasFinding(f, QStringLiteral("-CA7"), QString()), all.constData());
+		QVERIFY2(!hasFinding(f, QStringLiteral("-CA1"), QStringLiteral("neither")), all.constData());
+
+			// a device of the schematic not on a layout yet
+		Diagram *schematic = project()->addNewDiagram();
+		QVERIFY(symbol(schematic, QStringLiteral("-NP1"), QPointF(100, 100)));
+		QVERIFY(PanelCheck::notPlaced(m_folio).contains(QStringLiteral("-NP1")));
+		QVERIFY(!PanelCheck::notPlaced(m_folio).contains(QStringLiteral("-CA1")));
+	}
+
+	void checkDock()
+	{
+		QetShapeItem *plate = surface(600, 800);
+		QVERIFY(device(plate, QStringLiteral("-DK1"), 100, 200, 40, 40));
+		QVERIFY(device(plate, QStringLiteral("-DK2"), 110, 200, 40, 40));
+		PanelCheckDock dock;
+		Diagram *folio = m_folio;
+		dock.setDiagramSource([folio]() {return folio;});
+		dock.refresh();
+		const int expected = int(PanelCheck::check(PanelLayout(plate), PanelCheckDock::fillLimit()).size());
+		QVERIFY(expected >= 1);
+		QCOMPARE(dock.findings(), expected);
+		QVERIFY(dock.list()->count() >= expected);
+			// a click selects the part
+		QListWidgetItem *item = nullptr;
+		for (int i = 0; i < dock.list()->count() && !item; ++i)
+			if (dock.list()->item(i)->text().startsWith(QStringLiteral("-DK1: lies on"))) item = dock.list()->item(i);
+		QVERIFY(item);
+		m_folio->clearSelection();
+		emit dock.list()->itemClicked(item);
+		QCOMPARE(m_folio->selectedItems().size(), 1);
+	}
+
+	void assistant()
+	{
+		PanelAssistant::Actions actions;
+		Diagram *folio = m_folio;
+		actions.current = [folio]() {return folio;};
+		PanelAssistant a(m_folio, actions);
+		QCOMPARE(a.states().size(), 6);
+		QCOMPARE(a.states().first(), QStringLiteral("Not yet."));
+		QetShapeItem *plate = surface(600, 800);
+		QVERIFY(a.states().first() != QStringLiteral("Not yet."));   // follows the undo stack
+		QCOMPARE(a.states().at(1), QStringLiteral("Not yet."));
+		PanelBuilder::addGrid(plate, 2, 40);
+		QVERIFY(a.states().at(1).contains(QLatin1Char('7')));
+		QVERIFY(device(plate, QStringLiteral("-AS1"), 100, 200, 40, 40));
+		QVERIFY(a.states().at(2).contains(QLatin1Char('1')));
+	}
+
 	void scriptApi()
 	{
 		const int folio = int(project()->folios().indexOf(m_folio));
@@ -665,6 +902,130 @@ private slots:
 		QCOMPARE(files.size(), 1);
 		QVERIFY(files.first().endsWith(QStringLiteral("-MP1.dxf")));
 		QVERIFY(!api.placePanelTerminalStrip(folio, QStringLiteral("no such strip")));
+			// the check, the wiring and the wire list
+		const QJsonObject check = QJsonDocument::fromJson(api.panelCheck(folio).toUtf8()).object();
+		QCOMPARE(check.value(QStringLiteral("surfaces")).toArray().size(), 1);
+		QVERIFY(check.value(QStringLiteral("not_placed")).isArray());
+		const QJsonArray wiring = QJsonDocument::fromJson(api.panelWiring(folio).toUtf8()).array();
+		QCOMPARE(wiring.size(), 1);
+		QCOMPARE(wiring.first().toObject().value(QStringLiteral("ducts")).toArray().size(), 5);
+		const QString csv = dir.filePath(QStringLiteral("wires.csv"));
+		QVERIFY(api.exportPanelWireList(folio, csv, 10));
+		QVERIFY(QFileInfo(csv).size() > 0);
+		QVERIFY(!api.exportPanelWireList(int(project()->folios().size()), csv));
+	}
+
+		/// a saved project reopened with lazy folios: the wiring, the wire
+		/// list and the clearance read the schematic folios, which are not
+		/// built yet when they are asked first
+	void afterReopening()
+	{
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const QString path = dir.filePath(QStringLiteral("panel.qet"));
+		{
+			QETProject source;
+			Diagram *const keep = m_folio;
+			m_folio = source.addNewDiagram();
+			QetShapeItem *plate = surface(600, 800);
+			PanelData duct = PanelData::defaults(PanelData::Duct);
+			duct.designation = QStringLiteral("-KK1");
+			profile(plate, duct, 0, 600, 700, 40);
+			QVERIFY(device(plate, QStringLiteral("-RA1"), 100, 650));
+			QVERIFY(device(plate, QStringLiteral("-RA2"), 160, 650));   // 10 mm right of -RA1
+			Diagram *schematic = source.addNewDiagram();
+			m_folio = keep;
+			Element *a1 = symbol(schematic, QStringLiteral("-RA1"), QPointF(100, 100));
+			Element *a2 = symbol(schematic, QStringLiteral("-RA2"), QPointF(300, 100));
+			QVERIFY(a1 && a2);
+			DiagramContext info = a1->elementInformations();
+			info.addValue(QStringLiteral("clearance_mm"), QStringLiteral("20"));
+			a1->setElementInformations(info);
+			wire(a1, 1, a2, 1, QStringLiteral("2,5"));
+			source.setFilePath(path);
+			QVERIFY(source.write().isOk());
+		}
+		qunsetenv("QET_EAGER_FOLIOS");
+		QVERIFY(QETProject::lazyFolios());
+
+			// the wiring asked first
+		{
+			QETProject back(path);
+			QCOMPARE(back.state(), QETProject::Ok);
+			QCOMPARE(back.folios().size(), 2);
+			QVERIFY(!back.folios().at(1)->isLoaded());
+			const QJsonArray wiring = QJsonDocument::fromJson(QetScriptApi(&back).panelWiring(0).toUtf8()).array();
+			QCOMPARE(wiring.size(), 1);
+			const QJsonArray runs = wiring.first().toObject().value(QStringLiteral("runs")).toArray();
+			QCOMPARE(runs.size(), 1);
+			QCOMPARE(runs.first().toObject().value(QStringLiteral("section_mm2")).toDouble(), 2.5);
+			QCOMPARE(wiring.first().toObject().value(QStringLiteral("ducts")).toArray()
+					 .first().toObject().value(QStringLiteral("wires")).toInt(), 1);
+		}
+			// the wire list asked first
+		{
+			QETProject back(path);
+			QVERIFY(!back.folios().at(1)->isLoaded());
+			const QString csv = dir.filePath(QStringLiteral("wires.csv"));
+			QVERIFY(QetScriptApi(&back).exportPanelWireList(0, csv, 10));
+			QFile file(csv);
+			QVERIFY(file.open(QIODevice::ReadOnly));
+			QCOMPARE(file.readAll().count('\n'), 2);   // the header and the wire
+		}
+			// the layout check asked first: the clearance of the schematic device
+		{
+			QETProject back(path);
+			back.buildFolioToShow(back.folios().at(0));
+			QVERIFY(!back.folios().at(1)->isLoaded());
+			const QList<QetShapeItem *> plates = PanelLayout::surfaces(back.folios().at(0));
+			QCOMPARE(plates.size(), 1);
+			const QList<PanelFinding> f = PanelCheck::check(PanelLayout(plates.first()), 70);
+			QStringList texts;
+			for (const PanelFinding &x : f) texts << x.part + QStringLiteral(" | ") + x.text;
+			QVERIFY2(hasFinding(f, QStringLiteral("-RA1"), QStringLiteral("10.0 mm from -RA2, 20.0 mm needed")),
+					 texts.join(QLatin1Char('\n')).toUtf8().constData());
+		}
+	}
+
+		/// devices on the rails of a grid lie as far from the duct above as
+		/// from the one below; the positions saved in the file are rounded,
+		/// which must not send them into the other duct after reopening
+	void sameLengthAfterReopening()
+	{
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const QString path = dir.filePath(QStringLiteral("grid.qet"));
+		double before = 0;
+		{
+			QETProject source;
+			source.addNewDiagram();
+			Diagram *schematic = source.addNewDiagram();
+			QetScriptApi api(&source);
+			QVERIFY(api.addPanelSurface(0, 600, 900, QStringLiteral("-MP1"), 0) >= 0);
+			QVERIFY(api.addPanelGrid(0, 3, 40) > 0);
+			QList<Element *> symbols;
+			for (int i = 0; i < 40; ++i) {
+				Element *e = symbol(schematic, QStringLiteral("-K%1").arg(i), QPointF(50 + (i % 10) * 60, 100 + (i / 10) * 100));
+				QVERIFY(e);
+				DiagramContext info = e->elementInformations();
+				info.addValue(QStringLiteral("width_mm"), QString::number(18 + (i % 3) * 9));
+				info.addValue(QStringLiteral("height_mm"), QStringLiteral("90"));
+				e->setElementInformations(info);
+				symbols << e;
+			}
+			for (int i = 0; i + 1 < 40; ++i) wire(symbols.at(i), 1, symbols.at(i + 1), 0, QStringLiteral("1,5"));
+			for (int i = 0; i < 40; i += 3) wire(symbols.at(i), 0, symbols.at((i * 7 + 5) % 40), 1, QStringLiteral("2,5"));
+			QCOMPARE(api.placePanelDevices(0), 40);
+			const PanelWiring w = PanelWiring::route(PanelLayout(PanelLayout::surfaces(source.diagrams().at(0)).first()));
+			QVERIFY(w.runs.size() > 40);
+			before = w.length_mm;
+			source.setFilePath(path);
+			QVERIFY(source.write().isOk());
+		}
+		QETProject back(path);
+		QCOMPARE(back.state(), QETProject::Ok);
+		const PanelWiring w = PanelWiring::route(PanelLayout(PanelLayout::surfaces(back.diagrams().at(0)).first()));
+		QVERIFY2(qAbs(w.length_mm - before) < 1, qPrintable(QStringLiteral("%1 mm, %2 mm before").arg(w.length_mm).arg(before)));
 	}
 
 		/// the heat balance of an enclosure of the given size with
@@ -1130,7 +1491,8 @@ private slots:
 		for (const char *name : {"panel_insert_surface", "panel_insert_din_rail", "panel_insert_duct",
 								 "panel_insert_grid", "panel_place_devices", "panel_place_terminal_strips",
 								 "panel_insert_cutout", "panel_insert_keepout", "panel_drilling_view",
-								 "panel_export_dxf", "panel_heat_balance"})
+								 "panel_export_dxf", "panel_build_assistant", "panel_export_wire_list",
+								 "panel_layout_check", "panel_heat_balance"})
 			QVERIFY2(menu->findChild<QAction *>(QLatin1String(name)), name);
 	}
 };
