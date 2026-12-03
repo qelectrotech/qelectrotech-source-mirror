@@ -1112,6 +1112,36 @@ void ConductorProperties::applyAgreedNodeProperties(const QList<ConductorPropert
 }
 
 /**
+	@brief ConductorProperties::sameValuesAs
+	Whether @p other holds every field this does, the block of a global
+ overwrite excepted (@see ConductorProperties::m_block_global_overwrite)
+	@param other : the properties to compare with
+	@return true when the two agree on everything but that block
+*/
+bool ConductorProperties::sameValuesAs(const ConductorProperties &other) const
+{
+	if (m_block_global_overwrite == other.m_block_global_overwrite)
+		return *this == other;
+
+	ConductorProperties one = *this;
+	ConductorProperties two = other;
+	one.m_block_global_overwrite = false;
+	two.m_block_global_overwrite = false;
+	return one == two;
+}
+
+/**
+	@brief ConductorProperties::withoutBlock
+	@return these properties without the block of a global overwrite
+*/
+ConductorProperties ConductorProperties::withoutBlock() const
+{
+	ConductorProperties properties = *this;
+	properties.m_block_global_overwrite = false;
+	return properties;
+}
+
+/**
 	@brief ConductorProperties::defaultProperties
 	@return the default properties stored in the setting file
 */

@@ -551,12 +551,16 @@ void ElementsMover::endMovement()
 					use_properties = true;
 					others_properties = (*conductors_list.cbegin())->properties();
 					for (const auto &cond :  conductors_list)
-						if (cond->properties() != others_properties)
+							//The block marks one wire and never
+							//travels, so it may not keep this
+							//comparison from seeing equal properties
+						if (!cond->properties().sameValuesAs(others_properties))
 							use_properties = false;
 				}
 
+					//A new conductor is never born blocking
 				if (use_properties)
-					conductor->setProperties(others_properties);
+					conductor->setProperties(others_properties.withoutBlock());
 				else
 				{
 					conductor -> setProperties(m_diagram -> defaultConductorProperties);
