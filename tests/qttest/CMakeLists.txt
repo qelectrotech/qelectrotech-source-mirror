@@ -2913,7 +2913,8 @@ target_compile_definitions(tst_labellistexport PRIVATE
 qet_add_app_test(tst_eplanpartimport tst_eplanpartimport.cpp)
 # Cabinet layout in 2D: mounting surfaces, DIN rails, ducts, cut-outs,
 # devices and terminal strips drawn to scale, their holes, the DXF of the
-# drilling pattern, undo, the properties panel and the script API.
+# drilling pattern, undo, the properties panel and the script API; the heat
+# balance of the enclosure (Cabinet layout > Heat balance of the enclosure).
 qet_add_app_test(tst_panellayout tst_panellayout.cpp)
 # File > Import sPlan schematic: target, command line, progress and result
 # of the import program, and the menu command (tools/splan_import has the
