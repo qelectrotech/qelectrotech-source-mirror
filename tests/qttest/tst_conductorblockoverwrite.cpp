@@ -254,11 +254,11 @@ private slots:
 		QVERIFY(box);
 		QVERIFY(!box->isChecked());
 
-		box->setChecked(true);
+		box->click();
 		QVERIFY(conductor->properties().m_block_global_overwrite);
 		QVERIFY(!other->properties().m_block_global_overwrite);
 
-		box->setChecked(false);
+		box->click();
 		QVERIFY(!conductor->properties().m_block_global_overwrite);
 		QVERIFY(!other->properties().m_block_global_overwrite);
 	}
@@ -287,6 +287,31 @@ private slots:
 		QCOMPARE(edited->properties().text, QStringLiteral("LABEL-TEST"));
 		QCOMPARE(blocked->properties().text, held);
 		QVERIFY(blocked->properties().m_block_global_overwrite);
+	}
+
+		// One click on the box of a single selected wire blocks it,
+		// the next one unblocks it
+	void thePanelBlocksASingleWireOnOneClick()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		Conductor *conductor = wire(project, true);
+		QVERIFY(conductor);
+		QVERIFY(!conductor->properties().m_block_global_overwrite);
+
+		ConductorPropertiesEditorWidget editor({conductor});
+		editor.setLiveEdit(true);
+		auto *box = editor.findChild<QCheckBox *>(
+			QStringLiteral("m_block_overwrite_cb"));
+		QVERIFY(box);
+		QCOMPARE(box->checkState(), Qt::Unchecked);
+
+		box->click();
+		QVERIFY(conductor->properties().m_block_global_overwrite);
+		QCOMPARE(box->checkState(), Qt::Checked);
+
+		box->click();
+		QVERIFY(!conductor->properties().m_block_global_overwrite);
+		QCOMPARE(box->checkState(), Qt::Unchecked);
 	}
 
 		// A selection holding a blocked and an unblocked wire says so

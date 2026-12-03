@@ -104,16 +104,19 @@ ConductorPropertiesEditorWidget::ConductorPropertiesEditorWidget(
 		//first wire's state as if it were the selection's
 	m_block_overwrite_cb->setTristate(true);
 	m_block_overwrite_cb->hide();
-		//A click never leaves the box on the dash: from a selection
-		//that disagrees it goes straight to "blocked", so one click
-		//always means one thing whatever state Qt's own cycle lands on.
-		//The edit goes with it here rather than through toggled():
-		//from a dash Qt does not report the check box as having
-		//changed, so toggled() is not emitted and the click would do
-		//nothing.
+		//One click means one thing: "block" from off or from the dash,
+		//"unblock" from on. Qt steps a three-state box
+		//Unchecked -> PartiallyChecked -> Checked -> Unchecked, so
+		//left to itself a click from off would land on the dash, which
+		//changes nothing -- and the reload at the end of apply() would
+		//put the tick straight back. The edit goes with the click here
+		//rather than through toggled(), which runs while the box still
+		//sits on the state the click came from.
 	connect(m_block_overwrite_cb, &QCheckBox::clicked, this, [this](bool) {
-		if (m_shown_block_state == Qt::PartiallyChecked)
-			m_block_overwrite_cb->setCheckState(Qt::Checked);
+		const Qt::CheckState target = m_shown_block_state == Qt::Checked
+			? Qt::Unchecked : Qt::Checked;
+		if (m_block_overwrite_cb->checkState() != target)
+			m_block_overwrite_cb->setCheckState(target);
 		if (isLiveEdit())
 			apply();
 	});
@@ -309,11 +312,12 @@ void ConductorPropertiesEditorWidget::connectChangeSignals()
 
 	add(connect(m_cpw, &ConductorPropertiesWidget::colorCodePicked,
 				this, &ConductorPropertiesEditorWidget::apply));
-		//The block of a global overwrite is a property of the
-		//conductors this panel edits, so ticking it is an edit like any
-		//other -- unlike the "apply to all" setting above it
-	add(connect(m_block_overwrite_cb, &QCheckBox::toggled, this,
-				&ConductorPropertiesEditorWidget::apply));
+		//The block checkbox is deliberately not wired here: while Qt
+		//is still moving it, toggled() runs and the box still reads as
+		//it was, so the edit finds nothing to change and the reload at
+		//the end of apply() puts the tick straight back. It is applied
+		//from clicked() instead, where the state is settled
+		//(@see the constructor).
 	for (auto *w : m_cpw->findChildren<QLineEdit *>())
 		add(connect(w, &QLineEdit::editingFinished,
 					this, &ConductorPropertiesEditorWidget::apply));
