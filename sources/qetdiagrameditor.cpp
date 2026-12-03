@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetdiagrameditor.h"
+#include "panel/panelmenu.h"
 #include "itemdescription.h"
 #include "container/qetcontainer.h"
 #include "container/qetzip.h"
@@ -85,6 +86,7 @@
 #include "elementtextpattern.h"
 #include "elementspanelwidget.h"
 #include "import/eplandxf/eplanimportdialog.h"
+#include "import/macropackage/macropackagedialog.h"
 #include "factory/elementpicturefactory.h"
 #include "factory/qetgraphicstablefactory.h"
 #include "factory/ui/listquerywidget.h"
@@ -2440,7 +2442,7 @@ void QETDiagramEditor::setUpMenu()
 	// one entry for every file kind: the dialog tells it by the file
 	QAction *import_part = menu_part_import->addAction(tr("Import part…"));
 	import_part->setObjectName(QStringLiteral("import_part"));
-	import_part->setStatusTip(tr("Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF or a part in EPLAN format (.edz)"));
+	import_part->setStatusTip(tr("Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz), a DWG or an Asset Administration Shell (.aasx)"));
 	connect(import_part, &QAction::triggered, this, [this]() {
 		EplanImportDialog dialog(this);
 		// the file dialog over the import dialog: cancelled, the import
@@ -2449,6 +2451,22 @@ void QETDiagramEditor::setUpMenu()
 		if (dialog.exec() == QDialog::Accepted && m_element_collection_widget)
 			m_element_collection_widget->reload();
 	});
+	// all macros of a manufacturer in one download
+	QAction *import_macro_package = menu_part_import->addAction(tr("From a manufacturer macro package (ZIP)…"));
+	import_macro_package->setObjectName(QStringLiteral("import_macro_package"));
+	connect(import_macro_package, &QAction::triggered, this, [this]() {
+		MacroPackageDialog dialog(this);
+		dialog.exec();
+		if (!m_element_collection_widget) return;
+			// a package chosen now: its tab appears in the elements panel
+		m_element_collection_widget->updatePackageTab();
+		if (!dialog.writtenPaths().isEmpty())
+			m_element_collection_widget->reload();
+	});
+
+	// Cabinet layout: mounting surfaces, DIN rails, ducts and devices drawn
+	// to scale, and their drilling patterns as DXF
+	insertMenu(settings_menu_, new PanelMenu(this));
 
 	// File menu
 		// Add the RecentFiles menu itself, not a copy of the actions it

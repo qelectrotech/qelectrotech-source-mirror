@@ -318,6 +318,94 @@ private slots:
 			QVERIFY2(rowsOnly(a) == rowsOnly(c), qPrintable(sql));
 		}
 	}
+
+	// A wire on a contact linked to a coil: the contact has no label of
+	// its own, and its end is named by the coil as the folio names it
+	// (#2070). Wire 620 in industrial runs from a contact of 6KE1 to one
+	// of 6KE2.
+	void linkedContactNamedByCoil_data()
+	{
+		QTest::addColumn<bool>("qetdb");
+		QTest::newRow(".qet") << false;
+		QTest::newRow(".qetdb") << true;
+	}
+	void linkedContactNamedByCoil()
+	{
+		QFETCH(bool, qetdb);
+		const QString project = qetdb ? industrialDb() : example(QStringLiteral("industrial.qet"));
+		const Result r = run({QStringLiteral("--query"),
+							  QStringLiteral("SELECT from_device, from_structure_id, to_device, to_structure_id "
+											 "FROM qet_wires WHERE wire_number = '620'"), project});
+		QVERIFY2(r.code == 0, qPrintable(r.err.right(600)));
+		QCOMPARE(rowsOnly(r), QStringList{QStringLiteral("6KE1,+-IGC-6KE1,6KE2,+-IGC-6KE2")});
+
+			//Every end on such a contact, named as its coil is: 98 of
+			//them, none left blank
+		const QString ends = QStringLiteral(
+			"WITH ends AS (SELECT from_device_uuid AS uuid, from_device AS device, from_structure_id AS id FROM qet_wires "
+				"UNION ALL SELECT to_device_uuid, to_device, to_structure_id FROM qet_wires) "
+			"SELECT COUNT(*), SUM(e.device IS m.label AND e.id IS m.structure_id) FROM ends e "
+			"JOIN qet_devices s ON s.device_uuid = e.uuid AND s.kind = 'slave' AND COALESCE(s.label, '') = '' "
+			"JOIN link l ON l.element_uuid = e.uuid "
+			"JOIN qet_devices m ON m.device_uuid = l.linked_uuid AND m.kind = 'master'");
+		const Result all = run({QStringLiteral("--query"), ends, project});
+		QVERIFY2(all.code == 0, qPrintable(all.err.right(600)));
+		QCOMPARE(rowsOnly(all), QStringList{QStringLiteral("98,98")});
+	}
+
+	// A linked contact with a label of its own keeps it. In the examples
+	// such a contact always repeats its coil's label, so one in a copy of
+	// affuteuse_250h is given another (OWN9) first.
+	void labelledContactKeepsLabel()
+	{
+		const QString original = example(QStringLiteral("affuteuse_250h.qet"));
+		const Result found = run({QStringLiteral("--query"),
+			QStringLiteral("SELECT s.device_uuid, s.label FROM qet_wires w "
+						   "JOIN qet_devices s ON s.device_uuid = w.from_device_uuid AND s.kind = 'slave' "
+						   "JOIN link l ON l.element_uuid = s.device_uuid "
+						   "JOIN qet_devices m ON m.device_uuid = l.linked_uuid AND m.kind = 'master' "
+						   "WHERE COALESCE(s.label, '') <> '' AND COALESCE(m.label, '') <> '' "
+						   "ORDER BY s.device_uuid LIMIT 1"), original});
+		QVERIFY2(found.code == 0, qPrintable(found.err.right(600)));
+		const QStringList contact = rowsOnly(found).value(0).split(QLatin1Char(','));
+		QCOMPARE(contact.size(), 2);
+		const QString uuid = contact.at(0), label = contact.at(1);
+
+		QFile in(original);
+		QVERIFY(in.open(QIODevice::ReadOnly));
+		QString xml = QString::fromUtf8(in.readAll());
+		const int start = xml.indexOf(QStringLiteral("uuid=\"") + uuid + QStringLiteral("\""));
+		QVERIFY(start > 0);
+		const int end = xml.indexOf(QStringLiteral("</element>"), start);
+		const QString old_label = QStringLiteral("name=\"label\">") + label + QStringLiteral("<");
+		const int at = xml.indexOf(old_label, start);
+		QVERIFY(at > 0 && at < end);
+		xml.replace(at, old_label.size(), QStringLiteral("name=\"label\">OWN9<"));
+		const QString copy = m_dir.filePath(QStringLiteral("ownlabel.qet"));
+		QFile out(copy);
+		QVERIFY(out.open(QIODevice::WriteOnly));
+		out.write(xml.toUtf8());
+		out.close();
+
+		const Result r = run({QStringLiteral("--query"),
+			QStringLiteral("SELECT DISTINCT w.from_device, d.from_element_label FROM qet_wires w "
+						   "JOIN wiring_list_view d ON d.conductor_uuid = w.wire_uuid "
+						   "WHERE w.from_device_uuid = '%1'").arg(uuid), copy});
+		QVERIFY2(r.code == 0, qPrintable(r.err.right(600)));
+		QCOMPARE(rowsOnly(r), QStringList{QStringLiteral("OWN9,OWN9")});
+	}
+
+	// The same in the wiring list the database keeps for the program
+	// (Project > Wiring list, --export-wiring)
+	void wiringListNamesCoil()
+	{
+		const Result r = run({QStringLiteral("--query"),
+							  QStringLiteral("SELECT w.from_element_label, w.to_element_label FROM wiring_list_view w "
+											 "JOIN qet_wires q ON q.wire_uuid = w.conductor_uuid WHERE q.wire_number = '620'"),
+							  example(QStringLiteral("industrial.qet"))});
+		QVERIFY2(r.code == 0, qPrintable(r.err.right(600)));
+		QCOMPARE(rowsOnly(r), QStringList{QStringLiteral("6KE1,6KE2")});
+	}
 };
 
 QTEST_MAIN(tst_cliquery)

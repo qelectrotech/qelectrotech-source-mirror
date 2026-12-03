@@ -53,6 +53,14 @@
 #include <qetgraphicsitem/diagramimageitem.h>
 #include <utils/qetsettings.h>
 #include "assistantinfo.h"
+#include "../panel/panelbuilder.h"
+#include "../panel/panelcommands.h"
+#include "../panel/paneldxf.h"
+#include "../panel/panellayout.h"
+#include <QDir>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 // See diagrameventaddpdf.h: a missing QtPdf module (or Qt < 6.4) is not
 // fatal at build time, so addPdfPage() is always declared -- a script
@@ -2949,6 +2957,239 @@ bool QetScriptApi::setShapeClosed(int folioIndex, int shapeIndex, bool closed)
 	cmd->setText(QObject::tr("Close/Open %1").arg(shape->name()));
 	m_project->undoStack()->push(cmd);
 	return true;
+}
+
+/**
+	@brief QetScriptApi::setShapePanel
+	Give shape @p shapeIndex of a folio its meaning in a cabinet layout:
+	@p panelXml is a <panel role="surface|din_rail|duct|cutout|keepout" ...>
+	element (see PanelData); "" makes it an ordinary shape again. One
+	undo step.
+*/
+bool QetScriptApi::setShapePanel(int folioIndex, int shapeIndex, const QString &panelXml)
+{
+	if (!m_project) return false;
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.setShapePanel: project is read-only"));
+		return false;
+	}
+	const QList<QetShapeItem *> list = sortedShapes(folioIndex);
+	if (shapeIndex < 0 || shapeIndex >= list.count()) {
+		log(QStringLiteral("qet.setShapePanel: folio %1 has %2 shape(s), no index %3")
+			.arg(folioIndex).arg(list.count()).arg(shapeIndex));
+		return false;
+	}
+	PanelData data;
+	if (!panelXml.trimmed().isEmpty()) {
+		QDomDocument doc;
+		if (!doc.setContent(panelXml)) {
+			log(QStringLiteral("qet.setShapePanel: not XML: %1").arg(panelXml.left(80)));
+			return false;
+		}
+		data = PanelData::fromXml(doc.documentElement());
+		if (data.isNull()) {
+			log(QStringLiteral("qet.setShapePanel: no <panel> with a known role"));
+			return false;
+		}
+	}
+	m_project->undoStack()->push(new ChangePanelDataCommand(list.at(shapeIndex), data));
+	return true;
+}
+
+/**
+	@brief QetScriptApi::shapePanel
+	@return the <panel> element of a shape as text, empty for an ordinary shape
+*/
+QString QetScriptApi::shapePanel(int folioIndex, int shapeIndex) const
+{
+	const QList<QetShapeItem *> list = sortedShapes(folioIndex);
+	if (shapeIndex < 0 || shapeIndex >= list.count()) return QString();
+	const PanelData data = list.at(shapeIndex)->panelData();
+	if (data.isNull()) return QString();
+	QDomDocument doc;
+	doc.appendChild(data.toXml(doc));
+	return doc.toString(-1);
+}
+
+/**
+	@brief QetScriptApi::panelSurface
+	The mounting surface of a folio the panel calls work on: its first
+	one, logged when there is none.
+*/
+QetShapeItem *QetScriptApi::panelSurface(int folioIndex, const QString &caller)
+{
+	if (!m_project) return nullptr;
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) {
+		log(QStringLiteral("qet.%1: no folio %2").arg(caller).arg(folioIndex));
+		return nullptr;
+	}
+	const QList<QetShapeItem *> surfaces = PanelLayout::surfaces(built(diagrams.at(folioIndex)));
+	if (surfaces.isEmpty()) {
+		log(QStringLiteral("qet.%1: folio %2 has no mounting surface").arg(caller).arg(folioIndex));
+		return nullptr;
+	}
+	return surfaces.first();
+}
+
+/**
+	@brief QetScriptApi::addPanelSurface
+	A mounting surface of @p widthMm x @p heightMm at the top left of the
+	folio; @p mmPerUnit 0: the scale at which it fits the folio.
+	@return its index among the shapes of the folio, -1 on failure
+*/
+int QetScriptApi::addPanelSurface(int folioIndex, double widthMm, double heightMm,
+								  const QString &designation, double mmPerUnit)
+{
+	if (!m_project || m_project->isReadOnly()) {
+		log(QStringLiteral("qet.addPanelSurface: no project or read-only"));
+		return -1;
+	}
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) {
+		log(QStringLiteral("qet.addPanelSurface: no folio %1").arg(folioIndex));
+		return -1;
+	}
+	PanelData data = PanelData::defaults(PanelData::Surface);
+	data.designation = designation;
+	data.mm_per_unit = mmPerUnit;
+	QetShapeItem *shape = PanelBuilder::addSurface(built(diagrams.at(folioIndex)), widthMm, heightMm, data);
+	return shape ? int(sortedShapes(folioIndex).indexOf(shape)) : -1;
+}
+
+/**
+	@brief QetScriptApi::addPanelGrid
+	Ducts along the edges of the folio's mounting surface and between
+	@p rows rows of devices, one 35 mm DIN rail per row, @p ductMm wide.
+	@return the number of parts added
+*/
+int QetScriptApi::addPanelGrid(int folioIndex, int rows, double ductMm)
+{
+	if (!m_project || m_project->isReadOnly()) return 0;
+	QetShapeItem *surface = panelSurface(folioIndex, QStringLiteral("addPanelGrid"));
+	return surface ? PanelBuilder::addGrid(surface, rows, ductMm) : 0;
+}
+
+/**
+	@brief QetScriptApi::placePanelDevices
+	Every device of the schematic that has a size (informations width_mm
+	and height_mm) and is on no layout yet goes onto the DIN rails of the
+	folio's mounting surface.
+	@return the number of devices placed
+*/
+int QetScriptApi::placePanelDevices(int folioIndex)
+{
+	if (!m_project || m_project->isReadOnly()) return 0;
+	QetShapeItem *surface = panelSurface(folioIndex, QStringLiteral("placePanelDevices"));
+	if (!surface) return 0;
+	QList<PanelBuilder::Candidate> chosen;
+	for (const PanelBuilder::Candidate &c : PanelBuilder::candidates(qobject_cast<Diagram *>(surface->scene())))
+		if (!c.placed) chosen << c;
+	QStringList report;
+	const int placed = PanelBuilder::placeDevices(surface, chosen, &report);
+	for (const QString &line : std::as_const(report)) log(QStringLiteral("qet.placePanelDevices: ") + line);
+	return placed;
+}
+
+/**
+	@brief QetScriptApi::placePanelTerminalStrip
+	The terminal strip @p name of the project onto the first DIN rail of
+	the folio's mounting surface with room for it: as long as the widths
+	of its terminals, @p heightMm across the rail.
+*/
+bool QetScriptApi::placePanelTerminalStrip(int folioIndex, const QString &name, double heightMm)
+{
+	if (!m_project || m_project->isReadOnly()) return false;
+	QetShapeItem *surface = panelSurface(folioIndex, QStringLiteral("placePanelTerminalStrip"));
+	if (!surface) return false;
+	for (TerminalStrip *strip : m_project->terminalStrip())
+		if (strip && strip->name() == name)
+			return PanelBuilder::placeTerminalStrip(surface, name, PanelBuilder::terminalWidths(strip), heightMm);
+	log(QStringLiteral("qet.placePanelTerminalStrip: no terminal strip %1").arg(name));
+	return false;
+}
+
+/**
+	@brief QetScriptApi::panelReport
+	@return JSON: one entry per mounting surface of the folio with its
+	size, the holes (kind, x and y in mm from its zero point, what made
+	them), the devices on it, the cut list and the warnings
+*/
+QString QetScriptApi::panelReport(int folioIndex) const
+{
+	if (!m_project) return QString();
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return QString();
+	const auto round1 = [](double v) {return qRound(v * 10) / 10.0;};
+	QJsonArray surfaces;
+	for (QetShapeItem *surface : PanelLayout::surfaces(built(diagrams.at(folioIndex))))
+	{
+		const PanelLayout layout(surface);
+		QJsonObject s;
+		s[QStringLiteral("name")] = layout.name();
+		s[QStringLiteral("width_mm")] = round1(layout.widthMm());
+		s[QStringLiteral("height_mm")] = round1(layout.heightMm());
+		QJsonArray holes;
+		for (const PanelHole &h : layout.holes()) {
+			QJsonObject o;
+			o[QStringLiteral("kind")] = h.kindName();
+			o[QStringLiteral("x")] = round1(h.x);
+			o[QStringLiteral("y")] = round1(h.y);
+			o[QStringLiteral("source")] = h.source;
+			holes.append(o);
+		}
+		s[QStringLiteral("holes")] = holes;
+		QJsonArray devices;
+		for (const PanelDevice &d : layout.devices()) {
+			QJsonObject o;
+			o[QStringLiteral("designation")] = d.designation;
+			o[QStringLiteral("on_rail")] = d.on_rail;
+			o[QStringLiteral("x")] = round1(d.rect_mm.left());
+			o[QStringLiteral("y")] = round1(d.rect_mm.top());
+			o[QStringLiteral("width_mm")] = round1(d.rect_mm.width());
+			o[QStringLiteral("height_mm")] = round1(d.rect_mm.height());
+			devices.append(o);
+		}
+		s[QStringLiteral("devices")] = devices;
+		s[QStringLiteral("cut_list")] = QJsonArray::fromStringList(layout.cutList());
+		s[QStringLiteral("warnings")] = QJsonArray::fromStringList(layout.warnings());
+		surfaces.append(s);
+	}
+	return QString::fromUtf8(QJsonDocument(surfaces).toJson(QJsonDocument::Compact));
+}
+
+/**
+	@brief QetScriptApi::exportPanelDxf
+	One DXF file of the drilling pattern per mounting surface of the folio
+	into @p outDir, named after the surface; two surfaces of the same name
+	get distinct files (PanelDxf::fileNames()).
+	@return the files written
+*/
+QStringList QetScriptApi::exportPanelDxf(int folioIndex, const QString &outDir, bool labels)
+{
+	QStringList written;
+	if (!m_project) return written;
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return written;
+	if (!QDir().mkpath(outDir)) {
+		log(QStringLiteral("qet.exportPanelDxf: cannot create %1").arg(outDir));
+		return written;
+	}
+	PanelDxf::Options options;
+	options.labels = labels;
+	const QList<QetShapeItem *> surfaces = PanelLayout::surfaces(built(diagrams.at(folioIndex)));
+	QStringList names;
+	for (QetShapeItem *surface : surfaces) names << PanelLayout(surface).name();
+	const QStringList files = PanelDxf::fileNames(names);
+	for (int i = 0; i < surfaces.size(); ++i)
+	{
+		const PanelLayout layout(surfaces.at(i));
+		const QString path = QDir(outDir).filePath(files.at(i));
+		QString error;
+		if (PanelDxf::write(layout, path, options, &error)) written << path;
+		else log(QStringLiteral("qet.exportPanelDxf: %1: %2").arg(path, error));
+	}
+	return written;
 }
 
 /**

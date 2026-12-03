@@ -104,6 +104,9 @@ class Terminal : public QGraphicsObject
 
 		QList<Conductor *> conductors() const;
 		Qet::Orientation orientation() const;
+			/// Orientation of this terminal in the symbol definition, before
+			/// the element's rotation and mirror are applied
+		Qet::Orientation definitionOrientation() const { return d->m_orientation; }
 		QPointF dockConductor() const;
 		void updateConductor();
 		void shiftInSymbol(const QPointF &offset);

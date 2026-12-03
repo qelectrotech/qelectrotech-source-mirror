@@ -405,6 +405,17 @@ namespace QetSettings
 		settings.setValue("diagrameditor/ask_label_and_part_placing_symbol", ask);
 	}
 
+	bool cellFromDrawnHeaders()
+	{
+		return QSettings().value("diagrameditor/cell_from_drawn_headers", false)
+			.toBool();
+	}
+
+	void setCellFromDrawnHeaders(bool drawn)
+	{
+		QSettings().setValue("diagrameditor/cell_from_drawn_headers", drawn);
+	}
+
 	/**
 	* @brief stripWiresShown
 	* @return whether a terminal strip draws the wires which end at it
