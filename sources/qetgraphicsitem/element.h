@@ -28,6 +28,7 @@
 #include <properties/elementdata.h>
 #include <properties/terminallabel.h>
 
+#include <QColor>
 #include <QHash>
 #include <optional>
 #include <QSet>
@@ -405,6 +406,32 @@ class Element : public QetGraphicsItem
 		void setShownAsDot(bool dot);
 		std::optional<QPointF> dotPoint() const;
 		/**
+			@brief Element::takesConductorColor
+			Whether this symbol draws the colours of its own definition in
+			the colour of the conductors connected to it, as its definition
+			says with the kind information "takes_conductor_color". A
+			symbol whose definition does not say so is drawn as it always
+			was.
+		*/
+		bool takesConductorColor() const {return m_takes_conductor_color;}
+		/**
+			@brief Element::conductorColor
+			@return the colour the conductors connected to this symbol are
+			drawn in, when they all share it and the symbol takes it
+			(takesConductorColor()). Invalid otherwise, so the symbol is
+			drawn as its definition draws it: nothing connected yet, or
+			conductors of two different colours.
+		*/
+		QColor conductorColor() const;
+		/**
+			@brief Element::updateConductorPicture
+			Take the drawing of the symbol again when the colour of its
+			conductors changed: the drawing is a QPicture baked with the
+			colour it was taken in. Does nothing while the drawing already
+			shows that colour.
+		*/
+		void updateConductorPicture();
+		/**
 		 * @brief takesSchemeNumber
 		 * Whether this element is given a number by an element numbering
 		 * scheme (@sa ElementData::takesSchemeNumber): a slave, a report or
@@ -484,6 +511,12 @@ class Element : public QetGraphicsItem
 		autonum::sequentialNumbers m_autoNum_seq;
 		bool m_freeze_label = false;
 		bool m_shown_as_dot = false;
+		/// From the kind information "takes_conductor_color", see
+		/// takesConductorColor()
+		bool m_takes_conductor_color = false;
+		/// The colour m_picture, m_low_zoom_picture and the readable
+		/// pair were taken in, see conductorColor()
+		QColor m_conductor_picture_color;
 		void drawAsDot(QPainter *painter, const QPointF &meet) const;
 		QHash<QUuid, QString> m_potential_sources;
 			/// The names of the terminals and how they are drawn, as

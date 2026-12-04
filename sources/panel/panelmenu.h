@@ -42,6 +42,7 @@ class QetShapeItem;
 	6. Check the layout (side panel) and export the wire list.
 	7. Look at the layout in 3D and export it as glTF; a device may be
 	   shown with a STEP file the user assigns to it.
+	8. Work out the heat balance of the enclosure.
 
 	"Build cabinet layout..." leads through these steps.
 */
@@ -72,6 +73,7 @@ class PanelMenu : public QMenu
 		void exportWireList();
 		void show3D();
 		void assignModel();
+		void showHeatBalance();
 
 		QETDiagramEditor *m_editor = nullptr;
 		QList<QAction *> m_edit_actions;

@@ -21,6 +21,7 @@
 #include <diagram.h>
 #include <elementprovider.h>
 #include <factory/propertieseditorfactory.h>
+#include <factory/qetgraphicstablefactory.h>
 #include <undocommand/itemmodelcommand.h>
 #include <utils/qetutils.h>
 #include <qetgraphicsitem/ViewItem/qetgraphicsheaderitem.h>
@@ -502,6 +503,10 @@ void GraphicsTablePropertiesEditor::on_m_auto_geometry_pb_clicked()
 {
 	if (m_table_item) {
 		QetGraphicsTableItem::adjustTableToFolio(m_table_item);
+			//A list whose pages break at group boundaries is fitted
+			//again whole: this table alone would leave the ones after
+			//it counting their rows from a table of a different height
+		QetGraphicsTableFactory::refitChain(m_table_item);
 	}
 }
 
@@ -519,6 +524,14 @@ void GraphicsTablePropertiesEditor::on_m_apply_geometry_to_linked_table_pb_click
 	auto first_table = m_table_item;
 	while (first_table->previousTable()) {
 		first_table = first_table->previousTable();
+	}
+
+		//A list whose pages break at group boundaries is fitted again
+		//whole instead: every page of it takes the rows up to its own
+		//boundary, and one page's row count copied to the others would
+		//either lose rows or show them twice
+	if (QetGraphicsTableFactory::refitChain(m_table_item)) {
+		return;
 	}
 
 		//Get all linked tables.

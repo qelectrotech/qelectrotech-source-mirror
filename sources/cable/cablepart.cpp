@@ -2611,18 +2611,9 @@ void CablePart::readyToSettle(QList<CableCore> &cores) const
 /**
 	@brief CablePart::wireFor
 	Which wire this line runs across at the very place a colour label
-	stands, so that the entry of a wire follows the label instead of
-	the label being sent off to find a wire.
-
-	The nearest crossing which is close enough wins, and where two are
-	as close as that, the wire the core already names wins the draw: a
-	label standing between two crossings goes on naming the one it had
-	rather than sliding onto the other, while a label dropped straight
-	onto another wire does take that one. Close enough means close
-	enough for the slash and the wire to read as one thing -- and
-	nothing at all that close means no wire: a label is never moved to
-	reach one, it keeps whatever it already names and stands where the
-	user left it.
+	stands. The rule itself is CableManager::wireFor(), which putting a
+	line down and wiring a copy ask as well, so that none of the three
+	can disagree with the others about where a label binds to a wire.
 	@param crossings every place this line runs across a wire
 	@param core the core being worked out
 	@param at where its label stands, in scene coordinates
@@ -2631,29 +2622,7 @@ void CablePart::readyToSettle(QList<CableCore> &cores) const
 Conductor *CablePart::wireFor(const QList<CableCrossing> &crossings,
 							   const CableCore &core, const QPointF &at) const
 {
-	const CableCrossing *nearest = nullptr;
-	const qreal tolerance = CableManager::bind_tolerance;
-	qreal nearest_distance = tolerance;
-
-	for (const CableCrossing &crossing : crossings)
-	{
-		if (!crossing.conductor) continue;
-
-		const qreal distance = QLineF(crossing.position, at).length();
-		if (distance > tolerance) continue;
-		if (nearest && distance >= nearest_distance) {
-				//Where it already stands wins a draw, so that a label
-				//between two crossings never slides from one to the other
-			if (distance > nearest_distance
-				|| crossing.conductor->uuid() != core.conductor) {
-				continue;
-			}
-		}
-
-		nearest = &crossing;
-		nearest_distance = distance;
-	}
-	return nearest ? nearest->conductor : nullptr;
+	return CableManager::wireFor(crossings, core.conductor, at);
 }
 
 /**

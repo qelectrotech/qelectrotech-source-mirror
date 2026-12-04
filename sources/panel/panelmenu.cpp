@@ -20,6 +20,7 @@
 #include "panel3dview.h"
 #include "panelassistant.h"
 #include "panelbuilder.h"
+#include "panelclimate.h"
 #include "paneldxf.h"
 #include "panellayout.h"
 #include "panelwiring.h"
@@ -249,6 +250,10 @@ PanelMenu::PanelMenu(QETDiagramEditor *editor) :
 	add(QStringLiteral("panel_assign_model"), tr("Assign STEP model..."),
 		tr("Show the selected devices in the 3D view with a STEP file of your choice"),
 		&PanelMenu::assignModel);
+	QAction *climate = addAction(tr("Heat balance of the enclosure..."));
+	climate->setObjectName(QStringLiteral("panel_heat_balance"));
+	climate->setStatusTip(tr("Power loss of the devices, temperature inside the enclosure and the cooling or heating it needs"));
+	connect(climate, &QAction::triggered, this, &PanelMenu::showHeatBalance);
 	connect(this, &QMenu::aboutToShow, this, &PanelMenu::updateActions);
 }
 
@@ -884,4 +889,22 @@ void PanelMenu::assignModel()
 	auto *undo = new ChangeElementInformationCommand(changes);
 	undo->setText(file.isEmpty() ? tr("Remove STEP model") : tr("Assign STEP model"));
 	d->undoStack().push(undo);
+}
+
+/**
+	@brief PanelMenu::showHeatBalance
+	The heat balance of the enclosure of the selected mounting surface,
+	else of the first one of the folio.
+*/
+void PanelMenu::showHeatBalance()
+{
+	Diagram *d = diagram();
+	if (!d) return;
+	QetShapeItem *surface = targetSurface(d);
+	if (!surface) {
+		QMessageBox::information(m_editor, tr("Cabinet layout"), tr("This folio has no mounting surface."));
+		return;
+	}
+	PanelClimateDialog dialog(surface, m_editor);
+	dialog.exec();
 }

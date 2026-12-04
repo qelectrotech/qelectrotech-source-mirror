@@ -677,6 +677,10 @@ qet_add_app_test(tst_stripplacefrombox tst_stripplacefrombox.cpp)
 qet_add_app_test(tst_devicelist tst_devicelist.cpp)
 # qet_terminals: one row per terminal of a strip, in the strip's order.
 qet_add_app_test(tst_terminallist tst_terminallist.cpp)
+# the terminal list as a table on a folio: its rows read the strips the
+# way the terminal strip manager does, its pages break at the strips and
+# its CSV export writes the columns it is asked for
+qet_add_app_test(tst_terminallisttable tst_terminallisttable.cpp)
 # qet_cables: one row per cable, in its own place or its first folio's (tst_cablelist, above).
 # The labels file behind a symbol's prefix is read once, and again only when it changes.
 qet_add_app_test(tst_labelsfilecache tst_labelsfilecache.cpp)
@@ -889,6 +893,9 @@ qet_add_app_test(tst_selectsamesymbols tst_selectsamesymbols.cpp)
 # Duplicate repeating the move of the copy (a setting), and Ctrl+Shift+D
 qet_add_app_test(tst_duplicaterepeatmove tst_duplicaterepeatmove.cpp)
 qet_add_app_test(tst_terminalcolor tst_terminalcolor.cpp)
+# A symbol whose definition says it takes the color of its conductors is
+# drawn in it: the checkbox of the element editor, off by default.
+qet_add_app_test(tst_symbolconductorcolor tst_symbolconductorcolor.cpp)
 # The corner radius of the frame around a selected symbol: 10 as before,
 # 0 square.
 qet_add_app_test(tst_selectionframeradius tst_selectionframeradius.cpp)
@@ -1019,8 +1026,16 @@ qet_add_app_test(tst_potentialchoices tst_potentialchoices.cpp)
 # A double-click on the middle of a wire opens its properties.
 qet_add_app_test(tst_wiredoubleclick tst_wiredoubleclick.cpp)
 
+# Blocking a global overwrite: the checkbox of the conductor properties
+# dialog marks one wire, which an edit of the whole potential leaves alone.
+qet_add_app_test(tst_conductorblockoverwrite tst_conductorblockoverwrite.cpp)
+
 # Copying a cable leaves the cable it was copied from whole.
 qet_add_app_test(tst_cablecopy tst_cablecopy.cpp)
+
+# A wire drawn across the line of an existing cable takes the core whose
+# mark it stands under, without the cable being moved first.
+qet_add_app_test(tst_cableorphan tst_cableorphan.cpp)
 
 # The default font of one text of a cable, each of the five having one of its
 # own on the "Texte" page; what an installation picked before they were set
@@ -1324,6 +1339,8 @@ add_executable(
 add_test(NAME tst_sheetbackgroundsetting COMMAND tst_sheetbackgroundsetting)
 target_include_directories(tst_sheetbackgroundsetting PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_sheetbackgroundsetting PRIVATE Qt::Test Qt::Gui)
+set_tests_properties(tst_sheetbackgroundsetting PROPERTIES
+  ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 # SpaceMouseMotion::map() -- how a 3D mouse sample pans and zooms a view.
 # Pure code with no device or widget behind it, so it is built and run
@@ -2909,7 +2926,8 @@ target_compile_definitions(tst_labellistexport PRIVATE
 qet_add_app_test(tst_eplanpartimport tst_eplanpartimport.cpp)
 # Cabinet layout in 2D: mounting surfaces, DIN rails, ducts, cut-outs,
 # devices and terminal strips drawn to scale, their holes, the DXF of the
-# drilling pattern, undo, the properties panel and the script API.
+# drilling pattern, undo, the properties panel and the script API; the heat
+# balance of the enclosure (Cabinet layout > Heat balance of the enclosure).
 qet_add_app_test(tst_panellayout tst_panellayout.cpp)
 # Cabinet layout in 3D: bodies from the sizes of the layout, the glTF file,
 # the picture of the view, a STEP model assigned to a device (read only

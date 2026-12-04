@@ -2075,7 +2075,14 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 		}
 		else
 		{
-			other_conductor->setProperties(property);
+				//The block of a global overwrite is this wire's own:
+				//an edit reaching it from elsewhere gives it the
+				//values, never the mark of the wire it came from and
+				//never its own one away
+			ConductorProperties spread = property;
+			spread.m_block_global_overwrite =
+				other_conductor->properties().m_block_global_overwrite;
+			other_conductor->setProperties(spread);
 		}
 	}
 }
@@ -2349,8 +2356,7 @@ void Conductor::displayedTextChanged()
 
 	if (!relatedPotentialConductors().isEmpty())
 	{
-		undo->setText(tr("Edit the properties of several conductors", "undo caption"));
-
+		int reached = 0;
 		foreach (Conductor *potential_conductor, relatedPotentialConductors())
 		{
 				//A core of a cable keeps what its cable says: the text
@@ -2359,12 +2365,23 @@ void Conductor::displayedTextChanged()
 			if (!potential_conductor->properties().m_cable_uuid.isNull()) {
 				continue;
 			}
+				//A conductor blocking a global overwrite keeps the label
+				//it holds, the way it keeps every other value typed on
+				//another wire of the potential
+				//@see ConductorPropertiesDialog
+			if (potential_conductor->properties().m_block_global_overwrite) {
+				continue;
+			}
 			old_value.setValue(potential_conductor->properties());
 			ConductorProperties new_properties = potential_conductor->properties();
 			new_properties.m_formula = m_text_item->toPlainText();
 			new_properties.text = m_text_item->toPlainText();
 			new_value.setValue(new_properties);
 			new QPropertyUndoCommand (potential_conductor, "properties", old_value, new_value, undo);
+			++reached;
+		}
+		if (reached) {
+			undo->setText(tr("Edit the properties of several conductors", "undo caption"));
 		}
 	}
 

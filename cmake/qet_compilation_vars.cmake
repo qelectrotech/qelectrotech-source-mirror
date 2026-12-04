@@ -152,6 +152,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/panel/panelbuilder.h
   ${QET_DIR}/sources/panel/panelcheck.cpp
   ${QET_DIR}/sources/panel/panelcheck.h
+  ${QET_DIR}/sources/panel/panelclimate.cpp
+  ${QET_DIR}/sources/panel/panelclimate.h
   ${QET_DIR}/sources/panel/panelcommands.cpp
   ${QET_DIR}/sources/panel/panelcommands.h
   ${QET_DIR}/sources/panel/paneldata.cpp
@@ -1273,6 +1275,17 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/cablelist/cablelistrows.h
   ${QET_DIR}/sources/cablelist/cablequerywidget.cpp
   ${QET_DIR}/sources/cablelist/cablequerywidget.h
+
+  ${QET_DIR}/sources/terminallist/terminalexportdialog.cpp
+  ${QET_DIR}/sources/terminallist/terminalexportdialog.h
+  ${QET_DIR}/sources/terminallist/terminallistmodel.cpp
+  ${QET_DIR}/sources/terminallist/terminallistmodel.h
+  ${QET_DIR}/sources/terminallist/terminallistmodelpropertieswidget.cpp
+  ${QET_DIR}/sources/terminallist/terminallistmodelpropertieswidget.h
+  ${QET_DIR}/sources/terminallist/terminallistrows.cpp
+  ${QET_DIR}/sources/terminallist/terminallistrows.h
+  ${QET_DIR}/sources/terminallist/terminalquerywidget.cpp
+  ${QET_DIR}/sources/terminallist/terminalquerywidget.h
 
   ${QET_DIR}/sources/bridge/addbridgecommand.cpp
   ${QET_DIR}/sources/bridge/addbridgecommand.h
