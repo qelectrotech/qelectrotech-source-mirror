@@ -21,10 +21,13 @@
 #include "diagrameventinterface.h"
 #include <diagramcontent.h>
 #include <autoNum/elementautonumschemecommand.h>
+#include <bridge/bridgemanager.h>
 
 #include <QHash>
 #include <QPointer>
 #include <QSet>
+
+#include <optional>
 
 class Bridge;
 class CablePart;
@@ -172,6 +175,14 @@ class DiagramEventAddPaste : public DiagramEventInterface
 	QGraphicsLineItem *m_help_line_x{nullptr};
 	QGraphicsLineItem *m_help_line_y{nullptr};
 	QPointer<QStatusBar> m_status_bar;
+		///Taken once there is a copy to place, and held until this
+		///placement is over: a copy answers to the symbol it was made
+		///of until the undo step gives it an identity of its own, so
+		///no end of a bridge may follow it while it is carried about.
+		///Empty when there was nothing to place -- a tool left
+		///standing on the folio must not stop every symbol from
+		///taking its ends along (BridgeManager::ReadingGuard)
+	std::optional<BridgeManager::ReadingGuard> m_reading;
 	bool m_finished{false};
 };
 

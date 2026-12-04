@@ -30,6 +30,7 @@
 #include "diagramcommands.h"
 #include "cable/addcablecommand.h"
 #include "bridge/bridgecopy.h"
+#include "bridge/bridgemanager.h"
 #include "bridge/bridgepart.h"
 #include "bridge/bridgeundocommands.h"
 #include "cable/cablecopy.h"
@@ -1032,6 +1033,11 @@ void DiagramView::duplicateBy(const QPointF &offset, bool learns)
 	// No position argument -- see the function comment above for why
 	// the offset is not passed here.
 	QList<Bridge *> pasted_bridges;
+	// The copies answer to the symbols they were made of until the undo
+	// step gives them identities of their own: for as long as they are
+	// stamped here, no end of a bridge may follow them
+	// (BridgeManager::ReadingGuard)
+	BridgeManager::ReadingGuard reading;
 	m_diagram->fromXml(document, QPointF(), false, &pasted, &cable_pasted,
 					   &pasted_bridges);
 	if (!pasted.count() && cable_pasted.isEmpty() && pasted_bridges.isEmpty()) return;
