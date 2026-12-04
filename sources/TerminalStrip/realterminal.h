@@ -64,6 +64,10 @@ class RealTerminal
 			///empty when no cable lands on a piece worth naming (cableTarget()
 			///then falls back on the text typed in by hand).
 		QVector<QString> automaticCableTarget(QUuid cable_uuid = {}) const;
+			///The piece the wires of the cable land on, worked out from
+			///the project the way automaticCableTarget() does it; nullptr
+			///when no cable lands on a piece worth naming
+		Element *automaticTargetElement(QUuid cable_uuid = {}) const;
 
 	public:
 		~RealTerminal();
@@ -99,6 +103,13 @@ class RealTerminal
 		bool cableIsAutomatic() const;
 		bool isShield() const;
 		QVector<QString> cableTarget(const QUuid &cable_uuid = {}) const;
+			///The same target as cableTarget(), but field by field rather
+			///than line by line: the plant (installation) first, the
+			///location second, the label (BMK) third, each empty when the
+			///target has nothing for it -- which cableTarget() cannot say,
+			///since it leaves the empty fields out of its lines. Three
+			///entries always, so every field has a place of its own.
+		QStringList cableTargetFields(const QUuid &cable_uuid = {}) const;
 			///True when cableTarget() is worked out from the project (read only),
 			///false when it is the text typed in by hand (which may be edited)
 		bool cableTargetIsAutomatic() const;

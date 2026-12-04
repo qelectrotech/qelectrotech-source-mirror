@@ -20,6 +20,7 @@
 #include <qetproject.h>
 #include <QPropertyUndoCommand/qpropertyundocommand.h>
 #include <cablelist/cablelistmodel.h>
+#include <terminallist/terminallistmodel.h>
 #include <createdxf.h>
 #include <diagram.h>
 #include <elementprovider.h>
@@ -37,6 +38,8 @@
 
 static int no_model_height = 20;
 static int no_model_width = 40;
+
+bool QetGraphicsTableItem::s_build_in_progress = false;
 
 /**
 	@brief QetGraphicsTableItem::adjustTableToFolio
@@ -463,6 +466,9 @@ void QetGraphicsTableItem::setPreviousTable(QetGraphicsTableItem *table)
 		else if (auto *cable_model = dynamic_cast<CableListModel *>(old_model)) {
 			setModel(new CableListModel(*cable_model));
 		}
+		else if (auto *terminal_model = dynamic_cast<TerminalListModel *>(old_model)) {
+			setModel(new TerminalListModel(*terminal_model));
+		}
 	}
 	emit changed();
 
@@ -658,6 +664,9 @@ QDomElement QetGraphicsTableItem::toXml(QDomDocument &dom_document) const
 		else if (auto cable_model = dynamic_cast<CableListModel *>(m_model.data())) {
 			dom_model.appendChild(cable_model->toXml(dom_document));
 		}
+		else if (auto terminal_model = dynamic_cast<TerminalListModel *>(m_model.data())) {
+			dom_model.appendChild(terminal_model->toXml(dom_document));
+		}
 		dom_table.appendChild(dom_model);
 
 	}
@@ -716,6 +725,8 @@ void QetGraphicsTableItem::fromXml(const QDomElement &dom_element)
 					ProjectDBModel::xmlTagName());
 		auto cable_model_element = model_element.firstChildElement(
 					CableListModel::xmlTagName());
+		auto terminal_model_element = model_element.firstChildElement(
+					TerminalListModel::xmlTagName());
 
 		if (!cable_model_element.isNull())
 		{
@@ -723,6 +734,14 @@ void QetGraphicsTableItem::fromXml(const QDomElement &dom_element)
 						this->diagram()->project(),
 						this->diagram()->project());
 			model_->fromXml(cable_model_element);
+			this->setModel(model_);
+		}
+		else if (!terminal_model_element.isNull())
+		{
+			auto model_ = new TerminalListModel(
+						this->diagram()->project(),
+						this->diagram()->project());
+			model_->fromXml(terminal_model_element);
 			this->setModel(model_);
 		}
 		else
@@ -926,9 +945,36 @@ void QetGraphicsTableItem::modelReseted()
 
 	if (!previousTable()) //this is the head table
 	{
+			//While a chain of tables is being made, its rows are
+			//worked out one signal at a time and every table added
+			//would ask about a chain which is not finished yet: the
+			//check waits for the build to end and is made once there
+		if (s_build_in_progress) {
+			return;
+		}
 		checkInsufficientRowsCount(this);
 		removeUselessNextTable();
 	}
+}
+
+/**
+ * @brief QetGraphicsTableItem::setBuildInProgress
+ * Tell the tables that a chain of them is being made, so that the
+ * check for rows which do not fit waits for it to end.
+ * @param in_progress true while the chain is being made
+ */
+void QetGraphicsTableItem::setBuildInProgress(bool in_progress)
+{
+	s_build_in_progress = in_progress;
+}
+
+/**
+ * @brief QetGraphicsTableItem::buildInProgress
+ * @return true while a chain of tables is being made
+ */
+bool QetGraphicsTableItem::buildInProgress()
+{
+	return s_build_in_progress;
 }
 
 /**
