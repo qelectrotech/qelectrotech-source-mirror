@@ -44,6 +44,10 @@ ConductorPropertiesDialog::ConductorPropertiesDialog(
 	m_cpw = new ConductorPropertiesWidget(conductor->properties());
 	m_cpw -> setHiddenOneTextPerFolio(true);
 	m_cpw->setHiddenAvailableAutonum(true);
+		//The block is this conductor's own, so the dialog shows it the
+		//way it is stored and never a remembered choice
+	ui->m_block_overwrite_cb->setChecked(
+		conductor->properties().m_block_global_overwrite);
 	if (conductor->diagram() && conductor->diagram()->project()) {
 		m_cpw->setPotentialTypes(conductor->diagram()->project()->potentialTypes());
 		m_cpw->setProject(conductor->diagram()->project());
@@ -82,6 +86,10 @@ void ConductorPropertiesDialog::PropertiesDialog(Conductor *conductor,
 		//(@see ConductorProperties::applyChanges)
 	ConductorProperties applied = conductor->properties();
 	applied.applyChanges(conductor->properties(), cpd.properties());
+		//The checkbox marks this conductor alone, so it is the one field
+		//this dialog writes itself: applyChanges() leaves it as it is,
+		//or the block would come from whatever was shown in the dialog
+	applied.m_block_global_overwrite = cpd.blockGlobalOverwrite();
 	if (applied == conductor->properties()) return;
 
 	QVariant old_value, new_value;
@@ -109,8 +117,14 @@ void ConductorPropertiesDialog::PropertiesDialog(Conductor *conductor,
 
 	if (!potential.isEmpty() && cpd.applyAll())
 	{
-		undo->setText(tr("Edit the properties of several conductors", "undo caption"));
+			//What the other conductors take is the same edit without the
+			//checkbox: it marks this conductor alone, and no edit may
+			//copy it over (@see ConductorProperties::m_block_global_overwrite)
+		ConductorProperties spread = applied;
+		spread.m_block_global_overwrite = false;
+		new_value.setValue(spread);
 
+		int reached = 0;
 		foreach (Conductor *potential_conductor, potential)
 		{
 				//A core of a cable keeps its own properties: what the
@@ -119,8 +133,17 @@ void ConductorPropertiesDialog::PropertiesDialog(Conductor *conductor,
 			if (!potential_conductor->properties().m_cable_uuid.isNull()) {
 				continue;
 			}
+				//A conductor blocking a global overwrite is left alone,
+				//even though this edit is applied to the whole potential
+			if (potential_conductor->properties().m_block_global_overwrite) {
+				continue;
+			}
 			old_value.setValue(potential_conductor->properties());
 			new QPropertyUndoCommand (potential_conductor, "properties", old_value, new_value, undo);
+			++reached;
+		}
+		if (reached) {
+			undo->setText(tr("Edit the properties of several conductors", "undo caption"));
 		}
 	}
 
@@ -142,6 +165,11 @@ void ConductorPropertiesDialog::PropertiesDialog(Conductor *conductor,
 		const ConductorProperties shown = conductor->properties();
 		foreach (Conductor *separated_conductor, conductor->functionSeparatedConductors())
 		{
+				//A conductor blocking a global overwrite is left alone,
+				//even for the fields a separation lets through
+			if (separated_conductor->properties().m_block_global_overwrite) {
+				continue;
+			}
 			separated_reached.insert(separated_conductor);
 			ConductorProperties separated_properties = separated_conductor->properties();
 			separated_properties.applyNodePropertiesChange(
@@ -172,6 +200,10 @@ void ConductorPropertiesDialog::PropertiesDialog(Conductor *conductor,
 		for (Conductor *over : over_bridges)
 		{
 			if (!over || over == conductor || separated_reached.contains(over)) {
+				continue;
+			}
+				//A conductor blocking a global overwrite is left alone
+			if (over->properties().m_block_global_overwrite) {
 				continue;
 			}
 			ConductorProperties over_properties = over->properties();
@@ -209,4 +241,17 @@ ConductorProperties ConductorPropertiesDialog::properties() const
 bool ConductorPropertiesDialog::applyAll() const
 {
 	return ui -> m_apply_all_cb -> isChecked();
+}
+
+/**
+	@brief ConductorPropertiesDialog::blockGlobalOverwrite
+	@return
+	true -> an edit made on the whole potential leaves this conductor
+	alone, the checkbox only ever marks the conductor the dialog was
+	opened for
+	false -> this conductor takes what a potential-wide edit gives it
+*/
+bool ConductorPropertiesDialog::blockGlobalOverwrite() const
+{
+	return ui -> m_block_overwrite_cb -> isChecked();
 }
