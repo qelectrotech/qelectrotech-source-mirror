@@ -47,6 +47,7 @@
 #include <QDomDocument>
 #include <QListWidget>
 #include <QSpinBox>
+#include <QStringList>
 #include <QTabWidget>
 #include <QUndoStack>
 
@@ -2235,6 +2236,69 @@ private slots:
 		const QPointF landed = report->terminals().first()->dockConductor();
 		QVERIFY2(QLineF(line_of_the_part().p2(), landed).length() < 0.1,
 				 "the line follows the reference it was drawn to");
+	}
+
+	//A Ctrl+V with nothing to place never starts: no copy is carried
+	//about, so nothing may stop a docked end from following the symbol
+	//it was drawn to -- not even that paste, which stays standing on
+	//the folio until another tool takes it over
+	void aPasteWithNothingToPlaceLeavesTheEndsAlone()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/bridge_tracks.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		const auto terminals = stripTerminals(project);
+		QVERIFY(terminals.size() >= 2);
+		Element *original = terminals.at(0)->element();
+		Diagram *folio = diagramOf(project, original);
+		QVERIFY(original && folio);
+
+		Terminal *pin = original->terminals().first();
+		const QPointF on_the_pin = pin->dockConductor();
+
+		Bridge *bridge = project.newBridge();
+		bridge->addTerminal(terminalOf(terminals.at(0)));
+		BridgePartData part;
+		part.uuid = QUuid::createUuid();
+		part.diagram = folio->uuid();
+		part.p1 = on_the_pin + QPointF(120, 0);
+		part.p2 = on_the_pin;
+		bridge->addPart(part);
+		BridgeManager::redock(&project, bridge, part.uuid);
+		QVERIFY2(!bridge->parts().first().dock2.isEmpty(),
+				 "the end stands on the pin of the terminal");
+
+		const auto end_of_the_part = [&bridge, &part]() {
+			for (const BridgePartData &data : bridge->parts()) {
+				if (data.uuid == part.uuid) {
+					return data.p2;
+				}
+			}
+			return QPointF();
+		};
+
+			//The two ways a clipboard holds nothing to place: text
+			//which is not XML at all, and a fragment which parses but
+			//carries no item. Both leave the paste standing on the
+			//folio, the way the editor installs it
+		const QStringList fragments{QStringLiteral("-K1 part 3RT2016"),
+									QStringLiteral("<diagram/>")};
+		for (const QString &fragment : fragments) {
+			folio->setEventInterface(new DiagramEventAddPaste(
+					folio, QPointF(1230, 760),
+					DiagramEventAddPaste::UnderCursor, fragment));
+			QVERIFY2(folio->eventInterface(),
+					 "the paste stands on the folio with nothing to place");
+
+			original->setPos(original->pos() + QPointF(0, 150));
+			BridgeManager::followDocks(&project, original);
+			const QPointF landed = pin->dockConductor();
+			QVERIFY2(QLineF(end_of_the_part(), landed).length() < 0.1,
+					 qPrintable(QStringLiteral(
+						 "the line follows the terminal after a paste of %1")
+								.arg(fragment)));
+			folio->clearEventInterface();
+		}
 	}
 
 	//A copy whose landing the rules of a bridge refuse -- here one

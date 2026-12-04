@@ -126,6 +126,15 @@
 	}
 	if (movable.isEmpty()) return;
 
+		//The copy is on its way now: while it is carried about it
+		//still answers to the symbol it was made of, so no end of a
+		//bridge may follow it. Taken after every way this constructor
+		//can give up, so a paste with nothing to place never holds it
+		//-- it stays on the folio until another tool takes over, and
+		//every symbol must keep taking its ends along meanwhile
+		//(BridgeManager::ReadingGuard)
+	m_reading.emplace();
+
 		//Compute the top-left of all items' actual on-screen bounding
 		//boxes (not their raw pos()) and snap to grid: this is the point
 		//that gets placed under the cursor, and the baseline moveTo()
