@@ -28,6 +28,7 @@
 
 #include <QHash>
 #include <QPainterPath>
+#include <QSet>
 
 #include <algorithm>
 #include <limits>
@@ -252,6 +253,55 @@ qreal CableManager::distanceTo(Conductor *conductor, const QPointF &scene_pos)
 		}
 	}
 	return best;
+}
+
+/**
+	@brief CableManager::wireFor
+	Which wire a line runs across at the very place a colour label
+	stands, so that the entry of a wire follows the label instead of the
+	label being sent off to find a wire.
+
+	The nearest crossing which is close enough wins, and where two are
+	as close as that, the wire @p wanted already names wins the draw: a
+	label standing between two crossings goes on naming the one it had
+	rather than sliding onto the other, while a label dropped straight
+	onto another wire does take that one. Close enough means close
+	enough for the slash and the wire to read as one thing -- and
+	nothing at all that close means no wire: a label is never moved to
+	reach one, it stands where it was put and names no wire at all.
+	@param crossings every place the line runs across a wire
+	@param wanted the uuid the label already names, if any
+	@param at where the label stands, in scene coordinates
+	@return the wire to give the label, or nullptr
+*/
+Conductor *CableManager::wireFor(const QList<CableCrossing> &crossings,
+				 const QUuid &wanted,
+				 const QPointF &at)
+{
+	const CableCrossing *nearest = nullptr;
+	const qreal tolerance = bind_tolerance;
+	qreal nearest_distance = tolerance;
+
+	for (const CableCrossing &crossing : crossings)
+	{
+		if (!crossing.conductor) continue;
+
+		const qreal distance = QLineF(crossing.position, at).length();
+		if (distance > tolerance) continue;
+		if (nearest && distance >= nearest_distance)
+		{
+				//Where it already stands wins a draw: a label
+				//between two crossings keeps the one it had
+			if (distance > nearest_distance
+				|| crossing.conductor->uuid() != wanted) {
+				continue;
+			}
+		}
+
+		nearest = &crossing;
+		nearest_distance = distance;
+	}
+	return nearest ? nearest->conductor : nullptr;
 }
 
 namespace {
@@ -486,6 +536,109 @@ void CableManager::claimConductor(QETProject *project, Conductor *conductor, Cab
 
 	if (Cable *previous = cableByUuid(project, owner_uuid)) {
 		previous->removeCore(conductor->properties().m_cable_slot);
+	}
+}
+
+/**
+	@brief CableManager::rebindOrphanCores
+	Wire up the cores whose mark stands on a wire again, when the wire
+	they used to name is gone.
+
+	A core remembers the wire it names by identity, and its mark is
+	drawn from the core alone: deleting the symbol a wire ends on takes
+	the wire away and leaves the mark standing on the line. The wire
+	drawn afterwards across that very place is the same piece of copper
+	as far as the drawing is concerned, so it takes the mark -- which is
+	what moving the line has been doing all along, since moving it is
+	what asks where every mark stands.
+
+	Only a mark whose wire is really gone moves, so nothing already
+	wired ever changes hands; and a wire some other core names is never
+	taken, because a wire is one piece of copper and may only ever be
+	described by one core. Nothing here asks the user either: taking a
+	wire another cable holds is what moving the line and answering its
+	question is for.
+
+	No mark waiting means nothing is written, and nothing runs while a
+	project is read: a project opened looks exactly as it was saved.
+	@param project
+*/
+void CableManager::rebindOrphanCores(QETProject *project)
+{
+	if (!project) return;
+
+	const QVector<Cable *> cables = project->cables();
+	if (cables.isEmpty()) return;
+
+		//Every wire of the project by identity, and every folio by
+		//identity: which of them is still on a sheet is what tells a
+		//mark standing on nothing from one whose wire is simply gone
+	QHash<QUuid, Conductor *> living;
+	QHash<QUuid, Diagram *> folios;
+	for (Diagram *diagram : project->diagrams())
+	{
+		if (!diagram) continue;
+		folios.insert(diagram->uuid(), diagram);
+		for (Conductor *conductor : diagram->conductors()) {
+			if (conductor) {
+				living.insert(conductor->uuid(), conductor);
+			}
+		}
+	}
+
+		//Every wire some core names and which is still on a sheet: one
+		//wire, one core, so one already described is never taken here
+	QSet<QUuid> claimed;
+	for (const Cable *cable : cables)
+	{
+		if (!cable) continue;
+		for (const CableCore &core : cable->usedCores())
+		{
+			const QUuid named = core.conductor;
+			if (!named.isNull() && living.contains(named)) {
+				claimed.insert(named);
+			}
+		}
+	}
+
+	for (Cable *cable : cables)
+	{
+		if (!cable) continue;
+
+		const QList<CableCore> before = cable->usedCores();
+		QList<CableCore> after = before;
+		bool changed = false;
+
+		for (int i = 0; i < after.size(); ++i)
+		{
+			CableCore &core = after[i];
+			const QUuid named = core.conductor;
+				//Still naming a wire on a sheet: nothing to do
+			if (!named.isNull() && living.contains(named)) continue;
+
+			const CablePartData part = cable->part(core.part);
+			if (part.uuid.isNull()) continue;
+			Diagram *diagram = folios.value(part.diagram);
+			if (!diagram) continue;
+
+				//Where the mark stands says which wire takes
+				//it, exactly as when the line itself is moved
+			const QLineF trunk(part.p1, part.p2);
+			const QList<CableCrossing> crossings =
+				crossedConductors(diagram, trunk);
+			const QPointF at = core.position;
+			Conductor *wire =
+				wireFor(crossings, core.conductor, at);
+			if (!wire || claimed.contains(wire->uuid())) continue;
+
+			core.conductor = wire->uuid();
+			claimed.insert(wire->uuid());
+			changed = true;
+		}
+
+			//Writing the set is what makes the cable say it
+			//changed: that is where cable fields are worked out
+		if (changed) cable->setCores(after);
 	}
 }
 

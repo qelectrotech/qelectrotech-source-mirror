@@ -87,6 +87,40 @@ ConductorPropertiesEditorWidget::ConductorPropertiesEditorWidget(
 	m_count_label->setWordWrap(true);
 	m_count_label->hide();
 
+		//The block of a global overwrite, the modal dialog's checkbox in
+		//the dock (#see ConductorPropertiesDialog): it is a property of
+		//the conductors the panel edits, so ticking it here pushes an
+		//edit of its own, unlike the "apply to all" setting above it.
+	m_block_overwrite_cb = new QCheckBox(
+		tr("Block global overwrite"), this);
+	m_block_overwrite_cb->setObjectName(
+		QStringLiteral("m_block_overwrite_cb"));
+	m_block_overwrite_cb->setToolTip(
+		tr("An edit made on the whole potential leaves this conductor "
+		   "alone. The other conductors of the potential are edited as "
+		   "usual, and no other conductor is blocked."));
+		//Three states, so a selection holding a blocked and an
+		//unblocked wire says so with a dash instead of showing the
+		//first wire's state as if it were the selection's
+	m_block_overwrite_cb->setTristate(true);
+	m_block_overwrite_cb->hide();
+		//One click means one thing: "block" from off or from the dash,
+		//"unblock" from on. Qt steps a three-state box
+		//Unchecked -> PartiallyChecked -> Checked -> Unchecked, so
+		//left to itself a click from off would land on the dash, which
+		//changes nothing -- and the reload at the end of apply() would
+		//put the tick straight back. The edit goes with the click here
+		//rather than through toggled(), which runs while the box still
+		//sits on the state the click came from.
+	connect(m_block_overwrite_cb, &QCheckBox::clicked, this, [this](bool) {
+		const Qt::CheckState target = m_shown_block_state == Qt::Checked
+			? Qt::Unchecked : Qt::Checked;
+		if (m_block_overwrite_cb->checkState() != target)
+			m_block_overwrite_cb->setCheckState(target);
+		if (isLiveEdit())
+			apply();
+	});
+
 	auto *scroll = new QScrollArea(this);
 	scroll->setWidgetResizable(true);
 	scroll->setFrameShape(QFrame::NoFrame);
@@ -95,6 +129,7 @@ ConductorPropertiesEditorWidget::ConductorPropertiesEditorWidget(
 	layout->setContentsMargins(0, 0, 0, 0);
 	layout->addWidget(m_count_label);
 	layout->addWidget(m_apply_all_cb);
+	layout->addWidget(m_block_overwrite_cb);
 	layout->addWidget(scroll);
 	setMinimumWidth(120);
 	// Expand vertically to fill the dock like the other editors do (otherwise
@@ -277,6 +312,12 @@ void ConductorPropertiesEditorWidget::connectChangeSignals()
 
 	add(connect(m_cpw, &ConductorPropertiesWidget::colorCodePicked,
 				this, &ConductorPropertiesEditorWidget::apply));
+		//The block checkbox is deliberately not wired here: while Qt
+		//is still moving it, toggled() runs and the box still reads as
+		//it was, so the edit finds nothing to change and the reload at
+		//the end of apply() puts the tick straight back. It is applied
+		//from clicked() instead, where the state is settled
+		//(@see the constructor).
 	for (auto *w : m_cpw->findChildren<QLineEdit *>())
 		add(connect(w, &QLineEdit::editingFinished,
 					this, &ConductorPropertiesEditorWidget::apply));
@@ -326,6 +367,7 @@ void ConductorPropertiesEditorWidget::reset()
 	if (!firstConductor()) return;
 	m_updating = true;
 	m_cpw->setProperties(m_shown);
+	m_block_overwrite_cb->setCheckState(m_shown_block_state);
 	m_updating = false;
 }
 
@@ -352,6 +394,26 @@ void ConductorPropertiesEditorWidget::updateUi()
 		//Read back rather than keep the conductor's own values: a value the
 		//widget cannot show exactly must not count as an edit.
 	m_shown = m_cpw->properties();
+		//The block has no field of its own in the widget: the box shows
+		//what the selected conductors agree on, a dash when they do
+		//not, and ticking or unticking it is an edit of its own
+	bool all_blocked = true;
+	bool none_blocked = true;
+	for (const ConductorProperties &p : std::as_const(list)) {
+		all_blocked = all_blocked && p.m_block_global_overwrite;
+		none_blocked = none_blocked && !p.m_block_global_overwrite;
+	}
+	m_shown_block_state = all_blocked ? Qt::Checked
+		: none_blocked ? Qt::Unchecked : Qt::PartiallyChecked;
+	m_block_overwrite_cb->setCheckState(m_shown_block_state);
+		//What the box reports is what the edit starts from, the dash
+		//included: as long as the user leaves it alone, no edit writes
+		//the block over any of the selected conductors. The state is
+		//read rather than isChecked(), which does not say what a dash
+		//means.
+	m_shown.m_block_global_overwrite =
+		m_shown_block_state == Qt::Checked;
+	m_block_overwrite_cb->setVisible(true);
 	m_updating = false;
 }
 
@@ -376,13 +438,21 @@ QUndoCommand *ConductorPropertiesEditorWidget::associatedUndo() const
 {
 		//Most calls are a field losing focus with nothing edited: answer
 		//before walking the potentials.
-	const ConductorProperties edited = m_cpw->properties();
+	ConductorProperties edited = m_cpw->properties();
+		//The block is not one of the widget's fields: it comes from the
+		//checkbox of the panel, and only the conductors the user picked
+		//themselves take it, and only when the box itself was ticked or
+		//unticked (@see ConductorMultiEdit::undo). A dash, which says
+		//the selection disagrees, changes nothing.
+	edited.m_block_global_overwrite =
+		m_block_overwrite_cb->checkState() == Qt::Checked;
 	if (edited == m_shown) return nullptr;
 
 	QList<Conductor *> selected;
 	for (const QPointer<Conductor> &c : m_conductors)
 		if (c)
 			selected << c.data();
+	const QSet<Conductor *> picked(selected.begin(), selected.end());
 
 		//A name written over a potential stays on the folio it is written
 		//on in a project chaining its reports by the wire function: the
@@ -412,7 +482,10 @@ QUndoCommand *ConductorPropertiesEditorWidget::associatedUndo() const
 					targets.first()->diagram()->project(), targets);
 		for (Conductor *conductor : over_bridges)
 		{
-			if (conductor && !all_targets.contains(conductor))
+				//A conductor blocking a global overwrite is left alone,
+				//the way targets() already left it out of the list
+			if (conductor && !all_targets.contains(conductor)
+				&& !conductor->properties().m_block_global_overwrite)
 			{
 				all_targets << conductor;
 				bridge_reached.insert(conductor);
@@ -427,7 +500,8 @@ QUndoCommand *ConductorPropertiesEditorWidget::associatedUndo() const
 		new DissolveReportLinksCommand(selected, undo);
 	}
 	return ConductorMultiEdit::undo(all_targets, m_shown, edited,
-					function_separated, undo, bridge_reached);
+					function_separated, undo, bridge_reached,
+					picked);
 }
 
 /**

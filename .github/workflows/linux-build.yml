@@ -64,6 +64,14 @@ jobs:
           # came only as a dependency of other packages, so it is named here.
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             qt6-declarative-dev python3
+          # Open CASCADE reads the STEP models of the cabinet layout 3D view
+          # (QET_WITH_OCCT, PR #2077). Without it CMake silently builds the
+          # version without STEP and the code behind QET_WITH_OCCT, including
+          # the POSIX signal handler guard, is never compiled or tested.
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            libocct-foundation-dev libocct-modeling-data-dev \
+            libocct-modeling-algorithms-dev libocct-data-exchange-dev \
+            libocct-visualization-dev
 
       - uses: actions/checkout@v4
         with:
@@ -85,6 +93,17 @@ jobs:
 
       - name: Build
         run: cmake --build build --parallel $(nproc)
+
+      - name: Check the build has Open CASCADE
+        # find_package(OpenCASCADE) is optional and silent: a missing or
+        # unusable package would build without STEP and every test would
+        # still pass. Checked only once the sources have the feature, so
+        # this job still passes on a checkout without it.
+        run: |
+          if grep -q 'QET_WITH_OCCT' CMakeLists.txt; then
+            ldd build/qelectrotech | grep -i 'libTKernel' \
+              || { echo "::error::build/qelectrotech is not linked against Open CASCADE -- STEP models are not built or tested"; exit 1; }
+          fi
 
       - name: Unit tests
         # One job per processor: the tests that must run alone say so in

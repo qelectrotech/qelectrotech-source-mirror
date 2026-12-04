@@ -952,30 +952,36 @@ bool RealTerminal::cableTargetIsAutomatic() const
 }
 
 /**
- * @brief RealTerminal::automaticCableTarget
- * Where the cable of this terminal goes at its far end: the
- * Installation, Location and Label (BMK) of the first piece the
- * wires of the cable land on, past the strip's own terminals, in
- * plan order -- the same three fields the cable list shows for a
- * target, in the same order. An empty field is left out; a terminal
- * with no cable, or a cable which lands on nothing else, gives no
- * lines at all.
+ * @brief RealTerminal::automaticTargetElement
+ * The piece the wires of the cable land on, worked out from the
+ * project: past the strip's own terminals, in plan order, never a
+ * report and never a junction the cable only runs through -- the
+ * first piece of automaticCableTarget(), on its own so that a caller
+ * can read the fields of the target apart (cableTargetFields()).
  *
  * The cable is the one the wires drawn to this terminal carry; a
  * cable name typed by hand, with no wire behind it, is looked up by
  * its name among the cables of the project.
- * @return the lines to write in the box under the cable
+ * @return the piece the cable lands on, nullptr when it lands on
+ * nothing worth naming
  */
-QVector<QString> RealTerminal::automaticCableTarget(QUuid cable_uuid_) const
+Element *RealTerminal::automaticTargetElement(QUuid cable_uuid_) const
 {
 	if (m_spare || m_element.isNull()) {
-		return QVector<QString>();
+		return nullptr;
 	}
+		//The project the wires belong to: the strip's when this terminal
+		//sits in one, the folio's own when it stands alone -- a terminal
+		//on no strip says where its cable lands the same way (the
+		//terminal list reads it there)
 	TerminalStrip *strip_ = parentStrip();
-	if (!strip_ || !strip_->project()) {
-		return QVector<QString>();
+	QETProject *project_ = strip_ ? strip_->project() : nullptr;
+	if (!project_ && m_element->diagram()) {
+		project_ = m_element->diagram()->project();
 	}
-	QETProject *project_{strip_->project()};
+	if (!project_) {
+		return nullptr;
+	}
 
 		//The cable the wires drawn to this terminal are part of
 	if (cable_uuid_.isNull())
@@ -1003,7 +1009,7 @@ QVector<QString> RealTerminal::automaticCableTarget(QUuid cable_uuid_) const
 			//cable of the project drawn under that name
 		const auto name_{cable()};
 		if (name_.isEmpty()) {
-			return QVector<QString>();
+			return nullptr;
 		}
 		for (Cable *cable_ : project_->cables())
 		{
@@ -1013,22 +1019,29 @@ QVector<QString> RealTerminal::automaticCableTarget(QUuid cable_uuid_) const
 			}
 		}
 		if (cable_uuid_.isNull()) {
-			return QVector<QString>();
+			return nullptr;
 		}
 	}
 
-		//The own side: this strip's terminals never are the target
+		//The own side: never the target. Every terminal of the strip is
+		//out of it, and a terminal on no strip takes itself out alone
 	QSet<QUuid> own_;
-	for (const auto &physical_ : strip_->physicalTerminal())
+	if (strip_)
 	{
-		if (!physical_) {
-			continue;
-		}
-		for (const auto &real_ : physical_->realTerminals()) {
-			if (real_ && real_->element()) {
-				own_.insert(real_->element()->uuid());
+		for (const auto &physical_ : strip_->physicalTerminal())
+		{
+			if (!physical_) {
+				continue;
+			}
+			for (const auto &real_ : physical_->realTerminals()) {
+				if (real_ && real_->element()) {
+					own_.insert(real_->element()->uuid());
+				}
 			}
 		}
+	}
+	else if (m_element) {
+		own_.insert(m_element->uuid());
 	}
 
 		//Where the wires of the cable land: one piece whatever the
@@ -1081,8 +1094,35 @@ QVector<QString> RealTerminal::automaticCableTarget(QUuid cable_uuid_) const
 			}
 		}
 	}
+	if (!strip_ && m_element)
+	{
+			//A terminal on no strip has no strip to keep its own
+			//terminals out of the target: the terminals of the same
+			//terminal strip -- the part of the label before the last
+			//colon, the very piece the list orders and breaks pages
+			//by -- stand on the same side and are no target either.
+			//Without this the other terminals of the same cable would
+			//be taken for where it lands, and the nearest of them,
+			//which is the start rather than the other side
+		const QString own_label = m_element->actualLabel();
+		const int own_colon = own_label.lastIndexOf(QLatin1Char(':'));
+		const QString own_strip = own_colon > 0
+				? own_label.left(own_colon) : own_label;
+		for (auto it = landed_.begin(); it != landed_.end(); )
+		{
+			Element *landed = it.value();
+			const QString label = landed ? landed->actualLabel() : QString();
+			const int colon = label.lastIndexOf(QLatin1Char(':'));
+			const QString strip = colon > 0 ? label.left(colon) : label;
+			if (!own_strip.isEmpty() && strip == own_strip) {
+				it = landed_.erase(it);
+			} else {
+				++it;
+			}
+		}
+	}
 	if (landed_.isEmpty()) {
-		return QVector<QString>();
+		return nullptr;
 	}
 
 		//The first piece in plan order is the target, as the cable
@@ -1092,6 +1132,26 @@ QVector<QString> RealTerminal::automaticCableTarget(QUuid cable_uuid_) const
 		if (!target_ || comparPos(element_, target_)) {
 			target_ = element_;
 		}
+	}
+	return target_;
+}
+
+/**
+ * @brief RealTerminal::automaticCableTarget
+ * Where the cable of this terminal goes at its far end: the
+ * Installation, Location and Label (BMK) of the first piece the
+ * wires of the cable land on, past the strip's own terminals, in
+ * plan order -- the same three fields the cable list shows for a
+ * target, in the same order. An empty field is left out; a terminal
+ * with no cable, or a cable which lands on nothing else, gives no
+ * lines at all.
+ * @return the lines to write in the box under the cable
+ */
+QVector<QString> RealTerminal::automaticCableTarget(QUuid cable_uuid_) const
+{
+	Element *target_ = automaticTargetElement(cable_uuid_);
+	if (!target_) {
+		return QVector<QString>();
 	}
 
 	const DiagramContext informations_{target_->elementInformations()};
@@ -1114,6 +1174,66 @@ QVector<QString> RealTerminal::automaticCableTarget(QUuid cable_uuid_) const
 		lines_ << label_;
 	}
 	return lines_;
+}
+
+/**
+ * @brief RealTerminal::cableTargetFields
+ * The same target cableTarget() gives, but field by field instead of
+ * line by line: the plant (installation) first, the location second,
+ * the label (BMK) third, each empty when the target has nothing for
+ * it. cableTarget() leaves the empty fields out of its lines, so its
+ * lines alone cannot say which field is which -- which is what a list
+ * with a column per field needs.
+ *
+ * Read from the project when a cable lands on a piece worth naming,
+ * else from the text typed in by hand, where one line is one field in
+ * the same order (the tooltip of the cell in the terminal strip
+ * manager says so).
+ * @param cable_uuid the cable to follow, the terminal's own when none
+ * is given
+ * @return the three fields, in that order, empty strings where the
+ * target has none
+ */
+QStringList RealTerminal::cableTargetFields(const QUuid &cable_uuid) const
+{
+	if (Element *target_ = automaticTargetElement(cable_uuid))
+	{
+		const auto place_{placeOf(target_)};
+		const auto label_{target_->elementInformations()
+						   .value(QETInformation::ELMT_LABEL).toString()};
+			//A target which names nothing is no target at all: the
+			//text typed in by hand is read then, as cableTarget()
+			//does it
+		if (!place_.first.isEmpty() || !place_.second.isEmpty()
+			|| !label_.isEmpty()) {
+			return QStringList{place_.first, place_.second, label_};
+		}
+	}
+
+	if (hasData())
+	{
+		QString text_{terminalData().m_informations
+					  .value(cableTargetInfoKey()).toString()};
+		if (!text_.isEmpty())
+		{
+			text_.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
+			text_.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+
+				//One line by field, in the order Installation,
+				//Location, Label (BMK). Every line is taken, the
+				//empty ones among them: a field left out must keep
+				//its place, or the fields after it would be read
+				//into the wrong column
+			const QStringList lines_{text_.split(QLatin1Char('\n'))};
+			QStringList fields_;
+			for (int index_ = 0; index_ < 3; ++index_) {
+				fields_ << (index_ < lines_.size()
+							? lines_.at(index_) : QString());
+			}
+			return fields_;
+		}
+	}
+	return QStringList{QString(), QString(), QString()};
 }
 
 /**

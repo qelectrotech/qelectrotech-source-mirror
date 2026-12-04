@@ -36,6 +36,7 @@ class QetGraphicsTableFactory
 		static void createAndAddNomenclature(Diagram *diagram);
 		static void createAndAddSummary(Diagram *diagram);
 		static void createAndAddCableList(Diagram *diagram);
+		static void createAndAddTerminalList(Diagram *diagram);
 			/// The project's revision history, as a table on @p diagram
 		static void createAndAddRevisionTable(Diagram *diagram);
 			/// A list of the project database (a ListQueryWidget::Kind), as a table on @p diagram
@@ -51,6 +52,14 @@ class QetGraphicsTableFactory
 			/// page never starts inside a group (@see rowsOnPage()).
 			/// Public for the tests.
 		static int rowsOnPage(const QVector<QString> &groups, int start, int fit);
+
+			/// Fit the whole chain @p table belongs to the way it was
+			/// made: every table of it to its own sheet and to the
+			/// group boundaries of the rows it shows. True when it did
+			/// something -- a list whose rows are grouped, the terminal
+			/// list -- and false for one with no groups to keep, whose
+			/// tables are left the way they are
+		static bool refitChain(QetGraphicsTableItem *table);
 	private:
 		static QetGraphicsTableItem *newTable(
 				Diagram *diagram,

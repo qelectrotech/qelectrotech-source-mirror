@@ -6878,6 +6878,7 @@ TerminalStrip *QETProject::newTerminalStrip(QString installation, QString locati
 
 	m_terminal_strip_vector.append(ts);
 	watchTerminalStrip(ts);
+	emit terminalStripAdded(ts);
 	return ts;
 }
 
@@ -6933,6 +6934,7 @@ bool QETProject::addTerminalStrip(TerminalStrip *strip)
 
 	m_terminal_strip_vector.append(strip);
 	watchTerminalStrip(strip);
+	emit terminalStripAdded(strip);
 	return true;
 }
 
@@ -6948,6 +6950,7 @@ bool QETProject::removeTerminalStrip(TerminalStrip *strip)
 	const bool removed_ = m_terminal_strip_vector.removeOne(strip);
 	if (removed_) {
 		watchTerminalStrip(strip, false);
+		emit terminalStripRemoved(strip);
 	}
 	return removed_;
 }

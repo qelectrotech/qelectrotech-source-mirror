@@ -223,6 +223,8 @@ The duct fill comes from the schematic: the devices of a surface that one potent
 
 The layout uses only what the project holds: no part data, drawings or files of manufacturers are shipped or fetched.
 
+"Heat balance of the enclosure" works out, for the enclosure of a mounting surface, the power loss of its devices (the information `power_loss_w` in watts, typed in the dialog or carried by the symbol of the layout or of the schematic), its effective surface from its size and how it stands (the surface factors of IEC/TR 60890), the heat its walls give off (k · A · ΔT, with k from the surface resistances of EN ISO 6946 by default), the temperature inside without cooling, the cooling needed to keep the warmest inside temperature allowed (with the air flow of a filter fan or the size of an air/air heat exchanger) and the heating needed to keep the coldest. The conditions are kept with the mounting surface. It is a guide value for planning, not the verification of the temperature rise of IEC 61439-1.
+
 
 
 ### Story

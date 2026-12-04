@@ -1354,7 +1354,13 @@ bool QetScriptApi::applyConductorProperties(Conductor *conductor, const Conducto
 	{
 		QVariant old_value, new_value;
 		old_value.setValue(c->properties());
-		new_value.setValue(properties);
+			//The block of a global overwrite is each wire's own: a
+			//call reaching it from elsewhere gives it the values,
+			//never the mark and never takes its own one away
+		ConductorProperties spread = properties;
+		spread.m_block_global_overwrite =
+			c->properties().m_block_global_overwrite;
+		new_value.setValue(spread);
 		m_project->undoStack()->push(new QPropertyUndoCommand(c, "properties", old_value, new_value));
 	}
 		//The other side of a function separated terminal element gets

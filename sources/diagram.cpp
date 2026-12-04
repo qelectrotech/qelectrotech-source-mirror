@@ -3098,6 +3098,9 @@ void Diagram::addItem(QGraphicsItem *item)
 							Qt::UniqueConnection);
 				}
 			}
+				//A list which follows the symbols themselves hears
+				//about one placed after the list was made here
+			emit elementAdded(elmt);
 			break;
 		}
 		case Conductor::Type:
@@ -3142,6 +3145,7 @@ void Diagram::removeItem(QGraphicsItem *item)
 {
 	if (!item || isReadOnly()) return;
 
+	Element *removed_element = nullptr;
 	switch (item->type())
 	{
 		case Element::Type:
@@ -3152,6 +3156,7 @@ void Diagram::removeItem(QGraphicsItem *item)
 			if ((elmt->linkType() & Element::AllReport) && m_project->chainedReports()) {
 				m_project->scheduleAutoLink();
 			}
+			removed_element = elmt;
 			break;
 		}
 		case Conductor::Type:
@@ -3180,6 +3185,12 @@ void Diagram::removeItem(QGraphicsItem *item)
 	}
 
 	QGraphicsScene::removeItem(item);
+
+		//Now that the folio no longer holds it: a list which reads
+		//the symbols themselves drops the row it had for this element
+	if (removed_element) {
+		emit elementRemoved(removed_element);
+	}
 }
 /**
 	@brief Diagram::titleChanged
