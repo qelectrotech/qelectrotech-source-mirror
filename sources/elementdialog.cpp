@@ -25,11 +25,13 @@
 #include "qetmessagebox.h"
 #include "qfilenameedit.h"
 
+#include <QCheckBox>
 #include <QDialogButtonBox>
 #include <QKeySequence>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSettings>
 #include <QShortcut>
 #include <QTreeView>
 #include <QVBoxLayout>
@@ -122,6 +124,13 @@ void ElementDialog::setUpWidget()
 	m_search_timer.setInterval(300);
 	m_search_timer.setSingleShot(true);
 	layout->addWidget(m_search_field);
+		//Only shown when symbols are replaced, see setFit()
+	m_fit_cb = new QCheckBox(tr("Only symbols that fit"), this);
+	m_fit_cb->setToolTip(tr("Offer only symbols of the same kind: a terminal "
+				"for a terminal, a coil for a coil, a contact for a "
+				"contact..."));
+	m_fit_cb->hide();
+	layout->addWidget(m_fit_cb);
 	layout->addWidget(m_tree_view);
 
 	m_buttons_box = new QDialogButtonBox(this);
@@ -187,9 +196,13 @@ void ElementDialog::setUpConnection()
 		//once it is all there.
 	connect(m_model, &ElementsCollectionModel::loadingFinished,
 		this, [this]() {
-			if (!m_search_field->text().isEmpty())
+			if (!m_search_field->text().isEmpty() || fitOn())
 				filterTree();
 		});
+	connect(m_fit_cb, &QCheckBox::toggled, this, [this](bool on) {
+		QSettings().setValue(QStringLiteral("elementdialog/only_fitting_symbols"), on);
+		filterTree();
+	});
 	auto *to_tree = new QShortcut(QKeySequence(Qt::Key_Down), m_search_field);
 	to_tree->setContext(Qt::WidgetShortcut);
 	connect(to_tree, &QShortcut::activated, m_tree_view,
@@ -224,46 +237,111 @@ void ElementDialog::hideRows(const QModelIndex &parent, bool hide)
 }
 
 /**
+	@brief ElementDialog::setFit
+	Offer the "Only symbols that fit" choice, for a symbol that replaces
+	others. Whether it is on is remembered; off, the first time.
+*/
+void ElementDialog::setFit(const Fit &fit)
+{
+	m_fit = fit;
+	m_fit_cb->show();
+	const QSignalBlocker blocker(m_fit_cb);
+	m_fit_cb->setChecked(QSettings().value(
+		QStringLiteral("elementdialog/only_fitting_symbols"), false).toBool());
+	if (fitOn())
+		filterTree();
+}
+
+/**
+	@brief ElementDialog::fitOn
+	@return true when only the symbols that fit are offered
+*/
+bool ElementDialog::fitOn() const
+{
+		//isHidden(), not isVisible(): true also before the dialog shows
+	return m_fit_cb && !m_fit_cb->isHidden() && m_fit_cb->isChecked();
+}
+
+/**
+	@brief ElementDialog::fits
+	@return true if the element at @a index is of the kind setFit()
+	asked for
+*/
+bool ElementDialog::fits(const QModelIndex &index) const
+{
+	const QString kind = index.data(ElementCollectionItem::LinkTypeRole).toString();
+	if (kind.isEmpty())
+		return false; //Not read yet: filterTree() runs again once it is
+	return m_fit.link_type.isEmpty() || kind == m_fit.link_type;
+}
+
+/**
+	@brief ElementDialog::addElements
+	Append every element under @a parent, at every depth, to @a list.
+*/
+void ElementDialog::addElements(const QModelIndex &parent, QModelIndexList &list) const
+{
+	for (int row = 0 ; row < m_model->rowCount(parent) ; ++row) {
+		const QModelIndex index = m_model->index(row, 0, parent);
+		auto *eci = static_cast<ElementCollectionItem *>(m_model->itemFromIndex(index));
+		if (eci && eci->isElement())
+			list << index;
+		addElements(index, list);
+	}
+}
+
+/**
 	@brief ElementDialog::filterTree
 	Show only what matches the search field, as the collections panel's
 	tree search does: from three letters on, "+" between several words.
-	When opening an element, the first one found is picked, so Enter
-	opens it. An empty field shows the whole collection again.
+	With "Only symbols that fit" on, only those symbols are shown, with or
+	without a search. When opening, the first symbol a search finds is
+	picked, so Enter opens it. With neither, the whole collection shows.
 */
 void ElementDialog::filterTree()
 {
 	const QString text = m_search_field->text().trimmed();
-	if (text.isEmpty()) {
+	const bool searching = text.size() >= 3;
+	const bool fit = fitOn();
+	if (!searching && !fit) {
+		if (!text.isEmpty())
+			return; //One or two letters: wait for the third
 		hideRows(QModelIndex(), false);
 		m_tree_view->collapseAll();
 		if (m_tree_view->currentIndex().isValid())
 			m_tree_view->scrollTo(m_tree_view->currentIndex());
 		return;
 	}
-	if (text.size() < 3)
-		return;
+
+	QModelIndexList candidates;
+	if (searching) {
+		for (const QString &term : text.split(QLatin1Char('+'), Qt::SkipEmptyParts))
+			candidates << m_model->match(m_model->index(0, 0),
+				ElementCollectionItem::SearchRole, QVariant(term.trimmed()), -1,
+				Qt::MatchContains | Qt::MatchRecursive);
+	} else {
+		addElements(QModelIndex(), candidates);
+	}
 
 	hideRows(QModelIndex(), true);
 	QModelIndex first_element;
-	for (const QString &term : text.split(QLatin1Char('+'), Qt::SkipEmptyParts))
+	for (const QModelIndex &index : std::as_const(candidates))
 	{
-		const QModelIndexList found = m_model->match(m_model->index(0, 0),
-			Qt::UserRole + 1, QVariant(term.trimmed()), -1,
-			Qt::MatchContains | Qt::MatchRecursive);
-		for (const QModelIndex &index : found)
-		{
-			for (QModelIndex i = index ; i.isValid() ; i = i.parent()) {
-				m_tree_view->setRowHidden(i.row(), i.parent(), false);
-				if (i != index)
-					m_tree_view->expand(i);
-			}
-			auto *eci = static_cast<ElementCollectionItem *>(m_model->itemFromIndex(index));
-			if (!first_element.isValid() && eci && eci->isElement())
-				first_element = index;
+		auto *eci = static_cast<ElementCollectionItem *>(m_model->itemFromIndex(index));
+		const bool element = eci && eci->isElement();
+			//A folder found by its name says nothing about what fits
+		if (fit && (!element || !fits(index)))
+			continue;
+		for (QModelIndex i = index ; i.isValid() ; i = i.parent()) {
+			m_tree_view->setRowHidden(i.row(), i.parent(), false);
+			if (i != index)
+				m_tree_view->expand(i);
 		}
+		if (!first_element.isValid() && element)
+			first_element = index;
 	}
 
-	if (m_mode == OpenElement && first_element.isValid()) {
+	if (searching && m_mode == OpenElement && first_element.isValid()) {
 		m_tree_view->setCurrentIndex(first_element);
 		m_tree_view->scrollTo(first_element);
 	}
@@ -420,6 +498,23 @@ ElementsLocation ElementDialog::getOpenElementLocation(QWidget *parentWidget) {
 */
 ElementsLocation ElementDialog::getSaveElementLocation(QWidget *parentWidget) {
 	return(ElementDialog::execConfiguredDialog(ElementDialog::SaveElement, parentWidget));
+}
+
+/**
+	@brief ElementDialog::getReplacementLocation
+	Display a dialog to pick the symbol that replaces others, which can
+	offer only the symbols that @a fit
+	@param fit
+	@param parentWidget
+	@return The location of the selected element
+*/
+ElementsLocation ElementDialog::getReplacementLocation(const Fit &fit,
+						       QWidget *parentWidget)
+{
+	ElementDialog dialog(ElementDialog::OpenElement, parentWidget);
+	dialog.setFit(fit);
+	dialog.exec();
+	return dialog.location();
 }
 
 /**

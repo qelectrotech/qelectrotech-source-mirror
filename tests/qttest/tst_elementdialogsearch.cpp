@@ -19,7 +19,9 @@
 	The dialog that picks a symbol from the collections (Replace the
 	symbols, opening one in the element editor, a device type's symbol)
 	has a search field, as the collections panel has: what does not match
-	is hidden, the first symbol found is picked, so Enter opens it.
+	is hidden, the first symbol found is picked, so Enter opens it. When
+	symbols are replaced, it can offer only the symbols that fit: those of
+	the same kind, whatever their number of terminals.
 */
 #include "qetapptest.h"
 #include "ElementsCollection/elementcollectionitem.h"
@@ -27,7 +29,9 @@
 #include "elementdialog.h"
 #include "qetapp.h"
 
+#include <QCheckBox>
 #include <QLineEdit>
+#include <QSettings>
 #include <QSignalSpy>
 #include <QTreeView>
 #include <QtTest>
@@ -40,17 +44,21 @@ class tst_ElementDialogSearch : public QObject
 		QString m_collection;
 		QString file(const QString &relative) const { return QDir(m_collection).filePath(relative); }
 
-		void write(const QString &relative, const QString &name)
+		void write(const QString &relative, const QString &name,
+			   const QString &kind = QStringLiteral("simple"), int terminals = 1)
 		{
+			QString terminal_xml;
+			for (int i = 0 ; i < terminals ; ++i)
+				terminal_xml += QStringLiteral(R"(<terminal x="%1" y="-10" orientation="n"/>)").arg(i * 10);
 			QDir().mkpath(QFileInfo(file(relative)).path());
 			QFile out(file(relative));
 			QVERIFY(out.open(QIODevice::WriteOnly));
 			out.write(QStringLiteral(
-				R"(<definition type="element" link_type="simple" width="20" height="20" hotspot_x="10" hotspot_y="10">)"
+				R"(<definition type="element" link_type="%2" width="20" height="20" hotspot_x="10" hotspot_y="10">)"
 				R"(<names><name lang="en">%1</name></names>)"
 				R"(<description><line x1="-5" y1="0" x2="5" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black"/>)"
-				R"(<terminal x="0" y="-10" orientation="n"/></description></definition>)")
-					.arg(name).toUtf8());
+				R"(%3</description></definition>)")
+					.arg(name, kind, terminal_xml).toUtf8());
 		}
 
 		void writeFolder(const QString &relative, const QString &name)
@@ -118,6 +126,18 @@ class tst_ElementDialogSearch : public QObject
 			write(QStringLiteral("installation/splice_5.elmt"), QStringLiteral("Splicing connector 5 way"));
 			writeFolder(QStringLiteral("motors"), QStringLiteral("Motors"));
 			write(QStringLiteral("motors/motor.elmt"), QStringLiteral("Three phase motor"));
+			writeFolder(QStringLiteral("terminals"), QStringLiteral("Terminals"));
+			write(QStringLiteral("terminals/st2.elmt"), QStringLiteral("Terminal ST 2"),
+			      QStringLiteral("terminal"), 2);
+			write(QStringLiteral("terminals/quattro.elmt"), QStringLiteral("Terminal ST quattro"),
+			      QStringLiteral("terminal"), 4);
+			write(QStringLiteral("plc/plc.elmt"), QStringLiteral("PLC with terminals"),
+			      QStringLiteral("simple"), 8);
+		}
+
+		void init()
+		{
+			QSettings().remove(QStringLiteral("elementdialog/only_fitting_symbols"));
 		}
 
 		void hidesWhatDoesNotMatchAndPicksTheFirst()
@@ -181,6 +201,69 @@ class tst_ElementDialogSearch : public QObject
 			QVERIFY(loaded.count() || loaded.wait(QetTestTimeout));
 			QTRY_COMPARE(o.dialog.location().collectionPath(), QStringLiteral("custom://motors/motor.elmt"));
 			QVERIFY(!shown(o.view, find(o.model, QStringLiteral("Splicing connector 5 way"))));
+		}
+
+		void noFitChoiceWithoutReplacing()
+		{
+			Open o;
+			open(o);
+			QVERIFY(o.dialog.findChild<QCheckBox *>()->isHidden());
+		}
+
+		void fitIsOffAtFirst()
+		{
+			Open o;
+			open(o);
+			o.dialog.setFit({QStringLiteral("terminal")});
+			waitLoaded(o.model);
+			auto *fit = o.dialog.findChild<QCheckBox *>();
+			QVERIFY(!fit->isHidden());
+			QVERIFY(!fit->isChecked());
+			QVERIFY(shown(o.view, find(o.model, QStringLiteral("PLC with terminals"))));
+		}
+
+		void fitShowsTheSameKindOnly()
+		{
+			Open o;
+			open(o);
+			o.dialog.setFit({QStringLiteral("terminal")});
+			waitLoaded(o.model);
+			o.dialog.findChild<QCheckBox *>()->setChecked(true);
+				//2 or 4 terminals: both are terminals
+			QVERIFY(shown(o.view, find(o.model, QStringLiteral("Terminal ST quattro"))));
+			QVERIFY(shown(o.view, find(o.model, QStringLiteral("Terminal ST 2"))));
+			QVERIFY(!shown(o.view, find(o.model, QStringLiteral("PLC with terminals"))));
+			QVERIFY(!shown(o.view, find(o.model, QStringLiteral("Three phase motor"))));
+		}
+
+		void fitAndSearchTogether()
+		{
+			Open o;
+			open(o);
+			o.dialog.setFit({QStringLiteral("terminal")});
+			waitLoaded(o.model);
+			o.dialog.findChild<QCheckBox *>()->setChecked(true);
+				//"terminals" is in the PLC's name too
+			QTest::keyClicks(o.field, QStringLiteral("terminal"));
+			QTRY_VERIFY(!o.dialog.location().isNull());
+			QVERIFY(shown(o.view, find(o.model, QStringLiteral("Terminal ST 2"))));
+			QVERIFY(!shown(o.view, find(o.model, QStringLiteral("PLC with terminals"))));
+		}
+
+		void fitIsRemembered()
+		{
+			{
+				Open o;
+				open(o);
+				o.dialog.setFit({QStringLiteral("terminal")});
+				o.dialog.findChild<QCheckBox *>()->setChecked(true);
+			}
+			Open o;
+			open(o);
+			o.dialog.setFit({QStringLiteral("terminal")});
+			QVERIFY(o.dialog.findChild<QCheckBox *>()->isChecked());
+			waitLoaded(o.model);
+			QTRY_VERIFY(!shown(o.view, find(o.model, QStringLiteral("Three phase motor"))));
 		}
 
 		void enterOpensWhatWasPicked()

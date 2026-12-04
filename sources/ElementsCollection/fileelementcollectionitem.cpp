@@ -382,7 +382,13 @@ void FileElementCollectionItem::setUpData()
 		} else {
 			// Parse standard element information for search
 			ElementsLocation loc(collectionPath());
-			DiagramContext context = loc.elementInformations();
+				//Read once, for the search words and for the kind
+			const pugi::xml_document document = loc.pugiXml();
+			const pugi::xml_node definition = document.document_element();
+			DiagramContext context;
+			context.fromXml(definition.child("elementInformations"),
+					"elementInformation");
+			setKindData(definition);
 			QStringList search_list;
 			for (QString& key : context.keys())
 			{ search_list.append(context.value(key).toString()); }

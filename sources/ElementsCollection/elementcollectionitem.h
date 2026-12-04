@@ -21,6 +21,8 @@
 #include <QHash>
 #include <QStandardItem>
 
+namespace pugi { class xml_node; }
+
 /**
 	@brief The ElementCollectionItem class
 	This class represent a item (a directory or an element) in a element collection.
@@ -34,6 +36,11 @@ class ElementCollectionItem : public QStandardItem
 
 		enum {Type = UserType+1};
 		int type() const override { return Type; }
+			/// What an element's item holds besides its name: the words
+			/// searched in and its kind (link_type: "terminal",
+			/// "master"...). Set by setUpData().
+		static constexpr int SearchRole = Qt::UserRole + 1;
+		static constexpr int LinkTypeRole = Qt::UserRole + 2;
 
 		virtual bool isDir() const = 0;
 		virtual bool isElement() const = 0;
@@ -61,6 +68,9 @@ class ElementCollectionItem : public QStandardItem
 		QVariant data(int role = Qt::UserRole + 1) const override;
 		void setData(const QVariant &value, int role = Qt::UserRole + 1) override;
 		void applyDeferredData();
+
+	protected:
+		void setKindData(const pugi::xml_node &definition);
 
 	private:
 			/// Values set by setUpData() while it runs on a worker thread,
