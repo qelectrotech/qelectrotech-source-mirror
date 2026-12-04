@@ -61,7 +61,9 @@ AddTerminalStripItemDialog::AddTerminalStripItemDialog(Diagram *diagram, QWidget
 	ui{new Ui::AddTerminalStripItemDialog}
 {
 	ui->setupUi(this);
-	QET::trackDialogGeometry(this);
+		//A geometry of its own: the dialog this one replaced was small,
+		//and the size it was last closed with would keep this one small
+	QET::trackDialogGeometry(this, QStringLiteral("terminal_strip_plan_dialog"));
 
 	ui->m_strips_table->setColumnCount(3);
 	ui->m_strips_table->setHorizontalHeaderLabels({tr("Terminal plan"), tr("Section"), tr("Placed")});
