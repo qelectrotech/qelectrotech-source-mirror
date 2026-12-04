@@ -537,6 +537,7 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE QString panelCheck(int folioIndex, double fillLimitPercent = 70) const;
 		Q_INVOKABLE QString panelWiring(int folioIndex) const;
 		Q_INVOKABLE bool exportPanelWireList(int folioIndex, const QString &path, double reserveMm = 0);
+		Q_INVOKABLE bool exportPanel3D(int folioIndex, const QString &path);
 
 		// -- query the project database --
 		Q_INVOKABLE QStringList tables() const;

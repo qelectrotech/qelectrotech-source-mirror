@@ -142,6 +142,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/logging/qetlogger.h
   ${QET_DIR}/sources/logging/ui/diagnosticsreportdialog.cpp
   ${QET_DIR}/sources/logging/ui/diagnosticsreportdialog.h
+  ${QET_DIR}/sources/panel/panel3d.cpp
+  ${QET_DIR}/sources/panel/panel3d.h
+  ${QET_DIR}/sources/panel/panel3dview.cpp
+  ${QET_DIR}/sources/panel/panel3dview.h
   ${QET_DIR}/sources/panel/panelassistant.cpp
   ${QET_DIR}/sources/panel/panelassistant.h
   ${QET_DIR}/sources/panel/panelbuilder.cpp
@@ -162,6 +166,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/panel/panelmenu.h
   ${QET_DIR}/sources/panel/panelshapewidget.cpp
   ${QET_DIR}/sources/panel/panelshapewidget.h
+  ${QET_DIR}/sources/panel/panelstep.cpp
+  ${QET_DIR}/sources/panel/panelstep.h
   ${QET_DIR}/sources/panel/panelwiring.cpp
   ${QET_DIR}/sources/panel/panelwiring.h
   ${QET_DIR}/sources/pdf_links.cpp

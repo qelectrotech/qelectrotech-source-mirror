@@ -53,6 +53,7 @@
 #include <qetgraphicsitem/diagramimageitem.h>
 #include <utils/qetsettings.h>
 #include "assistantinfo.h"
+#include "../panel/panel3d.h"
 #include "../panel/panelbuilder.h"
 #include "../panel/panelcheck.h"
 #include "../panel/panelcommands.h"
@@ -3275,6 +3276,36 @@ bool QetScriptApi::exportPanelWireList(int folioIndex, const QString &path, doub
 		return false;
 	}
 	file.write(csv.toUtf8());
+	return true;
+}
+
+/**
+	@brief QetScriptApi::exportPanel3D
+	The cabinet layout of the folio in 3D as a binary glTF file (.glb) at
+	@p path: the surfaces, rails, ducts and devices as boxes of their
+	size, a device with an assigned STEP model (information step_file) as
+	that model when QElectroTech is built with Open CASCADE. What could
+	not be shown as it is goes to the log.
+	@return false when the folio has no mounting surface or the file
+	cannot be written
+*/
+bool QetScriptApi::exportPanel3D(int folioIndex, const QString &path)
+{
+	if (!m_project) return false;
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return false;
+	QStringList notes;
+	const QList<Panel3DBody> bodies = Panel3D::build(built(diagrams.at(folioIndex)), &notes);
+	for (const QString &note : std::as_const(notes)) log(QStringLiteral("qet.exportPanel3D: ") + note);
+	if (bodies.isEmpty()) {
+		log(QStringLiteral("qet.exportPanel3D: the folio has no mounting surface"));
+		return false;
+	}
+	QString error;
+	if (!Panel3D::writeGlb(bodies, path, &error)) {
+		log(QStringLiteral("qet.exportPanel3D: %1: %2").arg(path, error));
+		return false;
+	}
 	return true;
 }
 

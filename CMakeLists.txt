@@ -102,6 +102,32 @@ else()
     message(STATUS "Qt Qml module not available: JavaScript scripting (--run) disabled")
 endif()
 
+# The 3D view of the cabinet layout can show a STEP model the user assigned
+# to a device. Reading STEP needs Open CASCADE (LGPL 2.1 with an exception),
+# which is optional: without it the 3D view and the glTF export work the
+# same, every device is a box of its size. Not fatal when missing or older
+# than 7.6 - see the QET_WITH_OCCT guard in sources/panel/panelstep.cpp.
+# -DCMAKE_DISABLE_FIND_PACKAGE_OpenCASCADE=ON builds without it even when
+# it is installed.
+set(QET_WITH_OCCT FALSE)
+find_package(OpenCASCADE CONFIG QUIET)
+if(OpenCASCADE_FOUND AND NOT OpenCASCADE_VERSION VERSION_LESS 7.6)
+    set(QET_WITH_OCCT TRUE)
+    # STEP is in TKDESTEP since 7.8, in TKSTEP before
+    if(TARGET TKDESTEP)
+        list(APPEND QET_PRIVATE_LIBRARIES TKDESTEP)
+    else()
+        list(APPEND QET_PRIVATE_LIBRARIES TKSTEP)
+    endif()
+    list(APPEND QET_PRIVATE_LIBRARIES TKXSBase TKMesh TKPrim TKTopAlgo
+        TKBRep TKGeomBase TKG3d TKG2d TKMath TKernel)
+    include_directories(${OpenCASCADE_INCLUDE_DIR})
+    add_compile_definitions(QET_WITH_OCCT)
+    message(STATUS "Cabinet layout STEP models: Open CASCADE ${OpenCASCADE_VERSION}")
+else()
+    message(STATUS "Open CASCADE (>= 7.6) not found: the cabinet layout 3D view shows boxes only, no STEP models")
+endif()
+
 # The zip container of a .qetz project is read and written with the bundled
 # miniz (sources/container/miniz): in memory only, and without timestamps so
 # that saving the same project twice gives the same bytes. The names must not
