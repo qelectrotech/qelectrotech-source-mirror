@@ -20,6 +20,8 @@
 
 #include <ui/configpage/projectconfigpages.h>
 
+class QCheckBox;
+class QSpinBox;
 class TerminalStripLayoutEditor;
 
 class TerminalStripProjectConfigPage : public ProjectConfigPage
@@ -31,7 +33,7 @@ class TerminalStripProjectConfigPage : public ProjectConfigPage
 		QString title() const override;
 		QIcon icon() const override;
 
-		void applyProjectConf() override {}
+		void applyProjectConf() override;
 
 	protected:
 		void initWidgets() override;
@@ -41,6 +43,8 @@ class TerminalStripProjectConfigPage : public ProjectConfigPage
 
 	private:
 		TerminalStripLayoutEditor *m_layout_editor { nullptr };
+		QCheckBox *m_break_check { nullptr };
+		QSpinBox *m_break_width_spin { nullptr };
 };
 
 #endif // TERMINALSTRIPPROJECTCONFIGPAGE_H

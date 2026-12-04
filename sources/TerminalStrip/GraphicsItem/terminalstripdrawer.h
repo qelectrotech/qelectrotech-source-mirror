@@ -191,6 +191,52 @@ namespace TerminalStripDrawer
 			virtual QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> physicalTerminal() const = 0;
 	};
 
+		/// One part of a terminal strip: the terminals from one of them
+		/// on, a few of them, so a strip too long for the width asked
+		/// for is drawn as several drawings of a part each.
+	struct StripSection
+	{
+		int first{0};	//Index of the first physical terminal of the part
+		int count{-1};	//How many terminals it holds, -1 for all of them
+	};
+
+	/**
+	 * @brief The SectionStrip class
+	 * The same terminals as another strip, but only those of one part
+	 * of them: what a TerminalStripItem which draws a part of a long
+	 * strip hands over to the drawer.
+	 */
+	class SectionStrip : public AbstractTerminalStripInterface
+	{
+		public:
+			SectionStrip(const QSharedPointer<AbstractTerminalStripInterface> &strip,
+						 int first, int count);
+
+			QString installation() const override;
+			QString location() const override;
+			QString name() const override;
+			bool cableAbove(const QString &key) const override;
+			QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> physicalTerminal() const override;
+
+		private:
+			QSharedPointer<AbstractTerminalStripInterface> m_strip;
+			int m_first{0};
+			int m_count{-1};
+	};
+
+		/// How the terminals of @a strip fall into parts when each is
+		/// drawn no wider than @a max_width in the given style: the
+		/// break falls after the last whole terminal which fits, and a
+		/// terminal wider than @a max_width gets a part of its own. A
+		/// strip which fits is one part of all its terminals. The width
+		/// of a part is the width of the drawing of it, header and
+		/// terminals included.
+	QVector<StripSection> calculateSections(
+			const QSharedPointer<AbstractTerminalStripInterface> &strip,
+			const QSharedPointer<TerminalStripLayoutPattern> &pattern,
+			TerminalStripLayoutPattern::DrawStyle style,
+			qreal max_width);
+
 	class TerminalStripDrawer
 	{
 		public:

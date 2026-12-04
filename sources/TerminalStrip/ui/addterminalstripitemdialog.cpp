@@ -4,7 +4,7 @@
 
 	QElectroTech is free software: you can redistribute it and/or modify
 	it under the terms of the GNU General Public License as published by
-	the Free Software Foundation, either version 2 of the License, or
+	the Free Software Foundation, either version 3 of the License, or
 	(at your option) any later version.
 
 	QElectroTech is distributed in the hope that it will be useful,
@@ -21,44 +21,82 @@
 #include <undocommand/addgraphicsobjectcommand.h>
 #include <TerminalStrip/terminalstrip.h>
 #include <TerminalStrip/GraphicsItem/terminalstripitem.h>
+#include <TerminalStrip/GraphicsItem/terminalstripdrawer.h>
+#include <TerminalStrip/GraphicsItem/trueterminalstrip.h>
 #include <TerminalStrip/connectorpinplan.h>
+#include <project/projectpropertieshandler.h>
 #include <diagram.h>
 #include <qetgraphicsitem/element.h>
 
 #include <qet.h>
 
 #include <algorithm>
-void AddTerminalStripItemDialog::openDialog(Diagram *diagram, QWidget *parent)
-{
-	AddTerminalStripItemDialog d(diagram->project(), parent);
-	if (d.exec())
-	{
-		const auto strip_{d.selectedTerminalStrip()};
-		const auto device_{d.selectedDevice()};
-		if (strip_ || device_)
-		{
-			auto item_ = strip_ ? new TerminalStripItem(strip_) : new TerminalStripItem();
-			item_->setDrawStyle(static_cast<TerminalStripLayoutPattern::DrawStyle>(d.selectedDrawStyle()));
-			diagram->addItem(item_);
-			if (!strip_) {
-					//A connector drawn as a device : its pin plan
-				item_->setDevice(device_);
-			}
-			item_->setPos(50, 50);
+#include <limits>
 
-			diagram->project()->undoStack()->push(new AddGraphicsObjectCommand(item_, diagram, QPointF{50, 50}));
-		}
-	}
+namespace
+{
+		//The columns of the table: the plan, the part of it the line
+		//stands for, and whether it is already placed somewhere
+	constexpr int plan_column{0};
+	constexpr int section_column{1};
+	constexpr int placed_column{2};
 }
 
-AddTerminalStripItemDialog::AddTerminalStripItemDialog(QETProject *project, QWidget *parent) :
+/**
+ * @brief AddTerminalStripItemDialog::openDialog
+ * Open the dialog which offers the terminal plans of the project, to
+ * place one of them on @a diagram.
+ * @param diagram : the folio a plan chosen by the user is placed on
+ * @param parent
+ */
+void AddTerminalStripItemDialog::openDialog(Diagram *diagram, QWidget *parent)
+{
+	AddTerminalStripItemDialog d(diagram, parent);
+	d.exec();
+}
+
+AddTerminalStripItemDialog::AddTerminalStripItemDialog(Diagram *diagram, QWidget *parent) :
 	QDialog{parent},
-	m_project{project},
+	m_diagram{diagram},
 	ui{new Ui::AddTerminalStripItemDialog}
 {
 	ui->setupUi(this);
 	QET::trackDialogGeometry(this);
-	fillComboBox();
+
+	ui->m_strips_table->setColumnCount(3);
+	ui->m_strips_table->setHorizontalHeaderLabels({tr("Terminal plan"), tr("Section"), tr("Placed")});
+
+	fillTable();
+	updatePlacedStates();
+	applyFilters();
+	updateButtons();
+
+	connect(ui->m_search_le, &QLineEdit::textChanged, this, [this] {
+		applyFilters();
+		updateButtons();
+	});
+	connect(ui->m_hide_placed_cb, &QCheckBox::toggled, this, [this] {
+		applyFilters();
+		updateButtons();
+	});
+	connect(ui->m_place_all_cb, &QCheckBox::toggled, this, [this](bool checked_) {
+			//Nothing to choose when every line not placed yet is placed
+		ui->m_strips_table->setEnabled(!checked_);
+		ui->m_strips_table->clearSelection();
+		updateButtons();
+	});
+	connect(ui->m_draw_style_cb, &QComboBox::currentIndexChanged, this, [this] {
+			//A realistic style draws wider terminals than the
+			//schematic one: the parts are worked out again
+		fillTable();
+		updatePlacedStates();
+		applyFilters();
+		updateButtons();
+	});
+	connect(ui->m_strips_table, &QTableWidget::itemSelectionChanged,
+			this, &AddTerminalStripItemDialog::updateButtons);
+	connect(ui->m_place_pb, &QPushButton::clicked, this, &AddTerminalStripItemDialog::place);
+	connect(ui->m_close_pb, &QPushButton::clicked, this, &AddTerminalStripItemDialog::reject);
 }
 
 AddTerminalStripItemDialog::~AddTerminalStripItemDialog()
@@ -68,23 +106,24 @@ AddTerminalStripItemDialog::~AddTerminalStripItemDialog()
 
 /**
  * @brief AddTerminalStripItemDialog::selectedTerminalStrip
- * @return The selected terminal strip or nullptr if no one is selected
- * or error encounted.
+ * @return the strip of the selected line, nullptr when the selected
+ * line is a connector drawn as a device or when no line is selected
  */
 TerminalStrip *AddTerminalStripItemDialog::selectedTerminalStrip() const
 {
-	if (m_project)
-	{
-		const QUuid uuid_{ui->m_terminal_strip_cb->currentData().toUuid()};
-		for (auto &&strip_ : m_project->terminalStrip())
-		{
-			if (strip_->uuid() == uuid_) {
-				return strip_;
-			}
-		}
-	}
+	const int row_{selectedRow()};
+	return row_ < 0 ? nullptr : m_rows.at(row_).strip.data();
+}
 
-	return nullptr;
+/**
+ * @brief AddTerminalStripItemDialog::selectedDevice
+ * @return the head symbol of the selected line when it is a connector
+ * drawn as a device, nullptr otherwise
+ */
+Element *AddTerminalStripItemDialog::selectedDevice() const
+{
+	const int row_{selectedRow()};
+	return row_ < 0 ? nullptr : m_rows.at(row_).device.data();
 }
 
 /**
@@ -93,40 +132,306 @@ TerminalStrip *AddTerminalStripItemDialog::selectedTerminalStrip() const
  * as an int value of TerminalStripLayoutPattern::DrawStyle.
  * The index of the combo box is the value of the enum.
  */
-/**
- * @brief AddTerminalStripItemDialog::selectedDevice
- * @return The head symbol of the selected connector drawn as a device,
- * or nullptr if a terminal strip, or nothing, is selected.
- */
-Element *AddTerminalStripItemDialog::selectedDevice() const
-{
-	const auto index_{ui->m_terminal_strip_cb->currentIndex() - m_strip_count};
-	return index_ >= 0 && index_ < m_devices.size() ? m_devices.at(index_).data() : nullptr;
-}
-
 int AddTerminalStripItemDialog::selectedDrawStyle() const {
 	return std::clamp(ui->m_draw_style_cb->currentIndex(), 0, 2);
 }
 
-void AddTerminalStripItemDialog::fillComboBox()
+/**
+ * @brief AddTerminalStripItemDialog::selectedRow
+ * @return the index of the selected line of the table, -1 when no line
+ * is selected. The lines of the table stand for m_rows one by one.
+ */
+int AddTerminalStripItemDialog::selectedRow() const
 {
-	if (m_project)
+	const auto selected_{ui->m_strips_table->selectionModel()->selectedRows()};
+	if (selected_.isEmpty()) {
+		return -1;
+	}
+	const int row_{selected_.first().row()};
+	return row_ >= 0 && row_ < m_rows.size() ? row_ : -1;
+}
+
+/**
+ * @brief AddTerminalStripItemDialog::fillTable
+ * Fill m_rows and the table with the terminal plans of the project: the
+ * strips in the order of the terminal strip manager, one line per part
+ * of them, then the connectors drawn as a device, one line each. The
+ * parts are worked out again whenever this runs: a realistic style
+ * draws wider terminals than the schematic one, so the same strip does
+ * not break at the same place in every style.
+ */
+void AddTerminalStripItemDialog::fillTable()
+{
+	m_rows.clear();
+
+	if (m_diagram && m_diagram->project())
 	{
-		for (auto &&strip_ : m_project->terminalStrip())
+		auto *project_ = m_diagram->project();
+		auto &handler_ = project_->projectPropertiesHandler().terminalStripLayoutHandler();
+		const auto style_{static_cast<TerminalStripLayoutPattern::DrawStyle>(selectedDrawStyle())};
+
+		for (auto *strip_ : project_->terminalStrip())
 		{
-			const auto text{strip_->installation() + " " + strip_->location() + " " + strip_->name()};
-			ui->m_terminal_strip_cb->addItem(text, strip_->uuid());
+			QVector<TerminalStripDrawer::StripSection> sections_;
+			if (handler_.stripBreakEnabled())
+			{
+				const auto pattern_{strip_->isConnector() ? handler_.connectorLayout()
+														 : handler_.defaultLayout()};
+				const auto interface_ = QSharedPointer<TerminalStripDrawer::TrueTerminalStrip>::create(strip_);
+				sections_ = TerminalStripDrawer::calculateSections(interface_, pattern_, style_,
+																  handler_.stripBreakWidth());
+			}
+			if (sections_.isEmpty()) {
+					//One line for the whole strip, the way every strip
+					//was placed before the break existed
+				sections_ << TerminalStripDrawer::StripSection{0, -1};
+			}
+
+			const int total_{int(sections_.size())};
+			for (int i = 0 ; i < total_ ; ++i)
+			{
+				PlanRow row_;
+				row_.strip = strip_;
+				row_.first = sections_.at(i).first;
+				row_.count = sections_.at(i).count;
+				row_.section_index = i;
+				row_.section_total = total_;
+					//One part holds the whole strip : it draws the
+					//whole strip, as every item did before the break
+				if (total_ == 1) {
+					row_.count = -1;
+				}
+				row_.label = strip_->installation() + QStringLiteral(" ")
+							 + strip_->location() + QStringLiteral(" ")
+							 + strip_->name();
+				m_rows << row_;
+			}
 		}
-		m_strip_count = ui->m_terminal_strip_cb->count();
 
 			//The connectors drawn as a device (a head symbol with its
-			//pins), after the strips: their pin plan is drawn the same way
-		for (Element *head_ : ConnectorPinPlan::connectorDevices(m_project))
+			//pins), after the strips: one line each, never broken
+		for (Element *head_ : ConnectorPinPlan::connectorDevices(project_))
 		{
+			PlanRow row_;
+			row_.device = head_;
 			const auto label_{head_->elementInformations().value(QStringLiteral("label")).toString()};
 			//: %1 is the label of a connector drawn as a device, such as "-XP1"
-			ui->m_terminal_strip_cb->addItem(tr("%1 (connector)").arg(label_), head_->uuid());
-			m_devices << head_;
+			row_.label = tr("%1 (connector)").arg(label_);
+			m_rows << row_;
 		}
 	}
+
+	ui->m_strips_table->clearContents();
+	ui->m_strips_table->setRowCount(m_rows.size());
+	for (int i = 0 ; i < m_rows.size() ; ++i)
+	{
+		const auto &row_ = m_rows.at(i);
+		const QString section_text_{row_.section_total <= 1
+									? QStringLiteral("1/1")
+									: QStringLiteral("%1/%2").arg(row_.section_index + 1).arg(row_.section_total)};
+		ui->m_strips_table->setItem(i, plan_column, new QTableWidgetItem(row_.label));
+		ui->m_strips_table->setItem(i, section_column, new QTableWidgetItem(section_text_));
+		ui->m_strips_table->setItem(i, placed_column, new QTableWidgetItem(row_.placed ? tr("yes") : tr("no")));
+	}
+}
+
+/**
+ * @brief AddTerminalStripItemDialog::applyFilters
+ * Hide the lines the search field and the hide placed checkbox leave
+ * out.
+ */
+void AddTerminalStripItemDialog::applyFilters()
+{
+	const QString search_{ui->m_search_le->text()};
+	const bool hide_placed_{ui->m_hide_placed_cb->isChecked()};
+
+	for (int i = 0 ; i < m_rows.size() ; ++i)
+	{
+		const auto &row_ = m_rows.at(i);
+		bool hide_{hide_placed_ && row_.placed};
+		if (!search_.isEmpty() && !row_.label.contains(search_, Qt::CaseInsensitive)) {
+			hide_ = true;
+		}
+		ui->m_strips_table->setRowHidden(i, hide_);
+	}
+
+		//A selection on a line the filters hide is no selection at all
+	const int row_{selectedRow()};
+	if (row_ >= 0 && ui->m_strips_table->isRowHidden(row_)) {
+		ui->m_strips_table->clearSelection();
+	}
+}
+
+/**
+ * @brief AddTerminalStripItemDialog::updatePlacedStates
+ * Say of every line whether its plan is already placed somewhere in the
+ * project, on a folio built or one not built yet (lazy folios). A line
+ * is placed when a placed item draws terminals of it: the parts are
+ * worked out again whenever the width or the style changes, so a line
+ * and an item placed before need not stand for the same terminals any
+ * more, and a terminal drawn twice is a terminal drawn twice too many.
+ */
+void AddTerminalStripItemDialog::updatePlacedStates()
+{
+	for (auto &row_ : m_rows) {
+		row_.placed = false;
+	}
+
+	const auto mark_placed_ = [this](const QUuid &device_uuid, const QUuid &strip_uuid,
+									 int first, int count)
+	{
+		for (auto &row_ : m_rows)
+		{
+			if (row_.device) {
+				if (!device_uuid.isNull() && row_.device->uuid() == device_uuid) {
+					row_.placed = true;
+				}
+			} else if (row_.strip && !strip_uuid.isNull() && row_.strip->uuid() == strip_uuid) {
+				const qint64 row_end_{row_.count < 0 ? std::numeric_limits<qint64>::max()
+													 : row_.first + row_.count};
+				const qint64 item_end_{count < 0 ? std::numeric_limits<qint64>::max()
+												 : first + count};
+				if (first < row_end_ && row_.first < item_end_) {
+					row_.placed = true;
+				}
+			}
+		}
+	};
+
+	if (m_diagram && m_diagram->project())
+	{
+		for (const auto &folio_ : m_diagram->project()->folios())
+		{
+			if (folio_->isLoaded())
+			{
+				for (const auto *qgi_ : folio_->items())
+				{
+					if (qgi_->type() != TerminalStripItem::Type) {
+						continue;
+					}
+					const auto item_ = static_cast<const TerminalStripItem *>(qgi_);
+					mark_placed_(item_->deviceUuid(),
+								 item_->terminalStrip() ? item_->terminalStrip()->uuid() : QUuid(),
+								 item_->sectionFirst(), item_->sectionCount());
+				}
+			}
+			else
+			{
+					//A folio not built yet (lazy folios): its items are
+					//the ones its xml keeps
+				for (const auto &item_ : QET::findInDomElement(folio_->deferredXml(),
+															   QStringLiteral("terminal_strip_items"),
+															   QStringLiteral("terminal_strip_item")))
+				{
+					const auto device_ = item_.firstChildElement(QStringLiteral("device"));
+					const auto strip_ = item_.firstChildElement(QStringLiteral("terminal_strip"));
+					const int first_{strip_.attribute(QStringLiteral("first")).toInt()};
+					const int count_{strip_.hasAttribute(QStringLiteral("count"))
+									 ? strip_.attribute(QStringLiteral("count")).toInt()
+									 : -1};
+					mark_placed_(QUuid(device_.attribute(QStringLiteral("uuid"))),
+								 QUuid(strip_.attribute(QStringLiteral("uuid"))),
+								 first_, count_);
+				}
+			}
+		}
+	}
+
+	for (int i = 0 ; i < m_rows.size() ; ++i) {
+		ui->m_strips_table->item(i, placed_column)->setText(m_rows.at(i).placed ? tr("yes") : tr("no"));
+	}
+}
+
+/**
+ * @brief AddTerminalStripItemDialog::placeRow
+ * Place the plan of @a row on @a folio where a terminal plan is always
+ * placed: at the top left of the folio. The line stands for the whole
+ * strip or for one part of it, broken at placement.
+ * @param row
+ * @param folio
+ */
+void AddTerminalStripItemDialog::placeRow(const PlanRow &row, Diagram *folio)
+{
+	if (!folio) {
+		return;
+	}
+
+	auto *item_ = row.strip.isNull() ? new TerminalStripItem()
+									 : new TerminalStripItem(row.strip);
+	item_->setDrawStyle(static_cast<TerminalStripLayoutPattern::DrawStyle>(selectedDrawStyle()));
+	if (!row.strip.isNull()) {
+		item_->setSection(row.first, row.count);
+	}
+	folio->addItem(item_);
+	if (row.strip.isNull()) {
+			//A connector drawn as a device : its pin plan
+		item_->setDevice(row.device);
+	}
+	item_->setPos(50, 50);
+
+	folio->project()->undoStack()->push(new AddGraphicsObjectCommand(item_, folio, QPointF{50, 50}));
+}
+
+/**
+ * @brief AddTerminalStripItemDialog::updateButtons
+ * The place button works on the selected line, or on every line not
+ * placed yet when the place all checkbox is checked: it is enabled when
+ * there is something to place. A line already placed is not placed
+ * twice.
+ */
+void AddTerminalStripItemDialog::updateButtons()
+{
+	bool enable_{false};
+	if (ui->m_place_all_cb->isChecked())
+	{
+		for (const auto &row_ : std::as_const(m_rows)) {
+			if (!row_.placed) {
+				enable_ = true;
+				break;
+			}
+		}
+	}
+	else
+	{
+		const int row_{selectedRow()};
+		enable_ = row_ >= 0 && !m_rows.at(row_).placed;
+	}
+
+	ui->m_place_pb->setEnabled(enable_);
+}
+
+/**
+ * @brief AddTerminalStripItemDialog::place
+ * Place the plan of the selected line on the folio the dialog was opened
+ * from, or, when the place all checkbox is checked, every line not
+ * placed yet: every part of a broken strip on a new folio of its own.
+ * The new folios and the placements of one run are one undo step.
+ */
+void AddTerminalStripItemDialog::place()
+{
+	if (!m_diagram || !m_diagram->project()) {
+		return;
+	}
+	auto *project_ = m_diagram->project();
+
+	if (ui->m_place_all_cb->isChecked())
+	{
+		project_->undoStack()->beginMacro(tr("Place the terminal plans"));
+		for (const auto &row_ : std::as_const(m_rows)) {
+			if (!row_.placed) {
+				placeRow(row_, project_->addNewDiagram());
+			}
+		}
+		project_->undoStack()->endMacro();
+	}
+	else
+	{
+		const int row_{selectedRow()};
+		if (row_ < 0) {
+			return;
+		}
+		placeRow(m_rows.at(row_), m_diagram);
+	}
+
+	accept();
 }
