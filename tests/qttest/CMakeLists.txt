@@ -889,6 +889,9 @@ qet_add_app_test(tst_selectsamesymbols tst_selectsamesymbols.cpp)
 # Duplicate repeating the move of the copy (a setting), and Ctrl+Shift+D
 qet_add_app_test(tst_duplicaterepeatmove tst_duplicaterepeatmove.cpp)
 qet_add_app_test(tst_terminalcolor tst_terminalcolor.cpp)
+# A symbol whose definition says it takes the color of its conductors is
+# drawn in it: the checkbox of the element editor, off by default.
+qet_add_app_test(tst_symbolconductorcolor tst_symbolconductorcolor.cpp)
 # The corner radius of the frame around a selected symbol: 10 as before,
 # 0 square.
 qet_add_app_test(tst_selectionframeradius tst_selectionframeradius.cpp)
