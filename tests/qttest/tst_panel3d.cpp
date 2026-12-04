@@ -253,6 +253,19 @@ private slots:
 		}
 	}
 
+	void fitMeshKeepsTheFileOrderOnANearTie()
+	{
+			// a motor protection breaker: 45 wide, 97.4 high, 96.9 deep in
+			// the file, the layout gives it 45 x 96.9; swapping height and
+			// depth would fit 0.5 mm better but tip the device onto its back
+		const PanelMesh model = Panel3D::boxMesh(QVector3D(0, 0, 0), QVector3D(45, 97.4f, 96.9f));
+		const PanelMesh fitted = Panel3D::fitMesh(model, QVector3D(0, 0, 0), QVector3D(45, 96.9f, 0));
+		const QVector3D got = fitted.max - fitted.min;
+		QVERIFY(about(got.x(), 45));
+		QVERIFY(about(got.y(), 97.4f));
+		QVERIFY(about(got.z(), 96.9f));
+	}
+
 	void fitMeshKeepsTheWinding_data()
 	{
 		QTest::addColumn<QVector3D>("size");
