@@ -1339,6 +1339,8 @@ add_executable(
 add_test(NAME tst_sheetbackgroundsetting COMMAND tst_sheetbackgroundsetting)
 target_include_directories(tst_sheetbackgroundsetting PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_sheetbackgroundsetting PRIVATE Qt::Test Qt::Gui)
+set_tests_properties(tst_sheetbackgroundsetting PROPERTIES
+  ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 # SpaceMouseMotion::map() -- how a 3D mouse sample pans and zooms a view.
 # Pure code with no device or widget behind it, so it is built and run
