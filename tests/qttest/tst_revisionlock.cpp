@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "diagram.h"
+#include "diagramview.h"
 #include "properties/revisionlist.h"
 #include "qetapptest.h"
 #include "qetproject.h"
@@ -30,6 +31,9 @@
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QUndoGroup>
+#include <QUndoStack>
+#include <QUndoView>
 #include <QtTest>
 
 /**
@@ -104,6 +108,24 @@ private slots:
 		project.setRevisions(revisions(Revision::State::Open, Revision::State::Closed));
 		QCOMPARE(spy.count(), 2);
 		QCOMPARE(spy.at(1).at(1).toBool(), false);
+	}
+
+		//Undo and Redo would change a closed revision: the editor keeps
+		//them off while it is locked
+	void undoIsOffWhileLocked()
+	{
+		DiagramView *view = QetAppTest::view();
+		QVERIFY(view);
+		QETProject *project = view->diagram()->project();
+		auto *undo_view = QetAppTest::editor()->findChild<QUndoView *>();
+		QVERIFY(undo_view && undo_view->group());
+		project->setRevisions(revisions(Revision::State::Closed, Revision::State::Open));
+		QCOMPARE(undo_view->group()->activeStack(), project->undoStack());
+		project->setRevisions(revisions(Revision::State::Closed, Revision::State::Closed));
+		QCOMPARE(undo_view->group()->activeStack(), nullptr);
+		QVERIFY(!undo_view->group()->canUndo());
+		project->setRevisions(revisions(Revision::State::Open, Revision::State::Closed));
+		QCOMPARE(undo_view->group()->activeStack(), project->undoStack());
 	}
 
 		//Locked, it is still saved, and opens locked
