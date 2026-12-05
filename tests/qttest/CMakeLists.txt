@@ -592,6 +592,7 @@ qet_add_app_test(tst_documentkind tst_documentkind.cpp)
 qet_add_app_test(tst_revisionlist tst_revisionlist.cpp)
 qet_add_app_test(tst_revisionfolios tst_revisionfolios.cpp)
 qet_add_app_test(tst_revisionautomark tst_revisionautomark.cpp)
+qet_add_app_test(tst_revisionlock tst_revisionlock.cpp)
 # The device, wiring, PLC and signal lists as tables on a folio (#1878 B9-B11)
 qet_add_app_test(tst_listtables tst_listtables.cpp)
 # Redoing no work: a text is not written again unchanged, and a clean or

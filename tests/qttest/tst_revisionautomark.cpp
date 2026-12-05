@@ -28,7 +28,10 @@
 #include "ui/configpage/revisionsconfigpage.h"
 #include "undocommand/changetitleblockcommand.h"
 
+#include <QApplication>
+#include <QDialog>
 #include <QDomDocument>
+#include <QTimer>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QTemporaryDir>
@@ -246,6 +249,11 @@ private slots:
 		RevisionsConfigPage again(&f.project);
 		auto *table2 = again.findChild<QTableWidget *>(QStringLiteral("revisionTable"));
 		QCOMPARE(table2->item(2, 5)->text(), QStringLiteral("1"));
+			//Close the revision asks what it was (tst_revisionlock)
+		QTimer::singleShot(0, this, []() {
+			if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+				dialog->accept();
+		});
 		again.findChild<QPushButton *>(QStringLiteral("closeRevision"))->click();
 		QCOMPARE(table2->item(2, 6)->text(), QStringLiteral("closed"));
 		again.applyProjectConf();

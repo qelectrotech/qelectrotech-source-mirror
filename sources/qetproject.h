@@ -530,6 +530,11 @@ class QETProject : public QObject
 		void rememberDiskState(const QByteArray *content = nullptr, const QByteArray *hash = nullptr);
 		bool changedOnDisk(QDateTime *when = nullptr) const;
 		bool isReadOnly() const;
+			/// Read-only for its file: opened read-only, or not writable
+		bool isFileReadOnly() const;
+			/// Locked by its revisions (#2069): the last one is closed
+			/// and none is open. It can be saved, not edited
+		bool isRevisionLocked() const;
 			/// Opened from a .qetz of a later format (opened read-only)
 		bool isFromLaterVersion() const {return m_from_later_version;}
 		void setReadOnly(bool);

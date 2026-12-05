@@ -41,6 +41,9 @@ class RevisionsConfigPage : public ProjectConfigPage
 		QString title() const override;
 		QIcon icon() const override;
 		void applyProjectConf() override;
+			/// Applied when the project is locked by its revisions too:
+			/// this page is where it is unlocked
+		void applyConf() override;
 
 	protected:
 		void keyPressEvent(QKeyEvent *event) override;
@@ -55,6 +58,7 @@ class RevisionsConfigPage : public ProjectConfigPage
 		void chooseFolios(int row);
 		void startRevision();
 		void closeRevision();
+		void reopenRevision();
 		void showState(int row, Revision::State state);
 		Revision::State state(int row) const;
 		void updateButtons();
@@ -68,6 +72,7 @@ class RevisionsConfigPage : public ProjectConfigPage
 		QPushButton *m_folios = nullptr;
 		QPushButton *m_start = nullptr;
 		QPushButton *m_close = nullptr;
+		QPushButton *m_reopen = nullptr;
 };
 
 #endif // REVISIONSCONFIGPAGE_H

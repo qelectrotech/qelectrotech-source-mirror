@@ -236,7 +236,7 @@ void projectDataBase::workingCopyOpened()
 	m_working_copy_poll = new QTimer(this);
 	m_working_copy_poll->setInterval(1000);
 	connect(m_working_copy_poll, &QTimer::timeout, this, [this]() {
-		if (m_update_blocked || (m_project && m_project->isReadOnly())) {
+		if (m_update_blocked || (m_project && m_project->isFileReadOnly())) {
 			return;
 		}
 			//The second writes the queues the first leaves after a rebuild
@@ -258,7 +258,7 @@ void projectDataBase::workingCopyOpened()
 */
 void projectDataBase::commitWorkingCopy()
 {
-	if (!m_working_copy_ready || m_update_blocked || !m_project || m_project->isReadOnly()) {
+	if (!m_working_copy_ready || m_update_blocked || !m_project || m_project->isFileReadOnly()) {
 		return;
 	}
 		//The second writes the queues the first leaves after a rebuild
