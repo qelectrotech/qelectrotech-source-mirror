@@ -110,6 +110,16 @@
    <item>
     <layout class="QHBoxLayout" name="buttons_layout">
      <item>
+      <widget class="QPushButton" name="m_pos_pb">
+       <property name="toolTip">
+        <string>Where the terminal plan is placed on the folio</string>
+       </property>
+       <property name="text">
+        <string>Position</string>
+       </property>
+      </widget>
+     </item>
+     <item>
       <spacer name="horizontalSpacer">
        <property name="orientation">
         <enum>Qt::Horizontal</enum>

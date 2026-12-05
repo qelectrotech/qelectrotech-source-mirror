@@ -45,6 +45,11 @@ class TerminalStripItem : public QetGraphicsItem
 
 		void setTerminalStrip(TerminalStrip *strip);
 		QPointer<TerminalStrip> terminalStrip() const;
+			/// The drawing of the strip itself -- the header and the
+			/// terminals -- without the room around it for the wires
+			/// and the cables: what the placement of a plan on a folio
+			/// counts
+		QRectF planRect() const;
 			/// Draw only one part of the terminals of the strip: the
 			/// ones from @p first on, @p count of them, the way a strip
 			/// too long for one drawing is broken at placement. A

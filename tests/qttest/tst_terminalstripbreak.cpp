@@ -33,9 +33,13 @@
 #include <QDomDocument>
 #include <QFile>
 #include <QPushButton>
+#include <QRadioButton>
 #include <QTableWidget>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
+
+#include "ui/alignmenttextdialog.h"
 
 /**
 	The break of a terminal strip: a strip wider than the width the
@@ -406,6 +410,90 @@ class tst_terminalstripbreak : public QObject
 							  QStringLiteral("no"), QStringLiteral("no")}));
 		QCOMPARE(part_->sectionFirst(), 0);
 		QCOMPARE(part_->sectionCount(), 2);
+	}
+
+		//The point chosen in the dialog places the plan on the folio:
+		//top left of the drawing area, its centre, or bottom right clear
+		//of the title block
+	void theChosenPointPlacesThePlan()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		auto *strip_ = stripOf(project, QStringLiteral("X1"), 4);
+		auto &handler_ = project.projectPropertiesHandler().terminalStripLayoutHandler();
+		handler_.setStripBreak(true, widthFor(strip_, 1));
+
+		const QRectF room_ = folio_->border_and_titleblock.insideBorderRect();
+
+		const auto place_one_ = [folio_](int row, Qt::Alignment placement) {
+			AddTerminalStripItemDialog dialog(folio_);
+			dialog.m_placement = placement;
+			tableOf(dialog)->selectRow(row);
+			dialog.place();
+		};
+		const auto item_of_ = [folio_](int first) {
+			for (auto *item_ : itemsOf(folio_)) {
+				if (item_->sectionFirst() == first) {
+					return item_;
+				}
+			}
+			return static_cast<TerminalStripItem *>(nullptr);
+		};
+
+		place_one_(0, Qt::AlignTop | Qt::AlignLeft);
+		QVERIFY(item_of_(0));
+		const QRectF top_left_{item_of_(0)->planRect().translated(item_of_(0)->pos())};
+		QCOMPARE(top_left_.left(), room_.left() + 25);
+		QCOMPARE(top_left_.top(), room_.top() + 25);
+
+		place_one_(1, Qt::AlignVCenter | Qt::AlignHCenter);
+		QVERIFY(item_of_(1));
+		const QRectF centre_{item_of_(1)->planRect().translated(item_of_(1)->pos())};
+		QCOMPARE(centre_.center().x(), room_.center().x());
+		QCOMPARE(centre_.center().y(), room_.center().y());
+
+		place_one_(2, Qt::AlignBottom | Qt::AlignRight);
+		QVERIFY(item_of_(2));
+		const QRectF bottom_right_{item_of_(2)->planRect().translated(item_of_(2)->pos())};
+		QCOMPARE(bottom_right_.right(), room_.right() - 25);
+
+			//A title block at the bottom of the folio is kept clear of
+			//by the whole drawing, the wires and the cables included
+		qreal floor_{room_.bottom() - 25};
+		qreal below_{qMax<qreal>(0, item_of_(2)->boundingRect().bottom()
+									- item_of_(2)->planRect().bottom())};
+		if (folio_->border_and_titleblock.titleBlockEdge() == Qt::BottomEdge) {
+			const QRectF title_{folio_->border_and_titleblock.titleBlockRect()};
+			if (title_.isValid() && title_.top() < room_.bottom()) {
+				floor_ = qMin(room_.bottom(), title_.top()) - 25;
+			} else {
+				below_ = 0;
+			}
+		} else {
+			below_ = 0;
+		}
+		QCOMPARE(bottom_right_.bottom(), floor_ - below_);
+	}
+
+		//The point picked is kept although the dialog closes with
+		//Close, so the next placement uses what was picked
+	void thePointPickedIsKept()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		AddTerminalStripItemDialog dialog(folio_);
+
+		QTimer::singleShot(0, &dialog, [&dialog]() {
+			auto *points_ = dialog.findChild<AlignmentTextDialog *>();
+			QVERIFY(points_);
+			auto *centre_ = points_->findChild<QRadioButton *>(QStringLiteral("center"));
+			QVERIFY(centre_);
+			centre_->click();
+				//What closes it for a reader: the Close button
+			points_->close();
+		});
+		dialog.choosePlacement();
+		QVERIFY(dialog.m_placement == (Qt::AlignVCenter | Qt::AlignHCenter));
 	}
 
 		//Place all puts every line not placed yet on a new folio of its

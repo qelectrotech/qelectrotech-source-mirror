@@ -2160,6 +2160,19 @@ QRectF TerminalStripDrawer::boundingRect() const
 	return rect_;
 }
 
+/**
+ * @brief TerminalStripDrawer::bodyRect
+ * @return the strip itself -- the header and the terminals -- without
+ * the room around it for the wires and the cables
+ */
+QRectF TerminalStripDrawer::bodyRect() const
+{
+	if (m_pattern && m_draw_style != TerminalStripLayoutPattern::DrawStyle::Schematic) {
+		return Realistic::bodyRect(m_strip.data(), *m_pattern);
+	}
+	return QRectF(0, 0, width(), height());
+}
+
 void TerminalStripDrawer::setLayout(QSharedPointer<TerminalStripLayoutPattern> layout)
 {
 	m_pattern = layout;

@@ -246,6 +246,11 @@ namespace TerminalStripDrawer
 			void setStrip(QSharedPointer<AbstractTerminalStripInterface> strip);
 			void paint(QPainter *painter);
 			QRectF boundingRect() const;
+				/// The strip itself -- the header and the terminals --
+				/// without the room around it for the wires and the
+				/// cables: what the placement of a plan on a folio
+				/// counts
+			QRectF bodyRect() const;
 
 			void setLayout(QSharedPointer<TerminalStripLayoutPattern> layout);
 			bool haveLayout() const;

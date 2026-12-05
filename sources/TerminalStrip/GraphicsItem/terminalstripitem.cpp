@@ -162,6 +162,16 @@ QSharedPointer<PhysicalTerminal> TerminalStripItem::terminalAt(int drawer_index)
 }
 
 /**
+ * @brief TerminalStripItem::planRect
+ * @return the drawing of the strip itself -- the header and the
+ * terminals -- without the room around it for the wires and the cables
+ */
+QRectF TerminalStripItem::planRect() const
+{
+	return m_drawer.bodyRect();
+}
+
+/**
  * @brief TerminalStripItem::terminalStrip
  * @return The strip drawed by this item
  */

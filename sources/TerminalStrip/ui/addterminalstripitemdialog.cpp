@@ -25,6 +25,7 @@
 #include <TerminalStrip/GraphicsItem/trueterminalstrip.h>
 #include <TerminalStrip/connectorpinplan.h>
 #include <project/projectpropertieshandler.h>
+#include <ui/alignmenttextdialog.h>
 #include <diagram.h>
 #include <qetgraphicsitem/element.h>
 
@@ -40,6 +41,10 @@ namespace
 	constexpr int plan_column{0};
 	constexpr int section_column{1};
 	constexpr int placed_column{2};
+
+		//The room between the drawing area of a folio and the plan
+		//placed at one of its points
+	constexpr qreal placement_gap{25};
 }
 
 /**
@@ -98,6 +103,7 @@ AddTerminalStripItemDialog::AddTerminalStripItemDialog(Diagram *diagram, QWidget
 	connect(ui->m_strips_table, &QTableWidget::itemSelectionChanged,
 			this, &AddTerminalStripItemDialog::updateButtons);
 	connect(ui->m_place_pb, &QPushButton::clicked, this, &AddTerminalStripItemDialog::place);
+	connect(ui->m_pos_pb, &QPushButton::clicked, this, &AddTerminalStripItemDialog::choosePlacement);
 	connect(ui->m_close_pb, &QPushButton::clicked, this, &AddTerminalStripItemDialog::reject);
 }
 
@@ -346,9 +352,9 @@ void AddTerminalStripItemDialog::updatePlacedStates()
 
 /**
  * @brief AddTerminalStripItemDialog::placeRow
- * Place the plan of @a row on @a folio where a terminal plan is always
- * placed: at the top left of the folio. The line stands for the whole
- * strip or for one part of it, broken at placement.
+ * Place the plan of @a row on @a folio at the point chosen in the
+ * dialog (placementPos). The line stands for the whole strip or for
+ * one part of it, broken at placement.
  * @param row
  * @param folio
  */
@@ -369,9 +375,70 @@ void AddTerminalStripItemDialog::placeRow(const PlanRow &row, Diagram *folio)
 			//A connector drawn as a device : its pin plan
 		item_->setDevice(row.device);
 	}
-	item_->setPos(50, 50);
 
-	folio->project()->undoStack()->push(new AddGraphicsObjectCommand(item_, folio, QPointF{50, 50}));
+	const QPointF pos_{placementPos(folio, item_->planRect(), item_->boundingRect())};
+	item_->setPos(pos_);
+
+	folio->project()->undoStack()->push(new AddGraphicsObjectCommand(item_, folio, pos_));
+}
+
+/**
+ * @brief AddTerminalStripItemDialog::placementPos
+ * @param folio : the folio the plan is placed on
+ * @param body : the drawing of the plan itself -- the header and the
+ * terminals -- in its own coordinates. It is what the point chosen in
+ * the dialog is worked out for: the room the wires and the cables take
+ * around it is not the plan, and would put it beside the point chosen.
+ * @param bounding : the whole drawing of the plan, wires and cables
+ * included, in its own coordinates
+ * @return the position of the plan on @a folio: the point chosen in
+ * the dialog, with the same room to the drawing area of the folio at
+ * every point. A title block at the bottom of the folio is kept clear.
+ */
+QPointF AddTerminalStripItemDialog::placementPos(Diagram *folio, const QRectF &body, const QRectF &bounding) const
+{
+	if (!folio) {
+		return QPointF();
+	}
+	const QRectF room_{folio->border_and_titleblock.insideBorderRect()};
+	const QRectF title_{folio->border_and_titleblock.titleBlockEdge() == Qt::BottomEdge
+						? folio->border_and_titleblock.titleBlockRect() : QRectF()};
+	const bool title_below_{title_.isValid() && title_.top() < room_.bottom()};
+
+	qreal x_{room_.left() + placement_gap - body.left()};
+	if (m_placement & Qt::AlignRight) {
+		x_ = room_.right() - placement_gap - body.right();
+	} else if (m_placement & Qt::AlignHCenter) {
+		x_ = room_.center().x() - body.center().x();
+	}
+
+	qreal y_{room_.top() + placement_gap - body.top()};
+	if (m_placement & Qt::AlignBottom) {
+		qreal bottom_{room_.bottom() - placement_gap};
+		if (title_below_) {
+			bottom_ = qMin(bottom_, title_.top() - placement_gap);
+			bottom_ -= qMax<qreal>(0, bounding.bottom() - body.bottom());
+		}
+		y_ = bottom_ - body.bottom();
+	} else if (m_placement & Qt::AlignVCenter) {
+		y_ = room_.center().y() - body.center().y();
+	}
+
+	return QPointF(x_, y_);
+}
+
+/**
+ * @brief AddTerminalStripItemDialog::choosePlacement
+ * Ask for the point of the folio the plan is placed at: the nine
+ * points of the text alignment dialog. That dialog has no OK, its
+ * points are picked and it is closed with Close, so what is picked is
+ * read whatever closed it.
+ */
+void AddTerminalStripItemDialog::choosePlacement()
+{
+	AlignmentTextDialog dialog(m_placement, this);
+	dialog.exec();
+	m_placement = dialog.alignment();
 }
 
 /**

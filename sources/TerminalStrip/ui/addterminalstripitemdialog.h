@@ -21,6 +21,7 @@
 #include <QDialog>
 #include <QPointer>
 #include <QVector>
+#include <Qt>
 
 class Diagram;
 class Element;
@@ -87,13 +88,23 @@ class AddTerminalStripItemDialog : public QDialog
 		void updatePlacedStates();
 		void placeRow(const PlanRow &row, Diagram *folio);
 		void updateButtons();
+			/// Where on @p folio the plan is placed: the point chosen
+			/// in the dialog, the drawing of the plan (@p body) aligned
+			/// at it inside the drawing area of the folio and clear of
+			/// a title block at its bottom
+		QPointF placementPos(Diagram *folio, const QRectF &body, const QRectF &bounding) const;
 
 	private slots:
 		void place();
+		void choosePlacement();
 
 	private:
 		QPointer<Diagram> m_diagram;
 		QVector<PlanRow> m_rows;
+			/// The point of the folio the plan is placed at, the nine
+			/// points of the text alignment dialog. Top left, where
+			/// terminal strips were always placed, until it is changed
+		Qt::Alignment m_placement{Qt::AlignTop | Qt::AlignLeft};
 		Ui::AddTerminalStripItemDialog *ui;
 };
 
