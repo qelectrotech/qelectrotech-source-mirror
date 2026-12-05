@@ -26,6 +26,8 @@
 #include <QDate>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QLineEdit>
 #include <QListWidget>
 #include <QSqlQuery>
 #include <QHBoxLayout>
@@ -81,8 +83,14 @@ void RevisionsConfigPage::initWidgets()
 	connect(m_start, &QPushButton::clicked, this, &RevisionsConfigPage::startRevision);
 	m_close = new QPushButton(tr("Close the revision"), this);
 	m_close->setObjectName(QStringLiteral("closeRevision"));
-	m_close->setToolTip(tr("Stop ticking the sheets edited: the open revision is finished"));
+	m_close->setToolTip(tr("Finish the open revision. The project's sheets can then no "
+						   "longer be edited, until a revision is started or reopened"));
 	connect(m_close, &QPushButton::clicked, this, &RevisionsConfigPage::closeRevision);
+	m_reopen = new QPushButton(tr("Reopen"), this);
+	m_reopen->setObjectName(QStringLiteral("reopenRevision"));
+	m_reopen->setToolTip(tr("Open the selected closed revision again: the sheets edited "
+							"are ticked on it"));
+	connect(m_reopen, &QPushButton::clicked, this, &RevisionsConfigPage::reopenRevision);
 	connect(m_table, &QTableWidget::currentCellChanged, this, &RevisionsConfigPage::updateButtons);
 		//The Folios cell is not typed in: a double-click opens the list
 	connect(m_table, &QTableWidget::cellDoubleClicked, this, [this](int row, int column) {
@@ -100,6 +108,7 @@ void RevisionsConfigPage::initLayout()
 	buttons->addSpacing(12);
 	buttons->addWidget(m_start);
 	buttons->addWidget(m_close);
+	buttons->addWidget(m_reopen);
 	buttons->addStretch();
 	auto *layout = new QVBoxLayout(this);
 	auto *help = new QLabel(tr("The project's revision history, the latest last. "
@@ -131,7 +140,9 @@ void RevisionsConfigPage::readValuesFromProject()
 
 void RevisionsConfigPage::adjustReadOnly()
 {
-	const bool read_only = m_project->isReadOnly();
+		//A project locked by its revisions is unlocked here: only its
+		//file being read-only stops this page
+	const bool read_only = m_project->isFileReadOnly();
 	m_table->setEditTriggers(read_only ? QAbstractItemView::NoEditTriggers
 									   : QAbstractItemView::AllEditTriggers);
 	m_add->setEnabled(!read_only);
@@ -260,7 +271,7 @@ void RevisionsConfigPage::showFolios(int row, const QStringList &folios)
 */
 void RevisionsConfigPage::chooseFolios(int row)
 {
-	if (row < 0 || row >= m_table->rowCount() || m_project->isReadOnly())
+	if (row < 0 || row >= m_table->rowCount() || m_project->isFileReadOnly())
 		return;
 	const QTableWidgetItem *cell = m_table->item(row, 5);
 	const QStringList ticked = cell ? cell->data(Qt::UserRole).toStringList() : QStringList();
@@ -328,14 +339,16 @@ Revision::State RevisionsConfigPage::state(int row) const
 */
 void RevisionsConfigPage::updateButtons()
 {
-	if (!m_start || !m_close)
+	if (!m_start || !m_close || !m_reopen)
 		return;
 	bool open = false;
 	for (int row = 0 ; row < m_table->rowCount() ; ++row)
 		open = open || state(row) == Revision::State::Open;
-	const bool read_only = m_project->isReadOnly();
+	const bool read_only = m_project->isFileReadOnly();
 	m_start->setEnabled(!read_only && !open);
 	m_close->setEnabled(!read_only && open);
+	const int row = m_table->currentRow();
+	m_reopen->setEnabled(!read_only && !open && row >= 0 && state(row) == Revision::State::Closed);
 }
 
 /**
@@ -376,8 +389,71 @@ void RevisionsConfigPage::startRevision()
 */
 void RevisionsConfigPage::closeRevision()
 {
-	for (int row = 0 ; row < m_table->rowCount() ; ++row)
-		if (state(row) == Revision::State::Open)
-			showState(row, Revision::State::Closed);
+	int row = -1;
+	for (int r = 0 ; r < m_table->rowCount() && row < 0 ; ++r)
+		if (state(r) == Revision::State::Open)
+			row = r;
+	if (row < 0)
+		return;
+	const auto text = [this, row](int column) {
+		const QTableWidgetItem *item = m_table->item(row, column);
+		return item ? item->text() : QString();
+	};
+
+		//What the revision was, said once it is done: its date is the
+		//day it is closed
+	QDialog dialog(this);
+	dialog.setObjectName(QStringLiteral("closeRevisionDialog"));
+	dialog.setWindowTitle(tr("Close revision %1").arg(text(0)));
+	auto *form = new QFormLayout(&dialog);
+	auto *description = new QLineEdit(text(2), &dialog);
+	description->setObjectName(QStringLiteral("description"));
+	auto *date = new QLineEdit(QDate::currentDate().toString(Qt::ISODate), &dialog);
+	date->setObjectName(QStringLiteral("date"));
+	auto *approver = new QLineEdit(text(4), &dialog);
+	approver->setObjectName(QStringLiteral("approver"));
+	form->addRow(tr("Description:"), description);
+	form->addRow(tr("Date:"), date);
+	form->addRow(tr("Approved by:"), approver);
+	auto *note = new QLabel(tr("Once it is closed, the project's sheets can no longer be "
+							   "edited until a revision is started or reopened."), &dialog);
+	note->setWordWrap(true);
+	form->addRow(note);
+	auto *box = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+	box->button(QDialogButtonBox::Ok)->setText(tr("Close the revision"));
+	connect(box, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+	connect(box, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+	form->addRow(box);
+	if (dialog.exec() != QDialog::Accepted)
+		return;
+
+	m_table->item(row, 2)->setText(description->text().trimmed());
+	m_table->item(row, 1)->setText(date->text().trimmed());
+	m_table->item(row, 4)->setText(approver->text().trimmed());
+	showState(row, Revision::State::Closed);
 	updateButtons();
+}
+
+/**
+	@brief RevisionsConfigPage::reopenRevision
+	The selected closed revision is open again: the sheets edited are
+	ticked on it, and a project locked by it can be edited
+*/
+void RevisionsConfigPage::reopenRevision()
+{
+	const int row = m_table->currentRow();
+	if (row < 0 || state(row) != Revision::State::Closed)
+		return;
+	for (int r = 0 ; r < m_table->rowCount() ; ++r)
+		if (state(r) == Revision::State::Open)
+			return;
+	showState(row, Revision::State::Open);
+	updateButtons();
+}
+
+void RevisionsConfigPage::applyConf()
+{
+	if (!m_project || m_project->isFileReadOnly())
+		return;
+	applyProjectConf();
 }

@@ -1504,7 +1504,13 @@ QString QETProject::pathNameTitle() const
 		);
 	}
 
-	if (isReadOnly()) {
+	if (isRevisionLocked() && !isFileReadOnly()) {
+		final_title = tr("%1 [revision %2 closed]",
+						 "displayed title for a project whose last revision is closed - "
+						 "%1 is a displayable title, %2 the revision")
+				.arg(final_title, m_revisions.latest().revision);
+	}
+	else if (isReadOnly()) {
 		final_title = QString(
 			tr(
 				"%1 [read-only]",
@@ -3480,7 +3486,7 @@ QETResult QETProject::write(bool overwrite_changed)
 		// new file (e.g. "Save As" to another location) whose directory is not
 		// writable.  A non-existent file reports isWritable() == false, so the
 		// old check wrongly blocked saving a read-only project elsewhere.
-	if (isReadOnly()) {
+	if (isFileReadOnly()) {
 		const QFileInfo file_info(m_file_path);
 		const bool can_write = file_info.exists()
 			? file_info.isWritable()
@@ -3578,7 +3584,7 @@ QETResult QETProject::write(bool overwrite_changed)
 
 		// The project has just been written to a writable file (e.g. saved to
 		// a new location with "Save As"), so it is no longer read-only.
-	if (isReadOnly())
+	if (isFileReadOnly())
 		setReadOnly(false);
 
 		//The file may be a new one (Save As): the lock
@@ -3606,7 +3612,26 @@ QETResult QETProject::write(bool overwrite_changed)
 */
 bool QETProject::isReadOnly() const
 {
+	return isFileReadOnly() || isRevisionLocked();
+}
+
+bool QETProject::isFileReadOnly() const
+{
 	return(m_read_only && read_only_file_path_ == m_file_path);
+}
+
+/**
+	@brief QETProject::isRevisionLocked
+	@return true when the project's last revision was closed
+	(Project properties > Revisions > Close the revision) and none is
+	open: every edit waits for a revision started or reopened. A
+	revision without a state (typed in, or from an older project) never
+	locks.
+*/
+bool QETProject::isRevisionLocked() const
+{
+	return !m_revisions.isEmpty() && m_revisions.openIndex() < 0
+			&& m_revisions.latest().state == Revision::State::Closed;
 }
 
 /**
@@ -5568,6 +5593,7 @@ void QETProject::setRevisions(const RevisionList &revisions)
 		return;
 	}
 	const bool open_changed = revisions.openIndex() != m_revisions.openIndex();
+	const bool was_locked = isRevisionLocked();
 	m_revisions = revisions;
 		//A revision started, reopened or closed: what was edited before
 		//is not its to tick (a drag cancelled, an edit while none was
@@ -5578,6 +5604,13 @@ void QETProject::setRevisions(const RevisionList &revisions)
 	}
 	storeSettings();
 	setModified(true);
+		//Closing the last revision locks the project, starting or
+		//reopening one unlocks it: the editors follow as they do a
+		//project read-only (#2069)
+	if (isRevisionLocked() != was_locked) {
+		emit readOnlyChanged(this, isReadOnly());
+		emit projectInformationsChanged(this);
+	}
 		//A revision table on a folio reads qet_revisions: tell it, as
 		//nothing else changed in the database to do so
 	emit m_data_base.dataBaseUpdated();

@@ -4512,7 +4512,15 @@ void QETDiagramEditor::slot_updateAutoNumDock()
 void QETDiagramEditor::slot_updateUndoStack()
 {
 	if(currentProjectView())
-		undo_group.setActiveStack(currentProjectView()->project()->undoStack());
+	{
+		QETProject *project = currentProjectView()->project();
+			//A closed revision is what it was closed with: Undo and Redo
+			//would change it, and the open revision would not see it
+			//(#2069)
+		undo_group.setActiveStack(project->isRevisionLocked()
+								  ? nullptr
+								  : project->undoStack());
+	}
 }
 
 namespace {
@@ -4958,7 +4966,10 @@ void QETDiagramEditor::addProjectView(ProjectView *project_view)
 	connect(project_view, qOverload<DiagramView*>(&ProjectView::diagramAdded), this, &QETDiagramEditor::diagramWasAdded);
 
 	if (QETProject *project = project_view -> project())
+	{
 		connect(project, &QETProject::readOnlyChanged, this, &QETDiagramEditor::slot_updateActions);
+		connect(project, &QETProject::readOnlyChanged, this, &QETDiagramEditor::slot_updateUndoStack);
+	}
 
 	//Manage request for edit or find element and titleblock
 	connect (project_view, &ProjectView::findElementRequired,
