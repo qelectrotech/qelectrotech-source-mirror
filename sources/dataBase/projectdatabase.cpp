@@ -3116,6 +3116,7 @@ void projectDataBase::removeElement(Element *element)
 */
 void projectDataBase::elementInfoChanged(Element *element)
 {
+	noteEditedItem(element);
 	elementFoliosChanged(element);
 	auto hash = elementInfoToString(element);
 	for (auto str : QETInformation::elementInfoKeys()) {
@@ -3353,6 +3354,7 @@ void projectDataBase::elementMoved()
 	if (element && !m_moved_elements.contains(element)) {
 		m_moved_elements << element;
 	}
+	noteEditedItem(element);
 }
 
 /**
@@ -4144,13 +4146,52 @@ void projectDataBase::drawingItemChanged()
 	}
 	if (object) {
 		m_dirty_drawing_items.insert(object);
+		noteEditedItem(object);
 	}
 }
 
 void projectDataBase::drawingItemTouched(QObject *object)
 {
-	if (object && isDrawingItem(object))
+	if (object && isDrawingItem(object)) {
 		m_dirty_drawing_items.insert(object);
+		noteEditedItem(object);
+	}
+}
+
+/**
+	@brief projectDataBase::noteEditedItem
+	The folio of @p object, an element or a drawn item, was edited: an
+	open revision ticks it (#2069). Not while the project is read or a
+	folio built, which change no folio, nor for what only shows other
+	folios (a table).
+*/
+void projectDataBase::noteEditedItem(QObject *object)
+{
+	if (m_update_blocked || isBuildingFolio()) {
+		return;
+	}
+		//A table shows what the database reads, so it changes whenever
+		//anything else does: never an edit of its own folio. Nor are an
+		//element's texts (queueElementTexts()): a cross-reference or a
+		//folio report shows what changed on another folio.
+	if (qobject_cast<QetGraphicsTableItem *>(object)) {
+		return;
+	}
+	auto *item = qobject_cast<QGraphicsObject *>(object);
+	if (auto *folio = item ? qobject_cast<Diagram *>(item->scene()) : nullptr) {
+		m_edited_folios.insert(folio->uuid());
+	}
+}
+
+/**
+	@brief projectDataBase::takeEditedFolios
+	@return the folios noteEditedItem() was told of since the last call
+*/
+QSet<QUuid> projectDataBase::takeEditedFolios()
+{
+	QSet<QUuid> folios;
+	folios.swap(m_edited_folios);
+	return folios;
 }
 
 /**

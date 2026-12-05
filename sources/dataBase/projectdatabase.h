@@ -442,6 +442,9 @@ class projectDataBase : public QObject
 			//and the database is not marked changed
 		void setBuildingFolio(bool building);
 		bool isBuildingFolio() const {return m_building_folios > 0;}
+			/// The folios whose items were edited since the last call
+			/// (#2069: an open revision ticks them)
+		QSet<QUuid> takeEditedFolios();
 		bool rowsFromDocument() const {return m_rows_from_document;}
 		QString prefillReport() const;
 		QSet<QUuid> foliosWithUnjoinedWires() const;
@@ -747,6 +750,8 @@ class projectDataBase : public QObject
 		QHash<QObject *, QUuid> m_drawing_item_row;
 		QHash<QUuid, QObject *> m_drawing_row_owner;
 		QSet<QObject *> m_dirty_drawing_items;
+		QSet<QUuid> m_edited_folios;
+		void noteEditedItem(QObject *object);
 			//Elements whose links changed since their link rows were last
 			//written: a link is made first and its contact group set after,
 			//so the rows are written when next read, as drawing items are.

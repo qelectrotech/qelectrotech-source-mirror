@@ -4629,6 +4629,9 @@ void Diagram::restoreText(Element* elmt)
 }
 
 QUndoStack &Diagram::undoStack() {
+		//Asked for to push an edit of this folio, most often: an open
+		//revision ticks it (#2069)
+	project()->folioAboutToBeEdited(this);
 	return *(project()->undoStack());
 }
 

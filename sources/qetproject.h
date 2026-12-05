@@ -423,6 +423,9 @@ class QETProject : public QObject
 			/// The project's revision history (#1295, rule 2)
 		const RevisionList &revisions() const {return m_revisions;}
 		void setRevisions(const RevisionList &revisions);
+			/// @p folio is about to be edited through the undo stack: an
+			/// open revision ticks it (#2069)
+		void folioAboutToBeEdited(Diagram *folio);
 		void setPotentialTypes(const PotentialTypes &potential_types);
 			/// How the definition marks of this project's conductors
 			/// are drawn; carried by the project, so it looks the
@@ -851,6 +854,11 @@ class QETProject : public QObject
 			/// The potential types and whether conductors are drawn from them
 		PotentialTypes m_potential_types;
 		RevisionList m_revisions;
+			/// The folio that last asked for the undo stack, until the
+			/// event loop runs again (folioAboutToBeEdited())
+		QPointer<Diagram> m_folio_being_edited;
+		bool m_forget_folio_scheduled = false;
+		void tickEditedFolios();
 			/// How the definition marks of this project's conductors
 			/// are drawn (definitionMarkStyle())
 		DefinitionMarkStyle m_definition_mark_style;

@@ -31,6 +31,10 @@
 */
 struct Revision
 {
+		/// Where a revision is in its life (#2069): a revision of an older
+		/// project, or one typed in, has none
+	enum class State {None, Open, Closed};
+
 	QString revision;    ///< its index, e.g. A, B or 01
 	QString date;        ///< as typed, ISO 8601 (2026-11-25) suggested
 	QString description;
@@ -39,6 +43,9 @@ struct Revision
 		/// The folios this revision changed, by uuid as QUuid::toString()
 		/// writes it ({...}), in the order they were ticked (#2069)
 	QStringList folios;
+		/// Open: the sheets edited are ticked as they are (one revision
+		/// at most). Closed: finished
+	State state = State::None;
 
 	bool changed(const QString &folio) const {return folios.contains(folio);}
 	void setChanged(const QString &folio, bool changed);
@@ -62,6 +69,8 @@ class RevisionList
 		bool isEmpty() const {return m_revisions.isEmpty();}
 			/// The last revision of the list, empty when there is none
 		Revision latest() const {return m_revisions.isEmpty() ? Revision() : m_revisions.last();}
+			/// The open revision's place in the list, -1 when none is
+		int openIndex() const;
 
 		QDomElement toXml(QDomDocument &document) const;
 		static RevisionList fromXml(const QDomElement &element);

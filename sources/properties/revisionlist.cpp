@@ -29,7 +29,8 @@ bool Revision::operator==(const Revision &other) const
 {
 	return revision == other.revision && date == other.date
 			&& description == other.description && author == other.author
-			&& approver == other.approver && folios == other.folios;
+			&& approver == other.approver && folios == other.folios
+			&& state == other.state;
 }
 
 /**
@@ -62,6 +63,9 @@ QDomElement RevisionList::toXml(QDomDocument &document) const
 			//space, so an older QElectroTech keeps reading the rest
 		if (!r.folios.isEmpty())
 			e.setAttribute(QStringLiteral("folios"), r.folios.join(QLatin1Char(' ')));
+		if (r.state != Revision::State::None)
+			e.setAttribute(QStringLiteral("state"), r.state == Revision::State::Open
+						   ? QStringLiteral("open") : QStringLiteral("closed"));
 		list.appendChild(e);
 	}
 	return list;
@@ -84,7 +88,19 @@ RevisionList RevisionList::fromXml(const QDomElement &element)
 		r.author = e.attribute(QStringLiteral("author"));
 		r.approver = e.attribute(QStringLiteral("approver"));
 		r.folios = e.attribute(QStringLiteral("folios")).split(QLatin1Char(' '), Qt::SkipEmptyParts);
+		const QString state = e.attribute(QStringLiteral("state"));
+		r.state = state == QLatin1String("open") ? Revision::State::Open
+				: state == QLatin1String("closed") ? Revision::State::Closed
+				: Revision::State::None;
 		list.m_revisions << r;
 	}
 	return list;
+}
+
+int RevisionList::openIndex() const
+{
+	for (int i = 0 ; i < m_revisions.size() ; ++i)
+		if (m_revisions.at(i).state == Revision::State::Open)
+			return i;
+	return -1;
 }

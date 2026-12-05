@@ -219,7 +219,7 @@ private slots:
 		RevisionsConfigPage page(&f.project);
 		auto *table = page.findChild<QTableWidget *>(QStringLiteral("revisionTable"));
 		QVERIFY(table);
-		QCOMPARE(table->columnCount(), 6);
+		QCOMPARE(table->columnCount(), 7);
 		QCOMPARE(table->horizontalHeaderItem(5)->text(), QStringLiteral("Sheets"));
 		QCOMPARE(table->item(0, 5)->text(), QStringLiteral("1, 3"));
 		QCOMPARE(table->item(1, 5)->text(), QStringLiteral("2"));

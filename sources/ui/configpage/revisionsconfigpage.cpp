@@ -55,10 +55,10 @@ QIcon RevisionsConfigPage::icon() const
 
 void RevisionsConfigPage::initWidgets()
 {
-	m_table = new QTableWidget(0, 6, this);
+	m_table = new QTableWidget(0, 7, this);
 	m_table->setObjectName(QStringLiteral("revisionTable"));
 	m_table->setHorizontalHeaderLabels({tr("Revision"), tr("Date"), tr("Description"),
-										tr("Author"), tr("Approved by"), tr("Sheets")});
+										tr("Author"), tr("Approved by"), tr("Sheets"), tr("Status")});
 	m_table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
 	m_table->verticalHeader()->setVisible(false);
 	m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -74,6 +74,16 @@ void RevisionsConfigPage::initWidgets()
 	connect(m_folios, &QPushButton::clicked, this, [this]() {
 		chooseFolios(m_table->currentRow());
 	});
+	m_start = new QPushButton(tr("Start a revision"), this);
+	m_start->setObjectName(QStringLiteral("startRevision"));
+	m_start->setToolTip(tr("A new revision, open: every sheet edited from now on is "
+						   "ticked in its Sheets column until it is closed"));
+	connect(m_start, &QPushButton::clicked, this, &RevisionsConfigPage::startRevision);
+	m_close = new QPushButton(tr("Close the revision"), this);
+	m_close->setObjectName(QStringLiteral("closeRevision"));
+	m_close->setToolTip(tr("Stop ticking the sheets edited: the open revision is finished"));
+	connect(m_close, &QPushButton::clicked, this, &RevisionsConfigPage::closeRevision);
+	connect(m_table, &QTableWidget::currentCellChanged, this, &RevisionsConfigPage::updateButtons);
 		//The Folios cell is not typed in: a double-click opens the list
 	connect(m_table, &QTableWidget::cellDoubleClicked, this, [this](int row, int column) {
 		if (column == 5)
@@ -87,6 +97,9 @@ void RevisionsConfigPage::initLayout()
 	buttons->addWidget(m_add);
 	buttons->addWidget(m_remove);
 	buttons->addWidget(m_folios);
+	buttons->addSpacing(12);
+	buttons->addWidget(m_start);
+	buttons->addWidget(m_close);
 	buttons->addStretch();
 	auto *layout = new QVBoxLayout(this);
 	auto *help = new QLabel(tr("The project's revision history, the latest last. "
@@ -111,7 +124,9 @@ void RevisionsConfigPage::readValuesFromProject()
 		for (int column = 0 ; column < 5 ; ++column)
 			m_table->setItem(row, column, new QTableWidgetItem(values[column]));
 		showFolios(row, r.folios);
+		showState(row, r.state);
 	}
+	updateButtons();
 }
 
 void RevisionsConfigPage::adjustReadOnly()
@@ -122,6 +137,7 @@ void RevisionsConfigPage::adjustReadOnly()
 	m_add->setEnabled(!read_only);
 	m_remove->setEnabled(!read_only);
 	m_folios->setEnabled(!read_only);
+	updateButtons();
 }
 
 void RevisionsConfigPage::applyProjectConf()
@@ -135,6 +151,7 @@ void RevisionsConfigPage::applyProjectConf()
 		Revision r{text(0), text(1), text(2), text(3), text(4), {}};
 		if (const QTableWidgetItem *item = m_table->item(row, 5))
 			r.folios = item->data(Qt::UserRole).toStringList();
+		r.state = state(row);
 		revisions << r;
 	}
 	RevisionList list;
@@ -155,6 +172,7 @@ void RevisionsConfigPage::addRevision()
 		m_table->setItem(row, column, new QTableWidgetItem(
 			column == 1 ? QDate::currentDate().toString(Qt::ISODate) : QString()));
 	showFolios(row, {});
+	showState(row, Revision::State::None);
 	m_table->setCurrentCell(row, 0);
 	m_table->setFocus();
 		//Once the new row is laid out: opened at once, the editor fails
@@ -186,6 +204,7 @@ void RevisionsConfigPage::removeRevision()
 	const int row = m_table->currentRow();
 	if (row >= 0)
 		m_table->removeRow(row);
+	updateButtons();
 }
 
 /**
@@ -281,4 +300,84 @@ void RevisionsConfigPage::chooseFolios(int row)
 		if (list->item(i)->checkState() == Qt::Checked)
 			chosen << list->item(i)->data(Qt::UserRole).toString();
 	showFolios(row, chosen);
+}
+
+/**
+	@brief RevisionsConfigPage::showState
+	Show @p state in the Status cell of @p row, and keep it there
+*/
+void RevisionsConfigPage::showState(int row, Revision::State state)
+{
+	auto *item = new QTableWidgetItem(state == Revision::State::Open ? tr("open")
+									  : state == Revision::State::Closed ? tr("closed")
+									  : QString());
+	item->setData(Qt::UserRole, int(state));
+	item->setFlags(item->flags() & ~Qt::ItemIsEditable);
+	m_table->setItem(row, 6, item);
+}
+
+Revision::State RevisionsConfigPage::state(int row) const
+{
+	const QTableWidgetItem *item = m_table->item(row, 6);
+	return item ? Revision::State(item->data(Qt::UserRole).toInt()) : Revision::State::None;
+}
+
+/**
+	@brief RevisionsConfigPage::updateButtons
+	Start a revision when none is open, close the open one
+*/
+void RevisionsConfigPage::updateButtons()
+{
+	if (!m_start || !m_close)
+		return;
+	bool open = false;
+	for (int row = 0 ; row < m_table->rowCount() ; ++row)
+		open = open || state(row) == Revision::State::Open;
+	const bool read_only = m_project->isReadOnly();
+	m_start->setEnabled(!read_only && !open);
+	m_close->setEnabled(!read_only && open);
+}
+
+/**
+	@brief RevisionsConfigPage::startRevision
+	A new revision at the end, open: from now on the sheets edited are
+	ticked on it (QETProject::tickEditedFolios()), until it is closed.
+	Its index follows the last one's when that is a letter or a number.
+*/
+void RevisionsConfigPage::startRevision()
+{
+	QString index;
+	for (int row = m_table->rowCount() - 1 ; row >= 0 && index.isEmpty() ; --row) {
+		const QTableWidgetItem *item = m_table->item(row, 0);
+		const QString last = item ? item->text().trimmed() : QString();
+		if (last.isEmpty())
+			continue;
+		bool number = false;
+		const int value = last.toInt(&number);
+		if (number)
+			index = QStringLiteral("%1").arg(value + 1, last.size(), 10, QLatin1Char('0'));
+		else if (last.size() == 1 && last.at(0).isLetter() && last.at(0).toUpper() != QLatin1Char('Z'))
+			index = QString(QChar(last.at(0).unicode() + 1));
+		else
+			break;
+	}
+	if (index.isEmpty() && m_table->rowCount() == 0)
+		index = QStringLiteral("A");
+	addRevision();
+	const int row = m_table->rowCount() - 1;
+	m_table->item(row, 0)->setText(index);
+	showState(row, Revision::State::Open);
+	updateButtons();
+}
+
+/**
+	@brief RevisionsConfigPage::closeRevision
+	The open revision is finished: the sheets edited are no longer ticked
+*/
+void RevisionsConfigPage::closeRevision()
+{
+	for (int row = 0 ; row < m_table->rowCount() ; ++row)
+		if (state(row) == Revision::State::Open)
+			showState(row, Revision::State::Closed);
+	updateButtons();
 }
