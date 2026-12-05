@@ -172,7 +172,18 @@ private slots:
 			//grid, and here it has none
 		view.fitInView(f.shape->sceneBoundingRect().adjusted(-200, -200, 200, 200), Qt::KeepAspectRatio);
 		QCoreApplication::processEvents();
-		QVERIFY(orange(view.grab().toImage()) > 0);
+		const QImage shown = view.grab().toImage();
+		QVERIFY(orange(shown) > 0);
+			//Within what a move of the item draws again (its bounds and
+			//the view's 2 pixels around them), or it leaves traces
+		const QRect redrawn = view.mapFromScene(f.shape->sceneBoundingRect())
+				.boundingRect().adjusted(-2, -2, 2, 2);
+		QImage outside = shown;
+		{
+			QPainter painter(&outside);
+			painter.fillRect(redrawn, Qt::white);
+		}
+		QCOMPARE(orange(outside), 0);
 
 		view.setRevisionChangesShown(false);
 		QCoreApplication::processEvents();

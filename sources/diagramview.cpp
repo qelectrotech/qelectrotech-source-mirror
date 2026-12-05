@@ -2593,7 +2593,13 @@ void DiagramView::drawRevisionChanges(QPainter *painter, const QRectF &rect)
 		QGraphicsObject *object = item->toGraphicsObject();
 		if (!object || !edited.contains(projectDataBase::editedItemUuid(object)))
 			continue;
-		marks << item->sceneBoundingRect().adjusted(-3, -3, 3, 3);
+			//Inside the item's own bounds, a pen width in: moved, the
+			//item has only its bounds drawn again, and a frame outside
+			//them would leave its old lines on the screen
+		const qreal in = 1.0 / qMax(transform().m11(), 0.01);
+		const QRectF bounds = item->sceneBoundingRect();
+		marks << (bounds.width() > 2 * in && bounds.height() > 2 * in
+				  ? bounds.adjusted(in, in, -in, -in) : bounds);
 	}
 	if (marks.isEmpty())
 		return;
