@@ -1313,6 +1313,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/utils/dialogplacement.h
   ${QET_DIR}/sources/utils/macosxopenevent.cpp
   ${QET_DIR}/sources/utils/macosxopenevent.h
+  ${QET_DIR}/sources/utils/mainwindowstate.cpp
+  ${QET_DIR}/sources/utils/mainwindowstate.h
   ${QET_DIR}/sources/utils/qetsettings.cpp
   ${QET_DIR}/sources/utils/qetsettings.h
   ${QET_DIR}/sources/utils/qetutils.cpp

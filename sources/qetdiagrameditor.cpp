@@ -148,6 +148,7 @@
 #include "undocommand/addelementtextcommand.h"
 #include "undocommand/changeelementinformationcommand.h"
 #include "qetinformation.h"
+#include "utils/mainwindowstate.h"
 #include "utils/qetsettings.h"
 #include "utils/qetutils.h"
 #include "undocommand/groupitemscommand.h"
@@ -5731,7 +5732,7 @@ void QETDiagramEditor::readSettingsState()
 	// etat de la fenetre (barres d'outils, docks...)
 	QVariant state = settings.value("diagrameditor/state");
 	if (state.isValid()) {
-		if (!restoreState(state.toByteArray())) {
+		if (!MainWindowState::restore(this, state.toByteArray())) {
 			settings.remove("diagrameditor/state");
 		}
 	}
