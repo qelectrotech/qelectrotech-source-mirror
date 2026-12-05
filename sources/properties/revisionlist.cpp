@@ -30,7 +30,7 @@ bool Revision::operator==(const Revision &other) const
 	return revision == other.revision && date == other.date
 			&& description == other.description && author == other.author
 			&& approver == other.approver && folios == other.folios
-			&& state == other.state;
+			&& state == other.state && items == other.items;
 }
 
 /**
@@ -63,6 +63,8 @@ QDomElement RevisionList::toXml(QDomDocument &document) const
 			//space, so an older QElectroTech keeps reading the rest
 		if (!r.folios.isEmpty())
 			e.setAttribute(QStringLiteral("folios"), r.folios.join(QLatin1Char(' ')));
+		if (!r.items.isEmpty())
+			e.setAttribute(QStringLiteral("items"), r.items.join(QLatin1Char(' ')));
 		if (r.state != Revision::State::None)
 			e.setAttribute(QStringLiteral("state"), r.state == Revision::State::Open
 						   ? QStringLiteral("open") : QStringLiteral("closed"));
@@ -88,6 +90,7 @@ RevisionList RevisionList::fromXml(const QDomElement &element)
 		r.author = e.attribute(QStringLiteral("author"));
 		r.approver = e.attribute(QStringLiteral("approver"));
 		r.folios = e.attribute(QStringLiteral("folios")).split(QLatin1Char(' '), Qt::SkipEmptyParts);
+		r.items = e.attribute(QStringLiteral("items")).split(QLatin1Char(' '), Qt::SkipEmptyParts);
 		const QString state = e.attribute(QStringLiteral("state"));
 		r.state = state == QLatin1String("open") ? Revision::State::Open
 				: state == QLatin1String("closed") ? Revision::State::Closed

@@ -3076,6 +3076,7 @@ void projectDataBase::addElement(Element *element)
 	}
 
 	elementFoliosChanged(element);
+	noteEditedItem(element);
 	placeElement(element);
 	connect(element, &Element::linkedElementChanged,
 			this, &projectDataBase::linksChanged, Qt::UniqueConnection);
@@ -3774,6 +3775,7 @@ void projectDataBase::diagramOrderChanged()
 void projectDataBase::addConductor(Conductor *conductor)
 {
 	folioChanged(conductor ? conductor->diagram() : nullptr);
+	noteEditedItem(conductor);
 	if (!conductor || !conductor->diagram()) {
 		qDebug() << "projectDataBase::addConductor: null conductor or diagram";
 		return;
@@ -3935,6 +3937,7 @@ void projectDataBase::conductorPropertiesChanged()
 {
 	auto *conductor = qobject_cast<Conductor *>(sender());
 	folioChanged(conductor ? conductor->diagram() : nullptr);
+	noteEditedItem(conductor);
 	if (conductor) {
 		updateConductor(conductor);
 	}
@@ -4180,7 +4183,30 @@ void projectDataBase::noteEditedItem(QObject *object)
 	auto *item = qobject_cast<QGraphicsObject *>(object);
 	if (auto *folio = item ? qobject_cast<Diagram *>(item->scene()) : nullptr) {
 		m_edited_folios.insert(folio->uuid());
+		const QString uuid = editedItemUuid(object);
+		if (!uuid.isEmpty()) {
+			m_edited_items.insert(uuid);
+		}
 	}
+}
+
+QString projectDataBase::editedItemUuid(QObject *object)
+{
+	if (auto *element = qobject_cast<Element *>(object)) {
+		return element->uuid().toString();
+	}
+	if (auto *conductor = qobject_cast<Conductor *>(object)) {
+		return conductor->uuid().toString();
+	}
+	const QUuid uuid = drawingItemUuid(object);
+	return uuid.isNull() ? QString() : uuid.toString();
+}
+
+QSet<QString> projectDataBase::takeEditedItems()
+{
+	QSet<QString> items;
+	items.swap(m_edited_items);
+	return items;
 }
 
 /**

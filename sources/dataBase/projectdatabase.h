@@ -445,6 +445,13 @@ class projectDataBase : public QObject
 			/// The folios whose items were edited since the last call
 			/// (#2069: an open revision ticks them)
 		QSet<QUuid> takeEditedFolios();
+			/// The items edited since the last call, by uuid as
+			/// QUuid::toString(): symbols, wires, shapes, texts, pictures
+			/// and tables (#2069: an open revision marks them)
+		QSet<QString> takeEditedItems();
+			/// The uuid of @p object as takeEditedItems() gives it, empty
+			/// for an item it does not know
+		static QString editedItemUuid(QObject *object);
 		bool rowsFromDocument() const {return m_rows_from_document;}
 		QString prefillReport() const;
 		QSet<QUuid> foliosWithUnjoinedWires() const;
@@ -751,6 +758,7 @@ class projectDataBase : public QObject
 		QHash<QUuid, QObject *> m_drawing_row_owner;
 		QSet<QObject *> m_dirty_drawing_items;
 		QSet<QUuid> m_edited_folios;
+		QSet<QString> m_edited_items;
 		void noteEditedItem(QObject *object);
 			//Elements whose links changed since their link rows were last
 			//written: a link is made first and its contact group set after,

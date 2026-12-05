@@ -4455,6 +4455,7 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 	m_edited_since_open = false;
 		//Reading the folios is no edit for an open revision to tick
 	m_data_base.takeEditedFolios();
+	m_data_base.takeEditedItems();
 	m_folio_being_edited.clear();
 	if (m_kept_folios_trusted || m_kept_parts_trusted)
 		for (Diagram *diagram : std::as_const(m_diagrams_list))
@@ -5566,6 +5567,9 @@ void QETProject::readRevisionsXml(QDomDocument &xml_project)
 {
 	m_revisions = RevisionList::fromXml(xml_project.documentElement()
 			.firstChildElement(QStringLiteral("revisions")));
+	const int open = m_revisions.openIndex();
+	const QStringList open_items = open < 0 ? QStringList() : m_revisions.revisions().at(open).items;
+	m_open_revision_items = QSet<QString>(open_items.cbegin(), open_items.cend());
 }
 
 /**
@@ -5600,10 +5604,15 @@ void QETProject::setRevisions(const RevisionList &revisions)
 		//open)
 	if (open_changed) {
 		m_data_base.takeEditedFolios();
+		m_data_base.takeEditedItems();
 		m_folio_being_edited.clear();
 	}
+	const int open = m_revisions.openIndex();
+	const QStringList open_items = open < 0 ? QStringList() : m_revisions.revisions().at(open).items;
+	m_open_revision_items = QSet<QString>(open_items.cbegin(), open_items.cend());
 	storeSettings();
 	setModified(true);
+	emit revisionsChanged();
 		//Closing the last revision locks the project, starting or
 		//reopening one unlocks it: the editors follow as they do a
 		//project read-only (#2069)
@@ -5647,6 +5656,7 @@ void QETProject::folioAboutToBeEdited(Diagram *folio)
 void QETProject::tickEditedFolios()
 {
 	QSet<QUuid> folios = m_data_base.takeEditedFolios();
+	const QSet<QString> items = m_data_base.takeEditedItems();
 	if (m_folio_being_edited) {
 		folios.insert(m_folio_being_edited->uuid());
 	}
@@ -5662,6 +5672,23 @@ void QETProject::tickEditedFolios()
 	for (Diagram *diagram : std::as_const(m_diagrams_list)) {
 		if (folios.contains(diagram->uuid())) {
 			revision.setChanged(diagram->uuid().toString(), true);
+		}
+	}
+		//The items, sorted so that a save is the same for the same edits
+	QStringList new_items(items.cbegin(), items.cend());
+	std::sort(new_items.begin(), new_items.end());
+	for (const QString &item : std::as_const(new_items)) {
+		if (!revision.items.contains(item)) {
+			revision.items << item;
+		}
+	}
+		//Who edited it: its author first, then everyone else who did
+	const QString user = QETApp::userName();
+	if (!user.isEmpty()) {
+		QStringList names = revision.author.split(QStringLiteral(", "), Qt::SkipEmptyParts);
+		if (!names.contains(user)) {
+			names << user;
+			revision.author = names.join(QStringLiteral(", "));
 		}
 	}
 	if (revision == before) {

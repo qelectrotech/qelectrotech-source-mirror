@@ -1169,6 +1169,20 @@ void QETDiagramEditor::setUpActions()
 				dv->setCellLinesShown(checked);
 	});
 
+		//The items edited in the open revision, marked on screen (#2069)
+	m_revision_changes = new QAction(tr("Mark the changes of the open revision"), this);
+	m_revision_changes->setObjectName(QStringLiteral("revisionChanges"));
+	ShortcutManager::instance().registerAction(m_revision_changes, "diagrameditor.revision_changes", tr("Diagram editors"), QKeySequence());
+	m_revision_changes->setStatusTip(tr("Frames the items edited since the open revision was started, on screen only"));
+	m_revision_changes->setCheckable(true);
+	m_revision_changes->setChecked(settings.value("diagrameditor/revision_changes", true).toBool());
+	connect(m_revision_changes, &QAction::triggered, [this](bool checked) {
+		QSettings().setValue("diagrameditor/revision_changes", checked);
+		foreach (ProjectView *prjv, this->openedProjects())
+			foreach (DiagramView *dv, prjv->diagram_views())
+				dv->setRevisionChangesShown(checked);
+	});
+
 		//Show or hide whole kinds of items on every folio (bugtracker #301)
 	m_shown_kinds_menu = new QMenu(tr("Show"), this);
 	const QList<QPair<ShownKinds::Kind, QString>> kinds {
@@ -2804,6 +2818,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_affichage -> addAction(m_draw_guides);
 	menu_affichage -> addAction(m_cell_rulers);
 	menu_affichage -> addAction(m_cell_lines);
+	menu_affichage -> addAction(m_revision_changes);
 	menu_affichage -> addMenu(m_shown_kinds_menu);
 	menu_affichage -> addMenu(m_background_color_button->menu());
 	menu_affichage -> addAction(m_background_color_button->darkModeAction());
@@ -4433,6 +4448,7 @@ void QETDiagramEditor::slot_updateActions()
 	m_draw_guides->                 setEnabled(opened_diagram);
 	m_cell_rulers->                 setEnabled(opened_diagram);
 	m_cell_lines->                  setEnabled(opened_diagram);
+	m_revision_changes->            setEnabled(opened_diagram);
 
 		//Project menu
 	m_project_edit_properties     -> setEnabled(opened_project);

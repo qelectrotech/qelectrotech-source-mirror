@@ -108,6 +108,11 @@ class QETApp : public QObject
 		static QETProject *project(const uint &);
 		static int projectId(const QETProject *);
 		static QString configDir();
+			/// The user's name for revisions (#2069): the User name
+			/// setting, else systemUserName()
+		static QString userName();
+			/// The login name the system gives, empty when it gives none
+		static QString systemUserName();
 		static QString dataDir();
 		static QString documentDir();
 		static QString pictureDir();
