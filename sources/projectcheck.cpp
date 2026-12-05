@@ -24,13 +24,19 @@
 #include "duplicatelabels.h"
 #include "editor/terminalnamecheck.h"
 #include "projectcheck/checksettings.h"
+#include "projectcheck/circuitcheck.h"
 #include "projectcheck/clearancecheck.h"
 #include "ElementsCollection/elementslocation.h"
+#include "TerminalStrip/realterminal.h"
+#include "cable/cable.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/conductortextitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/independenttextitem.h"
+#include "qetgraphicsitem/terminal.h"
+#include "qetgraphicsitem/terminalelement.h"
 #include "qetproject.h"
+#include "panel/panellayout.h"
 #include "qetunits.h"
 #include "ui/openwireendsdialog.h"
 #include "utils/qetsettings.h"
@@ -115,7 +121,10 @@ QList<ProjectCheck::Kind> ProjectCheck::kinds()
 			Kind::UnwiredSymbols, Kind::TerminalBranches, Kind::DeviceTypes,
 			Kind::WiresPerTerminal, Kind::TerminalNames, Kind::WireInTwoCables,
 			Kind::NoPartNumber, Kind::UnansweredPrompts,
-			Kind::ConductorClearance, Kind::TextOnLines};
+			Kind::ConductorClearance, Kind::TextOnLines,
+			Kind::UnlinkedContacts, Kind::UnlabelledDevices, Kind::PlcChannels,
+			Kind::LooseTerminals, Kind::CableTargets, Kind::UnconnectedTerminals,
+			Kind::ControlCircuit, Kind::WireProtection, Kind::ResidualCurrent};
 }
 
 QString ProjectCheck::title(Kind kind)
@@ -134,6 +143,15 @@ QString ProjectCheck::title(Kind kind)
 		case Kind::UnansweredPrompts: return tr("Unanswered prompts");
 		case Kind::ConductorClearance: return tr("Wire clearances");
 		case Kind::TextOnLines: return tr("Texts on wires");
+		case Kind::UnlinkedContacts: return tr("Contacts without their device");
+		case Kind::UnlabelledDevices: return tr("Devices without a label");
+		case Kind::PlcChannels: return tr("PLC channels without an address");
+		case Kind::LooseTerminals: return tr("Terminals in no terminal strip");
+		case Kind::CableTargets: return tr("Cables without a target");
+		case Kind::UnconnectedTerminals: return tr("Unconnected terminals");
+		case Kind::ControlCircuit: return tr("Interlocks and self-holding");
+		case Kind::WireProtection: return tr("Wires too thin for their protection");
+		case Kind::ResidualCurrent: return tr("Residual current devices");
 	}
 	return QString();
 }
@@ -199,6 +217,52 @@ QString ProjectCheck::toolTip(Kind kind)
 			return tr("Wire texts and free texts that cross a wire other than their own "
 					  "(IEC 61082-1, 7.1.3.5). Off until the project is drawn to scale: "
 					  "switch it on in Project properties.");
+		case Kind::UnlinkedContacts:
+			return tr("Contacts and PLC channels linked to no coil, main function or PLC "
+					  "card: their cross-reference and their address are missing. The "
+					  "contacts Device types already lists are left out.");
+		case Kind::UnlabelledDevices:
+			return tr("Main functions (coils, protective devices, PLC cards...) with no "
+					  "label: no contact can point to them, and no list can name them.");
+		case Kind::PlcChannels:
+			return tr("PLC channels linked to a card but to none of its channels, and "
+					  "channels of a card that are used but have no address.");
+		case Kind::LooseTerminals:
+			return tr("Strip terminals which are in no terminal strip: the terminal "
+					  "strip editor and its lists leave them out.");
+		case Kind::CableTargets:
+			return tr("Cables with no label, with no core on a wire, with a core on a "
+					  "wire that no longer exists, or with a core ending at a symbol "
+					  "with no label.");
+		case Kind::UnconnectedTerminals:
+			return tr("Terminals left free on a symbol that has wires, and strip terminals "
+					  "wired on one side only. A spare contact is often free on purpose: "
+					  "off until it is switched on in Project properties.");
+		case Kind::ControlCircuit:
+			return tr("The control circuit read as a graph of its potentials. Contactors "
+					  "whose main contacts short-circuit the supply when both are closed "
+					  "(reversing, star-delta) must be interlocked by normally closed "
+					  "contacts of each other (IEC 60204-1, 9.3.4); a self-holding contact "
+					  "needs a contact that can switch it off; a circuit needs a stable "
+					  "state. The supply is found from the functions of the wires "
+					  "(L+, M, N...) or from the protective devices in front.");
+		case Kind::WireProtection:
+			return tr("Wires behind a protective device whose rated current In is above "
+					  "the current-carrying capacity Iz of the wire (IEC 60364-4-43, "
+					  "433.1). Iz is taken for PVC insulated copper, single cores in a "
+					  "duct (reference method B1), three loaded conductors, 40 °C: "
+					  "IEC 60364-5-52 table B.52.4 times 0.87 of table B.52.14. In is the "
+					  "current rating of the device, else read from its designation "
+					  "(C16, 10 A). Off until it is switched on in Project properties: "
+					  "another installation method gives another Iz.");
+		case Kind::ResidualCurrent:
+			return tr("Residual current devices in series that are not selective (the one "
+					  "in front must be of type S, with at least three times the rated "
+					  "residual current of the other), and socket-outlets with no RCD of "
+					  "at most 30 mA in front (IEC 60364-4-41, 411.3.3). Read from the "
+					  "names and texts of the symbols. Off until it is switched on in "
+					  "Project properties: a machine or an installation for skilled "
+					  "persons may need no such protection.");
 	}
 	return QString();
 }
@@ -206,6 +270,18 @@ QString ProjectCheck::toolTip(Kind kind)
 bool ProjectCheck::onlyForScale(Kind kind)
 {
 	return kind == Kind::ConductorClearance || kind == Kind::TextOnLines;
+}
+
+bool ProjectCheck::offByDefault(Kind kind)
+{
+	return kind == Kind::UnconnectedTerminals || kind == Kind::WireProtection
+			|| kind == Kind::ResidualCurrent;
+}
+
+ProjectCheck::Place ProjectCheck::itemPlace(QETProject *project, QGraphicsObject *item,
+											const QString &text)
+{
+	return ::itemPlace(project, item, text);
 }
 
 ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
@@ -229,6 +305,15 @@ ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
 		case Kind::UnansweredPrompts: return unansweredPrompts(project);
 		case Kind::ConductorClearance: return conductorClearance(project);
 		case Kind::TextOnLines: return textOnLines(project);
+		case Kind::UnlinkedContacts: return unlinkedContacts(project);
+		case Kind::UnlabelledDevices: return unlabelledDevices(project);
+		case Kind::PlcChannels: return plcChannels(project);
+		case Kind::LooseTerminals: return looseTerminals(project);
+		case Kind::CableTargets: return cableTargets(project);
+		case Kind::UnconnectedTerminals: return unconnectedTerminals(project);
+		case Kind::ControlCircuit: return CircuitCheck::controlCircuit(project);
+		case Kind::WireProtection: return CircuitCheck::wireProtection(project);
+		case Kind::ResidualCurrent: return CircuitCheck::residualCurrent(project);
 	}
 	return Result();
 }
@@ -905,5 +990,328 @@ ProjectCheck::Result ProjectCheck::textOnLines(QETProject *project)
 		}
 		if (omitted > 0) result.findings << notListed(project, diagram, omitted);
 	}
+	return result;
+}
+
+namespace {
+		/// The label a symbol shows, its name when it has none
+	QString shownOf(Element *element)
+	{
+		const QString label = DuplicateLabels::displayedLabel(element).simplified();
+		return label.isEmpty() ? element->name() : label;
+	}
+
+		/// The folios of the schematic: not those of a cabinet layout
+	QList<Diagram *> schematicFolios(QETProject *project)
+	{
+		QList<Diagram *> folios;
+		for (Diagram *diagram : project->diagrams())
+			if (PanelLayout::surfaces(diagram).isEmpty()) folios << diagram;
+		return folios;
+	}
+
+		/// A symbol of the schematic: not a part of a cabinet layout, a
+		/// thumbnail or a wire definition
+	bool isSchematicSymbol(Element *element)
+	{
+		const ElementData::Type type = element->elementData().m_type;
+		return type != ElementData::Thumbnail && type != ElementData::ConductorDefinition
+				&& element->elementInformations()
+					.value(QStringLiteral("panel_of")).toString().isEmpty();
+	}
+
+		/// The row of the card's IO table @p channel is linked to, -1 if none
+	int plcRow(Element *card, Element *channel)
+	{
+		const int row = card->groupIndexForElement(channel);
+		return row >= 0 ? row : channel->groupIndexForElement(card);
+	}
+
+		/// The name of the terminal @p index of a symbol, "#2" when it has none
+	QString terminalName(Terminal *terminal, int index)
+	{
+		const QString name = terminal->name().trimmed();
+		return name.isEmpty() ? QStringLiteral("#%1").arg(index + 1) : name;
+	}
+}
+
+/**
+	@brief ProjectCheck::unlinkedContacts
+	The contacts and PLC channels linked to no master (coil, main function
+	or PLC card): their cross-reference is empty, and a PLC channel has no
+	address. The contacts DeviceTypeCheck::check() already lists, when the
+	project follows device types, are left out. Reads the built folios.
+*/
+ProjectCheck::Result ProjectCheck::unlinkedContacts(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::UnlinkedContacts;
+	QList<Element *> by_types;
+	DeviceTypeCheck::check(project, &by_types);
+	const QSet<Element *> listed(by_types.cbegin(), by_types.cend());
+	for (Diagram *diagram : schematicFolios(project))
+		for (Element *element : diagram->elements()) {
+			if (element->linkType() != Element::Slave || !element->isFree()
+				|| listed.contains(element) || !isSchematicSymbol(element))
+				continue;
+			const QString shown = shownOf(element);
+			Finding finding;
+			finding.text = element->elementData().m_slave_type == ElementData::PLCSlave
+				//: %1 is the PLC channel's label or name
+				? tr("%1: PLC channel linked to no PLC card, so it has no address").arg(shown)
+				//: %1 is the contact's label or name
+				: tr("%1: contact linked to no coil or main function").arg(shown);
+			finding.places << itemPlace(project, element, shown);
+			result.findings << finding;
+		}
+	return result;
+}
+
+/**
+	@brief ProjectCheck::unlabelledDevices
+	The masters (coils, protective devices, commutators, PLC cards) with no
+	label: a contact linked to one shows no reference, and no list can
+	name it. Reads the built folios.
+*/
+ProjectCheck::Result ProjectCheck::unlabelledDevices(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::UnlabelledDevices;
+	for (Diagram *diagram : schematicFolios(project))
+		for (Element *element : diagram->elements()) {
+			if (element->linkType() != Element::Master || !isSchematicSymbol(element)) continue;
+			if (!DuplicateLabels::displayedLabel(element).trimmed().isEmpty()) continue;
+			Finding finding;
+			//: %1 is the symbol's name, such as "Coil"
+			finding.text = tr("%1: device with no label").arg(element->name());
+			finding.places << itemPlace(project, element, element->name());
+			result.findings << finding;
+		}
+	return result;
+}
+
+/**
+	@brief ProjectCheck::plcChannels
+	The PLC channels linked to a card but to none of its channels, the
+	linked channels whose row of the card has no address, and the rows of
+	a card used by a cross-reference alone (no linked channel) with no
+	address. Reads the built folios.
+*/
+ProjectCheck::Result ProjectCheck::plcChannels(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::PlcChannels;
+	for (Diagram *diagram : schematicFolios(project))
+		for (Element *element : diagram->elements()) {
+			if (!isSchematicSymbol(element)) continue;
+			const ElementData data = element->elementData();
+			const QString shown = shownOf(element);
+			if (data.m_type == ElementData::Slave && data.m_slave_type == ElementData::PLCSlave
+				&& !element->isFree()) {
+				Element *card = element->linkedElements().first();
+				const int row = plcRow(card, element);
+				const auto ios = card->elementData().plcMasterData().ios;
+				Finding finding;
+				if (row < 0 || row >= ios.count()) {
+					if (ios.isEmpty()) continue;
+					//: %1 is the channel, %2 the PLC card
+					finding.text = tr("%1: PLC channel linked to %2 but to none of its channels")
+								   .arg(shown, shownOf(card));
+				} else if (ios.at(row).address.trimmed().isEmpty()) {
+					//: %1 is the channel, %2 its row in the card, %3 the card
+					finding.text = tr("%1: PLC channel with no address (channel %2 of %3)")
+								   .arg(shown, QString::number(row + 1), shownOf(card));
+				} else {
+					continue;
+				}
+				finding.places << itemPlace(project, element, shown);
+				result.findings << finding;
+				continue;
+			}
+			if (data.m_type != ElementData::Master || data.m_master_type != ElementData::PLC)
+				continue;
+				// Rows with a linked channel are listed at the channel
+			const auto ios = data.plcMasterData().ios;
+			QSet<int> linked_rows;
+			for (Element *channel : element->linkedElements()) {
+				const int row = plcRow(element, channel);
+				if (row >= 0) linked_rows << row;
+			}
+			for (int row = 0 ; row < ios.count() ; ++row) {
+				if (ios.at(row).crossRef.trimmed().isEmpty() || linked_rows.contains(row)
+					|| !ios.at(row).address.trimmed().isEmpty())
+					continue;
+				Finding finding;
+				//: %1 is the PLC card, %2 the channel's row in it
+				finding.text = tr("%1: channel %2 is used but has no address")
+							   .arg(shown, QString::number(row + 1));
+				finding.places << itemPlace(project, element, shown);
+				finding.ids << QStringLiteral("row:%1").arg(row);
+				result.findings << finding;
+			}
+		}
+	return result;
+}
+
+/**
+	@brief ProjectCheck::looseTerminals
+	The strip terminals in no terminal strip, one finding for each strip
+	label (X1 of X1:4): the terminal strip editor and its lists leave them
+	out. Reads the built folios.
+*/
+ProjectCheck::Result ProjectCheck::looseTerminals(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::LooseTerminals;
+	QStringList order;
+	QHash<QString, QList<Element *>> by_strip;
+	for (Diagram *diagram : schematicFolios(project))
+		for (Element *element : diagram->elements()) {
+			auto *terminal = qobject_cast<TerminalElement *>(element);
+			if (!terminal || !isSchematicSymbol(element)) continue;
+			const auto real = terminal->realTerminal();
+			if (real && real->parentStrip()) continue;
+			const QString strip = DuplicateLabels::displayedLabel(element)
+					.trimmed().section(QLatin1Char(':'), 0, 0);
+			if (!by_strip.contains(strip)) order << strip;
+			by_strip[strip] << element;
+		}
+	for (const QString &strip : std::as_const(order)) {
+		const QList<Element *> terminals = by_strip.value(strip);
+		Finding finding;
+		finding.text = strip.isEmpty()
+			? tr("%n terminal(s) with no label in no terminal strip", nullptr, int(terminals.size()))
+			//: %1 is the strip's label, such as "X1"
+			: tr("%1: %n terminal(s) in no terminal strip", nullptr, int(terminals.size())).arg(strip);
+		for (Element *element : terminals)
+			finding.places << itemPlace(project, element, shownOf(element));
+		result.findings << finding;
+	}
+	return result;
+}
+
+/**
+	@brief ProjectCheck::cableTargets
+	The cables with no label, with no core on a wire, with a core on a wire
+	no folio holds any more, or with a core ending at a symbol with no
+	label (a cable list could not say where it goes). Reads the built
+	folios.
+*/
+ProjectCheck::Result ProjectCheck::cableTargets(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::CableTargets;
+	QHash<QUuid, Conductor *> wires;
+	for (Diagram *diagram : project->diagrams())
+		for (Conductor *wire : diagram->conductors()) wires.insert(wire->uuid(), wire);
+
+	for (Cable *cable : project->cables()) {
+		const QString name = cable->designation().trimmed();
+		const QString shown = name.isEmpty() ? cable->type() : name;
+		const QList<CableCore> cores = cable->usedCores();
+		QList<Place> places;
+		for (const CableCore &core : cores)
+			if (Conductor *wire = wires.value(core.conductor)) {
+				const QString number = wire->properties().text.trimmed();
+				places << itemPlace(project, wire, number.isEmpty()
+									? tr("Wire") : tr("Wire %1").arg(number));
+			}
+		if (places.isEmpty())
+			for (const CablePartData &part : cable->parts()) {
+				Diagram *diagram = project->diagramByUuid(part.diagram);
+				if (!diagram) continue;
+				Place place;
+				place.text = shown;
+				place.folio = folioText(project, diagram);
+				places << place;
+				break;
+			}
+			// One cable may have several findings: each its own id
+		const auto add = [&](const char *what, const QString &text) {
+			Finding finding;
+			finding.text = text;
+			finding.places = places;
+			finding.ids << QStringLiteral("cable:%1:%2")
+						   .arg(cable->uuid().toString(QUuid::WithoutBraces), QLatin1String(what));
+			result.findings << finding;
+		};
+		if (name.isEmpty())
+			//: %1 is the cable's type
+			add("label", tr("%1: cable with no label").arg(shown));
+		if (cores.isEmpty()) {
+			//: %1 is the cable
+			add("cores", tr("%1: none of its %n core(s) is on a wire", nullptr, cable->coreCount()).arg(shown));
+			continue;
+		}
+		QStringList gone, unlabelled;
+		for (const CableCore &core : cores) {
+			const QString color = cable->colorOfCore(core.core);
+			const QString core_name = color.isEmpty()
+				? QString::number(core.core + 1)
+				: QStringLiteral("%1 (%2)").arg(core.core + 1).arg(color);
+			Conductor *wire = wires.value(core.conductor);
+			if (!wire) {
+				gone << core_name;
+				continue;
+			}
+			for (Terminal *end : {wire->terminal1, wire->terminal2}) {
+				Element *element = end ? end->parentElement() : nullptr;
+				if (!element || (element->linkType() & Element::AllReport)) continue;
+				if (DuplicateLabels::displayedLabel(element).trimmed().isEmpty()) {
+					unlabelled << core_name;
+					break;
+				}
+			}
+		}
+		if (!gone.isEmpty())
+			//: %1 is the cable, %2 its cores, such as "1 (BK), 2 (BU)"
+			add("gone", tr("%1: core(s) %2 on a wire that no longer exists")
+				.arg(shown, gone.join(QStringLiteral(", "))));
+		if (!unlabelled.isEmpty())
+			//: %1 is the cable, %2 its cores, such as "1 (BK), 2 (BU)"
+			add("unlabelled", tr("%1: core(s) %2 end at a symbol with no label")
+				.arg(shown, unlabelled.join(QStringLiteral(", "))));
+	}
+	return result;
+}
+
+/**
+	@brief ProjectCheck::unconnectedTerminals
+	The terminals left free on a symbol that has wires: a strip terminal
+	wired on one side only, or a terminal of a device that nothing reaches.
+	A symbol with no wire at all is listed by unwiredSymbols(); folio
+	reports and junctions by openWireEnds(). Reads the built folios.
+*/
+ProjectCheck::Result ProjectCheck::unconnectedTerminals(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::UnconnectedTerminals;
+	for (Diagram *diagram : schematicFolios(project))
+		for (Element *element : diagram->elements()) {
+			if (!isSchematicSymbol(element)) continue;
+			const ElementData::Type type = element->elementData().m_type;
+			if ((type & ElementData::AllReport) || type == ElementData::Junction) continue;
+			const QList<Terminal *> terminals = element->terminals();
+			QStringList open;
+			bool wired = false;
+			for (int i = 0 ; i < terminals.count() ; ++i) {
+				if (terminals.at(i)->conductors().isEmpty())
+					open << terminalName(terminals.at(i), i);
+				else
+					wired = true;
+			}
+			if (!wired || open.isEmpty()) continue;
+			const QString shown = shownOf(element);
+			Finding finding;
+			finding.text = type == ElementData::Terminal
+				//: %1 is the strip terminal, %2 its free terminals
+				? tr("%1: strip terminal wired on one side only, %2 free")
+					  .arg(shown, open.join(QStringLiteral(", ")))
+				//: %1 is the symbol, %2 its free terminals, such as "13, 14"
+				: tr("%1: %n terminal(s) not connected: %2", nullptr, int(open.size()))
+					  .arg(shown, open.join(QStringLiteral(", ")));
+			finding.places << itemPlace(project, element, shown);
+			result.findings << finding;
+		}
 	return result;
 }

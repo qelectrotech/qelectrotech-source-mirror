@@ -93,7 +93,8 @@ namespace CheckSettings
 	void setRuleEnabled(QETProject *project, ProjectCheck::Kind kind, bool enabled);
 		/// Whether @p kind runs when @p properties (a project's) say
 		/// nothing about it: every check does, but those that need a unit
-		/// (ProjectCheck::onlyForScale()) only in a project drawn to scale
+		/// (ProjectCheck::onlyForScale()) only in a project drawn to scale,
+		/// and those of ProjectCheck::offByDefault() never
 	bool ruleDefaultOn(const DiagramContext &properties, ProjectCheck::Kind kind);
 		/// @p properties with the checks of @p off switched off and every
 		/// other check this QElectroTech knows on; only what differs from

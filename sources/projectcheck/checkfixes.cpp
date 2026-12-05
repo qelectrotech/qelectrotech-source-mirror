@@ -1,0 +1,197 @@
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
+// SPDX-License-Identifier: GPL-2.0-or-later
+#include "checkfixes.h"
+
+#include "../autoNum/elementautonumschemecommand.h"
+#include "../diagram.h"
+#include "../duplicatelabels.h"
+#include "../qetgraphicsitem/conductor.h"
+#include "../qetgraphicsitem/element.h"
+#include "../qetgraphicsitem/terminal.h"
+#include "../qetinformation.h"
+#include "../qetproject.h"
+#include "../undocommand/linkelementcommand.h"
+
+#include <QCoreApplication>
+#include <QUndoStack>
+
+#include <functional>
+
+namespace {
+
+	/// A correction: what it says, and the step that does it
+struct Plan {
+	QString label;
+	std::function<QUndoCommand *()> make;
+};
+
+QString folioName(Diagram *diagram)
+{
+	if (!diagram) return QString();
+	const QString folio = diagram->border_and_titleblock.finalfolio().trimmed();
+	return folio.isEmpty() ? QString::number(diagram->folioIndex() + 1) : folio;
+}
+
+	/// The symbol a finding is about: the first of its places, built or
+	/// read from the database
+Element *elementOf(QETProject *project, const ProjectCheck::Finding &finding)
+{
+	for (const ProjectCheck::Place &place : finding.places) {
+		if (auto *e = qobject_cast<Element *>(place.item.data())) return e;
+		if (place.element.isNull()) continue;
+		for (Diagram *d : project->diagrams())
+			for (Element *e : d->elements())
+				if (e->uuid() == place.element) return e;
+	}
+	return nullptr;
+}
+
+	/// What two folio reports must share to be linked: the label of the
+	/// report, else the function of the wire on its terminal
+QString reportKey(Element *report)
+{
+	const QString label = report->elementInformations()
+			.value(QStringLiteral("label")).toString().trimmed();
+	if (!label.isEmpty()) return label;
+	const QList<Terminal *> terminals = report->terminals();
+	if (terminals.isEmpty() || terminals.first()->conductors().isEmpty()) return QString();
+	return terminals.first()->conductors().first()->properties().m_function.trimmed();
+}
+
+	/// A folio report linked to no other: the one free report of the
+	/// other direction, on another folio, with its key
+Plan reportPlan(QETProject *project, Element *report)
+{
+	Plan plan;
+	if (!(report->linkType() & Element::AllReport) || !report->isFree()) return plan;
+	const QString key = reportKey(report);
+	if (key.isEmpty()) return plan;
+	const int other_type = report->linkType() == Element::NextReport
+			? Element::PreviousReport : Element::NextReport;
+	Element *partner = nullptr;
+	int count = 0;
+	for (Diagram *d : project->diagrams()) {
+		if (d == report->diagram()) continue;
+		for (Element *e : d->elements()) {
+			if (e->linkType() != other_type || !e->isFree() || reportKey(e) != key) continue;
+			partner = e;
+			++count;
+		}
+	}
+	if (count != 1 || !LinkElementCommand::isLinkable(report, partner)) return plan;
+	//: %1 is the key of the reports (a label or a wire function), %2 a folio
+	plan.label = QCoreApplication::translate("CheckFixes", "Link it to the report %1 on folio %2")
+			.arg(key, folioName(partner->diagram()));
+	plan.make = [report, partner]() -> QUndoCommand * {
+		auto *command = new LinkElementCommand(report);
+		command->setLink(partner);
+		return command;
+	};
+	return plan;
+}
+
+	/// A contact linked to no master: the one master of its label
+Plan contactPlan(QETProject *project, Element *contact)
+{
+	Plan plan;
+	if (contact->linkType() != Element::Slave || !contact->isFree()) return plan;
+	if (contact->elementData().m_slave_type == ElementData::PLCSlave) return plan;
+	const QString label = DuplicateLabels::displayedLabel(contact).trimmed();
+	if (label.isEmpty()) return plan;
+	Element *master = nullptr;
+	int count = 0;
+	for (Diagram *d : project->diagrams())
+		for (Element *e : d->elements())
+			if (e->linkType() == Element::Master
+				&& e->elementData().m_master_type != ElementData::PLC
+				&& DuplicateLabels::displayedLabel(e).trimmed() == label) {
+				master = e;
+				++count;
+			}
+	if (count != 1 || !LinkElementCommand::isLinkable(contact, master)) return plan;
+	//: %1 is the device's label, %2 a folio
+	plan.label = QCoreApplication::translate("CheckFixes", "Link it to %1 on folio %2")
+			.arg(label, folioName(master->diagram()));
+	plan.make = [contact, master]() -> QUndoCommand * {
+		auto *command = new LinkElementCommand(contact);
+		command->setLink(master);
+		return command;
+	};
+	return plan;
+}
+
+	/// A device with no label: the first free number of its numbering
+Plan labelPlan(QETProject *project, Element *device)
+{
+	Plan plan;
+	const QString title = project->elementAutoNumTitle(QUuid(
+			device->elementInformations().value(QETInformation::ELMT_FORMULA_ID).toString()));
+	if (title.isEmpty()) return plan;
+	const QList<int> free = ElementAutoNumSchemeCommand::freeNumbers(project, title, device, 50);
+	if (free.isEmpty()) return plan;
+	const int number = free.first();
+	const QString label = ElementAutoNumSchemeCommand::labelForNumber(project, title, device, number);
+	plan.label = label.isEmpty()
+		//: %1 is a number, %2 the name of an element numbering
+		? QCoreApplication::translate("CheckFixes", "Give it number %1 of %2")
+			  .arg(number).arg(title)
+		//: %1 is a label, such as "-K3"
+		: QCoreApplication::translate("CheckFixes", "Give it the label %1").arg(label);
+	plan.make = [project, device, number]() -> QUndoCommand * {
+		return ElementAutoNumSchemeCommand::assignNumber(project, device, number);
+	};
+	return plan;
+}
+
+Plan planOf(QETProject *project, ProjectCheck::Kind kind, const ProjectCheck::Finding &finding)
+{
+	if (!project || project->isReadOnly()) return Plan();
+	using Kind = ProjectCheck::Kind;
+	if (kind != Kind::OpenWireEnds && kind != Kind::UnlinkedContacts
+		&& kind != Kind::UnlabelledDevices)
+		return Plan();
+	Element *element = elementOf(project, finding);
+	if (!element) return Plan();
+	switch (kind) {
+		case Kind::OpenWireEnds: return reportPlan(project, element);
+		case Kind::UnlinkedContacts: return contactPlan(project, element);
+		case Kind::UnlabelledDevices: return labelPlan(project, element);
+		default: return Plan();
+	}
+}
+
+}
+
+QString CheckFixes::label(QETProject *project, ProjectCheck::Kind kind,
+						  const ProjectCheck::Finding &finding)
+{
+	return planOf(project, kind, finding).label;
+}
+
+QString CheckFixes::apply(QETProject *project, ProjectCheck::Kind kind,
+						  const ProjectCheck::Finding &finding)
+{
+	const Plan plan = planOf(project, kind, finding);
+	if (plan.label.isEmpty() || !plan.make) return QString();
+	QUndoCommand *command = plan.make();
+	if (!command) return QString();
+	if (command->text().isEmpty()) command->setText(plan.label);
+	project->undoStack()->push(command);
+	return plan.label;
+}

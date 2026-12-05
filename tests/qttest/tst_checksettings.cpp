@@ -460,7 +460,8 @@ private slots:
 		QVERIFY(!CheckSettings::ruleEnabled(&project, kind));
 		for (auto other : ProjectCheck::kinds())
 			if (other != kind)
-				QCOMPARE(CheckSettings::ruleEnabled(&project, other), !ProjectCheck::onlyForScale(other));
+				QCOMPARE(CheckSettings::ruleEnabled(&project, other),
+						 !ProjectCheck::onlyForScale(other) && !ProjectCheck::offByDefault(other));
 
 		CheckPanelDockWidget panel;
 		panel.setProject(&project);
@@ -588,8 +589,9 @@ private slots:
 		for (auto kind : ProjectCheck::kinds()) {
 			auto *box = page.findChild<QCheckBox *>(QStringLiteral("checkRule") + ProjectCheck::id(kind));
 			QVERIFY(box);
-				//The checks of the millimetre scale are off in a project in pixels
-			QCOMPARE(box->isChecked(), !ProjectCheck::onlyForScale(kind));
+				//The checks of the millimetre scale are off in a project in pixels,
+				//and those off by default until switched on
+			QCOMPARE(box->isChecked(), !ProjectCheck::onlyForScale(kind) && !ProjectCheck::offByDefault(kind));
 		}
 		auto *names = page.findChild<QCheckBox *>(
 			QStringLiteral("checkRule") + ProjectCheck::id(ProjectCheck::Kind::TerminalNames));
