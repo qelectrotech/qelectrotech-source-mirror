@@ -212,7 +212,24 @@ void QetGraphicsTableItem::setModel(QAbstractItemModel *model)
 	if (m_next_table) {
 		m_next_table->setModel(m_model);
 	}
+	tellModelItsFolio();
 	emit changed();
+}
+
+/**
+	@brief QetGraphicsTableItem::tellModelItsFolio
+	The head table of a chain tells its model which folio it is on, for
+	a query that reads its own folio (a revision table showing only that
+	folio's revisions, #2069). Its next tables share the model.
+*/
+void QetGraphicsTableItem::tellModelItsFolio()
+{
+	if (previousTable() || !diagram()) {
+		return;
+	}
+	if (auto *db_model = qobject_cast<ProjectDBModel *>(m_model.data())) {
+		db_model->setFolio(diagram()->uuid().toString());
+	}
 }
 
 /**
@@ -930,6 +947,7 @@ QVariant QetGraphicsTableItem::itemChange(
 		if (!scene() && m_handler_item.scene()) {
 			m_handler_item.scene()->removeItem(&m_handler_item);
 		}
+		tellModelItsFolio();
 	}
 
 	return QetGraphicsItem::itemChange(change, value);

@@ -6031,7 +6031,9 @@ QStringList projectDataBase::publicViewStatements()
 			"COALESCE(MAX(CASE WHEN name = 'date' THEN value END), '') AS date, "
 			"COALESCE(MAX(CASE WHEN name = 'description' THEN value END), '') AS description, "
 			"COALESCE(MAX(CASE WHEN name = 'author' THEN value END), '') AS author, "
-			"COALESCE(MAX(CASE WHEN name = 'approver' THEN value END), '') AS approver "
+			"COALESCE(MAX(CASE WHEN name = 'approver' THEN value END), '') AS approver, "
+				//The folios it changed, uuids separated by a space (#2069)
+			"COALESCE(MAX(CASE WHEN name = 'folios' THEN value END), '') AS folios "
 			"FROM project_setting WHERE section = 'revisions/revision' "
 			"GROUP BY ord ORDER BY ord")
 	};

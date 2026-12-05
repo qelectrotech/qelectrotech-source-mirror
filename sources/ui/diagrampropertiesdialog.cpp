@@ -28,6 +28,9 @@
 #include "projectpropertiesdialog.h"
 #include "titleblockpropertieswidget.h"
 
+#include <QGroupBox>
+#include <QListWidget>
+
 /**
 	@brief DiagramPropertiesDialog::DiagramPropertiesDialog
 	Default constructor
@@ -93,10 +96,47 @@ DiagramPropertiesDialog::DiagramPropertiesDialog(Diagram *diagram, QWidget *pare
 	connect(&boutons, &QDialogButtonBox::accepted, this, &DiagramPropertiesDialog::accept);
 	connect(&boutons, &QDialogButtonBox::rejected, this, &DiagramPropertiesDialog::reject);
 
+		//The revisions that changed this folio (#2069): the same ticks
+		//as the Folios column of Project properties > Revisions
+	QETProject *project = diagram -> project();
+	const QString folio_uuid = diagram -> uuid().toString();
+	const RevisionList revisions = project ? project -> revisions() : RevisionList();
+	QListWidget *revision_list = nullptr;
+	QGroupBox *revision_box = nullptr;
+	if (!revisions.isEmpty())
+	{
+		revision_box = new QGroupBox(tr("Revisions that changed this sheet"), this);
+		auto *box_layout = new QVBoxLayout(revision_box);
+		revision_list = new QListWidget(revision_box);
+		revision_list -> setObjectName(QStringLiteral("folioRevisions"));
+		const QList<Revision> list = revisions.revisions();
+		for (const Revision &r : list)
+		{
+			QString text = r.revision.isEmpty() ? QStringLiteral("-") : r.revision;
+			if (!r.date.isEmpty())
+				text += QStringLiteral("  ") + r.date;
+			if (!r.description.isEmpty())
+				text += QStringLiteral("  ") + r.description;
+			auto *item = new QListWidgetItem(text, revision_list);
+			item -> setFlags(diagram_is_read_only ? (item -> flags() & ~Qt::ItemIsUserCheckable & ~Qt::ItemIsEnabled)
+												  : (item -> flags() | Qt::ItemIsUserCheckable));
+			item -> setCheckState(r.changed(folio_uuid) ? Qt::Checked : Qt::Unchecked);
+		}
+		box_layout -> addWidget(revision_list);
+	}
+
 	QGridLayout *glayout = new QGridLayout;
 	glayout->addWidget(border_infos,0,0);
 	glayout->addWidget(titleblock_infos, 1, 0);
-	glayout->addWidget(m_cpw, 0, 1, 0, 1);
+	if (revision_box)
+	{
+		auto *right = new QVBoxLayout;
+		right -> addWidget(m_cpw);
+		right -> addWidget(revision_box);
+		glayout -> addLayout(right, 0, 1, 2, 1);
+	}
+	else
+		glayout->addWidget(m_cpw, 0, 1, 0, 1);
 
 	QVBoxLayout vlayout(this);
 	vlayout.addLayout(glayout);
@@ -142,6 +182,16 @@ DiagramPropertiesDialog::DiagramPropertiesDialog(Diagram *diagram, QWidget *pare
 			}
 		}
 
+			// The revisions that changed this folio
+		if (revision_list)
+		{
+			QList<Revision> list = revisions.revisions();
+			for (int i = 0 ; i < list.size() && i < revision_list -> count() ; ++i)
+				list[i].setChanged(folio_uuid, revision_list -> item(i) -> checkState() == Qt::Checked);
+			RevisionList new_revisions;
+			new_revisions.setRevisions(list);
+			project -> setRevisions(new_revisions);
+		}
 			// Conductor autonum name
 		if (autonum_combobox->currentText() != diagram->conductorsAutonumName())
 		{
