@@ -43,7 +43,7 @@ jobs:
     # the build host's: keep this in line with build-aux/linux/appimage
     # (Ubuntu 24.04, glibc 2.39). Not ubuntu-latest, which moves.
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 180
 
     permissions:
       contents: write
@@ -83,25 +83,29 @@ jobs:
           {
             echo "QT_VERSION=$QT_VERSION"
             echo "KF_VERSION=$KF_VERSION"
+            echo "OCCT_VERSION=$OCCT_VERSION"
             echo "QT_ROOT=$QT_ROOT"
             echo "KF_PREFIX=$KF_PREFIX"
+            echo "OCCT_PREFIX=$OCCT_PREFIX"
           } >> "$GITHUB_ENV"
 
       # ----------------------------------------------------------------
-      # 3. Qt and KDE Frameworks cache
+      # 3. Qt, KDE Frameworks and Open CASCADE cache
       #
-      #    Qt (aqtinstall) and the static ECM/KCoreAddons/KWidgetsAddons
-      #    only change with QT_VERSION or KF_VERSION. Restored, they make
-      #    01/02 skip their installation: only QET is built on each run,
-      #    and a download.qt.io or invent.kde.org outage does not matter.
+      #    Qt (aqtinstall), the static ECM/KCoreAddons/KWidgetsAddons and
+      #    the static Open CASCADE only change with QT_VERSION, KF_VERSION
+      #    or OCCT_VERSION. Restored, they make 01/02 skip their
+      #    installation: only QET is built on each run, and a download.qt.io
+      #    or invent.kde.org outage does not matter.
       # ----------------------------------------------------------------
-      - name: Cache Qt and KDE Frameworks
+      - name: Cache Qt, KDE Frameworks and Open CASCADE
         uses: actions/cache@v5
         with:
           path: |
             ${{ env.QT_ROOT }}
             ${{ env.KF_PREFIX }}
-          key: appimage-qt${{ env.QT_VERSION }}-kf${{ env.KF_VERSION }}-v1
+            ${{ env.OCCT_PREFIX }}
+          key: appimage-qt${{ env.QT_VERSION }}-kf${{ env.KF_VERSION }}-occt${{ env.OCCT_VERSION }}-v1
 
       # ----------------------------------------------------------------
       # 4. Build: host packages, QET, AppImage
