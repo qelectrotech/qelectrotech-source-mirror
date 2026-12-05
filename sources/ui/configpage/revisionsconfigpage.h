@@ -20,6 +20,7 @@
 #define REVISIONSCONFIGPAGE_H
 
 #include "projectconfigpages.h"
+#include "../../properties/revisionlist.h"
 
 class QTableWidget;
 class QPushButton;
@@ -52,6 +53,11 @@ class RevisionsConfigPage : public ProjectConfigPage
 		void addRevision();
 		void removeRevision();
 		void chooseFolios(int row);
+		void startRevision();
+		void closeRevision();
+		void showState(int row, Revision::State state);
+		Revision::State state(int row) const;
+		void updateButtons();
 		void showFolios(int row, const QStringList &folios);
 		struct Folio {QString uuid; QString text;};
 		QList<Folio> projectFolios() const;
@@ -60,6 +66,8 @@ class RevisionsConfigPage : public ProjectConfigPage
 		QPushButton *m_add = nullptr;
 		QPushButton *m_remove = nullptr;
 		QPushButton *m_folios = nullptr;
+		QPushButton *m_start = nullptr;
+		QPushButton *m_close = nullptr;
 };
 
 #endif // REVISIONSCONFIGPAGE_H

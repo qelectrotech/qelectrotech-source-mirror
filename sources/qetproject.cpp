@@ -492,6 +492,8 @@ void QETProject::init()
 		//no event loop runs during a --run script. The database is the
 		//context: it is gone before the stack's clear() in the teardown.
 	connect(m_undo_stack, &QUndoStack::indexChanged, &m_data_base, &projectDataBase::commitWorkingCopy);
+		//An open revision ticks the folios each step edits (#2069)
+	connect(m_undo_stack, &QUndoStack::indexChanged, this, &QETProject::tickEditedFolios);
 	connect(m_undo_stack, &QUndoStack::indexChanged,
 			this, &QETProject::undoStackIndexChanged);
 	connect(&m_titleblocks_collection, &TitleBlockTemplatesCollection::changed, this, backup_needed);
@@ -4426,6 +4428,9 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 			m_kept_parts_trusted = false;
 	m_kept_folios_stale = false;
 	m_edited_since_open = false;
+		//Reading the folios is no edit for an open revision to tick
+	m_data_base.takeEditedFolios();
+	m_folio_being_edited.clear();
 	if (m_kept_folios_trusted || m_kept_parts_trusted)
 		for (Diagram *diagram : std::as_const(m_diagrams_list))
 			diagram->rememberHeader();
@@ -5562,12 +5567,76 @@ void QETProject::setRevisions(const RevisionList &revisions)
 	if (revisions == m_revisions) {
 		return;
 	}
+	const bool open_changed = revisions.openIndex() != m_revisions.openIndex();
 	m_revisions = revisions;
+		//A revision started, reopened or closed: what was edited before
+		//is not its to tick (a drag cancelled, an edit while none was
+		//open)
+	if (open_changed) {
+		m_data_base.takeEditedFolios();
+		m_folio_being_edited.clear();
+	}
 	storeSettings();
 	setModified(true);
 		//A revision table on a folio reads qet_revisions: tell it, as
 		//nothing else changed in the database to do so
 	emit m_data_base.dataBaseUpdated();
+}
+
+/**
+	@brief QETProject::folioAboutToBeEdited
+	@p folio asked for the undo stack (Diagram::undoStack()), most often
+	to push a command that edits it: when the stack moves before the
+	event loop runs again, an open revision ticks @p folio
+	(tickEditedFolios()). The folios a command edits outside the folio
+	shown (search and replace, a script) come from the database, which
+	sees their items change.
+*/
+void QETProject::folioAboutToBeEdited(Diagram *folio)
+{
+	m_folio_being_edited = folio;
+	if (m_forget_folio_scheduled) {
+		return;
+	}
+	m_forget_folio_scheduled = true;
+	QTimer::singleShot(0, this, [this]() {
+		m_folio_being_edited.clear();
+		m_forget_folio_scheduled = false;
+	});
+}
+
+/**
+	@brief QETProject::tickEditedFolios
+	A step of the undo stack: the folios it edited are ticked on the open
+	revision, if there is one (#2069). Undone, a step edits its folios
+	again: they stay ticked.
+*/
+void QETProject::tickEditedFolios()
+{
+	QSet<QUuid> folios = m_data_base.takeEditedFolios();
+	if (m_folio_being_edited) {
+		folios.insert(m_folio_being_edited->uuid());
+	}
+	m_folio_being_edited.clear();
+	const int open = m_revisions.openIndex();
+	if (open < 0 || folios.isEmpty() || isReadOnly()) {
+		return;
+	}
+	QList<Revision> revisions = m_revisions.revisions();
+	Revision &revision = revisions[open];
+	const Revision before = revision;
+		//In the project's order, whatever the order of the edits
+	for (Diagram *diagram : std::as_const(m_diagrams_list)) {
+		if (folios.contains(diagram->uuid())) {
+			revision.setChanged(diagram->uuid().toString(), true);
+		}
+	}
+	if (revision == before) {
+		return;
+	}
+	RevisionList list;
+	list.setRevisions(revisions);
+	setRevisions(list);
 }
 
 /**
