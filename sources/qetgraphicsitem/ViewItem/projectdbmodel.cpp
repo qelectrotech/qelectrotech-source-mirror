@@ -28,6 +28,7 @@
 #include <utils/qetutils.h>
 
 #include <QCoreApplication>
+#include <QRegularExpression>
 #include <QSqlError>
 #include <QSqlRecord>
 
@@ -412,6 +413,10 @@ void ProjectDBModel::dataBaseUpdated()
 	fillValue();
 	auto new_record = m_record;
 	m_record = original_record;
+		//A revision renamed renames its summary column (#2069)
+	if (m_query.contains(revisionMarksKey())) {
+		setHeaderString();
+	}
 
 		//The database is refreshed for changes this table does not show
 		//(a symbol's information, the folios' places...): what its query
@@ -421,7 +426,19 @@ void ProjectDBModel::dataBaseUpdated()
 		return;
 	}
 
-	if (new_record.size() != m_record.size())
+	const auto columns = [](const QVector<QStringList> &record) {
+		return record.isEmpty() ? 0 : record.first().size();
+	};
+	if (columns(new_record) != columns(m_record))
+	{
+			//A summary's revision columns follow the revision list: one
+			//revision more is one column more, with its own header
+		emit beginResetModel();
+		m_record = new_record;
+		setHeaderString();
+		emit endResetModel();
+	}
+	else if (new_record.size() != m_record.size())
 	{
 		emit beginResetModel();
 		m_record = new_record;
@@ -439,7 +456,7 @@ void ProjectDBModel::dataBaseUpdated()
 
 void ProjectDBModel::setHeaderString()
 {
-	auto q = m_project->dataBase()->newQuery(m_query);
+	auto q = m_project->dataBase()->newQuery(effectiveQuery());
 	auto record = q.record();
 	
 	for (auto i=0 ; i<record.count() ; ++i)
@@ -457,6 +474,16 @@ void ProjectDBModel::setHeaderString()
 					: field_name == QLatin1String("description") ? tr("Description")
 					: field_name == QLatin1String("author") ? tr("Author")
 					: tr("Approved by");
+		} else if (field_name.startsWith(QLatin1String("revision_"))
+				   && field_name.mid(9).toInt() > 0) {
+				//A summary's column of one revision (#2069): headed by
+				//the revision's index, A, B..., else its place in the list
+			const int n = field_name.mid(9).toInt();
+			const auto revisions = m_project->revisions().revisions();
+			header_name = n <= revisions.size() && !revisions.at(n - 1).revision.isEmpty()
+					? revisions.at(n - 1).revision : QString::number(n);
+		} else if (field_name == revisionMarksKey()) {
+			header_name = tr("Revisions");
 		} else if (const QString title = listHeader(m_identifier, field_name); !title.isEmpty()) {
 			header_name = title;
 		} else if (field_name == "position") {
@@ -488,7 +515,7 @@ void ProjectDBModel::fillValue()
 		return;
 	}
 	
-	auto query_ = m_project->dataBase()->newQuery(m_query);
+	auto query_ = m_project->dataBase()->newQuery(effectiveQuery());
 	if (!query_.exec()) {
 		qDebug() << "Query error : " << query_.lastError();
 	}
@@ -526,3 +553,65 @@ void ProjectDBModel::fillValue()
 	}
 }
 
+/**
+	@brief ProjectDBModel::setFolio
+	The folio of the table showing this model: a query naming
+	:this_folio reads it (a revision table showing only its own folio's
+	revisions, #2069). Read again when it changes.
+	@param folio : the folio's uuid, as QUuid::toString()
+*/
+void ProjectDBModel::setFolio(const QString &folio)
+{
+	if (folio == m_folio) {
+		return;
+	}
+	m_folio = folio;
+	if (m_project && m_query.contains(thisFolioKey())) {
+		dataBaseUpdated();
+	}
+}
+
+/**
+	@brief ProjectDBModel::effectiveQuery
+	The query as it is run: m_query, with
+	- revision_marks, in a summary's columns, replaced by one column per
+	revision of the project, revision_1, revision_2... in the order of the
+	list, holding X on the folios that revision changed (#2069). A
+	revision added is a column added, with nothing to edit;
+	- :this_folio replaced by the uuid of the table's folio, quoted.
+	The saved query (m_query) keeps the keys.
+*/
+QString ProjectDBModel::effectiveQuery() const
+{
+	QString query = m_query;
+	if (query.contains(thisFolioKey())) {
+		query.replace(thisFolioKey(), QLatin1Char('\'') + m_folio + QLatin1Char('\''));
+	}
+	static const QRegularExpression marks(QStringLiteral("\\brevision_marks\\b"));
+	if (m_project && query.contains(marks))
+	{
+		const int count = m_project->revisions().revisions().size();
+		QStringList columns;
+		for (int n = 1 ; n <= count ; ++n) {
+			columns << QStringLiteral(
+				"(SELECT CASE WHEN instr(r.folios, d.uuid) > 0 THEN 'X' ELSE '' END "
+				"FROM qet_revisions r JOIN diagram d ON d.pos = project_summary_view.pos "
+				"WHERE r.position = %1) AS revision_%1").arg(n);
+		}
+		if (columns.isEmpty()) {
+				//No revision, no column: the key goes with its comma
+			static const QRegularExpression after(QStringLiteral("\\s*,\\s*\\brevision_marks\\b"));
+			static const QRegularExpression before(QStringLiteral("\\brevision_marks\\b\\s*,\\s*"));
+			if (query.contains(after)) {
+				query.replace(after, QString());
+			} else if (query.contains(before)) {
+				query.replace(before, QString());
+			} else {
+				query.replace(marks, QStringLiteral("'' AS revision_marks"));
+			}
+		} else {
+			query.replace(marks, columns.join(QStringLiteral(", ")));
+		}
+	}
+	return query;
+}

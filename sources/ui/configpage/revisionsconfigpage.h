@@ -28,7 +28,8 @@ class QPushButton;
 	@brief The RevisionsConfigPage class
 	The project's revision history (#1295, rule 2; #1878 item C8): one
 	row per revision -- revision, date, description, author, approver --
-	added, removed and edited in place.
+	added, removed and edited in place, and the folios it changed (#2069),
+	ticked in a list.
 */
 class RevisionsConfigPage : public ProjectConfigPage
 {
@@ -50,10 +51,15 @@ class RevisionsConfigPage : public ProjectConfigPage
 	private:
 		void addRevision();
 		void removeRevision();
+		void chooseFolios(int row);
+		void showFolios(int row, const QStringList &folios);
+		struct Folio {QString uuid; QString text;};
+		QList<Folio> projectFolios() const;
 
 		QTableWidget *m_table = nullptr;
 		QPushButton *m_add = nullptr;
 		QPushButton *m_remove = nullptr;
+		QPushButton *m_folios = nullptr;
 };
 
 #endif // REVISIONSCONFIGPAGE_H

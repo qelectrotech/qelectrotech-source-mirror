@@ -29,7 +29,19 @@ bool Revision::operator==(const Revision &other) const
 {
 	return revision == other.revision && date == other.date
 			&& description == other.description && author == other.author
-			&& approver == other.approver;
+			&& approver == other.approver && folios == other.folios;
+}
+
+/**
+	@brief Revision::setChanged
+	Mark @p folio as changed by this revision, or not
+*/
+void Revision::setChanged(const QString &folio, bool changed)
+{
+	if (changed && !folios.contains(folio))
+		folios << folio;
+	else if (!changed)
+		folios.removeAll(folio);
 }
 
 /**
@@ -46,6 +58,10 @@ QDomElement RevisionList::toXml(QDomDocument &document) const
 		for (int i = 0 ; i < 5 ; ++i)
 			if (!values[i].isEmpty())
 				e.setAttribute(revision_attributes[i], values[i]);
+			//The folios it changed: one attribute, uuids separated by a
+			//space, so an older QElectroTech keeps reading the rest
+		if (!r.folios.isEmpty())
+			e.setAttribute(QStringLiteral("folios"), r.folios.join(QLatin1Char(' ')));
 		list.appendChild(e);
 	}
 	return list;
@@ -67,6 +83,7 @@ RevisionList RevisionList::fromXml(const QDomElement &element)
 		r.description = e.attribute(QStringLiteral("description"));
 		r.author = e.attribute(QStringLiteral("author"));
 		r.approver = e.attribute(QStringLiteral("approver"));
+		r.folios = e.attribute(QStringLiteral("folios")).split(QLatin1Char(' '), Qt::SkipEmptyParts);
 		list.m_revisions << r;
 	}
 	return list;

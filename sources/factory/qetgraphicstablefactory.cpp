@@ -414,11 +414,11 @@ QetGraphicsTableItem *QetGraphicsTableFactory::newTable(Diagram *diagram, AddTab
 			db_model->setIdentifier(query_widget->modelIdentifier());
 			db_model->setQuery(query_widget->queryStr());
 			model = db_model;
-		} else if (dynamic_cast<RevisionQueryWidget *>(dialog->contentWidget())) {
+		} else if (auto revision_widget = dynamic_cast<RevisionQueryWidget *>(dialog->contentWidget())) {
 				//The project's revision history (#1295 rule 2)
 			auto *db_model = new ProjectDBModel(diagram->project(), diagram->project());
 			db_model->setIdentifier(RevisionQueryWidget::modelIdentifier());
-			db_model->setQuery(RevisionQueryWidget::queryStr());
+			db_model->setQuery(revision_widget->query());
 			model = db_model;
 		} else if (auto list_widget = dynamic_cast<ListQueryWidget *>(dialog->contentWidget())) {
 				//A list the project database answers (#1878 B9-B11)

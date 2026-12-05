@@ -22,6 +22,7 @@
 #include <QDomElement>
 #include <QList>
 #include <QString>
+#include <QStringList>
 
 /**
 	@brief The Revision struct
@@ -35,6 +36,12 @@ struct Revision
 	QString description;
 	QString author;
 	QString approver;
+		/// The folios this revision changed, by uuid as QUuid::toString()
+		/// writes it ({...}), in the order they were ticked (#2069)
+	QStringList folios;
+
+	bool changed(const QString &folio) const {return folios.contains(folio);}
+	void setChanged(const QString &folio, bool changed);
 
 	bool operator==(const Revision &other) const;
 	bool operator!=(const Revision &other) const {return !(*this == other);}
