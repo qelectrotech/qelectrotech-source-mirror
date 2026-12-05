@@ -4016,3 +4016,22 @@ int QETApp::projectId(const QETProject *project) {
 }
 
 QString QETApp::m_interface_language;
+
+/**
+	@brief QETApp::userName
+	@return the User name setting (General > Projects), else the login
+	name: written on the revisions this user starts and edits (#2069)
+*/
+QString QETApp::userName()
+{
+	const QString name = QSettings().value(QStringLiteral("general/user_name")).toString().trimmed();
+	return name.isEmpty() ? systemUserName() : name;
+}
+
+QString QETApp::systemUserName()
+{
+	QString name = qEnvironmentVariable("USER");
+	if (name.isEmpty())
+		name = qEnvironmentVariable("USERNAME");
+	return name.trimmed();
+}

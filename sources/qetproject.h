@@ -426,6 +426,9 @@ class QETProject : public QObject
 			/// @p folio is about to be edited through the undo stack: an
 			/// open revision ticks it (#2069)
 		void folioAboutToBeEdited(Diagram *folio);
+			/// The items edited in the open revision, by uuid as
+			/// QUuid::toString(); none without an open revision (#2069)
+		const QSet<QString> &openRevisionItems() const {return m_open_revision_items;}
 		void setPotentialTypes(const PotentialTypes &potential_types);
 			/// How the definition marks of this project's conductors
 			/// are drawn; carried by the project, so it looks the
@@ -592,6 +595,8 @@ class QETProject : public QObject
 		void projectFilePathChanged(QETProject *, const QString &);
 		void projectTitleChanged(QETProject *, const QString &);
 		void projectInformationsChanged(QETProject *);
+			/// The revision list changed (setRevisions())
+		void revisionsChanged();
 		void diagramAdded(QETProject *, Diagram *);
 		void diagramRemoved(QETProject *, Diagram *);
 		void projectModified(QETProject *, bool);
@@ -862,6 +867,7 @@ class QETProject : public QObject
 			/// The folio that last asked for the undo stack, until the
 			/// event loop runs again (folioAboutToBeEdited())
 		QPointer<Diagram> m_folio_being_edited;
+		QSet<QString> m_open_revision_items;
 		bool m_forget_folio_scheduled = false;
 		void tickEditedFolios();
 			/// How the definition marks of this project's conductors

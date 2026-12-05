@@ -46,6 +46,9 @@ struct Revision
 		/// Open: the sheets edited are ticked as they are (one revision
 		/// at most). Closed: finished
 	State state = State::None;
+		/// The items edited while it was open, by uuid as
+		/// QUuid::toString(): marked on the sheets while it is open
+	QStringList items;
 
 	bool changed(const QString &folio) const {return folios.contains(folio);}
 	void setChanged(const QString &folio, bool changed);

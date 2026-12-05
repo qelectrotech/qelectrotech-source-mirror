@@ -21,6 +21,7 @@
 #include "../../properties/revisionlist.h"
 #include "../../qeticons.h"
 #include "../../qetproject.h"
+#include "../../qetapp.h"
 #include "../../dataBase/projectdatabase.h"
 
 #include <QDate>
@@ -134,6 +135,7 @@ void RevisionsConfigPage::readValuesFromProject()
 			m_table->setItem(row, column, new QTableWidgetItem(values[column]));
 		showFolios(row, r.folios);
 		showState(row, r.state);
+		m_table->item(row, 6)->setData(Qt::UserRole + 1, r.items);
 	}
 	updateButtons();
 }
@@ -163,6 +165,8 @@ void RevisionsConfigPage::applyProjectConf()
 		if (const QTableWidgetItem *item = m_table->item(row, 5))
 			r.folios = item->data(Qt::UserRole).toStringList();
 		r.state = state(row);
+		if (const QTableWidgetItem *item = m_table->item(row, 6))
+			r.items = item->data(Qt::UserRole + 1).toStringList();
 		revisions << r;
 	}
 	RevisionList list;
@@ -323,6 +327,9 @@ void RevisionsConfigPage::showState(int row, Revision::State state)
 									  : state == Revision::State::Closed ? tr("closed")
 									  : QString());
 	item->setData(Qt::UserRole, int(state));
+		//The items edited while it was open, kept as they are
+	if (const QTableWidgetItem *before = m_table->item(row, 6))
+		item->setData(Qt::UserRole + 1, before->data(Qt::UserRole + 1));
 	item->setFlags(item->flags() & ~Qt::ItemIsEditable);
 	m_table->setItem(row, 6, item);
 }
@@ -379,6 +386,7 @@ void RevisionsConfigPage::startRevision()
 	addRevision();
 	const int row = m_table->rowCount() - 1;
 	m_table->item(row, 0)->setText(index);
+	m_table->item(row, 3)->setText(QETApp::userName());
 	showState(row, Revision::State::Open);
 	updateButtons();
 }

@@ -147,6 +147,8 @@ class DiagramView : public PaletteGraphicsView
 		QTransform m_rulers_transform;
 		qreal m_shown_zoom = 0;
 		bool m_cell_lines_shown = false;
+		bool m_revision_changes_shown = true;
+		void drawRevisionChanges(QPainter *painter, const QRectF &rect);
 			/// What the last duplicate selected, to tell when the selection
 			/// is no longer that copy. Compared only, never followed: the
 			/// items may be gone since.
@@ -187,6 +189,7 @@ class DiagramView : public PaletteGraphicsView
 		QPointF defaultPlacementPos() const;
 		void setCellRulersShown(bool shown);
 		void setCellLinesShown(bool shown);
+		void setRevisionChangesShown(bool shown);
 			/// The folio-wide crosshair under the mouse (Display menu),
 			/// one setting for every view
 		static bool crosshairShown();

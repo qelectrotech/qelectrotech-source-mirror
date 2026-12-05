@@ -26,6 +26,7 @@
 #include "lastusedstyle.h"
 #include "utils/colordialogdoubleclick.h"
 #include "qetproject.h"
+#include "dataBase/projectdatabase.h"
 #include "QPropertyUndoCommand/qpropertyundocommand.h"
 #include "diagramcommands.h"
 #include "cable/addcablecommand.h"
@@ -213,6 +214,10 @@ DiagramView::DiagramView(Diagram *diagram, QWidget *parent) :
 	m_side_ruler = new CellRuler(Qt::Vertical, this);
 	m_cell_rulers_shown = QSettings().value("diagrameditor/cell_rulers", false).toBool();
 	m_cell_lines_shown = QSettings().value("diagrameditor/cell_lines", false).toBool();
+	m_revision_changes_shown = QSettings().value(QStringLiteral("diagrameditor/revision_changes"), true).toBool();
+		//The open revision's items change: mark them again (#2069)
+	if (QETProject *project = m_diagram->project())
+		connect(project, &QETProject::revisionsChanged, viewport(), qOverload<>(&QWidget::update));
 	connect(&m_diagram->border_and_titleblock, &BorderTitleBlock::borderChanged, this, &DiagramView::updateCellRulers);
 	connect(&m_diagram->border_and_titleblock, &BorderTitleBlock::displayChanged, this, &DiagramView::updateCellRulers);
 	updateCellRulers();
@@ -2559,6 +2564,57 @@ void DiagramView::setCellLinesShown(bool shown)
 	viewport()->update();
 }
 
+/**
+	@brief DiagramView::setRevisionChangesShown
+	Mark or not the items edited in the project's open revision, in this
+	view only: printing and exporting never draw it (#2069)
+*/
+void DiagramView::setRevisionChangesShown(bool shown)
+{
+	m_revision_changes_shown = shown;
+	viewport()->update();
+}
+
+/**
+	@brief DiagramView::drawRevisionChanges
+	The items edited since the open revision was started or reopened,
+	framed in orange (#2069). Drawn by the view, not the folio, so
+	nothing printed or exported carries it.
+*/
+void DiagramView::drawRevisionChanges(QPainter *painter, const QRectF &rect)
+{
+	QETProject *project = m_diagram ? m_diagram->project() : nullptr;
+	if (!m_revision_changes_shown || !project || project->openRevisionItems().isEmpty())
+		return;
+	const QSet<QString> &edited = project->openRevisionItems();
+	QList<QRectF> marks;
+	const QList<QGraphicsItem *> items = m_diagram->items(rect);
+	for (QGraphicsItem *item : items) {
+		QGraphicsObject *object = item->toGraphicsObject();
+		if (!object || !edited.contains(projectDataBase::editedItemUuid(object)))
+			continue;
+			//Inside the item's own bounds, a pen width in: moved, the
+			//item has only its bounds drawn again, and a frame outside
+			//them would leave its old lines on the screen
+		const qreal in = 1.0 / qMax(transform().m11(), 0.01);
+		const QRectF bounds = item->sceneBoundingRect();
+		marks << (bounds.width() > 2 * in && bounds.height() > 2 * in
+				  ? bounds.adjusted(in, in, -in, -in) : bounds);
+	}
+	if (marks.isEmpty())
+		return;
+	QPainter *p = scenePainter(painter);
+	p->save();
+	QPen pen(QColor(255, 140, 0), 2, Qt::DashLine);
+	pen.setCosmetic(true);
+	p->setPen(pen);
+	p->setBrush(QColor(255, 140, 0, 28));
+	p->setRenderHint(QPainter::Antialiasing, true);
+	for (const QRectF &mark : std::as_const(marks))
+		p->drawRoundedRect(mark, 3, 3);
+	p->restore();
+}
+
 namespace {
 		/// The settings, read once and then kept here for every view
 	int s_crosshair = -1;
@@ -2988,6 +3044,7 @@ void DiagramView::hideCrosshair()
 void DiagramView::drawForeground(QPainter *painter, const QRectF &rect)
 {
 	PaletteGraphicsView::drawForeground(painter, rect);
+	drawRevisionChanges(painter, rect);
 		//The reference terminal of the selected symbol: a ring around it
 	if (Terminal *terminal = referenceTerminal()) {
 		QPainter *rp = scenePainter(painter);

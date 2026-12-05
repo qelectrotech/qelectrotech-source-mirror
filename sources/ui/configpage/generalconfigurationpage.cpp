@@ -276,6 +276,8 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_border_0->setChecked(settings.value("border-columns_0", BorderCellLabels::defaultColumnsFromZero).toBool());
 	ui->m_autosave_sb->setValue(settings.value("diagrameditor/autosave-interval", 0).toInt());
 	ui->m_project_lock->setChecked(settings.value("projectlock/enabled", true).toBool());
+	ui->m_user_name_le->setText(settings.value(QStringLiteral("general/user_name")).toString());
+	ui->m_user_name_le->setPlaceholderText(QETApp::systemUserName());
 	ui->m_reopen_projects->setChecked(settings.value("projects/reopen_at_start", false).toBool());
 	ui->m_offer_backups->setChecked(settings.value("projects/offer_backups", true).toBool());
 	ui->m_working_copy_recovery->setChecked(QetSettings::workingCopyRecovery());
@@ -583,6 +585,7 @@ void GeneralConfigurationPage::applyConf()
 	}
 	settings.setValue("diagrameditor/autosave-interval", ui->m_autosave_sb->value());
 	settings.setValue("projectlock/enabled", ui->m_project_lock->isChecked());
+	settings.setValue(QStringLiteral("general/user_name"), ui->m_user_name_le->text().trimmed());
 	settings.setValue("projects/reopen_at_start", ui->m_reopen_projects->isChecked());
 	settings.setValue("projects/offer_backups", ui->m_offer_backups->isChecked());
 	QetSettings::setWorkingCopyRecovery(ui->m_working_copy_recovery->isChecked());
