@@ -446,12 +446,15 @@ class projectDataBase : public QObject
 			/// (#2069: an open revision ticks them)
 		QSet<QUuid> takeEditedFolios();
 			/// The items edited since the last call, by uuid as
-			/// QUuid::toString(): symbols, wires, shapes, texts, pictures
-			/// and tables (#2069: an open revision marks them)
+			/// QUuid::toString(): symbols, wires, shapes, texts and
+			/// pictures (#2069: an open revision marks them)
 		QSet<QString> takeEditedItems();
 			/// The uuid of @p object as takeEditedItems() gives it, empty
 			/// for an item it does not know
 		static QString editedItemUuid(QObject *object);
+			/// Drop what was noted and never written, as a drag called
+			/// off: it is no edit of the folio
+		void forgetEditedItems();
 		bool rowsFromDocument() const {return m_rows_from_document;}
 		QString prefillReport() const;
 		QSet<QUuid> foliosWithUnjoinedWires() const;
