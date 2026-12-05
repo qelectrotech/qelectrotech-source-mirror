@@ -182,15 +182,31 @@ DiagramPropertiesDialog::DiagramPropertiesDialog(Diagram *diagram, QWidget *pare
 			}
 		}
 
-			// The revisions that changed this folio
+			// The revisions that changed this folio: only the ticks the
+			// user changed, on the list as it is now -- an edit made
+			// above may have ticked this folio on the open revision
 		if (revision_list)
 		{
-			QList<Revision> list = revisions.revisions();
-			for (int i = 0 ; i < list.size() && i < revision_list -> count() ; ++i)
-				list[i].setChanged(folio_uuid, revision_list -> item(i) -> checkState() == Qt::Checked);
-			RevisionList new_revisions;
-			new_revisions.setRevisions(list);
-			project -> setRevisions(new_revisions);
+			const QList<Revision> shown = revisions.revisions();
+			QList<Revision> list = project -> revisions().revisions();
+			bool changed = false;
+			for (int i = 0 ; i < list.size() && i < shown.size()
+				 && i < revision_list -> count() ; ++i)
+			{
+				const bool ticked = revision_list -> item(i) -> checkState() == Qt::Checked;
+				if (ticked != shown.at(i).changed(folio_uuid)
+					&& ticked != list.at(i).changed(folio_uuid))
+				{
+					list[i].setChanged(folio_uuid, ticked);
+					changed = true;
+				}
+			}
+			if (changed)
+			{
+				RevisionList new_revisions;
+				new_revisions.setRevisions(list);
+				project -> setRevisions(new_revisions);
+			}
 		}
 			// Conductor autonum name
 		if (autonum_combobox->currentText() != diagram->conductorsAutonumName())

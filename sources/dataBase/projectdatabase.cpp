@@ -4194,6 +4194,11 @@ QSet<QUuid> projectDataBase::takeEditedFolios()
 	return folios;
 }
 
+void projectDataBase::forgetEditedItems()
+{
+	m_edited_folios.clear();
+}
+
 /**
 	@brief projectDataBase::drawingItemDestroyed
 	An item deleted while still on its folio (e.g. by the scene's own

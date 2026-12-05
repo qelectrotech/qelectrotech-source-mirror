@@ -445,6 +445,9 @@ class projectDataBase : public QObject
 			/// The folios whose items were edited since the last call
 			/// (#2069: an open revision ticks them)
 		QSet<QUuid> takeEditedFolios();
+			/// Drop what was noted and never written, as a drag called
+			/// off: it is no edit of the folio
+		void forgetEditedItems();
 		bool rowsFromDocument() const {return m_rows_from_document;}
 		QString prefillReport() const;
 		QSet<QUuid> foliosWithUnjoinedWires() const;

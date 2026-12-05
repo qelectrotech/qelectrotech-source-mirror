@@ -18,6 +18,7 @@
 #include "QPropertyUndoCommand/qpropertyundocommand.h"
 #include "dataBase/projectdatabase.h"
 #include "diagram.h"
+#include "elementsmover.h"
 #include "properties/revisionlist.h"
 #include "qetapptest.h"
 #include "qetgraphicsitem/qetshapeitem.h"
@@ -26,9 +27,11 @@
 #include "qetproject.h"
 #include "qetresult.h"
 #include "ui/configpage/revisionsconfigpage.h"
+#include "ui/diagrampropertiesdialog.h"
 #include "undocommand/changetitleblockcommand.h"
 
 #include <QDomDocument>
+#include <QListWidget>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QTemporaryDir>
@@ -153,6 +156,56 @@ private slots:
 		QCOMPARE(f.ticked(), QStringList({f.uuid(2)}));
 		f.folios.at(0)->removeItem(table);
 		delete table;
+	}
+
+		//A drag called off is no edit: the next edit ticks only its own
+		//folio
+	void aCancelledDragIsNoEdit()
+	{
+		Fixture f;
+		auto *shape = new QetShapeItem(QPointF(0, 0), QPointF(50, 50), QetShapeItem::Rectangle);
+		f.folios.at(0)->addItem(shape);
+		f.settle();
+		shape->setSelected(true);
+		ElementsMover &mover = f.folios.at(0)->elementsMover();
+			//No driver: the mouse moves a driver itself
+		QVERIFY(mover.beginMovement(f.folios.at(0), nullptr) >= 0);
+		mover.continueMovement(QPointF(40, 40));
+		QCOMPARE(shape->pos(), QPointF(40, 40));
+		mover.cancelMovement();
+		QCOMPARE(shape->pos(), QPointF(0, 0));
+		f.editTitleBlock(2);
+		QCOMPARE(f.ticked(), QStringList({f.uuid(2)}));
+	}
+
+		//Sheet properties: its title block edited and OK pressed, the
+		//folio stays ticked -- the box shown unticked is not unticked
+	void sheetPropertiesKeepsTheTick()
+	{
+		Fixture f;
+		QTimer::singleShot(0, this, [&]() {
+			auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+			QVERIFY(dialog);
+				//As the dialog's own title block change is pushed, before
+				//the revisions are applied
+			f.editTitleBlock(1);
+			QCOMPARE(f.ticked(), QStringList({f.uuid(1)}));
+			dialog->accept();
+		});
+		DiagramPropertiesDialog::diagramPropertiesDialog(f.folios.at(1));
+		QCOMPARE(f.ticked(), QStringList({f.uuid(1)}));
+
+			//Unticked by hand, it is unticked
+		QTimer::singleShot(0, this, [&]() {
+			auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+			QVERIFY(dialog);
+			auto *list = dialog->findChild<QListWidget *>(QStringLiteral("folioRevisions"));
+			QVERIFY(list);
+			list->item(1)->setCheckState(Qt::Unchecked);
+			dialog->accept();
+		});
+		DiagramPropertiesDialog::diagramPropertiesDialog(f.folios.at(1));
+		QVERIFY(f.ticked().isEmpty());
 	}
 
 		//Edited before a revision was opened: not the revision's
