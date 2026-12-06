@@ -6961,11 +6961,25 @@ void QETProject::replaceProperties(const DiagramContext &context)
 	Use \a context as project-wide properties made available to child diagrams.
 */
 void QETProject::setProjectProperties(const DiagramContext &context) {
+	const bool was_iec = drawingStandard() == DrawingStandard::Iec;
 	replaceProperties(context);
 	storeSettings();
 		//Folio and symbol texts are made from them
 	markKeptFoliosStale();
 	updateDiagramsFolioData();
+		//IEC rows have no I and no O (BorderTitleBlock::rowLabel()): the
+		//cells the folios name change, as when the origin moves (setOrigin()).
+		//Every folio is built (diagrams()): the database keeps the rows of
+		//a folio not built as the document gave them, cells included.
+	if ((drawingStandard() == DrawingStandard::Iec) != was_iec)
+	{
+		for (Diagram *diagram : diagrams())
+		{
+			diagram->refreshContents();
+			diagram->update();
+		}
+		m_data_base.updateDBForce();
+	}
 	emit projectInformationsChanged(this);
 }
 

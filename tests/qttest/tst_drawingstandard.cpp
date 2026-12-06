@@ -15,7 +15,10 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "bordertitleblock.h"
 #include "dataBase/projectdatabase.h"
+#include "diagram.h"
+#include "diagramposition.h"
 #include "qetapptest.h"
 #include "qetproject.h"
 #include "qetresult.h"
@@ -26,6 +29,8 @@
 #include "qetversion.h"
 
 #include <QComboBox>
+#include <QDomDocument>
+#include <QSqlQuery>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -35,8 +40,8 @@
 	standard, As before / IEC / NFPA. As before is the default and no data
 	at all, so every existing project stays as it is. It is a project
 	property, so an older QElectroTech keeps it when it saves (rule 4); a
-	value this one does not know is kept as typed (rule 5). It changes
-	nothing by itself.
+	value this one does not know is kept as typed (rule 5). IEC letters the
+	rows of the folios without I and O (IEC 61082-1 5.7.3.4, #1971).
 */
 class tst_drawingstandard : public QObject
 {
@@ -163,6 +168,96 @@ private slots:
 		page.applyProjectConf();
 		QVERIFY(!project.projectProperties().contains(QStringLiteral("drawing_standard")));
 		QCOMPARE(project.drawingStandard(), Standard::AsBefore);
+	}
+
+		//IEC 61082-1 5.7.3.4 (#1971): the rows of an IEC project's folios
+		//have no I and no O, which read like 1 and 0. Choosing it on the
+		//General page relabels the folios already open; As before puts the
+		//letters back.
+	void iecRowsSkipIAndO()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(folio);
+		BorderTitleBlock &border = folio->border_and_titleblock;
+		border.setRowsCount(12);
+		const QPointF ninth_row = border.cellRect(QStringLiteral("I1")).center();
+		QVERIFY(!ninth_row.isNull());
+		QCOMPARE(folio->convertPosition(ninth_row).toString(), QStringLiteral("I1"));
+
+		ProjectMainConfigPage page(&project);
+		auto *list = page.findChild<QComboBox *>(QStringLiteral("drawingStandard"));
+		QVERIFY(list);
+		list->setCurrentIndex(list->findData(QStringLiteral("iec")));
+		page.applyProjectConf();
+		QVERIFY(border.rowLettersSkipIAndO());
+		QCOMPARE(border.rowLabel(9), QStringLiteral("J"));
+		QCOMPARE(border.rowLabel(12), QStringLiteral("M"));
+		QCOMPARE(folio->convertPosition(ninth_row).toString(), QStringLiteral("J1"));
+		QVERIFY(border.cellRect(QStringLiteral("I1")).isNull());
+
+			//NFPA keeps every letter, like As before
+		project.setDrawingStandard(Standard::Nfpa);
+		QCOMPARE(folio->convertPosition(ninth_row).toString(), QStringLiteral("I1"));
+		project.setDrawingStandard(Standard::Iec);
+		QCOMPARE(folio->convertPosition(ninth_row).toString(), QStringLiteral("J1"));
+		project.setDrawingStandard(Standard::AsBefore);
+		QVERIFY(!border.rowLettersSkipIAndO());
+		QCOMPARE(folio->convertPosition(ninth_row).toString(), QStringLiteral("I1"));
+	}
+
+		//The cells the project database holds follow too, in a project
+		//opened from a file, its folios not built (lazy folios): every
+		//folio is given 24 thin rows so its symbols land past H.
+	void iecRowsInTheDatabase()
+	{
+		QFile example(QStringLiteral(QET_EXAMPLES_DIR "/tremie_vibrante.qet"));
+		QVERIFY(example.open(QIODevice::ReadOnly));
+		QDomDocument document;
+		QVERIFY(document.setContent(&example));
+		const QDomNodeList diagrams = document.elementsByTagName(QStringLiteral("diagram"));
+		for (int i = 0; i < diagrams.size(); ++i) {
+			QDomElement diagram = diagrams.at(i).toElement();
+			const int height = diagram.attribute(QStringLiteral("rows")).toInt()
+					* diagram.attribute(QStringLiteral("rowsize")).toInt();
+			diagram.setAttribute(QStringLiteral("rows"), 24);
+			diagram.setAttribute(QStringLiteral("rowsize"), qMax(10, height / 24));
+		}
+		const QString path = m_dir.filePath(QStringLiteral("rows.qet"));
+		QFile file(path);
+		QVERIFY(file.open(QIODevice::WriteOnly));
+		file.write(document.toByteArray());
+		file.close();
+
+		QETProject project(path);
+		QVERIFY(project.state() == QETProject::Ok);
+		auto cells = [&project]() {
+			QStringList found;
+			QSqlQuery query = project.dataBase()->newQuery(
+					QStringLiteral("SELECT pos FROM element ORDER BY uuid"));
+			if (query.exec())
+				while (query.next())
+					found << query.value(0).toString();
+			return found;
+		};
+		auto letters = [](const QStringList &found, const QString &which) {
+			int n = 0;
+			for (const QString &cell : found)
+				for (const QChar c : which)
+					if (cell.contains(c)) ++n;
+			return n;
+		};
+		const QStringList before = cells();
+		QVERIFY(!before.isEmpty());
+		QVERIFY2(letters(before, QStringLiteral("IO")) > 0, qPrintable(before.join(' ')));
+
+		project.setDrawingStandard(Standard::Iec);
+		const QStringList iec = cells();
+		QCOMPARE(iec.size(), before.size());
+		QVERIFY2(letters(iec, QStringLiteral("IO")) == 0, qPrintable(iec.join(' ')));
+
+		project.setDrawingStandard(Standard::AsBefore);
+		QCOMPARE(cells(), before);
 	}
 
 		//#1267: a project a newer QElectroTech saved is not saved over

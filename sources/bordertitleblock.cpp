@@ -777,6 +777,42 @@ int BorderTitleBlock::rowAt(int i) const
 }
 
 /**
+	@brief BorderTitleBlock::rowLettersSkipIAndO
+	@return true when the rows are labelled without I and O (IEC 61082-1
+	5.7.3.4: they read like 1 and 0): a folio's border does so when its
+	project is drawn to IEC, one that belongs to no folio when told to by
+	setRowLettersSkipIAndO().
+*/
+bool BorderTitleBlock::rowLettersSkipIAndO() const
+{
+	if (m_owner_folio && m_owner_folio->project())
+		return m_owner_folio->project()->drawingStandard()
+				== QETProject::DrawingStandard::Iec;
+	return m_row_letters_skip_i_and_o;
+}
+
+/**
+	@brief BorderTitleBlock::setRowLettersSkipIAndO
+	For a border that belongs to no folio (one read from a project file);
+	a folio's border follows its project's drawing standard.
+*/
+void BorderTitleBlock::setRowLettersSkipIAndO(bool skip)
+{
+	m_row_letters_skip_i_and_o = skip;
+	emit(displayChanged());
+}
+
+/**
+	@brief BorderTitleBlock::rowLabel
+	@param number : the number of a row, starting at 1 (see rowAt())
+	@return the letters that row is labelled with
+*/
+QString BorderTitleBlock::rowLabel(int number) const
+{
+	return BorderCellLabels::rowLabel(number, rowLettersSkipIAndO());
+}
+
+/**
 	@brief BorderTitleBlock::updateRectangles
 	This method update the diagram rect according
 	to the value of rows and columns (number and size)
@@ -866,7 +902,7 @@ void BorderTitleBlock::draw(QPainter *painter)
 			painter -> drawText(lettered_rectangle,
 					    Qt::AlignVCenter
 					    | Qt::AlignCenter,
-				BorderCellLabels::rowLabel(rowAt(i)));
+				rowLabel(rowAt(i)));
 		}
 	}
 
@@ -983,7 +1019,7 @@ void BorderTitleBlock::drawDxf(
 			Createdxf::drawRectangle(file_path, xCoord, yCoord,
 						 recWidth, recHeight, color);
 			Createdxf::drawTextAligned(file_path,
-				BorderCellLabels::rowLabel(rowAt(i)),
+				rowLabel(rowAt(i)),
 			   xCoord+recWidth*0.1,
 			   yCoord + recHeight*0.4,
 						   recWidth*0.7,
@@ -1202,7 +1238,7 @@ DiagramPosition BorderTitleBlock::convertPosition(const QPointF &pos)
 	row_number = columnAt(row_number);
 	column_number = rowAt(column_number);
 
-	return(DiagramPosition(BorderCellLabels::rowLabel(column_number), row_number));
+	return(DiagramPosition(rowLabel(column_number), row_number));
 }
 
 /**
@@ -1310,13 +1346,9 @@ QRectF BorderTitleBlock::cellRect(const QString &cell) const
 	if (!match.hasMatch())
 		return QRectF();
 
-		//Row letters count like A..Z, AA, AB... (see incrementLetters())
-	int row = 0;
-	for (const QChar c : match.captured(1).toUpper()) {
-		row = row * 26 + (c.unicode() - 'A' + 1);
-		if (row > rows_count_)
-			return QRectF();
-	}
+		//Row letters count like A..Z, AA, AB..., without I and O for IEC
+	int row = BorderCellLabels::rowNumber(match.captured(1),
+					      rowLettersSkipIAndO(), rows_count_);
 
 	int column = match.captured(2).toInt();
 	QSettings settings;

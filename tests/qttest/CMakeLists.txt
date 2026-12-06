@@ -569,6 +569,8 @@ qet_add_app_test(tst_folioautonumcopy tst_folioautonumcopy.cpp)
 # block variables, kept by .qet and .qetdb, absent from older files.
 qet_add_app_test(tst_foliogroup tst_foliogroup.cpp)
 qet_add_app_test(tst_drawingstandard tst_drawingstandard.cpp)
+target_compile_definitions(tst_drawingstandard PRIVATE
+  QET_EXAMPLES_DIR="${QET_DIR}/examples")
 # A project drawn to scale (docs/mm-scale.md), one program:
 # tst_mmscale, step 1: the scale and module M of the project;
 # tst_mmscaleprint, step 3: print and --export-pdf to scale;

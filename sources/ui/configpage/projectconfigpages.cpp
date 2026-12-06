@@ -399,9 +399,9 @@ void ProjectMainConfigPage::initWidgets()
 			QETProject::drawingStandardName(QETProject::DrawingStandard::Iec));
 	m_drawing_standard_cb -> addItem(tr("NFPA", "drawing standard"),
 			QETProject::drawingStandardName(QETProject::DrawingStandard::Nfpa));
-	m_drawing_standard_cb -> setToolTip(tr("The standard this project is drawn to. It changes "
-			"nothing by itself: features to come will follow it. As before keeps the project "
-			"exactly as it always was.", "drawing standard tooltip"));
+	m_drawing_standard_cb -> setToolTip(tr("The standard this project is drawn to. With IEC "
+			"the rows of the folios are lettered without I and O, which read like 1 and 0. "
+			"As before keeps the project exactly as it always was.", "drawing standard tooltip"));
 
 	m_scale_label = new QLabel(tr("Drawing scale:", "label when configuring"));
 	m_scale_cb = new QComboBox();

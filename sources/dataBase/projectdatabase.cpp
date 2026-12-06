@@ -1257,6 +1257,10 @@ bool projectDataBase::populateFromDocument(const QDomDocument &document, QString
 	reader.setOrigin(ProjectOrigin::fromString(
 		document.documentElement().firstChildElement(QStringLiteral("cell_origin"))
 			.attribute(QStringLiteral("corner"))));
+		//Its row letters follow the project's drawing standard, a project
+		//property like those read above
+	reader.setRowLettersSkipIAndO(
+		m_project->drawingStandard() == QETProject::DrawingStandard::Iec);
 	QList<DiagramContext> diagram_infos;
 	QList<QDate> diagram_dates;
 	QList<QUuid> diagram_uuids;
