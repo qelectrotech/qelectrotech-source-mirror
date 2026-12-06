@@ -5597,6 +5597,17 @@ void QETProject::setRevisions(const RevisionList &revisions)
 		return;
 	}
 	const bool open_changed = revisions.openIndex() != m_revisions.openIndex();
+		//The items a revision marks are in no table: an edit that only
+		//adds some refreshes none of them
+	bool only_items = revisions.revisions().size() == m_revisions.revisions().size();
+	if (only_items) {
+		QList<Revision> without = revisions.revisions();
+		const QList<Revision> current = m_revisions.revisions();
+		for (int i = 0 ; i < without.size() ; ++i) {
+			without[i].items = current.at(i).items;
+		}
+		only_items = without == current;
+	}
 	const bool was_locked = isRevisionLocked();
 	m_revisions = revisions;
 		//A revision started, reopened or closed: what was edited before
@@ -5622,7 +5633,9 @@ void QETProject::setRevisions(const RevisionList &revisions)
 	}
 		//A revision table on a folio reads qet_revisions: tell it, as
 		//nothing else changed in the database to do so
-	emit m_data_base.dataBaseUpdated();
+	if (!only_items) {
+		emit m_data_base.dataBaseUpdated();
+	}
 }
 
 /**
@@ -5677,8 +5690,10 @@ void QETProject::tickEditedFolios()
 		//The items, sorted so that a save is the same for the same edits
 	QStringList new_items(items.cbegin(), items.cend());
 	std::sort(new_items.begin(), new_items.end());
+	QSet<QString> known(revision.items.cbegin(), revision.items.cend());
 	for (const QString &item : std::as_const(new_items)) {
-		if (!revision.items.contains(item)) {
+		if (!known.contains(item)) {
+			known.insert(item);
 			revision.items << item;
 		}
 	}
