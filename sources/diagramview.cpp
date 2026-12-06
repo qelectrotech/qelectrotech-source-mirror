@@ -141,7 +141,7 @@ DiagramView::DiagramView(Diagram *diagram, QWidget *parent) :
 	setRenderHint(QPainter::SmoothPixmapTransform, true);
 
 	setScene(m_diagram);
-	m_diagram -> undoStack().setClean();
+	m_diagram -> project() -> undoStack() -> setClean();
 	setWindowIcon(QET::Icons::QETLogo);
 	setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
 	setResizeAnchor(QGraphicsView::AnchorUnderMouse);

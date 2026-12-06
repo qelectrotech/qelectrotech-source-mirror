@@ -455,6 +455,9 @@ class projectDataBase : public QObject
 			/// Drop what was noted and never written, as a drag called
 			/// off: it is no edit of the folio
 		void forgetEditedItems();
+			/// @p object, an item of a folio, was edited, added or
+			/// removed: an open revision ticks its folio
+		void noteEditedItem(QObject *object);
 		bool rowsFromDocument() const {return m_rows_from_document;}
 		QString prefillReport() const;
 		QSet<QUuid> foliosWithUnjoinedWires() const;
@@ -762,7 +765,6 @@ class projectDataBase : public QObject
 		QSet<QObject *> m_dirty_drawing_items;
 		QSet<QUuid> m_edited_folios;
 		QSet<QString> m_edited_items;
-		void noteEditedItem(QObject *object);
 			//Elements whose links changed since their link rows were last
 			//written: a link is made first and its contact group set after,
 			//so the rows are written when next read, as drawing items are.

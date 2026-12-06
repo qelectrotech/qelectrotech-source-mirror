@@ -29,6 +29,9 @@
 #include "ui/configpage/revisionsconfigpage.h"
 #include "ui/diagrampropertiesdialog.h"
 #include "undocommand/changetitleblockcommand.h"
+#include "undocommand/deleteqgraphicsitemcommand.h"
+#include "diagramcontent.h"
+#include "panel/panelshapewidget.h"
 
 #include <QApplication>
 #include <QDialog>
@@ -137,6 +140,37 @@ private slots:
 		QVERIFY(f.ticked().isEmpty());
 		auto *move = new QPropertyUndoCommand(shape, "pos", shape->pos(), QPointF(100, 100));
 		f.project.undoStack()->push(move);
+		QCOMPARE(f.ticked(), QStringList({f.uuid(2)}));
+	}
+
+		//A deletion pushed on the project's stack ticks its folio
+	void aDeletionTicksItsSheet()
+	{
+		Fixture f;
+		auto *shape = new QetShapeItem(QPointF(0, 0), QPointF(50, 50), QetShapeItem::Rectangle);
+		f.folios.at(2)->addItem(shape);
+		f.settle();
+		shape->setSelected(true);
+		const DiagramContent content(f.folios.at(2));
+		QVERIFY(content.m_shapes.contains(shape));
+		f.project.undoStack()->push(new DeleteQGraphicsItemCommand(f.folios.at(2), content));
+		QVERIFY(!shape->scene());
+		QCOMPARE(f.ticked(), QStringList({f.uuid(2)}));
+	}
+
+		//What only watches the stack (the shape panel following the
+		//shape selected) is no edit of that shape's folio
+	void watchingIsNoEdit()
+	{
+		Fixture f;
+		auto *watched = new QetShapeItem(QPointF(0, 0), QPointF(50, 50), QetShapeItem::Rectangle);
+		auto *shape = new QetShapeItem(QPointF(0, 0), QPointF(50, 50), QetShapeItem::Rectangle);
+		f.folios.at(0)->addItem(watched);
+		f.folios.at(2)->addItem(shape);
+		f.settle();
+		PanelShapePropertiesWidget panel(nullptr);
+		panel.setItem(watched);
+		f.project.undoStack()->push(new QPropertyUndoCommand(shape, "pos", shape->pos(), QPointF(20, 20)));
 		QCOMPARE(f.ticked(), QStringList({f.uuid(2)}));
 	}
 
