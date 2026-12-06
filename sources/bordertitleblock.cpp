@@ -794,7 +794,8 @@ bool BorderTitleBlock::rowLettersSkipIAndO() const
 /**
 	@brief BorderTitleBlock::setRowLettersSkipIAndO
 	For a border that belongs to no folio (one read from a project file);
-	a folio's border follows its project's drawing standard.
+	a folio's border follows its project's drawing standard, and is told
+	when it changes only to be repainted (displayChanged()).
 */
 void BorderTitleBlock::setRowLettersSkipIAndO(bool skip)
 {

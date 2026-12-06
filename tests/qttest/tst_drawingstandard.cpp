@@ -30,6 +30,7 @@
 
 #include <QComboBox>
 #include <QDomDocument>
+#include <QSignalSpy>
 #include <QSqlQuery>
 #include <QFile>
 #include <QTemporaryDir>
@@ -188,8 +189,11 @@ private slots:
 		ProjectMainConfigPage page(&project);
 		auto *list = page.findChild<QComboBox *>(QStringLiteral("drawingStandard"));
 		QVERIFY(list);
+			//The border and the cell rulers repaint on displayChanged()
+		QSignalSpy repainted(&border, &BorderTitleBlock::displayChanged);
 		list->setCurrentIndex(list->findData(QStringLiteral("iec")));
 		page.applyProjectConf();
+		QVERIFY(repainted.count() > 0);
 		QVERIFY(border.rowLettersSkipIAndO());
 		QCOMPARE(border.rowLabel(9), QStringLiteral("J"));
 		QCOMPARE(border.rowLabel(12), QStringLiteral("M"));
@@ -204,6 +208,15 @@ private slots:
 		project.setDrawingStandard(Standard::AsBefore);
 		QVERIFY(!border.rowLettersSkipIAndO());
 		QCOMPARE(folio->convertPosition(ninth_row).toString(), QStringLiteral("I1"));
+
+			//The other setter of the properties, for the checks' choices,
+			//letters the rows again too
+		DiagramContext properties = project.projectProperties();
+		properties.addValue(QStringLiteral("drawing_standard"), QStringLiteral("iec"));
+		repainted.clear();
+		project.setUnshownProjectProperties(properties);
+		QVERIFY(repainted.count() > 0);
+		QCOMPARE(folio->convertPosition(ninth_row).toString(), QStringLiteral("J1"));
 	}
 
 		//The cells the project database holds follow too, in a project

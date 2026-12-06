@@ -41,7 +41,8 @@ namespace BorderCellLabels {
 
 	/// @return the label of row \a row, counted from 1: A..Z, then AA, AB...
 	/// (the sequence BorderTitleBlock::incrementLetters() walks through).
-	/// When \a skip_i_and_o, no label holds an I or an O: H, J... Z, AA, AB...
+	/// When \a skip_i_and_o, no label holds an I or an O: H, J... Z, AA, AB...,
+	/// which incrementLetters() does not know.
 	inline QString rowLabel(int row, bool skip_i_and_o = false)
 	{
 		const QLatin1String letters = rowLetters(skip_i_and_o);

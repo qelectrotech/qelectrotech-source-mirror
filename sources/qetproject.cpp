@@ -6920,11 +6920,13 @@ qreal QETProject::paperPxPerMm() const
 	@brief QETProject::replaceProperties
 	Makes \a context the project properties, and if the drawing scale or
 	the module M changes, redraws what the scale draws: the thin lines of
-	the symbols and the dimensions. Both setters of the properties go
-	through here.
+	the symbols and the dimensions; if the drawing standard goes to or from
+	IEC, letters the rows again. Both setters of the properties go through
+	here.
 */
 void QETProject::replaceProperties(const DiagramContext &context)
 {
+	const bool was_iec = drawingStandard() == DrawingStandard::Iec;
 	const Scale old_scale = scale();
 	const qreal old_px_per_mm = pxPerMm();
 	m_project_properties = context;
@@ -6955,31 +6957,33 @@ void QETProject::replaceProperties(const DiagramContext &context)
 					dimension->projectScaleChanged();
 		}
 	}
+		//IEC rows have no I and no O (BorderTitleBlock::rowLabel()): the
+		//cells the folios name change, as when the origin moves (setOrigin()).
+		//Every folio is built (diagrams()): the database keeps the rows of
+		//a folio not built as the document gave them, cells included.
+	const bool iec = drawingStandard() == DrawingStandard::Iec;
+	if (iec != was_iec)
+	{
+		for (Diagram *diagram : diagrams())
+		{
+			diagram->refreshContents();
+				//Repaints the border and the cell rulers
+			diagram->border_and_titleblock.setRowLettersSkipIAndO(iec);
+			diagram->update();
+		}
+		m_data_base.updateDBForce();
+	}
 }
 
 /**
 	Use \a context as project-wide properties made available to child diagrams.
 */
 void QETProject::setProjectProperties(const DiagramContext &context) {
-	const bool was_iec = drawingStandard() == DrawingStandard::Iec;
 	replaceProperties(context);
 	storeSettings();
 		//Folio and symbol texts are made from them
 	markKeptFoliosStale();
 	updateDiagramsFolioData();
-		//IEC rows have no I and no O (BorderTitleBlock::rowLabel()): the
-		//cells the folios name change, as when the origin moves (setOrigin()).
-		//Every folio is built (diagrams()): the database keeps the rows of
-		//a folio not built as the document gave them, cells included.
-	if ((drawingStandard() == DrawingStandard::Iec) != was_iec)
-	{
-		for (Diagram *diagram : diagrams())
-		{
-			diagram->refreshContents();
-			diagram->update();
-		}
-		m_data_base.updateDBForce();
-	}
 	emit projectInformationsChanged(this);
 }
 
