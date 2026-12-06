@@ -3284,8 +3284,9 @@ bool QetScriptApi::exportPanelWireList(int folioIndex, const QString &path, doub
 	The cabinet layout of the folio in 3D as a binary glTF file (.glb) at
 	@p path: the surfaces, rails, ducts and devices as boxes of their
 	size, a device with an assigned STEP model (information step_file) as
-	that model when QElectroTech is built with Open CASCADE. What could
-	not be shown as it is goes to the log.
+	that model when QElectroTech is built with Open CASCADE, turned and
+	shifted as step_orientation (or step_rotation) and step_offset say.
+	What could not be shown as it is goes to the log.
 	@return false when the folio has no mounting surface or the file
 	cannot be written
 */

@@ -571,6 +571,11 @@ qet_add_app_test(tst_foliogroup tst_foliogroup.cpp)
 qet_add_app_test(tst_drawingstandard tst_drawingstandard.cpp)
 target_compile_definitions(tst_drawingstandard PRIVATE
   QET_EXAMPLES_DIR="${QET_DIR}/examples")
+# Moving the corner the cells are counted from rewrites the cells in the
+# project database, of the folios not built yet too (lazy folios).
+qet_add_app_test(tst_projectorigincells tst_projectorigincells.cpp)
+target_compile_definitions(tst_projectorigincells PRIVATE
+  QET_EXAMPLES_DIR="${QET_DIR}/examples")
 # A project drawn to scale (docs/mm-scale.md), one program:
 # tst_mmscale, step 1: the scale and module M of the project;
 # tst_mmscaleprint, step 3: print and --export-pdf to scale;

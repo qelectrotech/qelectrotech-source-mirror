@@ -31,6 +31,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSet>
 #include <QTemporaryDir>
 #include <QUndoStack>
 #include <QtEndian>
@@ -297,6 +298,239 @@ private slots:
 		}
 	}
 
+	void placementText_data()
+	{
+		QTest::addColumn<QString>("text");
+		QTest::addColumn<bool>("ok");
+		QTest::addColumn<QString>("written");
+		QTest::newRow("as read") << QStringLiteral("+x+y+z") << true << QStringLiteral("+x+y+z");
+		QTest::newRow("turned") << QStringLiteral("+x+z-y") << true << QStringLiteral("+x+z-y");
+		QTest::newRow("no signs, spaces, capitals") << QStringLiteral(" Y X -z ") << true << QStringLiteral("+y+x-z");
+		QTest::newRow("a mirror") << QStringLiteral("+x+y-z") << false << QString();
+		QTest::newRow("an axis twice") << QStringLiteral("+x+x+z") << false << QString();
+		QTest::newRow("nonsense") << QStringLiteral("upright") << false << QString();
+		QTest::newRow("empty") << QString() << false << QString();
+	}
+
+	void placementText()
+	{
+		QFETCH(QString, text);
+		QFETCH(bool, ok);
+		QFETCH(QString, written);
+		Panel3DPlacement p;
+		QCOMPARE(Panel3DPlacement::parseOrientation(text, &p), ok);
+		QCOMPARE(p.automatic, !ok);
+		if (ok) QCOMPARE(p.orientationText(), written);
+	}
+
+	void placementOffsetText()
+	{
+		QVector3D v;
+		QVERIFY(Panel3DPlacement::parseOffset(QStringLiteral("0 -2.5 12"), &v));
+		QCOMPARE(v, QVector3D(0, -2.5f, 12));
+		QVERIFY(Panel3DPlacement::parseOffset(QStringLiteral("1;2;3"), &v));
+		QCOMPARE(v, QVector3D(1, 2, 3));
+		QVERIFY(!Panel3DPlacement::parseOffset(QStringLiteral("1 2"), &v));
+		QVERIFY(!Panel3DPlacement::parseOffset(QStringLiteral("1 two 3"), &v));
+		QCOMPARE(v, QVector3D(1, 2, 3));
+		Panel3DPlacement p;
+		p.offset = QVector3D(0.04f, -2.46f, 10);
+		QCOMPARE(p.offsetText(), QStringLiteral("0 -2.5 10"));
+	}
+
+	void placementTurns()
+	{
+			// a quarter turn about z takes x to y, about x y to z, about y z to x
+		const Panel3DPlacement none = [] {Panel3DPlacement p; p.automatic = false; return p;}();
+		QVERIFY(none.isQuarter());
+		QCOMPARE(none.turned(2, 1).map(QVector3D(1, 0, 0)), QVector3D(0, 1, 0));
+		QCOMPARE(none.turned(0, 1).map(QVector3D(0, 1, 0)), QVector3D(0, 0, 1));
+		QCOMPARE(none.turned(1, 1).map(QVector3D(0, 0, 1)), QVector3D(1, 0, 0));
+		QVERIFY(!none.turned(2, 4).automatic);
+			// four quarters, or one each way, change nothing; every turn
+			// stays a turn, and together they make the 24 of a cube
+		QSet<QString> seen;
+		QList<Panel3DPlacement> todo {none};
+		while (!todo.isEmpty()) {
+			const Panel3DPlacement p = todo.takeLast();
+			QVERIFY(p.isQuarter());
+			QCOMPARE(p.orientationText().size(), 6);
+			if (seen.contains(p.orientationText())) continue;
+			seen << p.orientationText();
+			for (int axis = 0; axis < 3; ++axis) {
+				QCOMPARE(p.turned(axis, 4), p);
+				QCOMPARE(p.turned(axis, 1).turned(axis, -1), p);
+				todo << p.turned(axis, 1);
+			}
+		}
+		QCOMPARE(seen.size(), 24);
+	}
+
+	void placeMeshAsTold()
+	{
+			// 40 wide, 10 high, 20 deep in the file, turned a quarter about z
+			// on a footprint of 10 x 40 at (100, 200), shifted by (1, -2, 3)
+		const PanelMesh model = Panel3D::boxMesh(QVector3D(0, 0, 0), QVector3D(40, 10, 20));
+		Panel3DPlacement p;
+		QVERIFY(Panel3DPlacement::parseOrientation(QStringLiteral("-y+x+z"), &p));
+		p.offset = QVector3D(1, -2, 3);
+		Panel3DPlacement used;
+		const PanelMesh placed = Panel3D::placeMesh(model, QVector3D(100, 200, 5), QVector3D(110, 240, 5), p, &used);
+		QCOMPARE(used, p);
+		QVERIFY(about(placed.max - placed.min, QVector3D(10, 40, 20)));
+		QVERIFY(about(placed.min, QVector3D(101, 198, 8)));
+		for (int i = 0; i + 2 < placed.vertices.size(); i += 3) {
+			const QVector3D n = QVector3D::normal(placed.vertices.at(i), placed.vertices.at(i + 1),
+												  placed.vertices.at(i + 2));
+			QVERIFY2(QVector3D::dotProduct(n, placed.normals.at(i)) > 0.99f, qPrintable(QString::number(i)));
+		}
+			// automatic: as fitMesh, and the axes it chose are told
+		const PanelMesh fitted = Panel3D::placeMesh(model, QVector3D(100, 200, 5), QVector3D(110, 240, 5),
+													Panel3DPlacement(), &used);
+		QVERIFY(used.automatic);
+		QVERIFY(used.isQuarter());
+		QCOMPARE(fitted.vertices, Panel3D::fitMesh(model, QVector3D(100, 200, 5), QVector3D(110, 240, 5)).vertices);
+	}
+
+	void faceTowards()
+	{
+			// a model 90 x 70 x 54 whose front is its +y side, picked while
+			// shown as read: the front turns to +z, then it stands up to fit
+			// a footprint of 54 x 90
+		const PanelMesh model = Panel3D::boxMesh(QVector3D(0, 0, 0), QVector3D(90, 70, 54));
+		Panel3DPlacement p;
+		p.offset = QVector3D(0, 0, 4);
+		const Panel3DPlacement q = Panel3D::faceTowards(p, QVector3D(0.005f, 0.99999f, 0), QVector3D(0, 0, 1),
+														model, 54, 90);
+		QVERIFY(!q.automatic);
+		QVERIFY(q.isQuarter());
+		QCOMPARE(q.map(QVector3D(0, 1, 0)), QVector3D(0, 0, 1));
+		const QVector3D size = q.map(QVector3D(90, 70, 54));
+		QVERIFY(about(QVector3D(qAbs(size.x()), qAbs(size.y()), qAbs(size.z())), QVector3D(54, 90, 70)));
+		QCOMPARE(q.offset, p.offset);
+			// onto the plate: its -z side was picked, it lies there already
+		const Panel3DPlacement r = Panel3D::faceTowards(p, QVector3D(0, 0, -1), QVector3D(0, 0, -1), model, 90, 70);
+		QCOMPARE(r.orientationText(), QStringLiteral("+x+y+z"));
+	}
+
+	void faceTowardsStraightensATiltedModel()
+	{
+			// a model exported 12.5 degrees askew about z and 30 about x:
+			// its face that belongs on the plate, picked, puts it straight
+		const PanelMesh model = Panel3D::boxMesh(QVector3D(0, 0, 0), QVector3D(45, 90, 70));
+		Panel3DPlacement askew;
+		askew.automatic = false;
+		askew.rotation = Panel3DPlacement::fromAngles(QVector3D(30, 0, 12.5f));
+		QVERIFY(!askew.isQuarter());
+			// the turn that stood the model straight was the inverse; its
+			// back (-z of the model) now points here in the layout
+		Panel3DPlacement shown;
+		shown.automatic = false;
+		shown.rotation = askew.rotation.inverted();
+		const QVector3D back = shown.map(QVector3D(0, 0, -1));
+		const Panel3DPlacement q = Panel3D::faceTowards(shown, back, QVector3D(0, 0, -1), model, 45, 90);
+		QVERIFY2(q.isQuarter(), qPrintable(q.rotationText()));
+		const QVector3D size = q.map(QVector3D(45, 90, 70));
+		QVERIFY(about(QVector3D(qAbs(size.x()), qAbs(size.y()), qAbs(size.z())), QVector3D(45, 90, 70)));
+	}
+
+	void freeRotation()
+	{
+		Panel3DPlacement none;
+		none.automatic = false;
+				// about x first, then z: as the angles are read
+		const Panel3DPlacement p = none.rotated(0, -30).rotated(2, 12.5);
+		QVERIFY(!p.isQuarter());
+		QVERIFY(p.orientationText().isEmpty());
+		QVERIFY(about(p.angles(), QVector3D(-30, 0, 12.5f)));
+		QCOMPARE(p.rotationText(), QStringLiteral("-30 0 12.5"));
+			// angles and back, for many turns
+		for (int x = -180; x < 180; x += 35)
+			for (int y = -80; y <= 80; y += 40)
+				for (int z = -170; z < 180; z += 50) {
+					Panel3DPlacement t;
+					t.automatic = false;
+					t.rotation = Panel3DPlacement::fromAngles(QVector3D(x, y, z));
+					Panel3DPlacement back;
+					back.automatic = false;
+					back.rotation = Panel3DPlacement::fromAngles(t.angles());
+					QVERIFY2(back == t, qPrintable(QStringLiteral("%1 %2 %3").arg(x).arg(y).arg(z)));
+				}
+			// read from the text, and turned back to a step of 90 degrees
+			// it is exactly one again
+		Panel3DPlacement r;
+		QVERIFY(Panel3DPlacement::parseRotation(QStringLiteral("0 0 12.5"), &r));
+		QVERIFY(!r.automatic);
+		const Panel3DPlacement straight = r.rotated(2, 77.5);
+		QVERIFY(straight.isQuarter());
+		QCOMPARE(straight.orientationText(), QStringLiteral("-y+x+z"));
+		QVERIFY(Panel3DPlacement::parseRotation(QStringLiteral("0 90 0"), &r));
+		QVERIFY(r.isQuarter());
+		QVERIFY(!Panel3DPlacement::parseRotation(QStringLiteral("0 ninety 0"), &r));
+	}
+
+	void ringSnap_data()
+	{
+		QTest::addColumn<double>("turned");
+		QTest::addColumn<double>("distance");
+		QTest::addColumn<double>("snapped");
+		QTest::addColumn<double>("step");
+		QTest::newRow("inner band: 45") << 31.0 << 0.5 << 45.0 << 45.0;
+		QTest::newRow("inner band, back") << -70.0 << 0.4 << -90.0 << 45.0;
+		QTest::newRow("on the scale: 5") << 37.4 << 1.05 << 35.0 << 5.0;
+		QTest::newRow("on the ring: free") << 37.44 << 0.95 << 37.4 << 0.0;
+		QTest::newRow("near the centre: free") << 12.26 << 0.2 << 12.3 << 0.0;
+		QTest::newRow("far out: free") << 101.0 << 1.5 << 101.0 << 0.0;
+	}
+
+	void ringSnap()
+	{
+		QFETCH(double, turned);
+		QFETCH(double, distance);
+		QFETCH(double, snapped);
+		QFETCH(double, step);
+		double got_step = -1;
+		QVERIFY(qAbs(Panel3DWidget::snapTurn(turned, distance, &got_step) - snapped) < 1e-9);
+		QCOMPARE(got_step, step);
+	}
+
+	void placementInformation()
+	{
+		QetShapeItem *plate = layout();
+		Element *q1 = device(plate, QStringLiteral("-Q1"));
+		QVERIFY(q1);
+		QVERIFY(Panel3D::placementOf(q1).automatic);
+		setInfo(q1, Panel3D::orientationKey(), QStringLiteral("+x+z-y"));
+		setInfo(q1, Panel3D::offsetKey(), QStringLiteral("0 -2.5 0"));
+		Panel3DPlacement p = Panel3D::placementOf(q1);
+		QVERIFY(!p.automatic);
+		QCOMPARE(p.orientationText(), QStringLiteral("+x+z-y"));
+		QCOMPARE(p.offset, QVector3D(0, -2.5f, 0));
+			// something unreadable: automatic, as an old project
+		setInfo(q1, Panel3D::orientationKey(), QStringLiteral("+x+y-z"));
+		QVERIFY(Panel3D::placementOf(q1).automatic);
+			// a free turn goes to step_rotation, a step of 90 degrees to
+			// step_orientation, never both
+		{
+			DiagramContext info;
+			Panel3D::setPlacement(info, p.rotated(2, 12.5));
+			QVERIFY(!info.contains(Panel3D::orientationKey()));
+			QCOMPARE(info.value(Panel3D::rotationKey()).toString().split(QLatin1Char(' ')).size(), 3);
+			info.addValue(Panel3D::orientationKey(), QStringLiteral("+x+z-y"));
+			Panel3D::setPlacement(info, p.rotated(2, 90));
+			QVERIFY(!info.contains(Panel3D::rotationKey()));
+			QVERIFY(info.contains(Panel3D::orientationKey()));
+		}
+			// written back: automatic and no shift leave nothing behind
+		DiagramContext info = q1->elementInformations();
+		Panel3D::setPlacement(info, Panel3DPlacement());
+		QVERIFY(!info.contains(Panel3D::orientationKey()));
+		QVERIFY(!info.contains(Panel3D::offsetKey()));
+		Panel3D::setPlacement(info, p);
+		QCOMPARE(info.value(Panel3D::orientationKey()).toString(), QStringLiteral("+x+z-y"));
+		QCOMPARE(info.value(Panel3D::offsetKey()).toString(), QStringLiteral("0 -2.5 0"));
+	}
+
 	void glb()
 	{
 		layout();
@@ -453,6 +687,95 @@ private slots:
 		bool told = false;
 		for (const QString &n : notes) told = told || n.contains(QStringLiteral("Open CASCADE"));
 		QVERIFY(told);
+#endif
+	}
+
+	void stepModelAligned()
+	{
+#ifndef QET_WITH_OCCT
+		QSKIP("needs Open CASCADE to read a STEP model");
+#else
+		QetShapeItem *plate = layout();
+		Element *q3 = device(plate, QStringLiteral("-Q3"));
+		QVERIFY(q3);
+		QTemporaryDir dir;
+		const QString path = dir.filePath(QStringLiteral("aligned.step"));
+		{
+			STEPControl_Writer writer;
+			QCOMPARE(writer.Transfer(BRepPrimAPI_MakeBox(90.0, 70.0, 54.0).Shape(), STEPControl_AsIs),
+					 IFSelect_RetDone);
+			QCOMPARE(writer.Write(QFile::encodeName(path).constData()), IFSelect_RetDone);
+		}
+		setInfo(q3, Panel3D::modelKey(), path);
+			// turned by the user: 70 wide, 90 high, 54 deep, shifted 5 mm up
+			// from the centre of its footprint and 2 mm away from the rail
+		setInfo(q3, Panel3D::orientationKey(), QStringLiteral("+y+x-z"));
+		setInfo(q3, Panel3D::offsetKey(), QStringLiteral("0 5 2"));
+		const QList<Panel3DBody> bodies = Panel3D::build(m_folio);
+		const Panel3DBody *b = body(bodies, QStringLiteral("-Q3"));
+		QVERIFY(b);
+		QVERIFY(!b->model.isEmpty());
+		QVERIFY(!b->placement.automatic);
+		QVERIFY(about(b->max - b->min, QVector3D(70, 90, 54)));
+		QVERIFY(about(b->min.z(), 7.5f + 2));
+		QVERIFY(about((b->min.y() + b->max.y()) / 2, (b->footprint_min.y() + b->footprint_max.y()) / 2 + 5));
+
+			// in the window: turned and shifted there, applied as one undo step
+		{
+			DiagramContext info = q3->elementInformations();
+			info.remove(Panel3D::orientationKey());
+			info.remove(Panel3D::offsetKey());
+			q3->setElementInformations(info);
+		}
+		Panel3DDialog dialog(m_folio);
+		int index = -1;
+		for (int i = 0; i < dialog.view()->bodies().size(); ++i)
+			if (dialog.view()->bodies().at(i).name == QLatin1String("-Q3")) index = i;
+		QVERIFY(index >= 0);
+		QVERIFY(dialog.view()->bodies().at(index).placement.automatic);
+		QCOMPARE(dialog.pendingCount(), 0);
+		dialog.view()->setSelectedIndex(index);
+		const QString before = dialog.view()->bodies().at(index).placement.orientationText();
+		dialog.view()->turnSelected(2, 1);
+		dialog.view()->shiftSelected(QVector3D(1.5f, 0, 0));
+		QCOMPARE(dialog.pendingCount(), 1);
+		const Panel3DPlacement shown = dialog.view()->bodies().at(index).placement;
+		QVERIFY(!shown.automatic);
+		QVERIFY(shown.orientationText() != before);
+			// taken back and made again in the view, step by step
+		QVERIFY(dialog.view()->canUndo());
+		dialog.view()->undo();
+		QCOMPARE(dialog.view()->bodies().at(index).placement.offset, QVector3D());
+		QVERIFY(!dialog.view()->bodies().at(index).placement.automatic);
+		dialog.view()->undo();
+		QVERIFY(dialog.view()->bodies().at(index).placement.automatic);
+		QCOMPARE(dialog.pendingCount(), 0);
+		QVERIFY(!dialog.view()->canUndo());
+		dialog.view()->redo();
+		dialog.view()->redo();
+		QVERIFY(dialog.view()->bodies().at(index).placement == shown);
+		QCOMPARE(dialog.pendingCount(), 1);
+		const int steps = m_folio->undoStack().count();
+		dialog.applyAlignment();
+		QCOMPARE(dialog.pendingCount(), 0);
+		QCOMPARE(m_folio->undoStack().count(), steps + 1);
+		QCOMPARE(q3->elementInformations().value(Panel3D::orientationKey()).toString(), shown.orientationText());
+		QCOMPARE(q3->elementInformations().value(Panel3D::offsetKey()).toString(), QStringLiteral("1.5 0 0"));
+		m_folio->undoStack().undo();
+		QVERIFY(Panel3D::placementOf(q3).automatic);
+		QVERIFY(!q3->elementInformations().contains(Panel3D::offsetKey()));
+			// the window shows it at once, the part still picked
+		QVERIFY(dialog.view()->bodies().at(index).placement.automatic);
+		QCOMPARE(dialog.view()->selectedIndex(), index);
+
+			// back to automatic in the window, then discarded
+		dialog.reload();
+		dialog.view()->setSelectedIndex(index);
+		dialog.view()->turnSelected(0, 1);
+		QCOMPARE(dialog.pendingCount(), 1);
+		dialog.discardAlignment();
+		QCOMPARE(dialog.pendingCount(), 0);
+		QVERIFY(dialog.view()->bodies().at(index).placement.automatic);
 #endif
 	}
 

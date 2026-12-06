@@ -83,6 +83,7 @@ class ProjectDBModel : public QAbstractTableModel
 		void setHeaderString();
 		void fillValue();
 		QString effectiveQuery() const;
+		QStringList revisionHeaders() const;
 
 	private:
 		QPointer<QETProject> m_project;
@@ -95,6 +96,9 @@ class ProjectDBModel : public QAbstractTableModel
 		QHash<int, QHash<int, QVariant>> m_header_data;
 		QHash<int, QVariant> m_index_0_0_data;
 		QString m_identifier = "unknow";
+			/// The revision indexes the summary's revision columns were
+			/// last headed with: headed again only when they change
+		QStringList m_revision_headers;
 };
 
 #endif // PROJECTDBMODEL_H

@@ -21,6 +21,7 @@
 #include "panelcheck.h"
 #include "panellayout.h"
 #include "panelwiring.h"
+#include "../qetproject.h"
 #include "../diagram.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/qetshapeitem.h"
@@ -121,11 +122,11 @@ void PanelCheckDock::follow()
 {
 	Diagram *now = m_source ? m_source() : nullptr;
 	if (now == m_diagram) return;
-	if (m_diagram) disconnect(&m_diagram->undoStack(), nullptr, this, nullptr);
+	if (m_diagram) disconnect(m_diagram->project()->undoStack(), nullptr, this, nullptr);
 	m_diagram = now;
 		// every change of the folio: check again a moment later
 	if (m_diagram)
-		connect(&m_diagram->undoStack(), &QUndoStack::indexChanged, this, [this]() {m_timer->start();});
+		connect(m_diagram->project()->undoStack(), &QUndoStack::indexChanged, this, [this]() {m_timer->start();});
 	refresh();
 }
 
@@ -298,7 +299,7 @@ PanelAssistant::PanelAssistant(Diagram *diagram, const Actions &actions, QWidget
 	box->addStretch();
 	box->addWidget(close);
 
-	if (m_diagram) connect(&m_diagram->undoStack(), &QUndoStack::indexChanged, this, &PanelAssistant::updateSteps);
+	if (m_diagram) connect(m_diagram->project()->undoStack(), &QUndoStack::indexChanged, this, &PanelAssistant::updateSteps);
 	updateSteps();
 }
 
@@ -306,9 +307,9 @@ PanelAssistant::PanelAssistant(Diagram *diagram, const Actions &actions, QWidget
 void PanelAssistant::follow(Diagram *diagram)
 {
 	if (!diagram || diagram == m_diagram) return;
-	if (m_diagram) disconnect(&m_diagram->undoStack(), nullptr, this, nullptr);
+	if (m_diagram) disconnect(m_diagram->project()->undoStack(), nullptr, this, nullptr);
 	m_diagram = diagram;
-	connect(&m_diagram->undoStack(), &QUndoStack::indexChanged, this, &PanelAssistant::updateSteps);
+	connect(m_diagram->project()->undoStack(), &QUndoStack::indexChanged, this, &PanelAssistant::updateSteps);
 }
 
 QStringList PanelAssistant::states() const

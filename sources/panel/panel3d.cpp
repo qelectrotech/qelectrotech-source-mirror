@@ -19,6 +19,7 @@
 
 #include "panellayout.h"
 #include "../diagram.h"
+#include "../diagramcontext.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/qetshapeitem.h"
 #include "../qetproject.h"
@@ -29,6 +30,8 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMatrix3x3>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QtEndian>
 #include <QtMath>
@@ -122,9 +125,257 @@ void appendU32(QByteArray &out, quint32 value)
 
 } // namespace
 
+/* ------------------------------------------------------------------ */
+
+namespace {
+
+	/// the turn as a matrix, in double; entries within 1e-4 of -1, 0 or 1
+	/// put on them
+std::array<std::array<double, 3>, 3> turnMatrix(const QQuaternion &q)
+{
+	const QMatrix3x3 m = q.normalized().toRotationMatrix();
+	std::array<std::array<double, 3>, 3> r{};
+	for (int i = 0; i < 3; ++i)
+		for (int j = 0; j < 3; ++j) {
+			double v = double(m(i, j));
+			for (double whole : {-1.0, 0.0, 1.0})
+				if (qAbs(v - whole) < 1e-4) v = whole;
+			r[i][j] = v;
+		}
+	return r;
+}
+
+	/// every entry of the matrix is -1, 0 or 1: a step of 90 degrees.
+	/// 1e-4 is about 0.006 degrees.
+bool isQuarterMatrix(const QQuaternion &q)
+{
+	const auto m = turnMatrix(q);
+	for (const auto &row : m)
+		for (double v : row)
+			if (v != -1.0 && v != 0.0 && v != 1.0) return false;
+	return true;
+}
+
+	/// the quaternion of a matrix whose entries are exactly -1, 0 and 1
+QQuaternion exactQuarter(const QQuaternion &q)
+{
+	const auto m = turnMatrix(q);
+	QMatrix3x3 e;
+	for (int i = 0; i < 3; ++i)
+		for (int j = 0; j < 3; ++j) e(i, j) = float(m[i][j]);
+	return QQuaternion::fromRotationMatrix(e).normalized();
+}
+
+QVector3D axisVector(int axis)
+{
+	return QVector3D(axis == 0 ? 1.0f : 0.0f, axis == 1 ? 1.0f : 0.0f, axis == 2 ? 1.0f : 0.0f);
+}
+
+} // namespace
+
+QVector3D Panel3DPlacement::map(const QVector3D &v) const
+{
+	const auto m = turnMatrix(rotation);
+	QVector3D r;
+	for (int i = 0; i < 3; ++i)
+		r[i] = float(m[i][0] * double(v.x()) + m[i][1] * double(v.y()) + m[i][2] * double(v.z()));
+	return r;
+}
+
+bool Panel3DPlacement::isQuarter() const
+{
+	return isQuarterMatrix(rotation);
+}
+
+Panel3DPlacement Panel3DPlacement::rotated(int about, double degrees) const
+{
+	Panel3DPlacement p = *this;
+	p.automatic = false;
+	if (about < 0 || about > 2) return p;
+		// about the layout axis: after the turn the model already has
+	p.rotation = (QQuaternion::fromAxisAndAngle(axisVector(about), float(degrees)) * rotation).normalized();
+	if (isQuarterMatrix(p.rotation)) p.rotation = exactQuarter(p.rotation);
+	return p;
+}
+
+QVector3D Panel3DPlacement::angles() const
+{
+		// R = Rz(c) Ry(b) Rx(a): about x first, then y, then z
+	const auto m = turnMatrix(rotation);
+	double a, b, c;
+	if (qAbs(m[2][0]) < 1.0 - 1e-9) {
+		b = qAsin(-m[2][0]);
+		a = qAtan2(m[2][1], m[2][2]);
+		c = qAtan2(m[1][0], m[0][0]);
+	} else {
+			// y at +-90 degrees: only a + c or a - c is known, put it in c
+		b = m[2][0] < 0 ? M_PI / 2 : -M_PI / 2;
+		a = 0;
+		c = qAtan2(-m[0][1], m[1][1]);
+	}
+	auto deg = [](double r) {
+		double d = qRadiansToDegrees(r);
+		if (qAbs(d) < 1e-9) d = 0;
+		if (d <= -180.0 + 1e-9) d = 180.0;
+		return float(d);
+	};
+	return QVector3D(deg(a), deg(b), deg(c));
+}
+
+QQuaternion Panel3DPlacement::fromAngles(const QVector3D &d)
+{
+	return (QQuaternion::fromAxisAndAngle(axisVector(2), d.z())
+			* QQuaternion::fromAxisAndAngle(axisVector(1), d.y())
+			* QQuaternion::fromAxisAndAngle(axisVector(0), d.x())).normalized();
+}
+
+QString Panel3DPlacement::orientationText() const
+{
+	if (!isQuarter()) return QString();
+	const auto m = turnMatrix(rotation);
+	QString text;
+	for (int i = 0; i < 3; ++i)
+		for (int j = 0; j < 3; ++j)
+			if (m[i][j] != 0.0) {
+				text += QLatin1Char(m[i][j] < 0 ? '-' : '+');
+				text += QLatin1Char("xyz"[j]);
+			}
+	return text;
+}
+
+QString Panel3DPlacement::rotationText() const
+{
+	const QVector3D a = angles();
+	QStringList parts;
+	for (int k = 0; k < 3; ++k) {
+		const double v = qRound(double(a[k]) * 100) / 100.0;
+		parts << QString::number(qFuzzyIsNull(v) ? 0.0 : v, 'g', 10);
+	}
+	return parts.join(QLatin1Char(' '));
+}
+
+QString Panel3DPlacement::offsetText() const
+{
+	QStringList parts;
+	for (int k = 0; k < 3; ++k) {
+		const double v = qRound(double(offset[k]) * 10) / 10.0;
+		parts << QString::number(qFuzzyIsNull(v) ? 0.0 : v, 'g', 10);
+	}
+	return parts.join(QLatin1Char(' '));
+}
+
+bool Panel3DPlacement::parseOrientation(const QString &text, Panel3DPlacement *p)
+{
+	static const QRegularExpression re(QStringLiteral("^\\s*([+-]?)([xyz])\\s*([+-]?)([xyz])\\s*([+-]?)([xyz])\\s*$"),
+									   QRegularExpression::CaseInsensitiveOption);
+	const QRegularExpressionMatch m = re.match(text);
+	if (!m.hasMatch()) return false;
+		// row i of the matrix: the axis of the model x, y or z of the
+		// layout is, with its sign
+	QMatrix3x3 r;
+	r.fill(0);
+	int seen = 0;
+	for (int i = 0; i < 3; ++i) {
+		const int j = m.captured(2 + 2 * i).toLower().at(0).unicode() - 'x';
+		r(i, j) = m.captured(1 + 2 * i) == QLatin1String("-") ? -1.0f : 1.0f;
+		seen |= 1 << j;
+	}
+	if (seen != 7) return false;
+		// a turn, not a mirror: the determinant is 1
+	const double det = double(r(0, 0)) * (double(r(1, 1)) * r(2, 2) - double(r(1, 2)) * r(2, 1))
+					   - double(r(0, 1)) * (double(r(1, 0)) * r(2, 2) - double(r(1, 2)) * r(2, 0))
+					   + double(r(0, 2)) * (double(r(1, 0)) * r(2, 1) - double(r(1, 1)) * r(2, 0));
+	if (det < 0.5) return false;
+	if (p) {
+		p->automatic = false;
+		p->rotation = QQuaternion::fromRotationMatrix(r).normalized();
+	}
+	return true;
+}
+
+bool Panel3DPlacement::parseRotation(const QString &text, Panel3DPlacement *p)
+{
+	QVector3D a;
+	if (!parseOffset(text, &a)) return false;
+	if (p) {
+		p->automatic = false;
+		p->rotation = fromAngles(a);
+		if (isQuarterMatrix(p->rotation)) p->rotation = exactQuarter(p->rotation);
+	}
+	return true;
+}
+
+bool Panel3DPlacement::parseOffset(const QString &text, QVector3D *offset)
+{
+	const QStringList parts = text.split(QRegularExpression(QStringLiteral("[\\s;]+")), Qt::SkipEmptyParts);
+	if (parts.size() != 3) return false;
+	QVector3D v;
+	for (int k = 0; k < 3; ++k) {
+		bool ok = false;
+		const double d = parts.at(k).toDouble(&ok);
+		if (!ok || !qIsFinite(d)) return false;
+		v[k] = float(d);
+	}
+	if (offset) *offset = v;
+	return true;
+}
+
+bool Panel3DPlacement::operator==(const Panel3DPlacement &other) const
+{
+	if (automatic != other.automatic) return false;
+	if (!automatic) {
+		const auto m = turnMatrix(rotation), n = turnMatrix(other.rotation);
+		for (int i = 0; i < 3; ++i)
+			for (int j = 0; j < 3; ++j)
+				if (qAbs(m[i][j] - n[i][j]) > 1e-4) return false;
+	}
+	return (offset - other.offset).length() < 0.05f;
+}
+
+/* ------------------------------------------------------------------ */
+
 QString Panel3D::modelKey()
 {
 	return QStringLiteral("step_file");
+}
+
+QString Panel3D::orientationKey()
+{
+	return QStringLiteral("step_orientation");
+}
+
+QString Panel3D::rotationKey()
+{
+	return QStringLiteral("step_rotation");
+}
+
+QString Panel3D::offsetKey()
+{
+	return QStringLiteral("step_offset");
+}
+
+Panel3DPlacement Panel3D::placementOf(Element *element)
+{
+	Panel3DPlacement p;
+	if (!element) return p;
+	const DiagramContext info = element->elementInformations();
+	const QString orientation = info.value(orientationKey()).toString().trimmed();
+	if (orientation.isEmpty() || !Panel3DPlacement::parseOrientation(orientation, &p))
+		Panel3DPlacement::parseRotation(info.value(rotationKey()).toString(), &p);
+	Panel3DPlacement::parseOffset(info.value(offsetKey()).toString(), &p.offset);
+	return p;
+}
+
+void Panel3D::setPlacement(DiagramContext &info, const Panel3DPlacement &p)
+{
+	info.remove(orientationKey());
+	info.remove(rotationKey());
+	if (!p.automatic) {
+		if (p.isQuarter()) info.addValue(orientationKey(), p.orientationText());
+		else info.addValue(rotationKey(), p.rotationText());
+	}
+	if (p.offset.length() < 0.05f) info.remove(offsetKey());
+	else info.addValue(offsetKey(), p.offsetText());
 }
 
 QString Panel3D::modelPath(Element *element)
@@ -146,70 +397,163 @@ PanelMesh Panel3D::boxMesh(const QVector3D &lo, const QVector3D &hi)
 
 PanelMesh Panel3D::fitMesh(const PanelMesh &in, const QVector3D &lo, const QVector3D &hi)
 {
-	if (in.isEmpty()) return in;
-	const QVector3D want = hi - lo;
-	const QVector3D have = in.max - in.min;
-		// the axis order that makes the model's extents closest to the box
-	static const std::array<std::array<int, 3>, 6> perms = {{
-		{{0, 1, 2}}, {{0, 2, 1}}, {{1, 0, 2}}, {{1, 2, 0}}, {{2, 0, 1}}, {{2, 1, 0}}}};
-	std::array<float, 6> errs{};
-	float min_err = 1e30f;
-	for (int p = 0; p < 6; ++p) {
-		float err = 0;
-		for (int k = 0; k < 3; ++k) {
-				// a box without depth: only the width and height decide
-			if (k == 2 && want.z() <= 0.01f) continue;
-			err += qAbs(have[perms[p][k]] - want[k]);
-		}
-		errs[p] = err;
-		min_err = qMin(min_err, err);
+	return placeMesh(in, lo, hi, Panel3DPlacement());
+}
+
+PanelMesh Panel3D::placeMesh(const PanelMesh &in, const QVector3D &lo, const QVector3D &hi,
+							 const Panel3DPlacement &placement, Panel3DPlacement *used)
+{
+	Panel3DPlacement p = placement;
+	if (in.isEmpty()) {
+		if (used) *used = p;
+		return in;
 	}
-		// when several orders fit about equally well (a device whose
-		// height and depth differ by a millimetre), keep the order the
-		// file has: manufacturers model devices in their mounting position
-	const float tol = qMax(2.0f, 0.03f * (want.x() + want.y()));
-	int best = 0;
-	while (best < 5 && errs[best] > min_err + tol) ++best;
-	const auto &pm = perms[best];
-		// an odd permutation mirrors the model: flip x back
-	const bool odd = (best == 1 || best == 2 || best == 5);
-	auto map = [&](const QVector3D &v) {
-		QVector3D r(v[pm[0]], v[pm[1]], v[pm[2]]);
-		if (odd) r.setX(-r.x());
-		return r;
-	};
+	if (p.automatic) {
+		const QVector3D want = hi - lo;
+		const QVector3D have = in.max - in.min;
+			// the axis order that makes the model's extents closest to the box
+		static const std::array<std::array<int, 3>, 6> perms = {{
+			{{0, 1, 2}}, {{0, 2, 1}}, {{1, 0, 2}}, {{1, 2, 0}}, {{2, 0, 1}}, {{2, 1, 0}}}};
+		std::array<float, 6> errs{};
+		float min_err = 1e30f;
+		for (int i = 0; i < 6; ++i) {
+			float err = 0;
+			for (int k = 0; k < 3; ++k) {
+					// a box without depth: only the width and height decide
+				if (k == 2 && want.z() <= 0.01f) continue;
+				err += qAbs(have[perms[i][k]] - want[k]);
+			}
+			errs[i] = err;
+			min_err = qMin(min_err, err);
+		}
+			// when several orders fit about equally well (a device whose
+			// height and depth differ by a millimetre), keep the order the
+			// file has: manufacturers model devices in their mounting position
+		const float tol = qMax(2.0f, 0.03f * (want.x() + want.y()));
+		int best = 0;
+		while (best < 5 && errs[best] > min_err + tol) ++best;
+			// an odd permutation mirrors the model: flip x back
+		const bool odd = (best == 1 || best == 2 || best == 5);
+		QMatrix3x3 r;
+		r.fill(0);
+		for (int k = 0; k < 3; ++k) r(k, perms[best][k]) = (k == 0 && odd) ? -1.0f : 1.0f;
+		p.rotation = QQuaternion::fromRotationMatrix(r).normalized();
+	}
+
 	PanelMesh out;
 	out.vertices.reserve(in.vertices.size());
 	out.normals.reserve(in.normals.size());
 	QVector3D mlo(1e30f, 1e30f, 1e30f), mhi(-1e30f, -1e30f, -1e30f);
 	for (const QVector3D &v : in.vertices) {
-		const QVector3D r = map(v);
+		const QVector3D r = p.map(v);
 		out.vertices << r;
 		for (int k = 0; k < 3; ++k) {
 			mlo[k] = qMin(mlo[k], r[k]);
 			mhi[k] = qMax(mhi[k], r[k]);
 		}
 	}
-	for (const QVector3D &n : in.normals) out.normals << map(n);
-	const QVector3D shift((lo.x() + hi.x()) / 2 - (mlo.x() + mhi.x()) / 2,
-						  (lo.y() + hi.y()) / 2 - (mlo.y() + mhi.y()) / 2,
-						  lo.z() - mlo.z());
+		// a turn keeps every triangle turned the way it was
+	for (const QVector3D &n : in.normals) out.normals << p.map(n);
+	const QVector3D shift = QVector3D((lo.x() + hi.x()) / 2 - (mlo.x() + mhi.x()) / 2,
+									  (lo.y() + hi.y()) / 2 - (mlo.y() + mhi.y()) / 2,
+									  lo.z() - mlo.z())
+							+ p.offset;
 	for (QVector3D &v : out.vertices) v += shift;
 	out.min = mlo + shift;
 	out.max = mhi + shift;
-		// Only a mirroring map turns the triangles the other way round.
-		// An odd axis order mirrors, and so does the x flip: together they
-		// are a rotation, so the order stays as it is. Swap it only if the
-		// map's determinant is negative.
-	const float det = QVector3D::dotProduct(
-		QVector3D::crossProduct(map(QVector3D(1, 0, 0)), map(QVector3D(0, 1, 0))),
-		map(QVector3D(0, 0, 1)));
-	if (det < 0)
-		for (int i = 0; i + 2 < out.vertices.size(); i += 3) {
-			std::swap(out.vertices[i + 1], out.vertices[i + 2]);
-			if (i + 2 < out.normals.size()) std::swap(out.normals[i + 1], out.normals[i + 2]);
-		}
+	if (used) *used = p;
 	return out;
+}
+
+Panel3DPlacement Panel3D::faceTowards(const Panel3DPlacement &p, const QVector3D &normal,
+									  const QVector3D &towards, const PanelMesh &model,
+									  float width, float height)
+{
+	QVector3D n = normal.normalized();
+	const QVector3D to = towards.normalized();
+	if (n.isNull() || to.isNull()) return p;
+		// a face within a degree of an axis is meant to be on it
+	for (int k = 0; k < 3; ++k) {
+		QVector3D e;
+		e[k] = n[k] < 0 ? -1.0f : 1.0f;
+		if (QVector3D::dotProduct(n, e) > qCos(qDegreesToRadians(1.0))) n = e;
+	}
+	Panel3DPlacement q = p;
+	q.automatic = false;
+	const float d = QVector3D::dotProduct(n, to);
+	QQuaternion turn;
+	if (d < -0.9999f) {
+			// the other way round: half a turn about an axis across
+		const int across = qAbs(to.x()) < 0.9f ? 0 : 1;
+		turn = QQuaternion::fromAxisAndAngle(QVector3D(across == 0, across == 1, 0), 180);
+	} else {
+		turn = QQuaternion::rotationTo(n, to);
+	}
+	q.rotation = (turn * q.rotation).normalized();
+	if (isQuarterMatrix(q.rotation)) q.rotation = exactQuarter(q.rotation);
+
+	int about = 0;
+	for (int k = 1; k < 3; ++k)
+		if (qAbs(to[k]) > qAbs(to[about])) about = k;
+	const int u = (about + 1) % 3, w = (about + 2) % 3;
+
+		// then about that axis so the edges of the model run along the
+		// layout: the turn (within a quarter) that makes the box around it,
+		// seen along that axis, smallest; no turn when it is as small
+	if (!q.isQuarter() && !model.vertices.isEmpty()) {
+		QVector<QPointF> flat;
+		flat.reserve(model.vertices.size());
+		for (const QVector3D &v : model.vertices) {
+			const QVector3D r = q.map(v);
+			flat << QPointF(double(r[u]), double(r[w]));
+		}
+		auto area = [&](double degrees) {
+			const double c = qCos(qDegreesToRadians(degrees)), sn = qSin(qDegreesToRadians(degrees));
+			double x0 = 1e300, x1 = -1e300, y0 = 1e300, y1 = -1e300;
+			for (const QPointF &f : std::as_const(flat)) {
+				const double x = c * f.x() - sn * f.y(), y = sn * f.x() + c * f.y();
+				x0 = qMin(x0, x); x1 = qMax(x1, x);
+				y0 = qMin(y0, y); y1 = qMax(y1, y);
+			}
+			return (x1 - x0) * (y1 - y0);
+		};
+		double best_angle = 0, best_area = area(0);
+		const double none = best_area;
+		for (double step : {0.5, 0.05, 0.005}) {
+			const double from = best_angle;
+			const double span = step == 0.5 ? 45.0 : step * 10;
+			for (double a = from - span; a <= from + span + 1e-9; a += step) {
+				const double v = area(a);
+				if (v < best_area) {
+					best_area = v;
+					best_angle = a;
+				}
+			}
+		}
+		if (best_area < none * (1.0 - 1e-4)) q = q.rotated(about, best_angle);
+	}
+
+		// last, the quarter turn that fits the footprint best, the fewest
+		// on a tie
+	Panel3DPlacement best = q;
+	float best_err = 1e30f;
+	for (int quarters : {0, 1, 3, 2}) {
+		const Panel3DPlacement t = q.turned(about, quarters);
+		QVector3D lo(1e30f, 1e30f, 1e30f), hi(-1e30f, -1e30f, -1e30f);
+		for (const QVector3D &v : model.vertices) {
+			const QVector3D r = t.map(v);
+			for (int k = 0; k < 3; ++k) {
+				lo[k] = qMin(lo[k], r[k]);
+				hi[k] = qMax(hi[k], r[k]);
+			}
+		}
+		const float err = qAbs((hi.x() - lo.x()) - width) + qAbs((hi.y() - lo.y()) - height);
+		if (err < best_err - 0.01f) {
+			best_err = err;
+			best = t;
+		}
+	}
+	return best;
 }
 
 /**
@@ -289,9 +633,13 @@ QList<Panel3DBody> Panel3D::build(Diagram *diagram, QStringList *notes)
 				QString error;
 				const PanelMesh mesh = PanelStep::available() ? PanelStep::load(file, &error) : PanelMesh();
 				if (!mesh.isEmpty()) {
-						// the footprint decides how the model stands; its depth
-						// is the model's own
-					b.mesh = fitMesh(mesh, b.min, QVector3D(b.max.x(), b.max.y(), b.min.z()));
+						// the footprint decides how the model stands, unless
+						// the user turned it; its depth is the model's own
+					b.model = mesh;
+					b.footprint_min = b.min;
+					b.footprint_max = QVector3D(b.max.x(), b.max.y(), b.min.z());
+					b.mesh = placeMesh(mesh, b.footprint_min, b.footprint_max, placementOf(d.element),
+									   &b.placement);
 					b.min = b.mesh.min;
 					b.max = b.mesh.max;
 					b.colour = QColor(120, 125, 135);

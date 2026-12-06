@@ -31,6 +31,7 @@
 #include <QDialog>
 #include <QDomDocument>
 #include <QListWidget>
+#include <QSignalSpy>
 #include <QSqlQuery>
 #include <QTableWidget>
 #include <QTemporaryDir>
@@ -171,11 +172,17 @@ private slots:
 											  QStringLiteral("B"), QStringLiteral("C")}));
 		QCOMPARE(column(model, 3), QStringList({QString(), QStringLiteral("X"), QStringLiteral("X")}));
 
+			//An update which renames no revision heads nothing again
+		QSignalSpy headed(&model, &QAbstractItemModel::headerDataChanged);
+		emit f.project.dataBase()->dataBaseUpdated();
+		QCOMPARE(headed.count(), 0);
+
 			//Renamed: the header follows
 		revisions[0].revision = QStringLiteral("00");
 		three.setRevisions(revisions);
 		f.project.setRevisions(three);
 		QCOMPARE(model.headerData(1, Qt::Horizontal).toString(), QStringLiteral("00"));
+		QVERIFY(headed.count() > 0);
 
 			//No revision: no column, and the query still runs
 		f.project.setRevisions(RevisionList());

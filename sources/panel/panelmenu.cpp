@@ -675,7 +675,7 @@ void PanelMenu::toggleHoleView(bool on)
 	m_overlay = overlay;
 	m_overlay_diagram = d;
 		// it follows every change of the folio
-	connect(&d->undoStack(), &QUndoStack::indexChanged, overlay, [overlay]() {overlay->refresh();});
+	connect(d->project()->undoStack(), &QUndoStack::indexChanged, overlay, [overlay]() {overlay->refresh();});
 	overlay->refresh();
 }
 

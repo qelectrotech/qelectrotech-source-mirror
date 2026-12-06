@@ -292,7 +292,7 @@ Diagram::~Diagram()
 	clearSelection();
 	// clear undo stack to prevent errors,
 	// because contains pointers to this diagram and is elements.
-	undoStack().clear();
+	project()->undoStack()->clear();
 	//delete of QGIManager, every elements he knows are removed
 	delete qgi_manager_;
 	// remove of conductor setter
@@ -3146,6 +3146,21 @@ void Diagram::removeItem(QGraphicsItem *item)
 	if (!item || isReadOnly()) return;
 
 	Element *removed_element = nullptr;
+	switch (item->type())
+	{
+		case Element::Type:
+		case Conductor::Type:
+		case QetShapeItem::Type:
+		case StructureBoxItem::Type:
+		case DimensionItem::Type:
+		case IndependentTextItem::Type:
+		case DiagramImageItem::Type:
+				//A deletion is an edit of the folio too (#2069): noted
+				//while the item is still on it
+			m_project->dataBase()->noteEditedItem(item->toGraphicsObject());
+			break;
+		default: {break;}
+	}
 	switch (item->type())
 	{
 		case Element::Type:
