@@ -294,6 +294,67 @@ class tst_terminalstripmanager : public QObject
 			QVERIFY(!strip->canSetBridgeMembers(bar, members));
 		}
 
+		void firstBridgeInManager_data()
+		{
+			QTest::addColumn<int>("track");
+			for (int track = 1; track <= 4; ++track)
+				QTest::newRow(qPrintable(QString::number(track))) << track;
+		}
+
+		void firstBridgeInManager()
+		{
+			QFETCH(int, track);
+			QETProject project;
+			auto *strip = project.newTerminalStrip({}, {}, QStringLiteral("X2"));
+			QVERIFY(strip);
+			TerminalStripEditorWindow manager(&project);
+			manager.setCurrentStrip(strip);
+			manager.show();
+			strip->addAndGroupTerminals({{RealTerminal::createSpare({})},
+					{RealTerminal::createSpare({})}, {RealTerminal::createSpare({})}});
+			auto *table = manager.findChild<QTableView *>("m_table_widget");
+			auto *create = manager.findChild<QPushButton *>("m_create_bridge_pb");
+			QVERIFY(table && create && table->model());
+			QCOMPARE(table->model()->rowCount(), 3);
+			table->setCurrentIndex(table->model()->index(0, TerminalStripModel::Label));
+			QVERIFY(create->isEnabled());
+			const QColor orange(255, 165, 0);
+			QString selectedTrack;
+			QTimer::singleShot(0, &manager, [&] {
+				auto *dlg = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+				QVERIFY(dlg);
+				QTimer::singleShot(5000, dlg, &QDialog::reject);
+				auto *choice = dlg->findChild<QComboBox *>("bridgeTrack");
+				auto *color = dlg->findChild<KColorCombo *>("bridgeColor");
+				auto *members = dlg->findChild<QListWidget *>();
+				auto *buttons = dlg->findChild<QDialogButtonBox *>();
+				QVERIFY(choice && color && members && buttons);
+				QCOMPARE(members->count(), 3);
+				members->item(2)->setCheckState(Qt::Checked);
+				QCOMPARE(choice->count(), 4);
+				choice->setCurrentIndex(choice->findData(track));
+				selectedTrack = choice->currentText();
+				QCOMPARE(selectedTrack, QString::number(track));
+				color->setColor(orange);
+				QTest::mouseClick(buttons->button(QDialogButtonBox::Ok), Qt::LeftButton);
+			});
+			QTest::mouseClick(create, Qt::LeftButton);
+			QVERIFY(strip->hasBridges());
+			const int column = TerminalStripModel::Level0 + track - 1;
+			auto paintedColor = [&](int row) {
+				const auto cell = table->model()->index(row, column);
+				const auto image = table->viewport()->grab(table->visualRect(cell)).toImage();
+				return image.pixelColor(image.width() / 2, image.height() / 2);
+			};
+			for (int row = 0; row < 3; ++row)
+				QCOMPARE(paintedColor(row), orange);
+			QCOMPARE(table->model()->headerData(column, Qt::Horizontal).toString(), selectedTrack);
+			project.undoStack()->undo();
+			QVERIFY(paintedColor(0) != orange);
+			project.undoStack()->redo();
+			QCOMPARE(paintedColor(0), orange);
+		}
+
 		void createBridgeOnOccupiedTerminal()
 		{
 			QTemporaryDir dir;

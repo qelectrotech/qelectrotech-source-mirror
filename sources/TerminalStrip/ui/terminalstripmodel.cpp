@@ -1,4 +1,4 @@
-﻿/*
+/*
 	Copyright 2006-2026 The QElectroTech Team
 	This file is part of QElectroTech.
 
@@ -503,10 +503,10 @@ QVariant TerminalStripModel::headerData(int section, Qt::Orientation orientation
 			switch (section) {
 				case POS_CELL:        return tr("Position");
 				case LEVEL_CELL:      return tr("Stage");
-				case LEVEL_0_CELL:    return QStringLiteral("0");
-				case LEVEL_1_CELL:    return QStringLiteral("1");
-				case LEVEL_2_CELL:    return QStringLiteral("2");
-				case LEVEL_3_CELL:    return QStringLiteral("3");
+				case LEVEL_0_CELL:
+				case LEVEL_1_CELL:
+				case LEVEL_2_CELL:
+				case LEVEL_3_CELL:    return QString::number(section - LEVEL_0_CELL + 1);
 				case LABEL_CELL:      return tr("Label");
 				case CONDUCTOR_CELL:  return tr("Number wire");
 				case XREF_CELL:       return tr("Cross-reference");
