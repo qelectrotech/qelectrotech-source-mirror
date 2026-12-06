@@ -2901,7 +2901,10 @@ void QETProject::setOrigin(ProjectOrigin::Mode mode)
 	if (mode == m_origin) { return; }
 	m_origin = mode;
 	storeSettings();
-	for (Diagram* diagram : folios())
+		//Every folio, built if it was not: the database rows of a folio
+		//not built keep the cells the document gave them, counted from the
+		//old corner (keepUnbuiltFolioRows())
+	for (Diagram* diagram : diagrams())
 	{
 		diagram->refreshContents();
 		diagram->border_and_titleblock.setOrigin(mode);
