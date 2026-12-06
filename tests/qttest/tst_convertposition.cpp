@@ -193,6 +193,38 @@ private slots:
 			}
 		}
 	}
+
+		/// IEC rows have no I and no O (#1971): the ninth row is J, and
+		/// a cell named with an I or an O is no cell.
+	void rowsWithoutIAndO()
+	{
+		BorderTitleBlock border;
+		setUp(border, true, true);
+		border.setRowsCount(30);
+		const QPointF ninth_row(Diagram::margin + header + 0.5 * column_width,
+					Diagram::margin + header + 8.5 * row_height);
+
+		QCOMPARE(cellOf(border, ninth_row), QStringLiteral("I1"));
+		QVERIFY(!border.cellRect(QStringLiteral("I1")).isNull());
+
+		border.setRowLettersSkipIAndO(true);
+		QVERIFY(border.rowLettersSkipIAndO());
+		QCOMPARE(border.rowLabel(9), QStringLiteral("J"));
+		QCOMPARE(cellOf(border, ninth_row), QStringLiteral("J1"));
+		QVERIFY(border.cellRect(QStringLiteral("I1")).isNull());
+		QVERIFY(border.cellRect(QStringLiteral("O1")).isNull());
+		QCOMPARE(border.cellRect(QStringLiteral("j1")).center(), ninth_row);
+
+			// every row, both ways; the last is AF (24 + 6)
+		for (int row = 1; row <= 30; ++row) {
+			const QString cell = border.rowLabel(row) + QStringLiteral("2");
+			const QRectF rect = border.cellRect(cell);
+			QVERIFY2(!rect.isNull(), qPrintable(cell));
+			QCOMPARE(cellOf(border, rect.center()), cell);
+		}
+		QCOMPARE(border.rowLabel(30), QStringLiteral("AF"));
+		QVERIFY(border.cellRect(QStringLiteral("AG1")).isNull());
+	}
 };
 
 QET_APP_TEST_MAIN(tst_convertposition)
