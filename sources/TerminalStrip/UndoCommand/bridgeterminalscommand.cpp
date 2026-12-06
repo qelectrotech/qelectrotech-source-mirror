@@ -18,6 +18,26 @@
 #include "bridgeterminalscommand.h"
 #include <TerminalStrip/terminalstripbridge.h>
 
+CreateStripBridgeCommand::CreateStripBridgeCommand(TerminalStrip *strip, const Members &members,
+		int track, const QColor &color, QUndoCommand *parent) :
+	QUndoCommand(QObject::tr("Create terminal strip bridge"), parent),
+	m_strip(strip), m_members(members), m_track(track), m_color(color)
+{}
+
+void CreateStripBridgeCommand::redo()
+{
+	if (!m_strip) return;
+	if (m_bar)
+		m_strip->restoreIndependentBridge(m_bar);
+	else
+		m_bar = m_strip->createIndependentBridge(m_members, m_track, m_color);
+}
+
+void CreateStripBridgeCommand::undo()
+{
+	if (m_strip && m_bar) m_strip->removeIndependentBridge(m_bar);
+}
+
 EditBridgeMembersCommand::EditBridgeMembersCommand(TerminalStrip *strip,
 		const QSharedPointer<TerminalStripBridge> &bar, const Members &members,
 		QUndoCommand *parent) :

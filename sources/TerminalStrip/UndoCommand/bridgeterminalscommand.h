@@ -66,6 +66,23 @@ class UnBridgeTerminalsCommand : public QUndoCommand
 		QVector<QSharedPointer<RealTerminal>> m_terminals;
 };
 
+class CreateStripBridgeCommand : public QUndoCommand
+{
+	public:
+		using Members = QVector<QSharedPointer<RealTerminal>>;
+		CreateStripBridgeCommand(TerminalStrip *strip, const Members &members, int track,
+				const QColor &color, QUndoCommand *parent = nullptr);
+		void undo() override;
+		void redo() override;
+
+	private:
+		QPointer<TerminalStrip> m_strip;
+		Members m_members;
+		int m_track;
+		QColor m_color;
+		QSharedPointer<TerminalStripBridge> m_bar;
+};
+
 class EditBridgeMembersCommand : public QUndoCommand
 {
 	public:

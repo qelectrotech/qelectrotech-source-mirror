@@ -46,6 +46,7 @@ class TerminalStrip : public QObject
 	friend class TerminalStripModel;
 	friend class RealTerminalData;
 	friend class EditBridgeMembersCommand;
+	friend class CreateStripBridgeCommand;
 
 	Q_OBJECT
 
@@ -122,6 +123,9 @@ class TerminalStrip : public QObject
 		bool isBridgeable(const QVector<QSharedPointer<RealTerminal>> &real_terminals) const;
 		bool isBridgeable(QSharedPointer<TerminalStripBridge> bridge, const QVector<QSharedPointer<RealTerminal>> &real_terminals) const;
 		bool setBridge(const QVector<QSharedPointer<RealTerminal>> &real_terminals);
+		QSet<int> reservedBridgeTracks(int first, int last) const;
+		QList<int> availableBridgeTracks(const QVector<QSharedPointer<RealTerminal>> &members,
+				const QSharedPointer<TerminalStripBridge> &ignore = {}) const;
 		bool canSetBridgeMembers(const QSharedPointer<TerminalStripBridge> &bar,
 								 const QVector<QSharedPointer<RealTerminal>> &members) const;
 		bool setBridge(const QSharedPointer<TerminalStripBridge> &bridge, const QVector<QSharedPointer<RealTerminal>> &real_terminals);
@@ -158,6 +162,10 @@ class TerminalStrip : public QObject
 				const QSharedPointer<RealTerminal> &real_terminal) const;
 
 	private:
+		QSharedPointer<TerminalStripBridge> createIndependentBridge(
+				const QVector<QSharedPointer<RealTerminal>> &members, int track, const QColor &color);
+		void restoreIndependentBridge(const QSharedPointer<TerminalStripBridge> &bar);
+		void removeIndependentBridge(const QSharedPointer<TerminalStripBridge> &bar);
 		void setBridgeMembers(const QSharedPointer<TerminalStripBridge> &bar,
 							  const QVector<QSharedPointer<RealTerminal>> &members);
 			///The first groove (1 to 4) no bar of a bridge lying across

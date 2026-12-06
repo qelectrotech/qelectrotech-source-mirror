@@ -561,6 +561,7 @@ void TerminalStripEditor::selectionChanged()
 		ui->m_bridge_terminals_pb  ->setDisabled(true);
 		ui->m_unbridge_terminals_pb->setDisabled(true);
 		ui->m_edit_bridge_pb->setDisabled(true);
+		ui->m_create_bridge_pb->setDisabled(true);
 		ui->m_bridge_color_cb      ->setDisabled(true);
 		ui->m_add_spare_pb         ->setDisabled(true);
 		return;
@@ -589,6 +590,9 @@ void TerminalStripEditor::selectionChanged()
 
 	const auto model_physical_terminal_vector = m_model->modelPhysicalTerminalDataForIndex(index_list);
 	const auto model_real_terminal_vector = m_model->modelRealTerminalDataForIndex(index_list);
+	ui->m_create_bridge_pb->setEnabled(m_current_strip && m_project && !m_project->isReadOnly()
+			&& model_real_terminal_vector.size() == 1
+			&& !model_real_terminal_vector.first().real_terminal.isNull());
 	ui->m_edit_bridge_pb->setEnabled(m_current_strip && model_real_terminal_vector.size() == 1
 		&& !m_current_strip->bridgesOf(model_real_terminal_vector.first().real_terminal.toStrongRef()).isEmpty());
 
@@ -1659,13 +1663,23 @@ void updateBridgePreview(QListWidget *list, const QColor &color)
 
 void TerminalStripEditor::on_m_edit_bridge_pb_clicked()
 {
+	manageBridge(false);
+}
+
+void TerminalStripEditor::on_m_create_bridge_pb_clicked()
+{
+	manageBridge(true);
+}
+
+void TerminalStripEditor::manageBridge(bool create)
+{
 	if (!m_model || !m_current_strip || !m_project) return;
 	const auto selected = m_model->modelRealTerminalDataForIndex(
 			ui->m_table_widget->selectionModel()->selectedIndexes());
 	if (selected.size() != 1) return;
 	const auto terminal = selected.first().real_terminal.toStrongRef();
 	auto bars = m_current_strip->bridgesOf(terminal);
-	if (!terminal || bars.isEmpty()) return;
+	if (!terminal || (!create && bars.isEmpty()) || (create && m_project->isReadOnly())) return;
 	// Applying a bridge reloads the strip, including its property fields.
 	if (!m_model->modifiedmodelRealTerminalData().isEmpty()
 			|| m_current_strip->name() != ui->m_name_le->text()
@@ -1679,22 +1693,12 @@ void TerminalStripEditor::on_m_edit_bridge_pb_clicked()
 				tr("Apply your terminal strip edits before editing a bridge."));
 		return;
 	}
-	std::stable_sort(bars.begin(), bars.end(), [](const auto &a, const auto &b) {
-		return a->track() < b->track();
-	});
 
 	QDialog dialog(this);
-	dialog.setWindowTitle(tr("Bridges of %1").arg(terminalLabel(terminal)));
+	dialog.setWindowTitle((create ? tr("Create a bridge at %1") : tr("Bridges of %1")).arg(terminalLabel(terminal)));
 	auto *layout = new QVBoxLayout(&dialog);
 	auto *choice = new QComboBox;
-	choice->setAccessibleName(tr("Bridge"));
-	layout->addWidget(choice);
-	for (const auto &bar : bars) {
-		QPixmap swatch(16, 16);
-		swatch.fill(bar->color());
-		choice->addItem(QIcon(swatch), tr("Track %1: %2")
-				.arg(bar->track()).arg(memberLabels(bar->realTerminals())));
-	}
+	choice->setAccessibleName(create ? tr("Track") : tr("Bridge"));
 	auto *list = new QListWidget;
 	list->setAccessibleName(tr("Connected terminals"));
 	layout->addWidget(list);
@@ -1710,7 +1714,6 @@ void TerminalStripEditor::on_m_edit_bridge_pb_clicked()
 	preview->setWordWrap(true);
 	layout->addWidget(preview);
 	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-	auto *go = buttons->addButton(tr("Go to drawing"), QDialogButtonBox::ActionRole);
 	layout->addWidget(buttons);
 	auto checked = [&]() {
 		Members result;
@@ -1718,6 +1721,74 @@ void TerminalStripEditor::on_m_edit_bridge_pb_clicked()
 			if (list->item(i)->checkState() == Qt::Checked) result << candidates.at(i);
 		return result;
 	};
+	connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+	if (create) {
+		auto *color = new KColorCombo(&dialog);
+		color->setObjectName("bridgeColor");
+		choice->setObjectName("bridgeTrack");
+		auto colors = TerminalStripBridge::bridgeColor();
+		colors.append(QColor(255, 165, 0));
+		color->setColors(colors);
+		color->setColor(Qt::darkGray);
+		auto *form = new QFormLayout;
+		form->addRow(tr("Track"), choice);
+		form->addRow(tr("Color"), color);
+		layout->insertLayout(0, form);
+		for (int i = 0; i < candidates.size(); ++i) {
+			auto *row = list->item(i);
+			const bool anchor = candidates.at(i) == terminal;
+			row->setCheckState(anchor ? Qt::Checked : Qt::Unchecked);
+			if (anchor) row->setFlags(row->flags() & ~Qt::ItemIsUserCheckable);
+		}
+		auto refreshCreation = [&]() {
+			const auto members = checked();
+			const int previous = choice->currentData().toInt();
+			const auto tracks = m_current_strip->availableBridgeTracks(members);
+			choice->clear();
+			for (int track : tracks)
+				choice->addItem(QString::number(track), track);
+			if (tracks.contains(previous)) choice->setCurrentIndex(choice->findData(previous));
+			updateBridgePreview(list, color->color());
+			buttons->button(QDialogButtonBox::Ok)->setEnabled(members.size() >= 2 && !tracks.isEmpty());
+			if (tracks.isEmpty())
+				preview->setText(tr("All four tracks are occupied across these terminals."));
+			else if (members.size() < 2)
+				preview->setText(tr("Select at least two terminals."));
+			else
+				preview->setText(tr("Connected: %1").arg(memberLabels(members)));
+		};
+		connect(list, &QListWidget::itemChanged, &dialog, refreshCreation);
+		connect(color, &QComboBox::currentIndexChanged, &dialog, refreshCreation);
+		refreshCreation();
+		if (dialog.exec() != QDialog::Accepted || !m_project || m_project->isReadOnly() || !m_current_strip)
+			return;
+		const auto members = checked();
+		const int track = choice->currentData().toInt();
+		if (members.size() < 2 || !m_current_strip->availableBridgeTracks(members).contains(track))
+			return;
+		QList<Element *> blocks;
+		for (const auto &t : members)
+			if (t->element()) blocks << t->element();
+		BridgeManager::JoinedNumber number;
+		if (!BridgeManager::chooseJoinedNumber(m_project, blocks, &number, this)) return;
+		auto *command = new QUndoCommand(tr("Create terminal strip bridge"));
+		new CreateStripBridgeCommand(m_current_strip, members, track, color->color(), command);
+		BridgeManager::giveJoinedNumber(number, command);
+		m_project->undoStack()->push(command);
+		return;
+	}
+	std::stable_sort(bars.begin(), bars.end(), [](const auto &a, const auto &b) {
+		return a->track() < b->track();
+	});
+	layout->insertWidget(0, choice);
+	for (const auto &bar : bars) {
+		QPixmap swatch(16, 16);
+		swatch.fill(bar->color());
+		choice->addItem(QIcon(swatch), tr("Track %1: %2")
+				.arg(bar->track()).arg(memberLabels(bar->realTerminals())));
+	}
+	auto *go = buttons->addButton(tr("Go to drawing"), QDialogButtonBox::ActionRole);
 	auto refresh = [&]() {
 		const auto bar = bars.at(choice->currentIndex());
 		const auto members = checked();
@@ -1756,8 +1827,6 @@ void TerminalStripEditor::on_m_edit_bridge_pb_clicked()
 	};
 	connect(choice, &QComboBox::currentIndexChanged, &dialog, showBar);
 	connect(list, &QListWidget::itemChanged, &dialog, refresh);
-	connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-	connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
 	connect(go, &QPushButton::clicked, &dialog, [&]() {
 		auto *drawn = BridgeManager::bridgeByUuid(m_project, bars.at(choice->currentIndex())->source());
 		if (!drawn || drawn->parts().isEmpty()) return;
