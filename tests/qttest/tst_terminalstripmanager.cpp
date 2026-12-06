@@ -358,10 +358,19 @@ class tst_terminalstripmanager : public QObject
 				QVERIFY(ok->isEnabled());
 				QTest::mouseClick(ok, Qt::LeftButton);
 			};
+			const int row = index.first().row();
+			auto cellColor = [&](int column) {
+				const auto cell = table->model()->index(row, column);
+				const auto image = cell.data(Qt::DecorationRole).value<QPixmap>().toImage();
+				return image.isNull() ? QColor() : image.pixelColor(image.width()/2, image.height()/2);
+			};
+			QCOMPARE(cellColor(TerminalStripModel::Level1), QColor(Qt::red));
 			const int before = project.undoStack()->index();
 			QTimer::singleShot(0, editor, fill);
 			QTest::mouseClick(create, Qt::LeftButton);
 			QCOMPARE(project.undoStack()->index(), before + 1);
+			QCOMPARE(cellColor(TerminalStripModel::Level0), QColor(255, 165, 0));
+			QCOMPARE(cellColor(TerminalStripModel::Level1), QColor(Qt::red));
 			const auto both = strip->bridgesOf(anchor);
 			QCOMPARE(both.size(), 2);
 			const auto ground = both.first() == shorting.first() ? both.last() : both.first();
@@ -385,6 +394,8 @@ class tst_terminalstripmanager : public QObject
 			};
 			project.undoStack()->undo();
 			QCOMPARE(snapshot(project), original);
+			QVERIFY(!cellColor(TerminalStripModel::Level0).isValid());
+			QCOMPARE(cellColor(TerminalStripModel::Level1), QColor(Qt::red));
 			saveAndReopen("undone.qet", original);
 			project.undoStack()->redo();
 			QCOMPARE(snapshot(project), created);
