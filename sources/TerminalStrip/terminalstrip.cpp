@@ -1,4 +1,4 @@
-﻿/*
+/*
 	Copyright 2006-2026 The QElectroTech Team
 	This file is part of QElectroTech.
 
@@ -998,6 +998,46 @@ int TerminalStrip::freeTrackFor(const QVector<QSharedPointer<RealTerminal>> &rea
 		}
 	}
 	return 1;
+}
+
+// A manual bar may skip terminals or share them with a bar on a different
+// track. Keep its track clear over the whole span, including skipped rows.
+bool TerminalStrip::canSetBridgeMembers(const QSharedPointer<TerminalStripBridge> &bar,
+										const QVector<QSharedPointer<RealTerminal>> &members) const
+{
+	if (!bar || !m_bridge.contains(bar) || bar->automatic() || members.size() < 2
+			|| bar->realTerminals().isEmpty()) return false;
+	const int level = bar->realTerminals().first()->stage();
+	QSet<int> positions;
+	for (const auto &member : members) {
+		if (!member || member->parentStrip() != this || member->stage() != level)
+			return false;
+		const int pos = m_physical_terminals.indexOf(member->physicalTerminal());
+		if (pos < 0 || positions.contains(pos)) return false;
+		positions.insert(pos);
+	}
+	const auto bounds = std::minmax_element(positions.cbegin(), positions.cend());
+	for (const auto &other : m_bridge) {
+		if (!other || other == bar || other->track() != bar->track()) continue;
+		int first = m_physical_terminals.size(), last = -1;
+		for (const auto &terminal : other->realTerminals()) {
+			const auto physical = terminal->physicalTerminal();
+			if (!physical) continue;
+			first = qMin(first, physical->pos());
+			last = qMax(last, physical->pos());
+		}
+		if (first <= *bounds.second && last >= *bounds.first) return false;
+	}
+	return true;
+}
+
+void TerminalStrip::setBridgeMembers(const QSharedPointer<TerminalStripBridge> &bar,
+									 const QVector<QSharedPointer<RealTerminal>> &members)
+{
+	// Undo also restores an older layout if it already had a track conflict.
+	if (!bar || !m_bridge.contains(bar) || bar->automatic()) return;
+	bar->m_real_terminals = members;
+	emit bridgeChanged();
 }
 
 /**

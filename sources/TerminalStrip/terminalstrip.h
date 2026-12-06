@@ -1,4 +1,4 @@
-﻿/*
+/*
 	Copyright 2006-2026 The QElectroTech Team
 	This file is part of QElectroTech.
 
@@ -45,6 +45,7 @@ class TerminalStrip : public QObject
 {
 	friend class TerminalStripModel;
 	friend class RealTerminalData;
+	friend class EditBridgeMembersCommand;
 
 	Q_OBJECT
 
@@ -121,6 +122,8 @@ class TerminalStrip : public QObject
 		bool isBridgeable(const QVector<QSharedPointer<RealTerminal>> &real_terminals) const;
 		bool isBridgeable(QSharedPointer<TerminalStripBridge> bridge, const QVector<QSharedPointer<RealTerminal>> &real_terminals) const;
 		bool setBridge(const QVector<QSharedPointer<RealTerminal>> &real_terminals);
+		bool canSetBridgeMembers(const QSharedPointer<TerminalStripBridge> &bar,
+								 const QVector<QSharedPointer<RealTerminal>> &members) const;
 		bool setBridge(const QSharedPointer<TerminalStripBridge> &bridge, const QVector<QSharedPointer<RealTerminal>> &real_terminals);
 		void unBridge(const QVector<QSharedPointer<RealTerminal>> &real_terminals);
 		bool canUnBridge(const QVector <QSharedPointer<RealTerminal>> &real_terminals) const;
@@ -155,6 +158,8 @@ class TerminalStrip : public QObject
 				const QSharedPointer<RealTerminal> &real_terminal) const;
 
 	private:
+		void setBridgeMembers(const QSharedPointer<TerminalStripBridge> &bar,
+							  const QVector<QSharedPointer<RealTerminal>> &members);
 			///The first groove (1 to 4) no bar of a bridge lying across
 			///the same terminals already sits in
 		int freeTrackFor(const QVector<QSharedPointer<RealTerminal>> &real_terminals) const;

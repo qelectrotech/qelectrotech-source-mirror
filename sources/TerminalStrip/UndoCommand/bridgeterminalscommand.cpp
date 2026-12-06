@@ -18,6 +18,23 @@
 #include "bridgeterminalscommand.h"
 #include <TerminalStrip/terminalstripbridge.h>
 
+EditBridgeMembersCommand::EditBridgeMembersCommand(TerminalStrip *strip,
+		const QSharedPointer<TerminalStripBridge> &bar, const Members &members,
+		QUndoCommand *parent) :
+	QUndoCommand(QObject::tr("Edit terminal strip bridge"), parent),
+	m_strip(strip), m_bar(bar), m_before(bar->realTerminals()), m_after(members)
+{}
+
+void EditBridgeMembersCommand::redo()
+{
+	if (m_strip) m_strip->setBridgeMembers(m_bar, m_after);
+}
+
+void EditBridgeMembersCommand::undo()
+{
+	if (m_strip) m_strip->setBridgeMembers(m_bar, m_before);
+}
+
 BridgeTerminalsCommand::BridgeTerminalsCommand(TerminalStrip *strip,
 											   QVector<QSharedPointer<RealTerminal>> real_terminal,
 											   QUndoCommand *parent):

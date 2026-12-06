@@ -1,4 +1,4 @@
-﻿/*
+/*
 	Copyright 2006-2026 The QElectroTech Team
 	This file is part of QElectroTech.
 
@@ -64,6 +64,22 @@ class UnBridgeTerminalsCommand : public QUndoCommand
 		QPointer<TerminalStrip> m_strip;
 		QSharedPointer<TerminalStripBridge> m_bridge;
 		QVector<QSharedPointer<RealTerminal>> m_terminals;
+};
+
+class EditBridgeMembersCommand : public QUndoCommand
+{
+	public:
+		using Members = QVector<QSharedPointer<RealTerminal>>;
+		EditBridgeMembersCommand(TerminalStrip *strip,
+								 const QSharedPointer<TerminalStripBridge> &bar,
+								 const Members &members, QUndoCommand *parent = nullptr);
+		void undo() override;
+		void redo() override;
+
+	private:
+		QPointer<TerminalStrip> m_strip;
+		QSharedPointer<TerminalStripBridge> m_bar;
+		Members m_before, m_after;
 };
 
 #endif // BRIDGETERMINALSCOMMAND_H

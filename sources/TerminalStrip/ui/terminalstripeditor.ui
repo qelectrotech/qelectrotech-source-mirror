@@ -67,7 +67,7 @@
             </property>
            </widget>
           </item>
-          <item row="15" column="1" colspan="2">
+          <item row="16" column="1" colspan="2">
            <widget class="KColorCombo" name="m_bridge_color_cb"/>
           </item>
           <item row="5" column="0">
@@ -90,7 +90,7 @@
             </property>
            </widget>
           </item>
-          <item row="15" column="0">
+          <item row="16" column="0">
            <widget class="QLabel" name="label_10">
             <property name="text">
              <string>Bridge color :</string>
@@ -259,21 +259,21 @@
             </property>
            </widget>
           </item>
-          <item row="16" column="0">
+          <item row="17" column="0">
            <widget class="QLabel" name="m_manufacturer_label">
             <property name="text">
              <string>Manufacturer :</string>
             </property>
            </widget>
           </item>
-          <item row="16" column="1" colspan="2">
+          <item row="17" column="1" colspan="2">
            <widget class="QComboBox" name="m_manufacturer_cb">
             <property name="toolTip">
              <string>Manufacturer of the terminals proposed in the Width column</string>
             </property>
            </widget>
           </item>
-          <item row="17" column="1" colspan="2">
+          <item row="18" column="1" colspan="2">
            <widget class="QPushButton" name="m_add_spare_pb">
             <property name="toolTip">
              <string>Add spare terminals, on no folio, after the selected terminal</string>
@@ -283,14 +283,14 @@
             </property>
            </widget>
           </item>
-          <item row="18" column="1" colspan="2">
+          <item row="19" column="1" colspan="2">
            <widget class="QPushButton" name="m_cable_sides_pb">
             <property name="text">
              <string>Cable sides...</string>
             </property>
            </widget>
           </item>
-          <item row="18" column="0">
+          <item row="19" column="0">
            <spacer name="verticalSpacer">
             <property name="orientation">
              <enum>Qt::Vertical</enum>
@@ -374,6 +374,16 @@
            <widget class="QPushButton" name="m_ungroup_pb">
             <property name="text">
              <string>Ungroup the terminals</string>
+            </property>
+           </widget>
+          </item>
+          <item row="15" column="1" colspan="2">
+           <widget class="QPushButton" name="m_edit_bridge_pb">
+            <property name="text">
+             <string>Edit a bridge...</string>
+            </property>
+            <property name="toolTip">
+             <string>Choose a bridge of the selected terminal by track and edit its connections.</string>
             </property>
            </widget>
           </item>
