@@ -4,7 +4,7 @@
 
 	QElectroTech is free software: you can redistribute it and/or modify
 	it under the terms of the GNU General Public License as published by
-	the Free Software Foundation, either version 2 of the License, or
+	the Free Software Foundation, either version 3 of the License, or
 	(at your option) any later version.
 
 	QElectroTech is distributed in the hope that it will be useful,
@@ -19,12 +19,12 @@
 #define ADDTERMINALSTRIPITEMDIALOG_H
 
 #include <QDialog>
-#include <QList>
 #include <QPointer>
+#include <QVector>
+#include <Qt>
 
 class Diagram;
 class Element;
-class QETDiagramEditor;
 class QETProject;
 class TerminalStrip;
 
@@ -32,26 +32,79 @@ namespace Ui {
 	class AddTerminalStripItemDialog;
 }
 
+/**
+ * @brief The AddTerminalStripItemDialog class
+ * Choose which terminal plan of the project to place on a folio, and
+ * place it: the whole strip, or one part of it when the project asks
+ * for a strip to be broken into parts no wider than a width set in the
+ * project settings. The list holds one line per part and the plans of
+ * the connectors drawn as a device, and says for each of them whether
+ * it is already placed somewhere.
+ */
 class AddTerminalStripItemDialog : public QDialog
 {
 		Q_OBJECT
 		friend class tst_connectordeviceplan;
+		friend class tst_terminalstripbreak;
 
 	public:
 		static void openDialog(Diagram *diagram, QWidget *parent = nullptr);
 
 	private:
-		explicit AddTerminalStripItemDialog(QETProject *project, QWidget *parent = nullptr);
+		explicit AddTerminalStripItemDialog(Diagram *diagram, QWidget *parent = nullptr);
 		~AddTerminalStripItemDialog();
+
 		TerminalStrip *selectedTerminalStrip() const;
 		Element *selectedDevice() const;
 		int selectedDrawStyle() const;
-		void fillComboBox();
+
+		/**
+		 * @brief The PlanRow struct
+		 * One line of the list: the plan of one strip (or one part of
+		 * it) or of one connector drawn as a device.
+		 */
+		struct PlanRow
+		{
+				//A terminal strip, or a connector drawn as a device
+				//when device is set
+			QPointer<TerminalStrip> strip;
+			QPointer<Element> device;
+				//The terminals this line draws: the first one and how
+				//many follow it, -1 for the whole strip
+			int first{0};
+			int count{-1};
+				//Which part of the strip this line stands for, of how
+				//many parts: 1 of 1 for a line which stands for a whole
+				//strip or for a connector drawn as a device
+			int section_index{0};
+			int section_total{1};
+			QString label;
+			bool placed{false};
+		};
+
+		int selectedRow() const;
+		void fillTable();
+		void applyFilters();
+		void updatePlacedStates();
+		void placeRow(const PlanRow &row, Diagram *folio);
+		void updateButtons();
+			/// Where on @p folio the plan is placed: the point chosen
+			/// in the dialog, the drawing of the plan (@p body) aligned
+			/// at it inside the drawing area of the folio and clear of
+			/// a title block at its bottom
+		QPointF placementPos(Diagram *folio, const QRectF &body, const QRectF &bounding) const;
+
+	private slots:
+		void place();
+		void choosePlacement();
 
 	private:
-		QPointer<QETProject> m_project;
-		int m_strip_count{0};
-		QList<QPointer<Element>> m_devices;	//Connectors drawn as a device, after the strips in the combo box
+		QPointer<Diagram> m_diagram;
+		QVector<PlanRow> m_rows;
+			/// The point of the folio the plan is placed at, the nine
+			/// points of the text alignment dialog. Top left, where
+			/// terminal strips were always placed, until it is changed
+		Qt::Alignment m_placement{Qt::AlignTop | Qt::AlignLeft};
 		Ui::AddTerminalStripItemDialog *ui;
 };
 

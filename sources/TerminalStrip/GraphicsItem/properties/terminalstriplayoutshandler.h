@@ -38,17 +38,27 @@ class TerminalStripLayoutsHandler : public QObject
 		QSharedPointer<TerminalStripLayoutPattern> defaultLayout();
 		QSharedPointer<TerminalStripLayoutPattern> connectorLayout();
 
+			/// Whether a strip too long for the width below is drawn in
+			/// several parts when it is placed on a folio
+		bool stripBreakEnabled() const;
+			/// The width, in pixels, a drawn part of a strip does not
+			/// exceed; only read when the break is enabled
+		int stripBreakWidth() const;
+		void setStripBreak(bool enabled, int width);
+
 		void toXml(QDomElement &parent_element) const;
 		void fromXml(const QDomElement &parent_element);
 
 	signals:
-			//The default layout was edited
+			//The default layout, or the break of the strips, was edited
 		void changed();
 
 	private:
 		QSet<QSharedPointer<TerminalStripLayoutPattern>> m_layout_set;
 		QSharedPointer<TerminalStripLayoutPattern> m_default_layout;
 		QSharedPointer<TerminalStripLayoutPattern> m_connector_layout;
+		bool m_strip_break_enabled{false};
+		int m_strip_break_width{0};
 };
 
 #endif // TERMINALSTRIPLAYOUTSHANDLER_H

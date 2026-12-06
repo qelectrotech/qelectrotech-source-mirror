@@ -151,6 +151,15 @@ namespace TerminalStripDrawer
 		return vector_;
 	}
 
+	/**
+	 * @brief TruePhysicalTerminal::physical
+	 * @return the physical terminal this stands for
+	 */
+	QSharedPointer<PhysicalTerminal> TruePhysicalTerminal::physical() const
+	{
+		return m_physical;
+	}
+
 	TrueRealTerminal::TrueRealTerminal(QSharedPointer<RealTerminal> real) :
 		m_real { real }
 	{}
