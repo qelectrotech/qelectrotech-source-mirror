@@ -53,20 +53,25 @@ private slots:
 
 	void cellsOfFoliosNotBuilt()
 	{
-		QETProject project(QStringLiteral(QET_EXAMPLES_DIR "/tremie_vibrante.qet"));
+		const QString path = QStringLiteral(QET_EXAMPLES_DIR "/tremie_vibrante.qet");
+
+			// the reference: every folio built before the origin moves
+		QETProject built(path);
+		QVERIFY(built.state() == QETProject::Ok);
+		built.diagrams();
+		QCOMPARE(built.unloadedFolioCount(), 0);
+		built.setOrigin(ProjectOrigin::Mode::BottomLeft);
+		const QStringList expected = cells(built);
+
+		QETProject project(path);
 		QVERIFY(project.state() == QETProject::Ok);
 		QVERIFY(project.unloadedFolioCount() > 0);
 		const QStringList before = cells(project);
 		QVERIFY(!before.isEmpty());
+		QVERIFY(expected != before);
 
 		project.setOrigin(ProjectOrigin::Mode::BottomLeft);
-		const QStringList moved = cells(project);
-		QVERIFY(moved != before);
-
-			// what every folio built gives
-		project.diagrams();
-		project.dataBase()->updateDBForce();
-		QCOMPARE(moved, cells(project));
+		QCOMPARE(cells(project), expected);
 
 		project.setOrigin(ProjectOrigin::Mode::TopLeft);
 		QCOMPARE(cells(project), before);
