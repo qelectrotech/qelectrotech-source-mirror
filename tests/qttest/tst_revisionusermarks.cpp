@@ -32,6 +32,7 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QSettings>
+#include <QSignalSpy>
 #include <QTableWidget>
 #include <QtTest>
 
@@ -158,6 +159,27 @@ private slots:
 		closed.setRevisions(revisions);
 		f.project.setRevisions(closed);
 		QVERIFY(f.project.openRevisionItems().isEmpty());
+	}
+
+		//Items added to a revision are in no table: no table is told to
+		//read the database again for them
+	void itemsAloneRefreshNoTable()
+	{
+		Fixture f;
+		QSignalSpy refreshed(f.project.dataBase(), &projectDataBase::dataBaseUpdated);
+		QSignalSpy marked(&f.project, &QETProject::revisionsChanged);
+		QList<Revision> revisions = f.project.revisions().revisions();
+		revisions[0].items << f.shape->uuid().toString();
+		RevisionList list;
+		list.setRevisions(revisions);
+		f.project.setRevisions(list);
+		QCOMPARE(refreshed.count(), 0);
+		QCOMPARE(marked.count(), 1);
+		QVERIFY(f.project.openRevisionItems().contains(f.shape->uuid().toString()));
+		revisions[0].description = QStringLiteral("Pump P2");
+		list.setRevisions(revisions);
+		f.project.setRevisions(list);
+		QCOMPARE(refreshed.count(), 1);
 	}
 
 		//Framed in the view, never when the folio itself is drawn (print,

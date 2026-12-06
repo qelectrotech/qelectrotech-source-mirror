@@ -413,8 +413,11 @@ void ProjectDBModel::dataBaseUpdated()
 	fillValue();
 	auto new_record = m_record;
 	m_record = original_record;
-		//A revision renamed renames its summary column (#2069)
-	if (m_query.contains(revisionMarksKey())) {
+		//A revision renamed renames its summary column (#2069); read
+		//from the revision list, so that an update which renamed none
+		//runs no query for it
+	if (m_query.contains(revisionMarksKey())
+			&& revisionHeaders() != m_revision_headers) {
 		setHeaderString();
 	}
 
@@ -454,8 +457,19 @@ void ProjectDBModel::dataBaseUpdated()
 	}
 }
 
+QStringList ProjectDBModel::revisionHeaders() const
+{
+	QStringList headers;
+	if (m_project) {
+		for (const Revision &revision : m_project->revisions().revisions())
+			headers << revision.revision;
+	}
+	return headers;
+}
+
 void ProjectDBModel::setHeaderString()
 {
+	m_revision_headers = revisionHeaders();
 	auto q = m_project->dataBase()->newQuery(effectiveQuery());
 	auto record = q.record();
 	
