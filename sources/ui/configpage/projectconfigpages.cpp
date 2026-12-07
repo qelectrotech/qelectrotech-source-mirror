@@ -34,6 +34,7 @@
 #include <undocommand/reportlinkkeycommand.h>
 #include <wiringrules.h>
 #include <ui/wiringruleswarning.h>
+#include <qetgraphicsitem/conductor.h>
 #include <qetgraphicsitem/element.h>
 #include <diagram.h>
 #include <ui/borderpropertieswidget.h>
@@ -218,6 +219,17 @@ void ProjectMainConfigPage::applyProjectConf()
 	if (m_project -> projectProperties() != new_properties) {
 		m_project -> setProjectProperties(new_properties);
 		modified_project = true;
+	}
+
+		//The texts of the existing wires, asked for once: the box is
+		//an action, not a property of the project
+	if (m_wire_texts_iec_cb -> isChecked() && m_wire_texts_iec_cb -> isEnabled()) {
+		QList<Conductor *> conductors;
+		for (Diagram *diagram : m_project -> diagrams())
+			conductors << diagram -> conductors();
+		if (QUndoCommand *undo = Conductor::followDrawingStandard(conductors, true))
+			m_project -> undoStack() -> push(undo);
+		m_wire_texts_iec_cb -> setChecked(false);
 	}
 
 	ProjectUsageTracker &usage_tracker = m_project -> projectPropertiesHandler().usageTracker();
@@ -410,6 +422,13 @@ void ProjectMainConfigPage::initWidgets()
 			+ tr("It also puts the text of new wires above a horizontal wire and to the "
 				 "left of a vertical one, where it is still below and to the right.",
 				 "drawing standard tooltip"));
+	m_wire_texts_iec_cb = new QCheckBox(tr("Move the texts of the existing wires there too",
+			"checkbox label"));
+	m_wire_texts_iec_cb -> setObjectName(QStringLiteral("wireTextsIecSide"));
+	m_wire_texts_iec_cb -> setToolTip(tr("With IEC chosen, OK puts the text of every wire of "
+			"the project above a horizontal wire and to the left of a vertical one, where "
+			"it is still below and to the right, in one step you can undo. Texts you moved "
+			"by hand stay where they are.", "wire texts tooltip"));
 
 	m_scale_label = new QLabel(tr("Drawing scale:", "label when configuring"));
 	m_scale_cb = new QComboBox();
@@ -613,6 +632,8 @@ void ProjectMainConfigPage::initWidgets()
 			this, &ProjectMainConfigPage::emitPaperPxPerMm);
 		//Picked by the user only, not when the page shows the project's:
 		//the labels on the other pages follow a choice, not a load
+	connect(m_drawing_standard_cb, QOverload<int>::of(&QComboBox::currentIndexChanged),
+			this, &ProjectMainConfigPage::updateWireTextsIecEnabled);
 	connect(m_drawing_standard_cb, QOverload<int>::of(&QComboBox::activated), this, [this]() {
 		emit drawingStandardChosen(m_drawing_standard_cb -> currentData().toString());
 	});
@@ -706,6 +727,7 @@ void ProjectMainConfigPage::initLayout()
 	drawing_standard_layout -> addWidget(m_drawing_standard_cb);
 	drawing_standard_layout -> addStretch();
 	main_layout0 -> addLayout(drawing_standard_layout);
+	main_layout0 -> addWidget(m_wire_texts_iec_cb);
 	main_layout0 -> addSpacing(10);
 
 	QHBoxLayout *scale_layout = new QHBoxLayout();
@@ -1005,6 +1027,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	m_plant_location_cb -> setDisabled(is_read_only);
 	m_designation_display_cb -> setDisabled(is_read_only);
 	m_drawing_standard_cb -> setDisabled(is_read_only);
+	updateWireTextsIecEnabled();
 	m_scale_cb -> setDisabled(is_read_only);
 	updateModuleEnabled();
 	m_follow_device_types_cb -> setDisabled(is_read_only);
@@ -2371,4 +2394,18 @@ void ProjectAutoNumConfigPage::changeToCableTab()
 {
 		//Tabs in order : Management, Conductors, Elements, Folios, Cables
 	changeToTab(4);
+}
+
+/**
+	@brief ProjectMainConfigPage::updateWireTextsIecEnabled
+	The texts of the existing wires can be moved to the IEC side when IEC
+	is the standard in the list, in a project that can be edited
+*/
+void ProjectMainConfigPage::updateWireTextsIecEnabled()
+{
+	const bool iec = m_drawing_standard_cb -> currentData().toString()
+			== QETProject::drawingStandardName(QETProject::DrawingStandard::Iec);
+	m_wire_texts_iec_cb -> setEnabled(iec && m_project && !m_project -> isReadOnly());
+	if (!m_wire_texts_iec_cb -> isEnabled())
+		m_wire_texts_iec_cb -> setChecked(false);
 }

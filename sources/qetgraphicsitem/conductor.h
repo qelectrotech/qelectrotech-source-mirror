@@ -48,6 +48,8 @@ typedef QHash<Qt::Corner, ConductorProfile> ConductorProfilesGroup;
 	This class represents a conductor, i.e. a wire between two element
 	terminals.
 */
+class QUndoCommand;
+
 class Conductor : public QGraphicsObject
 {
 	Q_OBJECT
@@ -121,6 +123,8 @@ class Conductor : public QGraphicsObject
 		static bool valideXml (QDomElement &);
 		static bool outlinesLightWires();
 		static void setOutlinesLightWires(bool outline);
+		static QUndoCommand *followDrawingStandard(
+				const QList<Conductor *> &conductors, bool iec);
 		bool fromXml (QDomElement &);
 		QDomElement toXml (
 				QDomDocument &,
