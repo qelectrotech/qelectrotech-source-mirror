@@ -6749,7 +6749,7 @@ QString QETProject::drawingStandardText() const
 
 QETProject::DrawingStandard QETProject::drawingStandard() const
 {
-	return drawingStandardFromName(drawingStandardText());
+	return m_drawing_standard;
 }
 
 /**
@@ -6810,13 +6810,15 @@ QETProject::Scale QETProject::scale() const
 
 /**
 	@brief QETProject::refreshScaleCache
-	Read the scale, the module M and the pixels per millimetre from the
-	project properties again. They are asked for each time something is
-	drawn, so the strings are parsed once, whenever the properties change.
+	Read the scale, the module M, the pixels per millimetre and the
+	drawing standard from the project properties again. They are asked for
+	each time something is drawn, so the strings are parsed once, whenever
+	the properties change.
 */
 void QETProject::refreshScaleCache()
 {
 	m_scale = scaleFromName(scaleText());
+	m_drawing_standard = drawingStandardFromName(drawingStandardText());
 	m_module_mm = moduleFromName(moduleText());
 	m_px_per_mm = QetUnits::pxPerMmFor(m_module_mm);
 }
@@ -6976,20 +6978,22 @@ void QETProject::replaceProperties(const DiagramContext &context)
 		}
 	}
 		//IEC rows have no I and no O (BorderTitleBlock::rowLabel()): the
-		//cells the folios name change, as when the origin moves (setOrigin()).
-		//Every folio is built (diagrams()): the database keeps the rows of
-		//a folio not built as the document gave them, cells included.
+		//cells the folios name change. No folio is built for it (lazy
+		//folios): only the letters change, not where anything is, so the
+		//database renames the cells of the folios not built, whose rows it
+		//keeps as the document gave them (relabelRows()). The database
+		//first: the texts refreshed after it read their partners' cells.
 	const bool iec = drawingStandard() == DrawingStandard::Iec;
 	if (iec != was_iec)
 	{
-		for (Diagram *diagram : diagrams())
+		m_data_base.updateDBForce();
+		m_data_base.relabelRows(was_iec, iec);
+		for (Diagram *diagram : folios())
 		{
 			diagram->refreshContents();
-				//Repaints the border and the cell rulers
-			diagram->border_and_titleblock.setRowLettersSkipIAndO(iec);
+			diagram->border_and_titleblock.rowLettersChanged();
 			diagram->update();
 		}
-		m_data_base.updateDBForce();
 	}
 }
 
@@ -7009,8 +7013,9 @@ void QETProject::setProjectProperties(const DiagramContext &context) {
 	@brief QETProject::setUnshownProjectProperties
 	Like setProjectProperties(), for a change to properties no folio shows
 	(the choices of the checks, CheckSettings): stored without refreshing
-	the folios, which would build those not built yet and move a folio
-	numbering.
+	the folios' texts (updateDiagramsFolioData()), which would build those
+	not built yet and move a folio numbering. A change of drawing standard
+	still letters the rows again (replaceProperties()).
 */
 void QETProject::setUnshownProjectProperties(const DiagramContext &context) {
 	replaceProperties(context);

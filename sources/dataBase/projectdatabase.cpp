@@ -20,6 +20,7 @@
 #include "sqlreadonly.h"
 
 #include <autoNum/assignvariables.h>
+#include <bordercelllabels.h>
 #include <borderproperties.h>
 #include <bordertitleblock.h>
 #include <diagram.h>
@@ -351,6 +352,70 @@ void projectDataBase::updateDBForce()
 	m_content_changed = true;
 	m_rebuild_all	  = true;
 	updateDB();
+}
+
+/**
+	@brief projectDataBase::relabelRows
+	The rows of the folios changed letters, with or without I and O
+	(BorderTitleBlock::rowLabel()), from @p skipped_i_and_o to
+	@p skip_i_and_o: rename the cells of the elements of the folios not
+	built (lazy folios), which keep the rows the document gave them
+	(keepUnbuiltFolioRows()). Only the letters change, not the row each
+	names, so no folio is built for it. A built folio's rows come from its
+	symbols, whose cells follow the change by themselves.
+*/
+void projectDataBase::relabelRows(bool skipped_i_and_o, bool skip_i_and_o)
+{
+	if (skipped_i_and_o == skip_i_and_o) {
+		return;
+	}
+	static const QRegularExpression cell_re(QStringLiteral("^([A-Za-z]+)(\\d+)$"));
+	QSqlQuery select(m_data_base);
+	select.prepare(QStringLiteral("SELECT uuid, pos FROM element WHERE diagram_uuid = :folio"));
+	QSqlQuery update(m_data_base);
+	update.prepare(QStringLiteral("UPDATE element SET pos = :pos WHERE uuid = :uuid"));
+	bool changed = false;
+	for (Diagram *folio : m_project->folios())
+	{
+		if (folio->isLoaded()) {
+			continue;
+		}
+		select.bindValue(QStringLiteral(":folio"), folio->uuid().toString());
+		if (!select.exec()) {
+			qDebug() << "projectDataBase::relabelRows error : " << select.lastError();
+			continue;
+		}
+		QList<std::pair<QString, QString>> renamed;
+		while (select.next())
+		{
+			const QString pos = select.value(1).toString();
+			const QRegularExpressionMatch match = cell_re.match(pos);
+			if (!match.hasMatch()) {
+				continue;
+			}
+			const int row = BorderCellLabels::rowNumber(match.captured(1), skipped_i_and_o);
+			if (row < 1) {
+				continue;
+			}
+			const QString relabelled = BorderCellLabels::rowLabel(row, skip_i_and_o)
+					+ match.captured(2);
+			if (relabelled != pos) {
+				renamed.append({select.value(0).toString(), relabelled});
+			}
+		}
+		for (const auto &[uuid, pos] : std::as_const(renamed))
+		{
+			update.bindValue(QStringLiteral(":pos"), pos);
+			update.bindValue(QStringLiteral(":uuid"), uuid);
+			if (!update.exec()) {
+				qDebug() << "projectDataBase::relabelRows error : " << update.lastError();
+			}
+			changed = true;
+		}
+	}
+	if (changed) {
+		emit dataBaseUpdated();
+	}
 }
 
 /**

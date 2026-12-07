@@ -264,13 +264,25 @@ private slots:
 		QVERIFY(!before.isEmpty());
 		QVERIFY2(letters(before, QStringLiteral("IO")) > 0, qPrintable(before.join(' ')));
 
+			//No folio is built for it: the database renames the cells
+		const int unbuilt = project.unloadedFolioCount();
+		QVERIFY(unbuilt > 0);
 		project.setDrawingStandard(Standard::Iec);
+		QCOMPARE(project.unloadedFolioCount(), unbuilt);
 		const QStringList iec = cells();
 		QCOMPARE(iec.size(), before.size());
 		QVERIFY2(letters(iec, QStringLiteral("IO")) == 0, qPrintable(iec.join(' ')));
 
 		project.setDrawingStandard(Standard::AsBefore);
+		QCOMPARE(project.unloadedFolioCount(), unbuilt);
 		QCOMPARE(cells(), before);
+
+			//The cells renamed are the ones the built folios give
+		project.setDrawingStandard(Standard::Iec);
+		project.diagrams();
+		QCOMPARE(project.unloadedFolioCount(), 0);
+		project.dataBase()->updateDBForce();
+		QCOMPARE(cells(), iec);
 	}
 
 		//#1267: a project a newer QElectroTech saved is not saved over

@@ -183,6 +183,7 @@ class BorderTitleBlock : public QObject
 		int rowAt(int) const;
 		bool rowLettersSkipIAndO() const;
 		void setRowLettersSkipIAndO(bool);
+		void rowLettersChanged();
 		QString rowLabel(int) const;
 
 		// methods to set dimensions

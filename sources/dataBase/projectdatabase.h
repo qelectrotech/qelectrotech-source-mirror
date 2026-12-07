@@ -78,6 +78,7 @@ class projectDataBase : public QObject
 
 		void updateDB();
 		void updateDBForce();
+		void relabelRows(bool skipped_i_and_o, bool skip_i_and_o);
 			//updateDB() without dataBaseUpdated(): the tables brought up
 			//to date for a reader that shows nothing (a commit, a save)
 		void refresh();
