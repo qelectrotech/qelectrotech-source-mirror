@@ -405,6 +405,10 @@ void ProjectMainConfigPage::initWidgets()
 			+ QLatin1Char('\n')
 			+ tr("Choosing IEC writes cross references and folio reports as /3.B2, and /.B2 "
 				 "on the same sheet, where they are still as QElectroTech gives them.",
+				 "drawing standard tooltip")
+			+ QLatin1Char('\n')
+			+ tr("It also puts the text of new wires above a horizontal wire and to the "
+				 "left of a vertical one, where it is still below and to the right.",
 				 "drawing standard tooltip"));
 
 	m_scale_label = new QLabel(tr("Drawing scale:", "label when configuring"));

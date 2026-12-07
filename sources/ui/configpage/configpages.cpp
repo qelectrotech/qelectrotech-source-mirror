@@ -54,8 +54,10 @@ void NewDiagramPage::setPaperPxPerMm(qreal px_per_mm)
 
 /**
 	@brief NewDiagramPage::setDrawingStandard
-	The cross references and folio reports follow the drawing standard
-	picked in the dialog: IEC writes them as /3.B2 (IEC 61082-1, 5.8).
+	The cross references, folio reports and the text of new conductors
+	follow the drawing standard picked in the dialog: IEC writes cross
+	references as /3.B2 (IEC 61082-1, 5.8) and puts a conductor's text
+	above it or to its left (7.1.3.5).
 	A label of the user's own is kept, and picking another standard
 	gives back the labels IEC replaced.
 	@param name : the stored name of the standard, empty for As before
@@ -66,6 +68,7 @@ void NewDiagramPage::setDrawingStandard(const QString &name)
 			== QETProject::DrawingStandard::Iec;
 	xrefpw->followDrawingStandard(iec);
 	rpw->followDrawingStandard(iec);
+	m_cpw->followDrawingStandard(iec);
 }
 
 /**
