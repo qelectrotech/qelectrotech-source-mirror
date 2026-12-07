@@ -2923,6 +2923,11 @@ qet_add_app_test(tst_projectidlocation tst_projectidlocation.cpp)
 qet_add_app_test(tst_librarylisting tst_librarylisting.cpp)
 target_compile_definitions(tst_librarylisting PRIVATE
   QET_ELEMENTS_DIR="${QET_DIR}/elements")
+# IEC 61082-1 (7.1.3.1): the angled T symbols of the library are junctions
+# whose chain names the devices the 45 degree stroke shows wired together.
+qet_add_app_test(tst_thrujunctions tst_thrujunctions.cpp)
+target_compile_definitions(tst_thrujunctions PRIVATE
+  QET_ELEMENTS_DIR="${QET_DIR}/elements")
 # Label lists for printers (#1878 A7): device tags, terminal markers, cable
 # and wire numbers, one per line, read from the project database.
 qet_add_app_test(tst_labellistexport tst_labellistexport.cpp)
