@@ -793,6 +793,10 @@ qet_add_app_test(tst_wiretextside tst_wiretextside.cpp)
 # to the IEC side too, in one step that can be undone.
 qet_add_app_test(tst_wiretextexisting tst_wiretextexisting.cpp)
 
+# "Keep wire texts off other wires": a wire text placed automatically that
+# would cross another wire slides along its own wire (IEC 61082-1 7.1.3.5).
+qet_add_app_test(tst_wiretextclear tst_wiretextclear.cpp)
+
 # The cable cells of a terminal strip are worked out from the cables of
 # the project: wired shows the cable and its core read only, unwired keeps
 # what was typed in, and nothing stale is written into the element.

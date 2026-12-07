@@ -204,6 +204,9 @@ class Conductor : public QGraphicsObject
 		bool potentialTypeFormat(PotentialType *type) const;
 
 	private:
+		bool textCrossesOtherWires();
+		void slideTextOffOtherWires(const QPointF &anchor,
+									Qt::Orientations orientation);
 		void setUpConnectionForFormula(
 				QString old_formula, QString new_formula);
 		autonum::sequentialNumbers m_autoNum_seq;
