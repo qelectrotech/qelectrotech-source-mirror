@@ -511,7 +511,8 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE QVariantList cableParts(const QString &cableUuid) const;
 		Q_INVOKABLE QString addCablePart(int folioIndex,
 				const QString &cableUuid, const QVariantList &coreIndices,
-				double x1, double y1, double x2, double y2);
+				double x1, double y1, double x2, double y2,
+				const QStringList &conductorUuids = QStringList());
 
 
 		Q_INVOKABLE QStringList shapes(int folioIndex) const;

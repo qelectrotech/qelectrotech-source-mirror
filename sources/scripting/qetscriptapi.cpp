@@ -2408,6 +2408,29 @@ int QetScriptApi::addShape(int folioIndex, const QString &type,
 	return sortedShapes(folioIndex).indexOf(shape);
 }
 
+namespace {
+// Match every requested conductor once, keeping the order along the line.
+bool selectCableCrossings(QList<CableCrossing> &crossings,
+						  const QStringList &conductorUuids)
+{
+	if (conductorUuids.isEmpty()) return true;
+	QSet<QUuid> wanted;
+	for (const QString &text : conductorUuids) {
+		const QUuid uuid(text);
+		if (uuid.isNull() || wanted.contains(uuid)) return false;
+		wanted.insert(uuid);
+	}
+	QList<CableCrossing> selected;
+	for (const CableCrossing &crossing : std::as_const(crossings)) {
+		if (crossing.conductor && wanted.remove(crossing.conductor->uuid()))
+			selected.append(crossing);
+	}
+	if (!wanted.isEmpty()) return false;
+	crossings = selected;
+	return true;
+}
+} // namespace
+
 /**
 	@brief QetScriptApi::addCable
 	Draw a cable across conductors, as the cable tool does: the line from
@@ -2441,22 +2464,7 @@ QString QetScriptApi::addCable(int folioIndex, const QString &designation,
 
 	const QLineF line(QPointF(x1, y1), QPointF(x2, y2));
 	QList<CableCrossing> crossings = CableManager::crossedConductors(diagram, line);
-	if (!conductorUuids.isEmpty()) {
-		QSet<QUuid> wanted;
-		for (const QString &text : conductorUuids) {
-			const QUuid uuid(text);
-			if (uuid.isNull() || wanted.contains(uuid)) return {};
-			wanted.insert(uuid);
-		}
-		QList<CableCrossing> selected;
-		for (const CableCrossing &crossing : std::as_const(crossings)) {
-			if (crossing.conductor && wanted.remove(crossing.conductor->uuid())) {
-				selected.append(crossing);
-			}
-		}
-		if (!wanted.isEmpty()) return {};
-		crossings = selected;
-	}
+	if (!selectCableCrossings(crossings, conductorUuids)) return {};
 	if (crossings.isEmpty()) {
 		log(QStringLiteral("qet.addCable: the line crosses no conductor"));
 		return QString();
@@ -2653,12 +2661,14 @@ QVariantList QetScriptApi::cableParts(const QString &cableUuid) const
 
 /**
 	@brief QetScriptApi::addCablePart
-	Draw another section of an existing cable. Explicit zero-based core indices
-	name the crossed wires in drawing order. An empty list draws a continuation
-	only. Existing assignments are never moved or taken from another cable.
+	Draw another section of an existing cable. Each zero-based core index
+	matches a selected conductor in crossing order. An omitted or empty
+	conductor list includes all crossings. With both lists empty, draw an
+	unassigned continuation.
 */
 QString QetScriptApi::addCablePart(int folioIndex, const QString &cableUuid,
-		const QVariantList &coreIndices, double x1, double y1, double x2, double y2)
+		const QVariantList &coreIndices, double x1, double y1, double x2, double y2,
+		const QStringList &conductorUuids)
 {
 	if (!m_project || m_project->isReadOnly()) return {};
 	Cable *cable = CableManager::cableByUuid(m_project, QUuid(cableUuid));
@@ -2669,8 +2679,10 @@ QString QetScriptApi::addCablePart(int folioIndex, const QString &cableUuid,
 			|| (x1 == x2 && y1 == y2)) return {};
 	Diagram *diagram = built(diagrams.at(folioIndex));
 	const QLineF line(x1, y1, x2, y2);
-	const QList<CableCrossing> crossings = CableManager::crossedConductors(diagram, line);
-	if (!coreIndices.isEmpty() && coreIndices.size() != crossings.size()) return {};
+	QList<CableCrossing> crossings = CableManager::crossedConductors(diagram, line);
+	if (!selectCableCrossings(crossings, conductorUuids)) return {};
+	if ((!coreIndices.isEmpty() || !conductorUuids.isEmpty())
+			&& coreIndices.size() != crossings.size()) return {};
 	QList<int> indices;
 	for (const QVariant &value : coreIndices) {
 		bool ok = false;

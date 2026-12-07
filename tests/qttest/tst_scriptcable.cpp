@@ -71,6 +71,64 @@ class tst_scriptcable : public QObject
 	}
 
 private slots:
+	void selectOneConductorForExistingCable()
+	{
+		const QString saved = m_dir.filePath(QStringLiteral("selected-core.qet"));
+		const QString fixture = QStringLiteral(QET_FIXTURES_DIR "/cable_part_number.qet");
+		QString script = QString::fromUtf8(R"JS(
+function check(ok, message) { if (!ok) throw Error(message); }
+function wireAt(x) {
+    var before = qet.conductorUuids(0);
+    var symbol = 'common://10_electric/10_allpole/130_terminals_terminal_strips/borne_2.elmt';
+    var top = qet.addElement(0, symbol, x, 100);
+    var bottom = qet.addElement(0, symbol, x, 200);
+    check(qet.addConductor(0, top, 0, bottom, 1), 'draw conductor');
+    return qet.conductorUuids(0).filter(function(id) { return before.indexOf(id) < 0; })[0];
+}
+function assignment(wire) { return qet.conductorPropertyByUuid(0, wire, 'cable'); }
+var original = wireAt(100), left = wireAt(160), right = wireAt(220);
+var cable = qet.addCable(0, 'W2', '3G', ['1','2','3'], '', 80, 150, 120, 150);
+check(cable && assignment(original) === 'W2:1', 'original section');
+function extend(cores, wires) {
+    return qet.addCablePart(0, cable, cores, 140, 150, 240, 150, wires);
+}
+check(!extend([2], [original]), 'selected conductor is outside the section');
+check(!extend([1,2], [left,left]), 'duplicate conductor');
+check(!extend([], [left]) && !extend([1,2], [left]), 'one core per selected conductor');
+var part = extend([1], [right]);
+check(part && qet.cableParts(cable).length === 2, 'select second of two crossed conductors');
+check(assignment(right) === 'W2:2' && assignment(left) === '', 'only selected wire assigned');
+check(!extend([2], [right]), 'selected conductor already assigned');
+check(!extend([1], [left]), 'selected core already in use');
+qet.undo();
+check(qet.cableParts(cable).length === 1 && assignment(right) === '' &&
+      assignment(left) === '' && assignment(original) === 'W2:1', 'undo only the new section');
+qet.redo();
+check(qet.cableParts(cable)[1].uuid === part &&
+      assignment(right) === 'W2:2' && assignment(left) === '', 'redo the same section');
+check(extend([2], [left]) && assignment(left) === 'W2:3' &&
+      assignment(right) === 'W2:2', 'skip an occupied conductor');
+qet.undo();
+check(qet.save('%SAVED%'), 'save');
+qet.log('CABLE_PROBE ' + JSON.stringify({original:original, left:left, right:right, cable:cable, part:part}));
+)JS");
+		script.replace(QStringLiteral("%SAVED%"), saved);
+		const auto result = run(script, fixture);
+		QVERIFY(!result.isEmpty());
+		const auto reopened = run(QString::fromUtf8(R"JS(
+var ids = %1;
+function assignment(id) { return qet.conductorPropertyByUuid(0, id, 'cable'); }
+var parts = qet.cableParts(ids.cable);
+qet.log('CABLE_PROBE ' + JSON.stringify({count:parts.length, part:parts[1].uuid,
+    original:assignment(ids.original), left:assignment(ids.left), right:assignment(ids.right)}));
+)JS").arg(QString::fromUtf8(QJsonDocument(result).toJson(QJsonDocument::Compact))), saved);
+		QCOMPARE(reopened.value("count").toInt(), 2);
+		QCOMPARE(reopened.value("part"), result.value("part"));
+		QCOMPARE(reopened.value("original").toString(), QStringLiteral("W2:1"));
+		QCOMPARE(reopened.value("left"), QJsonValue(QStringLiteral("")));
+		QCOMPARE(reopened.value("right").toString(), QStringLiteral("W2:2"));
+	}
+
 	void editsUndoAndSurviveReload()
 	{
 		QVERIFY(m_dir.isValid());

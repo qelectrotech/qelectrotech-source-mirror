@@ -845,7 +845,12 @@ assigned wire in that list causes the operation to fail before any edit.
 | `alignment.NAME` | `left`, `center`, `right` or `default` for each of the five label fields |
 
 `qet.cableParts(uuid)` lists each section's UUID, folio UUID and endpoints.
-`qet.addCablePart(folio, uuid, coreIndices, x1, y1, x2, y2)` adds a section
-to that cable. Supply one free, zero-based core index per crossed conductor,
-in crossing order. An empty list draws a continuation with no assignments.
-Undo removes the new section and releases its cores.
+`qet.addCablePart(folio, uuid, coreIndices, x1, y1, x2, y2, conductorUuids)`
+adds a section to that cable. The optional final list selects conductors by
+UUID. Supply one free, zero-based core index per selected conductor, in
+crossing order along the line. For example, if the line crosses two wires,
+`qet.addCablePart(0, cableUuid, [1], 140, 150, 240, 150, [rightWireUuid])`
+assigns the second core to the right wire and leaves the left wire unchanged.
+An omitted or empty conductor list includes all crossed conductors. With
+both lists empty, the section is an unassigned continuation. Undo removes
+the new section and releases its cores.
