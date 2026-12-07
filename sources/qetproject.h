@@ -788,9 +788,11 @@ class QETProject : public QObject
 		TitleBlockTemplatesProjectCollection m_titleblocks_collection;
 			/// project-wide variables that will be made available to child diagrams
 		DiagramContext m_project_properties;
-			//scale(), moduleMm() and pxPerMm() of m_project_properties,
-			//kept by refreshScaleCache() as they are asked for at each paint
+			//scale(), moduleMm(), pxPerMm() and drawingStandard() of
+			//m_project_properties, kept by refreshScaleCache() as they are
+			//asked for at each paint (the standard for each folio cell)
 		Scale m_scale = Scale::Px;
+		DrawingStandard m_drawing_standard = DrawingStandard::AsBefore;
 		qreal m_module_mm = QetUnits::defaultModuleMm;
 		qreal m_px_per_mm = QetUnits::defaultPxPerMm;
 		void refreshScaleCache();
