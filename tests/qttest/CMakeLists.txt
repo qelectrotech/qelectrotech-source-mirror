@@ -588,6 +588,9 @@ qet_add_app_test_suite(tst_mmscalesuite
 add_dependencies(tst_mmscalesuite qelectrotech)
 target_compile_definitions(tst_mmscalesuite PRIVATE
   "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
+# Sheet shape widths in mm with the ISO 128-20 presets in a project drawn
+# to scale; px as before otherwise (discussion #1971, row 5.10).
+qet_add_app_test(tst_shapewidthmm tst_shapewidthmm.cpp)
 # Project templates (#852, #1878 B13): a new project from a .qet template
 # has its folios, title block, paper size, numbering and drawing standard.
 qet_add_app_test(tst_projecttemplates tst_projecttemplates.cpp)
