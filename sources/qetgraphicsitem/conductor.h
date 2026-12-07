@@ -29,6 +29,8 @@
 #include <QSet>
 #include <QUuid>
 
+#include <optional>
+
 class ConductorProfile;
 class ConductorSegmentProfile;
 class Diagram;
@@ -203,7 +205,9 @@ class Conductor : public QGraphicsObject
 		bool potentialTypeFormat(PotentialType *type) const;
 
 	private:
-		bool textCrossesOtherWires();
+		bool textCrossesOtherWires(
+				std::optional<QSet<Conductor *>> &potential);
+		void placeTextsCrossed();
 		void slideTextOffOtherWires(const QPointF &anchor,
 									Qt::Orientations orientation);
 		void setUpConnectionForFormula(

@@ -159,6 +159,22 @@ private slots:
 		QCOMPARE(textRect(wire), middle);
 	}
 
+		/// A wire drawn across a text after it, as when a folio is built
+		/// in the order of the file, moves it off too
+	void wireDrawnLaterMovesTheText()
+	{
+		QETProject project;
+		project.setWireTextsClear(true);
+		Diagram *diagram = project.addNewDiagram();
+		Conductor *wire = across(project, diagram);
+		QVERIFY(wire);
+			//Nothing in the way yet: in the middle, over x = 250
+		QVERIFY(crosses(wire, 250));
+		QVERIFY(upright(project, diagram, 250));
+		QVERIFY(!crosses(wire, 250));
+		QVERIFY(textRect(wire).right() <= 400);
+	}
+
 		/// With no free place beside the wire, the text stays in the middle
 	void noFreePlaceKeepsTheMiddle()
 	{
