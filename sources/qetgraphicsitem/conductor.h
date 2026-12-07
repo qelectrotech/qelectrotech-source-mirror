@@ -41,6 +41,7 @@ class Element;
 class QETDiagramEditor;
 class NumerotationContext;
 class QetGraphicsHandlerItem;
+class QUndoCommand;
 
 typedef QPair<QPointF, Qt::Corner> ConductorBend;
 typedef QHash<Qt::Corner, ConductorProfile> ConductorProfilesGroup;
@@ -48,8 +49,6 @@ typedef QHash<Qt::Corner, ConductorProfile> ConductorProfilesGroup;
 	This class represents a conductor, i.e. a wire between two element
 	terminals.
 */
-class QUndoCommand;
-
 class Conductor : public QGraphicsObject
 {
 	Q_OBJECT
