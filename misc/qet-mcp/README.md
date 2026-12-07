@@ -314,6 +314,28 @@ becomes its file name only if it is `a-z`, `0-9`, `-` and `_`. Storing or
 removing a script needs `QET_ENABLE_SCRIPTING=1` like an edit does: a
 stored script runs with the user's rights when they click it.
 
+### Terminal strip drawings and table queries in scripts
+
+`qet.stripBridges(strip)` lists the bars of a strip with each bar's UUID,
+member element UUIDs, colour, track and automatic flag.
+`qet.addStripPlanBridge(strip, indices, color, track)` creates an independent
+bar through the same command as the terminal strip manager and returns its
+UUID. The terminal indices start at zero. The tracks run from 1 to 4, as in
+the manager. Bars on different tracks can share a terminal. The track must be
+free across the entire span. A rejected selection returns an empty string.
+
+`qet.terminalStripLayoutProperties()` reads the default terminal drawing's
+font size and first-level width. Use
+`qet.setTerminalStripLayoutProperty(property, value)` to set
+`font_pixel_size` (1–99 whole pixels) or `terminal_width` (positive drawing
+units up to 1000). A width change sets all levels to the specified width.
+Undo restores each level's previous width.
+
+`qet.tableQuery(folio, table)` returns the query of a database-backed table.
+`qet.setTableQuery(folio, table, query)` validates a read-only query, then
+changes the data source in one undo step. The table keeps its existing
+placement and format.
+
 ## Macro recordings: from something done by hand to a button
 
 In QElectroTech, Project > Scripts > Record a macro records what you
