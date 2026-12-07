@@ -197,16 +197,26 @@ private slots:
 	void dialogGivesNewWiresTheIecSide()
 	{
 		QETProject project;
-		project.addNewDiagram();
 		project.setDefaultConductorProperties(ConductorProperties());
+			//A wire drawn on a folio takes the folio's own defaults
+		Diagram *folio = project.addNewDiagram();
+		ConductorProperties own;
+		own.m_vertical_alignment = Qt::AlignLeft;
+		Diagram *chosen = project.addNewDiagram();
+		chosen->defaultConductorProperties = own;
 
 		pick(project, QETProject::drawingStandardName(QETProject::DrawingStandard::Iec));
 		QCOMPARE(project.defaultConductorProperties().m_horizontal_alignment, Qt::AlignTop);
 		QCOMPARE(project.defaultConductorProperties().m_vertical_alignment, Qt::AlignLeft);
+		QCOMPARE(folio->defaultConductorProperties.m_horizontal_alignment, Qt::AlignTop);
+		QCOMPARE(folio->defaultConductorProperties.m_vertical_alignment, Qt::AlignLeft);
+		QCOMPARE(chosen->defaultConductorProperties.m_horizontal_alignment, Qt::AlignTop);
 
 		pick(project, QString());
 		QCOMPARE(project.defaultConductorProperties().m_horizontal_alignment, Qt::AlignBottom);
 		QCOMPARE(project.defaultConductorProperties().m_vertical_alignment, Qt::AlignRight);
+		QCOMPARE(folio->defaultConductorProperties.m_horizontal_alignment, Qt::AlignBottom);
+		QCOMPARE(folio->defaultConductorProperties.m_vertical_alignment, Qt::AlignRight);
 	}
 
 		/// Opening the properties and pressing OK moves no side
@@ -227,6 +237,8 @@ private slots:
 		}
 		QCOMPARE(project.defaultConductorProperties().m_horizontal_alignment, Qt::AlignBottom);
 		QCOMPARE(project.defaultConductorProperties().m_vertical_alignment, Qt::AlignRight);
+		QCOMPARE(project.diagrams().first()->defaultConductorProperties.m_horizontal_alignment,
+				 Qt::AlignBottom);
 	}
 };
 

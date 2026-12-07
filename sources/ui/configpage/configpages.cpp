@@ -20,6 +20,7 @@
 
 #include <NameList/nameslist.h>
 #include <bordertitleblock.h>
+#include <diagram.h>
 #include <exportpropertieswidget.h>
 #include <properties/potentialtypes.h>
 #include <properties/reportproperties.h>
@@ -69,6 +70,7 @@ void NewDiagramPage::setDrawingStandard(const QString &name)
 	xrefpw->followDrawingStandard(iec);
 	rpw->followDrawingStandard(iec);
 	m_cpw->followDrawingStandard(iec);
+	m_standard_picked = iec;
 }
 
 /**
@@ -326,6 +328,16 @@ void NewDiagramPage::applyConf()
 		if (m_project -> defaultConductorProperties() != new_conductor_prop) {
 			m_project -> setDefaultConductorProperties(m_cpw -> properties());
 			modified_project = true;
+		}
+			//A new wire takes the defaults of its own folio: with a
+			//standard picked, they follow it too, where they are still
+			//on the side of the other one
+		if (m_standard_picked) {
+			for (Diagram *diagram : m_project -> diagrams()) {
+				if (diagram -> defaultConductorProperties
+						.followDrawingStandard(*m_standard_picked))
+					modified_project = true;
+			}
 		}
 
 		QString new_report_prop = rpw -> ReportProperties();
