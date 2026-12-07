@@ -824,3 +824,28 @@ Python, plus the hang guard on `addConductor` and the database refresh in
   changes that limit for the QElectroTech it is set for.
 - **`qet_edit` never writes the input.** It saves to a separate file and
   diffs the two, so the original is always the thing the diff is against.
+
+### Cable properties and sections in scripts
+
+`qet.addCable(folio, designation, type, coreColors, length, x1, y1, x2, y2, conductorUuids)`
+takes an optional final list of conductor UUIDs. An omitted or empty list
+assigns all crossed conductors as before. A nonempty list selects the wires
+that receive cores, in crossing order. An unknown, repeated or already
+assigned wire in that list causes the operation to fail before any edit.
+
+`qet.cableProperties(uuid)` returns the cable fields. Call
+`qet.setCableProperty(uuid, property, value)` to change one with undo.
+
+| Property | Value |
+| --- | --- |
+| `designation`, `type`, `manufacturer`, `manufacturer_reference`, `comment`, `installation`, `location`, `length` | Text. Editing `type` changes the description and keeps the existing cores. |
+| `show_designation`, `show_type`, `show_installation`, `show_location`, `show_length` | `"true"` or `"false"` |
+| `text_offset_x`, `text_offset_y`, `core_offset_x`, `core_offset_y` | Finite scene coordinates |
+| `font.NAME` | A QET font description, or an empty string to follow preferences. Use `designation`, `type`, `installation`, `location`, `length` or `cores` for `NAME`. |
+| `alignment.NAME` | `left`, `center`, `right` or `default` for each of the five label fields |
+
+`qet.cableParts(uuid)` lists each section's UUID, folio UUID and endpoints.
+`qet.addCablePart(folio, uuid, coreIndices, x1, y1, x2, y2)` adds a section
+to that cable. Supply one free, zero-based core index per crossed conductor,
+in crossing order. An empty list draws a continuation with no assignments.
+Undo removes the new section and releases its cores.

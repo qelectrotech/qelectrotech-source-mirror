@@ -502,8 +502,17 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE QString addCable(int folioIndex, const QString &designation,
 									 const QString &type, const QStringList &coreColors,
 									 const QString &length,
-									 double x1, double y1, double x2, double y2);
+									 double x1, double y1, double x2, double y2,
+									 const QStringList &conductorUuids = QStringList());
 		Q_INVOKABLE QStringList cables() const;
+		Q_INVOKABLE QVariantMap cableProperties(const QString &cableUuid) const;
+		Q_INVOKABLE bool setCableProperty(const QString &cableUuid,
+				const QString &property, const QString &value);
+		Q_INVOKABLE QVariantList cableParts(const QString &cableUuid) const;
+		Q_INVOKABLE QString addCablePart(int folioIndex,
+				const QString &cableUuid, const QVariantList &coreIndices,
+				double x1, double y1, double x2, double y2);
+
 
 		Q_INVOKABLE QStringList shapes(int folioIndex) const;
 		Q_INVOKABLE int shapeIndex(int folioIndex, const QString &uuid) const;
