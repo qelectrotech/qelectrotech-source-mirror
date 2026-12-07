@@ -77,6 +77,8 @@ class TerminalStripModel : public QAbstractTableModel
 			///Role of the Width column : the label of the terminal chosen in the catalog.
 			///setData() with this role takes a QVariantMap {"mm": width, "entry": label}
 		static constexpr int CatalogEntryRole = Qt::UserRole + 1;
+		///The UUID of the cable supplying this terminal's shield.
+		static constexpr int ShieldCableRole = Qt::UserRole + 2;
 
 		Q_OBJECT
 	public:

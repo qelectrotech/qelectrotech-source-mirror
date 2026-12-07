@@ -28,6 +28,7 @@
 #include <properties/elementdata.h>
 
 class TerminalStrip;
+class Cable;
 class Element;
 class Terminal;
 class TerminalElement;
@@ -102,6 +103,8 @@ class RealTerminal
 		QVector<TerminalStripDrawer::CableConnection> cableConnections() const;
 		bool cableIsAutomatic() const;
 		bool isShield() const;
+		QUuid shieldCableUuid() const;
+		Cable *shieldCable() const;
 		QVector<QString> cableTarget(const QUuid &cable_uuid = {}) const;
 			///The same target as cableTarget(), but field by field rather
 			///than line by line: the plant (installation) first, the
@@ -136,6 +139,7 @@ class RealTerminal
 		static QString cableWireInfoKey() { return QStringLiteral("terminal_cable_wire"); }
 			//Target typed in by hand, only read when the cables give none
 		static QString cableTargetInfoKey() { return QStringLiteral("terminal_cable_target"); }
+		static QString shieldCableInfoKey() { return QStringLiteral("terminal_cable_uuid"); }
 		static QString shieldInfoKey()    { return QStringLiteral("terminal_shield"); }
 		//Keys used to store the color and the section (mm2) of the terminal
 		static QString colorInfoKey()     { return QStringLiteral("terminal_color"); }

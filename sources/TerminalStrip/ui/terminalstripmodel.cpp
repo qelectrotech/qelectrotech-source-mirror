@@ -1,4 +1,4 @@
-﻿/*
+/*
 	Copyright 2006-2026 The QElectroTech Team
 	This file is part of QElectroTech.
 
@@ -23,6 +23,8 @@
 #include <TerminalStrip/realterminal.h>
 #include <TerminalStrip/terminalcolor.h>
 #include <TerminalStrip/terminalstripbridge.h>
+#include <cable/cable.h>
+#include <cable/cablemanager.h>
 #include <QColor>
 #include <QCoreApplication>
 #include <QDebug>
@@ -206,6 +208,11 @@ QVariant TerminalStripModel::data(const QModelIndex &index, int role) const
 	const auto mrtd = dataAtRow(index.row());
 
 
+	if (role == ShieldCableRole && index.column() == SHIELD_CELL) return mrtd.shield_cable_uuid_;
+	if (mrtd.shield_cable_name_.has_value() && (role == Qt::DisplayRole || role == Qt::EditRole)) {
+		if (index.column() == CABLE_CELL) return *mrtd.shield_cable_name_;
+		if (index.column() == CABLE_WIRE_CELL) return QString();
+	}
 	if (role == Qt::DisplayRole)
 	{
 		switch (index.column()) {
@@ -315,7 +322,7 @@ bool TerminalStripModel::setData(const QModelIndex &index, const QVariant &value
 		//the element never holds that value, so writing one in would only
 		//show something the next reload takes away again
 	if ((column_ == CABLE_CELL || column_ == CABLE_WIRE_CELL)
-		&& mrtd.cable_auto_) {
+		&& (mrtd.cable_auto_ || mrtd.shield_cable_name_.has_value())) {
 		return false;
 	}
 	if (column_ == CABLE_TARGET_CELL
@@ -389,9 +396,26 @@ bool TerminalStripModel::setData(const QModelIndex &index, const QVariant &value
 		modified_ = true;
 		modified_cell = CABLE_TARGET_CELL;
 	}
-	else if (column_ == SHIELD_CELL)
+	else if (column_ == SHIELD_CELL && role == ShieldCableRole)
+	{
+		if (!m_terminal_strip || !m_terminal_strip->project() || !index.isValid()) return false;
+		const auto id = value.toUuid();
+		if (mrtd.shield_cable_uuid_ == id) return false;
+		const auto *cable = CableManager::cableByUuid(m_terminal_strip->project(), id);
+		if (!id.isNull() && (!cable || mrtd.cable_auto_)) return false;
+		mrtd.shield_cable_uuid_ = id;
+		mrtd.shield_cable_name_ = cable ? std::optional<QString>(cable->designation()) : std::nullopt;
+		if (cable) mrtd.shield_ = true;
+		modified_ = true;
+		modified_cell = SHIELD_CELL;
+	}
+	else if (column_ == SHIELD_CELL && (role == Qt::CheckStateRole || role == Qt::EditRole))
 	{
 		mrtd.shield_ = value.toBool();
+		if (!mrtd.shield_) {
+			mrtd.shield_cable_uuid_ = QUuid();
+			mrtd.shield_cable_name_.reset();
+		}
 		modified_ = true;
 		modified_cell = SHIELD_CELL;
 	}
@@ -488,6 +512,8 @@ bool TerminalStripModel::setData(const QModelIndex &index, const QVariant &value
 			m_modified_cell.insert(key_, vector_);
 		}
 		emit dataChanged(index, index);
+		if (modified_cell == SHIELD_CELL)
+			emit dataChanged(index.siblingAtColumn(CABLE_CELL), index.siblingAtColumn(CABLE_WIRE_CELL));
 		return true;
 	}
 
@@ -546,7 +572,7 @@ Qt::ItemFlags TerminalStripModel::flags(const QModelIndex &index) const
 		//The cable cells are only edited by hand when no cable
 		//of the project is wired to the terminal
 	if ((c == CABLE_CELL || c == CABLE_WIRE_CELL)
-		&& !dataAtRow(index.row()).cable_auto_)
+		&& !dataAtRow(index.row()).cable_auto_ && !dataAtRow(index.row()).shield_cable_name_.has_value())
 		flags = flags | Qt::ItemIsEditable;
 		//The target the project works out is read only: only the drawing
 		//decides it. No target to show, or one typed in by hand, may be
