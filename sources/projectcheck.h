@@ -62,7 +62,8 @@ class ProjectCheck
 			NoPartNumber,      ///< symbols the parts list holds, with no part number
 			UnansweredPrompts, ///< labels and texts still holding a ? or a ?name
 			ConductorClearance, ///< parallel wires closer than 1 M (IEC 61082-1 7.1.3.4)
-			TextOnLines        ///< texts crossing a wire of another (IEC 61082-1 7.1.3.5)
+			TextOnLines,       ///< texts crossing a wire of another (IEC 61082-1 7.1.3.5)
+			LineWidths         ///< wire and shape widths off the series of ISO 128-20, or too close together
 		};
 		Q_ENUM(Kind)
 
@@ -130,6 +131,7 @@ class ProjectCheck
 		static Result unansweredPrompts(QETProject *project);
 		static Result conductorClearance(QETProject *project);
 		static Result textOnLines(QETProject *project);
+		static Result lineWidths(QETProject *project);
 };
 
 #endif // PROJECTCHECK_H

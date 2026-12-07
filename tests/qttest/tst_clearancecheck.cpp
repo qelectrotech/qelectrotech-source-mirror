@@ -525,7 +525,7 @@ private slots:
 		/// can be changed, and only a change is stored
 	void switchedOnOnlyForAScale()
 	{
-		for (Kind kind : {Kind::ConductorClearance, Kind::TextOnLines}) {
+		for (Kind kind : {Kind::ConductorClearance, Kind::TextOnLines, Kind::LineWidths}) {
 			QVERIFY(ProjectCheck::kinds().contains(kind));
 			QVERIFY(ProjectCheck::onlyForScale(kind));
 		}
@@ -541,7 +541,7 @@ private slots:
 			// Following the defaults stores nothing
 		project.setProjectProperties(CheckSettings::withRulesOff(
 			project.projectProperties(),
-			{Kind::ConductorClearance, Kind::TextOnLines}));
+			{Kind::ConductorClearance, Kind::TextOnLines, Kind::LineWidths}));
 		QCOMPARE(project.toXml().toString(), before);
 
 		CheckSettings::setRuleEnabled(&project, Kind::TextOnLines, true);
