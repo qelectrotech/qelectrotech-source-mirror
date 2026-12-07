@@ -1009,6 +1009,12 @@ qet_add_app_test(tst_connectorpinplan tst_connectorpinplan.cpp)
 # dialog adding a plan, saved with the folio by the uuid of its head.
 qet_add_app_test(tst_connectordeviceplan tst_connectordeviceplan.cpp)
 
+# The break of a terminal strip: a strip wider than the width set in the
+# project is placed as several drawings of a part of its terminals. The
+# dialog placing one lists the parts, says which of them are already placed
+# and can place them all at once, every part on a folio of its own.
+qet_add_app_test(tst_terminalstripbreak tst_terminalstripbreak.cpp)
+
 # The strip graphic names where a cable goes at its far end -- Installation,
 # Location and Label of the first piece its wires land on past the strip, in
 # plan order, the same three fields the cable list computes for a target.

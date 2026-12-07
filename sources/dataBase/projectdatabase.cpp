@@ -9862,7 +9862,8 @@ QStringList projectDataBase::foreignChildren(const QDomElement &parent, bool fol
 		QStringLiteral("languages"),
 		QStringLiteral("terminal_labelling"), QStringLiteral("wiring_rules"),
 		QStringLiteral("chained_reports"), QStringLiteral("style"),
-		QStringLiteral("terminal_strip_layout"), QStringLiteral("terminal_strips"),
+		QStringLiteral("terminal_strip_layout"), QStringLiteral("strip_break"),
+		QStringLiteral("terminal_strips"),
 		QStringLiteral("cables"), QStringLiteral("bridges"),
 			//Written only when not empty or not the default: if they were
 			//kept as foreign, deleting them would not last past a save

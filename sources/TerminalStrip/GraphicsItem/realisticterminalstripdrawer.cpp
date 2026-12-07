@@ -734,8 +734,13 @@ struct BridgePoint
 
 } //End anonymous namespace
 
-QRectF boundingRect(const AbstractTerminalStripInterface *strip,
-					const TerminalStripLayoutPattern &pattern)
+/**
+ * @brief widthMm
+ * The width of the strip itself in millimetres: the end stops, the
+ * group marker and the terminals.
+ */
+static qreal widthMm(const AbstractTerminalStripInterface *strip,
+					 const TerminalStripLayoutPattern &pattern)
 {
 	qreal width_mm_{2 * endStopWidthMm(pattern) + groupMarkerWidthMm(pattern)};
 	for (const auto &g_ : geometry(strip)) {
@@ -744,6 +749,27 @@ QRectF boundingRect(const AbstractTerminalStripInterface *strip,
 			width_mm_ += separator_width_mm;
 		}
 	}
+	return width_mm_;
+}
+
+/**
+ * @brief bodyRect
+ * The strip itself -- end stops, group marker and the terminals --
+ * without the room around it for the wires and the cables: what the
+ * placement of a plan on a folio counts.
+ */
+QRectF bodyRect(const AbstractTerminalStripInterface *strip,
+				const TerminalStripLayoutPattern &pattern)
+{
+	const qreal s_{pattern.m_realistic_px_per_mm};
+	return QRectF(0, 0, widthMm(strip, pattern) * s_,
+				  pattern.m_realistic_length_mm * s_);
+}
+
+QRectF boundingRect(const AbstractTerminalStripInterface *strip,
+					const TerminalStripLayoutPattern &pattern)
+{
+	const qreal width_mm_{widthMm(strip, pattern)};
 	const qreal s_{pattern.m_realistic_px_per_mm};
 	const qreal length_{pattern.m_realistic_length_mm * s_};
 
