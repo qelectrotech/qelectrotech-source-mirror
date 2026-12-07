@@ -436,10 +436,10 @@ void ProjectMainConfigPage::initWidgets()
 
 	m_symbol_iso_widths_cb = new QCheckBox(tr("Symbol lines at ISO widths (0.25 / 0.5 / 1.0 mm)", "checkbox label"));
 	m_symbol_iso_widths_cb -> setObjectName(QStringLiteral("symbolIsoWidths"));
-	m_symbol_iso_widths_cb -> setToolTip(tr("Draw the normal, thick and extra thick line "
-			"weights of the symbols 0.25, 0.5 and 1.0 mm (ISO 128-20), as the thin one is "
-			"0.18 mm. Only when the drawing scale is Millimetres. Off keeps them 1, 2 and "
-			"5 px, as before.", "symbol line widths tooltip"));
+	m_symbol_iso_widths_cb -> setToolTip(tr("Draw the Normal, Strong and High line weights "
+			"of the symbols 0.25, 0.5 and 1.0 mm (ISO 128-20), as Thin is 0.18 mm. Only "
+			"when the drawing scale is Millimetres. Off keeps them 1, 2 and 5 px, as "
+			"before.", "symbol line widths tooltip"));
 
 	m_designation_display_label = new QLabel(tr("Element labels show:", "label when configuring"));
 	m_designation_display_cb = new QComboBox();
