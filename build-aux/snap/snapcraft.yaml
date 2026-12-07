@@ -83,6 +83,9 @@ parts:
       # snap (issue #373). Not yet re-verified against kf6-core24 — remove this
       # if the Qt6 xcb platform plugin loads cleanly without it.
       - libxcb-cursor0
+      # Open CASCADE (STEP models of the 3D cabinet layout, PR #2077). Its
+      # dependencies (foundation, modeling, OCAF, visualization) come with it.
+      - libocct-data-exchange-7.6t64
     build-packages:
       - git
       - cmake
@@ -98,6 +101,9 @@ parts:
       # Build-time only: nothing from it is staged into the snap.
       - libcups2-dev
       - libspnav-dev
+      # Open CASCADE 7.6.3 from Ubuntu 24.04 (QET needs >= 7.6). QET detects
+      # it by itself (find_package), there is no QET option.
+      - libocct-data-exchange-dev
     override-build: |
       displayed_version=$(cat sources/qetversion.cpp | grep "return QVersionNumber{"| head -n 1| awk -F "{" '{ print $2 }' | awk -F "}" '{ print $1 }' | sed -e 's/,/./g' -e 's/ //g')
       snap_version="${displayed_version}-g$(git rev-parse --short=8 HEAD)"
@@ -114,6 +120,12 @@ parts:
         -DBUILD_PUGIXML=ON \
         -DQET_EXPORT_PROJECT_DB=ON \
         -DQET_ENABLE_SPACEMOUSE=ON
+      # find_package(OpenCASCADE CONFIG QUIET) does not fail when OCCT is
+      # missing: QET would be built without the STEP models.
+      if cmake -N -L build | grep -q "^OpenCASCADE_DIR:PATH=.*NOTFOUND" ; then
+        echo "ERROR: Open CASCADE not found by QET's CMake"
+        exit 1
+      fi
       ninja -C build -j${CRAFT_PARALLEL_BUILD_COUNT}
       DESTDIR="$CRAFT_PART_INSTALL" ninja -C build install
     override-stage: |

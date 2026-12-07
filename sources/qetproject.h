@@ -423,6 +423,12 @@ class QETProject : public QObject
 			/// The project's revision history (#1295, rule 2)
 		const RevisionList &revisions() const {return m_revisions;}
 		void setRevisions(const RevisionList &revisions);
+			/// @p folio is about to be edited through the undo stack: an
+			/// open revision ticks it (#2069)
+		void folioAboutToBeEdited(Diagram *folio);
+			/// The items edited in the open revision, by uuid as
+			/// QUuid::toString(); none without an open revision (#2069)
+		const QSet<QString> &openRevisionItems() const {return m_open_revision_items;}
 		void setPotentialTypes(const PotentialTypes &potential_types);
 			/// How the definition marks of this project's conductors
 			/// are drawn; carried by the project, so it looks the
@@ -527,6 +533,11 @@ class QETProject : public QObject
 		void rememberDiskState(const QByteArray *content = nullptr, const QByteArray *hash = nullptr);
 		bool changedOnDisk(QDateTime *when = nullptr) const;
 		bool isReadOnly() const;
+			/// Read-only for its file: opened read-only, or not writable
+		bool isFileReadOnly() const;
+			/// Locked by its revisions (#2069): the last one is closed
+			/// and none is open. It can be saved, not edited
+		bool isRevisionLocked() const;
 			/// Opened from a .qetz of a later format (opened read-only)
 		bool isFromLaterVersion() const {return m_from_later_version;}
 		void setReadOnly(bool);
@@ -584,6 +595,8 @@ class QETProject : public QObject
 		void projectFilePathChanged(QETProject *, const QString &);
 		void projectTitleChanged(QETProject *, const QString &);
 		void projectInformationsChanged(QETProject *);
+			/// The revision list changed (setRevisions())
+		void revisionsChanged();
 		void diagramAdded(QETProject *, Diagram *);
 		void diagramRemoved(QETProject *, Diagram *);
 		void projectModified(QETProject *, bool);
@@ -851,6 +864,12 @@ class QETProject : public QObject
 			/// The potential types and whether conductors are drawn from them
 		PotentialTypes m_potential_types;
 		RevisionList m_revisions;
+			/// The folio that last asked for the undo stack, until the
+			/// event loop runs again (folioAboutToBeEdited())
+		QPointer<Diagram> m_folio_being_edited;
+		QSet<QString> m_open_revision_items;
+		bool m_forget_folio_scheduled = false;
+		void tickEditedFolios();
 			/// How the definition marks of this project's conductors
 			/// are drawn (definitionMarkStyle())
 		DefinitionMarkStyle m_definition_mark_style;

@@ -23,10 +23,13 @@
 #include <QClipboard>
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QImage>
 #include <QLineEdit>
 #include <QMimeData>
+#include <QPainter>
 #include <QPushButton>
 #include <QShortcut>
+#include <QStyleOptionViewItem>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTest>
@@ -623,6 +626,42 @@ void tst_materiallistedit::testCategoryComboOffersExistingAndSavesNew()
 	// Enter a brand-new custom category and save.
 	table->item(desig_row, 1)->setText(QStringLiteral("A4"));
 	cat_combo->setCurrentText(QStringLiteral("Sensorik"));
+
+	// With the persistent QComboBox open, the delegate must not paint duplicate text
+	// underneath the combo box (regression test for double-drawn category text).
+	{
+		QAbstractItemDelegate *delegate = table->itemDelegateForColumn(1);
+		QVERIFY(delegate);
+		const QModelIndex cat_idx = table->model()->index(cat_row, 1);
+		QVERIFY(table->isPersistentEditorOpen(table->item(cat_row, 1)));
+		QStyleOptionViewItem opt;
+		opt.rect = QRect(0, 0, 200, 30);
+		opt.widget = table;
+		opt.palette = table->palette();
+		opt.font = table->font();
+		opt.state = QStyle::State_Enabled;
+
+		QImage with_editor(opt.rect.size(), QImage::Format_ARGB32_Premultiplied);
+		with_editor.fill(Qt::transparent);
+		{
+			QPainter p(&with_editor);
+			delegate->paint(&p, opt, cat_idx);
+		}
+
+		// Compare against an empty cell (no text) painted with the same delegate:
+		// pixels must match because no text is drawn behind the persistent editor.
+		const int empty_row = findRow(QStringLiteral("notes"));
+		QVERIFY(empty_row >= 0);
+		QVERIFY(table->item(empty_row, 1)->text().isEmpty());
+		QImage empty_cell(opt.rect.size(), QImage::Format_ARGB32_Premultiplied);
+		empty_cell.fill(Qt::transparent);
+		{
+			QPainter p(&empty_cell);
+			delegate->paint(&p, opt, table->model()->index(empty_row, 1));
+		}
+		QCOMPARE(with_editor, empty_cell);
+	}
+
 	save_btn->click();
 
 	QCOMPARE(dialog.selectedRecord().value(QStringLiteral("designation")), QStringLiteral("A4"));

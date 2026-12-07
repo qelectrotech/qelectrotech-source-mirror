@@ -337,6 +337,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_draw_guides = nullptr,	///< Switch the custom guides display or not
 		*m_cell_rulers = nullptr,	///< Keep the folio column/row headers in sight or not
 		*m_cell_lines = nullptr,	///< Draw the folio column/row limits across the drawing or not
+		*m_revision_changes = nullptr,	///< Mark the items edited in the open revision (#2069)
 		*m_project_edit_properties,	///< Edit the properties of the current project.
 		*m_project_history,	///< The saves the current project's .qetdb keeps
 		*m_export_delivery,	///< A copy of the current .qetdb without its history

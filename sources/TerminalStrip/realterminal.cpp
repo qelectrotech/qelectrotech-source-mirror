@@ -649,6 +649,7 @@ QString RealTerminal::cable() const
 		return cables.join(QStringLiteral(", "));
 	}
 
+	if (const auto *screen = shieldCable()) return screen->designation();
 	if (hasData()) {
 		return terminalData().m_informations.value(cableInfoKey()).toString();
 	}
@@ -681,6 +682,7 @@ QString RealTerminal::cableWire() const
 		return wires.join(QStringLiteral(", "));
 	}
 
+	if (shieldCable()) return {};
 	if (hasData()) {
 		return terminalData().m_informations.value(cableWireInfoKey()).toString();
 	}
@@ -722,6 +724,8 @@ QVector<TerminalStripDrawer::CableConnection> RealTerminal::cableConnections() c
 {
 	auto cores = wiredCores(m_element.data());
 	if (cores.isEmpty() && hasData()) {
+		if (const auto *screen = shieldCable())
+			return {{screen->uuid(), screen->designation(), {}, -1}};
 		const auto info = terminalData().m_informations;
 		const auto name = info.value(cableInfoKey()).toString();
 		if (!name.isEmpty()) {
@@ -729,6 +733,21 @@ QVector<TerminalStripDrawer::CableConnection> RealTerminal::cableConnections() c
 		}
 	}
 	return cores;
+}
+
+QUuid RealTerminal::shieldCableUuid() const
+{
+	return isShield() ? terminalData().m_informations.value(shieldCableInfoKey()).toUuid() : QUuid();
+}
+
+Cable *RealTerminal::shieldCable() const
+{
+	const QUuid id = shieldCableUuid();
+	if (id.isNull()) return nullptr;
+	auto *strip = parentStrip();
+	auto *project = strip ? strip->project() : nullptr;
+	if (!project && m_element && m_element->diagram()) project = m_element->diagram()->project();
+	return CableManager::cableByUuid(project, id);
 }
 
 /**
@@ -1003,6 +1022,7 @@ Element *RealTerminal::automaticTargetElement(QUuid cable_uuid_) const
 			}
 		}
 	}
+	if (cable_uuid_.isNull()) cable_uuid_ = shieldCableUuid();
 	if (cable_uuid_.isNull())
 	{
 			//A cable name typed by hand, no wire behind it: the first

@@ -120,6 +120,7 @@ class QetGraphicsTableItem : public QetGraphicsItem
 				const QVariant &value) override;
 
 	private:
+		void tellModelItsFolio();
 		void modelReseted();
 		void setUpColumnAndRowMinimumSize();
 		void setUpBoundingRect();

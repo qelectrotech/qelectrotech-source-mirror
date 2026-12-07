@@ -569,6 +569,11 @@ qet_add_app_test(tst_folioautonumcopy tst_folioautonumcopy.cpp)
 # block variables, kept by .qet and .qetdb, absent from older files.
 qet_add_app_test(tst_foliogroup tst_foliogroup.cpp)
 qet_add_app_test(tst_drawingstandard tst_drawingstandard.cpp)
+# Moving the corner the cells are counted from rewrites the cells in the
+# project database, of the folios not built yet too (lazy folios).
+qet_add_app_test(tst_projectorigincells tst_projectorigincells.cpp)
+target_compile_definitions(tst_projectorigincells PRIVATE
+  QET_EXAMPLES_DIR="${QET_DIR}/examples")
 # A project drawn to scale (docs/mm-scale.md), one program:
 # tst_mmscale, step 1: the scale and module M of the project;
 # tst_mmscaleprint, step 3: print and --export-pdf to scale;
@@ -590,6 +595,10 @@ target_compile_definitions(tst_projecttemplates PRIVATE
   QET_TEMPLATES_DIR="${QET_DIR}/templates")
 qet_add_app_test(tst_documentkind tst_documentkind.cpp)
 qet_add_app_test(tst_revisionlist tst_revisionlist.cpp)
+qet_add_app_test(tst_revisionfolios tst_revisionfolios.cpp)
+qet_add_app_test(tst_revisionautomark tst_revisionautomark.cpp)
+qet_add_app_test(tst_revisionlock tst_revisionlock.cpp)
+qet_add_app_test(tst_revisionusermarks tst_revisionusermarks.cpp)
 # The device, wiring, PLC and signal lists as tables on a folio (#1878 B9-B11)
 qet_add_app_test(tst_listtables tst_listtables.cpp)
 # Redoing no work: a text is not written again unchanged, and a clean or

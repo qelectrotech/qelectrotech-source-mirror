@@ -77,11 +77,14 @@ class TerminalStripModel : public QAbstractTableModel
 			///Role of the Width column : the label of the terminal chosen in the catalog.
 			///setData() with this role takes a QVariantMap {"mm": width, "entry": label}
 		static constexpr int CatalogEntryRole = Qt::UserRole + 1;
+		///The UUID of the cable supplying this terminal's shield.
+		static constexpr int ShieldCableRole = Qt::UserRole + 2;
 
 		Q_OBJECT
 	public:
 		TerminalStripModel(TerminalStrip *terminal_strip, QObject *parent = nullptr);
 		void setTerminalStrip(TerminalStrip *terminal_strip);
+		QVector<::Cable *> projectCables() const;
 
 		virtual int rowCount    (const QModelIndex &parent = QModelIndex()) const override;
 		virtual int columnCount (const QModelIndex &parent = QModelIndex()) const override;

@@ -36,6 +36,7 @@
 #include <QLabel>
 #include <QTableWidget>
 #include <QTemporaryDir>
+#include <QSettings>
 #include <QSqlQuery>
 #include <QtTest>
 #include <tuple>
@@ -201,6 +202,39 @@ class tst_projectreports : public QObject
 		for (const auto &place : places) texts << place.text();
 		QCOMPARE(texts, QStringList({QStringLiteral("=FACTORY"), QStringLiteral("=FACTORY+CP1"),
 									 QStringLiteral("=SILO"), QStringLiteral("=SILO+P_1")}));
+	}
+
+		//#2088: a sheet whose number was typed by hand is shown by it, as
+		//its title block shows it (%F), when the Projects panel shows it so;
+		//a sheet numbered by a formula (the default %id/%total) keeps its
+		//position, and the order is the project's either way
+	void sheetsByTheirOwnNumber()
+	{
+		QETProject project;
+		build(project);
+		Diagram *factory = project.folios().at(0);
+		auto block = factory->border_and_titleblock.exportTitleBlock();
+		block.folio = QStringLiteral("20a");
+		factory->border_and_titleblock.importTitleBlock(block);
+		QVERIFY(project.folios().at(1)->border_and_titleblock.exportTitleBlock()
+				.folio.contains(QLatin1Char('%')));
+
+		const auto wires = ProjectReports::report(QStringLiteral("wires"));
+		const auto potentials = ProjectReports::report(QStringLiteral("potentials"));
+		auto table = ProjectReports::read(&project, wires);
+		QVERIFY2(table.error.isEmpty(), qPrintable(table.error));
+		QCOMPARE(column(table, 6), QStringList({QStringLiteral("20a"), QStringLiteral("2")}));
+		table = ProjectReports::read(&project, potentials);
+		QVERIFY2(table.error.isEmpty(), qPrintable(table.error));
+		QCOMPARE(column(table, 4), QStringList({QStringLiteral("20a"), QStringLiteral("2")}));
+
+			//The setting off: the position, as before
+		QSettings().setValue(QStringLiteral("genericpanel/folio"), false);
+		table = ProjectReports::read(&project, ProjectReports::report(QStringLiteral("wires")));
+		QCOMPARE(column(table, 6), QStringList({QStringLiteral("1"), QStringLiteral("2")}));
+		table = ProjectReports::read(&project, ProjectReports::report(QStringLiteral("potentials")));
+		QCOMPARE(column(table, 4), QStringList({QStringLiteral("1"), QStringLiteral("2")}));
+		QSettings().remove(QStringLiteral("genericpanel/folio"));
 	}
 
 		//Item C7 of #1878: the same plant and location under two == are

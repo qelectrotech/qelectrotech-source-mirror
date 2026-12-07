@@ -492,6 +492,8 @@ void QETProject::init()
 		//no event loop runs during a --run script. The database is the
 		//context: it is gone before the stack's clear() in the teardown.
 	connect(m_undo_stack, &QUndoStack::indexChanged, &m_data_base, &projectDataBase::commitWorkingCopy);
+		//An open revision ticks the folios each step edits (#2069)
+	connect(m_undo_stack, &QUndoStack::indexChanged, this, &QETProject::tickEditedFolios);
 	connect(m_undo_stack, &QUndoStack::indexChanged,
 			this, &QETProject::undoStackIndexChanged);
 	connect(&m_titleblocks_collection, &TitleBlockTemplatesCollection::changed, this, backup_needed);
@@ -1502,7 +1504,13 @@ QString QETProject::pathNameTitle() const
 		);
 	}
 
-	if (isReadOnly()) {
+	if (isRevisionLocked() && !isFileReadOnly()) {
+		final_title = tr("%1 [revision %2 closed]",
+						 "displayed title for a project whose last revision is closed - "
+						 "%1 is a displayable title, %2 the revision")
+				.arg(final_title, m_revisions.latest().revision);
+	}
+	else if (isReadOnly()) {
 		final_title = QString(
 			tr(
 				"%1 [read-only]",
@@ -2893,7 +2901,10 @@ void QETProject::setOrigin(ProjectOrigin::Mode mode)
 	if (mode == m_origin) { return; }
 	m_origin = mode;
 	storeSettings();
-	for (Diagram* diagram : folios())
+		//Every folio, built if it was not: the database rows of a folio
+		//not built keep the cells the document gave them, counted from the
+		//old corner (keepUnbuiltFolioRows())
+	for (Diagram* diagram : diagrams())
 	{
 		diagram->refreshContents();
 		diagram->border_and_titleblock.setOrigin(mode);
@@ -3478,7 +3489,7 @@ QETResult QETProject::write(bool overwrite_changed)
 		// new file (e.g. "Save As" to another location) whose directory is not
 		// writable.  A non-existent file reports isWritable() == false, so the
 		// old check wrongly blocked saving a read-only project elsewhere.
-	if (isReadOnly()) {
+	if (isFileReadOnly()) {
 		const QFileInfo file_info(m_file_path);
 		const bool can_write = file_info.exists()
 			? file_info.isWritable()
@@ -3576,7 +3587,7 @@ QETResult QETProject::write(bool overwrite_changed)
 
 		// The project has just been written to a writable file (e.g. saved to
 		// a new location with "Save As"), so it is no longer read-only.
-	if (isReadOnly())
+	if (isFileReadOnly())
 		setReadOnly(false);
 
 		//The file may be a new one (Save As): the lock
@@ -3604,7 +3615,26 @@ QETResult QETProject::write(bool overwrite_changed)
 */
 bool QETProject::isReadOnly() const
 {
+	return isFileReadOnly() || isRevisionLocked();
+}
+
+bool QETProject::isFileReadOnly() const
+{
 	return(m_read_only && read_only_file_path_ == m_file_path);
+}
+
+/**
+	@brief QETProject::isRevisionLocked
+	@return true when the project's last revision was closed
+	(Project properties > Revisions > Close the revision) and none is
+	open: every edit waits for a revision started or reopened. A
+	revision without a state (typed in, or from an older project) never
+	locks.
+*/
+bool QETProject::isRevisionLocked() const
+{
+	return !m_revisions.isEmpty() && m_revisions.openIndex() < 0
+			&& m_revisions.latest().state == Revision::State::Closed;
 }
 
 /**
@@ -4426,6 +4456,10 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 			m_kept_parts_trusted = false;
 	m_kept_folios_stale = false;
 	m_edited_since_open = false;
+		//Reading the folios is no edit for an open revision to tick
+	m_data_base.takeEditedFolios();
+	m_data_base.takeEditedItems();
+	m_folio_being_edited.clear();
 	if (m_kept_folios_trusted || m_kept_parts_trusted)
 		for (Diagram *diagram : std::as_const(m_diagrams_list))
 			diagram->rememberHeader();
@@ -5536,6 +5570,9 @@ void QETProject::readRevisionsXml(QDomDocument &xml_project)
 {
 	m_revisions = RevisionList::fromXml(xml_project.documentElement()
 			.firstChildElement(QStringLiteral("revisions")));
+	const int open = m_revisions.openIndex();
+	const QStringList open_items = open < 0 ? QStringList() : m_revisions.revisions().at(open).items;
+	m_open_revision_items = QSet<QString>(open_items.cbegin(), open_items.cend());
 }
 
 /**
@@ -5562,12 +5599,122 @@ void QETProject::setRevisions(const RevisionList &revisions)
 	if (revisions == m_revisions) {
 		return;
 	}
+	const bool open_changed = revisions.openIndex() != m_revisions.openIndex();
+		//The items a revision marks are in no table: an edit that only
+		//adds some refreshes none of them
+	bool only_items = revisions.revisions().size() == m_revisions.revisions().size();
+	if (only_items) {
+		QList<Revision> without = revisions.revisions();
+		const QList<Revision> current = m_revisions.revisions();
+		for (int i = 0 ; i < without.size() ; ++i) {
+			without[i].items = current.at(i).items;
+		}
+		only_items = without == current;
+	}
+	const bool was_locked = isRevisionLocked();
 	m_revisions = revisions;
+		//A revision started, reopened or closed: what was edited before
+		//is not its to tick (a drag cancelled, an edit while none was
+		//open)
+	if (open_changed) {
+		m_data_base.takeEditedFolios();
+		m_data_base.takeEditedItems();
+		m_folio_being_edited.clear();
+	}
+	const int open = m_revisions.openIndex();
+	const QStringList open_items = open < 0 ? QStringList() : m_revisions.revisions().at(open).items;
+	m_open_revision_items = QSet<QString>(open_items.cbegin(), open_items.cend());
 	storeSettings();
 	setModified(true);
+	emit revisionsChanged();
+		//Closing the last revision locks the project, starting or
+		//reopening one unlocks it: the editors follow as they do a
+		//project read-only (#2069)
+	if (isRevisionLocked() != was_locked) {
+		emit readOnlyChanged(this, isReadOnly());
+		emit projectInformationsChanged(this);
+	}
 		//A revision table on a folio reads qet_revisions: tell it, as
 		//nothing else changed in the database to do so
-	emit m_data_base.dataBaseUpdated();
+	if (!only_items) {
+		emit m_data_base.dataBaseUpdated();
+	}
+}
+
+/**
+	@brief QETProject::folioAboutToBeEdited
+	@p folio asked for the undo stack (Diagram::undoStack()), most often
+	to push a command that edits it: when the stack moves before the
+	event loop runs again, an open revision ticks @p folio
+	(tickEditedFolios()). The folios a command edits outside the folio
+	shown (search and replace, a script) come from the database, which
+	sees their items change.
+*/
+void QETProject::folioAboutToBeEdited(Diagram *folio)
+{
+	m_folio_being_edited = folio;
+	if (m_forget_folio_scheduled) {
+		return;
+	}
+	m_forget_folio_scheduled = true;
+	QTimer::singleShot(0, this, [this]() {
+		m_folio_being_edited.clear();
+		m_forget_folio_scheduled = false;
+	});
+}
+
+/**
+	@brief QETProject::tickEditedFolios
+	A step of the undo stack: the folios it edited are ticked on the open
+	revision, if there is one (#2069). Undone, a step edits its folios
+	again: they stay ticked.
+*/
+void QETProject::tickEditedFolios()
+{
+	QSet<QUuid> folios = m_data_base.takeEditedFolios();
+	const QSet<QString> items = m_data_base.takeEditedItems();
+	if (m_folio_being_edited) {
+		folios.insert(m_folio_being_edited->uuid());
+	}
+	m_folio_being_edited.clear();
+	const int open = m_revisions.openIndex();
+	if (open < 0 || folios.isEmpty() || isReadOnly()) {
+		return;
+	}
+	QList<Revision> revisions = m_revisions.revisions();
+	Revision &revision = revisions[open];
+	const Revision before = revision;
+		//In the project's order, whatever the order of the edits
+	for (Diagram *diagram : std::as_const(m_diagrams_list)) {
+		if (folios.contains(diagram->uuid())) {
+			revision.setChanged(diagram->uuid().toString(), true);
+		}
+	}
+		//The items, sorted so that a save is the same for the same edits
+	QStringList new_items(items.cbegin(), items.cend());
+	std::sort(new_items.begin(), new_items.end());
+	QSet<QString> known(revision.items.cbegin(), revision.items.cend());
+	for (const QString &item : std::as_const(new_items)) {
+		if (!known.contains(item)) {
+			known.insert(item);
+			revision.items << item;
+		}
+	}
+		//Who edited it: its author first, then everyone else who did
+	const QString user = QETApp::userName();
+	if (!user.isEmpty()) {
+		QStringList names = revision.author.split(QStringLiteral(", "), Qt::SkipEmptyParts);
+		if (!names.contains(user)) {
+			names << user;
+			revision.author = names.join(QStringLiteral(", "));
+		}
+	}
+	if (revision == before) {
+		return;
+	}
+	RevisionList list;
+	list.setRevisions(revisions);
+	setRevisions(list);
 }
 
 /**

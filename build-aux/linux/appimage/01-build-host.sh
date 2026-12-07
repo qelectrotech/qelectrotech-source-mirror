@@ -73,6 +73,9 @@ sudo apt-get install -y \
      libfontconfig1-dev \
      libfreetype-dev \
      libxkbcommon-dev \
+     libx11-dev \
+     libxext-dev \
+     libxi-dev \
      libxkbcommon-x11-0 \
      libxcb-cursor0 \
      libxcb-icccm4 \

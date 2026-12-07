@@ -20,6 +20,7 @@
 #include <qetapp.h>
 #include <qetinformation.h>
 #include "ui_summaryquerywidget.h"
+#include <qetgraphicsitem/ViewItem/projectdbmodel.h>
 
 #include <QListWidgetItem>
 
@@ -169,6 +170,13 @@ void SummaryQueryWidget::setUpItems()
 	}
 	auto item = new QListWidgetItem(tr("Position"), ui->m_available_list);
 	item->setData(Qt::UserRole, "pos");
+	m_items_list << item;
+		//One column per revision of the project, X where it changed the
+		//folio (#2069): a revision added is a column added
+	item = new QListWidgetItem(tr("Revisions"), ui->m_available_list);
+	item->setData(Qt::UserRole, ProjectDBModel::revisionMarksKey());
+	item->setToolTip(tr("One column per revision, headed by its index, "
+						"with an X on every sheet that revision changed"));
 	m_items_list << item;
 }
 

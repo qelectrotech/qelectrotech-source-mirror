@@ -236,7 +236,7 @@ void projectDataBase::workingCopyOpened()
 	m_working_copy_poll = new QTimer(this);
 	m_working_copy_poll->setInterval(1000);
 	connect(m_working_copy_poll, &QTimer::timeout, this, [this]() {
-		if (m_update_blocked || (m_project && m_project->isReadOnly())) {
+		if (m_update_blocked || (m_project && m_project->isFileReadOnly())) {
 			return;
 		}
 			//The second writes the queues the first leaves after a rebuild
@@ -258,7 +258,7 @@ void projectDataBase::workingCopyOpened()
 */
 void projectDataBase::commitWorkingCopy()
 {
-	if (!m_working_copy_ready || m_update_blocked || !m_project || m_project->isReadOnly()) {
+	if (!m_working_copy_ready || m_update_blocked || !m_project || m_project->isFileReadOnly()) {
 		return;
 	}
 		//The second writes the queues the first leaves after a rebuild
@@ -3076,6 +3076,7 @@ void projectDataBase::addElement(Element *element)
 	}
 
 	elementFoliosChanged(element);
+	noteEditedItem(element);
 	placeElement(element);
 	connect(element, &Element::linkedElementChanged,
 			this, &projectDataBase::linksChanged, Qt::UniqueConnection);
@@ -3116,6 +3117,7 @@ void projectDataBase::removeElement(Element *element)
 */
 void projectDataBase::elementInfoChanged(Element *element)
 {
+	noteEditedItem(element);
 	elementFoliosChanged(element);
 	auto hash = elementInfoToString(element);
 	for (auto str : QETInformation::elementInfoKeys()) {
@@ -3353,6 +3355,7 @@ void projectDataBase::elementMoved()
 	if (element && !m_moved_elements.contains(element)) {
 		m_moved_elements << element;
 	}
+	noteEditedItem(element);
 }
 
 /**
@@ -3772,6 +3775,7 @@ void projectDataBase::diagramOrderChanged()
 void projectDataBase::addConductor(Conductor *conductor)
 {
 	folioChanged(conductor ? conductor->diagram() : nullptr);
+	noteEditedItem(conductor);
 	if (!conductor || !conductor->diagram()) {
 		qDebug() << "projectDataBase::addConductor: null conductor or diagram";
 		return;
@@ -3933,6 +3937,7 @@ void projectDataBase::conductorPropertiesChanged()
 {
 	auto *conductor = qobject_cast<Conductor *>(sender());
 	folioChanged(conductor ? conductor->diagram() : nullptr);
+	noteEditedItem(conductor);
 	if (conductor) {
 		updateConductor(conductor);
 	}
@@ -4144,13 +4149,81 @@ void projectDataBase::drawingItemChanged()
 	}
 	if (object) {
 		m_dirty_drawing_items.insert(object);
+		noteEditedItem(object);
 	}
 }
 
 void projectDataBase::drawingItemTouched(QObject *object)
 {
-	if (object && isDrawingItem(object))
+	if (object && isDrawingItem(object)) {
 		m_dirty_drawing_items.insert(object);
+		noteEditedItem(object);
+	}
+}
+
+/**
+	@brief projectDataBase::noteEditedItem
+	The folio of @p object, an element or a drawn item, was edited: an
+	open revision ticks it (#2069). Not while the project is read or a
+	folio built, which change no folio, nor for what only shows other
+	folios (a table).
+*/
+void projectDataBase::noteEditedItem(QObject *object)
+{
+	if (m_update_blocked || isBuildingFolio()) {
+		return;
+	}
+		//A table shows what the database reads, so it changes whenever
+		//anything else does: never an edit of its own folio. Nor are an
+		//element's texts (queueElementTexts()): a cross-reference or a
+		//folio report shows what changed on another folio.
+	if (qobject_cast<QetGraphicsTableItem *>(object)) {
+		return;
+	}
+	auto *item = qobject_cast<QGraphicsObject *>(object);
+	if (auto *folio = item ? qobject_cast<Diagram *>(item->scene()) : nullptr) {
+		m_edited_folios.insert(folio->uuid());
+		const QString uuid = editedItemUuid(object);
+		if (!uuid.isEmpty()) {
+			m_edited_items.insert(uuid);
+		}
+	}
+}
+
+QString projectDataBase::editedItemUuid(QObject *object)
+{
+	if (auto *element = qobject_cast<Element *>(object)) {
+		return element->uuid().toString();
+	}
+	if (auto *conductor = qobject_cast<Conductor *>(object)) {
+		return conductor->uuid().toString();
+	}
+	const QUuid uuid = drawingItemUuid(object);
+	return uuid.isNull() ? QString() : uuid.toString();
+}
+
+QSet<QString> projectDataBase::takeEditedItems()
+{
+	QSet<QString> items;
+	items.swap(m_edited_items);
+	return items;
+}
+
+/**
+	@brief projectDataBase::takeEditedFolios
+	@return the folios noteEditedItem() was told of since the last call
+*/
+QSet<QUuid> projectDataBase::takeEditedFolios()
+{
+	QSet<QUuid> folios;
+	folios.swap(m_edited_folios);
+	return folios;
+}
+
+void projectDataBase::forgetEditedItems()
+{
+	m_edited_folios.clear();
+	m_edited_items.clear();
 }
 
 /**
@@ -6031,7 +6104,9 @@ QStringList projectDataBase::publicViewStatements()
 			"COALESCE(MAX(CASE WHEN name = 'date' THEN value END), '') AS date, "
 			"COALESCE(MAX(CASE WHEN name = 'description' THEN value END), '') AS description, "
 			"COALESCE(MAX(CASE WHEN name = 'author' THEN value END), '') AS author, "
-			"COALESCE(MAX(CASE WHEN name = 'approver' THEN value END), '') AS approver "
+			"COALESCE(MAX(CASE WHEN name = 'approver' THEN value END), '') AS approver, "
+				//The folios it changed, uuids separated by a space (#2069)
+			"COALESCE(MAX(CASE WHEN name = 'folios' THEN value END), '') AS folios "
 			"FROM project_setting WHERE section = 'revisions/revision' "
 			"GROUP BY ord ORDER BY ord")
 	};
