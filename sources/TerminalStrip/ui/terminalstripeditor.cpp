@@ -73,7 +73,6 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 {
 	ui->setupUi(this);
 	ui->m_cable_sides_pb->setEnabled(false);
-	ui->m_shield_cable_pb->setEnabled(false);
 
 	auto delegate_ = new TerminalStripModelDelegate{this};
 	ui->m_table_widget->setItemDelegate(delegate_);
@@ -190,7 +189,6 @@ void TerminalStripEditor::watchCableChanges()
 
 	connect(m_project, &QETProject::cableAdded, this, [this](Cable *cable) {
 		watchCable(cable);
-		selectionChanged();
 	});
 	connect(m_project, &QETProject::cableRemoved, this, [this](Cable *cable) {
 			//The project stopped feeding its labels already, so the
@@ -469,7 +467,6 @@ void TerminalStripEditor::clear()
     setKindCombo(TerminalStripData::Kind::Terminals);
     ui->m_device_type_le  ->clear();
     m_current_strip.clear();
-    ui->m_shield_cable_pb->setEnabled(false);
 
     ui->m_table_widget->setModel(nullptr);
     if (m_model) {
@@ -558,7 +555,6 @@ void TerminalStripEditor::selectionChanged()
 		ui->m_led_cb            ->setDisabled(true);
 		ui->m_cable_le          ->setDisabled(true);
 		ui->m_cable_apply_pb    ->setDisabled(true);
-		ui->m_shield_cable_pb->setDisabled(true);
 
 		ui->m_bridge_terminals_pb  ->setDisabled(true);
 		ui->m_unbridge_terminals_pb->setDisabled(true);
@@ -604,11 +600,6 @@ void TerminalStripEditor::selectionChanged()
 		}
 	});
 	ui->m_ungroup_pb->setDisabled(it_ == model_physical_terminal_vector.constEnd());
-
-	ui->m_shield_cable_pb->setEnabled(m_project && !m_project->isReadOnly()
-			&& model_real_terminal_vector.size() == 1
-			&& (!model_real_terminal_vector.first().shield_cable_uuid_.isNull()
-				|| (!model_real_terminal_vector.first().cable_auto_ && !m_project->cables().isEmpty())));
 
 		//Enable/disable level spinbox
 	bool enable_ = false;
@@ -1497,37 +1488,6 @@ void TerminalStripEditor::on_m_cable_sides_pb_clicked()
 		command->setText(tr("Change the sides of terminal strip cables"));
 		m_project->undoStack()->push(command);
 	}
-}
-
-void TerminalStripEditor::on_m_shield_cable_pb_clicked()
-{
-	if (!m_model || !m_project || m_project->isReadOnly()) return;
-	const auto selected = ui->m_table_widget->selectionModel()->selectedIndexes();
-	if (selected.isEmpty() || m_model->modelRealTerminalDataForIndex(selected).size() != 1) return;
-	const QPersistentModelIndex target = selected.first().siblingAtColumn(TerminalStripModel::Shield);
-	const auto previous = target.data(TerminalStripModel::ShieldCableRole).toUuid();
-	QDialog dialog(this);
-	dialog.setWindowTitle(tr("Link cable shield"));
-	auto *layout = new QFormLayout(&dialog);
-	auto *choice = new QComboBox(&dialog);
-	choice->addItem(tr("No cable link"), QUuid());
-	QHash<QString, int> names;
-	for (const auto *cable : m_project->cables()) ++names[cable->designation()];
-	for (const auto *cable : m_project->cables()) {
-		QString name = cable->designation();
-		if (name.isEmpty() || names.value(name) > 1)
-			name += QStringLiteral(" [%1]").arg(cable->uuid().toString(QUuid::WithoutBraces));
-		choice->addItem(name, cable->uuid());
-	}
-	choice->setCurrentIndex(qMax(0, choice->findData(previous)));
-	layout->addRow(tr("Cable"), choice);
-	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
-	connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-	connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-	layout->addRow(buttons);
-	if (dialog.exec() == QDialog::Accepted && target.isValid() && target.model() == m_model
-			&& m_project && !m_project->isReadOnly())
-		m_model->setData(target, choice->currentData(), TerminalStripModel::ShieldCableRole);
 }
 
 /**

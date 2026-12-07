@@ -242,12 +242,6 @@
             </property>
            </widget>
           </item>
-          <item row="11" column="0">
-           <widget class="QPushButton" name="m_shield_cable_pb">
-            <property name="text"><string>Link cable shield…</string></property>
-            <property name="toolTip"><string>Choose the cable whose shield lands on the selected terminal</string></property>
-           </widget>
-          </item>
           <item row="11" column="1" colspan="2">
            <widget class="QPushButton" name="m_cable_apply_pb">
             <property name="toolTip">

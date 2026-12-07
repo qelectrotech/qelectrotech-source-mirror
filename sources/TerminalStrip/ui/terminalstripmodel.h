@@ -84,6 +84,7 @@ class TerminalStripModel : public QAbstractTableModel
 	public:
 		TerminalStripModel(TerminalStrip *terminal_strip, QObject *parent = nullptr);
 		void setTerminalStrip(TerminalStrip *terminal_strip);
+		QVector<::Cable *> projectCables() const;
 
 		virtual int rowCount    (const QModelIndex &parent = QModelIndex()) const override;
 		virtual int columnCount (const QModelIndex &parent = QModelIndex()) const override;

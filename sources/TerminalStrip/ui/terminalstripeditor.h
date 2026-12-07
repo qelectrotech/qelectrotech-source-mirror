@@ -89,7 +89,6 @@ class TerminalStripEditor : public QWidget
 		void on_m_form_cb_activated(int index);
 		void on_m_led_cb_activated(int index);
 		void on_m_cable_apply_pb_clicked();
-		void on_m_shield_cable_pb_clicked();
 		void on_m_cable_sides_pb_clicked();
 		void on_m_bridge_terminals_pb_clicked();
 		void on_m_unbridge_terminals_pb_clicked();

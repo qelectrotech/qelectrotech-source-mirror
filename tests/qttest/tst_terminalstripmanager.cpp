@@ -39,10 +39,9 @@
 #include "TerminalStrip/ui/terminalstripeditor.h"
 #include "TerminalStrip/ui/terminalstripmodel.h"
 #include <QComboBox>
-#include <QDialog>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QTemporaryDir>
-#include <QTimer>
 #include <QDialogButtonBox>
 #include <QHeaderView>
 #include <QStackedWidget>
@@ -211,24 +210,28 @@ class tst_terminalstripmanager : public QObject
 			TerminalStripEditor editor(project);
 			editor.setCurrentStrip(strip);
 			auto *table = editor.findChild<QTableView *>("m_table_widget");
-			auto *link = editor.findChild<QPushButton *>("m_shield_cable_pb");
-			QVERIFY(table && link);
-			table->selectRow(0);
-			QVERIFY(link->isEnabled());
-			bool picked = false;
-			QTimer::singleShot(0, &editor, [&] {
-				auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
-				if (!dialog) return;
-				auto *combo = dialog->findChild<QComboBox *>();
-				if (combo && combo->findData(chosen->uuid()) >= 0) {
-					const int index = combo->findData(chosen->uuid());
-					picked = combo->itemText(index) != combo->itemText(combo->findData(other->uuid()));
-					combo->setCurrentIndex(index);
-				}
-				dialog->accept();
-			});
-			link->click();
-			QVERIFY(picked);
+			QVERIFY(table);
+			auto *model = table->model();
+			const auto cable = model->index(0, TerminalStripModel::Cable);
+			const auto shield = model->index(0, TerminalStripModel::Shield);
+			auto *delegate = table->itemDelegateForIndex(cable);
+			QScopedPointer<QWidget> plain(delegate->createEditor(table, {}, cable));
+			QVERIFY(qobject_cast<QLineEdit *>(plain.data()));
+			QVERIFY(model->setData(cable, chosen->designation(), Qt::EditRole));
+			QVERIFY(model->setData(shield, Qt::Checked, Qt::CheckStateRole));
+			QScopedPointer<QWidget> field(delegate->createEditor(table, {}, cable));
+			auto *combo = qobject_cast<QComboBox *>(field.data());
+			QVERIFY(combo && combo->isEditable());
+			delegate->setEditorData(combo, cable);
+			QCOMPARE(combo->currentText(), chosen->designation());
+			delegate->setModelData(combo, model, cable);
+			QVERIFY(cable.data(TerminalStripModel::ShieldCableRole).toUuid().isNull());
+			const int selected = combo->findData(chosen->uuid());
+			const int otherRow = combo->findData(other->uuid());
+			QVERIFY(selected > 0 && otherRow > 0);
+			QVERIFY(combo->itemText(selected) != combo->itemText(otherRow));
+			combo->setCurrentIndex(selected);
+			delegate->setModelData(combo, model, cable);
 			QVERIFY(terminal->shieldCableUuid().isNull());
 			QCOMPARE(table->model()->index(0, TerminalStripModel::Cable).data().toString(), chosen->designation());
 			editor.apply();
@@ -243,6 +246,7 @@ class tst_terminalstripmanager : public QObject
 			chosen->setDesignation(QStringLiteral("Sample renamed"));
 			QCOMPARE(terminal->cable(), chosen->designation());
 			QVERIFY(terminal->cableWire().isEmpty());
+			QTRY_COMPARE(model->index(0, TerminalStripModel::Cable).data().toString(), chosen->designation());
 
 			QTemporaryDir directory;
 			QFile file(directory.filePath(QStringLiteral("screen.qet")));
@@ -261,7 +265,22 @@ class tst_terminalstripmanager : public QObject
 			QCOMPARE(back->cableConnections().first().uuid, chosen->uuid());
 
 			editor.reload();
-			auto *model = table->model();
+			const auto linkedCell = model->index(0, TerminalStripModel::Cable);
+			QVERIFY(linkedCell.flags().testFlag(Qt::ItemIsEditable));
+			QScopedPointer<QWidget> edit(delegate->createEditor(table, {}, linkedCell));
+			combo = qobject_cast<QComboBox *>(edit.data());
+			QVERIFY(combo);
+			delegate->setEditorData(combo, linkedCell);
+			QCOMPARE(combo->currentData().toUuid(), chosen->uuid());
+			combo->lineEdit()->selectAll();
+			QTest::keyClicks(combo->lineEdit(), "Free text");
+			delegate->setModelData(combo, model, linkedCell);
+			editor.apply();
+			QVERIFY(terminal->isShield() && terminal->shieldCableUuid().isNull());
+			QCOMPARE(terminal->cable(), QStringLiteral("Free text"));
+			project->undoStack()->undo();
+			QCOMPARE(terminal->shieldCableUuid(), chosen->uuid());
+			editor.reload();
 			QVERIFY(model->setData(model->index(0, TerminalStripModel::Shield), Qt::Unchecked, Qt::CheckStateRole));
 			editor.apply();
 			QVERIFY(terminal->shieldCableUuid().isNull());
