@@ -34,6 +34,7 @@
 #include <QFile>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QSignalSpy>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -473,6 +474,28 @@ class tst_terminalstripbreak : public QObject
 			below_ = 0;
 		}
 		QCOMPARE(bottom_right_.bottom(), floor_ - below_);
+	}
+
+		//Pressing OK in the project settings with the break off is no
+		//change: the width shown there is not the width stored (found
+		//in the review of the break)
+	void settingsWithTheBreakOffAreNoChange()
+	{
+		TerminalStripLayoutsHandler handler_;
+		QSignalSpy spy_(&handler_, &TerminalStripLayoutsHandler::changed);
+
+		handler_.setStripBreak(false, 300);
+		QCOMPARE(spy_.count(), 0);
+		handler_.setStripBreak(true, 250);
+		QCOMPARE(spy_.count(), 1);
+		handler_.setStripBreak(true, 250);
+		QCOMPARE(spy_.count(), 1);
+		handler_.setStripBreak(true, 300);
+		QCOMPARE(spy_.count(), 2);
+		handler_.setStripBreak(false, 300);
+		QCOMPARE(spy_.count(), 3);
+		handler_.setStripBreak(false, 300);
+		QCOMPARE(spy_.count(), 3);
 	}
 
 		//The point picked is kept although the dialog closes with

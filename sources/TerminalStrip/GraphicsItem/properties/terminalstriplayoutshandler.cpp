@@ -79,11 +79,18 @@ int TerminalStripLayoutsHandler::stripBreakWidth() const
  */
 void TerminalStripLayoutsHandler::setStripBreak(bool enabled, int width)
 {
-	if (m_strip_break_enabled == enabled && m_strip_break_width == width) {
+		//The width of a break which is off is no change: it is not
+		//read until the break is on, and the width shown in the
+		//settings is not the width stored. Pressing OK there with the
+		//break off said "changed" every time for nothing.
+	if (m_strip_break_enabled == enabled
+		&& (!enabled || m_strip_break_width == width)) {
 		return;
 	}
 	m_strip_break_enabled = enabled;
-	m_strip_break_width = width;
+	if (enabled) {
+		m_strip_break_width = width;
+	}
 		//The project stores what this handler holds
 	emit changed();
 }
