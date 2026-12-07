@@ -232,7 +232,21 @@ void CableCreateDialog::build()
 	refreshExisting();
 	selectionChanged();
 
-	resize(780, 540);
+		//The width he gave the columns of the type list, and the size
+		//he gave this window, come back the way he left them the last
+		//time he picked a type. Nothing to read back, or a type file
+		//whose columns changed since, leaves them as they were built.
+	const QByteArray state = CableTypeList::savedHeaderState();
+	if (!state.isEmpty()) {
+		m_new_table->horizontalHeader()->restoreState(state);
+	}
+
+	const QSize saved_size = CableTypeList::savedDialogSize();
+	if (saved_size.isValid()) {
+		resize(saved_size);
+	} else {
+		resize(780, 540);
+	}
 }
 
 /**
@@ -473,6 +487,14 @@ void CableCreateDialog::buildPropertyRow()
 */
 void CableCreateDialog::loadTypeFile()
 {
+		//Adding or rewriting a line of the file reads the whole file
+		//again: the width he gave the columns since this window opened
+		//must stay as he left it while the rows come back.
+	QByteArray widths;
+	if (m_new_model->columnCount() > 0) {
+		widths = m_new_table->horizontalHeader()->saveState();
+	}
+
 	m_new_model->clear();
 
 	QString path = CableTypeList::configuredPath();
@@ -513,6 +535,10 @@ void CableCreateDialog::loadTypeFile()
 			items.first()->setData(fewer, CableFilterProxy::UnsuitableRole);
 			m_new_model->appendRow(items);
 		}
+	}
+
+	if (!widths.isEmpty()) {
+		m_new_table->horizontalHeader()->restoreState(widths);
 	}
 
 		//The type the cable already has is the one he came here to
@@ -980,6 +1006,25 @@ void CableCreateDialog::accept()
 	assignCrossings(core_slots);
 
 	QDialog::accept();
+}
+
+/**
+	@brief CableCreateDialog::done
+	Keep the size of this window and the width he gave the columns of
+	the type list, whatever made it close -- OK, Cancel or the close
+	button. The next window then opens the way he left this one, the
+	same way the material window keeps its own size.
+	@param result
+*/
+void CableCreateDialog::done(int result)
+{
+	if (m_new_table)
+	{
+		QHeaderView *header = m_new_table->horizontalHeader();
+		CableTypeList::saveHeaderState(header->saveState());
+	}
+	CableTypeList::saveDialogSize(size());
+	QDialog::done(result);
 }
 
 /**
