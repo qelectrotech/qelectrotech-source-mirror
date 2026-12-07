@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "changeelementinformationcommand.h"
+#include "../panel/panelfootprint.h"
 #include <qetproject.h>
 #include <diagram.h>
 #include <qetgraphicsitem/element.h>
@@ -58,6 +59,7 @@ bool ChangeElementInformationCommand::mergeWith(const QUndoCommand *other)
 	ChangeElementInformationCommand const *other_undo = static_cast<const ChangeElementInformationCommand*>(other);
 
 		//In case of other undo_undo have the same elements as keys
+	if (m_linked_footprints || other_undo->m_linked_footprints) return false;
 	if (m_map.size() == other_undo->m_map.size())
 	{
 		for (auto key : other_undo->m_map.keys()) {
@@ -88,6 +90,7 @@ bool ChangeElementInformationCommand::mergeWith(const QUndoCommand *other)
 */
 void ChangeElementInformationCommand::undo()
 {
+	QUndoCommand::undo();
 	for (auto element : m_map.keys()) {
 		if (element) {
 			element->setElementInformations(m_map.value(element).first);
@@ -107,6 +110,10 @@ void ChangeElementInformationCommand::undo()
 */
 void ChangeElementInformationCommand::redo()
 {
+	if (m_first_redo) {
+		m_first_redo = false;
+		m_linked_footprints = PanelFootprint::prepare(m_map, this);
+	}
 	for (auto element : m_map.keys()) {
 		if (element) {
 			if (element->linkType() & Element::AllReport) {
@@ -126,6 +133,7 @@ void ChangeElementInformationCommand::redo()
 			element->setElementInformations(m_map.value(element).second);
 		}
 	}
+	QUndoCommand::redo();
 	updateProjectDB();
 }
 
@@ -158,12 +166,20 @@ ChangeStoredElementInformationCommand::ChangeStoredElementInformationCommand(
 
 void ChangeStoredElementInformationCommand::undo()
 {
+	if (childCount()) { QUndoCommand::undo(); return; }
 	if (m_project)
 		m_project->dataBase()->setPlacedElementInformation(m_element, m_old_info);
 }
 
 void ChangeStoredElementInformationCommand::redo()
 {
+	if (m_first_redo) {
+		m_first_redo = false;
+		if (m_project && PanelFootprint::enabled() && PanelFootprint::relevant(m_old_info, m_new_info))
+			if (auto *element = m_project->buildSymbol(m_element))
+				new ChangeElementInformationCommand(element, m_old_info, m_new_info, this);
+	}
+	if (childCount()) { QUndoCommand::redo(); return; }
 	if (m_project)
 		m_project->dataBase()->setPlacedElementInformation(m_element, m_new_info);
 }
