@@ -130,6 +130,9 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 		/// The drawing scale or the module M shown changed: pixels per
 		/// millimetre of a project drawn to scale, 0 in pixels
 	void paperPxPerMmChanged(qreal px_per_mm);
+		/// The user picked a drawing standard in the list: its stored
+		/// name ("iec", "nfpa"), empty for As before
+	void drawingStandardChosen(const QString &name);
 
 	private slots:
 	void resetUsageTracker();

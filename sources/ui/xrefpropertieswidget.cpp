@@ -21,6 +21,7 @@
 #include <QHash>
 #include <QMetaEnum>
 #include <QPushButton>
+#include <QStringBuilder>
 
 #include "xrefpropertieswidget.h"
 #include "ui_xrefpropertieswidget.h"
@@ -40,6 +41,11 @@ XRefPropertiesWidget::XRefPropertiesWidget(QHash <QString, XRefProperties> prope
 	m_properties(std::move(properties))
 {
 	ui->setupUi(this);
+		//Added to the list of the .ui rather than written in it, so the
+		//list keeps the translations it has
+	ui->label_8->setText(ui->label_8->text() % QLatin1Char('\n')
+			% tr("%sf, %sF: as %f, %F, left out on the same sheet",
+				 "cross reference variables"));
 	buildUi();
 	fillMissingTypes();
 	connect(ui->m_display_has_cross_rb, &QRadioButton::toggled, ui->m_cross_properties_gb, &QWidget::setEnabled);
@@ -107,6 +113,21 @@ QHash <QString, XRefProperties> XRefPropertiesWidget::properties()
 {
 	saveProperties(ui->m_type_cb->currentIndex());
 	return m_properties;
+}
+
+/**
+	@brief XRefPropertiesWidget::followDrawingStandard
+	Give every type the labels of the drawing standard chosen, where it
+	still has the ones of the other (@sa XRefProperties::followDrawingStandard)
+	@param iec : true for IEC, false for any other standard
+*/
+void XRefPropertiesWidget::followDrawingStandard(bool iec)
+{
+	saveProperties(ui->m_type_cb->currentIndex());
+	for (auto it = m_properties.begin() ; it != m_properties.end() ; ++it) {
+		it.value().followDrawingStandard(iec);
+	}
+	updateDisplay();
 }
 
 /**

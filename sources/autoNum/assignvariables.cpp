@@ -234,19 +234,25 @@ namespace autonum
 		and modified by this static method)
 		@param diagram - the diagram where occure the formula.
 		@param elmt - parent element (if any) of the formula
+		@param cndr - parent conductor (if any) of the formula
+		@param seen_from - the folio the text is drawn on, when that is
+		not @p diagram: a cross reference or a report pointing at
+		@p elmt. %sf and %sF are left out when it is @p diagram itself.
 		@return the string with variable assigned.
 	*/
 	QString AssignVariables::formulaToLabel(QString formula,
 						sequentialNumbers &seqStruct,
 						Diagram *diagram,
 						const Element *elmt,
-						const Conductor *cndr)
+						const Conductor *cndr,
+						const Diagram *seen_from)
 	{
 		if (!diagram) {
 			return formula;
 		}
 
 		FormulaContext context;
+		context.same_folio = seen_from && seen_from == diagram;
 		const BorderTitleBlock &border = diagram->border_and_titleblock;
 		context.folio = border.folio();
 		context.folio_title = border.title();
@@ -535,6 +541,20 @@ namespace autonum
 	}
 	
 	
+	/**
+		@brief AssignVariables::withPlainFolio
+		@param formula a formula
+		@return @p formula with %sf and %sF written as %f and %F: what
+		code looking for the variables a formula uses, to know which
+		changes to follow, has to see
+	*/
+	QString AssignVariables::withPlainFolio(QString formula)
+	{
+		formula.replace(QLatin1String("%sf"), QLatin1String("%f"));
+		formula.replace(QLatin1String("%sF"), QLatin1String("%F"));
+		return formula;
+	}
+
 	AssignVariables::AssignVariables(const QString& formula,
 					 const sequentialNumbers& seqStruct,
 					 const FormulaContext &context):
@@ -543,6 +563,14 @@ namespace autonum
 	m_assigned_label(formula),
 	m_seq_struct(seqStruct)
 	{
+			//%sf and %sF are %f and %F, left out when the place they name
+			//is on the folio the text is read on: "/%sf.%l%c" gives
+			//"/3.B2", or "/.B2" on the same sheet (IEC 61082-1, 5.8).
+			//Neither is a part of %f or %F, so the order does not matter.
+		m_assigned_label.replace("%sf", m_context.same_folio
+					 ? QString() : QString::number(m_context.folio_index+1));
+		m_assigned_label.replace("%sF", m_context.same_folio
+					 ? QString() : m_context.folio);
 		m_assigned_label.replace("%F", m_context.folio);
 		m_assigned_label.replace("%f",
 					 QString::number(m_context.folio_index+1));

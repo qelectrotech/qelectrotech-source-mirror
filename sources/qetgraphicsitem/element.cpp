@@ -3361,7 +3361,8 @@ void Element::setElementData(ElementData data)
 								->defaultXRefProperties("plc");
 							autonum::sequentialNumbers seq;
 							return autonum::AssignVariables::formulaToLabel(
-								xrp.slaveLabel(), seq, diagram(), this);
+								xrp.slaveLabel(), seq, diagram(), this,
+								nullptr, slave->diagram());
 						}());
 					ctx.addValue(QETInformation::ELMT_LABEL, actualLabel());
 					ctx.addValue(QETInformation::ELMT_PLC_TC,
@@ -4590,7 +4591,7 @@ void Element::drawPlcTable(QPainter *painter)
 										xrp.masterLabel(),
 										seq,
 										slave->diagram(),
-										slave);
+										slave, nullptr, diagram());
 							}
 							break;
 						}

@@ -56,6 +56,7 @@ public slots:
 	void changeToAutoFolioTab();
 	void setFolioAutonum(QString);
 	void setPaperPxPerMm(qreal px_per_mm);
+	void setDrawingStandard(const QString &name);
 	void saveCurrentTbp();
 	void loadSavedTbp();
 

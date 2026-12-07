@@ -401,7 +401,11 @@ void ProjectMainConfigPage::initWidgets()
 			QETProject::drawingStandardName(QETProject::DrawingStandard::Nfpa));
 	m_drawing_standard_cb -> setToolTip(tr("The standard this project is drawn to. It changes "
 			"nothing by itself: features to come will follow it. As before keeps the project "
-			"exactly as it always was.", "drawing standard tooltip"));
+			"exactly as it always was.", "drawing standard tooltip")
+			+ QLatin1Char('\n')
+			+ tr("Choosing IEC writes cross references and folio reports as /3.B2, and /.B2 "
+				 "on the same sheet, where they are still as QElectroTech gives them.",
+				 "drawing standard tooltip"));
 
 	m_scale_label = new QLabel(tr("Drawing scale:", "label when configuring"));
 	m_scale_cb = new QComboBox();
@@ -603,6 +607,11 @@ void ProjectMainConfigPage::initWidgets()
 	});
 	connect(m_module_cb, QOverload<int>::of(&QComboBox::currentIndexChanged),
 			this, &ProjectMainConfigPage::emitPaperPxPerMm);
+		//Picked by the user only, not when the page shows the project's:
+		//the labels on the other pages follow a choice, not a load
+	connect(m_drawing_standard_cb, QOverload<int>::of(&QComboBox::activated), this, [this]() {
+		emit drawingStandardChosen(m_drawing_standard_cb -> currentData().toString());
+	});
 	//origin (of a coordinate system) settings
 	origin_label_ = new QLabel(tr("Cell numbering starts from:"));
 	origin_cb_	  = new QComboBox();

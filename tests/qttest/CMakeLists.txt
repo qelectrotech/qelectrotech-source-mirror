@@ -780,6 +780,11 @@ qet_add_app_test(tst_titleblockbulkformat tst_titleblockbulkformat.cpp)
 qet_add_app_test(tst_reportfoliotitle tst_reportfoliotitle.cpp)
 qet_add_app_test(tst_reportendpoint tst_reportendpoint.cpp)
 
+# %sf and %sF leave the folio out of a cross reference to the same sheet
+# ("/.B2", IEC 61082-1 5.8), and the IEC drawing standard gives the cross
+# references and folio reports still at their defaults the labels /3.B2.
+qet_add_app_test(tst_xrefsamefolio tst_xrefsamefolio.cpp)
+
 # The cable cells of a terminal strip are worked out from the cables of
 # the project: wired shows the cable and its core read only, unwired keeps
 # what was typed in, and nothing stale is written into the element.
