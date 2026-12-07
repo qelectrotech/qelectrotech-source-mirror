@@ -55,6 +55,8 @@ namespace QetUnits {
 		/// The capital height h (ISO 3098) in mm of text of \p font at
 		/// \p pt points
 	qreal pointsToTextMm(qreal pt, const QFont &font, qreal px_per_mm);
+	qreal pointsToTextPx(qreal pt, const QFont &font);
+	qreal fontEmPx(const QFont &font);
 		/// The point size that gives the capital height \p mm with \p font
 	qreal textMmToPoints(qreal mm, const QFont &font, qreal px_per_mm);
 }

@@ -192,7 +192,8 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "left unanswered.");
 		case Kind::ConductorClearance:
 			return tr("Parallel wires of a folio closer than 1 M where they run "
-					  "side by side, or closer than 2 M with a text between them "
+					  "side by side, or closer than 2 M (twice the height of "
+					  "the text if more) with a text between them "
 					  "(IEC 61082-1, 7.1.3.4). Off until the project is drawn to scale: "
 					  "switch it on in Project properties.");
 		case Kind::TextOnLines:
@@ -818,9 +819,10 @@ namespace {
 		return finding;
 	}
 
-	QString millimetres(qreal px, qreal px_per_mm)
+	QString millimetres(qreal px, qreal px_per_mm, int decimals = 1)
 	{
-		return QString::number(QetUnits::pxToMm(px, px_per_mm), 'f', 1);
+		return QString::number(QetUnits::pxToMm(px, px_per_mm), 'f',
+							   decimals);
 	}
 
 		/// 1 M or 2 M in mm, such as "2.5", of the module M of the project
@@ -833,8 +835,9 @@ namespace {
 /**
 	@brief ProjectCheck::conductorClearance
 	IEC 61082-1 7.1.3.4 (ClearanceCheck::clearances()), folio by folio: wires
-	run side by side at less than 1 M, or less than 2 M with
-	a text between them. Reads the built folios.
+	run side by side at less than 1 M, or less than 2 M (twice the
+	height of the text if more) with a text between them. Reads the
+	built folios.
 */
 ProjectCheck::Result ProjectCheck::conductorClearance(QETProject *project)
 {
@@ -846,7 +849,17 @@ ProjectCheck::Result ProjectCheck::conductorClearance(QETProject *project)
 			Finding finding;
 			const QString first = wireName(found.first);
 			const QString second = wireName(found.second);
-			finding.text = found.text
+				//Two equal numbers say nothing: a hundredth tells them apart
+			const qreal per_mm = project->pxPerMm();
+			const int decimals = millimetres(found.distance, per_mm)
+				== millimetres(found.required, per_mm) ? 2 : 1;
+			finding.text = found.byTextHeight
+				//: %1 and %2 are the wires' numbers, %3 the distance in mm, such as "5.5", %4 twice the height of the text between them in mm, such as "6.0"
+				? tr("%1 and %2 are %3 mm apart with a text between them, less than twice its height (%4 mm)")
+				  .arg(first, second,
+					   millimetres(found.distance, per_mm, decimals),
+					   millimetres(found.required, per_mm, decimals))
+				: found.text
 				//: %1 and %2 are the wires' numbers, %3 the distance in mm, such as "2.5", %4 two modules M in mm, such as "5.0"
 				? tr("%1 and %2 are %3 mm apart with a text between them, less than 2 M (%4 mm)")
 				  .arg(first, second, millimetres(found.distance, project->pxPerMm()),
