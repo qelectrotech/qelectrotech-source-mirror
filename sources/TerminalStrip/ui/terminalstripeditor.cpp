@@ -425,6 +425,8 @@ void TerminalStripEditor::apply()
 				if (!data_.cable_target_auto_) {
 					set_info(RealTerminal::cableTargetInfoKey(), data_.cable_target_);
 				}
+				set_info(RealTerminal::shieldCableInfoKey(), data_.shield_cable_uuid_.isNull()
+						? QString() : data_.shield_cable_uuid_.toString());
 				set_info(RealTerminal::shieldInfoKey(), data_.shield_ ? QStringLiteral("true") : QString());
 				//The color and the section are stored with the dot as decimal separator, whatever the locale
 				set_info(RealTerminal::colorInfoKey(), TerminalColor::toSpec(data_.color_, data_.stripe_color_));

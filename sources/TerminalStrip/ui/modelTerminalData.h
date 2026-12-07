@@ -21,6 +21,7 @@
 #include <QColor>
 #include <QString>
 #include <QStringList>
+#include <optional>
 #include <qetgraphicsitem/element.h>
 #include <TerminalStrip/realterminal.h>
 
@@ -62,6 +63,13 @@ struct modelRealTerminalData
 				mrtd.conductor_ = real_t->conductor();
 				mrtd.led_ = real_t->isLed();
 				mrtd.shield_ = real_t->isShield();
+				mrtd.shield_cable_uuid_ = real_t->shieldCableUuid();
+				if (!mrtd.cable_auto_ && real_t->shieldCable()) {
+					mrtd.shield_cable_name_ = mrtd.cable_;
+					const auto info = real_t->terminalData().m_informations;
+					mrtd.cable_ = info.value(RealTerminal::cableInfoKey()).toString();
+					mrtd.cable_wire = info.value(RealTerminal::cableWireInfoKey()).toString();
+				}
 				mrtd.separator_ = real_t->hasSeparatorAfter();
 				mrtd.color_ = real_t->color();
 				mrtd.stripe_color_ = real_t->stripeColor();
@@ -94,6 +102,8 @@ struct modelRealTerminalData
 		QString conductor_;
 		bool led_ = false;
 		bool shield_ = false;
+		QUuid shield_cable_uuid_;
+		std::optional<QString> shield_cable_name_;
 		bool separator_ = false;	//A separator plate is mounted after the terminal
 		QColor color_;		//Invalid = no color set by the user
 		QColor stripe_color_;	//Second color of a two-tone color, invalid if plain
