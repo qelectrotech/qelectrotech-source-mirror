@@ -555,7 +555,9 @@ QTransform Element::symbolTextsTransform() const
 	@brief Element::updateThinWeight
 	Draw the thin line weight of the symbol 0.18 mm (as many pixels as the
 	module M of the project says) when the folio belongs to a project drawn
-	to scale, as it always was (0.5 px) otherwise.
+	to scale, as it always was (0.5 px) otherwise. The other weights are
+	0.25, 0.5 and 1.0 mm when the project asks for it
+	(QETProject::symbolWeightsPxPerMm()), else 1, 2 and 5 px.
 	Called when the element enters a folio and when the project changes
 	its scale or module; does nothing when it already draws as it should.
 */
@@ -565,15 +567,18 @@ void Element::updateThinWeight()
 	const qreal px_per_mm = project ? project->paperPxPerMm() : 0;
 	const qreal thin_px = px_per_mm > 0
 			? ElementPictureFactory::thinPx(px_per_mm) : 0;
-	if (qFuzzyCompare(1 + thin_px, 1 + m_thin_px))
+	const qreal iso_px_per_mm = project ? project->symbolWeightsPxPerMm() : 0;
+	if (qFuzzyCompare(1 + thin_px, 1 + m_thin_px)
+			&& qFuzzyCompare(1 + iso_px_per_mm, 1 + m_iso_px_per_mm))
 		return;
 	m_thin_px = thin_px;
+	m_iso_px_per_mm = iso_px_per_mm;
 	if (m_picture.isNull())
 		return; //Not drawn yet: buildFromXml() will use m_thin_px
 	m_conductor_picture_color = conductorColor();
 	ElementPictureFactory::instance()->getPictures(
 				m_location, m_picture, m_low_zoom_picture, m_thin_px,
-				m_conductor_picture_color);
+				m_conductor_picture_color, m_iso_px_per_mm);
 	updateSymbolPictures(true);
 	updateDrawnRect();
 	update();
@@ -614,7 +619,8 @@ void Element::updateSymbolPictures(bool force)
 				m_readable_picture,
 				m_readable_low_zoom_picture,
 				m_thin_px,
-				m_conductor_picture_color);
+				m_conductor_picture_color,
+				m_iso_px_per_mm);
 	updateDrawnRect();
 	update();
 }
@@ -926,7 +932,7 @@ void Element::updateConductorPicture()
 		return;
 	ElementPictureFactory::instance()->getPictures(
 				m_location, m_picture, m_low_zoom_picture, m_thin_px,
-				m_conductor_picture_color);
+				m_conductor_picture_color, m_iso_px_per_mm);
 	updateSymbolPictures(true);
 	update();
 }
@@ -1253,7 +1259,8 @@ bool Element::buildFromXml(const QDomElement &xml_def_elmt, int *state)
 			 m_picture,
 			 m_low_zoom_picture,
 			 m_thin_px,
-			 m_conductor_picture_color);
+			 m_conductor_picture_color,
+			 m_iso_px_per_mm);
 	updateDrawnRect();
 
 	if(!m_picture.isNull())
@@ -4140,7 +4147,8 @@ Element::ReloadPictureResult Element::reloadPicture(bool adopt_frame)
 												   picture,
 												   low_zoom_picture,
 												   m_thin_px,
-												   m_conductor_picture_color);
+												   m_conductor_picture_color,
+												   m_iso_px_per_mm);
 	if (picture.isNull()) {
 		return ReloadPictureResult::Unavailable;
 	}

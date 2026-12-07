@@ -161,6 +161,7 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QComboBox *m_scale_cb;
 	QLabel *m_module_label;
 	QComboBox *m_module_cb;
+	QCheckBox *m_symbol_iso_widths_cb;
 	QCheckBox *m_follow_device_types_cb;
 	QCheckBox *chained_reports_cb_;
 	QCheckBox *m_bridges_join_cb = nullptr;
