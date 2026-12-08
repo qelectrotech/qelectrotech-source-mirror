@@ -36,16 +36,17 @@ class QUndoCommand;
 	horizontal one. A symbol with terminals both ways, or none, is on no
 	line, and nothing here concerns it.
 
-	Its designation is each text of its own (not in a group) that shows
-	its label: the label field, or a composite text with %{label},
-	%{structure_id} or %{structure_id_full}, unless the user hid it (a
-	text hidden only by View > Show still counts). A folio report has
-	none: its text says where its other end is.
+	Its designation is each text of its own that shows its label, in a
+	text group or not: the label field, or a composite text with
+	%{label}, %{structure_id} or %{structure_id_full}, unless the user
+	hid it (a text hidden only by View > Show still counts). A folio
+	report has none: its text says where its other end is.
 
-	A designation is on the wrong side when it starts past the middle of
-	the symbol: its left edge right of the middle on a vertical line, its
-	top below the middle on a horizontal one. A designation above a
-	vertical symbol, or beside a horizontal one, is not reported.
+	A designation is on the wrong side when it stands level with the
+	body of the symbol and starts past its middle: its left edge right
+	of the middle on a vertical line, its top below the middle on a
+	horizontal one. A designation above a vertical symbol, or beside a
+	horizontal one, is not reported.
 */
 namespace DesignationSide
 {
@@ -69,6 +70,11 @@ namespace DesignationSide
 		/// on a horizontal one (SymbolTextPlacement), the commands as
 		/// children of @p parent. Returns whether it did.
 	bool moveToSide(Element *element, QUndoCommand *parent);
+
+		/// moveToSide() for a symbol just placed, when its project asks
+		/// for it (QETProject::designationLeftOrAbove()): what every way
+		/// of placing a symbol calls
+	bool onPlacing(Element *element, QUndoCommand *parent);
 }
 
 #endif // DESIGNATIONSIDE_H

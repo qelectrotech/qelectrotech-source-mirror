@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "devicetypeplacement.h"
+#include "../projectcheck/designationside.h"
 
 #include "../ElementsCollection/xmlelementcollection.h"
 #include "../diagram.h"
@@ -375,6 +376,7 @@ namespace DeviceTypePlacement
 			element->setPos(pos);
 			new AddGraphicsObjectCommand(element, diagram, pos, undo);
 			finish(element, device, part, way, undo);
+			DesignationSide::onPlacing(element, undo);
 			left = element->sceneBoundingRect().right() + 2 * Diagram::xGrid;
 			placed << element;
 		}

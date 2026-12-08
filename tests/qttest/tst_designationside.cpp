@@ -27,6 +27,7 @@
 #include "qetapptest.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/elementtextitemgroup.h"
 #include "qetproject.h"
 #include "qetresult.h"
 #include "shownkinds.h"
@@ -363,6 +364,94 @@ private slots:
 		diagram->undoStack().redo();
 		QVERIFY(diagram->elements().contains(dropped));
 		QCOMPARE(label->pos(), at);
+	}
+
+		/// A drag drops a symbol at every step: each gets its
+		/// designation on the left
+	void aDragPlacesEachOnTheLeft()
+	{
+		QETProject project;
+		project.setDesignationLeftOrAbove(true);
+			// A drag drops copies when the folio connects as it goes
+		project.setLiveAutoConnect(true);
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(define(project, QStringLiteral("right"), 8));
+		QETApp::registerProject(&project);
+		const auto registered = qScopeGuard([&project]() {QETApp::unregisterProject(&project);});
+		ElementsLocation location(QStringLiteral("embed://import/right.elmt"), &project);
+		diagram->setEventInterface(new DiagramEventAddElement(location, diagram, {150, 300}));
+		auto *placing = qobject_cast<DiagramEventAddElement *>(diagram->eventInterface());
+		QVERIFY(placing && placing->isRunning());
+		const auto mouse = [placing](QEvent::Type type, const QPointF &at, Qt::MouseButtons buttons) {
+			QGraphicsSceneMouseEvent event(type);
+			event.setButton(Qt::LeftButton);
+			event.setButtons(buttons);
+			event.setScenePos(at);
+			if (type == QEvent::GraphicsSceneMousePress) placing->mousePressEvent(&event);
+			else if (type == QEvent::GraphicsSceneMouseMove) placing->mouseMoveEvent(&event);
+			else placing->mouseReleaseEvent(&event);
+		};
+			// Three symbols in a row: the drag below them crosses the
+			// lines their terminals start, and drops a copy on each
+		QList<Element *> row;
+		for (int x : {200, 300, 400})
+			row << place(diagram, QStringLiteral("right"), QPointF(x, 100));
+		const QPointF from(150, 300), to(450, 300);
+		mouse(QEvent::GraphicsSceneMouseMove, from, Qt::NoButton);
+		mouse(QEvent::GraphicsSceneMousePress, from, Qt::LeftButton);
+		for (int i = 1 ; i <= 10 ; ++i)
+			mouse(QEvent::GraphicsSceneMouseMove, from + (to - from) * i / 10, Qt::LeftButton);
+		mouse(QEvent::GraphicsSceneMouseRelease, to, Qt::NoButton);
+		diagram->clearEventInterface();
+		QList<Element *> dropped;
+		for (Element *element : diagram->elements())
+			if (!row.contains(element)) dropped << element;
+		QVERIFY2(dropped.size() > 1, qPrintable(QString::number(dropped.size())));
+		for (Element *element : std::as_const(dropped)) {
+			QVERIFY(labelOf(element));
+			QVERIFY(!wrong(element));
+			QVERIFY(textRect(labelOf(element)).right() < symbolRect(element).left());
+		}
+	}
+
+		/// A designation in a text group counts, and moves with its group
+	void aGroupedDesignationCounts()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(define(project, QStringLiteral("right"), 8));
+		Element *element = place(diagram, QStringLiteral("right"), {200, 200});
+		QVERIFY(element);
+		DynamicElementTextItem *label = labelOf(element);
+		QVERIFY(label);
+		ElementTextItemGroup *group = element->addTextGroup(QStringLiteral("group"));
+		QVERIFY(element->addTextToGroup(label, group));
+		QVERIFY(label->parentGroup());
+		QCOMPARE(DesignationSide::designationTexts(element).size(), 1);
+		QVERIFY(wrong(element));
+		QUndoCommand undo;
+		QVERIFY(move(element, undo));
+		QVERIFY(!wrong(element));
+	}
+
+		/// A label above a vertical symbol, starting at its centre line,
+		/// is above it, not on its right
+	void aboveFromTheCentreLineIsNotReported()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(define(project, QStringLiteral("right"), 8));
+		Element *element = place(diagram, QStringLiteral("right"), {200, 200});
+		QVERIFY(element);
+		DynamicElementTextItem *label = labelOf(element);
+		QVERIFY(label);
+		const QRectF symbol = symbolRect(element);
+		const QRectF text = textRect(label);
+		label->setPos(label->pos() + label->parentItem()->mapFromScene(
+			QPointF(symbol.center().x() + 1 - text.left(), symbol.top() - 4 - text.bottom()))
+			- label->parentItem()->mapFromScene(QPointF(0, 0)));
+		QVERIFY(textRect(label).left() > symbol.center().x());
+		QVERIFY(!wrong(element));
 	}
 
 	void theSettingIsSaved_data()

@@ -441,8 +441,7 @@ void DiagramEventAddElement::addElement()
 		//IEC 61082-1 7.1.6.1, when the project asks for it: the
 		//designation to the left of the symbol, or above it, in the same
 		//undo step as the placing
-	if (m_diagram->project() && m_diagram->project()->designationLeftOrAbove())
-		DesignationSide::moveToSide(element, undo_object);
+	DesignationSide::onPlacing(element, undo_object);
 
 	m_diagram -> undoStack().push(undo_object);
 	element->freezeNewAddedElement();
@@ -620,8 +619,10 @@ void DiagramEventAddElement::addElements(const QList<QPointF> &positions)
 		AutoConnect::connectOnce(m_diagram, added, undo_object);
 	m_diagram->addItem(m_element);
 
-	for (Element *element : std::as_const(added))
+	for (Element *element : std::as_const(added)) {
 		element->setUpFormula(true, undo_object);
+		DesignationSide::onPlacing(element, undo_object);
+	}
 	m_diagram->undoStack().push(undo_object);
 	for (Element *element : std::as_const(added))
 		element->freezeNewAddedElement();

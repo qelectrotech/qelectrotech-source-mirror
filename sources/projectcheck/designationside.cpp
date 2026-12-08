@@ -20,7 +20,10 @@
 
 #include "../qet.h"
 #include "../qetgraphicsitem/dynamicelementtextitem.h"
+#include "../diagram.h"
 #include "../qetgraphicsitem/element.h"
+#include "../qetgraphicsitem/elementtextitemgroup.h"
+#include "../qetproject.h"
 #include "../qetgraphicsitem/terminal.h"
 #include "../shownkinds.h"
 #include "../symboltextplacement.h"
@@ -34,16 +37,21 @@ namespace {
 		using DesignationSide::Line;
 		const Line line = DesignationSide::lineOf(element);
 		if (line == Line::None) return Line::None;
-		const QPointF middle = element->mapRectToScene(
-					element->drawingRect()).center();
+		const QRectF body = element->mapRectToScene(element->drawingRect());
+		const QPointF middle = body.center();
 		const auto texts = DesignationSide::designationTexts(element);
 		for (const DynamicElementTextItem *text : texts) {
 			const bool empty = text->toPlainText().trimmed().isEmpty();
 			if (empty && !empty_too) continue;
 			const QRectF at = text->mapRectToScene(
 						empty ? text->boundingRect() : text->writtenRect());
-			if (line == Line::Vertical ? at.left() > middle.x()
-									   : at.top() > middle.y())
+				//Level with the body: one above or below a vertical
+				//symbol (beside a horizontal one) is not on its right
+			const bool level = line == Line::Vertical
+					? at.bottom() > body.top() && at.top() < body.bottom()
+					: at.right() > body.left() && at.left() < body.right();
+			if (level && (line == Line::Vertical ? at.left() > middle.x()
+												 : at.top() > middle.y()))
 				return line;
 		}
 		return Line::None;
@@ -70,8 +78,11 @@ QList<DynamicElementTextItem *> DesignationSide::designationTexts(
 	QList<DynamicElementTextItem *> found;
 	if (!element || (element->linkType() & Element::AllReport))
 		return found;
-	for (DynamicElementTextItem *text : element->dynamicTextItems()) {
-		if (text->parentGroup() || !ShownKinds::wantsVisible(text))
+	QList<DynamicElementTextItem *> texts = element->dynamicTextItems();
+	for (const ElementTextItemGroup *group : element->textGroups())
+		texts << group->texts();
+	for (DynamicElementTextItem *text : texts) {
+		if (!ShownKinds::wantsVisible(text))
 			continue;
 		bool designation = false;
 		if (text->textFrom() == DynamicElementTextItem::ElementInfo) {
@@ -98,8 +109,20 @@ bool DesignationSide::moveToSide(Element *element, QUndoCommand *parent)
 {
 	const Line line = wrongSide(element, true);
 	if (line == Line::None) return false;
+		//Place symbol texts moves the texts it sees: a designation hidden
+		//by View > Show would stay, and the others go without it
+	for (const DynamicElementTextItem *text : designationTexts(element))
+		if (!text->isVisible()) return false;
 	const Qt::Alignment where = line == Line::Vertical
 			? Qt::AlignLeft | Qt::AlignVCenter
 			: Qt::AlignTop | Qt::AlignHCenter;
 	return SymbolTextPlacement::placeInto({element}, where, parent);
+}
+
+bool DesignationSide::onPlacing(Element *element, QUndoCommand *parent)
+{
+	if (!element || !element->diagram() || !element->diagram()->project()
+		|| !element->diagram()->project()->designationLeftOrAbove())
+		return false;
+	return moveToSide(element, parent);
 }

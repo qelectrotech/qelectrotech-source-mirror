@@ -35,8 +35,10 @@ namespace {
 	const QString key_prefix = QStringLiteral("check_");
 		/// The ids of the checks switched off, comma separated
 	const QString rules_off_key = QStringLiteral("check_rules_off");
-		/// The checks switched on that are off unless the project is drawn
-		/// to scale (ProjectCheck::onlyForScale()), comma separated
+		/// The checks switched on that are off by default: those off unless
+		/// the project is drawn to scale (ProjectCheck::onlyForScale()) and
+		/// those off in every project (ProjectCheck::offByDefault()), comma
+		/// separated
 	const QString rules_on_key = QStringLiteral("check_rules_on");
 		/// The accepted findings: a JSON object, findingId() to note
 	const QString accepted_key = QStringLiteral("check_accepted");
