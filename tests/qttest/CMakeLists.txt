@@ -569,6 +569,8 @@ qet_add_app_test(tst_folioautonumcopy tst_folioautonumcopy.cpp)
 # block variables, kept by .qet and .qetdb, absent from older files.
 qet_add_app_test(tst_foliogroup tst_foliogroup.cpp)
 qet_add_app_test(tst_drawingstandard tst_drawingstandard.cpp)
+target_compile_definitions(tst_drawingstandard PRIVATE
+  QET_EXAMPLES_DIR="${QET_DIR}/examples")
 # Moving the corner the cells are counted from rewrites the cells in the
 # project database, of the folios not built yet too (lazy folios).
 qet_add_app_test(tst_projectorigincells tst_projectorigincells.cpp)
@@ -588,6 +590,15 @@ qet_add_app_test_suite(tst_mmscalesuite
 add_dependencies(tst_mmscalesuite qelectrotech)
 target_compile_definitions(tst_mmscalesuite PRIVATE
   "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
+# Sheet shape widths in mm with the ISO 128-20 presets in a project drawn
+# to scale; px as before otherwise (discussion #1971, row 5.10).
+qet_add_app_test(tst_shapewidthmm tst_shapewidthmm.cpp)
+# Symbol line weights at the ISO 128-20 widths in mm in a project drawn to
+# scale; 1, 2 and 5 px otherwise (discussion #1971, row 5.10).
+qet_add_app_test(tst_symbolweightsmm tst_symbolweightsmm.cpp)
+# The project check "Line widths": wire and sheet shape widths against the
+# series of ISO 128-20, in a project drawn to scale (discussion #1971, row 5.10).
+qet_add_app_test(tst_linewidthcheck tst_linewidthcheck.cpp)
 # Project templates (#852, #1878 B13): a new project from a .qet template
 # has its folios, title block, paper size, numbering and drawing standard.
 qet_add_app_test(tst_projecttemplates tst_projecttemplates.cpp)
@@ -1011,6 +1022,12 @@ qet_add_app_test(tst_connectorpinplan tst_connectorpinplan.cpp)
 # read from the terminals of its symbols and their wires; offered in the
 # dialog adding a plan, saved with the folio by the uuid of its head.
 qet_add_app_test(tst_connectordeviceplan tst_connectordeviceplan.cpp)
+
+# The break of a terminal strip: a strip wider than the width set in the
+# project is placed as several drawings of a part of its terminals. The
+# dialog placing one lists the parts, says which of them are already placed
+# and can place them all at once, every part on a folio of its own.
+qet_add_app_test(tst_terminalstripbreak tst_terminalstripbreak.cpp)
 
 # The strip graphic names where a cable goes at its far end -- Installation,
 # Location and Label of the first piece its wires land on past the strip, in
@@ -2927,6 +2944,11 @@ qet_add_app_test(tst_projectidlocation tst_projectidlocation.cpp)
 # collection folder, with its terminal names and class letter.
 qet_add_app_test(tst_librarylisting tst_librarylisting.cpp)
 target_compile_definitions(tst_librarylisting PRIVATE
+  QET_ELEMENTS_DIR="${QET_DIR}/elements")
+# IEC 61082-1 (7.1.3.1): the angled T symbols of the library are junctions
+# whose chain names the devices the 45 degree stroke shows wired together.
+qet_add_app_test(tst_thrujunctions tst_thrujunctions.cpp)
+target_compile_definitions(tst_thrujunctions PRIVATE
   QET_ELEMENTS_DIR="${QET_DIR}/elements")
 # Label lists for printers (#1878 A7): device tags, terminal markers, cable
 # and wire numbers, one per line, read from the project database.

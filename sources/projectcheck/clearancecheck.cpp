@@ -25,8 +25,14 @@
 #include "../qetgraphicsitem/diagramtextitem.h"
 #include "../qetgraphicsitem/independenttextitem.h"
 
+#include "../qetunits.h"
+
 #include <QHash>
 #include <QSet>
+#include <QTextBlock>
+#include <QTextDocument>
+#include <QTextFragment>
+#include <QtMath>
 #include <algorithm>
 
 namespace {
@@ -62,6 +68,7 @@ namespace {
 		qreal across_to = 0;
 		qreal from = 0;
 		qreal to = 0;
+		qreal height = 0;     ///< capital height, in scene px, if asked for
 		qreal middle() const {return (across_from + across_to) / 2;}
 	};
 
@@ -99,8 +106,64 @@ namespace {
 		return QRectF(rect.y(), rect.x(), rect.height(), rect.width());
 	}
 
+		/// The cap height ratio of the fonts met, kept for each font:
+		/// QetUnits::capHeightRatio() builds a key for each call
+	struct CapHeights
+	{
+		QHash<QFont, qreal> ratios;
+
+		qreal of(const QFont &font)
+		{
+			const auto known = ratios.constFind(font);
+			if (known != ratios.cend()) return *known;
+			const qreal ratio = QetUnits::capHeightRatio(font);
+			ratios.insert(font, ratio);
+			return ratio;
+		}
+	};
+
+		/// The ISO 3098 capital height of @p text in scene px: the
+		/// cap height ratio times the em of its largest letters, times
+		/// the scale it is shown at. The em is the one recorded at
+		/// 96 dpi, as QetUnits::pointsToTextMm() of the project reads
+		/// it (9 pt is 12 px), not what the layout measures, which
+		/// depends on the screen. A rich text may set another size on a
+		/// span: each fragment of the document is read, and the item's
+		/// font stands for what a fragment leaves unset.
+	qreal textHeightPx(DiagramTextItem *text, CapHeights &heights)
+	{
+		const QFont base = text->font();
+		qreal tallest = 0;
+		bool any = false;
+		for (QTextBlock block = text->document()->begin();
+			 block.isValid(); block = block.next()) {
+			for (auto it = block.begin(); !it.atEnd(); ++it) {
+				const QTextFragment fragment = it.fragment();
+				if (!fragment.isValid()
+					|| fragment.text().trimmed().isEmpty())
+					continue;
+				const QTextCharFormat format = fragment.charFormat();
+				QFont font = base;
+				if (format.hasProperty(QTextFormat::FontFamilies))
+					font.setFamily(format.font().family());
+				qreal em = QetUnits::fontEmPx(base);
+				if (format.hasProperty(QTextFormat::FontPointSize)
+					|| format.hasProperty(QTextFormat::FontPixelSize)) {
+					QFont sized = format.font();
+					em = QetUnits::fontEmPx(sized);
+				}
+				tallest = qMax(tallest, em * heights.of(font));
+				any = true;
+			}
+		}
+		if (!any)
+			tallest = QetUnits::fontEmPx(base) * heights.of(base);
+		const QTransform transform = text->sceneTransform();
+		return tallest * qHypot(transform.m11(), transform.m12());
+	}
+
 	void addText(Geometry &geometry, DiagramTextItem *text,
-				 Conductor *conductor)
+				 Conductor *conductor, CapHeights *heights)
 	{
 		if (!text || !text->isVisible()
 			|| text->toPlainText().trimmed().isEmpty())
@@ -114,6 +177,7 @@ namespace {
 		box.across_to = rect.bottom();
 		box.from = rect.left();
 		box.to = rect.right();
+		if (heights) box.height = textHeightPx(text, *heights);
 		geometry.horizontal_texts << box;
 		const QRectF flipped = transposed(rect);
 		box.across_from = flipped.top();
@@ -123,12 +187,16 @@ namespace {
 		geometry.vertical_texts << box;
 	}
 
-	Geometry geometryOf(Diagram *diagram)
+		/// The built items of @p diagram: @p heights asks for the text
+		/// heights, which only the clearances need
+	Geometry geometryOf(Diagram *diagram, bool heights)
 	{
 		Geometry geometry;
+		CapHeights capHeights;
+		CapHeights *measure = heights ? &capHeights : nullptr;
 		for (QGraphicsItem *item : diagram->items()) {
 			if (auto *conductor = qgraphicsitem_cast<Conductor *>(item)) {
-				addText(geometry, conductor->textItem(), conductor);
+				addText(geometry, conductor->textItem(), conductor, measure);
 				for (ConductorSegment *segment : conductor->segmentsList()) {
 					if (!segment || segment->isPoint()) continue;
 					const QPointF a = conductor->mapToScene(
@@ -153,7 +221,7 @@ namespace {
 				}
 			} else if (item->type() == IndependentTextItem::Type) {
 				addText(geometry, static_cast<IndependentTextItem *>(item),
-						nullptr);
+						nullptr, measure);
 			}
 		}
 		std::sort(geometry.horizontal.begin(), geometry.horizontal.end(),
@@ -170,18 +238,20 @@ namespace {
 		return geometry;
 	}
 
-		/// Whether a text, its middle between the two lines, lies along
-		/// [from, to]
-	bool textBetween(const QVector<TextBox> &texts, qreal low, qreal high,
+		/// The height of the tallest text, its middle between the two
+		/// lines, lying along [from, to]: -1 if there is none
+	qreal textBetween(const QVector<TextBox> &texts, qreal low, qreal high,
 					 qreal from, qreal to)
 	{
 		auto it = std::lower_bound(texts.cbegin(), texts.cend(), low,
 			[](const TextBox &box, qreal value) {
 				return box.middle() <= value;
 			});
+		qreal tallest = -1;
 		for (; it != texts.cend() && it->middle() < high ; ++it)
-			if (it->from < to && it->to > from) return true;
-		return false;
+			if (it->from < to && it->to > from)
+				tallest = qMax(tallest, it->height);
+		return tallest;
 	}
 
 	QPointF point(bool horizontal, qreal along, qreal across)
@@ -190,8 +260,8 @@ namespace {
 	}
 
 		/// Whether @p a is a worse finding than @p b: a plain one (under
-		/// 1 M) is worse than one with a text between (under 2 M), then
-		/// the smaller distance is
+		/// 1 M) is worse than one with a text between (under 2 M or twice
+		/// its height), then the smaller distance is
 	bool worse(const ClearanceCheck::Clearance &a,
 			   const ClearanceCheck::Clearance &b)
 	{
@@ -208,21 +278,35 @@ namespace {
 	{
 		const qreal one = one_module_px;
 		const qreal two = 2 * one;
+			//No pair further apart than this can be a finding: 2 M, or
+			//twice the tallest text of the folio if more
+		qreal tallest = 0;
+		for (const TextBox &box : texts) tallest = qMax(tallest, box.height);
+		const qreal reach = qMax(two, 2 * tallest);
 		for (int i = 0 ; i < segments.size() ; ++i) {
 			const Segment &a = segments.at(i);
 			for (int j = i + 1 ; j < segments.size() ; ++j) {
 				const Segment &b = segments.at(j);
 				const qreal distance = b.across - a.across;
-				if (distance >= two - tolerance) break;
+				if (distance >= reach - tolerance) break;
 				if (a.conductor == b.conductor) continue;
 				const qreal from = qMax(a.from, b.from);
 				const qreal to = qMin(a.to, b.to);
 				if (to - from < minimum_overlap) continue;
-				if (shareTerminal(a.conductor, b.conductor) || touch(a, b))
-					continue;
 				const bool text = distance >= one - tolerance;
-				if (text
-					&& !textBetween(texts, a.across, b.across, from, to))
+				qreal required = one;
+				bool by_height = false;
+					//Cheap tests first, the many pairs beyond 2 M end
+					//here: a text between, tall enough to ask more
+				if (text) {
+					const qreal height = textBetween(texts, a.across,
+													 b.across, from, to);
+					if (height < 0) continue;
+					required = qMax(two, 2 * height);
+					by_height = 2 * height > two;
+					if (distance >= required - tolerance) continue;
+				}
+				if (shareTerminal(a.conductor, b.conductor) || touch(a, b))
 					continue;
 				const auto pair = a.conductor < b.conductor
 					? qMakePair(a.conductor, b.conductor)
@@ -232,6 +316,8 @@ namespace {
 				clearance.second = b.conductor;
 				clearance.distance = distance;
 				clearance.text = text;
+				clearance.required = required;
+				clearance.byTextHeight = by_height;
 				clearance.where = point(horizontal, (from + to) / 2,
 										(a.across + b.across) / 2);
 				const auto known = seen.constFind(pair);
@@ -332,7 +418,7 @@ QList<ClearanceCheck::Clearance> ClearanceCheck::clearances(
 	QList<Clearance> found;
 	if (omitted) *omitted = 0;
 	if (!diagram) return found;
-	const Geometry geometry = geometryOf(diagram);
+	const Geometry geometry = geometryOf(diagram, true);
 	QHash<QPair<Conductor *, Conductor *>, int> seen;
 	clearancesOf(geometry.horizontal, geometry.horizontal_texts, true, found,
 				 seen);
@@ -348,7 +434,7 @@ QList<ClearanceCheck::TextOnLine> ClearanceCheck::textsOnLines(
 	QList<TextOnLine> found;
 	if (omitted) *omitted = 0;
 	if (!diagram) return found;
-	const Geometry geometry = geometryOf(diagram);
+	const Geometry geometry = geometryOf(diagram, false);
 	QSet<QPair<const void *, Conductor *>> seen;
 	QHash<Conductor *, Conductor *> representatives;
 	textsOf(geometry.horizontal, geometry.horizontal_texts, true, found, seen,

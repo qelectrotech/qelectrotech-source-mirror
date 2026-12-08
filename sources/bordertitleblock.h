@@ -181,6 +181,10 @@ class BorderTitleBlock : public QObject
 		void setOrigin(ProjectOrigin::Mode);
 		int columnAt(int) const;
 		int rowAt(int) const;
+		bool rowLettersSkipIAndO() const;
+		void setRowLettersSkipIAndO(bool);
+		void rowLettersChanged();
+		QString rowLabel(int) const;
 
 		// methods to set dimensions
 		void setColumnsCount(int);
@@ -329,6 +333,7 @@ class BorderTitleBlock : public QObject
 		bool display_rows_ = false;
 		bool display_border_ = false;
 		ProjectOrigin::Mode m_origin = ProjectOrigin::Mode::TopLeft;
+		bool m_row_letters_skip_i_and_o = false;
 		TitleBlockTemplateRenderer *m_titleblock_template_renderer;
 		Diagram *m_owner_folio = nullptr;
 		TitleBlockProperties current() const;
