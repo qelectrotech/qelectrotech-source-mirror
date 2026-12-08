@@ -19,6 +19,7 @@
 #include "panel/panelassistant.h"
 #include "panel/panelbuilder.h"
 #include "panel/panelfootprint.h"
+#include "undocommand/deleteqgraphicsitemcommand.h"
 #include "undocommand/changeelementinformationcommand.h"
 #include "undocommand/changeelementdatacommand.h"
 #include "autoNum/renumberelementscommand.h"
@@ -320,6 +321,65 @@ private slots:
 		QVERIFY(saved->location().path() != newDrawing);
 	}
 
+	void deletedDeviceFootprint_data()
+	{
+		linkedFootprints_data();
+	}
+
+	void deletedDeviceFootprint()
+	{
+		const bool previous = PanelFootprint::enabled();
+		const auto restore = qScopeGuard([&] { PanelFootprint::setEnabled(previous); });
+		PanelFootprint::setEnabled(true);
+		QETProject project;
+		auto *schematic = project.addNewDiagram();
+		m_folio = project.addNewDiagram();
+		auto *plate = surface();
+		auto *source = symbol(schematic, "K1", {20, 20});
+		auto *other = symbol(schematic, "K1", {80, 20});
+		auto *view = device(plate, "K1", 10, 100);
+		QVERIFY(source && other && view);
+		PanelFootprint::bind(view, source);
+		DiagramContent removed;
+		removed.m_elements << source;
+		project.undoStack()->push(new DeleteQGraphicsItemCommand(schematic, removed));
+		QVERIFY(!project.buildSymbol(source->uuid()));
+		auto rename = [&](const QString &name) {
+			const auto info = view->elementInformations();
+			auto next = info;
+			next.addValue("label", name);
+			project.undoStack()->push(new ChangeElementInformationCommand(view, info, next));
+		};
+		rename("Local");
+		QCOMPARE(other->actualLabel(), QString("K1"));
+		QCOMPARE(view->actualLabel(), QString("Local"));
+		const auto binding = source->uuid().toString();
+		QCOMPARE(view->elementInformations().value("panel_source_uuid").toString(), binding);
+		QTemporaryDir directory;
+		QVERIFY(directory.isValid());
+		QFETCH(QString, format);
+		project.setFilePath(directory.filePath("local." + format));
+		QVERIFY(project.write().isOk());
+		QETProject reopened(project.filePath());
+		QCOMPARE(reopened.state(), QETProject::Ok);
+		auto *saved = reopened.buildSymbol(view->uuid());
+		QVERIFY(saved);
+		QCOMPARE(saved->actualLabel(), QString("Local"));
+		QCOMPARE(saved->elementInformations().value("panel_source_uuid").toString(), binding);
+		project.undoStack()->undo();
+		QCOMPARE(view->actualLabel(), QString("K1"));
+		project.undoStack()->undo();
+		QCOMPARE(project.buildSymbol(source->uuid()), source);
+		project.undoStack()->redo();
+		project.undoStack()->redo();
+		QCOMPARE(view->actualLabel(), QString("Local"));
+		project.undoStack()->undo();
+		project.undoStack()->undo();
+		rename("K2");
+		QCOMPARE(source->actualLabel(), QString("K2"));
+		QCOMPARE(other->actualLabel(), QString("K1"));
+	}
+
 	void uncertainFootprint()
 	{
 		const bool previous = PanelFootprint::enabled();
@@ -397,7 +457,7 @@ private slots:
 		QVERIFY(hasFinding(PanelCheck::check(PanelLayout(plate), 100), "Demo2", "Other scale"));
 
 		auto orphan = view->elementInformations();
-		orphan.addValue("panel_source_uuid", QUuid::createUuid().toString(), false);
+		orphan.addValue("panel_source_uuid", "invalid-source-id", false);
 		view->setElementInformations(orphan);
 		change(view, "label", "Other");
 		QCOMPARE(view->actualLabel(), QString("Demo2"));

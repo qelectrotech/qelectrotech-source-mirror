@@ -417,6 +417,11 @@ bool PanelFootprint::prepare(Changes &changes, QUndoCommand *parent)
 		auto *source = sourceOf(view);
 		if (!source) {
 			if (!it.value().first.contains(binding) && !oldGeneratedView(view)) continue;
+			// A removed device can come back through undo. Keep its UUID
+			// and let the requested name apply to this footprint alone.
+			const QUuid id(value(it.value().first, binding));
+			if (!id.isNull() && view->diagram()->project()->dataBase()
+					->placedElementCount(id) == 0) continue;
 			copyField(after(changes, view), it.value().first, label);
 			tell(view->diagram()->project(), QObject::tr("The schematic device of %1 could not be identified.")
 								.arg(value(it.value().first, ownerLabel)));
