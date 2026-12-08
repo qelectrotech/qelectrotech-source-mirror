@@ -29,6 +29,8 @@
 #include <QSet>
 #include <QUuid>
 
+#include <optional>
+
 class ConductorProfile;
 class ConductorSegmentProfile;
 class Diagram;
@@ -204,6 +206,11 @@ class Conductor : public QGraphicsObject
 		qreal drawnWidth() const;
 
 	private:
+		bool textCrossesOtherWires(
+				std::optional<QSet<Conductor *>> &potential);
+		void placeTextsCrossed();
+		void slideTextOffOtherWires(const QPointF &anchor,
+									Qt::Orientations orientation);
 		void setUpConnectionForFormula(
 				QString old_formula, QString new_formula);
 		autonum::sequentialNumbers m_autoNum_seq;

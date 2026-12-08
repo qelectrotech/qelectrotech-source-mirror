@@ -6774,6 +6774,41 @@ QString QETProject::drawingModuleKey()
 	return QStringLiteral("drawing_module");
 }
 
+QString QETProject::wireTextsClearKey()
+{
+	return QStringLiteral("wire_texts_clear");
+}
+
+/**
+	@brief QETProject::wireTextsClear
+	@return whether the project asks for the texts of its wires, where they
+	are placed automatically, to be slid off the other wires: the property
+	is there (@sa Conductor::calculateTextItemPosition)
+*/
+bool QETProject::wireTextsClear() const
+{
+	return m_project_properties.value(wireTextsClearKey()).toString()
+			.trimmed().toLower() == QLatin1String("true");
+}
+
+/**
+	@brief QETProject::setWireTextsClear
+	Off removes the property, so the project saves exactly as one that
+	never had it.
+*/
+void QETProject::setWireTextsClear(bool on)
+{
+	DiagramContext properties = m_project_properties;
+	if (on)
+		properties.addValue(wireTextsClearKey(), QStringLiteral("true"));
+	else
+		properties.remove(wireTextsClearKey());
+	if (properties != m_project_properties) {
+		setProjectProperties(properties);
+		setModified(true);
+	}
+}
+
 QString QETProject::symbolIsoWidthsKey()
 {
 	return QStringLiteral("symbol_iso_widths");
@@ -7052,6 +7087,7 @@ void QETProject::replaceProperties(const DiagramContext &context)
 	const bool was_iec = drawingStandard() == DrawingStandard::Iec;
 	const Scale old_scale = scale();
 	const qreal old_px_per_mm = pxPerMm();
+	const bool old_texts_clear = wireTextsClear();
 	const qreal old_weights_px_per_mm = symbolWeightsPxPerMm();
 	m_project_properties = context;
 		//What the cache is going to hold, before it does
@@ -7102,6 +7138,13 @@ void QETProject::replaceProperties(const DiagramContext &context)
 			diagram->update();
 		}
 	}
+		//The texts of the wires placed automatically move off the other
+		//wires, or back to the middle of their wire; a folio built later
+		//places them so when it is built
+	if (wireTextsClear() != old_texts_clear)
+		for (Diagram *diagram : builtFolios())
+			for (Conductor *conductor : diagram->conductors())
+				conductor->calculateTextItemPosition();
 }
 
 /**

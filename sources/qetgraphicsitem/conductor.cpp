@@ -39,6 +39,7 @@
 #include <utils/qetutils.h>
 #include <wirehops.h>
 #include <QSettings>
+#include <QtMath>
 
 #include <QApplication>
 #include <QMultiHash>
@@ -1818,6 +1819,7 @@ void Conductor::calculateTextItemPosition()
 			//Position and rotation of text is calculated.
 		Qt::Orientations rotation;
 		QPointF text_pos = posForText(rotation);
+		const QPointF anchor = text_pos;
 
 		if (!m_text_item -> wasRotatedByUser())
 		{
@@ -1864,7 +1866,183 @@ void Conductor::calculateTextItemPosition()
 					return; //avoid infinite loop
 			}
 		}
+			//IEC 61082-1 (7.1.3.5): a text must not cross a line
+		if (diagram()->project() && diagram()->project()->wireTextsClear())
+			slideTextOffOtherWires(anchor, rotation);
 	}
+		//and this conductor must not lie over the texts of the others
+	if (diagram()->project() && diagram()->project()->wireTextsClear())
+		placeTextsCrossed();
+}
+
+namespace {
+		/// Whether one of the drawn segments of @p conductor, in the
+		/// scene, crosses or touches @p rect
+	bool segmentsCross(const Conductor *conductor, const QRectF &rect)
+	{
+		if (conductor->endsTouch())
+			return false;
+		for (ConductorSegment *segment : conductor->segmentsList())
+		{
+			const QPointF a = conductor->mapToScene(segment->firstPoint());
+			const QPointF b = conductor->mapToScene(segment->secondPoint());
+			if (qMax(a.x(), b.x()) < rect.left() || qMin(a.x(), b.x()) > rect.right()
+				|| qMax(a.y(), b.y()) < rect.top() || qMin(a.y(), b.y()) > rect.bottom())
+				continue;
+			return true;
+		}
+		return false;
+	}
+
+		/// Set while the texts crossed by a wire are placed again, so that
+		/// placing them does not in turn place others
+	bool placing_crossed_texts = false;
+}
+
+/**
+	@brief Conductor::textCrossesOtherWires
+	@return true when the written part of this conductor's text crosses or
+	touches a drawn wire of another potential on its folio. A text may lie
+	over the wires of its own potential, which have the same number.
+	@param potential : the conductors of this one's potential, worked out
+	on the first need and kept for the next call
+*/
+bool Conductor::textCrossesOtherWires(
+		std::optional<QSet<Conductor *>> &potential)
+{
+	if (!diagram() || !m_text_item)
+		return false;
+	const QRectF rect = m_text_item->mapRectToScene(
+				m_text_item->writtenRect()).adjusted(-1, -1, 1, 1);
+		//The drawn lines, not shape(): that one is wider under the mouse
+	for (QGraphicsItem *item
+		 : diagram()->items(rect, Qt::IntersectsItemBoundingRect))
+	{
+		auto *other = qgraphicsitem_cast<Conductor *>(item);
+		if (!other || other == this || !segmentsCross(other, rect))
+			continue;
+			//Worked out only when needed: it walks the whole potential
+		if (!potential)
+			potential = relatedPotentialConductors(false);
+		if (!potential->contains(other))
+			return true;
+	}
+	return false;
+}
+
+/**
+	@brief Conductor::placeTextsCrossed
+	With the texts kept off other wires, place again the texts placed
+	automatically that this conductor now crosses: those of wires drawn
+	before it, or that it was moved over.
+*/
+void Conductor::placeTextsCrossed()
+{
+	if (placing_crossed_texts || !diagram() || endsTouch())
+		return;
+	const QRectF bounds = mapToScene(path().boundingRect()).boundingRect()
+			.adjusted(-1, -1, 1, 1);
+	QList<Conductor *> crossed;
+	for (QGraphicsItem *item
+		 : diagram()->items(bounds, Qt::IntersectsItemBoundingRect))
+	{
+		auto *text = qgraphicsitem_cast<ConductorTextItem *>(item);
+		if (!text || text->wasMovedByUser() || !text->isVisible())
+			continue;
+		Conductor *owner = text->parentConductor();
+		if (!owner || owner == this || crossed.contains(owner))
+			continue;
+		if (segmentsCross(this, text->mapRectToScene(text->writtenRect())
+						  .adjusted(-1, -1, 1, 1)))
+			crossed << owner;
+	}
+	placing_crossed_texts = true;
+	for (Conductor *owner : crossed)
+		owner->calculateTextItemPosition();
+	placing_crossed_texts = false;
+}
+
+/**
+	@brief Conductor::slideTextOffOtherWires
+	When the text placed automatically crosses another wire, slide it along
+	the straight stretch of this conductor it stands beside, 5 px at a
+	time on either side, to the nearest place where it crosses none and
+	stays beside the stretch. With no such place it stays where it was.
+	@param anchor : the point of the conductor the text was placed at
+	@param orientation : of the stretch the text stands beside
+*/
+void Conductor::slideTextOffOtherWires(const QPointF &anchor,
+									   Qt::Orientations orientation)
+{
+	std::optional<QSet<Conductor *>> potential;
+	if (!m_text_item->isVisible()
+		|| m_text_item->toPlainText().trimmed().isEmpty()
+		|| !textCrossesOtherWires(potential))
+		return;
+	const bool horizontal = orientation == Qt::Horizontal;
+	const auto along = [horizontal](const QPointF &p) {
+		return horizontal ? p.x() : p.y();
+	};
+	const auto across = [horizontal](const QPointF &p) {
+		return horizontal ? p.y() : p.x();
+	};
+		//The stretch: the segment under the anchor and those in line
+		//with it on either side
+	const auto inLine = [&](ConductorSegment *segment) {
+		return segment
+			&& (horizontal ? segment->isHorizontal() : segment->isVertical())
+			&& qAbs(across(segment->firstPoint()) - across(anchor)) <= 0.5;
+	};
+	ConductorSegment *under = nullptr;
+	for (ConductorSegment *segment : segmentsList())
+	{
+		const qreal a = along(segment->firstPoint());
+		const qreal b = along(segment->secondPoint());
+		if (inLine(segment) && along(anchor) >= qMin(a, b) - 0.5
+			&& along(anchor) <= qMax(a, b) + 0.5)
+		{
+			under = segment;
+			break;
+		}
+	}
+	if (!under)
+		return;
+	qreal low = along(under->firstPoint());
+	qreal high = low;
+	const auto take = [&](ConductorSegment *segment) {
+		const qreal a = along(segment->firstPoint());
+		const qreal b = along(segment->secondPoint());
+		low = qMin(low, qMin(a, b));
+		high = qMax(high, qMax(a, b));
+	};
+	take(under);
+	for (ConductorSegment *other = under->previousSegment() ; inLine(other) ;
+		 other = other->previousSegment())
+		take(other);
+	for (ConductorSegment *other = under->nextSegment() ; inLine(other) ;
+		 other = other->nextSegment())
+		take(other);
+
+	const QPointF start = m_text_item->pos();
+	const QRectF written = m_text_item->mapRectToParent(
+				m_text_item->writtenRect());
+	const qreal min_shift = low - along(written.topLeft());
+	const qreal max_shift = high - along(written.bottomRight());
+	const qreal step = 5;
+	const int steps = qCeil(qMax(qAbs(min_shift), qAbs(max_shift)) / step);
+	for (int k = 1 ; k <= steps ; ++k)
+	{
+		for (const qreal shift : {k * step, -k * step})
+		{
+			if (shift < min_shift || shift > max_shift)
+				continue;
+			m_text_item->setPos(start + (horizontal ? QPointF(shift, 0)
+													: QPointF(0, shift)));
+			if (!textCrossesOtherWires(potential))
+				return;
+		}
+	}
+	m_text_item->setPos(start);
 }
 
 /**

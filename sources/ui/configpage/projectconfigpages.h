@@ -163,6 +163,7 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QLabel *m_drawing_standard_label;
 	QComboBox *m_drawing_standard_cb;
 	QCheckBox *m_wire_texts_iec_cb;
+	QCheckBox *m_wire_texts_clear_cb;
 	QLabel *m_scale_label;
 	QComboBox *m_scale_cb;
 	QLabel *m_module_label;

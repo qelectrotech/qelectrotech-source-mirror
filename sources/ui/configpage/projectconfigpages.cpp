@@ -182,6 +182,10 @@ void ProjectMainConfigPage::applyProjectConf()
 	new_properties.remove(QETProject::drawingScaleKey());
 		//and the module M: 2.5 mm is no property at all
 	new_properties.remove(QETProject::drawingModuleKey());
+		//and keeping wire texts off the other wires: off is no property
+	new_properties.remove(QETProject::wireTextsClearKey());
+	if (m_wire_texts_clear_cb -> isChecked())
+		new_properties.addValue(QETProject::wireTextsClearKey(), QStringLiteral("true"));
 		//and the symbol line widths: off is no property at all
 	new_properties.remove(QETProject::symbolIsoWidthsKey());
 		//All three are set before the checks are stored: which checks run by
@@ -450,6 +454,13 @@ void ProjectMainConfigPage::initWidgets()
 			"the project above a horizontal wire and to the left of a vertical one, where "
 			"it is still below and to the right, in one step you can undo. Texts you moved "
 			"by hand stay where they are.", "wire texts tooltip"));
+	m_wire_texts_clear_cb = new QCheckBox(tr("Keep wire texts off other wires",
+			"checkbox label"));
+	m_wire_texts_clear_cb -> setObjectName(QStringLiteral("wireTextsClear"));
+	m_wire_texts_clear_cb -> setToolTip(tr("Where the text of a wire placed by QElectroTech "
+			"would cross another wire, slide it along its own wire to the nearest free place "
+			"(IEC 61082-1, 7.1.3.5). Texts you moved by hand stay where they are. Off keeps "
+			"the text in the middle of the wire, as before.", "wire texts tooltip"));
 
 	m_scale_label = new QLabel(tr("Drawing scale:", "label when configuring"));
 	m_scale_cb = new QComboBox();
@@ -757,6 +768,7 @@ void ProjectMainConfigPage::initLayout()
 	drawing_standard_layout -> addStretch();
 	main_layout0 -> addLayout(drawing_standard_layout);
 	main_layout0 -> addWidget(m_wire_texts_iec_cb);
+	main_layout0 -> addWidget(m_wire_texts_clear_cb);
 	main_layout0 -> addSpacing(10);
 
 	QHBoxLayout *scale_layout = new QHBoxLayout();
@@ -880,6 +892,8 @@ void ProjectMainConfigPage::readValuesFromProject()
 	variables.remove(QStringLiteral("drawing_standard"));
 	variables.remove(QETProject::drawingScaleKey());
 	variables.remove(QETProject::drawingModuleKey());
+	variables.remove(QETProject::wireTextsClearKey());
+	m_wire_texts_clear_cb -> setChecked(m_project -> wireTextsClear());
 	variables.remove(QETProject::symbolIsoWidthsKey());
 	for (const QString &key : variables.keys())
 		if (CheckSettings::isCheckKey(key)) variables.remove(key);
@@ -1062,6 +1076,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	m_plant_location_cb -> setDisabled(is_read_only);
 	m_designation_display_cb -> setDisabled(is_read_only);
 	m_drawing_standard_cb -> setDisabled(is_read_only);
+	m_wire_texts_clear_cb -> setDisabled(is_read_only);
 	updateWireTextsIecEnabled();
 	m_scale_cb -> setDisabled(is_read_only);
 	updateModuleEnabled();

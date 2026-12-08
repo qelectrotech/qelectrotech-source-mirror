@@ -412,6 +412,12 @@ class QETProject : public QObject
 			/// module M, as they are stored in the file
 		static QString drawingScaleKey();
 		static QString drawingModuleKey();
+		static QString wireTextsClearKey();
+			/// Whether a wire text placed automatically is slid along
+			/// its wire off the other wires (IEC 61082-1, 7.1.3.5); off as
+			/// before. Stored only when on.
+		bool wireTextsClear() const;
+		void setWireTextsClear(bool on);
 		static QString symbolIsoWidthsKey();
 			/// Whether the project draws the line weights of its symbols
 			/// at the widths of ISO 128-20 (0.25, 0.5 and 1.0 mm) in a
