@@ -1243,6 +1243,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/utils/qetsettings.cpp
   ${QET_DIR}/sources/utils/qetsettings.h
   ${QET_DIR}/sources/utils/qetutils.cpp
+  ${QET_DIR}/sources/utils/linewidthbox.cpp
+  ${QET_DIR}/sources/utils/linewidthbox.h
   ${QET_DIR}/sources/utils/textsizebox.cpp
   ${QET_DIR}/sources/utils/textsizebox.h
   ${QET_DIR}/sources/utils/previousversions.cpp

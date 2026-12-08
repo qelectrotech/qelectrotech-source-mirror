@@ -28,6 +28,15 @@ namespace {
 }
 
 /**
+	@brief QetUnits::isoLineWidthsMm
+	@return the line widths of ISO 128-20 offered as presets, in mm
+*/
+QList<qreal> QetUnits::isoLineWidthsMm()
+{
+	return {0.18, 0.25, 0.35, 0.5, 0.7, 1.0};
+}
+
+/**
 	@brief QetUnits::capHeightRatio
 	Measured on \\p font at a large pixel size, so hinting does not
 	round it. The measure builds a font and its metrics, and texts are
