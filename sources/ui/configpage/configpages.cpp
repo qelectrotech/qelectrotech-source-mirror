@@ -53,6 +53,22 @@ void NewDiagramPage::setPaperPxPerMm(qreal px_per_mm)
 }
 
 /**
+	@brief NewDiagramPage::setDrawingStandard
+	The cross references and folio reports follow the drawing standard
+	picked in the dialog: IEC writes them as /3.B2 (IEC 61082-1, 5.8).
+	A label of the user's own is kept, and picking another standard
+	gives back the labels IEC replaced.
+	@param name : the stored name of the standard, empty for As before
+*/
+void NewDiagramPage::setDrawingStandard(const QString &name)
+{
+	const bool iec = QETProject::drawingStandardFromName(name)
+			== QETProject::DrawingStandard::Iec;
+	xrefpw->followDrawingStandard(iec);
+	rpw->followDrawingStandard(iec);
+}
+
+/**
 	@brief NewDiagramPage::NewDiagramPage
 	Default constructor
 	@param project : QETProject

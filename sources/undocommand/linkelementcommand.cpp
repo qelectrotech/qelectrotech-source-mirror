@@ -59,7 +59,8 @@ static QString plcCrossRefText(Element *master, Element *slave)
 		->defaultXRefProperties("plc");
 	autonum::sequentialNumbers seq;
 	return autonum::AssignVariables::formulaToLabel(
-		xrp.slaveLabel(), seq, master->diagram(), master);
+		xrp.slaveLabel(), seq, master->diagram(), master,
+		nullptr, slave->diagram());
 }
 
 /**
