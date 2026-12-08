@@ -402,6 +402,9 @@ void ElementInfoWidget::buildInterface()
 		mainLayout->insertWidget(2, m_exclude_from_bom_cb);
 		mainLayout->insertWidget(3, m_outside_box_cb);
 	}
+		//A folio report's name says where its other end is, not what it
+		//is: no box takes part in it
+	m_outside_box_cb->setVisible(!(m_element->linkType() & Element::AllReport));
 
 	// English: BOM exclusion applies to all elements, so it's always visible
 	m_exclude_from_bom_cb->setVisible(true);

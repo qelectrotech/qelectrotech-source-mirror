@@ -164,6 +164,9 @@ namespace autonum
 				already (typed by hand)
 			*/
 			static QString outsideBoxMark(const QString &designation, bool outside);
+			/// @return @p label without a ">" typed in front of it: the
+			/// mark of outsideBoxMark(), not part of the name
+			static QString withoutOutsideBoxMark(const QString &label);
 
 		private:
 			AssignVariables(const QString& formula, const sequentialNumbers& seqStruct, const FormulaContext &context);

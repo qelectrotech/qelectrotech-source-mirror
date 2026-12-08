@@ -378,11 +378,16 @@ namespace autonum
 
 		QString prefix_value = elmt ? elmt->getPrefix() : QString();
 		QString label_value = dc.value("label").toString();
+			//A symbol inside a box it does not belong to (IEC 61082-1,
+			//7.1.6.5) gets ">" in front of its designation below; one
+			//typed in front of its label is that mark, not part of it
+		const bool outside = elmt && elmt->outsideBox();
+		const QString id_label = outside ? withoutOutsideBoxMark(label_value) : label_value;
 
 			//Full IEC 81346 reference designation (=plant+location-label),
 			//each segment omitted when its underlying value is empty.
 		QString structure_id_full = buildStructureId(
-			plant_part, location_part, product_value, label_value);
+			plant_part, location_part, product_value, id_label);
 
 			//Reduced form relative to the reference point (IEC 81346's own
 			//allowance for dropping higher-level parts already implied by
@@ -398,7 +403,7 @@ namespace autonum
 				//The symbol is in the boxes that give it its levels, so
 				//the reference point already has all of them
 			QString(),
-			label_value);
+			id_label);
 
 		str.replace("%{label}", label_value);
 			//The place the element takes, as %{structure_id_full} gives it,
@@ -408,9 +413,6 @@ namespace autonum
 		str.replace("%{plant}", inherited ? plant_value : own_plant);
 		str.replace("%{location}", inherited ? location_value : own_location);
 		str.replace("%{prefix}", prefix_value);
-			//A symbol inside a box it does not belong to (IEC 61082-1,
-			//7.1.6.5): ">" in front of its designation
-		const bool outside = elmt && elmt->outsideBox();
 		str.replace("%{structure_id_full}", outsideBoxMark(structure_id_full, outside));
 		str.replace("%{structure_id}", outsideBoxMark(structure_id, outside));
 		str.replace("%{comment}", dc.value("comment").toString());
@@ -651,6 +653,15 @@ namespace autonum
 			return designation;
 		}
 		return QLatin1Char('>') + designation;
+	}
+
+	/**
+		@brief AssignVariables::withoutOutsideBoxMark
+		@sa the declaration
+	*/
+	QString AssignVariables::withoutOutsideBoxMark(const QString &label)
+	{
+		return label.startsWith(QLatin1Char('>')) ? label.mid(1) : label;
 	}
 
 	/**

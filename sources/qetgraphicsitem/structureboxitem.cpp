@@ -306,6 +306,8 @@ QString StructureBoxItem::structureId() const
 QList<const StructureBoxItem *> StructureBoxItem::enclosing(const Element *element)
 {
 	Diagram *diagram = element ? element->diagram() : nullptr;
+		//The overload below says the same; here it also spares the
+		//scene lookup
 	if (!diagram || element->outsideBox())
 		return {};
 		//By bounding rect, then the box's own rectangle: a box is not

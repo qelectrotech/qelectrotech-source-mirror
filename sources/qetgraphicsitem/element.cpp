@@ -3901,16 +3901,23 @@ bool Element::outsideBox() const
 	structure box, else its folio. That place is the
 	one of @p drawn_on when given (a contact showing its coil's label on
 	another folio), else of this element. An empty label stays empty.
-	A symbol drawn inside a box it does not belong to (outsideBox(), of
-	@p drawn_on when given) shows it with ">" in front.
+	A symbol drawn inside a box it does not belong to (outsideBox()) shows
+	it with ">" in front; for a contact showing its coil's label, the
+	coil's tick decides, as in %{structure_id}.
 */
 QString Element::designationForDisplay(const QString &label, const Element *drawn_on) const
 {
 		//A symbol inside a box it does not belong to says so with ">"
-		//(IEC 61082-1, 7.1.6.5): the symbol the field is drawn on decides
-	const Element *drawn = drawn_on ? drawn_on : this;
-	return autonum::AssignVariables::outsideBoxMark(designationOf(label, drawn_on),
-													drawn->outsideBox());
+		//(IEC 61082-1, 7.1.6.5). The symbol whose name it is decides: a
+		//contact showing its coil's name shows the coil's mark, as
+		//%{structure_id} in its texts does. A ">" typed in front of the
+		//label is that mark, not part of the name.
+	if (!outsideBox()) {
+		return designationOf(label, drawn_on);
+	}
+	return autonum::AssignVariables::outsideBoxMark(
+				designationOf(autonum::AssignVariables::withoutOutsideBoxMark(label), drawn_on),
+				true);
 }
 
 /**

@@ -5210,7 +5210,8 @@ QString projectDataBase::structurePlacesSql()
 				//(Element::outsideBox()) lies in none
 			"WHERE NOT EXISTS (SELECT 1 FROM element_information oi "
 				"WHERE oi.element_uuid = e.uuid AND oi.name = 'outside_box' "
-				"AND LOWER(TRIM(oi.value)) IN ('true', '1', 'yes', 'on'))) "
+				"AND LOWER(TRIM(oi.value, ' ' || char(9) || char(10) || char(11) || char(12) || char(13))) "
+				"IN ('true', '1', 'yes', 'on'))) "
 		"SELECT DISTINCT element_uuid, "
 			"FIRST_VALUE(NULLIF(plant, '')) OVER (PARTITION BY element_uuid "
 				"ORDER BY COALESCE(plant, '') = '', area) AS plant, "

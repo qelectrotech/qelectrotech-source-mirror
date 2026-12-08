@@ -227,6 +227,70 @@ private slots:
 				 QStringLiteral("-S5"));
 	}
 
+	void aMarkTypedByHandIsNotDoubledInTheLongForms()
+	{
+		using Display = QETProject::DesignationDisplay;
+		Scene scene;
+		draw(scene);
+		tick(scene.element);
+		setInfo(scene.element, QETInformation::ELMT_LABEL, QStringLiteral(">S5"));
+		scene.project.setDesignationDisplay(Display::Full);
+		QCOMPARE(scene.element->designationForDisplay(QStringLiteral(">S5")),
+				 QStringLiteral(">=FACTORY+CP1-S5"));
+		scene.project.setDesignationDisplay(Display::Short);
+		QCOMPARE(scene.element->designationForDisplay(QStringLiteral(">S5")),
+				 QStringLiteral(">-S5"));
+		QCOMPARE(text(QStringLiteral("%{structure_id_full}"), scene.element),
+				 QStringLiteral(">=FACTORY+CP1-S5"));
+		QCOMPARE(text(QStringLiteral("%{structure_id}"), scene.element),
+				 QStringLiteral(">-S5"));
+	}
+
+	void aContactShowsItsCoilsMark()
+	{
+			//The coil K1 and its contact: the contact draws the coil's
+			//name, so the coil's tick decides, in its name field as in
+			//%{structure_id}
+		QETProject project(QFINDTESTDATA("fixtures/coil_contact_wired.qet"));
+		project.loadFolios();
+		Element *coil = nullptr, *contact = nullptr;
+		for (QGraphicsItem *item : project.folios().first()->items())
+			if (auto *e = dynamic_cast<Element *>(item))
+				(e->linkType() == Element::Master ? coil : contact) = e;
+		QVERIFY(coil && contact);
+		project.setDesignationDisplay(QETProject::DesignationDisplay::Label);
+		QCOMPARE(coil->designationForDisplay(QStringLiteral("K1"), contact), QStringLiteral("K1"));
+		tick(coil);
+		QCOMPARE(coil->designationForDisplay(QStringLiteral("K1"), contact), QStringLiteral(">K1"));
+		QCOMPARE(coil->infoForDisplay(QETInformation::ELMT_LABEL, contact), QStringLiteral(">K1"));
+	}
+
+	void theListsReadTheFlagAsTheDrawingDoes()
+	{
+		Scene scene;
+		draw(scene);
+			//Spaces, a tab or a line break around it, as QString::trimmed()
+		setInfo(scene.element, QETInformation::ELMT_OUTSIDE_BOX, QStringLiteral("\ttrue\n"));
+		QVERIFY(scene.element->outsideBox());
+		QCOMPARE(devicesRow(scene), QStringList({"FACTORY", "CP1", "=FACTORY+CP1-S5"}));
+	}
+
+	void aFolioReportOffersNoTick()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/linked_reports.qet"));
+		project.loadFolios();
+		Element *report = nullptr;
+		for (Diagram *folio : project.folios())
+			for (QGraphicsItem *item : folio->items())
+				if (auto *e = dynamic_cast<Element *>(item); e && (e->linkType() & Element::AllReport))
+					report = e;
+		QVERIFY(report);
+		ElementInfoWidget one(report);
+		auto *check = one.findChild<QCheckBox *>(QStringLiteral("m_outside_box_cb"));
+		QVERIFY(check);
+		QVERIFY(check->isHidden());
+	}
+
 	void theListsLeaveTheBoxOutWithoutTheMark()
 	{
 		Scene scene;
