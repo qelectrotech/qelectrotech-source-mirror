@@ -50,6 +50,11 @@ class XRefProperties : public PropertiesInterface
 	bool fromXml(const QDomElement &xml_element) override;
 
 	static QHash<QString, XRefProperties> defaultProperties();
+	static QString asBeforeMasterLabel();
+	static QString asBeforeSlaveLabel();
+	static QString iecMasterLabel();
+	static QString iecSlaveLabel();
+	bool followDrawingStandard(bool iec);
 
 	bool operator == (const XRefProperties &xrp) const;
 	bool operator != (const XRefProperties &xrp) const;

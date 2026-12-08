@@ -599,6 +599,9 @@ qet_add_app_test(tst_symbolweightsmm tst_symbolweightsmm.cpp)
 # The project check "Line widths": wire and sheet shape widths against the
 # series of ISO 128-20, in a project drawn to scale (discussion #1971, row 5.10).
 qet_add_app_test(tst_linewidthcheck tst_linewidthcheck.cpp)
+# tst_designationside: IEC 61082-1 7.1.6.1, the designation left of or above
+# its symbol: the Designation side check and the placing setting.
+qet_add_app_test(tst_designationside tst_designationside.cpp)
 # Project templates (#852, #1878 B13): a new project from a .qet template
 # has its folios, title block, paper size, numbering and drawing standard.
 qet_add_app_test(tst_projecttemplates tst_projecttemplates.cpp)
@@ -696,6 +699,7 @@ qet_add_app_test(tst_designationdisplay tst_designationdisplay.cpp)
 # point with a header hidden, with the drawn-headers setting off and on.
 qet_add_app_test(tst_convertposition tst_convertposition.cpp)
 qet_add_app_test(tst_stripplacefrombox tst_stripplacefrombox.cpp)
+qet_add_app_test(tst_outsidebox tst_outsidebox.cpp)
 # qet_device_list: one row per reference designation, a contact with its coil.
 qet_add_app_test(tst_devicelist tst_devicelist.cpp)
 # qet_terminals: one row per terminal of a strip, in the strip's order.
@@ -793,6 +797,23 @@ qet_add_app_test(tst_titleblockbulkformat tst_titleblockbulkformat.cpp)
 # %T in a report or cross reference formula is the target folio's title.
 qet_add_app_test(tst_reportfoliotitle tst_reportfoliotitle.cpp)
 qet_add_app_test(tst_reportendpoint tst_reportendpoint.cpp)
+
+# %sf and %sF leave the folio out of a cross reference to the same sheet
+# ("/.B2", IEC 61082-1 5.8), and the IEC drawing standard gives the cross
+# references and folio reports still at their defaults the labels /3.B2.
+qet_add_app_test(tst_xrefsamefolio tst_xrefsamefolio.cpp)
+
+# IEC 61082-1 (7.1.3.5): the IEC drawing standard puts the text of new
+# wires above a horizontal wire and to the left of a vertical one.
+qet_add_app_test(tst_wiretextside tst_wiretextside.cpp)
+
+# A box in the project properties moves the texts of the existing wires
+# to the IEC side too, in one step that can be undone.
+qet_add_app_test(tst_wiretextexisting tst_wiretextexisting.cpp)
+
+# "Keep wire texts off other wires": a wire text placed automatically that
+# would cross another wire slides along its own wire (IEC 61082-1 7.1.3.5).
+qet_add_app_test(tst_wiretextclear tst_wiretextclear.cpp)
 
 # The cable cells of a terminal strip are worked out from the cables of
 # the project: wired shows the cable and its core read only, unwired keeps

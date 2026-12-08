@@ -243,6 +243,7 @@ class Element : public QetGraphicsItem
 									  const Element *drawn_on = nullptr) const;
 		bool hasTerminalNumberText() const;
 		bool labelShown() const;
+		bool outsideBox() const;
 			/**
 				The fields which draw the label draw it again: called when
 				what they show of the label has changed under them, a
@@ -564,7 +565,8 @@ class Element : public QetGraphicsItem
 		QList<QPointF> plcTablePositions() const { return m_plc_table_positions; }
 
 	private:
-		bool m_stores_information = true;
+		QString designationOf(const QString &label,
+							  const Element *drawn_on = nullptr) const;
 		void storeInformation();
 		projectDataBase *placedStore() const;
 		void appendTextsXml(QDomDocument &document, QDomElement &element) const;
@@ -579,6 +581,8 @@ class Element : public QetGraphicsItem
 			/// Set while the texts are being written: taking a group's
 			/// texts out to write them moves them, which is no change
 		mutable bool m_writing_texts = false;
+			/// @see setStoresInformation()
+		bool m_stores_information = true;
 		bool m_must_highlight = false;
 		int m_jump_highlight = 0;  ///< pending jump-target highlights, see showAsJumpTarget()
 		bool m_jump_cursor = false;

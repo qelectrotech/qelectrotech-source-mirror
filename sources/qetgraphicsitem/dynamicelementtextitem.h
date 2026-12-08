@@ -199,6 +199,7 @@ class DynamicElementTextItem : public DiagramTextItem
 		void setPotentialConductor();
 		void conductorPropertiesChanged();
 		QString reportReplacedCompositeText() const;
+		Diagram *seenFrom() const;
 		QString remoteEndpoint() const;
 		bool refreshRemoteEndpoint();
 		void zoomToLinkedElement();
