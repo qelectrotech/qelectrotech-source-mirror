@@ -266,6 +266,11 @@ void ProjectMainConfigPage::applyProjectConf()
 		modified_project = true;
 	}
 
+	if (m_project -> contactsIecWay() != m_contacts_iec_cb -> isChecked()) {
+		m_project -> setContactsIecWay(m_contacts_iec_cb -> isChecked());
+		modified_project = true;
+	}
+
 	if (m_project -> plantAndLocationInherited() != m_plant_location_cb -> isChecked()) {
 		m_project -> setPlantAndLocationInherited(m_plant_location_cb -> isChecked());
 		modified_project = true;
@@ -396,6 +401,19 @@ void ProjectMainConfigPage::initWidgets()
 										   "do not move: Check lists them under Designation side. Uncheck "
 										   "to place symbols as before.",
 										   "tooltip"));
+
+		//Space turns a contact being placed the IEC way
+	m_contacts_iec_cb = new QCheckBox(tr("Space turns a contact to operate left to right, or "
+										 "upwards (IEC 61082-1, 7.4.4.4)",
+										 "checkbox label"));
+	m_contacts_iec_cb -> setObjectName(QStringLiteral("contactsIecWay"));
+	m_contacts_iec_cb -> setToolTip(tr("Space switches a contact being placed, or a contact "
+									   "selected on its own, between operating from left to right "
+									   "on a vertical line and operating upwards on a horizontal "
+									   "one, instead of turning it a quarter clockwise. Check lists "
+									   "the contacts placed the other way under Contact direction. "
+									   "Uncheck to turn contacts as before.",
+									   "tooltip"));
 
 		//%{plant} and %{location} of an element without its own
 	m_plant_location_cb = new QCheckBox(tr("Elements without their own plant or location show those of "
@@ -701,6 +719,7 @@ void ProjectMainConfigPage::initLayout()
 
 	main_layout0 -> addWidget(upright_symbol_texts_cb_);
 	main_layout0 -> addWidget(m_designation_side_cb);
+	main_layout0 -> addWidget(m_contacts_iec_cb);
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(m_plant_location_cb);
@@ -882,6 +901,7 @@ void ProjectMainConfigPage::readValuesFromProject()
 	wire_hops_cb_ -> setCurrentIndex(qMax(0, wire_hops_index));
 	upright_symbol_texts_cb_ -> setChecked(m_project -> uprightSymbolTexts());
 	m_designation_side_cb -> setChecked(m_project -> designationLeftOrAbove());
+	m_contacts_iec_cb -> setChecked(m_project -> contactsIecWay());
 	m_plant_location_cb -> setChecked(m_project -> plantAndLocationInherited());
 	m_designation_display_cb -> setCurrentIndex(qMax(0, m_designation_display_cb -> findData(
 			static_cast<int>(m_project -> designationDisplay()))));
@@ -1009,6 +1029,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	wire_hops_cb_ -> setDisabled(is_read_only);
 	upright_symbol_texts_cb_ -> setDisabled(is_read_only);
 	m_designation_side_cb -> setDisabled(is_read_only);
+	m_contacts_iec_cb -> setDisabled(is_read_only);
 	m_plant_location_cb -> setDisabled(is_read_only);
 	m_designation_display_cb -> setDisabled(is_read_only);
 	m_drawing_standard_cb -> setDisabled(is_read_only);

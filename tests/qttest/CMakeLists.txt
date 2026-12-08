@@ -590,6 +590,9 @@ qet_add_app_test_suite(tst_mmscalesuite
 add_dependencies(tst_mmscalesuite qelectrotech)
 target_compile_definitions(tst_mmscalesuite PRIVATE
   "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
+# tst_contactdirection: IEC 61082-1 7.4.4.4, contacts operating left to right
+# or upwards: the Contact direction check and Space while placing.
+qet_add_app_test(tst_contactdirection tst_contactdirection.cpp)
 # tst_designationside: IEC 61082-1 7.1.6.1, the designation left of or above
 # its symbol: the Designation side check and the placing setting.
 qet_add_app_test(tst_designationside tst_designationside.cpp)

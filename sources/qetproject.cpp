@@ -2626,6 +2626,34 @@ void QETProject::setDesignationLeftOrAbove(bool on)
 }
 
 /**
+	@brief QETProject::contactsIecWay
+	@return true if Space turns a contact being placed, or one selected
+	on its own, the IEC way (IEC 61082-1, 7.4.4.4;
+	ContactDirection::nextIecRotation()): from
+	operating left to right on a vertical line to operating upwards on a
+	horizontal one, and back. Off unless the project says otherwise:
+	Space turns a contact a quarter clockwise, as it always did.
+*/
+bool QETProject::contactsIecWay() const
+{
+	return m_contacts_iec_way;
+}
+
+/**
+	@brief QETProject::setContactsIecWay
+	@param on
+*/
+void QETProject::setContactsIecWay(bool on)
+{
+	if (on == m_contacts_iec_way) {
+		return;
+	}
+	m_contacts_iec_way = on;
+	storeSettings();
+	setModified(true);
+}
+
+/**
 	@brief QETProject::plantAndLocationInherited
 	@return true if %{plant} and %{location} give the plant and location a
 	symbol takes: its own, else those of the structure boxes around it,
@@ -3091,6 +3119,7 @@ QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList 
 	writeAutoConductorXml(project_root);
 	writeSymbolTextsXml(project_root);
 	writeDesignationSideXml(project_root);
+	writeContactDirectionXml(project_root);
 	writePlantLocationXml(project_root);
 	writeDesignationDisplayXml(project_root);
 	writeDeviceTypeRulesXml(project_root);
@@ -4350,6 +4379,7 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 	readAutoConductorXml(xml_project);
 	readSymbolTextsXml(xml_project);
 	readDesignationSideXml(xml_project);
+	readContactDirectionXml(xml_project);
 	readPlantLocationXml(xml_project);
 	readDesignationDisplayXml(xml_project);
 	readDeviceTypeRulesXml(xml_project);
@@ -5025,6 +5055,21 @@ void QETProject::readDesignationSideXml(QDomDocument &xml_project)
 			.firstChildElement(QStringLiteral("designation_side"));
 	m_designation_left_or_above = !side.isNull()
 			&& side.attribute(QStringLiteral("on_placing")) == QLatin1String("left_or_above");
+}
+
+/**
+	@brief QETProject::readContactDirectionXml
+	Read the <contact_direction> element of the project, if any. A
+	project without it was saved before the setting existed, or with it
+	off.
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readContactDirectionXml(QDomDocument &xml_project)
+{
+	const QDomElement contacts = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("contact_direction"));
+	m_contacts_iec_way = !contacts.isNull()
+			&& contacts.attribute(QStringLiteral("on_placing")) == QLatin1String("iec");
 }
 
 /**
@@ -5867,6 +5912,23 @@ void QETProject::writeDesignationSideXml(QDomElement &xml_element)
 }
 
 /**
+	@brief QETProject::writeContactDirectionXml
+	Export whether Space turns a contact being placed the IEC way, as a
+	<contact_direction> child of \a xml_element. Written only when on,
+	so a project with it off saves exactly as before.
+*/
+void QETProject::writeContactDirectionXml(QDomElement &xml_element)
+{
+	if (!m_contacts_iec_way) {
+		return;
+	}
+	QDomElement contacts = xml_element.ownerDocument()
+			.createElement(QStringLiteral("contact_direction"));
+	contacts.setAttribute(QStringLiteral("on_placing"), QStringLiteral("iec"));
+	xml_element.appendChild(contacts);
+}
+
+/**
 	@brief QETProject::readDefinitionMarkStyleXml
 	Read the <definition_mark_style> element of the project, if any. A
 	project without it was saved before the customized drawing existed:
@@ -6478,6 +6540,7 @@ void QETProject::storeSettings()
 	writeAutoConductorXml(root);
 	writeSymbolTextsXml(root);
 	writeDesignationSideXml(root);
+	writeContactDirectionXml(root);
 	writePlantLocationXml(root);
 	writeDesignationDisplayXml(root);
 	writeDeviceTypeRulesXml(root);

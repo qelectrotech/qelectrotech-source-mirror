@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "diagrameventaddelement.h"
+#include "../projectcheck/contactdirection.h"
 #include "../projectcheck/designationside.h"
 #include "../devicetype/devicetypeplacement.h"
 #include "../ui/devicetypechooser.h"
@@ -222,7 +223,15 @@ void DiagramEventAddElement::keyPressEvent(QKeyEvent *event)
 {
 	if (m_element && event->key() == Qt::Key_Space)
 	{
-		m_element->setRotation(m_element->rotation() + 90);
+			//IEC 61082-1 7.4.4.4, when the project asks for it: a
+			//contact goes from operating left to right on a vertical line
+			//to operating upwards on a horizontal one, and back
+		if (m_diagram->project() && m_diagram->project()->contactsIecWay()
+			&& ContactDirection::isContact(m_element))
+			m_element->setRotation(ContactDirection::nextIecRotation(
+									   m_element, m_element->rotation()));
+		else
+			m_element->setRotation(m_element->rotation() + 90);
 		if (m_dragging && m_drag_line)
 			updateDrag(m_drag_line->line().p2());
 		event->setAccepted(true);
