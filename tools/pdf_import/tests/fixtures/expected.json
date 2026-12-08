@@ -1,0 +1,234 @@
+{
+ "schema_indus.pdf": {
+  "creator": "QElectroTech",
+  "pages": [
+   {
+    "title": "Equipement d'un volet roulant",
+    "cols": 17,
+    "colsize": 60.0,
+    "rows": 8,
+    "rowsize": 80.0,
+    "folio_px": [
+     1041,
+     711
+    ],
+    "elements": [
+     [
+      100.0,
+      90.0
+     ],
+     [
+      130.0,
+      140.0
+     ],
+     [
+      130.0,
+      170.0
+     ],
+     [
+      200.0,
+      140.0
+     ],
+     [
+      200.0,
+      390.0
+     ],
+     [
+      200.0,
+      520.0
+     ]
+    ],
+    "counts": {
+     "strokes": 405,
+     "fills": 35,
+     "texts": 146,
+     "images": 0,
+     "links": 0
+    },
+    "column_labels_start": [
+     "1",
+     "2",
+     "3"
+    ]
+   }
+  ]
+ },
+ "Easysolar-16Sbattery.pdf": {
+  "creator": "QElectroTech",
+  "pages": [
+   {
+    "title": "",
+    "cols": 10,
+    "colsize": 112.0,
+    "rows": 5,
+    "rowsize": 158.0,
+    "folio_px": [
+     1141,
+     861
+    ],
+    "elements": [
+     [
+      900.0,
+      180.0
+     ],
+     [
+      970.0,
+      510.0
+     ],
+     [
+      220.0,
+      640.0
+     ],
+     [
+      1120.0,
+      790.0
+     ],
+     [
+      1050.0,
+      180.0
+     ],
+     [
+      150.0,
+      640.0
+     ]
+    ],
+    "counts": {
+     "strokes": 883,
+     "fills": 63,
+     "texts": 235,
+     "images": 0,
+     "links": 0
+    },
+    "column_labels_start": [
+     "1",
+     "2",
+     "3"
+    ]
+   }
+  ]
+ },
+ "ArduinoLCD.pdf": {
+  "creator": "QElectroTech",
+  "pages": [
+   {
+    "title": "LCD 4 DATA",
+    "cols": 11,
+    "colsize": 60.0,
+    "rows": 7,
+    "rowsize": 80.0,
+    "folio_px": [
+     681,
+     631
+    ],
+    "elements": [
+     [
+      560.0,
+      140.0
+     ],
+     [
+      410.0,
+      460.0
+     ],
+     [
+      120.0,
+      70.0
+     ],
+     [
+      180.0,
+      370.0
+     ],
+     [
+      540.0,
+      100.0
+     ]
+    ],
+    "counts": {
+     "strokes": 249,
+     "fills": 10,
+     "texts": 99,
+     "images": 0,
+     "links": 0
+    },
+    "column_labels_start": [
+     "1",
+     "2",
+     "3"
+    ]
+   },
+   {
+    "title": "LCD 4 DATA ",
+    "cols": 17,
+    "colsize": 60.0,
+    "rows": 8,
+    "rowsize": 80.0,
+    "folio_px": [
+     1041,
+     711
+    ],
+    "elements": [
+     [
+      950.0,
+      220.0
+     ],
+     [
+      780.0,
+      240.0
+     ],
+     [
+      190.0,
+      310.0
+     ]
+    ],
+    "counts": {
+     "strokes": 324,
+     "fills": 5,
+     "texts": 133,
+     "images": 0,
+     "links": 0
+    },
+    "column_labels_start": [
+     "1",
+     "2",
+     "3"
+    ]
+   },
+   {
+    "title": "GEIGER",
+    "cols": 17,
+    "colsize": 60.0,
+    "rows": 8,
+    "rowsize": 80.0,
+    "folio_px": [
+     1041,
+     711
+    ],
+    "elements": [
+     [
+      160.0,
+      490.0
+     ],
+     [
+      520.0,
+      550.0
+     ],
+     [
+      650.0,
+      430.0
+     ]
+    ],
+    "counts": {
+     "strokes": 262,
+     "fills": 32,
+     "texts": 41,
+     "images": 0,
+     "links": 0
+    },
+    "column_labels_start": [
+     "1",
+     "2",
+     "3"
+    ]
+   }
+  ]
+ }
+}

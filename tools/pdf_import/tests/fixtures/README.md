@@ -1,0 +1,23 @@
+# Fixtures of the PDF import tests
+
+PDFs exported from the example projects in `examples/` with
+
+```
+qelectrotech --export-pdf examples/<name>.qet <name>.pdf
+```
+
+by QElectroTech 0.200.1-dev (r12932, Qt 6.12.1). They are the project's
+own examples, under the same licence as the examples themselves.
+
+| File | Why |
+|---|---|
+| `schema_indus.pdf` | one standard folio (17 × 60 px columns, 8 × 80 px rows), the example the discussion of the import measured |
+| `Easysolar-16Sbattery.pdf` | unusual cell sizes (10 × 112 px columns, 5 × 158 px rows) |
+| `ArduinoLCD.pdf` | three folios of two different sizes in one file |
+
+`expected.json` holds, per page:
+- from the `.qet`: `cols`, `colsize`, `rows`, `rowsize`, and positions of
+  elements (`x`, `y`) whose drawing carries their own transform;
+- from `qelectrotech --info`: `folio_px`, the folio size in pixels;
+- read once from the PDF, as regression values: the number of strokes,
+  fills, texts, images and links, and the first texts.

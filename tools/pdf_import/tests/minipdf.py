@@ -1,0 +1,136 @@
+# Copyright 2006-2026 The QElectroTech Team
+# This file is part of QElectroTech.
+#
+# QElectroTech is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 2 of the License, or
+# (at your option) any later version.
+#
+# QElectroTech is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+"""Small PDFs the tests write themselves: the cases the exported
+examples do not cover (another creator, a broken xref, encryption,
+hidden headers, a title block on the right, transforms baked in)."""
+
+import zlib
+
+
+def utf16(text):
+    return b"(" + b"\xfe\xff" + text.encode("utf-16-be") + b")"
+
+
+def build(content, creator="QElectroTech", media=(0, 0, 781, 533), encrypt=False,
+          break_xref=False, filter_name=b"/FlateDecode", resources=b"<< >>", extra=None):
+    """A one-page PDF with @p content as its content stream."""
+    data = zlib.compress(content) if filter_name == b"/FlateDecode" else content
+    objs = [
+        b"<< /Title () /Creator " + utf16(creator) + b" /Producer " + utf16("Qt 6.12.1") + b" >>",
+        b"<< /Type /Catalog /Pages 3 0 R >>",
+        b"<< /Type /Pages /Kids [4 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 3 0 R /Contents 5 0 R /Resources " + resources
+        + b" /MediaBox [" + " ".join(str(v) for v in media).encode() + b"] >>",
+        b"<< /Length " + str(len(data)).encode() + b" /Filter " + filter_name
+        + b" >>\nstream\n" + data + b"\nendstream",
+    ]
+    objs += extra or []
+    out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+    offsets = []
+    for i, body in enumerate(objs, 1):
+        offsets.append(len(out))
+        out += f"{i} 0 obj\n".encode() + body + b"\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n".encode()
+    for off in offsets:
+        out += f"{off:010d} 00000 n \n".encode()
+    trailer = f"trailer\n<< /Size {len(objs) + 1} /Root 2 0 R /Info 1 0 R".encode()
+    if encrypt:
+        trailer += b" /Encrypt << /Filter /Standard /V 1 /R 2 >>"
+    out += trailer + b" >>\n"
+    out += b"startxref\n" + str(xref + (777 if break_xref else 0)).encode() + b"\n%%EOF\n"
+    return bytes(out)
+
+
+def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=True,
+          titleblock="bottom", tb_size=50, baked=False, scale=1.0):
+    """The content stream of a folio drawn the way QElectroTech's export
+    draws it: the page matrix, the scene fitted below a cm, the border at
+    (5, 5), the header cells, the title block and one element at (100, 90)
+    (a line and a circle). With @p baked the scene transform is applied
+    to the coordinates instead (as a program rewriting the PDF would)."""
+    hw = hh = 20
+    w, h = hw + cols * colsize, hh + rows * rowsize
+    fw = w + (tb_size if titleblock == "right" else 0)
+    fh = h + (tb_size if titleblock == "bottom" else 0)
+    page_h = (fh + 1) * 0.75
+    s = scale
+    ops = []
+    base = (0.75, 0, 0, -0.75, 0, page_h)
+    fit = (s, 0, 0, s, -5 * s, -5 * s)
+
+    def mat(m, n):
+        a, b, c, d, e, f = m
+        A, B, C, D, E, F = n
+        return (a * A + b * C, a * B + b * D, c * A + d * C, c * B + d * D,
+                e * A + f * C + E, e * B + f * D + F)
+
+    def cm(m):
+        return " ".join(f"{v:.6f}" for v in m) + " cm"
+
+    scene = mat(fit, base)
+
+    def rect(x, y, rw, rh, under=None):
+        if not baked:
+            return f"{x} {y} {rw} {rh} re S"
+        m = mat(under, scene) if under else scene
+        pts = [(x, y), (x + rw, y), (x + rw, y + rh), (x, y + rh)]
+        pts = [(m[0] * px + m[2] * py + m[4], m[1] * px + m[3] * py + m[5]) for px, py in pts]
+        return (f"{pts[0][0]:.4f} {pts[0][1]:.4f} m " + " ".join(f"{p[0]:.4f} {p[1]:.4f} l" for p in pts[1:])
+                + " h S")
+
+    ops.append("/CSp cs /CSp CS")
+    if not baked:
+        ops.append(cm(base))
+        ops.append("q " + cm(fit) + " 1 1 1 rg 5 5 %d %d re f Q" % (fw + 1, fh + 1))
+        ops.append("q " + cm(fit) + " 0 0 0 RG 1 w 2 J 2 j [] 0 d")
+    else:
+        ops.append("q 0 0 0 RG 0.75 w")
+    ops.append(rect(5, 5, w, h))
+    if show_cols or show_rows:
+        ops.append(rect(5, 5, hw, hh))
+    if show_cols:
+        for i in range(cols):
+            ops.append(rect(5 + hw + i * colsize, 5, colsize, hh))
+            if not baked:
+                ops.append(f"BT /F1 12 Tf 1 0 0 -1 0 0 Tm {5 + hw + i * colsize + 26} -19 Td <00{i + 1:02X}> Tj ET")
+    if show_rows:
+        for i in range(rows):
+            ops.append(rect(5, 5 + hh + i * rowsize, hw, rowsize))
+    ops.append("Q")
+    # the title block, drawn in its own coordinates
+    if titleblock == "bottom":
+        tb = (1, 0, 0, 1, 5, 5 + h)
+        cells = [(0, 0, w // 3, tb_size), (w // 3, 0, w - w // 3, tb_size)]
+    else:
+        tb = (0, -1, 1, 0, 5 + w, 5 + h)     # turned by -90 degrees
+        cells = [(0, 0, h // 2, tb_size), (h // 2, 0, h - h // 2, tb_size)]
+    if not baked:
+        ops.append("q " + cm(mat(tb, fit)) + " 0 0 0 RG 1 w")
+        ops += [rect(*c) for c in cells]
+        ops.append("Q")
+    else:
+        ops.append("q 0 0 0 RG")
+        ops += [rect(*c, under=tb) for c in cells]
+        ops.append("Q")
+    # an element at (100, 90): a line and a circle of radius 2.5
+    el = (1, 0, 0, 1, 100, 90)
+    k = 1.38071187
+    if not baked:
+        ops.append("q " + cm(mat(el, fit)) + " 0 0 0 RG 1 w [4 2] 0 d 0 0 m 0 20 l S [] 0 d "
+                   f"2.5 0 m 2.5 {k} {k} 2.5 0 2.5 c -{k} 2.5 -2.5 {k} -2.5 0 c "
+                   f"-2.5 -{k} -{k} -2.5 0 -2.5 c {k} -2.5 2.5 -{k} 2.5 0 c h B* Q")
+    return " \n".join(ops).encode()
