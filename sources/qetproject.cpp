@@ -6746,6 +6746,46 @@ void QETProject::setWireTextsClear(bool on)
 	}
 }
 
+QString QETProject::symbolIsoWidthsKey()
+{
+	return QStringLiteral("symbol_iso_widths");
+}
+
+/**
+	@brief QETProject::symbolIsoWidths
+	@return whether the project says it draws symbol weights at ISO widths:
+	the property is there. Only used in a project drawn to scale, see
+	symbolWeightsPxPerMm().
+*/
+bool QETProject::symbolIsoWidths() const
+{
+	return m_project_properties.value(symbolIsoWidthsKey()).toString()
+			.trimmed().toLower() == QLatin1String("true");
+}
+
+/**
+	@brief QETProject::setSymbolIsoWidths
+	Off removes the property, so the project saves exactly as one that
+	never had it.
+*/
+void QETProject::setSymbolIsoWidths(bool on)
+{
+	DiagramContext properties = m_project_properties;
+	if (on)
+		properties.addValue(symbolIsoWidthsKey(), QStringLiteral("true"));
+	else
+		properties.remove(symbolIsoWidthsKey());
+	if (properties != m_project_properties) {
+		setProjectProperties(properties);
+		setModified(true);
+	}
+}
+
+qreal QETProject::symbolWeightsPxPerMm() const
+{
+	return scale() == Scale::Mm && symbolIsoWidths() ? m_px_per_mm : 0;
+}
+
 /**
 	@brief QETProject::drawingStandardName
 	@return the name a standard is stored as: "iec", "nfpa", empty for
@@ -6784,7 +6824,7 @@ QString QETProject::drawingStandardText() const
 
 QETProject::DrawingStandard QETProject::drawingStandard() const
 {
-	return drawingStandardFromName(drawingStandardText());
+	return m_drawing_standard;
 }
 
 /**
@@ -6845,13 +6885,15 @@ QETProject::Scale QETProject::scale() const
 
 /**
 	@brief QETProject::refreshScaleCache
-	Read the scale, the module M and the pixels per millimetre from the
-	project properties again. They are asked for each time something is
-	drawn, so the strings are parsed once, whenever the properties change.
+	Read the scale, the module M, the pixels per millimetre and the
+	drawing standard from the project properties again. They are asked for
+	each time something is drawn, so the strings are parsed once, whenever
+	the properties change.
 */
 void QETProject::refreshScaleCache()
 {
 	m_scale = scaleFromName(scaleText());
+	m_drawing_standard = drawingStandardFromName(drawingStandardText());
 	m_module_mm = moduleFromName(moduleText());
 	m_px_per_mm = QetUnits::pxPerMmFor(m_module_mm);
 }
@@ -6973,14 +7015,17 @@ qreal QETProject::paperPxPerMm() const
 	@brief QETProject::replaceProperties
 	Makes \a context the project properties, and if the drawing scale or
 	the module M changes, redraws what the scale draws: the thin lines of
-	the symbols and the dimensions. Both setters of the properties go
-	through here.
+	the symbols and the dimensions; if the drawing standard goes to or from
+	IEC, letters the rows again. Both setters of the properties go through
+	here.
 */
 void QETProject::replaceProperties(const DiagramContext &context)
 {
+	const bool was_iec = drawingStandard() == DrawingStandard::Iec;
 	const Scale old_scale = scale();
 	const qreal old_px_per_mm = pxPerMm();
 	const bool old_texts_clear = wireTextsClear();
+	const qreal old_weights_px_per_mm = symbolWeightsPxPerMm();
 	m_project_properties = context;
 		//What the cache is going to hold, before it does
 	const Scale new_scale = scaleFromName(scaleText());
@@ -6997,16 +7042,37 @@ void QETProject::replaceProperties(const DiagramContext &context)
 					dimension->projectScaleAboutToChange();
 	refreshScaleCache();
 		//Thin lines of the symbols are 0.18 mm in a project drawn to
-		//scale, and so as many pixels as the module M says
-	if (scale_changed)
+		//scale, and so as many pixels as the module M says; the other
+		//weights too when the project asks for it
+	if (scale_changed
+			|| !qFuzzyCompare(1 + symbolWeightsPxPerMm(), 1 + old_weights_px_per_mm))
 	{
 		for (Diagram *diagram : diagrams())
 		{
 			for (Element *element : diagram->elements())
 				element->updateThinWeight();
-			for (QGraphicsItem *item : diagram->items())
-				if (auto *dimension = dynamic_cast<DimensionItem *>(item))
-					dimension->projectScaleChanged();
+			if (scale_changed)
+				for (QGraphicsItem *item : diagram->items())
+					if (auto *dimension = dynamic_cast<DimensionItem *>(item))
+						dimension->projectScaleChanged();
+		}
+	}
+		//IEC rows have no I and no O (BorderTitleBlock::rowLabel()): the
+		//cells the folios name change. No folio is built for it (lazy
+		//folios): only the letters change, not where anything is, so the
+		//database renames the cells of the folios not built, whose rows it
+		//keeps as the document gave them (relabelRows()). The database
+		//first: the texts refreshed after it read their partners' cells.
+	const bool iec = drawingStandard() == DrawingStandard::Iec;
+	if (iec != was_iec)
+	{
+		m_data_base.updateDBForce();
+		m_data_base.relabelRows(was_iec, iec);
+		for (Diagram *diagram : folios())
+		{
+			diagram->refreshContents();
+			diagram->border_and_titleblock.rowLettersChanged();
+			diagram->update();
 		}
 	}
 		//The texts of the wires placed automatically move off the other
@@ -7034,8 +7100,9 @@ void QETProject::setProjectProperties(const DiagramContext &context) {
 	@brief QETProject::setUnshownProjectProperties
 	Like setProjectProperties(), for a change to properties no folio shows
 	(the choices of the checks, CheckSettings): stored without refreshing
-	the folios, which would build those not built yet and move a folio
-	numbering.
+	the folios' texts (updateDiagramsFolioData()), which would build those
+	not built yet and move a folio numbering. A change of drawing standard
+	still letters the rows again (replaceProperties()).
 */
 void QETProject::setUnshownProjectProperties(const DiagramContext &context) {
 	replaceProperties(context);

@@ -147,7 +147,7 @@ bool PanelData::operator==(const PanelData &o) const
 		&& mm_per_unit == o.mm_per_unit && thickness == o.thickness && origin == o.origin
 		&& depth == o.depth && fixing == o.fixing && spacing == o.spacing
 		&& end_distance == o.end_distance && rows == o.rows && cutout == o.cutout
-		&& climate == o.climate;
+		&& climate == o.climate && extraXml == o.extraXml;
 }
 
 QDomElement PanelData::toXml(QDomDocument &document) const
@@ -177,6 +177,11 @@ QDomElement PanelData::toXml(QDomDocument &document) const
 		default:
 			break;
 	}
+	for (const QString &xml : extraXml) {
+		QDomDocument child;
+		if (child.setContent(xml))
+			e.appendChild(document.importNode(child.documentElement(), true));
+	}
 	return e;
 }
 
@@ -200,6 +205,14 @@ PanelData PanelData::fromXml(const QDomElement &e)
 	d.cutout = PanelHole::fromXml(e.firstChildElement(QStringLiteral("cutout")));
 	if (d.role == Surface)
 		d.climate = PanelClimateSettings::fromXml(e.firstChildElement(QStringLiteral("climate")));
+	for (auto child = e.firstChildElement(); !child.isNull(); child = child.nextSiblingElement()) {
+		const QString tag = child.tagName();
+		if (tag == QLatin1String("climate") || tag == QLatin1String("fixing")
+				|| tag == QLatin1String("cutout")) continue;
+		QDomDocument saved;
+		saved.appendChild(saved.importNode(child, true));
+		d.extraXml.append(saved.toString(-1));
+	}
 	return d;
 }
 

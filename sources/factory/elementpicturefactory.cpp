@@ -65,15 +65,21 @@ QUuid ElementPictureFactory::cacheKey(const ElementsLocation &location)
 	@brief ElementPictureFactory::thinKey
 	@param key : the key of the plain drawing, see cacheKey()
 	@param thin_px : the width of thin lines, 0 for the plain drawing
+	@param iso_px_per_mm : the px per mm of the weights in mm, 0 for 1, 2, 5 px
 	@return the key of the drawing of an element for a project drawn to
 	scale, whose thin lines are 0.18 mm. Cached beside the other ones: one
 	for each width, as projects with another module M can be open together.
 */
-QUuid ElementPictureFactory::thinKey(const QUuid &key, qreal thin_px)
+QUuid ElementPictureFactory::thinKey(const QUuid &key, qreal thin_px, qreal iso_px_per_mm)
 {
-	if (thin_px <= 0) return key;
-	return QUuid::createUuidV5(key, QByteArrayLiteral("thin-px-")
-							   + QByteArray::number(thin_px, 'f', 4));
+	if (thin_px <= 0 && iso_px_per_mm <= 0) return key;
+	QByteArray name = QByteArrayLiteral("thin-px-")
+			+ QByteArray::number(thin_px, 'f', 4);
+		//The weights in mm are a variant of their own, beside the thin
+		//one: a project may keep them off in the same module M
+	if (iso_px_per_mm > 0)
+		name += QByteArrayLiteral("-iso-") + QByteArray::number(iso_px_per_mm, 'f', 4);
+	return QUuid::createUuidV5(key, name);
 }
 
 /**
@@ -101,9 +107,9 @@ QUuid ElementPictureFactory::colourKey(const QUuid &key, const QColor &color)
 	same way round to drop every variant of a definition.
 */
 QUuid ElementPictureFactory::keyFor(const ElementsLocation &location, qreal thin_px,
-									const QColor &color)
+									const QColor &color, qreal iso_px_per_mm)
 {
-	return colourKey(thinKey(cacheKey(location), thin_px), color);
+	return colourKey(thinKey(cacheKey(location), thin_px, iso_px_per_mm), color);
 }
 
 /**
@@ -115,6 +121,29 @@ QUuid ElementPictureFactory::keyFor(const ElementsLocation &location, qreal thin
 qreal ElementPictureFactory::thinWidth(qreal thin_px)
 {
 	return thin_px > 0 ? thin_px : 0.5;
+}
+
+/**
+	@brief ElementPictureFactory::weightWidth
+	@param weight : the value of line-weight in the style of a part
+	@param thin_px : thinPx() of the project, 0 for the plain drawing
+	@param iso_px_per_mm : the px per mm of the project when it draws the
+	weights at the widths of ISO 128-20, else 0
+	@return the width in px, 0 for a weight that has none
+*/
+qreal ElementPictureFactory::weightWidth(const QString &weight, qreal thin_px,
+										 qreal iso_px_per_mm)
+{
+	if (weight == QLatin1String("thin"))
+		return thinWidth(thin_px);
+	const bool mm = iso_px_per_mm > 0;
+	if (weight == QLatin1String("normal"))
+		return mm ? QetUnits::mmToPx(normal_line_mm, iso_px_per_mm) : 1.0;
+	if (weight == QLatin1String("hight"))
+		return mm ? QetUnits::mmToPx(thick_line_mm, iso_px_per_mm) : 2.0;
+	if (weight == QLatin1String("eleve"))
+		return mm ? QetUnits::mmToPx(extra_thick_line_mm, iso_px_per_mm) : 5.0;
+	return 0;
 }
 
 /**
@@ -136,13 +165,14 @@ qreal ElementPictureFactory::thinPx(qreal px_per_mm)
 	@param low_picture
 */
 void ElementPictureFactory::getPictures(const ElementsLocation &location, QPicture &picture, QPicture &low_picture,
-									  qreal thin_px, const QColor &color)
+									  qreal thin_px, const QColor &color,
+									  qreal iso_px_per_mm)
 {
 	if(!location.exist()) {
 		return;
 	}
 
-	const QUuid uuid = keyFor(location, thin_px, color);
+	const QUuid uuid = keyFor(location, thin_px, color, iso_px_per_mm);
 
 	if(m_pictures_H.contains(uuid))
 	{
@@ -151,7 +181,7 @@ void ElementPictureFactory::getPictures(const ElementsLocation &location, QPictu
 	}
 	else
 	{
-		if (build(location, nullptr, nullptr, QTransform(), thin_px, color))
+		if (build(location, nullptr, nullptr, QTransform(), thin_px, color, iso_px_per_mm))
 		{
 			picture = m_pictures_H.value(uuid);
 			low_picture = m_low_pictures_H.value(uuid);
@@ -177,17 +207,18 @@ void ElementPictureFactory::getReadablePictures(const ElementsLocation &location
 												QPicture &picture,
 												QPicture &low_picture,
 												qreal thin_px,
-												const QColor &color)
+												const QColor &color,
+												qreal iso_px_per_mm)
 {
 	if(!location.exist() || texts_transform.isIdentity()) {
 		return;
 	}
 
-	const QUuid uuid = keyFor(location, thin_px, color);
+	const QUuid uuid = keyFor(location, thin_px, color, iso_px_per_mm);
 	const QPair<QUuid, int> key(uuid, readableKey(texts_transform));
 
 	if(!m_readable_pictures_H.contains(key)
-	   && !build(location, nullptr, nullptr, texts_transform, thin_px, color)) {
+	   && !build(location, nullptr, nullptr, texts_transform, thin_px, color, iso_px_per_mm)) {
 		return;
 	}
 	picture = m_readable_pictures_H.value(key);
@@ -224,8 +255,8 @@ void ElementPictureFactory::dropCache(const ElementsLocation &location)
 {
 	const QUuid uuid = cacheKey(location);
 	QSet<QUuid> uuids{uuid};
-	for (qreal thin_px : m_thin_widths)
-		uuids.insert(thinKey(uuid, thin_px));
+	for (const auto &widths : m_thin_widths)
+		uuids.insert(thinKey(uuid, widths.first, widths.second));
 		//And the drawings cached in each colour a symbol takes from its
 		//conductors: their keys are derived from these, so they can be
 		//found again here, see colourKey()
@@ -384,7 +415,8 @@ bool ElementPictureFactory::build(const ElementsLocation &location,
 				  QPicture *low_picture,
 				  const QTransform &texts_transform,
 				  qreal thin_px,
-				  const QColor &color)
+				  const QColor &color,
+				  qreal iso_px_per_mm)
 {
 	QDomElement dom = location.xml();
 
@@ -446,7 +478,9 @@ bool ElementPictureFactory::build(const ElementsLocation &location,
 
 	m_build_texts_undo = texts_transform.inverted();
 	m_build_thin_px = thin_px;
-	if (thin_px > 0) m_thin_widths.insert(thin_px);
+	m_build_iso_px_per_mm = iso_px_per_mm;
+	if (thin_px > 0 || iso_px_per_mm > 0)
+		m_thin_widths.insert(qMakePair(thin_px, iso_px_per_mm));
 		//The colour this build draws the definition's colours in, kept
 		//with its key: see colourKey()
 	m_build_color = color;
@@ -508,8 +542,9 @@ bool ElementPictureFactory::build(const ElementsLocation &location,
 	qDeleteAll(low_primitives.m_texts);
 
 	m_build_thin_px = 0;
+	m_build_iso_px_per_mm = 0;
 
-	const auto uuid_ = keyFor(location, thin_px, m_build_color);
+	const auto uuid_ = keyFor(location, thin_px, m_build_color, iso_px_per_mm);
 	m_build_color = QColor();
 	if (!texts_transform.isIdentity()) {
 			//The primitives are those of the plain drawing, already kept
@@ -524,7 +559,7 @@ bool ElementPictureFactory::build(const ElementsLocation &location,
 		}
 		return true;
 	}
-	if (thin_px > 0) {
+	if (thin_px > 0 || iso_px_per_mm > 0) {
 			//Only the drawing differs; the primitives (DXF, texts) are
 			//those of the plain build
 		qDeleteAll(primitives_.m_texts);
@@ -935,10 +970,13 @@ void ElementPictureFactory::setPainterStyle(const QDomElement &dom, QPainter &pa
 				else if (style_value == "normal") pen.setStyle(Qt::SolidLine);
 			} else if (style_name == "line-weight") {
 				if (style_value == "none") pen.setColor(QColor(0, 0, 0, 0));
-				else if (style_value == "thin") pen.setWidthF(thinWidth(m_build_thin_px));
-				else if (style_value == "normal") pen.setWidthF(1.0);
-				else if (style_value == "hight") pen.setWidthF(2.0);
-				else if (style_value == "eleve") pen.setWidthF(5.0);
+					//The pass of the low zoom draws with a cosmetic pen,
+					//whose width is in device px: the weights in mm would
+					//make normal 0.5 px at M = 5 and fade it out. It keeps
+					//1, 2 and 5 px; thin is as it was
+				else if (const qreal width = weightWidth(style_value, m_build_thin_px,
+						pen.isCosmetic() ? 0 : m_build_iso_px_per_mm); width > 0)
+					pen.setWidthF(width);
 
 			} else if (style_name == "filling") {
 				static const QMap<QString, QPair<Qt::BrushStyle, QColor>>

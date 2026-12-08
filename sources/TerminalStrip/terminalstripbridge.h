@@ -80,6 +80,7 @@ class TerminalStripBridge
 		QColor m_color = Qt::darkGray;
 		QUuid m_uuid = QUuid::createUuid();
 		bool m_automatic = false;
+		bool m_fixed_track = false; // Track explicitly reserved in the strip editor.
 		int m_track = 1;
 		QUuid m_source;
 		QWeakPointer<TerminalStripBridge> m_this_weak;

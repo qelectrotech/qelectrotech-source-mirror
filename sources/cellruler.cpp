@@ -112,7 +112,7 @@ void CellRuler::paintEvent(QPaintEvent *event)
 			QSettings().value("border-columns_0", BorderCellLabels::defaultColumnsFromZero).toBool();
 	auto label = [&](int index) {
 		return horizontal ? BorderCellLabels::columnLabel(index, columns_start_at_zero)
-				  : BorderCellLabels::rowLabel(index);
+				  : border.rowLabel(index);
 	};
 
 		//Room one label needs along the ruler, and the smallest step
