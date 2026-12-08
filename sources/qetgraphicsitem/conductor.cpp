@@ -1730,6 +1730,44 @@ bool Conductor::hidesPlaceholder() const
 }
 
 /**
+	@brief Conductor::followDrawingStandard
+	Put the text of each of @p conductors on the side the drawing standard
+	asks for, where it is still on the side of the other one
+	(@sa ConductorProperties::followDrawingStandard): above and to the
+	left for IEC (@p iec). A text the user moved stays where it is.
+	@return one undo command for all the conductors changed, not yet
+	done, or nullptr when none changes
+*/
+QUndoCommand *Conductor::followDrawingStandard(
+		const QList<Conductor *> &conductors, bool iec)
+{
+	auto *undo = new QUndoCommand();
+	int changed = 0;
+	for (Conductor *conductor : conductors)
+	{
+		if (!conductor)
+			continue;
+		ConductorProperties properties = conductor->properties();
+		if (!properties.followDrawingStandard(iec))
+			continue;
+		QVariant old_value, new_value;
+		old_value.setValue(conductor->properties());
+		new_value.setValue(properties);
+		new QPropertyUndoCommand(conductor, "properties",
+								 old_value, new_value, undo);
+		++changed;
+	}
+	if (!changed)
+	{
+		delete undo;
+		return nullptr;
+	}
+	undo->setText(tr("Move the texts of %n wire(s) to the IEC side",
+				   "undo caption", changed));
+	return undo;
+}
+
+/**
 	@brief Conductor::calculateTextItemPosition
 	Move the text at middle of conductor (if is vertical or horizontal)
 	otherwise, move conductor at the middle of the longest segment of conductor.

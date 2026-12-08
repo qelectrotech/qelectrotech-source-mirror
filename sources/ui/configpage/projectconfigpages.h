@@ -139,6 +139,7 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	void updateWiringRulesWidgets();
 	void updateCheckOptionsWidgets();
 	void updateModuleEnabled();
+	void updateWireTextsIecEnabled();
 	void emitPaperPxPerMm();
 
 	// attributes
@@ -160,6 +161,7 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QComboBox *m_designation_display_cb;
 	QLabel *m_drawing_standard_label;
 	QComboBox *m_drawing_standard_cb;
+	QCheckBox *m_wire_texts_iec_cb;
 	QLabel *m_scale_label;
 	QComboBox *m_scale_cb;
 	QLabel *m_module_label;

@@ -41,6 +41,7 @@ class Element;
 class QETDiagramEditor;
 class NumerotationContext;
 class QetGraphicsHandlerItem;
+class QUndoCommand;
 
 typedef QPair<QPointF, Qt::Corner> ConductorBend;
 typedef QHash<Qt::Corner, ConductorProfile> ConductorProfilesGroup;
@@ -121,6 +122,8 @@ class Conductor : public QGraphicsObject
 		static bool valideXml (QDomElement &);
 		static bool outlinesLightWires();
 		static void setOutlinesLightWires(bool outline);
+		static QUndoCommand *followDrawingStandard(
+				const QList<Conductor *> &conductors, bool iec);
 		bool fromXml (QDomElement &);
 		QDomElement toXml (
 				QDomDocument &,
