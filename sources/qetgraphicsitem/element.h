@@ -257,6 +257,8 @@ class Element : public QetGraphicsItem
 			GeometryChanged    ///< size, hotspot or terminals changed, old drawing kept
 		};
 		ReloadPictureResult reloadPicture(bool adopt_frame = false);
+		bool canUseFootprintDrawing(const ElementsLocation &location) const;
+		bool setFootprintDrawing(const ElementsLocation &location);
 		bool followMovedOrigin();
 			/// Whether updating the elements from the collections moves a
 			/// placed symbol whose insertion point moved, so that its

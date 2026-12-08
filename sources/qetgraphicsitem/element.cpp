@@ -4162,6 +4162,31 @@ Element::ReloadPictureResult Element::reloadPicture(bool adopt_frame)
 	return ReloadPictureResult::Reloaded;
 }
 
+bool Element::canUseFootprintDrawing(const ElementsLocation &location) const
+{
+	if (m_data.m_type != ElementData::Thumbnail || !terminals().isEmpty() || !location.isProject()
+			|| location.project() != m_location.project()) return false;
+	const auto definition = location.xml();
+	if (definition.attribute("link_type") != QLatin1String("thumbnail")
+			|| !definitionGeometryMatches(definition, false)) return false;
+	QPicture drawing, preview;
+	ElementPictureFactory::instance()->getPictures(location, drawing, preview,
+													m_thin_px, m_conductor_picture_color);
+	return !drawing.isNull();
+}
+
+// Switch only this placed footprint. Its UUID, position, rotation, text
+// fields and the definitions used by other devices remain its own.
+bool Element::setFootprintDrawing(const ElementsLocation &location)
+{
+	if (!canUseFootprintDrawing(location)) return false;
+	const auto old = m_location;
+	m_location = location;
+	if (reloadPicture(true) == ReloadPictureResult::Reloaded) return true;
+	m_location = old;
+	return false;
+}
+
 /**
 	@brief Element::followMovedOrigin
 	The definition of this symbol was moved as a whole, its insertion point

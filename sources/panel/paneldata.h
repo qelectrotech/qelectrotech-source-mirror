@@ -21,6 +21,7 @@
 #include <QDomElement>
 #include <QList>
 #include <QString>
+#include <QStringList>
 
 class QDomDocument;
 
@@ -143,6 +144,9 @@ struct PanelData
 
 		//Cutout
 	PanelHole cutout;
+
+		/// Child elements written by other versions of the cabinet editor.
+	QStringList extraXml;
 
 	bool isNull() const {return role == None;}
 	bool isLengthPart() const {return role == DinRail || role == Duct;}
