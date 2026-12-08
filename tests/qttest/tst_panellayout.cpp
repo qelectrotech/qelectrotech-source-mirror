@@ -19,6 +19,8 @@
 #include "panel/panelassistant.h"
 #include "panel/panelbuilder.h"
 #include "panel/panelfootprint.h"
+#include "editor/ui/qetelementeditor.h"
+#include "editor/elementscene.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
 #include "undocommand/changeelementinformationcommand.h"
 #include "undocommand/changeelementdatacommand.h"
@@ -378,6 +380,88 @@ private slots:
 		rename("K2");
 		QCOMPARE(source->actualLabel(), QString("K2"));
 		QCOMPARE(other->actualLabel(), QString("K1"));
+	}
+
+	void editRememberedFootprint_data()
+	{
+		linkedFootprints_data();
+	}
+
+	void editRememberedFootprint()
+	{
+		const bool previous = PanelFootprint::enabled();
+		const auto restore = qScopeGuard([&] { PanelFootprint::setEnabled(previous); });
+		PanelFootprint::setEnabled(true);
+		QTemporaryDir directory;
+		QFETCH(QString, format);
+		const auto path = directory.filePath("edited." + format);
+		QETProject project;
+		auto *schematic = project.addNewDiagram();
+		m_folio = project.addNewDiagram();
+		auto *plate = surface();
+		auto *source = symbol(schematic, "K1", {20, 20});
+		auto *view = device(plate, "K1", 10, 200, 20, 40);
+		auto *donor = device(plate, "K2", 100, 200, 70, 40);
+		QVERIFY(source && view && donor);
+		auto info = source->elementInformations();
+		info.addValue("manufacturer", "Example");
+		info.addValue("manufacturer_reference", "Narrow");
+		source->setElementInformations(info);
+		PanelFootprint::bind(view, source);
+		auto wide = info;
+		wide.addValue("manufacturer_reference", "Wide");
+		auto donorInfo = donor->elementInformations();
+		donorInfo.addValue("manufacturer", "Example");
+		donorInfo.addValue("manufacturer_reference", "Wide");
+		donor->setElementInformations(donorInfo);
+		const auto drawing = view->location();
+		project.undoStack()->push(new ChangeElementInformationCommand(source, info, wide));
+		QCOMPARE(view->location(), donor->location());
+		QCOMPARE(drawing.xml().firstChildElement("panel_article")
+				.attribute("manufacturer_reference"), QString("Narrow"));
+		project.setFilePath(path);
+		QVERIFY(project.write().isOk());
+
+		QETElementEditor editor;
+		editor.fromLocation(drawing);
+		// The schematic can remember another article while the editor is open.
+		auto alternative = info;
+		alternative.addValue("manufacturer_reference", "Alternate");
+		PanelFootprint::describeArticle(drawing.xml(), alternative);
+		auto data = editor.elementScene()->elementData();
+		data.m_drawing_information = QStringLiteral("Edited drawing");
+		editor.elementScene()->setElementData(data);
+		QVERIFY(editor.toLocation(drawing));
+		QVERIFY(project.projectWasModified());
+		const auto copy = directory.filePath("drawing.elmt");
+		QVERIFY(editor.toFile(copy));
+		QETElementEditor fileEditor;
+		fileEditor.fromFile(copy);
+		QVERIFY(fileEditor.toFile(copy));
+		fileEditor.elementScene()->reset();
+		QFile file(copy);
+		QVERIFY(file.open(QIODevice::ReadOnly));
+		QDomDocument exported;
+		QVERIFY(exported.setContent(&file));
+		QCOMPARE(exported.elementsByTagName("panel_article").count(), 2);
+		editor.elementScene()->reset();
+		QVERIFY(project.write().isOk());
+		QETProject reopened(path);
+		QCOMPARE(reopened.state(), QETProject::Ok);
+		const auto definition = ElementsLocation(drawing.path(), &reopened).xml();
+		QCOMPARE(definition.firstChildElement("informations").text(), QString("Edited drawing"));
+		QCOMPARE(definition.firstChildElement("panel_article")
+				.attribute("manufacturer_reference"), QString("Narrow"));
+		const auto next = definition.firstChildElement("panel_article")
+				.nextSiblingElement("panel_article");
+		QCOMPARE(next.attribute("manufacturer_reference"), QString("Alternate"));
+		QCOMPARE(next.attribute("manufacturer"), QString("Example"));
+		auto *restored = reopened.buildSymbol(source->uuid());
+		auto *footprint = reopened.buildSymbol(view->uuid());
+		QVERIFY(restored && footprint);
+		reopened.undoStack()->push(new ChangeElementInformationCommand(restored, wide, info));
+		QCOMPARE(footprint->location().path(), drawing.path());
+		QCOMPARE(PanelLayout::infoNumber(footprint, "width_mm"), 20.);
 	}
 
 	void uncertainFootprint()
