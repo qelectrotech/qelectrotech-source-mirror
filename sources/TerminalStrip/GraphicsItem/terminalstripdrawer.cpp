@@ -2160,6 +2160,19 @@ QRectF TerminalStripDrawer::boundingRect() const
 	return rect_;
 }
 
+/**
+ * @brief TerminalStripDrawer::bodyRect
+ * @return the strip itself -- the header and the terminals -- without
+ * the room around it for the wires and the cables
+ */
+QRectF TerminalStripDrawer::bodyRect() const
+{
+	if (m_pattern && m_draw_style != TerminalStripLayoutPattern::DrawStyle::Schematic) {
+		return Realistic::bodyRect(m_strip.data(), *m_pattern);
+	}
+	return QRectF(0, 0, width(), height());
+}
+
 void TerminalStripDrawer::setLayout(QSharedPointer<TerminalStripLayoutPattern> layout)
 {
 	m_pattern = layout;
@@ -2299,6 +2312,125 @@ qreal TerminalStripDrawer::width() const
 	}
 
 	return 0;
+}
+
+/**
+ * @brief SectionStrip::SectionStrip
+ * @param strip : the strip whose terminals are read
+ * @param first : index of the first physical terminal of the part
+ * @param count : how many terminals the part holds, -1 for all of them
+ */
+SectionStrip::SectionStrip(const QSharedPointer<AbstractTerminalStripInterface> &strip,
+						   int first, int count) :
+	m_strip(strip),
+	m_first(first),
+	m_count(count)
+{}
+
+QString SectionStrip::installation() const
+{
+	return m_strip ? m_strip->installation() : QString();
+}
+
+QString SectionStrip::location() const
+{
+	return m_strip ? m_strip->location() : QString();
+}
+
+QString SectionStrip::name() const
+{
+	return m_strip ? m_strip->name() : QString();
+}
+
+bool SectionStrip::cableAbove(const QString &key) const
+{
+	return m_strip ? m_strip->cableAbove(key) : false;
+}
+
+/**
+ * @brief SectionStrip::physicalTerminal
+ * The terminals of the part, taken from the strip in the order they
+ * stand: nothing when the part stands past the end of the strip.
+ * @return the terminals this part of the strip is drawn with
+ */
+QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> SectionStrip::physicalTerminal() const
+{
+	QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> vector_;
+	if (!m_strip) {
+		return vector_;
+	}
+
+	const auto all_{m_strip->physicalTerminal()};
+	const int first_{std::max(m_first, 0)};
+	const int count_{m_count < 0 ? int(all_.size()) - first_ : m_count};
+	for (int i = first_ ; i < first_ + count_ && i < all_.size() ; ++i) {
+		vector_ << all_.at(i);
+	}
+
+	return vector_;
+}
+
+/**
+ * @brief widthOfPart
+ * The width the drawing of the terminals [@p first, @p first + @p count)
+ * of @p strip takes in the given style, header and texts included.
+ */
+static qreal widthOfPart(const QSharedPointer<AbstractTerminalStripInterface> &strip,
+						 const QSharedPointer<TerminalStripLayoutPattern> &pattern,
+						 TerminalStripLayoutPattern::DrawStyle style,
+						 int first, int count)
+{
+	const auto part_{QSharedPointer<SectionStrip>::create(strip, first, count)};
+	TerminalStripDrawer drawer_{part_, pattern};
+	drawer_.setDrawStyle(style);
+	return drawer_.boundingRect().width();
+}
+
+/**
+ * @brief calculateSections
+ * @param strip : the strip to break into parts
+ * @param pattern : the layout the parts are drawn with
+ * @param style : the drawing style the width is worked out for
+ * @param max_width : the width a part does not exceed, in pixels
+ * @return how the terminals of @a strip fall into parts: the break
+ * falls after the last whole terminal which fits, and a terminal wider
+ * than @a max_width gets a part of its own. A strip which fits is one
+ * part of all its terminals.
+ */
+QVector<StripSection> calculateSections(
+		const QSharedPointer<AbstractTerminalStripInterface> &strip,
+		const QSharedPointer<TerminalStripLayoutPattern> &pattern,
+		TerminalStripLayoutPattern::DrawStyle style,
+		qreal max_width)
+{
+	QVector<StripSection> sections_;
+	if (!strip || !pattern) {
+		return sections_;
+	}
+
+	const int total_{int(strip->physicalTerminal().size())};
+	if (total_ <= 0) {
+		return sections_;
+	}
+	if (max_width <= 0) {
+			//No break asked for: one part of the whole strip
+		sections_ << StripSection{0, total_};
+		return sections_;
+	}
+
+	int first_{0};
+	while (first_ < total_)
+	{
+		int count_{1};
+		while (first_ + count_ < total_
+			   && widthOfPart(strip, pattern, style, first_, count_ + 1) <= max_width) {
+			++count_;
+		}
+		sections_ << StripSection{first_, count_};
+		first_ += count_;
+	}
+
+	return sections_;
 }
 
 } //End namespace TerminalStripDrawer

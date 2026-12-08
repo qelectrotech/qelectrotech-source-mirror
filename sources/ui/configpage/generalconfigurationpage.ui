@@ -603,6 +603,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_sync_panel_footprints_cb">
+            <property name="text">
+             <string>Keep 2D cabinet footprints in sync with their schematic devices</string>
+            </property>
+            <property name="toolTip">
+             <string>Rename a linked device in either drawing. Changing its schematic article selects the matching 2D footprint in the project.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_ask_parts_after_head_cb">
             <property name="text">
              <string>After placing a device's head, ask how to place the parts of its device type</string>

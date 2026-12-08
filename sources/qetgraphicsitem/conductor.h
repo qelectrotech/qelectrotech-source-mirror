@@ -201,6 +201,7 @@ class Conductor : public QGraphicsObject
 		QPainterPath paintedPath() const;
 		QColor drawnColor() const;
 		bool potentialTypeFormat(PotentialType *type) const;
+		qreal drawnWidth() const;
 
 	private:
 		void setUpConnectionForFormula(
