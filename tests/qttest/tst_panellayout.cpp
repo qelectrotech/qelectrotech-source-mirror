@@ -293,6 +293,16 @@ private slots:
 		QCOMPARE(view->location().path(), oldDrawing.path());
 		QCOMPARE(view->size(), oldSize);
 		project.undoStack()->redo();
+		// Editing one placement must not turn its size into another
+		// catalogue drawing for all devices of the same article.
+		change(first, "width", "35");
+		QCOMPARE(view->size().width(), 35);
+		QCOMPARE(donor->size().width(), 70);
+		change(first, "manufacturer_reference", "Narrow");
+		QCOMPARE(view->size(), oldSize);
+		change(first, "manufacturer_reference", "Wide");
+		QCOMPARE(view->size(), donor->size());
+		QCOMPARE(view->rotation(), 90.);
 		change(first, "manufacturer_reference", "Unknown");
 		QCOMPARE(view->location().path(), newDrawing);
 		QVERIFY(hasFinding(PanelCheck::check(PanelLayout(plate), 100), "D-C", "Unknown"));
@@ -321,6 +331,87 @@ private slots:
 		QCOMPARE(saved->size(), oldSize);
 		QCOMPARE(PanelLayout::infoNumber(saved, "width_mm"), 20.);
 		QVERIFY(saved->location().path() != newDrawing);
+	}
+
+	void resizedFootprint_data() { linkedFootprints_data(); }
+
+	void resizedFootprint()
+	{
+		const bool previous = PanelFootprint::enabled();
+		const auto restore = qScopeGuard([&] { PanelFootprint::setEnabled(previous); });
+		PanelFootprint::setEnabled(true);
+		QETProject project;
+		auto *schematic = project.addNewDiagram();
+		m_folio = project.addNewDiagram();
+		auto *plate = surface();
+		auto *source = symbol(schematic, "K1", {20, 20});
+		auto *view = device(plate, "K1", 150, 200, 20, 40);
+		auto *second = device(plate, "K1", 300, 200, 20, 40);
+		auto *other = device(plate, "K2", 400, 200, 20, 40);
+		QVERIFY(source && view && second && other);
+		QVERIFY(other->setFootprintDrawing(view->location()));
+		auto data = source->elementInformations();
+		data.addValue("width", "20");
+		data.addValue("height", "40");
+		source->setElementInformations(data);
+		auto candidates = PanelBuilder::candidates(m_folio);
+		QCOMPARE(candidates.size(), 1);
+		QCOMPARE(candidates.first().width_mm, 20.);
+		QCOMPARE(candidates.first().height_mm, 40.);
+		PanelFootprint::bind(view, source);
+		PanelFootprint::bind(second, source);
+		view->setRotation(90);
+		const auto pos = view->pos();
+		const auto original = view->drawingRect();
+		const auto shared = other->drawingRect();
+		const auto id = view->uuid();
+		auto apply = [&](const QString &field, const QString &value) {
+			ElementArticlesWidget widget(source);
+			widget.setLiveEdit(false);
+			for (auto *part : widget.findChildren<ElementInfoPartWidget *>())
+				if (part->key() == field) {
+					part->setText(value);
+					widget.apply();
+					return true;
+				}
+			return false;
+		};
+		QVERIFY(apply("width", "30"));
+		const auto wider = QTransform::fromScale(1.5, 1).mapRect(original);
+		QCOMPARE(view->drawingRect(), wider);
+		QCOMPARE(second->size(), QSize(30, 40));
+		QCOMPARE(other->drawingRect(), shared);
+		QVERIFY(apply("height", "20"));
+		const auto resized = QTransform::fromScale(1.5, .5).mapRect(original);
+		QCOMPARE(view->drawingRect(), resized);
+		QCOMPARE(view->pos(), pos);
+		QCOMPARE(view->rotation(), 90.);
+		project.undoStack()->undo();
+		QCOMPARE(view->drawingRect(), wider);
+		QCOMPARE(PanelLayout::infoNumber(source, "height"), 40.);
+		project.undoStack()->undo();
+		QCOMPARE(view->drawingRect(), original);
+		QCOMPARE(second->size(), QSize(20, 40));
+		project.undoStack()->redo();
+		project.undoStack()->redo();
+		QCOMPARE(view->drawingRect(), resized);
+		PanelFootprint::setEnabled(false);
+		QVERIFY(apply("width", "60"));
+		QCOMPARE(view->drawingRect(), resized);
+		project.undoStack()->undo();
+		QTemporaryDir directory;
+		QFETCH(QString, format);
+		project.setFilePath(directory.filePath("resized." + format));
+		QVERIFY(project.write().isOk());
+		QETProject reopened(project.filePath());
+		QCOMPARE(reopened.state(), QETProject::Ok);
+		auto *saved = reopened.buildSymbol(id);
+		QVERIFY(saved);
+		QCOMPARE(saved->drawingRect(), resized);
+		QCOMPARE(saved->pos(), pos);
+		QCOMPARE(saved->rotation(), 90.);
+		QCOMPARE(saved->elementInformations().value("panel_source_uuid").toString(),
+				 source->uuid().toString());
 	}
 
 	void deletedDeviceFootprint_data()

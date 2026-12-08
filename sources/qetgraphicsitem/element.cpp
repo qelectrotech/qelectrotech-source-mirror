@@ -34,6 +34,7 @@
 #include <diagramposition.h>
 #include <elementprovider.h>
 #include <factory/elementpicturefactory.h>
+#include <panel/panelfootprint.h>
 #include <properties/terminaldata.h>
 #include <properties/xrefproperties.h>
 #include <qetinformation.h>
@@ -63,6 +64,12 @@
 #include <QTimer>
 #include <QPointer>
 #include <diagramview.h>
+
+static QTransform footprintTransform(const ElementData &data)
+{
+	return data.m_type == ElementData::Thumbnail
+			? PanelFootprint::sizeTransform(data.m_informations) : QTransform();
+}
 
 static const QString plcTerminalKeys[] = {
 	QETInformation::ELMT_PLC_T1,
@@ -768,6 +775,8 @@ void Element::paint(
 	const QPicture &picture = readable ? m_readable_picture : m_picture;
 	const QPicture &low_zoom_picture = readable ? m_readable_low_zoom_picture
 												: m_low_zoom_picture;
+	if (m_data.m_type == ElementData::Thumbnail)
+		painter->setWorldTransform(footprintTransform(m_data), true);
 	if (options && options->levelOfDetailFromTransform(painter->worldTransform()) < 0.5)
 	{
 		if (!low_zoom_picture.isNull())
@@ -946,7 +955,9 @@ void Element::updateConductorPicture()
 QRectF Element::drawingRect() const
 {
 	const QRect drawn = m_picture.isNull() ? QRect() : m_picture.boundingRect();
-	return drawn.isEmpty() ? boundingRect() : QRectF(drawn);
+	if (drawn.isEmpty()) return boundingRect();
+	return m_data.m_type == ElementData::Thumbnail
+			? footprintTransform(m_data).mapRect(QRectF(drawn)) : QRectF(drawn);
 }
 
 /**
@@ -960,7 +971,9 @@ QRectF Element::boundingRect() const
 {
 	const QRectF frame(QPointF(-hotspot_coord.x(), -hotspot_coord.y()),
 					   dimensions);
-	return m_drawn_rect.isNull() ? frame : frame.united(m_drawn_rect);
+	const QRectF bounds = m_drawn_rect.isNull() ? frame : frame.united(m_drawn_rect);
+	return m_data.m_type == ElementData::Thumbnail
+			? footprintTransform(m_data).mapRect(bounds) : bounds;
 }
 
 /**
@@ -1005,7 +1018,9 @@ void Element::setSize(int wid, int hei)
 */
 QSize Element::size() const
 {
-	return(dimensions);
+	if (m_data.m_type == ElementData::Thumbnail)
+		return footprintTransform(m_data).mapRect(QRectF(QPointF(), dimensions)).size().toSize();
+	return dimensions;
 }
 
 /**
@@ -2771,6 +2786,9 @@ void Element::setElementInformations(DiagramContext dc)
 	}
 
 	const auto old_info = m_data.m_informations;
+	const bool resized = m_data.m_type == ElementData::Thumbnail
+			&& footprintTransform(m_data) != PanelFootprint::sizeTransform(dc);
+	if (resized) prepareGeometryChange();
 	m_data.m_informations = dc;
 
 	const auto actual_label{actualLabel()};
@@ -2778,6 +2796,10 @@ void Element::setElementInformations(DiagramContext dc)
 		m_data.m_informations.addValue(QStringLiteral("label"), actual_label); //Update the label if there is a formula
 	}
 	storeInformation();
+	if (resized) {
+		storePlacement();
+		update();
+	}
 	emit elementInfoChange(old_info, m_data.m_informations);
 	notifyTerminalStrip(this);
 
@@ -3312,11 +3334,17 @@ projectDataBase *Element::placedStore() const
 void Element::setElementData(ElementData data)
 {
 	dropOrphanFormulaId(data.m_informations);
+	const bool resized = footprintTransform(m_data) != footprintTransform(data);
+	if (resized) prepareGeometryChange();
 	auto old_info = m_data.m_informations;
 	const auto old_display = m_data.m_xref_display;
 	auto old_plc = m_data.m_type == ElementData::Master && m_data.m_master_type == ElementData::PLC
 		? m_data.plcMasterData() : ElementData::PlcMasterData();
 	m_data = data;
+	if (resized) {
+		storePlacement();
+		update();
+	}
 	scheduleTextsStore();
 
 		//Every cross reference is laid out again from the project's

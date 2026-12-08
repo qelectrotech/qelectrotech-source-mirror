@@ -22,6 +22,7 @@
 
 #include <QMap>
 #include <QPointer>
+#include <QTransform>
 
 class Element;
 class QDomElement;
@@ -34,6 +35,7 @@ namespace PanelFootprint
 	bool enabled();
 	void setEnabled(bool enabled);
 	bool relevant(const DiagramContext &before, const DiagramContext &after);
+	QTransform sizeTransform(const DiagramContext &info);
 	void bind(Element *view, Element *source);
 	void describeArticle(QDomElement definition, const DiagramContext &article);
 	QList<Element *> numberingViews(Element *source);
