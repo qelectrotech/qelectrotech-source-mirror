@@ -22,6 +22,7 @@
 #include "../qet.h"
 #include "../qetgraphicsitem/conductor.h"
 #include "../qetgraphicsitem/element.h"
+#include "../qetgraphicsitem/qetshapeitem.h"
 #include "../qetproject.h"
 #include "../utils/qetsettings.h"
 
@@ -273,6 +274,8 @@ QString CheckSettings::findingId(ProjectCheck::Kind kind, const ProjectCheck::Fi
 			parts << uuidId("e:", element->uuid());
 		else if (auto *conductor = qobject_cast<Conductor *>(place.item.data()))
 			parts << uuidId("w:", conductor->uuid());
+		else if (auto *shape = qobject_cast<QetShapeItem *>(place.item.data()))
+			parts << uuidId("s:", shape->uuid());
 		if (!place.element.isNull())
 			parts << uuidId("e:", place.element);
 		for (const QUuid &wire : place.wires)

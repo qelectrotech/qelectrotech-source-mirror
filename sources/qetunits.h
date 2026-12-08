@@ -19,6 +19,7 @@
 #ifndef QETUNITS_H
 #define QETUNITS_H
 
+#include <QList>
 #include <QtGlobal>
 
 class QFont;
@@ -50,11 +51,23 @@ namespace QetUnits {
 		/// most printers can print.
 	constexpr int sheetMarginMm = 10;
 
+		/// The line widths of ISO 128-20 offered as presets where a width
+		/// is typed in mm, from thin to thick. One list, so that the wires
+		/// and the sheet shapes never offer different ones.
+	QList<qreal> isoLineWidthsMm();
+
+		/// The series of line widths of ISO 128-20, in mm, from the
+		/// thinnest (0.13) to the thickest (2.0): each is about 1.4 times
+		/// the one before. The project check "Line widths" tests against it.
+	QList<qreal> isoLineSeriesMm();
+
 		/// The cap height of \p font as a fraction of its em
 	qreal capHeightRatio(const QFont &font);
 		/// The capital height h (ISO 3098) in mm of text of \p font at
 		/// \p pt points
 	qreal pointsToTextMm(qreal pt, const QFont &font, qreal px_per_mm);
+	qreal pointsToTextPx(qreal pt, const QFont &font);
+	qreal fontEmPx(const QFont &font);
 		/// The point size that gives the capital height \p mm with \p font
 	qreal textMmToPoints(qreal mm, const QFont &font, qreal px_per_mm);
 }

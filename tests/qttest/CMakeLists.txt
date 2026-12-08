@@ -590,6 +590,15 @@ qet_add_app_test_suite(tst_mmscalesuite
 add_dependencies(tst_mmscalesuite qelectrotech)
 target_compile_definitions(tst_mmscalesuite PRIVATE
   "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
+# Sheet shape widths in mm with the ISO 128-20 presets in a project drawn
+# to scale; px as before otherwise (discussion #1971, row 5.10).
+qet_add_app_test(tst_shapewidthmm tst_shapewidthmm.cpp)
+# Symbol line weights at the ISO 128-20 widths in mm in a project drawn to
+# scale; 1, 2 and 5 px otherwise (discussion #1971, row 5.10).
+qet_add_app_test(tst_symbolweightsmm tst_symbolweightsmm.cpp)
+# The project check "Line widths": wire and sheet shape widths against the
+# series of ISO 128-20, in a project drawn to scale (discussion #1971, row 5.10).
+qet_add_app_test(tst_linewidthcheck tst_linewidthcheck.cpp)
 # tst_designationside: IEC 61082-1 7.1.6.1, the designation left of or above
 # its symbol: the Designation side check and the placing setting.
 qet_add_app_test(tst_designationside tst_designationside.cpp)
@@ -2933,6 +2942,11 @@ qet_add_app_test(tst_projectidlocation tst_projectidlocation.cpp)
 # collection folder, with its terminal names and class letter.
 qet_add_app_test(tst_librarylisting tst_librarylisting.cpp)
 target_compile_definitions(tst_librarylisting PRIVATE
+  QET_ELEMENTS_DIR="${QET_DIR}/elements")
+# IEC 61082-1 (7.1.3.1): the angled T symbols of the library are junctions
+# whose chain names the devices the 45 degree stroke shows wired together.
+qet_add_app_test(tst_thrujunctions tst_thrujunctions.cpp)
+target_compile_definitions(tst_thrujunctions PRIVATE
   QET_ELEMENTS_DIR="${QET_DIR}/elements")
 # Label lists for printers (#1878 A7): device tags, terminal markers, cable
 # and wire numbers, one per line, read from the project database.

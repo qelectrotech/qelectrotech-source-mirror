@@ -17,6 +17,7 @@
 */
 
 #include "renumberelementscommand.h"
+#include "../panel/panelfootprint.h"
 
 #include <qetproject.h>
 #include <qetgraphicsitem/element.h>
@@ -38,16 +39,22 @@ RenumberElementsCommand::RenumberElementsCommand(
 
 void RenumberElementsCommand::undo()
 {
+    QUndoCommand::undo();
     apply(false);
 }
 
 void RenumberElementsCommand::redo()
 {
-    // QUndoStack calls redo() once immediately after push(); keep standard behaviour.
-    if (first_redo_) {
-        first_redo_ = false;
-    }
+    const bool link = first_redo_ && PanelFootprint::enabled();
+    first_redo_ = false;
+    QHash<Element *, QList<Element *>> views;
+    if (link)
+        for (const auto &change : changes_)
+            if (change.element) views.insert(change.element, PanelFootprint::numberingViews(change.element));
     apply(true);
+    for (auto it = views.cbegin(); it != views.cend(); ++it)
+        PanelFootprint::followNumber(it.key(), it.value(), this);
+    QUndoCommand::redo();
 }
 
 void RenumberElementsCommand::apply(bool use_new)

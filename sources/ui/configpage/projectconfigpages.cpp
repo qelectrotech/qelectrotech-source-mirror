@@ -181,6 +181,8 @@ void ProjectMainConfigPage::applyProjectConf()
 	new_properties.remove(QETProject::drawingScaleKey());
 		//and the module M: 2.5 mm is no property at all
 	new_properties.remove(QETProject::drawingModuleKey());
+		//and the symbol line widths: off is no property at all
+	new_properties.remove(QETProject::symbolIsoWidthsKey());
 		//All three are set before the checks are stored: which checks run by
 		//default depends on the scale
 	const QVariant standard = m_drawing_standard_cb -> currentData();
@@ -198,6 +200,8 @@ void ProjectMainConfigPage::applyProjectConf()
 		new_properties.addValue(QETProject::drawingModuleKey(), m_module_cb -> currentText());
 	else if (!QETProject::moduleName(module.toDouble()).isEmpty())
 		new_properties.addValue(QETProject::drawingModuleKey(), QETProject::moduleName(module.toDouble()));
+	if (m_symbol_iso_widths_cb -> isChecked() && m_symbol_iso_widths_cb -> isEnabled())
+		new_properties.addValue(QETProject::symbolIsoWidthsKey(), QStringLiteral("true"));
 		//The choices of the checks are project properties too, set below
 		//rather than in the table: following the application's stores
 		//none of them
@@ -446,6 +450,13 @@ void ProjectMainConfigPage::initWidgets()
 			"are measured in. 2.5 mm is recommended. Only used when the drawing "
 			"scale is Millimetres. The drawing itself is not resized: only what its "
 			"pixels mean on paper changes.", "drawing module tooltip"));
+
+	m_symbol_iso_widths_cb = new QCheckBox(tr("Symbol lines at ISO widths (0.25 / 0.5 / 1.0 mm)", "checkbox label"));
+	m_symbol_iso_widths_cb -> setObjectName(QStringLiteral("symbolIsoWidths"));
+	m_symbol_iso_widths_cb -> setToolTip(tr("Draw the Normal, Strong and High line weights "
+			"of the symbols 0.25, 0.5 and 1.0 mm (ISO 128-20), as Thin is 0.18 mm. Only "
+			"when the drawing scale is Millimetres. Off keeps them 1, 2 and 5 px, as "
+			"before.", "symbol line widths tooltip"));
 
 	m_designation_display_label = new QLabel(tr("Element labels show:", "label when configuring"));
 	m_designation_display_cb = new QComboBox();
@@ -721,6 +732,7 @@ void ProjectMainConfigPage::initLayout()
 	scale_layout -> addWidget(m_module_cb);
 	scale_layout -> addStretch();
 	main_layout0 -> addLayout(scale_layout);
+	main_layout0 -> addWidget(m_symbol_iso_widths_cb);
 	main_layout0 -> addSpacing(10);
 
 	QHBoxLayout *designation_display_layout = new QHBoxLayout();
@@ -819,6 +831,7 @@ void ProjectMainConfigPage::updateModuleEnabled()
 	const bool mm = scale.isValid()
 			&& QETProject::scaleFromName(scale.toString()) == QETProject::Scale::Mm;
 	m_module_cb -> setEnabled(mm && m_project && !m_project -> isReadOnly());
+	m_symbol_iso_widths_cb -> setEnabled(mm && m_project && !m_project -> isReadOnly());
 }
 
 /**
@@ -832,6 +845,7 @@ void ProjectMainConfigPage::readValuesFromProject()
 	variables.remove(QStringLiteral("drawing_standard"));
 	variables.remove(QETProject::drawingScaleKey());
 	variables.remove(QETProject::drawingModuleKey());
+	variables.remove(QETProject::symbolIsoWidthsKey());
 	for (const QString &key : variables.keys())
 		if (CheckSettings::isCheckKey(key)) variables.remove(key);
 	project_variables_ -> setContext(variables);
@@ -869,6 +883,7 @@ void ProjectMainConfigPage::readValuesFromProject()
 		m_module_cb -> addItem(m_project -> moduleText().trimmed());
 		m_module_cb -> setCurrentIndex(m_module_cb -> count() - 1);
 	}
+	m_symbol_iso_widths_cb -> setChecked(m_project -> symbolIsoWidths());
 	updateModuleEnabled();
 
 	const ProjectUsageTracker &usage_tracker = m_project -> projectPropertiesHandler().usageTracker();
