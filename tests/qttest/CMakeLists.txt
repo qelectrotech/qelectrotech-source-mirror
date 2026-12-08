@@ -662,6 +662,9 @@ qet_add_app_test(tst_devicetypeassign tst_devicetypeassign.cpp)
 qet_add_app_test(tst_partdata tst_partdata.cpp)
 # Axis lock and original position snap during paste placement.
 qet_add_app_test(tst_pasteaxislock tst_pasteaxislock.cpp)
+# A copy carried under the cursor shows what will land: the erased label
+# is erased already (issue #2122).
+qet_add_app_test(tst_pastepreviewlabels tst_pastepreviewlabels.cpp)
 # Split-view materials list dialog with inline editing and creation.
 qet_add_app_test(tst_materiallistedit tst_materiallistedit.cpp)
 # Layers of the free drawing: kept, shown and hidden.

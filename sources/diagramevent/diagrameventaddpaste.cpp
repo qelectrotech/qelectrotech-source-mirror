@@ -98,6 +98,25 @@
 						   &m_bridges);
 	m_copied_schemes = PasteNumberingImport::copiedBy(document_xml);
 
+		//What the erase-label-on-copy preference takes away when the copy
+		//lands is taken away now, so that what is carried about is what
+		//will be dropped (issue #2122). The formula goes too, or the label
+		//would be worked out of it again; it is handed back in commit(),
+		//because PasteDiagramCommand reads it to know which numbering the
+		//copy follows, and erases it itself.
+	if (QSettings().value("diagramcommands/erase-label-on-copy", true).toBool())
+	{
+		for (Element *e : std::as_const(m_content.m_elements)) {
+			m_copied_information.append({e, e->elementInformations()});
+			PasteDiagramCommand::eraseInformation(m_diagram, e);
+		}
+		for (Conductor *c : std::as_const(m_content.m_conductors_to_move)) {
+			ConductorProperties cp = c->properties();
+			cp.text = QString();
+			c->setProperties(cp);
+		}
+	}
+
 	if (db) {
 		db->blockSignals(false);
 		db->setUpdateBlocked(false);
@@ -665,6 +684,15 @@ void DiagramEventAddPaste::commit()
 		}
 	}
 	m_bridges.clear();
+
+		//PasteDiagramCommand erases the labels itself, and finds the
+		//numbering of each copy by the formula it was copied with.
+	for (const auto &copied : std::as_const(m_copied_information)) {
+		if (copied.first) {
+			PasteDiagramCommand::setInformation(copied.first, copied.second);
+		}
+	}
+	m_copied_information.clear();
 
 PasteNumberingImport::push(m_diagram->views().isEmpty() ? nullptr : m_diagram->views().first(),
 							   m_diagram, m_content, m_copied_schemes, cable_commands + bridge_commands);
