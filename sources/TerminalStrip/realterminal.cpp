@@ -737,12 +737,15 @@ QVector<TerminalStripDrawer::CableConnection> RealTerminal::cableConnections() c
 
 QUuid RealTerminal::shieldCableUuid() const
 {
-	return isShield() ? terminalData().m_informations.value(shieldCableInfoKey()).toUuid() : QUuid();
+	const auto *cable = shieldCable();
+	return cable ? cable->uuid() : QUuid();
 }
 
 Cable *RealTerminal::shieldCable() const
 {
-	const QUuid id = shieldCableUuid();
+	if (!isShield()) return nullptr;
+	const QUuid id = terminalData().m_informations
+			.value(shieldCableInfoKey()).toUuid();
 	if (id.isNull()) return nullptr;
 	auto *strip = parentStrip();
 	auto *project = strip ? strip->project() : nullptr;
