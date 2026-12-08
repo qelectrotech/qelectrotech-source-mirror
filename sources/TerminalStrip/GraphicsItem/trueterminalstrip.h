@@ -72,6 +72,9 @@ namespace TerminalStripDrawer
 		public:
 			TruePhysicalTerminal(QSharedPointer<PhysicalTerminal> physical);
 			QVector<QSharedPointer<AbstractRealTerminalInterface>> realTerminals() const override;
+				///The physical terminal this stands for: the one an
+				///xref or a wire of it leads to
+			QSharedPointer<PhysicalTerminal> physical() const;
 
 		private:
 			QSharedPointer<PhysicalTerminal> m_physical;

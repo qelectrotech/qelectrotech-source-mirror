@@ -34,6 +34,7 @@
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
+#include "qetunits.h"
 
 /**
 	Step 8 of docs/mm-scale.md: the clearance checks of IEC 61082-1 in the
@@ -129,6 +130,17 @@ class tst_clearancecheck : public QObject
 		auto *text = new IndependentTextItem(QStringLiteral("TEXT"));
 		diagram->addItem(text);
 		text->setPos(pos);
+		return text;
+	}
+
+		/// A free text of @p pt points (its font's size at 96 dpi)
+	static IndependentTextItem *sizedText(Diagram *diagram,
+										  const QPointF &pos, qreal pt)
+	{
+		IndependentTextItem *text = freeText(diagram, pos);
+		QFont font(QStringLiteral("Liberation Sans"));
+		font.setPointSizeF(pt);
+		text->setFont(font);
 		return text;
 	}
 
@@ -307,6 +319,204 @@ private slots:
 		QVERIFY(wire(project, diagram, 125));
 		freeText(diagram, QPointF(250, 105));
 		QVERIFY(ClearanceCheck::clearances(diagram).isEmpty());
+	}
+
+
+		/// IEC 61082-1 7.1.3.4: with a text between the wires, 2 M or
+		/// twice the text's height if more. h is the ISO 3098 capital
+		/// height: the cap height ratio of the font times the em, which
+		/// is 12 px for 9 pt and 24 px for 18 pt at 96 dpi.
+		/// What the numbers below come from (printed by the test):
+		/// 9 pt: h = 8.26 px (2.06 mm at M 2.5, 4.13 mm at M 5), 2h = 16.5 px,
+		/// under 2 M = 20 px;
+		/// 18 pt: h = 16.51 px (4.13 mm at M 2.5, 8.26 mm at M 5), 2h = 33.0 px
+		/// (8.3 mm at M 2.5, 16.5 mm at M 5), over 2 M = 20 px: wires 25 px
+		/// apart are reported, 40 px apart are not. The pixel numbers do not
+		/// depend on M, only their mm do.
+	void twiceTheTextHeight_data()
+	{
+		QTest::addColumn<qreal>("module");
+		QTest::newRow("M 2.5") << 2.5;
+		QTest::newRow("M 5.0") << 5.0;
+	}
+
+	void twiceTheTextHeight()
+	{
+		QFETCH(qreal, module);
+		QFont font(QStringLiteral("Liberation Sans"));
+		const qreal small_h = QetUnits::pointsToTextPx(9, font);
+		const qreal large_h = QetUnits::pointsToTextPx(18, font);
+		const qreal px_per_mm = 10.0 / module;
+		qInfo("M %.1f mm: h(9 pt) = %.2f px = %.2f mm, "
+			  "h(18 pt) = %.2f px = %.2f mm, 2h(18 pt) = %.2f px = %.2f mm",
+			  module, small_h, small_h / px_per_mm, large_h,
+			  large_h / px_per_mm, 2 * large_h, 2 * large_h / px_per_mm);
+		QVERIFY(2 * small_h < 20);
+		QVERIFY(2 * large_h > 30 && 2 * large_h < 40);
+		const QString required =
+			QString::number(2 * large_h / px_per_mm, 'f', 1);
+
+		auto build = [&](int gap, qreal pt, QETProject &project) {
+			project.setScale(QETProject::Scale::Mm);
+			project.setModuleMm(module);
+			Diagram *diagram = project.addNewDiagram();
+			wire(project, diagram, 100, QStringLiteral("W1"));
+			wire(project, diagram, 100 + gap, QStringLiteral("W2"));
+			sizedText(diagram, QPointF(250, 100 + gap / 2 - 10), pt);
+			return diagram;
+		};
+		{	// (a) a default text between wires 2 M apart: nothing, as before
+			QETProject project;
+			Diagram *diagram = build(20, 9, project);
+			QVERIFY(ClearanceCheck::clearances(diagram).isEmpty());
+			QVERIFY(run(project, Kind::ConductorClearance).findings.isEmpty());
+		}
+		{	// (b) a large text, wires a little over 2 M apart: reported
+			QETProject project;
+			Diagram *diagram = build(25, 18, project);
+			const auto found = ClearanceCheck::clearances(diagram);
+			QCOMPARE(found.size(), 1);
+			QVERIFY(found.first().text);
+			QCOMPARE(found.first().distance, 25.0);
+			QVERIFY(qAbs(found.first().required - 2 * large_h) < 1e-6);
+			const auto result = run(project, Kind::ConductorClearance);
+			QCOMPARE(result.findings.size(), 1);
+			const QString text = result.findings.first().text;
+			QVERIFY(found.first().byTextHeight);
+			QVERIFY2(text.contains(QStringLiteral("with a text between "
+				"them, less than twice its height (%1 mm)").arg(required)),
+				qPrintable(text));
+			QVERIFY2(text.contains(QString::number(25 / px_per_mm, 'f', 1)
+				+ QLatin1String(" mm apart")), qPrintable(text));
+		}
+		{	// (c) the same text, wires further apart than 2h: fine
+			QETProject project;
+			Diagram *diagram = build(40, 18, project);
+			QVERIFY(ClearanceCheck::clearances(diagram).isEmpty());
+		}
+		{	// (d) under 1 M the plain rule still speaks, whatever the text
+			QETProject project;
+			Diagram *diagram = build(5, 18, project);
+			const auto found = ClearanceCheck::clearances(diagram);
+			QCOMPARE(found.size(), 1);
+			QVERIFY(!found.first().text);
+			QCOMPARE(found.first().required, 10.0);
+			QVERIFY(run(project, Kind::ConductorClearance).findings.first().text
+					.contains(QLatin1String("less than 1 M")));
+		}
+		{	// a default text keeps the 2 M finding and its words
+			QETProject project;
+			Diagram *diagram = build(15, 9, project);
+			const auto found = ClearanceCheck::clearances(diagram);
+			QCOMPARE(found.size(), 1);
+			QCOMPARE(found.first().required, 20.0);
+			QVERIFY(!found.first().byTextHeight);
+			QVERIFY(run(project, Kind::ConductorClearance).findings.first().text
+					.contains(QLatin1String("less than 2 M")));
+		}
+	}
+
+		/// A tall text elsewhere on the folio widens the sweep, and does
+		/// not add findings: the pair 15 px apart with a small text
+		/// between is still the one 2 M finding, the pair 25 px apart
+		/// with no text between is not reported, and the 18 pt text
+		/// (2h = 33 px) lies outside the span of both
+	void aTallTextElsewhereAddsNothing()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		Conductor *a = wire(project, diagram, 100, QStringLiteral("W1"));
+		Conductor *b = wire(project, diagram, 115, QStringLiteral("W2"));
+		QVERIFY(a && b);
+		freeText(diagram, QPointF(250, 100));
+		QVERIFY(wire(project, diagram, 200, QStringLiteral("W3")));
+		QVERIFY(wire(project, diagram, 225, QStringLiteral("W4")));
+		sizedText(diagram, QPointF(600, 100), 18);
+		const auto found = ClearanceCheck::clearances(diagram);
+		QCOMPARE(found.size(), 1);
+		QVERIFY(found.first().text);
+		QVERIFY(!found.first().byTextHeight);
+		QCOMPARE(found.first().required, 20.0);
+		QCOMPARE(found.first().distance, 15.0);
+		const auto result = run(project, Kind::ConductorClearance);
+		QCOMPARE(result.findings.size(), 1);
+		QVERIFY2(result.findings.first().text.contains(
+			QLatin1String("less than 2 M")),
+			qPrintable(result.findings.first().text));
+	}
+
+		/// A rich text sets its size on spans, which the item's font does
+		/// not tell: a 9 pt text with a 24 pt span (h about 22 px, 2h about
+		/// 44 px) between wires 25 px apart is reported
+	void aLargeSpanInARichText()
+	{
+		QETProject project;
+		project.setScale(QETProject::Scale::Mm);
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(wire(project, diagram, 100, QStringLiteral("W1")));
+		QVERIFY(wire(project, diagram, 125, QStringLiteral("W2")));
+		IndependentTextItem *text = sizedText(diagram, QPointF(250, 93), 9);
+		text->setHtml(QStringLiteral("small <span style=\"font-size:24pt\">"
+									 "LARGE</span>"));
+		const qreal h = QetUnits::pointsToTextPx(
+			24, QFont(QStringLiteral("Liberation Sans")));
+		qInfo("24 pt span: h = %.2f px, 2h = %.2f px", h, 2 * h);
+		const auto found = ClearanceCheck::clearances(diagram);
+		QCOMPARE(found.size(), 1);
+		QVERIFY(found.first().byTextHeight);
+		QVERIFY(qAbs(found.first().required - 2 * h) < 0.01);
+			// The same wires with only the small text: fine
+		text->setHtml(QStringLiteral("small"));
+		QVERIFY(ClearanceCheck::clearances(diagram).isEmpty());
+	}
+
+		/// A text with no size at all still counts as a text between the
+		/// wires, asking the 2 M floor
+	void aTextWithNoSizeAsksTwoModules()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(wire(project, diagram, 100));
+		QVERIFY(wire(project, diagram, 115));
+		IndependentTextItem *text = freeText(diagram, QPointF(250, 100));
+		QFont font = text->font();
+		font.setPointSizeF(-1);
+		font.setPixelSize(-1);
+		text->setFont(font);
+		const auto found = ClearanceCheck::clearances(diagram);
+		QCOMPARE(found.size(), 1);
+		QCOMPARE(found.first().required, 20.0);
+	}
+
+		/// A distance and a limit that are the same to a tenth of a mm are
+		/// told by the hundredth
+	void equalNumbersAreGivenInHundredths()
+	{
+		QFont font(QStringLiteral("Liberation Sans"));
+		const qreal limit = 2 * QetUnits::pointsToTextPx(18, font);
+		const int gap = qFloor(limit);
+		QETProject project;
+		project.setScale(QETProject::Scale::Mm);
+		project.setModuleMm(2.5);
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(wire(project, diagram, 100, QStringLiteral("W1")));
+		QVERIFY(wire(project, diagram, 100 + gap, QStringLiteral("W2")));
+		sizedText(diagram, QPointF(250, 100 + gap / 2 - 10), 18);
+		const auto result = run(project, Kind::ConductorClearance);
+		QCOMPARE(result.findings.size(), 1);
+		const auto one = [](qreal px) {return QString::number(px / 4, 'f', 1);};
+		const auto two = [](qreal px) {return QString::number(px / 4, 'f', 2);};
+		const bool same = one(gap) == one(limit);
+		qInfo("distance %d px, limit %.2f px: %s / %s mm, as %s", gap, limit,
+			  qPrintable(one(gap)), qPrintable(one(limit)),
+			  same ? "hundredths" : "tenths");
+		const QString text = result.findings.first().text;
+		const auto number = same ? two : one;
+		QVERIFY2(text.contains(number(gap) + QLatin1String(" mm apart")),
+				 qPrintable(text));
+		QVERIFY2(text.contains(QStringLiteral("(%1 mm)").arg(number(limit))),
+				 qPrintable(text));
+		if (same) QVERIFY(number(gap) != number(limit));
 	}
 
 		/// Two wires on one terminal run side by side where they leave it
@@ -525,7 +735,7 @@ private slots:
 		/// can be changed, and only a change is stored
 	void switchedOnOnlyForAScale()
 	{
-		for (Kind kind : {Kind::ConductorClearance, Kind::TextOnLines}) {
+		for (Kind kind : {Kind::ConductorClearance, Kind::TextOnLines, Kind::LineWidths}) {
 			QVERIFY(ProjectCheck::kinds().contains(kind));
 			QVERIFY(ProjectCheck::onlyForScale(kind));
 		}
@@ -541,7 +751,7 @@ private slots:
 			// Following the defaults stores nothing
 		project.setProjectProperties(CheckSettings::withRulesOff(
 			project.projectProperties(),
-			{Kind::ConductorClearance, Kind::TextOnLines}));
+			{Kind::ConductorClearance, Kind::TextOnLines, Kind::LineWidths}));
 		QCOMPARE(project.toXml().toString(), before);
 
 		CheckSettings::setRuleEnabled(&project, Kind::TextOnLines, true);

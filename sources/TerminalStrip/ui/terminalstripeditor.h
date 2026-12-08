@@ -59,6 +59,7 @@ class TerminalStripEditor : public QWidget
 		void copySelectionToClipboard();
 		void pasteFromClipboard();
 		void clearSelectedTexts();
+		void manageBridge(bool create);
         void clear();
 		void setManufacturerFilter(const QString &manufacturer);
 		void setKindCombo(TerminalStripData::Kind kind);
@@ -92,6 +93,8 @@ class TerminalStripEditor : public QWidget
 		void on_m_cable_sides_pb_clicked();
 		void on_m_bridge_terminals_pb_clicked();
 		void on_m_unbridge_terminals_pb_clicked();
+		void on_m_edit_bridge_pb_clicked();
+		void on_m_create_bridge_pb_clicked();
 		void on_m_bridge_color_cb_activated(const QColor &col);
 		void on_m_move_to_pb_clicked();
 		void on_m_add_spare_pb_clicked();

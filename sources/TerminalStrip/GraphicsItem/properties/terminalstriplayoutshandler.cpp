@@ -53,6 +53,49 @@ QSharedPointer<TerminalStripLayoutPattern> TerminalStripLayoutsHandler::connecto
 }
 
 /**
+ * @brief TerminalStripLayoutsHandler::stripBreakEnabled
+ * @return whether a strip too long for stripBreakWidth() is drawn in
+ * several parts when it is placed on a folio
+ */
+bool TerminalStripLayoutsHandler::stripBreakEnabled() const
+{
+	return m_strip_break_enabled;
+}
+
+/**
+ * @brief TerminalStripLayoutsHandler::stripBreakWidth
+ * @return the width, in pixels, a drawn part of a strip does not exceed.
+ * Only read when the break is enabled.
+ */
+int TerminalStripLayoutsHandler::stripBreakWidth() const
+{
+	return m_strip_break_width;
+}
+
+/**
+ * @brief TerminalStripLayoutsHandler::setStripBreak
+ * @param enabled : break a long strip at placement
+ * @param width : the width in pixels a drawn part does not exceed
+ */
+void TerminalStripLayoutsHandler::setStripBreak(bool enabled, int width)
+{
+		//The width of a break which is off is no change: it is not
+		//read until the break is on, and the width shown in the
+		//settings is not the width stored. Pressing OK there with the
+		//break off said "changed" every time for nothing.
+	if (m_strip_break_enabled == enabled
+		&& (!enabled || m_strip_break_width == width)) {
+		return;
+	}
+	m_strip_break_enabled = enabled;
+	if (enabled) {
+		m_strip_break_width = width;
+	}
+		//The project stores what this handler holds
+	emit changed();
+}
+
+/**
  * @brief TerminalStripLayoutsHandler::toXml
  * Append the default layout (font included) as a child of @a parent_element
  * @param parent_element
@@ -61,6 +104,14 @@ void TerminalStripLayoutsHandler::toXml(QDomElement &parent_element) const
 {
 	auto document = parent_element.ownerDocument();
 	parent_element.appendChild(m_default_layout->toXml(document));
+
+		//The break of the strips is only written when it is set, so a
+		//project which never turned it on saves exactly as it did before
+	if (m_strip_break_enabled) {
+		auto break_element = document.createElement(QStringLiteral("strip_break"));
+		break_element.setAttribute(QStringLiteral("width"), m_strip_break_width);
+		parent_element.appendChild(break_element);
+	}
 }
 
 /**
@@ -74,4 +125,10 @@ void TerminalStripLayoutsHandler::fromXml(const QDomElement &parent_element)
 {
 	m_default_layout->fromXml(
 		parent_element.firstChildElement(TerminalStripLayoutPattern::xmlTagName()));
+
+		//A file from before the break knew it does not have the element,
+		//and the break stays off: the strips are drawn as they always were
+	const auto break_element = parent_element.firstChildElement(QStringLiteral("strip_break"));
+	m_strip_break_enabled = !break_element.isNull();
+	m_strip_break_width = break_element.attribute(QStringLiteral("width")).toInt();
 }
