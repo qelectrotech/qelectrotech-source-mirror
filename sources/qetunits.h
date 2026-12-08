@@ -56,6 +56,11 @@ namespace QetUnits {
 		/// and the sheet shapes never offer different ones.
 	QList<qreal> isoLineWidthsMm();
 
+		/// The series of line widths of ISO 128-20, in mm, from the
+		/// thinnest (0.13) to the thickest (2.0): each is about 1.4 times
+		/// the one before. The project check "Line widths" tests against it.
+	QList<qreal> isoLineSeriesMm();
+
 		/// The cap height of \p font as a fraction of its em
 	qreal capHeightRatio(const QFont &font);
 		/// The capital height h (ISO 3098) in mm of text of \p font at

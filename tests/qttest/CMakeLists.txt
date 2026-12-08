@@ -596,6 +596,9 @@ qet_add_app_test(tst_shapewidthmm tst_shapewidthmm.cpp)
 # Symbol line weights at the ISO 128-20 widths in mm in a project drawn to
 # scale; 1, 2 and 5 px otherwise (discussion #1971, row 5.10).
 qet_add_app_test(tst_symbolweightsmm tst_symbolweightsmm.cpp)
+# The project check "Line widths": wire and sheet shape widths against the
+# series of ISO 128-20, in a project drawn to scale (discussion #1971, row 5.10).
+qet_add_app_test(tst_linewidthcheck tst_linewidthcheck.cpp)
 # Project templates (#852, #1878 B13): a new project from a .qet template
 # has its folios, title block, paper size, numbering and drawing standard.
 qet_add_app_test(tst_projecttemplates tst_projecttemplates.cpp)
