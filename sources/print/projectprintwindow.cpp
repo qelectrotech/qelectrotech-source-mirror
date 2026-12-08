@@ -184,7 +184,6 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 
 	QSettings settings;
 	ui->m_component_info_cb->setChecked(settings.value("print/default/componentinfo", false).toBool());
-	ui->m_embed_project_cb->setChecked(settings.value("print/default/embedproject", false).toBool());
 	ui->m_fit_in_page_cb->setChecked(settings.value("print/default/fitinpage", true).toBool());
 	ui->m_use_full_page_cb->setChecked(settings.value("print/default/fullpage", false).toBool());
 		//To scale is only for a project drawn in millimetres, where it is
@@ -1110,7 +1109,6 @@ void ProjectPrintWindow::savePrintProperties()
 	QSettings settings;
 	exportProperties().toSettings(settings, "print/default");
 	settings.setValue("print/default/componentinfo", ui->m_component_info_cb->isChecked());
-	settings.setValue("print/default/embedproject", ui->m_embed_project_cb->isChecked());
 	settings.setValue("print/default/fitinpage", ui->m_fit_in_page_cb->isChecked());
 	if (m_project->scale() == QETProject::Scale::Mm) {
 		settings.setValue("print/default/toscale", ui->m_to_scale_cb->isChecked());

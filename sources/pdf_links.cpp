@@ -35,6 +35,7 @@
 #include <QCryptographicHash>
 #include <QFile>
 #include <QFileInfo>
+#include <QSaveFile>
 #include <QGraphicsTextItem>
 #include <QList>
 #include <QRegularExpression>
@@ -602,7 +603,8 @@ bool embedFile(const QString &pdfPath, const QString &fileName,
 	const auto sx = startxref.match(QString::fromLatin1(pdf.right(64)));
 	if (!sx.hasMatch()) return false;
 	const int xref = sx.captured(1).toInt();
-	if (!pdf.mid(xref).startsWith("xref\n0 ")) return false;
+	if (xref > pdf.size() || !QByteArrayView(pdf).sliced(xref).startsWith("xref\n0 "))
+		return false;
 	const int trailerStart = pdf.indexOf("trailer", xref);
 	const int trailerEnd = pdf.lastIndexOf("startxref");
 	if (trailerStart == -1 || trailerEnd < trailerStart) return false;
@@ -625,7 +627,9 @@ bool embedFile(const QString &pdfPath, const QString &fileName,
 		const QByteArray row = pdf.mid(rows + 20 * num, 20);
 		if (row.size() != 20 || row.at(17) != 'n') return false;
 		const int at = row.left(10).toInt();
-		if (!pdf.mid(at).startsWith(QByteArray::number(num) + " 0 obj")) return false;
+		if (at > pdf.size()
+			|| !QByteArrayView(pdf).sliced(at).startsWith(QByteArray::number(num) + " 0 obj"))
+			return false;
 		const int start = pdf.indexOf("<<", at);
 		const int end = pdf.indexOf("endobj", at);
 		if (start == -1 || end == -1 || start > end) return false;
@@ -705,8 +709,13 @@ bool embedFile(const QString &pdfPath, const QString &fileName,
 	trailer += "/Prev " + QByteArray::number(xref) + "\n>>";
 	update += trailer + "\nstartxref\n" + QByteArray::number(newXref) + "\n%%EOF\n";
 
-	if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) return false;
-	return f.write(update) == update.size();
+	// The whole file anew, through a temporary file, so a write that fails
+	// leaves the PDF as Qt wrote it.
+	QSaveFile out(pdfPath);
+	if (!out.open(QIODevice::WriteOnly)) return false;
+	out.write(pdf);
+	out.write(update);
+	return out.commit();
 }
 
 bool embedProject(const QString &pdfPath, QETProject *project)
@@ -714,8 +723,10 @@ bool embedProject(const QString &pdfPath, QETProject *project)
 	if (!project) return false;
 	QString name = QFileInfo(project->filePath()).completeBaseName();
 	if (name.isEmpty()) name = project->title();
-	name.replace(QLatin1Char('/'), QLatin1Char('_'));
-	name.replace(QLatin1Char('\\'), QLatin1Char('_'));
+	// A name every system can save the attachment under
+	for (QChar &c : name)
+		if (c.unicode() < 0x20 || QStringLiteral("\\/:*?\"<>|").contains(c))
+			c = QLatin1Char('_');
 	if (name.trimmed().isEmpty()) name = QStringLiteral("project");
 	return embedFile(pdfPath, name + QStringLiteral(".qet"),
 					 project->copyForOlderVersions().toUtf8(),
