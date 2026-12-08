@@ -261,6 +261,11 @@ void ProjectMainConfigPage::applyProjectConf()
 		modified_project = true;
 	}
 
+	if (m_project -> designationLeftOrAbove() != m_designation_side_cb -> isChecked()) {
+		m_project -> setDesignationLeftOrAbove(m_designation_side_cb -> isChecked());
+		modified_project = true;
+	}
+
 	if (m_project -> plantAndLocationInherited() != m_plant_location_cb -> isChecked()) {
 		m_project -> setPlantAndLocationInherited(m_plant_location_cb -> isChecked());
 		modified_project = true;
@@ -379,6 +384,18 @@ void ProjectMainConfigPage::initWidgets()
 											  "when the element is rotated: their frame turns with the element, not the "
 											  "text. Uncheck to make them turn with the element, as before.",
 											  "tooltip"));
+
+		//The designation of a symbol placed to its left or above it
+	m_designation_side_cb = new QCheckBox(tr("Put the designation of a placed symbol on its left, "
+											 "or above it (IEC 61082-1, 7.1.6.1)",
+											 "checkbox label"));
+	m_designation_side_cb -> setObjectName(QStringLiteral("designationLeftOrAbove"));
+	m_designation_side_cb -> setToolTip(tr("A symbol placed on a vertical line gets its designation on "
+										   "its left, one on a horizontal line above it, when the symbol "
+										   "file puts it on the right or below. Symbols already placed "
+										   "do not move: Check lists them under Designation side. Uncheck "
+										   "to place symbols as before.",
+										   "tooltip"));
 
 		//%{plant} and %{location} of an element without its own
 	m_plant_location_cb = new QCheckBox(tr("Elements without their own plant or location show those of "
@@ -683,6 +700,7 @@ void ProjectMainConfigPage::initLayout()
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(upright_symbol_texts_cb_);
+	main_layout0 -> addWidget(m_designation_side_cb);
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(m_plant_location_cb);
@@ -863,6 +881,7 @@ void ProjectMainConfigPage::readValuesFromProject()
 	const int wire_hops_index = wire_hops_cb_ -> findData(WireHops::toString(m_project -> wireHops()));
 	wire_hops_cb_ -> setCurrentIndex(qMax(0, wire_hops_index));
 	upright_symbol_texts_cb_ -> setChecked(m_project -> uprightSymbolTexts());
+	m_designation_side_cb -> setChecked(m_project -> designationLeftOrAbove());
 	m_plant_location_cb -> setChecked(m_project -> plantAndLocationInherited());
 	m_designation_display_cb -> setCurrentIndex(qMax(0, m_designation_display_cb -> findData(
 			static_cast<int>(m_project -> designationDisplay()))));
@@ -989,6 +1008,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	usage_reset_pb_ -> setDisabled(is_read_only);
 	wire_hops_cb_ -> setDisabled(is_read_only);
 	upright_symbol_texts_cb_ -> setDisabled(is_read_only);
+	m_designation_side_cb -> setDisabled(is_read_only);
 	m_plant_location_cb -> setDisabled(is_read_only);
 	m_designation_display_cb -> setDisabled(is_read_only);
 	m_drawing_standard_cb -> setDisabled(is_read_only);

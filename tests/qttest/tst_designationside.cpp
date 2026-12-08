@@ -1,0 +1,351 @@
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
+#include "ElementsCollection/elementslocation.h"
+#include "ElementsCollection/xmlelementcollection.h"
+#include "diagram.h"
+#include "diagramevent/diagrameventaddelement.h"
+#include "factory/elementfactory.h"
+#include "projectcheck.h"
+#include "projectcheck/checksettings.h"
+#include "projectcheck/designationside.h"
+#include "qetapp.h"
+#include "qetapptest.h"
+#include "qetgraphicsitem/dynamicelementtextitem.h"
+#include "qetgraphicsitem/element.h"
+#include "qetproject.h"
+#include "qetresult.h"
+#include "ui/configpage/projectconfigpages.h"
+
+#include <QCheckBox>
+#include <QDomDocument>
+#include <QGraphicsSceneMouseEvent>
+#include <QScopeGuard>
+#include <QTemporaryDir>
+#include <QUuid>
+#include <QtTest>
+
+/**
+	IEC 61082-1, 7.1.6.1: the designation of a symbol stands to its left on
+	a vertical line and above it on a horizontal one, never on its right.
+	A check (Designation side, off until switched on) lists the symbols
+	whose designation is on the wrong side; a project setting (off by
+	default) puts the designation of a symbol placed on the right side.
+*/
+class tst_designationside : public QObject
+{
+	Q_OBJECT
+
+	using Kind = ProjectCheck::Kind;
+
+		/// A vertical symbol (terminals north and south) with its label
+		/// field at @p label_x, or one with terminals on three sides
+	static bool define(QETProject &project, const QString &name, qreal label_x,
+					   bool mixed = false, const QString &link_type = QStringLiteral("simple"))
+	{
+		auto *collection = project.embeddedElementCollection();
+		if (collection->exist(QStringLiteral("import/%1.elmt").arg(name))) return true;
+		QDomDocument definition;
+		definition.setContent(QString(R"(<definition type="element" link_type="%5" uuid="%1" width="20" height="40" hotspot_x="10" hotspot_y="20">
+<names><name lang="en">Test symbol</name></names>
+<elementInformations><elementInformation name="label" show="1">K1</elementInformation></elementInformations>
+<description><dynamic_text x="%4" y="-6" z="1" text_from="ElementInfo" uuid="%2"><text></text><info_name>label</info_name></dynamic_text>
+<rect x="-5" y="-10" width="10" height="20"/>
+<terminal x="0" y="-20" orientation="n" uuid="%3"/><terminal x="0" y="20" orientation="s" uuid="%6"/>%7
+</description></definition>)")
+			.arg(QUuid::createUuid().toString(), QUuid::createUuid().toString(),
+				 QUuid::createUuid().toString(), QString::number(label_x), link_type,
+				 QUuid::createUuid().toString(),
+				 mixed ? QStringLiteral(R"(<terminal x="10" y="0" orientation="e" uuid="%1"/>)")
+							.arg(QUuid::createUuid().toString())
+					   : QString()));
+		return collection->addElementDefinition(QStringLiteral("import"), name,
+												definition.documentElement());
+	}
+
+	static Element *place(Diagram *diagram, const QString &name, const QPointF &at, qreal rotation = 0)
+	{
+		int state = 0;
+		Element *element = ElementFactory::Instance()->createElement(
+			ElementsLocation(QStringLiteral("embed://import/%1.elmt").arg(name), diagram->project()),
+			nullptr, &state);
+		if (state || !element) return nullptr;
+		diagram->addItem(element);
+		element->setPos(at);
+		element->setRotation(rotation);
+		return element;
+	}
+
+	static DynamicElementTextItem *labelOf(Element *element)
+	{
+		const auto texts = DesignationSide::designationTexts(element);
+		return texts.size() == 1 ? texts.first() : nullptr;
+	}
+
+	static QRectF textRect(DynamicElementTextItem *text)
+	{
+		return text->mapRectToScene(text->writtenRect());
+	}
+
+	static QRectF symbolRect(Element *element)
+	{
+		return element->mapRectToScene(element->drawingRect());
+	}
+
+		/// Drop @p name on @p diagram at @p at, as from the collection
+	static Element *drop(Diagram *diagram, const QString &name, const QPointF &at)
+	{
+		ElementsLocation location(QStringLiteral("embed://import/%1.elmt").arg(name),
+								  diagram->project());
+		diagram->setEventInterface(new DiagramEventAddElement(location, diagram, at));
+		auto *placing = qobject_cast<DiagramEventAddElement *>(diagram->eventInterface());
+		if (!placing || !placing->isRunning()) return nullptr;
+		const QList<Element *> before = diagram->elements();
+		QGraphicsSceneMouseEvent release(QEvent::GraphicsSceneMouseRelease);
+		release.setButton(Qt::LeftButton);
+		release.setScenePos(at);
+		placing->mouseReleaseEvent(&release);
+		Element *dropped = nullptr;
+		for (Element *element : diagram->elements())
+			if (!before.contains(element)) dropped = element;
+		diagram->clearEventInterface();
+		return dropped;
+	}
+
+private slots:
+
+	void initTestCase()
+	{
+		QETApp::instance();
+	}
+
+	void theLineComesFromTheTerminals()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(define(project, QStringLiteral("right"), 8));
+		QVERIFY(define(project, QStringLiteral("mixed"), 8, true));
+		Element *upright = place(diagram, QStringLiteral("right"), {200, 200});
+		Element *turned = place(diagram, QStringLiteral("right"), {400, 200}, 90);
+		Element *mixed = place(diagram, QStringLiteral("mixed"), {600, 200});
+		QVERIFY(upright && turned && mixed);
+		QCOMPARE(DesignationSide::lineOf(upright), DesignationSide::Line::Vertical);
+		QCOMPARE(DesignationSide::lineOf(turned), DesignationSide::Line::Horizontal);
+		QCOMPARE(DesignationSide::lineOf(mixed), DesignationSide::Line::None);
+		QVERIFY(!DesignationSide::misplaced(mixed));
+		QVERIFY(!DesignationSide::moveToSide(mixed));
+	}
+
+	void rightOfAVerticalSymbolIsMisplaced()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(define(project, QStringLiteral("right"), 8));
+		QVERIFY(define(project, QStringLiteral("left"), -30));
+		Element *right = place(diagram, QStringLiteral("right"), {200, 200});
+		Element *left = place(diagram, QStringLiteral("left"), {400, 200});
+		QVERIFY(right && left);
+		QVERIFY(labelOf(right) && labelOf(left));
+		QVERIFY(DesignationSide::misplaced(right));
+		QVERIFY(!DesignationSide::misplaced(left));
+	}
+
+	void movedToTheLeftOfAVerticalSymbol()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(define(project, QStringLiteral("right"), 8));
+		Element *element = place(diagram, QStringLiteral("right"), {200, 200});
+		QVERIFY(element);
+		DynamicElementTextItem *label = labelOf(element);
+		QVERIFY(label);
+		QVERIFY(DesignationSide::moveToSide(element));
+		const QRectF symbol = symbolRect(element);
+		const QRectF text = textRect(label);
+		QVERIFY2(text.right() < symbol.left(), qPrintable(QStringLiteral("%1 %2").arg(text.right()).arg(symbol.left())));
+		QVERIFY(qAbs(text.center().y() - symbol.center().y()) < 2);
+		QVERIFY(!DesignationSide::misplaced(element));
+		QVERIFY(label->alignment() & Qt::AlignRight);
+
+			// A longer label grows to the left, away from the symbol
+		const qreal edge = text.right();
+		DiagramContext info = element->elementInformations();
+		info.addValue(QStringLiteral("label"), QStringLiteral("K1234567"));
+		element->setElementInformations(info);
+		QVERIFY(label->toPlainText().contains(QLatin1String("K1234567")));
+		QVERIFY(qAbs(textRect(label).right() - edge) < 2);
+		QVERIFY(!DesignationSide::misplaced(element));
+
+			// Already on the left: nothing more moves
+		const QPointF at = label->pos();
+		QVERIFY(!DesignationSide::moveToSide(element));
+		QCOMPARE(label->pos(), at);
+	}
+
+	void movedAboveAHorizontalSymbol()
+	{
+		for (bool upright : {true, false}) {
+			QETProject project;
+			project.setUprightSymbolTexts(upright);
+			Diagram *diagram = project.addNewDiagram();
+			QVERIFY(define(project, QStringLiteral("right"), 8));
+				// Turned a quarter clockwise: the right of the symbol
+				// file is below it on the folio
+			Element *element = place(diagram, QStringLiteral("right"), {300, 300}, 90);
+			QVERIFY(element);
+			DynamicElementTextItem *label = labelOf(element);
+			QVERIFY(label);
+			QVERIFY(DesignationSide::misplaced(element));
+			QVERIFY(DesignationSide::moveToSide(element));
+			const QRectF symbol = symbolRect(element);
+			const QRectF text = textRect(label);
+			QVERIFY2(text.bottom() < symbol.top(), qPrintable(QStringLiteral("upright %1: %2 %3")
+				.arg(upright).arg(text.bottom()).arg(symbol.top())));
+			QVERIFY(qAbs(text.center().x() - symbol.center().x()) < 2);
+			QVERIFY(!DesignationSide::misplaced(element));
+		}
+	}
+
+	void aFolioReportHasNoDesignation()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(define(project, QStringLiteral("report"), 8, false, QStringLiteral("next_report")));
+		Element *report = place(diagram, QStringLiteral("report"), {200, 200});
+		QVERIFY(report);
+		QVERIFY(DesignationSide::designationTexts(report).isEmpty());
+		QVERIFY(!DesignationSide::misplaced(report));
+	}
+
+		/// Off by default: a symbol placed keeps its designation where its
+		/// file puts it, and the project saves as before
+	void placingIsAsBeforeByDefault()
+	{
+		QETProject project;
+		QVERIFY(!project.designationLeftOrAbove());
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(define(project, QStringLiteral("right"), 8));
+		QETApp::registerProject(&project);
+		const auto registered = qScopeGuard([&project]() {QETApp::unregisterProject(&project);});
+		Element *dropped = drop(diagram, QStringLiteral("right"), {200, 200});
+		QVERIFY(dropped);
+		QVERIFY(DesignationSide::misplaced(dropped));
+		QVERIFY(!project.toXml().toString().contains(QLatin1String("designation_side")));
+	}
+
+	void placingMovesItWhenAsked()
+	{
+		QETProject project;
+		project.setDesignationLeftOrAbove(true);
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(define(project, QStringLiteral("right"), 8));
+		QETApp::registerProject(&project);
+		const auto registered = qScopeGuard([&project]() {QETApp::unregisterProject(&project);});
+		Element *dropped = drop(diagram, QStringLiteral("right"), {200, 200});
+		QVERIFY(dropped);
+		DynamicElementTextItem *label = labelOf(dropped);
+		QVERIFY(label);
+		QVERIFY(!DesignationSide::misplaced(dropped));
+		QVERIFY(textRect(label).right() < symbolRect(dropped).left());
+
+			// One undo takes the symbol away; redo brings it back, its
+			// designation on the left
+		const QPointF at = label->pos();
+		diagram->undoStack().undo();
+		QVERIFY(!diagram->elements().contains(dropped));
+		diagram->undoStack().redo();
+		QVERIFY(diagram->elements().contains(dropped));
+		QCOMPARE(label->pos(), at);
+	}
+
+	void theSettingIsSaved_data()
+	{
+		QTest::addColumn<QString>("file");
+		for (const char *ext : {"qet", "qetz", "qetdb"})
+			QTest::newRow(ext) << QStringLiteral("side.") + QLatin1String(ext);
+	}
+	void theSettingIsSaved()
+	{
+		QFETCH(QString, file);
+		QTemporaryDir dir;
+		const QString path = dir.filePath(file);
+		{
+			QETProject project;
+			project.addNewDiagram();
+			project.setDesignationLeftOrAbove(true);
+			QVERIFY(project.toXml().toString().contains(QLatin1String("designation_side")));
+			project.setFilePath(path);
+			QVERIFY(project.write().isOk());
+		}
+		QETProject again(path);
+		QVERIFY(again.designationLeftOrAbove());
+		again.setDesignationLeftOrAbove(false);
+		QVERIFY(!again.toXml().toString().contains(QLatin1String("designation_side")));
+	}
+
+	void theProjectPageHasTheTick()
+	{
+		QETProject project;
+		project.addNewDiagram();
+		ProjectMainConfigPage page(&project);
+		auto *box = page.findChild<QCheckBox *>(QStringLiteral("designationLeftOrAbove"));
+		QVERIFY(box);
+		QVERIFY(!box->isChecked());
+		box->setChecked(true);
+		page.applyProjectConf();
+		QVERIFY(project.designationLeftOrAbove());
+	}
+
+		/// The check: off until switched on, then lists each symbol whose
+		/// designation is on the wrong side, and no other
+	void theCheckIsOffUntilSwitchedOn()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(ProjectCheck::kinds().contains(Kind::DesignationSide));
+		QVERIFY(ProjectCheck::offByDefault(Kind::DesignationSide));
+		QVERIFY(!CheckSettings::ruleEnabled(&project, Kind::DesignationSide));
+		project.setScale(QETProject::Scale::Mm);
+		QVERIFY(!CheckSettings::ruleEnabled(&project, Kind::DesignationSide));
+		QVERIFY(!project.projectProperties().contains(QStringLiteral("check_rules_on")));
+
+		CheckSettings::setRuleEnabled(&project, Kind::DesignationSide, true);
+		QVERIFY(CheckSettings::ruleEnabled(&project, Kind::DesignationSide));
+		QVERIFY(project.projectProperties().value(QStringLiteral("check_rules_on"))
+				.toString().contains(ProjectCheck::id(Kind::DesignationSide)));
+
+		QVERIFY(define(project, QStringLiteral("right"), 8));
+		QVERIFY(define(project, QStringLiteral("left"), -30));
+		Element *right = place(diagram, QStringLiteral("right"), {200, 200});
+		Element *left = place(diagram, QStringLiteral("left"), {400, 200});
+		Element *turned = place(diagram, QStringLiteral("right"), {600, 200}, 90);
+		QVERIFY(right && left && turned);
+		const auto result = ProjectCheck::run(&project, Kind::DesignationSide);
+		QCOMPARE(result.findings.size(), 2);
+		QList<QGraphicsObject *> items;
+		for (const auto &finding : result.findings) {
+			QCOMPARE(finding.places.size(), 1);
+			items << finding.places.first().item.data();
+		}
+		QVERIFY(items.contains(right));
+		QVERIFY(items.contains(turned));
+		QVERIFY(result.findings.first().text.contains(QLatin1String("K1")));
+	}
+};
+
+QET_APP_TEST_MAIN(tst_designationside)
+#include "tst_designationside.moc"

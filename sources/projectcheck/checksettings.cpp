@@ -185,6 +185,7 @@ namespace {
 
 bool CheckSettings::ruleDefaultOn(const DiagramContext &properties, ProjectCheck::Kind kind)
 {
+	if (ProjectCheck::offByDefault(kind)) return false;
 	return !ProjectCheck::onlyForScale(kind) || scaleOf(properties) == QETProject::Scale::Mm;
 }
 

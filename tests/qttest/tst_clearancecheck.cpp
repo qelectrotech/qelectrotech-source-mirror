@@ -535,13 +535,14 @@ private slots:
 		project.addNewDiagram();
 		const QString before = project.toXml().toString();
 		for (Kind kind : ProjectCheck::kinds())
-			QCOMPARE(CheckSettings::ruleEnabled(&project, kind), !ProjectCheck::onlyForScale(kind));
+			QCOMPARE(CheckSettings::ruleEnabled(&project, kind),
+					 !ProjectCheck::onlyForScale(kind) && !ProjectCheck::offByDefault(kind));
 		QVERIFY(!project.projectProperties().contains(QStringLiteral("check_rules_on")));
 		QVERIFY(!project.projectProperties().contains(QStringLiteral("check_rules_off")));
 			// Following the defaults stores nothing
 		project.setProjectProperties(CheckSettings::withRulesOff(
 			project.projectProperties(),
-			{Kind::ConductorClearance, Kind::TextOnLines}));
+			{Kind::ConductorClearance, Kind::TextOnLines, Kind::DesignationSide}));
 		QCOMPARE(project.toXml().toString(), before);
 
 		CheckSettings::setRuleEnabled(&project, Kind::TextOnLines, true);
@@ -555,7 +556,7 @@ private slots:
 
 		project.setScale(QETProject::Scale::Mm);
 		for (Kind kind : ProjectCheck::kinds())
-			QVERIFY(CheckSettings::ruleEnabled(&project, kind));
+			QCOMPARE(CheckSettings::ruleEnabled(&project, kind), !ProjectCheck::offByDefault(kind));
 		QVERIFY(!project.projectProperties().contains(QStringLiteral("check_rules_off")));
 		CheckSettings::setRuleEnabled(&project, Kind::ConductorClearance, false);
 		QVERIFY(!CheckSettings::ruleEnabled(&project, Kind::ConductorClearance));

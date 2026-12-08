@@ -32,6 +32,7 @@
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetproject.h"
 #include "qetunits.h"
+#include "projectcheck/designationside.h"
 #include "ui/openwireendsdialog.h"
 #include "utils/qetsettings.h"
 #include "wiringrules.h"
@@ -115,7 +116,7 @@ QList<ProjectCheck::Kind> ProjectCheck::kinds()
 			Kind::UnwiredSymbols, Kind::TerminalBranches, Kind::DeviceTypes,
 			Kind::WiresPerTerminal, Kind::TerminalNames, Kind::WireInTwoCables,
 			Kind::NoPartNumber, Kind::UnansweredPrompts,
-			Kind::ConductorClearance, Kind::TextOnLines};
+			Kind::ConductorClearance, Kind::TextOnLines, Kind::DesignationSide};
 }
 
 QString ProjectCheck::title(Kind kind)
@@ -134,6 +135,7 @@ QString ProjectCheck::title(Kind kind)
 		case Kind::UnansweredPrompts: return tr("Unanswered prompts");
 		case Kind::ConductorClearance: return tr("Wire clearances");
 		case Kind::TextOnLines: return tr("Texts on wires");
+		case Kind::DesignationSide: return tr("Designation side");
 	}
 	return QString();
 }
@@ -199,6 +201,11 @@ QString ProjectCheck::toolTip(Kind kind)
 			return tr("Wire texts and free texts that cross a wire other than their own "
 					  "(IEC 61082-1, 7.1.3.5). Off until the project is drawn to scale: "
 					  "switch it on in Project properties.");
+		case Kind::DesignationSide:
+			return tr("Symbols whose designation stands to their right on a vertical "
+					  "line, or below them on a horizontal one: it goes to the left, or "
+					  "above (IEC 61082-1, 7.1.6.1). Off until switched on in Project "
+					  "properties.");
 	}
 	return QString();
 }
@@ -206,6 +213,11 @@ QString ProjectCheck::toolTip(Kind kind)
 bool ProjectCheck::onlyForScale(Kind kind)
 {
 	return kind == Kind::ConductorClearance || kind == Kind::TextOnLines;
+}
+
+bool ProjectCheck::offByDefault(Kind kind)
+{
+	return kind == Kind::DesignationSide;
 }
 
 ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
@@ -229,6 +241,7 @@ ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
 		case Kind::UnansweredPrompts: return unansweredPrompts(project);
 		case Kind::ConductorClearance: return conductorClearance(project);
 		case Kind::TextOnLines: return textOnLines(project);
+		case Kind::DesignationSide: return designationSide(project);
 	}
 	return Result();
 }
@@ -904,6 +917,35 @@ ProjectCheck::Result ProjectCheck::textOnLines(QETProject *project)
 			result.findings << finding;
 		}
 		if (omitted > 0) result.findings << notListed(project, diagram, omitted);
+	}
+	return result;
+}
+
+/**
+	@brief ProjectCheck::designationSide
+	IEC 61082-1 7.1.6.1 (DesignationSide::misplaced()), folio by folio: a
+	symbol on a vertical line whose designation stands to its right, or on
+	a horizontal line below it. Reads the built folios.
+*/
+ProjectCheck::Result ProjectCheck::designationSide(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::DesignationSide;
+	for (Diagram *diagram : project->diagrams()) {
+		for (Element *element : diagram->elements()) {
+			if (!DesignationSide::misplaced(element)) continue;
+			const bool vertical = DesignationSide::lineOf(element)
+					== DesignationSide::Line::Vertical;
+			const QString label = element->actualLabel().trimmed();
+			Finding finding;
+			finding.text = vertical
+				//: %1 is the symbol's label
+				? tr("%1: designation to the right of a symbol on a vertical line").arg(label)
+				//: %1 is the symbol's label
+				: tr("%1: designation below a symbol on a horizontal line").arg(label);
+			finding.places << itemPlace(project, element, label);
+			result.findings << finding;
+		}
 	}
 	return result;
 }
