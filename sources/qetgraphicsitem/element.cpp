@@ -2758,7 +2758,8 @@ void notifyTerminalStrip(Element *element)
 */
 void Element::storeInformation()
 {
-	if (m_stores_information && diagram() && diagram()->project() && diagram()->project()->dataBase()
+	if (m_stores_information && diagram() && diagram()->project()
+		&& diagram()->project()->dataBase()
 		&& diagram()->project()->dataBase()->hasElementInformation(m_uuid))
 		diagram()->project()->dataBase()->elementInformationChanged(this, m_data.m_informations);
 }
@@ -3298,8 +3299,12 @@ projectDataBase *Element::placedStore() const
 	QETProject *project = d ? d->project() : nullptr;
 	projectDataBase *store = project ? project->dataBase() : nullptr;
 		//A uuid other placed symbols share (F100) names no single symbol's
-		//information: this one answers from its own copy.
-	return store && store->hasElementInformation(m_uuid)
+		//information: this one answers from its own copy. So does a
+		//pasted copy while it is carried (setStoresInformation()): the
+		//uuid it has is still the copied symbol's, and the copied symbol
+		//can be the only other one to have had it -- cut, or in another
+		//project -- leaving the copy alone with its row (issue #2122).
+	return m_stores_information && store && store->hasElementInformation(m_uuid)
 			&& store->placedElementCount(m_uuid) == 1 ? store : nullptr;
 }
 

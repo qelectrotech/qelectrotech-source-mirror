@@ -30,6 +30,7 @@
 #include <QKeyEvent>
 #include <QSettings>
 #include <QTest>
+#include <QUndoStack>
 
 /**
 	Issue #2122: a copy carried under the cursor showed the label of the
@@ -46,6 +47,7 @@ class tst_pastepreviewlabels : public QObject
 	void testErasedWhileCarried();
 	void testKeptWhenPreferenceKeeps();
 	void testCancelKeepsSource();
+	void testErasedWhenCut();
 
   private:
 	static Element *symbol(Diagram *diagram);
@@ -183,6 +185,53 @@ void tst_pastepreviewlabels::testCancelKeepsSource()
 	QCOMPARE(info(source, QETInformation::ELMT_LABEL), QStringLiteral("Q(A-MTS)"));
 	QCOMPARE(stored(source, QETInformation::ELMT_LABEL), QStringLiteral("Q(A-MTS)"));
 	QCOMPARE(stored(source, QETInformation::ELMT_COMMENT), QStringLiteral("Cancel relay"));
+}
+
+void tst_pastepreviewlabels::testErasedWhenCut()
+{
+	Diagram *diagram = QetAppTest::diagram();
+	QVERIFY(diagram);
+	QSettings().setValue(QStringLiteral("diagramcommands/erase-label-on-copy"), true);
+
+	Element *source = symbol(diagram);
+	QVERIFY(source);
+	const QUuid uuid = source->uuid();
+	diagram->clearSelection();
+	source->setSelected(true);
+	QetAppTest::view()->cut();
+	QCoreApplication::processEvents();
+	QVERIFY(!source->scene());
+
+		//The copy is now the only symbol placed with that uuid: the
+		//project's store still holds what it was copied with
+	auto *paste = new DiagramEventAddPaste(diagram, QPointF(300, 300),
+										   DiagramEventAddPaste::UnderCursor);
+	diagram->setEventInterface(paste);
+	Element *copy = nullptr;
+	for (QGraphicsItem *item : diagram->selectedItems()) {
+		if (auto *e = qgraphicsitem_cast<Element *>(item)) copy = e;
+	}
+	QVERIFY(copy);
+	QCOMPARE(copy->uuid(), uuid);
+	QCOMPARE(info(copy, QETInformation::ELMT_LABEL), QString());
+	QCOMPARE(info(copy, QETInformation::ELMT_COMMENT), QString());
+	QCOMPARE(info(copy, QETInformation::ELMT_FUNCTION), QStringLiteral("Hold"));
+
+	QKeyEvent enter(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+	paste->keyPressEvent(&enter);
+	QCoreApplication::processEvents();
+	QVERIFY(!diagram->eventInterfaceIsRunning());
+	QCOMPARE(info(copy, QETInformation::ELMT_LABEL), QString());
+	QCOMPARE(info(copy, QETInformation::ELMT_COMMENT), QString());
+
+		//Undoing the paste and the cut gives the symbol cut its label back
+	diagram->undoStack().undo();
+	diagram->undoStack().undo();
+	QCoreApplication::processEvents();
+	QVERIFY(source->scene());
+	QCOMPARE(info(source, QETInformation::ELMT_LABEL), QStringLiteral("Q(A-MTS)"));
+	QCOMPARE(info(source, QETInformation::ELMT_COMMENT), QStringLiteral("Cancel relay"));
+	QCOMPARE(stored(source, QETInformation::ELMT_LABEL), QStringLiteral("Q(A-MTS)"));
 }
 
 void tst_pastepreviewlabels::testKeptWhenPreferenceKeeps()
