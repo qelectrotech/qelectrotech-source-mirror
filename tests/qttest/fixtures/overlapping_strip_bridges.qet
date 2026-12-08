@@ -1,0 +1,62 @@
+<project title="Overlapping terminal bridges" version="0.200.1" uuid="{26233b7a-9fc5-5989-9d53-f9a76d850edd}">
+    <diagram title="Terminals" rows="8" cols="12" uuid="{1104e619-469c-595a-9245-0a011a792a58}" />
+    <terminal_strips>
+        <terminal_strip>
+            <terminal_strip_data uuid="{dc45e149-a7d9-54fa-87f4-1053435c115f}">
+                <informations>
+                    <information name="name">X2</information>
+                </informations>
+            </terminal_strip_data>
+            <layout>
+                <physical_terminal>
+                    <real_terminal spare_uuid="{f5d80ef9-1cdc-507b-80b3-359218d8eb76}">
+                        <informations>
+                            <information name="label">X2:1</information>
+                        </informations>
+                    </real_terminal>
+                </physical_terminal>
+                <physical_terminal>
+                    <real_terminal spare_uuid="{af06033d-51e0-5daa-86d8-8889227eedec}">
+                        <informations>
+                            <information name="label">X2:2</information>
+                        </informations>
+                    </real_terminal>
+                </physical_terminal>
+                <physical_terminal>
+                    <real_terminal spare_uuid="{17a7356f-7293-53ef-9a20-a2b0ec5f6950}">
+                        <informations>
+                            <information name="label">X2:3</information>
+                        </informations>
+                    </real_terminal>
+                </physical_terminal>
+                <physical_terminal>
+                    <real_terminal spare_uuid="{ed0ee935-7aeb-513e-b44a-84231d23145a}">
+                        <informations>
+                            <information name="label">X2:4</information>
+                        </informations>
+                    </real_terminal>
+                </physical_terminal>
+                <physical_terminal>
+                    <real_terminal spare_uuid="{9fc3c68a-c678-5dc3-a77e-f8914b79da6a}">
+                        <informations>
+                            <information name="label">X2:5</information>
+                        </informations>
+                    </real_terminal>
+                </physical_terminal>
+            </layout>
+            <terminal_strip_bridge color="#ff0000" uuid="{e41e3c07-b96c-5397-9359-f3e13811f073}" track="2">
+                <real_terminals>
+                    <real_terminal uuid="{f5d80ef9-1cdc-507b-80b3-359218d8eb76}" />
+                    <real_terminal uuid="{af06033d-51e0-5daa-86d8-8889227eedec}" />
+                </real_terminals>
+            </terminal_strip_bridge>
+            <terminal_strip_bridge color="#ffa500" uuid="{c13bf829-710e-51f2-9dc3-a48e7de3c60a}">
+                <real_terminals>
+                    <real_terminal uuid="{af06033d-51e0-5daa-86d8-8889227eedec}" />
+                    <real_terminal uuid="{ed0ee935-7aeb-513e-b44a-84231d23145a}" />
+                    <real_terminal uuid="{9fc3c68a-c678-5dc3-a77e-f8914b79da6a}" />
+                </real_terminals>
+            </terminal_strip_bridge>
+        </terminal_strip>
+    </terminal_strips>
+</project>
