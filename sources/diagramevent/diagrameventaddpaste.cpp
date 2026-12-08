@@ -98,16 +98,25 @@
 						   &m_bridges);
 	m_copied_schemes = PasteNumberingImport::copiedBy(document_xml);
 
+	if (db) {
+		db->blockSignals(false);
+		db->setUpdateBlocked(false);
+		db->updateDB();
+	}
+
 		//What the erase-label-on-copy preference takes away when the copy
 		//lands is taken away now, so that what is carried about is what
 		//will be dropped (issue #2122). The formula goes too, or the label
 		//would be worked out of it again; it is handed back in commit(),
 		//because PasteDiagramCommand reads it to know which numbering the
-		//copy follows, and erases it itself.
+		//copy follows, and erases it itself. None of it is written to the
+		//project's store: the copy still has the uuid of the symbol copied,
+		//whose information the store holds under it.
 	if (QSettings().value("diagramcommands/erase-label-on-copy", true).toBool())
 	{
 		for (Element *e : std::as_const(m_content.m_elements)) {
 			m_copied_information.append({e, e->elementInformations()});
+			e->setStoresInformation(false);
 			PasteDiagramCommand::eraseInformation(m_diagram, e);
 		}
 		for (Conductor *c : std::as_const(m_content.m_conductors_to_move)) {
@@ -117,11 +126,6 @@
 		}
 	}
 
-	if (db) {
-		db->blockSignals(false);
-		db->setUpdateBlocked(false);
-		db->updateDB();
-	}
 	if (!m_content.count() && m_cables.isEmpty() && m_bridges.isEmpty()) return;
 
 	QList<QGraphicsItem *> movable = m_content.items(MovableItems);
@@ -690,6 +694,7 @@ void DiagramEventAddPaste::commit()
 	for (const auto &copied : std::as_const(m_copied_information)) {
 		if (copied.first) {
 			PasteDiagramCommand::setInformation(copied.first, copied.second);
+			copied.first->setStoresInformation(true);
 		}
 	}
 	m_copied_information.clear();

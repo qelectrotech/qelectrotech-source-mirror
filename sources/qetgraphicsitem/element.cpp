@@ -2758,7 +2758,7 @@ void notifyTerminalStrip(Element *element)
 */
 void Element::storeInformation()
 {
-	if (diagram() && diagram()->project() && diagram()->project()->dataBase()
+	if (m_stores_information && diagram() && diagram()->project() && diagram()->project()->dataBase()
 		&& diagram()->project()->dataBase()->hasElementInformation(m_uuid))
 		diagram()->project()->dataBase()->elementInformationChanged(this, m_data.m_informations);
 }

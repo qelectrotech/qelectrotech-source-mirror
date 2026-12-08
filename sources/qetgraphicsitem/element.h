@@ -153,6 +153,11 @@ class Element : public QetGraphicsItem
 			/// This symbol's own copy of its information, whatever the store holds
 		DiagramContext ownInformations() const {return m_data.m_informations;}
 		virtual void setElementInformations(DiagramContext dc);
+			/// Whether a change of this symbol's information is written to
+			/// its project's store (default true). Off for a pasted copy
+			/// while it is carried under the cursor: it still has the uuid
+			/// of the symbol it was copied from (issue #2122).
+		void setStoresInformation(bool stores) {m_stores_information = stores;}
 
 		ElementData elementData() const;
 		void setElementData (ElementData data);
@@ -559,6 +564,7 @@ class Element : public QetGraphicsItem
 		QList<QPointF> plcTablePositions() const { return m_plc_table_positions; }
 
 	private:
+		bool m_stores_information = true;
 		void storeInformation();
 		projectDataBase *placedStore() const;
 		void appendTextsXml(QDomDocument &document, QDomElement &element) const;

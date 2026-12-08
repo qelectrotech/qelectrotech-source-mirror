@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "ElementsCollection/elementslocation.h"
+#include "dataBase/projectdatabase.h"
 #include "diagram.h"
 #include "diagramevent/diagrameventaddpaste.h"
 #include "diagramview.h"
@@ -44,6 +45,7 @@ class tst_pastepreviewlabels : public QObject
 	void cleanup();
 	void testErasedWhileCarried();
 	void testKeptWhenPreferenceKeeps();
+	void testCancelKeepsSource();
 
   private:
 	static Element *symbol(Diagram *diagram);
@@ -51,6 +53,11 @@ class tst_pastepreviewlabels : public QObject
 							   DiagramEventAddPaste **paste);
 	static QString info(Element *e, const QString &key)
 	{ return e->elementInformations().value(key).toString(); }
+	static QString stored(Element *e, const QString &key)
+	{
+		return e->diagram()->project()->dataBase()
+				->elementInformation(e->uuid()).value(key).toString();
+	}
 };
 
 void tst_pastepreviewlabels::cleanup()
@@ -88,9 +95,9 @@ Element *tst_pastepreviewlabels::symbol(Diagram *diagram)
 	DiagramContext dc = element->elementInformations();
 	dc.addValue(QETInformation::ELMT_LABEL, QStringLiteral("Q(A-MTS)"));
 	dc.addValue(QETInformation::ELMT_FORMULA, QStringLiteral("Q(A-MTS)"));
-	dc.addValue(QETInformation::ELMT_COMMENT, QStringLiteral("Relais annulation"));
+	dc.addValue(QETInformation::ELMT_COMMENT, QStringLiteral("Cancel relay"));
 	dc.addValue(QETInformation::ELMT_LOCATION, QStringLiteral("Cabinet 1"));
-	dc.addValue(QETInformation::ELMT_FUNCTION, QStringLiteral("Maintien"));
+	dc.addValue(QETInformation::ELMT_FUNCTION, QStringLiteral("Hold"));
 	element->setElementInformations(dc);
 	return element;
 }
@@ -129,7 +136,13 @@ void tst_pastepreviewlabels::testErasedWhileCarried()
 	QCOMPARE(info(copy, QETInformation::ELMT_COMMENT), QString());
 	QCOMPARE(info(copy, QETInformation::ELMT_LOCATION), QString());
 	QCOMPARE(info(copy, QETInformation::ELMT_FORMULA), QString());
-	QCOMPARE(info(copy, QETInformation::ELMT_FUNCTION), QStringLiteral("Maintien"));
+	QCOMPARE(info(copy, QETInformation::ELMT_FUNCTION), QStringLiteral("Hold"));
+	QCOMPARE(copy->uuid(), source->uuid());
+	QCOMPARE(info(source, QETInformation::ELMT_LABEL), QStringLiteral("Q(A-MTS)"));
+		//The project's store keeps the label of the symbol copied, whose
+		//uuid the copy still has
+	QCOMPARE(stored(source, QETInformation::ELMT_LABEL), QStringLiteral("Q(A-MTS)"));
+	QCOMPARE(stored(source, QETInformation::ELMT_COMMENT), QStringLiteral("Cancel relay"));
 
 	QKeyEvent enter(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
 	paste->keyPressEvent(&enter);
@@ -141,11 +154,35 @@ void tst_pastepreviewlabels::testErasedWhileCarried()
 	QCOMPARE(info(copy, QETInformation::ELMT_COMMENT), QString());
 	QCOMPARE(info(copy, QETInformation::ELMT_LOCATION), QString());
 	QCOMPARE(info(copy, QETInformation::ELMT_FORMULA), QString());
-	QCOMPARE(info(copy, QETInformation::ELMT_FUNCTION), QStringLiteral("Maintien"));
+	QCOMPARE(info(copy, QETInformation::ELMT_FUNCTION), QStringLiteral("Hold"));
 
 		//The symbol copied keeps everything
+	QVERIFY(copy->uuid() != source->uuid());
 	QCOMPARE(info(source, QETInformation::ELMT_LABEL), QStringLiteral("Q(A-MTS)"));
-	QCOMPARE(info(source, QETInformation::ELMT_COMMENT), QStringLiteral("Relais annulation"));
+	QCOMPARE(info(source, QETInformation::ELMT_COMMENT), QStringLiteral("Cancel relay"));
+	QCOMPARE(stored(source, QETInformation::ELMT_LABEL), QStringLiteral("Q(A-MTS)"));
+	QCOMPARE(stored(copy, QETInformation::ELMT_LABEL), QString());
+}
+
+void tst_pastepreviewlabels::testCancelKeepsSource()
+{
+	Diagram *diagram = QetAppTest::diagram();
+	QVERIFY(diagram);
+	QSettings().setValue(QStringLiteral("diagramcommands/erase-label-on-copy"), true);
+
+	Element *source = symbol(diagram);
+	QVERIFY(source);
+	DiagramEventAddPaste *paste = nullptr;
+	QVERIFY(startPaste(diagram, source, &paste));
+
+	QKeyEvent escape(QEvent::KeyPress, Qt::Key_Escape, Qt::NoModifier);
+	paste->keyPressEvent(&escape);
+	QCoreApplication::processEvents();
+	QVERIFY(!diagram->eventInterfaceIsRunning());
+
+	QCOMPARE(info(source, QETInformation::ELMT_LABEL), QStringLiteral("Q(A-MTS)"));
+	QCOMPARE(stored(source, QETInformation::ELMT_LABEL), QStringLiteral("Q(A-MTS)"));
+	QCOMPARE(stored(source, QETInformation::ELMT_COMMENT), QStringLiteral("Cancel relay"));
 }
 
 void tst_pastepreviewlabels::testKeptWhenPreferenceKeeps()
@@ -161,14 +198,14 @@ void tst_pastepreviewlabels::testKeptWhenPreferenceKeeps()
 	QVERIFY(copy);
 
 	QCOMPARE(info(copy, QETInformation::ELMT_LABEL), QStringLiteral("Q(A-MTS)"));
-	QCOMPARE(info(copy, QETInformation::ELMT_COMMENT), QStringLiteral("Relais annulation"));
+	QCOMPARE(info(copy, QETInformation::ELMT_COMMENT), QStringLiteral("Cancel relay"));
 
 	QKeyEvent enter(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
 	paste->keyPressEvent(&enter);
 	QCoreApplication::processEvents();
 
 	QCOMPARE(info(copy, QETInformation::ELMT_LABEL), QStringLiteral("Q(A-MTS)"));
-	QCOMPARE(info(copy, QETInformation::ELMT_COMMENT), QStringLiteral("Relais annulation"));
+	QCOMPARE(info(copy, QETInformation::ELMT_COMMENT), QStringLiteral("Cancel relay"));
 	QCOMPARE(info(copy, QETInformation::ELMT_LOCATION), QStringLiteral("Cabinet 1"));
 }
 
