@@ -3883,6 +3883,19 @@ bool Element::labelShown() const
 }
 
 /**
+	@brief Element::outsideBox
+	@return true when this symbol is drawn inside a structure box but does
+	not belong to it (IEC 61082-1, 7.1.6.5): the box takes no part in its
+	designation, which is drawn with ">" in front. Off unless the
+	information QETInformation::ELMT_OUTSIDE_BOX says so.
+*/
+bool Element::outsideBox() const
+{
+	return QET::infoFlagIsTrue(
+				m_data.m_informations.value(QETInformation::ELMT_OUTSIDE_BOX).toString());
+}
+
+/**
 	@brief Element::designationForDisplay
 	@return @p label as the label field of this element shows it, by
 	QETProject::designationDisplay(): the label alone; or the IEC 81346
@@ -3895,8 +3908,31 @@ bool Element::labelShown() const
 	structure box, else its folio. That place is the
 	one of @p drawn_on when given (a contact showing its coil's label on
 	another folio), else of this element. An empty label stays empty.
+	A symbol drawn inside a box it does not belong to (outsideBox()) shows
+	it with ">" in front; for a contact showing its coil's label, the
+	coil's tick decides, as in %{structure_id}.
 */
 QString Element::designationForDisplay(const QString &label, const Element *drawn_on) const
+{
+		//A symbol inside a box it does not belong to says so with ">"
+		//(IEC 61082-1, 7.1.6.5). The symbol whose name it is decides: a
+		//contact showing its coil's name shows the coil's mark, as
+		//%{structure_id} in its texts does. A ">" typed in front of the
+		//label is that mark, not part of the name.
+	if (!outsideBox()) {
+		return designationOf(label, drawn_on);
+	}
+	return autonum::AssignVariables::outsideBoxMark(
+				designationOf(autonum::AssignVariables::withoutOutsideBoxMark(label), drawn_on),
+				true);
+}
+
+/**
+	@brief Element::designationOf
+	@return @p label as designationForDisplay() shows it, before the ">"
+	of a symbol outside its box
+*/
+QString Element::designationOf(const QString &label, const Element *drawn_on) const
 {
 	const Diagram *d = diagram();
 	if (label.isEmpty() || !d || !d->project()) {

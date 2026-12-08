@@ -155,6 +155,19 @@ namespace autonum
 			*/
 			static QString withHigherLevel(QChar sign, const QString &higher, const QString &value);
 
+			/**
+				@brief outsideBoxMark
+				IEC 61082-1, 7.1.6.5: a symbol drawn inside a box it does
+				not belong to has its designation drawn with ">" in front.
+				@return @p designation with ">" in front when @p outside;
+				as it is when not, when empty or when it starts with ">"
+				already (typed by hand)
+			*/
+			static QString outsideBoxMark(const QString &designation, bool outside);
+			/// @return @p label without a ">" typed in front of it: the
+			/// mark of outsideBoxMark(), not part of the name
+			static QString withoutOutsideBoxMark(const QString &label);
+
 		private:
 			AssignVariables(const QString& formula, const sequentialNumbers& seqStruct, const FormulaContext &context);
 			void assignTitleBlockVar();

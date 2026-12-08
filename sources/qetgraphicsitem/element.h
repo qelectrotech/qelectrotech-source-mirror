@@ -238,6 +238,7 @@ class Element : public QetGraphicsItem
 									  const Element *drawn_on = nullptr) const;
 		bool hasTerminalNumberText() const;
 		bool labelShown() const;
+		bool outsideBox() const;
 			/**
 				The fields which draw the label draw it again: called when
 				what they show of the label has changed under them, a
@@ -559,6 +560,8 @@ class Element : public QetGraphicsItem
 		QList<QPointF> plcTablePositions() const { return m_plc_table_positions; }
 
 	private:
+		QString designationOf(const QString &label,
+							  const Element *drawn_on = nullptr) const;
 		void storeInformation();
 		projectDataBase *placedStore() const;
 		void appendTextsXml(QDomDocument &document, QDomElement &element) const;
