@@ -236,8 +236,11 @@ class Element : public QetGraphicsItem
 							   const Element *drawn_on = nullptr);
 		QString designationForDisplay(const QString &label,
 									  const Element *drawn_on = nullptr) const;
+		QString designationOf(const QString &label,
+							  const Element *drawn_on = nullptr) const;
 		bool hasTerminalNumberText() const;
 		bool labelShown() const;
+		bool outsideBox() const;
 			/**
 				The fields which draw the label draw it again: called when
 				what they show of the label has changed under them, a

@@ -408,8 +408,11 @@ namespace autonum
 		str.replace("%{plant}", inherited ? plant_value : own_plant);
 		str.replace("%{location}", inherited ? location_value : own_location);
 		str.replace("%{prefix}", prefix_value);
-		str.replace("%{structure_id}", structure_id);
-		str.replace("%{structure_id_full}", structure_id_full);
+			//A symbol inside a box it does not belong to (IEC 61082-1,
+			//7.1.6.5): ">" in front of its designation
+		const bool outside = elmt && elmt->outsideBox();
+		str.replace("%{structure_id_full}", outsideBoxMark(structure_id_full, outside));
+		str.replace("%{structure_id}", outsideBoxMark(structure_id, outside));
 		str.replace("%{comment}", dc.value("comment").toString());
 		str.replace("%{description}", dc.value("description").toString());
 		str.replace("%{designation}", dc.value("designation").toString());
@@ -635,6 +638,19 @@ namespace autonum
 	{
 		const QString level = prefix.trimmed();
 		return level.isEmpty() ? chain : chain + withSign(QLatin1Char('-'), level);
+	}
+
+	/**
+		@brief AssignVariables::outsideBoxMark
+		@sa the declaration
+	*/
+	QString AssignVariables::outsideBoxMark(const QString &designation, bool outside)
+	{
+		if (!outside || designation.isEmpty()
+				|| designation.startsWith(QLatin1Char('>'))) {
+			return designation;
+		}
+		return QLatin1Char('>') + designation;
 	}
 
 	/**

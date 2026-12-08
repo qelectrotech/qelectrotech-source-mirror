@@ -300,12 +300,13 @@ QString StructureBoxItem::structureId() const
 	@param element an element, possibly null
 	@return the boxes of the element's folio whose rectangle holds the centre
 	of the symbol, smallest (most specific) first; empty if the element is
-	null, has no folio or lies in no box.
+	null, has no folio, lies in no box or is ticked as not part of the
+	boxes around it (Element::outsideBox()).
 */
 QList<const StructureBoxItem *> StructureBoxItem::enclosing(const Element *element)
 {
 	Diagram *diagram = element ? element->diagram() : nullptr;
-	if (!diagram)
+	if (!diagram || element->outsideBox())
 		return {};
 		//By bounding rect, then the box's own rectangle: a box is not
 		//filled, so a hit test on its shape would only find its outline
@@ -327,6 +328,10 @@ QList<const StructureBoxItem *> StructureBoxItem::enclosing(
 {
 	QList<QPair<qreal, const StructureBoxItem *>> found;
 	if (!element || !element->diagram())
+		return {};
+		//Drawn inside but not part of it (IEC 61082-1, 7.1.6.5): no box
+		//gives it anything
+	if (element->outsideBox())
 		return {};
 	const QPointF pos = element->sceneBoundingRect().center();
 	for (const StructureBoxItem *box : folio_boxes)

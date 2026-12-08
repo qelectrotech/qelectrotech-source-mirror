@@ -684,6 +684,7 @@ qet_add_app_test(tst_designationdisplay tst_designationdisplay.cpp)
 # point with a header hidden, with the drawn-headers setting off and on.
 qet_add_app_test(tst_convertposition tst_convertposition.cpp)
 qet_add_app_test(tst_stripplacefrombox tst_stripplacefrombox.cpp)
+qet_add_app_test(tst_outsidebox tst_outsidebox.cpp)
 # qet_device_list: one row per reference designation, a contact with its coil.
 qet_add_app_test(tst_devicelist tst_devicelist.cpp)
 # qet_terminals: one row per terminal of a strip, in the strip's order.

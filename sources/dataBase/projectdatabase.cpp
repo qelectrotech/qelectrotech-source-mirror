@@ -5176,6 +5176,8 @@ static QString effectiveStructureSql(const QString &own, const QString &folio)
 	StructureBoxItem::enclosing() tests it.
 	product is the prefixes of all the boxes around it, the largest first,
 	each with its sign ("-B2-A1"), as StructureBoxItem::placeIn() builds it.
+	A symbol ticked as not part of the boxes around it (outside_box,
+	Element::outsideBox()) has no row, as enclosing() gives it no box.
 	NULL where no box gives a value: the views then take the folio's.
 	Written into each view that reads it, not a view of its own: a .qetdb
 	then holds no view an older QElectroTech does not know.
@@ -5203,7 +5205,12 @@ QString projectDataBase::structurePlacesSql()
 			"FROM element e JOIN element_placement p ON p.element_uuid = e.uuid "
 			"JOIN boxes b ON b.folio_uuid = e.diagram_uuid "
 			"AND COALESCE(p.centre_x, p.x) BETWEEN b.x_min AND b.x_max "
-			"AND COALESCE(p.centre_y, p.y) BETWEEN b.y_min AND b.y_max) "
+			"AND COALESCE(p.centre_y, p.y) BETWEEN b.y_min AND b.y_max "
+				//A symbol ticked as not part of the boxes around it
+				//(Element::outsideBox()) lies in none
+			"WHERE NOT EXISTS (SELECT 1 FROM element_information oi "
+				"WHERE oi.element_uuid = e.uuid AND oi.name = 'outside_box' "
+				"AND LOWER(TRIM(oi.value)) IN ('true', '1', 'yes', 'on'))) "
 		"SELECT DISTINCT element_uuid, "
 			"FIRST_VALUE(NULLIF(plant, '')) OVER (PARTITION BY element_uuid "
 				"ORDER BY COALESCE(plant, '') = '', area) AS plant, "
