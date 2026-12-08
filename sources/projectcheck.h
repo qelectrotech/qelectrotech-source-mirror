@@ -63,7 +63,8 @@ class ProjectCheck
 			UnansweredPrompts, ///< labels and texts still holding a ? or a ?name
 			ConductorClearance, ///< parallel wires closer than 1 M (IEC 61082-1 7.1.3.4)
 			TextOnLines,       ///< texts crossing a wire of another (IEC 61082-1 7.1.3.5)
-			LineWidths         ///< wire and shape widths off the series of ISO 128-20, or too close together
+			LineWidths,        ///< wire and shape widths off the series of ISO 128-20, or too close together
+			DesignationSide    ///< designation right of or below its symbol (IEC 61082-1 7.1.6.1)
 		};
 		Q_ENUM(Kind)
 
@@ -115,6 +116,9 @@ class ProjectCheck
 			/// Whether @p kind is a rule of the millimetre scale: off in
 			/// a project until it is drawn to scale (CheckSettings)
 		static bool onlyForScale(Kind kind);
+			/// Whether @p kind is off in every project until it is
+			/// switched on there (CheckSettings)
+		static bool offByDefault(Kind kind);
 		static Result run(QETProject *project, Kind kind);
 
 	private:
@@ -132,6 +136,7 @@ class ProjectCheck
 		static Result conductorClearance(QETProject *project);
 		static Result textOnLines(QETProject *project);
 		static Result lineWidths(QETProject *project);
+		static Result designationSide(QETProject *project);
 };
 
 #endif // PROJECTCHECK_H

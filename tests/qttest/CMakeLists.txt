@@ -599,6 +599,9 @@ qet_add_app_test(tst_symbolweightsmm tst_symbolweightsmm.cpp)
 # The project check "Line widths": wire and sheet shape widths against the
 # series of ISO 128-20, in a project drawn to scale (discussion #1971, row 5.10).
 qet_add_app_test(tst_linewidthcheck tst_linewidthcheck.cpp)
+# tst_designationside: IEC 61082-1 7.1.6.1, the designation left of or above
+# its symbol: the Designation side check and the placing setting.
+qet_add_app_test(tst_designationside tst_designationside.cpp)
 # Project templates (#852, #1878 B13): a new project from a .qet template
 # has its folios, title block, paper size, numbering and drawing standard.
 qet_add_app_test(tst_projecttemplates tst_projecttemplates.cpp)

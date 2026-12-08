@@ -358,6 +358,8 @@ class QETProject : public QObject
 		void setWireHops(WireHops::Mode mode);
 		bool uprightSymbolTexts() const;
 		void setUprightSymbolTexts(bool upright);
+		bool designationLeftOrAbove() const;
+		void setDesignationLeftOrAbove(bool on);
 		bool plantAndLocationInherited() const;
 		void setPlantAndLocationInherited(bool inherited);
 			/// What the label field of a symbol shows: its label only, or
@@ -693,6 +695,7 @@ class QETProject : public QObject
 		void readAutoConductorXml(QDomDocument &xml_project);
 		void readOriginXml(QDomDocument& xml_project);
 		void readSymbolTextsXml(QDomDocument &xml_project);
+		void readDesignationSideXml(QDomDocument &xml_project);
 		void readPlantLocationXml(QDomDocument &xml_project);
 		void readDesignationDisplayXml(QDomDocument &xml_project);
 		void readDeviceTypeRulesXml(QDomDocument &xml_project);
@@ -720,6 +723,7 @@ class QETProject : public QObject
 		void writeAutoConductorXml(QDomElement &);
 		void writeOriginXml(QDomElement&);
 		void writeSymbolTextsXml(QDomElement &);
+		void writeDesignationSideXml(QDomElement &);
 		void writePlantLocationXml(QDomElement &);
 		void writeDesignationDisplayXml(QDomElement &);
 		void writeDeviceTypeRulesXml(QDomElement &);
@@ -862,6 +866,9 @@ class QETProject : public QObject
 			/// Texts drawn in a turned symbol stay horizontal (on for a new
 			/// project, off for one saved without it), see uprightSymbolTexts()
 		bool m_upright_symbol_texts = false;
+			/// The designation of a symbol placed goes to its left or
+			/// above it, see designationLeftOrAbove()
+		bool m_designation_left_or_above = false;
 			/// %{plant} and %{location} give the place a symbol takes, see
 			/// plantAndLocationInherited()
 		bool m_plant_location_inherited = false;

@@ -1133,6 +1133,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/projectcheck/checksettings.h
   ${QET_DIR}/sources/projectcheck/clearancecheck.cpp
   ${QET_DIR}/sources/projectcheck/clearancecheck.h
+  ${QET_DIR}/sources/projectcheck/designationside.cpp
+  ${QET_DIR}/sources/projectcheck/designationside.h
   ${QET_DIR}/sources/projectcheck/openwireends.cpp
   ${QET_DIR}/sources/projectcheck/openwireends.h
   ${QET_DIR}/sources/projectcheck/terminalbranches.cpp

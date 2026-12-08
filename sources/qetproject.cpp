@@ -2597,6 +2597,35 @@ void QETProject::setUprightSymbolTexts(bool upright)
 }
 
 /**
+	@brief QETProject::designationLeftOrAbove
+	@return true if the designation of a symbol placed goes to its left on
+	a vertical line, and above it on a horizontal one (IEC 61082-1,
+	7.1.6.1; DesignationSide::moveToSide()). Off unless the project says
+	otherwise: a symbol placed keeps its designation where the symbol
+	file puts it, as it always did.
+*/
+bool QETProject::designationLeftOrAbove() const
+{
+	return m_designation_left_or_above;
+}
+
+/**
+	@brief QETProject::setDesignationLeftOrAbove
+	Set whether the designation of a symbol placed from now on goes to its
+	left or above it. Symbols already placed do not move.
+	@param on
+*/
+void QETProject::setDesignationLeftOrAbove(bool on)
+{
+	if (on == m_designation_left_or_above) {
+		return;
+	}
+	m_designation_left_or_above = on;
+	storeSettings();
+	setModified(true);
+}
+
+/**
 	@brief QETProject::plantAndLocationInherited
 	@return true if %{plant} and %{location} give the plant and location a
 	symbol takes: its own, else those of the structure boxes around it,
@@ -3061,6 +3090,7 @@ QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList 
 	writeWireHopsXml(project_root);
 	writeAutoConductorXml(project_root);
 	writeSymbolTextsXml(project_root);
+	writeDesignationSideXml(project_root);
 	writePlantLocationXml(project_root);
 	writeDesignationDisplayXml(project_root);
 	writeDeviceTypeRulesXml(project_root);
@@ -4319,6 +4349,7 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 	readWireHopsXml(xml_project);
 	readAutoConductorXml(xml_project);
 	readSymbolTextsXml(xml_project);
+	readDesignationSideXml(xml_project);
 	readPlantLocationXml(xml_project);
 	readDesignationDisplayXml(xml_project);
 	readDeviceTypeRulesXml(xml_project);
@@ -4980,6 +5011,20 @@ void QETProject::readSymbolTextsXml(QDomDocument &xml_project)
 			.firstChildElement(QStringLiteral("symbol_texts"));
 	m_upright_symbol_texts = !texts.isNull()
 			&& texts.attribute(QStringLiteral("upright")) == QLatin1String("true");
+}
+
+/**
+	@brief QETProject::readDesignationSideXml
+	Read the <designation_side> element of the project, if any. A project
+	without it was saved before the setting existed, or with it off.
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readDesignationSideXml(QDomDocument &xml_project)
+{
+	const QDomElement side = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("designation_side"));
+	m_designation_left_or_above = !side.isNull()
+			&& side.attribute(QStringLiteral("on_placing")) == QLatin1String("left_or_above");
 }
 
 /**
@@ -5805,6 +5850,23 @@ void QETProject::writeSymbolTextsXml(QDomElement &xml_element)
 }
 
 /**
+	@brief QETProject::writeDesignationSideXml
+	Export whether the designation of a symbol placed goes to its left or
+	above it, as a <designation_side> child of \a xml_element. Written
+	only when on, so a project with it off saves exactly as before.
+*/
+void QETProject::writeDesignationSideXml(QDomElement &xml_element)
+{
+	if (!m_designation_left_or_above) {
+		return;
+	}
+	QDomElement side = xml_element.ownerDocument()
+			.createElement(QStringLiteral("designation_side"));
+	side.setAttribute(QStringLiteral("on_placing"), QStringLiteral("left_or_above"));
+	xml_element.appendChild(side);
+}
+
+/**
 	@brief QETProject::readDefinitionMarkStyleXml
 	Read the <definition_mark_style> element of the project, if any. A
 	project without it was saved before the customized drawing existed:
@@ -6415,6 +6477,7 @@ void QETProject::storeSettings()
 	writeWireHopsXml(root);
 	writeAutoConductorXml(root);
 	writeSymbolTextsXml(root);
+	writeDesignationSideXml(root);
 	writePlantLocationXml(root);
 	writeDesignationDisplayXml(root);
 	writeDeviceTypeRulesXml(root);
