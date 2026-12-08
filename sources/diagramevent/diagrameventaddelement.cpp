@@ -439,10 +439,10 @@ void DiagramEventAddElement::addElement()
 		element->setUpFormula(true, undo_object);
 
 		//IEC 61082-1 7.1.6.1, when the project asks for it: the
-		//designation to the left of the symbol, or above it. The texts
-		//belong to the element just added, so one undo takes it all away
+		//designation to the left of the symbol, or above it, in the same
+		//undo step as the placing
 	if (m_diagram->project() && m_diagram->project()->designationLeftOrAbove())
-		DesignationSide::moveToSide(element);
+		DesignationSide::moveToSide(element, undo_object);
 
 	m_diagram -> undoStack().push(undo_object);
 	element->freezeNewAddedElement();

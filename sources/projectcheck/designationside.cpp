@@ -22,42 +22,31 @@
 #include "../qetgraphicsitem/dynamicelementtextitem.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/terminal.h"
-
-#include <QtMath>
+#include "../shownkinds.h"
+#include "../symboltextplacement.h"
 
 namespace {
-		/// Between the symbol and its designation once moved, in px
-	constexpr qreal gap = 4;
-
-		/// The area the designation covers on the folio: the lines written,
-		/// or the whole text while nothing is written yet
-	QRectF sceneRectOf(const DynamicElementTextItem *text)
+		/// The line @p element is on when one of its designations stands
+		/// on the wrong side; an empty designation counts when
+		/// @p empty_too, by the box it has before it is written
+	DesignationSide::Line wrongSide(const Element *element, bool empty_too)
 	{
-		return text->mapRectToScene(text->toPlainText().trimmed().isEmpty()
-									? text->boundingRect()
-									: text->writtenRect());
-	}
-
-	QRectF symbolRectOf(const Element *element)
-	{
-		return element->mapRectToScene(element->drawingRect());
-	}
-
-		/// The alignment of @p text whose anchor is its edge facing the
-		/// folio's direction @p toward, centred along the other axis: the
-		/// text then grows away from that side when it changes, turned
-		/// with its symbol or not
-	Qt::Alignment facing(const DynamicElementTextItem *text, const QPointF &toward)
-	{
-		const QTransform m = text->sceneTransform();
-		const QPointF origin = m.map(QPointF(0, 0));
-		const QPointF x = m.map(QPointF(1, 0)) - origin;
-		const QPointF y = m.map(QPointF(0, 1)) - origin;
-		const qreal along_x = QPointF::dotProduct(x, toward);
-		const qreal along_y = QPointF::dotProduct(y, toward);
-		if (qAbs(along_x) >= qAbs(along_y))
-			return (along_x > 0 ? Qt::AlignRight : Qt::AlignLeft) | Qt::AlignVCenter;
-		return (along_y > 0 ? Qt::AlignBottom : Qt::AlignTop) | Qt::AlignHCenter;
+		using DesignationSide::Line;
+		const Line line = DesignationSide::lineOf(element);
+		if (line == Line::None) return Line::None;
+		const QPointF middle = element->mapRectToScene(
+					element->drawingRect()).center();
+		const auto texts = DesignationSide::designationTexts(element);
+		for (const DynamicElementTextItem *text : texts) {
+			const bool empty = text->toPlainText().trimmed().isEmpty();
+			if (empty && !empty_too) continue;
+			const QRectF at = text->mapRectToScene(
+						empty ? text->boundingRect() : text->writtenRect());
+			if (line == Line::Vertical ? at.left() > middle.x()
+									   : at.top() > middle.y())
+				return line;
+		}
+		return Line::None;
 	}
 }
 
@@ -75,74 +64,42 @@ DesignationSide::Line DesignationSide::lineOf(const Element *element)
 	return north_south ? Line::Vertical : Line::Horizontal;
 }
 
-QList<DynamicElementTextItem *> DesignationSide::designationTexts(const Element *element)
+QList<DynamicElementTextItem *> DesignationSide::designationTexts(
+		const Element *element)
 {
 	QList<DynamicElementTextItem *> found;
-	if (!element || (element->linkType() & Element::AllReport)) return found;
+	if (!element || (element->linkType() & Element::AllReport))
+		return found;
 	for (DynamicElementTextItem *text : element->dynamicTextItems()) {
-		if (!text->isVisible()) continue;
+		if (text->parentGroup() || !ShownKinds::wantsVisible(text))
+			continue;
 		bool designation = false;
-		if (text->textFrom() == DynamicElementTextItem::ElementInfo)
+		if (text->textFrom() == DynamicElementTextItem::ElementInfo) {
 			designation = text->infoName() == QLatin1String("label");
+		}
 		else if (text->textFrom() == DynamicElementTextItem::CompositeText) {
 			const QString composite = text->compositeText();
 			designation = composite.contains(QLatin1String("%{label}"))
 					|| composite.contains(QLatin1String("%{structure_id}"))
-					|| composite.contains(QLatin1String("%{structure_id_full}"));
+					|| composite.contains(
+						QLatin1String("%{structure_id_full}"));
 		}
 		if (designation) found << text;
 	}
 	return found;
 }
 
-bool DesignationSide::misplaced(const Element *element)
+DesignationSide::Line DesignationSide::misplaced(const Element *element)
 {
-	const Line line = lineOf(element);
-	if (line == Line::None) return false;
-	const QPointF middle = symbolRectOf(element).center();
-	for (const DynamicElementTextItem *text : designationTexts(element)) {
-		if (text->toPlainText().trimmed().isEmpty()) continue;
-		const QPointF at = sceneRectOf(text).center();
-		if (line == Line::Vertical ? at.x() > middle.x() : at.y() > middle.y())
-			return true;
-	}
-	return false;
+	return wrongSide(element, false);
 }
 
-bool DesignationSide::moveToSide(Element *element)
+bool DesignationSide::moveToSide(Element *element, QUndoCommand *parent)
 {
-	const Line line = lineOf(element);
+	const Line line = wrongSide(element, true);
 	if (line == Line::None) return false;
-	const QList<DynamicElementTextItem *> texts = designationTexts(element);
-	if (texts.isEmpty()) return false;
-
-	const QRectF symbol = symbolRectOf(element);
-	QRectF block;
-	bool wrong = false;
-	for (const DynamicElementTextItem *text : texts) {
-		const QRectF rect = sceneRectOf(text);
-		block = block.isNull() ? rect : block.united(rect);
-		if (line == Line::Vertical ? rect.center().x() > symbol.center().x()
-								   : rect.center().y() > symbol.center().y())
-			wrong = true;
-	}
-	if (!wrong) return false;
-
-		//The texts move together, as they stood: the block's edge facing
-		//the symbol a gap away from it, centred along the symbol
-	const QPointF toward = line == Line::Vertical ? QPointF(1, 0) : QPointF(0, 1);
-	const QPointF delta = line == Line::Vertical
-			? QPointF(symbol.left() - gap - block.right(),
-					  symbol.center().y() - block.center().y())
-			: QPointF(symbol.center().x() - block.center().x(),
-					  symbol.top() - gap - block.bottom());
-	for (DynamicElementTextItem *text : texts) {
-		text->setAlignment(facing(text, toward));
-		QGraphicsItem *parent = text->parentItem();
-		const QPointF local = parent
-				? parent->mapFromScene(delta) - parent->mapFromScene(QPointF(0, 0))
-				: delta;
-		text->setPos(text->pos() + local);
-	}
-	return true;
+	const Qt::Alignment where = line == Line::Vertical
+			? Qt::AlignLeft | Qt::AlignVCenter
+			: Qt::AlignTop | Qt::AlignHCenter;
+	return SymbolTextPlacement::placeInto({element}, where, parent);
 }

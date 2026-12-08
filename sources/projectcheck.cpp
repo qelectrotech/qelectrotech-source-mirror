@@ -33,6 +33,7 @@
 #include "qetproject.h"
 #include "qetunits.h"
 #include "projectcheck/designationside.h"
+#include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "ui/openwireendsdialog.h"
 #include "utils/qetsettings.h"
 #include "wiringrules.h"
@@ -933,10 +934,16 @@ ProjectCheck::Result ProjectCheck::designationSide(QETProject *project)
 	result.kind = Kind::DesignationSide;
 	for (Diagram *diagram : project->diagrams()) {
 		for (Element *element : diagram->elements()) {
-			if (!DesignationSide::misplaced(element)) continue;
-			const bool vertical = DesignationSide::lineOf(element)
-					== DesignationSide::Line::Vertical;
-			const QString label = element->actualLabel().trimmed();
+			const DesignationSide::Line line = DesignationSide::misplaced(element);
+			if (line == DesignationSide::Line::None) continue;
+			const bool vertical = line == DesignationSide::Line::Vertical;
+				// The label, else what the designation shows: one written
+				// with %{structure_id} only has no label of its own
+			QString label = element->actualLabel().trimmed();
+			for (const auto *text : DesignationSide::designationTexts(element)) {
+				if (!label.isEmpty()) break;
+				label = text->toPlainText().simplified();
+			}
 			Finding finding;
 			finding.text = vertical
 				//: %1 is the symbol's label

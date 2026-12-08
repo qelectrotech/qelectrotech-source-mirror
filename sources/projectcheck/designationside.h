@@ -23,25 +23,29 @@
 
 class DynamicElementTextItem;
 class Element;
+class QUndoCommand;
 
 /**
 	@brief The DesignationSide namespace
-	IEC 61082-1, 7.1.6.1: the designation of a symbol stands to the left of
-	it on a vertical line, and above it on a horizontal one, never to the
-	right (where the mechanical links and the cross references go).
+	IEC 61082-1, 7.1.6.1: the designation of a symbol stands to the left
+	of it on a vertical line, and above it on a horizontal one, never to
+	the right (where the mechanical links and the cross references go).
 
 	Which line a symbol is on is read from its terminals as they face on
 	the folio: all north or south, a vertical line; all east or west, a
 	horizontal one. A symbol with terminals both ways, or none, is on no
-	line, and nothing here concerns it. Its designation is each visible
-	text of its own (not in a group) that shows its label: the label
-	field, or a composite text with %{label}, %{structure_id} or
-	%{structure_id_full}. A folio report has none: its text is where its
-	other end is.
+	line, and nothing here concerns it.
 
-	misplaced() is the check (ProjectCheck::Kind::DesignationSide);
-	moveToSide() is what a symbol placed gets when
-	QETProject::designationLeftOrAbove() is on.
+	Its designation is each text of its own (not in a group) that shows
+	its label: the label field, or a composite text with %{label},
+	%{structure_id} or %{structure_id_full}, unless the user hid it (a
+	text hidden only by View > Show still counts). A folio report has
+	none: its text says where its other end is.
+
+	A designation is on the wrong side when it starts past the middle of
+	the symbol: its left edge right of the middle on a vertical line, its
+	top below the middle on a horizontal one. A designation above a
+	vertical symbol, or beside a horizontal one, is not reported.
 */
 namespace DesignationSide
 {
@@ -51,17 +55,20 @@ namespace DesignationSide
 	Line lineOf(const Element *element);
 
 		/// The texts showing the designation of @p element
-	QList<DynamicElementTextItem *> designationTexts(const Element *element);
+	QList<DynamicElementTextItem *> designationTexts(
+			const Element *element);
 
-		/// The designation of @p element stands to the right of it on a
-		/// vertical line, or below it on a horizontal one
-	bool misplaced(const Element *element);
+		/// The line @p element is on when a designation written on it
+		/// stands on the wrong side, else Line::None: what the check
+		/// (ProjectCheck::Kind::DesignationSide) reports
+	Line misplaced(const Element *element);
 
-		/// Move the designation of @p element to the left of it on a
-		/// vertical line, or above it on a horizontal one, set to grow
-		/// away from the symbol. A designation already there, or a symbol
-		/// on no line, is left as it is. Returns whether a text moved.
-	bool moveToSide(Element *element);
+		/// When a designation of @p element stands on the wrong side --
+		/// an empty one too, which fills in where it stands -- place the
+		/// texts of the symbol left of it on a vertical line, or above it
+		/// on a horizontal one (SymbolTextPlacement), the commands as
+		/// children of @p parent. Returns whether it did.
+	bool moveToSide(Element *element, QUndoCommand *parent);
 }
 
 #endif // DESIGNATIONSIDE_H

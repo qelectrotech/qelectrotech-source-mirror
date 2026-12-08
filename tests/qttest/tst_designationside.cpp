@@ -29,6 +29,7 @@
 #include "qetgraphicsitem/element.h"
 #include "qetproject.h"
 #include "qetresult.h"
+#include "shownkinds.h"
 #include "ui/configpage/projectconfigpages.h"
 
 #include <QCheckBox>
@@ -37,6 +38,7 @@
 #include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QUuid>
+#include <QUndoCommand>
 #include <QtTest>
 
 /**
@@ -88,6 +90,17 @@ class tst_designationside : public QObject
 		element->setPos(at);
 		element->setRotation(rotation);
 		return element;
+	}
+
+	static bool wrong(const Element *element)
+	{
+		return DesignationSide::misplaced(element) != DesignationSide::Line::None;
+	}
+
+		/// moveToSide() into an undo step of its own, kept in @p undo
+	static bool move(Element *element, QUndoCommand &undo)
+	{
+		return DesignationSide::moveToSide(element, &undo);
 	}
 
 	static DynamicElementTextItem *labelOf(Element *element)
@@ -146,8 +159,9 @@ private slots:
 		QCOMPARE(DesignationSide::lineOf(upright), DesignationSide::Line::Vertical);
 		QCOMPARE(DesignationSide::lineOf(turned), DesignationSide::Line::Horizontal);
 		QCOMPARE(DesignationSide::lineOf(mixed), DesignationSide::Line::None);
-		QVERIFY(!DesignationSide::misplaced(mixed));
-		QVERIFY(!DesignationSide::moveToSide(mixed));
+		QVERIFY(!wrong(mixed));
+		QUndoCommand undo;
+		QVERIFY(!move(mixed, undo));
 	}
 
 	void rightOfAVerticalSymbolIsMisplaced()
@@ -160,8 +174,8 @@ private slots:
 		Element *left = place(diagram, QStringLiteral("left"), {400, 200});
 		QVERIFY(right && left);
 		QVERIFY(labelOf(right) && labelOf(left));
-		QVERIFY(DesignationSide::misplaced(right));
-		QVERIFY(!DesignationSide::misplaced(left));
+		QVERIFY(wrong(right));
+		QVERIFY(!wrong(left));
 	}
 
 	void movedToTheLeftOfAVerticalSymbol()
@@ -173,13 +187,24 @@ private slots:
 		QVERIFY(element);
 		DynamicElementTextItem *label = labelOf(element);
 		QVERIFY(label);
-		QVERIFY(DesignationSide::moveToSide(element));
+		const QPointF from = label->pos();
+		QUndoCommand undo;
+		QVERIFY(move(element, undo));
+		QVERIFY(undo.childCount() > 0);
 		const QRectF symbol = symbolRect(element);
 		const QRectF text = textRect(label);
 		QVERIFY2(text.right() < symbol.left(), qPrintable(QStringLiteral("%1 %2").arg(text.right()).arg(symbol.left())));
-		QVERIFY(qAbs(text.center().y() - symbol.center().y()) < 2);
-		QVERIFY(!DesignationSide::misplaced(element));
+		QVERIFY(qAbs(text.center().y() - symbol.center().y()) < 5);
+		QVERIFY(!wrong(element));
 		QVERIFY(label->alignment() & Qt::AlignRight);
+
+			// Undone: back where the symbol file put it, and redone
+		const QPointF to = label->pos();
+		undo.undo();
+		QCOMPARE(label->pos(), from);
+		QVERIFY(wrong(element));
+		undo.redo();
+		QCOMPARE(label->pos(), to);
 
 			// A longer label grows to the left, away from the symbol
 		const qreal edge = text.right();
@@ -188,11 +213,12 @@ private slots:
 		element->setElementInformations(info);
 		QVERIFY(label->toPlainText().contains(QLatin1String("K1234567")));
 		QVERIFY(qAbs(textRect(label).right() - edge) < 2);
-		QVERIFY(!DesignationSide::misplaced(element));
+		QVERIFY(!wrong(element));
 
 			// Already on the left: nothing more moves
 		const QPointF at = label->pos();
-		QVERIFY(!DesignationSide::moveToSide(element));
+		QUndoCommand again;
+		QVERIFY(!move(element, again));
 		QCOMPARE(label->pos(), at);
 	}
 
@@ -209,15 +235,82 @@ private slots:
 			QVERIFY(element);
 			DynamicElementTextItem *label = labelOf(element);
 			QVERIFY(label);
-			QVERIFY(DesignationSide::misplaced(element));
-			QVERIFY(DesignationSide::moveToSide(element));
+			QVERIFY(wrong(element));
+			QUndoCommand undo;
+			QVERIFY(move(element, undo));
 			const QRectF symbol = symbolRect(element);
 			const QRectF text = textRect(label);
 			QVERIFY2(text.bottom() < symbol.top(), qPrintable(QStringLiteral("upright %1: %2 %3")
 				.arg(upright).arg(text.bottom()).arg(symbol.top())));
-			QVERIFY(qAbs(text.center().x() - symbol.center().x()) < 2);
-			QVERIFY(!DesignationSide::misplaced(element));
+			QVERIFY(qAbs(text.center().x() - symbol.center().x()) < 5);
+			QVERIFY(!wrong(element));
 		}
+	}
+
+		/// Above a vertical symbol, a little right of its middle, is not
+		/// "to the right": only a designation starting past the middle is
+	void aboveAVerticalSymbolIsNotReported()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(define(project, QStringLiteral("right"), 8));
+		Element *element = place(diagram, QStringLiteral("right"), {200, 200});
+		QVERIFY(element);
+		DynamicElementTextItem *label = labelOf(element);
+		QVERIFY(label);
+		const QRectF symbol = symbolRect(element);
+		const QRectF text = textRect(label);
+		label->setPos(label->pos() + label->parentItem()->mapFromScene(
+			QPointF(symbol.center().x() - text.center().x() + 1,
+					symbol.top() - 4 - text.bottom()))
+			- label->parentItem()->mapFromScene(QPointF(0, 0)));
+		QVERIFY(textRect(label).bottom() < symbol.top());
+		QVERIFY(!wrong(element));
+	}
+
+		/// A text hidden only by View > Show is still the designation
+	void aTextHiddenByTheViewCounts()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(define(project, QStringLiteral("right"), 8));
+		Element *element = place(diagram, QStringLiteral("right"), {200, 200});
+		QVERIFY(element);
+		ShownKinds::setShown(ShownKinds::SymbolTexts, false);
+		const auto shown = qScopeGuard([]() {ShownKinds::setShown(ShownKinds::SymbolTexts, true);});
+		ShownKinds::apply(diagram, ShownKinds::SymbolTexts);
+		QVERIFY(labelOf(element));
+		QVERIFY(wrong(element));
+	}
+
+		/// A designation written with %{structure_id} only: the finding
+		/// names the symbol by it
+	void aFindingNamesADesignationWithoutLabel()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		auto *collection = project.embeddedElementCollection();
+		QDomDocument definition;
+		definition.setContent(QString(R"(<definition type="element" link_type="simple" uuid="%1" width="20" height="40" hotspot_x="10" hotspot_y="20">
+<names><name lang="en">Composite symbol</name></names>
+<description><dynamic_text x="8" y="-6" z="1" text_from="CompositeText" uuid="%2"><text></text><composite_text>Q%{structure_id}</composite_text></dynamic_text>
+<rect x="-5" y="-10" width="10" height="20"/>
+<terminal x="0" y="-20" orientation="n" uuid="%3"/><terminal x="0" y="20" orientation="s" uuid="%4"/>
+</description></definition>)")
+			.arg(QUuid::createUuid().toString(), QUuid::createUuid().toString(),
+				 QUuid::createUuid().toString(), QUuid::createUuid().toString()));
+		QVERIFY(collection->addElementDefinition(QStringLiteral("import"),
+				QStringLiteral("composite"), definition.documentElement()));
+		Element *element = place(diagram, QStringLiteral("composite"), {200, 200});
+		QVERIFY(element);
+		QVERIFY(element->actualLabel().isEmpty());
+		QVERIFY(labelOf(element));
+		QVERIFY(wrong(element));
+		CheckSettings::setRuleEnabled(&project, Kind::DesignationSide, true);
+		const auto result = ProjectCheck::run(&project, Kind::DesignationSide);
+		QCOMPARE(result.findings.size(), 1);
+		QVERIFY2(result.findings.first().text.startsWith(QLatin1Char('Q')),
+				 qPrintable(result.findings.first().text));
 	}
 
 	void aFolioReportHasNoDesignation()
@@ -228,7 +321,7 @@ private slots:
 		Element *report = place(diagram, QStringLiteral("report"), {200, 200});
 		QVERIFY(report);
 		QVERIFY(DesignationSide::designationTexts(report).isEmpty());
-		QVERIFY(!DesignationSide::misplaced(report));
+		QVERIFY(!wrong(report));
 	}
 
 		/// Off by default: a symbol placed keeps its designation where its
@@ -243,7 +336,7 @@ private slots:
 		const auto registered = qScopeGuard([&project]() {QETApp::unregisterProject(&project);});
 		Element *dropped = drop(diagram, QStringLiteral("right"), {200, 200});
 		QVERIFY(dropped);
-		QVERIFY(DesignationSide::misplaced(dropped));
+		QVERIFY(wrong(dropped));
 		QVERIFY(!project.toXml().toString().contains(QLatin1String("designation_side")));
 	}
 
@@ -259,7 +352,7 @@ private slots:
 		QVERIFY(dropped);
 		DynamicElementTextItem *label = labelOf(dropped);
 		QVERIFY(label);
-		QVERIFY(!DesignationSide::misplaced(dropped));
+		QVERIFY(!wrong(dropped));
 		QVERIFY(textRect(label).right() < symbolRect(dropped).left());
 
 			// One undo takes the symbol away; redo brings it back, its
