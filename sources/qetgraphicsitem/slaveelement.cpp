@@ -16,6 +16,10 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "slaveelement.h"
+#include "../bordertitleblock.h"
+#include "../qetproject.h"
+#include "../qetinformation.h"
+#include <QTimer>
 
 #include <diagram.h>
 #include "dynamicelementtextitem.h"
@@ -66,6 +70,7 @@ void SlaveElement::linkToElement(Element *elmt)
 		connected_elements << elmt;
 
 		elmt -> linkToElement(this);
+		watchPlcMaster(elmt);
 		emit linkedElementChanged();
 	}
 }
@@ -99,9 +104,93 @@ void SlaveElement::unlinkElement(Element *elmt)
 	if (connected_elements.contains(elmt))
 	{
 		connected_elements.removeOne(elmt);
+		watchPlcMaster(nullptr);
 
 		elmt -> unlinkElement  (this) ;
 		elmt -> setHighlighted (false);
 		emit linkedElementChanged();
 	}
+}
+
+/**
+	@brief SlaveElement::watchPlcMaster
+	A PLC slave keeps where its master stands (%{plc_crossref}): it is
+	written when they are linked. Follow what changes it from then on,
+	as the cross reference of any other slave does (@sa
+	DynamicElementTextItem::updateXref()): the master moving or its
+	information changing; its folio's information, rows and columns or
+	row letters; the order of the folios, a folio added or removed; the
+	project's information and its cross reference formulas.
+	@param master : the master linked, or nullptr to stop following
+*/
+void SlaveElement::watchPlcMaster(Element *master)
+{
+	for (const auto &connection : std::as_const(m_plc_watch))
+		disconnect(connection);
+	m_plc_watch.clear();
+	if (!master || m_data.m_slave_type != ElementData::PLCSlave
+		|| master->elementData().m_master_type != ElementData::PLC
+		|| !master->diagram() || !master->diagram()->project())
+		return;
+	Diagram *folio = master->diagram();
+	BorderTitleBlock *border = &folio->border_and_titleblock;
+	QETProject *project = folio->project();
+	const auto refresh = [this]() {schedulePlcCrossRefRefresh();};
+	m_plc_watch
+		<< connect(master, &Element::xChanged, this, refresh)
+		<< connect(master, &Element::yChanged, this, refresh)
+		<< connect(master, &Element::elementInfoChange, this, refresh)
+		<< connect(folio, &Diagram::diagramInformationChanged,
+				   this, refresh)
+		<< connect(border, &BorderTitleBlock::borderChanged, this, refresh)
+		<< connect(border, &BorderTitleBlock::displayChanged, this, refresh)
+		<< connect(project, &QETProject::projectDiagramsOrderChanged,
+				   this, refresh)
+		<< connect(project, &QETProject::diagramAdded, this, refresh)
+		<< connect(project, &QETProject::diagramRemoved, this, refresh)
+		<< connect(project, &QETProject::projectInformationsChanged,
+				   this, refresh)
+		<< connect(project, &QETProject::XRefPropertiesChanged,
+				   this, refresh);
+		//What it keeps may be from before the master last moved: a slave
+		//of a folio built later, or a project saved by an older version
+	schedulePlcCrossRefRefresh();
+}
+
+/**
+	@brief SlaveElement::schedulePlcCrossRefRefresh
+	Queue refreshPlcCrossRef(), once however many times it is asked
+	before it runs: a drag moves the master at every step.
+*/
+void SlaveElement::schedulePlcCrossRefRefresh()
+{
+	if (m_plc_refresh_queued) return;
+	m_plc_refresh_queued = true;
+	QTimer::singleShot(0, this, &SlaveElement::refreshPlcCrossRef);
+}
+
+/**
+	@brief SlaveElement::refreshPlcCrossRef
+	Write where the master stands now into %{plc_crossref}, when it is
+	not what is kept. Only a slave linked to an entry of the master's
+	I/O table: the link gives no cross reference to any other.
+*/
+void SlaveElement::refreshPlcCrossRef()
+{
+	m_plc_refresh_queued = false;
+	if (connected_elements.isEmpty()) return;
+	Element *master = connected_elements.first();
+	if (!master || master->elementData().m_master_type != ElementData::PLC
+		|| !master->diagram())
+		return;
+	const int entry = master->groupIndexForElement(this);
+	if (entry < 0
+		|| entry >= master->elementData().plcMasterData().ios.size())
+		return;
+	DiagramContext info = elementInformations();
+	const QString now = master->plcCrossRefText();
+	if (info.value(QETInformation::ELMT_PLC_CROSSREF).toString() == now)
+		return;
+	info.addValue(QETInformation::ELMT_PLC_CROSSREF, now);
+	setElementInformations(info);
 }
