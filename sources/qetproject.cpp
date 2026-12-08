@@ -3357,13 +3357,23 @@ bool QETProject::writeContainerFile(const QString &path, QString *error)
 */
 QETResult QETProject::writeCopyForOlderVersions(const QString &path)
 {
-	QHash<int, QByteArray> kept_folios;
-	QDomDocument xml_project(toXml(&kept_folios));
 	QString error_message;
-	if (!QET::writeXmlText(spliceKeptFolios(xml_project.toString(4), kept_folios),
-						   path, &error_message))
+	if (!QET::writeXmlText(copyForOlderVersions(), path, &error_message))
 		return(error_message);
 	return(QETResult());
+}
+
+/**
+	@brief QETProject::copyForOlderVersions
+	@return this project as the text of a .qet, the file
+	writeCopyForOlderVersions() writes (also the project a PDF export
+	can carry, PdfLinks::embedProject())
+*/
+QString QETProject::copyForOlderVersions()
+{
+	QHash<int, QByteArray> kept_folios;
+	QDomDocument xml_project(toXml(&kept_folios));
+	return spliceKeptFolios(xml_project.toString(4), kept_folios);
 }
 
 /**

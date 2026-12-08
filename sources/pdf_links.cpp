@@ -34,6 +34,7 @@
 #include <QByteArray>
 #include <QCryptographicHash>
 #include <QFile>
+#include <QFileInfo>
 #include <QGraphicsTextItem>
 #include <QList>
 #include <QRegularExpression>
@@ -552,6 +553,174 @@ void setDocumentIdFromContent(const QString &pdfPath)
 
 	if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
 	f.write(data);
+}
+
+/// @p bytes as a PDF hexadecimal string
+static QByteArray pdfHexString(const QByteArray &bytes)
+{
+	return '<' + bytes.toHex().toUpper() + '>';
+}
+
+/// @p text as a PDF text string: UTF-16BE with its byte order mark
+static QByteArray pdfTextString(const QString &text)
+{
+	QByteArray utf16("\xFE\xFF", 2);
+	for (const QChar c : text) {
+		utf16 += char(c.unicode() >> 8);
+		utf16 += char(c.unicode() & 0xFF);
+	}
+	return pdfHexString(utf16);
+}
+
+/// @p name as a PDF name, "application/xml" -> "/application#2Fxml"
+static QByteArray pdfName(const QByteArray &name)
+{
+	QByteArray out("/");
+	for (const char c : name) {
+		const uchar u = uchar(c);
+		if (u < 0x21 || u > 0x7E || QByteArray("#/()<>[]{}%").contains(c))
+			out += '#' + QByteArray::number(u, 16).rightJustified(2, '0').toUpper();
+		else
+			out += c;
+	}
+	return out;
+}
+
+bool embedFile(const QString &pdfPath, const QString &fileName,
+			   const QByteArray &data, const QByteArray &mimeType,
+			   const QString &description)
+{
+	QFile f(pdfPath);
+	if (!f.open(QIODevice::ReadOnly)) return false;
+	QByteArray pdf = f.readAll();
+	f.close();
+	if (pdf.contains("/EmbeddedFiles")) return false;
+
+	// The xref table the last startxref points at, one section from 0, as
+	// Qt writes it, and the trailer after it.
+	static const QRegularExpression startxref(QStringLiteral(R"(startxref\s+(\d+)\s+%%EOF\s*$)"));
+	const auto sx = startxref.match(QString::fromLatin1(pdf.right(64)));
+	if (!sx.hasMatch()) return false;
+	const int xref = sx.captured(1).toInt();
+	if (!pdf.mid(xref).startsWith("xref\n0 ")) return false;
+	const int trailerStart = pdf.indexOf("trailer", xref);
+	const int trailerEnd = pdf.lastIndexOf("startxref");
+	if (trailerStart == -1 || trailerEnd < trailerStart) return false;
+	QByteArray trailer = pdf.mid(trailerStart, trailerEnd - trailerStart).trimmed();
+	static const QRegularExpression sizeKey(QStringLiteral(R"(/Size (\d+))"));
+	static const QRegularExpression rootKey(QStringLiteral(R"(/Root (\d+) 0 R)"));
+	const auto size = sizeKey.match(QString::fromLatin1(trailer));
+	const auto root = rootKey.match(QString::fromLatin1(trailer));
+	if (!size.hasMatch() || !root.hasMatch() || trailer.contains("/Prev")
+		|| !trailer.endsWith(">>"))
+		return false;
+	const int catalogNum = root.captured(1).toInt();
+	const int fileNum = size.captured(1).toInt();
+	const int specNum = fileNum + 1;
+
+	// An object's dictionary, where the xref table says the object is:
+	// "xref\n0 N\n", then 20 bytes per object.
+	const int rows = pdf.indexOf('\n', xref + 5) + 1;
+	auto dictionaryOf = [&](int num, QByteArray *dict) {
+		const QByteArray row = pdf.mid(rows + 20 * num, 20);
+		if (row.size() != 20 || row.at(17) != 'n') return false;
+		const int at = row.left(10).toInt();
+		if (!pdf.mid(at).startsWith(QByteArray::number(num) + " 0 obj")) return false;
+		const int start = pdf.indexOf("<<", at);
+		const int end = pdf.indexOf("endobj", at);
+		if (start == -1 || end == -1 || start > end) return false;
+		*dict = pdf.mid(start, end - start).trimmed();
+		return dict->endsWith(">>");
+	};
+
+	QByteArray catalog;
+	if (!dictionaryOf(catalogNum, &catalog) || !catalog.contains("/Type /Catalog")
+		|| catalog.contains("/AF"))
+		return false;
+
+	const QByteArray fileRef = QByteArray::number(fileNum) + " 0 R";
+	const QByteArray specRef = QByteArray::number(specNum) + " 0 R";
+	const QByteArray nameString = pdfTextString(fileName);
+	const QByteArray embeddedFiles =
+		"/EmbeddedFiles << /Names [" + nameString + ' ' + specRef + "] >>\n";
+
+	// The objects the update writes anew: the catalog, which gets /AF, and
+	// its name dictionary, which gets /EmbeddedFiles. Qt writes the name
+	// dictionary as an object of its own ("/Names 5 0 R", empty).
+	QMap<int, QByteArray> changed;
+	static const QRegularExpression namesKey(QStringLiteral(R"(/Names (\d+) 0 R)"));
+	const auto names = namesKey.match(QString::fromLatin1(catalog));
+	if (names.hasMatch()) {
+		const int namesNum = names.captured(1).toInt();
+		QByteArray dict;
+		if (!dictionaryOf(namesNum, &dict)) return false;
+		dict.chop(2);
+		changed.insert(namesNum, dict + embeddedFiles + ">>");
+	} else if (catalog.contains("/Names")) {
+		return false;   // a name dictionary written in the catalog
+	} else {
+		catalog.chop(2);
+		catalog += "/Names << " + embeddedFiles + ">>\n>>";
+	}
+	catalog.chop(2);
+	catalog += "/AF [" + specRef + "]\n>>";
+	changed.insert(catalogNum, catalog);
+
+	// zlib data, what /FlateDecode reads: qCompress() without the length
+	// it puts first.
+	const QByteArray packed = qCompress(data, 9).mid(4);
+
+	QByteArray update;
+	if (!pdf.endsWith('\n')) update += '\n';
+	QMap<int, int> offsets;   // object -> where the update writes it
+	auto object = [&](int num, const QByteArray &body) {
+		offsets.insert(num, pdf.size() + update.size());
+		update += QByteArray::number(num) + " 0 obj\n" + body + "\nendobj\n";
+	};
+	object(fileNum, "<<\n/Type /EmbeddedFile\n/Subtype " + pdfName(mimeType)
+		   + "\n/Filter /FlateDecode\n/Length " + QByteArray::number(packed.size())
+		   + "\n/Params << /Size " + QByteArray::number(data.size()) + " /CheckSum "
+		   + pdfHexString(QCryptographicHash::hash(data, QCryptographicHash::Md5))
+		   + " >>\n>>\nstream\n" + packed + "\nendstream");
+	// /F is the name for readers older than PDF 1.7, in ASCII
+	QByteArray asciiName = fileName.toLatin1();
+	for (char &c : asciiName)
+		if (uchar(c) < 0x20 || uchar(c) > 0x7E) c = '_';
+	object(specNum, "<<\n/Type /Filespec\n/F " + pdfHexString(asciiName)
+		   + "\n/UF " + nameString + "\n/Desc " + pdfTextString(description)
+		   + "\n/AFRelationship /Source\n/EF << /F " + fileRef + " /UF " + fileRef
+		   + " >>\n>>");
+	for (auto it = changed.cbegin(); it != changed.cend(); ++it)
+		object(it.key(), it.value());
+
+	// One subsection per object, in object order
+	const int newXref = pdf.size() + update.size();
+	update += "xref\n";
+	for (auto it = offsets.cbegin(); it != offsets.cend(); ++it)
+		update += QByteArray::number(it.key()) + " 1\n"
+				  + QByteArray::number(it.value()).rightJustified(10, '0') + " 00000 n \n";
+	trailer.replace(size.capturedStart(1), size.capturedLength(1),
+					QByteArray::number(specNum + 1));
+	trailer.chop(2);
+	trailer += "/Prev " + QByteArray::number(xref) + "\n>>";
+	update += trailer + "\nstartxref\n" + QByteArray::number(newXref) + "\n%%EOF\n";
+
+	if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) return false;
+	return f.write(update) == update.size();
+}
+
+bool embedProject(const QString &pdfPath, QETProject *project)
+{
+	if (!project) return false;
+	QString name = QFileInfo(project->filePath()).completeBaseName();
+	if (name.isEmpty()) name = project->title();
+	name.replace(QLatin1Char('/'), QLatin1Char('_'));
+	name.replace(QLatin1Char('\\'), QLatin1Char('_'));
+	if (name.trimmed().isEmpty()) name = QStringLiteral("project");
+	return embedFile(pdfPath, name + QStringLiteral(".qet"),
+					 project->copyForOlderVersions().toUtf8(),
+					 "application/xml",
+					 QStringLiteral("QElectroTech project"));
 }
 
 void setDocumentDate(const QString &pdfPath, const QDateTime &when)

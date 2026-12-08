@@ -201,7 +201,7 @@ QDateTime sourceDateEpoch()
 }
 
 int exportPdf(QETProject &project, const QString &output,
-			 bool showTerminals = false)
+			 bool showTerminals = false, bool embedProject = false)
 {
 	const QList<Diagram *> diagrams = project.diagrams();
 	if (diagrams.isEmpty()) {
@@ -334,10 +334,16 @@ int exportPdf(QETProject &project, const QString &output,
 	// the cross-references jump inside the document in any PDF viewer.
 	PdfLinks::convertUriToGoTo(output);
 	PdfLinks::removeUnusedPdfxNamespace(output);
-	if (sourceDate.isValid()) {
+	if (sourceDate.isValid())
 		PdfLinks::setDocumentDate(output, sourceDate);
-		PdfLinks::setDocumentIdFromContent(output);
+	// --embed-project: the project inside the PDF, before the document id
+	// is made from the content, so the id covers it too.
+	if (embedProject && !PdfLinks::embedProject(output, &project)) {
+		err << "Could not put the project into " << output << ".\n";
+		return 1;
 	}
+	if (sourceDate.isValid())
+		PdfLinks::setDocumentIdFromContent(output);
 
 	out << "Exported " << diagrams.size() << " page(s) -> " << output << "\n";
 	return 0;
@@ -1388,6 +1394,7 @@ int run(const QStringList &args)
 	// collected below.
 	QStringList filtered = args;
 	const bool showTerminals = filtered.removeAll("--show-terminals") > 0;
+	const bool embedProject = filtered.removeAll("--embed-project") > 0;
 	const bool dxfBlocks = filtered.removeAll("--dxf-blocks") > 0;
 	const bool dxfAttributes = filtered.removeAll("--dxf-attributes") > 0;
 	const bool svgSmallPictures = filtered.removeAll("--svg-small-pictures") > 0;
@@ -1813,7 +1820,7 @@ int run(const QStringList &args)
 		return 2;
 	}
 	if (format == "pdf")
-		return exportPdf(project, output, showTerminals);
+		return exportPdf(project, output, showTerminals, embedProject);
 	if (format == "dxf")
 		return exportDxf(project, output, showTerminals, dxfBlocks, dxfAttributes);
 	if (format == "cables" || format == "wires")
