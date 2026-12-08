@@ -16,6 +16,8 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetdiagrameditor.h"
+#include "plc/plcchannelplacement.h"
+#include "ui/plcchanneldialog.h"
 #include "panel/panelmenu.h"
 #include "itemdescription.h"
 #include "container/qetcontainer.h"
@@ -1404,6 +1406,40 @@ void QETDiagramEditor::setUpActions()
 		PartTypesDialog dialog(currentProject(), path, this);
 		dialog.exec();
 	});
+	// A channel of a PLC card, where it is used (IEC 61082-1, 7.4.7)
+	m_place_plc_channel = new QAction(tr("Place a PLC channel..."), this);
+	m_place_plc_channel->setObjectName(QStringLiteral("placePlcChannel"));
+	m_place_plc_channel->setStatusTip(tr("Places the channel symbol of a free entry of a PLC card on this folio, linked to the entry", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_place_plc_channel, "diagrameditor.place_plc_channel", tr("Diagram editors"), QKeySequence());
+	connect(m_place_plc_channel, &QAction::triggered, this, [this]() {
+		ProjectView *project_view = currentProjectView();
+		DiagramView *view = project_view ? project_view->currentDiagram() : nullptr;
+		if (!view || !view->diagram()) return;
+		if (view->diagram()->isReadOnly()) {
+			statusBar()->showMessage(tr("This folio is read-only: no channel can be placed on it."), 5000);
+			return;
+		}
+		PlcChannelDialog dialog(project_view->project(), this);
+		if (dialog.exec() != QDialog::Accepted || !dialog.card()) return;
+		const QPointF pos = view->mapToScene(view->viewport()->rect().center());
+		auto *sequence = new PlcChannelSequence(dialog.card(), dialog.entry(),
+												dialog.symbols(), view->diagram(),
+												pos, dialog.goOn(), this);
+		connect(sequence, &PlcChannelSequence::finished, this,
+				[this](int placed, int skipped) {
+			statusBar()->showMessage(skipped > 0
+				? tr("%n PLC channel(s) placed; the other free entries of the card "
+					 "have no symbol for their type: place them from Project > "
+					 "Place a PLC channel...", "", placed)
+				: tr("%n PLC channel(s) placed.", "", placed), 8000);
+		});
+		if (!sequence->start()) {
+			delete sequence;
+			statusBar()->showMessage(tr("This channel cannot be placed."), 5000);
+			return;
+		}
+		view->setFocus();
+	});
 	m_check_device_types = new QAction(tr("Check device types..."), this);
 	m_check_device_types->setObjectName(QStringLiteral("checkDeviceTypes"));
 	m_check_device_types->setStatusTip(tr("Lists the parts of each device's type which are not drawn, and the symbols beyond it", "status bar tip"));
@@ -2725,6 +2761,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_project->addAction(m_device_types);
 	menu_project->addAction(m_check_device_types);
 	menu_project->addAction(m_part_types);
+	menu_project->addAction(m_place_plc_channel);
 		//Every check above at once, in the Check panel
 	menu_project->addAction(m_check_project);
 	menu_project->addAction(m_project_languages);
@@ -4461,6 +4498,7 @@ void QETDiagramEditor::slot_updateActions()
 	m_layers->setEnabled(opened_project);
 	if (m_layers_status_button) m_layers_status_button->setEnabled(opened_project);
 	m_part_types->setEnabled(opened_project);
+	m_place_plc_channel->setEnabled(opened_project && editable_project);
 	m_reports->setEnabled(opened_project);
 	m_plants_locations->setEnabled(opened_project);
 	m_project_languages->setEnabled(opened_project);
