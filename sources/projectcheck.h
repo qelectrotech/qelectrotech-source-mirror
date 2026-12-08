@@ -63,7 +63,8 @@ class ProjectCheck
 			UnansweredPrompts, ///< labels and texts still holding a ? or a ?name
 			ConductorClearance, ///< parallel wires closer than 1 M (IEC 61082-1 7.1.3.4)
 			TextOnLines,       ///< texts crossing a wire of another (IEC 61082-1 7.1.3.5)
-			DesignationSide    ///< designation right of or below its symbol (IEC 61082-1 7.1.6.1)
+			DesignationSide,   ///< designation right of or below its symbol (IEC 61082-1 7.1.6.1)
+			PlcLooseEnds       ///< PLC entries with no channel, channels with no card (IEC 61082-1 7.4.7)
 		};
 		Q_ENUM(Kind)
 
@@ -135,6 +136,7 @@ class ProjectCheck
 		static Result conductorClearance(QETProject *project);
 		static Result textOnLines(QETProject *project);
 		static Result designationSide(QETProject *project);
+		static Result plcLooseEnds(QETProject *project);
 };
 
 #endif // PROJECTCHECK_H

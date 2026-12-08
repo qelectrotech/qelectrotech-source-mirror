@@ -625,6 +625,8 @@ qet_add_app_test(tst_plcio tst_plcio.cpp)
 # qet_plc_list: the SPS list, one row per channel of a PLC master, and
 # its pages broken at the masters.
 qet_add_app_test(tst_plclist tst_plclist.cpp)
+# tst_plclooseends: IEC 61082-1 7.4.7, PLC entries with no channel and channels with no card.
+qet_add_app_test(tst_plclooseends tst_plclooseends.cpp)
 # Device types: parts and their ways to be drawn, kept by .qet, .qetdb and
 # the user's library of .qetdt files.
 qet_add_app_test(tst_devicetype tst_devicetype.cpp)
