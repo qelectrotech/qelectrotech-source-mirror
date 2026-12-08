@@ -199,6 +199,67 @@ namespace
 		return label + QLatin1Char(':') + name;
 	}
 
+		/**
+		 * What a wire ending at @p terminal goes on to: the names of the
+		 * devices it reaches past the folio reports (cross-references)
+		 * it runs into and out of, one name per way it continues. A
+		 * report is a point the wire runs through, never where it is
+		 * going: the wire is named by what stands at the far side of the
+		 * report, the way a cable core is named already.
+		 *
+		 * A report with nothing at its far side -- not linked to a
+		 * partner, or linked to one which carries no wire of its own --
+		 * says nothing here, and the wire is named by the report itself,
+		 * as it always was.
+		 */
+	QStringList endDesignations(Terminal *terminal)
+	{
+		if (!terminal || !terminal->parentElement()) {
+			return {};
+		}
+		if (!(terminal->parentElement()->linkType() & Element::AllReport)) {
+			return {endDesignation(terminal)};
+		}
+
+		QStringList names;
+		QSet<Terminal *> visited{terminal};
+		QList<Terminal *> pending{relatedPotentialTerminal(terminal, true, false)};
+		while (!pending.isEmpty())
+		{
+			Terminal *pin = pending.takeLast();
+			if (!pin || visited.contains(pin)) {
+				continue;
+			}
+			visited.insert(pin);
+
+			for (const Conductor *wire : pin->conductors())
+			{
+				if (!wire || !wire->terminal1 || !wire->terminal2) {
+					continue;
+				}
+				Terminal *far = wire->terminal1 == pin ? wire->terminal2 : wire->terminal1;
+				if (!far || !far->parentElement()) {
+					continue;
+				}
+				if (far->parentElement()->linkType() & Element::AllReport) {
+						//The wire runs on into a second report: follow
+						//it the same way, to where it really goes
+					pending.append(relatedPotentialTerminal(far, true, false));
+					continue;
+				}
+				const QString name = endDesignation(far);
+				if (!name.isEmpty() && !names.contains(name)) {
+					names << name;
+				}
+			}
+		}
+
+		if (names.isEmpty()) {
+			names << endDesignation(terminal);
+		}
+		return names;
+	}
+
 	// Follow a core past reports and wire junctions, stopping at devices.
 	// A report shared by several cores must keep its cable and slot.
 	QStringList coreDestinations(Terminal *start, const Conductor *first,
@@ -921,7 +982,9 @@ QVector<QPair<QString, QStringList>> RealTerminal::wires() const
 			}
 			continue;
 		}
-		result.append({endDesignation(far_end), definitionOf(conductor)});
+		for (const QString &target : endDesignations(far_end)) {
+			result.append({target, definitionOf(conductor)});
+		}
 	}
 	return result;
 }
@@ -944,7 +1007,9 @@ QVector<QPair<QString, QStringList>> RealTerminal::wiresOfPin(Terminal *pin)
 			continue;
 		}
 		Terminal *far_end = conductor->terminal1 == pin ? conductor->terminal2 : conductor->terminal1;
-		result.append({endDesignation(far_end), definitionOf(conductor)});
+		for (const QString &target : endDesignations(far_end)) {
+			result.append({target, definitionOf(conductor)});
+		}
 	}
 	return result;
 }
