@@ -163,6 +163,20 @@ void ConductorPropertiesWidget::setProperties(
 }
 
 /**
+	@brief ConductorPropertiesWidget::followDrawingStandard
+	Put the text on the side the drawing standard chosen asks for, where
+	it is still on the side of the other one
+	(@sa ConductorProperties::followDrawingStandard)
+	@param iec : true for IEC, false for any other standard
+*/
+void ConductorPropertiesWidget::followDrawingStandard(bool iec)
+{
+	ConductorProperties followed = properties();
+	if (followed.followDrawingStandard(iec))
+		setProperties(followed);
+}
+
+/**
 	@brief ConductorPropertiesWidget::properties
 	@return the edited properties
 */

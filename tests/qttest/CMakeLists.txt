@@ -797,6 +797,10 @@ qet_add_app_test(tst_reportendpoint tst_reportendpoint.cpp)
 # references and folio reports still at their defaults the labels /3.B2.
 qet_add_app_test(tst_xrefsamefolio tst_xrefsamefolio.cpp)
 
+# IEC 61082-1 (7.1.3.5): the IEC drawing standard puts the text of new
+# wires above a horizontal wire and to the left of a vertical one.
+qet_add_app_test(tst_wiretextside tst_wiretextside.cpp)
+
 # The cable cells of a terminal strip are worked out from the cables of
 # the project: wired shows the cable and its core read only, unwired keeps
 # what was typed in, and nothing stale is written into the element.
