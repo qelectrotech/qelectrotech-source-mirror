@@ -302,6 +302,7 @@ class Element : public QetGraphicsItem
 		void updateThinWeight();
 		bool thinWeightInMm() const {return m_thin_px > 0;}
 		qreal thinWeightPx() const {return m_thin_px;}
+		qreal isoWeightsPxPerMm() const {return m_iso_px_per_mm;}
 		void keepReadable(QGraphicsItem *child) const;
 
 			//METHODS related to texts
@@ -531,6 +532,9 @@ class Element : public QetGraphicsItem
 		/// The thin line weight of the symbol in px, 0.18 mm because the
 		/// folio belongs to a project drawn to scale; 0 as always
 	qreal m_thin_px = 0;
+		/// The px per mm the other weights of the symbol are drawn at
+		/// (0.25, 0.5 and 1.0 mm) when the project asks for it; 0 as always
+	qreal m_iso_px_per_mm = 0;
 	QPicture m_picture;
 	QPicture m_low_zoom_picture;
 		/// The drawing with its texts kept readable, when the symbol's

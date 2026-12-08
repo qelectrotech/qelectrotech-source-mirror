@@ -410,6 +410,16 @@ class QETProject : public QObject
 			/// module M, as they are stored in the file
 		static QString drawingScaleKey();
 		static QString drawingModuleKey();
+		static QString symbolIsoWidthsKey();
+			/// Whether the project draws the line weights of its symbols
+			/// at the widths of ISO 128-20 (0.25, 0.5 and 1.0 mm) in a
+			/// project drawn to scale; off as before. Stored only when on.
+		bool symbolIsoWidths() const;
+		void setSymbolIsoWidths(bool on);
+			/// The pixels per millimetre the symbol weights are drawn at
+			/// when they are in mm: pxPerMm() for a project drawn to
+			/// scale that asks for it, else 0 (1, 2 and 5 px)
+		qreal symbolWeightsPxPerMm() const;
 		static QList<qreal> modulesMm();
 		static QString moduleName(qreal module_mm);
 		static qreal moduleFromName(const QString &name, bool *known = nullptr);
