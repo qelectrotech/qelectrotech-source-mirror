@@ -184,7 +184,8 @@ Once a grid step is M, these become possible. They're out of scope here
 but are why the scale matters:
 
 - Conductor clearance check (7.1.3.4): parallel conductors at least 1M
-  (10 px) apart, at least 2M (20 px) where text runs between them.
+  (10 px) apart, at least 2M (20 px), or twice the height of the text if
+  more, where text runs between them.
 - Text not touching or crossing lines (7.1.3.5).
 - A warning when the user changes the grid step from 10 px in an mm-scale
   project, because the step is then no longer M.
@@ -236,7 +237,8 @@ The open questions were answered like this for the first version:
    `QETProject::pxPerMm()`: paper presets, printing to scale, the CLI PDF,
    DXF, the thin pen, line widths and text heights in mm, the dimension
    item and the finding texts of the clearance checks. The checks themselves
-   stay at 10 px (1 M) and 20 px (2 M), because the grid step is M whatever
+   stay at 10 px (1 M) and 20 px (2 M, or twice the text height if
+   more), because the grid step is M whatever
    M is.
    Changing M (or the scale) in an open project redraws what depends on it
    (the thin pen of symbols, the text of dimension items) and the print
