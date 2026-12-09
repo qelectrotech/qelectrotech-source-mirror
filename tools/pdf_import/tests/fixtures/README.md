@@ -24,6 +24,12 @@ own examples, under the same licence as the examples themselves.
 - from the `.qet`, under `symbols`: every element that has a drawing,
   with its definition, position, rotation and mirror, as the symbol
   tests must find it.
+- under `nets`: the terminals joined by conductors, each net as the list
+  of their positions in the scene. Written once by a script outside the
+  repository: QElectroTech 0.200.1-dev saved each `.qet` again
+  (`--resave`, so the conductors are those QElectroTech reads), then the
+  terminals of every conductor were placed with their element's
+  position and orientation and joined.
 
 `elements/<example>/` holds the definitions those three projects embed,
 copied out of their `.qet` unchanged, so that the symbol tests build a

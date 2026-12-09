@@ -56,14 +56,17 @@ def build(content, creator="QElectroTech", media=(0, 0, 781, 533), encrypt=False
 
 
 def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=True,
-          titleblock="bottom", tb_size=50, baked=False, scale=1.0, elements=()):
+          titleblock="bottom", tb_size=50, baked=False, scale=1.0, elements=(), wires=(),
+          dots=()):
     """The content stream of a folio drawn the way QElectroTech's export
     draws it: the page matrix, the scene fitted below a cm, the border at
     (5, 5), the header cells, the title block and one element at (100, 90)
     (a line and a circle). With @p baked the scene transform is applied
     to the coordinates instead (as a program rewriting the PDF would).
     @p elements: more elements, as (matrix in the scene, subpaths in
-    symbol_index's form), each drawn below a cm of its own."""
+    symbol_index's form), each drawn below a cm of its own. @p wires:
+    conductors, polylines in scene coordinates drawn at the scene's level
+    as QElectroTech draws them; @p dots: junction dots (x, y) of 3 px."""
     hw = hh = 20
     w, h = hw + cols * colsize, hh + rows * rowsize
     fw = w + (tb_size if titleblock == "right" else 0)
@@ -147,4 +150,15 @@ def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=Tru
             if closed:
                 body.append("h")
         ops.append("q " + cm(mat(m, fit)) + " 0 0 0 RG 1 w " + " ".join(body) + " S Q")
+    if not baked:
+        for points in wires:
+            path = f"{points[0][0]} {points[0][1]} m " + " ".join(f"{x} {y} l" for x, y in points[1:])
+            ops.append("q " + cm(fit) + " 0 0 0 RG 1 w 2 J 0 j " + path + " S Q")
+        for x, y in dots:
+            r, k = 1.5, 1.5 * 0.5522847498
+            ops.append("q " + cm(fit) + " 0 0 0 rg "
+                       f"{x + r} {y} m {x + r} {y + k} {x + k} {y + r} {x} {y + r} c "
+                       f"{x - k} {y + r} {x - r} {y + k} {x - r} {y} c "
+                       f"{x - r} {y - k} {x - k} {y - r} {x} {y - r} c "
+                       f"{x + k} {y - r} {x + r} {y - k} {x + r} {y} c h f Q")
     return " \n".join(ops).encode()
