@@ -25,7 +25,9 @@
 
 #include <QAbstractItemModel>
 #include <QFile>
+#include <QGuiApplication>
 #include <QHeaderView>
+#include <QScreen>
 #include <QTableView>
 #include <QTemporaryDir>
 #include <QUndoStack>
@@ -46,8 +48,9 @@
 
 	The same window also remembers how it was left: the width given to
 	the columns of the type list, and the size of the window, come back
-	the next time it opens. A column layout saved for another number of
-	columns is left alone.
+	the next time it opens. What cannot be taken over is left alone: a
+	column layout saved for another number of columns, and a size which
+	is bigger than the screen the window opens on now.
 */
 class tst_cabletypepick : public QObject
 {
@@ -251,12 +254,29 @@ class tst_cabletypepick : public QObject
 
 		{
 			CableCreateDialog dialog(folio, QList<CableCrossing>(), part);
-			dialog.resize(911, 622);
+			dialog.resize(700, 500);
 			dialog.reject();
 		}
 
 		CableCreateDialog again(folio, QList<CableCrossing>(), part);
-		QCOMPARE(again.size(), QSize(911, 622));
+		QCOMPARE(again.size(), QSize(700, 500));
+	}
+
+		//A size saved on a bigger screen is taken down to the screen
+		//the window opens on now
+	void theSizeIsKeptWithinTheScreen()
+	{
+		CableTypeList::saveDialogSize(QSize(5000, 4000));
+
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		CablePartData part;
+		part.uuid = QUuid::createUuid();
+		CableCreateDialog dialog(folio, QList<CableCrossing>(), part);
+
+		const QSize available = QGuiApplication::primaryScreen()->availableSize();
+		QVERIFY(dialog.width() <= available.width());
+		QVERIFY(dialog.height() <= available.height());
 	}
 
 		//A column layout saved for another number of columns is not

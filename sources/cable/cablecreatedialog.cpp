@@ -29,6 +29,7 @@
 #include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QGridLayout>
+#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QItemSelectionModel>
@@ -37,6 +38,7 @@
 #include <QMessageBox>
 #include <QModelIndex>
 #include <QPushButton>
+#include <QScreen>
 #include <QSpinBox>
 #include <QStandardItem>
 #include <QStandardItemModel>
@@ -243,12 +245,16 @@ void CableCreateDialog::build()
 		m_new_table->horizontalHeader()->restoreState(state);
 	}
 
-	const QSize saved_size = CableTypeList::savedDialogSize();
-	if (saved_size.isValid()) {
-		resize(saved_size);
-	} else {
-		resize(780, 540);
+	QSize size = CableTypeList::savedDialogSize();
+	if (!size.isValid()) {
+		size = QSize(780, 540);
 	}
+		//A window he sized on a bigger screen must not open bigger
+		//than the screen it opens on now.
+	if (const QScreen *screen = QGuiApplication::primaryScreen()) {
+		size = size.boundedTo(screen->availableSize());
+	}
+	resize(size);
 }
 
 /**
