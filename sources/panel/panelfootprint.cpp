@@ -25,6 +25,10 @@
 #include "../qetapp.h"
 #include "../qetdiagrameditor.h"
 #include "../qetgraphicsitem/element.h"
+#include "../qetgraphicsitem/dynamicelementtextitem.h"
+#include "../qetgraphicsitem/elementtextitemgroup.h"
+#include "../qetinformation.h"
+#include "../QPropertyUndoCommand/qpropertyundocommand.h"
 #include "../qetproject.h"
 #include "../autoNum/assignvariables.h"
 
@@ -43,6 +47,10 @@ const QString reference = QStringLiteral("manufacturer_reference");
 const QString orderNumber = QStringLiteral("machine_manufacturer_reference");
 const QString drawingScale = QStringLiteral("panel_mm_per_unit");
 const QString pending = QStringLiteral("panel_pending_reference");
+const QString width = QStringLiteral("width_mm");
+const QString height = QStringLiteral("height_mm");
+const QString nominalWidth = QStringLiteral("panel_nominal_width_mm");
+const QString nominalHeight = QStringLiteral("panel_nominal_height_mm");
 
 QString value(const DiagramContext &info, const QString &key)
 {
@@ -192,6 +200,19 @@ struct Artwork {
 	DiagramContext info;
 };
 
+// A placed device may override either dimension. Other devices looking up
+// the same article still get the dimensions of its collection drawing.
+DiagramContext catalogInfo(DiagramContext info)
+{
+	if (info.contains(nominalWidth))
+		info.addValue(width, info.value(nominalWidth), false);
+	if (info.contains(nominalHeight))
+		info.addValue(height, info.value(nominalHeight), false);
+	info.remove(nominalWidth);
+	info.remove(nominalHeight);
+	return info;
+}
+
 // Different placements of one article can have private definitions named
 // for their devices. Compare the 2D shapes and drilling, ignoring the
 // dynamic designation already owned by the placed footprint.
@@ -255,11 +276,11 @@ QList<Artwork> artworkFor(Element *view, const DiagramContext &wanted,
 	};
 	for (Element *other : matching(project, key, number)) {
 		if (other->elementData().m_type == ElementData::Thumbnail) {
-			consider(other->location(), other->elementInformations(), scaleOf(other));
+			consider(other->location(), catalogInfo(other->elementInformations()), scaleOf(other));
 		} else if (schematic(other)) {
 			const auto article = other->elementInformations();
 			for (Element *view : viewsOf(other, other->actualLabel())) {
-				auto info = view->elementInformations();
+				auto info = catalogInfo(view->elementInformations());
 				// Older footprints kept the manufacturer's reference only.
 				if (!info.contains(pending) && !info.contains(orderNumber)
 						&& !value(info, reference).isEmpty()
@@ -322,7 +343,7 @@ void updateArtwork(Element *view, const DiagramContext &before, const DiagramCon
 	if (candidates.size() == 1 && view->canUseFootprintDrawing(candidates.first().location)) {
 		const auto &art = candidates.first();
 		if (view->location() != art.location) {
-			auto original = view->elementInformations();
+			auto original = catalogInfo(view->elementInformations());
 			original.addValue(drawingScale, QString::number(scaleOf(view), 'g', 12), false);
 			if (!original.contains(pending) && same(value(original, reference), value(before, reference))
 					&& same(value(original, maker), value(before, maker)))
@@ -333,6 +354,8 @@ void updateArtwork(Element *view, const DiagramContext &before, const DiagramCon
 		}
 		for (const QString &field : {QStringLiteral("width_mm"), QStringLiteral("height_mm")})
 			copyField(next, art.info, field);
+		next.remove(nominalWidth);
+		next.remove(nominalHeight);
 		for (const QString &field : {maker, reference, orderNumber})
 			copyField(next, article, field);
 		next.remove(pending);
@@ -343,6 +366,51 @@ void updateArtwork(Element *view, const DiagramContext &before, const DiagramCon
 	tell(project, QObject::tr("%1: no unique 2D footprint for %2. The previous drawing was kept.")
 				 .arg(view->actualLabel(), requested.trimmed()));
 }
+
+bool sizeEdited(const DiagramContext &before, const DiagramContext &after)
+{
+	for (const auto &key : {QETInformation::ELMT_WIDTH, QETInformation::ELMT_HEIGHT, width, height})
+		if (before.value(key) != after.value(key)) return true;
+	return false;
+}
+
+void resizeFootprint(const DiagramContext &before, const DiagramContext &article,
+		const DiagramContext &definition, DiagramContext &info)
+{
+	auto resize = [&](const QString &editorKey, const QString &field,
+					  const QString &nominal) {
+		const auto &key = value(article, editorKey).isEmpty() ? field : editorKey;
+		if (before.value(key) == article.value(key)) return;
+		const double target = dimension(article, key);
+		double base = dimension(info, nominal);
+		if (!(base > 0)) base = dimension(definition, field);
+		if (!(base > 0)) base = dimension(info, field);
+		if (!(target > 0 && base > 0) || !qIsFinite(base) || !qIsFinite(target / base))
+			return;
+		if (qFuzzyCompare(target, base))
+			info.remove(nominal);
+		else
+			info.addValue(nominal, QString::number(base, 'g', 16), false);
+		info.addValue(field, article.value(key), info.keyMustShow(field));
+	};
+	resize(QETInformation::ELMT_WIDTH, width, nominalWidth);
+	resize(QETInformation::ELMT_HEIGHT, height, nominalHeight);
+}
+
+void moveTextAnchors(Element *view, const DiagramContext &next, QUndoCommand *parent)
+{
+	const auto from = PanelFootprint::sizeTransform(view->elementInformations());
+	const auto to = PanelFootprint::sizeTransform(next);
+	if (from == to) return;
+	// Move the anchors in local coordinates; keep fonts and group layout.
+	const auto change = QTransform::fromScale(to.m11() / from.m11(), to.m22() / from.m22());
+	auto move = [&](auto *item) {
+		const auto pos = item->pos();
+		new QPropertyUndoCommand(item, "pos", pos, change.map(pos), parent);
+	};
+	for (auto *text : view->dynamicTextItems()) move(text);
+	for (auto *group : view->textGroups()) move(group);
+}
 }
 
 bool PanelFootprint::enabled() { return QSettings().value(setting, false).toBool(); }
@@ -352,7 +420,18 @@ bool PanelFootprint::relevant(const DiagramContext &before, const DiagramContext
 {
 	for (const QString &field : {label, QStringLiteral("formula"), maker, reference, orderNumber})
 		if (before.value(field) != after.value(field)) return true;
-	return false;
+	return sizeEdited(before, after);
+}
+
+QTransform PanelFootprint::sizeTransform(const DiagramContext &info)
+{
+	auto factor = [&](const QString &field, const QString &nominal) {
+		if (!info.contains(nominal)) return 1.0;
+		const double base = dimension(info, nominal);
+		const double ratio = base > 0 ? dimension(info, field) / base : 1.0;
+		return ratio > 0 && qIsFinite(ratio) ? ratio : 1.0;
+	};
+	return QTransform::fromScale(factor(width, nominalWidth), factor(height, nominalHeight));
 }
 
 void PanelFootprint::describeArticle(QDomElement definition, const DiagramContext &article)
@@ -417,6 +496,11 @@ bool PanelFootprint::prepare(Changes &changes, QUndoCommand *parent)
 		auto *source = sourceOf(view);
 		if (!source) {
 			if (!it.value().first.contains(binding) && !oldGeneratedView(view)) continue;
+			// A removed device can come back through undo. Keep its UUID
+			// and let the requested name apply to this footprint alone.
+			const QUuid id(value(it.value().first, binding));
+			if (!id.isNull() && view->diagram()->project()->dataBase()
+					->placedElementCount(id) == 0) continue;
 			copyField(after(changes, view), it.value().first, label);
 			tell(view->diagram()->project(), QObject::tr("The schematic device of %1 could not be identified.")
 								.arg(value(it.value().first, ownerLabel)));
@@ -462,6 +546,14 @@ bool PanelFootprint::prepare(Changes &changes, QUndoCommand *parent)
 				info.addValue(ownerLabel, name, false);
 			}
 			if (!key.isEmpty()) updateArtwork(view, before, next, key, info, parent);
+			if (sizeEdited(before, next) && view->terminals().isEmpty()
+					&& (key.isEmpty() || !info.contains(pending))) {
+				// For a simultaneous article change, updateArtwork has
+				// already supplied the new drawing's nominal dimensions.
+				resizeFootprint(before, next, key.isEmpty()
+						? view->location().elementInformations() : info, info);
+			}
+			moveTextAnchors(view, info, parent);
 			linked = true;
 		}
 	}
