@@ -129,6 +129,10 @@ QList<PanelFinding> PanelCheck::check(const PanelLayout &layout, double fill_lim
 		const PanelDevice &a = devices.at(i);
 		const QRectF ra = a.rect_mm.normalized();
 		const QString name = a.designation.isEmpty() ? tr("(no label)") : a.designation;
+		if (a.element) {
+			const QString pending = a.element->elementInformations().value("panel_pending_reference").toString();
+			if (!pending.isEmpty()) add(name, tr("%1: check the 2D footprint for %2").arg(name, pending));
+		}
 		if (ra.isEmpty()) continue;
 		if (!area.adjusted(-0.5, -0.5, 0.5, 0.5).contains(ra))
 			add(a.designation, tr("%1: reaches beyond the mounting surface").arg(name));

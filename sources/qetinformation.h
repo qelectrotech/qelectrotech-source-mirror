@@ -65,6 +65,13 @@ namespace QETInformation
 		non-empty ELMT_FORMULA (see Element::setElementInformations()).
 	*/
 	static QString ELMT_FORMULA_ID                   = "formula_id";
+	/**
+		"true" when the symbol is drawn inside a structure box but does
+		not belong to it (IEC 61082-1, 7.1.6.5): it takes nothing from the
+		boxes around it, and its designation is drawn with ">" in front.
+		Written only when ticked. @sa Element::outsideBox()
+	*/
+	static QString ELMT_OUTSIDE_BOX                  = "outside_box";
 	static QString ELMT_COMMENT                      = "comment";
 	static QString ELMT_FUNCTION                     = "function";
 	static QString ELMT_DESCRIPTION                  = "description";

@@ -137,7 +137,9 @@ class TerminalStripModel : public QAbstractTableModel
 						none_;
 		};
 
-		QHash<QColor, BridgePixmap> m_bridges_pixmaps;
+		BridgePixmap pixmapsForColor(const QColor &color) const;
+		QSize m_bridge_pixmap_size;
+		mutable QHash<QColor, BridgePixmap> m_bridges_pixmaps;
 
 };
 

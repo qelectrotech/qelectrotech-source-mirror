@@ -16,6 +16,8 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "changeelementdatacommand.h"
+#include "changeelementinformationcommand.h"
+#include "../panel/panelfootprint.h"
 #include <qetgraphicsitem/element.h>
 
 ChangeElementDataCommand::ChangeElementDataCommand(Element *element, ElementData new_data, QUndoCommand *parent) :
@@ -30,11 +32,27 @@ ChangeElementDataCommand::ChangeElementDataCommand(Element *element, ElementData
 void ChangeElementDataCommand::undo() {
 	if (m_element) {
 		m_element.data()->setElementData(m_old_data);
+		QUndoCommand::undo();
 	}
 }
 
 void ChangeElementDataCommand::redo() {
 	if (m_element) {
-		m_element.data()->setElementData(m_new_data);
+		if (m_first_redo && PanelFootprint::enabled()
+				&& PanelFootprint::relevant(m_old_data.m_informations, m_new_data.m_informations)) {
+			new ChangeElementInformationCommand(m_element, m_old_data.m_informations,
+											   m_new_data.m_informations, this);
+		}
+		m_first_redo = false;
+		if (childCount()) {
+			// Resolve legacy links while the old designation still identifies
+			// the source. Keep a formula-protected designation on reverse edits.
+			QUndoCommand::redo();
+			auto data = m_new_data;
+			data.m_informations = m_element->elementInformations();
+			m_element->setElementData(data);
+		} else {
+			m_element->setElementData(m_new_data);
+		}
 	}
 }

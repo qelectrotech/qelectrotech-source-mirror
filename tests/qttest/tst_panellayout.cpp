@@ -18,6 +18,14 @@
 #include "qetapptest.h"
 #include "panel/panelassistant.h"
 #include "panel/panelbuilder.h"
+#include "panel/panelfootprint.h"
+#include "undocommand/changeelementinformationcommand.h"
+#include "undocommand/changeelementdatacommand.h"
+#include "autoNum/renumberelementscommand.h"
+#include <QScopeGuard>
+#include "ui/elementarticleswidget.h"
+#include "ui/elementinfopartwidget.h"
+#include "ui/elementinfowidget.h"
 #include "panel/panelcheck.h"
 #include "panel/panelclimate.h"
 #include "panel/panelcommands.h"
@@ -168,6 +176,252 @@ private slots:
 	{
 		m_folio = QetAppTest::diagram()->project()->addNewDiagram();
 		QVERIFY(m_folio);
+	}
+
+	void linkedFootprints_data()
+	{
+		QTest::addColumn<QString>("format");
+		QTest::newRow("project") << QString("qet");
+		QTest::newRow("database") << QString("qetdb");
+	}
+
+	void linkedFootprints()
+	{
+		const bool previous = PanelFootprint::enabled();
+		const auto restore = qScopeGuard([&] { PanelFootprint::setEnabled(previous); });
+		PanelFootprint::setEnabled(true);
+		QTemporaryDir directory;
+		QFETCH(QString, format);
+		const QString path = directory.filePath("linked." + format);
+		QUuid sourceId, viewId;
+		QString newDrawing;
+		QPointF position;
+		QETProject project;
+		auto *schematic = project.addNewDiagram();
+		m_folio = project.addNewDiagram();
+		auto *plate = surface(600, 800);
+		auto *first = symbol(schematic, "D-A", {50, 50});
+		auto *second = symbol(schematic, "D-A", {100, 50});
+		QVERIFY(first && second);
+		auto setArticle = [](Element *e, const QString &number, int width) {
+			auto info = e->elementInformations();
+			info.addValue("manufacturer", "Example");
+			info.addValue("manufacturer_reference", number);
+			info.addValue("width_mm", QString::number(width));
+			info.addValue("height_mm", "40");
+			e->setElementInformations(info);
+		};
+		setArticle(first, "Narrow", 20);
+		setArticle(second, "Wide", 70);
+		const auto candidates = PanelBuilder::candidates(m_folio);
+		QCOMPARE(candidates.size(), 2);
+		QCOMPARE(PanelBuilder::placeDevices(plate, candidates), 2);
+		Element *view = nullptr, *donor = nullptr;
+		for (Element *e : m_folio->elements()) {
+			const QUuid id(e->elementInformations().value("panel_source_uuid").toString());
+			if (id == first->uuid()) view = e;
+			if (id == second->uuid()) donor = e;
+		}
+		QVERIFY(view && donor);
+		for (const auto &candidate : PanelBuilder::candidates(m_folio)) QVERIFY(candidate.placed);
+		auto change = [&](Element *device, const QString &key, const QString &text) {
+			auto old = device->elementInformations();
+			auto next = old;
+			next.addValue(key, text);
+			project.undoStack()->push(new ChangeElementInformationCommand(device, old, next));
+		};
+		auto *secondView = device(plate, "D-A", 140, 400, 20, 40);
+		QVERIFY(secondView);
+		PanelFootprint::bind(secondView, first);
+		const QString privateDrawing = secondView->location().path();
+		auto editField = [](AbstractElementPropertiesEditorWidget &editor,
+							const QString &key, const QString &text) {
+			editor.setLiveEdit(false);
+			for (auto *field : editor.findChildren<ElementInfoPartWidget *>()) {
+				if (field->key() != key) continue;
+				field->setText(text);
+				editor.apply();
+				return true;
+			}
+			return false;
+		};
+		{
+			ElementInfoWidget mechanical(view);
+			QVERIFY(editField(mechanical, "label", "D-B"));
+		}
+		QCOMPARE(first->actualLabel(), QString("D-B"));
+		QCOMPARE(secondView->actualLabel(), QString("D-B"));
+		QCOMPARE(view->elementInformations().value("panel_of").toString(), QString("D-B"));
+		QCOMPARE(second->actualLabel(), QString("D-A"));
+		PanelFootprint::setEnabled(false);
+		project.undoStack()->undo();
+		QCOMPARE(first->actualLabel(), QString("D-A"));
+		project.undoStack()->redo();
+		QCOMPARE(secondView->actualLabel(), QString("D-B"));
+		change(view, "label", "Local");
+		QCOMPARE(first->actualLabel(), QString("D-B"));
+		project.undoStack()->undo();
+		PanelFootprint::setEnabled(true);
+		{
+			ElementInfoWidget electrical(first);
+			QVERIFY(editField(electrical, "label", "D-C"));
+		}
+		QCOMPARE(view->actualLabel(), QString("D-C"));
+		QCOMPARE(secondView->actualLabel(), QString("D-C"));
+		const auto oldDrawing = view->location();
+		const auto oldSize = view->size();
+		newDrawing = donor->location().path();
+		view->setRotation(90);
+		position = view->pos();
+		sourceId = first->uuid();
+		viewId = view->uuid();
+		{
+			ElementArticlesWidget article(first);
+			QVERIFY(editField(article, "manufacturer_reference", "Wide"));
+		}
+		QCOMPARE(view->location().path(), newDrawing);
+		QCOMPARE(secondView->location().path(), newDrawing);
+		QCOMPARE(view->size(), donor->size());
+		QCOMPARE(PanelLayout::infoNumber(view, "width_mm"), 70.);
+		QCOMPARE(view->pos(), position);
+		QCOMPARE(view->rotation(), 90.);
+		QCOMPARE(view->uuid(), viewId);
+		project.undoStack()->undo();
+		QCOMPARE(view->location().path(), oldDrawing.path());
+		QCOMPARE(view->size(), oldSize);
+		project.undoStack()->redo();
+		change(first, "manufacturer_reference", "Unknown");
+		QCOMPARE(view->location().path(), newDrawing);
+		QVERIFY(hasFinding(PanelCheck::check(PanelLayout(plate), 100), "D-C", "Unknown"));
+		project.undoStack()->undo();
+		QVERIFY(!view->elementInformations().contains("panel_pending_reference"));
+		project.setFilePath(path);
+		QVERIFY(project.write().isOk());
+
+		QETProject back(path);
+		QCOMPARE(back.state(), QETProject::Ok);
+		const auto previousArticle = ElementsLocation(privateDrawing, &back).xml().firstChildElement("panel_article");
+		QCOMPARE(previousArticle.attribute("manufacturer_reference"), QString("Narrow"));
+		auto *saved = back.buildSymbol(viewId);
+		QVERIFY(saved);
+		QCOMPARE(saved->location().path(), newDrawing);
+		QCOMPARE(saved->actualLabel(), QString("D-C"));
+		QCOMPARE(QUuid(saved->elementInformations().value("panel_source_uuid").toString()), sourceId);
+		QCOMPARE(saved->pos(), position);
+		QCOMPARE(saved->rotation(), 90.);
+		auto *savedSource = back.buildSymbol(sourceId);
+		QVERIFY(savedSource);
+		auto info = savedSource->elementInformations();
+		auto narrow = info;
+		narrow.addValue("manufacturer_reference", "Narrow");
+		back.undoStack()->push(new ChangeElementInformationCommand(savedSource, info, narrow));
+		QCOMPARE(saved->size(), oldSize);
+		QCOMPARE(PanelLayout::infoNumber(saved, "width_mm"), 20.);
+		QVERIFY(saved->location().path() != newDrawing);
+	}
+
+	void uncertainFootprint()
+	{
+		const bool previous = PanelFootprint::enabled();
+		const auto restore = qScopeGuard([&] { PanelFootprint::setEnabled(previous); });
+		PanelFootprint::setEnabled(true);
+		QETProject project;
+		auto *schematic = project.addNewDiagram();
+		m_folio = project.addNewDiagram();
+		auto *plate = surface(600, 800);
+		auto *source = symbol(schematic, "Demo1", {20, 20});
+		QVERIFY(source);
+		auto *view = device(plate, "Demo1", 10, 200);
+		QVERIFY(view);
+		auto change = [&](Element *device, const QString &key, const QString &text) {
+			auto info = device->elementInformations();
+			auto next = info;
+			next.addValue(key, text);
+			project.undoStack()->push(new ChangeElementInformationCommand(device, info, next));
+		};
+		// Earlier versions placed cabinet_layout views with only panel_of.
+		change(source, "label", "Demo2");
+		QCOMPARE(view->actualLabel(), QString("Demo2"));
+		QCOMPARE(QUuid(view->elementInformations().value("panel_source_uuid").toString()), source->uuid());
+		project.undoStack()->undo();
+		QCOMPARE(view->actualLabel(), QString("Demo1"));
+		auto data = source->elementData();
+		data.m_informations.addValue("label", "Demo2");
+		project.undoStack()->push(new ChangeElementDataCommand(source, data));
+		QCOMPARE(view->actualLabel(), QString("Demo2"));
+		project.undoStack()->undo();
+		RenumberElementsCommand::ElementChange numbered;
+		numbered.element = source;
+		numbered.old_infos = source->elementInformations();
+		numbered.new_infos = data.m_informations;
+		project.undoStack()->push(new RenumberElementsCommand(&project, {numbered}, {}, {}, "Renumber"));
+		QCOMPARE(view->actualLabel(), QString("Demo2"));
+		project.undoStack()->undo();
+		QCOMPARE(view->actualLabel(), QString("Demo1"));
+		project.undoStack()->redo();
+		QCOMPARE(view->actualLabel(), QString("Demo2"));
+		auto info = source->elementInformations();
+		info.addValue("formula", "Demo2");
+		info.addValue("manufacturer", "Example");
+		source->setElementInformations(info);
+		change(view, "label", "Demo9");
+		QCOMPARE(source->actualLabel(), QString("Demo2"));
+		QCOMPARE(view->actualLabel(), QString("Demo2"));
+		QCOMPARE(source->elementInformations().value("formula").toString(), QString("Demo2"));
+
+		for (int width : {30, 60}) {
+			auto *drawing = device(plate, QString::number(width), 100 + width, 200, width, 40);
+			QVERIFY(drawing);
+			auto article = drawing->elementInformations();
+			article.addValue("manufacturer", "Example");
+			article.addValue("manufacturer_reference", "Ambiguous");
+			drawing->setElementInformations(article);
+		}
+		const auto original = view->location().path();
+		change(source, "manufacturer_reference", "Ambiguous");
+		QCOMPARE(view->location().path(), original);
+		QVERIFY(hasFinding(PanelCheck::check(PanelLayout(plate), 100), "Demo2", "Ambiguous"));
+		m_folio = project.addNewDiagram();
+		auto *otherPlate = surface();
+		auto plateData = otherPlate->panelData();
+		plateData.mm_per_unit = 2;
+		otherPlate->setPanelData(plateData);
+		auto *otherView = device(otherPlate, "Demo3", 100, 200);
+		QVERIFY(otherView);
+		auto offScale = otherView->elementInformations();
+		offScale.addValue("manufacturer", "Example");
+		offScale.addValue("manufacturer_reference", "Other scale");
+		otherView->setElementInformations(offScale);
+		change(source, "manufacturer_reference", "Other scale");
+		QCOMPARE(view->location().path(), original);
+		QVERIFY(hasFinding(PanelCheck::check(PanelLayout(plate), 100), "Demo2", "Other scale"));
+
+		auto orphan = view->elementInformations();
+		orphan.addValue("panel_source_uuid", QUuid::createUuid().toString(), false);
+		view->setElementInformations(orphan);
+		change(view, "label", "Other");
+		QCOMPARE(view->actualLabel(), QString("Demo2"));
+		QCOMPARE(source->actualLabel(), QString("Demo2"));
+	}
+
+	void keepExtraPanelData()
+	{
+		QDomDocument input;
+		QVERIFY(input.setContent(QStringLiteral(
+			"<panel role='surface' designation='Plate'>"
+			"<extra mount='left'><point x='35'>datum</point></extra>"
+			"<extra mount='right'/></panel>")));
+		auto panel = PanelData::fromXml(input.documentElement());
+		panel.designation = QStringLiteral("Renamed plate");
+		QDomDocument output;
+		const auto saved = panel.toXml(output);
+		QCOMPARE(saved.attribute("designation"), panel.designation);
+		const auto first = saved.firstChildElement("extra");
+		QCOMPARE(first.attribute("mount"), QString("left"));
+		QCOMPARE(first.firstChildElement("point").attribute("x"), QString("35"));
+		QCOMPARE(first.firstChildElement("point").text(), QString("datum"));
+		QCOMPARE(first.nextSiblingElement("extra").attribute("mount"), QString("right"));
+		QVERIFY(PanelData::fromXml(saved) == panel);
 	}
 
 	void dataRoundTrip_data()

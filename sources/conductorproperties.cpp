@@ -571,6 +571,31 @@ QString ConductorProperties::typeToString(ConductorType t)
 }
 
 /**
+	@brief ConductorProperties::followDrawingStandard
+	Place the text as the drawing standard chosen asks: IEC 61082-1
+	(7.1.3.5) puts it above a horizontal conductor and to the left of a
+	vertical one (@p iec), QElectroTech has always put it below and to
+	the right. Only a side still as the other standard gives it changes,
+	so a side the user chose is kept.
+	@return true when a side changed
+*/
+bool ConductorProperties::followDrawingStandard(bool iec)
+{
+	const Qt::Alignment from_horizontal = iec ? Qt::AlignBottom : Qt::AlignTop;
+	const Qt::Alignment from_vertical   = iec ? Qt::AlignRight  : Qt::AlignLeft;
+	bool changed = false;
+	if (m_horizontal_alignment == from_horizontal) {
+		m_horizontal_alignment = iec ? Qt::AlignTop : Qt::AlignBottom;
+		changed = true;
+	}
+	if (m_vertical_alignment == from_vertical) {
+		m_vertical_alignment = iec ? Qt::AlignLeft : Qt::AlignRight;
+		changed = true;
+	}
+	return changed;
+}
+
+/**
 	@brief ConductorProperties::applyForEqualAttributes
 	Test each attribute of properties in the list separatly.
 	For each attributes, if is equal, the attribute is apply to this.

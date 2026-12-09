@@ -28,5 +28,39 @@ ReportProperties::ReportProperties()
 QString ReportProperties::defaultProperties()
 {
 	QSettings settings;
-	return(settings.value("diagrameditor/defaultreportlabel", "%f-%l%c").toString());
+	return(settings.value("diagrameditor/defaultreportlabel", asBeforeLabel()).toString());
+}
+
+/**
+	@brief ReportProperties::asBeforeLabel
+	@return the label QElectroTech has always given a folio report:
+	"3-B2"
+*/
+QString ReportProperties::asBeforeLabel()
+{
+	return QStringLiteral("%f-%l%c");
+}
+
+/**
+	@brief ReportProperties::iecLabel
+	@return the label of a folio report written as IEC 61082-1 (5.8)
+	asks: "/3.B2"
+*/
+QString ReportProperties::iecLabel()
+{
+	return QStringLiteral("/%sf.%l%c");
+}
+
+/**
+	@brief ReportProperties::followDrawingStandard
+	@param label a report label
+	@param iec true for IEC, false for any other standard
+	@return the label of the drawing standard chosen, when @p label is
+	still the one the other standard gives; else @p label, the user's own
+*/
+QString ReportProperties::followDrawingStandard(const QString &label, bool iec)
+{
+	if (iec && label == asBeforeLabel()) return iecLabel();
+	if (!iec && label == iecLabel()) return asBeforeLabel();
+	return label;
 }
