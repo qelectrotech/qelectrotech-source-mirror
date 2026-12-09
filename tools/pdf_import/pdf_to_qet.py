@@ -1,0 +1,554 @@
+# Copyright 2006-2026 The QElectroTech Team
+# This file is part of QElectroTech.
+#
+# QElectroTech is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 2 of the License, or
+# (at your option) any later version.
+#
+# QElectroTech is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+"""Turns a PDF printed or exported by QElectroTech back into a project.
+
+Every page becomes a folio of the size its frame shows; the elements of
+the collection found on it are placed where they were, turned and
+mirrored as they were; a drawing no element of the collection makes
+becomes an element of the project only; the wires become conductors
+between the terminals they end on; the free lines and shapes become
+shapes. Texts, wire numbers, the title block and cross references are
+not read yet.
+
+    python pdf_to_qet.py <file.pdf> [<target.qet>] [--elements <folder>]...
+                         [--index-cache <file.json>]
+
+Without a target: <folder of the PDF>/QET/<name>.qet, and next to it
+<name>_open_questions.txt. --elements adds a folder of elements to look
+for besides the common collection (a user or company collection); the
+elements found there are embedded in the project. "PROGRESS <percent>
+<step>" lines feed a progress bar; the last line is "done: <project>".
+"""
+import hashlib
+import math
+import os
+import re
+import shutil
+import sys
+import time
+import uuid as _uuid
+from xml.sax.saxutils import escape as _escape
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, ".."))
+
+import pdf_reader as R                           # noqa: E402
+import frame as F                                # noqa: E402
+import symbol_index as SI                        # noqa: E402
+import symbol_match as M                         # noqa: E402
+import wires as W                                # noqa: E402
+
+IMPORT_FOLDER = "pdf_import"                     # below custom:// while the project is made
+_NS = _uuid.UUID("6f1b3c2e-6a51-4d0e-9a57-2f1d1f0e5a10")
+LEFT_OUT = {
+    "text_backgrounds": "backgrounds of texts",
+    "text_frames": "frames of texts",
+    "conductor_marks": "marks of conductors (colour, section)",
+    "references": "cross references below elements",
+    "other": "large drawings (generated tables, parts lists)",
+}
+
+
+def _progress(percent, step):
+    print(f"PROGRESS {int(percent)} {step}", flush=True)
+
+
+def escape(text):
+    return _escape(str(text), {'"': "&quot;"})
+
+
+def _num(v):
+    v = round(v, 2)
+    return str(int(v)) if v == int(v) else f"{v:g}"
+
+
+def safe_name(s):
+    return re.sub(r"[^\w.-]+", "_", s).strip("_") or "import"
+
+
+# --- elements of the project only ---------------------------------------------
+def _flatten(start, segments, steps=8):
+    """The points of a subpath, curves cut into @p steps lines."""
+    pts = [start]
+    for seg in segments:
+        if seg[0] == "C":
+            p0 = pts[-1]
+            c1, c2, p3 = seg[-3], seg[-2], seg[-1]
+            for k in range(1, steps + 1):
+                t = k / steps
+                u = 1 - t
+                pts.append((u ** 3 * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0]
+                            + t ** 3 * p3[0],
+                            u ** 3 * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1]
+                            + t ** 3 * p3[1]))
+        else:
+            pts.append(seg[-1])
+    return pts
+
+
+def definition_xml(name, local, terminals, filled):
+    """An element definition drawing @p local (subpaths in the element's
+    own coordinates: [start, segments, closed]) with @p terminals
+    [(x, y, orientation n/e/s/w, uuid)]. Lines and polygons only: the PDF
+    has no arcs or texts of their own."""
+    body, xs, ys = [], [], []
+    for (start, segments, closed), fill in zip(local, filled):
+        pts = _flatten(start, segments)
+        clean = [pts[0]]
+        for p in pts[1:]:
+            if math.hypot(p[0] - clean[-1][0], p[1] - clean[-1][1]) > 1e-6:
+                clean.append(p)
+        if closed and len(clean) > 2 and math.hypot(clean[0][0] - clean[-1][0],
+                                                    clean[0][1] - clean[-1][1]) < 1e-6:
+            clean.pop()
+        if len(clean) < 2:
+            continue
+        xs += [p[0] for p in clean]
+        ys += [p[1] for p in clean]
+        style = (f"line-style:normal;line-weight:normal;filling:{'black' if fill else 'none'};"
+                 "color:black")
+        if len(clean) == 2 and not closed:
+            (x1, y1), (x2, y2) = clean
+            body.append(f'<line x1="{_num(x1)}" y1="{_num(y1)}" x2="{_num(x2)}" y2="{_num(y2)}" '
+                        f'end1="none" end2="none" length1="1.5" length2="1.5" antialias="false" '
+                        f'style="{style}"/>')
+        else:
+            coords = " ".join(f'x{i}="{_num(x)}" y{i}="{_num(y)}"'
+                              for i, (x, y) in enumerate(clean, 1))
+            body.append(f'<polygon {coords} closed="{"true" if closed else "false"}" '
+                        f'antialias="false" style="{style}"/>')
+    for x, y, orientation, uid in terminals:
+        xs.append(x)
+        ys.append(y)
+        body.append(f'<terminal x="{_num(x)}" y="{_num(y)}" orientation="{orientation}" '
+                    f'uuid="{uid}" name="" type="Generic"/>')
+    x0 = math.floor(min(xs + [0]) / 10) * 10
+    y0 = math.floor(min(ys + [0]) / 10) * 10
+    x1 = math.ceil(max(xs + [0]) / 10) * 10
+    y1 = math.ceil(max(ys + [0]) / 10) * 10
+    key = hashlib.sha1("".join(body).encode()).hexdigest()
+    return (f'<definition version="0.100.0" type="element" link_type="simple" '
+            f'width="{max(10, x1 - x0)}" height="{max(10, y1 - y0)}" hotspot_x="{-x0}" '
+            f'hotspot_y="{-y0}">\n'
+            f'<uuid uuid="{{{_uuid.uuid5(_NS, key)}}}"/>\n'
+            f'<names><name lang="en">{escape(name)}</name></names>\n'
+            '<elementInformations/>\n'
+            '<informations>Drawn as in a PDF printed by QElectroTech (tools/pdf_import): '
+            'no element of the collection draws it</informations>\n'
+            '<description>\n' + "\n".join(body) + '\n</description>\n</definition>\n')
+
+
+def _local_direction(m, orientation):
+    """A terminal's orientation in the scene -> in the element's own
+    coordinates."""
+    dx, dy = W.ORIENT[orientation]
+    x0, y0 = W.local_of(m, m.position[0], m.position[1])
+    x1, y1 = W.local_of(m, m.position[0] + dx, m.position[1] + dy)
+    v = (x1 - x0, y1 - y0)
+    return min(W.ORIENT, key=lambda k: (W.ORIENT[k][0] - v[0]) ** 2 + (W.ORIENT[k][1] - v[1]) ** 2)
+
+
+# --- the plan: operations of the scripting API ----------------------------------
+class ImportPlan:
+    """What the import will have QElectroTech do: the folios, the
+    operations of qet_edit (misc/qet-mcp), the definitions to embed
+    (path below custom:// -> XML, or -> a file to copy) and the open
+    questions. Made without QElectroTech, so it can be tested."""
+
+    def __init__(self, title):
+        self.title = title
+        self.folios = 0
+        self.ops = []
+        self.definitions = {}
+        self.copies = {}
+        self.questions = []
+        self.counts = {"elements": 0, "project": 0, "conductors": 0, "shapes": 0}
+
+    def custom(self, rel):
+        return f"custom://{IMPORT_FOLDER}/{rel}"
+
+
+class FolioBuilder:
+    def __init__(self, plan, folio, index, extra_roots):
+        self.plan, self.folio, self.index = plan, folio, index
+        self.extra_roots = dict(extra_roots)
+        self.n = 0
+        self.refs = {}          # id(Match) -> "$id"
+        self.carried = {}       # (element ref, terminal) -> conductors on it so far
+        self.pairs = set()      # terminals joined so far
+        self.terms = {}         # id(Match) -> {Terminal number -> uuid or index}
+
+    def q(self, text):
+        self.plan.questions.append(f"Folio {self.folio + 1}: {text}")
+
+    def _id(self, kind):
+        self.n += 1
+        return f"f{self.folio}_{kind}{self.n}"
+
+    # -- folio ----------------------------------------------------------------
+    def border(self, fr):
+        f = self.folio
+        ops = self.plan.ops
+        # the texts of the conductors are not read yet: none is shown
+        ops.append({"op": "set_conductor_default", "folio": f, "property": "displaytext",
+                    "value": "false"})
+        for prop, value in (("columns", fr.cols), ("column-width", fr.colsize),
+                            ("rows", fr.rows), ("row-height", fr.rowsize)):
+            if value:
+                ops.append({"op": "set_folio_border", "folio": f, "property": prop,
+                            "value": _num(value)})
+        ops.append({"op": "set_folio_border", "folio": f, "property": "display-columns",
+                    "value": "true" if fr.col_header_height else "false"})
+        ops.append({"op": "set_folio_border", "folio": f, "property": "display-rows",
+                    "value": "true" if fr.row_header_width else "false"})
+        if fr.titleblock_edge == "right":
+            self.q("the title block stands on the right of the border; the folio has it at "
+                   "the bottom (the scripting API cannot turn it)")
+        for note in fr.notes:
+            self.q(note)
+
+    # -- elements ---------------------------------------------------------------
+    def _path_of(self, record):
+        path = record["path"]
+        if path.startswith("common://"):
+            return path
+        scheme, rel = path.split("://", 1)
+        root = self.extra_roots.get(scheme + "://")
+        target = f"{scheme}/{rel}"
+        self.plan.copies[target] = os.path.join(root, *rel.split("/"))
+        return self.plan.custom(target)
+
+    def _place(self, m, path):
+        ident = self._id("e")
+        f = self.folio
+        self.plan.ops.append({"op": "add_element", "folio": f, "path": path,
+                              "x": round(m.position[0], 2), "y": round(m.position[1], 2),
+                              "id": ident})
+        # the mirror is about the element's own axis and comes before its
+        # rotation (Element::setMirror)
+        if m.mirrored:
+            self.plan.ops.append({"op": "mirror_element", "folio": f, "element": f"${ident}",
+                                  "vertical": False})
+        if m.rotation % 360:
+            self.plan.ops.append({"op": "rotate_element", "folio": f, "element": f"${ident}",
+                                  "angle": m.rotation % 360})
+        self.refs[id(m)] = f"${ident}"
+        return ident
+
+    def element(self, m, record_number):
+        record = self.index.records[record_number]
+        self._place(m, self._path_of(record))
+        # add_conductor names a terminal by its uuid, or by its place in
+        # QElectroTech's order: top to bottom, then left to right
+        order = sorted(range(len(record["terminals"])),
+                       key=lambda i: (round(record["terminals"][i]["y"], 1),
+                                      round(record["terminals"][i]["x"], 1)))
+        self.terms[id(m)] = {i: (record["terminals"][i]["uuid"] or order.index(i))
+                             for i in range(len(record["terminals"]))}
+        self.plan.counts["elements"] += 1
+
+    def project_element(self, m, terminals):
+        if not m.local:
+            self.q(f"drawing at ({m.position[0]:.0f}, {m.position[1]:.0f}) has nothing to draw; "
+                   f"left out")
+            return
+        filled = []
+        for p in m.paths:
+            filled += [bool(p.fill)] * len(p.subpaths)
+        filled += [False] * (len(m.local) - len(filled))
+        terms = []
+        for t in terminals:
+            lx, ly = W.local_of(m, t.x, t.y)
+            uid = "{" + str(_uuid.uuid5(_NS, f"{self.folio}/{t.x:.2f}/{t.y:.2f}")) + "}"
+            terms.append((lx, ly, _local_direction(m, t.orientation), uid))
+        xml = definition_xml(f"Drawing from folio {self.folio + 1}", m.local, terms, filled)
+        rel = f"folio{self.folio + 1}/" + hashlib.sha1(xml.encode()).hexdigest()[:12] + ".elmt"
+        self.plan.definitions[rel] = xml
+        self._place(m, self.plan.custom(rel))
+        # every terminal written has a uuid
+        self.terms[id(m)] = {t.number: terms[k][3] for k, t in enumerate(terminals)}
+        self.plan.counts["project"] += 1
+
+    # -- conductors and shapes ---------------------------------------------------
+    def conductor(self, w):
+        f = self.folio
+        a, b = w.a, w.b
+        ra, rb = self.refs.get(id(a.owner)), self.refs.get(id(b.owner))
+        ta, tb = self.terms.get(id(a.owner), {}).get(a.number), \
+            self.terms.get(id(b.owner), {}).get(b.number)
+        if None in (ra, rb, ta, tb):
+            self._shape(W.Shape("polygon", w.points, False, w.path))
+            self.q(f"wire from ({w.points[0][0]:.0f}, {w.points[0][1]:.0f}) to "
+                   f"({w.points[-1][0]:.0f}, {w.points[-1][1]:.0f}): an end's element was not "
+                   f"placed; kept as a free line")
+            return
+        pair = frozenset(((ra, ta), (rb, tb)))
+        if pair in self.pairs or len(pair) == 1:
+            # QElectroTech joins two terminals by one conductor only
+            self._shape(W.Shape("polygon", w.points, False, w.path))
+            self.q(f"wire from ({w.points[0][0]:.0f}, {w.points[0][1]:.0f}) to "
+                   f"({w.points[-1][0]:.0f}, {w.points[-1][1]:.0f}) joins two terminals already "
+                   f"joined; kept as a free line")
+            return
+        self.pairs.add(pair)
+        self.plan.ops.append({"op": "add_conductor", "folio": f, "from": ra, "from_terminal": ta,
+                              "to": rb, "to_terminal": tb})
+        if len(w.points) > 2:
+            corners = ";".join(f"{_num(x)},{_num(y)}" for x, y in w.points[1:-1])
+            self.plan.ops.append({"op": "set_conductor_path", "folio": f, "from": ra,
+                                  "from_terminal": ta, "to": rb, "to_terminal": tb,
+                                  "corners": corners})
+        props = []
+        color = _hex(w.color)
+        if color and color != "#000000":
+            props.append(("color", color))
+        if w.width and abs(w.width - 1) > 0.05:
+            props.append(("condsize", _num(w.width)))
+        if w.dashed:
+            props.append(("style", "dashed"))
+        for end in ((ra, ta), (rb, tb)):
+            self.carried[end] = self.carried.get(end, 0) + 1
+        # set_conductor names the wire by a terminal that carries only it,
+        # and gives the property to every wire of the potential
+        end = next((e for e in ((ra, ta), (rb, tb)) if self.carried[e] == 1), None)
+        if props and end is None:
+            self.q(f"wire from ({w.points[0][0]:.0f}, {w.points[0][1]:.0f}) to "
+                   f"({w.points[-1][0]:.0f}, {w.points[-1][1]:.0f}): "
+                   f"{', '.join(f'{k} {v}' for k, v in props)} not set (both its terminals carry "
+                   f"other wires)")
+            props = []
+        for prop, value in props:
+            self.plan.ops.append({"op": "set_conductor", "folio": f, "element": end[0],
+                                  "terminal": end[1], "property": prop, "value": value})
+        self.plan.counts["conductors"] += 1
+
+    def _shape(self, s):
+        f = self.folio
+        ident = self._id("s")
+        if s.kind in ("line", "rectangle", "ellipse"):
+            (x1, y1), (x2, y2) = s.points[0], s.points[-1]
+            op = {"op": "add_shape", "folio": f, "shape": s.kind, "x1": round(x1, 2),
+                  "y1": round(y1, 2), "x2": round(x2, 2), "y2": round(y2, 2), "id": ident}
+        else:
+            if len(s.points) < 2:
+                return
+            op = {"op": "add_polygon", "folio": f,
+                  "points": [{"x": round(x, 2), "y": round(y, 2)} for x, y in s.points],
+                  "closed": bool(s.closed), "id": ident}
+        self.plan.ops.append(op)
+        color = _hex(s.color)
+        if color and color != "#000000":
+            self.plan.ops.append({"op": "set_shape", "folio": f, "index": f"${ident}",
+                                  "property": "color", "value": color})
+        if s.width and abs(s.width - 1) > 0.05:
+            self.plan.ops.append({"op": "set_shape", "folio": f, "index": f"${ident}",
+                                  "property": "width", "value": _num(s.width)})
+        if s.dashed:
+            self.plan.ops.append({"op": "set_shape", "folio": f, "index": f"${ident}",
+                                  "property": "line-style", "value": "dashed"})
+        if s.fill:
+            self.plan.ops.append({"op": "set_shape", "folio": f, "index": f"${ident}",
+                                  "property": "fill", "value": _hex(s.fill) or "#000000"})
+        self.plan.counts["shapes"] += 1
+
+
+def _hex(rgb):
+    if not rgb:
+        return None
+    return "#" + "".join(f"{max(0, min(255, round(c * 255))):02x}" for c in rgb[:3])
+
+
+def plan_page(plan, folio, content, index, matcher, finder, extra_roots=()):
+    """Adds one page to @p plan as folio number @p folio (from 0)."""
+    b = FolioBuilder(plan, folio, index, extra_roots)
+    fr = F.detect(content)
+    if fr.to_scene is None:
+        b.q("no frame found on the page: the folio is left empty")
+        return
+    b.border(fr)
+    ps = matcher.page(content, fr)
+    pw = finder.page(ps, fr)
+    for m in ps.elements:
+        record = pw.choice.get(id(m))
+        if record is None:
+            continue
+        b.element(m, record)
+    for m in ps.project:
+        b.project_element(m, pw.terminals.get(id(m), []))
+    for w in pw.wires:
+        b.conductor(w)
+    for s in pw.shapes:
+        b._shape(s)
+    for q in ps.questions + pw.questions:
+        b.q(q)
+    for key, what in LEFT_OUT.items():
+        if ps.left.get(key):
+            b.q(f"{len(ps.left[key])} paths left out: {what}")
+
+
+def plan_of(source, index, extra_roots=()):
+    """Reads the PDF @p source: (ImportPlan, seconds per page)."""
+    doc = R.PdfDocument.open(source)
+    R.check_creator(doc)
+    info = doc.info()
+    title = info.get("Title") or os.path.splitext(os.path.basename(source))[0]
+    plan = ImportPlan(title)
+    matcher, finder = M.Matcher(index), W.WireFinder(index)
+    pages = doc.pages()
+    plan.folios = len(pages)
+    for i, page in enumerate(pages):
+        _progress(35 + 40 * i / max(1, len(pages)), f"folio {i + 1}")
+        plan_page(plan, i, page.content(), index, matcher, finder, extra_roots)
+    return plan
+
+
+# --- running it ------------------------------------------------------------------
+def generate(plan, target):
+    """Has QElectroTech make @p target from @p plan; returns the result
+    of qet_edit."""
+    from qet_sheet import qet_runner
+    from qet_sheet import symbols as S
+    folder = os.path.dirname(os.path.abspath(target))
+    os.makedirs(folder, exist_ok=True)
+    os.environ.setdefault("QET_SCRIPT_TIMEOUT_MS", "900000")
+    with S.project_only(folder) as custom:
+        for rel, xml in plan.definitions.items():
+            path = os.path.join(custom, IMPORT_FOLDER, *rel.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(xml)
+        for rel, source in plan.copies.items():
+            path = os.path.join(custom, IMPORT_FOLDER, *rel.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            shutil.copyfile(source, path)
+        empty = os.path.join(folder, "_empty_pdf_import.qet")
+        qet_runner.project_new(empty, plan.title, min(200, max(1, plan.folios)))
+        ops = [{"op": "add_folio"}] * max(0, plan.folios - 200) + plan.ops
+        try:
+            r = qet_runner.edit(empty, ops, target)
+        finally:
+            if os.path.exists(empty):
+                os.remove(empty)
+    if r.get("stopped_early") or not r.get("ok"):
+        # qet_edit stops at the first operation that fails: the project
+        # would lack everything after it
+        why = [line for line in (r.get("stderr") or "").splitlines() if line.startswith("qet.")]
+        raise RuntimeError("QElectroTech did not carry out every operation: "
+                           + str(r.get("hint") or r.get("error") or "") + " " + " ".join(why[:3]))
+    return r
+
+
+def _describe(op):
+    keep = ("path", "x", "y", "shape", "x1", "y1", "property", "value", "corners")
+    return ", ".join(f"{k} {op[k]}" for k in keep if k in op)
+
+
+def questions_path(target):
+    return re.sub(r"\.qet$", "", target) + "_open_questions.txt"
+
+
+def write_questions(path, source, plan):
+    c = plan.counts
+    z = [f"Open questions of the PDF import of {os.path.basename(source)}",
+         f"Project: {plan.title}  ·  {plan.folios} folios  ·  {c['elements']} elements of the "
+         f"collection, {c['project']} of the project only, {c['conductors']} conductors, "
+         f"{c['shapes']} shapes",
+         "", "The import could not derive these points unambiguously from the PDF. The",
+         "assumption named is what the QElectroTech project shows; please check it there.",
+         "Texts, wire numbers, the title block and cross references are not imported yet.", ""]
+    z += ["- " + q for q in plan.questions]
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(z) + "\n")
+
+
+def default_target(source):
+    return os.path.join(os.path.dirname(os.path.abspath(source)), "QET",
+                        safe_name(os.path.splitext(os.path.basename(source))[0]) + ".qet")
+
+
+def load_index(extra=(), cache=None):
+    from qet_sheet import symbols as S
+    if not S.COMMON or not os.path.isdir(S.COMMON):
+        raise FileNotFoundError("the common collection is not found: set "
+                                "QET_COMMON_ELEMENTS_DIR")
+    roots = SI.collection_roots(S.COMMON, extra)
+    cache = cache or SI.default_cache(roots)
+    if not os.path.exists(cache):
+        _progress(10, "index (first run: a minute or two)")
+    index, seconds, how = SI.SymbolIndex.load_or_build(roots, cache)
+    print(f"index: {how} {len(index.records)} definitions in {seconds:.1f} s", flush=True)
+    return index, roots
+
+
+def convert(source, target, extra=(), cache=None):
+    _progress(2, "read")
+    doc = R.PdfDocument.open(source)
+    R.check_creator(doc)
+    _progress(5, "index")
+    index, roots = load_index(extra, cache)
+    _progress(35, "folios")
+    t = time.time()
+    plan = plan_of(source, index, [(p, r) for p, r in roots if p != "common://"])
+    print(f"read: {plan.folios} folios in {time.time() - t:.1f} s, {len(plan.ops)} operations",
+          flush=True)
+    _progress(80, "write")
+    r = generate(plan, target)
+    if not os.path.isfile(target):
+        raise RuntimeError("QElectroTech wrote no project: " + str(r.get("hint") or r.get("error")
+                                                                    or ""))
+    write_questions(questions_path(target), source, plan)
+    _progress(100, "done")
+    return target
+
+
+def main(argv):
+    argv = list(argv)
+    extra, cache = [], None
+    while "--elements" in argv:
+        k = argv.index("--elements")
+        if k + 1 >= len(argv):
+            print("--elements needs a folder", file=sys.stderr)
+            return 2
+        extra.append(argv[k + 1])
+        del argv[k:k + 2]
+    if "--index-cache" in argv:
+        k = argv.index("--index-cache")
+        if k + 1 >= len(argv):
+            print("--index-cache needs a file", file=sys.stderr)
+            return 2
+        cache = argv[k + 1]
+        del argv[k:k + 2]
+    args = [a for a in argv if not a.startswith("--")]
+    if not args:
+        print(__doc__.strip().split("\n\n")[1], file=sys.stderr)
+        return 2
+    source = args[0]
+    target = args[1] if len(args) > 1 else default_target(source)
+    try:
+        result = convert(source, target, extra, cache)
+    except R.NotQElectroTechError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 3
+    except (OSError, R.PdfError, RuntimeError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    print("done:", result)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

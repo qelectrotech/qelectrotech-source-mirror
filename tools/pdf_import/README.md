@@ -1,58 +1,112 @@
-# PDF import (vector PDF printed by QElectroTech → .qet) — work in progress
+# PDF import (vector PDF printed by QElectroTech → .qet)
 
-The aim: turn a vector PDF that QElectroTech exported or printed back
-into an editable project (discussion #2124). This folder holds the first
-parts only: reading the PDF, finding the folio's frame and recognising
-the elements drawn on it. Nothing is imported yet and there is no menu
-entry.
+Turns a vector PDF that QElectroTech exported or printed back into an
+editable project (discussion #2124): every page becomes a folio of the
+size its frame shows, the elements are placed where they were, turned
+and mirrored as they were, and the wires become conductors between the
+terminals they end on. Directly:
+
+```
+python pdf_to_qet.py <file.pdf> [<target.qet>] [--elements <folder>]... [--index-cache <file.json>]
+```
+
+Without a target the project goes to `<folder of the PDF>/QET/<name>.qet`.
+Next to it the import writes `<name>_open_questions.txt`: what the PDF
+does not say unambiguously, one line per point, with the folio, the
+position, what was found and what was assumed. Nothing is dropped
+silently: a drawing that no element of the collection makes becomes an
+element of the project only, and a line that ends on no terminal a free
+line, and both are listed there. `--elements` adds a folder of elements
+(a user or company collection) to look in besides the common one; the
+elements found there are embedded in the project. "PROGRESS <percent>
+<step>" lines can feed a progress bar; the last line is
+"done: <project>". There is no menu entry yet.
 
 Only PDFs whose Creator is QElectroTech are read (`QElectroTech` from
 `--export-pdf`, `QElectroTech <version>` from File > Print); any other
-PDF is refused with a message. The reader uses the Python standard
-library only (zlib for Qt's streams); Python 3.10 or newer.
+PDF is refused with a message and exit code 3.
+
+**Third-party data.** QElectroTech does not provide or host any
+manufacturer or third-party data. You are responsible for being allowed to
+read and convert the files you import and for the terms of use of their
+source; elements built from third-party symbols must not be published or
+redistributed unless that source allows it.
+
+What the first version does not read yet: texts (labels, element
+texts, free texts), wire numbers and conductor texts, the title block's
+fields, cross references and folio reports, the marks of single-line
+conductors. They follow in later steps; the open questions name what
+was left out per folio.
+
+Requirements:
+- Python 3.10 or newer, no packages: the PDF is read with the standard
+  library (zlib for Qt's streams).
+- A QElectroTech built with scripting (the Qt Qml module, see
+  `QET_HAS_SCRIPTING` in CMakeLists.txt): the import has QElectroTech
+  make the project through its scripting API, driven by the MCP server
+  `misc/qet-mcp/qet_mcp.py`, with `tools/qet_sheet/`. From a shell, set
+  `QET_BINARY` and `QET_COMMON_ELEMENTS_DIR`.
+- The index of the collections: built on the first run (about a minute
+  and a half for the common collection, about 9000 definitions), then
+  loaded in about a second; built again when a definition is added,
+  removed or changed. It goes to the user's cache folder
+  (`%LOCALAPPDATA%\QElectroTech\cache\pdf_import` on Windows,
+  `~/Library/Caches/QElectroTech/pdf_import` on macOS,
+  `$XDG_CACHE_HOME/qelectrotech/pdf_import` or `~/.cache/...`
+  elsewhere), or to the file `--index-cache` names; never into a
+  collection.
+
+## How it reads a page
+
+- **Frame**: the border, the column and row headers and the title block
+  give the folio's size and the map from the page to QElectroTech's
+  scene; hidden headers are assumed at QElectroTech's 60 and 80 px.
+- **Elements**: QElectroTech draws an element below a transform of its
+  own, in the element's coordinates. That drawing is compared with the
+  index exactly, then with a tolerance; the transform gives position,
+  rotation and mirror. Several elements at one place share a transform:
+  the same drawing k times becomes k elements; different drawings
+  together are only asked about. Rectangles that Qt writes in page
+  coordinates are matched as rectangles.
+- **Definitions drawn alike**: the one whose terminals lie where the
+  wires end; without wires the shortest path in the collection, and a
+  question.
+- **Wires**: a conductor is one stroked polyline of horizontal and
+  vertical segments; an end within 0.05 px of a terminal is joined to
+  it. Two lines that cross are never joined (a junction dot joins
+  conductors only through the terminal they share). A wire that ends on
+  the drawing of an element of the project only makes a terminal there.
+  Colour, width and dashes are kept.
+- **Left out**: generated tables (summary, parts list), text frames and
+  backgrounds, conductor marks and cross references below elements;
+  counted in the open questions.
 
 ## Files
 
 | File | Task |
 |---|---|
-| `pdf_reader.py` | objects, xref (table, stream, or rebuilt when broken), pages, Info, link annotations; the content stream interpreter: strokes, fills, texts (located, decoded through ToUnicode), images, each with its CTM |
-| `frame.py` | the border, the column and row headers and the title block of a page; the map from the page to QElectroTech's scene coordinates |
-| `symbol_index.py` | the element collections as QElectroTech draws them into a PDF: per definition its paths in the element's coordinates (Qt's arcs, ellipses, rounded rectangles and line ends), an exact key, samples for a comparison with a tolerance, terminals, texts, kind; definitions that look the same form one group; cached as JSON |
-| `symbol_match.py` | the elements on a page: exact through their own transform, with a tolerance, or from the rectangles Qt writes in page coordinates; the rest kept as elements of the project only, with an open question; every path of the page accounted for |
-| `pdf_dump.py` | debugging aid: per page a JSON of what was read and an SVG of it in scene coordinates |
+| `pdf_to_qet.py` | the command: reads the PDF, plans the folios (operations of the scripting API), has QElectroTech make the project, writes the open questions |
+| `pdf_reader.py` | objects, xref (table, stream, or rebuilt when broken), pages, Info, link annotations; the content stream interpreter: strokes, fills, texts, images, each with its CTM |
+| `frame.py` | the border, the headers and the title block of a page; the map from the page to the scene |
+| `symbol_index.py` | the element collections as QElectroTech draws them into a PDF (Qt's arcs, ellipses, rounded rectangles and line ends), exact keys, samples, terminals; cached as JSON |
+| `symbol_match.py` | the elements on a page, and what is left: frame, title block, wires, shapes, texts' frames, references |
+| `wires.py` | wires, junctions and free shapes; the terminals of the elements found; the nets |
+| `pdf_dump.py` | debugging aid: per page a JSON of what was read and an SVG in scene coordinates |
 | `tests/` | unit tests, fixtures exported from `examples/` |
 
-## Debugging aid
+## Debugging aids
 
 ```
-python tools/pdf_import/pdf_dump.py <file.pdf> <folder> [--pages 1,3-5]
+python pdf_dump.py <file.pdf> <folder> [--pages 1,3-5]
+python symbol_index.py elements [<other collection>] [--cache <file.json>]
+python symbol_match.py <file.pdf> <folder> --elements elements [--elements <other>] [--cache <file.json>] [--pages 1,3-5]
 ```
 
-writes `<name>_pNN.json` and `<name>_pNN.svg` per page into `<folder>`.
-In the SVG the detected border is red, the header cells blue and the
-title block green; text positions are orange. Compare it with the PNG of
-the same folio from `qelectrotech --export-png <project.qet> <folder>`.
-
-Columns and rows the page does not show (hidden headers) are assumed:
-QElectroTech's default 60 and 80 px fitted to the border, and the
-assumption is written into the frame's notes.
-
-## Recognising the elements
-
-```
-python tools/pdf_import/symbol_index.py elements [<other collection>] [--cache <file.json>]
-python tools/pdf_import/symbol_match.py <file.pdf> <folder> --elements elements        [--elements <other collection>] [--cache <file.json>] [--pages 1,3-5]
-```
-
-The first builds (or checks) the index; the second writes per page
-`<name>_pNN_symbols.json` and an SVG coloured by how each element was
-found: green exact, amber with a tolerance, blue from rectangles in page
-coordinates, red element of the project only, grey what is left (frame,
-title block, wires, shapes, text backgrounds, cross references). The
-index of the common collection (about 9000 definitions) takes about a
-minute to build and a second to load; it is rebuilt when a definition
-is added, removed or changed. The cache goes to the temporary folder
-unless `--cache` names a file; it is never written into the collection.
+`pdf_dump.py` writes per page a JSON and an SVG (border red, header
+cells blue, title block green, texts orange). `symbol_match.py` writes
+per page `<name>_pNN_symbols.json` and an SVG coloured by how each
+element was found: green exact, amber with a tolerance, blue from
+rectangles, red element of the project only, grey what is left.
 
 ## Tests
 
@@ -61,7 +115,7 @@ python -m unittest discover -s tools/pdf_import -p "test_*.py"
 ```
 
 They need no QElectroTech binary: they read the PDFs in
-`tests/fixtures/` and small PDFs the tests write themselves. The symbol
-tests build their index from the definitions the fixture projects
-embed (`tests/fixtures/elements/`), not from the whole collection; all
-tests run in about two seconds.
+`tests/fixtures/` and small PDFs the tests write themselves, and check
+the plan of operations without running it. The index is built from the
+definitions the fixture projects embed (`tests/fixtures/elements/`);
+all tests run in about two seconds.
