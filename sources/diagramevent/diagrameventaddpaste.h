@@ -145,6 +145,11 @@ class DiagramEventAddPaste : public DiagramEventInterface
 	QPointF m_step_delta;
 		/// The numberings the pasted copy carries
 	QList<ElementAutoNumSchemeCommand::Scheme> m_copied_schemes;
+		///The information of each pasted symbol as it was copied, while
+		///its label is shown erased (issue #2122): handed back to it just
+		///before PasteDiagramCommand erases it for good, which needs the
+		///formula to find the numbering the copy follows.
+	QList<QPair<QPointer<Element>, DiagramContext>> m_copied_information;
 		///Each movable item's position relative to the group's top left,
 		///taken once so repeated moves cannot accumulate rounding drift.
 	QHash<QGraphicsItem *, QPointF> m_relative_pos;

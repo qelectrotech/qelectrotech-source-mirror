@@ -51,6 +51,7 @@
 #include <QFile>
 #include <QRegularExpression>
 #include <QMap>
+#include <QMessageBox>
 #include <QTimer>
 #include <QVector>
 
@@ -158,6 +159,7 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 		connect(pdf_button, &QPushButton::clicked, this, &ProjectPrintWindow::exportToPDF);
 	}
 	ui->m_component_info_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
+	ui->m_embed_project_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
 	setUpLayerGroups();
 	if (m_project) {
 		const DrawingLayers::Set print_set = m_project->drawingLayers().forPrinting();
@@ -1345,6 +1347,12 @@ void ProjectPrintWindow::print()
 			// actions so cross-references jump inside the document.
 			PdfLinks::convertUriToGoTo(pdfFile);
 			PdfLinks::removeUnusedPdfxNamespace(pdfFile);
+
+			// The project file as an attachment of the PDF
+			if (ui->m_embed_project_cb->isChecked()
+				&& !PdfLinks::embedProject(pdfFile, m_project))
+				QMessageBox::warning(this, tr("Export to PDF"),
+					tr("The PDF was written, but the project file could not be put into it."));
 
 			this->close();
 		});

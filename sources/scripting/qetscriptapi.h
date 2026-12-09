@@ -502,8 +502,18 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE QString addCable(int folioIndex, const QString &designation,
 									 const QString &type, const QStringList &coreColors,
 									 const QString &length,
-									 double x1, double y1, double x2, double y2);
+									 double x1, double y1, double x2, double y2,
+									 const QStringList &conductorUuids = QStringList());
 		Q_INVOKABLE QStringList cables() const;
+		Q_INVOKABLE QVariantMap cableProperties(const QString &cableUuid) const;
+		Q_INVOKABLE bool setCableProperty(const QString &cableUuid,
+				const QString &property, const QString &value);
+		Q_INVOKABLE QVariantList cableParts(const QString &cableUuid) const;
+		Q_INVOKABLE QString addCablePart(int folioIndex,
+				const QString &cableUuid, const QVariantList &coreIndices,
+				double x1, double y1, double x2, double y2,
+				const QStringList &conductorUuids = QStringList());
+
 
 		Q_INVOKABLE QStringList shapes(int folioIndex) const;
 		Q_INVOKABLE int shapeIndex(int folioIndex, const QString &uuid) const;
@@ -573,9 +583,13 @@ class QetScriptApi : public QObject
 												  const QString &property, const QString &value);
 		Q_INVOKABLE bool groupTerminals(int stripIndex, const QVariantList &realTerminalIndices);
 		Q_INVOKABLE bool ungroupTerminals(int stripIndex, const QVariantList &realTerminalIndices);
+		Q_INVOKABLE QVariantList stripBridges(int stripIndex) const;
+		Q_INVOKABLE QString addStripPlanBridge(int stripIndex, const QVariantList &realTerminalIndices, const QString &color, int track);
 		Q_INVOKABLE bool bridgeTerminals(int stripIndex, const QVariantList &realTerminalIndices);
 		Q_INVOKABLE bool unbridgeTerminals(int stripIndex, const QVariantList &realTerminalIndices);
 		Q_INVOKABLE bool sortTerminalStrip(int stripIndex);
+		Q_INVOKABLE QVariantMap terminalStripLayoutProperties() const;
+		Q_INVOKABLE bool setTerminalStripLayoutProperty(const QString &property, const QString &value);
 		Q_INVOKABLE bool addTerminalStripDrawing(int folioIndex, int stripIndex, double x, double y);
 
 		// -- a BOM/nomenclature or summary table placed on a folio --
@@ -584,6 +598,8 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE int addTable(int folioIndex, const QString &kind, const QString &name,
 								 const QString &query);
 		Q_INVOKABLE bool deleteTable(int folioIndex, int tableIndex);
+		Q_INVOKABLE QString tableQuery(int folioIndex, int tableIndex) const;
+		Q_INVOKABLE bool setTableQuery(int folioIndex, int tableIndex, const QString &query);
 		Q_INVOKABLE bool setTablePosition(int folioIndex, int tableIndex, double x, double y);
 
 		// -- texts that sit on a wire --

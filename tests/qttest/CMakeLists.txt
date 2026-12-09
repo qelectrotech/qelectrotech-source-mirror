@@ -636,6 +636,7 @@ qet_add_app_test(tst_plcio tst_plcio.cpp)
 qet_add_app_test(tst_plclist tst_plclist.cpp)
 # tst_plcchannelplacement: IEC 61082-1 7.4.7, Project > Place a PLC channel...
 qet_add_app_test(tst_plcchannelplacement tst_plcchannelplacement.cpp)
+qet_add_app_test(tst_plccrossref tst_plccrossref.cpp)
 # Device types: parts and their ways to be drawn, kept by .qet, .qetdb and
 # the user's library of .qetdt files.
 qet_add_app_test(tst_devicetype tst_devicetype.cpp)
@@ -667,6 +668,9 @@ qet_add_app_test(tst_devicetypeassign tst_devicetypeassign.cpp)
 qet_add_app_test(tst_partdata tst_partdata.cpp)
 # Axis lock and original position snap during paste placement.
 qet_add_app_test(tst_pasteaxislock tst_pasteaxislock.cpp)
+# A copy carried under the cursor shows what will land: the erased label
+# is erased already (issue #2122).
+qet_add_app_test(tst_pastepreviewlabels tst_pastepreviewlabels.cpp)
 # Split-view materials list dialog with inline editing and creation.
 qet_add_app_test(tst_materiallistedit tst_materiallistedit.cpp)
 # Layers of the free drawing: kept, shown and hidden.
@@ -1688,6 +1692,18 @@ target_compile_definitions(tst_pdfreproducible PRIVATE
   "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
   "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\"")
 
+# --export-pdf --embed-project (discussion #2124): the project as an
+# attachment of the PDF, read back and printed again.
+add_executable(
+  tst_pdfembedproject
+  tst_pdfembedproject.cpp)
+add_test(NAME tst_pdfembedproject COMMAND tst_pdfembedproject)
+add_dependencies(tst_pdfembedproject qelectrotech)
+target_link_libraries(tst_pdfembedproject PRIVATE Qt::Test)
+target_compile_definitions(tst_pdfembedproject PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+  "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\"")
+
 # Hops where wires cross (issue #436): the geometry in wirehops.cpp, and
 # through the real binary, that --resave keeps the project setting and
 # adds nothing to a project without it.
@@ -1974,6 +1990,15 @@ if(QET_HAS_SCRIPTING)
   target_compile_definitions(tst_scriptterminalstrip PRIVATE
     "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
     "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
+    "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+
+  add_executable(tst_scriptstripandtable tst_scriptstripandtable.cpp)
+  add_test(NAME tst_scriptstripandtable COMMAND tst_scriptstripandtable)
+  add_dependencies(tst_scriptstripandtable qelectrotech)
+  target_link_libraries(tst_scriptstripandtable PRIVATE Qt::Test)
+  target_compile_definitions(tst_scriptstripandtable PRIVATE
+    "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+    "QET_FIXTURES_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures\""
     "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
 
   # A project can keep the texts of its turned symbols horizontal: the
@@ -3000,3 +3025,14 @@ target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")
 # Format painter for shapes, cables, and direct text items.
 qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)
+
+if(QET_HAS_SCRIPTING)
+  add_executable(tst_scriptcable tst_scriptcable.cpp)
+  add_test(NAME tst_scriptcable COMMAND tst_scriptcable)
+  add_dependencies(tst_scriptcable qelectrotech)
+  target_link_libraries(tst_scriptcable PRIVATE Qt::Test)
+  target_compile_definitions(tst_scriptcable PRIVATE
+    "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+    "QET_FIXTURES_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures\""
+    "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+endif()

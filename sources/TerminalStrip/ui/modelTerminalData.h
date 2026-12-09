@@ -64,7 +64,7 @@ struct modelRealTerminalData
 				mrtd.led_ = real_t->isLed();
 				mrtd.shield_ = real_t->isShield();
 				mrtd.shield_cable_uuid_ = real_t->shieldCableUuid();
-				if (!mrtd.cable_auto_ && real_t->shieldCable()) {
+				if (!mrtd.cable_auto_ && !mrtd.shield_cable_uuid_.isNull()) {
 					mrtd.shield_cable_name_ = mrtd.cable_;
 					const auto info = real_t->terminalData().m_informations;
 					mrtd.cable_ = info.value(RealTerminal::cableInfoKey()).toString();
