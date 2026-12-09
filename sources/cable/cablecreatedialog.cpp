@@ -1281,7 +1281,7 @@ void CableCreateDialog::acceptTypeChange()
 */
 CableTypeEntryDialog::CableTypeEntryDialog(const QStringList &columns, QWidget *parent) :
 	QDialog(parent),
-	m_columns(columns)
+	m_columns(CableTypeList::withManufacturerColumns(columns))
 {
 	setWindowTitle(tr("New entry"));
 

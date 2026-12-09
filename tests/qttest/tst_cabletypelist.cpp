@@ -22,15 +22,14 @@
 #include <QTest>
 
 /**
-	The cable type catalogue is read back the way it was written, and the
-	three columns it really uses are the only ones a new file gets:
+	The cable type catalogue is read back the way it was written:
 
 	 - a catalogue carrying the material file's whole shape (ten columns,
 	   two header lines) reads as ten columns, its machine header line is
 	   not mistaken for a cable, and the type comes out of it : this is
 	   the catalogue a user already has on disk;
 	 - a file the program creates itself holds the two header lines and
-	   the three columns, no more;
+	   the type, core count, colours, manufacturer and part number;
 	 - a file written by hand with the label line alone still gives the
 	   type, so dropping the machine header never costs a column;
 	   - and a line of cables is never taken for the machine header, even
@@ -110,7 +109,7 @@ class tst_cabletypelist : public QObject
 		QCOMPARE(CableTypeList::manufacturerReference(data.records.at(1)), QString());
 	}
 
-	void newFileHasThreeColumns()
+	void newFileHasManufacturerAndReference()
 	{
 		const QString path = m_dir.filePath(QStringLiteral("new.csv"));
 		QVERIFY2(CableTypeList::createFile(path), "the file was not created");
@@ -119,13 +118,15 @@ class tst_cabletypelist : public QObject
 		QVERIFY(load(path, &data));
 		QCOMPARE(data.columns, QStringList({
 					 QStringLiteral("designation"), QStringLiteral("cores"),
-					 QStringLiteral("core_colors")}));
+					 QStringLiteral("core_colors"), QStringLiteral("manufacturer"),
+					 QStringLiteral("manufacturer_reference")}));
 		QVERIFY(data.records.isEmpty());
 		//The label line reads the way the cable form names the type.
 		QCOMPARE(CableTypeList::translatedHeader(data.columns), QStringList({
 					 QStringLiteral("Designation"),
 					 QStringLiteral("Number of cores"),
-					 QStringLiteral("Core colors")}));
+					 QStringLiteral("Core colors"), CableTypeList::translatedColumn(QStringLiteral("manufacturer")),
+					 CableTypeList::translatedColumn(QStringLiteral("manufacturer_reference"))}));
 
 		CableTypeRecord record;
 		record.setValue(QStringLiteral("designation"),
@@ -146,6 +147,41 @@ class tst_cabletypelist : public QObject
 		QCOMPARE(CableTypeList::coreColors(read_back.records.first()),
 				 QStringList({QStringLiteral("wh"), QStringLiteral("bn"),
 							  QStringLiteral("bl")}));
+	}
+
+	void existingFileAddsOnlyFilledColumns()
+	{
+		const QString path = m_dir.filePath(QStringLiteral("old.csv"));
+		QFile file(path);
+		QVERIFY(file.open(QIODevice::WriteOnly));
+		file.write("Designation;Number of cores;Core colors;Custom\n"
+				   "designation;cores;core_colors;custom\n"
+				   "Type A;3;;one;extra A\nType B;4;;two;extra B\n");
+		file.close();
+
+		CableTypeListData data;
+		QVERIFY(load(path, &data));
+		const auto columns = data.columns;
+		const auto first = data.records.first();
+		auto edited = first;
+		edited.setValue(QStringLiteral("manufacturer"), QStringLiteral("Maker A"));
+		QVERIFY(CableTypeList::updateRecord(path, first, edited));
+		QVERIFY(load(path, &data));
+		QCOMPARE(data.columns, columns + QStringList{QStringLiteral("manufacturer")});
+		QCOMPARE(CableTypeList::manufacturer(data.records.first()), QStringLiteral("Maker A"));
+		QCOMPARE(data.records.first().extra, first.extra);
+		QCOMPARE(data.records.at(1).value(QStringLiteral("custom")), QStringLiteral("two"));
+		QCOMPARE(data.records.at(1).extra, QStringList{QStringLiteral("extra B")});
+		QVERIFY(CableTypeList::manufacturer(data.records.at(1)).isEmpty());
+
+		CableTypeRecord next;
+		next.setValue(QStringLiteral("designation"), QStringLiteral("Type C"));
+		next.setValue(QStringLiteral("manufacturer_reference"), QStringLiteral("Part C"));
+		QVERIFY(CableTypeList::appendRecord(path, next));
+		QVERIFY(load(path, &data));
+		QCOMPARE(data.columns.count(QStringLiteral("manufacturer")), 1);
+		QCOMPARE(CableTypeList::manufacturerReference(data.records.last()), QStringLiteral("Part C"));
+		QCOMPARE(data.records.first().extra, first.extra);
 	}
 
 	//The folder a cable type file goes into may not exist yet: a fresh
