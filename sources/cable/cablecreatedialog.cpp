@@ -234,9 +234,11 @@ void CableCreateDialog::build()
 
 		//The width he gave the columns of the type list, and the size
 		//he gave this window, come back the way he left them the last
-		//time he picked a type. Nothing to read back, or a type file
-		//whose columns changed since, leaves them as they were built.
-	const QByteArray state = CableTypeList::savedHeaderState();
+		//time he picked a type. A layout saved for another number of
+		//columns is left out: it says nothing about where the columns
+		//of this file stand, and applying it would move them about.
+	const int columns = m_new_model->columnCount();
+	const QByteArray state = CableTypeList::savedHeaderState(columns);
 	if (!state.isEmpty()) {
 		m_new_table->horizontalHeader()->restoreState(state);
 	}
@@ -1021,7 +1023,8 @@ void CableCreateDialog::done(int result)
 	if (m_new_table)
 	{
 		QHeaderView *header = m_new_table->horizontalHeader();
-		CableTypeList::saveHeaderState(header->saveState());
+		const int columns = m_new_model->columnCount();
+		CableTypeList::saveHeaderState(header->saveState(), columns);
 	}
 	CableTypeList::saveDialogSize(size());
 	QDialog::done(result);

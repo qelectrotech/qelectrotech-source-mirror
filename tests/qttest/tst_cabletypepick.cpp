@@ -46,7 +46,8 @@
 
 	The same window also remembers how it was left: the width given to
 	the columns of the type list, and the size of the window, come back
-	the next time it opens.
+	the next time it opens. A column layout saved for another number of
+	columns is left alone.
 */
 class tst_cabletypepick : public QObject
 {
@@ -256,6 +257,44 @@ class tst_cabletypepick : public QObject
 
 		CableCreateDialog again(folio, QList<CableCrossing>(), part);
 		QCOMPARE(again.size(), QSize(911, 622));
+	}
+
+		//A column layout saved for another number of columns is not
+		//given back: it says nothing about where the columns of this
+		//file stand, and applying it would move them about.
+	void aLayoutOfOtherColumnsIsLeftOut()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		CablePartData part;
+		part.uuid = QUuid::createUuid();
+
+			//The file as the tests set it up: five columns, the first
+			//one widened and remembered
+		{
+			CableCreateDialog dialog(folio, QList<CableCrossing>(), part);
+			QTableView *table = typeTable(dialog);
+			QVERIFY(table);
+			QCOMPARE(table->model()->columnCount(), 5);
+			table->horizontalHeader()->resizeSection(0, 222);
+			dialog.reject();
+		}
+		QVERIFY(!CableTypeList::savedHeaderState(5).isEmpty());
+
+			//A type file of three columns gets no layout of five
+		QFile file(m_dir.filePath(QStringLiteral("cables.csv")));
+		QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+		file.write("Designation;Number of cores;Core colors\n"
+				   "designation;cores;core_colors\n"
+				   "H07RN-F 3G1,5;3;\n");
+		file.close();
+		QVERIFY(CableTypeList::savedHeaderState(3).isEmpty());
+
+		CableCreateDialog dialog(folio, QList<CableCrossing>(), part);
+		QTableView *table = typeTable(dialog);
+		QVERIFY(table);
+		QCOMPARE(table->model()->columnCount(), 3);
+		QVERIFY(table->horizontalHeader()->sectionSize(0) != 222);
 	}
 };
 
