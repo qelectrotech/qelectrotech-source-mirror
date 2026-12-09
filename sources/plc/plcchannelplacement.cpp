@@ -221,12 +221,33 @@ void PlcChannelSequence::placingEnded()
 				//which would end the next placing
 			QTimer::singleShot(QApplication::doubleClickInterval(), this,
 							   [this, next]() {
-				if (!placeEntry(next)) finish();
+					//The hand may have taken another tool, or gone to
+					//another folio, while the next channel waited: it is
+					//not placed over that
+				if (!m_diagram || m_diagram->eventInterfaceIsRunning()
+						|| !folioShown() || !placeEntry(next)) {
+					finish();
+				}
 			});
 			return;
 		}
 	}
 	finish();
+}
+
+/**
+	@brief PlcChannelSequence::folioShown
+	@return false if the folio has views and none is on show (its tab was
+	left); a folio with no view at all counts as shown
+*/
+bool PlcChannelSequence::folioShown() const
+{
+	const auto views = m_diagram->views();
+	if (views.isEmpty()) return true;
+	for (QGraphicsView *view : views) {
+		if (view->isVisible()) return true;
+	}
+	return false;
 }
 
 void PlcChannelSequence::finish()

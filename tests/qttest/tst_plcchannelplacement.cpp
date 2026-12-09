@@ -313,6 +313,36 @@ private slots:
 		QVERIFY(!sequence);
 	}
 
+		/// A tool the hand took while the next channel waited is not
+		/// taken from it
+	void toolTakenWhileWaiting()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		Element *a1 = card(project, diagram);
+		QVERIFY(a1);
+		QETApp::registerProject(&project);
+		const auto registered = qScopeGuard([&project]() {QETApp::unregisterProject(&project);});
+		const ElementsLocation point = location(project, QStringLiteral("point"));
+		QHash<int, ElementsLocation> symbols{
+			{int(ElementData::EntreeDigitale), point}};
+		auto *sequence = new PlcChannelSequence(a1, 0, symbols, diagram, {300, 300}, true);
+		QSignalSpy finished(sequence, &PlcChannelSequence::finished);
+		QVERIFY(sequence->start());
+		click(diagram, {300, 300});
+		QCoreApplication::processEvents();
+		QVERIFY(slaveAt(a1, 0));
+			// Another tool, started while the next channel waits
+		auto *other = PlcChannelPlacement::begin(a1, 2, point, diagram, {500, 300}, nullptr);
+		QVERIFY(other);
+		diagram->setEventInterface(other);
+		waitForNext();
+		QVERIFY(diagram->eventInterface() == other);
+		QVERIFY(!slaveAt(a1, 1));
+		QCOMPARE(finished.count(), 1);
+		QCOMPARE(finished.first().at(0).toInt(), 1);
+	}
+
 		/// The dialog lists the free entries; without a channel symbol
 		/// in the collection it asks for one before placing
 	void theDialog()

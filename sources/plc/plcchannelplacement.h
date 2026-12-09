@@ -102,6 +102,7 @@ class PlcChannelSequence : public QObject
 	private:
 		bool placeEntry(int index);
 		void placingEnded();
+		bool folioShown() const;
 		void finish();
 		int nextEntry() const;
 		int skippedEntries() const;

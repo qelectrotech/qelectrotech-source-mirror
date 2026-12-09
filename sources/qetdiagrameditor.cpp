@@ -1427,6 +1427,8 @@ void QETDiagramEditor::setUpActions()
 												pos, dialog.goOn(), this);
 		connect(sequence, &PlcChannelSequence::finished, this,
 				[this](int placed, int skipped) {
+				//Given up before the first drop: nothing to report
+			if (!placed && !skipped) return;
 			statusBar()->showMessage(skipped > 0
 				? tr("%n PLC channel(s) placed; the other free entries of the card "
 					 "have no symbol for their type: place them from Project > "
