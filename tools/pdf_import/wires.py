@@ -74,12 +74,13 @@ class Wire:
     """A conductor drawn on the page: its points in the scene, from end
     a to end b, its pen, and the terminals at its ends (None while
     unknown)."""
-    __slots__ = ("points", "color", "width", "dashed", "path", "a", "b", "marks")
+    __slots__ = ("points", "color", "width", "dashed", "path", "a", "b", "marks", "moved")
 
     def __init__(self, points, color, width, dashed, path):
         self.points, self.color, self.width, self.dashed = points, color, width, dashed
         self.path, self.a, self.b = path, None, None
         self.marks = []     # paths of the single-line symbols drawn on it
+        self.moved = False  # drawn below a transform of its own (or a shape)
 
 
 class Shape:
@@ -260,7 +261,7 @@ class WireFinder:
                 pts, closed, curves = _scene_points(fr, sp)
                 if len(pts) < 2:
                     continue
-                if curves or closed or not _orthogonal(pts) or _length(pts) <= MARK_SIZE:
+                if curves or closed or not _orthogonal(pts):
                     odd.append((p, "not a conductor's polyline"))
                     break
                 scale = M.R.scale_of(p.ctm)
@@ -274,13 +275,18 @@ class WireFinder:
                 w.marks.append(p)
             else:
                 out.shapes += [x for x in shape_of(fr, p, why) if x.points]
-        for w in lines:
-            if w.marks:
-                out.questions.append(
-                    f"wire from ({w.points[0][0]:.0f}, {w.points[0][1]:.0f}) to "
-                    f"({w.points[-1][0]:.0f}, {w.points[-1][1]:.0f}) is drawn as a single-line "
-                    f"conductor ({len(w.marks)} marks): its phases, neutral and ground are not set")
         for p in ps.left["shapes"]:
+            # a conductor moved as a whole has a transform of its own and
+            # may lie far from its origin: open lines of right angles are
+            # tried as wires first
+            sps = [_scene_points(fr, sp) for sp in p.subpaths]
+            if (p.stroke and not p.fill and len(sps) == 1 and len(sps[0][0]) >= 2
+                    and not sps[0][1] and not sps[0][2] and _orthogonal(sps[0][0])):
+                scale = M.R.scale_of(p.ctm)
+                lines.append(Wire(sps[0][0], p.color, (p.width or scale) / scale,
+                                  bool(p.dash and p.dash[0]), p))
+                lines[-1].moved = True
+                continue
             out.shapes += shape_of(fr, p, "drawn by itself")
         ends = [w.points[0] for w in lines] + [w.points[-1] for w in lines]
 
@@ -318,6 +324,19 @@ class WireFinder:
                 out.wires.append(w)
             else:
                 loose.append(w)
+        # a short line on no terminal across a conductor: a single-line mark
+        for w in list(loose):
+            if _length(w.points) <= MARK_SIZE:
+                carrier = _carrier(fr, w.path, out.wires)
+                if carrier is not None:
+                    carrier.marks.append(w.path)
+                    loose.remove(w)
+        for w in out.wires:
+            if w.marks:
+                out.questions.append(
+                    f"wire from ({w.points[0][0]:.0f}, {w.points[0][1]:.0f}) to "
+                    f"({w.points[-1][0]:.0f}, {w.points[-1][1]:.0f}) is drawn as a single-line "
+                    f"conductor ({len(w.marks)} marks): its phases, neutral and ground are not set")
         for w in loose:
             free = [p for p, t in ((w.points[0], w.a), (w.points[-1], w.b)) if t is None]
             out.shapes.append(Shape("polygon", w.points, False, w.path))
@@ -335,6 +354,9 @@ class WireFinder:
     def _unlike(self, out, ps, fr, lines):
         moved = False
         for w in lines:
+            if w.moved:
+                # only a conductor QElectroTech drew in the scene says so
+                continue
             for end in ("a", "b"):
                 if getattr(w, end) is not None:
                     continue
@@ -361,6 +383,13 @@ class WireFinder:
                     out.terminals.pop(id(m), None)
                     out.choice.pop(id(m), None)
                     m.method, m.candidates = "project", []
+                    # the wires already joined to its former terminals are
+                    # joined again to the terminals made on its drawing
+                    for other in lines:
+                        for e in ("a", "b"):
+                            t = getattr(other, e)
+                            if t is not None and t.owner is m:
+                                setattr(other, e, None)
                     m.note = "drawn like " + ", ".join(names)
                     out.questions.append(
                         f"element at ({m.position[0]:.0f}, {m.position[1]:.0f}) is drawn like "

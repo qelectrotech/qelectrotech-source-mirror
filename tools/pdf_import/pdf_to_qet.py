@@ -189,7 +189,7 @@ class FolioBuilder:
         self.n = 0
         self.refs = {}          # id(Match) -> "$id"
         self.carried = {}       # (element ref, terminal) -> conductors on it so far
-        self.pairs = set()      # terminals joined so far
+        self.pairs = {}         # terminals joined so far -> (end to name it by, path)
         self.terms = {}         # id(Match) -> {Terminal number -> uuid or index}
 
     def q(self, text):
@@ -297,6 +297,22 @@ class FolioBuilder:
                    f"placed; kept as a free line")
             return
         pair = frozenset(((ra, ta), (rb, tb)))
+        first = self.pairs.get(pair)
+        if first and w.dashed and _same_path(first[1], w.points):
+            # a bicolor conductor: QElectroTech draws the second colour as
+            # dashes over the first, along the same path
+            end, _ = first
+            if end is None:
+                self.q(f"wire from ({w.points[0][0]:.0f}, {w.points[0][1]:.0f}): second colour "
+                       f"{_hex(w.color)} not set (both its terminals carry other wires)")
+                return
+            width = w.path.width or 1.0
+            dash = round(w.path.dash[0][0] / width) if w.path.dash and w.path.dash[0] else 0
+            for prop, value in (("bicolor", "true"), ("color2", _hex(w.color) or "#000000"),
+                                ("dash-size", str(max(1, dash)))):
+                self.plan.ops.append({"op": "set_conductor", "folio": f, "element": end[0],
+                                      "terminal": end[1], "property": prop, "value": value})
+            return
         if pair in self.pairs or len(pair) == 1:
             # QElectroTech joins two terminals by one conductor only
             self._shape(W.Shape("polygon", w.points, False, w.path))
@@ -304,7 +320,6 @@ class FolioBuilder:
                    f"({w.points[-1][0]:.0f}, {w.points[-1][1]:.0f}) joins two terminals already "
                    f"joined; kept as a free line")
             return
-        self.pairs.add(pair)
         self.plan.ops.append({"op": "add_conductor", "folio": f, "from": ra, "from_terminal": ta,
                               "to": rb, "to_terminal": tb})
         if len(w.points) > 2:
@@ -325,6 +340,7 @@ class FolioBuilder:
         # set_conductor names the wire by a terminal that carries only it,
         # and gives the property to every wire of the potential
         end = next((e for e in ((ra, ta), (rb, tb)) if self.carried[e] == 1), None)
+        self.pairs[pair] = (end, w.points)
         if props and end is None:
             self.q(f"wire from ({w.points[0][0]:.0f}, {w.points[0][1]:.0f}) to "
                    f"({w.points[-1][0]:.0f}, {w.points[-1][1]:.0f}): "
@@ -364,6 +380,14 @@ class FolioBuilder:
             self.plan.ops.append({"op": "set_shape", "folio": f, "index": f"${ident}",
                                   "property": "fill", "value": _hex(s.fill) or "#000000"})
         self.plan.counts["shapes"] += 1
+
+
+def _same_path(a, b):
+    if len(a) != len(b):
+        return False
+    if math.hypot(a[0][0] - b[0][0], a[0][1] - b[0][1]) > 0.01:
+        b = b[::-1]
+    return all(math.hypot(p[0] - q[0], p[1] - q[1]) <= 0.01 for p, q in zip(a, b))
 
 
 def _hex(rgb):
