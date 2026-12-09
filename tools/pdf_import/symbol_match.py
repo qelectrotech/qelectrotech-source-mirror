@@ -659,19 +659,21 @@ def _wire_like(local):
 def _decoration(paths, local, texts):
     """"text_frames" for the frame QElectroTech draws round a text with
     frame="true" (a rectangle with rounded corners, nothing else),
-    "conductor_marks" for a conductor's definition mark (a circle with
-    its texts), else None. Called only when no definition draws it."""
+    "conductor_marks" for a conductor's definition mark in its standard
+    drawing (ConductorDefinitionMark::paint: a stroke from (-4, 4) to
+    (4, -4) below the mark's own transform, with the wire's colour and
+    section as texts), else None. Called only when no definition draws
+    it. A mark drawn with a customised style (definition_mark_style) has
+    shapes of the user's choice and is not told apart here."""
     if len(local) != 1:
         return None
     sp = local[0]
     kinds = [s[0] for s in sp[1]]
     if kinds.count("L") == 4 and kinds.count("C") == 4 and not any(p.fill for p in paths):
         return "text_frames"
-    if kinds == ["C"] * 4 and texts:
-        # the circle of 8 px the example conductor_definition_mark shows;
-        # a smaller one with a label is an element (a terminal, 5 px)
-        b = SI.bbox_of([q for s in sp[1] for q in s[1:]])
-        if 7.0 <= b[2] - b[0] <= 10.0:
+    if kinds == ["L"] and texts and not any(p.fill for p in paths):
+        (x1, y1), (x2, y2) = sp[1][0][1], sp[1][0][2]
+        if all(abs(abs(v) - 4) < 0.01 for v in (x1, y1, x2, y2)) and x1 * y1 < 0 and x2 * y2 < 0:
             return "conductor_marks"
     return None
 
