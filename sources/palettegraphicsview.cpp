@@ -30,7 +30,6 @@
 #include <QSet>
 #include <QStyleHintReturnMask>
 #include <QStyleOptionRubberBand>
-#include <QVarLengthArray>
 #include <QtMath>
 
 #include <algorithm>
@@ -57,81 +56,78 @@ namespace {
 		static DrawItems drawItemsPointer() { return &SceneAccess::drawItems; }
 	};
 
-	using AncestorChain = QVarLengthArray<const QGraphicsItem *, 8>;
-
-	AncestorChain ancestorChain(const QGraphicsItem *item)
-	{
-		AncestorChain chain;
-		for (const QGraphicsItem *cur = item; cur; cur = cur->parentItem())
-			chain.append(cur);
-		std::reverse(chain.begin(), chain.end());
-		return chain;
-	}
-
 	/**
-		Qt's QGraphicsView::paintEvent() with IndirectPainting + NoIndex takes
-		an unsorted fast path when all scene items fall inside the exposed rect
-		(e.g. zoomed all the way out), passing lower-Z items after higher-Z ones.
-		Sort (items, options) back into Qt's ascending stacking order when needed.
+		Put \a items and \a options in stacking order when they are all
+		the items of \a scene; leave \a sorted_items empty when they are
+		not, or are in order already.
+
+		With IndirectPainting set, QGraphicsView::paintEvent() takes the
+		items of a fully exposed scene from QGraphicsScene::items(). Under
+		NoIndex that list ignores the sort order: it is the order the
+		items were added in or, after a removal, their address order
+		(#2121). Any other repaint gets its items from an area query,
+		which Qt sorts by z, then by the order the items were added in.
+		Ranking the items with such a query gives the full repaint the
+		same order.
 	*/
-	void ensureStackingOrder(int count, QGraphicsItem *items[],
+	void ensureStackingOrder(const QGraphicsScene *scene, int count,
+	                         QGraphicsItem *items[],
 	                         const QStyleOptionGraphicsItem options[],
 	                         std::vector<QGraphicsItem *> &sorted_items,
 	                         std::vector<QStyleOptionGraphicsItem> &sorted_options)
 	{
-		if (count <= 1)
+		if (count <= 1 || count != scene->items().size())
 			return;
 
-		std::vector<AncestorChain> chains(count);
-		QHash<const QGraphicsItem *, int> first_index;
-		first_index.reserve(count);
-		for (int i = 0; i < count; ++i) {
-			chains[i] = ancestorChain(items[i]);
-			for (const QGraphicsItem *node : chains[i]) {
-				if (!first_index.contains(node))
-					first_index.insert(node, i);
-			}
+		const QList<QGraphicsItem *> stacked = scene->items(
+			scene->itemsBoundingRect().united(scene->sceneRect()),
+			Qt::IntersectsItemBoundingRect, Qt::AscendingOrder);
+		QHash<const QGraphicsItem *, int> rank;
+		QHash<const QGraphicsItem *, int> first_of_top_level;
+		rank.reserve(stacked.size());
+		for (int i = 0 ; i < stacked.size() ; ++i) {
+			rank.insert(stacked.at(i), i);
+			if (!first_of_top_level.contains(stacked.at(i)->topLevelItem()))
+				first_of_top_level.insert(stacked.at(i)->topLevelItem(), i);
 		}
 
-		const auto comes_before = [&](int ia, int ib) {
-			const AncestorChain &ca = chains[ia];
-			const AncestorChain &cb = chains[ib];
-			int d = 0;
-			const int common = qMin(ca.size(), cb.size());
-			while (d < common && ca[d] == cb[d])
-				++d;
-			if (d == ca.size() && d == cb.size())
-				return ia < ib;
-			if (d == ca.size())
-				return !(cb[d]->flags() & QGraphicsItem::ItemStacksBehindParent);
-			if (d == cb.size())
-				return bool(ca[d]->flags() & QGraphicsItem::ItemStacksBehindParent);
-			if (d > 0) {
-				const bool a_behind = ca[d]->flags() & QGraphicsItem::ItemStacksBehindParent;
-				const bool b_behind = cb[d]->flags() & QGraphicsItem::ItemStacksBehindParent;
-				if (a_behind != b_behind)
-					return a_behind;
+			// The query leaves out items that paint nothing, such as
+			// the hidden number of a wire, or a transparent parent of a
+			// child that shows. drawTinted() and Qt draw a whole
+			// top-level item where its first item comes in the list:
+			// put an item the query left out just after its nearest
+			// ancestor the query found, else just before the first
+			// item of its top-level item the query found, else first.
+		std::vector<int> key(count);
+		for (int i = 0 ; i < count ; ++i) {
+			const auto self = rank.constFind(items[i]);
+			if (self != rank.cend()) {
+				key[i] = 2 * (self.value() + 1);
+				continue;
 			}
-			const qreal za = ca[d]->zValue();
-			const qreal zb = cb[d]->zValue();
-			if (za != zb)
-				return za < zb;
-			return first_index.value(ca[d]) < first_index.value(cb[d]);
-		};
-
-		bool already_sorted = true;
-		for (int i = 1; i < count; ++i) {
-			if (comes_before(i, i - 1)) {
-				already_sorted = false;
-				break;
+			key[i] = 0;
+			const QGraphicsItem *ancestor = items[i]->parentItem();
+			for ( ; ancestor ; ancestor = ancestor->parentItem()) {
+				const auto it = rank.constFind(ancestor);
+				if (it != rank.cend()) {
+					key[i] = 2 * (it.value() + 1) + 1;
+					break;
+				}
+			}
+			if (!ancestor) {
+				const auto first = first_of_top_level.constFind(
+					items[i]->topLevelItem());
+				if (first != first_of_top_level.cend())
+					key[i] = 2 * (first.value() + 1) - 1;
 			}
 		}
-		if (already_sorted)
-			return;
-
 		std::vector<int> order(count);
 		std::iota(order.begin(), order.end(), 0);
-		std::sort(order.begin(), order.end(), comes_before);
+		std::stable_sort(order.begin(), order.end(), [&](int a, int b) {
+			return key[a] < key[b];
+		});
+		if (std::is_sorted(order.begin(), order.end()))
+			return;
 
 		sorted_items.resize(count);
 		sorted_options.resize(count);
@@ -357,7 +353,8 @@ void PaletteGraphicsView::drawItems(QPainter *painter, int count, QGraphicsItem 
 	{
 		std::vector<QGraphicsItem *> sorted_items;
 		std::vector<QStyleOptionGraphicsItem> sorted_options;
-		ensureStackingOrder(count, items, options, sorted_items, sorted_options);
+		ensureStackingOrder(scene(), count, items, options, sorted_items,
+		                    sorted_options);
 		QGraphicsItem **draw_items = sorted_items.empty() ? items : sorted_items.data();
 		const QStyleOptionGraphicsItem *draw_options = sorted_options.empty() ? options : sorted_options.data();
 		if (!m_ink.isNull())

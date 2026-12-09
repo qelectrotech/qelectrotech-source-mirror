@@ -33,6 +33,7 @@
 #include "../factory/elementfactory.h"
 #include "../qet.h"
 #include "../qetapp.h"
+#include "../qetinformation.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/qetshapeitem.h"
 #include "../qetproject.h"
@@ -319,6 +320,13 @@ QList<PanelBuilder::Candidate> PanelBuilder::candidates(Diagram *diagram)
 			c.label = label;
 			c.width_mm = PanelLayout::infoNumber(e, QStringLiteral("width_mm"));
 			c.height_mm = PanelLayout::infoNumber(e, QStringLiteral("height_mm"));
+			if (sync) {
+				const auto info = e->elementInformations();
+				if (!info.value(QETInformation::ELMT_WIDTH).toString().isEmpty())
+					c.width_mm = PanelLayout::infoNumber(e, QETInformation::ELMT_WIDTH);
+				if (!info.value(QETInformation::ELMT_HEIGHT).toString().isEmpty())
+					c.height_mm = PanelLayout::infoNumber(e, QETInformation::ELMT_HEIGHT);
+			}
 			c.depth_mm = PanelLayout::infoNumber(e, QStringLiteral("depth_mm"));
 			c.placed = placed.contains(label) || placedIds.contains(e->uuid());
 			out << c;

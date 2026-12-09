@@ -289,9 +289,24 @@ void QETElementEditor::fromFile(const QString &filepath)
 	}
 
 	// memorise le fichier
+	m_article_source = document_xml.documentElement();
 	setFileName(filepath);
 	QETApp::elementsRecentFiles() -> fileWasOpened(filepath);
 	updateAction();
+}
+
+// Article records belong to the footprint definition, not to its primitives.
+// Read them at save time so schematic edits made while drawing are retained.
+QDomDocument QETElementEditor::definitionForSave() const
+{
+	auto document = m_elmt_scene->toXml();
+	auto root = document.documentElement();
+	if (root.attribute("link_type") == QLatin1String("thumbnail")) {
+		for (auto article = m_article_source.firstChildElement("panel_article");
+		     !article.isNull(); article = article.nextSiblingElement("panel_article"))
+			root.appendChild(document.importNode(article, true));
+	}
+	return document;
 }
 
 /**
@@ -306,7 +321,7 @@ bool QETElementEditor::toFile(const QString &filepath)
 	m_elmt_scene -> clearSelection();
 	UncheckAddPrimitive();
 
-	QDomDocument element_xml = m_elmt_scene -> toXml();
+	QDomDocument element_xml = definitionForSave();
 	bool writing = QET::writeXmlFile(element_xml, filepath);
 	if (!writing) {
 		QET::QetMessageBox::warning(
@@ -315,6 +330,7 @@ bool QETElementEditor::toFile(const QString &filepath)
 			tr("Unable to write to this file", "message box content")
 		);
 	}
+	if (writing) m_article_source = element_xml.documentElement();
 	return(writing);
 }
 
@@ -339,7 +355,8 @@ void QETElementEditor::fromLocation(const ElementsLocation &location)
 
 		//The file must be an xml document
 	QDomDocument document_xml;
-	QDomNode node = document_xml.importNode(location.xml(), true);
+	m_article_source = location.xml();
+	QDomNode node = document_xml.importNode(m_article_source, true);
 	document_xml.appendChild(node);
 
 		//Load the element
@@ -373,7 +390,9 @@ bool QETElementEditor::toLocation(const ElementsLocation &location)
 	m_elmt_scene -> clearSelection();
 	UncheckAddPrimitive();
 
-	if (!location.setXml(m_elmt_scene -> toXml())) {
+	if (!m_opened_from_file && location.isProject() && location == m_location)
+		m_article_source = location.xml();
+	if (!location.setXml(definitionForSave())) {
 		QET::QetMessageBox::critical(this,
 									 tr("Error", "message box title"),
 									 tr("Unable to save the element", "message box content"));
@@ -397,6 +416,9 @@ bool QETElementEditor::toLocation(const ElementsLocation &location)
 		}
 	}
 
+	m_article_source = location.xml();
+	if (location.isProject())
+		location.project()->setModified(true);
 	redrawPlacedElements(location);
 	return(true);
 }

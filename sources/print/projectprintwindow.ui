@@ -202,6 +202,19 @@
            </property>
           </widget>
         </item>
+        <item>
+          <widget class="QCheckBox" name="m_embed_project_cb">
+           <property name="toolTip">
+            <string>Puts the whole project file, with all its folios, into the PDF as an attachment, so that it can be opened again from the PDF. Anyone who gets the PDF gets the project too. Off again at the next export.</string>
+           </property>
+           <property name="text">
+            <string>Include the project file</string>
+           </property>
+           <property name="checked">
+            <bool>false</bool>
+           </property>
+          </widget>
+        </item>
        </layout>
      </widget>
     </item>

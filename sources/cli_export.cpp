@@ -201,7 +201,7 @@ QDateTime sourceDateEpoch()
 }
 
 int exportPdf(QETProject &project, const QString &output,
-			 bool showTerminals = false)
+			 bool showTerminals = false, bool embedProject = false)
 {
 	const QList<Diagram *> diagrams = project.diagrams();
 	if (diagrams.isEmpty()) {
@@ -225,7 +225,8 @@ int exportPdf(QETProject &project, const QString &output,
 	// for the dates, and the content is not known yet, so both are
 	// rewritten once the file is written; Qt writes a fixed id until then.
 	// The id does not come from the project file, whose uuids are new each
-	// time a project is generated again from the same data. Before Qt 6.8
+	// time a project is generated again from the same data; with
+	// --embed-project the file is in the PDF, so it does. Before Qt 6.8
 	// there is no document id to set: it is only written for PDF/A.
 	const QDateTime sourceDate = sourceDateEpoch();
 #if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
@@ -334,9 +335,16 @@ int exportPdf(QETProject &project, const QString &output,
 	// the cross-references jump inside the document in any PDF viewer.
 	PdfLinks::convertUriToGoTo(output);
 	PdfLinks::removeUnusedPdfxNamespace(output);
-	if (sourceDate.isValid()) {
+	if (sourceDate.isValid())
 		PdfLinks::setDocumentDate(output, sourceDate);
+	// --embed-project: the project inside the PDF, before the document id
+	// is made from the content, so the id covers it too.
+	const bool embedded = !embedProject || PdfLinks::embedProject(output, &project);
+	if (sourceDate.isValid())
 		PdfLinks::setDocumentIdFromContent(output);
+	if (!embedded) {
+		err << "Could not put the project into " << output << ".\n";
+		return 1;
 	}
 
 	out << "Exported " << diagrams.size() << " page(s) -> " << output << "\n";
@@ -1388,6 +1396,7 @@ int run(const QStringList &args)
 	// collected below.
 	QStringList filtered = args;
 	const bool showTerminals = filtered.removeAll("--show-terminals") > 0;
+	const bool embedProject = filtered.removeAll("--embed-project") > 0;
 	const bool dxfBlocks = filtered.removeAll("--dxf-blocks") > 0;
 	const bool dxfAttributes = filtered.removeAll("--dxf-attributes") > 0;
 	const bool svgSmallPictures = filtered.removeAll("--svg-small-pictures") > 0;
@@ -1813,7 +1822,9 @@ int run(const QStringList &args)
 		return 2;
 	}
 	if (format == "pdf")
-		return exportPdf(project, output, showTerminals);
+		return exportPdf(project, output, showTerminals, embedProject);
+	if (embedProject)
+		err << "--embed-project applies to --export-pdf only; ignored.\n";
 	if (format == "dxf")
 		return exportDxf(project, output, showTerminals, dxfBlocks, dxfAttributes);
 	if (format == "cables" || format == "wires")

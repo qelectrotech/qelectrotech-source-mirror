@@ -153,6 +153,12 @@ class Element : public QetGraphicsItem
 			/// This symbol's own copy of its information, whatever the store holds
 		DiagramContext ownInformations() const {return m_data.m_informations;}
 		virtual void setElementInformations(DiagramContext dc);
+			/// Whether this symbol's information is read from and written
+			/// to its project's store (default true). Off for a pasted copy
+			/// while it is carried under the cursor: it still has the uuid
+			/// of the symbol it was copied from, so it keeps to its own
+			/// copy (issue #2122).
+		void setStoresInformation(bool stores) {m_stores_information = stores;}
 
 		ElementData elementData() const;
 		void setElementData (ElementData data);
@@ -392,6 +398,10 @@ class Element : public QetGraphicsItem
 				they show and the contact they let click on are the same.
 			*/
 		Element *linkedSlaveForIo(int io_idx) const;
+			/// Where this PLC master stands, by the project's "plc"
+			/// cross reference formula: what %{plc_crossref} of a slave
+			/// linked to it shows. Empty when it stands on no folio.
+		QString plcCrossRefText(const Diagram *seen_from = nullptr) const;
 		void applyContactGroupLabels(Element *slave, int index) const;
 
 		/**
@@ -576,6 +586,8 @@ class Element : public QetGraphicsItem
 			/// Set while the texts are being written: taking a group's
 			/// texts out to write them moves them, which is no change
 		mutable bool m_writing_texts = false;
+			/// @see setStoresInformation()
+		bool m_stores_information = true;
 		bool m_must_highlight = false;
 		int m_jump_highlight = 0;  ///< pending jump-target highlights, see showAsJumpTarget()
 		bool m_jump_cursor = false;

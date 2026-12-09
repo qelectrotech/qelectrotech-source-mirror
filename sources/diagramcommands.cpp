@@ -73,6 +73,52 @@ PasteDiagramCommand::~PasteDiagramCommand()
 }
 
 /**
+	@brief PasteDiagramCommand::eraseInformation
+	Empty the label, formula, comment and location of a pasted @p element,
+	as the erase-label-on-copy preference asks. A report of a project with
+	chained reports keeps them: its label is the name of the chain.
+	DiagramEventAddPaste erases them as soon as the copy is under the
+	cursor too, so what is carried about is what lands (issue #2122).
+*/
+void PasteDiagramCommand::eraseInformation(Diagram *diagram, Element *e)
+{
+	const bool chained = diagram && diagram->project()
+			&& diagram->project()->chainedReports();
+	if (chained && (e->linkType() & Element::AllReport)) {
+		return;
+	}
+	DiagramContext dc = e->elementInformations();
+	dc.addValue("formula", "");
+	dc.addValue("label", "");
+	dc.addValue("comment", "");
+	dc.addValue("location", "");
+	setInformation(e, dc);
+}
+
+/**
+	@brief PasteDiagramCommand::setInformation
+	Give @p element the information @p info without its texts moving.
+	Alignment is blocked during setElementInformations for non-slaves,
+	same as Element::fromXml().
+*/
+void PasteDiagramCommand::setInformation(Element *e, const DiagramContext &info)
+{
+	if (e->linkType() != Element::Slave) {
+		for (DynamicElementTextItem *deti : e->dynamicTextItems())
+			deti->m_block_alignment = true;
+		for (auto *group : e->textGroups())
+			group->blockAlignmentUpdate(true);
+	}
+
+	e->setElementInformations(info);
+
+	for (DynamicElementTextItem *deti : e->dynamicTextItems())
+		deti->m_block_alignment = false;
+	for (auto *group : e->textGroups())
+		group->blockAlignmentUpdate(false);
+}
+
+/**
 	@brief PasteDiagramCommand::undo
 	Undo this command
 */
@@ -213,32 +259,8 @@ void PasteDiagramCommand::redo()
 
 			if (settings.value("diagramcommands/erase-label-on-copy", true).toBool())
 			{
-				bool chained = diagram && diagram->project() && diagram->project()->chainedReports();
-				if (!chained || !(e->linkType() & Element::AllReport)) {
-				//Reset the information about the label, the comment and location
-				DiagramContext dc = e->elementInformations();
-				dc.addValue("formula", "");
-				dc.addValue("label", "");
-				dc.addValue("comment", "");
-				dc.addValue("location", "");
+				eraseInformation(diagram, e);
 
-				// Block alignment during setElementInformations
-				// for non-slaves, same as Element::fromXml() (line 890-896).
-				if (!is_slave) {
-					for (DynamicElementTextItem *deti : e->dynamicTextItems())
-						deti->m_block_alignment = true;
-					for (auto *group : e->textGroups())
-						group->blockAlignmentUpdate(true);
-				}
-
-				e->setElementInformations(dc);
-
-				for (DynamicElementTextItem *deti : e->dynamicTextItems())
-					deti->m_block_alignment = false;
-				for (auto *group : e->textGroups())
-					group->blockAlignmentUpdate(false);
-				}
-				
 				//Reset the text of conductors, the same way the label/comment/
 				//location above are reset to "" rather than to some other
 				//value - "erase on copy" means erase, not "replace with the

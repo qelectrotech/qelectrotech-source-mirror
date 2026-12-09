@@ -250,7 +250,20 @@ void CableTypeList::saveDialogSize(const QSize &size)
 */
 QStringList CableTypeList::defaultColumns()
 {
-	return canonicalColumns();
+	return withManufacturerColumns(canonicalColumns());
+}
+
+// The entry form always offers both fields. Extend an existing file only
+// for values actually entered, keeping its separator and custom columns.
+QStringList CableTypeList::withManufacturerColumns(QStringList columns,
+		const CableTypeRecord *filled)
+{
+	for (const auto &key : {QStringLiteral("manufacturer"),
+							QStringLiteral("manufacturer_reference")}) {
+		if (!columns.contains(key) && (!filled || !filled->value(key).isEmpty()))
+			columns.append(key);
+	}
+	return columns;
 }
 
 /**
@@ -748,6 +761,7 @@ bool CableTypeList::appendRecord(const QString &path, const CableTypeRecord &rec
 		data.separator = QLatin1Char(';');
 	}
 
+	data.columns = withManufacturerColumns(data.columns, &record);
 	data.records.append(record);
 	return writeFile(path, data, error);
 }
@@ -806,6 +820,7 @@ bool CableTypeList::updateRecord(const QString &path,
 		return false;
 	}
 
+	data.columns = withManufacturerColumns(data.columns, &after);
 	data.records[row] = after;
 	return writeFile(path, data, error);
 }

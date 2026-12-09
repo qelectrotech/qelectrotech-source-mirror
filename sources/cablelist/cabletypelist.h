@@ -92,6 +92,8 @@ class CableTypeList
 
 		//Columns
 		static QStringList defaultColumns();
+		static QStringList withManufacturerColumns(QStringList columns,
+				const CableTypeRecord *filled = nullptr);
 		static QString translatedColumn(const QString &column);
 		static QStringList translatedHeader(const QStringList &columns);
 
