@@ -195,6 +195,15 @@ class Synthetic(unittest.TestCase):
                             and o["value"] == "17" for o in ops))
 
 
+class GridTest(unittest.TestCase):
+    def test_on_the_grid_only_when_near_it(self):
+        self.assertEqual(P._snap(299.99999965), 300.0)
+        self.assertEqual(P._snap(300.04), 300.0)
+        # further off: left where the PDF has it, so its wires still meet it
+        self.assertEqual(P._snap(300.3), 300.3)
+        self.assertEqual(P._snap(114.0), 114.0)
+
+
 def near(p, points, tol=1.6):
     return next((q for q in points if math.hypot(p[0] - q[0], p[1] - q[1]) <= tol), None)
 

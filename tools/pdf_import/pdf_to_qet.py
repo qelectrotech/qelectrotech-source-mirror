@@ -53,6 +53,8 @@ import symbol_match as M                         # noqa: E402
 import wires as W                                # noqa: E402
 
 IMPORT_FOLDER = "pdf_import"                     # below custom:// while the project is made
+GRID = 10                                        # px: the grid of a folio (Diagram::xGrid, yGrid)
+GRID_SNAP = 0.05                                 # px: an element this near the grid is put on it
 _NS = _uuid.UUID("6f1b3c2e-6a51-4d0e-9a57-2f1d1f0e5a10")
 LEFT_OUT = {
     "text_backgrounds": "backgrounds of texts",
@@ -190,6 +192,7 @@ class FolioBuilder:
         self.refs = {}          # id(Match) -> "$id"
         self.carried = {}       # (element ref, terminal) -> conductors on it so far
         self.pairs = {}         # terminals joined so far -> (end to name it by, path)
+        self.off_grid = []      # positions of elements left off the grid
         self.terms = {}         # id(Match) -> {Terminal number -> uuid or index}
 
     def q(self, text):
@@ -235,9 +238,13 @@ class FolioBuilder:
     def _place(self, m, path):
         ident = self._id("e")
         f = self.folio
+        # on the grid when it lies within GRID_SNAP of it; otherwise where the
+        # PDF has it: moved, it would leave the ends of its wires
+        x, y = (_snap(v) for v in m.position)
+        if x % GRID or y % GRID:
+            self.off_grid.append((x, y))
         self.plan.ops.append({"op": "add_element", "folio": f, "path": path,
-                              "x": round(m.position[0], 2), "y": round(m.position[1], 2),
-                              "id": ident})
+                              "x": x, "y": y, "id": ident})
         # the mirror is about the element's own axis and comes before its
         # rotation (Element::setMirror)
         if m.mirrored:
@@ -390,6 +397,14 @@ def _same_path(a, b):
     return all(math.hypot(p[0] - q[0], p[1] - q[1]) <= 0.01 for p, q in zip(a, b))
 
 
+def _snap(v, within=None):
+    """@p v on the grid when it lies within @p within (GRID_SNAP) of it,
+    else rounded to 0.01 px."""
+    within = GRID_SNAP if within is None else within
+    g = round(v / GRID) * GRID
+    return float(g) if abs(v - g) <= within else round(v, 2)
+
+
 def _hex(rgb):
     if not rgb:
         return None
@@ -419,6 +434,11 @@ def plan_page(plan, folio, content, index, matcher, finder, extra_roots=()):
         b._shape(s)
     for q in ps.questions + pw.questions:
         b.q(q)
+    if b.off_grid:
+        shown = ", ".join(f"({x:g}, {y:g})" for x, y in b.off_grid[:10])
+        b.q(f"{len(b.off_grid)} elements lie off the {GRID} px grid, as in the PDF, and were "
+            f"left there (moved, they would leave their wires): {shown}"
+            + (", ..." if len(b.off_grid) > 10 else ""))
     for key, what in LEFT_OUT.items():
         if ps.left.get(key):
             b.q(f"{len(ps.left[key])} paths left out: {what}")
