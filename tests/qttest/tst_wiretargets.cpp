@@ -172,7 +172,37 @@ class tst_wiretargets : public QObject
 
 		const auto wires = wiresOf(from);
 		QCOMPARE(wires.size(), 1);
-		QVERIFY(wires.first().first != QStringLiteral("12K1:A1"));
+			//The name of the fixture's report pin: the report carries no
+			//label of its own, so it is named by what it is
+		QCOMPARE(wires.first().first, QStringLiteral("1"));
+	}
+
+		//One wire is named by one target: the first thing it meets past
+		//the report, never the whole bus of devices hanging there
+	void aWireToABusNamesOneTarget()
+	{
+		QETProject project(fixture());
+		QCOMPARE(project.state(), QETProject::Ok);
+		const auto pair = reports(project);
+		QVERIFY(pair.first && pair.second);
+
+		Element *from = terminal(pair.first->diagram(), QStringLiteral("X1:1"));
+		Element *one = terminal(pair.second->diagram(), QStringLiteral("12K1:A1"));
+		Element *two = terminal(pair.second->diagram(), QStringLiteral("12K1:A2"));
+		QVERIFY(from && one && two);
+		QVERIFY(wire(from->terminals().first(), pair.first->terminals().first()));
+		QVERIFY(wire(pair.second->terminals().first(), one->terminals().first()));
+		QVERIFY(wire(pair.second->terminals().first(), two->terminals().first()));
+
+		setLabel(pair.first, QStringLiteral("K1"));
+		setLabel(pair.second, QStringLiteral("K1"));
+		project.setChainedReportsKey(QETProject::ReportLinkKey::Label);
+		project.setChainedReports(true);
+		QTRY_VERIFY(!pair.first->isFree());
+
+		const auto wires = wiresOf(from);
+		QCOMPARE(wires.size(), 1);
+		QCOMPARE(wires.first().first, QStringLiteral("12K1:A1"));
 	}
 };
 

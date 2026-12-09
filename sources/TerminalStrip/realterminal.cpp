@@ -131,9 +131,14 @@ namespace
 		 *
 		 * A wire ending on a junction is named by what the junction leads
 		 * to instead: the junction is a connection point on the wire, so it
-		 * is never where the wire is going (#1500).
+		 * is never where the wire is going (#1500). The same holds for a
+		 * folio report (cross-reference): the wire is named by what it
+		 * reaches at the far side of the linked report, the first thing it
+		 * meets there. @p visited holds the pins already named from, so a
+		 * chain of reports leading back where it came from ends rather
+		 * than runs in a circle.
 		 */
-	QString endDesignation(Terminal *terminal)
+	QString endDesignation(Terminal *terminal, QSet<Terminal *> &visited)
 	{
 		if (!terminal) {
 			return QString();
@@ -141,6 +146,36 @@ namespace
 		Element *element = terminal->parentElement();
 		if (!element) {
 			return QString();
+		}
+
+		if (element->linkType() & Element::AllReport) {
+			visited.insert(terminal);
+			for (Terminal *pin : relatedPotentialTerminal(terminal, true, false))
+			{
+				if (!pin || visited.contains(pin)) {
+					continue;
+				}
+				visited.insert(pin);
+				for (const Conductor *wire : pin->conductors())
+				{
+					if (!wire || !wire->terminal1 || !wire->terminal2) {
+						continue;
+					}
+					Terminal *far = wire->terminal1 == pin ? wire->terminal2 : wire->terminal1;
+					if (!far || !far->parentElement()) {
+						continue;
+					}
+						//The wire runs on into a second report: follow it
+						//the same way, to where it really goes
+					const QString name = endDesignation(far, visited);
+					if (!name.isEmpty()) {
+						return name;
+					}
+				}
+			}
+				//Nothing at the far side -- not linked, or linked to a
+				//symbol which carries no wire of its own: the report is
+				//named by what it is, as it always was
 		}
 
 		if (element->linkType() & Element::Junction) {
@@ -153,7 +188,7 @@ namespace
 				//and then the junction is named by what it is rather than
 				//by a guess (#1500)
 			if (!reached.isEmpty()) {
-				return endDesignation(reached.first());
+				return endDesignation(reached.first(), visited);
 			}
 		}
 
@@ -199,65 +234,10 @@ namespace
 		return label + QLatin1Char(':') + name;
 	}
 
-		/**
-		 * What a wire ending at @p terminal goes on to: the names of the
-		 * devices it reaches past the folio reports (cross-references)
-		 * it runs into and out of, one name per way it continues. A
-		 * report is a point the wire runs through, never where it is
-		 * going: the wire is named by what stands at the far side of the
-		 * report, the way a cable core is named already.
-		 *
-		 * A report with nothing at its far side -- not linked to a
-		 * partner, or linked to one which carries no wire of its own --
-		 * says nothing here, and the wire is named by the report itself,
-		 * as it always was.
-		 */
-	QStringList endDesignations(Terminal *terminal)
+	QString endDesignation(Terminal *terminal)
 	{
-		if (!terminal || !terminal->parentElement()) {
-			return {};
-		}
-		if (!(terminal->parentElement()->linkType() & Element::AllReport)) {
-			return {endDesignation(terminal)};
-		}
-
-		QStringList names;
-		QSet<Terminal *> visited{terminal};
-		QList<Terminal *> pending{relatedPotentialTerminal(terminal, true, false)};
-		while (!pending.isEmpty())
-		{
-			Terminal *pin = pending.takeLast();
-			if (!pin || visited.contains(pin)) {
-				continue;
-			}
-			visited.insert(pin);
-
-			for (const Conductor *wire : pin->conductors())
-			{
-				if (!wire || !wire->terminal1 || !wire->terminal2) {
-					continue;
-				}
-				Terminal *far = wire->terminal1 == pin ? wire->terminal2 : wire->terminal1;
-				if (!far || !far->parentElement()) {
-					continue;
-				}
-				if (far->parentElement()->linkType() & Element::AllReport) {
-						//The wire runs on into a second report: follow
-						//it the same way, to where it really goes
-					pending.append(relatedPotentialTerminal(far, true, false));
-					continue;
-				}
-				const QString name = endDesignation(far);
-				if (!name.isEmpty() && !names.contains(name)) {
-					names << name;
-				}
-			}
-		}
-
-		if (names.isEmpty()) {
-			names << endDesignation(terminal);
-		}
-		return names;
+		QSet<Terminal *> visited;
+		return endDesignation(terminal, visited);
 	}
 
 	// Follow a core past reports and wire junctions, stopping at devices.
@@ -982,9 +962,7 @@ QVector<QPair<QString, QStringList>> RealTerminal::wires() const
 			}
 			continue;
 		}
-		for (const QString &target : endDesignations(far_end)) {
-			result.append({target, definitionOf(conductor)});
-		}
+		result.append({endDesignation(far_end), definitionOf(conductor)});
 	}
 	return result;
 }
@@ -1007,9 +985,7 @@ QVector<QPair<QString, QStringList>> RealTerminal::wiresOfPin(Terminal *pin)
 			continue;
 		}
 		Terminal *far_end = conductor->terminal1 == pin ? conductor->terminal2 : conductor->terminal1;
-		for (const QString &target : endDesignations(far_end)) {
-			result.append({target, definitionOf(conductor)});
-		}
+		result.append({endDesignation(far_end), definitionOf(conductor)});
 	}
 	return result;
 }
