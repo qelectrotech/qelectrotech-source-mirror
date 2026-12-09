@@ -1180,6 +1180,9 @@ ProjectCheck::Result ProjectCheck::plcLooseEnds(QETProject *project)
 				const QString label = element->actualLabel().trimmed();
 				const QString name = label.isEmpty() ? element->name() : label;
 				const auto ios = data.plcMasterData().ios;
+				QHash<QString, int> addresses;
+				for (const auto &io : ios)
+					++addresses[io.address.trimmed()];
 				for (int i = 0 ; i < ios.size() ; ++i) {
 					if (element->linkedSlaveForIo(i)) continue;
 					const auto &io = ios.at(i);
@@ -1197,10 +1200,13 @@ ProjectCheck::Result ProjectCheck::plcLooseEnds(QETProject *project)
 							.arg(name, QString::number(i + 1), what);
 					finding.places << itemPlace(project, element, name);
 						// Known by its address, which stays when entries
-						// are added or moved; by its place without one
-					finding.ids << (io.address.trimmed().isEmpty()
-						? QStringLiteral("io:#%1").arg(i)
-						: QStringLiteral("io:") + io.address.trimmed());
+						// are added or moved; by its place without one,
+						// or when another entry of the card has the same
+						// (accepting one must not accept the other)
+					const QString address = io.address.trimmed();
+					finding.ids << (address.isEmpty() || addresses.value(address) > 1
+						? QStringLiteral("io:%1#%2").arg(address).arg(i)
+						: QStringLiteral("io:") + address);
 					result.findings << finding;
 				}
 			}

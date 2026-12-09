@@ -199,6 +199,27 @@ private slots:
 		QVERIFY(ids.contains(id));
 	}
 
+		/// Two entries of a card with the same address are two findings:
+		/// accepting one does not accept the other
+	void twoEntriesWithTheSameAddress()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Element *card = symbol(folio, true, {100, 100});
+		QVERIFY(card);
+		setCard(card, QStringLiteral("-A1"),
+				{QStringLiteral("PUMP"), QStringLiteral("FAN")});
+		ElementData data = card->elementData();
+		auto plc = data.plcMasterData();
+		plc.ios[1].address = plc.ios[0].address;
+		data.setPlcMasterData(plc);
+		card->setElementData(data);
+		const auto result = ProjectCheck::run(&project, Kind::PlcLooseEnds);
+		QCOMPARE(result.findings.size(), 2);
+		QVERIFY(CheckSettings::findingId(Kind::PlcLooseEnds, result.findings.at(0))
+				!= CheckSettings::findingId(Kind::PlcLooseEnds, result.findings.at(1)));
+	}
+
 		/// A % in a label stays as it is
 	void aPercentInALabelStays()
 	{
