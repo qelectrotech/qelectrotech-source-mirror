@@ -752,6 +752,8 @@ class QETProject : public QObject
 		static bool isContainerPath(const QString &path);
 		static QString openFileFilter();
 		QETResult writeCopyForOlderVersions(const QString &path);
+			/// The text of the .qet writeCopyForOlderVersions() writes
+		QString copyForOlderVersions();
 		bool writeContainerFile(const QString &path, QString *error = nullptr);
 		bool writeDatabaseFile(const QString &path, QString *error = nullptr);
 		bool setKeepHistory(bool on, QString *error = nullptr);

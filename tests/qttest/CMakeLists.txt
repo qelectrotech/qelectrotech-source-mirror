@@ -1690,6 +1690,18 @@ target_compile_definitions(tst_pdfreproducible PRIVATE
   "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
   "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\"")
 
+# --export-pdf --embed-project (discussion #2124): the project as an
+# attachment of the PDF, read back and printed again.
+add_executable(
+  tst_pdfembedproject
+  tst_pdfembedproject.cpp)
+add_test(NAME tst_pdfembedproject COMMAND tst_pdfembedproject)
+add_dependencies(tst_pdfembedproject qelectrotech)
+target_link_libraries(tst_pdfembedproject PRIVATE Qt::Test)
+target_compile_definitions(tst_pdfembedproject PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+  "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\"")
+
 # Hops where wires cross (issue #436): the geometry in wirehops.cpp, and
 # through the real binary, that --resave keeps the project setting and
 # adds nothing to a project without it.
