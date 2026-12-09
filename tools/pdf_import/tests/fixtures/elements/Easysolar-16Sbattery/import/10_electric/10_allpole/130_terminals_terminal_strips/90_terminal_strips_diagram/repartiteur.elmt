@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition version="0.5" type="element" width="50" link_type="simple" hotspot_y="4" hotspot_x="20" height="30">
+                                    <uuid uuid="{5953974b-d91b-4358-b6e6-7ab44e9c46ca}" />
+                                    <names>
+                                        <name lang="es">Distribuidor</name>
+                                        <name lang="nl">Verdeler</name>
+                                        <name lang="de">Verteiler</name>
+                                        <name lang="cs">Rozdělovač</name>
+                                        <name lang="pl">Łączówka</name>
+                                        <name lang="it">Ripartitore</name>
+                                        <name lang="ar">مُوزّع</name>
+                                        <name lang="en">distributor</name>
+                                        <name lang="fr">Répartiteur</name>
+                                        <name lang="hu">Elosztó</name>
+                                    </names>
+                                    <informations>Author: The QElectroTech team
+License: see http://qelectrotech.org/wiki/doc/elements_license</informations>
+                                    <description>
+                                        <rect width="42" x="-16" y="4" style="line-style:normal;line-weight:thin;filling:none;color:black" antialias="false" height="12" />
+                                        <input tagg="label" size="9" x="27" y="10.6667" text="XR_" />
+                                        <circle x="19.5" y="9.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true" diameter="1" />
+                                        <circle x="9.5" y="9.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true" diameter="1" />
+                                        <circle x="-0.5" y="9.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true" diameter="1" />
+                                        <circle x="-12.5" y="7.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true" diameter="5" />
+                                        <circle x="-10.5" y="9.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true" diameter="1" />
+                                        <line x2="20" length1="1.5" length2="1.5" y1="20" x1="20" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="13" />
+                                        <line x2="10" length1="1.5" length2="1.5" y1="20" x1="10" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="13" />
+                                        <line x2="0" length1="1.5" length2="1.5" y1="20" x1="0" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="13" />
+                                        <line x2="-10" length1="1.5" length2="1.5" y1="20" x1="-10" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="13" />
+                                        <line x2="20" length1="1.5" length2="1.5" y1="0" x1="20" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="7" />
+                                        <line x2="10" length1="1.5" length2="1.5" y1="0" x1="10" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="7" />
+                                        <line x2="0" length1="1.5" length2="1.5" y1="0" x1="0" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="7" />
+                                        <line x2="-10" length1="1.5" length2="1.5" y1="0" x1="-10" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="7" />
+                                        <circle x="17.5" y="7.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true" diameter="5" />
+                                        <circle x="7.5" y="7.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true" diameter="5" />
+                                        <circle x="-2.5" y="7.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true" diameter="5" />
+                                        <terminal orientation="n" x="-10" y="0" />
+                                        <terminal orientation="s" x="-10" y="20" />
+                                        <terminal orientation="n" x="0" y="0" />
+                                        <terminal orientation="s" x="0" y="20" />
+                                        <terminal orientation="n" x="10" y="0" />
+                                        <terminal orientation="s" x="10" y="20" />
+                                        <terminal orientation="n" x="20" y="0" />
+                                        <terminal orientation="s" x="20" y="20" />
+                                    </description>
+                                </definition>
