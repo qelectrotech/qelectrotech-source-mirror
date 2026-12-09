@@ -723,8 +723,13 @@ class ImageItem:
 
 
 class PageContent:
+    """What a page paints. base_ctm is the CTM in force when the first
+    q of the page opens: Qt's page matrix (points, y up, 72/96), below
+    which it writes what it has transformed itself."""
+
     def __init__(self):
         self.paths, self.texts, self.images, self.clips = [], [], [], 0
+        self.base_ctm = None
 
     @property
     def strokes(self):
@@ -1011,6 +1016,8 @@ class Interpreter:
             args = []
             try:
                 if op == "q":
+                    if depth == 0 and not stack and out.base_ctm is None:
+                        out.base_ctm = state.ctm
                     stack.append(state.copy())
                     self.group_counter += 1
                     groups.append(self.group_counter)

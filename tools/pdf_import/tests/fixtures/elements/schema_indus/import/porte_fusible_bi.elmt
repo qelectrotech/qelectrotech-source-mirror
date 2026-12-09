@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition height="60" hotspot_x="9" hotspot_y="31" orientation="dnny" type="element" version="0.3" width="50">
+                    <names>
+                        <name lang="fr">Porte Fusible</name>
+                    </names>
+                    <informations>Author: The QElectroTech team
+License: see http://qelectrotech.org/wiki/doc/elements_license</informations>
+                    <description>
+                        <input rotate="true" size="6" tagg="label" text="_" x="19" y="-19" />
+                        <input rotate="true" size="6" text="_" x="18" y="18" />
+                        <input rotate="true" size="6" text="_" x="-2" y="18" />
+                        <polygon antialias="true" closed="false" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-5" x2="0" x3="0" y1="-10" y2="10" y3="20" />
+                        <polygon antialias="true" closed="false" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="15" x2="20" x3="20" y1="-10" y2="10" y3="20" />
+                        <polygon antialias="true" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="14.31" x2="16.81" x3="20.69" x4="18.19" y1="-4.51" y2="5.49" y3="4.51" y4="-5.49" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="18" x2="22" y1="-10" y2="-10" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="20" x2="20" y1="-20" y2="-10" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="-20" y2="-10" />
+                        <input size="9" text="_" x="22" y="-1.3333" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="2" x2="-2" y1="-10" y2="-10" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:dotted;line-weight:normal;filling:none;color:black" x1="0.931429" x2="15.0743" y1="0" y2="0" />
+                        <input rotate="true" size="6" text="_" x="-1" y="-19" />
+                        <terminal orientation="n" x="0" y="-20" />
+                        <terminal orientation="s" x="0" y="20" />
+                        <terminal orientation="s" x="20" y="20" />
+                        <terminal orientation="n" x="20" y="-20" />
+                    </description>
+                </definition>

@@ -56,12 +56,14 @@ def build(content, creator="QElectroTech", media=(0, 0, 781, 533), encrypt=False
 
 
 def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=True,
-          titleblock="bottom", tb_size=50, baked=False, scale=1.0):
+          titleblock="bottom", tb_size=50, baked=False, scale=1.0, elements=()):
     """The content stream of a folio drawn the way QElectroTech's export
     draws it: the page matrix, the scene fitted below a cm, the border at
     (5, 5), the header cells, the title block and one element at (100, 90)
     (a line and a circle). With @p baked the scene transform is applied
-    to the coordinates instead (as a program rewriting the PDF would)."""
+    to the coordinates instead (as a program rewriting the PDF would).
+    @p elements: more elements, as (matrix in the scene, subpaths in
+    symbol_index's form), each drawn below a cm of its own."""
     hw = hh = 20
     w, h = hw + cols * colsize, hh + rows * rowsize
     fw = w + (tb_size if titleblock == "right" else 0)
@@ -133,4 +135,16 @@ def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=Tru
         ops.append("q " + cm(mat(el, fit)) + " 0 0 0 RG 1 w [4 2] 0 d 0 0 m 0 20 l S [] 0 d "
                    f"2.5 0 m 2.5 {k} {k} 2.5 0 2.5 c -{k} 2.5 -2.5 {k} -2.5 0 c "
                    f"-2.5 -{k} -{k} -2.5 0 -2.5 c {k} -2.5 2.5 -{k} 2.5 0 c h B* Q")
+    for m, subpaths in elements:
+        if baked:
+            continue
+        body = []
+        for start, segs, closed in subpaths:
+            body.append(f"{start[0]:.4f} {start[1]:.4f} m")
+            for seg in segs:
+                pts = " ".join(f"{x:.4f} {y:.4f}" for x, y in seg[2:])
+                body.append(pts + (" l" if seg[0] == "L" else " c"))
+            if closed:
+                body.append("h")
+        ops.append("q " + cm(mat(m, fit)) + " 0 0 0 RG 1 w " + " ".join(body) + " S Q")
     return " \n".join(ops).encode()

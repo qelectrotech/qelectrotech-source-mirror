@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition version="0.90" type="element" width="70" link_type="master" hotspot_y="52" hotspot_x="56" height="100">
+                    <uuid uuid="{a1f0ff29-0bfe-414f-b192-90a7cfa3eb4e}" />
+                    <names>
+                        <name lang="es">Disyuntor termico magnetico  2P mando manual</name>
+                        <name lang="cs">Motorový spouštěč 2P</name>
+                        <name lang="it">Int. magneto-termico 2P</name>
+                        <name lang="en">Magneto-thermal circuit breaker GV 2P</name>
+                        <name lang="fr">Disjoncteur Magnéto-thermique GV 2P</name>
+                        <name lang="hu">Motorvédő kapcsoló  2 pólusú GV</name>
+                    </names>
+                    <kindInformations>
+                        <kindInformation name="type">protection</kindInformation>
+                    </kindInformations>
+                    <elementInformations />
+                    <informations />
+                    <description>
+                        <polygon x2="-20" x4="-15" y1="14" y3="10" y4="4" x1="-20" x3="-15" y7="-25" x6="-20" closed="false" x5="-20" x7="-27" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true" y2="10" y5="4" y6="-6" />
+                        <text color="#000000" font="Sans Serif,9,-1,5,50,0,0,0,0,0" x="-24" rotation="0" y="25" text="I&gt;" />
+                        <polygon x2="0" x4="5" y1="14" y3="10" y4="4" x1="0" x3="5" y7="-25" x6="0" closed="false" x5="0" x7="-7" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true" y2="10" y5="4" y6="-6" />
+                        <text color="#000000" font="Sans Serif,4,-1,5,50,0,0,0,0,0" x="4" rotation="0" y="-40" text="3" />
+                        <text color="#000000" font="Sans Serif,4,-1,5,50,0,0,0,0,0" x="4" rotation="0" y="40" text="4" />
+                        <rect width="40" x="-30" ry="0" y="0" rx="0" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false" height="28" />
+                        <text color="#000000" font="Sans Serif,4,-1,5,50,0,0,0,0,0" x="-15" rotation="0" y="40" text="2" />
+                        <text color="#000000" font="Sans Serif,9,-1,5,50,0,0,0,0,0" x="-4" rotation="0" y="25" text="I&gt;" />
+                        <line x2="-22" length1="1.5" length2="1.5" y1="-29" x1="-18" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-25" />
+                        <line x2="-18" length1="1.5" length2="1.5" y1="-29" x1="-22" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-25" />
+                        <line x2="-2" length1="1.5" length2="1.5" y1="-29" x1="2" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-25" />
+                        <line x2="2" length1="1.5" length2="1.5" y1="-29" x1="-2" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-25" />
+                        <dynamic_text Halignment="AlignLeft" uuid="{d560b66c-a373-40ec-8c11-8e95258ec783}" Valignment="AlignTop" text_from="ElementInfo" z="13" font="Sans Serif,8,-1,5,50,0,0,0,0,0" x="20" rotation="0" frame="false" y="-10.5" keep_visual_rotation="false" text_width="-1">
+                            <text />
+                            <info_name>label</info_name>
+                        </dynamic_text>
+                        <line x2="10" length1="1.5" length2="1.5" y1="14" x1="-30" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="14" />
+                        <line x2="-10" length1="1.5" length2="1.5" y1="0" x1="-10" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="28" />
+                        <line x2="10" length1="1.5" length2="1.5" y1="0" x1="10" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="28" />
+                        <line x2="-20" length1="1.5" length2="1.5" y1="40" x1="-20" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="29" />
+                        <line x2="0" length1="1.5" length2="1.5" y1="40" x1="0" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="29" />
+                        <text color="#000000" font="Sans Serif,4,-1,5,50,0,0,0,0,0" x="-16" rotation="0" y="-40" text="1" />
+                        <line x2="-20" length1="1.5" length2="1.5" y1="-27" x1="-20" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-40" />
+                        <line x2="0" length1="1.5" length2="1.5" y1="-27" x1="0" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-40" />
+                        <rect width="12" x="-46" ry="0" y="-22" rx="0" style="line-style:normal;line-weight:thin;filling:none;color:black" antialias="false" height="12" />
+                        <line x2="-53" length1="1.5" length2="1.5" y1="-16" x1="-34" end1="none" style="line-style:normal;line-weight:thin;filling:none;color:black" end2="none" antialias="false" y2="-16" />
+                        <line x2="-53" length1="1.5" length2="1.5" y1="-20" x1="-53" end1="none" style="line-style:normal;line-weight:thin;filling:none;color:black" end2="none" antialias="false" y2="-12" />
+                        <line x2="-40" length1="1.5" length2="1.5" y1="-10" x1="-40" end1="none" style="line-style:normal;line-weight:thin;filling:none;color:black" end2="none" antialias="false" y2="-22" />
+                        <line x2="-3" length1="1.5" length2="1.5" y1="-16" x1="-33.5883" end1="none" style="line-style:dashed;line-weight:thin;filling:none;color:black" end2="none" antialias="false" y2="-16" />
+                        <polygon x2="-40" y1="21" y3="-10" x1="-30" x3="-40" closed="false" style="line-style:dashed;line-weight:thin;filling:none;color:black" antialias="false" y2="21" />
+                        <line x2="-40" length1="1.5" length2="1.5" y1="7" x1="-30" end1="none" style="line-style:dashed;line-weight:thin;filling:none;color:black" end2="none" antialias="false" y2="7" />
+                        <terminal uuid="{91debfa1-33fc-45b2-b2ab-e004d336f262}" orientation="n" type="Generic" x="-20" y="-40" name="" />
+                        <terminal uuid="{fc6cfe19-f140-49b3-b7f0-d68ec6089aa5}" orientation="n" type="Generic" x="0" y="-40" name="" />
+                        <terminal uuid="{a8d2cf11-a574-4adc-91de-e83000671066}" orientation="s" type="Generic" x="-20" y="40" name="" />
+                        <terminal uuid="{4a99b1bb-0da6-423d-a259-8c13dbf03246}" orientation="s" type="Generic" x="0" y="40" name="" />
+                    </description>
+                </definition>
