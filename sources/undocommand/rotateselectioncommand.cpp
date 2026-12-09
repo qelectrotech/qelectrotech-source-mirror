@@ -26,6 +26,8 @@
 #include <qetgraphicsitem/dynamicelementtextitem.h>
 #include <qetgraphicsitem/element.h>
 #include <qetgraphicsitem/elementtextitemgroup.h>
+#include <qetproject.h>
+#include <projectcheck/contactdirection.h>
 #include <qetgraphicsitem/independenttextitem.h>
 
 #include <QGraphicsItem>
@@ -36,6 +38,28 @@ QUndoCommand(parent),
 m_diagram(diagram)
 {
 	setText(rotate_as_group ? QObject::tr("Rotate the group") : QObject::tr("Rotate the selection"));
+
+		//IEC 61082-1 7.4.4.4, when the project asks for it: a contact
+		//turned on its own goes from operating left to right on a
+		//vertical line to operating upwards on a horizontal one, and back
+		//(ContactDirection::nextIecRotation()), as when it is placed
+	if (qFuzzyCompare(angle, 90.0) && m_diagram->project()
+		&& m_diagram->project()->contactsIecWay())
+	{
+		const QList<QGraphicsItem *> selected = m_diagram->selectedItems();
+		if (selected.size() == 1 && selected.first()->type() == Element::Type)
+		{
+			auto *element = static_cast<Element *>(selected.first());
+			if (ContactDirection::isContact(element)) {
+				angle = ContactDirection::nextIecRotation(element, element->rotation())
+						- QET::correctAngle(element->rotation(), true);
+					//The quarter turn the short way: 0 to 270 is a
+					//quarter back, not three forward (the turn is shown)
+				if (angle > 180) angle -= 360;
+				else if (angle < -180) angle += 360;
+			}
+		}
+	}
 
 	if(!m_diagram->isReadOnly())
 	{
