@@ -7,6 +7,7 @@
 #include <QJsonObject>
 #include <QProcess>
 #include <QProcessEnvironment>
+#include <QRegularExpression>
 #include <QTemporaryDir>
 #include "qettesttimeout.h"
 
@@ -216,6 +217,99 @@ class tst_scriptterminalstrip : public QObject
 		QCOMPARE(xml.count("<terminal_strip_item>"), 1);
 		QVERIFY(xml.contains("<information name=\"name\">XQ47</information>"));
 		QVERIFY(xml.contains("<information name=\"comment\">cabinet door</information>"));
+	}
+
+		/// A terminal plan placed in one style switched to another, and
+		/// back with undo (#2136)
+	void changesTheDrawingStyleOfAPlan()
+	{
+		const QString saved = m_dir.filePath(QStringLiteral("styled.qet"));
+		const QJsonObject r = run(QStringLiteral(
+			"var P = 'common://10_electric/10_allpole/130_terminals_terminal_strips/borne_2.elmt';\n"
+			"var out = {};\n"
+			"var s = qet.addTerminalStrip('=A', '+B', 'X1');\n"
+			"for (var i = 0; i < 3; i++) qet.addTerminalToStrip(s, 0, qet.addElement(0, P, 100 + i * 60, 600));\n"
+			"out.badStyle = qet.addTerminalStripDrawing(0, s, 100, 100, 'realistic');\n"
+			"out.placed = qet.addTerminalStripDrawing(0, s, 100, 100, 'realistic_screw');\n"
+			"out.placedDefault = qet.addTerminalStripDrawing(0, s, 100, 900);\n"
+			"out.before = qet.terminalStripDrawings(0);\n"
+			"out.changed = qet.setTerminalStripDrawingStyle(0, 0, 'realistic_push_in');\n"
+			"out.after = qet.terminalStripDrawings(0);\n"
+			"out.same = qet.setTerminalStripDrawingStyle(0, 0, 'realistic_push_in');\n"
+			"out.badName = qet.setTerminalStripDrawingStyle(0, 0, 'drawn');\n"
+			"out.badIndex = qet.setTerminalStripDrawingStyle(0, 5, 'schematic');\n"
+			"qet.undo();\n"
+			"out.undone = qet.terminalStripDrawings(0);\n"
+			"qet.redo();\n"
+			"out.second = qet.setTerminalStripDrawingStyle(0, 1, 'realistic_screw');\n"
+			"out.saved = qet.save('%SAVED%');\n"
+			"qet.log('PROBE ' + JSON.stringify(out));\n")
+				.replace(QStringLiteral("%SAVED%"), saved),
+			QStringLiteral(QET_EXAMPLES_DIR "/perceuse.qet"));
+
+		QVERIFY2(!r.isEmpty(), "the script logged nothing");
+
+		QVERIFY(!r.value(QStringLiteral("badStyle")).toBool());
+		QVERIFY(r.value(QStringLiteral("placed")).toBool());
+		QVERIFY(r.value(QStringLiteral("placedDefault")).toBool());
+
+		const auto style_of = [&r](const char *key, int index) {
+			return r.value(QLatin1String(key)).toArray().at(index).toString()
+					.section(QStringLiteral(", "), -1);
+		};
+		QCOMPARE(r.value(QStringLiteral("before")).toArray().size(), 2);
+			// each line names the strip the plan draws
+		QVERIFY2(r.value(QStringLiteral("before")).toArray().at(1).toString()
+					 .startsWith(QStringLiteral("1: 'X1' at")),
+				 qPrintable(r.value(QStringLiteral("before")).toArray().at(1).toString()));
+		QCOMPARE(style_of("before", 0), QStringLiteral("realistic_screw"));
+		QCOMPARE(style_of("before", 1), QStringLiteral("schematic"));
+
+		QVERIFY(r.value(QStringLiteral("changed")).toBool());
+		QCOMPARE(style_of("after", 0), QStringLiteral("realistic_push_in"));
+		QCOMPARE(style_of("after", 1), QStringLiteral("schematic"));
+		QVERIFY(r.value(QStringLiteral("same")).toBool());
+		QVERIFY(!r.value(QStringLiteral("badName")).toBool());
+		QVERIFY(!r.value(QStringLiteral("badIndex")).toBool());
+		QCOMPARE(style_of("undone", 0), QStringLiteral("realistic_screw"));
+		QVERIFY(r.value(QStringLiteral("second")).toBool());
+
+			// both plans are saved with their new style
+		QVERIFY(r.value(QStringLiteral("saved")).toBool());
+		QFile file(saved);
+		QVERIFY(file.open(QIODevice::ReadOnly));
+		const QByteArray xml = file.readAll();
+		QCOMPARE(xml.count("draw_style=\"realistic_push_in\""), 1);
+		QCOMPARE(xml.count("draw_style=\"realistic_screw\""), 1);
+		file.close();
+
+			// A plan which is one part of a strip broken at placement
+			// keeps its style: the break was worked out for that style
+		QString split_xml = QString::fromUtf8(xml);
+		const QRegularExpression screw_plan(QStringLiteral(
+			"(draw_style=\"realistic_screw\"[^>]*>\\s*<terminal_strip )"));
+		QVERIFY(split_xml.contains(screw_plan));
+		split_xml.replace(screw_plan, QStringLiteral("\\1first=\"0\" count=\"2\" "));
+		const QString split = m_dir.filePath(QStringLiteral("split.qet"));
+		QFile split_file(split);
+		QVERIFY(split_file.open(QIODevice::WriteOnly));
+		split_file.write(split_xml.toUtf8());
+		split_file.close();
+
+		const QJsonObject s = run(QStringLiteral(
+			"var out = {};\n"
+			"out.part = qet.setTerminalStripDrawingStyle(0, 1, 'schematic');\n"
+			"out.whole = qet.setTerminalStripDrawingStyle(0, 0, 'schematic');\n"
+			"out.list = qet.terminalStripDrawings(0);\n"
+			"qet.log('PROBE ' + JSON.stringify(out));\n"),
+			split);
+		QVERIFY2(!s.isEmpty(), "the script logged nothing");
+		QVERIFY(!s.value(QStringLiteral("part")).toBool());
+		QVERIFY(s.value(QStringLiteral("whole")).toBool());
+		const QJsonArray list = s.value(QStringLiteral("list")).toArray();
+		QCOMPARE(list.size(), 2);
+		QVERIFY(list.at(0).toString().endsWith(QStringLiteral(", schematic")));
+		QVERIFY(list.at(1).toString().endsWith(QStringLiteral(", realistic_screw")));
 	}
 };
 

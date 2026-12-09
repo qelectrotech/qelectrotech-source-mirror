@@ -4536,18 +4536,48 @@ bool QetScriptApi::setTerminalStripLayoutProperty(const QString &property, const
 	return true;
 }
 
+namespace {
+/**
+	The drawing style a script names: the names a project saves it with
+	("schematic", "realistic_push_in", "realistic_screw"). False for any
+	other name.
+*/
+bool scriptDrawStyle(const QString &name, TerminalStripLayoutPattern::DrawStyle &style)
+{
+	using DrawStyle = TerminalStripLayoutPattern::DrawStyle;
+	for (const DrawStyle candidate : {DrawStyle::Schematic,
+									  DrawStyle::RealisticPushIn,
+									  DrawStyle::RealisticScrew})
+	{
+		if (name == TerminalStripLayoutPattern::drawStyleToString(candidate)) {
+			style = candidate;
+			return true;
+		}
+	}
+	return false;
+}
+}
+
 /**
 	@brief QetScriptApi::addTerminalStripDrawing
 	Place the drawing of a terminal strip on a folio, its top left corner
 	at @a x, @a y, as "Add a terminal plan" does after its dialog: the
-	same TerminalStripItem, in its default style, pushed as one undo step.
+	same TerminalStripItem, pushed as one undo step. @a style is
+	"schematic" (the default when empty), "realistic_push_in" or
+	"realistic_screw".
 */
-bool QetScriptApi::addTerminalStripDrawing(int folioIndex, int stripIndex, double x, double y)
+bool QetScriptApi::addTerminalStripDrawing(int folioIndex, int stripIndex, double x, double y,
+										   const QString &style)
 {
 	if (!m_project) return false;
 	const QString caller = QStringLiteral("addTerminalStripDrawing");
 	if (m_project->isReadOnly()) {
 		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	auto draw_style = TerminalStripLayoutPattern::DrawStyle::Schematic;
+	if (!style.isEmpty() && !scriptDrawStyle(style, draw_style)) {
+		log(QStringLiteral("qet.%1: unknown style '%2'").arg(caller, style));
 		return false;
 	}
 	const QList<Diagram *> diagrams = m_project->folios();
@@ -4560,8 +4590,90 @@ bool QetScriptApi::addTerminalStripDrawing(int folioIndex, int stripIndex, doubl
 
 	Diagram *diagram = built(diagrams.at(folioIndex));
 	auto *item = new TerminalStripItem(strip);
+	item->setDrawStyle(draw_style);
 	diagram->undoStack().push(new AddGraphicsObjectCommand(item, diagram, QPointF(x, y)));
 	return item->scene() == diagram;
+}
+
+QList<TerminalStripItem *> QetScriptApi::sortedTerminalStripDrawings(int folioIndex) const
+{
+	if (!m_project) return {};
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return {};
+	DiagramContent content(built(diagrams.at(folioIndex)), false);
+	return sortedByPosition(QList<TerminalStripItem *>(content.m_terminal_strip.cbegin(),
+													   content.m_terminal_strip.cend()));
+}
+
+/**
+	@brief QetScriptApi::terminalStripDrawings
+	@return one line per terminal plan on the folio, top to bottom then
+	left to right: "index: 'name' at (x, y), style", where name is the
+	name of the terminal strip the plan draws. The index is the one
+	setTerminalStripDrawingStyle() takes.
+*/
+QStringList QetScriptApi::terminalStripDrawings(int folioIndex) const
+{
+	QStringList list;
+	const QList<TerminalStripItem *> all = sortedTerminalStripDrawings(folioIndex);
+	for (int i = 0 ; i < all.count() ; ++i)
+	{
+		TerminalStripItem *item = all.at(i);
+		const QPointer<TerminalStrip> strip = item->terminalStrip();
+		const QString name = strip ? strip->name() : QString();
+		list << QStringLiteral("%1: '%2' at (%3, %4), %5")
+				.arg(i).arg(name).arg(item->pos().x()).arg(item->pos().y())
+				.arg(TerminalStripLayoutPattern::drawStyleToString(item->drawStyle()));
+	}
+	return list;
+}
+
+/**
+	@brief QetScriptApi::setTerminalStripDrawingStyle
+	Change the drawing style of the terminal plan @a drawingIndex
+	(see terminalStripDrawings()) of a folio, as the folio's context menu
+	"Drawing style" does: one undo step. @a style is "schematic",
+	"realistic_push_in" or "realistic_screw". True when the plan has the
+	style afterwards, also when it had it already. False for one part of a
+	strip broken at placement: the break depends on the style.
+*/
+bool QetScriptApi::setTerminalStripDrawingStyle(int folioIndex, int drawingIndex,
+												const QString &style)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("setTerminalStripDrawingStyle");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	auto draw_style = TerminalStripLayoutPattern::DrawStyle::Schematic;
+	if (!scriptDrawStyle(style, draw_style)) {
+		log(QStringLiteral("qet.%1: unknown style '%2'").arg(caller, style));
+		return false;
+	}
+	const QList<TerminalStripItem *> all = sortedTerminalStripDrawings(folioIndex);
+	if (drawingIndex < 0 || drawingIndex >= all.count()) {
+		log(QStringLiteral("qet.%1: no terminal plan at index %2 on folio %3")
+			.arg(caller).arg(drawingIndex).arg(folioIndex));
+		return false;
+	}
+	TerminalStripItem *item = all.at(drawingIndex);
+	if (item->drawStyle() != draw_style && item->isSection()) {
+		log(QStringLiteral("qet.%1: the terminal plan at index %2 is one part of a "
+						   "strip broken at placement; place it again to change its style")
+			.arg(caller).arg(drawingIndex));
+		return false;
+	}
+	if (item->drawStyle() != draw_style && item->diagram())
+	{
+		auto *undo = new QPropertyUndoCommand(
+			item, "drawStyleIndex", item->drawStyleIndex(),
+			static_cast<int>(draw_style));
+		undo->setText(QObject::tr("Change the drawing style of %n terminal plan(s)",
+								  nullptr, 1));
+		item->diagram()->undoStack().push(undo);
+	}
+	return item->drawStyle() == draw_style;
 }
 
 QList<QetGraphicsTableItem *> QetScriptApi::sortedTables(int folioIndex) const

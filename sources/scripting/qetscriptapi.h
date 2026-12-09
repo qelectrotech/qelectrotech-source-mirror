@@ -41,6 +41,7 @@ class QetShapeItem;
 class DiagramImageItem;
 class DynamicElementTextItem;
 class QetGraphicsTableItem;
+class TerminalStripItem;
 
 /**
 	@brief The QetScriptApi class
@@ -590,7 +591,11 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE bool sortTerminalStrip(int stripIndex);
 		Q_INVOKABLE QVariantMap terminalStripLayoutProperties() const;
 		Q_INVOKABLE bool setTerminalStripLayoutProperty(const QString &property, const QString &value);
-		Q_INVOKABLE bool addTerminalStripDrawing(int folioIndex, int stripIndex, double x, double y);
+		Q_INVOKABLE bool addTerminalStripDrawing(int folioIndex, int stripIndex, double x, double y,
+												 const QString &style = QString());
+		Q_INVOKABLE QStringList terminalStripDrawings(int folioIndex) const;
+		Q_INVOKABLE bool setTerminalStripDrawingStyle(int folioIndex, int drawingIndex,
+													  const QString &style);
 
 		// -- a BOM/nomenclature or summary table placed on a folio --
 		Q_INVOKABLE QStringList tables(int folioIndex) const;
@@ -739,6 +744,7 @@ class QetScriptApi : public QObject
 		QList<QetShapeItem *> sortedShapes(int folioIndex) const;
 		QetShapeItem *panelSurface(int folioIndex, const QString &caller);
 		QList<QetGraphicsTableItem *> sortedTables(int folioIndex) const;
+		QList<TerminalStripItem *> sortedTerminalStripDrawings(int folioIndex) const;
 		QList<DiagramImageItem *> sortedImages(int folioIndex) const;
 		DynamicElementTextItem *findElementText(int folioIndex, const QString &elementUuid,
 												int textIndex, const QString &caller) const;

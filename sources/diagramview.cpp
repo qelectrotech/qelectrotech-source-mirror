@@ -28,6 +28,9 @@
 #include "qetproject.h"
 #include "dataBase/projectdatabase.h"
 #include "QPropertyUndoCommand/qpropertyundocommand.h"
+#include "TerminalStrip/GraphicsItem/terminalstripitem.h"
+
+#include <QActionGroup>
 #include "diagramcommands.h"
 #include "cable/addcablecommand.h"
 #include "bridge/bridgecopy.h"
@@ -3573,6 +3576,10 @@ QList<QAction *> DiagramView::contextMenuActions() const
 				}
 				list << layer_menu->menuAction();
 			}
+
+			if (QAction *style_action = drawStyleMenuAction(selected_items)) {
+				list << style_action;
+			}
 		}
 
 			//Remove from the context menu the actions which are disabled,
@@ -3594,6 +3601,82 @@ QList<QAction *> DiagramView::contextMenuActions() const
 	}
 
 	return list;
+}
+
+/**
+	@brief DiagramView::drawStyleMenuAction
+	@param selected_items : the items selected on the folio
+	@return the action of the "Drawing style" submenu, to switch the
+	terminal plans among @p selected_items between the schematic and the
+	realistic styles, or nullptr when no terminal plan is selected.
+	The style is checked when every selected plan has it. Choosing one is
+	a single undo step for all the selected plans. The entries are disabled
+	when a selected plan is one part of a strip broken at placement: the
+	break depends on the style, so such a plan is placed again instead.
+*/
+QAction *DiagramView::drawStyleMenuAction(const QList<QGraphicsItem *> &selected_items) const
+{
+	QList<QPointer<TerminalStripItem>> plans;
+	for (QGraphicsItem *qgi : selected_items) {
+		if (auto *plan = qgraphicsitem_cast<TerminalStripItem *>(qgi)) {
+			plans << plan;
+		}
+	}
+	if (plans.isEmpty()) {
+		return nullptr;
+	}
+
+	if (!m_draw_style_menu) {
+		m_draw_style_menu = new QMenu(tr("Drawing style"),
+									  const_cast<DiagramView *>(this));
+	}
+	m_draw_style_menu->clear();
+	qDeleteAll(m_draw_style_menu->findChildren<QActionGroup *>(
+				   QString(), Qt::FindDirectChildrenOnly));
+
+	const bool editable = m_diagram && !m_diagram->isReadOnly()
+		&& std::none_of(plans.cbegin(), plans.cend(),
+						[](const QPointer<TerminalStripItem> &plan) {
+							return plan->isSection();
+						});
+	auto *group = new QActionGroup(m_draw_style_menu);
+	group->setExclusive(true);
+	const QList<QPair<TerminalStripLayoutPattern::DrawStyle, QString>> styles {
+		{TerminalStripLayoutPattern::DrawStyle::Schematic, tr("Schematic")},
+		{TerminalStripLayoutPattern::DrawStyle::RealisticPushIn, tr("Realistic (push-in)")},
+		{TerminalStripLayoutPattern::DrawStyle::RealisticScrew, tr("Realistic (screw)")}
+	};
+	for (const auto &style : styles)
+	{
+		QAction *action = m_draw_style_menu->addAction(style.second);
+		action->setCheckable(true);
+		action->setActionGroup(group);
+		action->setChecked(std::all_of(plans.cbegin(), plans.cend(),
+			[&style](const QPointer<TerminalStripItem> &plan) {
+				return plan->drawStyle() == style.first;
+			}));
+		action->setEnabled(editable);
+
+		const int index = static_cast<int>(style.first);
+		connect(action, &QAction::triggered, this, [this, plans, index]()
+		{
+			auto *undo = new QUndoCommand();
+			for (const auto &plan : plans) {
+				if (plan && plan->drawStyleIndex() != index) {
+					new QPropertyUndoCommand(plan.data(), "drawStyleIndex",
+											 plan->drawStyleIndex(), index, undo);
+				}
+			}
+			undo->setText(tr("Change the drawing style of %n terminal plan(s)",
+							 nullptr, undo->childCount()));
+			if (undo->childCount() && m_diagram) {
+				m_diagram->undoStack().push(undo);
+			} else {
+				delete undo;
+			}
+		});
+	}
+	return m_draw_style_menu->menuAction();
 }
 
 /**

@@ -68,6 +68,7 @@ class DiagramView : public PaletteGraphicsView
 		QAction          *m_generate_cabinet_thumbnail = nullptr;
 		QMenu            *m_folio_report_menu = nullptr;
 		mutable QPointer<QMenu> m_assign_layer_menu;
+		mutable QPointer<QMenu> m_draw_style_menu;
 		QPoint            m_paste_here_pos;
 		QPoint            m_press_pos;
 		DiagramContextToolbar *m_context_toolbar = nullptr;
@@ -174,6 +175,7 @@ class DiagramView : public PaletteGraphicsView
 		void editSelection();
 		void setEventInterface (DVEventInterface *event_interface);
 		QList<QAction *> contextMenuActions() const;
+		QAction *drawStyleMenuAction(const QList<QGraphicsItem *> &selected_items) const;
 		/// Last mouse position seen by mouseMoveEvent(), in viewport
 		/// coordinates -- (-1, -1) if the mouse hasn't moved over this
 		/// view yet. Filled from ordinary Qt mouse events, not a global
