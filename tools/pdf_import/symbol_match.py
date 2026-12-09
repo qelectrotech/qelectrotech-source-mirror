@@ -411,28 +411,19 @@ class Matcher:
                 tx = texts_of(members[0].index, end)
                 add("exact", self._by_texts(hit, [t.text or "" for t in tx]), 0.0, members, tx)
             return
-        # the same drawing several times, or different ones, under one
-        # transform: an exact cover of the group by drawings of the index
-        if tokens:
-            ways, stopped = self.index.decompose(SI.token_ids(tokens), limit=DECOMPOSE_LIMIT)
-            ways = [w for w in ways if len(w) > 1]
-            # only the same drawing k times is taken: a cover by different
-            # drawings also fits an element the collection lacks (on the
-            # examples 3 of 3 were wrong), so it is only asked about
-            if len(ways) == 1 and not stopped and len(set(ways[0])) == 1:
-                for n, key in enumerate(ways[0]):
-                    cands = self.index.by_exact[key]
-                    add("exact", self._by_texts(cands, strings), 0.0, paths if n == 0 else [],
-                        texts if n == 0 else [])
-                    out.elements[-1].note = f"one of {len(ways[0])} elements at the same place"
-                return
-            if ways:
-                names = ["+".join(sorted({self.index.records[self.index.by_exact[k][0]]["path"]
-                                          .rsplit("/", 1)[-1] for k in w})) for w in ways]
-                out.questions.append(
-                    f"symbol at ({pos[0]:.0f}, {pos[1]:.0f}) could be the elements "
-                    f"{' or '.join(names)}{' or others' if stopped else ''}: kept as one "
-                    f"element of the project only")
+        # the same drawing several times under one transform: elements
+        # placed at the same point. Different drawings together are not
+        # split (a cover found that way also fits an element the collection
+        # lacks; on the examples all were wrong): the group stays the
+        # project's own, with the question below
+        hit = self.index.repeated(SI.token_ids(tokens)) if tokens else None
+        if hit:
+            key, k = hit
+            for n in range(k):
+                add("exact", self._by_texts(self.index.by_exact[key], strings), 0.0,
+                    paths if n == 0 else [], texts if n == 0 else [])
+                out.elements[-1].note = f"one of {k} elements at the same place"
+            return
         rest = paths
         method, cands, score = self.match_local(local, strings)
         if method:
@@ -444,7 +435,9 @@ class Matcher:
             add("project", [], None, rest, texts, local)
             out.questions.append(
                 f"symbol at ({pos[0]:.0f}, {pos[1]:.0f}) matches no element of the "
-                f"collection: kept as an element of the project only ({len(rest)} paths)")
+                f"collection: kept as an element of the project only ({len(rest)} paths"
+                + ("; it may be several elements placed at the same point" if len(runs) > 1
+                   else "") + ")")
 
     def _baked_inside(self, paths, back, fr):
         """The paths written in page coordinates that lie within the
@@ -620,7 +613,6 @@ class Matcher:
 
 # a position as cross references write it by default: folio-row column
 XREF = re.compile(r"^\d+-[A-Z]{1,2}\d+$")
-DECOMPOSE_LIMIT = 20000      # search steps for elements stacked at one place
 WIRE_FAR = 30.0              # px: a symbol's hotspot lies on or near its drawing
 
 

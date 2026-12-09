@@ -708,8 +708,7 @@ class SymbolIndex:
                 self.by_exact.setdefault(r["exact"], []).append(i)
                 self.groups.setdefault(r["drawing"], []).append(i)
         self._samples = {}
-        self._by_token = None
-        self._drawings = None
+        self._by_counts = None
 
     def samples(self, i):
         """The samples of record @p i as (x, y) floats."""
@@ -719,51 +718,38 @@ class SymbolIndex:
             self._samples[i] = s
         return s
 
-    def drawing_tokens(self, exact):
-        """The token ids of a drawing (an exact key), as a Counter."""
-        self._token_tables()
-        return self._drawings[exact]
-
     def _token_tables(self):
-        if self._by_token is not None:
+        if self._by_counts is not None:
             return
         import collections
-        self._by_token, self._drawings = {}, {}
-        for i, r in enumerate(self.records):
-            if not r["exact"] or r["exact"] in self._drawings or not r.get("tokens"):
-                continue
-            ids = collections.Counter(unpack_ids(r["tokens"]))
-            self._drawings[r["exact"]] = ids
-            for t in ids:
-                self._by_token.setdefault(t, []).append(r["exact"])
+        self._by_counts = {}
+        for r in self.records:
+            if r["exact"] and r.get("tokens"):
+                ids = collections.Counter(unpack_ids(r["tokens"]))
+                self._by_counts.setdefault(tuple(sorted(ids.items())), r["exact"])
 
-    def decompose(self, ids, limit=20000, most=3):
-        """The ways of covering the multiset of token ids @p ids exactly
-        with drawings of the index (each any number of times): a list of
-        at most @p most solutions, each a sorted tuple of exact keys, and
-        whether the search stopped at @p limit steps."""
+    def repeated(self, ids):
+        """(exact key, k) when the token ids @p ids are those of one drawing
+        of the index k times over (k >= 2), else None: elements placed at
+        the same point share one transform. A cover by different drawings
+        is not searched for: on the examples every one found also fitted an
+        element the collection lacks, and was wrong."""
         import collections
+        import math as _math
         self._token_tables()
-        want = collections.Counter(ids)
-        parts = {k for t in want for k in self._by_token.get(t, ())}
-        parts = [k for k in parts if all(want[t] >= n for t, n in self._drawings[k].items())]
-        solutions, steps = set(), [0]
-
-        def search(rest, chosen):
-            if len(solutions) >= most or steps[0] >= limit:
-                return
-            steps[0] += 1
-            if not rest:
-                solutions.add(tuple(sorted(chosen)))
-                return
-            # the token the fewest parts can cover goes first
-            t = min(rest, key=lambda t: sum(1 for k in parts if t in self._drawings[k]))
-            for k in parts:
-                d = self._drawings[k]
-                if t in d and all(rest[u] >= n for u, n in d.items()):
-                    search(rest - d, chosen + [k])
-        search(want, [])
-        return sorted(solutions), steps[0] >= limit
+        counts = collections.Counter(ids)
+        if not counts:
+            return None
+        g = 0
+        for n in counts.values():
+            g = _math.gcd(g, n)
+        for k in range(g, 1, -1):
+            if g % k:
+                continue
+            key = tuple(sorted((t, n // k) for t, n in counts.items()))
+            if key in self._by_counts:
+                return self._by_counts[key], k
+        return None
 
     def group_of(self, i):
         r = self.records[i]

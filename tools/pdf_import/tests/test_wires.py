@@ -145,13 +145,13 @@ class Synthetic(unittest.TestCase):
         self.assertTrue(all(m.method == "exact" for m in here))
         self.assertTrue(ps.balance()["adds_up"])
 
-    def test_different_drawings_at_one_place_are_asked_about(self):
+    def test_different_drawings_at_one_place_stay_the_projects(self):
+        # not split into elements of the index: kept whole, and asked about
         content = self.content([(placed(0, False, 300, 300), self.lamp + self.bar)])
         ps = self.matcher.page(content, F.detect(content))
         self.assertEqual([m.position for m in ps.elements if m.position == (300.0, 300.0)], [])
         self.assertEqual(len([m for m in ps.project if m.position == (300.0, 300.0)]), 1)
-        self.assertTrue(any("could be the elements" in q and "bar.elmt" in q and "lamp" in q
-                            for q in ps.questions))
+        self.assertTrue(any("(300, 300) matches no element" in q for q in ps.questions))
 
     def test_wire_on_project_element_makes_a_terminal(self):
         # minipdf's own element at (100, 90): a dashed line down to (100, 110)
