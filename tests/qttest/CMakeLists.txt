@@ -1052,6 +1052,11 @@ qet_add_app_test(tst_connectordeviceplan tst_connectordeviceplan.cpp)
 # and can place them all at once, every part on a folio of its own.
 qet_add_app_test(tst_terminalstripbreak tst_terminalstripbreak.cpp)
 
+# What a wire which is no core of a cable is named by: what it reaches
+# past the folio reports (cross-references) it runs into. The plan of a
+# terminal strip and the lists both name a wire by it.
+qet_add_app_test(tst_wiretargets tst_wiretargets.cpp)
+
 # The strip graphic names where a cable goes at its far end -- Installation,
 # Location and Label of the first piece its wires land on past the strip, in
 # plan order, the same three fields the cable list computes for a target.
