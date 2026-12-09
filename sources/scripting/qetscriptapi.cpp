@@ -38,6 +38,7 @@
 #include <factory/ui/addtabledialog.h>
 #include <qet.h>
 #include <qetgraphicsitem/ViewItem/qetgraphicstableitem.h>
+#include <qetgraphicsitem/ViewItem/projectdbmodel.h>
 #include <textclearance.h>
 #include <qetgraphicsitem/element.h>
 #include <qetmessagebox.h>
@@ -3837,6 +3838,46 @@ bool QetScriptApi::groupTerminals(int stripIndex, const QVariantList &realTermin
 	return strip->physicalTerminalCount() < before;
 }
 
+QVariantList QetScriptApi::stripBridges(int stripIndex) const
+{
+	QVariantList result;
+	if (!m_project || stripIndex < 0 || stripIndex >= m_project->terminalStrip().size()) return result;
+	auto *strip = m_project->terminalStrip().at(stripIndex);
+	QSet<QUuid> seen;
+	for (const auto &terminal : strip->realTerminals()) {
+		for (const auto &bar : strip->bridgesOf(terminal)) {
+			if (seen.contains(bar->uuid())) continue;
+			seen.insert(bar->uuid());
+			QStringList members;
+			for (const auto &member : bar->realTerminals())
+				members << member->elementUuid().toString();
+			result << QVariantMap{{QStringLiteral("uuid"), bar->uuid().toString()},
+				{QStringLiteral("color"), bar->color().name()}, {QStringLiteral("track"), bar->track()},
+				{QStringLiteral("automatic"), bar->automatic()}, {QStringLiteral("elements"), members}};
+		}
+	}
+	return result;
+}
+
+QString QetScriptApi::addStripPlanBridge(int stripIndex, const QVariantList &indices,
+		const QString &color, int track)
+{
+	if (!m_project || m_project->isReadOnly() || stripIndex < 0
+			|| stripIndex >= m_project->terminalStrip().size() || !QColor(color).isValid()) return {};
+	auto *strip = m_project->terminalStrip().at(stripIndex);
+	for (const QVariant &value : indices) {
+		bool ok = false;
+		const double index = value.toDouble(&ok);
+		if (!ok || value.userType() == QMetaType::Bool || !std::isfinite(index)
+				|| std::floor(index) != index) return {};
+	}
+	const auto members = resolveRealTerminals(strip, indices, QStringLiteral("addStripPlanBridge"), this);
+	if (members.size() < 2 || !strip->availableBridgeTracks(members).contains(track)) return {};
+	auto *command = new CreateStripBridgeCommand(strip, members, track, QColor(color));
+	m_project->undoStack()->push(command);
+	return command->bridgeUuid().toString();
+}
+
 /**
 	@brief QetScriptApi::bridgeTerminals
 	Wire several real terminals together electrically, through
@@ -4210,6 +4251,77 @@ bool QetScriptApi::unbridgeTerminals(int stripIndex, const QVariantList &realTer
 	return true;
 }
 
+namespace {
+class ChangeTerminalLayoutCommand : public QUndoCommand
+{
+public:
+	enum Field { FontSize, TerminalWidths };
+	ChangeTerminalLayoutCommand(QETProject *project, Field field, const QList<double> &before,
+			const QList<double> &after) :
+		QUndoCommand(QObject::tr("Change terminal plan layout")), m_project(project),
+		m_field(field), m_before(before), m_after(after) {}
+	void redo() override { apply(m_after); }
+	void undo() override { apply(m_before); }
+
+private:
+	void apply(const QList<double> &values)
+	{
+		if (!m_project) return;
+		auto &handler = m_project->projectPropertiesHandler().terminalStripLayoutHandler();
+		auto layout = handler.defaultLayout();
+		if (m_field == FontSize) {
+			auto font = layout->font();
+			font.setPixelSize(int(values.first()));
+			layout->setFont(font);
+		} else {
+			for (int i = 0; i < values.size(); ++i)
+				layout->m_terminal_rect[i].setWidth(values.at(i));
+		}
+		for (auto *diagram : m_project->folios()) {
+			for (auto *item : diagram->items()) {
+				if (auto *strip = qgraphicsitem_cast<TerminalStripItem *>(item))
+					strip->refreshGeometry();
+			}
+		}
+		emit handler.changed();
+	}
+	QPointer<QETProject> m_project;
+	Field m_field;
+	QList<double> m_before, m_after;
+};
+} // namespace
+
+QVariantMap QetScriptApi::terminalStripLayoutProperties() const
+{
+	if (!m_project) return {};
+	const auto layout = m_project->projectPropertiesHandler().terminalStripLayoutHandler().defaultLayout();
+	return {{QStringLiteral("font_pixel_size"), layout->font().pixelSize()},
+		{QStringLiteral("terminal_width"), layout->m_terminal_rect.first().width()}};
+}
+
+bool QetScriptApi::setTerminalStripLayoutProperty(const QString &property, const QString &value)
+{
+	if (!m_project || m_project->isReadOnly()) return false;
+	const auto layout = m_project->projectPropertiesHandler().terminalStripLayoutHandler().defaultLayout();
+	bool ok = false;
+	const double number = value.toDouble(&ok);
+	if (!ok || !std::isfinite(number) || number <= 0 || number > 1000) return false;
+	ChangeTerminalLayoutCommand::Field field;
+	QList<double> before;
+	if (property == QLatin1String("font_pixel_size")) {
+		if (std::floor(number) != number || number > 99) return false;
+		field = ChangeTerminalLayoutCommand::FontSize;
+		before.append(layout->font().pixelSize());
+	} else if (property == QLatin1String("terminal_width")) {
+		field = ChangeTerminalLayoutCommand::TerminalWidths;
+		for (const auto &rect : layout->m_terminal_rect) before.append(rect.width());
+	} else return false;
+	const QList<double> after(before.size(), number);
+	if (before != after)
+		m_project->undoStack()->push(new ChangeTerminalLayoutCommand(m_project, field, before, after));
+	return true;
+}
+
 /**
 	@brief QetScriptApi::addTerminalStripDrawing
 	Place the drawing of a terminal strip on a folio, its top left corner
@@ -4379,6 +4491,62 @@ int QetScriptApi::addTable(int folioIndex, const QString &kind, const QString &n
 	}
 	log(QStringLiteral("qet.%1: the table could not be created").arg(caller));
 	return -1;
+}
+
+namespace {
+
+class ChangeTableQueryCommand : public QUndoCommand
+{
+	public:
+		ChangeTableQueryCommand(ProjectDBModel *model, const QString &query) :
+			QUndoCommand(QObject::tr("Change table query")),
+			m_model(model), m_before(model->queryString()), m_after(query) {}
+		void redo() override {if (m_model) m_model->setQuery(m_after);}
+		void undo() override {if (m_model) m_model->setQuery(m_before);}
+	private:
+		QPointer<ProjectDBModel> m_model;
+		QString m_before, m_after;
+};
+
+} // namespace
+
+/**
+	@brief QetScriptApi::tableQuery
+	Return a database table's saved query, empty for other table models.
+*/
+QString QetScriptApi::tableQuery(int folioIndex, int tableIndex) const
+{
+	const auto tables = sortedTables(folioIndex);
+	if (tableIndex < 0 || tableIndex >= tables.size()) return {};
+	auto *model = qobject_cast<ProjectDBModel *>(tables.at(tableIndex)->model());
+	return model ? model->queryString() : QString();
+}
+
+/**
+	@brief QetScriptApi::setTableQuery
+	Replace a database table's source, preserving its geometry and format.
+	Only queries accepted by the project's read-only SQL gateway are allowed.
+	The change goes through the project undo stack like other script edits.
+*/
+bool QetScriptApi::setTableQuery(int folioIndex, int tableIndex,
+								  const QString &query)
+{
+	if (!m_project || m_project->isReadOnly()) return false;
+	const auto tables = sortedTables(folioIndex);
+	if (tableIndex < 0 || tableIndex >= tables.size()) return false;
+	auto *model = qobject_cast<ProjectDBModel *>(tables.at(tableIndex)->model());
+	if (!model || query.trimmed().isEmpty()) return false;
+	QString rejection;
+	QSqlQuery check = m_project->dataBase()->newQuery(query, &rejection);
+	if (!rejection.isEmpty() || check.lastError().isValid() || !check.isActive()) {
+		log(QStringLiteral("qet.setTableQuery: invalid query"));
+		return false;
+	}
+	// Release the read cursor before setQuery refreshes the database.
+	check.finish();
+	if (model->queryString() == query) return true;
+	m_project->undoStack()->push(new ChangeTableQueryCommand(model, query));
+	return true;
 }
 
 bool QetScriptApi::deleteTable(int folioIndex, int tableIndex)

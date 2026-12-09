@@ -1974,6 +1974,15 @@ if(QET_HAS_SCRIPTING)
     "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
     "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
 
+  add_executable(tst_scriptstripandtable tst_scriptstripandtable.cpp)
+  add_test(NAME tst_scriptstripandtable COMMAND tst_scriptstripandtable)
+  add_dependencies(tst_scriptstripandtable qelectrotech)
+  target_link_libraries(tst_scriptstripandtable PRIVATE Qt::Test)
+  target_compile_definitions(tst_scriptstripandtable PRIVATE
+    "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+    "QET_FIXTURES_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures\""
+    "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+
   # A project can keep the texts of its turned symbols horizontal: the
   # DXF of a turned folio of tremie_vibrante.qet with the setting off and on.
   add_executable(

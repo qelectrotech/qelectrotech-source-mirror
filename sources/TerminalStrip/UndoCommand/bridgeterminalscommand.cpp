@@ -33,6 +33,11 @@ void CreateStripBridgeCommand::redo()
 		m_bar = m_strip->createIndependentBridge(m_members, m_track, m_color);
 }
 
+QUuid CreateStripBridgeCommand::bridgeUuid() const
+{
+	return m_bar ? m_bar->uuid() : QUuid();
+}
+
 void CreateStripBridgeCommand::undo()
 {
 	if (m_strip && m_bar) m_strip->removeIndependentBridge(m_bar);
