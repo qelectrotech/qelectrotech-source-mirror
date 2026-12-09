@@ -2615,6 +2615,24 @@ void Element::setGroupIndexForElement(Element *elmt, int index)
 }
 
 /**
+	@brief Element::plcCrossRefText
+	@param seen_from the folio of the slave which shows it, for the
+	formulas that read the slave's side (%sf)
+	@return where this PLC master stands, by the project's "plc" cross
+	reference formula; empty when it stands on no folio
+*/
+QString Element::plcCrossRefText(const Diagram *seen_from) const
+{
+	if (!diagram() || !diagram()->project())
+		return QString();
+	const XRefProperties xrp =
+			diagram()->project()->defaultXRefProperties("plc");
+	autonum::sequentialNumbers seq;
+	return autonum::AssignVariables::formulaToLabel(
+		xrp.slaveLabel(), seq, diagram(), this, nullptr, seen_from);
+}
+
+/**
  * @brief Element::linkedSlaveForIo
  * @param io_idx index of a PLC contact group of this master
  * @return the slave drawn in the contact group @p io_idx, or nullptr if
@@ -3361,16 +3379,7 @@ void Element::setElementData(ElementData data)
 					ctx.addValue(QETInformation::ELMT_PLC_FUNCTION, io.functionText);
 					ctx.addValue(QETInformation::ELMT_PLC_COMMENT, io.comment);
 					ctx.addValue(QETInformation::ELMT_PLC_CROSSREF,
-						[&]() -> QString {
-							if (!diagram() || !diagram()->project())
-								return QString();
-							XRefProperties xrp = diagram()->project()
-								->defaultXRefProperties("plc");
-							autonum::sequentialNumbers seq;
-							return autonum::AssignVariables::formulaToLabel(
-								xrp.slaveLabel(), seq, diagram(), this,
-								nullptr, slave->diagram());
-						}());
+						plcCrossRefText(slave->diagram()));
 					ctx.addValue(QETInformation::ELMT_LABEL, actualLabel());
 					ctx.addValue(QETInformation::ELMT_PLC_TC,
 						QString::number(io.terminalCount));

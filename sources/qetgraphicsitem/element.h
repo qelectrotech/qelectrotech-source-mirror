@@ -392,6 +392,10 @@ class Element : public QetGraphicsItem
 				they show and the contact they let click on are the same.
 			*/
 		Element *linkedSlaveForIo(int io_idx) const;
+			/// Where this PLC master stands, by the project's "plc"
+			/// cross reference formula: what %{plc_crossref} of a slave
+			/// linked to it shows. Empty when it stands on no folio.
+		QString plcCrossRefText(const Diagram *seen_from = nullptr) const;
 		void applyContactGroupLabels(Element *slave, int index) const;
 
 		/**
