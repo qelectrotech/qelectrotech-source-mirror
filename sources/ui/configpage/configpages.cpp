@@ -20,6 +20,7 @@
 
 #include <NameList/nameslist.h>
 #include <bordertitleblock.h>
+#include <diagram.h>
 #include <exportpropertieswidget.h>
 #include <properties/potentialtypes.h>
 #include <properties/reportproperties.h>
@@ -50,6 +51,26 @@
 void NewDiagramPage::setPaperPxPerMm(qreal px_per_mm)
 {
 	bpw->setPxPerMm(px_per_mm);
+}
+
+/**
+	@brief NewDiagramPage::setDrawingStandard
+	The cross references, folio reports and the text of new conductors
+	follow the drawing standard picked in the dialog: IEC writes cross
+	references as /3.B2 (IEC 61082-1, 5.8) and puts a conductor's text
+	above it or to its left (7.1.3.5).
+	A label of the user's own is kept, and picking another standard
+	gives back the labels IEC replaced.
+	@param name : the stored name of the standard, empty for As before
+*/
+void NewDiagramPage::setDrawingStandard(const QString &name)
+{
+	const bool iec = QETProject::drawingStandardFromName(name)
+			== QETProject::DrawingStandard::Iec;
+	xrefpw->followDrawingStandard(iec);
+	rpw->followDrawingStandard(iec);
+	m_cpw->followDrawingStandard(iec);
+	m_standard_picked = iec;
 }
 
 /**
@@ -307,6 +328,16 @@ void NewDiagramPage::applyConf()
 		if (m_project -> defaultConductorProperties() != new_conductor_prop) {
 			m_project -> setDefaultConductorProperties(m_cpw -> properties());
 			modified_project = true;
+		}
+			//A new wire takes the defaults of its own folio: with a
+			//standard picked, they follow it too, where they are still
+			//on the side of the other one
+		if (m_standard_picked) {
+			for (Diagram *diagram : m_project -> diagrams()) {
+				if (diagram -> defaultConductorProperties
+						.followDrawingStandard(*m_standard_picked))
+					modified_project = true;
+			}
 		}
 
 		QString new_report_prop = rpw -> ReportProperties();

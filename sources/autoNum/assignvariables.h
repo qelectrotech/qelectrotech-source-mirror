@@ -76,6 +76,10 @@ namespace autonum
 		int folio_total = 0;
 		QString plant;
 		QString locmach;
+			/// the folio the formula is read on is this very folio: %sf and
+			/// %sF then give nothing, so a cross reference to a place on the
+			/// same sheet reads "/.B2" (IEC 61082-1, 5.8)
+		bool same_folio = false;
 			/// the title block's additional fields and the project's properties
 		DiagramContext title_block_fields;
 		DiagramContext project_properties;
@@ -103,10 +107,11 @@ namespace autonum
 	class AssignVariables
 	{
 		public:
-			static QString formulaToLabel (QString formula, sequentialNumbers &seqStruct, Diagram *diagram, const Element *elmt = nullptr, const Conductor *cndr = nullptr);
+			static QString formulaToLabel (QString formula, sequentialNumbers &seqStruct, Diagram *diagram, const Element *elmt = nullptr, const Conductor *cndr = nullptr, const Diagram *seen_from = nullptr);
 			static QString formulaToLabel (QString formula, sequentialNumbers &seqStruct, const FormulaContext &context);
 			static QString replaceVariable (const QString &formula, const DiagramContext &dc, const Element *elmt = nullptr);
 			static QString genericXref (const Element *element);
+			static QString withPlainFolio (QString formula);
 
 			/**
 				@brief buildStructureId
@@ -154,6 +159,19 @@ namespace autonum
 				folio without these levels designates as before
 			*/
 			static QString withHigherLevel(QChar sign, const QString &higher, const QString &value);
+
+			/**
+				@brief outsideBoxMark
+				IEC 61082-1, 7.1.6.5: a symbol drawn inside a box it does
+				not belong to has its designation drawn with ">" in front.
+				@return @p designation with ">" in front when @p outside;
+				as it is when not, when empty or when it starts with ">"
+				already (typed by hand)
+			*/
+			static QString outsideBoxMark(const QString &designation, bool outside);
+			/// @return @p label without a ">" typed in front of it: the
+			/// mark of outsideBoxMark(), not part of the name
+			static QString withoutOutsideBoxMark(const QString &label);
 
 		private:
 			AssignVariables(const QString& formula, const sequentialNumbers& seqStruct, const FormulaContext &context);

@@ -25,14 +25,17 @@
 #include <QApplication>
 #include <QEvent>
 #include <QGraphicsItem>
+#include <QHash>
 #include <QPaintEvent>
 #include <QSet>
 #include <QStyleHintReturnMask>
 #include <QStyleOptionRubberBand>
+#include <QVarLengthArray>
 #include <QtMath>
 
 #include <algorithm>
 #include <iterator>
+#include <numeric>
 #include <optional>
 #include <vector>
 
@@ -53,6 +56,90 @@ namespace {
 		                                           const QStyleOptionGraphicsItem[], QWidget *);
 		static DrawItems drawItemsPointer() { return &SceneAccess::drawItems; }
 	};
+
+	using AncestorChain = QVarLengthArray<const QGraphicsItem *, 8>;
+
+	AncestorChain ancestorChain(const QGraphicsItem *item)
+	{
+		AncestorChain chain;
+		for (const QGraphicsItem *cur = item; cur; cur = cur->parentItem())
+			chain.append(cur);
+		std::reverse(chain.begin(), chain.end());
+		return chain;
+	}
+
+	/**
+		Qt's QGraphicsView::paintEvent() with IndirectPainting + NoIndex takes
+		an unsorted fast path when all scene items fall inside the exposed rect
+		(e.g. zoomed all the way out), passing lower-Z items after higher-Z ones.
+		Sort (items, options) back into Qt's ascending stacking order when needed.
+	*/
+	void ensureStackingOrder(int count, QGraphicsItem *items[],
+	                         const QStyleOptionGraphicsItem options[],
+	                         std::vector<QGraphicsItem *> &sorted_items,
+	                         std::vector<QStyleOptionGraphicsItem> &sorted_options)
+	{
+		if (count <= 1)
+			return;
+
+		std::vector<AncestorChain> chains(count);
+		QHash<const QGraphicsItem *, int> first_index;
+		first_index.reserve(count);
+		for (int i = 0; i < count; ++i) {
+			chains[i] = ancestorChain(items[i]);
+			for (const QGraphicsItem *node : chains[i]) {
+				if (!first_index.contains(node))
+					first_index.insert(node, i);
+			}
+		}
+
+		const auto comes_before = [&](int ia, int ib) {
+			const AncestorChain &ca = chains[ia];
+			const AncestorChain &cb = chains[ib];
+			int d = 0;
+			const int common = qMin(ca.size(), cb.size());
+			while (d < common && ca[d] == cb[d])
+				++d;
+			if (d == ca.size() && d == cb.size())
+				return ia < ib;
+			if (d == ca.size())
+				return !(cb[d]->flags() & QGraphicsItem::ItemStacksBehindParent);
+			if (d == cb.size())
+				return bool(ca[d]->flags() & QGraphicsItem::ItemStacksBehindParent);
+			if (d > 0) {
+				const bool a_behind = ca[d]->flags() & QGraphicsItem::ItemStacksBehindParent;
+				const bool b_behind = cb[d]->flags() & QGraphicsItem::ItemStacksBehindParent;
+				if (a_behind != b_behind)
+					return a_behind;
+			}
+			const qreal za = ca[d]->zValue();
+			const qreal zb = cb[d]->zValue();
+			if (za != zb)
+				return za < zb;
+			return first_index.value(ca[d]) < first_index.value(cb[d]);
+		};
+
+		bool already_sorted = true;
+		for (int i = 1; i < count; ++i) {
+			if (comes_before(i, i - 1)) {
+				already_sorted = false;
+				break;
+			}
+		}
+		if (already_sorted)
+			return;
+
+		std::vector<int> order(count);
+		std::iota(order.begin(), order.end(), 0);
+		std::sort(order.begin(), order.end(), comes_before);
+
+		sorted_items.resize(count);
+		sorted_options.resize(count);
+		for (int i = 0; i < count; ++i) {
+			sorted_items[i] = items[order[i]];
+			sorted_options[i] = options[order[i]];
+		}
+	}
 }
 
 PaletteGraphicsView::PaletteGraphicsView(QWidget *parent) :
@@ -266,10 +353,18 @@ void PaletteGraphicsView::drawBackground(QPainter *painter, const QRectF &rect)
 void PaletteGraphicsView::drawItems(QPainter *painter, int count, QGraphicsItem *items[],
                                     const QStyleOptionGraphicsItem options[])
 {
-	if (m_inverting && scene() && !m_ink.isNull())
-		drawTinted(count, items, options);
-	else if (m_inverting && scene())
-		(scene()->*SceneAccess::drawItemsPointer())(&m_buffer_painter, count, items, options, viewport());
+	if (m_inverting && scene())
+	{
+		std::vector<QGraphicsItem *> sorted_items;
+		std::vector<QStyleOptionGraphicsItem> sorted_options;
+		ensureStackingOrder(count, items, options, sorted_items, sorted_options);
+		QGraphicsItem **draw_items = sorted_items.empty() ? items : sorted_items.data();
+		const QStyleOptionGraphicsItem *draw_options = sorted_options.empty() ? options : sorted_options.data();
+		if (!m_ink.isNull())
+			drawTinted(count, draw_items, draw_options);
+		else
+			(scene()->*SceneAccess::drawItemsPointer())(&m_buffer_painter, count, draw_items, draw_options, viewport());
+	}
 	else
 		QGraphicsView::drawItems(painter, count, items, options);
 }

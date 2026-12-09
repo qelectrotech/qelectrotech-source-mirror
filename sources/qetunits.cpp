@@ -28,6 +28,24 @@ namespace {
 }
 
 /**
+	@brief QetUnits::isoLineWidthsMm
+	@return the line widths of ISO 128-20 offered as presets, in mm
+*/
+QList<qreal> QetUnits::isoLineWidthsMm()
+{
+	return {0.18, 0.25, 0.35, 0.5, 0.7, 1.0};
+}
+
+/**
+	@brief QetUnits::isoLineSeriesMm
+	@return the line widths of the series of ISO 128-20, in mm
+*/
+QList<qreal> QetUnits::isoLineSeriesMm()
+{
+	return {0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0};
+}
+
+/**
 	@brief QetUnits::capHeightRatio
 	Measured on \\p font at a large pixel size, so hinting does not
 	round it. The measure builds a font and its metrics, and texts are
@@ -68,7 +86,33 @@ qreal QetUnits::capHeightRatio(const QFont &font)
 */
 qreal QetUnits::pointsToTextMm(qreal pt, const QFont &font, qreal px_per_mm)
 {
-	return pt * pxPerPoint * capHeightRatio(font) / px_per_mm;
+	return pointsToTextPx(pt, font) / px_per_mm;
+}
+
+/**
+	@brief QetUnits::fontEmPx
+	The em of \p font in scene px, at 96 dpi like pointsToTextMm(): its
+	point size times 96 / 72, or its pixel size if it is set in px.
+	@param font
+	@return the em in px, 0 if the font has neither size
+*/
+qreal QetUnits::fontEmPx(const QFont &font)
+{
+	if (font.pointSizeF() > 0) return font.pointSizeF() * pxPerPoint;
+	return qMax(0, font.pixelSize());
+}
+
+/**
+	@brief QetUnits::pointsToTextPx
+	em_px = pt * 96 / 72, h_px = em_px * capHeightRatio: the text height
+	in scene px, which does not depend on the scale of the project.
+	@param pt
+	@param font
+	@return h in px
+*/
+qreal QetUnits::pointsToTextPx(qreal pt, const QFont &font)
+{
+	return pt * pxPerPoint * capHeightRatio(font);
 }
 
 /**

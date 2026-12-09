@@ -28,7 +28,12 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminalelement.h"
 #include "qetproject.h"
+#include "qetresult.h"
 #include "TerminalStrip/terminalstrip.h"
+#include "TerminalStrip/terminalstripbridge.h"
+#include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/ui/terminalstripeditor.h"
+#include "TerminalStrip/ui/terminalstripmodel.h"
 #include "TerminalStrip/ui/freeterminaleditor.h"
 #include "TerminalStrip/ui/terminalstripeditorwindow.h"
 #include "TerminalStrip/ui/terminalstriptreedockwidget.h"
@@ -43,6 +48,13 @@
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QDialogButtonBox>
+#include <kcolorcombo.h>
+#include <QComboBox>
+#include <QListWidget>
+#include <QPushButton>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QUndoStack>
 #include <QHeaderView>
 #include <QStackedWidget>
 #include <QTableView>
@@ -81,6 +93,63 @@ class tst_terminalstripmanager : public QObject
 		{
 			const auto found = m_tree->findItems(text, Qt::MatchStartsWith | Qt::MatchRecursive);
 			return found.isEmpty() ? nullptr : found.first();
+		}
+
+		// Compare every bar, including its identity, track and colour.
+		static QMap<QUuid, QStringList> snapshot(QETProject &project)
+		{
+			QMap<QUuid, QStringList> result;
+			for (auto *s : project.terminalStrip()) {
+				QDomDocument doc;
+				const auto xml = s->toXml(doc);
+				const auto tag = TerminalStripBridge::xmlTagName();
+				for (auto b = xml.firstChildElement(tag); !b.isNull();
+						b = b.nextSiblingElement(tag)) {
+					QStringList state{s->uuid().toString(), b.attribute("color"),
+						b.attribute("track", "1"), b.attribute("automatic"),
+						b.attribute("source"), b.attribute("fixed_track")};
+					for (auto t = b.firstChildElement().firstChildElement();
+							!t.isNull(); t = t.nextSiblingElement())
+						state << t.attribute("uuid");
+					result.insert(QUuid(b.attribute("uuid")), state);
+				}
+			}
+			return result;
+		}
+
+		static void removeFifthFromGround()
+		{
+			auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+			QVERIFY(dialog);
+			// An assertion failure must also let the modal event loop exit.
+			QTimer::singleShot(5000, dialog, &QDialog::reject);
+			auto *choice = dialog->findChild<QComboBox *>();
+			auto *list = dialog->findChild<QListWidget *>();
+			auto *box = dialog->findChild<QDialogButtonBox *>();
+			QVERIFY(choice && list && box);
+			QCOMPARE(choice->count(), 2);
+			const int shorting = choice->findText("X2:1", Qt::MatchContains);
+			const int ground = choice->findText("X2:5", Qt::MatchContains);
+			QVERIFY(shorting >= 0 && ground >= 0 && shorting != ground);
+			choice->setCurrentIndex(shorting);
+			const auto items = list->findItems("X2:5", Qt::MatchExactly);
+			QCOMPARE(items.size(), 1);
+			auto *item = items.first();
+			QCOMPARE(item->checkState(), Qt::Unchecked);
+			choice->setCurrentIndex(ground);
+			QCOMPARE(item->checkState(), Qt::Checked);
+			const auto fourth = list->findItems("X2:4", Qt::MatchExactly);
+			QCOMPARE(fourth.size(), 1);
+			list->setCurrentItem(item);
+			QTest::keyClick(list, Qt::Key_Space);
+			QCOMPARE(item->checkState(), Qt::Unchecked);
+			list->setCurrentItem(fourth.first());
+			QTest::keyClick(list, Qt::Key_Space);
+			QVERIFY(!box->button(QDialogButtonBox::Ok)->isEnabled());
+			QTest::keyClick(list, Qt::Key_Space);
+			list->setCurrentItem(item);
+			QVERIFY(box->button(QDialogButtonBox::Ok)->isEnabled());
+			QTest::mouseClick(box->button(QDialogButtonBox::Ok), Qt::LeftButton);
 		}
 
 	private slots:
@@ -299,6 +368,276 @@ class tst_terminalstripmanager : public QObject
 			QVERIFY(ok && box->button(QDialogButtonBox::Apply));
 			ok->click();
 			QVERIFY(!m_window->isVisible());
+		}
+
+		void bridgeMembershipRules()
+		{
+			QTemporaryDir dir;
+			const auto file = dir.filePath("tracks.qet");
+			QVERIFY(QFile::copy(QFINDTESTDATA("fixtures/overlapping_strip_bridges.qet"), file));
+			QETProject project(file);
+			QCOMPARE(project.state(), QETProject::Ok);
+			const auto strips = project.terminalStrip();
+			QCOMPARE(strips.size(), 1);
+			auto *strip = strips.first();
+			const auto contacts = strip->realTerminals();
+			QCOMPARE(contacts.size(), 5);
+			const auto bars = strip->bridgesOf(contacts.at(1));
+			QCOMPARE(bars.size(), 2);
+			auto bar = bars.first(), other = bars.last();
+			if (bar->track() != 1) bar.swap(other);
+			const auto members = bar->realTerminals();
+			QVERIFY(strip->canSetBridgeMembers(bar, members));
+			QVERIFY(!strip->canSetBridgeMembers(bar, {contacts.first()}));
+			QVERIFY(!strip->canSetBridgeMembers(bar, {contacts.first(), contacts.first()}));
+			other->setTrack(bar->track());
+			QVERIFY(!strip->canSetBridgeMembers(bar, members));
+			other->setTrack(2);
+			bar->setAutomatic(true);
+			QVERIFY(!strip->canSetBridgeMembers(bar, members));
+		}
+
+		void firstBridgeInManager_data()
+		{
+			QTest::addColumn<int>("track");
+			for (int track = 1; track <= 4; ++track)
+				QTest::newRow(qPrintable(QString::number(track))) << track;
+		}
+
+		void firstBridgeInManager()
+		{
+			QFETCH(int, track);
+			QETProject project;
+			auto *strip = project.newTerminalStrip({}, {}, QStringLiteral("X2"));
+			QVERIFY(strip);
+			TerminalStripEditorWindow manager(&project);
+			manager.setCurrentStrip(strip);
+			manager.show();
+			strip->addAndGroupTerminals({{RealTerminal::createSpare({})},
+					{RealTerminal::createSpare({})}, {RealTerminal::createSpare({})}});
+			auto *table = manager.findChild<QTableView *>("m_table_widget");
+			auto *create = manager.findChild<QPushButton *>("m_create_bridge_pb");
+			QVERIFY(table && create && table->model());
+			QCOMPARE(table->model()->rowCount(), 3);
+			table->setCurrentIndex(table->model()->index(0, TerminalStripModel::Label));
+			QVERIFY(create->isEnabled());
+			const QColor orange(255, 165, 0);
+			QString selectedTrack;
+			QTimer::singleShot(0, &manager, [&] {
+				auto *dlg = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+				QVERIFY(dlg);
+				QTimer::singleShot(5000, dlg, &QDialog::reject);
+				auto *choice = dlg->findChild<QComboBox *>("bridgeTrack");
+				auto *color = dlg->findChild<KColorCombo *>("bridgeColor");
+				auto *members = dlg->findChild<QListWidget *>();
+				auto *buttons = dlg->findChild<QDialogButtonBox *>();
+				QVERIFY(choice && color && members && buttons);
+				QCOMPARE(members->count(), 3);
+				members->item(2)->setCheckState(Qt::Checked);
+				QCOMPARE(choice->count(), 4);
+				choice->setCurrentIndex(choice->findData(track));
+				selectedTrack = choice->currentText();
+				QCOMPARE(selectedTrack, QString::number(track));
+				color->setColor(orange);
+				QTest::mouseClick(buttons->button(QDialogButtonBox::Ok), Qt::LeftButton);
+			});
+			QTest::mouseClick(create, Qt::LeftButton);
+			QVERIFY(strip->hasBridges());
+			const int column = TerminalStripModel::Level0 + track - 1;
+			auto paintedColor = [&](int row) {
+				const auto cell = table->model()->index(row, column);
+				const auto image = table->viewport()->grab(table->visualRect(cell)).toImage();
+				return image.pixelColor(image.width() / 2, image.height() / 2);
+			};
+			for (int row = 0; row < 3; ++row)
+				QCOMPARE(paintedColor(row), orange);
+			QCOMPARE(table->model()->headerData(column, Qt::Horizontal).toString(), selectedTrack);
+			project.undoStack()->undo();
+			QVERIFY(paintedColor(0) != orange);
+			project.undoStack()->redo();
+			QCOMPARE(paintedColor(0), orange);
+		}
+
+		void createBridgeOnOccupiedTerminal()
+		{
+			QTemporaryDir dir;
+			const auto file = dir.filePath("working.qet");
+			QVERIFY(QFile::copy(QFINDTESTDATA("fixtures/single_strip_bridge.qet"), file));
+			QETProject project(file);
+			QCOMPARE(project.state(), QETProject::Ok);
+			TerminalStrip *strip = nullptr;
+			for (auto *s : project.terminalStrip())
+				if (s->name() == QStringLiteral("X2")) strip = s;
+			QVERIFY(strip);
+			QMap<QString, QSharedPointer<RealTerminal>> terminals;
+			for (const auto &t : strip->realTerminals()) terminals.insert(t->label(), t);
+			const auto anchor = terminals.value("X2:2");
+			QVERIFY(anchor);
+			const auto original = snapshot(project);
+			const auto shorting = strip->bridgesOf(anchor);
+			QCOMPARE(shorting.size(), 1);
+			QCOMPARE(shorting.first()->track(), 2);
+
+			TerminalStripEditorWindow manager(&project);
+			manager.setCurrentStrip(strip);
+			manager.show();
+			auto *editor = manager.findChild<TerminalStripEditor *>();
+			QVERIFY(editor);
+			auto *table = editor->findChild<QTableView *>("m_table_widget");
+			auto *create = editor->findChild<QPushButton *>("m_create_bridge_pb");
+			QVERIFY(table && create && create->isVisible());
+			const auto index = table->model()->match(table->model()->index(0, TerminalStripModel::Label),
+					Qt::DisplayRole, QStringLiteral("X2:2"), 1, Qt::MatchExactly);
+			QCOMPARE(index.size(), 1);
+			table->setCurrentIndex(index.first());
+			QVERIFY(create->isEnabled());
+			auto fill = [] {
+				auto *dlg = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+				QVERIFY(dlg);
+				QTimer::singleShot(5000, dlg, &QDialog::reject);
+				auto *track = dlg->findChild<QComboBox *>("bridgeTrack");
+				auto *color = dlg->findChild<KColorCombo *>("bridgeColor");
+				auto *list = dlg->findChild<QListWidget *>();
+				auto *buttons = dlg->findChild<QDialogButtonBox *>();
+				QVERIFY(track && color && list && buttons);
+				auto *ok = buttons->button(QDialogButtonBox::Ok);
+				QVERIFY(!ok->isEnabled());
+				QCOMPARE(track->findData(2), -1);
+				const auto anchor = list->findItems("X2:2", Qt::MatchExactly);
+				QCOMPARE(anchor.size(), 1);
+				QCOMPARE(anchor.first()->checkState(), Qt::Checked);
+				QVERIFY(!(anchor.first()->flags() & Qt::ItemIsUserCheckable));
+				color->setColor(QColor(255, 165, 0));
+				QCOMPARE(color->color(), QColor(255, 165, 0));
+				for (const auto label : {"X2:4", "X2:5"}) {
+					const auto matches = list->findItems(label, Qt::MatchExactly);
+					QCOMPARE(matches.size(), 1);
+					list->setCurrentItem(matches.first());
+					QTest::keyClick(list, Qt::Key_Space);
+				}
+				QCOMPARE(track->findData(2), -1);
+				const int free = track->findData(1);
+				QVERIFY(free >= 0);
+				track->setCurrentIndex(free);
+				QVERIFY(ok->isEnabled());
+				QTest::mouseClick(ok, Qt::LeftButton);
+			};
+			const int row = index.first().row();
+			auto cellColor = [&](int column) {
+				const auto cell = table->model()->index(row, column);
+				const auto image = cell.data(Qt::DecorationRole).value<QPixmap>().toImage();
+				return image.isNull() ? QColor() : image.pixelColor(image.width()/2, image.height()/2);
+			};
+			QCOMPARE(cellColor(TerminalStripModel::Level1), QColor(Qt::red));
+			const int before = project.undoStack()->index();
+			QTimer::singleShot(0, editor, fill);
+			QTest::mouseClick(create, Qt::LeftButton);
+			QCOMPARE(project.undoStack()->index(), before + 1);
+			QCOMPARE(cellColor(TerminalStripModel::Level0), QColor(255, 165, 0));
+			QCOMPARE(cellColor(TerminalStripModel::Level1), QColor(Qt::red));
+			const auto both = strip->bridgesOf(anchor);
+			QCOMPARE(both.size(), 2);
+			const auto ground = both.first() == shorting.first() ? both.last() : both.first();
+			QCOMPARE(ground->track(), 1);
+			QCOMPARE(ground->color(), QColor(255, 165, 0));
+			QVERIFY(!ground->automatic());
+			const QList<QSharedPointer<RealTerminal>> members{anchor, terminals.value("X2:4"), terminals.value("X2:5")};
+			QCOMPARE(ground->realTerminals(), members);
+			const auto created = snapshot(project);
+			QCOMPARE(created.value(ground->uuid()).at(5), QStringLiteral("1"));
+			auto without = created;
+			QCOMPARE(without.remove(ground->uuid()), 1);
+			QCOMPARE(without, original);
+			auto saveAndReopen = [&](const QString &name, const auto &expected) {
+				QVERIFY(project.write().isOk());
+				const auto saved = dir.filePath(name);
+				QVERIFY(QFile::copy(file, saved));
+				QETProject reopened(saved);
+				QCOMPARE(reopened.state(), QETProject::Ok);
+				QCOMPARE(snapshot(reopened), expected);
+			};
+			project.undoStack()->undo();
+			QCOMPARE(snapshot(project), original);
+			QVERIFY(!cellColor(TerminalStripModel::Level0).isValid());
+			QCOMPARE(cellColor(TerminalStripModel::Level1), QColor(Qt::red));
+			saveAndReopen("undone.qet", original);
+			project.undoStack()->redo();
+			QCOMPARE(snapshot(project), created);
+			saveAndReopen("both.qet", created);
+		}
+
+		void editOneOfTwoBridges()
+		{
+			const QString fixture = QFINDTESTDATA("fixtures/overlapping_strip_bridges.qet");
+			QTemporaryDir dir;
+			QVERIFY(dir.isValid());
+			const QString working = dir.filePath("working.qet");
+			QVERIFY(QFile::copy(fixture, working));
+			QETProject project(working);
+			QCOMPARE(project.state(), QETProject::Ok);
+			TerminalStrip *strip = nullptr;
+			for (auto *s : project.terminalStrip())
+				if (s->name() == QStringLiteral("X2")) strip = s;
+			QVERIFY(strip);
+			QSharedPointer<RealTerminal> shared, fifth;
+			for (const auto &t : strip->realTerminals()) {
+				if (t->label() == QStringLiteral("X2:2")) shared = t;
+				if (t->label() == QStringLiteral("X2:5")) fifth = t;
+			}
+			QVERIFY(shared && fifth);
+			const auto bars = strip->bridgesOf(shared);
+			QCOMPARE(bars.size(), 2);
+			auto earth = bars.first(), other = bars.last();
+			if (earth->track() != 1) earth.swap(other);
+			auto labels = [](const auto &bar) {
+				QStringList result;
+				for (const auto &t : bar->realTerminals()) result << t->label();
+				result.sort();
+				return result;
+			};
+			QCOMPARE(labels(earth), QStringList({"X2:2", "X2:4", "X2:5"}));
+			QCOMPARE(labels(other), QStringList({"X2:1", "X2:2"}));
+			QCOMPARE(earth->color().name(), QStringLiteral("#ffa500"));
+			QCOMPARE(other->color().name(), QStringLiteral("#ff0000"));
+			QCOMPARE(other->track(), 2);
+
+			const auto original = snapshot(project);
+			auto edited = original;
+			QCOMPARE(edited[earth->uuid()].removeAll(fifth->elementUuid().toString()), 1);
+			auto checkSaved = [&](const QString &name, const auto &expected) {
+				QVERIFY(project.write().isOk());
+				const auto path = dir.filePath(name);
+				QVERIFY(QFile::copy(working, path));
+				QETProject reopened(path);
+				QCOMPARE(reopened.state(), QETProject::Ok);
+				QCOMPARE(snapshot(reopened), expected);
+			};
+
+			TerminalStripEditorWindow manager(&project);
+			manager.setCurrentStrip(strip);
+			manager.show();
+			auto *editor = manager.findChild<TerminalStripEditor *>();
+			QVERIFY(editor && editor->isVisible());
+			auto *table = editor->findChild<QTableView *>("m_table_widget");
+			auto *edit = editor->findChild<QPushButton *>("m_edit_bridge_pb");
+			QVERIFY(table && edit && edit->isVisible());
+			const auto index = table->model()->match(
+				table->model()->index(0, TerminalStripModel::Label),
+				Qt::DisplayRole, QStringLiteral("X2:2"), 1, Qt::MatchExactly);
+			QCOMPARE(index.size(), 1);
+			table->setCurrentIndex(index.first());
+			QVERIFY(edit->isEnabled());
+			const int before = project.undoStack()->index();
+			QTimer::singleShot(0, editor, &removeFifthFromGround);
+			QTest::mouseClick(edit, Qt::LeftButton);
+			QCOMPARE(project.undoStack()->index(), before + 1);
+			QCOMPARE(snapshot(project), edited);
+			checkSaved("edited.qet", edited);
+			project.undoStack()->undo();
+			QCOMPARE(snapshot(project), original);
+			checkSaved("restored.qet", original);
+			project.undoStack()->redo();
+			QCOMPARE(snapshot(project), edited);
 		}
 };
 

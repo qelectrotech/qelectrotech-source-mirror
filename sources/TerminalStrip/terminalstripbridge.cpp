@@ -86,6 +86,7 @@ QDomElement TerminalStripBridge::toXml(QDomDocument &parent_document) const
 	if (m_automatic) {
 		root_elmt.setAttribute(QStringLiteral("automatic"), QStringLiteral("1"));
 	}
+	if (m_fixed_track) root_elmt.setAttribute(QStringLiteral("fixed_track"), 1);
 	if (m_track != 1) {
 		root_elmt.setAttribute(QStringLiteral("track"), m_track);
 	}
@@ -117,6 +118,7 @@ void TerminalStripBridge::fromXml(const QDomElement &dom_element)
 	m_uuid = QUuid(dom_element.attribute(QStringLiteral("uuid"), m_uuid.toString()));
 	m_color = QColor(dom_element.attribute(QStringLiteral("color")));
 	m_automatic = dom_element.attribute(QStringLiteral("automatic")) == QLatin1String("1");
+	m_fixed_track = dom_element.attribute(QStringLiteral("fixed_track")) == QLatin1String("1");
 	m_track = qBound(1, dom_element.attribute(QStringLiteral("track"), QStringLiteral("1")).toInt(), 4);
 	m_source = QUuid(dom_element.attribute(QStringLiteral("source")));
 

@@ -18,6 +18,7 @@
 */
 #include "qetapptest.h"
 #include "TerminalStrip/UndoCommand/sortterminalstripcommand.h"
+#include "TerminalStrip/UndoCommand/bridgeterminalscommand.h"
 #include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/terminalstripbridge.h"
 #include "TerminalStrip/ui/terminalstripmodel.h"
@@ -379,6 +380,66 @@ private slots:
 		Bridge *fourth = project.newBridge();
 		fourth->addTerminal(t1);
 		QCOMPARE(BridgeManager::freeColumn(&project, fourth->terminals()), 3);
+	}
+
+	// Both entry points reserve the whole span, before and after sorting.
+	void managerAndDrawingShareATerminal()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		const auto terminals = stripTerminals(project);
+		QVERIFY(terminals.size() >= 4);
+		auto *strip = project.terminalStrip().first();
+		const auto shared = terminals.at(1);
+		const auto last = terminals.at(3);
+		auto *drawn = project.newBridge();
+		drawn->setColor(Qt::red);
+		drawn->addTerminal(terminalOf(terminals.first()));
+		drawn->addTerminal(terminalOf(shared));
+		drawn->setColumn(2);
+		auto *folio = shared->element()->diagram();
+		BridgePartData data;
+		data.uuid = QUuid::createUuid();
+		data.diagram = folio->uuid();
+		data.p1 = terminals.first()->element()->scenePos();
+		data.p2 = shared->element()->scenePos();
+		drawn->addPart(data);
+		auto *item = new BridgePart(data);
+		item->setBridge(drawn);
+		project.undoStack()->push(new AddBridgeCommand(drawn, item, folio, true));
+		QCOMPARE(item->scene(), folio);
+		QCOMPARE(drawn->column(), 2);
+		QVERIFY(strip->automaticBridges().isEmpty());
+		QCOMPARE(strip->availableBridgeTracks({shared, last}), QList<int>({3, 4}));
+		project.undoStack()->push(new CreateStripBridgeCommand(strip, {shared, last}, 3, Qt::green));
+		const auto bars = strip->bridgesOf(shared);
+		QCOMPARE(bars.size(), 2);
+		auto ground = bars.last();
+		QCOMPARE(ground->track(), 3);
+		const auto landing = terminalOf(shared);
+		auto *later = project.newBridge();
+		later->setColumn(BridgeManager::freeColumn(&project, {landing}));
+		later->addTerminal(landing);
+		QCOMPARE(later->column(), 4);
+		QCOMPARE(BridgeManager::freeColumn(&project, {landing}), 0);
+		QVERIFY(strip->availableBridgeTracks({shared, last}).isEmpty());
+		project.removeBridge(later);
+		delete later;
+		QVERIFY(!strip->availableBridgeTracks({terminals.at(2)}).contains(3));
+		strip->setAutomaticBridges(BridgeManager::bridgesForStrip(&project, strip));
+		QCOMPARE(strip->bridgesOf(shared).size(), 3);
+		QCOMPARE(strip->automaticBridges().size(), 1);
+		const auto projection = strip->automaticBridges().first();
+		QCOMPARE(projection.track, drawn->column());
+		QCOMPARE(projection.source, drawn->uuid());
+		QCOMPARE(projection.color, QColor(Qt::red));
+		project.undoStack()->undo();
+		QVERIFY(!strip->bridgesOf(shared).contains(ground));
+		QCOMPARE(item->scene(), folio);
+		QCOMPARE(drawn->terminals().size(), 2);
+		QCOMPARE(BridgeManager::freeColumn(&project, {terminalOf(shared)}), 1);
+		project.undoStack()->redo();
+		QVERIFY(strip->bridgesOf(shared).contains(ground));
 	}
 
 	//Four bridges are all a terminal takes: the four bridge points
