@@ -32,10 +32,10 @@ are those of the definition, as symbol_index draws them. So:
 2. tolerance: groups without an exact key, compared on samples with the
    definitions of about the same size (an element drawn from an older
    or edited definition);
-3. fallback: what Qt has written below the page matrix itself (some
-   strokes it turns into filled outlines), clustered by order and
-   nearness and compared in scene coordinates in the 4 rotations, with
-   and without mirror;
+3. fallback: what Qt has written below the page matrix itself (filled
+   rectangles, and strokes it turns into filled outlines): parts of an
+   element found above join it; elements made of plain rectangles are
+   found as whole rectangles in their 8 orientations;
 4. anything else that looks like a symbol becomes an element of the
    project only, made of its own paths, and an open question.
 
@@ -58,8 +58,6 @@ KEY_DIGITS = 4
 TOLERANCE_MEAN = 0.25        # px: mean distance between drawing and definition
 TOLERANCE_COVER = 0.97       # share of samples within COVER_DIST on both sides
 COVER_DIST = 1.0             # px
-FALLBACK_MEAN = 0.6          # px: outlines of strokes lie half a width off
-FALLBACK_COVER = 0.9
 CLUSTER_GAP = 3.0            # px between two paths of one baked element
 MAX_LOCAL = 3000.0           # px: farther from its origin a group is no symbol
 
@@ -129,7 +127,8 @@ class PageSymbols:
         self.elements = []          # Match: exact, tolerance, fallback
         self.project = []           # Match: elements of the project only
         self.left = {"frame": [], "titleblock": [], "wires": [], "shapes": [],
-                     "text_backgrounds": [], "references": [], "other": []}
+                     "text_backgrounds": [], "text_frames": [], "conductor_marks": [],
+                     "references": [], "other": []}
         self.questions = []
         self.total = 0
 
@@ -274,37 +273,6 @@ class Matcher:
             group.update(self.index.group_of(i))
         return "tolerance", self._by_texts(sorted(group), strings), best[0]
 
-    def match_scene(self, samples):
-        """(candidates, rotation, mirrored, position, score) for samples
-        in scene coordinates (the fallback)."""
-        box = SI.bbox_of(samples)
-        w, h = box[2] - box[0], box[3] - box[1]
-        grid = _Grid(samples)
-        best = None
-        for rot, mir in VARIANTS:
-            ww, hh = (w, h) if rot in (0, 180) else (h, w)
-            for i in self._sized(ww, hh, 3.0):
-                pts = _variant(self.index.samples(i), rot, mir)
-                vb = SI.bbox_of(pts)
-                tx, ty = box[0] - vb[0], box[1] - vb[1]
-                # the hotspot is on the grid of the folio as a rule
-                gx, gy = round(tx / 10) * 10, round(ty / 10) * 10
-                if abs(gx - tx) <= 1.5 and abs(gy - ty) <= 1.5:
-                    tx, ty = gx, gy
-                moved = [(x + tx, y + ty) for x, y in pts]
-                mean, cover = compare(moved, samples, grid)
-                if mean <= FALLBACK_MEAN and cover >= FALLBACK_COVER:
-                    if best is None or mean < best[4] - 1e-6:
-                        best = ([i], rot, mir, (tx, ty), mean)
-                    elif abs(mean - best[4]) <= 1e-6 and (rot, mir) == best[1:3]:
-                        best[0].append(i)
-        if best is None:
-            return None
-        group = set()
-        for i in best[0]:
-            group.update(self.index.group_of(i))
-        return (sorted(group),) + best[1:]
-
     # -- one page
     def page(self, content, fr=None):
         fr = fr or F.detect(content)
@@ -328,22 +296,24 @@ class Matcher:
         next_start = {k: (first_index[i + 1][0] if i + 1 < len(first_index) else 1 << 30)
                       for i, (_, k) in enumerate(first_index)}
         tb = fr.titleblock
-        baked = []
+        # what Qt wrote in page coordinates: parts of elements found below
+        # are taken from it, the rest goes to the fallback
+        self._baked = [p for p in groups.get(base_key, [])] if base_key in groups else []
         for k in order:
             paths = groups[k]
             if k == scene_key:
                 self._scene_level(paths, fr, out)
                 continue
             if k == base_key:
-                baked.extend(paths)
                 continue
             boxes = [self._scene_box(fr, p) for p in paths]
             if tb and all(_inside(b, tb, 1.0) for b in boxes):
                 out.left["titleblock"].extend(paths)
                 continue
             self._element_group(paths, content, next_start[k], fr, out)
-        if baked:
-            self._fallback(baked, fr, out)
+        if self._baked:
+            self._fallback(self._baked, fr, out)
+        self._baked = []
         return out
 
     def _element_group(self, paths, content, next_start, fr, out):
@@ -384,20 +354,44 @@ class Matcher:
             return
         tokens = SI.segment_tokens(local)
         found = tokens and self.index.by_exact.get(SI.tokens_key(tokens))
-        if (not found and any(XREF.match((t.text or "").strip()) for t in texts)
-                and any(abs(v - round(v)) > 1e-3 for v in pos)):
+        xrefs = sum(1 for t in texts if XREF.match((t.text or "").strip()))
+        # a cross reference's table lists several positions, starts at its
+        # origin and runs right and down (a folio report arrow shows one
+        # position, a coil's hotspot lies within its drawing); or it is
+        # placed at a fraction of a pixel, which an element never is
+        if not found and (xrefs >= 2 and lb[0] >= -0.5 and lb[1] >= -0.5
+                          or xrefs and any(abs(v - round(v)) > 1e-3 for v in pos)):
             # the contacts and positions a master element shows, placed
             # below it at a fraction of a pixel: PR 3's
             out.left["references"].extend(paths)
             return
+        if not found:
+            # parts Qt wrote in page coordinates (filled rectangles, outlines)
+            extra, more = self._baked_inside(paths, back, fr)
+            if extra:
+                tk = SI.segment_tokens(local + more)
+                hit = self.index.by_exact.get(SI.tokens_key(tk))
+                if hit:
+                    taken = set(map(id, extra))
+                    self._baked = [p for p in self._baked if id(p) not in taken]
+                    add("exact", self._by_texts(hit, strings), 0.0, paths + extra, texts)
+                    return
         if found:
             add("exact", self._by_texts(found, strings), 0.0, paths, texts)
+            return
+        kind = _decoration(paths, local, texts)
+        if kind:
+            # a frame of a text or the mark of a conductor: PR 2's
+            out.left[kind].extend(paths)
             return
         if _wire_like(local):
             # a conductor moved as a whole has a position of its own
             out.left["wires"].extend(paths)
             return
-        if fr.border and (lb[2] - lb[0] > 0.6 * fr.border[2] or lb[3] - lb[1] > 0.6 * fr.border[3]):
+        if (fr.border and (lb[2] - lb[0] > 0.6 * fr.border[2] or lb[3] - lb[1] > 0.6 * fr.border[3])
+                and lb[0] >= -0.5 and lb[1] >= -0.5):
+            # a generated table: large, drawn from its origin right and down
+            # (a large element has its hotspot within its drawing)
             out.left["other"].extend(paths)
             return
         # elements placed at the same spot share their transform: the
@@ -417,6 +411,28 @@ class Matcher:
                 tx = texts_of(members[0].index, end)
                 add("exact", self._by_texts(hit, [t.text or "" for t in tx]), 0.0, members, tx)
             return
+        # the same drawing several times, or different ones, under one
+        # transform: an exact cover of the group by drawings of the index
+        if tokens:
+            ways, stopped = self.index.decompose(SI.token_ids(tokens), limit=DECOMPOSE_LIMIT)
+            ways = [w for w in ways if len(w) > 1]
+            # only the same drawing k times is taken: a cover by different
+            # drawings also fits an element the collection lacks (on the
+            # examples 3 of 3 were wrong), so it is only asked about
+            if len(ways) == 1 and not stopped and len(set(ways[0])) == 1:
+                for n, key in enumerate(ways[0]):
+                    cands = self.index.by_exact[key]
+                    add("exact", self._by_texts(cands, strings), 0.0, paths if n == 0 else [],
+                        texts if n == 0 else [])
+                    out.elements[-1].note = f"one of {len(ways[0])} elements at the same place"
+                return
+            if ways:
+                names = ["+".join(sorted({self.index.records[self.index.by_exact[k][0]]["path"]
+                                          .rsplit("/", 1)[-1] for k in w})) for w in ways]
+                out.questions.append(
+                    f"symbol at ({pos[0]:.0f}, {pos[1]:.0f}) could be the elements "
+                    f"{' or '.join(names)}{' or others' if stopped else ''}: kept as one "
+                    f"element of the project only")
         rest = paths
         method, cands, score = self.match_local(local, strings)
         if method:
@@ -429,6 +445,32 @@ class Matcher:
             out.questions.append(
                 f"symbol at ({pos[0]:.0f}, {pos[1]:.0f}) matches no element of the "
                 f"collection: kept as an element of the project only ({len(rest)} paths)")
+
+    def _baked_inside(self, paths, back, fr):
+        """The paths written in page coordinates that lie within the
+        drawing of @p paths, and their rectangles in its coordinates (a
+        filled rectangle and the outline of the same rectangle once)."""
+        if not self._baked:
+            return [], []
+        boxes = [self._scene_box(fr, p) for p in paths]
+        box = (min(b[0] for b in boxes) - 1.5, min(b[1] for b in boxes) - 1.5,
+               max(b[2] for b in boxes) + 1.5, max(b[3] for b in boxes) + 1.5)
+        extra, rects = [], {}
+        for p in self._baked:
+            b = self._scene_box(fr, p)
+            if not (b[0] >= box[0] and b[1] >= box[1] and b[2] <= box[2] and b[3] <= box[3]):
+                continue
+            r = _filled_rect(fr, p) or _outline_rect(fr, p)
+            if r is None:
+                continue
+            extra.append(p)
+            rects[_rk(r)] = r
+        to_local = R.mul(fr.to_page, back)
+        more = []
+        for x, y, w, h in rects.values():
+            pts = [R.apply(to_local, *q) for q in ((x, y), (x + w, y), (x + w, y + h), (x, y + h))]
+            more.append([pts[0], [("L", pts[i], pts[(i + 1) % 4]) for i in range(4)], True])
+        return extra, more
 
     def _split(self, runs, back):
         """[(first run, end run, records)] covering all @p runs with
@@ -512,22 +554,29 @@ class Matcher:
                     else:
                         hits.append((len(rects), i, rot, mir, (round(tx, 2), round(ty, 2)), used))
         taken = set()
+        placed = set()
         for n, i, rot, mir, pos, used in sorted(hits, key=lambda h: -h[0]):
-            members = []
-            for key in set(used):
-                members += [p for p in fills.get(key, []) + outlines.get(key, []) if id(p) not in taken]
-            if len(members) < len(set(used)):
-                continue
-            # the same element in another orientation drawing the same rectangles
-            if any(m.method == "fallback" and m.position == pos and set(map(id, m.paths)) & set(map(id, members))
-                   for m in out.elements):
-                continue
-            if any(id(p) in taken for p in members):
-                continue
-            taken.update(id(p) for p in members)
-            out.elements.append(Match(method="fallback", candidates=list(self.index.group_of(i)),
-                                      position=pos, rotation=rot, mirrored=mir, score=0.0,
-                                      paths=members, texts=[], note="rectangles"))
+            # an element placed twice at the same spot drew every rectangle
+            # twice: each copy takes one fill and one outline per rectangle
+            while True:
+                members = []
+                for key in dict.fromkeys(used):
+                    got = [p for p in fills.get(key, []) if id(p) not in taken][:1]
+                    got += [p for p in outlines.get(key, []) if id(p) not in taken][:1]
+                    if not got:
+                        break
+                    members += got
+                    taken.update(id(p) for p in got)
+                else:
+                    drawing = recs[i]["exact"]
+                    out.elements.append(Match(method="fallback",
+                                              candidates=list(self.index.group_of(i)),
+                                              position=pos, rotation=rot, mirrored=mir, score=0.0,
+                                              paths=members, texts=[], note="rectangles"))
+                    placed.add((drawing, pos))
+                    continue
+                taken.difference_update(id(p) for p in members)
+                break
         return [p for p in paths if id(p) not in taken]
 
     def _fallback(self, paths, fr, out):
@@ -555,28 +604,23 @@ class Matcher:
                 # junction dots Qt wrote in page coordinates
                 out.left["wires"].extend(members)
                 continue
-            samples = SI.samples_of(subpaths)
-            found = self.match_scene(samples) if samples else None
-            if found:
-                cands, rot, mir, pos, score = found
-                out.elements.append(Match(method="fallback", candidates=cands, position=pos,
-                                          rotation=rot, mirrored=mir, score=score,
-                                          paths=members, texts=[]))
-            else:
-                pos = (box[0], box[1])
-                local = [[(sp[0][0] - pos[0], sp[0][1] - pos[1]),
-                          [(s[0],) + tuple((q[0] - pos[0], q[1] - pos[1]) for q in s[1:]) for s in sp[1]],
-                          sp[2]] for sp in subpaths]
-                out.project.append(Match(method="project", candidates=[], position=pos, rotation=0,
-                                         mirrored=False, score=None, paths=members, texts=[],
-                                         local=local, note="drawn without a transform of its own"))
-                out.questions.append(
-                    f"shape at ({pos[0]:.0f}, {pos[1]:.0f}), written by Qt without the element's "
-                    f"transform, matches no element: kept as an element of the project only")
+            # a comparison on samples found nothing right on the examples
+            # and one false element: such a group stays the project's own
+            pos = (box[0], box[1])
+            local = [[(sp[0][0] - pos[0], sp[0][1] - pos[1]),
+                      [(s[0],) + tuple((q[0] - pos[0], q[1] - pos[1]) for q in s[1:]) for s in sp[1]],
+                      sp[2]] for sp in subpaths]
+            out.project.append(Match(method="project", candidates=[], position=pos, rotation=0,
+                                     mirrored=False, score=None, paths=members, texts=[],
+                                     local=local, note="drawn without a transform of its own"))
+            out.questions.append(
+                f"shape at ({pos[0]:.0f}, {pos[1]:.0f}), written by Qt without the element's "
+                f"transform, matches no element: kept as an element of the project only")
 
 
 # a position as cross references write it by default: folio-row column
 XREF = re.compile(r"^\d+-[A-Z]{1,2}\d+$")
+DECOMPOSE_LIMIT = 20000      # search steps for elements stacked at one place
 WIRE_FAR = 30.0              # px: a symbol's hotspot lies on or near its drawing
 
 
@@ -610,6 +654,26 @@ def _wire_like(local):
     if not pts:
         return dots > 0
     return _far(local)
+
+
+def _decoration(paths, local, texts):
+    """"text_frames" for the frame QElectroTech draws round a text with
+    frame="true" (a rectangle with rounded corners, nothing else),
+    "conductor_marks" for a conductor's definition mark (a circle with
+    its texts), else None. Called only when no definition draws it."""
+    if len(local) != 1:
+        return None
+    sp = local[0]
+    kinds = [s[0] for s in sp[1]]
+    if kinds.count("L") == 4 and kinds.count("C") == 4 and not any(p.fill for p in paths):
+        return "text_frames"
+    if kinds == ["C"] * 4 and texts:
+        # the circle of 8 px the example conductor_definition_mark shows;
+        # a smaller one with a label is an element (a terminal, 5 px)
+        b = SI.bbox_of([q for s in sp[1] for q in s[1:]])
+        if 7.0 <= b[2] - b[0] <= 10.0:
+            return "conductor_marks"
+    return None
 
 
 def _far(local):

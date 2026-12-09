@@ -53,7 +53,7 @@ import xml.etree.ElementTree as ET
 import zlib
 
 KAPPA = 0.5522847498            # QT_PATH_KAPPA
-INDEX_VERSION = 4
+INDEX_VERSION = 5
 GRID = 100                      # exact key: 0.01 px
 SAMPLE_STEP = 1.0               # px between two samples
 SAMPLE_UNIT = 10                # samples stored in 0.1 px
@@ -488,6 +488,27 @@ def segment_tokens(subpaths, grid=GRID):
     return out
 
 
+def token_ids(tokens):
+    """Short ids of tokens (crc32), for finding definitions whose drawing
+    is part of a group's."""
+    return [zlib.crc32(repr(t).encode()) for t in tokens]
+
+
+def pack_ids(ids):
+    arr = array.array("I", sorted(ids))
+    if sys.byteorder != "little":
+        arr.byteswap()
+    return base64.b64encode(zlib.compress(arr.tobytes(), 6)).decode("ascii")
+
+
+def unpack_ids(text):
+    arr = array.array("I")
+    arr.frombytes(zlib.decompress(base64.b64decode(text)))
+    if sys.byteorder != "little":
+        arr.byteswap()
+    return list(arr)
+
+
 def tokens_key(tokens):
     h = hashlib.sha1()
     for t in sorted(tokens):
@@ -631,6 +652,7 @@ def definition_record(root, path=""):
         "rect_only": bool(rects) and set(kinds) == {"rect"} and len(rects) == kinds["rect"],
         "filled": filled, "dashed": dashed,
         "exact": exact,
+        "tokens": pack_ids(token_ids(tokens)) if tokens else "",
         "drawing": (exact + "#" + text_key) if exact else None,
         "bbox": bbox_of(samples),
         "samples": pack_samples(samples),
@@ -686,6 +708,8 @@ class SymbolIndex:
                 self.by_exact.setdefault(r["exact"], []).append(i)
                 self.groups.setdefault(r["drawing"], []).append(i)
         self._samples = {}
+        self._by_token = None
+        self._drawings = None
 
     def samples(self, i):
         """The samples of record @p i as (x, y) floats."""
@@ -694,6 +718,52 @@ class SymbolIndex:
             s = unpack_samples(self.records[i]["samples"])
             self._samples[i] = s
         return s
+
+    def drawing_tokens(self, exact):
+        """The token ids of a drawing (an exact key), as a Counter."""
+        self._token_tables()
+        return self._drawings[exact]
+
+    def _token_tables(self):
+        if self._by_token is not None:
+            return
+        import collections
+        self._by_token, self._drawings = {}, {}
+        for i, r in enumerate(self.records):
+            if not r["exact"] or r["exact"] in self._drawings or not r.get("tokens"):
+                continue
+            ids = collections.Counter(unpack_ids(r["tokens"]))
+            self._drawings[r["exact"]] = ids
+            for t in ids:
+                self._by_token.setdefault(t, []).append(r["exact"])
+
+    def decompose(self, ids, limit=20000, most=3):
+        """The ways of covering the multiset of token ids @p ids exactly
+        with drawings of the index (each any number of times): a list of
+        at most @p most solutions, each a sorted tuple of exact keys, and
+        whether the search stopped at @p limit steps."""
+        import collections
+        self._token_tables()
+        want = collections.Counter(ids)
+        parts = {k for t in want for k in self._by_token.get(t, ())}
+        parts = [k for k in parts if all(want[t] >= n for t, n in self._drawings[k].items())]
+        solutions, steps = set(), [0]
+
+        def search(rest, chosen):
+            if len(solutions) >= most or steps[0] >= limit:
+                return
+            steps[0] += 1
+            if not rest:
+                solutions.add(tuple(sorted(chosen)))
+                return
+            # the token the fewest parts can cover goes first
+            t = min(rest, key=lambda t: sum(1 for k in parts if t in self._drawings[k]))
+            for k in parts:
+                d = self._drawings[k]
+                if t in d and all(rest[u] >= n for u, n in d.items()):
+                    search(rest - d, chosen + [k])
+        search(want, [])
+        return sorted(solutions), steps[0] >= limit
 
     def group_of(self, i):
         r = self.records[i]
@@ -740,9 +810,31 @@ class SymbolIndex:
         return index, time.time() - t, "built"
 
 
+def cache_folder():
+    """Where an installed QElectroTech keeps data it can make again: the
+    user's cache folder (LOCALAPPDATA on Windows, ~/Library/Caches on
+    macOS, XDG_CACHE_HOME or ~/.cache elsewhere), below QElectroTech."""
+    if sys.platform.startswith("win"):
+        base = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"),
+                                                              "AppData", "Local")
+        return os.path.join(base, "QElectroTech", "cache", "pdf_import")
+    if sys.platform == "darwin":
+        return os.path.join(os.path.expanduser("~"), "Library", "Caches", "QElectroTech",
+                            "pdf_import")
+    base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
+    return os.path.join(base, "qelectrotech", "pdf_import")
+
+
 def default_cache(roots):
+    """One file per set of collections, in cache_folder() (or the
+    temporary folder when that cannot be made)."""
     key = hashlib.sha1("|".join(os.path.abspath(r) for _, r in roots).encode()).hexdigest()[:12]
-    return os.path.join(tempfile.gettempdir(), f"qet_pdf_import_index_{key}.json")
+    folder = cache_folder()
+    try:
+        os.makedirs(folder, exist_ok=True)
+    except OSError:
+        folder = tempfile.gettempdir()
+    return os.path.join(folder, f"index_{key}.json")
 
 
 def collection_roots(common, others=()):
