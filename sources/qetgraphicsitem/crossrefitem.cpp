@@ -153,7 +153,8 @@ void CrossRefItem::setUpConnection()
 					       this, &CrossRefItem::linkedChanged);
 
 		auto diagram_ = dynamic_cast<Diagram *>(this->scene());
-		auto formula_ = m_properties.masterLabel();
+		auto formula_ = autonum::AssignVariables::withPlainFolio(
+				m_properties.masterLabel());
 		if (diagram_ &&
 			formula_.contains("%F"))
 		{
@@ -197,7 +198,7 @@ QString CrossRefItem::elementPositionText(
 	QString txt = autonum::AssignVariables::formulaToLabel(
 				m_properties.masterLabel(),
 				seq, elmt->diagram(),
-				elmt);
+				elmt, nullptr, m_element->diagram());
 
 	if (add_prefix)
 	{

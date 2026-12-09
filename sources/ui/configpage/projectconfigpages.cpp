@@ -34,6 +34,7 @@
 #include <undocommand/reportlinkkeycommand.h>
 #include <wiringrules.h>
 #include <ui/wiringruleswarning.h>
+#include <qetgraphicsitem/conductor.h>
 #include <qetgraphicsitem/element.h>
 #include <diagram.h>
 #include <ui/borderpropertieswidget.h>
@@ -181,6 +182,12 @@ void ProjectMainConfigPage::applyProjectConf()
 	new_properties.remove(QETProject::drawingScaleKey());
 		//and the module M: 2.5 mm is no property at all
 	new_properties.remove(QETProject::drawingModuleKey());
+		//and keeping wire texts off the other wires: off is no property
+	new_properties.remove(QETProject::wireTextsClearKey());
+	if (m_wire_texts_clear_cb -> isChecked())
+		new_properties.addValue(QETProject::wireTextsClearKey(), QStringLiteral("true"));
+		//and the symbol line widths: off is no property at all
+	new_properties.remove(QETProject::symbolIsoWidthsKey());
 		//All three are set before the checks are stored: which checks run by
 		//default depends on the scale
 	const QVariant standard = m_drawing_standard_cb -> currentData();
@@ -198,6 +205,8 @@ void ProjectMainConfigPage::applyProjectConf()
 		new_properties.addValue(QETProject::drawingModuleKey(), m_module_cb -> currentText());
 	else if (!QETProject::moduleName(module.toDouble()).isEmpty())
 		new_properties.addValue(QETProject::drawingModuleKey(), QETProject::moduleName(module.toDouble()));
+	if (m_symbol_iso_widths_cb -> isChecked() && m_symbol_iso_widths_cb -> isEnabled())
+		new_properties.addValue(QETProject::symbolIsoWidthsKey(), QStringLiteral("true"));
 		//The choices of the checks are project properties too, set below
 		//rather than in the table: following the application's stores
 		//none of them
@@ -218,6 +227,17 @@ void ProjectMainConfigPage::applyProjectConf()
 	if (m_project -> projectProperties() != new_properties) {
 		m_project -> setProjectProperties(new_properties);
 		modified_project = true;
+	}
+
+		//The texts of the existing wires, asked for once: the box is
+		//an action, not a property of the project
+	if (m_wire_texts_iec_cb -> isChecked() && m_wire_texts_iec_cb -> isEnabled()) {
+		QList<Conductor *> conductors;
+		for (Diagram *diagram : m_project -> diagrams())
+			conductors << diagram -> conductors();
+		if (QUndoCommand *undo = Conductor::followDrawingStandard(conductors, true))
+			m_project -> undoStack() -> push(undo);
+		m_wire_texts_iec_cb -> setChecked(false);
 	}
 
 	ProjectUsageTracker &usage_tracker = m_project -> projectPropertiesHandler().usageTracker();
@@ -258,6 +278,11 @@ void ProjectMainConfigPage::applyProjectConf()
 
 	if (m_project -> uprightSymbolTexts() != upright_symbol_texts_cb_ -> isChecked()) {
 		m_project -> setUprightSymbolTexts(upright_symbol_texts_cb_ -> isChecked());
+		modified_project = true;
+	}
+
+	if (m_project -> designationLeftOrAbove() != m_designation_side_cb -> isChecked()) {
+		m_project -> setDesignationLeftOrAbove(m_designation_side_cb -> isChecked());
 		modified_project = true;
 	}
 
@@ -380,6 +405,18 @@ void ProjectMainConfigPage::initWidgets()
 											  "text. Uncheck to make them turn with the element, as before.",
 											  "tooltip"));
 
+		//The designation of a symbol placed to its left or above it
+	m_designation_side_cb = new QCheckBox(tr("Put the designation of a placed symbol on its left, "
+											 "or above it (IEC 61082-1, 7.1.6.1)",
+											 "checkbox label"));
+	m_designation_side_cb -> setObjectName(QStringLiteral("designationLeftOrAbove"));
+	m_designation_side_cb -> setToolTip(tr("A symbol placed on a vertical line gets its designation on "
+										   "its left, one on a horizontal line above it, when the symbol "
+										   "file puts it on the right or below. Symbols already placed "
+										   "do not move: Check lists them under Designation side. Uncheck "
+										   "to place symbols as before.",
+										   "tooltip"));
+
 		//%{plant} and %{location} of an element without its own
 	m_plant_location_cb = new QCheckBox(tr("Elements without their own plant or location show those of "
 										   "their structure box or folio",
@@ -401,7 +438,29 @@ void ProjectMainConfigPage::initWidgets()
 			QETProject::drawingStandardName(QETProject::DrawingStandard::Nfpa));
 	m_drawing_standard_cb -> setToolTip(tr("The standard this project is drawn to. With IEC "
 			"the rows of the folios are lettered without I and O, which read like 1 and 0. "
-			"As before keeps the project exactly as it always was.", "drawing standard tooltip"));
+			"As before keeps the project exactly as it always was.", "drawing standard tooltip")
+			+ QLatin1Char('\n')
+			+ tr("Choosing IEC writes cross references and folio reports as /3.B2, and /.B2 "
+				 "on the same sheet, where they are still as QElectroTech gives them.",
+				 "drawing standard tooltip")
+			+ QLatin1Char('\n')
+			+ tr("It also puts the text of new wires above a horizontal wire and to the "
+				 "left of a vertical one, where it is still below and to the right.",
+				 "drawing standard tooltip"));
+	m_wire_texts_iec_cb = new QCheckBox(tr("Move the texts of the existing wires there too",
+			"checkbox label"));
+	m_wire_texts_iec_cb -> setObjectName(QStringLiteral("wireTextsIecSide"));
+	m_wire_texts_iec_cb -> setToolTip(tr("With IEC chosen, OK puts the text of every wire of "
+			"the project above a horizontal wire and to the left of a vertical one, where "
+			"it is still below and to the right, in one step you can undo. Texts you moved "
+			"by hand stay where they are.", "wire texts tooltip"));
+	m_wire_texts_clear_cb = new QCheckBox(tr("Keep wire texts off other wires",
+			"checkbox label"));
+	m_wire_texts_clear_cb -> setObjectName(QStringLiteral("wireTextsClear"));
+	m_wire_texts_clear_cb -> setToolTip(tr("Where the text of a wire placed by QElectroTech "
+			"would cross another wire, slide it along its own wire to the nearest free place "
+			"(IEC 61082-1, 7.1.3.5). Texts you moved by hand stay where they are. Off keeps "
+			"the text in the middle of the wire, as before.", "wire texts tooltip"));
 
 	m_scale_label = new QLabel(tr("Drawing scale:", "label when configuring"));
 	m_scale_cb = new QComboBox();
@@ -429,6 +488,13 @@ void ProjectMainConfigPage::initWidgets()
 			"are measured in. 2.5 mm is recommended. Only used when the drawing "
 			"scale is Millimetres. The drawing itself is not resized: only what its "
 			"pixels mean on paper changes.", "drawing module tooltip"));
+
+	m_symbol_iso_widths_cb = new QCheckBox(tr("Symbol lines at ISO widths (0.25 / 0.5 / 1.0 mm)", "checkbox label"));
+	m_symbol_iso_widths_cb -> setObjectName(QStringLiteral("symbolIsoWidths"));
+	m_symbol_iso_widths_cb -> setToolTip(tr("Draw the Normal, Strong and High line weights "
+			"of the symbols 0.25, 0.5 and 1.0 mm (ISO 128-20), as Thin is 0.18 mm. Only "
+			"when the drawing scale is Millimetres. Off keeps them 1, 2 and 5 px, as "
+			"before.", "symbol line widths tooltip"));
 
 	m_designation_display_label = new QLabel(tr("Element labels show:", "label when configuring"));
 	m_designation_display_cb = new QComboBox();
@@ -603,6 +669,13 @@ void ProjectMainConfigPage::initWidgets()
 	});
 	connect(m_module_cb, QOverload<int>::of(&QComboBox::currentIndexChanged),
 			this, &ProjectMainConfigPage::emitPaperPxPerMm);
+		//Picked by the user only, not when the page shows the project's:
+		//the labels on the other pages follow a choice, not a load
+	connect(m_drawing_standard_cb, QOverload<int>::of(&QComboBox::currentIndexChanged),
+			this, &ProjectMainConfigPage::updateWireTextsIecEnabled);
+	connect(m_drawing_standard_cb, QOverload<int>::of(&QComboBox::activated), this, [this]() {
+		emit drawingStandardChosen(m_drawing_standard_cb -> currentData().toString());
+	});
 	//origin (of a coordinate system) settings
 	origin_label_ = new QLabel(tr("Cell numbering starts from:"));
 	origin_cb_	  = new QComboBox();
@@ -683,6 +756,7 @@ void ProjectMainConfigPage::initLayout()
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(upright_symbol_texts_cb_);
+	main_layout0 -> addWidget(m_designation_side_cb);
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(m_plant_location_cb);
@@ -693,6 +767,8 @@ void ProjectMainConfigPage::initLayout()
 	drawing_standard_layout -> addWidget(m_drawing_standard_cb);
 	drawing_standard_layout -> addStretch();
 	main_layout0 -> addLayout(drawing_standard_layout);
+	main_layout0 -> addWidget(m_wire_texts_iec_cb);
+	main_layout0 -> addWidget(m_wire_texts_clear_cb);
 	main_layout0 -> addSpacing(10);
 
 	QHBoxLayout *scale_layout = new QHBoxLayout();
@@ -703,6 +779,7 @@ void ProjectMainConfigPage::initLayout()
 	scale_layout -> addWidget(m_module_cb);
 	scale_layout -> addStretch();
 	main_layout0 -> addLayout(scale_layout);
+	main_layout0 -> addWidget(m_symbol_iso_widths_cb);
 	main_layout0 -> addSpacing(10);
 
 	QHBoxLayout *designation_display_layout = new QHBoxLayout();
@@ -801,6 +878,7 @@ void ProjectMainConfigPage::updateModuleEnabled()
 	const bool mm = scale.isValid()
 			&& QETProject::scaleFromName(scale.toString()) == QETProject::Scale::Mm;
 	m_module_cb -> setEnabled(mm && m_project && !m_project -> isReadOnly());
+	m_symbol_iso_widths_cb -> setEnabled(mm && m_project && !m_project -> isReadOnly());
 }
 
 /**
@@ -814,6 +892,9 @@ void ProjectMainConfigPage::readValuesFromProject()
 	variables.remove(QStringLiteral("drawing_standard"));
 	variables.remove(QETProject::drawingScaleKey());
 	variables.remove(QETProject::drawingModuleKey());
+	variables.remove(QETProject::wireTextsClearKey());
+	m_wire_texts_clear_cb -> setChecked(m_project -> wireTextsClear());
+	variables.remove(QETProject::symbolIsoWidthsKey());
 	for (const QString &key : variables.keys())
 		if (CheckSettings::isCheckKey(key)) variables.remove(key);
 	project_variables_ -> setContext(variables);
@@ -851,6 +932,7 @@ void ProjectMainConfigPage::readValuesFromProject()
 		m_module_cb -> addItem(m_project -> moduleText().trimmed());
 		m_module_cb -> setCurrentIndex(m_module_cb -> count() - 1);
 	}
+	m_symbol_iso_widths_cb -> setChecked(m_project -> symbolIsoWidths());
 	updateModuleEnabled();
 
 	const ProjectUsageTracker &usage_tracker = m_project -> projectPropertiesHandler().usageTracker();
@@ -863,6 +945,7 @@ void ProjectMainConfigPage::readValuesFromProject()
 	const int wire_hops_index = wire_hops_cb_ -> findData(WireHops::toString(m_project -> wireHops()));
 	wire_hops_cb_ -> setCurrentIndex(qMax(0, wire_hops_index));
 	upright_symbol_texts_cb_ -> setChecked(m_project -> uprightSymbolTexts());
+	m_designation_side_cb -> setChecked(m_project -> designationLeftOrAbove());
 	m_plant_location_cb -> setChecked(m_project -> plantAndLocationInherited());
 	m_designation_display_cb -> setCurrentIndex(qMax(0, m_designation_display_cb -> findData(
 			static_cast<int>(m_project -> designationDisplay()))));
@@ -989,9 +1072,12 @@ void ProjectMainConfigPage::adjustReadOnly()
 	usage_reset_pb_ -> setDisabled(is_read_only);
 	wire_hops_cb_ -> setDisabled(is_read_only);
 	upright_symbol_texts_cb_ -> setDisabled(is_read_only);
+	m_designation_side_cb -> setDisabled(is_read_only);
 	m_plant_location_cb -> setDisabled(is_read_only);
 	m_designation_display_cb -> setDisabled(is_read_only);
 	m_drawing_standard_cb -> setDisabled(is_read_only);
+	m_wire_texts_clear_cb -> setDisabled(is_read_only);
+	updateWireTextsIecEnabled();
 	m_scale_cb -> setDisabled(is_read_only);
 	updateModuleEnabled();
 	m_follow_device_types_cb -> setDisabled(is_read_only);
@@ -2358,4 +2444,18 @@ void ProjectAutoNumConfigPage::changeToCableTab()
 {
 		//Tabs in order : Management, Conductors, Elements, Folios, Cables
 	changeToTab(4);
+}
+
+/**
+	@brief ProjectMainConfigPage::updateWireTextsIecEnabled
+	The texts of the existing wires can be moved to the IEC side when IEC
+	is the standard in the list, in a project that can be edited
+*/
+void ProjectMainConfigPage::updateWireTextsIecEnabled()
+{
+	const bool iec = m_drawing_standard_cb -> currentData().toString()
+			== QETProject::drawingStandardName(QETProject::DrawingStandard::Iec);
+	m_wire_texts_iec_cb -> setEnabled(iec && m_project && !m_project -> isReadOnly());
+	if (!m_wire_texts_iec_cb -> isEnabled())
+		m_wire_texts_iec_cb -> setChecked(false);
 }
