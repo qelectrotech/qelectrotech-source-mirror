@@ -127,7 +127,10 @@
 #include <cable/cable.h>
 #include <cable/cablemanager.h>
 #include <cable/cablepart.h>
+#include <cable/editcablecommand.h>
+#include <utils/qetutils.h>
 #include <QFont>
+#include <QSet>
 #include <QImage>
 #include <QPixmap>
 #include <QTextStream>
@@ -2406,6 +2409,29 @@ int QetScriptApi::addShape(int folioIndex, const QString &type,
 	return sortedShapes(folioIndex).indexOf(shape);
 }
 
+namespace {
+// Match every requested conductor once, keeping the order along the line.
+bool selectCableCrossings(QList<CableCrossing> &crossings,
+						  const QStringList &conductorUuids)
+{
+	if (conductorUuids.isEmpty()) return true;
+	QSet<QUuid> wanted;
+	for (const QString &text : conductorUuids) {
+		const QUuid uuid(text);
+		if (uuid.isNull() || wanted.contains(uuid)) return false;
+		wanted.insert(uuid);
+	}
+	QList<CableCrossing> selected;
+	for (const CableCrossing &crossing : std::as_const(crossings)) {
+		if (crossing.conductor && wanted.remove(crossing.conductor->uuid()))
+			selected.append(crossing);
+	}
+	if (!wanted.isEmpty()) return false;
+	crossings = selected;
+	return true;
+}
+} // namespace
+
 /**
 	@brief QetScriptApi::addCable
 	Draw a cable across conductors, as the cable tool does: the line from
@@ -2418,12 +2444,15 @@ int QetScriptApi::addShape(int folioIndex, const QString &type,
 	A conductor another cable already holds is not taken away from it:
 	the call is refused instead, since a script cannot be asked, as the
 	tool's dialog asks, whether to move it.
+	An optional conductorUuids list selects only those crossed wires. Every
+	named wire must be crossed and named once; other wires remain untouched.
 	@return the cable's uuid, or an empty string
 */
 QString QetScriptApi::addCable(int folioIndex, const QString &designation,
 							   const QString &type, const QStringList &coreColors,
 							   const QString &length,
-							   double x1, double y1, double x2, double y2)
+							   double x1, double y1, double x2, double y2,
+							   const QStringList &conductorUuids)
 {
 	if (!m_project) return QString();
 	if (m_project->isReadOnly()) {
@@ -2435,7 +2464,8 @@ QString QetScriptApi::addCable(int folioIndex, const QString &designation,
 	Diagram *diagram = built(diagrams.at(folioIndex));
 
 	const QLineF line(QPointF(x1, y1), QPointF(x2, y2));
-	const QList<CableCrossing> crossings = CableManager::crossedConductors(diagram, line);
+	QList<CableCrossing> crossings = CableManager::crossedConductors(diagram, line);
+	if (!selectCableCrossings(crossings, conductorUuids)) return {};
 	if (crossings.isEmpty()) {
 		log(QStringLiteral("qet.addCable: the line crosses no conductor"));
 		return QString();
@@ -2506,6 +2536,190 @@ QStringList QetScriptApi::cables() const
 				.arg(cable->length(), cable->uuid().toString());
 	}
 	return out;
+}
+
+
+/**
+	@brief QetScriptApi::cableProperties
+	Read the cable's editable fields by identity, including its text formats.
+	Offsets are scene units; fonts use QET's saved font descriptions.
+*/
+QVariantMap QetScriptApi::cableProperties(const QString &cableUuid) const
+{
+	Cable *cable = CableManager::cableByUuid(m_project, QUuid(cableUuid));
+	if (!cable) return {};
+	const CableProperties p = cable->properties();
+	QVariantMap out{
+		{QStringLiteral("designation"), p.designation},
+		{QStringLiteral("type"), p.type},
+		{QStringLiteral("manufacturer"), p.manufacturer},
+		{QStringLiteral("manufacturer_reference"), p.manufacturer_reference},
+		{QStringLiteral("comment"), p.comment},
+		{QStringLiteral("installation"), p.installation},
+		{QStringLiteral("location"), p.location},
+		{QStringLiteral("length"), p.length},
+		{QStringLiteral("show_designation"), p.show_designation},
+		{QStringLiteral("show_type"), p.show_type},
+		{QStringLiteral("show_installation"), p.show_installation},
+		{QStringLiteral("show_location"), p.show_location},
+		{QStringLiteral("show_length"), p.show_length},
+		{QStringLiteral("text_offset_x"), p.text_offset.x()},
+		{QStringLiteral("text_offset_y"), p.text_offset.y()},
+		{QStringLiteral("core_offset_x"), p.core_offset.x()},
+		{QStringLiteral("core_offset_y"), p.core_offset.y()}
+	};
+	const QStringList keys{QStringLiteral("designation"), QStringLiteral("type"),
+		QStringLiteral("installation"), QStringLiteral("location"),
+		QStringLiteral("length"), QStringLiteral("cores")};
+	for (const QString &key : keys) {
+		const CableTextFormat format = p.texts.value(key);
+		out.insert(QStringLiteral("font.") + key, format.font);
+		if (key != QLatin1String("cores")) {
+			const QString align = format.alignment == Qt::AlignLeft ? QStringLiteral("left")
+				: format.alignment == Qt::AlignHCenter ? QStringLiteral("center")
+				: format.alignment == Qt::AlignRight ? QStringLiteral("right")
+				: QStringLiteral("default");
+			out.insert(QStringLiteral("alignment.") + key, align);
+		}
+	}
+	return out;
+}
+
+/**
+	@brief QetScriptApi::setCableProperty
+	Edit one existing cable field through the properties dialog's undo command.
+	Invalid fields or values leave both the project and undo stack untouched.
+	Changing the type here changes its text only, not its cores or assignments.
+*/
+bool QetScriptApi::setCableProperty(const QString &cableUuid,
+		const QString &property, const QString &value)
+{
+	if (!m_project || m_project->isReadOnly()) return false;
+	Cable *cable = CableManager::cableByUuid(m_project, QUuid(cableUuid));
+	if (!cable || !cableProperties(cableUuid).contains(property)) return false;
+	const CableProperties before = cable->properties();
+	CableProperties after = before;
+	if (property == QLatin1String("designation")) {
+		if (value.trimmed().isEmpty()) return false;
+		after.designation = value.trimmed();
+		after.designation_by_hand = true;
+	} else if (property == QLatin1String("type")) after.type = value;
+	else if (property == QLatin1String("manufacturer")) after.manufacturer = value;
+	else if (property == QLatin1String("manufacturer_reference")) after.manufacturer_reference = value;
+	else if (property == QLatin1String("comment")) after.comment = value;
+	else if (property == QLatin1String("installation")) after.installation = value;
+	else if (property == QLatin1String("location")) after.location = value;
+	else if (property == QLatin1String("length")) after.length = value;
+	else if (property.startsWith(QLatin1String("show_"))) {
+		if (value != QLatin1String("true") && value != QLatin1String("false")) return false;
+		const bool show = value == QLatin1String("true");
+		if (property == QLatin1String("show_designation")) after.show_designation = show;
+		else if (property == QLatin1String("show_type")) after.show_type = show;
+		else if (property == QLatin1String("show_installation")) after.show_installation = show;
+		else if (property == QLatin1String("show_location")) after.show_location = show;
+		else after.show_length = show;
+	} else if (property.contains(QLatin1String("_offset_"))) {
+		bool ok = false;
+		const double offset = value.toDouble(&ok);
+		if (!ok || !std::isfinite(offset)) return false;
+		if (property == QLatin1String("text_offset_x")) after.text_offset.setX(offset);
+		else if (property == QLatin1String("text_offset_y")) after.text_offset.setY(offset);
+		else if (property == QLatin1String("core_offset_x")) after.core_offset.setX(offset);
+		else after.core_offset.setY(offset);
+	} else if (property.startsWith(QLatin1String("font."))) {
+		QFont font;
+		if (!value.isEmpty() && !QETUtils::fontFromString(font, value)) return false;
+		after.texts[property.mid(5)].font = value;
+	} else if (property.startsWith(QLatin1String("alignment."))) {
+		int alignment = 0;
+		if (value == QLatin1String("left")) alignment = Qt::AlignLeft;
+		else if (value == QLatin1String("center")) alignment = Qt::AlignHCenter;
+		else if (value == QLatin1String("right")) alignment = Qt::AlignRight;
+		else if (value != QLatin1String("default")) return false;
+		after.texts[property.mid(10)].alignment = alignment;
+	}
+	if (after != before) {
+		m_project->undoStack()->push(new ChangeCablePropertiesCommand(cable, before, after));
+	}
+	return true;
+}
+
+/** @brief QetScriptApi::cableParts Read section identities and scene geometry. */
+QVariantList QetScriptApi::cableParts(const QString &cableUuid) const
+{
+	Cable *cable = CableManager::cableByUuid(m_project, QUuid(cableUuid));
+	if (!cable) return {};
+	QVariantList out;
+	for (const CablePartData &part : cable->parts()) {
+		out.append(QVariantMap{
+			{QStringLiteral("uuid"), part.uuid.toString()},
+			{QStringLiteral("diagram"), part.diagram.toString()},
+			{QStringLiteral("x1"), part.p1.x()}, {QStringLiteral("y1"), part.p1.y()},
+			{QStringLiteral("x2"), part.p2.x()}, {QStringLiteral("y2"), part.p2.y()}});
+	}
+	return out;
+}
+
+/**
+	@brief QetScriptApi::addCablePart
+	Draw another section of an existing cable. Each zero-based core index
+	matches a selected conductor in crossing order. An omitted or empty
+	conductor list includes all crossings. With both lists empty, draw an
+	unassigned continuation.
+*/
+QString QetScriptApi::addCablePart(int folioIndex, const QString &cableUuid,
+		const QVariantList &coreIndices, double x1, double y1, double x2, double y2,
+		const QStringList &conductorUuids)
+{
+	if (!m_project || m_project->isReadOnly()) return {};
+	Cable *cable = CableManager::cableByUuid(m_project, QUuid(cableUuid));
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (!cable || folioIndex < 0 || folioIndex >= diagrams.size()) return {};
+	if (!std::isfinite(x1) || !std::isfinite(y1)
+			|| !std::isfinite(x2) || !std::isfinite(y2)
+			|| (x1 == x2 && y1 == y2)) return {};
+	Diagram *diagram = built(diagrams.at(folioIndex));
+	const QLineF line(x1, y1, x2, y2);
+	QList<CableCrossing> crossings = CableManager::crossedConductors(diagram, line);
+	if (!selectCableCrossings(crossings, conductorUuids)) return {};
+	if ((!coreIndices.isEmpty() || !conductorUuids.isEmpty())
+			&& coreIndices.size() != crossings.size()) return {};
+	QList<int> indices;
+	for (const QVariant &value : coreIndices) {
+		bool ok = false;
+		const double number = value.toDouble(&ok);
+		if (!ok || value.userType() == QMetaType::Bool || !std::isfinite(number) || number < 0
+				|| number >= cable->coreCount() || std::floor(number) != number) return {};
+		const int index = int(number);
+		if (indices.contains(index) || cable->hasCore(index)) return {};
+		indices.append(index);
+	}
+	if (!indices.isEmpty()) {
+		for (const CableCrossing &crossing : crossings) {
+			if (!crossing.conductor || !crossing.conductor->properties().m_cable_uuid.isNull()) return {};
+		}
+	}
+	CablePartData part;
+	part.uuid = QUuid::createUuid();
+	part.diagram = diagram->uuid();
+	part.p1 = line.p1();
+	part.p2 = line.p2();
+	cable->addPart(part);
+	for (int i = 0; i < indices.size(); ++i) {
+		const CableCrossing &crossing = crossings.at(i);
+		crossing.conductor->setUuid(crossing.conductor->uuid());
+		CableCore core;
+		core.core = indices.at(i);
+		core.part = part.uuid;
+		core.conductor = crossing.conductor->uuid();
+		core.position = crossing.position;
+		cable->setCore(core);
+	}
+	auto *item = new CablePart(part);
+	item->setCable(cable);
+	diagram->addItem(item);
+	m_project->undoStack()->push(new AddCableCommand(cable, item, diagram, false));
+	return part.uuid.toString();
 }
 
 namespace {

@@ -3007,3 +3007,14 @@ target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")
 # Format painter for shapes, cables, and direct text items.
 qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)
+
+if(QET_HAS_SCRIPTING)
+  add_executable(tst_scriptcable tst_scriptcable.cpp)
+  add_test(NAME tst_scriptcable COMMAND tst_scriptcable)
+  add_dependencies(tst_scriptcable qelectrotech)
+  target_link_libraries(tst_scriptcable PRIVATE Qt::Test)
+  target_compile_definitions(tst_scriptcable PRIVATE
+    "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+    "QET_FIXTURES_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures\""
+    "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+endif()
