@@ -18,6 +18,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "cable/cable.h"
 #include "cable/cablecreatedialog.h"
+#include "cable/editcablecommand.h"
 #include "cablelist/cabletypelist.h"
 #include "diagram.h"
 #include "qetapptest.h"
@@ -97,6 +98,54 @@ class tst_cabletypepick : public QObject
 		QCOMPARE(cable->type(), QStringLiteral("H07RN-F 3G1,5"));
 		QCOMPARE(cable->manufacturer(), QStringLiteral("Lapp"));
 		QCOMPARE(cable->manufacturerReference(), QStringLiteral("LAPP-0001"));
+
+		part.uuid = QUuid::createUuid();
+		CableCreateDialog second(folio, QList<CableCrossing>(), part);
+		QVERIFY(pick(second, QStringLiteral("H07RN-F 3G1,5")));
+		second.accept();
+		auto *other = second.cable();
+		QVERIFY(other && other != cable);
+		const auto before = cable->properties();
+		auto edited = before;
+		edited.manufacturer = QStringLiteral("Individual maker");
+		edited.manufacturer_reference = QStringLiteral("Individual part");
+		project.undoStack()->push(new ChangeCablePropertiesCommand(cable, before, edited));
+		QCOMPARE(cable->manufacturerReference(), edited.manufacturer_reference);
+		project.undoStack()->undo();
+		QCOMPARE(cable->manufacturerReference(), other->manufacturerReference());
+		project.undoStack()->redo();
+		QCOMPARE(other->manufacturer(), QStringLiteral("Lapp"));
+		QCOMPARE(other->manufacturerReference(), QStringLiteral("LAPP-0001"));
+		CableTypeListData catalogue;
+		QVERIFY(CableTypeList::load(CableTypeList::configuredPath(), &catalogue));
+		QCOMPARE(CableTypeList::manufacturer(catalogue.records.first()), other->manufacturer());
+		QCOMPARE(CableTypeList::manufacturerReference(catalogue.records.first()), other->manufacturerReference());
+
+		QFile saved(m_dir.filePath(QStringLiteral("individual-cables.qet")));
+		QVERIFY(saved.open(QIODevice::WriteOnly));
+		QVERIFY(saved.write(project.toXml().toByteArray()) > 0);
+		saved.close();
+		QETProject reopened(saved.fileName());
+		QCOMPARE(reopened.state(), QETProject::Ok);
+		QCOMPARE(reopened.cables().size(), 2);
+		for (const auto *restored : reopened.cables()) {
+			const Cable *expected = restored->uuid() == cable->uuid() ? cable : other;
+			QCOMPARE(restored->uuid(), expected->uuid());
+			QCOMPARE(restored->manufacturer(), expected->manufacturer());
+			QCOMPARE(restored->manufacturerReference(), expected->manufacturerReference());
+		}
+	}
+
+	void legacyEntryFormOffersManufacturerAndReference()
+	{
+		CableTypeEntryDialog entry({QStringLiteral("designation"), QStringLiteral("cores"),
+									QStringLiteral("core_colors")});
+		CableTypeRecord record;
+		record.setValue(QStringLiteral("manufacturer"), QStringLiteral("Example maker"));
+		record.setValue(QStringLiteral("manufacturer_reference"), QStringLiteral("Example part"));
+		entry.setValues(record);
+		QCOMPARE(CableTypeList::manufacturer(entry.record()), CableTypeList::manufacturer(record));
+		QCOMPARE(CableTypeList::manufacturerReference(entry.record()), CableTypeList::manufacturerReference(record));
 	}
 
 	void changingTheTypeTakesThePartNumber()

@@ -786,13 +786,8 @@ bool ElementsLocation::setXml(const QDomDocument &xml_document) const
 			//Element exist, we overwrite the existing element.
 		if (exist())
 		{
-			QDomElement dom_element = xml();
-			QDomNode parent_node = dom_element.parentNode();
-			parent_node.removeChild(dom_element);
-			parent_node.appendChild(xml_document
-						.documentElement()
-						.cloneNode(true));
-			return true;
+			return project()->embeddedElementCollection()->replaceElementDefinition(
+					collectionPath(false), xml_document.documentElement());
 		}
 		//Element doesn't exist, we create the element
 		else

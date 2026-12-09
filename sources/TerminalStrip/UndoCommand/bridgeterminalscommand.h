@@ -70,6 +70,7 @@ class CreateStripBridgeCommand : public QUndoCommand
 {
 	public:
 		using Members = QVector<QSharedPointer<RealTerminal>>;
+		QUuid bridgeUuid() const;
 		CreateStripBridgeCommand(TerminalStrip *strip, const Members &members, int track,
 				const QColor &color, QUndoCommand *parent = nullptr);
 		void undo() override;
