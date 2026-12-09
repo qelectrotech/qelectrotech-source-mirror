@@ -41,12 +41,20 @@ import math
 import symbol_index as SI
 import symbol_match as M
 
-END_TOLERANCE = 0.05     # px: a wire end on a terminal
-MOVED_TOLERANCE = 5.0    # px: a terminal of an element found with a tolerance
-NEAR_TOLERANCE = 1.5     # px: a terminal of an older definition drawn alike
-TOUCH = 1.5              # px: a wire end touching the drawing of a project element
-                         # (older definitions put terminals 1 px off the drawing)
-REACH = 6.0              # px: a terminal before the drawing of a project element
+# How near a wire end must lie to be joined. Every join made with more
+# than END_TOLERANCE is written into the open questions.
+END_TOLERANCE = 0.05     # px: a wire end on a terminal of the definition found
+NEAR_TOLERANCE = 1.5     # px: an element found exactly, whose definition in
+                         # the collection is a newer one drawn alike: older
+                         # definitions put their terminals 1 px further out
+MOVED_TOLERANCE = 5.0    # px: an element found only with a tolerance (its
+                         # drawing differs a little from the definition's)
+TOUCH = 1.5              # px: a wire end touching the drawing of an element of
+                         # the project only makes a terminal there
+REACH = 6.0              # px: ... or a wire that stops this short of its
+                         # drawing, going on in its direction (older SFC
+                         # elements have their terminals 5 px off the drawing)
+MARK_SIZE = 16.0         # px: the most a single-line mark spans
 ORIENT = {"n": (0, -1), "e": (1, 0), "s": (0, 1), "w": (-1, 0)}
 
 
@@ -140,7 +148,6 @@ def _scene_points(fr, sp):
     return clean, sp.closed, curves
 
 
-MARK_SIZE = 16.0         # px: the most a single-line symbol spans
 
 
 def _length(points):

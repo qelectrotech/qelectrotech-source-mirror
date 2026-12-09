@@ -34,9 +34,37 @@ redistributed unless that source allows it.
 
 What the first version does not read yet: texts (labels, element
 texts, free texts), wire numbers and conductor texts, the title block's
-fields, cross references and folio reports, the marks of single-line
-conductors. They follow in later steps; the open questions name what
-was left out per folio.
+fields, cross references and folio reports. They follow in later steps;
+the open questions name what was left out per folio.
+
+## Limits
+
+- **Joins with a margin.** A wire end is joined to a terminal within
+  0.05 px. Older definitions put their terminals 1 px further out than
+  the definition of the collection drawn alike: such an end is joined
+  within 1.5 px. An element of the project only gets a terminal where a
+  wire touches its drawing or stops up to 6 px short of it (older SFC
+  elements have their terminals 5 px off the drawing). Every join made
+  with a margin is listed in the open questions. The values are named
+  constants at the top of `wires.py`.
+- **Off the grid.** An element is put on the 10 px grid only when it lies
+  within 0.05 px of it. Elements that Qt wrote in page coordinates may lie
+  off the grid; they stay where the PDF has them, since moved they would
+  leave the ends of their wires, and they are listed.
+- **Elements at one place.** The same drawing several times becomes that
+  many elements. Different elements placed at one point share one
+  transform and cannot be told apart reliably: they become one element
+  of the project only, and a question.
+- **Title block on the right.** The folio gets it at the bottom: the
+  scripting API cannot set its position. Listed.
+- **Single-line conductors.** Their marks (phases, neutral, ground) are
+  recognised and listed, but not set: the scripting API has no such
+  property.
+- **Elements drawn only with texts.** Wires that end on them find no
+  terminal until texts are read; they stay free lines, listed.
+- **Conductor definition marks** in their standard drawing (a stroke and
+  the wire's colour and section) are left out and counted; a mark drawn
+  with a customised style is not told apart from an element.
 
 Requirements:
 - Python 3.10 or newer, no packages: the PDF is read with the standard

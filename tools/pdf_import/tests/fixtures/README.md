@@ -33,4 +33,8 @@ own examples, under the same licence as the examples themselves.
 
 `elements/<example>/` holds the definitions those three projects embed,
 copied out of their `.qet` unchanged, so that the symbol tests build a
-small index of their own instead of indexing the whole collection.
+small index of their own instead of indexing the whole collection. Like
+the PDFs, they come from the project's own examples and keep the licence
+those carry (the elements of the collection: `ELEMENTS.LICENSE`).
+
+All fixtures together take about 0.5 MB.
