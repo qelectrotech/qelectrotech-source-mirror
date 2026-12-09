@@ -188,7 +188,10 @@ private slots:
 			Element *contact = place(diagram, QStringLiteral("contact"));
 			QVERIFY(contact);
 			contact->setSelected(true);
+			const qreal before = contact->rotation();
 			diagram->undoStack().push(new RotateSelectionCommand(diagram, 90));
+				// A quarter turn either way, never three
+			QCOMPARE(qAbs(contact->rotation() - before), 90.0);
 			QCOMPARE(QET::correctAngle(contact->rotation(), true), iec ? 270.0 : 90.0);
 			QVERIFY(ContactDirection::misplaced(contact) != iec);
 			diagram->undoStack().undo();

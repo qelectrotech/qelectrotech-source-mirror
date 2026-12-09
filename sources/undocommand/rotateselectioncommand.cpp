@@ -50,9 +50,14 @@ m_diagram(diagram)
 		if (selected.size() == 1 && selected.first()->type() == Element::Type)
 		{
 			auto *element = static_cast<Element *>(selected.first());
-			if (ContactDirection::isContact(element))
+			if (ContactDirection::isContact(element)) {
 				angle = ContactDirection::nextIecRotation(element, element->rotation())
 						- QET::correctAngle(element->rotation(), true);
+					//The quarter turn the short way: 0 to 270 is a
+					//quarter back, not three forward (the turn is shown)
+				if (angle > 180) angle -= 360;
+				else if (angle < -180) angle += 360;
+			}
 		}
 	}
 

@@ -45,10 +45,6 @@ namespace ContactDirection
 		/// that is no contact or has no terminal to tell its line
 	QPoint operatesTo(const Element *element);
 
-		/// The way a contact drawn as @p element operates once turned
-		/// @p quarters quarter turns clockwise, with its mirrors
-	QPoint operatesToTurned(const Element *element, int quarters);
-
 		/// Whether @p element is a contact operating from right to left
 		/// or from top to bottom
 	bool misplaced(const Element *element);

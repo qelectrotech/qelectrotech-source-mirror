@@ -85,12 +85,6 @@ QPoint ContactDirection::operatesTo(const Element *element)
 				  element->orientation());
 }
 
-QPoint ContactDirection::operatesToTurned(const Element *element, int quarters)
-{
-	if (!isContact(element)) return QPoint();
-	return turned(mirrored(drawnTo(element), element), quarters);
-}
-
 bool ContactDirection::misplaced(const Element *element)
 {
 	return wrongWay(operatesTo(element));
