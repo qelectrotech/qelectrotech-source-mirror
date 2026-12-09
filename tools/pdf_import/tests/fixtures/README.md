@@ -21,3 +21,10 @@ own examples, under the same licence as the examples themselves.
 - from `qelectrotech --info`: `folio_px`, the folio size in pixels;
 - read once from the PDF, as regression values: the number of strokes,
   fills, texts, images and links, and the first texts.
+- from the `.qet`, under `symbols`: every element that has a drawing,
+  with its definition, position, rotation and mirror, as the symbol
+  tests must find it.
+
+`elements/<example>/` holds the definitions those three projects embed,
+copied out of their `.qet` unchanged, so that the symbol tests build a
+small index of their own instead of indexing the whole collection.
