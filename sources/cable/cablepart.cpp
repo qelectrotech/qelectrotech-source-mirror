@@ -720,7 +720,8 @@ void CablePart::setUpXrefHooks()
 		//folio itself: only when the format really asks for it does that
 		//folio have to be listened to as well.
 	const XRefProperties xref = project->defaultXRefProperties(QStringLiteral("cable"));
-	if (xref.masterLabel().contains(QLatin1String("%F")))
+	if (autonum::AssignVariables::withPlainFolio(xref.masterLabel())
+			.contains(QLatin1String("%F")))
 	{
 		for (Diagram *other : project->diagrams()) {
 			m_xref_connections << connect(other, &Diagram::diagramInformationChanged, this, rebuild);

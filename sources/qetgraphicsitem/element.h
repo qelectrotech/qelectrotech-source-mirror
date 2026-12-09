@@ -238,6 +238,7 @@ class Element : public QetGraphicsItem
 									  const Element *drawn_on = nullptr) const;
 		bool hasTerminalNumberText() const;
 		bool labelShown() const;
+		bool outsideBox() const;
 			/**
 				The fields which draw the label draw it again: called when
 				what they show of the label has changed under them, a
@@ -257,6 +258,8 @@ class Element : public QetGraphicsItem
 			GeometryChanged    ///< size, hotspot or terminals changed, old drawing kept
 		};
 		ReloadPictureResult reloadPicture(bool adopt_frame = false);
+		bool canUseFootprintDrawing(const ElementsLocation &location) const;
+		bool setFootprintDrawing(const ElementsLocation &location);
 		bool followMovedOrigin();
 			/// Whether updating the elements from the collections moves a
 			/// placed symbol whose insertion point moved, so that its
@@ -300,6 +303,7 @@ class Element : public QetGraphicsItem
 		void updateThinWeight();
 		bool thinWeightInMm() const {return m_thin_px > 0;}
 		qreal thinWeightPx() const {return m_thin_px;}
+		qreal isoWeightsPxPerMm() const {return m_iso_px_per_mm;}
 		void keepReadable(QGraphicsItem *child) const;
 
 			//METHODS related to texts
@@ -391,7 +395,7 @@ class Element : public QetGraphicsItem
 			/// Where this PLC master stands, by the project's "plc"
 			/// cross reference formula: what %{plc_crossref} of a slave
 			/// linked to it shows. Empty when it stands on no folio.
-		QString plcCrossRefText() const;
+		QString plcCrossRefText(const Diagram *seen_from = nullptr) const;
 		void applyContactGroupLabels(Element *slave, int index) const;
 
 		/**
@@ -533,6 +537,9 @@ class Element : public QetGraphicsItem
 		/// The thin line weight of the symbol in px, 0.18 mm because the
 		/// folio belongs to a project drawn to scale; 0 as always
 	qreal m_thin_px = 0;
+		/// The px per mm the other weights of the symbol are drawn at
+		/// (0.25, 0.5 and 1.0 mm) when the project asks for it; 0 as always
+	qreal m_iso_px_per_mm = 0;
 	QPicture m_picture;
 	QPicture m_low_zoom_picture;
 		/// The drawing with its texts kept readable, when the symbol's
@@ -557,6 +564,8 @@ class Element : public QetGraphicsItem
 		QList<QPointF> plcTablePositions() const { return m_plc_table_positions; }
 
 	private:
+		QString designationOf(const QString &label,
+							  const Element *drawn_on = nullptr) const;
 		void storeInformation();
 		projectDataBase *placedStore() const;
 		void appendTextsXml(QDomDocument &document, QDomElement &element) const;

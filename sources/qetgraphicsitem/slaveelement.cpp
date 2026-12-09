@@ -188,7 +188,7 @@ void SlaveElement::refreshPlcCrossRef()
 		|| entry >= master->elementData().plcMasterData().ios.size())
 		return;
 	DiagramContext info = elementInformations();
-	const QString now = master->plcCrossRefText();
+	const QString now = master->plcCrossRefText(diagram());
 	if (info.value(QETInformation::ELMT_PLC_CROSSREF).toString() == now)
 		return;
 	info.addValue(QETInformation::ELMT_PLC_CROSSREF, now);

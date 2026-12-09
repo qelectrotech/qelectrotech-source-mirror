@@ -234,19 +234,25 @@ namespace autonum
 		and modified by this static method)
 		@param diagram - the diagram where occure the formula.
 		@param elmt - parent element (if any) of the formula
+		@param cndr - parent conductor (if any) of the formula
+		@param seen_from - the folio the text is drawn on, when that is
+		not @p diagram: a cross reference or a report pointing at
+		@p elmt. %sf and %sF are left out when it is @p diagram itself.
 		@return the string with variable assigned.
 	*/
 	QString AssignVariables::formulaToLabel(QString formula,
 						sequentialNumbers &seqStruct,
 						Diagram *diagram,
 						const Element *elmt,
-						const Conductor *cndr)
+						const Conductor *cndr,
+						const Diagram *seen_from)
 	{
 		if (!diagram) {
 			return formula;
 		}
 
 		FormulaContext context;
+		context.same_folio = seen_from && seen_from == diagram;
 		const BorderTitleBlock &border = diagram->border_and_titleblock;
 		context.folio = border.folio();
 		context.folio_title = border.title();
@@ -378,11 +384,16 @@ namespace autonum
 
 		QString prefix_value = elmt ? elmt->getPrefix() : QString();
 		QString label_value = dc.value("label").toString();
+			//A symbol inside a box it does not belong to (IEC 61082-1,
+			//7.1.6.5) gets ">" in front of its designation below; one
+			//typed in front of its label is that mark, not part of it
+		const bool outside = elmt && elmt->outsideBox();
+		const QString id_label = outside ? withoutOutsideBoxMark(label_value) : label_value;
 
 			//Full IEC 81346 reference designation (=plant+location-label),
 			//each segment omitted when its underlying value is empty.
 		QString structure_id_full = buildStructureId(
-			plant_part, location_part, product_value, label_value);
+			plant_part, location_part, product_value, id_label);
 
 			//Reduced form relative to the reference point (IEC 81346's own
 			//allowance for dropping higher-level parts already implied by
@@ -398,7 +409,7 @@ namespace autonum
 				//The symbol is in the boxes that give it its levels, so
 				//the reference point already has all of them
 			QString(),
-			label_value);
+			id_label);
 
 		str.replace("%{label}", label_value);
 			//The place the element takes, as %{structure_id_full} gives it,
@@ -408,8 +419,8 @@ namespace autonum
 		str.replace("%{plant}", inherited ? plant_value : own_plant);
 		str.replace("%{location}", inherited ? location_value : own_location);
 		str.replace("%{prefix}", prefix_value);
-		str.replace("%{structure_id}", structure_id);
-		str.replace("%{structure_id_full}", structure_id_full);
+		str.replace("%{structure_id_full}", outsideBoxMark(structure_id_full, outside));
+		str.replace("%{structure_id}", outsideBoxMark(structure_id, outside));
 		str.replace("%{comment}", dc.value("comment").toString());
 		str.replace("%{description}", dc.value("description").toString());
 		str.replace("%{designation}", dc.value("designation").toString());
@@ -535,6 +546,20 @@ namespace autonum
 	}
 	
 	
+	/**
+		@brief AssignVariables::withPlainFolio
+		@param formula a formula
+		@return @p formula with %sf and %sF written as %f and %F: what
+		code looking for the variables a formula uses, to know which
+		changes to follow, has to see
+	*/
+	QString AssignVariables::withPlainFolio(QString formula)
+	{
+		formula.replace(QLatin1String("%sf"), QLatin1String("%f"));
+		formula.replace(QLatin1String("%sF"), QLatin1String("%F"));
+		return formula;
+	}
+
 	AssignVariables::AssignVariables(const QString& formula,
 					 const sequentialNumbers& seqStruct,
 					 const FormulaContext &context):
@@ -543,6 +568,14 @@ namespace autonum
 	m_assigned_label(formula),
 	m_seq_struct(seqStruct)
 	{
+			//%sf and %sF are %f and %F, left out when the place they name
+			//is on the folio the text is read on: "/%sf.%l%c" gives
+			//"/3.B2", or "/.B2" on the same sheet (IEC 61082-1, 5.8).
+			//Neither is a part of %f or %F, so the order does not matter.
+		m_assigned_label.replace("%sf", m_context.same_folio
+					 ? QString() : QString::number(m_context.folio_index+1));
+		m_assigned_label.replace("%sF", m_context.same_folio
+					 ? QString() : m_context.folio);
 		m_assigned_label.replace("%F", m_context.folio);
 		m_assigned_label.replace("%f",
 					 QString::number(m_context.folio_index+1));
@@ -635,6 +668,28 @@ namespace autonum
 	{
 		const QString level = prefix.trimmed();
 		return level.isEmpty() ? chain : chain + withSign(QLatin1Char('-'), level);
+	}
+
+	/**
+		@brief AssignVariables::outsideBoxMark
+		@sa the declaration
+	*/
+	QString AssignVariables::outsideBoxMark(const QString &designation, bool outside)
+	{
+		if (!outside || designation.isEmpty()
+				|| designation.startsWith(QLatin1Char('>'))) {
+			return designation;
+		}
+		return QLatin1Char('>') + designation;
+	}
+
+	/**
+		@brief AssignVariables::withoutOutsideBoxMark
+		@sa the declaration
+	*/
+	QString AssignVariables::withoutOutsideBoxMark(const QString &label)
+	{
+		return label.startsWith(QLatin1Char('>')) ? label.mid(1) : label;
 	}
 
 	/**

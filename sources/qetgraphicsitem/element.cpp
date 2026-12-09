@@ -555,7 +555,9 @@ QTransform Element::symbolTextsTransform() const
 	@brief Element::updateThinWeight
 	Draw the thin line weight of the symbol 0.18 mm (as many pixels as the
 	module M of the project says) when the folio belongs to a project drawn
-	to scale, as it always was (0.5 px) otherwise.
+	to scale, as it always was (0.5 px) otherwise. The other weights are
+	0.25, 0.5 and 1.0 mm when the project asks for it
+	(QETProject::symbolWeightsPxPerMm()), else 1, 2 and 5 px.
 	Called when the element enters a folio and when the project changes
 	its scale or module; does nothing when it already draws as it should.
 */
@@ -565,15 +567,18 @@ void Element::updateThinWeight()
 	const qreal px_per_mm = project ? project->paperPxPerMm() : 0;
 	const qreal thin_px = px_per_mm > 0
 			? ElementPictureFactory::thinPx(px_per_mm) : 0;
-	if (qFuzzyCompare(1 + thin_px, 1 + m_thin_px))
+	const qreal iso_px_per_mm = project ? project->symbolWeightsPxPerMm() : 0;
+	if (qFuzzyCompare(1 + thin_px, 1 + m_thin_px)
+			&& qFuzzyCompare(1 + iso_px_per_mm, 1 + m_iso_px_per_mm))
 		return;
 	m_thin_px = thin_px;
+	m_iso_px_per_mm = iso_px_per_mm;
 	if (m_picture.isNull())
 		return; //Not drawn yet: buildFromXml() will use m_thin_px
 	m_conductor_picture_color = conductorColor();
 	ElementPictureFactory::instance()->getPictures(
 				m_location, m_picture, m_low_zoom_picture, m_thin_px,
-				m_conductor_picture_color);
+				m_conductor_picture_color, m_iso_px_per_mm);
 	updateSymbolPictures(true);
 	updateDrawnRect();
 	update();
@@ -614,7 +619,8 @@ void Element::updateSymbolPictures(bool force)
 				m_readable_picture,
 				m_readable_low_zoom_picture,
 				m_thin_px,
-				m_conductor_picture_color);
+				m_conductor_picture_color,
+				m_iso_px_per_mm);
 	updateDrawnRect();
 	update();
 }
@@ -926,7 +932,7 @@ void Element::updateConductorPicture()
 		return;
 	ElementPictureFactory::instance()->getPictures(
 				m_location, m_picture, m_low_zoom_picture, m_thin_px,
-				m_conductor_picture_color);
+				m_conductor_picture_color, m_iso_px_per_mm);
 	updateSymbolPictures(true);
 	update();
 }
@@ -1253,7 +1259,8 @@ bool Element::buildFromXml(const QDomElement &xml_def_elmt, int *state)
 			 m_picture,
 			 m_low_zoom_picture,
 			 m_thin_px,
-			 m_conductor_picture_color);
+			 m_conductor_picture_color,
+			 m_iso_px_per_mm);
 	updateDrawnRect();
 
 	if(!m_picture.isNull())
@@ -2609,10 +2616,12 @@ void Element::setGroupIndexForElement(Element *elmt, int index)
 
 /**
 	@brief Element::plcCrossRefText
+	@param seen_from the folio of the slave which shows it, for the
+	formulas that read the slave's side (%sf)
 	@return where this PLC master stands, by the project's "plc" cross
 	reference formula; empty when it stands on no folio
 */
-QString Element::plcCrossRefText() const
+QString Element::plcCrossRefText(const Diagram *seen_from) const
 {
 	if (!diagram() || !diagram()->project())
 		return QString();
@@ -2620,7 +2629,7 @@ QString Element::plcCrossRefText() const
 			diagram()->project()->defaultXRefProperties("plc");
 	autonum::sequentialNumbers seq;
 	return autonum::AssignVariables::formulaToLabel(
-		xrp.slaveLabel(), seq, diagram(), this);
+		xrp.slaveLabel(), seq, diagram(), this, nullptr, seen_from);
 }
 
 /**
@@ -3370,7 +3379,7 @@ void Element::setElementData(ElementData data)
 					ctx.addValue(QETInformation::ELMT_PLC_FUNCTION, io.functionText);
 					ctx.addValue(QETInformation::ELMT_PLC_COMMENT, io.comment);
 					ctx.addValue(QETInformation::ELMT_PLC_CROSSREF,
-						plcCrossRefText());
+						plcCrossRefText(slave->diagram()));
 					ctx.addValue(QETInformation::ELMT_LABEL, actualLabel());
 					ctx.addValue(QETInformation::ELMT_PLC_TC,
 						QString::number(io.terminalCount));
@@ -3884,6 +3893,19 @@ bool Element::labelShown() const
 }
 
 /**
+	@brief Element::outsideBox
+	@return true when this symbol is drawn inside a structure box but does
+	not belong to it (IEC 61082-1, 7.1.6.5): the box takes no part in its
+	designation, which is drawn with ">" in front. Off unless the
+	information QETInformation::ELMT_OUTSIDE_BOX says so.
+*/
+bool Element::outsideBox() const
+{
+	return QET::infoFlagIsTrue(
+				m_data.m_informations.value(QETInformation::ELMT_OUTSIDE_BOX).toString());
+}
+
+/**
 	@brief Element::designationForDisplay
 	@return @p label as the label field of this element shows it, by
 	QETProject::designationDisplay(): the label alone; or the IEC 81346
@@ -3896,8 +3918,31 @@ bool Element::labelShown() const
 	structure box, else its folio. That place is the
 	one of @p drawn_on when given (a contact showing its coil's label on
 	another folio), else of this element. An empty label stays empty.
+	A symbol drawn inside a box it does not belong to (outsideBox()) shows
+	it with ">" in front; for a contact showing its coil's label, the
+	coil's tick decides, as in %{structure_id}.
 */
 QString Element::designationForDisplay(const QString &label, const Element *drawn_on) const
+{
+		//A symbol inside a box it does not belong to says so with ">"
+		//(IEC 61082-1, 7.1.6.5). The symbol whose name it is decides: a
+		//contact showing its coil's name shows the coil's mark, as
+		//%{structure_id} in its texts does. A ">" typed in front of the
+		//label is that mark, not part of the name.
+	if (!outsideBox()) {
+		return designationOf(label, drawn_on);
+	}
+	return autonum::AssignVariables::outsideBoxMark(
+				designationOf(autonum::AssignVariables::withoutOutsideBoxMark(label), drawn_on),
+				true);
+}
+
+/**
+	@brief Element::designationOf
+	@return @p label as designationForDisplay() shows it, before the ">"
+	of a symbol outside its box
+*/
+QString Element::designationOf(const QString &label, const Element *drawn_on) const
 {
 	const Diagram *d = diagram();
 	if (label.isEmpty() || !d || !d->project()) {
@@ -4148,7 +4193,8 @@ Element::ReloadPictureResult Element::reloadPicture(bool adopt_frame)
 												   picture,
 												   low_zoom_picture,
 												   m_thin_px,
-												   m_conductor_picture_color);
+												   m_conductor_picture_color,
+												   m_iso_px_per_mm);
 	if (picture.isNull()) {
 		return ReloadPictureResult::Unavailable;
 	}
@@ -4168,6 +4214,31 @@ Element::ReloadPictureResult Element::reloadPicture(bool adopt_frame)
 		//A frame adopted moves the centre
 	if (adopt_frame) storePlacement();
 	return ReloadPictureResult::Reloaded;
+}
+
+bool Element::canUseFootprintDrawing(const ElementsLocation &location) const
+{
+	if (m_data.m_type != ElementData::Thumbnail || !terminals().isEmpty() || !location.isProject()
+			|| location.project() != m_location.project()) return false;
+	const auto definition = location.xml();
+	if (definition.attribute("link_type") != QLatin1String("thumbnail")
+			|| !definitionGeometryMatches(definition, false)) return false;
+	QPicture drawing, preview;
+	ElementPictureFactory::instance()->getPictures(location, drawing, preview,
+													m_thin_px, m_conductor_picture_color);
+	return !drawing.isNull();
+}
+
+// Switch only this placed footprint. Its UUID, position, rotation, text
+// fields and the definitions used by other devices remain its own.
+bool Element::setFootprintDrawing(const ElementsLocation &location)
+{
+	if (!canUseFootprintDrawing(location)) return false;
+	const auto old = m_location;
+	m_location = location;
+	if (reloadPicture(true) == ReloadPictureResult::Reloaded) return true;
+	m_location = old;
+	return false;
 }
 
 /**
@@ -4598,7 +4669,7 @@ void Element::drawPlcTable(QPainter *painter)
 										xrp.masterLabel(),
 										seq,
 										slave->diagram(),
-										slave);
+										slave, nullptr, diagram());
 							}
 							break;
 						}

@@ -499,7 +499,7 @@ void LinkElementCommand::makeLink(const QList<Element *> &element_list)
 							ctx.addValue(QETInformation::ELMT_PLC_FUNCTION, io.functionText);
 							ctx.addValue(QETInformation::ELMT_PLC_COMMENT, io.comment);
 							ctx.addValue(QETInformation::ELMT_PLC_CROSSREF,
-								elmt->plcCrossRefText());
+								elmt->plcCrossRefText(m_element->diagram()));
 							ctx.addValue(QETInformation::ELMT_LABEL,
 								elmt->actualLabel());
 							ctx.addValue(QETInformation::ELMT_PLC_TC,
@@ -548,7 +548,7 @@ void LinkElementCommand::makeLink(const QList<Element *> &element_list)
 						ctx.addValue(QETInformation::ELMT_PLC_FUNCTION, io.functionText);
 						ctx.addValue(QETInformation::ELMT_PLC_COMMENT, io.comment);
 						ctx.addValue(QETInformation::ELMT_PLC_CROSSREF,
-							m_element->plcCrossRefText());
+							m_element->plcCrossRefText(slave->diagram()));
 						ctx.addValue(QETInformation::ELMT_LABEL,
 							m_element->actualLabel());
 						ctx.addValue(QETInformation::ELMT_PLC_TC,

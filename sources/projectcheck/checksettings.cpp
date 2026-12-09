@@ -22,6 +22,7 @@
 #include "../qet.h"
 #include "../qetgraphicsitem/conductor.h"
 #include "../qetgraphicsitem/element.h"
+#include "../qetgraphicsitem/qetshapeitem.h"
 #include "../qetproject.h"
 #include "../utils/qetsettings.h"
 
@@ -34,8 +35,10 @@ namespace {
 	const QString key_prefix = QStringLiteral("check_");
 		/// The ids of the checks switched off, comma separated
 	const QString rules_off_key = QStringLiteral("check_rules_off");
-		/// The checks switched on that are off unless the project is drawn
-		/// to scale (ProjectCheck::onlyForScale()), comma separated
+		/// The checks switched on that are off by default: those off unless
+		/// the project is drawn to scale (ProjectCheck::onlyForScale()) and
+		/// those off in every project (ProjectCheck::offByDefault()), comma
+		/// separated
 	const QString rules_on_key = QStringLiteral("check_rules_on");
 		/// The accepted findings: a JSON object, findingId() to note
 	const QString accepted_key = QStringLiteral("check_accepted");
@@ -185,6 +188,7 @@ namespace {
 
 bool CheckSettings::ruleDefaultOn(const DiagramContext &properties, ProjectCheck::Kind kind)
 {
+	if (ProjectCheck::offByDefault(kind)) return false;
 	return !ProjectCheck::onlyForScale(kind) || scaleOf(properties) == QETProject::Scale::Mm;
 }
 
@@ -272,6 +276,8 @@ QString CheckSettings::findingId(ProjectCheck::Kind kind, const ProjectCheck::Fi
 			parts << uuidId("e:", element->uuid());
 		else if (auto *conductor = qobject_cast<Conductor *>(place.item.data()))
 			parts << uuidId("w:", conductor->uuid());
+		else if (auto *shape = qobject_cast<QetShapeItem *>(place.item.data()))
+			parts << uuidId("s:", shape->uuid());
 		if (!place.element.isNull())
 			parts << uuidId("e:", place.element);
 		for (const QUuid &wire : place.wires)

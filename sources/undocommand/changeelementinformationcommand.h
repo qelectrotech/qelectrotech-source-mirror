@@ -54,6 +54,8 @@ class ChangeElementInformationCommand : public QUndoCommand
 	private:
 		QMap<QPointer<Element>, QPair<DiagramContext, DiagramContext>> m_map;
 		QMap<QPointer<Element>, QPointer<Element>> m_unlinked_reports;
+		bool m_first_redo = true;
+		bool m_linked_footprints = false;
 };
 
 /**
@@ -76,6 +78,7 @@ class ChangeStoredElementInformationCommand : public QUndoCommand
 		QPointer<QETProject> m_project;
 		QUuid m_element;
 		DiagramContext m_old_info, m_new_info;
+		bool m_first_redo = true;
 };
 
 #endif // CHANGEELEMENTINFORMATIONCOMMAND_H

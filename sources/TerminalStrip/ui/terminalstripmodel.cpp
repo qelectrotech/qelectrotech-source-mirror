@@ -534,10 +534,10 @@ QVariant TerminalStripModel::headerData(int section, Qt::Orientation orientation
 			switch (section) {
 				case POS_CELL:        return tr("Position");
 				case LEVEL_CELL:      return tr("Stage");
-				case LEVEL_0_CELL:    return QStringLiteral("0");
-				case LEVEL_1_CELL:    return QStringLiteral("1");
-				case LEVEL_2_CELL:    return QStringLiteral("2");
-				case LEVEL_3_CELL:    return QStringLiteral("3");
+				case LEVEL_0_CELL:
+				case LEVEL_1_CELL:
+				case LEVEL_2_CELL:
+				case LEVEL_3_CELL:    return QString::number(section - LEVEL_0_CELL + 1);
 				case LABEL_CELL:      return tr("Label");
 				case CONDUCTOR_CELL:  return tr("Number wire");
 				case XREF_CELL:       return tr("Cross-reference");
@@ -708,67 +708,75 @@ modelRealTerminalData TerminalStripModel::modelRealTerminalDataForIndex(const QM
  */
 void TerminalStripModel::buildBridgePixmap(const QSize &pixmap_size)
 {
+	m_bridge_pixmap_size = pixmap_size;
 	m_bridges_pixmaps.clear();
-	for (auto color_ : TerminalStripBridge::bridgeColor())
-	{
-		QPen pen;
-		pen.setColor(color_);
-		pen.setWidth(1);
+}
 
-		QBrush brush;
-		brush.setColor(color_);
-		brush.setStyle(Qt::SolidPattern);
+// Draw the actual colour of the bar, including custom colours from a folio.
+TerminalStripModel::BridgePixmap TerminalStripModel::pixmapsForColor(const QColor &color_) const
+{
+	const auto found = m_bridges_pixmaps.constFind(color_);
+	if (found != m_bridges_pixmaps.cend()) return found.value();
+	if (m_bridge_pixmap_size.isEmpty()) return {};
+	const auto pixmap_size = m_bridge_pixmap_size;
+	QPen pen;
+	pen.setColor(color_);
+	pen.setWidth(1);
 
-		QPixmap top_(pixmap_size);
-		top_.fill(Qt::lightGray);
-		QPainter top_p(&top_);
-		top_p.setPen(pen);
-		top_p.setBrush(brush);
+	QBrush brush;
+	brush.setColor(color_);
+	brush.setStyle(Qt::SolidPattern);
 
-		QPixmap middle_(pixmap_size);
-		middle_.fill(Qt::lightGray);
-		QPainter middle_p(&middle_);
-		middle_p.setPen(pen);
-		middle_p.setBrush(brush);
+	QPixmap top_(pixmap_size);
+	top_.fill(Qt::lightGray);
+	QPainter top_p(&top_);
+	top_p.setPen(pen);
+	top_p.setBrush(brush);
 
-		QPixmap bottom_(pixmap_size);
-		bottom_.fill(Qt::lightGray);
-		QPainter bottom_p(&bottom_);
-		bottom_p.setPen(pen);
-		bottom_p.setBrush(brush);
+	QPixmap middle_(pixmap_size);
+	middle_.fill(Qt::lightGray);
+	QPainter middle_p(&middle_);
+	middle_p.setPen(pen);
+	middle_p.setBrush(brush);
 
-		QPixmap none_(pixmap_size);
-		none_.fill(Qt::lightGray);
-		QPainter none_p(&none_);
-		none_p.setPen(pen);
-		none_p.setBrush(brush);
+	QPixmap bottom_(pixmap_size);
+	bottom_.fill(Qt::lightGray);
+	QPainter bottom_p(&bottom_);
+	bottom_p.setPen(pen);
+	bottom_p.setBrush(brush);
+
+	QPixmap none_(pixmap_size);
+	none_.fill(Qt::lightGray);
+	QPainter none_p(&none_);
+	none_p.setPen(pen);
+	none_p.setBrush(brush);
 
 
-		auto w_ = pixmap_size.width();
-		auto h_ = pixmap_size.height();
+	auto w_ = pixmap_size.width();
+	auto h_ = pixmap_size.height();
 
-			//Draw circle
-		top_p.drawEllipse(QPoint(w_/2, h_/2), w_/4, h_/4);
-		middle_p.drawEllipse(QPoint(w_/2, h_/2), w_/4, h_/4);
-		bottom_p.drawEllipse(QPoint(w_/2, h_/2), w_/4, h_/4);
+		//Draw circle
+	top_p.drawEllipse(QPoint(w_/2, h_/2), w_/4, h_/4);
+	middle_p.drawEllipse(QPoint(w_/2, h_/2), w_/4, h_/4);
+	bottom_p.drawEllipse(QPoint(w_/2, h_/2), w_/4, h_/4);
 
-			//Draw top line
-		middle_p.drawRect((w_/2)-(w_/8), 0, w_/4, h_/2);
-		bottom_p.drawRect((w_/2)-(w_/8), 0, w_/4, h_/2);
-		none_p.drawRect((w_/2)-(w_/8), 0, w_/4, h_/2);
+		//Draw top line
+	middle_p.drawRect((w_/2)-(w_/8), 0, w_/4, h_/2);
+	bottom_p.drawRect((w_/2)-(w_/8), 0, w_/4, h_/2);
+	none_p.drawRect((w_/2)-(w_/8), 0, w_/4, h_/2);
 
-			//Draw bottom line
-		top_p.drawRect((w_/2)-(w_/8), h_/2, w_/4, h_/2);
-		middle_p.drawRect((w_/2)-(w_/8), h_/2, w_/4, h_/2);
-		none_p.drawRect((w_/2)-(w_/8), h_/2, w_/4, h_/2);
+		//Draw bottom line
+	top_p.drawRect((w_/2)-(w_/8), h_/2, w_/4, h_/2);
+	middle_p.drawRect((w_/2)-(w_/8), h_/2, w_/4, h_/2);
+	none_p.drawRect((w_/2)-(w_/8), h_/2, w_/4, h_/2);
 
-		BridgePixmap bpxm;
-		bpxm.top_ = top_;
-		bpxm.middle_ = middle_;
-		bpxm.bottom_ = bottom_;
-		bpxm.none_ = none_;
-		m_bridges_pixmaps.insert(color_, bpxm);
-	}
+	BridgePixmap bpxm;
+	bpxm.top_ = top_;
+	bpxm.middle_ = middle_;
+	bpxm.bottom_ = bottom_;
+	bpxm.none_ = none_;
+	m_bridges_pixmaps.insert(color_, bpxm);
+	return bpxm;
 }
 
 /**
@@ -978,7 +986,7 @@ QPixmap TerminalStripModel::bridgePixmapFor(const QModelIndex &index) const
 	{
 		const bool runs_up = (previous_bridge == bridge_here);
 		const bool runs_down = (next_bridge == bridge_here);
-		const auto pixmap_ = m_bridges_pixmaps.value(bridge_here->color());
+		const auto pixmap_ = pixmapsForColor(bridge_here->color());
 		if (runs_up && runs_down) {
 			return pixmap_.middle_;
 		} else if (runs_up) {
@@ -993,7 +1001,7 @@ QPixmap TerminalStripModel::bridgePixmapFor(const QModelIndex &index) const
 
 		//A bar running across a terminal it is not plugged into
 	if (previous_bridge && previous_bridge == next_bridge) {
-		return m_bridges_pixmaps.value(previous_bridge->color()).none_;
+		return pixmapsForColor(previous_bridge->color()).none_;
 	}
 
 	return QPixmap();

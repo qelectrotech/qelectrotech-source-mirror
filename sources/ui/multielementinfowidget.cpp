@@ -83,6 +83,8 @@ const QString POTENTIAL_ISOLATING = QStringLiteral("potential_isolating");
 	//Element::labelShown): an element which never got the box unticked
 	//has no information for it, and counts as "shown".
 const QString LABEL_SHOWN         = QStringLiteral("label_shown");
+	//Written only when ticked (@sa Element::outsideBox)
+const QString OUTSIDE_BOX         = QETInformation::ELMT_OUTSIDE_BOX;
 
 bool flagDefaultIsOn(const QString &key)
 {
@@ -325,6 +327,8 @@ QUndoCommand *MultiElementInfoWidget::associatedUndo() const
 				} else {
 					new_info.remove(flag->key);
 				}
+			} else if (flag->key == OUTSIDE_BOX && !flag->check->isChecked()) {
+				new_info.remove(flag->key);
 			} else {
 				new_info.addValue(flag->key, flagText(flag->check->isChecked()));
 			}
@@ -501,7 +505,8 @@ void MultiElementInfoWidget::buildInterface()
 		{EXCLUDE_FROM_BOM,    tr("Exclude from the bill of materials")},
 		{POTENTIAL_ISOLATING, tr("Function separation")},
 		{AUTO_NUM_LOCKED,     tr("Exclude from automatic numbering")},
-		{LABEL_SHOWN,         tr("Show name")}
+		{LABEL_SHOWN,         tr("Show name")},
+		{OUTSIDE_BOX,         tr("Not part of the box around it")}
 	};
 	for (const auto &pair : flags)
 	{
@@ -644,7 +649,8 @@ void MultiElementInfoWidget::fillRows()
 		//"Show name" means something for a terminal only, so it is
 		//shown for terminals only - the same rule as the two flags
 		//before it.
-		flag->check->setVisible(flag->key == EXCLUDE_FROM_BOM || all_terminals);
+		flag->check->setVisible(flag->key == EXCLUDE_FROM_BOM
+								|| flag->key == OUTSIDE_BOX || all_terminals);
 		flag->restore->setVisible(flag->check->isVisible());
 
 		int on = 0;
