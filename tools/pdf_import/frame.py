@@ -161,6 +161,40 @@ def _snap(v, tol=0.02):
     return float(r) if abs(v - r) <= tol else v
 
 
+DEFAULT_COLSIZE = 60.0
+DEFAULT_ROWSIZE = 80.0
+
+
+def _fit(length, wanted):
+    """(count, size) dividing @p length into the size closest to @p wanted."""
+    if length <= 0:
+        return None, None
+    n = max(1, int(round(length / wanted)))
+    best = min((m for m in (n - 1, n, n + 1) if m >= 1), key=lambda m: abs(length / m - wanted))
+    return best, round(length / best, 4)
+
+
+def _default_grid(frame):
+    """Columns and rows the page does not show: QElectroTech's defaults
+    (60 and 80 px) fitted to the border, which still holds the hidden
+    headers (20 px). An assumption, written into the notes."""
+    bx, by, bw, bh = frame.border
+    rhw = frame.row_header_width if frame.row_header_width is not None else DEFAULT_HEADER
+    chh = frame.col_header_height if frame.col_header_height is not None else DEFAULT_HEADER
+    if frame.cols is None:
+        frame.cols, frame.colsize = _fit(bw - rhw, DEFAULT_COLSIZE)
+        if frame.cols:
+            exact = "" if abs(frame.colsize - DEFAULT_COLSIZE) < 1e-6 else " (does not divide evenly)"
+            frame.notes.append(f"columns assumed: {frame.cols} x {frame.colsize:g} px, the default "
+                               f"width {DEFAULT_COLSIZE:g} fitted to the border{exact}")
+    if frame.rows is None:
+        frame.rows, frame.rowsize = _fit(bh - chh, DEFAULT_ROWSIZE)
+        if frame.rows:
+            exact = "" if abs(frame.rowsize - DEFAULT_ROWSIZE) < 1e-6 else " (does not divide evenly)"
+            frame.notes.append(f"rows assumed: {frame.rows} x {frame.rowsize:g} px, the default "
+                               f"height {DEFAULT_ROWSIZE:g} fitted to the border{exact}")
+
+
 def detect(content):
     """The Frame of a page from its PageContent."""
     frame = Frame()
@@ -230,6 +264,8 @@ def detect(content):
                 frame.notes.append("the row cells do not fill the border")
         else:
             frame.notes.append("row headers hidden: number and height of rows unknown")
+
+    _default_grid(frame)
 
     # 4. the title block: what is drawn just outside the border
     below = [b for b, _ in stroked if b[1] >= by1 - TOL and b[0] >= bx - TOL and b[2] <= bx1 + TOL]

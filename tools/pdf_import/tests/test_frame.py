@@ -93,17 +93,24 @@ class SyntheticTest(unittest.TestCase):
     def test_hidden_rows(self):
         fr = frame_of(minipdf.build(minipdf.folio(show_rows=False)))
         self.assertEqual((fr.cols, fr.colsize), (17, 60.0))
-        self.assertIsNone(fr.rows)
-        self.assertIsNone(fr.rowsize)
+        # the default height fitted to the border, and said so
+        self.assertEqual((fr.rows, fr.rowsize), (8, 80.0))
         self.assertIn("row headers hidden: number and height of rows unknown", fr.notes)
+        self.assertTrue(any(n.startswith("rows assumed: 8 x 80 px") for n in fr.notes))
 
     def test_hidden_headers(self):
         fr = frame_of(minipdf.build(minipdf.folio(show_cols=False, show_rows=False)))
         self.assertTrue(fr.found)
         self.assertEqual(fr.border, (5.0, 5.0, 1040.0, 660.0))
-        self.assertIsNone(fr.cols)
-        self.assertIsNone(fr.rows)
+        self.assertEqual((fr.cols, fr.colsize, fr.rows, fr.rowsize), (17, 60.0, 8, 80.0))
         self.assertTrue(any("no header cells" in n for n in fr.notes))
+        self.assertTrue(any(n.startswith("columns assumed") for n in fr.notes))
+
+    def test_default_grid_uneven(self):
+        # 1000 px of columns: 17 x 58.82 is closer to 60 than 16 x 62.5
+        self.assertEqual(F._fit(1000, 60), (17, 58.8235))
+        self.assertEqual(F._fit(640, 80), (8, 80.0))
+        self.assertEqual(F._fit(30, 80), (1, 30.0))
 
     def test_title_block_on_the_right(self):
         fr = frame_of(minipdf.build(minipdf.folio(titleblock="right", tb_size=66)))
