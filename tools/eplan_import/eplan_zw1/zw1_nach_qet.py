@@ -148,7 +148,12 @@ def _erzeuger(binary, elemente, zeitgrenze=3000):
         neu = q.tool_project_new(binary, leer, title=title, folios=folios, author=author, overwrite=True,
                                  timeout=zeitgrenze)
         if not neu.get("ok", True) and not os.path.isfile(leer):
-            raise RuntimeError(f"QElectroTech could not make a new project: {neu.get('hint') or neu}")
+            # not a problem of the archive: say so, with the exit code (0xC0000135/0xC0000139 = a DLL missing or of
+            # another version, e.g. Qt of another program first on PATH)
+            code = neu.get("exit_code")
+            raise ImportFehler("QElectroTech did not start or did not write the new project"
+                               + (f" (exit code 0x{code & 0xFFFFFFFF:08X})" if isinstance(code, int) and code else "")
+                               + f": {neu.get('hint') or neu}")
         r = q.tool_edit(binary, leer, ops, out, timeout=zeitgrenze)
         try:
             os.remove(leer)
