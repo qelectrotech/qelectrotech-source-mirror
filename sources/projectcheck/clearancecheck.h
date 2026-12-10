@@ -32,7 +32,10 @@ class DiagramTextItem;
 	built items of one folio (step 8 of docs/mm-scale.md):
 
 	- 7.1.3.4: parallel wire segments are at least 1 M apart where they run
-	  side by side, and at least 2 M apart where a text lies between them;
+	  side by side, and at least 2 M, or twice the height of the text if
+	  more, apart where a text lies between them (the height is the ISO 3098
+	  capital height, QetUnits::capHeightRatio(), of the tallest text
+	  between them over the stretch they share);
 	- 7.1.3.5: a text does not cross a wire other than its own.
 
 	M is one step of the grid, 10 px, whatever length that is on paper
@@ -49,7 +52,13 @@ namespace ClearanceCheck
 		Conductor *first = nullptr;
 		Conductor *second = nullptr;
 		qreal distance = 0;       ///< between the two segments, in px
-		bool text = false;        ///< closer than 2 M, with a text between
+		bool text = false;        ///< closer than 2 M or twice the text
+								  ///< height, with a text between
+		qreal required = 0;       ///< the distance asked, in px: 1 M, or
+								  ///< with a text between, 2 M or twice
+								  ///< its height if more
+		bool byTextHeight = false;///< twice the text height is the limit,
+								  ///< and it is more than 2 M
 		QPointF where;            ///< in the folio, the middle of what
 								  ///< they share
 	};

@@ -46,6 +46,7 @@ class ConductorPropertiesWidget : public QWidget
 	//METHODS
 		void setProperties(const ConductorProperties &properties);
 		ConductorProperties properties() const;
+		void followDrawingStandard(bool iec);
 		void setReadOnly(const bool &ro);
 
 		void addAutonumWidget (QWidget *widget);

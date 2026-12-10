@@ -157,6 +157,64 @@ if [[ $QET_WITH_KF = 1 ]] ; then
 fi
 
 #################################################################################################
+# Open CASCADE : static, in its own prefix, linked into qelectrotech.
+# No Draw module, no FreeType/Tk/TBB: only the STEP reading is needed.
+
+OCCT_OPTIONS=""
+
+if [[ $QET_WITH_OCCT = 1 ]] ; then
+
+    if [[ ! -f "$OCCT_PREFIX/.built-$OCCT_VERSION" ]] ; then
+
+        echo -e "\n---------- Build Open CASCADE $OCCT_VERSION in $OCCT_PREFIX\n"
+
+        rm -rf "$OCCT_PREFIX" "$BUILDING_DIR/occt"
+        mkdir -p "$BUILDING_DIR"
+
+        git clone --depth 1 --branch "$OCCT_VERSION" \
+            "$OCCT_GITURL" "$BUILDING_DIR/occt"
+
+        cmake -S "$BUILDING_DIR/occt" -B "$BUILDING_DIR/occt/build" -G Ninja \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_INSTALL_PREFIX="$OCCT_PREFIX" \
+              -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+              -DBUILD_LIBRARY_TYPE=Static \
+              -DINSTALL_DIR_LAYOUT=Unix \
+              -DBUILD_MODULE_Draw=OFF \
+              -DBUILD_DOC_Overview=OFF \
+              -DBUILD_SAMPLES_QT=OFF \
+              -DUSE_FREETYPE=OFF \
+              -DUSE_TK=OFF \
+              -DUSE_TBB=OFF \
+              -DUSE_VTK=OFF \
+              -DUSE_FREEIMAGE=OFF \
+              -DUSE_RAPIDJSON=OFF \
+              -Wno-dev
+
+        cmake --build "$BUILDING_DIR/occt/build" -j$CPU_CORES
+        cmake --install "$BUILDING_DIR/occt/build"
+
+        # STEP is in TKDESTEP since OCCT 7.8, in TKSTEP before (see QET's
+        # CMakeLists.txt): a disabled module could drop it silently.
+        STEP_LIB=$(find "$OCCT_PREFIX" \( -name libTKDESTEP.a -o -name libTKSTEP.a \) | head -n 1)
+        [[ -n "$STEP_LIB" ]] || { echo "ERROR: no STEP library (TKDESTEP/TKSTEP) in $OCCT_PREFIX."; exit 1; }
+
+        touch "$OCCT_PREFIX/.built-$OCCT_VERSION"
+
+    else
+
+        echo "Open CASCADE $OCCT_VERSION already built in $OCCT_PREFIX, skipped."
+
+    fi
+
+    OCCT_CONFIG=$(find "$OCCT_PREFIX" -name OpenCASCADEConfig.cmake | head -n 1)
+    [[ -n "$OCCT_CONFIG" ]] || { echo "ERROR: OpenCASCADEConfig.cmake not found in $OCCT_PREFIX."; exit 1; }
+
+    OCCT_OPTIONS="-DOpenCASCADE_DIR=$(dirname "$OCCT_CONFIG")"
+
+fi
+
+#################################################################################################
 
 cd "$QET_SRC"
 
@@ -169,8 +227,19 @@ cmake -S . -B build -G Ninja \
       -DBUILD_TESTING=OFF \
       -DQET_EXPORT_PROJECT_DB=ON \
       $KF_OPTIONS \
+      $OCCT_OPTIONS \
       $SPACEMOUSE_OPTIONS \
       -Wno-dev
+
+# find_package(OpenCASCADE CONFIG QUIET) in QET's CMakeLists.txt does not fail
+# when OCCT is missing: QET would be built without the STEP models.
+if [[ $QET_WITH_OCCT = 1 ]] ; then
+    if cmake -N -L build | grep -q "^OpenCASCADE_DIR:PATH=.*NOTFOUND" ; then
+        echo "ERROR: Open CASCADE not found by QET's CMake (QET_WITH_OCCT=1 in config.sh)."
+        exit 1
+    fi
+    echo "Open CASCADE   : $(cmake -N -L build | grep '^OpenCASCADE_DIR:PATH=' | cut -d= -f2)"
+fi
 
 #################################################################################################
 # Build

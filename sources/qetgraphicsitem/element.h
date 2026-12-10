@@ -28,6 +28,7 @@
 #include <properties/elementdata.h>
 #include <properties/terminallabel.h>
 
+#include <QColor>
 #include <QHash>
 #include <optional>
 #include <QSet>
@@ -154,6 +155,12 @@ class Element : public QetGraphicsItem
 			/// This symbol's own copy of its information, whatever the store holds
 		DiagramContext ownInformations() const {return m_data.m_informations;}
 		virtual void setElementInformations(DiagramContext dc);
+			/// Whether this symbol's information is read from and written
+			/// to its project's store (default true). Off for a pasted copy
+			/// while it is carried under the cursor: it still has the uuid
+			/// of the symbol it was copied from, so it keeps to its own
+			/// copy (issue #2122).
+		void setStoresInformation(bool stores) {m_stores_information = stores;}
 
 		ElementData elementData() const;
 		void setElementData (ElementData data);
@@ -239,6 +246,7 @@ class Element : public QetGraphicsItem
 									  const Element *drawn_on = nullptr) const;
 		bool hasTerminalNumberText() const;
 		bool labelShown() const;
+		bool outsideBox() const;
 			/**
 				The fields which draw the label draw it again: called when
 				what they show of the label has changed under them, a
@@ -258,6 +266,8 @@ class Element : public QetGraphicsItem
 			GeometryChanged    ///< size, hotspot or terminals changed, old drawing kept
 		};
 		ReloadPictureResult reloadPicture(bool adopt_frame = false);
+		bool canUseFootprintDrawing(const ElementsLocation &location) const;
+		bool setFootprintDrawing(const ElementsLocation &location);
 		bool followMovedOrigin();
 			/// Whether updating the elements from the collections moves a
 			/// placed symbol whose insertion point moved, so that its
@@ -301,6 +311,7 @@ class Element : public QetGraphicsItem
 		void updateThinWeight();
 		bool thinWeightInMm() const {return m_thin_px > 0;}
 		qreal thinWeightPx() const {return m_thin_px;}
+		qreal isoWeightsPxPerMm() const {return m_iso_px_per_mm;}
 		void keepReadable(QGraphicsItem *child) const;
 
 			//METHODS related to texts
@@ -393,6 +404,10 @@ class Element : public QetGraphicsItem
 				they show and the contact they let click on are the same.
 			*/
 		Element *linkedSlaveForIo(int io_idx) const;
+			/// Where this PLC master stands, by the project's "plc"
+			/// cross reference formula: what %{plc_crossref} of a slave
+			/// linked to it shows. Empty when it stands on no folio.
+		QString plcCrossRefText(const Diagram *seen_from = nullptr) const;
 		void applyContactGroupLabels(Element *slave, int index) const;
 
 		/**
@@ -426,6 +441,32 @@ class Element : public QetGraphicsItem
 		void setPairOf(const QUuid &real);
 		QString pairOfText() const {return m_pair_of.isNull() ? QString() : m_pair_of.toString();}
 		void setPairOfText(const QString &real) {setPairOf(QUuid(real));}
+		/**
+			@brief Element::takesConductorColor
+			Whether this symbol draws the colours of its own definition in
+			the colour of the conductors connected to it, as its definition
+			says with the kind information "takes_conductor_color". A
+			symbol whose definition does not say so is drawn as it always
+			was.
+		*/
+		bool takesConductorColor() const {return m_takes_conductor_color;}
+		/**
+			@brief Element::conductorColor
+			@return the colour the conductors connected to this symbol are
+			drawn in, when they all share it and the symbol takes it
+			(takesConductorColor()). Invalid otherwise, so the symbol is
+			drawn as its definition draws it: nothing connected yet, or
+			conductors of two different colours.
+		*/
+		QColor conductorColor() const;
+		/**
+			@brief Element::updateConductorPicture
+			Take the drawing of the symbol again when the colour of its
+			conductors changed: the drawing is a QPicture baked with the
+			colour it was taken in. Does nothing while the drawing already
+			shows that colour.
+		*/
+		void updateConductorPicture();
 		/**
 		 * @brief takesSchemeNumber
 		 * Whether this element is given a number by an element numbering
@@ -508,6 +549,12 @@ class Element : public QetGraphicsItem
 		bool m_shown_as_dot = false;
 		bool m_report_star = false;
 		QUuid m_pair_of;
+		/// From the kind information "takes_conductor_color", see
+		/// takesConductorColor()
+		bool m_takes_conductor_color = false;
+		/// The colour m_picture, m_low_zoom_picture and the readable
+		/// pair were taken in, see conductorColor()
+		QColor m_conductor_picture_color;
 		void drawAsDot(QPainter *painter, const QPointF &meet) const;
 		QHash<QUuid, QString> m_potential_sources;
 			/// The names of the terminals and how they are drawn, as
@@ -520,6 +567,9 @@ class Element : public QetGraphicsItem
 		/// The thin line weight of the symbol in px, 0.18 mm because the
 		/// folio belongs to a project drawn to scale; 0 as always
 	qreal m_thin_px = 0;
+		/// The px per mm the other weights of the symbol are drawn at
+		/// (0.25, 0.5 and 1.0 mm) when the project asks for it; 0 as always
+	qreal m_iso_px_per_mm = 0;
 	QPicture m_picture;
 	QPicture m_low_zoom_picture;
 		/// The drawing with its texts kept readable, when the symbol's
@@ -544,6 +594,8 @@ class Element : public QetGraphicsItem
 		QList<QPointF> plcTablePositions() const { return m_plc_table_positions; }
 
 	private:
+		QString designationOf(const QString &label,
+							  const Element *drawn_on = nullptr) const;
 		void storeInformation();
 		projectDataBase *placedStore() const;
 		void appendTextsXml(QDomDocument &document, QDomElement &element) const;
@@ -558,6 +610,8 @@ class Element : public QetGraphicsItem
 			/// Set while the texts are being written: taking a group's
 			/// texts out to write them moves them, which is no change
 		mutable bool m_writing_texts = false;
+			/// @see setStoresInformation()
+		bool m_stores_information = true;
 		bool m_must_highlight = false;
 		int m_jump_highlight = 0;  ///< pending jump-target highlights, see showAsJumpTarget()
 		bool m_jump_cursor = false;

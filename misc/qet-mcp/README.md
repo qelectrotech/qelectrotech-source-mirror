@@ -314,6 +314,28 @@ becomes its file name only if it is `a-z`, `0-9`, `-` and `_`. Storing or
 removing a script needs `QET_ENABLE_SCRIPTING=1` like an edit does: a
 stored script runs with the user's rights when they click it.
 
+### Terminal strip drawings and table queries in scripts
+
+`qet.stripBridges(strip)` lists the bars of a strip with each bar's UUID,
+member element UUIDs, colour, track and automatic flag.
+`qet.addStripPlanBridge(strip, indices, color, track)` creates an independent
+bar through the same command as the terminal strip manager and returns its
+UUID. The terminal indices start at zero. The tracks run from 1 to 4, as in
+the manager. Bars on different tracks can share a terminal. The track must be
+free across the entire span. A rejected selection returns an empty string.
+
+`qet.terminalStripLayoutProperties()` reads the default terminal drawing's
+font size and first-level width. Use
+`qet.setTerminalStripLayoutProperty(property, value)` to set
+`font_pixel_size` (1–99 whole pixels) or `terminal_width` (positive drawing
+units up to 1000). A width change sets all levels to the specified width.
+Undo restores each level's previous width.
+
+`qet.tableQuery(folio, table)` returns the query of a database-backed table.
+`qet.setTableQuery(folio, table, query)` validates a read-only query, then
+changes the data source in one undo step. The table keeps its existing
+placement and format.
+
 ## Macro recordings: from something done by hand to a button
 
 In QElectroTech, Project > Scripts > Record a macro records what you
@@ -824,3 +846,33 @@ Python, plus the hang guard on `addConductor` and the database refresh in
   changes that limit for the QElectroTech it is set for.
 - **`qet_edit` never writes the input.** It saves to a separate file and
   diffs the two, so the original is always the thing the diff is against.
+
+### Cable properties and sections in scripts
+
+`qet.addCable(folio, designation, type, coreColors, length, x1, y1, x2, y2, conductorUuids)`
+takes an optional final list of conductor UUIDs. An omitted or empty list
+assigns all crossed conductors as before. A nonempty list selects the wires
+that receive cores, in crossing order. An unknown, repeated or already
+assigned wire in that list causes the operation to fail before any edit.
+
+`qet.cableProperties(uuid)` returns the cable fields. Call
+`qet.setCableProperty(uuid, property, value)` to change one with undo.
+
+| Property | Value |
+| --- | --- |
+| `designation`, `type`, `manufacturer`, `manufacturer_reference`, `comment`, `installation`, `location`, `length` | Text. Editing `type` changes the description and keeps the existing cores. |
+| `show_designation`, `show_type`, `show_installation`, `show_location`, `show_length` | `"true"` or `"false"` |
+| `text_offset_x`, `text_offset_y`, `core_offset_x`, `core_offset_y` | Finite scene coordinates |
+| `font.NAME` | A QET font description, or an empty string to follow preferences. Use `designation`, `type`, `installation`, `location`, `length` or `cores` for `NAME`. |
+| `alignment.NAME` | `left`, `center`, `right` or `default` for each of the five label fields |
+
+`qet.cableParts(uuid)` lists each section's UUID, folio UUID and endpoints.
+`qet.addCablePart(folio, uuid, coreIndices, x1, y1, x2, y2, conductorUuids)`
+adds a section to that cable. The optional final list selects conductors by
+UUID. Supply one free, zero-based core index per selected conductor, in
+crossing order along the line. For example, if the line crosses two wires,
+`qet.addCablePart(0, cableUuid, [1], 140, 150, 240, 150, [rightWireUuid])`
+assigns the second core to the right wire and leaves the left wire unchanged.
+An omitted or empty conductor list includes all crossed conductors. With
+both lists empty, the section is an unassigned continuation. Undo removes
+the new section and releases its cores.

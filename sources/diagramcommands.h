@@ -24,6 +24,7 @@
 #include "undocommand/deleteqgraphicsitemcommand.h"
 
 class DiagramTextItem;
+class Element;
 
 /**
 	@brief The PasteDiagramCommand class
@@ -48,7 +49,9 @@ class PasteDiagramCommand : public QUndoCommand {
 		Off for a caller which numbers them itself.
 	*/
 	void setAutoNumbering(bool enabled) {m_autonumber = enabled;}
-	
+	static void eraseInformation(Diagram *diagram, Element *element);
+	static void setInformation(Element *element, const DiagramContext &info);
+
 	// attributes
 	private:
 	/// pasted content

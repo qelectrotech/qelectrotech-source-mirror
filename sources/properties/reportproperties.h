@@ -29,6 +29,9 @@ class ReportProperties
 		ReportProperties();
 
 		static QString defaultProperties ();
+		static QString asBeforeLabel ();
+		static QString iecLabel ();
+		static QString followDrawingStandard (const QString &label, bool iec);
 };
 
 #endif // REPORTPROPERTIES_H

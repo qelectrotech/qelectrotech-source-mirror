@@ -141,6 +141,16 @@ class ConductorProperties
 			/// The stroke stands in for the conductor's own text
 		bool m_definition_mark_hides_text = false;
 
+			/// True when an edit made on the whole potential must leave
+			/// this conductor alone (@see ConductorPropertiesDialog).
+			/// It is a property of this conductor only and no edit copies
+			/// it over: applyChanges(), applyNodePropertiesChange() and
+			/// applyTensionProtocolChange() all leave it as it is, so
+			/// the block never spreads to the other conductors of the
+			/// potential. False for every conductor not marked so, which
+			/// is how a project made before this existed reads back.
+		bool m_block_global_overwrite = false;
+
 		Qt::Alignment
 		m_horizontal_alignment = Qt::AlignBottom,
 		m_vertical_alignment = Qt::AlignRight;
@@ -159,6 +169,7 @@ class ConductorProperties
 		void fromSettings(QSettings &, const QString & = QString());
 		static QString typeToString(ConductorType);
 		void applyForEqualAttributes(QList<ConductorProperties> list);
+		bool followDrawingStandard(bool iec);
 		void applyChanges(const ConductorProperties &before,
 				  const ConductorProperties &after);
 		void applyTensionProtocolChange(const ConductorProperties &before,
@@ -166,6 +177,27 @@ class ConductorProperties
 		void applyNodePropertiesChange(const ConductorProperties &before,
 					      const ConductorProperties &after);
 		void applyAgreedNodeProperties(const QList<ConductorProperties> &list);
+
+			/**
+				@brief sameValuesAs
+				Whether @p other holds every field this does, the block
+				of a global overwrite excepted. The comparisons that ask
+				whether the wires of a potential all hold the same
+				properties must not be answered by that block, which
+				marks one wire and never travels
+				(@see m_block_global_overwrite).
+				@param other : the properties to compare with
+			*/
+		bool sameValuesAs(const ConductorProperties &other) const;
+
+			/**
+				@brief withoutBlock
+				@return these properties without the block of a global
+				overwrite: what a conductor being created takes from an
+				existing potential, so the new conductor is never born
+				blocking (@see m_block_global_overwrite)
+			*/
+		ConductorProperties withoutBlock() const;
 
 		static ConductorProperties defaultProperties();
 

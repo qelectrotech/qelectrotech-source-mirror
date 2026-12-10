@@ -43,6 +43,7 @@ class XRefPropertiesWidget : public QWidget
 	QHash <QString, XRefProperties> properties();
 
 	void setReadOnly (bool = true);
+	void followDrawingStandard (bool iec);
 
 	private:
 	void buildUi();

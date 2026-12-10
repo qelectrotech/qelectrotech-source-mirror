@@ -447,6 +447,17 @@ Element *DynamicElementTextItem::parentElement() const
 }
 
 /**
+	@brief DynamicElementTextItem::seenFrom
+	@return the folio this text is drawn on, where a cross reference or
+	a report written with %sf or %sF leaves the folio out when it points
+	at a place on that same folio
+*/
+Diagram *DynamicElementTextItem::seenFrom() const
+{
+	return m_parent_element ? m_parent_element->diagram() : nullptr;
+}
+
+/**
 	@brief DynamicElementTextItem::parentGroup
 	@return The group where this text belong, if this item
 	is note in a group, return nullptr.
@@ -1731,7 +1742,7 @@ void DynamicElementTextItem::setConnectionForReportFormula(const QString &formul
 		return;
 	
 	Element *other_elmt = m_other_report.data();
-	QString string = formula;
+	QString string = autonum::AssignVariables::withPlainFolio(formula);
 	Diagram *other_diagram = m_other_report.data()->diagram();
 	
 		//Because the variable %F is a reference to another text which can contain variables,
@@ -1765,7 +1776,7 @@ void DynamicElementTextItem::removeConnectionForReportFormula(const QString &for
 		return;
 	
 	Element *other_element = m_other_report.data();
-	QString string = formula;
+	QString string = autonum::AssignVariables::withPlainFolio(formula);
 	Diagram *other_diagram = m_other_report.data()->diagram();
 	
 		//Because the variable %F is a reference to another text which can contain variables,
@@ -1818,7 +1829,8 @@ void DynamicElementTextItem::setupFormulaConnection()
 			return;
 		
 		Diagram *diagram = element->diagram();
-		QString formula = element->elementInformations().value("formula").toString();
+		QString formula = autonum::AssignVariables::withPlainFolio(
+					element->elementInformations().value("formula").toString());
 
 			//Label is frozen, so we don't update it.
 		if (element->isFreezeLabel())
@@ -2304,7 +2316,8 @@ QString DynamicElementTextItem::otherReportText() const
 	const auto one = [this](Element *elmt) {
 		autonum::sequentialNumbers seq_copy = elmt->sequenceStruct();
 		return autonum::AssignVariables::formulaToLabel(
-				m_report_formula, seq_copy, elmt->diagram(), elmt);
+				m_report_formula, seq_copy, elmt->diagram(), elmt,
+				nullptr, seenFrom());
 	};
 	Element *parent = m_parent_element.data();
 	if (parent && parent->isReportStar() && parent->linkedElements().size() > 1) {
@@ -2469,10 +2482,11 @@ void DynamicElementTextItem::thisRotationChanged() {
 QString DynamicElementTextItem::slaveXrefText(const XRefProperties &xrp, Element *master_elmt)
 {
 	Element *self = m_parent_element.data();
-	const auto one = [&xrp](Element *target) {
+	const auto one = [this, &xrp](Element *target) {
 		autonum::sequentialNumbers seq_copy = target->sequenceStruct();
 		return autonum::AssignVariables::formulaToLabel(
-				xrp.slaveLabel(), seq_copy, target->diagram(), target);
+				xrp.slaveLabel(), seq_copy, target->diagram(), target,
+				nullptr, seenFrom());
 	};
 	for (const QMetaObject::Connection &c : std::as_const(m_pair_connections))
 		disconnect(c);

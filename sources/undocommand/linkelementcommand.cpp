@@ -30,8 +30,6 @@
 #include <ui/potentialselectordialog.h>
 #include <qetinformation.h>
 #include <properties/elementdata.h>
-#include <properties/xrefproperties.h>
-#include <autoNum/assignvariables.h>
 #include <autoNum/numerotationcontextcommands.h>
 
 #include <algorithm>
@@ -43,24 +41,6 @@ static const QString plcTerminalKeys[] = {
 	QETInformation::ELMT_PLC_T3,
 	QETInformation::ELMT_PLC_T4
 };
-
-/**
-	@brief Get the cross-ref text for a slave element using XRefProperties formula
-	@param master the PLC master element
-	@param slave the slave element
-	@return formatted cross-ref string (e.g. "(1-C4)")
-*/
-static QString plcCrossRefText(Element *master, Element *slave)
-{
-	if (!master || !slave || !master->diagram()
-		|| !master->diagram()->project())
-		return QString();
-	XRefProperties xrp = master->diagram()->project()
-		->defaultXRefProperties("plc");
-	autonum::sequentialNumbers seq;
-	return autonum::AssignVariables::formulaToLabel(
-		xrp.slaveLabel(), seq, master->diagram(), master);
-}
 
 /**
 	@brief refreshCableLabelsForReport
@@ -541,7 +521,7 @@ void LinkElementCommand::makeLink(const QList<Element *> &element_list)
 							ctx.addValue(QETInformation::ELMT_PLC_FUNCTION, io.functionText);
 							ctx.addValue(QETInformation::ELMT_PLC_COMMENT, io.comment);
 							ctx.addValue(QETInformation::ELMT_PLC_CROSSREF,
-								plcCrossRefText(elmt, m_element));
+								elmt->plcCrossRefText(m_element->diagram()));
 							ctx.addValue(QETInformation::ELMT_LABEL,
 								elmt->actualLabel());
 							ctx.addValue(QETInformation::ELMT_PLC_TC,
@@ -590,7 +570,7 @@ void LinkElementCommand::makeLink(const QList<Element *> &element_list)
 						ctx.addValue(QETInformation::ELMT_PLC_FUNCTION, io.functionText);
 						ctx.addValue(QETInformation::ELMT_PLC_COMMENT, io.comment);
 						ctx.addValue(QETInformation::ELMT_PLC_CROSSREF,
-							plcCrossRefText(m_element, slave));
+							m_element->plcCrossRefText(slave->diagram()));
 						ctx.addValue(QETInformation::ELMT_LABEL,
 							m_element->actualLabel());
 						ctx.addValue(QETInformation::ELMT_PLC_TC,

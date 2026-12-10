@@ -55,6 +55,11 @@ class ShapeGraphicsItemPropertiesWidget : public PropertiesEditorWidget
 	private:
 		void setUpEditConnection();
 		void clearEditConnection();
+		QetShapeItem *firstShape() const;
+		void setWidthInMm(qreal px_per_mm);
+		void showWidth(qreal px);
+		qreal widthPx() const;
+		qreal pxPerMm() const;
 
 	private slots:
 		void on_m_lock_pos_cb_clicked();
@@ -66,6 +71,8 @@ class ShapeGraphicsItemPropertiesWidget : public PropertiesEditorWidget
 		QList <QMetaObject::Connection> m_connect_list,
 										m_edit_connection;
 		QComboBox *m_layer_cb = nullptr;
+		QComboBox *m_width_presets = nullptr;
+		qreal m_px_per_mm = 0;
 };
 
 #endif // SHAPEGRAPHICSITEMPROPERTIESWIDGET_H

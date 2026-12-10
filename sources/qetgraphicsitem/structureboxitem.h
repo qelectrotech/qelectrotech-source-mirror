@@ -127,7 +127,9 @@ class StructureBoxItem : public QetShapeItem
 
 			/// The boxes @p element lies in, the smallest first. "In" means
 			/// the centre of the symbol is inside the box. The one rule for
-			/// every feature that asks where a symbol is.
+			/// every feature that asks where a symbol is. None for a symbol
+			/// ticked as not part of the boxes around it (IEC 61082-1,
+			/// 7.1.6.5; Element::outsideBox()).
 		static QList<const StructureBoxItem *> enclosing(const Element *element);
 			/// The same among @p folio_boxes, boxesOf() the element's folio:
 			/// for reading many symbols of one folio, as a scene lookup per

@@ -202,6 +202,7 @@ class DynamicElementTextItem : public DiagramTextItem
 		QString otherReportText() const;
 		void watchStarReports();
 		QString slaveXrefText(const XRefProperties &xrp, Element *master_elmt);
+		Diagram *seenFrom() const;
 		QString remoteEndpoint() const;
 		bool refreshRemoteEndpoint();
 		void zoomToLinkedElement();

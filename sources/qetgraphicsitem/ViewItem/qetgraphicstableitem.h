@@ -59,6 +59,13 @@ class QetGraphicsTableItem : public QetGraphicsItem
 		static void checkInsufficientRowsCount(
 				QetGraphicsTableItem *first_table);
 
+			/// True while a chain of tables is being made: the check
+			/// for rows which do not fit waits until the chain is
+			/// whole, rather than asking about it once per table on
+			/// the way
+		static void setBuildInProgress(bool in_progress);
+		static bool buildInProgress();
+
 		QetGraphicsTableItem(QGraphicsItem *parent= nullptr);
 		virtual ~QetGraphicsTableItem() override;
 
@@ -113,6 +120,7 @@ class QetGraphicsTableItem : public QetGraphicsItem
 				const QVariant &value) override;
 
 	private:
+		void tellModelItsFolio();
 		void modelReseted();
 		void setUpColumnAndRowMinimumSize();
 		void setUpBoundingRect();
@@ -130,6 +138,8 @@ class QetGraphicsTableItem : public QetGraphicsItem
 		void adjustSize();
 		void previousTableDisplayRowChanged();
 		void removeUselessNextTable(bool recursive = true);
+
+		static bool s_build_in_progress;
 
 		QPointer<QAbstractItemModel> m_model;
 

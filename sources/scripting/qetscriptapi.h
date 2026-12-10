@@ -41,6 +41,7 @@ class QetShapeItem;
 class DiagramImageItem;
 class DynamicElementTextItem;
 class QetGraphicsTableItem;
+class TerminalStripItem;
 
 /**
 	@brief The QetScriptApi class
@@ -502,8 +503,18 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE QString addCable(int folioIndex, const QString &designation,
 									 const QString &type, const QStringList &coreColors,
 									 const QString &length,
-									 double x1, double y1, double x2, double y2);
+									 double x1, double y1, double x2, double y2,
+									 const QStringList &conductorUuids = QStringList());
 		Q_INVOKABLE QStringList cables() const;
+		Q_INVOKABLE QVariantMap cableProperties(const QString &cableUuid) const;
+		Q_INVOKABLE bool setCableProperty(const QString &cableUuid,
+				const QString &property, const QString &value);
+		Q_INVOKABLE QVariantList cableParts(const QString &cableUuid) const;
+		Q_INVOKABLE QString addCablePart(int folioIndex,
+				const QString &cableUuid, const QVariantList &coreIndices,
+				double x1, double y1, double x2, double y2,
+				const QStringList &conductorUuids = QStringList());
+
 
 		Q_INVOKABLE QStringList shapes(int folioIndex) const;
 		Q_INVOKABLE int shapeIndex(int folioIndex, const QString &uuid) const;
@@ -537,6 +548,7 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE QString panelCheck(int folioIndex, double fillLimitPercent = 70) const;
 		Q_INVOKABLE QString panelWiring(int folioIndex) const;
 		Q_INVOKABLE bool exportPanelWireList(int folioIndex, const QString &path, double reserveMm = 0);
+		Q_INVOKABLE bool exportPanel3D(int folioIndex, const QString &path);
 
 		// -- query the project database --
 		Q_INVOKABLE QStringList tables() const;
@@ -572,10 +584,18 @@ class QetScriptApi : public QObject
 												  const QString &property, const QString &value);
 		Q_INVOKABLE bool groupTerminals(int stripIndex, const QVariantList &realTerminalIndices);
 		Q_INVOKABLE bool ungroupTerminals(int stripIndex, const QVariantList &realTerminalIndices);
+		Q_INVOKABLE QVariantList stripBridges(int stripIndex) const;
+		Q_INVOKABLE QString addStripPlanBridge(int stripIndex, const QVariantList &realTerminalIndices, const QString &color, int track);
 		Q_INVOKABLE bool bridgeTerminals(int stripIndex, const QVariantList &realTerminalIndices);
 		Q_INVOKABLE bool unbridgeTerminals(int stripIndex, const QVariantList &realTerminalIndices);
 		Q_INVOKABLE bool sortTerminalStrip(int stripIndex);
-		Q_INVOKABLE bool addTerminalStripDrawing(int folioIndex, int stripIndex, double x, double y);
+		Q_INVOKABLE QVariantMap terminalStripLayoutProperties() const;
+		Q_INVOKABLE bool setTerminalStripLayoutProperty(const QString &property, const QString &value);
+		Q_INVOKABLE bool addTerminalStripDrawing(int folioIndex, int stripIndex, double x, double y,
+												 const QString &style = QString());
+		Q_INVOKABLE QStringList terminalStripDrawings(int folioIndex) const;
+		Q_INVOKABLE bool setTerminalStripDrawingStyle(int folioIndex, int drawingIndex,
+													  const QString &style);
 
 		// -- a BOM/nomenclature or summary table placed on a folio --
 		Q_INVOKABLE QStringList tables(int folioIndex) const;
@@ -583,6 +603,8 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE int addTable(int folioIndex, const QString &kind, const QString &name,
 								 const QString &query);
 		Q_INVOKABLE bool deleteTable(int folioIndex, int tableIndex);
+		Q_INVOKABLE QString tableQuery(int folioIndex, int tableIndex) const;
+		Q_INVOKABLE bool setTableQuery(int folioIndex, int tableIndex, const QString &query);
 		Q_INVOKABLE bool setTablePosition(int folioIndex, int tableIndex, double x, double y);
 
 		// -- texts that sit on a wire --
@@ -722,6 +744,7 @@ class QetScriptApi : public QObject
 		QList<QetShapeItem *> sortedShapes(int folioIndex) const;
 		QetShapeItem *panelSurface(int folioIndex, const QString &caller);
 		QList<QetGraphicsTableItem *> sortedTables(int folioIndex) const;
+		QList<TerminalStripItem *> sortedTerminalStripDrawings(int folioIndex) const;
 		QList<DiagramImageItem *> sortedImages(int folioIndex) const;
 		DynamicElementTextItem *findElementText(int folioIndex, const QString &elementUuid,
 												int textIndex, const QString &caller) const;

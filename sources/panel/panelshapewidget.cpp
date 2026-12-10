@@ -22,6 +22,7 @@
 #include "panellayout.h"
 #include "../QPropertyUndoCommand/qpropertyundocommand.h"
 #include "../diagram.h"
+#include "../qetproject.h"
 #include "../qetgraphicsitem/qetshapeitem.h"
 
 #include <QComboBox>
@@ -128,12 +129,12 @@ PanelShapePropertiesWidget::PanelShapePropertiesWidget(QetShapeItem *shape, QWid
 
 void PanelShapePropertiesWidget::setItem(QetShapeItem *shape)
 {
-	if (m_diagram) disconnect(&m_diagram->undoStack(), nullptr, this, nullptr);
+	if (m_diagram) disconnect(m_diagram->project()->undoStack(), nullptr, this, nullptr);
 	m_shape = shape;
 	m_diagram = shape ? qobject_cast<Diagram *>(shape->scene()) : nullptr;
 		// undo, redo and the script API change the part too
 	if (m_diagram)
-		connect(&m_diagram->undoStack(), &QUndoStack::indexChanged, this, &PanelShapePropertiesWidget::updateUi);
+		connect(m_diagram->project()->undoStack(), &QUndoStack::indexChanged, this, &PanelShapePropertiesWidget::updateUi);
 	updateUi();
 }
 

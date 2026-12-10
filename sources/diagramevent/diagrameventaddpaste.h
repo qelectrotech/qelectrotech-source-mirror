@@ -21,10 +21,13 @@
 #include "diagrameventinterface.h"
 #include <diagramcontent.h>
 #include <autoNum/elementautonumschemecommand.h>
+#include <bridge/bridgemanager.h>
 
 #include <QHash>
 #include <QPointer>
 #include <QSet>
+
+#include <optional>
 
 class Bridge;
 class CablePart;
@@ -142,6 +145,11 @@ class DiagramEventAddPaste : public DiagramEventInterface
 	QPointF m_step_delta;
 		/// The numberings the pasted copy carries
 	QList<ElementAutoNumSchemeCommand::Scheme> m_copied_schemes;
+		///The information of each pasted symbol as it was copied, while
+		///its label is shown erased (issue #2122): handed back to it just
+		///before PasteDiagramCommand erases it for good, which needs the
+		///formula to find the numbering the copy follows.
+	QList<QPair<QPointer<Element>, DiagramContext>> m_copied_information;
 		///Each movable item's position relative to the group's top left,
 		///taken once so repeated moves cannot accumulate rounding drift.
 	QHash<QGraphicsItem *, QPointF> m_relative_pos;
@@ -172,6 +180,14 @@ class DiagramEventAddPaste : public DiagramEventInterface
 	QGraphicsLineItem *m_help_line_x{nullptr};
 	QGraphicsLineItem *m_help_line_y{nullptr};
 	QPointer<QStatusBar> m_status_bar;
+		///Taken once there is a copy to place, and held until this
+		///placement is over: a copy answers to the symbol it was made
+		///of until the undo step gives it an identity of its own, so
+		///no end of a bridge may follow it while it is carried about.
+		///Empty when there was nothing to place -- a tool left
+		///standing on the folio must not stop every symbol from
+		///taking its ends along (BridgeManager::ReadingGuard)
+	std::optional<BridgeManager::ReadingGuard> m_reading;
 	bool m_finished{false};
 };
 

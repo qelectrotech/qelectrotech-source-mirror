@@ -785,7 +785,10 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 		use_properties = true;
 		others_properties = (*conductors_list.begin())->properties();
 		foreach (Conductor *conductor, conductors_list) {
-			if (conductor->properties() != others_properties)
+				//The block of a global overwrite marks one wire and
+				//never travels: it may not keep this comparison from
+				//seeing that the wires hold the same properties
+			if (!conductor->properties().sameValuesAs(others_properties))
 				use_properties = false;
 		}
 	}
@@ -799,7 +802,8 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 	{
 		Conductor *other = conductors_list.values().first();
 		new_conductor->replaceSequenceNum(other->sequenceNum());
-		new_conductor->setProperties(others_properties);
+			//A new conductor is never born blocking
+		new_conductor->setProperties(others_properties.withoutBlock());
 	}
 	else
 	{
@@ -817,7 +821,7 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 	if (use_properties)
 	{
 		Conductor *other = conductors_list.values().first();
-		new_conductor->setProperties(other->properties());
+		new_conductor->setProperties(other->properties().withoutBlock());
 	}
 }
 
