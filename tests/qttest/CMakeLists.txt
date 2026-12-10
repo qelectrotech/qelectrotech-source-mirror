@@ -1052,6 +1052,11 @@ qet_add_app_test(tst_connectordeviceplan tst_connectordeviceplan.cpp)
 # and can place them all at once, every part on a folio of its own.
 qet_add_app_test(tst_terminalstripbreak tst_terminalstripbreak.cpp)
 
+# Deleting the symbol of a terminal a bridge of its terminal block
+# joins: the bridge loses it and the undo brings both back. A terminal
+# held by a level of a multi-level one is left to the strip editor.
+qet_add_app_test(tst_deleteterminal tst_deleteterminal.cpp)
+
 # What a wire which is no core of a cable is named by: what it reaches
 # past the folio reports (cross-references) it runs into. The plan of a
 # terminal strip and the lists both name a wire by it.

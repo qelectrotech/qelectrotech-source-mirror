@@ -4168,14 +4168,32 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 
         if (value == "delete_selection")
         {
-            if (DeleteQGraphicsItemCommand::hasNonDeletableTerminal(dc)) {
+				//A terminal held back by a bridge goes when the reader
+				//says so: the message is the one it always was, with
+				//the question added, and the bridges lose the terminal
+				//(DeleteQGraphicsItemCommand). A terminal held back by
+				//a level of a multi-level one still goes the long way
+				//round, through the terminal strip editor.
+            bool delete_ = !DeleteQGraphicsItemCommand::hasNonDeletableTerminal(dc);
+            if (!delete_ && !DeleteQGraphicsItemCommand::hasMultiLevelTerminal(dc)) {
+                delete_ = QET::QetMessageBox::question(
+                              this,
+                              tr("Unable to delete the terminal"),
+                              tr("The deletion cannot be performed because the selection contains one or more terminals "
+								 "that are bridged and/or belong to a multi-level terminal.\n"
+								 "Unbridge and/or remove the levels from the affected terminals so that they can be "
+								 "deleted") + QStringLiteral("\n\n") + tr("Delete the selection anyway?"),
+                              QMessageBox::Yes | QMessageBox::No,
+                              QMessageBox::No) == QMessageBox::Yes;
+            } else if (!delete_) {
                 QET::QetMessageBox::information(this,
                                                 tr("Unable to delete the terminal"),
                                                 tr("The deletion cannot be performed because the selection contains one or more terminals "
 												   "that are bridged and/or belong to a multi-level terminal.\n"
 												   "Unbridge and/or remove the levels from the affected terminals so that they can be "
 												   "deleted"));
-            } else {
+            }
+            if (delete_) {
 					//A cable line is not held by DiagramContent: it is
 					//removed by its own command, which also lets the cable
 					//it belongs to go when no line of it is left anywhere.
