@@ -202,7 +202,7 @@ QDateTime sourceDateEpoch()
 
 int exportPdf(QETProject &project, const QString &output,
 			 bool showTerminals = false, bool embedProject = false,
-			 bool markJumpTargets = false)
+			 bool markJumpTargets = false, bool bookmarks = false)
 {
 	const QList<Diagram *> diagrams = project.diagrams();
 	if (diagrams.isEmpty()) {
@@ -336,6 +336,12 @@ int exportPdf(QETProject &project, const QString &output,
 	// the cross-references jump inside the document in any PDF viewer.
 	PdfLinks::convertUriToGoTo(output, markJumpTargets);
 	PdfLinks::removeUnusedPdfxNamespace(output);
+	if (bookmarks) {
+		QList<QPair<int, QString>> outline;
+		for (int i = 0; i < diagrams.size(); ++i)
+			outline << qMakePair(i, PdfLinks::outlineTitle(diagrams.at(i)));
+		PdfLinks::addOutline(output, outline);
+	}
 	if (sourceDate.isValid())
 		PdfLinks::setDocumentDate(output, sourceDate);
 	// --embed-project: the project inside the PDF, before the document id
@@ -1399,6 +1405,7 @@ int run(const QStringList &args)
 	const bool showTerminals = filtered.removeAll("--show-terminals") > 0;
 	const bool embedProject = filtered.removeAll("--embed-project") > 0;
 	const bool markJumpTargets = filtered.removeAll("--mark-jump-targets") > 0;
+	const bool bookmarks = filtered.removeAll("--bookmarks") > 0;
 	const bool dxfBlocks = filtered.removeAll("--dxf-blocks") > 0;
 	const bool dxfAttributes = filtered.removeAll("--dxf-attributes") > 0;
 	const bool svgSmallPictures = filtered.removeAll("--svg-small-pictures") > 0;
@@ -1825,11 +1832,13 @@ int run(const QStringList &args)
 	}
 	if (format == "pdf")
 		return exportPdf(project, output, showTerminals, embedProject,
-						 markJumpTargets);
+						 markJumpTargets, bookmarks);
 	if (embedProject)
 		err << "--embed-project applies to --export-pdf only; ignored.\n";
 	if (markJumpTargets)
 		err << "--mark-jump-targets applies to --export-pdf only; ignored.\n";
+	if (bookmarks)
+		err << "--bookmarks applies to --export-pdf only; ignored.\n";
 	if (format == "dxf")
 		return exportDxf(project, output, showTerminals, dxfBlocks, dxfAttributes);
 	if (format == "cables" || format == "wires")

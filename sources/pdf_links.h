@@ -19,7 +19,9 @@
 #define PDF_LINKS_H
 
 #include <QDateTime>
+#include <QList>
 #include <QMap>
+#include <QPair>
 #include <QPageLayout>
 #include <QPointF>
 #include <QRectF>
@@ -117,6 +119,24 @@ namespace PdfLinks {
 		PDF/A allows no JavaScript.
 	*/
 	void convertUriToGoTo(const QString &pdfPath, bool markTargets = false);
+
+	/**
+		Post-process a Qt-generated PDF file: give it bookmarks (an
+		/Outlines tree), one per entry of @p entries -- a 0-based page and
+		its title, see outlineTitle() -- and open it with the bookmarks
+		shown (/PageMode /UseOutlines). The xref table is written anew as
+		Qt writes it, so embedFile() can still follow. Call it after
+		convertUriToGoTo() and before setDocumentDate(). No-op when the
+		file has bookmarks already or is not laid out as Qt writes it.
+	*/
+	void addOutline(const QString &pdfPath,
+					const QList<QPair<int, QString>> &entries);
+
+	/**
+		The bookmark title of @p diagram: its folio number as the title
+		block shows it and its title, e.g. "3 Motors".
+	*/
+	QString outlineTitle(Diagram *diagram);
 
 	/**
 		Post-process a Qt-generated PDF file: blank out the PDF/X namespace

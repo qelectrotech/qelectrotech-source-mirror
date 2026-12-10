@@ -1677,6 +1677,18 @@ target_compile_definitions(tst_pdfjumpmark PRIVATE
   "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
   "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\"")
 
+# --export-pdf --bookmarks: one bookmark per folio in page order, the PDF
+# opens on them, its xref table matches, and --embed-project still works.
+add_executable(
+  tst_pdfbookmarks
+  tst_pdfbookmarks.cpp)
+add_test(NAME tst_pdfbookmarks COMMAND tst_pdfbookmarks)
+add_dependencies(tst_pdfbookmarks qelectrotech)
+target_link_libraries(tst_pdfbookmarks PRIVATE Qt::Test)
+target_compile_definitions(tst_pdfbookmarks PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+  "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\"")
+
 # One text per potential: the number goes on the same conductor in every
 # run when two conductors tie for longest. Exports
 # fixtures/one_text_per_potential_tie.qet through the real binary, several

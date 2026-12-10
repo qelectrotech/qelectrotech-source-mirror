@@ -228,6 +228,19 @@
            </property>
           </widget>
         </item>
+        <item>
+          <widget class="QCheckBox" name="m_bookmarks_cb">
+           <property name="toolTip">
+            <string>One bookmark per folio, with its folio number and title. The PDF opens with the bookmarks shown.</string>
+           </property>
+           <property name="text">
+            <string>Add a bookmark for each folio</string>
+           </property>
+           <property name="checked">
+            <bool>false</bool>
+           </property>
+          </widget>
+        </item>
        </layout>
      </widget>
     </item>

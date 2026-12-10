@@ -432,6 +432,104 @@ static QByteArray blinkScript(const QByteArray &name)
 			+ ".display = display.hidden;\", 5000);";
 }
 
+/**
+	\a body, the objects of a PDF up to its last xref table, followed by a
+	new xref table, one section from 0 listing every object in \a body as
+	Qt writes it, \a trailer with its /Size set to match, and startxref.
+	Empty if \a body has no objects.
+*/
+static QByteArray withNewXref(const QByteArray &body, QByteArray trailer)
+{
+	// Collect all object offsets from the body
+	QMap<int, int> offsets;  // objNum -> byte offset
+	{
+		const QByteArray objMarker = " 0 obj";
+		int pos = 0;
+		while ((pos = body.indexOf(objMarker, pos)) != -1) {
+			int numStart = pos - 1;
+			while (numStart > 0 && body[numStart-1] != '\n' && body[numStart-1] != '\r')
+				--numStart;
+			QByteArray numStr = body.mid(numStart, pos - numStart).trimmed();
+			bool ok = false;
+			int objNum = numStr.toInt(&ok);
+			if (ok && objNum > 0)
+				offsets[objNum] = numStart;
+			++pos;
+		}
+	}
+
+	if (offsets.isEmpty()) return QByteArray();
+
+	int maxObj = offsets.lastKey();
+
+	// Build xref table
+	QByteArray xref;
+	xref += "xref\n";
+	xref += "0 " + QByteArray::number(maxObj + 1) + "\n";
+	xref += "0000000000 65535 f \n";
+	for (int i = 1; i <= maxObj; ++i) {
+		if (offsets.contains(i)) {
+			xref += QByteArray::number(offsets[i]).rightJustified(10, '0')
+				+ " 00000 n \n";
+		} else {
+			xref += "0000000000 65535 f \n";
+		}
+	}
+
+	{
+		// /Size: one more than the highest object, new ones included
+		const int sizePos = trailer.indexOf("/Size ");
+		if (sizePos != -1) {
+			const int numStart = sizePos + 6;
+			int numEnd = numStart;
+			while (numEnd < trailer.size() && trailer[numEnd] >= '0' && trailer[numEnd] <= '9')
+				++numEnd;
+			if (numEnd > numStart)
+				trailer.replace(numStart, numEnd - numStart, QByteArray::number(maxObj + 1));
+		}
+	}
+
+	int newXrefOffset = body.size();
+
+	QByteArray result;
+	result.reserve(body.size() + xref.size() + trailer.size() + 30);
+	result += body;
+	result += xref;
+	result += trailer;
+	result += "\nstartxref\n";
+	result += QByteArray::number(newXrefOffset);
+	result += "\n%%EOF\n";
+	return result;
+}
+
+/**
+	The page objects of \a data in document order, from the page tree
+	(/Type /Pages -> /Kids [ N 0 R ... ]). This is reliable; scanning raw
+	bytes for "/Type /Page" is NOT: that marker also occurs inside content
+	streams, and a forward lookahead wrongly tags neighbouring objects (it
+	found 280 "pages" for a 137-page document). Qt writes a single, flat
+	/Kids array listing every page.
+*/
+static QVector<int> pageObjects(const QByteArray &data)
+{
+	QVector<int> pageObjs;
+	int pagesPos = data.indexOf("/Type /Pages");
+	int kidsPos  = (pagesPos == -1) ? -1 : data.indexOf("/Kids", pagesPos);
+	int lb       = (kidsPos  == -1) ? -1 : data.indexOf('[', kidsPos);
+	int rb       = (lb       == -1) ? -1 : data.indexOf(']', lb);
+	if (lb != -1 && rb != -1 && rb > lb) {
+		const QString kids =
+			QString::fromLatin1(data.mid(lb + 1, rb - lb - 1));
+		QRegularExpression re(QStringLiteral("(\\d+)\\s+\\d+\\s+R"));
+		auto it = re.globalMatch(kids);
+		while (it.hasNext()) {
+			int objNum = it.next().captured(1).toInt();
+			if (objNum > 0) pageObjs.append(objNum);
+		}
+	}
+	return pageObjs;
+}
+
 void convertUriToGoTo(const QString &pdfPath, bool markTargets)
 {
 	// --- 1. Read raw bytes ---
@@ -441,28 +539,7 @@ void convertUriToGoTo(const QString &pdfPath, bool markTargets)
 	f.close();
 
 	// --- 2. Collect page object numbers in document order ---
-	// Read them from the page tree (/Type /Pages -> /Kids [ N 0 R ... ]).
-	// This is reliable; scanning raw bytes for "/Type /Page" is NOT: that
-	// marker also occurs inside content streams, and a forward lookahead
-	// wrongly tags neighbouring objects (it found 280 "pages" for a 137-page
-	// document). Qt writes a single, flat /Kids array listing every page.
-	QVector<int> pageObjs;
-	{
-		int pagesPos = data.indexOf("/Type /Pages");
-		int kidsPos  = (pagesPos == -1) ? -1 : data.indexOf("/Kids", pagesPos);
-		int lb       = (kidsPos  == -1) ? -1 : data.indexOf('[', kidsPos);
-		int rb       = (lb       == -1) ? -1 : data.indexOf(']', lb);
-		if (lb != -1 && rb != -1 && rb > lb) {
-			const QString kids =
-				QString::fromLatin1(data.mid(lb + 1, rb - lb - 1));
-			QRegularExpression re(QStringLiteral("(\\d+)\\s+\\d+\\s+R"));
-			auto it = re.globalMatch(kids);
-			while (it.hasNext()) {
-				int objNum = it.next().captured(1).toInt();
-				if (objNum > 0) pageObjs.append(objNum);
-			}
-		}
-	}
+	const QVector<int> pageObjs = pageObjects(data);
 
 	if (pageObjs.isEmpty()) return;  // nothing to do
 
@@ -753,66 +830,8 @@ void convertUriToGoTo(const QString &pdfPath, bool markTargets)
 		body += objects;
 	}
 
-	// Collect all object offsets from the body
-	QMap<int, int> offsets;  // objNum -> byte offset
-	{
-		const QByteArray objMarker = " 0 obj";
-		int pos = 0;
-		while ((pos = body.indexOf(objMarker, pos)) != -1) {
-			int numStart = pos - 1;
-			while (numStart > 0 && body[numStart-1] != '\n' && body[numStart-1] != '\r')
-				--numStart;
-			QByteArray numStr = body.mid(numStart, pos - numStart).trimmed();
-			bool ok = false;
-			int objNum = numStr.toInt(&ok);
-			if (ok && objNum > 0)
-				offsets[objNum] = numStart;
-			++pos;
-		}
-	}
-
-	if (offsets.isEmpty()) return;
-
-	int maxObj = offsets.lastKey();
-
-	// Build xref table
-	QByteArray xref;
-	xref += "xref\n";
-	xref += "0 " + QByteArray::number(maxObj + 1) + "\n";
-	xref += "0000000000 65535 f \n";
-	for (int i = 1; i <= maxObj; ++i) {
-		if (offsets.contains(i)) {
-			xref += QByteArray::number(offsets[i]).rightJustified(10, '0')
-				+ " 00000 n \n";
-		} else {
-			xref += "0000000000 65535 f \n";
-		}
-	}
-
-	QByteArray trailer = trailerDictionary(data, xrefStart);
-	{
-		// /Size: one more than the highest object, the frames included
-		const int sizePos = trailer.indexOf("/Size ");
-		if (sizePos != -1) {
-			const int numStart = sizePos + 6;
-			int numEnd = numStart;
-			while (numEnd < trailer.size() && trailer[numEnd] >= '0' && trailer[numEnd] <= '9')
-				++numEnd;
-			if (numEnd > numStart)
-				trailer.replace(numStart, numEnd - numStart, QByteArray::number(maxObj + 1));
-		}
-	}
-
-	int newXrefOffset = body.size();
-
-	QByteArray result;
-	result.reserve(body.size() + xref.size() + trailer.size() + 30);
-	result += body;
-	result += xref;
-	result += trailer;
-	result += "\nstartxref\n";
-	result += QByteArray::number(newXrefOffset);
-	result += "\n%%EOF\n";
+	const QByteArray result = withNewXref(body, trailerDictionary(data, xrefStart));
+	if (result.isEmpty()) return;
 
 	// --- 5. Write back ---
 	QFile out(pdfPath);
@@ -1049,6 +1068,82 @@ bool embedProject(const QString &pdfPath, QETProject *project)
 					 project->copyForOlderVersions().toUtf8(),
 					 "application/xml",
 					 QStringLiteral("QElectroTech project"));
+}
+
+QString outlineTitle(Diagram *diagram)
+{
+	if (!diagram) return QString();
+	QString folio = diagram->border_and_titleblock.finalfolio().trimmed();
+	if (folio.isEmpty()) folio = QString::number(diagram->folioIndex() + 1);
+	const QString title = diagram->title().trimmed();
+	return title.isEmpty() ? folio : folio + QLatin1Char(' ') + title;
+}
+
+void addOutline(const QString &pdfPath,
+				const QList<QPair<int, QString>> &entries)
+{
+	if (entries.isEmpty()) return;
+	QFile f(pdfPath);
+	if (!f.open(QIODevice::ReadOnly)) return;
+	const QByteArray data = f.readAll();
+	f.close();
+	if (data.contains("/Outlines")) return;
+
+	const QVector<int> pages = pageObjects(data);
+	QList<QPair<int, QString>> items;
+	for (const auto &entry : entries)
+		if (entry.first >= 0 && entry.first < pages.size()) items << entry;
+	if (items.isEmpty()) return;
+
+	// The single xref table Qt writes and the trailer after it; a file
+	// updated incrementally already is left alone.
+	int xrefStart = data.lastIndexOf("\nxref\n");
+	if (xrefStart == -1) return;
+	++xrefStart;
+	const QByteArray trailer = trailerDictionary(data, xrefStart);
+	if (trailer.contains("/Prev")) return;
+	static const QRegularExpression rootKey(QStringLiteral(R"(/Root (\d+) 0 R)"));
+	const auto root = rootKey.match(QString::fromLatin1(trailer));
+	if (!root.hasMatch()) return;
+
+	// The catalog points at the outline and opens the bookmarks pane
+	QByteArray body = data.left(xrefStart);
+	const int catalogStart = objectStart(body, root.captured(1).toInt());
+	const int catalogEnd = catalogStart == -1 ? -1 : body.indexOf("endobj", catalogStart);
+	const int catalog = catalogStart == -1 ? -1 : body.indexOf("/Type /Catalog", catalogStart);
+	if (catalog == -1 || catalog > catalogEnd) return;
+	const int first = highestObjectNumber(body) + 1;   // the outline
+	QByteArray catalogKeys = "\n/Outlines " + QByteArray::number(first) + " 0 R";
+	const int pageMode = body.indexOf("/PageMode", catalog);
+	if (pageMode == -1 || pageMode > catalogEnd)
+		catalogKeys += "\n/PageMode /UseOutlines";
+	body.insert(catalog + 14, catalogKeys);
+
+	// The outline, then one item per entry, in order
+	QByteArray objects = QByteArray::number(first) + " 0 obj\n<<\n/Type /Outlines\n"
+		"/First " + QByteArray::number(first + 1) + " 0 R\n"
+		"/Last " + QByteArray::number(first + int(items.size())) + " 0 R\n"
+		"/Count " + QByteArray::number(items.size()) + "\n>>\nendobj\n";
+	for (int i = 0; i < items.size(); ++i) {
+		const int num = first + 1 + i;
+		objects += QByteArray::number(num) + " 0 obj\n<<\n"
+			"/Title " + pdfTextString(items.at(i).second) + "\n"
+			"/Parent " + QByteArray::number(first) + " 0 R\n";
+		if (i > 0)
+			objects += "/Prev " + QByteArray::number(num - 1) + " 0 R\n";
+		if (i + 1 < items.size())
+			objects += "/Next " + QByteArray::number(num + 1) + " 0 R\n";
+		objects += "/Dest [" + QByteArray::number(pages.at(items.at(i).first))
+			+ " 0 R /Fit]\n>>\nendobj\n";
+	}
+	body += objects;
+
+	const QByteArray result = withNewXref(body, trailer);
+	if (result.isEmpty()) return;
+	QSaveFile out(pdfPath);
+	if (!out.open(QIODevice::WriteOnly)) return;
+	out.write(result);
+	out.commit();
 }
 
 void setDocumentDate(const QString &pdfPath, const QDateTime &when)
