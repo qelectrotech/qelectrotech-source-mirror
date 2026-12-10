@@ -639,6 +639,8 @@ qet_add_app_test(tst_plcio tst_plcio.cpp)
 qet_add_app_test(tst_plclist tst_plclist.cpp)
 # tst_plclooseends: IEC 61082-1 7.4.7, PLC entries with no channel and channels with no card.
 qet_add_app_test(tst_plclooseends tst_plclooseends.cpp)
+# tst_plcchannelplacement: IEC 61082-1 7.4.7, Project > Place a PLC channel...
+qet_add_app_test(tst_plcchannelplacement tst_plcchannelplacement.cpp)
 qet_add_app_test(tst_plccrossref tst_plccrossref.cpp)
 # Device types: parts and their ways to be drawn, kept by .qet, .qetdb and
 # the user's library of .qetdt files.
