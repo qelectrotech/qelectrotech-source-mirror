@@ -38345,6 +38345,11 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
         <source>Every wire already has its number</source>
         <translation type="unfinished">Jeder Leiter hat schon seine Nummer</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="91"/>
+        <source>This pattern has no fixed text around the counter: names typed by hand that it could give, such as PE for {n:A}, are numbered anew. Freeze those wires to keep them.</source>
+        <translation type="unfinished">Dieses Muster hat keinen festen Text um den Zähler: von Hand eingegebene Namen, die es ergeben kann, etwa PE bei {n:A}, werden neu nummeriert. Diese Leiter einfrieren, um sie zu behalten.</translation>
+    </message>
 </context>
 <context>
     <name>WireNumberPattern</name>
@@ -38357,6 +38362,11 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="252"/>
         <source>The pattern needs the counter {n}</source>
         <translation type="unfinished">Das Muster braucht den Zähler {n}</translation>
+    </message>
+    <message>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="434"/>
+        <source>%1 is too wide: %2 digits at most</source>
+        <translation type="unfinished">%1 ist zu breit: höchstens %2 Stellen</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="493"/>
