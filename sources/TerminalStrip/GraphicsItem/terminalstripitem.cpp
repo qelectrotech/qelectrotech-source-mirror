@@ -396,7 +396,9 @@ void TerminalStripItem::setDrawStyle(TerminalStripLayoutPattern::DrawStyle style
 	m_drawer.setDrawStyle(style);
 		//The tool tip of the xref is only for the realistic styles,
 		//hoverMoveEvent sets it again when needed
-	setToolTip(QString());
+	if (style == TerminalStripLayoutPattern::DrawStyle::Schematic) {
+		setToolTip(QString());
+	}
 	update();
 }
 
