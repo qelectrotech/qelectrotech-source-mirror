@@ -26,6 +26,11 @@ Only PDFs whose Creator is QElectroTech are read (`QElectroTech` from
 `--export-pdf`, `QElectroTech <version>` from File > Print); any other
 PDF is refused with a message and exit code 3.
 
+Exit codes: 0 done; 1 the PDF cannot be read, or the collection is
+missing or holds no element definition; 2 wrong arguments; 3 a PDF
+QElectroTech did not make. An error is one line on the standard error,
+starting with `error:`, never a traceback.
+
 **Third-party data.** QElectroTech does not provide or host any
 manufacturer or third-party data. You are responsible for being allowed to
 read and convert the files you import and for the terms of use of their
@@ -157,6 +162,9 @@ python -m unittest discover -s tools/pdf_import -p "test_*.py"
 
 They need no QElectroTech binary: they read the PDFs in
 `tests/fixtures/` and small PDFs the tests write themselves, and check
-the plan of operations without running it. The index is built from the
+the plan of operations without running it, and every way the command
+ends before QElectroTech is needed (wrong arguments, a PDF refused or
+damaged, a collection missing or empty). The index
+is built from the
 definitions the fixture projects embed (`tests/fixtures/elements/`);
 all tests run in about three seconds.

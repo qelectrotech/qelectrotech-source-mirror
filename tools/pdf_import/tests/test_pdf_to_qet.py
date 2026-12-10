@@ -1,0 +1,162 @@
+# Copyright 2006-2026 The QElectroTech Team
+# This file is part of QElectroTech.
+#
+# QElectroTech is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 2 of the License, or
+# (at your option) any later version.
+#
+# QElectroTech is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+"""Tests of the command line of pdf_to_qet.py: every way it ends before
+QElectroTech is needed (wrong arguments, a PDF refused, a collection
+missing or empty, a damaged PDF). No QElectroTech binary needed.
+
+    python -m unittest discover -s tools/pdf_import -p "test_*.py"
+"""
+
+import contextlib
+import io
+import os
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+
+import pdf_to_qet as P  # noqa: E402
+import minipdf  # noqa: E402
+from qet_sheet import symbols as S  # noqa: E402
+
+
+class MainTest(unittest.TestCase):
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = tmp.name
+        self.common(os.path.join(self.dir, "no_collection"))
+
+    def common(self, folder):
+        old = S.COMMON
+        S.COMMON = folder
+        self.addCleanup(setattr, S, "COMMON", old)
+
+    def pdf(self, data, name="in.pdf"):
+        path = os.path.join(self.dir, name)
+        with open(path, "wb") as f:
+            f.write(data)
+        return path
+
+    def run_main(self, *argv):
+        """(exit code, standard output, standard error)."""
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = P.main(list(argv))
+        return code, out.getvalue(), err.getvalue()
+
+    def assertOneLineError(self, err, *parts):
+        lines = err.splitlines()
+        self.assertEqual(len(lines), 1, err)
+        self.assertTrue(lines[0].startswith("error: "), err)
+        self.assertNotIn("Traceback", err)
+        for part in parts:
+            self.assertIn(part, lines[0])
+
+    def test_wrong_arguments(self):
+        good = self.pdf(minipdf.build(minipdf.folio()))
+        code, _, err = self.run_main()
+        self.assertEqual(code, 2)
+        self.assertIn("pdf_to_qet.py <file.pdf>", err)
+        for argv, part in [((good, "--elements"), "--elements needs a folder"),
+                           ((good, "--index-cache"), "--index-cache needs a file"),
+                           ((good, "--target", "x.qet"), "unknown option --target"),
+                           ((good, "a.qet", "b.qet"), "one PDF and one target at most")]:
+            with self.subTest(argv=argv):
+                code, _, err = self.run_main(*argv)
+                self.assertEqual(code, 2)
+                self.assertOneLineError(err, part)
+
+    def test_missing_pdf(self):
+        code, _, err = self.run_main(os.path.join(self.dir, "none.pdf"))
+        self.assertEqual(code, 1)
+        self.assertOneLineError(err, "none.pdf")
+
+    def test_other_creator(self):
+        path = self.pdf(minipdf.build(minipdf.folio(), creator="LibreOffice Draw"))
+        code, _, err = self.run_main(path, os.path.join(self.dir, "out.qet"))
+        self.assertEqual(code, 3)
+        self.assertOneLineError(err, "not made by QElectroTech", "LibreOffice Draw")
+
+    def test_collection_missing(self):
+        path = self.pdf(minipdf.build(minipdf.folio()))
+        code, _, err = self.run_main(path, os.path.join(self.dir, "out.qet"))
+        self.assertEqual(code, 1)
+        self.assertOneLineError(err, os.path.join(self.dir, "no_collection"), "does not exist")
+        self.common("")
+        code, _, err = self.run_main(path, os.path.join(self.dir, "out.qet"))
+        self.assertEqual(code, 1)
+        self.assertOneLineError(err, "QET_COMMON_ELEMENTS_DIR")
+
+    def test_extra_collection_missing(self):
+        empty = os.path.join(self.dir, "empty")
+        os.makedirs(empty)
+        self.common(empty)
+        path = self.pdf(minipdf.build(minipdf.folio()))
+        code, _, err = self.run_main(path, os.path.join(self.dir, "out.qet"),
+                                     "--elements", os.path.join(self.dir, "mine"))
+        self.assertEqual(code, 1)
+        self.assertOneLineError(err, "--elements folder", os.path.join(self.dir, "mine"))
+
+    def test_collection_without_definitions(self):
+        # a folder that exists but holds no element: before, "built 0
+        # definitions" and every drawing an element of the project only
+        empty = os.path.join(self.dir, "empty")
+        os.makedirs(empty)
+        self.common(empty)
+        path = self.pdf(minipdf.build(minipdf.folio()))
+        code, out, err = self.run_main(path, os.path.join(self.dir, "out.qet"),
+                                       "--index-cache", os.path.join(self.dir, "index.json"))
+        self.assertEqual(code, 1)
+        self.assertIn("0 definitions", out)
+        self.assertOneLineError(err, "no element definition found in", empty)
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "out.qet")))
+
+    def test_damaged_pdf(self):
+        for name, data in [
+                ("not a pdf", b"hello"),
+                ("media box", minipdf.build(minipdf.folio(), media=("0", "0", "/W", "533"))),
+                ("nesting", minipdf.build(b"[" * 100000))]:
+            with self.subTest(name):
+                empty = os.path.join(self.dir, "empty")
+                os.makedirs(empty, exist_ok=True)
+                with open(os.path.join(empty, "a.elmt"), "w", encoding="utf-8") as f:
+                    f.write('<definition type="element" width="20" height="20" hotspot_x="10" '
+                            'hotspot_y="10"><description><line x1="0" y1="-10" x2="0" '
+                            'y2="10" style=""/></description></definition>')
+                self.common(empty)
+                code, _, err = self.run_main(self.pdf(data), os.path.join(self.dir, "out.qet"),
+                                             "--index-cache", os.path.join(self.dir, "i.json"))
+                self.assertEqual(code, 1)
+                self.assertOneLineError(err)
+
+    def test_unexpected_error_is_one_line(self):
+        def boom(*args):
+            raise KeyError("Kids\nsecond line")
+        old = P.convert
+        P.convert = boom
+        self.addCleanup(setattr, P, "convert", old)
+        code, _, err = self.run_main(self.pdf(b"%PDF-1.4"))
+        self.assertEqual(code, 1)
+        self.assertOneLineError(err, "KeyError", "please report it")
+
+
+if __name__ == "__main__":
+    unittest.main()

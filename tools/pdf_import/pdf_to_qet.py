@@ -31,6 +31,10 @@ Without a target: <folder of the PDF>/QET/<name>.qet, and next to it
 for besides the common collection (a user or company collection); the
 elements found there are embedded in the project. "PROGRESS <percent>
 <step>" lines feed a progress bar; the last line is "done: <project>".
+
+Exit codes: 0 done, 1 the PDF or the collection cannot be read, 2 wrong
+arguments, 3 a PDF QElectroTech did not make. An error is one line on
+the standard error, "error: ...".
 """
 import hashlib
 import math
@@ -524,17 +528,30 @@ def default_target(source):
                         safe_name(os.path.splitext(os.path.basename(source))[0]) + ".qet")
 
 
+class CollectionError(RuntimeError):
+    """The collection of elements to look for cannot be used."""
+
+
 def load_index(extra=(), cache=None):
     from qet_sheet import symbols as S
-    if not S.COMMON or not os.path.isdir(S.COMMON):
-        raise FileNotFoundError("the common collection is not found: set "
-                                "QET_COMMON_ELEMENTS_DIR")
+    if not S.COMMON:
+        raise CollectionError("the common collection is not found: set QET_COMMON_ELEMENTS_DIR "
+                              "to the elements folder of QElectroTech")
+    for what, folder in [("common collection", S.COMMON)] + [("--elements", e) for e in extra]:
+        if not os.path.isdir(folder):
+            raise CollectionError(f"the {what} folder {os.path.abspath(folder)} does not exist")
     roots = SI.collection_roots(S.COMMON, extra)
     cache = cache or SI.default_cache(roots)
     if not os.path.exists(cache):
         _progress(10, "index (first run: a minute or two)")
     index, seconds, how = SI.SymbolIndex.load_or_build(roots, cache)
     print(f"index: {how} {len(index.records)} definitions in {seconds:.1f} s", flush=True)
+    if not index.records:
+        # every drawing would become an element of the project only
+        raise CollectionError("no element definition found in "
+                              + ", ".join(os.path.abspath(r) for _, r in roots)
+                              + ": set QET_COMMON_ELEMENTS_DIR to the elements folder of "
+                              "QElectroTech")
     return index, roots
 
 
@@ -565,33 +582,46 @@ def main(argv):
     while "--elements" in argv:
         k = argv.index("--elements")
         if k + 1 >= len(argv):
-            print("--elements needs a folder", file=sys.stderr)
-            return 2
+            return _error("--elements needs a folder", 2)
         extra.append(argv[k + 1])
         del argv[k:k + 2]
     if "--index-cache" in argv:
         k = argv.index("--index-cache")
         if k + 1 >= len(argv):
-            print("--index-cache needs a file", file=sys.stderr)
-            return 2
+            return _error("--index-cache needs a file", 2)
         cache = argv[k + 1]
         del argv[k:k + 2]
-    args = [a for a in argv if not a.startswith("--")]
+    unknown = [a for a in argv if a.startswith("--")]
+    if unknown:
+        return _error(f"unknown option {unknown[0]}", 2)
+    args = list(argv)
+    if len(args) > 2:
+        return _error(f"one PDF and one target at most, not {len(args)} files", 2)
     if not args:
-        print(__doc__.strip().split("\n\n")[1], file=sys.stderr)
+        print(next(p for p in __doc__.split("\n\n") if "pdf_to_qet.py <" in p), file=sys.stderr)
         return 2
     source = args[0]
     target = args[1] if len(args) > 1 else default_target(source)
     try:
         result = convert(source, target, extra, cache)
     except R.NotQElectroTechError as e:
-        print(f"error: {e}", file=sys.stderr)
-        return 3
+        return _error(e, 3)
+    except (MemoryError, RecursionError) as e:
+        # before RuntimeError, which RecursionError is
+        return _error(f"the PDF is too large or too deeply nested to read ({type(e).__name__})",
+                      1)
     except (OSError, R.PdfError, RuntimeError) as e:
-        print(f"error: {e}", file=sys.stderr)
-        return 1
+        return _error(e, 1)
+    except Exception as e:      # noqa: BLE001 -- a damaged PDF, said in one line
+        return _error(f"the PDF could not be read ({type(e).__name__}: {e}); please report "
+                      f"it with the PDF", 1)
     print("done:", result)
     return 0
+
+
+def _error(message, code):
+    print("error: " + " ".join(str(message).split()), file=sys.stderr)
+    return code
 
 
 if __name__ == "__main__":
