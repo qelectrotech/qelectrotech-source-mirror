@@ -42,6 +42,7 @@ is used, so that a crafted file ends in a PdfError, not in a loop or in
 all the memory.
 """
 
+import hashlib
 import math
 import re
 import zlib
@@ -633,6 +634,81 @@ def check_creator(doc):
         f"This PDF was not made by QElectroTech (it was made by {creator}). "
         "Only PDFs exported or printed from QElectroTech can be turned back "
         "into a project; place any other PDF on a folio as a picture.")
+
+
+# ---------------------------------------------------------------------------
+# the project attached by --export-pdf --embed-project (#2131)
+
+PROJECT_SUFFIX = ".qet"
+
+
+def _name_tree(doc, node, depth=0):
+    """The (key, value) pairs of a name tree (/Names and /Kids)."""
+    node = doc.resolve(node)
+    if not isinstance(node, dict) or depth > MAX_NESTING:
+        return []
+    out = []
+    names = doc.resolve(node.get("Names"))
+    if isinstance(names, list):
+        out += [(doc.resolve(names[k]), names[k + 1]) for k in range(0, len(names) - 1, 2)]
+    kids = doc.resolve(node.get("Kids"))
+    for kid in kids if isinstance(kids, list) else []:
+        out += _name_tree(doc, kid, depth + 1)
+    return out
+
+
+def _file_name(doc, spec):
+    for key in ("UF", "F"):
+        v = doc.resolve(spec.get(key))
+        if isinstance(v, bytes):
+            return text_string(v)
+    return ""
+
+
+def attached_project(doc):
+    """The project QElectroTech attached to the PDF (Export to PDF,
+    "Include the project file", or --export-pdf --embed-project):
+    (file name, the bytes of the .qet), or None when there is none.
+    PdfError when there is one but it cannot be taken as it is: its
+    stream is damaged, or its size or MD5 checksum is not the one it
+    states.
+
+    The attachment is a file specification with /AFRelationship /Source,
+    named in the catalog's /AF and in its /Names /EmbeddedFiles, whose
+    /EF /F stream is the .qet "Save a copy for older versions" writes,
+    with /Params /Size and /CheckSum (sources/pdf_links.cpp, embedFile())."""
+    root = doc.root
+    specs = []
+    af = doc.resolve(root.get("AF"))
+    for spec in af if isinstance(af, list) else []:
+        specs.append(doc.resolve(spec))
+    names = doc.resolve(root.get("Names"))
+    if isinstance(names, dict):
+        specs += [doc.resolve(v) for _, v in _name_tree(doc, names.get("EmbeddedFiles"))]
+    for spec in specs:
+        if not isinstance(spec, dict):
+            continue
+        name = _file_name(doc, spec)
+        if (doc.resolve(spec.get("AFRelationship")) != "Source"
+                or not name.lower().endswith(PROJECT_SUFFIX)):
+            continue
+        ef = doc.resolve(spec.get("EF"))
+        stream = doc.resolve((ef or {}).get("UF") or (ef or {}).get("F")) \
+            if isinstance(ef, dict) else None
+        if not isinstance(stream, Stream):
+            raise PdfError(f"The project attached to the PDF ({name}) has no content.")
+        data = stream.data(doc)
+        params = doc.resolve(stream.dict.get("Params"))
+        params = params if isinstance(params, dict) else {}
+        size, checksum = doc.resolve(params.get("Size")), doc.resolve(params.get("CheckSum"))
+        if isinstance(size, int) and size != len(data):
+            raise PdfError(f"The project attached to the PDF ({name}) is damaged: "
+                           f"{len(data)} bytes where it states {size}.")
+        if isinstance(checksum, bytes) and hashlib.md5(data).digest() != checksum:
+            raise PdfError(f"The project attached to the PDF ({name}) is damaged: "
+                           f"its MD5 checksum is not the one it states.")
+        return name, data
+    return None
 
 
 # ---------------------------------------------------------------------------

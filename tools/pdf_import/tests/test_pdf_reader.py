@@ -274,5 +274,36 @@ class HostileTest(unittest.TestCase):
         self.assertEqual(c.strokes[0].subpaths[0].start[0], math.inf)
 
 
+class AttachedProjectTest(unittest.TestCase):
+    """The project --export-pdf --embed-project attaches (#2131), as
+    sources/pdf_links.cpp writes it."""
+
+    DATA = ('<?xml version="1.0" encoding="UTF-8"?>\r\n<project title="\u00c9tude">\n'
+            '</project>\n').encode("utf-8") + bytes(range(256))
+
+    def test_found_as_it_is(self):
+        for names_object in (False, True):
+            with self.subTest(names_object=names_object):
+                pdf = minipdf.attach(minipdf.build(minipdf.folio(), names_object=names_object),
+                                     "schema \u00e9.qet", self.DATA)
+                doc = R.PdfDocument(pdf)
+                self.assertFalse(doc.repaired)
+                self.assertEqual(R.attached_project(doc), ("schema \u00e9.qet", self.DATA))
+                self.assertEqual(len(doc.pages()), 1)
+
+    def test_none(self):
+        self.assertIsNone(R.attached_project(R.PdfDocument(minipdf.build(minipdf.folio()))))
+        other = minipdf.attach(minipdf.build(minipdf.folio()), "notes.txt", b"hello")
+        self.assertIsNone(R.attached_project(R.PdfDocument(other)))
+
+    def test_damaged(self):
+        for name, kw in [("size", {"size": 12}), ("checksum", {"checksum": bytes(16)})]:
+            with self.subTest(name):
+                pdf = minipdf.attach(minipdf.build(minipdf.folio()), "a.qet", self.DATA, **kw)
+                with self.assertRaises(R.PdfError) as e:
+                    R.attached_project(R.PdfDocument(pdf))
+                self.assertIn("a.qet) is damaged", str(e.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

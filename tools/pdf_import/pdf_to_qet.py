@@ -32,6 +32,10 @@ for besides the common collection (a user or company collection); the
 elements found there are embedded in the project. "PROGRESS <percent>
 <step>" lines feed a progress bar; the last line is "done: <project>".
 
+A PDF exported with the project attached (--export-pdf --embed-project,
+or "Include the project file" in Export to PDF) gives that project back
+byte for byte, and the drawing is not read.
+
 Exit codes: 0 done, 1 the PDF or the collection cannot be read, 2 wrong
 arguments, 3 a PDF QElectroTech did not make. An error is one line on
 the standard error, "error: ...".
@@ -555,10 +559,33 @@ def load_index(extra=(), cache=None):
     return index, roots
 
 
+def write_attached(doc, target):
+    """Writes the project attached to @p doc to @p target as it is: its
+    file name, or None when the PDF carries none. A damaged attachment
+    is said and passed over: the drawing is read instead."""
+    try:
+        found = R.attached_project(doc)
+    except R.PdfError as e:
+        print(f"attached project not used: {e}", flush=True)
+        return None
+    if found is None:
+        return None
+    name, data = found
+    os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
+    with open(target, "wb") as f:
+        f.write(data)
+    print(f"project: the PDF carries its project ({name}); written byte for byte, "
+          f"the drawing is not read", flush=True)
+    return name
+
+
 def convert(source, target, extra=(), cache=None):
     _progress(2, "read")
     doc = R.PdfDocument.open(source)
     R.check_creator(doc)
+    if write_attached(doc, target):
+        _progress(100, "done")
+        return target
     _progress(5, "index")
     index, roots = load_index(extra, cache)
     _progress(35, "folios")

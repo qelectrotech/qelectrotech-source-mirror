@@ -26,6 +26,13 @@ Only PDFs whose Creator is QElectroTech are read (`QElectroTech` from
 `--export-pdf`, `QElectroTech <version>` from File > Print); any other
 PDF is refused with a message and exit code 3.
 
+A PDF exported with the project attached (`--export-pdf --embed-project`,
+or "Include the project file" in Export to PDF, #2131) is not read: the
+attached `.qet` is written to the target byte for byte, and the output
+says so. An attachment whose size or MD5 checksum is not the one it
+states is passed over, with a line in the output, and the drawing is
+read instead.
+
 Exit codes: 0 done; 1 the PDF cannot be read, or the collection is
 missing or holds no element definition; 2 wrong arguments; 3 a PDF
 QElectroTech did not make. An error is one line on the standard error,
@@ -132,7 +139,7 @@ Requirements:
 | File | Task |
 |---|---|
 | `pdf_to_qet.py` | the command: reads the PDF, plans the folios (operations of the scripting API), has QElectroTech make the project, writes the open questions |
-| `pdf_reader.py` | objects, xref (table, stream, or rebuilt when broken), pages, Info, link annotations; the content stream interpreter: strokes, fills, texts, images, each with its CTM |
+| `pdf_reader.py` | objects, xref (table, stream, or rebuilt when broken), pages, Info, link annotations, the attached project; the content stream interpreter: strokes, fills, texts, images, each with its CTM |
 | `frame.py` | the border, the headers and the title block of a page; the map from the page to the scene |
 | `symbol_index.py` | the element collections as QElectroTech draws them into a PDF (Qt's arcs, ellipses, rounded rectangles and line ends), exact keys, samples, terminals; cached as JSON |
 | `symbol_match.py` | the elements on a page, and what is left: frame, title block, wires, shapes, texts' frames, references |
@@ -164,7 +171,7 @@ They need no QElectroTech binary: they read the PDFs in
 `tests/fixtures/` and small PDFs the tests write themselves, and check
 the plan of operations without running it, and every way the command
 ends before QElectroTech is needed (wrong arguments, a PDF refused or
-damaged, a collection missing or empty). The index
+damaged, a collection missing or empty, an attached project). The index
 is built from the
 definitions the fixture projects embed (`tests/fixtures/elements/`);
 all tests run in about three seconds.

@@ -15,9 +15,11 @@
 # along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 """Small PDFs the tests write themselves: the cases the exported
 examples do not cover (another creator, a broken xref, encryption,
-hidden headers, a title block on the right, transforms baked in, files
-made to hang or fill the memory)."""
+hidden headers, a title block on the right, transforms baked in, an
+attached project, files made to hang or fill the memory)."""
 
+import hashlib
+import re
 import zlib
 
 
@@ -27,22 +29,26 @@ def utf16(text):
 
 def build(content, creator="QElectroTech", media=(0, 0, 781, 533), encrypt=False,
           break_xref=False, filter_name=b"/FlateDecode", resources=b"<< >>", extra=None,
-          packed=None):
+          names_object=False, packed=None):
     """A one-page PDF with @p content as its content stream (@p packed:
-    the bytes of the stream as they are, instead)."""
+    the bytes of the stream as they are, instead). @p names_object: the
+    catalog names an empty name dictionary of its own, object 6, as Qt
+    writes it (@p extra then starts at object 7)."""
     if packed is not None:
         data = packed
     else:
         data = zlib.compress(content) if filter_name == b"/FlateDecode" else content
     objs = [
         b"<< /Title () /Creator " + utf16(creator) + b" /Producer " + utf16("Qt 6.12.1") + b" >>",
-        b"<< /Type /Catalog /Pages 3 0 R >>",
+        b"<< /Type /Catalog /Pages 3 0 R" + (b" /Names 6 0 R" if names_object else b"") + b" >>",
         b"<< /Type /Pages /Kids [4 0 R] /Count 1 >>",
         b"<< /Type /Page /Parent 3 0 R /Contents 5 0 R /Resources " + resources
         + b" /MediaBox [" + " ".join(str(v) for v in media).encode() + b"] >>",
         b"<< /Length " + str(len(data)).encode() + b" /Filter " + filter_name
         + b" >>\nstream\n" + data + b"\nendstream",
     ]
+    if names_object:
+        objs.append(b"<< >>")
     objs += extra or []
     out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
     offsets = []
@@ -168,6 +174,70 @@ def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=Tru
                        f"{x - r} {y - k} {x - k} {y - r} {x} {y - r} c "
                        f"{x + k} {y - r} {x + r} {y - k} {x + r} {y} c h f Q")
     return " \n".join(ops).encode()
+
+
+def _hex_string(raw):
+    return b"<" + raw.hex().upper().encode() + b">"
+
+
+def _text_string(text):
+    return _hex_string(b"\xfe\xff" + text.encode("utf-16-be"))
+
+
+def attach(pdf, name, data, size=None, checksum=None):
+    """@p pdf (from build()) with @p data attached as QElectroTech attaches
+    a project (sources/pdf_links.cpp, embedFile()): an incremental update
+    with the embedded file, its file specification (/AFRelationship
+    /Source) and the catalog anew, with /AF and /Names /EmbeddedFiles
+    (in its name dictionary when it has one of its own). @p size and
+    @p checksum: other values to state than the true ones."""
+    xref = int(re.search(rb"startxref\s+(\d+)\s+%%EOF\s*$", pdf).group(1))
+    trailer = pdf[pdf.index(b"trailer", xref):pdf.rindex(b"startxref")].strip()
+    count = int(re.search(rb"/Size (\d+)", trailer).group(1))
+    file_num, spec_num = count, count + 1
+    rows = pdf.index(b"\n", xref + 5) + 1
+
+    def dictionary(num):
+        at = int(pdf[rows + 20 * num:rows + 20 * num + 10])
+        return pdf[pdf.index(b"<<", at):pdf.index(b"endobj", at)].strip()
+
+    spec_ref = f"{spec_num} 0 R".encode()
+    embedded = b"/EmbeddedFiles << /Names [" + _text_string(name) + b" " + spec_ref + b"] >>\n"
+    catalog = dictionary(2)
+    changed = {}
+    names = re.search(rb"/Names (\d+) 0 R", catalog)
+    if names:
+        changed[int(names.group(1))] = dictionary(int(names.group(1)))[:-2] + embedded + b">>"
+    else:
+        catalog = catalog[:-2] + b"/Names << " + embedded + b">>\n>>"
+    changed[2] = catalog[:-2] + b"/AF [" + spec_ref + b"]\n>>"
+    packed = zlib.compress(data, 9)
+    md5 = hashlib.md5(data).digest() if checksum is None else checksum
+    update = bytearray(b"" if pdf.endswith(b"\n") else b"\n")
+    offsets = {}
+
+    def obj(num, body):
+        offsets[num] = len(pdf) + len(update)
+        update.extend(f"{num} 0 obj\n".encode() + body + b"\nendobj\n")
+
+    obj(file_num, b"<<\n/Type /EmbeddedFile\n/Subtype /application#2Fxml\n/Filter /FlateDecode"
+        b"\n/Length " + str(len(packed)).encode() + b"\n/Params << /Size "
+        + str(len(data) if size is None else size).encode() + b" /CheckSum " + _hex_string(md5)
+        + b" >>\n>>\nstream\n" + packed + b"\nendstream")
+    obj(spec_num, b"<<\n/Type /Filespec\n/F " + _hex_string(name.encode("ascii", "replace"))
+        + b"\n/UF " + _text_string(name) + b"\n/Desc " + _text_string("QElectroTech project")
+        + b"\n/AFRelationship /Source\n/EF << /F " + f"{file_num} 0 R".encode() + b" /UF "
+        + f"{file_num} 0 R".encode() + b" >>\n>>")
+    for num in sorted(changed):
+        obj(num, changed[num])
+    new_xref = len(pdf) + len(update)
+    update += b"xref\n"
+    for num in sorted(offsets):
+        update += f"{num} 1\n{offsets[num]:010d} 00000 n \n".encode()
+    trailer = re.sub(rb"/Size \d+", f"/Size {spec_num + 1}".encode(), trailer)
+    update += trailer[:-2] + f"/Prev {xref}\n>>".encode()
+    update += b"\nstartxref\n" + str(new_xref).encode() + b"\n%%EOF\n"
+    return pdf + bytes(update)
 
 
 def deflate_zeros(size, chunk=1 << 20):

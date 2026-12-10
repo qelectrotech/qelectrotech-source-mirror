@@ -15,7 +15,8 @@
 # along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 """Tests of the command line of pdf_to_qet.py: every way it ends before
 QElectroTech is needed (wrong arguments, a PDF refused, a collection
-missing or empty, a damaged PDF). No QElectroTech binary needed.
+missing or empty, a damaged PDF, a project attached to the PDF). No
+QElectroTech binary needed.
 
     python -m unittest discover -s tools/pdf_import -p "test_*.py"
 """
@@ -156,6 +157,32 @@ class MainTest(unittest.TestCase):
         code, _, err = self.run_main(self.pdf(b"%PDF-1.4"))
         self.assertEqual(code, 1)
         self.assertOneLineError(err, "KeyError", "please report it")
+
+    def test_attached_project(self):
+        data = ('<?xml version="1.0" encoding="UTF-8"?>\r\n<project title="Étude">\n'
+                '</project>\n').encode("utf-8")
+        path = self.pdf(minipdf.attach(minipdf.build(minipdf.folio(), names_object=True),
+                                       "etude.qet", data))
+        target = os.path.join(self.dir, "out", "etude.qet")
+        # the collection is missing: the drawing is not read at all
+        code, out, err = self.run_main(path, target)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("the PDF carries its project (etude.qet); written byte for byte", out)
+        self.assertTrue(out.rstrip().endswith("done: " + target))
+        with open(target, "rb") as f:
+            self.assertEqual(f.read(), data)
+        self.assertFalse(os.path.exists(P.questions_path(target)))
+
+    def test_damaged_attached_project_is_passed_over(self):
+        path = self.pdf(minipdf.attach(minipdf.build(minipdf.folio()), "a.qet", b"<project/>",
+                                       checksum=bytes(16)))
+        target = os.path.join(self.dir, "a.qet")
+        code, out, err = self.run_main(path, target)
+        self.assertIn("attached project not used", out)
+        self.assertFalse(os.path.exists(target))
+        # the drawing is read instead, and here the collection is missing
+        self.assertEqual(code, 1)
+        self.assertOneLineError(err, "does not exist")
 
 
 if __name__ == "__main__":
