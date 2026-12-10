@@ -1211,10 +1211,13 @@ ProjectCheck::Result ProjectCheck::plcLooseEnds(QETProject *project)
 						// Known by its address, which stays when entries
 						// are added or moved; by its place without one,
 						// or when another entry of the card has the same
-						// (accepting one must not accept the other)
+						// (accepting one must not accept the other). A
+						// positional id is lost when rows are added above
+						// it; its prefix differs so that it never equals
+						// the id of an entry known by an address
 					const QString address = io.address.trimmed();
 					finding.ids << (address.isEmpty() || addresses.value(address) > 1
-						? QStringLiteral("io:%1#%2").arg(address).arg(i)
+						? QStringLiteral("iopos:%1#%2").arg(address).arg(i)
 						: QStringLiteral("io:") + address);
 					result.findings << finding;
 				}

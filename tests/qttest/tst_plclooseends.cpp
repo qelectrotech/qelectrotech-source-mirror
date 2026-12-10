@@ -220,6 +220,30 @@ private slots:
 				!= CheckSettings::findingId(Kind::PlcLooseEnds, result.findings.at(1)));
 	}
 
+		/// An address that looks like a positional id does not collide with one
+	void anAddressLikeAPositionalIdDoesNotCollide()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Element *card = symbol(folio, true, {100, 100});
+		QVERIFY(card);
+		setCard(card, QStringLiteral("-A1"),
+				{QStringLiteral("X"), QStringLiteral("Y"), QStringLiteral("Z")});
+		ElementData data = card->elementData();
+		auto plc = data.plcMasterData();
+		plc.ios[0].address = QStringLiteral("A");
+		plc.ios[1].address = QStringLiteral("A");
+		plc.ios[2].address = QStringLiteral("A#1");
+		data.setPlcMasterData(plc);
+		card->setElementData(data);
+		const auto result = ProjectCheck::run(&project, Kind::PlcLooseEnds);
+		QCOMPARE(result.findings.size(), 3);
+		QSet<QString> ids;
+		for (const auto &finding : result.findings)
+			ids << CheckSettings::findingId(Kind::PlcLooseEnds, finding);
+		QCOMPARE(ids.size(), 3);
+	}
+
 		/// A % in a label stays as it is
 	void aPercentInALabelStays()
 	{
