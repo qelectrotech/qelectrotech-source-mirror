@@ -65,6 +65,13 @@ the open questions name what was left out per folio.
 - **Conductor definition marks** in their standard drawing (a stroke and
   the wire's colour and section) are left out and counted; a mark drawn
   with a customised style is not told apart from an element.
+- **Terminal elements drawn alike.** The PDF shows the drawing of an
+  element, not its type. Where an older definition of a project is drawn
+  like a definition of the collection of type terminal (`borne_continuite`,
+  `borne_finale`, `terre`), the import takes the collection's, which joins
+  its two terminals into one net; the older one, typed simple, did not.
+  `--export-nets` then counts fewer nets in the import than in the original
+  (`schema_indus`: 49 and 28).
 
 Requirements:
 - Python 3.10 or newer, no packages: the PDF is read with the standard
