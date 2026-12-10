@@ -590,6 +590,9 @@ qet_add_app_test_suite(tst_mmscalesuite
 add_dependencies(tst_mmscalesuite qelectrotech)
 target_compile_definitions(tst_mmscalesuite PRIVATE
   "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
+# tst_contactdirection: IEC 61082-1 7.4.4.4, contacts operating left to right
+# or upwards: the Contact direction check and Space while placing.
+qet_add_app_test(tst_contactdirection tst_contactdirection.cpp)
 # Sheet shape widths in mm with the ISO 128-20 presets in a project drawn
 # to scale; px as before otherwise (discussion #1971, row 5.10).
 qet_add_app_test(tst_shapewidthmm tst_shapewidthmm.cpp)
@@ -1050,6 +1053,11 @@ qet_add_app_test(tst_connectordeviceplan tst_connectordeviceplan.cpp)
 # dialog placing one lists the parts, says which of them are already placed
 # and can place them all at once, every part on a folio of its own.
 qet_add_app_test(tst_terminalstripbreak tst_terminalstripbreak.cpp)
+
+# What a wire which is no core of a cable is named by: what it reaches
+# past the folio reports (cross-references) it runs into. The plan of a
+# terminal strip and the lists both name a wire by it.
+qet_add_app_test(tst_wiretargets tst_wiretargets.cpp)
 
 # The strip graphic names where a cable goes at its far end -- Installation,
 # Location and Label of the first piece its wires land on past the strip, in

@@ -35,6 +35,7 @@
 #include "panel/paneldata.h"
 #include "qetproject.h"
 #include "qetunits.h"
+#include "projectcheck/contactdirection.h"
 #include "projectcheck/designationside.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "ui/openwireendsdialog.h"
@@ -122,7 +123,7 @@ QList<ProjectCheck::Kind> ProjectCheck::kinds()
 			Kind::WiresPerTerminal, Kind::TerminalNames, Kind::WireInTwoCables,
 			Kind::NoPartNumber, Kind::UnansweredPrompts,
 			Kind::ConductorClearance, Kind::TextOnLines, Kind::LineWidths,
-			Kind::DesignationSide, Kind::PlcLooseEnds};
+			Kind::DesignationSide, Kind::ContactDirection, Kind::PlcLooseEnds};
 }
 
 QString ProjectCheck::title(Kind kind)
@@ -143,6 +144,7 @@ QString ProjectCheck::title(Kind kind)
 		case Kind::TextOnLines: return tr("Texts on wires");
 		case Kind::LineWidths: return tr("Line widths");
 		case Kind::DesignationSide: return tr("Designation side");
+		case Kind::ContactDirection: return tr("Contact direction");
 		case Kind::PlcLooseEnds: return tr("PLC channels");
 	}
 	return QString();
@@ -221,6 +223,11 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "line, or below them on a horizontal one: it goes to the left, or "
 					  "above (IEC 61082-1, 7.1.6.1). Off until switched on in Project "
 					  "properties.");
+		case Kind::ContactDirection:
+			return tr("Contacts that operate from right to left on a vertical line, "
+					  "or from top to bottom on a horizontal one: they operate from "
+					  "left to right, or upwards (IEC 61082-1, 7.4.4.4). Off until "
+					  "switched on in Project properties.");
 		case Kind::PlcLooseEnds:
 			return tr("Entries of a PLC card's I/O table with no channel symbol "
 					  "linked to them, and PLC channel symbols linked to no card "
@@ -238,7 +245,8 @@ bool ProjectCheck::onlyForScale(Kind kind)
 
 bool ProjectCheck::offByDefault(Kind kind)
 {
-	return kind == Kind::DesignationSide || kind == Kind::PlcLooseEnds;
+	return kind == Kind::DesignationSide || kind == Kind::ContactDirection
+			|| kind == Kind::PlcLooseEnds;
 }
 
 ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
@@ -264,6 +272,7 @@ ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
 		case Kind::TextOnLines: return textOnLines(project);
 		case Kind::LineWidths: return lineWidths(project);
 		case Kind::DesignationSide: return designationSide(project);
+		case Kind::ContactDirection: return contactDirection(project);
 		case Kind::PlcLooseEnds: return plcLooseEnds(project);
 	}
 	return Result();
@@ -1221,6 +1230,43 @@ ProjectCheck::Result ProjectCheck::plcLooseEnds(QETProject *project)
 				finding.places << itemPlace(project, element, name);
 				result.findings << finding;
 			}
+		}
+	}
+	return result;
+}
+
+/**
+	@brief ProjectCheck::contactDirection
+	IEC 61082-1 7.4.4.4 (ContactDirection::misplaced()), folio by folio:
+	a contact operating from right to left on a vertical line, or from
+	top to bottom on a horizontal one. Reads the built folios.
+*/
+ProjectCheck::Result ProjectCheck::contactDirection(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::ContactDirection;
+	for (Diagram *diagram : project->diagrams()) {
+		for (Element *element : diagram->elements()) {
+			if (element->linkType() != Element::Slave) continue;
+			const QPoint step = ContactDirection::operatesTo(element);
+			if (!ContactDirection::wrongWay(step)) continue;
+			const bool vertical_line = step.x() != 0;
+				// A contact shows its coil's label: named by it
+			QString label = element->actualLabel().trimmed();
+			const QList<Element *> coils = element->linkedElements();
+			if (label.isEmpty() && !coils.isEmpty() && coils.first())
+				label = coils.first()->actualLabel().trimmed();
+			const QString name = label.isEmpty() ? element->name() : label;
+			Finding finding;
+			finding.text = vertical_line
+				//: %1 is the contact's label, or its name
+				? tr("%1: contact operating from right to left on a vertical line")
+					.arg(name)
+				//: %1 is the contact's label, or its name
+				: tr("%1: contact operating downwards on a horizontal line")
+					.arg(name);
+			finding.places << itemPlace(project, element, name);
+			result.findings << finding;
 		}
 	}
 	return result;

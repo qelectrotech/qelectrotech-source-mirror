@@ -65,6 +65,7 @@ class ProjectCheck
 			TextOnLines,       ///< texts crossing a wire of another (IEC 61082-1 7.1.3.5)
 			LineWidths,        ///< wire and shape widths off the series of ISO 128-20, or too close together
 			DesignationSide,   ///< designation right of or below its symbol (IEC 61082-1 7.1.6.1)
+			ContactDirection,  ///< contact operating right to left or downwards (IEC 61082-1 7.4.4.4)
 			PlcLooseEnds       ///< PLC entries with no channel, channels with no card (IEC 61082-1 7.4.7)
 		};
 		Q_ENUM(Kind)
@@ -138,6 +139,7 @@ class ProjectCheck
 		static Result textOnLines(QETProject *project);
 		static Result lineWidths(QETProject *project);
 		static Result designationSide(QETProject *project);
+		static Result contactDirection(QETProject *project);
 		static Result plcLooseEnds(QETProject *project);
 };
 

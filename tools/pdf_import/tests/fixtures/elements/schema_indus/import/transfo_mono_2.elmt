@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition height="70" hotspot_x="15" hotspot_y="40" ic="true" orientation="dnny" type="element" version="0.3" width="70">
+                    <names>
+                        <name lang="ar">محوّل أحادي الوجه</name>
+                        <name lang="de">Trafo Wechselstrom</name>
+                        <name lang="ru">Однофазный трансформатор</name>
+                        <name lang="pt">Transformador monofásico</name>
+                        <name lang="en">Single phase transducer</name>
+                        <name lang="it">Trasformatore monofase</name>
+                        <name lang="fr">Transformateur monophasé</name>
+                        <name lang="pl">Transformator jednofazowy</name>
+                        <name lang="es">Transformador monofásica</name>
+                        <name lang="cs">Jednofázový transformátor</name>
+                    </names>
+                    <informations>Author: The QElectroTech team
+License: see http://qelectrotech.org/wiki/doc/elements_license</informations>
+                    <description>
+                        <input size="5" tagg="label" text="___V" x="26" y="17" />
+                        <ellipse antialias="true" height="23" style="line-style:normal;line-weight:normal;filling:none;color:black" width="30" x="-5" y="-7" />
+                        <input size="5" text="___V" x="26" y="-10" />
+                        <ellipse antialias="true" height="23" style="line-style:normal;line-weight:normal;filling:none;color:black" width="30" x="-5" y="-26" />
+                        <input size="9" text="T_" x="24" y="3" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="-35" y2="-24" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="14" y2="25" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="20" x2="20" y1="-35" y2="-24" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="20" x2="20" y1="14" y2="25" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="1" x2="-8" y1="-5" y2="-5" />
+                        <terminal orientation="n" x="0" y="-36" />
+                        <terminal orientation="s" x="20" y="26" />
+                        <terminal orientation="s" x="0" y="26" />
+                        <terminal orientation="n" x="20" y="-36" />
+                        <terminal orientation="w" x="-10" y="-5" />
+                    </description>
+                </definition>
