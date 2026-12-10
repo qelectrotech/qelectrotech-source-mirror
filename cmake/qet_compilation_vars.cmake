@@ -1133,6 +1133,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/projectcheck/checksettings.h
   ${QET_DIR}/sources/projectcheck/clearancecheck.cpp
   ${QET_DIR}/sources/projectcheck/clearancecheck.h
+  ${QET_DIR}/sources/projectcheck/contactdirection.cpp
+  ${QET_DIR}/sources/projectcheck/contactdirection.h
   ${QET_DIR}/sources/plc/plcchannelplacement.cpp
   ${QET_DIR}/sources/plc/plcchannelplacement.h
   ${QET_DIR}/sources/ui/plcchanneldialog.cpp

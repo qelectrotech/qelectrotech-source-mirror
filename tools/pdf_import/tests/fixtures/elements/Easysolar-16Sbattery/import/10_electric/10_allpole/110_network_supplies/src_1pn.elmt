@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition version="0.5" type="element" width="30" link_type="simple" hotspot_y="20" hotspot_x="15" height="40">
+                                <uuid uuid="{457a0c01-871c-40fd-83d7-14033333fb95}" />
+                                <names>
+                                    <name lang="pt">Fonte unipolar + neutro</name>
+                                    <name lang="es">Fuente unipolo + neutro</name>
+                                    <name lang="nl">Wisselspanning L + nul N</name>
+                                    <name lang="el">Μονοφασικό + Ουδέτερος</name>
+                                    <name lang="de">Wechselstrom L + N</name>
+                                    <name lang="cs">Přípojnice 1f+N</name>
+                                    <name lang="pl">Linia jednofazowa (dwuprzewodowa)</name>
+                                    <name lang="it">Sorgente unipolare + neutro</name>
+                                    <name lang="ar">مصدر وحيد القطبية + محايد N</name>
+                                    <name lang="en">Single-pole source + neutral</name>
+                                    <name lang="fr">Source unipolaire + neutre</name>
+                                    <name lang="ru">Однополюсный + нейтраль</name>
+                                    <name lang="hu">F + N</name>
+                                </names>
+                                <informations>Author: The QElectroTech team
+License: see http://qelectrotech.org/wiki/doc/elements_license</informations>
+                                <description>
+                                    <input tagg="label" size="9" rotate="true" x="-5" y="-25.45" text="_" />
+                                    <line x2="10" length1="1.5" length2="1.5" y1="-10" x1="0" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-10" />
+                                    <line x2="10" length1="1.5" length2="1.5" y1="10" x1="0" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="10" />
+                                    <text size="5" x="-12" y="13" text="N" />
+                                    <text size="5" x="-12" y="-7" text="L" />
+                                    <terminal orientation="e" x="10" y="-10" />
+                                    <terminal orientation="e" x="10" y="10" />
+                                </description>
+                            </definition>
