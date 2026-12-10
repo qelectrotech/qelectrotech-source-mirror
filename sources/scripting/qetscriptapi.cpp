@@ -4666,10 +4666,11 @@ bool QetScriptApi::setTerminalStripDrawingStyle(int folioIndex, int drawingIndex
 	}
 	if (item->drawStyle() != draw_style && item->diagram())
 	{
-		auto *undo = new QPropertyUndoCommand(
-			item, "drawStyleIndex", item->drawStyleIndex(),
-			static_cast<int>(draw_style));
-		//same context as the folio's menu, so it is translated once
+			//a parent command, as the folio's menu does: a bare property
+			//command would merge with the next style change of this plan
+		auto *undo = new QUndoCommand();
+		new QPropertyUndoCommand(item, "drawStyleIndex", item->drawStyleIndex(),
+								 static_cast<int>(draw_style), undo);
 		undo->setText(DiagramView::tr("Change the drawing style of %n terminal plan(s)",
 									  nullptr, 1));
 		item->diagram()->undoStack().push(undo);
