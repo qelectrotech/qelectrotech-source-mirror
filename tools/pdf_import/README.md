@@ -83,7 +83,9 @@ the open questions name what was left out per folio.
   `borne_finale`, `terre`), the import takes the collection's, which joins
   its two terminals into one net; the older one, typed simple, did not.
   `--export-nets` then counts fewer nets in the import than in the original
-  (`schema_indus`: 49 and 28).
+  (`schema_indus`: 49 and 28). Every element placed with a definition of
+  type terminal or junction is listed in the open questions, grouped per
+  definition and folio, so that such nets can be checked.
 - **A PDF from anyone.** The reader checks every count, length and
   nesting the file states before it uses it: a stream inflates to 64 MB
   at most, all the streams of one PDF to 256 MB (the 27 examples need

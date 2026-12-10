@@ -64,6 +64,8 @@ IMPORT_FOLDER = "pdf_import"                     # below custom:// while the pro
 GRID = 10                                        # px: the grid of a folio (Diagram::xGrid, yGrid)
 GRID_SNAP = 0.05                                 # px: an element this near the grid is put on it
 _NS = _uuid.UUID("6f1b3c2e-6a51-4d0e-9a57-2f1d1f0e5a10")
+JOINING = ("terminal", "junction")             # link types whose terminals are one net
+SHOWN = 10                                       # positions listed in one grouped question
 LEFT_OUT = {
     "text_backgrounds": "backgrounds of texts",
     "text_frames": "frames of texts",
@@ -201,6 +203,8 @@ class FolioBuilder:
         self.carried = {}       # (element ref, terminal) -> conductors on it so far
         self.pairs = {}         # terminals joined so far -> (end to name it by, path)
         self.off_grid = []      # positions of elements left off the grid
+        self.joining = {}       # (path, link type) -> positions of elements that join
+                                # their terminals into one net
         self.terms = {}         # id(Match) -> {Terminal number -> uuid or index}
 
     def q(self, text):
@@ -267,6 +271,12 @@ class FolioBuilder:
     def element(self, m, record_number):
         record = self.index.records[record_number]
         self._place(m, self._path_of(record))
+        link = record.get("link_type", "simple")
+        if link in JOINING:
+            # the PDF shows the drawing, not the type: an older definition
+            # drawn alike may be "simple" and keep its terminals apart
+            self.joining.setdefault((record["path"], link), []).append(
+                tuple(_snap(v) for v in m.position))
         # add_conductor names a terminal by its uuid, or by its place in
         # QElectroTech's order: top to bottom, then left to right
         order = sorted(range(len(record["terminals"])),
@@ -443,10 +453,17 @@ def plan_page(plan, folio, content, index, matcher, finder, extra_roots=()):
     for q in ps.questions + pw.questions:
         b.q(q)
     if b.off_grid:
-        shown = ", ".join(f"({x:g}, {y:g})" for x, y in b.off_grid[:10])
+        shown = ", ".join(f"({x:g}, {y:g})" for x, y in b.off_grid[:SHOWN])
         b.q(f"{len(b.off_grid)} elements lie off the {GRID} px grid, as in the PDF, and were "
             f"left there (moved, they would leave their wires): {shown}"
-            + (", ..." if len(b.off_grid) > 10 else ""))
+            + (", ..." if len(b.off_grid) > SHOWN else ""))
+    for (path, link), at in sorted(b.joining.items()):
+        shown = ", ".join(f"({x:g}, {y:g})" for x, y in at[:SHOWN])
+        b.q(f"{len(at)} {'element' if len(at) == 1 else 'elements'} {path} (type {link}) "
+            f"{'joins its' if len(at) == 1 else 'join their'} terminals into one net: {shown}"
+            + (", ..." if len(at) > SHOWN else "")
+            + "; an older definition drawn alike may keep them apart, so the original may "
+              "have separate nets there")
     for key, what in LEFT_OUT.items():
         if ps.left.get(key):
             b.q(f"{len(ps.left[key])} paths left out: {what}")
