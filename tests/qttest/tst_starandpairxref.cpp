@@ -18,6 +18,7 @@
 #include "qetapptest.h"
 #include "diagram.h"
 #include "diagramcontext.h"
+#include "properties/xrefproperties.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/reportelement.h"
 #include "qetgraphicsitem/terminal.h"
@@ -28,6 +29,7 @@
 #include "undocommand/reportstarcommand.h"
 
 #include <QDomDocument>
+#include <QGraphicsTextItem>
 #include <QTemporaryDir>
 #include <QUndoStack>
 #include <QUuid>
@@ -341,6 +343,41 @@ class tst_starandpairxref : public QObject
 			Terminal *coil_terminal = coil->terminals().first();
 			QVERIFY(!rep->terminals().first()->canBeLinkedTo(coil_terminal));
 			QVERIFY(!coil_terminal->canBeLinkedTo(rep->terminals().first()));
+		}
+
+		/// With the IEC labels (%sf), a pair cross-reference on the folio
+		/// of its contact leaves the folio out, as every other cross
+		/// reference does
+		void pairOnTheSameFolioLeavesTheFolioOut()
+		{
+			QETProject project(coilFixture());
+			QHash<QString, XRefProperties> xrefs = project.defaultXRefProperties();
+			for (auto it = xrefs.begin(); it != xrefs.end(); ++it)
+				it.value().setSlaveLabel(XRefProperties::iecSlaveLabel());
+			project.setDefaultXRefProperties(xrefs);
+			Element *coil = byUuid(project, QStringLiteral("{ee860e7c-eaf3-404a-9c71-5ae4b296bdde}"));
+			Element *contact = byUuid(project, QStringLiteral("{8f8831dc-ebbe-48e0-8916-c014c9dd31eb}"));
+			QVERIFY(coil && contact);
+			auto *link = new LinkElementCommand(contact);
+			link->setLink(coil);
+			project.undoStack()->push(link);
+			Element *rep = PairRepresentation::create(
+					contact, contact->diagram(), QPointF(600, 200));
+			QVERIFY(rep);
+				//The cross reference is drawn under the label of the
+				//contact, as a text item of its own
+			QStringList texts;
+			QList<QGraphicsItem *> pending = rep->childItems();
+			while (!pending.isEmpty()) {
+				QGraphicsItem *item = pending.takeFirst();
+				if (auto *text = dynamic_cast<QGraphicsTextItem *>(item))
+					texts << text->toPlainText();
+				pending << item->childItems();
+			}
+			texts << rep->elementInformations().value(QStringLiteral("xref")).toString();
+			const QString all = texts.join(QLatin1Char('|'));
+			QVERIFY2(all.contains(QStringLiteral("(/.")), qPrintable(all));
+			QVERIFY2(!all.contains(QStringLiteral("(/1.")), qPrintable(all));
 		}
 };
 
