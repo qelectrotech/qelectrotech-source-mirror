@@ -10182,13 +10182,13 @@ Geschrieben in %4</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="105"/>
-        <source>Reads an EPLAN export archive (.epdz) and writes a QElectroTech project with its pages, parts, conductors and interruption points. The import opens in QElectroTech when it is done. Without Python 3 the pages come in as pictures.</source>
-        <translation>Liest ein EPLAN-Exportarchiv (.epdz) und schreibt daraus ein QElectroTech-Projekt mit Seiten, Bauteilen, Leitern und Unterbrechungspunkten. Danach öffnet es sich in QElectroTech. Ohne Python 3 kommen die Seiten als Bilder.</translation>
+        <source>Reads an EPLAN project archive (.zw1) or an EPLAN export archive (.epdz) and writes a QElectroTech project with its pages, parts, conductors and interruption points. The import opens in QElectroTech when it is done. Without Python 3 the pages of an export archive come in as pictures.</source>
+        <translation>Liest ein EPLAN-Projektarchiv (.zw1) oder ein EPLAN-Exportarchiv (.epdz) und schreibt daraus ein QElectroTech-Projekt mit Seiten, Bauteilen, Leitern und Unterbrechungspunkten. Danach öffnet es sich in QElectroTech. Ohne Python 3 kommen die Seiten eines Exportarchivs als Bilder.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="114"/>
-        <source>EPLAN export archive (.epdz):</source>
-        <translation>EPLAN-Exportarchiv (.epdz):</translation>
+        <source>EPLAN project (.zw1, .epdz):</source>
+        <translation>EPLAN-Projekt (.zw1, .epdz):</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="115"/>
@@ -10237,8 +10237,8 @@ Geschrieben in %4</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="194"/>
-        <source>EPLAN export archives (*.epdz);;All files (*)</source>
-        <translation>EPLAN-Exportarchive (*.epdz);;Alle Dateien (*)</translation>
+        <source>EPLAN projects (*.zw1 *.epdz);;EPLAN project archives (*.zw1);;EPLAN export archives (*.epdz);;All files (*)</source>
+        <translation>EPLAN-Projekte (*.zw1 *.epdz);;EPLAN-Projektarchive (*.zw1);;EPLAN-Exportarchive (*.epdz);;Alle Dateien (*)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="210"/>
@@ -10272,8 +10272,8 @@ Geschrieben in %4</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="246"/>
-        <source>Choose the EPLAN export archive (.epdz).</source>
-        <translation>Wähle das EPLAN-Exportarchiv (.epdz).</translation>
+        <source>Choose the EPLAN project archive (.zw1) or export archive (.epdz).</source>
+        <translation>EPLAN-Projektarchiv (.zw1) oder Exportarchiv (.epdz) wählen.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="248"/>
@@ -10282,8 +10282,8 @@ Geschrieben in %4</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="250"/>
-        <source>%1 is no EPLAN export archive (.epdz).</source>
-        <translation>%1 ist kein EPLAN-Exportarchiv (.epdz).</translation>
+        <source>%1 is no EPLAN project archive (.zw1) or export archive (.epdz).</source>
+        <translation>%1 ist kein EPLAN-Projektarchiv (.zw1) und kein Exportarchiv (.epdz).</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="252"/>
@@ -10419,6 +10419,56 @@ Geschrieben in %4</translation>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="95"/>
         <source>Reading the pages, symbols and connections</source>
         <translation>Seiten, Symbole und Verbindungen lesen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Reading functions and articles</source>
+        <translation>Funktionen und Artikel lesen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Reading symbols and page graphics</source>
+        <translation>Symbole und Seitengrafik lesen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Device boxes and black boxes</source>
+        <translation>Gerätekästen und Black Boxes</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Placing functions</source>
+        <translation>Funktionen setzen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Placing functions (%1 of %2)</source>
+        <translation>Funktionen setzen (%1 von %2)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Page graphics and forms</source>
+        <translation>Seitengrafik und Formulare</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Terminal diagrams, cable overview and parts list</source>
+        <translation>Klemmenpläne, Kabelübersicht und Stückliste</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Checking the written project</source>
+        <translation>Geschriebenes Projekt prüfen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp"/>
+        <source>A project archive (.zw1) needs the import program and a Python 3 that runs it; the reasons are in the output.</source>
+        <translation>Ein Projektarchiv (.zw1) braucht das Importprogramm und ein Python 3, das es ausführt; die Gründe stehen in der Ausgabe.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp"/>
+        <source>The import program unpacks it itself.</source>
+        <translation>Das Importprogramm entpackt es selbst.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="97"/>
@@ -21694,13 +21744,13 @@ Verfügbare Optionen:
     <name>QETDiagramEditor</name>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2479"/>
-        <source>Import EPLAN project (.epdz)…</source>
-        <translation>EPLAN-Projekt importieren (.epdz)…</translation>
+        <source>Import EPLAN project (.zw1, .epdz)…</source>
+        <translation>EPLAN-Projekt importieren (.zw1, .epdz)…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2481"/>
-        <source>Reads an EPLAN export archive and opens it as a QElectroTech project</source>
-        <translation>Liest ein EPLAN-Exportarchiv und öffnet es als QElectroTech-Projekt</translation>
+        <source>Reads an EPLAN project archive or export archive and opens it as a QElectroTech project</source>
+        <translation>Liest ein EPLAN-Projektarchiv oder Exportarchiv und öffnet es als QElectroTech-Projekt</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2540"/>
