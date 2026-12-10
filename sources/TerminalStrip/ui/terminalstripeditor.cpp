@@ -1041,7 +1041,24 @@ QPair<TerminalStripModel::Column, QVector<modelRealTerminalData> > TerminalStrip
 void TerminalStripEditor::on_m_auto_ordering_pb_clicked()
 {
 	if (m_project && m_current_strip) {
-		m_project->undoStack()->push(new SortTerminalStripCommand(m_current_strip));
+			//The sorting can bring the bridges of the drawing in on
+			//clean ground: the ones the block holds now -- the ones set
+			//here by hand among them -- deleted once and rebuilt. Ask
+			//before taking any away.
+		bool rebuild_ = false;
+		if (m_current_strip->hasBridges()) {
+			rebuild_ = QMessageBox::question(
+						   this,
+						   tr("Delete the existing bridges?"),
+						   tr("Sorting brings the bridges drawn on the folios "
+							  "into the terminal block.\n\n"
+							  "Delete the bridges the block has now and rebuild "
+							  "them from the drawing? The bridges set here by "
+							  "hand are deleted with them."),
+						   QMessageBox::Yes | QMessageBox::No,
+						   QMessageBox::No) == QMessageBox::Yes;
+		}
+		m_project->undoStack()->push(new SortTerminalStripCommand(m_current_strip, rebuild_));
 	}
 }
 
