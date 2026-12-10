@@ -88,6 +88,23 @@ class SiebenZip(unittest.TestCase):
             sieben_z.entpacken(archiv, os.path.join(self.ordner, "x"))
 
 
+class TitleBlock(unittest.TestCase):
+    def test_folio_title_with_greater_than(self):
+        """QElectroTech leaves ">" unescaped in attributes; a folio title "CNC <=> PLC" must stay intact."""
+        import xml.etree.ElementTree as ET
+        import qet_plan
+        ordner = tempfile.mkdtemp(prefix="zw1-test-")
+        self.addCleanup(shutil.rmtree, ordner, True)
+        pfad = os.path.join(ordner, "t.qet")
+        with open(pfad, "w", encoding="utf-8") as f:
+            f.write('<project title="a => b"><titleblocktemplates/>'
+                    '<diagram title="CNC &lt;=> PLC" order="1"><shapes/></diagram></project>')
+        qet_plan.embed_blank_title_block(pfad)
+        folio = ET.parse(pfad).getroot().find("diagram")
+        self.assertEqual(folio.get("title"), "CNC <=> PLC")
+        self.assertEqual(folio.get("titleblocktemplateCollection"), "embedded")
+
+
 class Programm(unittest.TestCase):
     def test_readability_check(self):
         zw1_nach_qet.pruefe_lesbarkeit({"Page.eod": (10, 10), "Function.eod": (95, 100)})
