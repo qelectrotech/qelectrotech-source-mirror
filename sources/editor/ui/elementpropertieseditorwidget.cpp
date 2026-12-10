@@ -248,6 +248,22 @@ ElementPropertiesEditorWidget::~ElementPropertiesEditorWidget()
 }
 
 /**
+	@brief takesConductorColor
+	@return whether @a data, the definition of a symbol, says that the
+	symbol is drawn in the color of the conductors connected to it. It is
+	kept as a kind information, which belongs to the definition rather
+	than to one copy of it, like "corner" and "drawing_aid".
+	@param data
+*/
+static bool takesConductorColor(const ElementData &data)
+{
+	for (const auto &other : std::as_const(data.m_other_kind_informations))
+		if (other.first == QLatin1String("takes_conductor_color"))
+			return other.second == QLatin1String("true");
+	return false;
+}
+
+/**
 	@brief ElementPropertiesEditorWidget::upDateInterface
 	Update the interface with the current value
 */
@@ -342,6 +358,7 @@ void ElementPropertiesEditorWidget::upDateInterface()
 
 	ui->m_exclude_from_bom_cb->setChecked(
 		QET::infoFlagIsTrue(m_data.m_informations.value(QStringLiteral("exclude_from_bom")).toString()));
+	ui->m_takes_conductor_color_cb->setChecked(takesConductorColor(m_data));
 	const int layer_idx = ui->m_default_layer_cb->findData(m_data.m_default_layer);
 	if (layer_idx >= 0) {
 		ui->m_default_layer_cb->setCurrentIndex(layer_idx);
@@ -1163,6 +1180,16 @@ void ElementPropertiesEditorWidget::on_m_buttonBox_accepted()
 		m_data.m_informations.addValue(QStringLiteral("exclude_from_bom"), QStringLiteral("true"));
 	else
 		m_data.m_informations.remove(QStringLiteral("exclude_from_bom"));
+
+		//Written only when it is asked for: a symbol which does not take
+		//the color of its conductors keeps the kind informations it had
+	const QString color_key = QStringLiteral("takes_conductor_color");
+	for (int i = m_data.m_other_kind_informations.size() - 1 ; i >= 0 ; --i)
+		if (m_data.m_other_kind_informations.at(i).first == color_key)
+			m_data.m_other_kind_informations.removeAt(i);
+	if (ui->m_takes_conductor_color_cb->isChecked())
+		m_data.m_other_kind_informations.append(
+			qMakePair(color_key, QStringLiteral("true")));
 
 	this->close();
 }

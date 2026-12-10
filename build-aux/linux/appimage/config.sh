@@ -63,6 +63,16 @@ KF_VERSION=v6.10.0
 KF_GITBASE="https://invent.kde.org/frameworks"
 KF_PREFIX="$WORK_DIR/kf6"
 
+# Open CASCADE (OCCT): STEP models of the 3D cabinet layout (PR #2077).
+# Built static in $OCCT_PREFIX by 02-build-qet.sh, like KF6: it is linked
+# into the qelectrotech binary, nothing to bundle in the AppImage.
+# QET detects it by itself (find_package(OpenCASCADE), >= 7.6, see its
+# CMakeLists.txt): there is no QET option. 0 = QET without OCCT.
+QET_WITH_OCCT=1
+OCCT_VERSION=V7_9_0
+OCCT_GITURL="https://github.com/Open-Cascade-SAS/OCCT.git"
+OCCT_PREFIX="$WORK_DIR/occt"
+
 # 3D mouse support through hidapi (libhidapi-dev). 0 = disabled.
 QET_SPACEMOUSE=0
 

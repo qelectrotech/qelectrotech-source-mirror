@@ -228,12 +228,12 @@ def embed_blank_title_block(qet):
                 'align="left" valign="center" fontsize="6" hadjust="false"><value/><label/></field></grid>'
                 '</titleblocktemplate>')
     if re.search(r"<titleblocktemplates\s*/>", s):
-        s = re.sub(r"<titleblocktemplates\s*/>", f"<titleblocktemplates>{template}</titleblocktemplates>", s, 1)
+        s = re.sub(r"<titleblocktemplates\s*/>", f"<titleblocktemplates>{template}</titleblocktemplates>", s, count=1)
     elif "<titleblocktemplates>" in s:
         s = s.replace("<titleblocktemplates>", "<titleblocktemplates>" + template, 1)
     else:
         s = re.sub(r"(<project\b[^>]*>)", lambda m: m.group(1) + f"\n    <titleblocktemplates>{template}"
-                   "</titleblocktemplates>", s, 1)
+                   "</titleblocktemplates>", s, count=1)
 
     def diagram(m):
         tag = re.sub(r'\s(titleblocktemplate|titleblocktemplateCollection)="[^"]*"', "", m.group(0))

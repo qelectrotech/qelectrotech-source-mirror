@@ -569,6 +569,13 @@ qet_add_app_test(tst_folioautonumcopy tst_folioautonumcopy.cpp)
 # block variables, kept by .qet and .qetdb, absent from older files.
 qet_add_app_test(tst_foliogroup tst_foliogroup.cpp)
 qet_add_app_test(tst_drawingstandard tst_drawingstandard.cpp)
+target_compile_definitions(tst_drawingstandard PRIVATE
+  QET_EXAMPLES_DIR="${QET_DIR}/examples")
+# Moving the corner the cells are counted from rewrites the cells in the
+# project database, of the folios not built yet too (lazy folios).
+qet_add_app_test(tst_projectorigincells tst_projectorigincells.cpp)
+target_compile_definitions(tst_projectorigincells PRIVATE
+  QET_EXAMPLES_DIR="${QET_DIR}/examples")
 # A project drawn to scale (docs/mm-scale.md), one program:
 # tst_mmscale, step 1: the scale and module M of the project;
 # tst_mmscaleprint, step 3: print and --export-pdf to scale;
@@ -583,6 +590,21 @@ qet_add_app_test_suite(tst_mmscalesuite
 add_dependencies(tst_mmscalesuite qelectrotech)
 target_compile_definitions(tst_mmscalesuite PRIVATE
   "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
+# tst_contactdirection: IEC 61082-1 7.4.4.4, contacts operating left to right
+# or upwards: the Contact direction check and Space while placing.
+qet_add_app_test(tst_contactdirection tst_contactdirection.cpp)
+# Sheet shape widths in mm with the ISO 128-20 presets in a project drawn
+# to scale; px as before otherwise (discussion #1971, row 5.10).
+qet_add_app_test(tst_shapewidthmm tst_shapewidthmm.cpp)
+# Symbol line weights at the ISO 128-20 widths in mm in a project drawn to
+# scale; 1, 2 and 5 px otherwise (discussion #1971, row 5.10).
+qet_add_app_test(tst_symbolweightsmm tst_symbolweightsmm.cpp)
+# The project check "Line widths": wire and sheet shape widths against the
+# series of ISO 128-20, in a project drawn to scale (discussion #1971, row 5.10).
+qet_add_app_test(tst_linewidthcheck tst_linewidthcheck.cpp)
+# tst_designationside: IEC 61082-1 7.1.6.1, the designation left of or above
+# its symbol: the Designation side check and the placing setting.
+qet_add_app_test(tst_designationside tst_designationside.cpp)
 # Project templates (#852, #1878 B13): a new project from a .qet template
 # has its folios, title block, paper size, numbering and drawing standard.
 qet_add_app_test(tst_projecttemplates tst_projecttemplates.cpp)
@@ -590,6 +612,10 @@ target_compile_definitions(tst_projecttemplates PRIVATE
   QET_TEMPLATES_DIR="${QET_DIR}/templates")
 qet_add_app_test(tst_documentkind tst_documentkind.cpp)
 qet_add_app_test(tst_revisionlist tst_revisionlist.cpp)
+qet_add_app_test(tst_revisionfolios tst_revisionfolios.cpp)
+qet_add_app_test(tst_revisionautomark tst_revisionautomark.cpp)
+qet_add_app_test(tst_revisionlock tst_revisionlock.cpp)
+qet_add_app_test(tst_revisionusermarks tst_revisionusermarks.cpp)
 # The device, wiring, PLC and signal lists as tables on a folio (#1878 B9-B11)
 qet_add_app_test(tst_listtables tst_listtables.cpp)
 # Redoing no work: a text is not written again unchanged, and a clean or
@@ -611,6 +637,11 @@ qet_add_app_test(tst_plcio tst_plcio.cpp)
 # qet_plc_list: the SPS list, one row per channel of a PLC master, and
 # its pages broken at the masters.
 qet_add_app_test(tst_plclist tst_plclist.cpp)
+# tst_plclooseends: IEC 61082-1 7.4.7, PLC entries with no channel and channels with no card.
+qet_add_app_test(tst_plclooseends tst_plclooseends.cpp)
+# tst_plcchannelplacement: IEC 61082-1 7.4.7, Project > Place a PLC channel...
+qet_add_app_test(tst_plcchannelplacement tst_plcchannelplacement.cpp)
+qet_add_app_test(tst_plccrossref tst_plccrossref.cpp)
 # Device types: parts and their ways to be drawn, kept by .qet, .qetdb and
 # the user's library of .qetdt files.
 qet_add_app_test(tst_devicetype tst_devicetype.cpp)
@@ -642,6 +673,9 @@ qet_add_app_test(tst_devicetypeassign tst_devicetypeassign.cpp)
 qet_add_app_test(tst_partdata tst_partdata.cpp)
 # Axis lock and original position snap during paste placement.
 qet_add_app_test(tst_pasteaxislock tst_pasteaxislock.cpp)
+# A copy carried under the cursor shows what will land: the erased label
+# is erased already (issue #2122).
+qet_add_app_test(tst_pastepreviewlabels tst_pastepreviewlabels.cpp)
 # Split-view materials list dialog with inline editing and creation.
 qet_add_app_test(tst_materiallistedit tst_materiallistedit.cpp)
 # Layers of the free drawing: kept, shown and hidden.
@@ -673,10 +707,15 @@ qet_add_app_test(tst_designationdisplay tst_designationdisplay.cpp)
 # point with a header hidden, with the drawn-headers setting off and on.
 qet_add_app_test(tst_convertposition tst_convertposition.cpp)
 qet_add_app_test(tst_stripplacefrombox tst_stripplacefrombox.cpp)
+qet_add_app_test(tst_outsidebox tst_outsidebox.cpp)
 # qet_device_list: one row per reference designation, a contact with its coil.
 qet_add_app_test(tst_devicelist tst_devicelist.cpp)
 # qet_terminals: one row per terminal of a strip, in the strip's order.
 qet_add_app_test(tst_terminallist tst_terminallist.cpp)
+# the terminal list as a table on a folio: its rows read the strips the
+# way the terminal strip manager does, its pages break at the strips and
+# its CSV export writes the columns it is asked for
+qet_add_app_test(tst_terminallisttable tst_terminallisttable.cpp)
 # qet_cables: one row per cable, in its own place or its first folio's (tst_cablelist, above).
 # The labels file behind a symbol's prefix is read once, and again only when it changes.
 qet_add_app_test(tst_labelsfilecache tst_labelsfilecache.cpp)
@@ -766,6 +805,23 @@ qet_add_app_test(tst_titleblockbulkformat tst_titleblockbulkformat.cpp)
 # %T in a report or cross reference formula is the target folio's title.
 qet_add_app_test(tst_reportfoliotitle tst_reportfoliotitle.cpp)
 qet_add_app_test(tst_reportendpoint tst_reportendpoint.cpp)
+
+# %sf and %sF leave the folio out of a cross reference to the same sheet
+# ("/.B2", IEC 61082-1 5.8), and the IEC drawing standard gives the cross
+# references and folio reports still at their defaults the labels /3.B2.
+qet_add_app_test(tst_xrefsamefolio tst_xrefsamefolio.cpp)
+
+# IEC 61082-1 (7.1.3.5): the IEC drawing standard puts the text of new
+# wires above a horizontal wire and to the left of a vertical one.
+qet_add_app_test(tst_wiretextside tst_wiretextside.cpp)
+
+# A box in the project properties moves the texts of the existing wires
+# to the IEC side too, in one step that can be undone.
+qet_add_app_test(tst_wiretextexisting tst_wiretextexisting.cpp)
+
+# "Keep wire texts off other wires": a wire text placed automatically that
+# would cross another wire slides along its own wire (IEC 61082-1 7.1.3.5).
+qet_add_app_test(tst_wiretextclear tst_wiretextclear.cpp)
 
 # The cable cells of a terminal strip are worked out from the cables of
 # the project: wired shows the cable and its core read only, unwired keeps
@@ -889,6 +945,9 @@ qet_add_app_test(tst_selectsamesymbols tst_selectsamesymbols.cpp)
 # Duplicate repeating the move of the copy (a setting), and Ctrl+Shift+D
 qet_add_app_test(tst_duplicaterepeatmove tst_duplicaterepeatmove.cpp)
 qet_add_app_test(tst_terminalcolor tst_terminalcolor.cpp)
+# A symbol whose definition says it takes the color of its conductors is
+# drawn in it: the checkbox of the element editor, off by default.
+qet_add_app_test(tst_symbolconductorcolor tst_symbolconductorcolor.cpp)
 # The corner radius of the frame around a selected symbol: 10 as before,
 # 0 square.
 qet_add_app_test(tst_selectionframeradius tst_selectionframeradius.cpp)
@@ -991,6 +1050,17 @@ qet_add_app_test(tst_connectorpinplan tst_connectorpinplan.cpp)
 # dialog adding a plan, saved with the folio by the uuid of its head.
 qet_add_app_test(tst_connectordeviceplan tst_connectordeviceplan.cpp)
 
+# The break of a terminal strip: a strip wider than the width set in the
+# project is placed as several drawings of a part of its terminals. The
+# dialog placing one lists the parts, says which of them are already placed
+# and can place them all at once, every part on a folio of its own.
+qet_add_app_test(tst_terminalstripbreak tst_terminalstripbreak.cpp)
+
+# What a wire which is no core of a cable is named by: what it reaches
+# past the folio reports (cross-references) it runs into. The plan of a
+# terminal strip and the lists both name a wire by it.
+qet_add_app_test(tst_wiretargets tst_wiretargets.cpp)
+
 # The strip graphic names where a cable goes at its far end -- Installation,
 # Location and Label of the first piece its wires land on past the strip, in
 # plan order, the same three fields the cable list computes for a target.
@@ -1019,8 +1089,16 @@ qet_add_app_test(tst_potentialchoices tst_potentialchoices.cpp)
 # A double-click on the middle of a wire opens its properties.
 qet_add_app_test(tst_wiredoubleclick tst_wiredoubleclick.cpp)
 
+# Blocking a global overwrite: the checkbox of the conductor properties
+# dialog marks one wire, which an edit of the whole potential leaves alone.
+qet_add_app_test(tst_conductorblockoverwrite tst_conductorblockoverwrite.cpp)
+
 # Copying a cable leaves the cable it was copied from whole.
 qet_add_app_test(tst_cablecopy tst_cablecopy.cpp)
+
+# A wire drawn across the line of an existing cable takes the core whose
+# mark it stands under, without the cable being moved first.
+qet_add_app_test(tst_cableorphan tst_cableorphan.cpp)
 
 # The default font of one text of a cable, each of the five having one of its
 # own on the "Texte" page; what an installation picked before they were set
@@ -1324,6 +1402,8 @@ add_executable(
 add_test(NAME tst_sheetbackgroundsetting COMMAND tst_sheetbackgroundsetting)
 target_include_directories(tst_sheetbackgroundsetting PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_sheetbackgroundsetting PRIVATE Qt::Test Qt::Gui)
+set_tests_properties(tst_sheetbackgroundsetting PROPERTIES
+  ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 # SpaceMouseMotion::map() -- how a 3D mouse sample pans and zooms a view.
 # Pure code with no device or widget behind it, so it is built and run
@@ -1622,6 +1702,18 @@ target_compile_definitions(tst_pdfreproducible PRIVATE
   "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
   "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\"")
 
+# --export-pdf --embed-project (discussion #2124): the project as an
+# attachment of the PDF, read back and printed again.
+add_executable(
+  tst_pdfembedproject
+  tst_pdfembedproject.cpp)
+add_test(NAME tst_pdfembedproject COMMAND tst_pdfembedproject)
+add_dependencies(tst_pdfembedproject qelectrotech)
+target_link_libraries(tst_pdfembedproject PRIVATE Qt::Test)
+target_compile_definitions(tst_pdfembedproject PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+  "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\"")
+
 # Hops where wires cross (issue #436): the geometry in wirehops.cpp, and
 # through the real binary, that --resave keeps the project setting and
 # adds nothing to a project without it.
@@ -1908,6 +2000,15 @@ if(QET_HAS_SCRIPTING)
   target_compile_definitions(tst_scriptterminalstrip PRIVATE
     "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
     "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
+    "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+
+  add_executable(tst_scriptstripandtable tst_scriptstripandtable.cpp)
+  add_test(NAME tst_scriptstripandtable COMMAND tst_scriptstripandtable)
+  add_dependencies(tst_scriptstripandtable qelectrotech)
+  target_link_libraries(tst_scriptstripandtable PRIVATE Qt::Test)
+  target_compile_definitions(tst_scriptstripandtable PRIVATE
+    "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+    "QET_FIXTURES_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures\""
     "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
 
   # A project can keep the texts of its turned symbols horizontal: the
@@ -2901,6 +3002,11 @@ qet_add_app_test(tst_projectidlocation tst_projectidlocation.cpp)
 qet_add_app_test(tst_librarylisting tst_librarylisting.cpp)
 target_compile_definitions(tst_librarylisting PRIVATE
   QET_ELEMENTS_DIR="${QET_DIR}/elements")
+# IEC 61082-1 (7.1.3.1): the angled T symbols of the library are junctions
+# whose chain names the devices the 45 degree stroke shows wired together.
+qet_add_app_test(tst_thrujunctions tst_thrujunctions.cpp)
+target_compile_definitions(tst_thrujunctions PRIVATE
+  QET_ELEMENTS_DIR="${QET_DIR}/elements")
 # Label lists for printers (#1878 A7): device tags, terminal markers, cable
 # and wire numbers, one per line, read from the project database.
 qet_add_app_test(tst_labellistexport tst_labellistexport.cpp)
@@ -2913,8 +3019,13 @@ target_compile_definitions(tst_labellistexport PRIVATE
 qet_add_app_test(tst_eplanpartimport tst_eplanpartimport.cpp)
 # Cabinet layout in 2D: mounting surfaces, DIN rails, ducts, cut-outs,
 # devices and terminal strips drawn to scale, their holes, the DXF of the
-# drilling pattern, undo, the properties panel and the script API.
+# drilling pattern, undo, the properties panel and the script API; the heat
+# balance of the enclosure (Cabinet layout > Heat balance of the enclosure).
 qet_add_app_test(tst_panellayout tst_panellayout.cpp)
+# Cabinet layout in 3D: bodies from the sizes of the layout, the glTF file,
+# the picture of the view, a STEP model assigned to a device (read only
+# with Open CASCADE; the test writes its own model), the script API.
+qet_add_app_test(tst_panel3d tst_panel3d.cpp)
 # File > Import sPlan schematic: target, command line, progress and result
 # of the import program, and the menu command (tools/splan_import has the
 # tests of the translation itself).
@@ -2928,3 +3039,14 @@ target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")
 # Format painter for shapes, cables, and direct text items.
 qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)
+
+if(QET_HAS_SCRIPTING)
+  add_executable(tst_scriptcable tst_scriptcable.cpp)
+  add_test(NAME tst_scriptcable COMMAND tst_scriptcable)
+  add_dependencies(tst_scriptcable qelectrotech)
+  target_link_libraries(tst_scriptcable PRIVATE Qt::Test)
+  target_compile_definitions(tst_scriptcable PRIVATE
+    "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+    "QET_FIXTURES_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures\""
+    "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+endif()

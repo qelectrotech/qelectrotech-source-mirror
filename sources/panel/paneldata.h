@@ -21,6 +21,7 @@
 #include <QDomElement>
 #include <QList>
 #include <QString>
+#include <QStringList>
 
 class QDomDocument;
 
@@ -74,6 +75,42 @@ struct PanelPattern
 };
 
 /**
+	@brief The conditions the heat balance of an enclosure is worked out
+	for (PanelClimate), kept by its mounting surface:
+
+	@code
+	<climate installation="2" ambient="25" inside="35" k="3.85"
+			 width="600" height="800" depth="300"/>
+	@endcode
+
+	installation is one of seven ways an enclosure stands (single, first or
+	last, or middle of a row; free or against a wall; roof covered), which
+	decides the surface factors of IEC/TR 60890. Sizes 0 are worked out
+	from the mounting surface.
+*/
+struct PanelClimateSettings
+{
+	int installation = 1;         ///< 1..7, see PanelClimate::installationName()
+	double ambient_c = 25;        ///< air around the enclosure, °C
+	double inside_c = 35;         ///< warmest air allowed inside, °C
+	double ambient_min_c = 5;     ///< coldest air around the enclosure, °C
+	double inside_min_c = 5;      ///< coldest air allowed inside, °C
+		/// heat transfer coefficient of the walls, W/(m² K):
+		/// 1 / (0.13 + 0.13), the inside surface resistance of
+		/// EN ISO 6946 on both sides of a thin metal wall, rounded
+	double k = 3.85;
+	double simultaneity = 1;      ///< share of the devices' power loss at the same time
+	double extra_w = 0;           ///< further power loss (busbars, wiring), W
+	double width_mm = 0, height_mm = 0, depth_mm = 0;   ///< 0: from the mounting surface
+
+	bool operator==(const PanelClimateSettings &other) const;
+	bool operator!=(const PanelClimateSettings &other) const {return !(*this == other);}
+	bool isDefault() const {return *this == PanelClimateSettings();}
+	QDomElement toXml(QDomDocument &document) const;
+	static PanelClimateSettings fromXml(const QDomElement &element);
+};
+
+/**
 	@brief What a shape of a folio stands for in a cabinet layout, and the
 	data the manufacturing needs from it (sizes in millimetres).
 
@@ -96,6 +133,7 @@ struct PanelData
 	double mm_per_unit = 0.5; ///< drawing scale: millimetres per scene unit
 	double thickness = 3;     ///< sheet thickness
 	int origin = 0;           ///< zero point: 0 bottom left, 1 top left, 2 top right, 3 bottom right
+	PanelClimateSettings climate; ///< heat balance of the enclosure, saved when not the default
 
 		//DinRail, Duct
 	double depth = 0;         ///< height above the surface
@@ -106,6 +144,9 @@ struct PanelData
 
 		//Cutout
 	PanelHole cutout;
+
+		/// Child elements written by other versions of the cabinet editor.
+	QStringList extraXml;
 
 	bool isNull() const {return role == None;}
 	bool isLengthPart() const {return role == DinRail || role == Duct;}

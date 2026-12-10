@@ -147,6 +147,16 @@ namespace QetSettings
 	void setStripSortedByLabel(bool by_label);
 
 	/**
+		Whether a terminal list is ordered the way the plan is drawn
+		(folio by folio, then left to right) within each terminal strip,
+		instead of by label. What the checkbox of the dialog which makes
+		or edits such a list was left at, so that the next list starts
+		the way the last one was made. Off by default: by label.
+	*/
+	bool terminalListSortByPlan();
+	void setTerminalListSortByPlan(bool by_plan);
+
+	/**
 		@brief Free-text drawing conventions for this installation (grid,
 		flow direction, routing, tagging, grouping, ...), written once by
 		the user and read by every AI assistant that connects -- live or

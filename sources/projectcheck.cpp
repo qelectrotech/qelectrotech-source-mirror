@@ -33,16 +33,23 @@
 #include "qetgraphicsitem/conductortextitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/independenttextitem.h"
+#include "qetgraphicsitem/qetshapeitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetgraphicsitem/terminalelement.h"
-#include "qetproject.h"
+#include "shownkinds.h"
+#include "panel/paneldata.h"
 #include "panel/panellayout.h"
+#include "qetproject.h"
 #include "qetunits.h"
+#include "projectcheck/contactdirection.h"
+#include "projectcheck/designationside.h"
+#include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "ui/openwireendsdialog.h"
 #include "utils/qetsettings.h"
 #include "wiringrules.h"
 
 #include <QHash>
+#include <algorithm>
 #include <QMetaEnum>
 #include <QSqlQuery>
 
@@ -121,7 +128,8 @@ QList<ProjectCheck::Kind> ProjectCheck::kinds()
 			Kind::UnwiredSymbols, Kind::TerminalBranches, Kind::DeviceTypes,
 			Kind::WiresPerTerminal, Kind::TerminalNames, Kind::WireInTwoCables,
 			Kind::NoPartNumber, Kind::UnansweredPrompts,
-			Kind::ConductorClearance, Kind::TextOnLines,
+			Kind::ConductorClearance, Kind::TextOnLines, Kind::LineWidths,
+			Kind::DesignationSide, Kind::ContactDirection, Kind::PlcLooseEnds,
 			Kind::UnlinkedContacts, Kind::UnlabelledDevices, Kind::PlcChannels,
 			Kind::LooseTerminals, Kind::CableTargets, Kind::UnconnectedTerminals,
 			Kind::ControlCircuit, Kind::WireProtection, Kind::ResidualCurrent};
@@ -143,6 +151,10 @@ QString ProjectCheck::title(Kind kind)
 		case Kind::UnansweredPrompts: return tr("Unanswered prompts");
 		case Kind::ConductorClearance: return tr("Wire clearances");
 		case Kind::TextOnLines: return tr("Texts on wires");
+		case Kind::LineWidths: return tr("Line widths");
+		case Kind::DesignationSide: return tr("Designation side");
+		case Kind::ContactDirection: return tr("Contact direction");
+		case Kind::PlcLooseEnds: return tr("PLC channels");
 		case Kind::UnlinkedContacts: return tr("Contacts without their device");
 		case Kind::UnlabelledDevices: return tr("Devices without a label");
 		case Kind::PlcChannels: return tr("PLC channels without an address");
@@ -210,13 +222,35 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "left unanswered.");
 		case Kind::ConductorClearance:
 			return tr("Parallel wires of a folio closer than 1 M where they run "
-					  "side by side, or closer than 2 M with a text between them "
+					  "side by side, or closer than 2 M (twice the height of "
+					  "the text if more) with a text between them "
 					  "(IEC 61082-1, 7.1.3.4). Off until the project is drawn to scale: "
 					  "switch it on in Project properties.");
 		case Kind::TextOnLines:
 			return tr("Wire texts and free texts that cross a wire other than their own "
 					  "(IEC 61082-1, 7.1.3.5). Off until the project is drawn to scale: "
 					  "switch it on in Project properties.");
+		case Kind::LineWidths:
+			return tr("Wire and sheet shape widths that are not in the series of "
+					  "ISO 128-20 (0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0 mm), "
+					  "and folios where a thick width is not at least twice a thin one: "
+					  "two steps apart in that series, or 2:1 for a width off it. "
+					  "Only for a project drawn to scale; it changes nothing.");
+		case Kind::DesignationSide:
+			return tr("Symbols whose designation stands to their right on a vertical "
+					  "line, or below them on a horizontal one: it goes to the left, or "
+					  "above (IEC 61082-1, 7.1.6.1). Off until switched on in Project "
+					  "properties.");
+		case Kind::ContactDirection:
+			return tr("Contacts that operate from right to left on a vertical line, "
+					  "or from top to bottom on a horizontal one: they operate from "
+					  "left to right, or upwards (IEC 61082-1, 7.4.4.4). Off until "
+					  "switched on in Project properties.");
+		case Kind::PlcLooseEnds:
+			return tr("Entries of a PLC card's I/O table with no channel symbol "
+					  "linked to them, and PLC channel symbols linked to no card "
+					  "(IEC 61082-1, 7.4.7). Off until switched on in Project "
+					  "properties.");
 		case Kind::UnlinkedContacts:
 			return tr("Contacts and PLC channels linked to no coil, main function or PLC "
 					  "card: their cross-reference and their address are missing. The "
@@ -269,13 +303,15 @@ QString ProjectCheck::toolTip(Kind kind)
 
 bool ProjectCheck::onlyForScale(Kind kind)
 {
-	return kind == Kind::ConductorClearance || kind == Kind::TextOnLines;
+	return kind == Kind::ConductorClearance || kind == Kind::TextOnLines
+		|| kind == Kind::LineWidths;
 }
 
 bool ProjectCheck::offByDefault(Kind kind)
 {
-	return kind == Kind::UnconnectedTerminals || kind == Kind::WireProtection
-			|| kind == Kind::ResidualCurrent;
+	return kind == Kind::DesignationSide || kind == Kind::ContactDirection
+			|| kind == Kind::PlcLooseEnds || kind == Kind::UnconnectedTerminals
+			|| kind == Kind::WireProtection || kind == Kind::ResidualCurrent;
 }
 
 ProjectCheck::Place ProjectCheck::itemPlace(QETProject *project, QGraphicsObject *item,
@@ -305,6 +341,10 @@ ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
 		case Kind::UnansweredPrompts: return unansweredPrompts(project);
 		case Kind::ConductorClearance: return conductorClearance(project);
 		case Kind::TextOnLines: return textOnLines(project);
+		case Kind::LineWidths: return lineWidths(project);
+		case Kind::DesignationSide: return designationSide(project);
+		case Kind::ContactDirection: return contactDirection(project);
+		case Kind::PlcLooseEnds: return plcLooseEnds(project);
 		case Kind::UnlinkedContacts: return unlinkedContacts(project);
 		case Kind::UnlabelledDevices: return unlabelledDevices(project);
 		case Kind::PlcChannels: return plcChannels(project);
@@ -903,9 +943,10 @@ namespace {
 		return finding;
 	}
 
-	QString millimetres(qreal px, qreal px_per_mm)
+	QString millimetres(qreal px, qreal px_per_mm, int decimals = 1)
 	{
-		return QString::number(QetUnits::pxToMm(px, px_per_mm), 'f', 1);
+		return QString::number(QetUnits::pxToMm(px, px_per_mm), 'f',
+							   decimals);
 	}
 
 		/// 1 M or 2 M in mm, such as "2.5", of the module M of the project
@@ -918,8 +959,9 @@ namespace {
 /**
 	@brief ProjectCheck::conductorClearance
 	IEC 61082-1 7.1.3.4 (ClearanceCheck::clearances()), folio by folio: wires
-	run side by side at less than 1 M, or less than 2 M with
-	a text between them. Reads the built folios.
+	run side by side at less than 1 M, or less than 2 M (twice the
+	height of the text if more) with a text between them. Reads the
+	built folios.
 */
 ProjectCheck::Result ProjectCheck::conductorClearance(QETProject *project)
 {
@@ -931,7 +973,17 @@ ProjectCheck::Result ProjectCheck::conductorClearance(QETProject *project)
 			Finding finding;
 			const QString first = wireName(found.first);
 			const QString second = wireName(found.second);
-			finding.text = found.text
+				//Two equal numbers say nothing: a hundredth tells them apart
+			const qreal per_mm = project->pxPerMm();
+			const int decimals = millimetres(found.distance, per_mm)
+				== millimetres(found.required, per_mm) ? 2 : 1;
+			finding.text = found.byTextHeight
+				//: %1 and %2 are the wires' numbers, %3 the distance in mm, such as "5.5", %4 twice the height of the text between them in mm, such as "6.0"
+				? tr("%1 and %2 are %3 mm apart with a text between them, less than twice its height (%4 mm)")
+				  .arg(first, second,
+					   millimetres(found.distance, per_mm, decimals),
+					   millimetres(found.required, per_mm, decimals))
+				: found.text
 				//: %1 and %2 are the wires' numbers, %3 the distance in mm, such as "2.5", %4 two modules M in mm, such as "5.0"
 				? tr("%1 and %2 are %3 mm apart with a text between them, less than 2 M (%4 mm)")
 				  .arg(first, second, millimetres(found.distance, project->pxPerMm()),
@@ -989,6 +1041,316 @@ ProjectCheck::Result ProjectCheck::textOnLines(QETProject *project)
 			result.findings << finding;
 		}
 		if (omitted > 0) result.findings << notListed(project, diagram, omitted);
+	}
+	return result;
+}
+
+namespace {
+		/// How far a width may be from one of the series and still be it, in mm
+	constexpr qreal lineWidthToleranceMm = 0.01;
+
+		/// A wire or a sheet shape and the width of its line, in mm
+	struct DrawnWidth
+	{
+		QGraphicsObject *item;
+		bool wire;
+		qreal mm;
+		int group = 0;
+	};
+
+		/// The widths of a folio that are one: sorted, each within the
+		/// tolerance of the one before it joins its group, so the groups
+		/// do not depend on the order of the items. The group of each
+		/// item is set; returns the mean of each group, thin to thick.
+	QList<qreal> groupWidths(QList<DrawnWidth> &drawn)
+	{
+		QList<qreal> sorted;
+		for (const DrawnWidth &width : drawn)
+			sorted << width.mm;
+		std::sort(sorted.begin(), sorted.end());
+		QList<qreal> first, last, sum;
+		QList<int> count;
+		for (qreal mm : sorted) {
+			if (!last.isEmpty() && mm - last.last() <= lineWidthToleranceMm) {
+				last.last() = mm;
+				sum.last() += mm;
+				++count.last();
+			} else {
+				first << mm;
+				last << mm;
+				sum << mm;
+				count << 1;
+			}
+		}
+		QList<qreal> means;
+		for (int i = 0; i < sum.size(); ++i)
+			means << sum.at(i) / count.at(i);
+		for (DrawnWidth &width : drawn)
+			for (int i = 0; i < first.size(); ++i)
+				if (width.mm >= first.at(i) && width.mm <= last.at(i))
+					width.group = i;
+		return means;
+	}
+
+		/// Whether the shape is on the printed drawing: visible, on a layer
+		/// that is shown and printed, and not a surface or duct of a
+		/// cabinet layout, which are drawn to the cabinet's own size
+	bool shownOnPrint(const QETProject *project, const QetShapeItem *shape)
+	{
+		if (!shape->isVisible() || ShownKinds::isHidden(shape))
+			return false;
+		const QString layer = shape->layer();
+		if (!project->drawingLayers().isVisible(layer)
+				|| !project->drawingLayers().isPrintable(layer))
+			return false;
+		const PanelData::Role role = shape->panelData().role;
+		return role != PanelData::Surface && role != PanelData::Duct;
+	}
+}
+
+/**
+	@brief ProjectCheck::lineWidths
+	ISO 128-20, folio by folio, over the wires and the sheet shapes of a
+	project drawn to scale: a width that is not in the series, and two
+	widths in use on a folio that are too close (a thick line must be at
+	least twice a thin one: two steps of the series, which goes up by about
+	1.4 each, or 2:1 when one of them is off it). The widths of symbols are
+	not looked at, nor are shapes the printed drawing does not show. A wire
+	is taken at the width it is drawn at (Conductor::drawnWidth()).
+	Nothing is changed. A project in px has no widths in mm: no findings.
+	Reads the built folios.
+*/
+ProjectCheck::Result ProjectCheck::lineWidths(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::LineWidths;
+	if (project->scale() != QETProject::Scale::Mm)
+		return result;
+	const qreal px_per_mm = project->pxPerMm();
+	const QList<qreal> series = QetUnits::isoLineSeriesMm();
+		//The place of a width in the series, -1 when it is none of them
+	auto seriesIndex = [&series](qreal mm) {
+		for (int i = 0; i < series.size(); ++i)
+			if (qAbs(mm - series.at(i)) <= lineWidthToleranceMm)
+				return i;
+		return -1;
+	};
+	auto text = [](qreal mm) { return QString::number(mm, 'f', 2); };
+
+	for (Diagram *diagram : project->diagrams()) {
+		QList<DrawnWidth> drawn;
+		for (Conductor *conductor : diagram->conductors()) {
+			const qreal mm = QetUnits::pxToMm(conductor->drawnWidth(), px_per_mm);
+			if (mm > 0)
+				drawn << DrawnWidth{conductor, true, mm};
+		}
+		for (QGraphicsItem *item : diagram->items()) {
+			auto *shape = qgraphicsitem_cast<QetShapeItem *>(item);
+			if (!shape || shape->pen().style() == Qt::NoPen
+					|| !shownOnPrint(project, shape))
+				continue;
+			const qreal mm = QetUnits::pxToMm(shape->pen().widthF(), px_per_mm);
+			if (mm > 0)
+				drawn << DrawnWidth{shape, false, mm};
+		}
+		if (drawn.isEmpty())
+			continue;
+		const QList<qreal> groups = groupWidths(drawn);
+
+			//Not in the series: one finding for each kind of item and
+			//width, the items in its places
+		QHash<QString, int> found;
+		for (const DrawnWidth &width : drawn) {
+			const qreal mm = groups.at(width.group);
+			if (seriesIndex(mm) >= 0)
+				continue;
+			const QString key = QStringLiteral("%1/%2").arg(width.wire).arg(width.group);
+			if (!found.contains(key)) {
+				found.insert(key, result.findings.size());
+				Finding finding;
+				finding.text = width.wire
+					//: %1 is a width in mm, such as "0.30"
+					? tr("Wire width %1 mm is not an ISO 128-20 width").arg(text(mm))
+					//: %1 is a width in mm, such as "0.30"
+					: tr("Shape width %1 mm is not an ISO 128-20 width").arg(text(mm));
+				result.findings << finding;
+			}
+			const QString name = width.wire
+				? wireName(static_cast<Conductor *>(width.item)) : tr("Shape");
+			result.findings[found.value(key)].places << itemPlace(project, width.item, name);
+		}
+
+			//Two widths too close: the closest pair of the folio. Two in
+			//the series are two steps apart at least; otherwise 2:1
+		int thin = -1;
+		qreal closest = 0;
+		for (int i = 1; i < groups.size(); ++i) {
+			const qreal ratio = groups.at(i) / groups.at(i - 1);
+			const int low = seriesIndex(groups.at(i - 1));
+			const int high = seriesIndex(groups.at(i));
+			const bool apart = low >= 0 && high >= 0
+				? high - low >= 2 : ratio >= 2 - 1e-6;
+			if (!apart && (thin < 0 || ratio < closest)) {
+				thin = i - 1;
+				closest = ratio;
+			}
+		}
+		if (thin >= 0) {
+			Finding finding;
+			//: %1 and %2 are widths in mm, such as "0.25" and "0.35"
+			finding.text = tr("Line widths %1 mm and %2 mm: thick lines must be at least twice thin ones (ISO 128-20)")
+				.arg(text(groups.at(thin)), text(groups.at(thin + 1)));
+			for (const DrawnWidth &width : drawn) {
+				if (width.group == thin || width.group == thin + 1) {
+					const QString name = width.wire
+						? wireName(static_cast<Conductor *>(width.item)) : tr("Shape");
+					finding.places << itemPlace(project, width.item, name);
+				}
+			}
+			result.findings << finding;
+		}
+	}
+	return result;
+}
+
+/**
+	@brief ProjectCheck::designationSide
+	IEC 61082-1 7.1.6.1 (DesignationSide::misplaced()), folio by folio: a
+	symbol on a vertical line whose designation stands to its right, or on
+	a horizontal line below it. Reads the built folios.
+*/
+ProjectCheck::Result ProjectCheck::designationSide(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::DesignationSide;
+	for (Diagram *diagram : project->diagrams()) {
+		for (Element *element : diagram->elements()) {
+			const DesignationSide::Line line = DesignationSide::misplaced(element);
+			if (line == DesignationSide::Line::None) continue;
+			const bool vertical = line == DesignationSide::Line::Vertical;
+				// The label, else what the designation shows: one written
+				// with %{structure_id} only has no label of its own
+			QString label = element->actualLabel().trimmed();
+			for (const auto *text : DesignationSide::designationTexts(element)) {
+				if (!label.isEmpty()) break;
+				label = text->toPlainText().simplified();
+			}
+			Finding finding;
+			finding.text = vertical
+				//: %1 is the symbol's label
+				? tr("%1: designation to the right of a symbol on a vertical line").arg(label)
+				//: %1 is the symbol's label
+				: tr("%1: designation below a symbol on a horizontal line").arg(label);
+			finding.places << itemPlace(project, element, label);
+			result.findings << finding;
+		}
+	}
+	return result;
+}
+
+/**
+	@brief ProjectCheck::plcLooseEnds
+	The loose ends of the PLC cards (IEC 61082-1 7.4.7), folio by folio:
+	an entry of a card's I/O table no channel symbol is linked to, and a
+	PLC channel symbol linked to no card. Reads the built folios: the
+	panel builds them all before it runs.
+*/
+ProjectCheck::Result ProjectCheck::plcLooseEnds(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::PlcLooseEnds;
+	for (Diagram *diagram : project->diagrams()) {
+		for (Element *element : diagram->elements()) {
+			const Element::kind link = element->linkType();
+			if (link != Element::Master && link != Element::Slave) continue;
+			const ElementData data = element->elementData();
+			if (link == Element::Master
+				&& data.m_master_type == ElementData::PLC) {
+				const QString label = element->actualLabel().trimmed();
+				const QString name = label.isEmpty() ? element->name() : label;
+				const auto ios = data.plcMasterData().ios;
+				QHash<QString, int> addresses;
+				for (const auto &io : ios)
+					++addresses[io.address.trimmed()];
+				for (int i = 0 ; i < ios.size() ; ++i) {
+					if (element->linkedSlaveForIo(i)) continue;
+					const auto &io = ios.at(i);
+					const QString what = QStringList({io.address, io.functionText})
+							.join(QLatin1Char(' ')).simplified();
+					Finding finding;
+					finding.text = what.isEmpty()
+						//: %1 is the card's label, or its name; %2 the
+						//: number of the entry
+						? tr("%1, entry %2: no channel symbol")
+							.arg(name, QString::number(i + 1))
+						//: %1 is the card's label, or its name; %2 the
+						//: number of the entry, %3 its address and function
+						: tr("%1, entry %2 (%3): no channel symbol")
+							.arg(name, QString::number(i + 1), what);
+					finding.places << itemPlace(project, element, name);
+						// Known by its address, which stays when entries
+						// are added or moved; by its place without one,
+						// or when another entry of the card has the same
+						// (accepting one must not accept the other). A
+						// positional id is lost when rows are added above
+						// it; its prefix differs so that it never equals
+						// the id of an entry known by an address
+					const QString address = io.address.trimmed();
+					finding.ids << (address.isEmpty() || addresses.value(address) > 1
+						? QStringLiteral("iopos:%1#%2").arg(address).arg(i)
+						: QStringLiteral("io:") + address);
+					result.findings << finding;
+				}
+			}
+			else if (link == Element::Slave
+					 && data.m_slave_type == ElementData::PLCSlave
+					 && element->linkedElements().isEmpty()) {
+				const QString label = element->actualLabel().trimmed();
+				const QString name = label.isEmpty() ? element->name() : label;
+				Finding finding;
+				//: %1 is the symbol's label, or its name
+				finding.text = tr("%1: PLC channel symbol linked to no card").arg(name);
+				finding.places << itemPlace(project, element, name);
+				result.findings << finding;
+			}
+		}
+	}
+	return result;
+}
+
+/**
+	@brief ProjectCheck::contactDirection
+	IEC 61082-1 7.4.4.4 (ContactDirection::misplaced()), folio by folio:
+	a contact operating from right to left on a vertical line, or from
+	top to bottom on a horizontal one. Reads the built folios.
+*/
+ProjectCheck::Result ProjectCheck::contactDirection(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::ContactDirection;
+	for (Diagram *diagram : project->diagrams()) {
+		for (Element *element : diagram->elements()) {
+			if (element->linkType() != Element::Slave) continue;
+			const QPoint step = ContactDirection::operatesTo(element);
+			if (!ContactDirection::wrongWay(step)) continue;
+			const bool vertical_line = step.x() != 0;
+				// A contact shows its coil's label: named by it
+			QString label = element->actualLabel().trimmed();
+			const QList<Element *> coils = element->linkedElements();
+			if (label.isEmpty() && !coils.isEmpty() && coils.first())
+				label = coils.first()->actualLabel().trimmed();
+			const QString name = label.isEmpty() ? element->name() : label;
+			Finding finding;
+			finding.text = vertical_line
+				//: %1 is the contact's label, or its name
+				? tr("%1: contact operating from right to left on a vertical line")
+					.arg(name)
+				//: %1 is the contact's label, or its name
+				: tr("%1: contact operating downwards on a horizontal line")
+					.arg(name);
+			finding.places << itemPlace(project, element, name);
+			result.findings << finding;
+		}
 	}
 	return result;
 }

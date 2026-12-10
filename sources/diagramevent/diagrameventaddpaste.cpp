@@ -103,6 +103,29 @@
 		db->setUpdateBlocked(false);
 		db->updateDB();
 	}
+
+		//What the erase-label-on-copy preference takes away when the copy
+		//lands is taken away now, so that what is carried about is what
+		//will be dropped (issue #2122). The formula goes too, or the label
+		//would be worked out of it again; it is handed back in commit(),
+		//because PasteDiagramCommand reads it to know which numbering the
+		//copy follows, and erases it itself. None of it is written to the
+		//project's store: the copy still has the uuid of the symbol copied,
+		//whose information the store holds under it.
+	if (QSettings().value("diagramcommands/erase-label-on-copy", true).toBool())
+	{
+		for (Element *e : std::as_const(m_content.m_elements)) {
+			m_copied_information.append({e, e->elementInformations()});
+			e->setStoresInformation(false);
+			PasteDiagramCommand::eraseInformation(m_diagram, e);
+		}
+		for (Conductor *c : std::as_const(m_content.m_conductors_to_move)) {
+			ConductorProperties cp = c->properties();
+			cp.text = QString();
+			c->setProperties(cp);
+		}
+	}
+
 	if (!m_content.count() && m_cables.isEmpty() && m_bridges.isEmpty()) return;
 
 	QList<QGraphicsItem *> movable = m_content.items(MovableItems);
@@ -125,6 +148,15 @@
 		}
 	}
 	if (movable.isEmpty()) return;
+
+		//The copy is on its way now: while it is carried about it
+		//still answers to the symbol it was made of, so no end of a
+		//bridge may follow it. Taken after every way this constructor
+		//can give up, so a paste with nothing to place never holds it
+		//-- it stays on the folio until another tool takes over, and
+		//every symbol must keep taking its ends along meanwhile
+		//(BridgeManager::ReadingGuard)
+	m_reading.emplace();
 
 		//Compute the top-left of all items' actual on-screen bounding
 		//boxes (not their raw pos()) and snap to grid: this is the point
@@ -656,6 +688,16 @@ void DiagramEventAddPaste::commit()
 		}
 	}
 	m_bridges.clear();
+
+		//PasteDiagramCommand erases the labels itself, and finds the
+		//numbering of each copy by the formula it was copied with.
+	for (const auto &copied : std::as_const(m_copied_information)) {
+		if (copied.first) {
+			PasteDiagramCommand::setInformation(copied.first, copied.second);
+			copied.first->setStoresInformation(true);
+		}
+	}
+	m_copied_information.clear();
 
 PasteNumberingImport::push(m_diagram->views().isEmpty() ? nullptr : m_diagram->views().first(),
 							   m_diagram, m_content, m_copied_schemes, cable_commands + bridge_commands);

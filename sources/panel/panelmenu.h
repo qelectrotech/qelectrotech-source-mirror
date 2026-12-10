@@ -24,6 +24,7 @@
 #include <QPointer>
 
 class Diagram;
+class PanelCheckDock;
 class QGraphicsObject;
 class QETDiagramEditor;
 class QetShapeItem;
@@ -38,6 +39,12 @@ class QetShapeItem;
 	   size, and the terminal strips of the project.
 	4. Cut-outs and keep-out areas.
 	5. Look at the holes (drilling view) and export one DXF per surface.
+	6. Check the layout (side panel) and export the wire list.
+	7. Look at the layout in 3D and export it as glTF; a device may be
+	   shown with a STEP file the user assigns to it.
+	8. Work out the heat balance of the enclosure.
+
+	"Build cabinet layout..." leads through these steps.
 */
 class PanelMenu : public QMenu
 {
@@ -61,12 +68,19 @@ class PanelMenu : public QMenu
 		void toggleHoleView(bool on);
 		void refreshHoleView();
 		void exportDxf();
+		void buildAssistant();
+		void showCheck();
+		void exportWireList();
+		void show3D();
+		void assignModel();
+		void showHeatBalance();
 
 		QETDiagramEditor *m_editor = nullptr;
 		QList<QAction *> m_edit_actions;
 		QAction *m_hole_view = nullptr;
 		QPointer<Diagram> m_overlay_diagram;
 		QPointer<QGraphicsObject> m_overlay;
+		QPointer<PanelCheckDock> m_check_dock;
 };
 
 #endif // PANELMENU_H

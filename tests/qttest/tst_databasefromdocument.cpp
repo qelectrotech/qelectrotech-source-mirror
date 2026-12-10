@@ -439,6 +439,47 @@ private slots:
 		}
 	}
 
+	// In an IEC project the rows have no I and no O (#1971): the cells the
+	// document gives are the ones the built folios give. Every folio is
+	// given 24 thin rows so its elements land past H.
+	void iecRowsBothWays()
+	{
+		const QString saved = m_dir.filePath(QStringLiteral("iec-rows.qet"));
+		QDomDocument document = resaved(saved);
+		QVERIFY(!document.isNull());
+		const QDomNodeList diagrams = document.elementsByTagName(QStringLiteral("diagram"));
+		QVERIFY(!diagrams.isEmpty());
+		for (int i = 0; i < diagrams.size(); ++i) {
+			QDomElement diagram = diagrams.at(i).toElement();
+			const int height = diagram.attribute(QStringLiteral("rows")).toInt()
+					* diagram.attribute(QStringLiteral("rowsize")).toInt();
+			diagram.setAttribute(QStringLiteral("rows"), 24);
+			diagram.setAttribute(QStringLiteral("rowsize"), qMax(10, height / 24));
+		}
+		QDomElement root = document.documentElement();
+		QDomElement properties = root.firstChildElement(QStringLiteral("properties"));
+		if (properties.isNull())
+			properties = root.appendChild(document.createElement(QStringLiteral("properties"))).toElement();
+		QDomElement standard = document.createElement(QStringLiteral("property"));
+		standard.setAttribute(QStringLiteral("name"), QStringLiteral("drawing_standard"));
+		standard.appendChild(document.createTextNode(QStringLiteral("iec")));
+		properties.appendChild(standard);
+		QVERIFY(write(saved, document));
+
+		compareBothWays(saved);
+		const QJsonArray elements = m_last.value(QStringLiteral("element")).toArray();
+		QVERIFY(!elements.isEmpty());
+		bool past_h = false;
+		for (const QJsonValue &row : elements) {
+			const QString pos = QJsonDocument::fromJson(row.toString().toUtf8())
+					.object().value(QStringLiteral("pos")).toString();
+			QVERIFY2(!pos.contains(QLatin1Char('I')) && !pos.contains(QLatin1Char('O')),
+				 qPrintable(pos));
+			past_h = past_h || (!pos.isEmpty() && pos.at(0) > QLatin1Char('H'));
+		}
+		QVERIFY(past_h);
+	}
+
 	// After an element is moved several columns, its folio cell in the
 	// element table is the one a fresh open of the saved project gives.
 	// It used to stay where the element was added.

@@ -20,8 +20,10 @@
 #include "dataBase/projectdatabase.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "diagram.h"
+#include "diagramevent/diagrameventaddelement.h"
 #include "duplicatelabels.h"
 #include "factory/elementfactory.h"
+#include "qetapp.h"
 #include "qetapptest.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/element.h"
@@ -31,6 +33,8 @@
 #include "titleblockproperties.h"
 
 #include <QDomDocument>
+#include <QGraphicsSceneMouseEvent>
+#include <QScopeGuard>
 #include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QUuid>
@@ -195,6 +199,55 @@ private slots:
 			QCOMPARE(short_id->toPlainText(), QStringLiteral("-K1"));
 			QCOMPARE(full_id->toPlainText(), QStringLiteral("=FACTORY+CP1-K1"));
 		}
+	}
+
+		//Issue #2078: a symbol dropped on a folio is put in place before
+		//it is added (DiagramEventAddElement::addElement()); its label
+		//field shows the designation as soon as it is on the folio
+	void aDroppedSymbolShowsTheDesignation()
+	{
+		QETProject project;
+		project.setDesignationDisplay(Display::Short);
+		Diagram *diagram = project.addNewDiagram();
+		setFolio(diagram, QStringLiteral("FACTORY"), QStringLiteral("CP1"));
+		QDomDocument definition;
+		definition.setContent(QString(
+R"(<definition type="element" link_type="simple" uuid="%1" width="20" height="40" hotspot_x="10" hotspot_y="20">
+<names><name lang="en">Labelled symbol</name></names>
+<elementInformations><elementInformation name="label" show="1">T1</elementInformation></elementInformations>
+<description><dynamic_text x="7" y="-20" z="1" text_from="ElementInfo" uuid="%2"><text></text><info_name>label</info_name></dynamic_text>
+<line x1="0" y1="-10" x2="0" y2="10"/></description></definition>)")
+			.arg(QUuid::createUuid().toString(), QUuid::createUuid().toString()));
+		QVERIFY(project.embeddedElementCollection()->addElementDefinition(
+					QStringLiteral("import"), QStringLiteral("labelled"),
+					definition.documentElement()));
+
+		QETApp::registerProject(&project);
+		const auto registered = qScopeGuard([&project]() {QETApp::unregisterProject(&project);});
+		ElementsLocation location(QStringLiteral("embed://import/labelled.elmt"), &project);
+		diagram->setEventInterface(new DiagramEventAddElement(location, diagram, QPointF(200, 200)));
+		auto *placing = qobject_cast<DiagramEventAddElement *>(diagram->eventInterface());
+		QVERIFY(placing && placing->isRunning());
+		const QList<Element *> before = diagram->elements();
+		QGraphicsSceneMouseEvent release(QEvent::GraphicsSceneMouseRelease);
+		release.setButton(Qt::LeftButton);
+		release.setScenePos(QPointF(200, 200));
+		placing->mouseReleaseEvent(&release);
+
+		Element *dropped = nullptr;
+		for (Element *element : diagram->elements())
+			if (!before.contains(element))
+				dropped = element;
+		QVERIFY(dropped);
+		const QList<DynamicElementTextItem *> fields = dropped->dynamicTextItems();
+		QCOMPARE(fields.size(), 1);
+		QCOMPARE(fields.first()->toPlainText(), QStringLiteral("-T1"));
+
+			//Taken off the folio and put back, as undo and redo do
+		diagram->removeItem(dropped);
+		project.setDesignationDisplay(Display::Full);
+		diagram->addItem(dropped);
+		QCOMPARE(fields.first()->toPlainText(), QStringLiteral("=FACTORY+CP1-T1"));
 	}
 
 		//A symbol without a label shows nothing, not a bare place

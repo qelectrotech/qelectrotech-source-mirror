@@ -34,8 +34,8 @@
 #include "qetresult.h"
 #include "xml/terminalstripitemxml.h"
 
-#include <QComboBox>
 #include <QDomDocument>
+#include <QTableWidget>
 #include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -276,15 +276,15 @@ private slots:
 		QVERIFY(head);
 		QCOMPARE(ConnectorPinPlan::connectorDevices(&project), QList<Element *>{head});
 
-		AddTerminalStripItemDialog dialog(&project);
-		auto *combo = dialog.findChild<QComboBox *>(QStringLiteral("m_terminal_strip_cb"));
-		QVERIFY(combo);
-		QCOMPARE(combo->count(), 2);
-		QVERIFY(combo->itemText(1).contains(QStringLiteral("XP1")));
-		combo->setCurrentIndex(0);
+		AddTerminalStripItemDialog dialog(folio);
+		auto *table = dialog.findChild<QTableWidget *>(QStringLiteral("m_strips_table"));
+		QVERIFY(table);
+		QCOMPARE(table->rowCount(), 2);
+		QVERIFY(table->item(1, 0)->text().contains(QStringLiteral("XP1")));
+		table->selectRow(0);
 		QVERIFY(dialog.selectedTerminalStrip());
 		QVERIFY(!dialog.selectedDevice());
-		combo->setCurrentIndex(1);
+		table->selectRow(1);
 		QVERIFY(!dialog.selectedTerminalStrip());
 		QCOMPARE(dialog.selectedDevice(), head);
 	}

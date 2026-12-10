@@ -24,6 +24,7 @@
 #include <qetinformation.h>
 #include <qetmessagebox.h>
 
+#include <QAbstractItemView>
 #include <QApplication>
 #include <QClipboard>
 #include <QComboBox>
@@ -45,6 +46,7 @@
 #include <QShortcut>
 #include <QShowEvent>
 #include <QSignalBlocker>
+#include <QStyle>
 #include <QStyledItemDelegate>
 #include <QTableWidgetItem>
 #include <QToolButton>
@@ -150,6 +152,29 @@ class MaterialValueDelegate : public QStyledItemDelegate
 				return;
 			}
 			QStyledItemDelegate::setModelData(editor, model, index);
+		}
+
+		void paint(QPainter *painter,
+				   const QStyleOptionViewItem &option,
+				   const QModelIndex &index) const override
+		{
+			// Avoid drawing the underlying cell text behind an open persistent
+			// editor (such as the editable category QComboBox), which would
+			// otherwise bleed through transparent/styled combo backgrounds.
+			if (const auto *view = qobject_cast<const QAbstractItemView *>(option.widget))
+			{
+				if (view->isPersistentEditorOpen(index))
+				{
+					QStyleOptionViewItem opt(option);
+					initStyleOption(&opt, index);
+					opt.text.clear();
+					opt.features &= ~QStyleOptionViewItem::HasDisplay;
+					const QStyle *style = opt.widget ? opt.widget->style() : QApplication::style();
+					style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, opt.widget);
+					return;
+				}
+			}
+			QStyledItemDelegate::paint(painter, option, index);
 		}
 
 	private:

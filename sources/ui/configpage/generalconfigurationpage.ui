@@ -224,6 +224,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_format_painter_terminal_labels_cb">
+            <property name="text">
+             <string>Copy terminal designation label formatting with Format Painter</string>
+            </property>
+            <property name="toolTip">
+             <string>Unchecked by default: Format Painter leaves a symbol's terminal names and their display settings alone. Checked: Copy Format and Apply Format also transfer terminal label visibility, font, colour, rotation, alignment, frame and (for matching terminal orientations) position while keeping each terminal's own name.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_outline_light_wires_cb">
             <property name="text">
              <string>Outline white and very pale wires in black</string>
@@ -589,6 +599,16 @@
            <widget class="QCheckBox" name="m_duplicate_follows_mouse_cb">
             <property name="text">
              <string>Duplicate: the copy follows the mouse until a click</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_sync_panel_footprints_cb">
+            <property name="text">
+             <string>Keep 2D cabinet footprints in sync with their schematic devices</string>
+            </property>
+            <property name="toolTip">
+             <string>Rename a linked device in either drawing. Changing its schematic article selects the matching 2D footprint in the project.</string>
             </property>
            </widget>
           </item>
@@ -982,6 +1002,23 @@
         </widget>
        </item>
        <item row="16" column="0">
+        <widget class="QLabel" name="m_user_name_label">
+         <property name="text">
+          <string>User name</string>
+         </property>
+         <property name="toolTip">
+          <string>Written as the author of a revision you start, and added to it when you edit a sheet while it is open. Empty, your login name is used.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="16" column="2">
+        <widget class="QLineEdit" name="m_user_name_le">
+         <property name="toolTip">
+          <string>Written as the author of a revision you start, and added to it when you edit a sheet while it is open. Empty, your login name is used.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="17" column="0">
         <spacer name="verticalSpacer_2">
          <property name="orientation">
           <enum>Qt::Vertical</enum>
@@ -2476,6 +2513,7 @@
   <tabstop>m_autosave_sb</tabstop>
   <tabstop>m_autonumber_pasted</tabstop>
   <tabstop>m_project_lock</tabstop>
+  <tabstop>m_user_name_le</tabstop>
   <tabstop>m_save_label_paste</tabstop>
   <tabstop>m_previous_versions_sb</tabstop>
   <tabstop>m_reopen_projects</tabstop>

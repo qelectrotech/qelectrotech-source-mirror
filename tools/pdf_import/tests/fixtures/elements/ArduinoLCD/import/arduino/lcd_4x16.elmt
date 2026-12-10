@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition width="240" hotspot_y="35" height="150" type="element" hotspot_x="15" version="0.3">
+                        <names>
+                            <name lang="fr">Afficheur LCD 4X16</name>
+                        </names>
+                        <informations>ezza</informations>
+                        <description>
+                            <text rotation="270" y="-3" x="74" size="7" text="7" />
+                            <text rotation="270" y="-3" x="84" size="7" text="8" />
+                            <text rotation="270" y="-1" x="164" size="7" text="16" />
+                            <text rotation="270" y="-3" x="94" size="7" text="9" />
+                            <text rotation="270" y="-1" x="144" size="7" text="14" />
+                            <text rotation="270" y="-1" x="154" size="7" text="15" />
+                            <text rotation="270" y="-1" x="133" size="7" text="13" />
+                            <text rotation="270" y="-3" x="64" size="7" text="6" />
+                            <circle y="-26.8" x="212.2" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="5.6" antialias="true" />
+                            <circle y="-26.8" x="-6.8" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="5.6" antialias="true" />
+                            <text rotation="270" y="-3" x="53" size="7" text="5" />
+                            <text rotation="270" y="23" x="94" size="7" text="DB2" />
+                            <text rotation="270" y="-3" x="24" size="7" text="2" />
+                            <text rotation="270" y="-3" x="34" size="7" text="3" />
+                            <text rotation="270" y="-3" x="14" size="7" text="1" />
+                            <text rotation="270" y="-3" x="43" size="7" text="4" />
+                            <circle y="100.2" x="-7.8" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="5.6" antialias="true" />
+                            <rect width="6" y="-23" x="57" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="137" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="67" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="147" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <text rotation="270" y="23" x="84" size="7" text="DB1" />
+                            <text rotation="270" y="23" x="144" size="7" text="DB7" />
+                            <rect width="6" y="-23" x="47" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="127" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <text rotation="270" y="-1" x="124" size="7" text="12" />
+                            <rect width="6" y="-23" x="157" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <text rotation="270" y="28" x="163" size="7" text="Led -" />
+                            <rect width="6" y="-23" x="77" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <text rotation="270" y="0" x="104" size="7" text="10" />
+                            <text rotation="270" y="29" x="154" size="7" text="Led +" />
+                            <rect width="6" y="-23" x="97" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <text rotation="270" y="23" x="134" size="7" text="DB6" />
+                            <rect width="6" y="-23" x="107" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="87" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <text rotation="270" y="17" x="13" size="7" text="0v" />
+                            <text rotation="270" y="17" x="23" size="7" text="5v" />
+                            <rect width="6" y="-23" x="117" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <text rotation="270" y="-1" x="113" size="7" text="11" />
+                            <text rotation="270" y="33" x="33" size="6" text="variable" />
+                            <text rotation="270" y="23" x="74" size="7" text="DB0" />
+                            <text rotation="270" y="21" x="44" size="7" text="RS" />
+                            <text rotation="270" y="23" x="64" size="7" text="E" />
+                            <text rotation="270" y="23" x="54" size="7" text="R/W" />
+                            <text rotation="270" y="23" x="124" size="7" text="DB5" />
+                            <text rotation="270" y="23" x="104" size="7" text="DB3" />
+                            <text rotation="270" y="23" x="114" size="7" text="DB4" />
+                            <rect width="6" y="-23" x="17" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="27" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="7" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="37" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="230" y="-29" x="-10" style="line-style:dashed;line-weight:normal;filling:none;color:black" height="137" antialias="false" />
+                            <rect width="210" y="0" x="0" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="80" antialias="false" />
+                            <text y="93" x="70" size="7" text="LCD (Densitron)  LWM1604A" />
+                            <circle y="100.2" x="212.2" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="5.6" antialias="true" />
+                            <terminal y="-20" x="10" orientation="n" />
+                            <terminal y="-20" x="20" orientation="n" />
+                            <terminal y="-20" x="30" orientation="n" />
+                            <terminal y="-20" x="40" orientation="n" />
+                            <terminal y="-20" x="50" orientation="n" />
+                            <terminal y="-20" x="60" orientation="n" />
+                            <terminal y="-20" x="70" orientation="n" />
+                            <terminal y="-20" x="80" orientation="n" />
+                            <terminal y="-20" x="90" orientation="n" />
+                            <terminal y="-20" x="100" orientation="n" />
+                            <terminal y="-20" x="110" orientation="n" />
+                            <terminal y="-20" x="120" orientation="n" />
+                            <terminal y="-20" x="130" orientation="n" />
+                            <terminal y="-20" x="140" orientation="n" />
+                            <terminal y="-20" x="150" orientation="n" />
+                            <terminal y="-20" x="160" orientation="n" />
+                        </description>
+                    </definition>

@@ -558,6 +558,18 @@ bool XmlElementCollection::addElementDefinition(
 	return true;
 }
 
+bool XmlElementCollection::replaceElementDefinition(
+		const QString &path, const QDomElement &definition)
+{
+	auto entry = element(path);
+	auto previous = entry.firstChildElement("definition");
+	if (previous.isNull() || definition.tagName() != QLatin1String("definition"))
+		return false;
+	entry.replaceChild(m_dom_document.importNode(definition, true), previous);
+	emit elementChanged(path);
+	return true;
+}
+
 /**
 	@brief XmlElementCollection::removeElement
 	Remove the element at path path.

@@ -2715,11 +2715,8 @@ void QETApp::openConfigDialog(bool focus_materials_list)
 	cd.addPage(new NewDiagramPage());
 	cd.addPage(new ExportConfigPage());
 	cd.addPage(new PrintConfigPage());
-	cd.addPage(new ShortcutsConfigPage());
-	cd.addPage(new ShortcutBarConfigPage());
-	cd.addPage(new GesturesConfigPage());
-	cd.addPage(new ToolbarsConfigPage());
-	cd.addPage(new ToolbarCommandsConfigPage());
+		//The toolbar, shortcut bar, keyboard and gesture pages are in the
+		//Customise window (customizeQET()), not here as well (#1319)
 #ifdef QET_SPACEMOUSE_SUPPORT
 	cd.addPage(new SpaceMouseConfigPage());
 #endif
@@ -4019,3 +4016,22 @@ int QETApp::projectId(const QETProject *project) {
 }
 
 QString QETApp::m_interface_language;
+
+/**
+	@brief QETApp::userName
+	@return the User name setting (General > Projects), else the login
+	name: written on the revisions this user starts and edits (#2069)
+*/
+QString QETApp::userName()
+{
+	const QString name = QSettings().value(QStringLiteral("general/user_name")).toString().trimmed();
+	return name.isEmpty() ? systemUserName() : name;
+}
+
+QString QETApp::systemUserName()
+{
+	QString name = qEnvironmentVariable("USER");
+	if (name.isEmpty())
+		name = qEnvironmentVariable("USERNAME");
+	return name.trimmed();
+}

@@ -83,13 +83,97 @@ void TerminalStripItem::setTerminalStrip(TerminalStrip *strip)
 {
 	m_strip = strip;
 	connectStrip(strip);
-	m_drawer.setStrip(QSharedPointer<TerminalStripDrawer::TrueTerminalStrip> {
-						  new TerminalStripDrawer::TrueTerminalStrip { strip }});
+	updateDrawerStrip();
 	m_pending_strip_uuid = QUuid();
 
 	if (!m_drawer.haveLayout()) {
 		setDefaultLayout();
 	}
+}
+
+/**
+ * @brief TerminalStripItem::updateDrawerStrip
+ * Hand the strip over to the drawer: the whole one, or only the
+ * terminals of the section when this item draws one part of a strip
+ * broken at placement. The drawer reads nothing but the terminals
+ * handed to it, and draws the part the way it draws a whole strip.
+ */
+void TerminalStripItem::updateDrawerStrip()
+{
+	if (!m_strip) {
+		return;
+	}
+
+	const auto strip_ = QSharedPointer<TerminalStripDrawer::TrueTerminalStrip>(
+				new TerminalStripDrawer::TrueTerminalStrip(m_strip));
+	if (!isSection()) {
+		m_drawer.setStrip(strip_);
+	} else {
+		m_drawer.setStrip(QSharedPointer<TerminalStripDrawer::SectionStrip>(
+							  new TerminalStripDrawer::SectionStrip(
+								  strip_, m_section_first, m_section_count)));
+	}
+}
+
+/**
+ * @brief TerminalStripItem::setSection
+ * @param first : index of the first physical terminal of the part
+ * @param count : how many terminals the part holds, -1 for all of them
+ */
+void TerminalStripItem::setSection(int first, int count)
+{
+	m_section_first = first;
+	m_section_count = count;
+	prepareGeometryChange();
+	updateDrawerStrip();
+	update();
+}
+
+int TerminalStripItem::sectionFirst() const
+{
+	return m_section_first;
+}
+
+int TerminalStripItem::sectionCount() const
+{
+	return m_section_count;
+}
+
+bool TerminalStripItem::isSection() const
+{
+	return m_section_count >= 0 || m_section_first != 0;
+}
+
+/**
+ * @brief TerminalStripItem::terminalAt
+ * @param drawer_index : index of a terminal as the drawer counts them,
+ * which are only the terminals of the section
+ * @return the physical terminal the answer stands for, null when it
+ * stands past the section
+ */
+QSharedPointer<PhysicalTerminal> TerminalStripItem::terminalAt(int drawer_index) const
+{
+	if (!m_strip || drawer_index < 0) {
+		return QSharedPointer<PhysicalTerminal>();
+	}
+	if (m_section_count >= 0 && drawer_index >= m_section_count) {
+		return QSharedPointer<PhysicalTerminal>();
+	}
+	const int index_{m_section_first + drawer_index};
+	if (index_ < 0) {
+		return QSharedPointer<PhysicalTerminal>();
+	}
+	return m_strip->physicalTerminal(index_);
+}
+
+/**
+ * @brief TerminalStripItem::planRect
+ * @return the drawing of the strip itself -- the header and the
+ * terminals -- without the room around it for the wires and the cables
+ */
+QRectF TerminalStripItem::planRect() const
+{
+	return m_drawer.bodyRect();
 }
 
 /**
@@ -151,7 +235,7 @@ QList<TerminalStripItem::PdfRef> TerminalStripItem::pdfRefs() const
 	const auto xref_rects = m_drawer.xrefRects();
 	for (const auto &xref_rect : xref_rects)
 	{
-		const auto physical_terminal = m_strip->physicalTerminal(xref_rect.physical);
+		const auto physical_terminal = terminalAt(xref_rect.physical);
 		if (physical_terminal.isNull()) {
 			continue;
 		}
@@ -207,7 +291,7 @@ QString TerminalStripItem::xrefToolTip(const TerminalStripDrawer::hoverTerminal 
 	if (!m_strip || terminal.physical < 0 || terminal.real < 0) {
 		return QString();
 	}
-	const auto physical_terminal{m_strip->physicalTerminal(terminal.physical)};
+	const auto physical_terminal{terminalAt(terminal.physical)};
 	if (physical_terminal.isNull()) {
 		return QString();
 	}
@@ -229,7 +313,7 @@ void TerminalStripItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
 		if (hovered.physical >= 0 &&
 			hovered.real >= 0)
 		{
-			if (const auto physical_terminal = m_strip->physicalTerminal(hovered.physical);
+			if (const auto physical_terminal = terminalAt(hovered.physical);
 				!physical_terminal.isNull())
 			{
 				if (const auto real_terminal = physical_terminal->realTerminal(hovered.real);
@@ -299,7 +383,8 @@ void TerminalStripItem::setLayout(QSharedPointer<TerminalStripLayoutPattern> lay
 /**
  * @brief TerminalStripItem::setDrawStyle
  * Set how this item draw the terminals (schematic, realistic...).
- * The style is chosen when the item is added to a folio and saved with the item.
+ * The style is chosen when the item is added to a folio, can be changed
+ * afterwards from the context menu of the folio, and is saved with the item.
  * @param style
  */
 void TerminalStripItem::setDrawStyle(TerminalStripLayoutPattern::DrawStyle style)
@@ -309,11 +394,39 @@ void TerminalStripItem::setDrawStyle(TerminalStripLayoutPattern::DrawStyle style
 	}
 	prepareGeometryChange();
 	m_drawer.setDrawStyle(style);
+		//The tool tip of the xref is only for the realistic styles,
+		//hoverMoveEvent sets it again when needed
+	if (style == TerminalStripLayoutPattern::DrawStyle::Schematic) {
+		setToolTip(QString());
+	}
 	update();
 }
 
 TerminalStripLayoutPattern::DrawStyle TerminalStripItem::drawStyle() const {
 	return m_drawer.drawStyle();
+}
+
+/**
+ * @brief TerminalStripItem::drawStyleIndex
+ * @return the drawing style as the int value of
+ * TerminalStripLayoutPattern::DrawStyle
+ */
+int TerminalStripItem::drawStyleIndex() const {
+	return static_cast<int>(drawStyle());
+}
+
+/**
+ * @brief TerminalStripItem::setDrawStyleIndex
+ * Same as setDrawStyle, with the int value of the style; a value out of
+ * range is ignored
+ */
+void TerminalStripItem::setDrawStyleIndex(int index)
+{
+	if (index < static_cast<int>(TerminalStripLayoutPattern::DrawStyle::Schematic)
+		|| index > static_cast<int>(TerminalStripLayoutPattern::DrawStyle::RealisticScrew)) {
+		return;
+	}
+	setDrawStyle(static_cast<TerminalStripLayoutPattern::DrawStyle>(index));
 }
 
 /**

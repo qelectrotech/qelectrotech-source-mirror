@@ -24,6 +24,8 @@
 
 #include <QDialog>
 #include <QtWidgets>
+
+#include <optional>
 class BorderPropertiesWidget;
 class ConductorPropertiesWidget;
 class TitleBlockPropertiesWidget;
@@ -56,6 +58,7 @@ public slots:
 	void changeToAutoFolioTab();
 	void setFolioAutonum(QString);
 	void setPaperPxPerMm(qreal px_per_mm);
+	void setDrawingStandard(const QString &name);
 	void saveCurrentTbp();
 	void loadSavedTbp();
 
@@ -73,6 +76,9 @@ public slots:
 	BorderPropertiesWidget     *bpw;       ///< Widget to edit default diagram dimensions
 	TitleBlockPropertiesWidget *ipw;       ///< Widget to edit default title block properties
 	ConductorPropertiesWidget  *m_cpw;     ///< Widget to edit default conductor properties
+		/// The drawing standard picked in the dialog, if one was: IEC
+		/// (true) or another (false), for the folios' own defaults
+	std::optional<bool> m_standard_picked;
 	ReportPropertieWidget      *rpw;       ///< Widget to edit default report label
 	XRefPropertiesWidget       *xrefpw;    ///< Widget to edit default xref properties
 	PotentialTypesWidget       *m_ptw = nullptr; ///< Widget to edit the potential types

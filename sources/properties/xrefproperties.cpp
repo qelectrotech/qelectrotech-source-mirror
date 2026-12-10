@@ -65,8 +65,8 @@ XRefProperties::XRefProperties()
 	m_display = Cross;
 	m_snap_to = Bottom;
 	m_prefix_keys << "power" << "delay" << "switch";
-	m_master_label = "%f-%l%c";
-	m_slave_label = "(%f-%l%c)";
+	m_master_label = asBeforeMasterLabel();
+	m_slave_label = asBeforeSlaveLabel();
 	m_font = QString();
 	m_offset = 0;
 	m_slave_offset = 0;
@@ -248,6 +248,70 @@ QHash<QString, XRefProperties> XRefProperties::defaultProperties()
 	}
 
 	return hash;
+}
+
+/**
+	@brief XRefProperties::asBeforeMasterLabel
+	@return the position of a slave as QElectroTech has always written
+	it under its master: "3-B2"
+*/
+QString XRefProperties::asBeforeMasterLabel()
+{
+	return QStringLiteral("%f-%l%c");
+}
+
+/**
+	@brief XRefProperties::asBeforeSlaveLabel
+	@return the position of the master as QElectroTech has always
+	written it at a slave: "(3-B2)"
+*/
+QString XRefProperties::asBeforeSlaveLabel()
+{
+	return QStringLiteral("(%f-%l%c)");
+}
+
+/**
+	@brief XRefProperties::iecMasterLabel
+	@return the position of a slave written as IEC 61082-1 (5.8) asks:
+	"/3.B2", and "/.B2" when it is on the same folio
+*/
+QString XRefProperties::iecMasterLabel()
+{
+	return QStringLiteral("/%sf.%l%c");
+}
+
+/**
+	@brief XRefProperties::iecSlaveLabel
+	@return the position of the master written as IEC 61082-1 (5.8)
+	asks, in the brackets a slave has always had: "(/3.B2)"
+*/
+QString XRefProperties::iecSlaveLabel()
+{
+	return QStringLiteral("(/%sf.%l%c)");
+}
+
+/**
+	@brief XRefProperties::followDrawingStandard
+	Give the labels of the drawing standard chosen: the IEC ones for
+	@p iec, else the ones QElectroTech has always had. Only labels still
+	as the other standard gives them change; a label of the user's own
+	is kept.
+	@return true when a label changed
+*/
+bool XRefProperties::followDrawingStandard(bool iec)
+{
+	const QString from_master = iec ? asBeforeMasterLabel() : iecMasterLabel();
+	const QString from_slave  = iec ? asBeforeSlaveLabel()  : iecSlaveLabel();
+	bool changed = false;
+	if (m_master_label == from_master) {
+		m_master_label = iec ? iecMasterLabel() : asBeforeMasterLabel();
+		changed = true;
+	}
+	if (m_slave_label == from_slave) {
+		m_slave_label = iec ? iecSlaveLabel() : asBeforeSlaveLabel();
+		changed = true;
+	}
+	return changed;
 }
 
 bool XRefProperties::operator ==(const XRefProperties &xrp) const{

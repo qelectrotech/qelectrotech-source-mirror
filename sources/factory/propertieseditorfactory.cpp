@@ -22,6 +22,8 @@
 #include <cable/cablepropertieseditorwidget.h>
 #include <cablelist/cablelistmodel.h>
 #include <cablelist/cablelistmodelpropertieswidget.h>
+#include <terminallist/terminallistmodel.h>
+#include <terminallist/terminallistmodelpropertieswidget.h>
 #include <qetgraphicsitem/ViewItem/projectdbmodel.h>
 #include <qetgraphicsitem/ViewItem/qetgraphicstableitem.h>
 #include <qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.h>
@@ -86,6 +88,17 @@ PropertiesEditorWidget *PropertiesEditorFactory::propertiesEditor(
 			return editor;
 		}
 		return new CableListModelPropertiesWidget(m, parent);
+	}
+	if (auto m = dynamic_cast<TerminalListModel *>(model))
+	{
+		if (editor &&
+			editor->metaObject()->className()
+				== TerminalListModelPropertiesWidget::staticMetaObject.className())
+		{
+			static_cast<TerminalListModelPropertiesWidget *>(editor)->setModel(m);
+			return editor;
+		}
+		return new TerminalListModelPropertiesWidget(m, parent);
 	}
 	return nullptr;
 }

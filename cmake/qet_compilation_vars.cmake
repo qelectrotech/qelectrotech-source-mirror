@@ -142,8 +142,20 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/logging/qetlogger.h
   ${QET_DIR}/sources/logging/ui/diagnosticsreportdialog.cpp
   ${QET_DIR}/sources/logging/ui/diagnosticsreportdialog.h
+  ${QET_DIR}/sources/panel/panel3d.cpp
+  ${QET_DIR}/sources/panel/panel3d.h
+  ${QET_DIR}/sources/panel/panel3dview.cpp
+  ${QET_DIR}/sources/panel/panel3dview.h
+  ${QET_DIR}/sources/panel/panelassistant.cpp
+  ${QET_DIR}/sources/panel/panelassistant.h
   ${QET_DIR}/sources/panel/panelbuilder.cpp
   ${QET_DIR}/sources/panel/panelbuilder.h
+  ${QET_DIR}/sources/panel/panelfootprint.cpp
+  ${QET_DIR}/sources/panel/panelfootprint.h
+  ${QET_DIR}/sources/panel/panelcheck.cpp
+  ${QET_DIR}/sources/panel/panelcheck.h
+  ${QET_DIR}/sources/panel/panelclimate.cpp
+  ${QET_DIR}/sources/panel/panelclimate.h
   ${QET_DIR}/sources/panel/panelcommands.cpp
   ${QET_DIR}/sources/panel/panelcommands.h
   ${QET_DIR}/sources/panel/paneldata.cpp
@@ -156,6 +168,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/panel/panelmenu.h
   ${QET_DIR}/sources/panel/panelshapewidget.cpp
   ${QET_DIR}/sources/panel/panelshapewidget.h
+  ${QET_DIR}/sources/panel/panelstep.cpp
+  ${QET_DIR}/sources/panel/panelstep.h
+  ${QET_DIR}/sources/panel/panelwiring.cpp
+  ${QET_DIR}/sources/panel/panelwiring.h
   ${QET_DIR}/sources/pdf_links.cpp
   ${QET_DIR}/sources/pdf_links.h
   ${QET_DIR}/sources/import/edz/edzarchive.cpp
@@ -1121,6 +1137,14 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/projectcheck/circuitcheck.h
   ${QET_DIR}/sources/projectcheck/clearancecheck.cpp
   ${QET_DIR}/sources/projectcheck/clearancecheck.h
+  ${QET_DIR}/sources/projectcheck/contactdirection.cpp
+  ${QET_DIR}/sources/projectcheck/contactdirection.h
+  ${QET_DIR}/sources/plc/plcchannelplacement.cpp
+  ${QET_DIR}/sources/plc/plcchannelplacement.h
+  ${QET_DIR}/sources/ui/plcchanneldialog.cpp
+  ${QET_DIR}/sources/ui/plcchanneldialog.h
+  ${QET_DIR}/sources/projectcheck/designationside.cpp
+  ${QET_DIR}/sources/projectcheck/designationside.h
   ${QET_DIR}/sources/projectcheck/openwireends.cpp
   ${QET_DIR}/sources/projectcheck/openwireends.h
   ${QET_DIR}/sources/projectcheck/terminalbranches.cpp
@@ -1231,6 +1255,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/utils/qetsettings.cpp
   ${QET_DIR}/sources/utils/qetsettings.h
   ${QET_DIR}/sources/utils/qetutils.cpp
+  ${QET_DIR}/sources/utils/linewidthbox.cpp
+  ${QET_DIR}/sources/utils/linewidthbox.h
   ${QET_DIR}/sources/utils/textsizebox.cpp
   ${QET_DIR}/sources/utils/textsizebox.h
   ${QET_DIR}/sources/utils/previousversions.cpp
@@ -1265,6 +1291,17 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/cablelist/cablelistrows.h
   ${QET_DIR}/sources/cablelist/cablequerywidget.cpp
   ${QET_DIR}/sources/cablelist/cablequerywidget.h
+
+  ${QET_DIR}/sources/terminallist/terminalexportdialog.cpp
+  ${QET_DIR}/sources/terminallist/terminalexportdialog.h
+  ${QET_DIR}/sources/terminallist/terminallistmodel.cpp
+  ${QET_DIR}/sources/terminallist/terminallistmodel.h
+  ${QET_DIR}/sources/terminallist/terminallistmodelpropertieswidget.cpp
+  ${QET_DIR}/sources/terminallist/terminallistmodelpropertieswidget.h
+  ${QET_DIR}/sources/terminallist/terminallistrows.cpp
+  ${QET_DIR}/sources/terminallist/terminallistrows.h
+  ${QET_DIR}/sources/terminallist/terminalquerywidget.cpp
+  ${QET_DIR}/sources/terminallist/terminalquerywidget.h
 
   ${QET_DIR}/sources/bridge/addbridgecommand.cpp
   ${QET_DIR}/sources/bridge/addbridgecommand.h

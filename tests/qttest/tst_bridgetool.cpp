@@ -18,6 +18,7 @@
 */
 #include "qetapptest.h"
 #include "TerminalStrip/UndoCommand/sortterminalstripcommand.h"
+#include "TerminalStrip/UndoCommand/bridgeterminalscommand.h"
 #include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/terminalstripbridge.h"
 #include "TerminalStrip/ui/terminalstripmodel.h"
@@ -31,6 +32,7 @@
 #include "bridge/bridgepart.h"
 #include "undocommand/linkelementcommand.h"
 #include "bridge/bridgeundocommands.h"
+#include "diagramevent/diagrameventaddpaste.h"
 #include "diagram.h"
 #include "properties/elementdata.h"
 #include "qetgraphicsitem/conductor.h"
@@ -46,6 +48,7 @@
 #include <QDomDocument>
 #include <QListWidget>
 #include <QSpinBox>
+#include <QStringList>
 #include <QTabWidget>
 #include <QUndoStack>
 
@@ -377,6 +380,66 @@ private slots:
 		Bridge *fourth = project.newBridge();
 		fourth->addTerminal(t1);
 		QCOMPARE(BridgeManager::freeColumn(&project, fourth->terminals()), 3);
+	}
+
+	// Both entry points reserve the whole span, before and after sorting.
+	void managerAndDrawingShareATerminal()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		const auto terminals = stripTerminals(project);
+		QVERIFY(terminals.size() >= 4);
+		auto *strip = project.terminalStrip().first();
+		const auto shared = terminals.at(1);
+		const auto last = terminals.at(3);
+		auto *drawn = project.newBridge();
+		drawn->setColor(Qt::red);
+		drawn->addTerminal(terminalOf(terminals.first()));
+		drawn->addTerminal(terminalOf(shared));
+		drawn->setColumn(2);
+		auto *folio = shared->element()->diagram();
+		BridgePartData data;
+		data.uuid = QUuid::createUuid();
+		data.diagram = folio->uuid();
+		data.p1 = terminals.first()->element()->scenePos();
+		data.p2 = shared->element()->scenePos();
+		drawn->addPart(data);
+		auto *item = new BridgePart(data);
+		item->setBridge(drawn);
+		project.undoStack()->push(new AddBridgeCommand(drawn, item, folio, true));
+		QCOMPARE(item->scene(), folio);
+		QCOMPARE(drawn->column(), 2);
+		QVERIFY(strip->automaticBridges().isEmpty());
+		QCOMPARE(strip->availableBridgeTracks({shared, last}), QList<int>({3, 4}));
+		project.undoStack()->push(new CreateStripBridgeCommand(strip, {shared, last}, 3, Qt::green));
+		const auto bars = strip->bridgesOf(shared);
+		QCOMPARE(bars.size(), 2);
+		auto ground = bars.last();
+		QCOMPARE(ground->track(), 3);
+		const auto landing = terminalOf(shared);
+		auto *later = project.newBridge();
+		later->setColumn(BridgeManager::freeColumn(&project, {landing}));
+		later->addTerminal(landing);
+		QCOMPARE(later->column(), 4);
+		QCOMPARE(BridgeManager::freeColumn(&project, {landing}), 0);
+		QVERIFY(strip->availableBridgeTracks({shared, last}).isEmpty());
+		project.removeBridge(later);
+		delete later;
+		QVERIFY(!strip->availableBridgeTracks({terminals.at(2)}).contains(3));
+		strip->setAutomaticBridges(BridgeManager::bridgesForStrip(&project, strip));
+		QCOMPARE(strip->bridgesOf(shared).size(), 3);
+		QCOMPARE(strip->automaticBridges().size(), 1);
+		const auto projection = strip->automaticBridges().first();
+		QCOMPARE(projection.track, drawn->column());
+		QCOMPARE(projection.source, drawn->uuid());
+		QCOMPARE(projection.color, QColor(Qt::red));
+		project.undoStack()->undo();
+		QVERIFY(!strip->bridgesOf(shared).contains(ground));
+		QCOMPARE(item->scene(), folio);
+		QCOMPARE(drawn->terminals().size(), 2);
+		QCOMPARE(BridgeManager::freeColumn(&project, {terminalOf(shared)}), 1);
+		project.undoStack()->redo();
+		QVERIFY(strip->bridgesOf(shared).contains(ground));
 	}
 
 	//Four bridges are all a terminal takes: the four bridge points
@@ -2051,6 +2114,252 @@ private slots:
 		BridgeManager::followDocks(&project, original);
 		QVERIFY2(QLineF(line_of_the_part().p2(), original->terminals().first()->dockConductor()).length() < 0.1,
 				 "the original keeps its end");
+	}
+
+	//A paste carries its copy about before the undo step gives it an
+	//identity of its own: for as long as it answers to the symbol it was
+	//made of, no end of a bridge may go over to it. The line stands
+	//where it stood, and follows the symbol it was drawn to only once
+	//the placement is over
+	void aPasteTakesNoDockedEndAlong()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/bridge_tracks.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		const auto terminals = stripTerminals(project);
+		QVERIFY(terminals.size() >= 2);
+		Element *original = terminals.at(0)->element();
+		Diagram *folio = diagramOf(project, original);
+		QVERIFY(original && folio);
+
+		Terminal *pin = original->terminals().first();
+		const QPointF on_the_pin = pin->dockConductor();
+
+		Bridge *bridge = project.newBridge();
+		bridge->addTerminal(terminalOf(terminals.at(0)));
+		BridgePartData part;
+		part.uuid = QUuid::createUuid();
+		part.diagram = folio->uuid();
+		part.p1 = on_the_pin + QPointF(120, 0);
+		part.p2 = on_the_pin;
+		bridge->addPart(part);
+		BridgeManager::redock(&project, bridge, part.uuid);
+		QVERIFY2(!bridge->parts().first().dock2.isEmpty(),
+				 "the end stands on the pin of the terminal");
+
+		const auto line_of_the_part = [&bridge, &part]() {
+			for (const BridgePartData &data : bridge->parts()) {
+				if (data.uuid == part.uuid) {
+					return QLineF(data.p1, data.p2);
+				}
+			}
+			return QLineF();
+		};
+		const QLineF was = line_of_the_part();
+		QVERIFY(!was.isNull());
+
+			//What a Ctrl+C leaves in the clipboard: the symbol alone,
+			//carrying the identities it was written with
+		QDomDocument document;
+		QHash<Terminal *, int> written;
+		QDomElement xml = original->toXml(document, written);
+		QDomElement root = document.createElement(QStringLiteral("diagram"));
+		document.appendChild(root);
+		QDomElement elements = document.createElement(QStringLiteral("elements"));
+		root.appendChild(elements);
+		elements.appendChild(xml);
+
+		const QList<Element *> before_copy = folio->elements();
+
+		{
+				//The paste puts the copy down away from where it was
+				//copied from, the way Ctrl+V hangs it under the cursor
+			DiagramEventAddPaste paste(folio, QPointF(1230, 760),
+									   DiagramEventAddPaste::UnderCursor,
+									   document.toString());
+			Element *copy = nullptr;
+			for (Element *elmt : folio->elements()) {
+				if (elmt == original || before_copy.contains(elmt)) continue;
+				copy = elmt;
+				break;
+			}
+			QVERIFY(copy && copy != original);
+			QVERIFY2(copy->scenePos() != original->scenePos(),
+					 "the copy stands away from the symbol it was made of");
+
+				//Where the hand leaves the copy, and on every move of
+				//it afterwards: the copy is not the symbol the line
+				//was docked to, however much it looks like it
+			BridgeManager::followDocks(&project, copy);
+			QVERIFY2(QLineF(line_of_the_part().p2(), was.p2()).length() < 0.1,
+					 "the line does not go over to the copy being placed");
+			QVERIFY2(QLineF(line_of_the_part().p1(), was.p1()).length() < 0.1,
+					 "and neither does the other end of it");
+		}
+
+			//The placement is over: the original still takes its end
+			//along
+		original->setPos(original->pos() + QPointF(0, 150));
+		BridgeManager::followDocks(&project, original);
+		const QPointF landed = original->terminals().first()->dockConductor();
+		QVERIFY2(QLineF(line_of_the_part().p2(), landed).length() < 0.1,
+				 "the line follows the symbol it was drawn to");
+	}
+
+	//The same for the copy of a sheet reference a bridge is carried on:
+	//while the paste is placing it, it answers to the reference it was
+	//made of, and the line may not go over to it either
+	void aPasteOfAReferenceTakesNoDockedEndAlong()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/linked_reports.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+
+		Element *report = nullptr;
+		for (Diagram *diagram : project.diagrams()) {
+			for (Element *element : diagram->elements()) {
+				if ((element->linkType() & Element::AllReport)
+					&& !element->terminals().isEmpty()) {
+					report = element;
+					break;
+				}
+			}
+			if (report) break;
+		}
+		if (!report) {
+			QSKIP("the fixture has no sheet reference with a connection");
+		}
+		Diagram *folio = report->diagram();
+		QVERIFY(folio);
+
+		Terminal *pin = report->terminals().first();
+		const QPointF on_the_pin = pin->dockConductor();
+
+		Bridge *bridge = project.newBridge();
+		bridge->addTerminal(BridgeTerminal{report->uuid(),
+										   pin->stableUuid().toString(),
+										   true});
+		BridgePartData part;
+		part.uuid = QUuid::createUuid();
+		part.diagram = folio->uuid();
+		part.p1 = on_the_pin + QPointF(120, 0);
+		part.p2 = on_the_pin;
+		bridge->addPart(part);
+		BridgeManager::redock(&project, bridge, part.uuid);
+		QVERIFY2(!bridge->parts().first().dock2.isEmpty(),
+				 "the end stands on the connection of the reference");
+
+		const auto line_of_the_part = [&bridge, &part]() {
+			for (const BridgePartData &data : bridge->parts()) {
+				if (data.uuid == part.uuid) {
+					return QLineF(data.p1, data.p2);
+				}
+			}
+			return QLineF();
+		};
+		const QLineF was = line_of_the_part();
+		QVERIFY(!was.isNull());
+
+		QDomDocument document;
+		QHash<Terminal *, int> written;
+		QDomElement xml = report->toXml(document, written);
+		QDomElement root = document.createElement(QStringLiteral("diagram"));
+		document.appendChild(root);
+		QDomElement elements = document.createElement(QStringLiteral("elements"));
+		root.appendChild(elements);
+		elements.appendChild(xml);
+
+		const QList<Element *> before_copy = folio->elements();
+
+		{
+			DiagramEventAddPaste paste(folio, QPointF(1230, 760),
+									   DiagramEventAddPaste::UnderCursor,
+									   document.toString());
+			Element *copy = nullptr;
+			for (Element *elmt : folio->elements()) {
+				if (elmt == report || before_copy.contains(elmt)) continue;
+				copy = elmt;
+				break;
+			}
+			QVERIFY(copy && copy != report);
+			QVERIFY2(copy->scenePos() != report->scenePos(),
+					 "the copy stands away from the reference it was made of");
+
+			BridgeManager::followDocks(&project, copy);
+			QVERIFY2(QLineF(line_of_the_part().p2(), was.p2()).length() < 0.1,
+					 "the line does not go over to the copy being placed");
+		}
+
+			//The placement is over: the reference still takes its end
+			//along
+		report->setPos(report->pos() + QPointF(0, 150));
+		BridgeManager::followDocks(&project, report);
+		const QPointF landed = report->terminals().first()->dockConductor();
+		QVERIFY2(QLineF(line_of_the_part().p2(), landed).length() < 0.1,
+				 "the line follows the reference it was drawn to");
+	}
+
+	//A Ctrl+V with nothing to place never starts: no copy is carried
+	//about, so nothing may stop a docked end from following the symbol
+	//it was drawn to -- not even that paste, which stays standing on
+	//the folio until another tool takes it over
+	void aPasteWithNothingToPlaceLeavesTheEndsAlone()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/bridge_tracks.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		const auto terminals = stripTerminals(project);
+		QVERIFY(terminals.size() >= 2);
+		Element *original = terminals.at(0)->element();
+		Diagram *folio = diagramOf(project, original);
+		QVERIFY(original && folio);
+
+		Terminal *pin = original->terminals().first();
+		const QPointF on_the_pin = pin->dockConductor();
+
+		Bridge *bridge = project.newBridge();
+		bridge->addTerminal(terminalOf(terminals.at(0)));
+		BridgePartData part;
+		part.uuid = QUuid::createUuid();
+		part.diagram = folio->uuid();
+		part.p1 = on_the_pin + QPointF(120, 0);
+		part.p2 = on_the_pin;
+		bridge->addPart(part);
+		BridgeManager::redock(&project, bridge, part.uuid);
+		QVERIFY2(!bridge->parts().first().dock2.isEmpty(),
+				 "the end stands on the pin of the terminal");
+
+		const auto end_of_the_part = [&bridge, &part]() {
+			for (const BridgePartData &data : bridge->parts()) {
+				if (data.uuid == part.uuid) {
+					return data.p2;
+				}
+			}
+			return QPointF();
+		};
+
+			//The two ways a clipboard holds nothing to place: text
+			//which is not XML at all, and a fragment which parses but
+			//carries no item. Both leave the paste standing on the
+			//folio, the way the editor installs it
+		const QStringList fragments{QStringLiteral("-K1 part 3RT2016"),
+									QStringLiteral("<diagram/>")};
+		for (const QString &fragment : fragments) {
+			folio->setEventInterface(new DiagramEventAddPaste(
+					folio, QPointF(1230, 760),
+					DiagramEventAddPaste::UnderCursor, fragment));
+			QVERIFY2(folio->eventInterface(),
+					 "the paste stands on the folio with nothing to place");
+
+			original->setPos(original->pos() + QPointF(0, 150));
+			BridgeManager::followDocks(&project, original);
+			const QPointF landed = pin->dockConductor();
+			QVERIFY2(QLineF(end_of_the_part(), landed).length() < 0.1,
+					 qPrintable(QStringLiteral(
+						 "the line follows the terminal after a paste of %1")
+								.arg(fragment)));
+			folio->clearEventInterface();
+		}
 	}
 
 	//A copy whose landing the rules of a bridge refuse -- here one
