@@ -106,7 +106,7 @@ void TerminalStripItem::updateDrawerStrip()
 
 	const auto strip_ = QSharedPointer<TerminalStripDrawer::TrueTerminalStrip>(
 				new TerminalStripDrawer::TrueTerminalStrip(m_strip));
-	if (m_section_count < 0 && m_section_first == 0) {
+	if (!isSection()) {
 		m_drawer.setStrip(strip_);
 	} else {
 		m_drawer.setStrip(QSharedPointer<TerminalStripDrawer::SectionStrip>(
@@ -137,6 +137,11 @@ int TerminalStripItem::sectionFirst() const
 int TerminalStripItem::sectionCount() const
 {
 	return m_section_count;
+}
+
+bool TerminalStripItem::isSection() const
+{
+	return m_section_count >= 0 || m_section_first != 0;
 }
 
 /**
@@ -378,7 +383,8 @@ void TerminalStripItem::setLayout(QSharedPointer<TerminalStripLayoutPattern> lay
 /**
  * @brief TerminalStripItem::setDrawStyle
  * Set how this item draw the terminals (schematic, realistic...).
- * The style is chosen when the item is added to a folio and saved with the item.
+ * The style is chosen when the item is added to a folio, can be changed
+ * afterwards from the context menu of the folio, and is saved with the item.
  * @param style
  */
 void TerminalStripItem::setDrawStyle(TerminalStripLayoutPattern::DrawStyle style)
@@ -388,11 +394,39 @@ void TerminalStripItem::setDrawStyle(TerminalStripLayoutPattern::DrawStyle style
 	}
 	prepareGeometryChange();
 	m_drawer.setDrawStyle(style);
+		//The tool tip of the xref is only for the realistic styles,
+		//hoverMoveEvent sets it again when needed
+	if (style == TerminalStripLayoutPattern::DrawStyle::Schematic) {
+		setToolTip(QString());
+	}
 	update();
 }
 
 TerminalStripLayoutPattern::DrawStyle TerminalStripItem::drawStyle() const {
 	return m_drawer.drawStyle();
+}
+
+/**
+ * @brief TerminalStripItem::drawStyleIndex
+ * @return the drawing style as the int value of
+ * TerminalStripLayoutPattern::DrawStyle
+ */
+int TerminalStripItem::drawStyleIndex() const {
+	return static_cast<int>(drawStyle());
+}
+
+/**
+ * @brief TerminalStripItem::setDrawStyleIndex
+ * Same as setDrawStyle, with the int value of the style; a value out of
+ * range is ignored
+ */
+void TerminalStripItem::setDrawStyleIndex(int index)
+{
+	if (index < static_cast<int>(TerminalStripLayoutPattern::DrawStyle::Schematic)
+		|| index > static_cast<int>(TerminalStripLayoutPattern::DrawStyle::RealisticScrew)) {
+		return;
+	}
+	setDrawStyle(static_cast<TerminalStripLayoutPattern::DrawStyle>(index));
 }
 
 /**

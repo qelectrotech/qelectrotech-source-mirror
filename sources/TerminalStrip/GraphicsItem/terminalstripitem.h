@@ -38,6 +38,8 @@ class TerminalStripItem : public QetGraphicsItem
 		friend class TerminalStripItemXml;
 
 		Q_OBJECT
+			///The drawing style as an int, for QPropertyUndoCommand
+		Q_PROPERTY(int drawStyleIndex READ drawStyleIndex WRITE setDrawStyleIndex)
 
 	public:
 		TerminalStripItem(QPointer<TerminalStrip> strip, QGraphicsItem *parent = nullptr);
@@ -58,6 +60,9 @@ class TerminalStripItem : public QetGraphicsItem
 		void setSection(int first, int count);
 		int sectionFirst() const;
 		int sectionCount() const;
+			/// True when this item draws only one part of a strip
+			/// broken at placement
+		bool isSection() const;
 			///Draw the pin plan of a connector drawn as a device (a head
 			///symbol with its pins) instead of a terminal strip
 		void setDevice(Element *head);
@@ -80,6 +85,8 @@ class TerminalStripItem : public QetGraphicsItem
         void setLayout(QSharedPointer<TerminalStripLayoutPattern> layout);
 		void setDrawStyle(TerminalStripLayoutPattern::DrawStyle style);
 		TerminalStripLayoutPattern::DrawStyle drawStyle() const;
+		int drawStyleIndex() const;
+		void setDrawStyleIndex(int index);
 
 		/**
 		 * @brief The PdfRef struct
