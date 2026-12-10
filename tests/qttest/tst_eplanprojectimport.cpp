@@ -26,9 +26,9 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
-// File > Import EPLAN project: how the dialog calls the import program and
-// reads its output, and what the manifest of an EPLAN export archive (.epdz)
-// gives. The manifest is a small SQLite database made here, with the tables
+// File > Import EPLAN project: how the dialog calls the import programs
+// (.epdz and .zw1) and reads their output, and what the manifest of an EPLAN
+// export archive (.epdz) gives. The manifest is a small SQLite database made here, with the tables
 // and EPLAN property numbers an export writes; no real project is involved.
 class tst_eplanprojectimport : public QObject
 {
@@ -151,12 +151,58 @@ private slots:
 					.contains(QStringLiteral("--no-collection")));
 	}
 
+	void projectArchive()
+	{
+			// a .zw1 goes to the program beside the one for .epdz
+		QVERIFY(EplanProjectImport::isZw1(QStringLiteral("/a/Plan 1.ZW1")));
+		QVERIFY(!EplanProjectImport::isZw1(QStringLiteral("/a/Plan 1.epdz")));
+		QVERIFY(EplanProjectImport::isEplanArchive(QStringLiteral("/a/Plan 1.zw1")));
+		QVERIFY(EplanProjectImport::isEplanArchive(QStringLiteral("/a/Plan 1.epdz")));
+		QVERIFY(!EplanProjectImport::isEplanArchive(QStringLiteral("/a/Plan 1.zip")));
+		const QString epdz_script = m_dir.filePath(QStringLiteral("eplan_zw1/")
+												   + EplanProjectImport::scriptName());
+		QCOMPARE(EplanProjectImport::scriptFor(epdz_script, QStringLiteral("p.epdz")), epdz_script);
+		QCOMPARE(EplanProjectImport::scriptFor(epdz_script, QStringLiteral("p.zw1")),
+				 m_dir.filePath(QStringLiteral("eplan_zw1/") + EplanProjectImport::zw1ScriptName()));
+		QVERIFY(EplanProjectImport::scriptFor(QString(), QStringLiteral("p.zw1")).isEmpty());
+		QCOMPARE(EplanProjectImport::defaultTarget(m_dir.filePath(QStringLiteral("Plan 1.zw1"))),
+				 m_dir.filePath(QStringLiteral("Plan 1.qet")));
+
+			// the elements live only in the project unless the box is ticked:
+			// for a .zw1 that is the program's default, --collection keeps them
+		const QString archive = m_dir.filePath(QStringLiteral("Plan 1.zw1"));
+		const QStringList project_only = EplanProjectImport::arguments(
+			QStringLiteral("z.py"), archive, QStringLiteral("t.qet"), QStringLiteral("x"), false, false);
+		QCOMPARE(project_only.mid(4), (QStringList{QStringLiteral("--unpacked"), QStringLiteral("x"),
+												   QStringLiteral("--stop-on-eof")}));
+		QVERIFY(!project_only.contains(QStringLiteral("--no-collection")));
+		const QStringList kept = EplanProjectImport::arguments(
+			QStringLiteral("z.py"), archive, QStringLiteral("t.qet"), QString(), true, true);
+		QCOMPARE(kept.mid(4), (QStringList{QStringLiteral("--pdf"), QStringLiteral("--collection"),
+										   QStringLiteral("--stop-on-eof")}));
+	}
+
+	void projectArchiveProgress()
+	{
+		int percent = -1;
+		QCOMPARE(EplanProjectImport::progressText(QStringLiteral("PROGRESS 64 placing 120 600"), &percent),
+				 QStringLiteral("Placing functions (120 of 600)"));
+		QCOMPARE(percent, 64);
+		QCOMPARE(EplanProjectImport::progressText(QStringLiteral("PROGRESS 64 placing"), &percent),
+				 QStringLiteral("Placing functions"));
+		QCOMPARE(EplanProjectImport::progressText(QStringLiteral("PROGRESS 92 tables"), &percent),
+				 QStringLiteral("Terminal diagrams, cable overview and parts list"));
+		QCOMPARE(percent, 92);
+		QVERIFY(EplanProjectImport::progressText(QStringLiteral("PROGRESS 64 placing 120"), &percent).isEmpty());
+	}
+
 	void consentText()
 	{
 			// the notice File > Import EPLAN project shows before the import
 			// (the dialog itself is tested with the sPlan and WSCAD imports)
 		using C = ImportConsent;
 		QVERIFY(C::title(C::Source::EplanProject).contains(QStringLiteral(".epdz")));
+		QVERIFY(C::title(C::Source::EplanProject).contains(QStringLiteral(".zw1")));
 		const QString text = C::text(C::Source::EplanProject);
 		QVERIFY(text.contains(QStringLiteral("EPLAN project")));
 		QVERIFY(text.contains(QStringLiteral("right to use")));

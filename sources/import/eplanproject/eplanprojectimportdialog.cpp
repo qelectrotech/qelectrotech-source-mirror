@@ -88,11 +88,6 @@ namespace {
 		form->addRow(label, row);
 		return edit;
 	}
-
-	bool isEpdz(const QString &path)
-	{
-		return path.endsWith(QLatin1String(".epdz"), Qt::CaseInsensitive);
-	}
 }
 
 EplanProjectImportDialog::EplanProjectImportDialog(QWidget *parent) :
@@ -102,16 +97,16 @@ EplanProjectImportDialog::EplanProjectImportDialog(QWidget *parent) :
 	setAcceptDrops(true);
 	resize(760, 560);
 
-	auto *intro = new QLabel(tr("Reads an EPLAN export archive (.epdz) and writes a QElectroTech project "
-								"with its pages, parts, conductors and interruption points. The import "
-								"opens in QElectroTech when it is done. Without Python 3 the pages come "
-								"in as pictures."), this);
+	auto *intro = new QLabel(tr("Reads an EPLAN project archive (.zw1) or an EPLAN export archive (.epdz) "
+								"and writes a QElectroTech project with its pages, parts, conductors and "
+								"interruption points. The import opens in QElectroTech when it is done. "
+								"Without Python 3 the pages of an export archive come in as pictures."), this);
 	intro->setWordWrap(true);
 
 	auto *form = new QFormLayout;
 	QPushButton *archive_button = nullptr, *target_button = nullptr,
 		*script_button = nullptr, *python_button = nullptr;
-	m_archive = pathRow(this, form, tr("EPLAN export archive (.epdz):"), &archive_button);
+	m_archive = pathRow(this, form, tr("EPLAN project (.zw1, .epdz):"), &archive_button);
 	m_target = pathRow(this, form, tr("Save as:"), &target_button);
 
 	QSettings settings;
@@ -195,7 +190,8 @@ bool EplanProjectImportDialog::chooseArchive()
 	if (!m_archive->text().trimmed().isEmpty())
 		dir = QFileInfo(m_archive->text().trimmed()).absolutePath();
 	const QString path = QFileDialog::getOpenFileName(this, tr("Import an EPLAN project"), dir,
-		tr("EPLAN export archives (*.epdz);;All files (*)"));
+		tr("EPLAN projects (*.zw1 *.epdz);;EPLAN project archives (*.zw1);;"
+		   "EPLAN export archives (*.epdz);;All files (*)"));
 	if (path.isEmpty()) return false;
 	setArchive(path);
 	return true;
@@ -247,11 +243,12 @@ void EplanProjectImportDialog::updateButtons()
 	const QString archive = m_archive->text().trimmed();
 	QString missing;
 	if (archive.isEmpty())
-		missing = tr("Choose the EPLAN export archive (.epdz).");
+		missing = tr("Choose the EPLAN project archive (.zw1) or export archive (.epdz).");
 	else if (!QFileInfo(archive).isFile())
 		missing = tr("The file %1 does not exist.").arg(archive);
-	else if (!isEpdz(archive))
-		missing = tr("%1 is no EPLAN export archive (.epdz).").arg(QFileInfo(archive).fileName());
+	else if (!EplanProjectImport::isEplanArchive(archive))
+		missing = tr("%1 is no EPLAN project archive (.zw1) or export archive (.epdz).")
+					  .arg(QFileInfo(archive).fileName());
 	else if (m_target->text().trimmed().isEmpty())
 		missing = tr("Choose where the QElectroTech project is to be saved.");
 	if (!running) m_status->setText(missing);
@@ -347,7 +344,10 @@ void EplanProjectImportDialog::start()
 {
 	const QString archive = m_archive->text().trimmed();
 	const QString target = QDir::cleanPath(QDir::fromNativeSeparators(m_target->text().trimmed()));
-	const QString script = m_script->text().trimmed();
+		// the field names the program for export archives; a project
+		// archive (.zw1) goes to the program beside it
+	const bool zw1 = EplanProjectImport::isZw1(archive);
+	const QString script = EplanProjectImport::scriptFor(m_script->text().trimmed(), archive);
 
 	if (QETApp::diagramEditorForFile(target)) {
 		QMessageBox::warning(this, windowTitle(),
@@ -379,12 +379,19 @@ void EplanProjectImportDialog::start()
 		python = usablePython(script);
 		QApplication::restoreOverrideCursor();
 	} else {
-		appendLog(tr("The import program (%1) was not found.").arg(EplanProjectImport::scriptName()));
+		appendLog(tr("The import program (%1) was not found.")
+				  .arg(zw1 ? EplanProjectImport::zw1ScriptName() : EplanProjectImport::scriptName()));
 	}
 #else
 	Q_UNUSED(script)
 	appendLog(tr("This QElectroTech is built without scripting, which the import program needs."));
 #endif
+	if (python.isEmpty() && zw1) {
+			// a project archive has no pictures to fall back on
+		m_status->setText(tr("A project archive (.zw1) needs the import program and a Python 3 that "
+							 "runs it; the reasons are in the output."));
+		return;
+	}
 	if (python.isEmpty()) {
 			// the program is there but no Python runs it: the reasons are
 			// in the log, which closing the dialog would take away
@@ -411,8 +418,13 @@ void EplanProjectImportDialog::start()
 	if (!unpacked) {
 		m_unpacked.reset();
 		appendLog(tr("%1 cannot be unpacked: %2").arg(QFileInfo(archive).fileName(), error));
-		m_status->setText(tr("The import failed."));
-		return;
+		if (!zw1) {
+			m_status->setText(tr("The import failed."));
+			return;
+		}
+			// the program for project archives has a 7z reader of its own
+			// and uses 7-Zip for packing methods that one lacks
+		appendLog(tr("The import program unpacks it itself."));
 	}
 
 	QSettings settings;
@@ -437,7 +449,8 @@ void EplanProjectImportDialog::start()
 		updateButtons();
 		m_status->setText(tr("The import did not start."));
 	});
-	const QStringList args = EplanProjectImport::arguments(script, archive, target, m_unpacked->path(),
+	const QStringList args = EplanProjectImport::arguments(script, archive, target,
+														   m_unpacked ? m_unpacked->path() : QString(),
 														   m_pdf->isChecked(), m_keep_parts->isChecked());
 	appendLog(QStringLiteral("> %1 %2").arg(QDir::toNativeSeparators(python), args.join(QLatin1Char(' '))));
 	m_process->start(python, args);
@@ -554,7 +567,7 @@ void EplanProjectImportDialog::dragEnterEvent(QDragEnterEvent *event)
 {
 	const auto urls = event->mimeData()->urls();
 	if (!m_process && urls.size() == 1 && urls.first().isLocalFile()
-		&& isEpdz(urls.first().toLocalFile()))
+		&& EplanProjectImport::isEplanArchive(urls.first().toLocalFile()))
 		event->acceptProposedAction();
 }
 

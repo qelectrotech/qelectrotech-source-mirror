@@ -1336,7 +1336,7 @@ target_include_directories(tst_customizedialog PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_customizedialog PRIVATE Qt::Test Qt::Widgets)
 
 # File > Import EPLAN project: the command line of the import program, its
-# output and the manifest of an EPLAN export archive (.epdz).
+# output (.epdz and .zw1) and the manifest of an EPLAN export archive (.epdz).
 add_executable(
   tst_eplanprojectimport
   tst_eplanprojectimport.cpp
@@ -1801,6 +1801,14 @@ if(QET_HAS_SCRIPTING)
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/eplan_import/eplan_zw1/tests/test_epdz_nach_qet.py)
     set_tests_properties(tst_epdzimportpython PROPERTIES
+      TIMEOUT ${qet_probe_ctest_timeout}
+      ENVIRONMENT "QET_BINARY=$<TARGET_FILE:qelectrotech>;QET_ENABLE_SCRIPTING=1;QET_LOG_DISABLE=1")
+    # The import program for EPLAN project archives (.zw1): its 7z reader on
+    # archives the test writes itself, and the refusal of unreadable ones.
+    add_test(NAME tst_zw1importpython
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/eplan_import/eplan_zw1/tests/test_zw1_nach_qet.py)
+    set_tests_properties(tst_zw1importpython PROPERTIES
       TIMEOUT ${qet_probe_ctest_timeout}
       ENVIRONMENT "QET_BINARY=$<TARGET_FILE:qelectrotech>;QET_ENABLE_SCRIPTING=1;QET_LOG_DISABLE=1")
   endif()
