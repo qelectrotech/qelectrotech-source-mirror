@@ -316,6 +316,20 @@ int BridgeManager::freeColumn(QETProject *project, const QList<BridgeTerminal> &
 		}
 	}
 
+	// Strip-only bars also occupy a groove, even at terminals they skip.
+	for (auto *strip : project->terminalStrip()) {
+		int first = strip->physicalTerminalCount(), last = -1;
+		for (const auto &t : strip->realTerminals()) {
+			if (!needed.contains(t->elementUuid())) continue;
+			const int pos = t->physicalTerminal()->pos();
+			first = qMin(first, pos);
+			last = qMax(last, pos);
+		}
+		if (last < first) continue;
+		for (int column : strip->reservedBridgeTracks(first, last))
+			taken[column] = true;
+	}
+
 	for (int column = 1 ; column <= Bridge::max_columns ; ++column) {
 		if (!taken[column]) {
 			return column;

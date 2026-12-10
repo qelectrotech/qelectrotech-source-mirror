@@ -20,6 +20,7 @@
 #include "sqlreadonly.h"
 
 #include <autoNum/assignvariables.h>
+#include <bordercelllabels.h>
 #include <borderproperties.h>
 #include <bordertitleblock.h>
 #include <diagram.h>
@@ -236,7 +237,7 @@ void projectDataBase::workingCopyOpened()
 	m_working_copy_poll = new QTimer(this);
 	m_working_copy_poll->setInterval(1000);
 	connect(m_working_copy_poll, &QTimer::timeout, this, [this]() {
-		if (m_update_blocked || (m_project && m_project->isReadOnly())) {
+		if (m_update_blocked || (m_project && m_project->isFileReadOnly())) {
 			return;
 		}
 			//The second writes the queues the first leaves after a rebuild
@@ -258,7 +259,7 @@ void projectDataBase::workingCopyOpened()
 */
 void projectDataBase::commitWorkingCopy()
 {
-	if (!m_working_copy_ready || m_update_blocked || !m_project || m_project->isReadOnly()) {
+	if (!m_working_copy_ready || m_update_blocked || !m_project || m_project->isFileReadOnly()) {
 		return;
 	}
 		//The second writes the queues the first leaves after a rebuild
@@ -351,6 +352,70 @@ void projectDataBase::updateDBForce()
 	m_content_changed = true;
 	m_rebuild_all	  = true;
 	updateDB();
+}
+
+/**
+	@brief projectDataBase::relabelRows
+	The rows of the folios changed letters, with or without I and O
+	(BorderTitleBlock::rowLabel()), from @p skipped_i_and_o to
+	@p skip_i_and_o: rename the cells of the elements of the folios not
+	built (lazy folios), which keep the rows the document gave them
+	(keepUnbuiltFolioRows()). Only the letters change, not the row each
+	names, so no folio is built for it. A built folio's rows come from its
+	symbols, whose cells follow the change by themselves.
+*/
+void projectDataBase::relabelRows(bool skipped_i_and_o, bool skip_i_and_o)
+{
+	if (skipped_i_and_o == skip_i_and_o) {
+		return;
+	}
+	static const QRegularExpression cell_re(QStringLiteral("^([A-Za-z]+)(\\d+)$"));
+	QSqlQuery select(m_data_base);
+	select.prepare(QStringLiteral("SELECT uuid, pos FROM element WHERE diagram_uuid = :folio"));
+	QSqlQuery update(m_data_base);
+	update.prepare(QStringLiteral("UPDATE element SET pos = :pos WHERE uuid = :uuid"));
+	bool changed = false;
+	for (Diagram *folio : m_project->folios())
+	{
+		if (folio->isLoaded()) {
+			continue;
+		}
+		select.bindValue(QStringLiteral(":folio"), folio->uuid().toString());
+		if (!select.exec()) {
+			qDebug() << "projectDataBase::relabelRows error : " << select.lastError();
+			continue;
+		}
+		QList<std::pair<QString, QString>> renamed;
+		while (select.next())
+		{
+			const QString pos = select.value(1).toString();
+			const QRegularExpressionMatch match = cell_re.match(pos);
+			if (!match.hasMatch()) {
+				continue;
+			}
+			const int row = BorderCellLabels::rowNumber(match.captured(1), skipped_i_and_o);
+			if (row < 1) {
+				continue;
+			}
+			const QString relabelled = BorderCellLabels::rowLabel(row, skip_i_and_o)
+					+ match.captured(2);
+			if (relabelled != pos) {
+				renamed.append({select.value(0).toString(), relabelled});
+			}
+		}
+		for (const auto &[uuid, pos] : std::as_const(renamed))
+		{
+			update.bindValue(QStringLiteral(":pos"), pos);
+			update.bindValue(QStringLiteral(":uuid"), uuid);
+			if (!update.exec()) {
+				qDebug() << "projectDataBase::relabelRows error : " << update.lastError();
+			}
+			changed = true;
+		}
+	}
+	if (changed) {
+		emit dataBaseUpdated();
+	}
 }
 
 /**
@@ -1257,6 +1322,10 @@ bool projectDataBase::populateFromDocument(const QDomDocument &document, QString
 	reader.setOrigin(ProjectOrigin::fromString(
 		document.documentElement().firstChildElement(QStringLiteral("cell_origin"))
 			.attribute(QStringLiteral("corner"))));
+		//Its row letters follow the project's drawing standard, a project
+		//property like those read above
+	reader.setRowLettersSkipIAndO(
+		m_project->drawingStandard() == QETProject::DrawingStandard::Iec);
 	QList<DiagramContext> diagram_infos;
 	QList<QDate> diagram_dates;
 	QList<QUuid> diagram_uuids;
@@ -3076,6 +3145,7 @@ void projectDataBase::addElement(Element *element)
 	}
 
 	elementFoliosChanged(element);
+	noteEditedItem(element);
 	placeElement(element);
 	connect(element, &Element::linkedElementChanged,
 			this, &projectDataBase::linksChanged, Qt::UniqueConnection);
@@ -3116,6 +3186,7 @@ void projectDataBase::removeElement(Element *element)
 */
 void projectDataBase::elementInfoChanged(Element *element)
 {
+	noteEditedItem(element);
 	elementFoliosChanged(element);
 	auto hash = elementInfoToString(element);
 	for (auto str : QETInformation::elementInfoKeys()) {
@@ -3353,6 +3424,7 @@ void projectDataBase::elementMoved()
 	if (element && !m_moved_elements.contains(element)) {
 		m_moved_elements << element;
 	}
+	noteEditedItem(element);
 }
 
 /**
@@ -3772,6 +3844,7 @@ void projectDataBase::diagramOrderChanged()
 void projectDataBase::addConductor(Conductor *conductor)
 {
 	folioChanged(conductor ? conductor->diagram() : nullptr);
+	noteEditedItem(conductor);
 	if (!conductor || !conductor->diagram()) {
 		qDebug() << "projectDataBase::addConductor: null conductor or diagram";
 		return;
@@ -3933,6 +4006,7 @@ void projectDataBase::conductorPropertiesChanged()
 {
 	auto *conductor = qobject_cast<Conductor *>(sender());
 	folioChanged(conductor ? conductor->diagram() : nullptr);
+	noteEditedItem(conductor);
 	if (conductor) {
 		updateConductor(conductor);
 	}
@@ -4144,13 +4218,81 @@ void projectDataBase::drawingItemChanged()
 	}
 	if (object) {
 		m_dirty_drawing_items.insert(object);
+		noteEditedItem(object);
 	}
 }
 
 void projectDataBase::drawingItemTouched(QObject *object)
 {
-	if (object && isDrawingItem(object))
+	if (object && isDrawingItem(object)) {
 		m_dirty_drawing_items.insert(object);
+		noteEditedItem(object);
+	}
+}
+
+/**
+	@brief projectDataBase::noteEditedItem
+	The folio of @p object, an element or a drawn item, was edited: an
+	open revision ticks it (#2069). Not while the project is read or a
+	folio built, which change no folio, nor for what only shows other
+	folios (a table).
+*/
+void projectDataBase::noteEditedItem(QObject *object)
+{
+	if (m_update_blocked || isBuildingFolio()) {
+		return;
+	}
+		//A table shows what the database reads, so it changes whenever
+		//anything else does: never an edit of its own folio. Nor are an
+		//element's texts (queueElementTexts()): a cross-reference or a
+		//folio report shows what changed on another folio.
+	if (qobject_cast<QetGraphicsTableItem *>(object)) {
+		return;
+	}
+	auto *item = qobject_cast<QGraphicsObject *>(object);
+	if (auto *folio = item ? qobject_cast<Diagram *>(item->scene()) : nullptr) {
+		m_edited_folios.insert(folio->uuid());
+		const QString uuid = editedItemUuid(object);
+		if (!uuid.isEmpty()) {
+			m_edited_items.insert(uuid);
+		}
+	}
+}
+
+QString projectDataBase::editedItemUuid(QObject *object)
+{
+	if (auto *element = qobject_cast<Element *>(object)) {
+		return element->uuid().toString();
+	}
+	if (auto *conductor = qobject_cast<Conductor *>(object)) {
+		return conductor->uuid().toString();
+	}
+	const QUuid uuid = drawingItemUuid(object);
+	return uuid.isNull() ? QString() : uuid.toString();
+}
+
+QSet<QString> projectDataBase::takeEditedItems()
+{
+	QSet<QString> items;
+	items.swap(m_edited_items);
+	return items;
+}
+
+/**
+	@brief projectDataBase::takeEditedFolios
+	@return the folios noteEditedItem() was told of since the last call
+*/
+QSet<QUuid> projectDataBase::takeEditedFolios()
+{
+	QSet<QUuid> folios;
+	folios.swap(m_edited_folios);
+	return folios;
+}
+
+void projectDataBase::forgetEditedItems()
+{
+	m_edited_folios.clear();
+	m_edited_items.clear();
 }
 
 /**
@@ -5034,6 +5176,8 @@ static QString effectiveStructureSql(const QString &own, const QString &folio)
 	StructureBoxItem::enclosing() tests it.
 	product is the prefixes of all the boxes around it, the largest first,
 	each with its sign ("-B2-A1"), as StructureBoxItem::placeIn() builds it.
+	A symbol ticked as not part of the boxes around it (outside_box,
+	Element::outsideBox()) has no row, as enclosing() gives it no box.
 	NULL where no box gives a value: the views then take the folio's.
 	Written into each view that reads it, not a view of its own: a .qetdb
 	then holds no view an older QElectroTech does not know.
@@ -5061,7 +5205,13 @@ QString projectDataBase::structurePlacesSql()
 			"FROM element e JOIN element_placement p ON p.element_uuid = e.uuid "
 			"JOIN boxes b ON b.folio_uuid = e.diagram_uuid "
 			"AND COALESCE(p.centre_x, p.x) BETWEEN b.x_min AND b.x_max "
-			"AND COALESCE(p.centre_y, p.y) BETWEEN b.y_min AND b.y_max) "
+			"AND COALESCE(p.centre_y, p.y) BETWEEN b.y_min AND b.y_max "
+				//A symbol ticked as not part of the boxes around it
+				//(Element::outsideBox()) lies in none
+			"WHERE NOT EXISTS (SELECT 1 FROM element_information oi "
+				"WHERE oi.element_uuid = e.uuid AND oi.name = 'outside_box' "
+				"AND LOWER(TRIM(oi.value, ' ' || char(9) || char(10) || char(11) || char(12) || char(13))) "
+				"IN ('true', '1', 'yes', 'on'))) "
 		"SELECT DISTINCT element_uuid, "
 			"FIRST_VALUE(NULLIF(plant, '')) OVER (PARTITION BY element_uuid "
 				"ORDER BY COALESCE(plant, '') = '', area) AS plant, "
@@ -6031,7 +6181,9 @@ QStringList projectDataBase::publicViewStatements()
 			"COALESCE(MAX(CASE WHEN name = 'date' THEN value END), '') AS date, "
 			"COALESCE(MAX(CASE WHEN name = 'description' THEN value END), '') AS description, "
 			"COALESCE(MAX(CASE WHEN name = 'author' THEN value END), '') AS author, "
-			"COALESCE(MAX(CASE WHEN name = 'approver' THEN value END), '') AS approver "
+			"COALESCE(MAX(CASE WHEN name = 'approver' THEN value END), '') AS approver, "
+				//The folios it changed, uuids separated by a space (#2069)
+			"COALESCE(MAX(CASE WHEN name = 'folios' THEN value END), '') AS folios "
 			"FROM project_setting WHERE section = 'revisions/revision' "
 			"GROUP BY ord ORDER BY ord")
 	};
@@ -9714,11 +9866,13 @@ QStringList projectDataBase::foreignChildren(const QDomElement &parent, bool fol
 		QStringLiteral("properties"), QStringLiteral("newdiagrams"), QStringLiteral("diagram"),
 		QStringLiteral("collection"), QStringLiteral("titleblocktemplates"), QStringLiteral("usage"),
 		QStringLiteral("wire_crossings"), QStringLiteral("auto_conductor"), QStringLiteral("symbol_texts"),
+		QStringLiteral("designation_side"), QStringLiteral("contact_direction"),
 		QStringLiteral("plant_location"), QStringLiteral("designation_display"),
 		QStringLiteral("languages"),
 		QStringLiteral("terminal_labelling"), QStringLiteral("wiring_rules"),
 		QStringLiteral("chained_reports"), QStringLiteral("style"),
-		QStringLiteral("terminal_strip_layout"), QStringLiteral("terminal_strips"),
+		QStringLiteral("terminal_strip_layout"), QStringLiteral("strip_break"),
+		QStringLiteral("terminal_strips"),
 		QStringLiteral("cables"), QStringLiteral("bridges"),
 			//Written only when not empty or not the default: if they were
 			//kept as foreign, deleting them would not last past a save

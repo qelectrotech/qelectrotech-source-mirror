@@ -30,6 +30,7 @@
 
 class QPdfEngine;
 class Diagram;
+class QETProject;
 
 /**
 	Shared helper that turns a project's cross-references and folio reports
@@ -136,6 +137,29 @@ namespace PdfLinks {
 		the placeholder is absent.
 	*/
 	void setDocumentIdFromContent(const QString &pdfPath);
+
+	/**
+		Post-process a Qt-generated PDF file: attach @p data to it as an
+		embedded file named @p fileName, which PDF viewers list as an
+		attachment. It is appended as an incremental update (the file
+		object, its file specification and a new catalog naming it in
+		/EmbeddedFiles and /AF), so the bytes Qt wrote stay where they are.
+		Call it after setDocumentDate(), which only shifts the last xref
+		table, and before setDocumentIdFromContent(), so the id covers the
+		attachment. Leaves the file alone and returns false when it is not
+		laid out as Qt writes it or already has embedded files.
+	*/
+	bool embedFile(const QString &pdfPath, const QString &fileName,
+				   const QByteArray &data, const QByteArray &mimeType,
+				   const QString &description);
+
+	/**
+		Attach @p project to the PDF at @p pdfPath as a .qet file, the same
+		file "Save a copy for older versions" writes, so that QElectroTech
+		or an import can read the project back from the PDF exactly.
+		@see embedFile()
+	*/
+	bool embedProject(const QString &pdfPath, QETProject *project);
 
 	struct ComponentInfo {
 		QString contents;

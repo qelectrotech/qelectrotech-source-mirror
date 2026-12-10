@@ -58,6 +58,7 @@ jobs:
             mingw-w64-ucrt-x86_64-angleproject
             mingw-w64-ucrt-x86_64-qt6-declarative
             mingw-w64-ucrt-x86_64-hidapi
+            mingw-w64-ucrt-x86_64-opencascade
 
       - name: Cache ccache
         uses: actions/cache@v5
@@ -180,6 +181,16 @@ jobs:
           ldd "$EXE" | grep -qi 'libhidapi' \
             || { echo "ERROR: exe not linked against hidapi -- 3D mouse support missing"; exit 1; }
           echo "3D mouse support: linked against $(ldd "$EXE" | grep -io 'libhidapi[^ ]*' | head -1)"
+          # Open CASCADE (STEP models in the cabinet layout 3D view, PR #2077):
+          # CMake only prints a status line when it is missing, which would
+          # ship a package without STEP support -- fail here. Checked only
+          # once the sources have the feature (QET_WITH_OCCT in
+          # CMakeLists.txt), so this workflow still passes without it.
+          if grep -q 'QET_WITH_OCCT' "$GITHUB_WORKSPACE/CMakeLists.txt"; then
+            ldd "$EXE" | grep -qi 'libTKernel' \
+              || { echo "ERROR: exe not linked against Open CASCADE -- STEP models missing"; exit 1; }
+            echo "Open CASCADE: linked against $(ldd "$EXE" | grep -io 'libTKernel[^ ]*' | head -1)"
+          fi
 
       - name: Deploy — copy exe + windeployqt + DLLs
         shell: msys2 {0}
@@ -227,6 +238,12 @@ jobs:
           [ "$DLL_COUNT" -gt 5 ] || { echo "ERROR: too few DLLs"; exit 1; }
           # Without it QElectroTech.exe would not start at all.
           [ -f "$BIN/libhidapi-0.dll" ] || { echo "ERROR: libhidapi-0.dll not deployed"; exit 1; }
+          # Same for Open CASCADE: the exe would not start without its DLLs.
+          if grep -q 'QET_WITH_OCCT' "$GITHUB_WORKSPACE/CMakeLists.txt"; then
+            find "$BIN" -maxdepth 1 -iname 'libTKernel*.dll' | grep -q . \
+              || { echo "ERROR: Open CASCADE DLLs not deployed"; exit 1; }
+            echo "Open CASCADE DLLs deployed: $(find "$BIN" -maxdepth 1 -iname 'libTK*.dll' | wc -l)"
+          fi
           cd "$GITHUB_WORKSPACE"
 
           cp /ucrt64/bin/libgcc_s_seh-1.dll  "$BIN/"

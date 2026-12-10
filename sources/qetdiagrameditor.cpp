@@ -16,6 +16,8 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetdiagrameditor.h"
+#include "plc/plcchannelplacement.h"
+#include "ui/plcchanneldialog.h"
 #include "panel/panelmenu.h"
 #include "itemdescription.h"
 #include "container/qetcontainer.h"
@@ -112,6 +114,7 @@
 #include "textgrid.h"
 #include "shortcutmanager.h"
 #include "cablelist/cableexportdialog.h"
+#include "terminallist/terminalexportdialog.h"
 #include "ui/bomexportdialog.h"
 #include "ui/conductorcolortoolbutton.h"
 #include "ui/diagrambgcolorbutton.h"
@@ -1169,6 +1172,20 @@ void QETDiagramEditor::setUpActions()
 				dv->setCellLinesShown(checked);
 	});
 
+		//The items edited in the open revision, marked on screen (#2069)
+	m_revision_changes = new QAction(tr("Mark the changes of the open revision"), this);
+	m_revision_changes->setObjectName(QStringLiteral("revisionChanges"));
+	ShortcutManager::instance().registerAction(m_revision_changes, "diagrameditor.revision_changes", tr("Diagram editors"), QKeySequence());
+	m_revision_changes->setStatusTip(tr("Frames the items edited since the open revision was started, on screen only"));
+	m_revision_changes->setCheckable(true);
+	m_revision_changes->setChecked(settings.value("diagrameditor/revision_changes", true).toBool());
+	connect(m_revision_changes, &QAction::triggered, [this](bool checked) {
+		QSettings().setValue("diagrameditor/revision_changes", checked);
+		foreach (ProjectView *prjv, this->openedProjects())
+			foreach (DiagramView *dv, prjv->diagram_views())
+				dv->setRevisionChangesShown(checked);
+	});
+
 		//Show or hide whole kinds of items on every folio (bugtracker #301)
 	m_shown_kinds_menu = new QMenu(tr("Show"), this);
 	const QList<QPair<ShownKinds::Kind, QString>> kinds {
@@ -1390,6 +1407,42 @@ void QETDiagramEditor::setUpActions()
 		PartTypesDialog dialog(currentProject(), path, this);
 		dialog.exec();
 	});
+	// A channel of a PLC card, where it is used (IEC 61082-1, 7.4.7)
+	m_place_plc_channel = new QAction(tr("Place a PLC channel..."), this);
+	m_place_plc_channel->setObjectName(QStringLiteral("placePlcChannel"));
+	m_place_plc_channel->setStatusTip(tr("Places the channel symbol of a free entry of a PLC card on this folio, linked to the entry", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_place_plc_channel, "diagrameditor.place_plc_channel", tr("Diagram editors"), QKeySequence());
+	connect(m_place_plc_channel, &QAction::triggered, this, [this]() {
+		ProjectView *project_view = currentProjectView();
+		DiagramView *view = project_view ? project_view->currentDiagram() : nullptr;
+		if (!view || !view->diagram()) return;
+		if (view->diagram()->isReadOnly()) {
+			statusBar()->showMessage(tr("This folio is read-only: no channel can be placed on it."), 5000);
+			return;
+		}
+		PlcChannelDialog dialog(project_view->project(), this);
+		if (dialog.exec() != QDialog::Accepted || !dialog.card()) return;
+		const QPointF pos = view->mapToScene(view->viewport()->rect().center());
+		auto *sequence = new PlcChannelSequence(dialog.card(), dialog.entry(),
+												dialog.symbols(), view->diagram(),
+												pos, dialog.goOn(), this);
+		connect(sequence, &PlcChannelSequence::finished, this,
+				[this](int placed, int skipped) {
+				//Given up before the first drop: nothing to report
+			if (!placed && !skipped) return;
+			statusBar()->showMessage(skipped > 0
+				? tr("%n PLC channel(s) placed; the other free entries of the card "
+					 "have no symbol for their type: place them from Project > "
+					 "Place a PLC channel...", "", placed)
+				: tr("%n PLC channel(s) placed.", "", placed), 8000);
+		});
+		if (!sequence->start()) {
+			delete sequence;
+			statusBar()->showMessage(tr("This channel cannot be placed."), 5000);
+			return;
+		}
+		view->setFocus();
+	});
 	m_check_device_types = new QAction(tr("Check device types..."), this);
 	m_check_device_types->setObjectName(QStringLiteral("checkDeviceTypes"));
 	m_check_device_types->setStatusTip(tr("Lists the parts of each device's type which are not drawn, and the symbols beyond it", "status bar tip"));
@@ -1580,6 +1633,27 @@ void QETDiagramEditor::setUpActions()
 			//The same dialog the material list is exported with, only
 			//with the columns of the cable list
 		CableExportDialog dialog(project, this);
+		dialog.exec();
+	});
+
+		//Add a terminal list
+	m_add_terminal_list = new QAction(QET::Icons::TableOfContent, tr("Add a terminal list"), this);
+	connect(m_add_terminal_list, &QAction::triggered, this, [this]() {
+		if (this->currentDiagramView()) {
+			QetGraphicsTableFactory::createAndAddTerminalList(this->currentDiagramView()->diagram());
+		}
+	});
+
+		//Export the whole terminal list to CSV: the columns the export
+		//is asked for, a preview of them and the file, the same flow the
+		//cable list export runs
+	m_export_terminal_list = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export the terminal list to CSV format"), this);
+	connect(m_export_terminal_list, &QAction::triggered, [this]() {
+		QETProject *project = this->currentProject();
+		if (!project) {
+			return;
+		}
+		TerminalExportDialog dialog(project, this);
 		dialog.exec();
 	});
 
@@ -2691,12 +2765,17 @@ void QETDiagramEditor::setUpMenu()
 	menu_project->addAction(m_device_types);
 	menu_project->addAction(m_check_device_types);
 	menu_project->addAction(m_part_types);
+	menu_project->addAction(m_place_plc_channel);
 		//Every check above at once, in the Check panel
 	menu_project->addAction(m_check_project);
 	menu_project->addAction(m_project_languages);
 	menu_project -> addSeparator();
 	menu_project -> addAction(m_csv_export);
 	menu_project -> addAction(m_export_cable_list);
+		//The terminal list export sits with the other CSV exports
+		//too: a person looking for it looks where the cable list
+		//export is, not in the menu which makes the table
+	menu_project -> addAction(m_export_terminal_list);
 	menu_project -> addAction(m_project_export_conductor_num);
 	menu_project -> addAction(m_project_export_label_lists);
 	menu_project -> addAction(m_project_export_wiring_list);
@@ -2731,7 +2810,9 @@ void QETDiagramEditor::setUpMenu()
 		//come out of the project menu and sits here together: the
 		//summary, the material list, the SPS list, the terminal strip
 		//tools and the cable list. The CSV exports stay with the other
-		//exports in the project menu, the cable list's among them.
+		//exports in the project menu, the cable list's among them; the
+		//terminal list export is there too, and keeps its own entry
+		//here as well, beside the entry which makes such a list
 	menu_lists -> addAction(m_add_summary);
 	menu_lists -> addAction(m_add_nomenclature);
 	menu_lists -> addAction(m_add_plc_list);
@@ -2744,6 +2825,8 @@ void QETDiagramEditor::setUpMenu()
 	menu_lists -> addAction(m_add_device_list);
 	menu_lists -> addAction(m_add_wiring_table);
 	menu_lists -> addAction(m_add_signal_list);
+	menu_lists -> addAction(m_add_terminal_list);
+	menu_lists -> addAction(m_export_terminal_list);
 
 	main_tool_bar         -> toggleViewAction() -> setStatusTip(tr("Display or hide the main toolbar"));
 	view_tool_bar         -> toggleViewAction() -> setStatusTip(tr("Display or hide the Display toolbar"));
@@ -2776,6 +2859,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_affichage -> addAction(m_draw_guides);
 	menu_affichage -> addAction(m_cell_rulers);
 	menu_affichage -> addAction(m_cell_lines);
+	menu_affichage -> addAction(m_revision_changes);
 	menu_affichage -> addMenu(m_shown_kinds_menu);
 	menu_affichage -> addMenu(m_background_color_button->menu());
 	menu_affichage -> addAction(m_background_color_button->darkModeAction());
@@ -4405,6 +4489,7 @@ void QETDiagramEditor::slot_updateActions()
 	m_draw_guides->                 setEnabled(opened_diagram);
 	m_cell_rulers->                 setEnabled(opened_diagram);
 	m_cell_lines->                  setEnabled(opened_diagram);
+	m_revision_changes->            setEnabled(opened_diagram);
 
 		//Project menu
 	m_project_edit_properties     -> setEnabled(opened_project);
@@ -4417,6 +4502,7 @@ void QETDiagramEditor::slot_updateActions()
 	m_layers->setEnabled(opened_project);
 	if (m_layers_status_button) m_layers_status_button->setEnabled(opened_project);
 	m_part_types->setEnabled(opened_project);
+	m_place_plc_channel->setEnabled(opened_project && editable_project);
 	m_reports->setEnabled(opened_project);
 	m_plants_locations->setEnabled(opened_project);
 	m_project_languages->setEnabled(opened_project);
@@ -4437,11 +4523,13 @@ void QETDiagramEditor::slot_updateActions()
 	m_terminal_numbering          -> setEnabled(editable_project);
 	m_cable_numbering             -> setEnabled(editable_project);
 	m_add_cable_list              -> setEnabled(editable_project);
+	m_add_terminal_list            -> setEnabled(editable_project);
 	m_add_revision_table          -> setEnabled(editable_project);
 	m_add_device_list             -> setEnabled(editable_project);
 	m_add_wiring_table            -> setEnabled(editable_project);
 	m_add_signal_list             -> setEnabled(editable_project);
 	m_export_cable_list           -> setEnabled(editable_project);
+	m_export_terminal_list        -> setEnabled(editable_project);
 	m_reload_element_drawings     -> setEnabled(opened_project);
 	m_update_elements_from_collections -> setEnabled(editable_project);
 	m_reset_symbol_texts -> setEnabled(editable_project);
@@ -4482,7 +4570,15 @@ void QETDiagramEditor::slot_updateAutoNumDock()
 void QETDiagramEditor::slot_updateUndoStack()
 {
 	if(currentProjectView())
-		undo_group.setActiveStack(currentProjectView()->project()->undoStack());
+	{
+		QETProject *project = currentProjectView()->project();
+			//A closed revision is what it was closed with: Undo and Redo
+			//would change it, and the open revision would not see it
+			//(#2069)
+		undo_group.setActiveStack(project->isRevisionLocked()
+								  ? nullptr
+								  : project->undoStack());
+	}
 }
 
 namespace {
@@ -4928,7 +5024,10 @@ void QETDiagramEditor::addProjectView(ProjectView *project_view)
 	connect(project_view, qOverload<DiagramView*>(&ProjectView::diagramAdded), this, &QETDiagramEditor::diagramWasAdded);
 
 	if (QETProject *project = project_view -> project())
+	{
 		connect(project, &QETProject::readOnlyChanged, this, &QETDiagramEditor::slot_updateActions);
+		connect(project, &QETProject::readOnlyChanged, this, &QETDiagramEditor::slot_updateUndoStack);
+	}
 
 	//Manage request for edit or find element and titleblock
 	connect (project_view, &ProjectView::findElementRequired,

@@ -146,7 +146,8 @@ bool PanelData::operator==(const PanelData &o) const
 	return role == o.role && designation == o.designation && article == o.article
 		&& mm_per_unit == o.mm_per_unit && thickness == o.thickness && origin == o.origin
 		&& depth == o.depth && fixing == o.fixing && spacing == o.spacing
-		&& end_distance == o.end_distance && rows == o.rows && cutout == o.cutout;
+		&& end_distance == o.end_distance && rows == o.rows && cutout == o.cutout
+		&& climate == o.climate && extraXml == o.extraXml;
 }
 
 QDomElement PanelData::toXml(QDomDocument &document) const
@@ -160,6 +161,7 @@ QDomElement PanelData::toXml(QDomDocument &document) const
 			e.setAttribute(QStringLiteral("mm_per_unit"), num(mm_per_unit));
 			e.setAttribute(QStringLiteral("thickness"), num(thickness));
 			e.setAttribute(QStringLiteral("origin"), origin);
+			if (!climate.isDefault()) e.appendChild(climate.toXml(document));
 			break;
 		case DinRail:
 		case Duct:
@@ -174,6 +176,11 @@ QDomElement PanelData::toXml(QDomDocument &document) const
 			break;
 		default:
 			break;
+	}
+	for (const QString &xml : extraXml) {
+		QDomDocument child;
+		if (child.setContent(xml))
+			e.appendChild(document.importNode(child.documentElement(), true));
 	}
 	return e;
 }
@@ -196,5 +203,70 @@ PanelData PanelData::fromXml(const QDomElement &e)
 	d.rows = qBound(1, e.attribute(QStringLiteral("rows"), QStringLiteral("1")).toInt(), 2);
 	d.fixing = PanelHole::fromXml(e.firstChildElement(QStringLiteral("fixing")));
 	d.cutout = PanelHole::fromXml(e.firstChildElement(QStringLiteral("cutout")));
+	if (d.role == Surface)
+		d.climate = PanelClimateSettings::fromXml(e.firstChildElement(QStringLiteral("climate")));
+	for (auto child = e.firstChildElement(); !child.isNull(); child = child.nextSiblingElement()) {
+		const QString tag = child.tagName();
+		if (tag == QLatin1String("climate") || tag == QLatin1String("fixing")
+				|| tag == QLatin1String("cutout")) continue;
+		QDomDocument saved;
+		saved.appendChild(saved.importNode(child, true));
+		d.extraXml.append(saved.toString(-1));
+	}
 	return d;
+}
+
+/* ------------------------------------------------------------------ */
+
+bool PanelClimateSettings::operator==(const PanelClimateSettings &o) const
+{
+	return installation == o.installation && ambient_c == o.ambient_c && inside_c == o.inside_c
+		&& ambient_min_c == o.ambient_min_c && inside_min_c == o.inside_min_c
+		&& k == o.k && simultaneity == o.simultaneity && extra_w == o.extra_w
+		&& width_mm == o.width_mm && height_mm == o.height_mm && depth_mm == o.depth_mm;
+}
+
+/**
+	@brief PanelClimateSettings::toXml
+	installation, ambient, inside and k always; the others only when they
+	differ from the default, so a file reads back the same.
+*/
+QDomElement PanelClimateSettings::toXml(QDomDocument &document) const
+{
+	const PanelClimateSettings def;
+	QDomElement e = document.createElement(QStringLiteral("climate"));
+	e.setAttribute(QStringLiteral("installation"), installation);
+	e.setAttribute(QStringLiteral("ambient"), num(ambient_c));
+	e.setAttribute(QStringLiteral("inside"), num(inside_c));
+	e.setAttribute(QStringLiteral("k"), num(k));
+	if (ambient_min_c != def.ambient_min_c)
+		e.setAttribute(QStringLiteral("ambient_min"), num(ambient_min_c));
+	if (inside_min_c != def.inside_min_c)
+		e.setAttribute(QStringLiteral("inside_min"), num(inside_min_c));
+	if (simultaneity != def.simultaneity)
+		e.setAttribute(QStringLiteral("simultaneity"), num(simultaneity));
+	if (extra_w != 0) e.setAttribute(QStringLiteral("extra_w"), num(extra_w));
+	if (width_mm > 0) e.setAttribute(QStringLiteral("width"), num(width_mm));
+	if (height_mm > 0) e.setAttribute(QStringLiteral("height"), num(height_mm));
+	if (depth_mm > 0) e.setAttribute(QStringLiteral("depth"), num(depth_mm));
+	return e;
+}
+
+PanelClimateSettings PanelClimateSettings::fromXml(const QDomElement &e)
+{
+	PanelClimateSettings c;
+	if (e.isNull()) return c;
+	c.installation = qBound(1, e.attribute(QStringLiteral("installation"), QStringLiteral("1")).toInt(), 7);
+	c.ambient_c = dbl(e, "ambient", c.ambient_c);
+	c.inside_c = dbl(e, "inside", c.inside_c);
+	c.ambient_min_c = dbl(e, "ambient_min", c.ambient_min_c);
+	c.inside_min_c = dbl(e, "inside_min", c.inside_min_c);
+	c.k = dbl(e, "k", c.k);
+	if (c.k <= 0) c.k = PanelClimateSettings().k;
+	c.simultaneity = qMax(0.0, dbl(e, "simultaneity", c.simultaneity));
+	c.extra_w = qMax(0.0, dbl(e, "extra_w"));
+	c.width_mm = qMax(0.0, dbl(e, "width"));
+	c.height_mm = qMax(0.0, dbl(e, "height"));
+	c.depth_mm = qMax(0.0, dbl(e, "depth"));
+	return c;
 }

@@ -71,7 +71,11 @@ class ConductorPropertiesEditorWidget : public PropertiesEditorWidget
 	private:
 		ConductorPropertiesWidget *m_cpw = nullptr;
 		QCheckBox *m_apply_all_cb = nullptr;
+		QCheckBox *m_block_overwrite_cb = nullptr;
 		QLabel *m_count_label = nullptr;
+			//The state the block checkbox showed, a dash included, so
+			//Reset can put it back as it was
+		Qt::CheckState m_shown_block_state = Qt::Unchecked;
 		QList<QPointer<Conductor>> m_conductors;
 			//What the widget showed before the edit: the fields that
 			//differ from it are the ones the user changed.

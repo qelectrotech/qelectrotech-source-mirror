@@ -534,7 +534,8 @@ QStringList QETInformation::elementCustomInfoKeys(const QStringList &keys)
 			<< ELMT_FORMULA_ID
 			<< QStringLiteral("auto_num_locked")
 			<< QStringLiteral("potential_isolating")
-			<< QStringLiteral("label_shown");
+			<< QStringLiteral("label_shown")
+			<< ELMT_OUTSIDE_BOX;
 
 	QStringList custom;
 	for (const QString &key : keys) {

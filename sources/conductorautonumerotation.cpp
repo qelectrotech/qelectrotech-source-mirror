@@ -184,14 +184,19 @@ void ConductorAutoNumerotation::numeratePotential()
 	bool properties_equal = true;
 	foreach (const Conductor *conductor, conductor_list)
 	{
-		if (conductor->properties() != cp)
+			//The block marks one wire and never travels: it may not
+			//keep the wires of a potential from counting as the same
+		if (!conductor->properties().sameValuesAs(cp))
 			properties_equal = false;
 	}
 	// Every properties of the potential is equal,
 	// so we apply it to m_conductor
 	if (properties_equal)
 	{
-		m_conductor->setProperties(cp);
+			//m_conductor is a wire being created: it takes the
+			//properties of the potential, never the block one of
+			//them may carry
+		m_conductor->setProperties(cp.withoutBlock());
 		m_conductor->replaceSequenceNum(conductor_list.first()->sequenceNum());
 		return;
 	}

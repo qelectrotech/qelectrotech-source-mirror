@@ -29,6 +29,8 @@
 #include <QSet>
 #include <QUuid>
 
+#include <optional>
+
 class ConductorProfile;
 class ConductorSegmentProfile;
 class Diagram;
@@ -42,6 +44,7 @@ class Element;
 class QETDiagramEditor;
 class NumerotationContext;
 class QetGraphicsHandlerItem;
+class QUndoCommand;
 
 typedef QPair<QPointF, Qt::Corner> ConductorBend;
 typedef QHash<Qt::Corner, ConductorProfile> ConductorProfilesGroup;
@@ -122,6 +125,8 @@ class Conductor : public QGraphicsObject
 		static bool valideXml (QDomElement &);
 		static bool outlinesLightWires();
 		static void setOutlinesLightWires(bool outline);
+		static QUndoCommand *followDrawingStandard(
+				const QList<Conductor *> &conductors, bool iec);
 		bool fromXml (QDomElement &);
 		QDomElement toXml (
 				QDomDocument &,
@@ -200,8 +205,14 @@ class Conductor : public QGraphicsObject
 		QPainterPath paintedPath() const;
 		QColor drawnColor() const;
 		bool potentialTypeFormat(PotentialType *type) const;
+		qreal drawnWidth() const;
 
 	private:
+		bool textCrossesOtherWires(
+				std::optional<QSet<Conductor *>> &potential);
+		void placeTextsCrossed();
+		void slideTextOffOtherWires(const QPointF &anchor,
+									Qt::Orientations orientation);
 		void setUpConnectionForFormula(
 				QString old_formula, QString new_formula);
 		autonum::sequentialNumbers m_autoNum_seq;

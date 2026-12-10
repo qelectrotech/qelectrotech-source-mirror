@@ -487,6 +487,17 @@ class Diagram : public QGraphicsScene
 			/// Emitted by setItemGroup(): an item joined or left a group
 			/// without the selection changing (#1144)
 		void itemGroupChanged();
+
+			/// Emitted when an element joins this folio: placed by
+			/// hand, pasted, read in with the folio, or brought back
+			/// by an undo. A list which reads the terminal symbols
+			/// themselves has to hear about one placed after the list
+			/// was made
+		void elementAdded(Element *);
+			/// Emitted when an element leaves this folio: deleted,
+			/// cut, or taken away by an undo -- the other half of
+			/// elementAdded()
+		void elementRemoved(Element *);
 };
 Q_DECLARE_METATYPE(Diagram *)
 

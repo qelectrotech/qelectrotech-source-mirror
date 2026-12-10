@@ -26,6 +26,10 @@
 #include <QList>
 #include <QUndoCommand>
 #include <QPointer>
+#include <QUuid>
+#include <optional>
+#include "properties/terminallabel.h"
+#include "qet.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 
 class Element;
@@ -99,6 +103,22 @@ struct TextGroupFormatItem {
 };
 
 /**
+ * @brief Description of formatting and layout for a terminal designation label.
+ * Terminal name text itself is never copied; only visibility and visual styling.
+ */
+struct TerminalLabelFormatItem {
+	Qet::Orientation orientation = Qet::North;
+	bool showName = false;
+	QPointF labelPos;
+	QFont labelFont;
+	qreal labelRotation = 0.0;
+	Qt::Alignment hAlignment = Qt::AlignHCenter;
+	Qt::Alignment vAlignment = Qt::AlignVCenter;
+	bool labelFrame = false;
+	QColor labelColor = Qt::black;
+};
+
+/**
  * @brief Stores the formatting pattern (font, size, style, colors, alignment, positions, offsets, frame)
  * captured from a source Element. Acts as the Format Painter template clipboard.
  */
@@ -113,20 +133,28 @@ class ElementTextFormatPattern
 		static void setCurrentPattern(const ElementTextFormatPattern &pattern);
 		static void clearPattern();
 		static bool isTerminalTextItem(const DynamicElementTextItem *deti, const Element *element);
+		static bool copiesTerminalLabels();
+		static void setCopiesTerminalLabels(bool copy);
 
-		bool isValid() const { return !m_text_items.isEmpty(); }
+		bool isValid() const {
+			return !m_text_items.isEmpty() || !m_terminal_labels.isEmpty();
+		}
 		QString sourceElementName() const { return m_source_element_name; }
+		QString sourceElementLocation() const { return m_source_element_location; }
 
 		const QList<DynamicTextFormatItem> &textItems() const { return m_text_items; }
 		const QList<TextGroupFormatItem> &groups() const { return m_groups; }
+		const QList<TerminalLabelFormatItem> &terminalLabels() const { return m_terminal_labels; }
 
 		bool hasTerminalTextFormat() const;
 		DynamicTextFormatItem terminalTextFormat() const;
 
 	private:
 		QString m_source_element_name;
+		QString m_source_element_location;
 		QList<DynamicTextFormatItem> m_text_items;
 		QList<TextGroupFormatItem> m_groups;
+		QList<TerminalLabelFormatItem> m_terminal_labels;
 
 		static ElementTextFormatPattern s_current_pattern;
 		static bool s_has_pattern;
@@ -208,6 +236,13 @@ class ApplyElementTextFormatCommand : public QUndoCommand
 				bool newHoldBottom = false;
 			};
 			QList<GroupChange> groupChanges;
+
+			struct TerminalLabelChange {
+				QUuid terminalUuid;
+				std::optional<TerminalLabel> oldLabel;
+				std::optional<TerminalLabel> newLabel;
+			};
+			QList<TerminalLabelChange> terminalChanges;
 		};
 
 		QList<ElementFormatChange> m_changes;

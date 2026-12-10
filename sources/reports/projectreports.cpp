@@ -30,6 +30,7 @@
 #include <QPainter>
 #include <QPdfWriter>
 #include <QSaveFile>
+#include <QSettings>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QSqlRecord>
@@ -93,6 +94,33 @@ namespace ProjectReports
 			return {start + QLatin1Char('+'), start + QLatin1Char('-')};
 		}
 
+			/// Whether a sheet is shown by its own number, the one its title
+			/// block shows (%F), or by its position in the project (%f): the
+			/// setting "Use sheet numbers instead of their position in the
+			/// project", which the Projects panel and cross references follow
+		bool sheetLabels()
+		{
+			return QSettings().value(QStringLiteral("genericpanel/folio"), true).toBool();
+		}
+			/// The sheet at position @p position: its own number when the
+			/// setting is on and that number was typed by hand (no %
+			/// variable in it, like "20a"), else its position. A number made by
+			/// a formula, like the default %id/%total, keeps the position, so
+			/// reports of projects that never typed one stay as they were (#2088)
+		QString sheetAt(const QString &position)
+		{
+			if (!sheetLabels())
+				return position;
+			return QStringLiteral(
+				"COALESCE((SELECT NULLIF(TRIM(sf.folio), '') FROM qet_folios sf "
+				"WHERE sf.folio_number = %1 AND (SELECT instr(ft.value, '%') FROM folio_titleblock ft "
+				"WHERE ft.diagram_uuid = sf.folio_uuid AND ft.name = 'folio') = 0), %1)").arg(position);
+		}
+			/// The sheet column of the view @p view, which has folio_number
+		QString sheet(const QString &view)
+		{
+			return sheetAt(view + QStringLiteral(".folio_number"));
+		}
 		QString csvField(const QString &value)
 		{
 			if (value.contains(QLatin1Char(';')) || value.contains(QLatin1Char('"'))
@@ -151,7 +179,7 @@ namespace ProjectReports
 						 {QStringLiteral("model"), Text::tr("Model")},
 						 {QStringLiteral("articles"), Text::tr("Part number")},
 						 {QStringLiteral("symbols"), Text::tr("Symbols")},
-						 {QStringLiteral("folio_number"), Text::tr("Sheet")},
+						 {sheet(r.source), Text::tr("Sheet")},
 						 {QStringLiteral("position"), Text::tr("Position")}};
 			list << r;
 		}
@@ -168,7 +196,7 @@ namespace ProjectReports
 						 {pin(QStringLiteral("from_structure_id"), QStringLiteral("from_terminal")), Text::tr("From")},
 						 {pin(QStringLiteral("to_structure_id"), QStringLiteral("to_terminal")), Text::tr("To")},
 						 {QStringLiteral("cable"), Text::tr("Cable")},
-						 {QStringLiteral("folio_number"), Text::tr("Sheet")}};
+						 {sheet(r.source), Text::tr("Sheet")}};
 			list << r;
 		}
 		{
@@ -200,7 +228,7 @@ namespace ProjectReports
 						 {QStringLiteral("names"), Text::tr("Names")},
 						 {QStringLiteral("count"), Text::tr("Pins")},
 						 {QStringLiteral("pins"), Text::tr("Connected")},
-						 {QStringLiteral("first_folio_number"), Text::tr("First sheet")},
+						 {sheetAt(QStringLiteral("first_folio_number")), Text::tr("First sheet")},
 						 {QStringLiteral("folios"), Text::tr("Sheets")}};
 			list << r;
 		}
@@ -216,7 +244,7 @@ namespace ProjectReports
 						 {QStringLiteral("label"), Text::tr("Terminal")},
 						 {QStringLiteral("wires"), Text::tr("Wires")},
 						 {QStringLiteral("connected_to"), Text::tr("Connected")},
-						 {QStringLiteral("folio_number"), Text::tr("Sheet")}};
+						 {sheet(r.source), Text::tr("Sheet")}};
 			list << r;
 		}
 		{
@@ -231,7 +259,7 @@ namespace ProjectReports
 						 {QStringLiteral("cores"), Text::tr("Cores")},
 						 {QStringLiteral("wired_cores"), Text::tr("Wired")},
 						 {QStringLiteral("length"), Text::tr("Length")},
-						 {QStringLiteral("folio_number"), Text::tr("Sheet")},
+						 {sheet(r.source), Text::tr("Sheet")},
 						 {QStringLiteral("comment"), Text::tr("Comment"), true}};
 			list << r;
 		}
@@ -248,7 +276,7 @@ namespace ProjectReports
 						 {QStringLiteral("section"), Text::tr("Section")},
 						 {pin(QStringLiteral("from_structure_id"), QStringLiteral("from_terminal")), Text::tr("From")},
 						 {pin(QStringLiteral("to_structure_id"), QStringLiteral("to_terminal")), Text::tr("To")},
-						 {QStringLiteral("folio_number"), Text::tr("Sheet")}};
+						 {sheet(r.source), Text::tr("Sheet")}};
 			list << r;
 		}
 		{
@@ -264,7 +292,7 @@ namespace ProjectReports
 						 {QStringLiteral("address"), Text::tr("Address")},
 						 {QStringLiteral("type"), Text::tr("Type")},
 						 {QStringLiteral("function"), Text::tr("Function")},
-						 {QStringLiteral("folio_number"), Text::tr("Sheet")},
+						 {sheet(r.source), Text::tr("Sheet")},
 						 {QStringLiteral("position"), Text::tr("Position")}};
 			list << r;
 		}

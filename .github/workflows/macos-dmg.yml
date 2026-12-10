@@ -50,7 +50,7 @@ jobs:
     # here: no Intel runner needed (the last one, macos-15-intel, goes
     # away in August 2027).
     runs-on: macos-15
-    timeout-minutes: 150
+    timeout-minutes: 240
 
     permissions:
       contents: write
@@ -104,8 +104,9 @@ jobs:
             echo "QT_ROOT=$QT_ROOT"
             echo "KF_PREFIX=$KF_PREFIX"
             echo "DEPS_PREFIX=$DEPS_PREFIX"
+            echo "OCCT_PREFIX=$OCCT_PREFIX"
             echo "CCACHE_DIR=$RUNNER_TEMP/ccache"
-            echo "LIBS_KEY=qt$QT_VERSION-kf$KF_VERSION-sqlite$SQLITE_VERSION-hidapi$HIDAPI_VERSION-macos$OSX_MIN_TARGET-$(echo "$OSX_ARCHS" | tr ';' '-')"
+            echo "LIBS_KEY=qt$QT_VERSION-kf$KF_VERSION-occt$OCCT_VERSION-sqlite$SQLITE_VERSION-hidapi$HIDAPI_VERSION-macos$OSX_MIN_TARGET-$(echo "$OSX_ARCHS" | tr ';' '-')"
           } >> "$GITHUB_ENV"
 
       # ----------------------------------------------------------------
@@ -123,6 +124,7 @@ jobs:
             ${{ env.QT_ROOT }}
             ${{ env.KF_PREFIX }}
             ${{ env.DEPS_PREFIX }}
+            ${{ env.OCCT_PREFIX }}
           key: macos-${{ env.LIBS_KEY }}-v1
 
       - name: Cache ccache

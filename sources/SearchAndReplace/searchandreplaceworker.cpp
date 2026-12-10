@@ -239,7 +239,14 @@ void SearchAndReplaceWorker::replaceConductor(QList<Conductor *> list)
 			{
 				QVariant old_value, new_value;
 				old_value.setValue(cc->properties());
-				new_value.setValue(cp);
+					//The block of a global overwrite is each wire's
+					//own: a replacement reaching it from elsewhere
+					//gives it the values, never the mark and never
+					//takes its own one away
+				ConductorProperties spread = cp;
+				spread.m_block_global_overwrite =
+					cc->properties().m_block_global_overwrite;
+				new_value.setValue(spread);
 				project_->undoStack()->push(new QPropertyUndoCommand(cc, "properties", old_value, new_value));
 			}
 
@@ -372,7 +379,12 @@ void SearchAndReplaceWorker::replaceAdvanced(
 				{
 					QVariant old_value, new_value;
 					old_value.setValue(c->properties());
-					new_value.setValue(new_properties);
+						//The block of a global overwrite is each
+						//wire's own, kept by an edit made elsewhere
+					ConductorProperties spread = new_properties;
+					spread.m_block_global_overwrite =
+						c->properties().m_block_global_overwrite;
+					new_value.setValue(spread);
 					project_->undoStack()->push(new QPropertyUndoCommand(c, "properties", old_value, new_value));
 				}
 

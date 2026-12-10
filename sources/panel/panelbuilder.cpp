@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "panelbuilder.h"
+#include "panelfootprint.h"
 
 #include "panelcommands.h"
 #include "panellayout.h"
@@ -32,6 +33,7 @@
 #include "../factory/elementfactory.h"
 #include "../qet.h"
 #include "../qetapp.h"
+#include "../qetinformation.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/qetshapeitem.h"
 #include "../qetproject.h"
@@ -294,30 +296,46 @@ QList<PanelBuilder::Candidate> PanelBuilder::candidates(Diagram *diagram)
 	if (!project) return out;
 	const QList<Diagram *> folios = project->diagrams();
 	QSet<QString> placed;
+	QSet<QUuid> placedIds;
+	const bool sync = PanelFootprint::enabled();
 	for (Diagram *folio : folios)
 		if (!PanelLayout::surfaces(folio).isEmpty())
 			for (Element *e : folio->elements()) {
 				const QString of = e->elementInformations().value(QStringLiteral("panel_of")).toString();
-				if (!of.isEmpty()) placed << of;
+				const QUuid source(e->elementInformations().value("panel_source_uuid").toString());
+				if (sync && !source.isNull()) placedIds << source;
+				else if (!of.isEmpty()) placed << of;
 			}
-	QSet<QString> seen;
+	QHash<QString, int> names;
 	for (Diagram *folio : folios) {
 		if (!PanelLayout::surfaces(folio).isEmpty()) continue;
 		for (Element *e : folio->elements()) {
 			const int t = e->linkType();
 			if (t != Element::Simple && t != Element::Master) continue;
 			const QString label = e->actualLabel().trimmed();
-			if (label.isEmpty() || seen.contains(label)) continue;
-			seen << label;
+			if (label.isEmpty() || (!sync && names.contains(label))) continue;
+			++names[label];
 			Candidate c;
 			c.element = e;
 			c.label = label;
 			c.width_mm = PanelLayout::infoNumber(e, QStringLiteral("width_mm"));
 			c.height_mm = PanelLayout::infoNumber(e, QStringLiteral("height_mm"));
+			if (sync) {
+				const auto info = e->elementInformations();
+				if (!info.value(QETInformation::ELMT_WIDTH).toString().isEmpty())
+					c.width_mm = PanelLayout::infoNumber(e, QETInformation::ELMT_WIDTH);
+				if (!info.value(QETInformation::ELMT_HEIGHT).toString().isEmpty())
+					c.height_mm = PanelLayout::infoNumber(e, QETInformation::ELMT_HEIGHT);
+			}
 			c.depth_mm = PanelLayout::infoNumber(e, QStringLiteral("depth_mm"));
-			c.placed = placed.contains(label);
+			c.placed = placed.contains(label) || placedIds.contains(e->uuid());
 			out << c;
 		}
+	}
+	if (sync) {
+		for (auto &candidate : out)
+			if (names.value(candidate.label) > 1)
+				candidate.placed = placedIds.contains(candidate.element->uuid());
 	}
 	std::sort(out.begin(), out.end(), [](const Candidate &a, const Candidate &b) {
 		return QString::localeAwareCompare(a.label, b.label) < 0;
@@ -332,6 +350,7 @@ int PanelBuilder::placeDevices(QetShapeItem *surface, const QList<Candidate> &de
 	const PanelLayout layout(surface);
 	const double k = layout.mmPerUnit();
 	const QRectF plate = layout.sceneRect();
+	const bool sync = PanelFootprint::enabled();
 	QList<Rail> rails = railsOf(layout);
 	QPointF free_pos = plate.topLeft() + QPointF(20 / k, 20 / k);
 	double free_row_h = 0;
@@ -352,6 +371,13 @@ int PanelBuilder::placeDevices(QetShapeItem *surface, const QList<Candidate> &de
 				: QDomElement();
 		const QDomElement def = deviceDefinition(doc, c.label, c.label, c.width_mm, c.height_mm,
 												 c.depth_mm, k, c.label, patterns);
+		if (sync && c.element) {
+			auto article = c.element->elementInformations();
+			article.addValue("width_mm", QString::number(c.width_mm, 'g', 12));
+			article.addValue("height_mm", QString::number(c.height_mm, 'g', 12));
+			article.addValue("panel_mm_per_unit", QString::number(k, 'g', 12));
+			PanelFootprint::describeArticle(def, article);
+		}
 		const double ws = c.width_mm / k, hs = c.height_mm / k;
 		QPointF pos;
 		if (!railSpot(rails, ws, hs, k, &pos)) {
@@ -363,7 +389,10 @@ int PanelBuilder::placeDevices(QetShapeItem *surface, const QList<Candidate> &de
 			free_pos.rx() += ws + 10 / k;
 			free_row_h = qMax(free_row_h, hs);
 		}
-		if (addDevice(d, def, c.label, pos, macro)) ++created;
+		if (auto *view = addDevice(d, def, c.label, pos, macro)) {
+			if (sync) PanelFootprint::bind(view, c.element);
+			++created;
+		}
 	}
 	if (created) d->undoStack().push(macro);
 	else delete macro;

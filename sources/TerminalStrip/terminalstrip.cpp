@@ -1,4 +1,4 @@
-﻿/*
+/*
 	Copyright 2006-2026 The QElectroTech Team
 	This file is part of QElectroTech.
 
@@ -25,6 +25,8 @@
 #include "physicalterminal.h"
 #include "realterminal.h"
 #include "terminalstripbridge.h"
+#include <bridge/bridge.h>
+#include <limits>
 
 using shared_real_terminal     = QSharedPointer<RealTerminal>;
 using shared_physical_terminal = QSharedPointer<PhysicalTerminal>;
@@ -946,58 +948,130 @@ bool TerminalStrip::canUnBridge(const QVector<QSharedPointer<RealTerminal> > &re
 	return false;
 }
 
-/**
- * @brief TerminalStrip::freeTrackFor
- * @param real_terminals the terminals a bar would lie across
- * @return the first groove (1 to 4) no bar of a bridge lying across the
- * same terminals already sits in: two bars beside each other, the way
- * the real ones run, and never one on top of the other
- */
-int TerminalStrip::freeTrackFor(const QVector<QSharedPointer<RealTerminal>> &real_terminals) const
+namespace {
+struct BridgeSpan
 {
-	if (real_terminals.isEmpty()) {
-		return 1;
+	int first = std::numeric_limits<int>::max();
+	int last = -1;
+	void include(int pos) {
+		first = qMin(first, pos);
+		last = qMax(last, pos);
 	}
+	bool overlaps(int from, int to) const { return last >= from && first <= to; }
+};
 
-	int first = -1, last = -1;
-	for (const auto &real_t : real_terminals) {
-		const auto physical = real_t ? real_t->physicalTerminal() : QSharedPointer<PhysicalTerminal>();
-		if (!physical) {
-			continue;
-		}
-		const int pos = physical->pos();
-		first = (first < 0) ? pos : qMin(first, pos);
-		last = (last < 0) ? pos : qMax(last, pos);
+BridgeSpan spanOf(const QVector<QSharedPointer<RealTerminal>> &members)
+{
+	BridgeSpan span;
+	for (const auto &t : members)
+		if (t && t->physicalTerminal()) span.include(t->physicalTerminal()->pos());
+	return span;
+}
+}
+
+QSet<int> TerminalStrip::reservedBridgeTracks(int first, int last) const
+{
+	QSet<int> tracks;
+	bool hasFixedTrack = false;
+	for (const auto &bar : m_bridge) {
+		if (!bar || !spanOf(bar->realTerminals()).overlaps(first, last)) continue;
+		tracks.insert(bar->track());
+		hasFixedTrack |= bar->m_fixed_track;
 	}
+	// Older strip bars were positioned independently of the drawing.
+	return hasFixedTrack ? tracks : QSet<int>{};
+}
 
-	bool taken[5] = {false, false, false, false, false};
-	for (const auto &bridge : m_bridge)
-	{
-		if (!bridge) {
-			continue;
-		}
-		int bridge_first = -1, bridge_last = -1;
-		for (const auto &real_t : bridge->realTerminals()) {
-			const auto physical = real_t ? real_t->physicalTerminal() : QSharedPointer<PhysicalTerminal>();
-			if (!physical) {
-				continue;
+int TerminalStrip::freeTrackFor(const QVector<QSharedPointer<RealTerminal>> &members) const
+{
+	const auto span = spanOf(members);
+	QList<int> tracks{1, 2, 3, 4};
+	for (const auto &bar : m_bridge) {
+		if (bar && spanOf(bar->realTerminals()).overlaps(span.first, span.last))
+			tracks.removeOne(bar->track());
+	}
+	return tracks.value(0, 1);
+}
+
+QList<int> TerminalStrip::availableBridgeTracks(const QVector<QSharedPointer<RealTerminal>> &members,
+		const QSharedPointer<TerminalStripBridge> &ignore) const
+{
+	if (members.isEmpty() || !members.first()) return {};
+	const int level = members.first()->stage();
+	QSet<int> positions;
+	for (const auto &t : members) {
+		if (!t || t->parentStrip() != this || !t->physicalTerminal() || t->stage() != level)
+			return {};
+		const int pos = t->physicalTerminal()->pos();
+		if (pos < 0 || positions.contains(pos)) return {};
+		positions.insert(pos);
+	}
+	const auto bounds = std::minmax_element(positions.cbegin(), positions.cend());
+	QList<int> available{1, 2, 3, 4};
+	for (const auto &bar : m_bridge) {
+		if (bar && bar != ignore && spanOf(bar->realTerminals()).overlaps(*bounds.first, *bounds.second))
+			available.removeOne(bar->track());
+	}
+	// A drawing may have changed since the strip was last sorted.
+	// Compare element identities, including bridges not yet projected onto the strip.
+	if ((!ignore || ignore->m_fixed_track) && m_project && !m_project->bridges().isEmpty()) {
+		QHash<QUuid, int> byElement;
+		for (const auto &t : realTerminals())
+			byElement.insert(t->elementUuid(), t->physicalTerminal()->pos());
+		for (auto *drawn : m_project->bridges()) {
+			BridgeSpan span;
+			for (const auto &landing : drawn->terminals()) {
+				const auto pos = byElement.constFind(landing.element);
+				if (pos == byElement.cend()) continue;
+				span.include(pos.value());
 			}
-			const int pos = physical->pos();
-			bridge_first = (bridge_first < 0) ? pos : qMin(bridge_first, pos);
-			bridge_last = (bridge_last < 0) ? pos : qMax(bridge_last, pos);
+			if (span.overlaps(*bounds.first, *bounds.second)) available.removeOne(drawn->column());
 		}
-		if (bridge_first < 0 || first < 0 || bridge_last < first || bridge_first > last) {
-			continue;
-		}
-		taken[qBound(1, bridge->track(), 4)] = true;
 	}
+	return available;
+}
 
-	for (int track = 1 ; track <= 4 ; ++track) {
-		if (!taken[track]) {
-			return track;
-		}
-	}
-	return 1;
+bool TerminalStrip::canSetBridgeMembers(const QSharedPointer<TerminalStripBridge> &bar,
+		const QVector<QSharedPointer<RealTerminal>> &members) const
+{
+	return bar && m_bridge.contains(bar) && !bar->automatic() && members.size() >= 2
+			&& !bar->realTerminals().isEmpty() && members.first()
+			&& members.first()->stage() == bar->realTerminals().first()->stage()
+			&& availableBridgeTracks(members, bar).contains(bar->track());
+}
+
+QSharedPointer<TerminalStripBridge> TerminalStrip::createIndependentBridge(
+		const QVector<QSharedPointer<RealTerminal>> &members, int track, const QColor &color)
+{
+	if (members.size() < 2 || !color.isValid() || !availableBridgeTracks(members).contains(track))
+		return {};
+	auto bar = (new TerminalStripBridge(this))->sharedRef();
+	bar->m_real_terminals = members;
+	bar->m_fixed_track = true;
+	bar->setTrack(track);
+	bar->m_color = color;
+	restoreIndependentBridge(bar);
+	return bar;
+}
+
+void TerminalStrip::restoreIndependentBridge(const QSharedPointer<TerminalStripBridge> &bar)
+{
+	m_bridge.append(bar);
+	emit bridgeChanged();
+}
+
+void TerminalStrip::removeIndependentBridge(const QSharedPointer<TerminalStripBridge> &bar)
+{
+	if (m_bridge.removeOne(bar)) emit bridgeChanged();
+}
+
+void TerminalStrip::setBridgeMembers(const QSharedPointer<TerminalStripBridge> &bar,
+									 const QVector<QSharedPointer<RealTerminal>> &members)
+{
+	// Undo also restores an older layout if it already had a track conflict.
+	if (!bar || !m_bridge.contains(bar) || bar->automatic()) return;
+	bar->m_real_terminals = members;
+	emit bridgeChanged();
 }
 
 /**
@@ -1073,49 +1147,19 @@ void TerminalStrip::setAutomaticBridges(const QList<DrawingBridge> &bridges)
 		}
 	}
 
-		/*
-			Which groove each bar sits in is worked out here, from the way
-			the bars lie across the terminals right now -- and not from the
-			drawing, where the order of the strip was whatever it happened
-			to be when the line was drawn. Two bars lying across the same
-			terminals run side by side, and each takes the first groove no
-			bar beside it already sits in.
-		*/
-	struct Span
-	{
-		int first = -1;
-		int last = -1;
-		int track = 1;
-	};
-	auto span_of = [this](const QVector<QSharedPointer<RealTerminal>> &real_terminals)
-	{
-		Span span;
-		for (const auto &real_t : real_terminals) {
-			const auto physical = real_t ? real_t->physicalTerminal() : QSharedPointer<PhysicalTerminal>();
-			if (!physical) {
-				continue;
-			}
-			const int pos = physical->pos();
-			span.first = (span.first < 0) ? pos : qMin(span.first, pos);
-			span.last = (span.last < 0) ? pos : qMax(span.last, pos);
-		}
-		return span;
-	};
-
-	QList<Span> placed;
-	for (const auto &bridge : std::as_const(m_bridge)) {
-		if (bridge && !bridge->automatic()) {
-			Span span = span_of(bridge->realTerminals());
-			span.track = bridge->track();
-			placed << span;
-		}
+	// Sorting can change which spans overlap. Older layouts use the first
+	// free groove. At a fixed bar, keep the drawing's column if it fits.
+	QList<QPair<BridgeSpan, int>> placed;
+	for (const auto &bar : std::as_const(m_bridge)) {
+		if (bar && !bar->automatic())
+			placed.append({spanOf(bar->realTerminals()), bar->track()});
 	}
 
 	QList<DrawingBridge> ordered = bridges;
 	std::sort(ordered.begin(), ordered.end(),
-			  [&span_of](const DrawingBridge &a, const DrawingBridge &b)
+			  [](const DrawingBridge &a, const DrawingBridge &b)
 	{
-		return span_of(a.real_terminals).first < span_of(b.real_terminals).first;
+		return spanOf(a.real_terminals).first < spanOf(b.real_terminals).first;
 	});
 
 		//What is drawn comes
@@ -1140,28 +1184,14 @@ void TerminalStrip::setAutomaticBridges(const QList<DrawingBridge> &bridges)
 		bridge->removeTerminals(bridge->realTerminals());
 		bridge->addTerminals(wanted.real_terminals);
 
-			//The groove it sits in: the first no bar beside it takes
-		const Span span = span_of(wanted.real_terminals);
-		int track = 1;
-		for (; track <= 4 ; ++track) {
-			bool taken = false;
-			for (const Span &other : std::as_const(placed)) {
-				if (other.track == track
-					&& !(other.last < span.first || other.first > span.last)) {
-					taken = true;
-					break;
-				}
-			}
-			if (!taken) {
-				break;
-			}
+		const auto span = spanOf(wanted.real_terminals);
+		QList<int> free{1, 2, 3, 4};
+		for (const auto &[other, track] : std::as_const(placed)) {
+			if (other.overlaps(span.first, span.last)) free.removeOne(track);
 		}
-		bridge->setTrack(qBound(1, track, 4));
-		{
-			Span span_ = span;
-			span_.track = bridge->track();
-			placed << span_;
-		}
+		const bool fixed = !reservedBridgeTracks(span.first, span.last).isEmpty();
+		bridge->setTrack(fixed && free.contains(wanted.track) ? wanted.track : free.value(0, 4));
+		placed.append({span, bridge->track()});
 	}
 
 	emit bridgeChanged();

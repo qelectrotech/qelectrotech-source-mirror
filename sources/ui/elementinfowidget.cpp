@@ -271,6 +271,9 @@ void ElementInfoWidget::enableLiveEdit()
 	if (m_exclude_from_bom_cb) {
 		connect(m_exclude_from_bom_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
 	}
+	if (m_outside_box_cb) {
+		connect(m_outside_box_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
+	}
 	if (m_freeze_cb) {
 		connect(m_freeze_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
 	}
@@ -306,6 +309,9 @@ void ElementInfoWidget::disableLiveEdit()
 	}
 	if (m_exclude_from_bom_cb) {
 		disconnect(m_exclude_from_bom_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
+	}
+	if (m_outside_box_cb) {
+		disconnect(m_outside_box_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
 	}
 }
 
@@ -381,11 +387,24 @@ void ElementInfoWidget::buildInterface()
 	m_exclude_from_bom_cb = new QCheckBox(tr("Exclude from the bill of materials"), this);
 	m_exclude_from_bom_cb->setStyleSheet(QStringLiteral("margin: 5px; font-weight: bold;"));
 
+		//IEC 61082-1, 7.1.6.5: drawn inside a structure box without
+		//belonging to it. Any symbol may be, so it is always shown.
+	m_outside_box_cb = new QCheckBox(tr("Not part of the box around it"), this);
+	m_outside_box_cb->setObjectName(QStringLiteral("m_outside_box_cb"));
+	m_outside_box_cb->setStyleSheet(QStringLiteral("margin: 5px; font-weight: bold;"));
+	m_outside_box_cb->setToolTip(tr("For a symbol drawn inside a structure box that it does not "
+									"belong to (IEC 61082-1, 7.1.6.5). It takes no plant, location "
+									"or prefix from the box, and its name is drawn with \">\" in front."));
+
 	if (QVBoxLayout *mainLayout = qobject_cast<QVBoxLayout*>(this->layout())) {
 		mainLayout->insertWidget(1, m_potential_isolating_cb);
 		// English: Insert the new checkbox into the main vertical layout
 		mainLayout->insertWidget(2, m_exclude_from_bom_cb);
+		mainLayout->insertWidget(3, m_outside_box_cb);
 	}
+		//A folio report's name says where its other end is, not what it
+		//is: no box takes part in it
+	m_outside_box_cb->setVisible(!(m_element->linkType() & Element::AllReport));
 
 	// English: BOM exclusion applies to all elements, so it's always visible
 	m_exclude_from_bom_cb->setVisible(true);
@@ -590,6 +609,9 @@ void ElementInfoWidget::updateUi()
 		QString exclude_bom_value = element_info.value(QStringLiteral("exclude_from_bom")).toString();
 		m_exclude_from_bom_cb->setChecked(QET::infoFlagIsTrue(exclude_bom_value));
 	}
+	if (m_outside_box_cb) {
+		m_outside_box_cb->setChecked(m_element->outsideBox());
+	}
 
 	if (m_live_edit) {
 		enableLiveEdit();
@@ -651,6 +673,16 @@ DiagramContext ElementInfoWidget::currentInfo() const
 
 	if (m_exclude_from_bom_cb) {
 		info_.addValue(QStringLiteral("exclude_from_bom"), m_exclude_from_bom_cb->isChecked() ? QStringLiteral("true") : QStringLiteral("false"));
+	}
+
+	// Only a ticked box is written, so symbols that never had it ticked
+	// keep their files exactly as they are.
+	if (m_outside_box_cb) {
+		if (m_outside_box_cb->isChecked()) {
+			info_.addValue(QETInformation::ELMT_OUTSIDE_BOX, QStringLiteral("true"));
+		} else {
+			info_.remove(QETInformation::ELMT_OUTSIDE_BOX);
+		}
 	}
 
 	// The name is drawn unless the element says otherwise: only a name

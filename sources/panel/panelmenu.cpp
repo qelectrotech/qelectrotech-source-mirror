@@ -17,16 +17,22 @@
 */
 #include "panelmenu.h"
 
+#include "panel3dview.h"
+#include "panelassistant.h"
 #include "panelbuilder.h"
+#include "panelclimate.h"
 #include "paneldxf.h"
 #include "panellayout.h"
+#include "panelwiring.h"
 #include "../TerminalStrip/terminalstrip.h"
 #include "../diagram.h"
 #include "../diagramview.h"
 #include "../projectview.h"
 #include "../qetdiagrameditor.h"
+#include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/qetshapeitem.h"
 #include "../qetproject.h"
+#include "../undocommand/changeelementinformationcommand.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -34,7 +40,9 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QDoubleSpinBox>
+#include <QFile>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QGraphicsObject>
 #include <QHeaderView>
@@ -184,6 +192,10 @@ PanelMenu::PanelMenu(QETDiagramEditor *editor) :
 		m_edit_actions << a;
 		return a;
 	};
+	add(QStringLiteral("panel_build_assistant"), tr("Build cabinet layout..."),
+		tr("The cabinet layout in a few guided steps, from the mounting surface to the manufacturing files"),
+		&PanelMenu::buildAssistant);
+	addSeparator();
 	add(QStringLiteral("panel_insert_surface"), tr("Insert mounting surface..."),
 		tr("A mounting plate, door or wall of its real size, drawn to scale"),
 		&PanelMenu::insertSurface);
@@ -221,6 +233,27 @@ PanelMenu::PanelMenu(QETDiagramEditor *editor) :
 	exp->setObjectName(QStringLiteral("panel_export_dxf"));
 	exp->setStatusTip(tr("One DXF file per mounting surface of the folio with every hole and cut-out"));
 	connect(exp, &QAction::triggered, this, &PanelMenu::exportDxf);
+	QAction *wires = addAction(tr("Export wire list (CSV)..."));
+	wires->setObjectName(QStringLiteral("panel_export_wire_list"));
+	wires->setStatusTip(tr("The wires between the devices of each mounting surface, routed through the cable ducts"));
+	connect(wires, &QAction::triggered, this, &PanelMenu::exportWireList);
+	addSeparator();
+	QAction *check = addAction(tr("Layout check"));
+	check->setObjectName(QStringLiteral("panel_layout_check"));
+	check->setStatusTip(tr("Show the findings of the cabinet layout in a side panel"));
+	connect(check, &QAction::triggered, this, &PanelMenu::showCheck);
+	addSeparator();
+	QAction *view3d = addAction(tr("3D view..."));
+	view3d->setObjectName(QStringLiteral("panel_3d_view"));
+	view3d->setStatusTip(tr("The layout of the folio in 3D, with an export as glTF"));
+	connect(view3d, &QAction::triggered, this, &PanelMenu::show3D);
+	add(QStringLiteral("panel_assign_model"), tr("Assign STEP model..."),
+		tr("Show the selected devices in the 3D view with a STEP file of your choice"),
+		&PanelMenu::assignModel);
+	QAction *climate = addAction(tr("Heat balance of the enclosure..."));
+	climate->setObjectName(QStringLiteral("panel_heat_balance"));
+	climate->setStatusTip(tr("Power loss of the devices, temperature inside the enclosure and the cooling or heating it needs"));
+	connect(climate, &QAction::triggered, this, &PanelMenu::showHeatBalance);
 	connect(this, &QMenu::aboutToShow, this, &PanelMenu::updateActions);
 }
 
@@ -642,7 +675,7 @@ void PanelMenu::toggleHoleView(bool on)
 	m_overlay = overlay;
 	m_overlay_diagram = d;
 		// it follows every change of the folio
-	connect(&d->undoStack(), &QUndoStack::indexChanged, overlay, [overlay]() {overlay->refresh();});
+	connect(d->project()->undoStack(), &QUndoStack::indexChanged, overlay, [overlay]() {overlay->refresh();});
 	overlay->refresh();
 }
 
@@ -697,4 +730,181 @@ void PanelMenu::exportDxf()
 		for (const QString &w : layout.warnings()) report << QStringLiteral("  ! ") + w;
 	}
 	QMessageBox::information(m_editor, tr("Export drilling patterns (DXF)"), report.join(QLatin1Char('\n')));
+}
+
+/**
+	@brief PanelMenu::buildAssistant
+	"Build cabinet layout...": the steps of this menu in one window that
+	stays open beside the folio.
+*/
+void PanelMenu::buildAssistant()
+{
+	PanelAssistant::Actions a;
+	a.surface = [this]() {insertSurface();};
+	a.devices = [this]() {placeDevices();};
+	a.terminals = [this]() {placeTerminalStrips();};
+	a.check = [this]() {showCheck();};
+	a.dxf = [this]() {exportDxf();};
+	a.wire_list = [this]() {exportWireList();};
+	a.current = [this]() {return diagram();};
+	auto *assistant = new PanelAssistant(diagram(), a, m_editor);
+	assistant->show();
+}
+
+/**
+	@brief PanelMenu::showCheck
+	The layout check as a side panel of the editor, made the first time
+	it is asked for.
+*/
+void PanelMenu::showCheck()
+{
+	if (!m_check_dock) {
+		m_check_dock = new PanelCheckDock(m_editor);
+		m_check_dock->setDiagramSource([this]() {return diagram();});
+		m_editor->addDockWidget(Qt::RightDockWidgetArea, m_check_dock);
+	}
+	m_check_dock->show();
+	m_check_dock->raise();
+	m_check_dock->refresh();
+}
+
+/**
+	@brief PanelMenu::exportWireList
+	The wire list of every mounting surface of the folio in one CSV file
+	(PanelWiring), with a reserve at each end of a wire for the cut length.
+*/
+void PanelMenu::exportWireList()
+{
+	Diagram *d = diagram();
+	if (!d) return;
+	const QList<QetShapeItem *> surfaces = PanelLayout::surfaces(d);
+	if (surfaces.isEmpty()) {
+		QMessageBox::information(m_editor, tr("Cabinet layout"), tr("This folio has no mounting surface."));
+		return;
+	}
+	QDialog dialog(m_editor);
+	dialog.setWindowTitle(tr("Export wire list (CSV)"));
+	auto *reserve = mmBox(0, 1000, 0, &dialog);
+	reserve->setToolTip(tr("Added at each end of a wire to its cut length"));
+	auto *form = new QFormLayout;
+	form->addRow(tr("Reserve at each end"), reserve);
+	auto *hint = new QLabel(tr("The wires join the devices of a mounting surface that one potential of the schematic "
+							   "joins, the shortest way through the cable ducts. The cross-section is the one written "
+							   "on the conductors of the potential."), &dialog);
+	hint->setWordWrap(true);
+	auto *box = new QVBoxLayout(&dialog);
+	box->addLayout(form);
+	box->addWidget(hint);
+	box->addWidget(okCancel(&dialog));
+	if (dialog.exec() != QDialog::Accepted) return;
+	const QString path = QFileDialog::getSaveFileName(m_editor, tr("Export wire list (CSV)"), QString(),
+													  tr("CSV files (*.csv)"));
+	if (path.isEmpty()) return;
+
+	QString csv;
+	int wires = 0;
+	for (QetShapeItem *surface : surfaces) {
+		const PanelLayout layout(surface);
+		const PanelWiring wiring = PanelWiring::route(layout);
+		wires += int(wiring.runs.size());
+		if (surfaces.size() > 1) csv += layout.name() + QLatin1Char('\n');
+		csv += wiring.wireListCsv(reserve->value());
+	}
+	QFile file(path);
+	if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+		QMessageBox::warning(m_editor, tr("Export wire list (CSV)"), file.errorString());
+		return;
+	}
+	file.write(csv.toUtf8());
+	QMessageBox::information(m_editor, tr("Export wire list (CSV)"),
+							 tr("%1: %n wire(s)", nullptr, wires).arg(QDir::toNativeSeparators(path)));
+}
+
+/**
+	@brief PanelMenu::show3D
+	The 3D view of the layout of the current folio, in a window of its own.
+*/
+void PanelMenu::show3D()
+{
+	Diagram *d = diagram();
+	if (!d) return;
+	auto *dialog = new Panel3DDialog(d, m_editor);
+	dialog->setAttribute(Qt::WA_DeleteOnClose);
+	dialog->show();
+}
+
+/**
+	@brief PanelMenu::assignModel
+	Give the selected devices a STEP file of the user's choice for the 3D
+	view (their information step_file, relative to the project's folder
+	when the project is saved), or take it away again; one undo step.
+*/
+void PanelMenu::assignModel()
+{
+	Diagram *d = diagram();
+	if (!d) return;
+	QList<Element *> elements;
+	for (QGraphicsItem *item : d->selectedItems())
+		if (auto *e = dynamic_cast<Element *>(item))
+			if (!e->parentItem()) elements << e;
+	if (elements.isEmpty()) {
+		QMessageBox::information(m_editor, tr("Assign STEP model"),
+								 tr("Select the devices on the folio first."));
+		return;
+	}
+	bool have_model = false;
+	for (Element *e : std::as_const(elements))
+		have_model = have_model || !e->elementInformations().value(Panel3D::modelKey()).toString().isEmpty();
+
+	QString file;
+	if (have_model) {
+		QMessageBox box(QMessageBox::Question, tr("Assign STEP model"),
+						tr("A selected device already has a STEP model."), QMessageBox::Cancel, m_editor);
+		QPushButton *choose = box.addButton(tr("Choose another file..."), QMessageBox::AcceptRole);
+		QPushButton *remove = box.addButton(tr("Remove the model"), QMessageBox::DestructiveRole);
+		box.exec();
+		if (box.clickedButton() != choose && box.clickedButton() != remove) return;
+		if (box.clickedButton() == choose) have_model = false;
+	}
+	if (!have_model) {
+		QString dir;
+		if (d->project() && !d->project()->filePath().isEmpty())
+			dir = QFileInfo(d->project()->filePath()).absolutePath();
+		file = QFileDialog::getOpenFileName(m_editor, tr("Assign STEP model"), dir,
+											tr("STEP files (*.stp *.step *.STP *.STEP)"));
+		if (file.isEmpty()) return;
+			// kept relative to the project, so the two can move together
+		if (!dir.isEmpty()) file = QDir(dir).relativeFilePath(file);
+	}
+
+	QMap<QPointer<Element>, QPair<DiagramContext, DiagramContext>> changes;
+	for (Element *e : std::as_const(elements)) {
+		const DiagramContext old_info = e->elementInformations();
+		DiagramContext new_info = old_info;
+		if (file.isEmpty()) new_info.remove(Panel3D::modelKey());
+		else new_info.addValue(Panel3D::modelKey(), file);
+		if (new_info != old_info) changes.insert(e, qMakePair(old_info, new_info));
+	}
+	if (changes.isEmpty()) return;
+	auto *undo = new ChangeElementInformationCommand(changes);
+	undo->setText(file.isEmpty() ? tr("Remove STEP model") : tr("Assign STEP model"));
+	d->undoStack().push(undo);
+}
+
+/**
+	@brief PanelMenu::showHeatBalance
+	The heat balance of the enclosure of the selected mounting surface,
+	else of the first one of the folio.
+*/
+void PanelMenu::showHeatBalance()
+{
+	Diagram *d = diagram();
+	if (!d) return;
+	QetShapeItem *surface = targetSurface(d);
+	if (!surface) {
+		QMessageBox::information(m_editor, tr("Cabinet layout"), tr("This folio has no mounting surface."));
+		return;
+	}
+	PanelClimateDialog dialog(surface, m_editor);
+	dialog.exec();
 }

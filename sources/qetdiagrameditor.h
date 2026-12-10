@@ -300,6 +300,8 @@ class QETDiagramEditor : public QETMainWindow
 		QAction *m_device_types = nullptr;
 		QAction *m_layers = nullptr;
 		QAction *m_part_types = nullptr;
+			/// Place a channel of a PLC card (IEC 61082-1, 7.4.7)
+		QAction *m_place_plc_channel = nullptr;
 		QAction *m_reports = nullptr;
 		QAction *m_plants_locations = nullptr;
 		QAction* m_project_languages = nullptr;
@@ -337,6 +339,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_draw_guides = nullptr,	///< Switch the custom guides display or not
 		*m_cell_rulers = nullptr,	///< Keep the folio column/row headers in sight or not
 		*m_cell_lines = nullptr,	///< Draw the folio column/row limits across the drawing or not
+		*m_revision_changes = nullptr,	///< Mark the items edited in the open revision (#2069)
 		*m_project_edit_properties,	///< Edit the properties of the current project.
 		*m_project_history,	///< The saves the current project's .qetdb keeps
 		*m_export_delivery,	///< A copy of the current .qetdb without its history
@@ -360,7 +363,9 @@ class QETDiagramEditor : public QETMainWindow
 		*m_add_wiring_table,           ///< Add a table of the project's wires
 		*m_add_plc_list,               ///< Add a table of the PLC I/O
 		*m_add_signal_list,            ///< Add a table of the signals (potentials)
+		*m_add_terminal_list,          ///< Add a terminal list graphics item
 		*m_export_cable_list,          ///< Export the cable list of the project to CSV
+		*m_export_terminal_list,        ///< Export the terminal list of the project to CSV
 		*m_reload_element_drawings,    ///< Action to redraw every placed element from its current definition
 		*m_update_elements_from_collections, ///< Action to replace embedded elements changed in their collection
 		*m_reset_symbol_texts, ///< Action to lay the symbol texts out as their symbol does

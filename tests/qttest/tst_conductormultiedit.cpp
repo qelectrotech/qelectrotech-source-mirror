@@ -369,6 +369,53 @@ class tst_conductormultiedit : public QObject
 			FakeWire a("1", "fn", "", {});
 			QVERIFY(ConductorMultiEdit::mixedTextFields({a.properties()}).isEmpty());
 		}
+
+			// A wire blocking a global overwrite is not reached by an edit
+			// made on another wire of its potential -- not through the
+			// potential, not through a separation -- but takes it when the
+			// user picked it themselves, and the block never spreads
+		void blockedWireIsNotReachedFromElsewhere()
+		{
+			FakeWire a("1", "fnA", "", {}), b("2", "fnB", "", {}),
+				 c("3", "fnC", "", {});
+			FakeWire::join({&a, &b, &c});
+			c.m_properties.m_block_global_overwrite = true;
+
+			QSet<FakeWire *> separated;
+			const Wires t = ConductorMultiEdit::targets(Wires {&a}, true,
+								      &separated);
+			QCOMPARE(QSet<FakeWire *>(t.begin(), t.end()),
+				 (QSet<FakeWire *> {&a, &b}));
+
+				//Picked by the user: the block stops nothing
+			const Wires picked = ConductorMultiEdit::targets(Wires {&c},
+									 true);
+			QCOMPARE(QSet<FakeWire *>(picked.begin(), picked.end()),
+				 (QSet<FakeWire *> {&a, &b, &c}));
+
+				//Reached only through a separation: left out of
+				//the targets and of the separated set alike
+			FakeWire d("4", "fnD", "", {});
+			FakeWire::separate({&a}, {&d});
+			d.m_properties.m_block_global_overwrite = true;
+			QSet<FakeWire *> far_side;
+			const Wires reached = ConductorMultiEdit::targets(
+				Wires {&a}, true, &far_side);
+			QCOMPARE(QSet<FakeWire *>(reached.begin(), reached.end()),
+				 (QSet<FakeWire *> {&a, &b}));
+			QCOMPARE(far_side, (QSet<FakeWire *> {}));
+
+				//The block itself is not one of the fields an
+				//edit copies: the other wires stay unblocked
+			const ConductorProperties shown = a.properties();
+			QUndoStack stack;
+			stack.push(ConductorMultiEdit::undo(t, shown, edited(shown,
+				&ConductorProperties::m_function, "PWR"), separated));
+			QCOMPARE(stack.count(), 1);
+			QCOMPARE(a.m_properties.m_block_global_overwrite, false);
+			QCOMPARE(b.m_properties.m_block_global_overwrite, false);
+			QVERIFY(c.m_properties.m_block_global_overwrite);
+		}
 };
 
 QTEST_GUILESS_MAIN(tst_conductormultiedit)

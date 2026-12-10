@@ -65,6 +65,16 @@
         </widget>
        </item>
        <item>
+        <widget class="QCheckBox" name="m_takes_conductor_color_cb">
+         <property name="toolTip">
+          <string>The lines, fills and texts of this symbol are drawn in the color of the wires connected to it, when they are all drawn in the same color. White stays as the symbol has it, and the terminals are drawn as always. Unchecked, the symbol is drawn with the colors of its definition.</string>
+         </property>
+         <property name="text">
+          <string>Draw this symbol in the color of its conductor</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <layout class="QHBoxLayout" name="m_default_layer_layout">
          <item>
           <widget class="QLabel" name="m_default_layer_label">
