@@ -82,7 +82,8 @@ class tst_circuitcheck : public QObject
 	}
 
 		/// The symbols of the tests: a coil, a main contact, auxiliary
-		/// contacts, push-buttons, a protective device and a socket-outlet
+		/// contacts, push-buttons, a protective device, a socket-outlet and
+		/// a PLC channel
 	static bool defineAll(QETProject *project)
 	{
 		return define(project, QStringLiteral("coil"), QStringLiteral("Coil"), QStringLiteral("master"),
@@ -104,7 +105,9 @@ class tst_circuitcheck : public QObject
 					  info(QStringLiteral("type"), QStringLiteral("protection")),
 					  {QStringLiteral("1"), QStringLiteral("2"), QStringLiteral("3"), QStringLiteral("4")})
 			&& define(project, QStringLiteral("socket"), QStringLiteral("Socket-outlet"), QStringLiteral("simple"),
-					  QString(), {QStringLiteral("L"), QStringLiteral("N")});
+					  QString(), {QStringLiteral("L"), QStringLiteral("N")})
+			&& define(project, QStringLiteral("channel"), QStringLiteral("PLC input"), QStringLiteral("slave"),
+					  info(QStringLiteral("type"), QStringLiteral("plc")), {QStringLiteral("1"), QStringLiteral("2")});
 	}
 
 	Element *place(Diagram *diagram, const QString &file, const QString &label,
@@ -428,6 +431,19 @@ class tst_circuitcheck : public QObject
 			root = panel.checkRow(ProjectCheck::Kind::UnlinkedContacts);
 			QVERIFY(root);
 			QCOMPARE(root->childCount(), 0);
+		}
+
+		/// A PLC channel linked to no card is listed by PLC channels
+		/// (upstream's PlcLooseEnds), not a second time as a contact
+		void unlinkedPlcChannelIsListedOnce()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *channel = place(diagram, QStringLiteral("channel"), QStringLiteral("-A1"));
+			QVERIFY(channel && channel->isFree());
+			QVERIFY(ProjectCheck::run(&project, ProjectCheck::Kind::UnlinkedContacts).findings.isEmpty());
+			QCOMPARE(ProjectCheck::run(&project, ProjectCheck::Kind::PlcLooseEnds).findings.size(), 1);
 		}
 
 		/// Two coils of one label: no correction is offered

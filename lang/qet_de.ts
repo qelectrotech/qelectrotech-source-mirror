@@ -19783,8 +19783,8 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="221"/>
-        <source>Contacts and PLC channels linked to no coil, main function or PLC card: their cross-reference and their address are missing. The contacts Device types already lists are left out.</source>
-        <translation type="unfinished">Kontakte und SPS-Kanäle, die mit keiner Spule, Hauptfunktion oder SPS-Karte verknüpft sind: Ihr Querverweis und ihre Adresse fehlen. Die Kontakte, die Gerätetypen schon aufführt, werden ausgelassen.</translation>
+        <source>Contacts linked to no coil or main function: their cross-reference is missing. The contacts Device types already lists are left out, and PLC channels, which PLC channels lists.</source>
+        <translation type="unfinished">Kontakte, die mit keiner Spule oder Hauptfunktion verknüpft sind: Ihr Querverweis fehlt. Die Kontakte, die Gerätetypen schon aufführt, werden ausgelassen, ebenso SPS-Kanäle, die SPS-Kanäle aufführt.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="225"/>
@@ -19825,11 +19825,6 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="259"/>
         <source>Residual current devices in series that are not selective (the one in front must be of type S, with at least three times the rated residual current of the other), and socket-outlets with no RCD of at most 30 mA in front (IEC 60364-4-41, 411.3.3). Read from the names and texts of the symbols. Off until it is switched on in Project properties: a machine or an installation for skilled persons may need no such protection.</source>
         <translation type="unfinished">Fehlerstrom-Schutzeinrichtungen in Reihe, die nicht selektiv sind (die vorgeschaltete muss vom Typ S sein, mit mindestens dem dreifachen Bemessungsdifferenzstrom der anderen), und Steckdosen ohne vorgeschaltete Fehlerstrom-Schutzeinrichtung von höchstens 30 mA (IEC 60364-4-41, 411.3.3). Aus den Namen und Texten der Symbole gelesen. Aus, bis sie in den Projekteigenschaften eingeschaltet wird: Eine Maschine oder eine Anlage für Elektrofachkräfte braucht diesen Schutz unter Umständen nicht.</translation>
-    </message>
-    <message>
-        <location filename="../sources/projectcheck.cpp" line="1061"/>
-        <source>%1: PLC channel linked to no PLC card, so it has no address</source>
-        <translation type="unfinished">%1: SPS-Kanal mit keiner SPS-Karte verknüpft, daher ohne Adresse</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1063"/>

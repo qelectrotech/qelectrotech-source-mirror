@@ -252,9 +252,9 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "(IEC 61082-1, 7.4.7). Off until switched on in Project "
 					  "properties.");
 		case Kind::UnlinkedContacts:
-			return tr("Contacts and PLC channels linked to no coil, main function or PLC "
-					  "card: their cross-reference and their address are missing. The "
-					  "contacts Device types already lists are left out.");
+			return tr("Contacts linked to no coil or main function: their "
+					  "cross-reference is missing. The contacts Device types already "
+					  "lists are left out, and PLC channels, which PLC channels lists.");
 		case Kind::UnlabelledDevices:
 			return tr("Main functions (coils, protective devices, PLC cards...) with no "
 					  "label: no contact can point to them, and no list can name them.");
@@ -1399,10 +1399,11 @@ namespace {
 
 /**
 	@brief ProjectCheck::unlinkedContacts
-	The contacts and PLC channels linked to no master (coil, main function
-	or PLC card): their cross-reference is empty, and a PLC channel has no
-	address. The contacts DeviceTypeCheck::check() already lists, when the
-	project follows device types, are left out. Reads the built folios.
+	The contacts linked to no master (coil or main function): their
+	cross-reference is empty. The contacts DeviceTypeCheck::check()
+	already lists, when the project follows device types, are left out,
+	and so are the PLC channels: plcLooseEnds() lists those linked to no
+	card. Reads the built folios.
 */
 ProjectCheck::Result ProjectCheck::unlinkedContacts(QETProject *project)
 {
@@ -1414,15 +1415,13 @@ ProjectCheck::Result ProjectCheck::unlinkedContacts(QETProject *project)
 	for (Diagram *diagram : schematicFolios(project))
 		for (Element *element : diagram->elements()) {
 			if (element->linkType() != Element::Slave || !element->isFree()
-				|| listed.contains(element) || !isSchematicSymbol(element))
+				|| listed.contains(element) || !isSchematicSymbol(element)
+				|| element->elementData().m_slave_type == ElementData::PLCSlave)
 				continue;
 			const QString shown = shownOf(element);
 			Finding finding;
-			finding.text = element->elementData().m_slave_type == ElementData::PLCSlave
-				//: %1 is the PLC channel's label or name
-				? tr("%1: PLC channel linked to no PLC card, so it has no address").arg(shown)
-				//: %1 is the contact's label or name
-				: tr("%1: contact linked to no coil or main function").arg(shown);
+			//: %1 is the contact's label or name
+			finding.text = tr("%1: contact linked to no coil or main function").arg(shown);
 			finding.places << itemPlace(project, element, shown);
 			result.findings << finding;
 		}

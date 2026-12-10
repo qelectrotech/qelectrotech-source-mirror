@@ -72,7 +72,7 @@ class ProjectCheck
 			DesignationSide,   ///< designation right of or below its symbol (IEC 61082-1 7.1.6.1)
 			ContactDirection,  ///< contact operating right to left or downwards (IEC 61082-1 7.4.4.4)
 			PlcLooseEnds,      ///< PLC entries with no channel, channels with no card (IEC 61082-1 7.4.7)
-			UnlinkedContacts,  ///< contacts and PLC channels linked to no master
+			UnlinkedContacts,  ///< contacts linked to no master
 			UnlabelledDevices, ///< main functions (masters) with no label
 			PlcChannels,       ///< PLC channels with no card or no address
 			LooseTerminals,    ///< strip terminals in no terminal strip
