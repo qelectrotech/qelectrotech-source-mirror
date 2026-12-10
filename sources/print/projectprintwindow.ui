@@ -215,6 +215,19 @@
            </property>
           </widget>
         </item>
+        <item>
+          <widget class="QCheckBox" name="m_mark_jump_targets_cb">
+           <property name="toolTip">
+            <string>After a jump along a cross-reference, a red frame blinks around its target for a few seconds. The PDF then contains form fields and JavaScript; a PDF viewer without JavaScript still jumps, without the frame.</string>
+           </property>
+           <property name="text">
+            <string>Mark the target of a jump</string>
+           </property>
+           <property name="checked">
+            <bool>false</bool>
+           </property>
+          </widget>
+        </item>
        </layout>
      </widget>
     </item>

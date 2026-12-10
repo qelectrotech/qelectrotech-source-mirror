@@ -160,6 +160,7 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 	}
 	ui->m_component_info_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
 	ui->m_embed_project_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
+	ui->m_mark_jump_targets_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
 	setUpLayerGroups();
 	if (m_project) {
 		const DrawingLayers::Set print_set = m_project->drawingLayers().forPrinting();
@@ -184,6 +185,7 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 
 	QSettings settings;
 	ui->m_component_info_cb->setChecked(settings.value("print/default/componentinfo", false).toBool());
+	ui->m_mark_jump_targets_cb->setChecked(settings.value("print/default/markjumptargets", false).toBool());
 	ui->m_fit_in_page_cb->setChecked(settings.value("print/default/fitinpage", true).toBool());
 	ui->m_use_full_page_cb->setChecked(settings.value("print/default/fullpage", false).toBool());
 		//To scale is only for a project drawn in millimetres, where it is
@@ -1109,6 +1111,7 @@ void ProjectPrintWindow::savePrintProperties()
 	QSettings settings;
 	exportProperties().toSettings(settings, "print/default");
 	settings.setValue("print/default/componentinfo", ui->m_component_info_cb->isChecked());
+	settings.setValue("print/default/markjumptargets", ui->m_mark_jump_targets_cb->isChecked());
 	settings.setValue("print/default/fitinpage", ui->m_fit_in_page_cb->isChecked());
 	if (m_project->scale() == QETProject::Scale::Mm) {
 		settings.setValue("print/default/toscale", ui->m_to_scale_cb->isChecked());
@@ -1345,7 +1348,8 @@ void ProjectPrintWindow::print()
 
 			// Convert URI link annotations into native internal GoTo/FitR
 			// actions so cross-references jump inside the document.
-			PdfLinks::convertUriToGoTo(pdfFile);
+			PdfLinks::convertUriToGoTo(pdfFile,
+									   ui->m_mark_jump_targets_cb->isChecked());
 			PdfLinks::removeUnusedPdfxNamespace(pdfFile);
 
 			// The project file as an attachment of the PDF
