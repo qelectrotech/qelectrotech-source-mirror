@@ -1,12 +1,16 @@
-# EPLAN project import (.epdz -> QElectroTech)
+# EPLAN project import (.zw1, .epdz -> QElectroTech)
 
 Turns an EPLAN export archive (`.epdz`, the archive EPLAN writes for EPLAN eVIEW / eBUILD) into an
 editable QElectroTech project: one folio per page, every EPLAN symbol as a part with its terminals,
 conductors where EPLAN drew them, interruption points as linked report arrows, coils and their
 contacts as linked masters and slaves, and the page frame and the other graphics as folio graphics.
 
-In QElectroTech: **File > Import EPLAN project (.epdz)…**. Without Python 3, or in a build without
-scripting, the dialog still imports the archive, with each page as a picture (`EpdzImport`).
+The same dialog also reads EPLAN project archives (`.zw1`, the archive EPLAN writes when it backs up
+a project): see [EPLAN project archives (.zw1)](#eplan-project-archives-zw1) below.
+
+In QElectroTech: **File > Import EPLAN project (.zw1, .epdz)…**. Without Python 3, or in a build without
+scripting, the dialog still imports an export archive, with each page as a picture (`EpdzImport`); a
+project archive needs the import program.
 
 **Third-party data.** QElectroTech does not provide or host any manufacturer or third-party data. You
 are responsible for being allowed to read and convert the files you import and for the terms of use of
@@ -20,6 +24,8 @@ source allows it.
 - `eplan_zw1/qet_plan.py` - a project as a list of edit operations, made by a headless QElectroTech.
 - `eplan_zw1/qet_backend.py` - finds QElectroTech, `misc/qet-mcp/qet_mcp.py` and 7-Zip.
 - `eplan_zw1/tests/` - tests on an export archive the test builds itself.
+- `eplan_zw1/zw1_nach_qet.py` and `eplan_zw1/zw1/` - the import program for project archives (.zw1), see
+  below.
 
 ## Running it
 
@@ -63,3 +69,39 @@ python3 tools/eplan_import/eplan_zw1/tests/test_epdz_nach_qet.py
 
 The import tests run when `QET_BINARY` names a QElectroTech built with scripting; ctest
 (`tst_epdzimportpython`) sets it.
+
+## EPLAN project archives (.zw1)
+
+```
+python3 eplan_zw1/zw1_nach_qet.py <project.zw1> [target.qet] [--unpacked DIR] [--pdf] [--collection]
+python3 eplan_zw1/zw1_nach_qet.py --check
+```
+
+A `.zw1` is a 7-Zip archive with the EPLAN project database: one record file per kind of object
+(`Function.eod`, `Page.eod`, `Connection.eod`, `IPoint.eod`, `Article.eod`, ...), the symbol libraries
+the project uses, its function definitions, forms and settings. The import makes one folio per page,
+each function with the symbol of the EPLAN symbol library in the archive as an element with its
+terminals, conductors where EPLAN connected them, interruption points as linked report arrows, coils
+linked to their contacts, device and PLC boxes, the page frame and the other page graphics as folio
+graphics, and terminal diagrams, cable overview and parts list as table folios.
+
+How the records are laid out and which value type each EPLAN property has is learned from archives
+only: `zw1/daten_typen/` holds the types of the property ids (`votes_*.json`, `seed*.json`) and the
+types that differ per record class (`klassentypen.json`, made with
+`python3 eplan_zw1/zw1/lerne_klassentypen.py <archives or folder>`). Property numbers and their meaning
+are those of the EPLAN help and the EPLAN API documentation. Archives whose page or function records
+cannot be read are refused with a message; no project is written then.
+
+- The elements made from the EPLAN symbols live only in the project (QElectroTech embeds them). Only
+  `--collection` (in the dialog the box *Keep the parts made from the EPLAN symbols in the user
+  collection*) also writes them to `EPLAN_import/ZW1` in the user collection.
+- The dialog unpacks the archive itself and passes `--unpacked`. Run on its own, the program unpacks it
+  with its own 7z reader (`zw1/sieben_z.py`, standard library: LZMA, LZMA2, Deflate, BZip2, BCJ, Delta;
+  names, sizes and CRCs checked) and uses 7-Zip (`SEVENZIP` or on `PATH`) only for other packing
+  methods.
+- All intermediate files lie in a temporary folder that is removed at the end. Beside the project the
+  program writes `<name>_import_report.txt`: the readable records, what the project holds and what was
+  left out (connections without end point, pictures, failed operations).
+- Requirements: Python 3.9 or later, standard library only. The text widths come from the Tahoma font
+  file of the system, read with the standard library (`zw1/ttf_breiten.py`); without it a mean width is
+  used and the report says so. `EPLAN_SCHRIFT` names the font of the texts (default Tahoma).

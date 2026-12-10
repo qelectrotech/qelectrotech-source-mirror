@@ -1,0 +1,77 @@
+{
+ "quelle": "learned from .zw1 archives with lerne_klassentypen.py (quality: every record of the class reads completely, no invented ids)",
+ "typen": {
+  "Article.eod": {
+   "117": {
+    "e2f2": "str"
+   }
+  },
+  "ArticleRef.eod": {
+   "68": {
+    "ee2e": "str",
+    "ee30": "str",
+    "ee31": "str"
+   }
+  },
+  "FctDefLib.fdb/FctDef.eod": {
+   "60": {
+    "eb01": "str",
+    "eb03": "str",
+    "eb0c": "b1",
+    "ee71": "str",
+    "ee72": "str",
+    "ee73": "str",
+    "ee74": "str",
+    "ee75": "str",
+    "ee76": "str",
+    "ee79": "ref",
+    "ee7a": "ref",
+    "ee7b": "ref",
+    "ee7c": "ref",
+    "ee7e": "b1"
+   }
+  },
+  "Function.eod": {
+   "17": {
+    "e666": "str",
+    "eb03": "str",
+    "ee29": "b1",
+    "ee2e": "str",
+    "ee30": "str",
+    "ee31": "str",
+    "fb7c": "str",
+    "ffe4": "str",
+    "fff0": "str",
+    "fff8": "str",
+    "fffd": "str"
+   }
+  },
+  "IPoint.eod": {
+   "70": {
+    "e000": "str",
+    "ee2e": "str"
+   }
+  },
+  "Location.eod": {
+   "6": {
+    "eab4": "ref"
+   }
+  },
+  "Page.eod": {
+   "4": {
+    "e300": "b1",
+    "efe0": "str",
+    "efea": "str",
+    "f5eb": "str",
+    "fbea": "str",
+    "feef": "str"
+   }
+  },
+  "Plc.eod": {
+   "243": {
+    "f673": "b1",
+    "f677": "str"
+   }
+  }
+ }
+}

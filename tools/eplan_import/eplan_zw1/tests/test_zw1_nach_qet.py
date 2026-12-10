@@ -1,0 +1,132 @@
+"""Tests of the import of EPLAN project archives (.zw1) that need no EPLAN data: the 7z reader on archives the
+test writes itself, the refusal of archives without project data, and the readability check.
+
+    python3 tools/eplan_import/eplan_zw1/tests/test_zw1_nach_qet.py
+
+With ZW1_TEST_ARCHIVE naming a .zw1 and QET_BINARY a QElectroTech built with scripting, the archive is also
+imported end to end.
+"""
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+import zlib
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+PROGRAMM = os.path.join(HIER, "..", "zw1_nach_qet.py")
+sys.path[:0] = [os.path.join(HIER, "..", "zw1"), os.path.join(HIER, "..")]
+import sieben_z        # noqa: E402
+import zw1_nach_qet    # noqa: E402
+
+
+def _zahl(n):
+    """A 7z number (only the one-byte and two-byte forms the tests need)."""
+    if n < 0x80:
+        return bytes([n])
+    assert n < 0x4000
+    return bytes([0x80 | (n >> 8), n & 0xFF])
+
+
+def sieben_z_archiv(pfad, dateien):
+    """Write a 7z archive with the files {name: bytes}, one stored ("copy") folder per file."""
+    namen = list(dateien)
+    daten = [dateien[n] for n in namen]
+    kopf = bytearray([0x01, 0x04])                                  # header, main streams info
+    kopf += bytes([0x06]) + _zahl(0) + _zahl(len(daten)) + bytes([0x09])
+    for d in daten:
+        kopf += _zahl(len(d))
+    kopf += bytes([0x00])
+    kopf += bytes([0x07, 0x0B]) + _zahl(len(daten)) + bytes([0x00])
+    for _ in daten:
+        kopf += bytes([0x01, 0x01, 0x00])                           # one coder, id size 1, id 00 = copy
+    kopf += bytes([0x0C])
+    for d in daten:
+        kopf += _zahl(len(d))
+    kopf += bytes([0x0A, 0x01])                                     # CRCs of the folders, all defined
+    for d in daten:
+        kopf += struct.pack("<I", zlib.crc32(d))
+    kopf += bytes([0x00, 0x00])                                     # end of unpack info, end of streams info
+    name_bytes = b"".join(n.encode("utf-16-le") + b"\0\0" for n in namen)
+    kopf += bytes([0x05]) + _zahl(len(namen))
+    kopf += bytes([0x11]) + _zahl(len(name_bytes) + 1) + bytes([0x00]) + name_bytes
+    kopf += bytes([0x00, 0x00])                                     # end of files info, end of header
+    gepackt = b"".join(daten)
+    start = struct.pack("<QQI", len(gepackt), len(kopf), zlib.crc32(bytes(kopf)))
+    with open(pfad, "wb") as f:
+        f.write(b"7z\xbc\xaf\x27\x1c\x00\x04" + struct.pack("<I", zlib.crc32(start)) + start + gepackt + kopf)
+
+
+class SiebenZip(unittest.TestCase):
+    def setUp(self):
+        self.ordner = tempfile.mkdtemp(prefix="zw1-test-")
+        self.addCleanup(shutil.rmtree, self.ordner, True)
+
+    def test_unpack(self):
+        archiv = os.path.join(self.ordner, "p.zw1")
+        sieben_z_archiv(archiv, {"Function.eod": b"\x00" * 40, "FctDefLib.fdb/FctDef.eod": b"abc"})
+        ziel = os.path.join(self.ordner, "x")
+        sieben_z.entpacken(archiv, ziel)
+        with open(os.path.join(ziel, "FctDefLib.fdb", "FctDef.eod"), "rb") as f:
+            self.assertEqual(f.read(), b"abc")
+        self.assertEqual(os.path.getsize(os.path.join(ziel, "Function.eod")), 40)
+
+    def test_refuses_path_out_of_the_folder(self):
+        archiv = os.path.join(self.ordner, "p.zw1")
+        sieben_z_archiv(archiv, {"../boese.txt": b"x"})
+        with self.assertRaises(sieben_z.SiebenZipFehler):
+            sieben_z.entpacken(archiv, os.path.join(self.ordner, "x"))
+        self.assertFalse(os.path.exists(os.path.join(self.ordner, "boese.txt")))
+
+    def test_refuses_no_7z(self):
+        archiv = os.path.join(self.ordner, "p.zw1")
+        with open(archiv, "wb") as f:
+            f.write(b"PK\x03\x04 no 7z")
+        with self.assertRaises(sieben_z.SiebenZipFehler):
+            sieben_z.entpacken(archiv, os.path.join(self.ordner, "x"))
+
+
+class Programm(unittest.TestCase):
+    def test_readability_check(self):
+        zw1_nach_qet.pruefe_lesbarkeit({"Page.eod": (10, 10), "Function.eod": (95, 100)})
+        with self.assertRaises(zw1_nach_qet.ImportFehler):
+            zw1_nach_qet.pruefe_lesbarkeit({"Page.eod": (0, 10), "Function.eod": (100, 100)})
+        with self.assertRaises(zw1_nach_qet.ImportFehler):
+            zw1_nach_qet.pruefe_lesbarkeit({"Page.eod": (10, 10), "Function.eod": (50, 100)})
+        with self.assertRaises(zw1_nach_qet.ImportFehler):
+            zw1_nach_qet.pruefe_lesbarkeit({})
+
+    def test_archive_without_project_data(self):
+        """A 7z archive without Function.eod is refused before QElectroTech is started."""
+        if not os.environ.get("QET_BINARY"):
+            self.skipTest("QET_BINARY not set")
+        ordner = tempfile.mkdtemp(prefix="zw1-test-")
+        self.addCleanup(shutil.rmtree, ordner, True)
+        archiv = os.path.join(ordner, "leer.zw1")
+        sieben_z_archiv(archiv, {"readme.txt": b"no project"})
+        r = subprocess.run([sys.executable, PROGRAMM, archiv, os.path.join(ordner, "leer.qet")],
+                           capture_output=True, text=True, timeout=600)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("Function.eod", r.stdout)
+        self.assertFalse(os.path.exists(os.path.join(ordner, "leer.qet")))
+
+    def test_import(self):
+        archiv = os.environ.get("ZW1_TEST_ARCHIVE")
+        if not archiv or not os.environ.get("QET_BINARY"):
+            self.skipTest("ZW1_TEST_ARCHIVE and QET_BINARY not set")
+        ordner = tempfile.mkdtemp(prefix="zw1-test-")
+        self.addCleanup(shutil.rmtree, ordner, True)
+        ziel = os.path.join(ordner, "import.qet")
+        r = subprocess.run([sys.executable, PROGRAMM, archiv, ziel], capture_output=True, text=True, timeout=3600)
+        self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-3000:])
+        self.assertIn("done: ", r.stdout)
+        zahlen = zw1_nach_qet.zaehlen(ziel)
+        self.assertGreater(zahlen.get("folios", 0), 0)
+        self.assertGreater(zahlen.get("elements", 0), 0)
+        self.assertTrue(os.path.isfile(os.path.join(ordner, "import_import_report.txt")))
+
+
+if __name__ == "__main__":
+    unittest.main()

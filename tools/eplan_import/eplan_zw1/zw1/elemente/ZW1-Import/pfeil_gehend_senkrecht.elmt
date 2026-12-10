@@ -1,0 +1,17 @@
+<definition version="0.100.0" type="element" link_type="next_report" width="30" height="80" hotspot_x="15" hotspot_y="20">
+    <uuid uuid="{3a91c2e4-5d6f-4a7b-8c9d-0e1f2a3b7c01}"/>
+    <names>
+        <name lang="de">Pfeil gehend senkrecht (ZW1-Import)</name>
+        <name lang="en">Outgoing arrow vertical (ZW1 import)</name>
+    </names>
+    <informations>Report arrow for the interruption points of the EPLAN project archive import (.zw1).</informations>
+    <description>
+        <polygon x1="-4" y1="-9" x2="4" y2="-9" x3="0" y3="2" antialias="true" style="line-style:normal;line-weight:normal;filling:black;color:black"/>
+        <line x1="0" y1="-9" x2="0" y2="-12" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="-7" y="4" z="3" text_width="-1" Halignment="AlignRight" Valignment="AlignTop" frame="false" rotation="270" text_from="ElementInfo" uuid="{3a91c2e4-5d6f-4a7b-8c9d-0e1f2a3b7c02}" font="Liberation Sans,9,-1,5,50,0,0,0,0,0,Regular">
+            <text></text>
+            <info_name>label</info_name>
+        </dynamic_text>
+        <terminal uuid="{3a91c2e4-5d6f-4a7b-8c9d-0e1f2a3b7c03}" name="1" x="0" y="-13" orientation="n" type="Generic"/>
+    </description>
+</definition>
