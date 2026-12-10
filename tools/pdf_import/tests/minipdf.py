@@ -15,7 +15,8 @@
 # along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 """Small PDFs the tests write themselves: the cases the exported
 examples do not cover (another creator, a broken xref, encryption,
-hidden headers, a title block on the right, transforms baked in)."""
+hidden headers, a title block on the right, transforms baked in, files
+made to hang or fill the memory)."""
 
 import zlib
 
@@ -25,9 +26,14 @@ def utf16(text):
 
 
 def build(content, creator="QElectroTech", media=(0, 0, 781, 533), encrypt=False,
-          break_xref=False, filter_name=b"/FlateDecode", resources=b"<< >>", extra=None):
-    """A one-page PDF with @p content as its content stream."""
-    data = zlib.compress(content) if filter_name == b"/FlateDecode" else content
+          break_xref=False, filter_name=b"/FlateDecode", resources=b"<< >>", extra=None,
+          packed=None):
+    """A one-page PDF with @p content as its content stream (@p packed:
+    the bytes of the stream as they are, instead)."""
+    if packed is not None:
+        data = packed
+    else:
+        data = zlib.compress(content) if filter_name == b"/FlateDecode" else content
     objs = [
         b"<< /Title () /Creator " + utf16(creator) + b" /Producer " + utf16("Qt 6.12.1") + b" >>",
         b"<< /Type /Catalog /Pages 3 0 R >>",
@@ -162,3 +168,30 @@ def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=Tru
                        f"{x - r} {y - k} {x - k} {y - r} {x} {y - r} c "
                        f"{x + k} {y - r} {x + r} {y - k} {x + r} {y} c h f Q")
     return " \n".join(ops).encode()
+
+
+def deflate_zeros(size, chunk=1 << 20):
+    """@p size zero bytes deflated, made a piece at a time: a few kB that
+    inflate to @p size (a "zip bomb")."""
+    z = zlib.compressobj(9)
+    out = bytearray()
+    block = bytes(min(chunk, size))
+    left = size
+    while left > 0:
+        out += z.compress(block[:min(chunk, left)])
+        left -= chunk
+    return bytes(out + z.flush())
+
+
+def font_resources(cmap, widths=b"[0 [500 500]]"):
+    """Resources naming /F1, a Type0 font with @p cmap as its ToUnicode
+    map and @p widths as its /W: objects 6, 7 and 8, for build(extra=)."""
+    res = b"<< /Font << /F1 6 0 R >> >>"
+    extra = [
+        b"<< /Type /Font /Subtype /Type0 /BaseFont /LiberationSans /Encoding /Identity-H "
+        b"/DescendantFonts [8 0 R] /ToUnicode 7 0 R >>",
+        b"<< /Length " + str(len(cmap)).encode() + b" >>\nstream\n" + cmap + b"\nendstream",
+        b"<< /Type /Font /Subtype /CIDFontType2 /BaseFont /LiberationSans /DW 1000 /W "
+        + widths + b" >>",
+    ]
+    return res, extra

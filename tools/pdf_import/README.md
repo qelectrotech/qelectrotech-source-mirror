@@ -72,6 +72,12 @@ the open questions name what was left out per folio.
   its two terminals into one net; the older one, typed simple, did not.
   `--export-nets` then counts fewer nets in the import than in the original
   (`schema_indus`: 49 and 28).
+- **A PDF from anyone.** The reader checks every count, length and
+  nesting the file states before it uses it: a stream inflates to 64 MB
+  at most, all the streams of one PDF to 256 MB (the 27 examples need
+  2.5 MB and 4.2 MB), an xref section may not be longer than the file,
+  and a damaged character map or page size ends in a message. The limits
+  are named constants at the top of `pdf_reader.py`.
 
 Requirements:
 - Python 3.10 or newer, no packages: the PDF is read with the standard
@@ -153,4 +159,4 @@ They need no QElectroTech binary: they read the PDFs in
 `tests/fixtures/` and small PDFs the tests write themselves, and check
 the plan of operations without running it. The index is built from the
 definitions the fixture projects embed (`tests/fixtures/elements/`);
-all tests run in about two seconds.
+all tests run in about three seconds.

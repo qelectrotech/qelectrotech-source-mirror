@@ -35,6 +35,11 @@ program still opens.
 Coordinates: everything the interpreter returns is in PDF user space of
 the page (points, y up), with the CTM of each item kept beside it, so
 that frame.py can go back to QElectroTech's scene coordinates.
+
+A PDF may come from anyone: every count, length and nesting the file
+states is checked against the size of the file or a named limit before it
+is used, so that a crafted file ends in a PdfError, not in a loop or in
+all the memory.
 """
 
 import math
@@ -48,6 +53,18 @@ class PdfError(Exception):
 
 class NotQElectroTechError(PdfError):
     """A readable PDF that QElectroTech did not write."""
+
+
+# Limits of what a PDF may make the reader hold. The largest stream of the
+# 27 examples inflates to 2.5 MB (perceuse, one folio) and the largest
+# example project is 3.5 MB (an attached project, #2131, is one stream);
+# all the streams of one example come to 4.2 MB at most (industrial).
+MAX_STREAM_BYTES = 64 * 1024 * 1024      # one stream, inflated
+MAX_INFLATED_BYTES = 256 * 1024 * 1024   # all the streams of a document
+MAX_NESTING = 64                         # arrays and dictionaries in one another,
+                                         # levels of the page tree
+MAX_CODES = 0x10000                      # entries of a font's character map or widths:
+                                         # one per character code (two bytes at most)
 
 
 # ---------------------------------------------------------------------------
@@ -99,6 +116,20 @@ def _as_list(value):
     return value if isinstance(value, list) else [value]
 
 
+def inflate(data, limit=None):
+    """@p data inflated by zlib, at most @p limit (MAX_STREAM_BYTES) bytes:
+    PdfError past it. A stream cut short gives what inflates."""
+    limit = MAX_STREAM_BYTES if limit is None else limit
+    try:
+        out = zlib.decompressobj().decompress(data, limit + 1)
+    except zlib.error as e:
+        raise PdfError(f"A compressed stream of the PDF is damaged ({e}).")
+    if len(out) > limit:
+        raise PdfError(f"A compressed stream of the PDF inflates to more than "
+                       f"{limit // (1024 * 1024)} MB; this import does not read it.")
+    return out
+
+
 def _decode(dictionary, raw, doc):
     resolve = doc.resolve if doc else (lambda v: v)
     filters = [resolve(f) for f in _as_list(resolve(dictionary.get("Filter")))]
@@ -107,16 +138,19 @@ def _decode(dictionary, raw, doc):
     for i, name in enumerate(filters):
         p = params[i] if i < len(params) and isinstance(params[i], dict) else {}
         if name in ("FlateDecode", "Fl"):
-            try:
-                data = zlib.decompress(data)
-            except zlib.error:
-                try:  # a stream cut short: take what inflates
-                    data = zlib.decompressobj().decompress(data)
-                except zlib.error as e:
-                    raise PdfError(f"A compressed stream of the PDF is damaged ({e}).")
+            data = inflate(data)
+            if doc is not None:
+                doc.inflated += len(data)
+                if doc.inflated > MAX_INFLATED_BYTES:
+                    raise PdfError(f"The streams of the PDF inflate to more than "
+                                   f"{MAX_INFLATED_BYTES // (1024 * 1024)} MB; this import "
+                                   f"does not read it.")
             predictor = resolve(p.get("Predictor", 1))
             if predictor and predictor >= 10:
-                data = _png_unpredict(data, resolve(p.get("Columns", 1)))
+                columns = resolve(p.get("Columns", 1))
+                if type(columns) is not int or columns < 1:
+                    raise PdfError("The PDF is damaged (a predictor without its columns).")
+                data = _png_unpredict(data, columns)
             elif predictor and predictor != 1:
                 raise PdfError(f"The PDF uses a predictor this import cannot read ({predictor}).")
         else:
@@ -216,7 +250,9 @@ class Lexer:
         if m and (m.end() >= len(d) or d[m.end()] in WHITE or d[m.end()] in DELIM):
             self.pos = m.end()
             text = m.group(0)
-            return float(text) if b"." in text else int(text)
+            # no PDF number has 19 digits: a longer one is read as a float,
+            # which int() would refuse past 4300 digits
+            return float(text) if b"." in text or len(text) > 18 else int(text)
         end = self.pos
         while end < len(d) and d[end] not in WHITE and d[end] not in DELIM:
             end += 1
@@ -269,10 +305,12 @@ class Lexer:
             i += 1
         raise PdfError("The PDF is damaged (an unterminated string).")
 
-    def parse(self, tok=None):
+    def parse(self, tok=None, depth=0):
         """The next object, with arrays, dictionaries and n g R."""
         if tok is None:
             tok = self.token()
+        if tok in (b"[", b"<<") and depth >= MAX_NESTING:
+            raise PdfError("The PDF is damaged (arrays or dictionaries nested too deep).")
         if tok == b"[":
             items = []
             while True:
@@ -281,7 +319,7 @@ class Lexer:
                     raise PdfError("The PDF is damaged (an unterminated array).")
                 if t == b"]":
                     break
-                items.append(self.parse(t))
+                items.append(self.parse(t, depth + 1))
             return _refs(items)
         if tok == b"<<":
             items = []
@@ -291,7 +329,7 @@ class Lexer:
                     raise PdfError("The PDF is damaged (an unterminated dictionary).")
                 if t == b">>":
                     break
-                items.append(self.parse(t))
+                items.append(self.parse(t, depth + 1))
             items = _refs(items)
             return {str(items[k]): items[k + 1] if k + 1 < len(items) else None
                     for k in range(0, len(items), 2) if isinstance(items[k], Name)}
@@ -325,12 +363,13 @@ class PdfDocument:
         self.cache = {}
         self.trailer = {}
         self.repaired = False    # True when the xref had to be rebuilt
+        self.inflated = 0        # bytes inflated so far (MAX_INFLATED_BYTES)
         if not data.lstrip()[:5] == b"%PDF-":
             raise PdfError("The file is not a PDF.")
         try:
             self._read_xref()
             self.root
-        except (PdfError, ValueError, IndexError, KeyError, TypeError):
+        except (PdfError, ValueError, IndexError, KeyError, TypeError, OverflowError):
             self._scan()
         if self.trailer.get("Encrypt") is not None:
             raise PdfError("The PDF is encrypted; QElectroTech's PDFs are not, "
@@ -371,9 +410,14 @@ class PdfDocument:
             if t == Operator("trailer"):
                 return lx.parse()
             first, count = t, lx.token()
-            if type(first) is not int or type(count) is not int:
+            if type(first) is not int or type(count) is not int or first < 0 or count < 0:
                 raise PdfError("bad xref")
             lx.skip_space()
+            # 20 bytes an entry, 19 with some writers: more entries than
+            # the rest of the file holds is a damaged table, not a loop
+            if count > (len(lx.data) - lx.pos) // 19 + 1:
+                raise PdfError(f"The PDF is damaged (an xref section of {count} entries is "
+                               f"longer than the file).")
             for i in range(count):
                 line = lx.data[lx.pos:lx.pos + 20]
                 off, _gen, kind = line[:10], line[11:16], line[17:18]
@@ -390,7 +434,13 @@ class PdfDocument:
         data = obj.data(self)
         widths = obj.dict["W"]
         index = obj.dict.get("Index", [0, obj.dict["Size"]])
+        if (not isinstance(widths, list) or not all(type(w) is int and 0 <= w <= 8 for w in widths)
+                or not isinstance(index, list) or not all(type(v) is int and v >= 0 for v in index)):
+            raise PdfError("bad xref stream")
         row, at = sum(widths), 0
+        if sum(index[1::2]) * max(1, row) > len(data):
+            raise PdfError("The PDF is damaged (an xref stream lists more entries than it "
+                           "holds).")
         for s in range(0, len(index), 2):
             for num in range(index[s], index[s] + index[s + 1]):
                 fields, p = [], at
@@ -439,9 +489,19 @@ class PdfDocument:
         if "Root" not in trailer:
             raise PdfError("The PDF is damaged: no document catalog was found.")
 
+    def _objstm_pairs(self, stream):
+        """The numbers and offsets an object stream starts with."""
+        data = stream.data(self)
+        n = stream.dict.get("N")
+        # each pair takes four bytes at least ("1 0 ")
+        if type(n) is not int or n < 0 or 4 * n > len(data):
+            raise PdfError("The PDF is damaged (an object stream lists more objects than it "
+                           "holds).")
+        lx = Lexer(data)
+        return [lx.token() for _ in range(2 * n)]
+
     def _objstm_numbers(self, stream):
-        lx = Lexer(stream.data(self))
-        return [lx.token() for _ in range(2 * stream.dict["N"])][0::2]
+        return self._objstm_pairs(stream)[0::2]
 
     def _read_body(self, lx):
         obj = lx.parse()
@@ -477,8 +537,9 @@ class PdfDocument:
         if num in self.in_objstm:
             snum, index = self.in_objstm[num]
             stream = self.get(snum)
-            lx = Lexer(stream.data(self))
-            pairs = [lx.token() for _ in range(2 * stream.dict["N"])]
+            if not isinstance(stream, Stream):
+                raise PdfError(f"The PDF is damaged (object {num} is in a missing stream).")
+            pairs = self._objstm_pairs(stream)
             first = stream.dict["First"]
             obj = Lexer(stream.data(self), first + pairs[2 * index + 1]).parse()
         elif num in self.offsets:
@@ -514,18 +575,21 @@ class PdfDocument:
     def pages(self):
         out, seen = [], set()
 
-        def walk(node, inherited):
+        def walk(node, inherited, depth=0):
             node_d = self.resolve(node)
             if not isinstance(node_d, dict) or id(node_d) in seen:
                 return
+            if depth > MAX_NESTING:
+                raise PdfError("The PDF is damaged (its page tree is nested too deep).")
             seen.add(id(node_d))
             attrs = dict(inherited)
             for key in ("Resources", "MediaBox", "CropBox", "Rotate"):
                 if key in node_d:
                     attrs[key] = self.resolve(node_d[key])
             if node_d.get("Type") == "Pages" or "Kids" in node_d:
-                for kid in self.resolve(node_d.get("Kids")) or []:
-                    walk(kid, attrs)
+                kids = self.resolve(node_d.get("Kids")) or []
+                for kid in kids if isinstance(kids, list) else []:
+                    walk(kid, attrs, depth + 1)
             else:
                 out.append(Page(self, node_d, attrs, len(out)))
 
@@ -763,6 +827,7 @@ class Font:
             try:
                 self._read_cmap(cmap.data(doc))
             except PdfError:
+                # a damaged map: the texts are left undecoded (text None)
                 self.to_unicode = {}
         if self.two_byte:
             desc = doc.resolve((doc.resolve(font_dict.get("DescendantFonts")) or [None])[0])
@@ -770,42 +835,71 @@ class Font:
                 self.default_width = doc.resolve(desc.get("DW", 1000))
                 w = [doc.resolve(v) for v in doc.resolve(desc.get("W")) or []]
                 k = 0
-                while k + 1 < len(w):
-                    if isinstance(w[k + 1], list):
-                        for i, v in enumerate(w[k + 1]):
-                            self.widths[w[k] + i] = doc.resolve(v)
-                        k += 2
-                    else:
-                        for code in range(w[k], w[k + 1] + 1):
-                            self.widths[code] = w[k + 2]
-                        k += 3
+                try:
+                    while k + 1 < len(w):
+                        if isinstance(w[k + 1], list):
+                            for i, v in enumerate(w[k + 1][:MAX_CODES]):
+                                self.widths[w[k] + i] = doc.resolve(v)
+                            k += 2
+                        else:
+                            # a range wider than the codes there are is damaged
+                            if not 0 <= w[k + 1] - w[k] < MAX_CODES:
+                                break
+                            for code in range(w[k], w[k + 1] + 1):
+                                self.widths[code] = w[k + 2]
+                            k += 3
+                        if len(self.widths) > MAX_CODES:
+                            break
+                except (TypeError, IndexError):
+                    pass       # damaged widths: the rest take the default
         else:
             first = doc.resolve(font_dict.get("FirstChar", 0))
             for i, v in enumerate(doc.resolve(font_dict.get("Widths")) or []):
                 self.widths[first + i] = doc.resolve(v)
 
     def _read_cmap(self, data):
+        """The bfchar and bfrange entries of a ToUnicode map; PdfError
+        for a damaged one (odd hex digits, a range backwards or wider than
+        the codes there are, more entries than codes)."""
         def code(b):
             return int.from_bytes(b, "big")
 
         def uni(b):
             return b.decode("utf-16-be", "replace")
 
+        def hexa(h):
+            if len(h) % 2:
+                raise PdfError("The PDF is damaged (a character map entry of odd length).")
+            return bytes.fromhex(h.decode())
+
+        def put(c, text):
+            self.to_unicode[c] = text
+            if len(self.to_unicode) > MAX_CODES:
+                raise PdfError("The PDF is damaged (a character map longer than the codes "
+                               "there are).")
+
         for block in re.findall(rb"beginbfchar(.*?)endbfchar", data, re.S):
             for src, dst in re.findall(rb"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>", block):
-                self.to_unicode[code(bytes.fromhex(src.decode()))] = uni(bytes.fromhex(dst.decode()))
+                put(code(hexa(src)), uni(hexa(dst)))
         for block in re.findall(rb"beginbfrange(.*?)endbfrange", data, re.S):
             for lo, hi, dst in re.findall(
                     rb"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(<[0-9A-Fa-f]+>|\[[^\]]*\])", block):
-                lo, hi = code(bytes.fromhex(lo.decode())), code(bytes.fromhex(hi.decode()))
+                lo, hi = code(hexa(lo)), code(hexa(hi))
+                if not 0 <= hi - lo < MAX_CODES:
+                    raise PdfError("The PDF is damaged (a character map range backwards or "
+                                   "wider than the codes there are).")
                 if dst.startswith(b"["):
-                    for i, d in enumerate(re.findall(rb"<([0-9A-Fa-f]+)>", dst)):
-                        self.to_unicode[lo + i] = uni(bytes.fromhex(d.decode()))
+                    for i, d in enumerate(re.findall(rb"<([0-9A-Fa-f]+)>", dst)[:hi - lo + 1]):
+                        put(lo + i, uni(hexa(d)))
                 else:
-                    base = bytes.fromhex(dst[1:-1].decode())
+                    base = hexa(dst[1:-1])
                     last = code(base[-2:]) if len(base) >= 2 else code(base)
                     for i in range(hi - lo + 1):
-                        self.to_unicode[lo + i] = uni(base[:-2] + (last + i).to_bytes(2, "big"))
+                        # the last byte pair counts up; past 0xFFFF it is damaged
+                        if last + i > 0xFFFF:
+                            raise PdfError("The PDF is damaged (a character map range runs "
+                                           "past its last code).")
+                        put(lo + i, uni(base[:-2] + (last + i).to_bytes(2, "big")))
 
     def codes(self, raw):
         if self.two_byte:
@@ -829,7 +923,12 @@ class Page:
         self.doc, self.dict, self.index = doc, dictionary, index
         self.resources = attrs.get("Resources") or {}
         box = attrs.get("MediaBox") or [0, 0, 612, 792]
-        self.media_box = tuple(float(doc.resolve(v)) for v in box)
+        box = [doc.resolve(v) for v in box] if isinstance(box, list) else []
+        if (len(box) != 4 or not all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                                     and math.isfinite(v) for v in box)
+                or box[0] == box[2] or box[1] == box[3]):
+            raise PdfError(f"The PDF is damaged (page {index + 1} has no valid MediaBox).")
+        self.media_box = tuple(float(v) for v in box)
         self.rotate = attrs.get("Rotate") or 0
 
     def content_bytes(self):
