@@ -415,7 +415,9 @@ class PdfDocument:
                 raise PdfError("bad xref")
             lx.skip_space()
             # 20 bytes an entry, 19 with some writers: more entries than
-            # the rest of the file holds is a damaged table, not a loop
+            # the rest of the file holds is a damaged table, not a loop; the
+            # table is then ignored and the file read by _scan(), under the
+            # same limits
             if count > (len(lx.data) - lx.pos) // 19 + 1:
                 raise PdfError(f"The PDF is damaged (an xref section of {count} entries is "
                                f"longer than the file).")

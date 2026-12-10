@@ -89,9 +89,11 @@ the open questions name what was left out per folio.
 - **A PDF from anyone.** The reader checks every count, length and
   nesting the file states before it uses it: a stream inflates to 64 MB
   at most, all the streams of one PDF to 256 MB (the 27 examples need
-  2.5 MB and 4.2 MB), an xref section may not be longer than the file,
-  and a damaged character map or page size ends in a message. The limits
-  are named constants at the top of `pdf_reader.py`.
+  2.5 MB and 4.2 MB), an xref section may not be longer than the file
+  (a longer one is ignored and the file is read by a scan for its
+  objects, under the same limits), and a damaged character map or page
+  size ends in a message. The limits are named constants at the top of
+  `pdf_reader.py`.
 
 Requirements:
 - Python 3.10 or newer, no packages: the PDF is read with the standard
