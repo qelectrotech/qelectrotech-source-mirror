@@ -170,6 +170,15 @@ void injectCrossRefLinks(QPdfEngine *engine, Diagram *diagram,
 
 	for (auto *item : diagram->items()) {
 
+		// --- A linked folio report: the arrow itself leads to the other
+		// end too, not only its label, as a double click does in the
+		// editor ---
+		if (auto *elmt = dynamic_cast<Element*>(item)) {
+			if (Element *other = elmt->jumpTarget())
+				injectLink(elmt->mapRectToScene(elmt->boundingRect()), other);
+			continue;
+		}
+
 		// --- CrossRefItem links ---
 		if (auto *xref = dynamic_cast<CrossRefItem*>(item)) {
 			for (auto it = xref->hoveredContactsMap().begin();
