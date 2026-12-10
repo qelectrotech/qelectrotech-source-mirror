@@ -33,13 +33,14 @@ class QUndoCommand;
 	200.01, 200.02 ... on folio 200.
 
 	Fields of a pattern:
-	- {page}      the folio number (title block field "folio")
+	- {page}      the folio number: the title block field "folio" up
+	              to a "/", so that "%id/%total" gives 1, not 1/3
 	- {column}    the column of the start of the wire
 	- {row}       the row letter of the start of the wire
 	- {location}  the location of the folio (+), without the +
 	- {plant}     the plant of the folio (=), without the =
-	- {n}         the counter; {n:3} at least 3 digits (001);
-	              {n:A} or {n:a} in letters (A ... Z, AA ...)
+	- {n}         the counter; {n:3} at least 3 digits (001), 9 at
+	              most; {n:A} or {n:a} in letters (A ... Z, AA ...)
 
 	The counter starts again on each folio, in each location, or runs
 	over the whole project (Scope). A reserve leaves numbers free after
@@ -48,10 +49,15 @@ class QUndoCommand;
 	numbered by columns (left to right, then top down) or by rows.
 
 	Fixed mode keeps every number a wire has and gives the wires without
-	one the first free number of their folio -- also when a new wire is
-	drawn (ConductorAutoNumerotation). Recalculate gives every wire its
-	number anew, in order; a number that the pattern does not give
-	(typed by hand: "L1", "+24V") and a frozen wire are kept.
+	one the first free number of their folio. Recalculate gives every
+	wire its number anew, in order; a text that the pattern cannot give
+	on the folios of the project (typed by hand: "L1", "+24V", "PE"), a
+	counter below the first number and a frozen wire are kept. A
+	pattern of fields only (counterStandsAlone(), such as {n:A}) cannot
+	tell its numbers from such names: the dialog says so.
+
+	A new wire (ConductorAutoNumerotation) takes the first free number
+	of its folio in both modes; no other wire changes.
 
 	One number per potential: the wires joined through terminals,
 	junctions and folio reports carry one number. The settings are kept
@@ -92,6 +98,7 @@ namespace WireNumberPattern
 	QString format(const QString &pattern, const Context &context, int n);
 	QString letters(int n);
 	QString problem(const QString &pattern);
+	bool counterStandsAlone(const QString &pattern);
 
 		/// One potential and the number it gets
 	struct Change {

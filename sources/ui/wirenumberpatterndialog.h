@@ -65,6 +65,7 @@ class WireNumberPatternDialog : public QDialog
 		QSpinBox *m_reserve = nullptr;
 		QSpinBox *m_start = nullptr;
 		QLabel *m_problem = nullptr;
+		QLabel *m_note = nullptr;
 		QTreeWidget *m_preview = nullptr;
 		QPushButton *m_number = nullptr;
 };

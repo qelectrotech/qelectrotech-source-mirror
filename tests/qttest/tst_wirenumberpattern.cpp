@@ -18,6 +18,9 @@
 #include "qetapptest.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "autoNum/wirenumberpattern.h"
+#include "bordertitleblock.h"
+#include "diagram.h"
+#include "diagramcontext.h"
 #include "conductorproperties.h"
 #include "factory/elementfactory.h"
 #include "qetgraphicsitem/conductor.h"
@@ -262,6 +265,144 @@ class tst_wirenumberpattern : public QObject
 			QCOMPARE(plan.changes.first().new_text,
 				 QStringLiteral("W001"));
 			m_diagram->addItem(drawn);
+		}
+
+			/// Review of #2079: a wire drawn in recalculate mode numbers
+			/// itself only, the other wires keep their numbers
+		void aWireJustDrawnInRecalculateNumbersOnlyItself()
+		{
+			Conductor *five = wire(QStringLiteral("W005"));
+			Conductor *nine = wire(QStringLiteral("W009"));
+			Conductor *drawn = wire(QStringLiteral("_"), false);
+			QVERIFY(five && nine && drawn);
+
+			WireNumberPattern::Settings s = simple();
+			s.mode = WireNumberPattern::Mode::Recalculate;
+			const WireNumberPattern::Plan plan = WireNumberPattern::plan(
+				m_diagram->project(), s, {drawn});
+			QCOMPARE(plan.changes.size(), 1);
+			QCOMPARE(plan.changes.first().wires,
+				 QList<Conductor *>{drawn});
+			QCOMPARE(plan.changes.first().new_text,
+				 QStringLiteral("W001"));
+			m_diagram->addItem(drawn);
+		}
+
+			/// Review of #2079: names typed by hand stay in recalculate
+			/// mode, also with no fixed text around the counter
+		void recalculateKeepsNamesTypedByHand_data()
+		{
+			QTest::addColumn<QString>("pattern");
+				//A counter with nothing around it (the plant and
+				//the location are empty here) cannot tell 230 from
+				//a number it gave: the dialog says so
+			QTest::addColumn<bool>("digits_kept");
+			QTest::newRow("plant") << QStringLiteral("{plant}{n}") << false;
+			QTest::newRow("page") << QStringLiteral("{page}{n}") << true;
+			QTest::newRow("page dot") << QStringLiteral("{page}.{n:2}") << true;
+			QTest::newRow("location") << QStringLiteral("{location}{n:3}") << false;
+			QTest::newRow("row") << QStringLiteral("{row}{n}") << true;
+		}
+
+		void recalculateKeepsNamesTypedByHand()
+		{
+			QFETCH(QString, pattern);
+			QFETCH(bool, digits_kept);
+			QStringList names{
+				QStringLiteral("PE"), QStringLiteral("N"),
+				QStringLiteral("L1"), QStringLiteral("+24V"),
+				QStringLiteral("0")};
+			if (digits_kept)
+				names << QStringLiteral("230");
+			for (const QString &name : std::as_const(names))
+				QVERIFY(wire(name));
+			if (!digits_kept)
+				QVERIFY(wire(QStringLiteral("230")));
+			Conductor *fresh = wire(QStringLiteral("_"));
+			QVERIFY(fresh);
+
+			WireNumberPattern::Settings s;
+			s.pattern = pattern;
+			s.mode = WireNumberPattern::Mode::Recalculate;
+			const WireNumberPattern::Plan plan =
+				WireNumberPattern::plan(m_diagram->project(), s);
+			QCOMPARE(plan.kept, int(names.size()));
+			bool fresh_numbered = false;
+			for (const WireNumberPattern::Change &change : plan.changes) {
+				QVERIFY2(!names.contains(change.old_text),
+					 qPrintable(change.old_text));
+				if (change.wires == QList<Conductor *>{fresh})
+					fresh_numbered = true;
+			}
+			QVERIFY(fresh_numbered);
+		}
+
+			/// A number the pattern gave before is numbered anew in
+			/// recalculate mode, a counter below the first number is not
+		void recalculateRenumbersWhatThePatternGave()
+		{
+			Conductor *given = wire(QStringLiteral("W007"));
+			Conductor *below = wire(QStringLiteral("W000"));
+			QVERIFY(given && below);
+			WireNumberPattern::Settings s = simple();
+			s.mode = WireNumberPattern::Mode::Recalculate;
+			const WireNumberPattern::Plan plan =
+				WireNumberPattern::plan(m_diagram->project(), s);
+			QCOMPARE(plan.changes.size(), 1);
+			QCOMPARE(plan.changes.first().wires,
+				 QList<Conductor *>{given});
+			QCOMPARE(plan.changes.first().new_text,
+				 QStringLiteral("W001"));
+		}
+
+			/// Review of #2079: {page} is the folio number, not "1/3"
+		void pageIsTheFolioNumberWithoutTheTotal()
+		{
+			BorderTitleBlock &block = m_diagram->border_and_titleblock;
+			const QString folio = block.folio();
+			block.setFolio(QStringLiteral("%id/%total"));
+			block.setFolioData(1, 3, QString(), DiagramContext());
+			QCOMPARE(block.finalfolio(), QStringLiteral("1/3"));
+			Conductor *fresh = wire(QStringLiteral("_"));
+			QVERIFY(fresh);
+
+			WireNumberPattern::Settings s;
+			s.pattern = QStringLiteral("{page}.{n:2}");
+			const WireNumberPattern::Plan plan =
+				WireNumberPattern::plan(m_diagram->project(), s);
+			block.setFolio(folio);
+			block.setFolioData(1, 1, QString(), DiagramContext());
+			QCOMPARE(plan.changes.size(), 1);
+			QCOMPARE(plan.changes.first().new_text,
+				 QStringLiteral("1.01"));
+		}
+
+			/// Review of #2079: the width of {n:N} has a limit
+		void counterWidthHasALimit()
+		{
+			QVERIFY(WireNumberPattern::problem(
+				QStringLiteral("{n:9}")).isEmpty());
+			QVERIFY(!WireNumberPattern::problem(
+				QStringLiteral("{n:10}")).isEmpty());
+			QVERIFY(!WireNumberPattern::problem(
+				QStringLiteral("{n:99999999999}")).isEmpty());
+			QCOMPARE(WireNumberPattern::format(
+				QStringLiteral("{n:99999999999}"),
+				WireNumberPattern::Context(), 1).size(), 9);
+		}
+
+			/// Patterns that cannot tell their numbers from a name typed
+			/// by hand: the dialog says so
+		void counterAloneIsNamed()
+		{
+			QVERIFY(WireNumberPattern::counterStandsAlone(
+				QStringLiteral("{n:A}")));
+			QVERIFY(WireNumberPattern::counterStandsAlone(
+				QStringLiteral("{plant}{n}")));
+			QVERIFY(!WireNumberPattern::counterStandsAlone(
+				QStringLiteral("W{n:3}")));
+			QVERIFY(!WireNumberPattern::counterStandsAlone(
+				QStringLiteral("{page}.{n:2}")));
 		}
 };
 

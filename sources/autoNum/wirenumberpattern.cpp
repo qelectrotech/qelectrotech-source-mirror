@@ -19,6 +19,7 @@
 #include "wirenumberpattern.h"
 
 #include "../QPropertyUndoCommand/qpropertyundocommand.h"
+#include "../bordertitleblock.h"
 #include "../diagram.h"
 #include "../diagramcontext.h"
 #include "../diagramposition.h"
@@ -28,11 +29,13 @@
 #include "../qetproject.h"
 
 #include <QCoreApplication>
+#include <QDomElement>
 #include <QHash>
 #include <QRegularExpression>
 #include <QSet>
 #include <QUndoCommand>
 #include <algorithm>
+#include <limits>
 
 namespace {
 
@@ -122,10 +125,15 @@ Diagram *folioOf(const Conductor *wire)
 	return nullptr;
 }
 
+	/// The folio number of @p folio: its "folio" field up to a "/", so
+	/// that "%id/%total" gives 1, not 1/3; its position when empty
 QString folioText(Diagram *folio)
 {
-	const QString text =
-		folio->border_and_titleblock.finalfolio().trimmed();
+	QString text = folio->border_and_titleblock.finalfolio();
+	const int slash = int(text.indexOf(QLatin1Char('/')));
+	if (slash >= 0)
+		text.truncate(slash);
+	text = text.trimmed();
 	if (text.isEmpty())
 		return QString::number(folio->folioIndex() + 1);
 	return text;
@@ -139,24 +147,194 @@ QString stripped(QString text, QChar prefix)
 	return text.trimmed();
 }
 
-	/// A regular expression matching every text @p pattern can give
-QRegularExpression matcherOf(const QString &pattern)
+QString locationOf(Diagram *folio)
+{
+	return stripped(folio->border_and_titleblock.locmach(),
+			QLatin1Char('+'));
+}
+
+	/// The widest counter: {n:9}
+const int max_width = 9;
+
+	/// The width @p option of {n:option} asks for, at most max_width
+int widthOf(const QString &option)
+{
+	if (option.isEmpty())
+		return 1;
+	bool ok = false;
+	const int width = option.toInt(&ok);
+	return ok ? qBound(0, width, max_width) : max_width;
+}
+
+	/// The option of the first counter of @p pattern
+QString counterOption(const QString &pattern)
+{
+	auto it = tokenRe().globalMatch(pattern);
+	while (it.hasNext()) {
+		const auto m = it.next();
+		if (m.captured(1) == QLatin1String("n"))
+			return m.captured(2);
+	}
+	return QString();
+}
+
+	/// The value of a counter written @p text with @p option: 12 for "12"
+	/// or "L"; -1 when it does not fit in an int
+qint64 counterValue(const QString &text, const QString &option)
+{
+	if (option.compare(QLatin1String("a"), Qt::CaseInsensitive) == 0) {
+		qint64 n = 0;
+		for (const QChar c : text) {
+			n = n * 26 + (c.toUpper().unicode() - 'A' + 1);
+			if (n > std::numeric_limits<int>::max())
+				return -1;
+		}
+		return n;
+	}
+	bool ok = false;
+	const int n = text.toInt(&ok);
+	return ok ? n : -1;
+}
+
+	/// Every value a field can take on the folios of a plan
+struct Values {
+	QSet<QString> page, column, row, location, plant;
+};
+
+	/// A regular expression matching one of @p values
+QString oneOf(const QSet<QString> &values)
+{
+	QStringList list(values.begin(), values.end());
+		//The longest first: "10" before "1"
+	std::sort(list.begin(), list.end(),
+		  [](const QString &a, const QString &b) {
+		return a.size() != b.size() ? a.size() > b.size() : a < b;
+	});
+	for (QString &value : list)
+		value = QRegularExpression::escape(value);
+	return QStringLiteral("(?:%1)").arg(list.join(QLatin1Char('|')));
+}
+
+	/// A regular expression matching every text @p pattern can give on
+	/// folios whose fields take @p values; the first counter is captured
+QRegularExpression matcherOf(const QString &pattern, const Values &values)
 {
 	QString re = QStringLiteral("^");
+	bool counter = false;
 	int last = 0;
 	auto it = tokenRe().globalMatch(pattern);
 	while (it.hasNext()) {
 		const auto m = it.next();
 		re += QRegularExpression::escape(
 			pattern.mid(last, m.capturedStart() - last));
-		re += m.captured(1) == QLatin1String("n")
-			? QStringLiteral("(?:[0-9]+|[A-Za-z]+)")
-			: QStringLiteral(".*?");
 		last = m.capturedEnd();
+		const QString name = m.captured(1);
+		const QString option = m.captured(2);
+		if (name == QLatin1String("n")) {
+			QString digits;
+			if (option == QLatin1String("A"))
+				digits = QStringLiteral("[A-Z]+");
+			else if (option == QLatin1String("a"))
+				digits = QStringLiteral("[a-z]+");
+			else if (widthOf(option) > 1)
+				digits = QStringLiteral("[0-9]{%1,}")
+						 .arg(widthOf(option));
+			else
+				digits = QStringLiteral("[0-9]+");
+			re += counter ? QStringLiteral("(?:%1)").arg(digits)
+				      : QStringLiteral("(%1)").arg(digits);
+			counter = true;
+		}
+		else if (name == QLatin1String("page"))
+			re += oneOf(values.page);
+		else if (name == QLatin1String("column"))
+			re += oneOf(values.column);
+		else if (name == QLatin1String("row"))
+			re += oneOf(values.row);
+		else if (name == QLatin1String("location"))
+			re += oneOf(values.location);
+		else if (name == QLatin1String("plant"))
+			re += oneOf(values.plant);
+		else
+			re += QRegularExpression::escape(m.captured(0));
 	}
 	re += QRegularExpression::escape(pattern.mid(last));
 	re += QStringLiteral("$");
 	return QRegularExpression(re);
+}
+
+WireNumberPattern::Context contextOf(Diagram *folio, const QPointF &start)
+{
+	WireNumberPattern::Context c;
+	const DiagramPosition pos = folio->convertPosition(start);
+	c.page = folioText(folio);
+	if (pos.number())
+		c.column = QString::number(pos.number());
+	c.row = pos.letter();
+	c.location = locationOf(folio);
+	c.plant = stripped(folio->border_and_titleblock.plant(),
+			   QLatin1Char('='));
+	return c;
+}
+
+	/// The folios a plan for the wires @p drawn looks at: their own
+	/// and, for a counter running over several folios, the folios
+	/// before them that share it
+QList<Diagram *> foliosToWalk(const QList<Diagram *> &folios,
+			       const QList<Conductor *> &drawn,
+			       WireNumberPattern::Scope scope)
+{
+	QSet<Diagram *> targets;
+	for (Conductor *wire : drawn)
+		if (Diagram *folio = folioOf(wire))
+			targets.insert(folio);
+	QSet<QString> locations;
+	int last = -1;
+	for (int i = 0 ; i < folios.size() ; ++i) {
+		if (!targets.contains(folios.at(i)))
+			continue;
+		last = i;
+		locations.insert(locationOf(folios.at(i)));
+	}
+	QList<Diagram *> walk;
+	for (int i = 0 ; i <= last ; ++i) {
+		Diagram *folio = folios.at(i);
+		if (targets.contains(folio)
+		    || scope == WireNumberPattern::Scope::Project
+		    || (scope == WireNumberPattern::Scope::Location
+			&& locations.contains(locationOf(folio))))
+			walk << folio;
+	}
+	return walk;
+}
+
+void addText(QSet<QString> &used, const QString &text)
+{
+	const QString t = text.trimmed();
+	if (!t.isEmpty() && t != QLatin1String("_"))
+		used.insert(t);
+}
+
+	/// Add to @p used the wire texts of the folios of @p folios not in
+	/// @p walked, without building a folio not built yet
+void addTextsOfOtherFolios(QSet<QString> &used,
+			   const QList<Diagram *> &folios,
+			   const QList<Diagram *> &walked)
+{
+	const QSet<Diagram *> walked_set(walked.begin(), walked.end());
+	for (Diagram *folio : folios) {
+		if (walked_set.contains(folio))
+			continue;
+		if (folio->isLoaded()) {
+			for (Conductor *wire : folio->conductors())
+				addText(used, wire->properties().text);
+			continue;
+		}
+		for (const QDomElement &xml : QET::findInDomElement(
+			     folio->deferredXml(), QStringLiteral("conductors"),
+			     QStringLiteral("conductor")))
+			addText(used, xml.attribute(QStringLiteral("num")));
+	}
 }
 
 }
@@ -219,7 +397,7 @@ QString WireNumberPattern::format(const QString &pattern,
 			else
 				out += QStringLiteral("%1").arg(
 					n,
-					option.isEmpty() ? 1 : option.toInt(),
+					widthOf(option),
 					10, QLatin1Char('0'));
 		}
 		else
@@ -245,14 +423,38 @@ QString WireNumberPattern::problem(const QString &pattern)
 			return QCoreApplication::translate(
 				"WireNumberPattern", "Unknown field %1")
 					.arg(m.captured(0));
-		if (name == QLatin1String("n"))
+		if (name == QLatin1String("n")) {
 			counter = true;
+			const QString option = m.captured(2);
+			bool ok = true;
+			if (!option.isEmpty() && option.at(0).isDigit()
+			    && (option.toInt(&ok) > max_width || !ok))
+				return QCoreApplication::translate(
+					"WireNumberPattern",
+					"%1 is too wide: %2 digits at most")
+						.arg(m.captured(0))
+						.arg(max_width);
+		}
 	}
 	if (!counter)
 		return QCoreApplication::translate(
 			"WireNumberPattern",
 			"The pattern needs the counter {n}");
 	return QString();
+}
+
+/**
+	@brief WireNumberPattern::counterStandsAlone
+	@return true if @p pattern has no fixed text, only fields: the
+	numbers it gives may then look like names typed by hand (PE for
+	{n:A}, 230 for {n} when the plant is empty), which recalculate numbers
+	anew
+*/
+bool WireNumberPattern::counterStandsAlone(const QString &pattern)
+{
+	QString rest = pattern;
+	rest.remove(tokenRe());
+	return rest.trimmed().isEmpty();
 }
 
 /**
@@ -334,8 +536,10 @@ void WireNumberPattern::setSettings(QETProject *project, const Settings &s)
 	@return what numbering the wires of @p project by @p s would do,
 	nothing changed yet.
 	@param drawn : wires just drawn, which may not be on their folio
-	yet. In fixed mode only their potentials are numbered; empty numbers
-	every potential without a number.
+	yet. Only their potentials are numbered, in both modes, and only
+	the folios their number depends on are looked at. Empty numbers
+	the whole project: in fixed mode every potential without a number,
+	in recalculate mode every potential too.
 */
 WireNumberPattern::Plan WireNumberPattern::plan(
 		QETProject *project, const Settings &s,
@@ -344,18 +548,20 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 	Plan result;
 	if (!project || !problem(s.pattern).isEmpty())
 		return result;
-	const QList<Diagram *> folios = project->diagrams();
-	project->buildFolios(folios);
-	const QRegularExpression matcher = matcherOf(s.pattern);
-	static const QRegularExpression auto_like(
-		QStringLiteral("^[0-9]+(?:[.:/-][0-9]+)*$"));
 	const QSet<Conductor *> drawn_set(drawn.begin(), drawn.end());
+	const QList<Diagram *> all = project->diagrams();
+	const QList<Diagram *> folios = drawn_set.isEmpty()
+		? all : foliosToWalk(all, drawn, s.scope);
+	project->buildFolios(folios);
 
 	struct Potential {
 		QList<Conductor *> wires;
 		Diagram *folio = nullptr;
 		QPointF start;
+		Context context;
 		QString text;
+		bool frozen = false;
+		bool touched = false;
 		bool keep = false;
 	};
 	QList<Potential> potentials;
@@ -382,9 +588,8 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 						     group.end());
 			p.folio = folio;
 			p.start = startOf(wire, s.order);
-			bool frozen = false;
-			bool touched = drawn_set.isEmpty()
-				|| s.mode == Mode::Recalculate;
+			p.context = contextOf(folio, p.start);
+			p.touched = drawn_set.isEmpty();
 				//"_" is what a new wire carries before anything
 				//numbers it
 			for (Conductor *w : std::as_const(p.wires)) {
@@ -394,31 +599,66 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 				    && text != QLatin1String("_"))
 					p.text = text;
 				if (w->isFreezeLabel())
-					frozen = true;
+					p.frozen = true;
 				if (drawn_set.contains(w))
-					touched = true;
+					p.touched = true;
 			}
-			if (!touched || frozen)
-				p.keep = true;
-			else if (s.mode == Mode::Fixed)
-				p.keep = !p.text.isEmpty();
-				//Recalculate: a number the pattern gives, or
-				//one of digits and separators only (given
-				//before by another pattern), is numbered anew;
-				//a name typed by hand stays (L1, +24V, PE)
-			else
-				p.keep = !p.text.isEmpty()
-					&& !matcher.match(p.text).hasMatch()
-					&& !auto_like.match(p.text).hasMatch();
 			potentials << p;
 		}
 	}
 	result.potentials = int(potentials.size());
 
+		//Recalculate numbers anew what the pattern gave: a text it
+		//can give on the folios of the project, with a counter from
+		//the first number on. Anything else was typed by hand (L1,
+		//+24V, PE) and stays.
+	const bool recalculate = s.mode == Mode::Recalculate
+		&& drawn_set.isEmpty();
+	QRegularExpression matcher;
+	const QString option = counterOption(s.pattern);
+	if (recalculate) {
+		Values values;
+		for (Diagram *folio : folios) {
+			values.page.insert(folioText(folio));
+			values.location.insert(locationOf(folio));
+			values.plant.insert(stripped(
+				folio->border_and_titleblock.plant(),
+				QLatin1Char('=')));
+			BorderTitleBlock &block = folio->border_and_titleblock;
+			for (int c = 1 ; c <= block.columnsCount() ; ++c)
+				values.column.insert(QString::number(c));
+			for (int r = 1 ; r <= block.rowsCount() ; ++r)
+				values.row.insert(block.rowLabel(r));
+		}
+			//A wire that starts outside the border has no column
+			//and no row
+		for (const Potential &p : std::as_const(potentials)) {
+			values.column.insert(p.context.column);
+			values.row.insert(p.context.row);
+		}
+		matcher = matcherOf(s.pattern, values);
+	}
+
+	for (Potential &p : potentials) {
+		if (!p.touched || p.frozen)
+			p.keep = true;
+		else if (!recalculate)
+			p.keep = !p.text.isEmpty();
+		else if (p.text.isEmpty())
+			p.keep = false;
+		else {
+			const auto m = matcher.match(p.text);
+			p.keep = !m.hasMatch()
+				|| counterValue(m.captured(1), option) < s.start;
+		}
+	}
+
 	QSet<QString> used;
 	for (const Potential &p : std::as_const(potentials))
-		if (p.keep && !p.text.isEmpty())
-			used.insert(p.text);
+		if (p.keep)
+			addText(used, p.text);
+	if (!drawn_set.isEmpty())
+		addTextsOfOtherFolios(used, all, folios);
 
 		//The first number of each folio: after the numbers of the
 		//folios before it in its scope and their reserve
@@ -430,11 +670,8 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 		while (end < potentials.size()
 		       && potentials.at(end).folio == folio)
 			++end;
-		const QString location = stripped(
-			folio->border_and_titleblock.locmach(),
-			QLatin1Char('+'));
 		const QString key = s.scope == Scope::Location
-			? location : QString();
+			? locationOf(folio) : QString();
 		const int base = s.scope == Scope::Folio
 			? s.start : next_base.value(key, s.start);
 		int n = base;
@@ -444,21 +681,10 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 				++result.kept;
 				continue;
 			}
-			const DiagramPosition pos =
-				folio->convertPosition(p.start);
-			Context c;
-			c.page = folioText(folio);
-			if (pos.number())
-				c.column = QString::number(pos.number());
-			c.row = pos.letter();
-			c.location = location;
-			c.plant = stripped(
-				folio->border_and_titleblock.plant(),
-				QLatin1Char('='));
 			QString text;
 				//Skip the numbers other wires keep
 			for (int guard = 0 ; guard < 100000 ; ++guard) {
-				text = format(s.pattern, c, n++);
+				text = format(s.pattern, p.context, n++);
 				if (!used.contains(text))
 					break;
 			}

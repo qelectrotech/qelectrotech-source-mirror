@@ -85,6 +85,13 @@ WireNumberPatternDialog::WireNumberPatternDialog(QETProject *project,
 	m_problem = new QLabel(this);
 	m_problem->setStyleSheet(QStringLiteral("color: #b00020"));
 	layout->addWidget(m_problem);
+	m_note = new QLabel(this);
+	m_note->setWordWrap(true);
+	m_note->setText(tr(
+		"This pattern has no fixed text around the counter: names "
+		"typed by hand that it could give, such as PE for {n:A}, are "
+		"numbered anew. Freeze those wires to keep them."));
+	layout->addWidget(m_note);
 	m_preview = new QTreeWidget(this);
 	m_preview->setColumnCount(2);
 	m_preview->setHeaderLabels({tr("Now"), tr("New")});
@@ -175,6 +182,9 @@ void WireNumberPatternDialog::updatePreview()
 	const WireNumberPattern::Settings s = chosen();
 	const QString problem = WireNumberPattern::problem(s.pattern);
 	m_problem->setText(problem);
+	m_note->setVisible(problem.isEmpty()
+			   && s.mode == WireNumberPattern::Mode::Recalculate
+			   && WireNumberPattern::counterStandsAlone(s.pattern));
 	m_number->setEnabled(problem.isEmpty() && m_project
 			     && !m_project->isReadOnly());
 	if (!problem.isEmpty() || !m_project)
