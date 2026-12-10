@@ -123,7 +123,7 @@ QList<ProjectCheck::Kind> ProjectCheck::kinds()
 			Kind::WiresPerTerminal, Kind::TerminalNames, Kind::WireInTwoCables,
 			Kind::NoPartNumber, Kind::UnansweredPrompts,
 			Kind::ConductorClearance, Kind::TextOnLines, Kind::LineWidths,
-			Kind::DesignationSide, Kind::ContactDirection};
+			Kind::DesignationSide, Kind::ContactDirection, Kind::PlcLooseEnds};
 }
 
 QString ProjectCheck::title(Kind kind)
@@ -145,6 +145,7 @@ QString ProjectCheck::title(Kind kind)
 		case Kind::LineWidths: return tr("Line widths");
 		case Kind::DesignationSide: return tr("Designation side");
 		case Kind::ContactDirection: return tr("Contact direction");
+		case Kind::PlcLooseEnds: return tr("PLC channels");
 	}
 	return QString();
 }
@@ -227,6 +228,11 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "or from top to bottom on a horizontal one: they operate from "
 					  "left to right, or upwards (IEC 61082-1, 7.4.4.4). Off until "
 					  "switched on in Project properties.");
+		case Kind::PlcLooseEnds:
+			return tr("Entries of a PLC card's I/O table with no channel symbol "
+					  "linked to them, and PLC channel symbols linked to no card "
+					  "(IEC 61082-1, 7.4.7). Off until switched on in Project "
+					  "properties.");
 	}
 	return QString();
 }
@@ -239,7 +245,8 @@ bool ProjectCheck::onlyForScale(Kind kind)
 
 bool ProjectCheck::offByDefault(Kind kind)
 {
-	return kind == Kind::DesignationSide || kind == Kind::ContactDirection;
+	return kind == Kind::DesignationSide || kind == Kind::ContactDirection
+			|| kind == Kind::PlcLooseEnds;
 }
 
 ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
@@ -266,6 +273,7 @@ ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
 		case Kind::LineWidths: return lineWidths(project);
 		case Kind::DesignationSide: return designationSide(project);
 		case Kind::ContactDirection: return contactDirection(project);
+		case Kind::PlcLooseEnds: return plcLooseEnds(project);
 	}
 	return Result();
 }
@@ -1155,6 +1163,76 @@ ProjectCheck::Result ProjectCheck::designationSide(QETProject *project)
 				: tr("%1: designation below a symbol on a horizontal line").arg(label);
 			finding.places << itemPlace(project, element, label);
 			result.findings << finding;
+		}
+	}
+	return result;
+}
+
+/**
+	@brief ProjectCheck::plcLooseEnds
+	The loose ends of the PLC cards (IEC 61082-1 7.4.7), folio by folio:
+	an entry of a card's I/O table no channel symbol is linked to, and a
+	PLC channel symbol linked to no card. Reads the built folios: the
+	panel builds them all before it runs.
+*/
+ProjectCheck::Result ProjectCheck::plcLooseEnds(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::PlcLooseEnds;
+	for (Diagram *diagram : project->diagrams()) {
+		for (Element *element : diagram->elements()) {
+			const Element::kind link = element->linkType();
+			if (link != Element::Master && link != Element::Slave) continue;
+			const ElementData data = element->elementData();
+			if (link == Element::Master
+				&& data.m_master_type == ElementData::PLC) {
+				const QString label = element->actualLabel().trimmed();
+				const QString name = label.isEmpty() ? element->name() : label;
+				const auto ios = data.plcMasterData().ios;
+				QHash<QString, int> addresses;
+				for (const auto &io : ios)
+					++addresses[io.address.trimmed()];
+				for (int i = 0 ; i < ios.size() ; ++i) {
+					if (element->linkedSlaveForIo(i)) continue;
+					const auto &io = ios.at(i);
+					const QString what = QStringList({io.address, io.functionText})
+							.join(QLatin1Char(' ')).simplified();
+					Finding finding;
+					finding.text = what.isEmpty()
+						//: %1 is the card's label, or its name; %2 the
+						//: number of the entry
+						? tr("%1, entry %2: no channel symbol")
+							.arg(name, QString::number(i + 1))
+						//: %1 is the card's label, or its name; %2 the
+						//: number of the entry, %3 its address and function
+						: tr("%1, entry %2 (%3): no channel symbol")
+							.arg(name, QString::number(i + 1), what);
+					finding.places << itemPlace(project, element, name);
+						// Known by its address, which stays when entries
+						// are added or moved; by its place without one,
+						// or when another entry of the card has the same
+						// (accepting one must not accept the other). A
+						// positional id is lost when rows are added above
+						// it; its prefix differs so that it never equals
+						// the id of an entry known by an address
+					const QString address = io.address.trimmed();
+					finding.ids << (address.isEmpty() || addresses.value(address) > 1
+						? QStringLiteral("iopos:%1#%2").arg(address).arg(i)
+						: QStringLiteral("io:") + address);
+					result.findings << finding;
+				}
+			}
+			else if (link == Element::Slave
+					 && data.m_slave_type == ElementData::PLCSlave
+					 && element->linkedElements().isEmpty()) {
+				const QString label = element->actualLabel().trimmed();
+				const QString name = label.isEmpty() ? element->name() : label;
+				Finding finding;
+				//: %1 is the symbol's label, or its name
+				finding.text = tr("%1: PLC channel symbol linked to no card").arg(name);
+				finding.places << itemPlace(project, element, name);
+				result.findings << finding;
+			}
 		}
 	}
 	return result;
