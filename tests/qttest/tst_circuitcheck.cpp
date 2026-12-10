@@ -17,6 +17,8 @@
 */
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
+#include "autoNum/numerotationcontext.h"
+#include "dataBase/projectdatabase.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
 #include "projectcheck.h"
@@ -565,6 +567,105 @@ class tst_circuitcheck : public QObject
 			root = panel.checkRow(ProjectCheck::Kind::UnlinkedContacts);
 			QVERIFY(root);
 			QCOMPARE(root->childCount(), 0);
+		}
+
+		/// A folio report linked to no other is listed under open wire ends;
+		/// its correction links it to the one free report of its label on
+		/// another folio, in one undo step
+		void openReportIsFixed()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *first = project.addNewDiagram();
+			Diagram *second = project.addNewDiagram();
+			Element *next = place(first, QStringLiteral("next"), QStringLiteral("R1"));
+			Element *previous = place(second, QStringLiteral("previous"), QStringLiteral("R1"));
+			Element *other = place(second, QStringLiteral("previous"), QStringLiteral("R2"));
+			Element *x1 = place(first, QStringLiteral("socket"), QStringLiteral("-X1"));
+			Element *x2 = place(second, QStringLiteral("socket"), QStringLiteral("-X2"));
+			QVERIFY(next && previous && other && x1 && x2);
+			wire(pin(x1, QStringLiteral("L")), pin(next, QStringLiteral("1")));
+			wire(pin(previous, QStringLiteral("1")), pin(x2, QStringLiteral("L")));
+			project.dataBase()->updateDB();
+
+			const auto kind = ProjectCheck::Kind::OpenWireEnds;
+			const auto findingOf = [&](Element *report) {
+				for (const auto &finding : ProjectCheck::run(&project, kind).findings)
+					for (const auto &place : finding.places)
+						if (place.element == report->uuid() || place.item.data() == report)
+							return finding;
+				return ProjectCheck::Finding();
+			};
+			const ProjectCheck::Finding finding = findingOf(next);
+			QVERIFY2(!finding.places.isEmpty(), "the open report is listed");
+			const QString fix = CheckFixes::label(&project, kind, finding);
+			QVERIFY2(fix.contains(QStringLiteral("R1")), qPrintable(fix));
+			const int steps = project.undoStack()->count();
+			QCOMPARE(CheckFixes::apply(&project, kind, finding), fix);
+			QCOMPARE(project.undoStack()->count(), steps + 1);
+			QCOMPARE(next->linkedElements(), QList<Element *>{previous});
+			QVERIFY(other->isFree());
+			project.undoStack()->undo();
+			QVERIFY(next->isFree());
+			QVERIFY(previous->isFree());
+		}
+
+		/// Two free reports of one label on other folios: no correction
+		void ambiguousReportHasNoFix()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *first = project.addNewDiagram();
+			Diagram *second = project.addNewDiagram();
+			Diagram *third = project.addNewDiagram();
+			Element *next = place(first, QStringLiteral("next"), QStringLiteral("R1"));
+			QVERIFY(next);
+			QVERIFY(place(second, QStringLiteral("previous"), QStringLiteral("R1")));
+			QVERIFY(place(third, QStringLiteral("previous"), QStringLiteral("R1")));
+			ProjectCheck::Finding finding;
+			ProjectCheck::Place place;
+			place.item = next;
+			finding.places << place;
+			QVERIFY(CheckFixes::label(&project, ProjectCheck::Kind::OpenWireEnds, finding).isEmpty());
+		}
+
+		/// A coil with no label that follows an element numbering is given
+		/// the first free number of it, in one undo step; with no
+		/// numbering no correction is offered
+		void unlabelledDeviceIsFixed()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			NumerotationContext rule;
+			rule.addValue(QStringLiteral("string"), QStringLiteral("-K"), 1);
+			rule.addValue(QStringLiteral("unit"), 1, 1, 1);
+			const QUuid id = QUuid::createUuid();
+			project.addElementAutoNum(QStringLiteral("Coils"), rule, id);
+			Diagram *diagram = project.addNewDiagram();
+			Element *taken = place(diagram, QStringLiteral("coil"), QStringLiteral("-K1"));
+			Element *coil = place(diagram, QStringLiteral("coil"), QString());
+			Element *loose = place(diagram, QStringLiteral("coil"), QString());
+			QVERIFY(taken && coil && loose);
+			coil->setFormulaSchemeId(id);
+
+			const auto kind = ProjectCheck::Kind::UnlabelledDevices;
+			auto result = ProjectCheck::run(&project, kind);
+			QCOMPARE(result.findings.size(), 2);
+			ProjectCheck::Finding of_coil, of_loose;
+			for (const auto &finding : std::as_const(result.findings))
+				(finding.places.first().item.data() == coil ? of_coil : of_loose) = finding;
+			QVERIFY(CheckFixes::label(&project, kind, of_loose).isEmpty());
+			const QString fix = CheckFixes::label(&project, kind, of_coil);
+			QVERIFY2(!fix.isEmpty(), "a correction is offered");
+			const int steps = project.undoStack()->count();
+			QCOMPARE(CheckFixes::apply(&project, kind, of_coil), fix);
+			QCOMPARE(project.undoStack()->count(), steps + 1);
+			const QString label = coil->actualLabel();
+			QVERIFY2(!label.isEmpty() && label != QStringLiteral("-K1"), qPrintable(label));
+			QCOMPARE(ProjectCheck::run(&project, kind).findings.size(), 1);
+			project.undoStack()->undo();
+			QVERIFY(coil->actualLabel().isEmpty());
+			QCOMPARE(ProjectCheck::run(&project, kind).findings.size(), 2);
 		}
 
 		/// A PLC channel linked to no card is listed by PLC channels
