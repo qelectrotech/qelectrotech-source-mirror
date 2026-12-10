@@ -48,6 +48,12 @@ class QETProject;
 	  socket-outlets with no RCD of at most 30 mA in front (IEC 60364-4-41,
 	  411.3.3).
 
+	For the last two, the input of a protective device is the side that
+	leads to the supply: a source symbol, or a wire from a folio report
+	linked to no other. Never its terminal numbers, since a device may be
+	fed from below; a device whose supply side is not found is counted
+	in the note.
+
 	What cannot be decided from the schematic (no supply found, no rated
 	current) is said in the result's note, never assumed. They read the
 	built folios: the caller builds the lazy ones first.

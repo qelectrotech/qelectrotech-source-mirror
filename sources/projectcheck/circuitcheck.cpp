@@ -149,10 +149,13 @@ class Nets
 										| ElementData::Terminal))
 						|| qobject_cast<TerminalElement *>(e)) {
 						for (int i = 1 ; i < own.size() ; ++i) unite(own.first(), own.at(i));
-						if (data.m_type & ElementData::AllReport)
+						if (data.m_type & ElementData::AllReport) {
 							for (Element *other : e->linkedElements())
 								if (!own.isEmpty() && !other->terminals().isEmpty())
 									unite(own.first(), other->terminals().first());
+							if (e->linkedElements().isEmpty() && !own.isEmpty())
+								m_open_reports << own.first();
+						}
 						continue;
 					}
 						// a strip terminal drawn with a plain symbol: its
@@ -188,6 +191,7 @@ class Nets
 
 		QList<QPair<Diagram *, Element *>> m_devices;
 		QList<Conductor *> m_wires;
+		QList<Terminal *> m_open_reports;  ///< of folio reports linked to none
 		QHash<int, QList<Conductor *>> m_net_wires;
 		QHash<int, QStringList> m_names;
 
@@ -653,6 +657,127 @@ class Circuit
 		QHash<int, int> m_plc_source;   ///< net of a PLC output -> its variable
 		QList<QPair<Diagram *, Element *>> m_protection;
 		QHash<int, QVector<int>> m_adj;  ///< net -> branches
+};
+
+/* ---- the direction of the power flow --------------------------------- */
+
+	/// a source of the installation, by its name or its folder in the
+	/// collection (10_allpole/110_network_supplies); the earth and frame
+	/// symbols kept there are none
+bool isSource(Element *e)
+{
+	static const QRegularExpression earth(QStringLiteral(
+		"\\b(earth|ground|terre|masse|erde)\\b|/(terre|masse|ground)\\w*\\.elmt"),
+		QRegularExpression::CaseInsensitiveOption);
+	const QString name = e->name(), path = e->location().toString();
+	if (name.contains(earth) || path.contains(earth)) return false;
+	static const QRegularExpression source(QStringLiteral(
+		"network_suppl|\\bsource\\b|einspeisung|netzanschluss|hausanschluss|infeed|"
+		"alimentation r[ée]seau|/src_"),
+		QRegularExpression::CaseInsensitiveOption);
+	return name.contains(source) || path.contains(source);
+}
+
+	/// The two sides of each protective device, and which of them is its
+	/// input: the side that leads to the supply without passing through
+	/// the device. The supply is a source symbol, or the open end of a
+	/// supply: a wire from a folio report linked to no other, or a side
+	/// of a protective device with wires and no other symbol on it, as an
+	/// infeed is drawn. Never the terminal numbers: a device conducts
+	/// both ways and may be fed from below. Every contact is taken as
+	/// closed. A device whose two sides both lead to the
+	/// supply (a loop, a second infeed), or neither, has no input.
+class PowerFlow
+{
+	public:
+		struct Device
+		{
+			Element *e = nullptr;
+			QSet<int> side[2];    ///< the nets at its terminals, each side
+			QSet<int> beyond[2];  ///< what each side reaches, not through it
+			int input = -1;       ///< the side of the supply, -1 not known
+
+			bool decided() const {return input >= 0;}
+			QSet<int> ins() const {return decided() ? side[input] : QSet<int>();}
+			QSet<int> outs() const {return decided() ? side[1 - input] : QSet<int>();}
+				/// the nets behind it, those of its outputs included
+			QSet<int> below() const {return decided() ? beyond[1 - input] : QSet<int>();}
+			QSet<int> reach() const {return beyond[0] + beyond[1];}
+		};
+
+		PowerFlow(Nets &nets, const Circuit &c) : m_c(c)
+		{
+			QHash<int, QSet<Element *>> at;
+			QSet<int> feeds;
+			for (const auto &de : std::as_const(nets.m_devices))
+				for (Terminal *t : de.second->terminals()) {
+					const int n = nets.of(t);
+					at[n] << de.second;
+					if (isSource(de.second)) feeds << n;
+				}
+				// a wire coming from a folio report that leads nowhere
+			for (Terminal *t : std::as_const(nets.m_open_reports))
+				if (nets.m_net_wires.contains(nets.of(t))) feeds << nets.of(t);
+			for (const auto &de : std::as_const(c.m_protection)) {
+				Device dev;
+				dev.e = de.second;
+				for (const Pair &p : pairsOf(dev.e)) {
+					if (!p.directed) continue;
+					dev.side[0] << nets.of(p.a);
+					dev.side[1] << nets.of(p.b);
+				}
+				const QList<Terminal *> own = dev.e->terminals();
+				if (dev.side[0].isEmpty() && own.size() == 2) {
+					dev.side[0] << nets.of(own.at(0));
+					dev.side[1] << nets.of(own.at(1));
+				}
+				dev.side[0].remove(-1);
+				dev.side[1].remove(-1);
+				if (!dev.side[0].isEmpty() && !dev.side[1].isEmpty()
+					&& !dev.side[0].intersects(dev.side[1]))
+					for (int s : {0, 1}) dev.beyond[s] = flood(dev.side[s], dev.e);
+				m_devices << dev;
+			}
+				// the open ends of the supply
+			for (const Device &dev : std::as_const(m_devices))
+				for (int s : {0, 1}) {
+					bool wired = false, alone = true;
+					for (int n : dev.beyond[s]) {
+						if (nets.m_net_wires.contains(n)) wired = true;
+						for (Element *other : at.value(n)) if (other != dev.e) alone = false;
+					}
+					if (wired && alone) feeds += dev.beyond[s];
+				}
+			for (Device &dev : m_devices) {
+				if (dev.beyond[0].isEmpty() || dev.beyond[0].intersects(dev.beyond[1])) continue;
+				const bool fed0 = dev.beyond[0].intersects(feeds);
+				const bool fed1 = dev.beyond[1].intersects(feeds);
+				if (fed0 != fed1) dev.input = fed0 ? 0 : 1;
+			}
+		}
+
+		QList<Device> m_devices;
+
+	private:
+			/// the nets @p start reaches through every branch but those of
+			/// @p skip
+		QSet<int> flood(const QSet<int> &start, Element *skip) const
+		{
+			QSet<int> seen = start;
+			QList<int> todo(start.cbegin(), start.cend());
+			while (!todo.isEmpty()) {
+				const int n = todo.takeLast();
+				for (int i : m_c.m_adj.value(n)) {
+					const Branch &b = m_c.m_branches.at(i);
+					if (b.e == skip) continue;
+					const int m = b.a == n ? b.b : b.a;
+					if (!seen.contains(m)) {seen << m; todo << m;}
+				}
+			}
+			return seen;
+		}
+
+		const Circuit &m_c;
 };
 
 /* ---- the condition of a coil as a sum of products --------------------- */
@@ -1226,9 +1351,11 @@ double CircuitCheck::capacityOf(double mm2)
 	@brief CircuitCheck::wireProtection
 	The wires behind each protective device (on the potentials of its
 	outputs, through wires, junctions, folio reports and strip terminals)
-	whose Iz is below the device's In. A device with no rated current,
-	and the wires with no cross-section or one outside the table, are
-	counted in the result's note.
+	whose Iz is below the device's In. Its outputs are the side away from
+	the supply (PowerFlow), not its even numbered terminals: it may be
+	fed from below. A device with no rated current, one whose supply side
+	is not found, and the wires with no cross-section or one outside the
+	table, are counted in the result's note.
 */
 ProjectCheck::Result CircuitCheck::wireProtection(QETProject *project)
 {
@@ -1236,24 +1363,33 @@ ProjectCheck::Result CircuitCheck::wireProtection(QETProject *project)
 	result.kind = ProjectCheck::Kind::WireProtection;
 	if (!project) return result;
 	Nets nets(project);
+	Circuit c(nets);
+	const PowerFlow flow(nets, c);
 		// main switches and switch-disconnectors protect nothing
 	static const QRegularExpression no_protection(QStringLiteral(
 		"hauptschalter|lasttrenn|trennschalter|not-aus|disconnector|main switch"),
 		QRegularExpression::CaseInsensitiveOption);
-	int no_current = 0, unknown = 0;
-	for (const auto &de : std::as_const(nets.m_devices)) {
-		Element *e = de.second;
+	int no_current = 0, unknown = 0, no_supply = 0;
+	for (const PowerFlow::Device &dev : std::as_const(flow.m_devices)) {
+		Element *e = dev.e;
 		const ElementData data = e->elementData();
 		if (data.m_type != ElementData::Master || data.m_master_type != ElementData::Protection)
 			continue;
-		const QList<Terminal *> own = e->terminals();
-		QSet<int> outs;
-		for (Terminal *t : own)
-			if (isOutput(t, own) && nets.m_net_wires.contains(nets.of(t))) outs << nets.of(t);
-		if (outs.isEmpty()) continue;
 		if ((infoOf(e, QETInformation::ELMT_DESCRIPTION) + QLatin1Char(' ')
 			 + infoOf(e, QETInformation::ELMT_COMMENT)).contains(no_protection))
 			continue;
+		if (!dev.decided()) {
+			for (Terminal *t : e->terminals())
+				if (nets.m_net_wires.contains(nets.of(t))) {
+					++no_supply;
+					break;
+				}
+			continue;
+		}
+		QSet<int> outs;
+		for (int n : dev.outs())
+			if (nets.m_net_wires.contains(n)) outs << n;
+		if (outs.isEmpty()) continue;
 		const double in = ratedCurrentOf(e);
 		if (in <= 0) {
 			++no_current;
@@ -1287,6 +1423,10 @@ ProjectCheck::Result CircuitCheck::wireProtection(QETProject *project)
 	if (no_current)
 		notes << ProjectCheck::tr("%n protective device(s) with no current rating, not checked.",
 								  nullptr, no_current);
+	if (no_supply)
+		notes << ProjectCheck::tr("%n protective device(s) whose supply side was not found "
+								  "(no source symbol and no open supply wire), not checked.",
+								  nullptr, no_supply);
 	if (unknown)
 		notes << ProjectCheck::tr("%n wire(s) with no cross-section between 1.5 and 120 mm², "
 								  "not checked.", nullptr, unknown);
@@ -1321,18 +1461,17 @@ namespace {
 			QRegularExpression::CaseInsensitiveOption);
 		return e->name().contains(re) || e->location().toString().contains(re);
 	}
-
-	struct Device { Element *e; QSet<int> ins; QSet<int> outs; };
 }
 
 /**
 	@brief CircuitCheck::residualCurrent
-	The RCDs, found by their names and texts, and the power flow from the
-	input of each pole to its output (every contact closed). An RCD behind
-	another is listed unless the one in front is of type S with at least
-	three times its IΔn; a socket-outlet is listed unless an RCD of at most
-	30 mA is in front of it. An IΔn not written, and a socket whose supply
-	is not followed back to a protective device, are counted in the note.
+	The RCDs, found by their names and texts, and the side of each that
+	leads to the supply (PowerFlow; every contact closed). An RCD behind
+	another is listed once, unless the one in front is of type S with at
+	least three times its IΔn; a socket-outlet is listed unless an RCD of
+	at most 30 mA is in front of it. An IΔn not written, an RCD whose
+	supply side is not found, and a socket whose supply is not followed
+	back to a protective device, are counted in the note.
 */
 ProjectCheck::Result CircuitCheck::residualCurrent(QETProject *project)
 {
@@ -1341,55 +1480,26 @@ ProjectCheck::Result CircuitCheck::residualCurrent(QETProject *project)
 	if (!project) return result;
 	Nets nets(project);
 	Circuit c(nets);
+	const PowerFlow flow(nets, c);
 
-		// the power flow: from the input of a pole to its output, both
-		// ways through the others
-	QHash<int, QVector<int>> next, back;
-	for (const Branch &b : std::as_const(c.m_branches)) {
-		next[b.a] << b.b;
-		back[b.b] << b.a;
-		if (!b.directed) {next[b.b] << b.a; back[b.a] << b.b;}
-	}
-	auto flood = [](const QSet<int> &start, const QHash<int, QVector<int>> &edges) {
-		QSet<int> seen = start;
-		QList<int> todo(start.begin(), start.end());
-		while (!todo.isEmpty()) {
-			const int n = todo.takeLast();
-			for (int m : edges.value(n)) if (!seen.contains(m)) {seen << m; todo << m;}
+	QList<const PowerFlow::Device *> rcds;
+	int no_supply = 0;
+	for (const PowerFlow::Device &dev : std::as_const(flow.m_devices))
+		if (isRcd(dev.e)) {
+			rcds << &dev;
+			if (!dev.decided()) ++no_supply;
 		}
-		return seen;
-	};
-
-	QList<Device> devices;
-	for (const auto &de : std::as_const(c.m_protection)) {
-		Element *e = de.second;
-		Device dev{e, {}, {}};
-		for (const Pair &p : pairsOf(e)) {
-			if (!p.directed) continue;
-			dev.ins << nets.of(p.a);
-			dev.outs << nets.of(p.b);
-		}
-		if (dev.ins.isEmpty())
-			for (Terminal *t : e->terminals())
-				(isOutput(t, e->terminals()) ? dev.outs : dev.ins) << nets.of(t);
-		devices << dev;
-	}
-	QList<const Device *> rcds;
-	for (const Device &dev : std::as_const(devices)) if (isRcd(dev.e)) rcds << &dev;
 
 	int undecided = 0;
-	for (const Device *up : std::as_const(rcds)) {
-		const QSet<int> below = flood(up->outs, next);
-		for (const Device *down : std::as_const(rcds)) {
-			if (down == up) continue;
-			bool behind = false;
-			for (int n : down->ins) if (below.contains(n)) behind = true;
-			if (!behind) continue;
-				// not the other way round as well (no direction known)
-			const QSet<int> below_down = flood(down->outs, next);
-			bool back_again = false;
-			for (int n : up->ins) if (below_down.contains(n)) back_again = true;
-			if (back_again) continue;
+	QSet<QPair<Element *, Element *>> pairs;
+	for (const PowerFlow::Device *up : std::as_const(rcds)) {
+		if (!up->decided()) continue;
+		const QSet<int> below = up->below();
+		for (const PowerFlow::Device *down : std::as_const(rcds)) {
+			if (down == up || !down->decided() || !below.intersects(down->ins())) continue;
+				// each pair once, even if drawn twice or reached twice
+			if (pairs.contains(qMakePair(up->e, down->e))) continue;
+			pairs << qMakePair(up->e, down->e);
 			const double i_up = ratedResidualOf(up->e), i_down = ratedResidualOf(down->e);
 			if (i_up <= 0 || i_down <= 0) {
 				++undecided;
@@ -1409,25 +1519,26 @@ ProjectCheck::Result CircuitCheck::residualCurrent(QETProject *project)
 	for (const auto &de : std::as_const(nets.m_devices)) {
 		Element *e = de.second;
 		if (!isSocket(e)) continue;
-		QSet<int> start;
-		for (Terminal *t : e->terminals()) start << nets.of(t);
-		const QSet<int> above = flood(start, back);
-		bool ok = false, unknown = false;
+		QSet<int> at;
+		for (Terminal *t : e->terminals()) at << nets.of(t);
+		at.remove(-1);
+		bool ok = false, unknown = false, side_unknown = false, reached = false;
 		QList<Element *> found;
-		for (const Device *r : std::as_const(rcds)) {
-			bool feeds_it = false;
-			for (int n : r->outs) if (above.contains(n)) feeds_it = true;
-			if (!feeds_it) continue;
-			found << r->e;
-			const double idn = ratedResidualOf(r->e);
+		for (const PowerFlow::Device &dev : std::as_const(flow.m_devices)) {
+			if (!dev.decided()) {
+				if (isRcd(dev.e) && dev.reach().intersects(at)) side_unknown = true;
+				continue;
+			}
+			if (!dev.below().intersects(at)) continue;
+			reached = true;
+			if (!isRcd(dev.e)) continue;
+			found << dev.e;
+			const double idn = ratedResidualOf(dev.e);
 			if (idn <= 0) unknown = true;
 			else if (idn <= 0.030 + 1e-12) ok = true;
 		}
 		if (ok) continue;
-		bool reached = !found.isEmpty();
-		for (const Device &dev : std::as_const(devices))
-			for (int n : dev.outs) if (above.contains(n)) reached = true;
-		if (!reached) {
+		if (!reached || side_unknown) {
 			++not_followed;
 			continue;
 		}
@@ -1449,6 +1560,10 @@ ProjectCheck::Result CircuitCheck::residualCurrent(QETProject *project)
 	if (undecided)
 		notes << ProjectCheck::tr("%n case(s) not decided: an RCD with no IΔn in its texts "
 								  "(such as 30 mA).", nullptr, undecided);
+	if (no_supply)
+		notes << ProjectCheck::tr("%n residual current device(s) whose supply side was not found "
+								  "(no source symbol and no open supply wire), not checked.",
+								  nullptr, no_supply);
 	if (not_followed)
 		notes << ProjectCheck::tr("%n socket-outlet(s) whose supply was not followed back to a "
 								  "protective device.", nullptr, not_followed);

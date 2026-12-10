@@ -20063,6 +20063,22 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
             <numerusform>%n Steckdosen, deren Zuleitung nicht bis zu einem Schutzorgan zurückverfolgt wurde.</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1500"/>
+        <source>%n residual current device(s) whose supply side was not found (no source symbol and no open supply wire), not checked.</source>
+        <translation type="unfinished">
+            <numerusform>%n Fehlerstrom-Schutzeinrichtung, deren Einspeiseseite nicht gefunden wurde (kein Quellensymbol und keine offene Zuleitung), nicht geprüft.</numerusform>
+            <numerusform>%n Fehlerstrom-Schutzeinrichtungen, deren Einspeiseseite nicht gefunden wurde (kein Quellensymbol und keine offene Zuleitung), nicht geprüft.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1340"/>
+        <source>%n protective device(s) whose supply side was not found (no source symbol and no open supply wire), not checked.</source>
+        <translation type="unfinished">
+            <numerusform>%n Schutzorgan, dessen Einspeiseseite nicht gefunden wurde (kein Quellensymbol und keine offene Zuleitung), nicht geprüft.</numerusform>
+            <numerusform>%n Schutzorgane, deren Einspeiseseite nicht gefunden wurde (kein Quellensymbol und keine offene Zuleitung), nicht geprüft.</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>ProjectDBModel</name>
