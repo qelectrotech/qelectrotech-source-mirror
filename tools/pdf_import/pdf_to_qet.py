@@ -41,6 +41,7 @@ arguments, 3 a PDF QElectroTech did not make. An error is one line on
 the standard error, "error: ...".
 """
 import hashlib
+import html
 import math
 import os
 import re
@@ -189,6 +190,9 @@ class ImportPlan:
         self.definitions = {}
         self.copies = {}
         self.questions = []
+        # (folio, x, y, text) -> font size (pt) of a text of the folio:
+        # the scripting API sets none, set_text_sizes() writes them
+        self.text_sizes = {}
         self.counts = {"elements": 0, "project": 0, "conductors": 0, "shapes": 0,
                        "labels": 0, "element_texts": 0, "free_texts": 0}
 
@@ -387,9 +391,10 @@ class FolioBuilder:
         if t.rotation:
             self.plan.ops.append({"op": "rotate_text", "folio": f, "index": f"${ident}",
                                   "angle": t.rotation})
+        self.plan.text_sizes[_text_key(f, t.x, t.y, t.text)] = t.size
         self.plan.counts["free_texts"] += 1
         self.q(f"text \"{t.text}\" at ({t.x:.0f}, {t.y:.0f}) {why}: kept as a text of the "
-               f"folio, in the folio's text size (the scripting API sets none)")
+               f"folio")
 
     # -- conductors and shapes ---------------------------------------------------
     def conductor(self, w):
@@ -626,6 +631,61 @@ def generate(plan, target):
     return r
 
 
+def _text_key(folio, x, y, text):
+    return folio, round(float(x), 1), round(float(y), 1), text
+
+
+_INPUT = re.compile(r'<input [^>]*\buuid="[^"]*"[^>]*/>')
+_ATTR = re.compile(r'\b(x|y|text|font)="([^"]*)"')
+
+
+def _plain(rich):
+    """The string of a free text from its rich text (HTML)."""
+    body = re.search(r"<body[^>]*>(.*)</body>", rich, re.S)
+    inner = re.sub(r"<p[^>]*>", "", body.group(1) if body else rich)
+    inner = re.sub(r"</p>", "\n", inner)
+    return html.unescape(re.sub(r"<[^>]+>", "", inner)).strip()
+
+
+def set_text_sizes(target, plan):
+    """Writes into the project @p target the font size of each text of
+    the folio the import placed: the scripting API places a text in the
+    folio's default font and has no operation for its size. A free text
+    (IndependentTextItem::toXml()) keeps its font twice: the attribute
+    font, and the body style of its rich text, which wins when the text
+    is read back; both are written. Returns how many texts were sized."""
+    if not plan.text_sizes:
+        return 0
+    with open(target, encoding="utf-8") as f:
+        s = f.read()
+    parts = re.split(r"(<diagram\b[^>]*>)", s)
+    folio, done = -1, 0
+    for k, part in enumerate(parts):
+        if part.startswith("<diagram"):
+            folio += 1
+            continue
+        if folio < 0:
+            continue
+
+        def sized(m, f=folio):
+            nonlocal done
+            tag = m.group(0)
+            a = {key: html.unescape(v) for key, v in _ATTR.findall(tag)}
+            if not {"x", "y", "text"} <= a.keys():
+                return tag
+            size = plan.text_sizes.get(_text_key(f, a["x"], a["y"], _plain(a["text"])))
+            if size is None:
+                return tag
+            n = f"{size:g}"
+            done += 1
+            tag = re.sub(r'(\bfont="[^",]*),[\d.]+,', lambda g: f"{g.group(1)},{n},", tag)
+            return re.sub(r"font-size:[\d.]+pt", f"font-size:{n}pt", tag)
+        parts[k] = _INPUT.sub(sized, part)
+    with open(target, "w", encoding="utf-8", newline="\n") as f:
+        f.write("".join(parts))
+    return done
+
+
 def _describe(op):
     keep = ("path", "x", "y", "shape", "x1", "y1", "property", "value", "corners")
     return ", ".join(f"{k} {op[k]}" for k in keep if k in op)
@@ -726,6 +786,10 @@ def convert(source, target, extra=(), cache=None):
     if not os.path.isfile(target):
         raise RuntimeError("QElectroTech wrote no project: " + str(r.get("hint") or r.get("error")
                                                                     or ""))
+    sized = set_text_sizes(target, plan)
+    if sized != len(plan.text_sizes):
+        plan.questions.append(f"{len(plan.text_sizes) - sized} texts of the folio were not "
+                              f"found again in the project: they keep the folio's text size")
     write_questions(questions_path(target), source, plan)
     _progress(100, "done")
     return target
