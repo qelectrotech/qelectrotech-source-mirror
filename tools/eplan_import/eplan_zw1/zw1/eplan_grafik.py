@@ -634,6 +634,10 @@ class Grafik:
                     inst[o[1]].append((cls, p))
             self.inst[lib] = inst
         self.seite = E.lesen(os.path.join(x, "Instance.eod"), typen)[0]
+        # graphic blocks (Block.eod, older archives: the box graphics of a macro); placed on the page by objects of
+        # class 144 (ea69 = block, ef11/ed5a = position) - the block keeps its graphic objects itself (ea65)
+        blk = os.path.join(x, "Block.eod")
+        self.bloecke = E.lesen(blk, typen)[0] if os.path.exists(blk) else {}
         # evaluated placeholder texts (report pages, title page) and forms (name -> form ID)
         pht = os.path.join(x, "PlaceHolderText.eod")
         self.platzhalter = E.lesen(pht, typen)[0] if os.path.exists(pht) else {}
@@ -785,9 +789,39 @@ class Grafik:
                     continue
                 if ohne and any(g in ohne for g in kette):
                     continue
+                if cls == 144:
+                    out += self.blockformen(p)
+                    continue
                 f = form(cls, p, self.ausgeblendet)
                 if f:
                     out.append(f)
+        return out
+
+    def blockformen(self, p):
+        """Graphics of a placed block (class 144): the objects of the block record (Block.eod, ea65) moved to the
+        position of the placement."""
+        ref, lage = E.wert(p, 0xea69), None
+        for o in E.objekte(p, 0xef11):
+            lage = E.wert(o, 0xed5a) or lage
+        blk = self.bloecke.get(ref[1]) if isinstance(ref, tuple) and len(ref) == 2 else None
+        if not lage or not blk or not blk[1]:
+            return []
+        def v(q):
+            return (q[0] + lage[0], q[1] + lage[1])
+        out = []
+        for pid, t, o in blk[1]:
+            if pid != 0xea65 or t != "obj" or not isinstance(o, tuple):
+                continue
+            f = form(o[0], o[1], self.ausgeblendet)
+            if not f:
+                continue
+            if f[0] == "L":
+                f = ("L", v(f[1]), v(f[2])) + tuple(f[3:])
+            elif f[0] == "P":
+                f = ("P", [v(q) for q in f[1]]) + tuple(f[2:])
+            else:
+                f = (f[0], v(f[1])) + tuple(f[2:])
+            out.append(f)
         return out
 
     def masse(self, seite_id):

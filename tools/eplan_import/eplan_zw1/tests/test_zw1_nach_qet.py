@@ -205,6 +205,19 @@ class OlderArchives(unittest.TestCase):
         self.assertEqual(texte[1][4], 12)                          # alignment of the reference text
         self.assertEqual(N.definitionspunkt_texte(props, {}), [])
 
+    def test_block_graphics_at_placement(self):
+        import eplan_grafik as G
+        gr = G.Grafik.__new__(G.Grafik)
+        gr.ausgeblendet = set()
+        gr.bloecke = {7: (5, [(0xEA65, "obj", (31, [(60531, "p16", (0.0, 0.0)), (60532, "p16", (40.0, 0.0))])),
+                              (0xEA65, "obj", (89, [(61651, "p16", (0.0, -60.0)), (61652, "p16", (40.0, 0.0))]))])}
+        platz = [(0xEA69, "ref", (5, 7)), (0xEF11, "obj", (40, [(60762, "p16", (72.0, 92.0))]))]
+        formen = gr.blockformen(platz)
+        self.assertEqual(formen[0][:3], ("L", (72.0, 92.0), (112.0, 92.0)))
+        self.assertEqual(formen[1][0], "P")
+        self.assertIn((72.0, 32.0), formen[1][1])
+        self.assertEqual(gr.blockformen([(0xEA69, "ref", (5, 8))]), [])
+
     def test_settings_as_node_tree(self):
         import eplan_einstellungen as EST
 
