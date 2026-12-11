@@ -50,6 +50,7 @@ class tst_materiallistedit : public QObject
 		void testDuplicateEntry();
 		void testSelectByArticleNumber();
 		void testCategoryComboOffersExistingAndSavesNew();
+		void testManageMode();
 };
 
 void tst_materiallistedit::testUpdateRecordPreservesRowsAndExtra()
@@ -678,6 +679,41 @@ void tst_materiallistedit::testCategoryComboOffersExistingAndSavesNew()
 	QCOMPARE(cat_combo_after->itemText(0), QStringLiteral("Relais"));
 	QCOMPARE(cat_combo_after->itemText(1), QStringLiteral("Schutzeinrichtung"));
 	QCOMPARE(cat_combo_after->itemText(2), QStringLiteral("Sensorik"));
+}
+
+void tst_materiallistedit::testManageMode()
+{
+	QTemporaryDir dir;
+	QVERIFY(dir.isValid());
+	const QString csv_path = dir.filePath(QStringLiteral("manage_mode.csv"));
+
+	{
+		QFile f(csv_path);
+		QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
+		f.write("designation;description;manufacturer\n"
+				"ART-1;Breaker;ABB\n");
+	}
+
+	MaterialSelectionDialog dialog(csv_path);
+	QVERIFY(!dialog.isManageMode());
+	auto *bbox = dialog.findChild<QDialogButtonBox *>(QStringLiteral("m_button_box"));
+	QVERIFY(bbox);
+	QVERIFY(bbox->button(QDialogButtonBox::Ok) != nullptr);
+
+	dialog.setManageMode(true);
+	QVERIFY(dialog.isManageMode());
+	QVERIFY(bbox->button(QDialogButtonBox::Ok) == nullptr);
+	QVERIFY(bbox->button(QDialogButtonBox::Close) != nullptr);
+
+	// Double-clicking an item in manage mode enters inline edit mode instead of closing.
+	QVERIFY(dialog.selectByArticleNumber(QStringLiteral("ART-1")));
+	auto *tree = dialog.findChild<QTreeWidget *>(QStringLiteral("m_tree_widget"));
+	auto *edit_bar = dialog.findChild<QWidget *>(QStringLiteral("m_edit_bar"));
+	QVERIFY(tree && edit_bar);
+	QVERIFY(!edit_bar->isVisible());
+	QVERIFY(tree->currentItem());
+	emit tree->itemDoubleClicked(tree->currentItem(), 0);
+	QVERIFY(!edit_bar->isHidden());
 }
 
 QET_APP_TEST_MAIN(tst_materiallistedit)

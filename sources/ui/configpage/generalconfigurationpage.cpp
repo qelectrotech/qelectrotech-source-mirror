@@ -32,6 +32,7 @@
 #include <qeticons.h>
 #include "ui_generalconfigurationpage.h"
 #include <materiallist/materiallist.h>
+#include <materiallist/materialselectiondialog.h>
 #include <cablelist/cabletypelist.h>
 #include <utils/qetsettings.h>
 #include <utils/qetutils.h>
@@ -1252,6 +1253,33 @@ void GeneralConfigurationPage::on_m_material_list_create_pb_clicked()
 	}
 
 	ui->m_material_list_path_le->setText(path);
+}
+
+/**
+	@brief GeneralConfigurationPage::on_m_material_list_manage_pb_clicked
+	Open the material list manager for the configured (or default) file.
+*/
+void GeneralConfigurationPage::on_m_material_list_manage_pb_clicked()
+{
+	QString path = ui->m_material_list_path_le->text().trimmed();
+	if (path.isEmpty()) {
+		path = MaterialList::defaultPath();
+	}
+	if (MaterialList::isEmptyFile(path))
+	{
+		QString error;
+		if (!MaterialList::createFile(path, &error))
+		{
+			QET::QetMessageBox::critical(
+				this,
+				tr("Cannot create"),
+				tr("Cannot create the file:\n%1\n%2").arg(path, error));
+			return;
+		}
+	}
+	MaterialSelectionDialog dialog(path, this);
+	dialog.setManageMode(true);
+	dialog.exec();
 }
 
 /**
