@@ -124,6 +124,44 @@ namespace
 	}
 
 		/**
+		 * The pins a wire ending at @p terminal reaches past the folio
+		 * reports (cross-references) it runs through: where it really
+		 * goes. A dead-end report is left out -- a name of one's own is
+		 * no destination, and the way on is looked for at the other
+		 * wires of the point. @p visited holds the pins already walked,
+		 * so a chain of reports leading back where it came from ends
+		 * rather than runs in a circle.
+		 */
+	void destinationPins(Terminal *terminal, QSet<Terminal *> &visited, QList<Terminal *> &found)
+	{
+		visited.insert(terminal);
+		for (Terminal *pin : relatedPotentialTerminal(terminal, true, false))
+		{
+			if (!pin || visited.contains(pin)) {
+				continue;
+			}
+			visited.insert(pin);
+			for (const Conductor *wire : pin->conductors())
+			{
+				if (!wire || !wire->terminal1 || !wire->terminal2) {
+					continue;
+				}
+				Terminal *far = wire->terminal1 == pin ? wire->terminal2 : wire->terminal1;
+				if (!far || !far->parentElement()) {
+					continue;
+				}
+				if (far->parentElement()->linkType() & Element::AllReport) {
+						//The wire runs on into a second report: follow
+						//it the same way, to where it really goes
+					destinationPins(far, visited, found);
+					continue;
+				}
+				found << far;
+			}
+		}
+	}
+
+		/**
 		 * What the far end of a wire standing at @p terminal is called:
 		 * a terminal of a strip by its strip and its position on it
 		 * ("X1:7"), anything else by its element and its terminal
@@ -133,10 +171,10 @@ namespace
 		 * to instead: the junction is a connection point on the wire, so it
 		 * is never where the wire is going (#1500). The same holds for a
 		 * folio report (cross-reference): the wire is named by what it
-		 * reaches at the far side of the linked report, the first thing it
-		 * meets there. @p visited holds the pins already named from, so a
-		 * chain of reports leading back where it came from ends rather
-		 * than runs in a circle.
+		 * reaches at the far side of the linked report, the first device
+		 * in the drawing there. @p visited holds the pins already named
+		 * from, so a chain of reports leading back where it came from ends
+		 * rather than runs in a circle.
 		 */
 	QString endDesignation(Terminal *terminal, QSet<Terminal *> &visited)
 	{
@@ -149,29 +187,19 @@ namespace
 		}
 
 		if (element->linkType() & Element::AllReport) {
-			visited.insert(terminal);
-			for (Terminal *pin : relatedPotentialTerminal(terminal, true, false))
-			{
-				if (!pin || visited.contains(pin)) {
-					continue;
-				}
-				visited.insert(pin);
-				for (const Conductor *wire : pin->conductors())
-				{
-					if (!wire || !wire->terminal1 || !wire->terminal2) {
-						continue;
-					}
-					Terminal *far = wire->terminal1 == pin ? wire->terminal2 : wire->terminal1;
-					if (!far || !far->parentElement()) {
-						continue;
-					}
-						//The wire runs on into a second report: follow it
-						//the same way, to where it really goes
-					const QString name = endDesignation(far, visited);
-					if (!name.isEmpty()) {
-						return name;
-					}
-				}
+			QList<Terminal *> found;
+			destinationPins(terminal, visited, found);
+			if (!found.isEmpty()) {
+					//One device names the wire, and the first one in the
+					//drawing -- the topmost, then the leftmost -- rather
+					//than the first one in the file: the name stays the
+					//same when the file is written again
+				std::stable_sort(found.begin(), found.end(),
+								 [](const Terminal *a, const Terminal *b) {
+					const QPointF pa{a->scenePos()}, pb{b->scenePos()};
+					return pa.y() != pb.y() ? pa.y() < pb.y() : pa.x() < pb.x();
+				});
+				return endDesignation(found.first(), visited);
 			}
 				//Nothing at the far side -- not linked, or linked to a
 				//symbol which carries no wire of its own: the report is

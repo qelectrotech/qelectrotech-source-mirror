@@ -26,6 +26,18 @@ Only PDFs whose Creator is QElectroTech are read (`QElectroTech` from
 `--export-pdf`, `QElectroTech <version>` from File > Print); any other
 PDF is refused with a message and exit code 3.
 
+A PDF exported with the project attached (`--export-pdf --embed-project`,
+or "Include the project file" in Export to PDF, #2131) is not read: the
+attached `.qet` is written to the target byte for byte, and the output
+says so. An attachment whose size or MD5 checksum is not the one it
+states is passed over, with a line in the output, and the drawing is
+read instead.
+
+Exit codes: 0 done; 1 the PDF cannot be read, or the collection is
+missing or holds no element definition; 2 wrong arguments; 3 a PDF
+QElectroTech did not make. An error is one line on the standard error,
+starting with `error:`, never a traceback.
+
 **Third-party data.** QElectroTech does not provide or host any
 manufacturer or third-party data. You are responsible for being allowed to
 read and convert the files you import and for the terms of use of their
@@ -65,6 +77,23 @@ the open questions name what was left out per folio.
 - **Conductor definition marks** in their standard drawing (a stroke and
   the wire's colour and section) are left out and counted; a mark drawn
   with a customised style is not told apart from an element.
+- **Terminal elements drawn alike.** The PDF shows the drawing of an
+  element, not its type. Where an older definition of a project is drawn
+  like a definition of the collection of type terminal (`borne_continuite`,
+  `borne_finale`, `terre`), the import takes the collection's, which joins
+  its two terminals into one net; the older one, typed simple, did not.
+  `--export-nets` then counts fewer nets in the import than in the original
+  (`schema_indus`: 49 and 28). Every element placed with a definition of
+  type terminal or junction is listed in the open questions, grouped per
+  definition and folio, so that such nets can be checked.
+- **A PDF from anyone.** The reader checks every count, length and
+  nesting the file states before it uses it: a stream inflates to 64 MB
+  at most, all the streams of one PDF to 256 MB (the 27 examples need
+  2.5 MB and 4.2 MB), an xref section may not be longer than the file
+  (a longer one is ignored and the file is read by a scan for its
+  objects, under the same limits), and a damaged character map or page
+  size ends in a message. The limits are named constants at the top of
+  `pdf_reader.py`.
 
 Requirements:
 - Python 3.10 or newer, no packages: the PDF is read with the standard
@@ -114,7 +143,7 @@ Requirements:
 | File | Task |
 |---|---|
 | `pdf_to_qet.py` | the command: reads the PDF, plans the folios (operations of the scripting API), has QElectroTech make the project, writes the open questions |
-| `pdf_reader.py` | objects, xref (table, stream, or rebuilt when broken), pages, Info, link annotations; the content stream interpreter: strokes, fills, texts, images, each with its CTM |
+| `pdf_reader.py` | objects, xref (table, stream, or rebuilt when broken), pages, Info, link annotations, the attached project; the content stream interpreter: strokes, fills, texts, images, each with its CTM |
 | `frame.py` | the border, the headers and the title block of a page; the map from the page to the scene |
 | `symbol_index.py` | the element collections as QElectroTech draws them into a PDF (Qt's arcs, ellipses, rounded rectangles and line ends), exact keys, samples, terminals; cached as JSON |
 | `symbol_match.py` | the elements on a page, and what is left: frame, title block, wires, shapes, texts' frames, references |
@@ -144,6 +173,9 @@ python -m unittest discover -s tools/pdf_import -p "test_*.py"
 
 They need no QElectroTech binary: they read the PDFs in
 `tests/fixtures/` and small PDFs the tests write themselves, and check
-the plan of operations without running it. The index is built from the
+the plan of operations without running it, and every way the command
+ends before QElectroTech is needed (wrong arguments, a PDF refused or
+damaged, a collection missing or empty, an attached project). The index
+is built from the
 definitions the fixture projects embed (`tests/fixtures/elements/`);
-all tests run in about two seconds.
+all tests run in about three seconds.

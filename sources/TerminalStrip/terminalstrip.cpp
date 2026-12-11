@@ -1096,6 +1096,18 @@ QVector<QSharedPointer<TerminalStripBridge>> TerminalStrip::bridgesOf(
 }
 
 /**
+ * @brief TerminalStrip::setBridges
+ * Replace every bridge of this strip with @p bridges: the way they were
+ * handed over, hand-set ones and drawing ones alike.
+ * @param bridges
+ */
+void TerminalStrip::setBridges(const QVector<QSharedPointer<TerminalStripBridge>> &bridges)
+{
+	m_bridge = bridges;
+	emit bridgeChanged();
+}
+
+/**
  * @brief TerminalStrip::automaticBridges
  * @return the bridges this strip holds which were brought here by the
  * drawing, as they stand now
