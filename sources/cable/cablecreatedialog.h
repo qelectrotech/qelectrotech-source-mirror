@@ -155,6 +155,9 @@ class CableCreateDialog : public QDialog
 		QList<CableCoreTaken> takenCores() const {return m_taken;}
 
 		void accept() override;
+			///Keep the size of this window and the widths of the
+			///columns of the type list, for the next time it opens
+		void done(int result) override;
 
 	private:
 		void build();

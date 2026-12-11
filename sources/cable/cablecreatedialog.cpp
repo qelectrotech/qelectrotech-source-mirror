@@ -29,6 +29,7 @@
 #include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QGridLayout>
+#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QItemSelectionModel>
@@ -37,6 +38,7 @@
 #include <QMessageBox>
 #include <QModelIndex>
 #include <QPushButton>
+#include <QScreen>
 #include <QSpinBox>
 #include <QStandardItem>
 #include <QStandardItemModel>
@@ -232,7 +234,27 @@ void CableCreateDialog::build()
 	refreshExisting();
 	selectionChanged();
 
-	resize(780, 540);
+		//The width he gave the columns of the type list, and the size
+		//he gave this window, come back the way he left them the last
+		//time he picked a type. A layout saved for another number of
+		//columns is left out: it says nothing about where the columns
+		//of this file stand, and applying it would move them about.
+	const int columns = m_new_model->columnCount();
+	const QByteArray state = CableTypeList::savedHeaderState(columns);
+	if (!state.isEmpty()) {
+		m_new_table->horizontalHeader()->restoreState(state);
+	}
+
+	QSize size = CableTypeList::savedDialogSize();
+	if (!size.isValid()) {
+		size = QSize(780, 540);
+	}
+		//A window he sized on a bigger screen must not open bigger
+		//than the screen it opens on now.
+	if (const QScreen *screen = QGuiApplication::primaryScreen()) {
+		size = size.boundedTo(screen->availableSize());
+	}
+	resize(size);
 }
 
 /**
@@ -473,6 +495,14 @@ void CableCreateDialog::buildPropertyRow()
 */
 void CableCreateDialog::loadTypeFile()
 {
+		//Adding or rewriting a line of the file reads the whole file
+		//again: the width he gave the columns since this window opened
+		//must stay as he left it while the rows come back.
+	QByteArray widths;
+	if (m_new_model->columnCount() > 0) {
+		widths = m_new_table->horizontalHeader()->saveState();
+	}
+
 	m_new_model->clear();
 
 	QString path = CableTypeList::configuredPath();
@@ -513,6 +543,10 @@ void CableCreateDialog::loadTypeFile()
 			items.first()->setData(fewer, CableFilterProxy::UnsuitableRole);
 			m_new_model->appendRow(items);
 		}
+	}
+
+	if (!widths.isEmpty()) {
+		m_new_table->horizontalHeader()->restoreState(widths);
 	}
 
 		//The type the cable already has is the one he came here to
@@ -980,6 +1014,26 @@ void CableCreateDialog::accept()
 	assignCrossings(core_slots);
 
 	QDialog::accept();
+}
+
+/**
+	@brief CableCreateDialog::done
+	Keep the size of this window and the width he gave the columns of
+	the type list, whatever made it close -- OK, Cancel or the close
+	button. The next window then opens the way he left this one, the
+	same way the material window keeps its own size.
+	@param result
+*/
+void CableCreateDialog::done(int result)
+{
+	if (m_new_table)
+	{
+		QHeaderView *header = m_new_table->horizontalHeader();
+		const int columns = m_new_model->columnCount();
+		CableTypeList::saveHeaderState(header->saveState(), columns);
+	}
+	CableTypeList::saveDialogSize(size());
+	QDialog::done(result);
 }
 
 /**
