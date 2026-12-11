@@ -386,10 +386,12 @@ def _seitennr(s):
 
 
 def _seitenfolge(nr, anl, ort):
-    """Sort key: page number numerically, then sub-counter (number before letter), then structure."""
+    """Sort key: page number numerically, then sub-counter (main page first, then number before letter), then
+    structure. A report block starts on the main page and continues on sub-pages 1.1, 1.a (EPLAN help
+    formgeneratorgui_d_einstellgrafikausgabe), so "1" comes before "1.1"."""
     haupt, _, sub = nr.partition(".")
-    return (int(haupt) if haupt.isdigit() else 10 ** 6, (0, int(sub), "") if sub.isdigit() else (1, 0, sub),
-            anl, ort)
+    return (int(haupt) if haupt.isdigit() else 10 ** 6,
+            (-1, 0, "") if not sub else (0, int(sub), "") if sub.isdigit() else (1, 0, sub), anl, ort)
 
 
 def projektinfo(arbeit):

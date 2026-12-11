@@ -173,6 +173,11 @@ class OlderArchives(unittest.TestCase):
         self.assertEqual(N.bmk_aus_format("[1100]<1100>[1101]<1101>[1200]<1200>",
                                           {1100: "S1", 1101: "1", 1200: "S1"}), "=S1.1+S1")
 
+    def test_main_page_before_its_sub_pages(self):
+        import eplan_nach_qet as N
+        nr = ["1.a", "2", "1.1", "1", "1.2"]
+        self.assertEqual(sorted(nr, key=lambda n: N._seitenfolge(n, "", "")), ["1", "1.1", "1.2", "1.a", "2"])
+
     def test_cross_reference_leaves_out_equal_levels(self):
         import eplan_nach_qet as N
         self.assertEqual(N.strukturteil("=", "S1.7", "S1.1"), "=.7")
