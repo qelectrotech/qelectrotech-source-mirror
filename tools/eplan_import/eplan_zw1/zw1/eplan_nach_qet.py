@@ -2211,13 +2211,20 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         fmt_, kv_ = E.wert(pr, 60145), E.wert(pr, 60144)
         if not (isinstance(fmt_, str) and isinstance(kv_, list) and all(isinstance(t, tuple) for t in kv_)):
             return ""
-        # only the name part (identifier); structure lines of the format are not shown at the arrow
-        zeile_ = [z for z in fmt_.splitlines() if "20013" in z or "20014" in z]
-        return (bmk_aus_format(zeile_[0], {k: v for k, i, v in kv_ if i == 0}) or "") if zeile_ else ""
+        # the whole format with its lines: EPLAN stores the structure part (1100/1101) in 60144 only if it differs
+        # from the page and shows it at the arrow, e.g. "[1100]<1100>[1101]<1101>\n[20012]<20013><20014>" ->
+        # "=S1.1" above "-L0:1B", single-line "=S1.0-L3" (archive data of a test project)
+        werte_ = {k: v for k, i, v in kv_ if i == 0}
+        zeilen_ = [bmk_aus_format(z, werte_) or "" for z in fmt_.splitlines()]
+        return "\n".join(z for z in zeilen_ if z)
+
+    # page order of the page navigator (structure first, then page number): "=S1.1/2" comes before "=S1.7/1"
+    # (archive data of a test project: the cross-reference of "=S1.1-L0:1B" on =S1.1/2 is "=.7/1.0")
+    navigator_ = {pid: i for i, (pid, *_r) in enumerate(seiten)}
 
     def seitenfolge(pid_):
         a_, o_, nr_ = alle_seiten.get(pid_, ("", "", ""))
-        return (int(nr_) if nr_.isdigit() else 10 ** 6, a_, o_)
+        return (navigator_.get(pid_, len(navigator_)), int(nr_) if nr_.isdigit() else 10 ** 6, a_, o_)
     ip_alle = []
     for oid, e in IP.items():
         sei_, p_ = _wert(e["props"], 60402), _pos(e["props"])
@@ -2271,7 +2278,8 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         if oid in ip_partner:
             pa = ip_partner[oid]
             vw = ort_verweis(pa[1], pa[2][0], seite[1]).lstrip("/")    # at arrows without a leading slash
-            txt = f"{vw} / {n_anz}" if l0 and ausr_ip in (3, 6, 9, 12) else f"{n_anz} / {vw}"
+            kopf_, _, name_ = n_anz.rpartition("\n")          # cross-reference on the name line, below the structure
+            txt = kopf_ + "\n" * bool(kopf_) + (f"{vw} / {name_}" if l0 and ausr_ip in (3, 6, 9, 12) else f"{name_} / {vw}")
         if l0:
             G.KONTEXT = {"art": "ip", "folio": b.folio, "fid": oid}
             texte_je_blatt[b.folio].append(G.text_auf_blatt(txt, (p[0] + ox, p[1] + oy), l0[2], ang_ip, ausr_ip))
