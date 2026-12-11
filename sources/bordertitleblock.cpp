@@ -34,6 +34,7 @@
 #include "diagram.h"
 #include "qetproject.h"
 #include "dataBase/projectdatabase.h"
+#include "utils/qetsettings.h"
 
 #include <QLocale>
 #include <QPainter>
@@ -273,6 +274,29 @@ QRectF BorderTitleBlock::insideBorderRect() const
 }
 
 /**
+	@brief BorderTitleBlock::cellsTopLeft
+	Where convertPosition() and cellRect() start counting the cells.
+	By default the top left of insideBorderRect(), as before.
+	With QetSettings::cellFromDrawnHeaders() on, the top left of the
+	first cell as draw() paints it: draw() puts the column headers after
+	the row header width and the row headers after the column header
+	height even when that header is hidden (CellRuler does the same, see
+	cellruler.cpp), while insideBorderRect() then starts without it.
+	Counting from insideBorderRect() gives the next column (row) in the
+	last header width (height) of each one.
+	@return the point the cells are counted from, in scene coordinate
+*/
+QPointF BorderTitleBlock::cellsTopLeft() const
+{
+	QPointF top_left = insideBorderRect().topLeft();
+	if (QetSettings::cellFromDrawnHeaders()) {
+		if (!display_rows_)    top_left.rx() += rows_header_width_;
+		if (!display_columns_) top_left.ry() += columns_header_height_;
+	}
+	return top_left;
+}
+
+/**
 	@brief BorderTitleBlock::titleBlockToXml
 	Exports the title block current values to XML.
 	@param xml_elmt the XML element attributes will be added to
@@ -369,6 +393,7 @@ TitleBlockProperties BorderTitleBlock::localTitleBlock() const
 
 	ip.author = btb_author_;
 	ip.date = btb_date_;
+	ip.useDate = btb_useDate_;
 	ip.title = btb_title_;
 	ip.filename = btb_filename_;
 	ip.plant = btb_plant_;
@@ -509,6 +534,7 @@ void BorderTitleBlock::importTitleBlock(const TitleBlockProperties &ip)
 {
 	btb_author_ = ip.author;
 	btb_date_ = ip.date;
+	btb_useDate_ = ip.useDate;
 	btb_filename_ = ip.filename;
 	btb_plant_ = ip.plant;
 	btb_locmach_ = ip.locmach;
@@ -753,6 +779,54 @@ int BorderTitleBlock::rowAt(int i) const
 }
 
 /**
+	@brief BorderTitleBlock::rowLettersSkipIAndO
+	@return true when the rows are labelled without I and O (IEC 61082-1
+	5.7.3.4: they read like 1 and 0): a folio's border does so when its
+	project is drawn to IEC, one that belongs to no folio when told to by
+	setRowLettersSkipIAndO().
+*/
+bool BorderTitleBlock::rowLettersSkipIAndO() const
+{
+	if (m_owner_folio && m_owner_folio->project())
+		return m_owner_folio->project()->drawingStandard()
+				== QETProject::DrawingStandard::Iec;
+	return m_row_letters_skip_i_and_o;
+}
+
+/**
+	@brief BorderTitleBlock::setRowLettersSkipIAndO
+	For a border that belongs to no folio (one read from a project file);
+	a folio's border follows its project's drawing standard
+	(rowLettersChanged()).
+*/
+void BorderTitleBlock::setRowLettersSkipIAndO(bool skip)
+{
+	m_row_letters_skip_i_and_o = skip;
+	emit(displayChanged());
+}
+
+/**
+	@brief BorderTitleBlock::rowLettersChanged
+	The drawing standard of the folio's project changed, and with it the
+	letters of the rows (rowLettersSkipIAndO()): repaint the border and the
+	cell rulers.
+*/
+void BorderTitleBlock::rowLettersChanged()
+{
+	emit(displayChanged());
+}
+
+/**
+	@brief BorderTitleBlock::rowLabel
+	@param number : the number of a row, starting at 1 (see rowAt())
+	@return the letters that row is labelled with
+*/
+QString BorderTitleBlock::rowLabel(int number) const
+{
+	return BorderCellLabels::rowLabel(number, rowLettersSkipIAndO());
+}
+
+/**
 	@brief BorderTitleBlock::updateRectangles
 	This method update the diagram rect according
 	to the value of rows and columns (number and size)
@@ -842,7 +916,7 @@ void BorderTitleBlock::draw(QPainter *painter)
 			painter -> drawText(lettered_rectangle,
 					    Qt::AlignVCenter
 					    | Qt::AlignCenter,
-				BorderCellLabels::rowLabel(rowAt(i)));
+				rowLabel(rowAt(i)));
 		}
 	}
 
@@ -959,7 +1033,7 @@ void BorderTitleBlock::drawDxf(
 			Createdxf::drawRectangle(file_path, xCoord, yCoord,
 						 recWidth, recHeight, color);
 			Createdxf::drawTextAligned(file_path,
-				BorderCellLabels::rowLabel(rowAt(i)),
+				rowLabel(rowAt(i)),
 			   xCoord+recWidth*0.1,
 			   yCoord + recHeight*0.4,
 						   recWidth*0.7,
@@ -1163,15 +1237,22 @@ DiagramPosition BorderTitleBlock::convertPosition(const QPointF &pos)
 	if(!insideBorderRect().contains(pos))
 		return (DiagramPosition("", 0));
 
-	QPointF relative_pos = pos - insideBorderRect().topLeft();
+	const QPointF relative_pos = pos - cellsTopLeft();
 	int row_number    = int(ceil(relative_pos.x() / columnsWidth()));
 	int column_number = int(ceil(relative_pos.y() / rowsHeight()));
+	if (QetSettings::cellFromDrawnHeaders()) {
+			//cellsTopLeft() then lies a hidden header's width (height)
+			//inside the border, so a point in that strip comes out at 0
+			//or below; the strip belongs to the first column (row)
+		row_number    = qMax(1, row_number);
+		column_number = qMax(1, column_number);
+	}
 
 		//The mirror image of the drawn labels, see columnAt() and rowAt()
 	row_number = columnAt(row_number);
 	column_number = rowAt(column_number);
 
-	return(DiagramPosition(BorderCellLabels::rowLabel(column_number), row_number));
+	return(DiagramPosition(rowLabel(column_number), row_number));
 }
 
 /**
@@ -1279,13 +1360,9 @@ QRectF BorderTitleBlock::cellRect(const QString &cell) const
 	if (!match.hasMatch())
 		return QRectF();
 
-		//Row letters count like A..Z, AA, AB... (see incrementLetters())
-	int row = 0;
-	for (const QChar c : match.captured(1).toUpper()) {
-		row = row * 26 + (c.unicode() - 'A' + 1);
-		if (row > rows_count_)
-			return QRectF();
-	}
+		//Row letters count like A..Z, AA, AB..., without I and O for IEC
+	int row = BorderCellLabels::rowNumber(match.captured(1),
+					      rowLettersSkipIAndO(), rows_count_);
 
 	int column = match.captured(2).toInt();
 	QSettings settings;
@@ -1299,7 +1376,7 @@ QRectF BorderTitleBlock::cellRect(const QString &cell) const
 	row = rowAt(row);
 	column = columnAt(column);
 
-	const QPointF top_left = insideBorderRect().topLeft();
+	const QPointF top_left = cellsTopLeft();
 	return QRectF(top_left.x() + (column - 1) * columns_width_,
 		      top_left.y() + (row - 1) * rows_height_,
 		      columns_width_,

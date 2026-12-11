@@ -110,6 +110,13 @@ QDomElement TerminalStripItemXml::toXml(TerminalStripItem *item, QDomDocument &d
 
 		auto dom_strip = document.createElement(QStringLiteral("terminal_strip"));
 		dom_strip.setAttribute(QStringLiteral("uuid"), item->terminalStrip()->uuid().toString());
+			//The part of the strip this item draws: only written for an
+			//item which draws one part of a strip broken at placement,
+			//so a file saved before the break reads as the whole strip
+		if (item->sectionCount() >= 0) {
+			dom_strip.setAttribute(QStringLiteral("first"), item->sectionFirst());
+			dom_strip.setAttribute(QStringLiteral("count"), item->sectionCount());
+		}
 		dom_element.appendChild(dom_strip);
 
 		dom_element.appendChild(QETXML::qGraphicsItemPosToXml(item, document));
@@ -163,6 +170,15 @@ bool TerminalStripItemXml::fromXml(TerminalStripItem *item, QETProject *project,
 					break;
 				}
 			}
+
+				//The part of the strip this item draws: a file from
+				//before the break knew it has no such attribute and
+				//the item draws the whole strip
+			const int first_{ts.attribute(QStringLiteral("first")).toInt()};
+			const int count_{ts.hasAttribute(QStringLiteral("count"))
+							 ? ts.attribute(QStringLiteral("count")).toInt()
+							 : -1};
+			item->setSection(first_, count_);
 		}
 
 		bool b{QETXML::qGraphicsItemPosFromXml(item,

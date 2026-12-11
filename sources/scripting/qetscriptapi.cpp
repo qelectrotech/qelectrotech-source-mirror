@@ -38,6 +38,7 @@
 #include <factory/ui/addtabledialog.h>
 #include <qet.h>
 #include <qetgraphicsitem/ViewItem/qetgraphicstableitem.h>
+#include <qetgraphicsitem/ViewItem/projectdbmodel.h>
 #include <textclearance.h>
 #include <qetgraphicsitem/element.h>
 #include <qetmessagebox.h>
@@ -53,6 +54,18 @@
 #include <qetgraphicsitem/diagramimageitem.h>
 #include <utils/qetsettings.h>
 #include "assistantinfo.h"
+#include "../panel/panel3d.h"
+#include "../panel/panelbuilder.h"
+#include "../panel/panelcheck.h"
+#include "../panel/panelcommands.h"
+#include "../panel/paneldxf.h"
+#include "../panel/panellayout.h"
+#include "../panel/panelwiring.h"
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 // See diagrameventaddpdf.h: a missing QtPdf module (or Qt < 6.4) is not
 // fatal at build time, so addPdfPage() is always declared -- a script
@@ -73,11 +86,15 @@
 #include <TerminalStrip/UndoCommand/addterminalstripcommand.h>
 #include <TerminalStrip/UndoCommand/addterminaltostripcommand.h>
 #include <TerminalStrip/UndoCommand/bridgeterminalscommand.h>
+#include <TerminalStrip/UndoCommand/changeterminalstripdata.h>
 #include <TerminalStrip/UndoCommand/groupterminalscommand.h>
 #include <TerminalStrip/UndoCommand/sortterminalstripcommand.h>
+#include <TerminalStrip/GraphicsItem/terminalstripitem.h>
 #include <TerminalStrip/physicalterminal.h>
 #include <TerminalStrip/realterminal.h>
 #include <TerminalStrip/terminalstrip.h>
+#include <TerminalStrip/terminalstripbridge.h>
+#include <undocommand/changeelementdatacommand.h>
 #include <autoNum/autonumschemecommand.h>
 #include <autoNum/elementautonumschemecommand.h>
 #include <autoNum/assignvariables.h>
@@ -110,7 +127,10 @@
 #include <cable/cable.h>
 #include <cable/cablemanager.h>
 #include <cable/cablepart.h>
+#include <cable/editcablecommand.h>
+#include <utils/qetutils.h>
 #include <QFont>
+#include <QSet>
 #include <QImage>
 #include <QPixmap>
 #include <QTextStream>
@@ -1339,7 +1359,13 @@ bool QetScriptApi::applyConductorProperties(Conductor *conductor, const Conducto
 	{
 		QVariant old_value, new_value;
 		old_value.setValue(c->properties());
-		new_value.setValue(properties);
+			//The block of a global overwrite is each wire's own: a
+			//call reaching it from elsewhere gives it the values,
+			//never the mark and never takes its own one away
+		ConductorProperties spread = properties;
+		spread.m_block_global_overwrite =
+			c->properties().m_block_global_overwrite;
+		new_value.setValue(spread);
 		m_project->undoStack()->push(new QPropertyUndoCommand(c, "properties", old_value, new_value));
 	}
 		//The other side of a function separated terminal element gets
@@ -2383,6 +2409,29 @@ int QetScriptApi::addShape(int folioIndex, const QString &type,
 	return sortedShapes(folioIndex).indexOf(shape);
 }
 
+namespace {
+// Match every requested conductor once, keeping the order along the line.
+bool selectCableCrossings(QList<CableCrossing> &crossings,
+						  const QStringList &conductorUuids)
+{
+	if (conductorUuids.isEmpty()) return true;
+	QSet<QUuid> wanted;
+	for (const QString &text : conductorUuids) {
+		const QUuid uuid(text);
+		if (uuid.isNull() || wanted.contains(uuid)) return false;
+		wanted.insert(uuid);
+	}
+	QList<CableCrossing> selected;
+	for (const CableCrossing &crossing : std::as_const(crossings)) {
+		if (crossing.conductor && wanted.remove(crossing.conductor->uuid()))
+			selected.append(crossing);
+	}
+	if (!wanted.isEmpty()) return false;
+	crossings = selected;
+	return true;
+}
+} // namespace
+
 /**
 	@brief QetScriptApi::addCable
 	Draw a cable across conductors, as the cable tool does: the line from
@@ -2395,12 +2444,15 @@ int QetScriptApi::addShape(int folioIndex, const QString &type,
 	A conductor another cable already holds is not taken away from it:
 	the call is refused instead, since a script cannot be asked, as the
 	tool's dialog asks, whether to move it.
+	An optional conductorUuids list selects only those crossed wires. Every
+	named wire must be crossed and named once; other wires remain untouched.
 	@return the cable's uuid, or an empty string
 */
 QString QetScriptApi::addCable(int folioIndex, const QString &designation,
 							   const QString &type, const QStringList &coreColors,
 							   const QString &length,
-							   double x1, double y1, double x2, double y2)
+							   double x1, double y1, double x2, double y2,
+							   const QStringList &conductorUuids)
 {
 	if (!m_project) return QString();
 	if (m_project->isReadOnly()) {
@@ -2412,7 +2464,8 @@ QString QetScriptApi::addCable(int folioIndex, const QString &designation,
 	Diagram *diagram = built(diagrams.at(folioIndex));
 
 	const QLineF line(QPointF(x1, y1), QPointF(x2, y2));
-	const QList<CableCrossing> crossings = CableManager::crossedConductors(diagram, line);
+	QList<CableCrossing> crossings = CableManager::crossedConductors(diagram, line);
+	if (!selectCableCrossings(crossings, conductorUuids)) return {};
 	if (crossings.isEmpty()) {
 		log(QStringLiteral("qet.addCable: the line crosses no conductor"));
 		return QString();
@@ -2483,6 +2536,190 @@ QStringList QetScriptApi::cables() const
 				.arg(cable->length(), cable->uuid().toString());
 	}
 	return out;
+}
+
+
+/**
+	@brief QetScriptApi::cableProperties
+	Read the cable's editable fields by identity, including its text formats.
+	Offsets are scene units; fonts use QET's saved font descriptions.
+*/
+QVariantMap QetScriptApi::cableProperties(const QString &cableUuid) const
+{
+	Cable *cable = CableManager::cableByUuid(m_project, QUuid(cableUuid));
+	if (!cable) return {};
+	const CableProperties p = cable->properties();
+	QVariantMap out{
+		{QStringLiteral("designation"), p.designation},
+		{QStringLiteral("type"), p.type},
+		{QStringLiteral("manufacturer"), p.manufacturer},
+		{QStringLiteral("manufacturer_reference"), p.manufacturer_reference},
+		{QStringLiteral("comment"), p.comment},
+		{QStringLiteral("installation"), p.installation},
+		{QStringLiteral("location"), p.location},
+		{QStringLiteral("length"), p.length},
+		{QStringLiteral("show_designation"), p.show_designation},
+		{QStringLiteral("show_type"), p.show_type},
+		{QStringLiteral("show_installation"), p.show_installation},
+		{QStringLiteral("show_location"), p.show_location},
+		{QStringLiteral("show_length"), p.show_length},
+		{QStringLiteral("text_offset_x"), p.text_offset.x()},
+		{QStringLiteral("text_offset_y"), p.text_offset.y()},
+		{QStringLiteral("core_offset_x"), p.core_offset.x()},
+		{QStringLiteral("core_offset_y"), p.core_offset.y()}
+	};
+	const QStringList keys{QStringLiteral("designation"), QStringLiteral("type"),
+		QStringLiteral("installation"), QStringLiteral("location"),
+		QStringLiteral("length"), QStringLiteral("cores")};
+	for (const QString &key : keys) {
+		const CableTextFormat format = p.texts.value(key);
+		out.insert(QStringLiteral("font.") + key, format.font);
+		if (key != QLatin1String("cores")) {
+			const QString align = format.alignment == Qt::AlignLeft ? QStringLiteral("left")
+				: format.alignment == Qt::AlignHCenter ? QStringLiteral("center")
+				: format.alignment == Qt::AlignRight ? QStringLiteral("right")
+				: QStringLiteral("default");
+			out.insert(QStringLiteral("alignment.") + key, align);
+		}
+	}
+	return out;
+}
+
+/**
+	@brief QetScriptApi::setCableProperty
+	Edit one existing cable field through the properties dialog's undo command.
+	Invalid fields or values leave both the project and undo stack untouched.
+	Changing the type here changes its text only, not its cores or assignments.
+*/
+bool QetScriptApi::setCableProperty(const QString &cableUuid,
+		const QString &property, const QString &value)
+{
+	if (!m_project || m_project->isReadOnly()) return false;
+	Cable *cable = CableManager::cableByUuid(m_project, QUuid(cableUuid));
+	if (!cable || !cableProperties(cableUuid).contains(property)) return false;
+	const CableProperties before = cable->properties();
+	CableProperties after = before;
+	if (property == QLatin1String("designation")) {
+		if (value.trimmed().isEmpty()) return false;
+		after.designation = value.trimmed();
+		after.designation_by_hand = true;
+	} else if (property == QLatin1String("type")) after.type = value;
+	else if (property == QLatin1String("manufacturer")) after.manufacturer = value;
+	else if (property == QLatin1String("manufacturer_reference")) after.manufacturer_reference = value;
+	else if (property == QLatin1String("comment")) after.comment = value;
+	else if (property == QLatin1String("installation")) after.installation = value;
+	else if (property == QLatin1String("location")) after.location = value;
+	else if (property == QLatin1String("length")) after.length = value;
+	else if (property.startsWith(QLatin1String("show_"))) {
+		if (value != QLatin1String("true") && value != QLatin1String("false")) return false;
+		const bool show = value == QLatin1String("true");
+		if (property == QLatin1String("show_designation")) after.show_designation = show;
+		else if (property == QLatin1String("show_type")) after.show_type = show;
+		else if (property == QLatin1String("show_installation")) after.show_installation = show;
+		else if (property == QLatin1String("show_location")) after.show_location = show;
+		else after.show_length = show;
+	} else if (property.contains(QLatin1String("_offset_"))) {
+		bool ok = false;
+		const double offset = value.toDouble(&ok);
+		if (!ok || !std::isfinite(offset)) return false;
+		if (property == QLatin1String("text_offset_x")) after.text_offset.setX(offset);
+		else if (property == QLatin1String("text_offset_y")) after.text_offset.setY(offset);
+		else if (property == QLatin1String("core_offset_x")) after.core_offset.setX(offset);
+		else after.core_offset.setY(offset);
+	} else if (property.startsWith(QLatin1String("font."))) {
+		QFont font;
+		if (!value.isEmpty() && !QETUtils::fontFromString(font, value)) return false;
+		after.texts[property.mid(5)].font = value;
+	} else if (property.startsWith(QLatin1String("alignment."))) {
+		int alignment = 0;
+		if (value == QLatin1String("left")) alignment = Qt::AlignLeft;
+		else if (value == QLatin1String("center")) alignment = Qt::AlignHCenter;
+		else if (value == QLatin1String("right")) alignment = Qt::AlignRight;
+		else if (value != QLatin1String("default")) return false;
+		after.texts[property.mid(10)].alignment = alignment;
+	}
+	if (after != before) {
+		m_project->undoStack()->push(new ChangeCablePropertiesCommand(cable, before, after));
+	}
+	return true;
+}
+
+/** @brief QetScriptApi::cableParts Read section identities and scene geometry. */
+QVariantList QetScriptApi::cableParts(const QString &cableUuid) const
+{
+	Cable *cable = CableManager::cableByUuid(m_project, QUuid(cableUuid));
+	if (!cable) return {};
+	QVariantList out;
+	for (const CablePartData &part : cable->parts()) {
+		out.append(QVariantMap{
+			{QStringLiteral("uuid"), part.uuid.toString()},
+			{QStringLiteral("diagram"), part.diagram.toString()},
+			{QStringLiteral("x1"), part.p1.x()}, {QStringLiteral("y1"), part.p1.y()},
+			{QStringLiteral("x2"), part.p2.x()}, {QStringLiteral("y2"), part.p2.y()}});
+	}
+	return out;
+}
+
+/**
+	@brief QetScriptApi::addCablePart
+	Draw another section of an existing cable. Each zero-based core index
+	matches a selected conductor in crossing order. An omitted or empty
+	conductor list includes all crossings. With both lists empty, draw an
+	unassigned continuation.
+*/
+QString QetScriptApi::addCablePart(int folioIndex, const QString &cableUuid,
+		const QVariantList &coreIndices, double x1, double y1, double x2, double y2,
+		const QStringList &conductorUuids)
+{
+	if (!m_project || m_project->isReadOnly()) return {};
+	Cable *cable = CableManager::cableByUuid(m_project, QUuid(cableUuid));
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (!cable || folioIndex < 0 || folioIndex >= diagrams.size()) return {};
+	if (!std::isfinite(x1) || !std::isfinite(y1)
+			|| !std::isfinite(x2) || !std::isfinite(y2)
+			|| (x1 == x2 && y1 == y2)) return {};
+	Diagram *diagram = built(diagrams.at(folioIndex));
+	const QLineF line(x1, y1, x2, y2);
+	QList<CableCrossing> crossings = CableManager::crossedConductors(diagram, line);
+	if (!selectCableCrossings(crossings, conductorUuids)) return {};
+	if ((!coreIndices.isEmpty() || !conductorUuids.isEmpty())
+			&& coreIndices.size() != crossings.size()) return {};
+	QList<int> indices;
+	for (const QVariant &value : coreIndices) {
+		bool ok = false;
+		const double number = value.toDouble(&ok);
+		if (!ok || value.userType() == QMetaType::Bool || !std::isfinite(number) || number < 0
+				|| number >= cable->coreCount() || std::floor(number) != number) return {};
+		const int index = int(number);
+		if (indices.contains(index) || cable->hasCore(index)) return {};
+		indices.append(index);
+	}
+	if (!indices.isEmpty()) {
+		for (const CableCrossing &crossing : crossings) {
+			if (!crossing.conductor || !crossing.conductor->properties().m_cable_uuid.isNull()) return {};
+		}
+	}
+	CablePartData part;
+	part.uuid = QUuid::createUuid();
+	part.diagram = diagram->uuid();
+	part.p1 = line.p1();
+	part.p2 = line.p2();
+	cable->addPart(part);
+	for (int i = 0; i < indices.size(); ++i) {
+		const CableCrossing &crossing = crossings.at(i);
+		crossing.conductor->setUuid(crossing.conductor->uuid());
+		CableCore core;
+		core.core = indices.at(i);
+		core.part = part.uuid;
+		core.conductor = crossing.conductor->uuid();
+		core.position = crossing.position;
+		cable->setCore(core);
+	}
+	auto *item = new CablePart(part);
+	item->setCable(cable);
+	diagram->addItem(item);
+	m_project->undoStack()->push(new AddCableCommand(cable, item, diagram, false));
+	return part.uuid.toString();
 }
 
 namespace {
@@ -2948,6 +3185,347 @@ bool QetScriptApi::setShapeClosed(int folioIndex, int shapeIndex, bool closed)
 }
 
 /**
+	@brief QetScriptApi::setShapePanel
+	Give shape @p shapeIndex of a folio its meaning in a cabinet layout:
+	@p panelXml is a <panel role="surface|din_rail|duct|cutout|keepout" ...>
+	element (see PanelData); "" makes it an ordinary shape again. One
+	undo step.
+*/
+bool QetScriptApi::setShapePanel(int folioIndex, int shapeIndex, const QString &panelXml)
+{
+	if (!m_project) return false;
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.setShapePanel: project is read-only"));
+		return false;
+	}
+	const QList<QetShapeItem *> list = sortedShapes(folioIndex);
+	if (shapeIndex < 0 || shapeIndex >= list.count()) {
+		log(QStringLiteral("qet.setShapePanel: folio %1 has %2 shape(s), no index %3")
+			.arg(folioIndex).arg(list.count()).arg(shapeIndex));
+		return false;
+	}
+	PanelData data;
+	if (!panelXml.trimmed().isEmpty()) {
+		QDomDocument doc;
+		if (!doc.setContent(panelXml)) {
+			log(QStringLiteral("qet.setShapePanel: not XML: %1").arg(panelXml.left(80)));
+			return false;
+		}
+		data = PanelData::fromXml(doc.documentElement());
+		if (data.isNull()) {
+			log(QStringLiteral("qet.setShapePanel: no <panel> with a known role"));
+			return false;
+		}
+	}
+	m_project->undoStack()->push(new ChangePanelDataCommand(list.at(shapeIndex), data));
+	return true;
+}
+
+/**
+	@brief QetScriptApi::shapePanel
+	@return the <panel> element of a shape as text, empty for an ordinary shape
+*/
+QString QetScriptApi::shapePanel(int folioIndex, int shapeIndex) const
+{
+	const QList<QetShapeItem *> list = sortedShapes(folioIndex);
+	if (shapeIndex < 0 || shapeIndex >= list.count()) return QString();
+	const PanelData data = list.at(shapeIndex)->panelData();
+	if (data.isNull()) return QString();
+	QDomDocument doc;
+	doc.appendChild(data.toXml(doc));
+	return doc.toString(-1);
+}
+
+/**
+	@brief QetScriptApi::panelSurface
+	The mounting surface of a folio the panel calls work on: its first
+	one, logged when there is none.
+*/
+QetShapeItem *QetScriptApi::panelSurface(int folioIndex, const QString &caller)
+{
+	if (!m_project) return nullptr;
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) {
+		log(QStringLiteral("qet.%1: no folio %2").arg(caller).arg(folioIndex));
+		return nullptr;
+	}
+	const QList<QetShapeItem *> surfaces = PanelLayout::surfaces(built(diagrams.at(folioIndex)));
+	if (surfaces.isEmpty()) {
+		log(QStringLiteral("qet.%1: folio %2 has no mounting surface").arg(caller).arg(folioIndex));
+		return nullptr;
+	}
+	return surfaces.first();
+}
+
+/**
+	@brief QetScriptApi::addPanelSurface
+	A mounting surface of @p widthMm x @p heightMm at the top left of the
+	folio; @p mmPerUnit 0: the scale at which it fits the folio.
+	@return its index among the shapes of the folio, -1 on failure
+*/
+int QetScriptApi::addPanelSurface(int folioIndex, double widthMm, double heightMm,
+								  const QString &designation, double mmPerUnit)
+{
+	if (!m_project || m_project->isReadOnly()) {
+		log(QStringLiteral("qet.addPanelSurface: no project or read-only"));
+		return -1;
+	}
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) {
+		log(QStringLiteral("qet.addPanelSurface: no folio %1").arg(folioIndex));
+		return -1;
+	}
+	PanelData data = PanelData::defaults(PanelData::Surface);
+	data.designation = designation;
+	data.mm_per_unit = mmPerUnit;
+	QetShapeItem *shape = PanelBuilder::addSurface(built(diagrams.at(folioIndex)), widthMm, heightMm, data);
+	return shape ? int(sortedShapes(folioIndex).indexOf(shape)) : -1;
+}
+
+/**
+	@brief QetScriptApi::addPanelGrid
+	Ducts along the edges of the folio's mounting surface and between
+	@p rows rows of devices, one 35 mm DIN rail per row, @p ductMm wide.
+	@return the number of parts added
+*/
+int QetScriptApi::addPanelGrid(int folioIndex, int rows, double ductMm)
+{
+	if (!m_project || m_project->isReadOnly()) return 0;
+	QetShapeItem *surface = panelSurface(folioIndex, QStringLiteral("addPanelGrid"));
+	return surface ? PanelBuilder::addGrid(surface, rows, ductMm) : 0;
+}
+
+/**
+	@brief QetScriptApi::placePanelDevices
+	Every device of the schematic that has a size (informations width_mm
+	and height_mm) and is on no layout yet goes onto the DIN rails of the
+	folio's mounting surface.
+	@return the number of devices placed
+*/
+int QetScriptApi::placePanelDevices(int folioIndex)
+{
+	if (!m_project || m_project->isReadOnly()) return 0;
+	QetShapeItem *surface = panelSurface(folioIndex, QStringLiteral("placePanelDevices"));
+	if (!surface) return 0;
+	QList<PanelBuilder::Candidate> chosen;
+	for (const PanelBuilder::Candidate &c : PanelBuilder::candidates(qobject_cast<Diagram *>(surface->scene())))
+		if (!c.placed) chosen << c;
+	QStringList report;
+	const int placed = PanelBuilder::placeDevices(surface, chosen, &report);
+	for (const QString &line : std::as_const(report)) log(QStringLiteral("qet.placePanelDevices: ") + line);
+	return placed;
+}
+
+/**
+	@brief QetScriptApi::placePanelTerminalStrip
+	The terminal strip @p name of the project onto the first DIN rail of
+	the folio's mounting surface with room for it: as long as the widths
+	of its terminals, @p heightMm across the rail.
+*/
+bool QetScriptApi::placePanelTerminalStrip(int folioIndex, const QString &name, double heightMm)
+{
+	if (!m_project || m_project->isReadOnly()) return false;
+	QetShapeItem *surface = panelSurface(folioIndex, QStringLiteral("placePanelTerminalStrip"));
+	if (!surface) return false;
+	for (TerminalStrip *strip : m_project->terminalStrip())
+		if (strip && strip->name() == name)
+			return PanelBuilder::placeTerminalStrip(surface, name, PanelBuilder::terminalWidths(strip), heightMm);
+	log(QStringLiteral("qet.placePanelTerminalStrip: no terminal strip %1").arg(name));
+	return false;
+}
+
+/**
+	@brief QetScriptApi::panelReport
+	@return JSON: one entry per mounting surface of the folio with its
+	size, the holes (kind, x and y in mm from its zero point, what made
+	them), the devices on it, the cut list and the warnings
+*/
+QString QetScriptApi::panelReport(int folioIndex) const
+{
+	if (!m_project) return QString();
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return QString();
+	const auto round1 = [](double v) {return qRound(v * 10) / 10.0;};
+	QJsonArray surfaces;
+	for (QetShapeItem *surface : PanelLayout::surfaces(built(diagrams.at(folioIndex))))
+	{
+		const PanelLayout layout(surface);
+		QJsonObject s;
+		s[QStringLiteral("name")] = layout.name();
+		s[QStringLiteral("width_mm")] = round1(layout.widthMm());
+		s[QStringLiteral("height_mm")] = round1(layout.heightMm());
+		QJsonArray holes;
+		for (const PanelHole &h : layout.holes()) {
+			QJsonObject o;
+			o[QStringLiteral("kind")] = h.kindName();
+			o[QStringLiteral("x")] = round1(h.x);
+			o[QStringLiteral("y")] = round1(h.y);
+			o[QStringLiteral("source")] = h.source;
+			holes.append(o);
+		}
+		s[QStringLiteral("holes")] = holes;
+		QJsonArray devices;
+		for (const PanelDevice &d : layout.devices()) {
+			QJsonObject o;
+			o[QStringLiteral("designation")] = d.designation;
+			o[QStringLiteral("on_rail")] = d.on_rail;
+			o[QStringLiteral("x")] = round1(d.rect_mm.left());
+			o[QStringLiteral("y")] = round1(d.rect_mm.top());
+			o[QStringLiteral("width_mm")] = round1(d.rect_mm.width());
+			o[QStringLiteral("height_mm")] = round1(d.rect_mm.height());
+			devices.append(o);
+		}
+		s[QStringLiteral("devices")] = devices;
+		s[QStringLiteral("cut_list")] = QJsonArray::fromStringList(layout.cutList());
+		s[QStringLiteral("warnings")] = QJsonArray::fromStringList(layout.warnings());
+		surfaces.append(s);
+	}
+	return QString::fromUtf8(QJsonDocument(surfaces).toJson(QJsonDocument::Compact));
+}
+
+/**
+	@brief QetScriptApi::exportPanelDxf
+	One DXF file of the drilling pattern per mounting surface of the folio
+	into @p outDir, named after the surface; two surfaces of the same name
+	get distinct files (PanelDxf::fileNames()).
+	@return the files written
+*/
+QStringList QetScriptApi::exportPanelDxf(int folioIndex, const QString &outDir, bool labels)
+{
+	QStringList written;
+	if (!m_project) return written;
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return written;
+	if (!QDir().mkpath(outDir)) {
+		log(QStringLiteral("qet.exportPanelDxf: cannot create %1").arg(outDir));
+		return written;
+	}
+	PanelDxf::Options options;
+	options.labels = labels;
+	const QList<QetShapeItem *> surfaces = PanelLayout::surfaces(built(diagrams.at(folioIndex)));
+	QStringList names;
+	for (QetShapeItem *surface : surfaces) names << PanelLayout(surface).name();
+	const QStringList files = PanelDxf::fileNames(names);
+	for (int i = 0; i < surfaces.size(); ++i)
+	{
+		const PanelLayout layout(surfaces.at(i));
+		const QString path = QDir(outDir).filePath(files.at(i));
+		QString error;
+		if (PanelDxf::write(layout, path, options, &error)) written << path;
+		else log(QStringLiteral("qet.exportPanelDxf: %1: %2").arg(path, error));
+	}
+	return written;
+}
+
+/**
+	@brief QetScriptApi::panelCheck
+	The layout check of the folio (PanelCheck): a duct filled to
+	@p fillLimitPercent or more is a finding.
+	@return JSON: one entry per mounting surface with its findings (part,
+	text), and the devices and terminal strips no layout holds yet
+*/
+QString QetScriptApi::panelCheck(int folioIndex, double fillLimitPercent) const
+{
+	if (!m_project) return QString();
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return QString();
+	Diagram *diagram = built(diagrams.at(folioIndex));
+	QJsonArray surfaces;
+	for (QetShapeItem *surface : PanelLayout::surfaces(diagram))
+	{
+		const PanelLayout layout(surface);
+		QJsonArray findings;
+		for (const PanelFinding &f : PanelCheck::check(layout, fillLimitPercent))
+			findings.append(QJsonObject{{QStringLiteral("part"), f.part}, {QStringLiteral("text"), f.text}});
+		surfaces.append(QJsonObject{{QStringLiteral("name"), layout.name()},
+									{QStringLiteral("findings"), findings}});
+	}
+	const QJsonObject out{{QStringLiteral("surfaces"), surfaces},
+						  {QStringLiteral("not_placed"), QJsonArray::fromStringList(PanelCheck::notPlaced(diagram))}};
+	return QString::fromUtf8(QJsonDocument(out).toJson(QJsonDocument::Compact));
+}
+
+/**
+	@brief QetScriptApi::panelWiring
+	@return JSON: one entry per mounting surface of the folio with the
+	wires routed through its ducts and the fill of each duct (PanelWiring)
+*/
+QString QetScriptApi::panelWiring(int folioIndex) const
+{
+	if (!m_project) return QString();
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return QString();
+	QJsonArray surfaces;
+	for (QetShapeItem *surface : PanelLayout::surfaces(built(diagrams.at(folioIndex))))
+	{
+		const PanelLayout layout(surface);
+		QJsonObject o = PanelWiring::route(layout).toJson();
+		o.insert(QStringLiteral("name"), layout.name());
+		surfaces.append(o);
+	}
+	return QString::fromUtf8(QJsonDocument(surfaces).toJson(QJsonDocument::Compact));
+}
+
+/**
+	@brief QetScriptApi::exportPanelWireList
+	The wire list of the mounting surfaces of the folio as CSV into
+	@p path, with @p reserveMm at each end of a wire in its cut length.
+	@return false when the folio has no mounting surface or the file
+	cannot be written
+*/
+bool QetScriptApi::exportPanelWireList(int folioIndex, const QString &path, double reserveMm)
+{
+	QetShapeItem *first = panelSurface(folioIndex, QStringLiteral("exportPanelWireList"));
+	if (!first) return false;
+	const QList<QetShapeItem *> surfaces = PanelLayout::surfaces(qobject_cast<Diagram *>(first->scene()));
+	QString csv;
+	for (QetShapeItem *surface : surfaces)
+	{
+		const PanelLayout layout(surface);
+		if (surfaces.size() > 1) csv += layout.name() + QLatin1Char('\n');
+		csv += PanelWiring::route(layout).wireListCsv(reserveMm);
+	}
+	QFile file(path);
+	if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+		log(QStringLiteral("qet.exportPanelWireList: %1").arg(file.errorString()));
+		return false;
+	}
+	file.write(csv.toUtf8());
+	return true;
+}
+
+/**
+	@brief QetScriptApi::exportPanel3D
+	The cabinet layout of the folio in 3D as a binary glTF file (.glb) at
+	@p path: the surfaces, rails, ducts and devices as boxes of their
+	size, a device with an assigned STEP model (information step_file) as
+	that model when QElectroTech is built with Open CASCADE, turned and
+	shifted as step_orientation (or step_rotation) and step_offset say.
+	What could not be shown as it is goes to the log.
+	@return false when the folio has no mounting surface or the file
+	cannot be written
+*/
+bool QetScriptApi::exportPanel3D(int folioIndex, const QString &path)
+{
+	if (!m_project) return false;
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return false;
+	QStringList notes;
+	const QList<Panel3DBody> bodies = Panel3D::build(built(diagrams.at(folioIndex)), &notes);
+	for (const QString &note : std::as_const(notes)) log(QStringLiteral("qet.exportPanel3D: ") + note);
+	if (bodies.isEmpty()) {
+		log(QStringLiteral("qet.exportPanel3D: the folio has no mounting surface"));
+		return false;
+	}
+	QString error;
+	if (!Panel3D::writeGlb(bodies, path, &error)) {
+		log(QStringLiteral("qet.exportPanel3D: %1: %2").arg(path, error));
+		return false;
+	}
+	return true;
+}
+
+/**
 	@brief QetScriptApi::tables
 	The tables and views the project database holds, as "name (type)".
 
@@ -3137,17 +3715,26 @@ QString QetScriptApi::folioProperty(int folioIndex, const QString &property) con
 	if (property == QLatin1String("template"))
 		return diagram->border_and_titleblock.titleBlockTemplateName();
 	TitleBlockProperties p = diagram->border_and_titleblock.exportTitleBlock();
+	// The date is not a plain string field (value + mode); exportDate()
+	// speaks the same vocabulary setFolioProperty() accepts, so a set
+	// reads back unchanged.
+	if (property == QLatin1String("date"))
+		return p.exportDate();
 	QString *field = titleBlockField(p, property);
 	return field ? *field : QString();
 }
 
 /**
 	@brief QetScriptApi::setFolioProperty
-	Set one text field of a folio's title block (title, author, filename,
+	Set one field of a folio's title block (title, author, filename,
 	plant, locmach, indexrev, folio) via ChangeTitleBlockCommand,
-	like setFolioTitle() which this generalises. The date and the template are
-	not offered: the date has a use-current-date mode that a plain string
-	cannot express honestly.
+	like setFolioTitle() which this generalises; the template goes
+	through its own branch below.
+	The date carries a mode besides the value (a fixed date vs. the
+	current date), so a plain string cannot express it honestly on its
+	own -- it takes the vocabulary exportDate() writes instead:
+	"yyyyMMdd", "today", "now" or "null". A set reads back unchanged
+	through folioProperty().
 */
 bool QetScriptApi::setFolioProperty(int folioIndex, const QString &property, const QString &value)
 {
@@ -3183,6 +3770,36 @@ bool QetScriptApi::setFolioProperty(int folioIndex, const QString &property, con
 
 	TitleBlockProperties old_p = diagram->border_and_titleblock.exportTitleBlock();
 	TitleBlockProperties new_p = old_p;
+	// The date is a QDate plus a mode (fixed value vs. the current date),
+	// not a plain string field, so it takes the exportDate() vocabulary --
+	// see the doc comment above. Everything else is a QString and goes
+	// through titleBlockField() below.
+	if (property == QLatin1String("date")) {
+		if (value.compare(QLatin1String("now"), Qt::CaseInsensitive) == 0) {
+			new_p.useDate = TitleBlockProperties::CurrentDate;
+			new_p.date = QDate::currentDate();
+		} else if (value.isEmpty() || value == QLatin1String("null")) {
+			new_p.useDate = TitleBlockProperties::UseDateValue;
+			new_p.date = QDate();
+		} else {
+			const bool today = value.compare(QLatin1String("today"), Qt::CaseInsensitive) == 0;
+			QDate d = today ? QDate::currentDate()
+					: QDate::fromString(value, QStringLiteral("yyyyMMdd"));
+			if (!d.isValid())
+				d = QDate::fromString(value, Qt::ISODate);
+			if (!d.isValid()) {
+				log(QStringLiteral("qet.setFolioProperty: bad date '%1'; expected "
+						  "yyyyMMdd, ISO (yyyy-MM-dd), 'today', 'now' or 'null'")
+					.arg(value));
+				return false;
+			}
+			new_p.useDate = TitleBlockProperties::UseDateValue;
+			new_p.date = d;
+		}
+		if (old_p.useDate == new_p.useDate && old_p.date == new_p.date) return true;
+		m_project->undoStack()->push(new ChangeTitleBlockCommand(diagram, old_p, new_p));
+		return true;
+	}
 	QString *field = titleBlockField(new_p, property);
 	if (!field) {
 		log(QStringLiteral("qet.setFolioProperty: unknown property '%1'; expected one of %2")
@@ -3390,18 +4007,21 @@ QStringList QetScriptApi::stripRealTerminals(int stripIndex) const
 namespace {
 /**
 	Resolve a list of indices into stripRealTerminals() to the RealTerminal
-	objects groupTerminals()/bridgeTerminals() need, or an empty (and
+	objects the group and bridge operations need, or an empty (and
 	therefore refusable) list if any index is out of range or the list has
-	fewer than the two terminals either operation requires.
+	fewer than @a minimum terminals: two to group or bridge, one to
+	ungroup or unbridge.
 */
 QVector<QSharedPointer<RealTerminal>> resolveRealTerminals(
 		TerminalStrip *strip, const QVariantList &indices, const QString &caller,
-		QetScriptApi *api)
+		QetScriptApi *api, int minimum = 2)
 {
 	QVector<QSharedPointer<RealTerminal>> out;
 	const QVector<QSharedPointer<RealTerminal>> all = strip->realTerminals();
-	if (indices.count() < 2) {
-		api->log(QStringLiteral("qet.%1: at least two real terminals are required").arg(caller));
+	if (indices.count() < minimum) {
+		api->log(minimum == 1
+				 ? QStringLiteral("qet.%1: at least one real terminal is required").arg(caller)
+				 : QStringLiteral("qet.%1: at least two real terminals are required").arg(caller));
 		return {};
 	}
 	for (const QVariant &v : indices) {
@@ -3471,6 +4091,46 @@ bool QetScriptApi::groupTerminals(int stripIndex, const QVariantList &realTermin
 	return strip->physicalTerminalCount() < before;
 }
 
+QVariantList QetScriptApi::stripBridges(int stripIndex) const
+{
+	QVariantList result;
+	if (!m_project || stripIndex < 0 || stripIndex >= m_project->terminalStrip().size()) return result;
+	auto *strip = m_project->terminalStrip().at(stripIndex);
+	QSet<QUuid> seen;
+	for (const auto &terminal : strip->realTerminals()) {
+		for (const auto &bar : strip->bridgesOf(terminal)) {
+			if (seen.contains(bar->uuid())) continue;
+			seen.insert(bar->uuid());
+			QStringList members;
+			for (const auto &member : bar->realTerminals())
+				members << member->elementUuid().toString();
+			result << QVariantMap{{QStringLiteral("uuid"), bar->uuid().toString()},
+				{QStringLiteral("color"), bar->color().name()}, {QStringLiteral("track"), bar->track()},
+				{QStringLiteral("automatic"), bar->automatic()}, {QStringLiteral("elements"), members}};
+		}
+	}
+	return result;
+}
+
+QString QetScriptApi::addStripPlanBridge(int stripIndex, const QVariantList &indices,
+		const QString &color, int track)
+{
+	if (!m_project || m_project->isReadOnly() || stripIndex < 0
+			|| stripIndex >= m_project->terminalStrip().size() || !QColor(color).isValid()) return {};
+	auto *strip = m_project->terminalStrip().at(stripIndex);
+	for (const QVariant &value : indices) {
+		bool ok = false;
+		const double index = value.toDouble(&ok);
+		if (!ok || value.userType() == QMetaType::Bool || !std::isfinite(index)
+				|| std::floor(index) != index) return {};
+	}
+	const auto members = resolveRealTerminals(strip, indices, QStringLiteral("addStripPlanBridge"), this);
+	if (members.size() < 2 || !strip->availableBridgeTracks(members).contains(track)) return {};
+	auto *command = new CreateStripBridgeCommand(strip, members, track, QColor(color));
+	m_project->undoStack()->push(command);
+	return command->bridgeUuid().toString();
+}
+
 /**
 	@brief QetScriptApi::bridgeTerminals
 	Wire several real terminals together electrically, through
@@ -3524,6 +4184,537 @@ bool QetScriptApi::sortTerminalStrip(int stripIndex)
 	}
 	m_project->undoStack()->push(new SortTerminalStripCommand(strips.at(stripIndex)));
 	return true;
+}
+
+namespace {
+/**
+	The strip at @a stripIndex, or nullptr, said in the log, when there is
+	none.
+*/
+TerminalStrip *scriptStrip(QETProject *project, int stripIndex, const QString &caller,
+						   QetScriptApi *api)
+{
+	const QVector<TerminalStrip *> strips = project->terminalStrip();
+	if (stripIndex < 0 || stripIndex >= strips.count()) {
+		api->log(QStringLiteral("qet.%1: no strip at index %2").arg(caller).arg(stripIndex));
+		return nullptr;
+	}
+	return strips.at(stripIndex);
+}
+
+/**
+	The real terminal at @a index in stripRealTerminals() order, or a null
+	pointer, said in the log, when there is none.
+*/
+QSharedPointer<RealTerminal> scriptRealTerminal(TerminalStrip *strip, int index,
+												const QString &caller, QetScriptApi *api)
+{
+	const QVector<QSharedPointer<RealTerminal>> all = strip->realTerminals();
+	if (index < 0 || index >= all.count()) {
+		api->log(QStringLiteral("qet.%1: %2 is not a valid real terminal index (strip has %3)")
+			.arg(caller).arg(index).arg(all.count()));
+		return {};
+	}
+	return all.at(index);
+}
+} // namespace
+
+/**
+	@brief QetScriptApi::terminalStripProperty
+	One of the properties the terminal strip editor shows for a strip:
+	installation, location, name, comment or description. An empty string,
+	said in the log, for any other property or a strip that does not exist.
+*/
+QString QetScriptApi::terminalStripProperty(int stripIndex, const QString &property) const
+{
+	if (!m_project) return QString();
+	const QString caller = QStringLiteral("terminalStripProperty");
+	TerminalStrip *strip = scriptStrip(m_project, stripIndex, caller,
+									   const_cast<QetScriptApi *>(this));
+	if (!strip) return QString();
+
+	if (property == QLatin1String("installation")) return strip->installation();
+	if (property == QLatin1String("location"))     return strip->location();
+	if (property == QLatin1String("name"))         return strip->name();
+	if (property == QLatin1String("comment"))      return strip->comment();
+	if (property == QLatin1String("description"))  return strip->description();
+	const_cast<QetScriptApi *>(this)->log(
+		QStringLiteral("qet.%1: unknown property '%2' (installation, location, name, "
+					   "comment, description)").arg(caller, property));
+	return QString();
+}
+
+/**
+	@brief QetScriptApi::setTerminalStripProperty
+	Rename a strip, or change its installation, location, comment or
+	description, through ChangeTerminalStripData -- the undo step the
+	terminal strip editor's Apply button pushes. Setting the value a strip
+	already has is a success that pushes nothing.
+*/
+bool QetScriptApi::setTerminalStripProperty(int stripIndex, const QString &property,
+											const QString &value)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("setTerminalStripProperty");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	TerminalStrip *strip = scriptStrip(m_project, stripIndex, caller, this);
+	if (!strip) return false;
+
+		//Start from the current data: keep the uuid of the strip
+	TerminalStripData data = strip->data();
+	QString *field = nullptr;
+	if (property == QLatin1String("installation"))     field = &data.m_installation;
+	else if (property == QLatin1String("location"))    field = &data.m_location;
+	else if (property == QLatin1String("name"))        field = &data.m_name;
+	else if (property == QLatin1String("comment"))     field = &data.m_comment;
+	else if (property == QLatin1String("description")) field = &data.m_description;
+	if (!field) {
+		log(QStringLiteral("qet.%1: unknown property '%2' (installation, location, name, "
+						   "comment, description)").arg(caller, property));
+		return false;
+	}
+	if (*field == value) return true;
+	*field = value;
+	m_project->undoStack()->push(new ChangeTerminalStripData(strip, data));
+	return true;
+}
+
+/**
+	@brief QetScriptApi::removeTerminalFromStrip
+	Take a terminal out of its strip, so that it is a free terminal again,
+	through RemoveTerminalFromStripCommand as the editor's move to
+	"Independent terminals" does. Like the editor, it removes the whole physical
+	position the terminal sits on: the terminals grouped with it leave the
+	strip too. Ungroup it first (ungroupTerminals()) to take out only one.
+	Refused for a spare terminal, which exists only in its strip, and for a
+	terminal on a bridge: taking it out would drop it from the bridge, and
+	undo would not put it back. Unbridge it first (unbridgeTerminals()).
+	Undo puts the position back at the end of the strip, as it does in the
+	editor; sortTerminalStrip() puts it back in drawing order.
+*/
+bool QetScriptApi::removeTerminalFromStrip(int stripIndex, int realTerminalIndex)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("removeTerminalFromStrip");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	TerminalStrip *strip = scriptStrip(m_project, stripIndex, caller, this);
+	if (!strip) return false;
+	QSharedPointer<RealTerminal> real = scriptRealTerminal(strip, realTerminalIndex, caller, this);
+	if (!real) return false;
+	if (real->isSpare()) {
+		log(QStringLiteral("qet.%1: terminal %2 is a spare terminal, it has no folio to go back to")
+			.arg(caller).arg(realTerminalIndex));
+		return false;
+	}
+	QSharedPointer<PhysicalTerminal> physical = real->physicalTerminal();
+	if (!physical) return false;
+	for (const QSharedPointer<RealTerminal> &rt : physical->realTerminals()) {
+		if (rt->isSpare()) {
+			log(QStringLiteral("qet.%1: terminal %2 is grouped with a spare terminal; ungroup it first")
+				.arg(caller).arg(realTerminalIndex));
+			return false;
+		}
+		if (strip->isBridged(rt)) {
+			log(QStringLiteral("qet.%1: terminal %2, or one grouped with it, is on a bridge; "
+							   "unbridge it first").arg(caller).arg(realTerminalIndex));
+			return false;
+		}
+	}
+	m_project->undoStack()->push(new RemoveTerminalFromStripCommand(physical, strip));
+	return real->parentStrip() == nullptr;
+}
+
+/**
+	@brief QetScriptApi::stripTerminals
+	The strip's real terminals, in the same order and with the same indices
+	as stripRealTerminals(), one object each:
+	- index, element (its uuid, empty for a spare terminal), spare, label
+	- position: the index of the physical position (clamp) it sits on,
+	  terminalsAtPosition: how many real terminals share that position,
+	  level: its level within that position
+	- type and function, as the symbol editor writes them ("generic",
+	  "fuse", ... and "generic", "phase", "neutral")
+	- bridge: the uuid of the bridge it is on, empty when none, and
+	  automaticBridge: true when that bridge comes from the drawing, which
+	  the strip cannot unbridge
+*/
+QVariantList QetScriptApi::stripTerminals(int stripIndex) const
+{
+	QVariantList list;
+	if (!m_project) return list;
+	const QVector<TerminalStrip *> strips = m_project->terminalStrip();
+	if (stripIndex < 0 || stripIndex >= strips.count()) return list;
+	TerminalStrip *strip = strips.at(stripIndex);
+
+	const QVector<QSharedPointer<PhysicalTerminal>> physical = strip->physicalTerminal();
+	const QVector<QSharedPointer<RealTerminal>> real = strip->realTerminals();
+	for (int i = 0 ; i < real.count() ; ++i)
+	{
+		const QSharedPointer<RealTerminal> rt = real.at(i);
+		const QSharedPointer<PhysicalTerminal> pt = rt->physicalTerminal();
+		const QSharedPointer<TerminalStripBridge> bridge = strip->isBridged(rt);
+		const ElementData data = rt->terminalData();
+
+		QVariantMap map;
+		map.insert(QStringLiteral("index"), i);
+		map.insert(QStringLiteral("element"), rt->element() ? rt->element()->uuid().toString()
+														   : QString());
+		map.insert(QStringLiteral("spare"), rt->isSpare());
+		map.insert(QStringLiteral("label"), rt->label());
+		map.insert(QStringLiteral("position"), pt ? physical.indexOf(pt) : -1);
+		map.insert(QStringLiteral("terminalsAtPosition"), pt ? pt->realTerminalCount() : 0);
+		map.insert(QStringLiteral("level"), rt->level());
+		map.insert(QStringLiteral("type"), ElementData::terminalTypeToString(data.terminalType()));
+		map.insert(QStringLiteral("function"),
+				   ElementData::terminalFunctionToString(data.terminalFunction()));
+		map.insert(QStringLiteral("bridge"), bridge ? bridge->uuid().toString() : QString());
+		map.insert(QStringLiteral("automaticBridge"), bridge ? bridge->automatic() : false);
+		list << map;
+	}
+	return list;
+}
+
+/**
+	@brief QetScriptApi::setStripTerminalProperty
+	Set the type ("generic", "fuse", "sectional", "diode", "ground",
+	"antiparallel_diodes", "resistor", "varistor", "test_socket",
+	"diode_reversed") or the function ("generic", "phase", "neutral") of one
+	terminal of a strip, the two columns the terminal strip editor edits,
+	through the same undo step: ChangeElementDataCommand for a drawn
+	terminal, ChangeSpareTerminalDataCommand for a spare one.
+*/
+bool QetScriptApi::setStripTerminalProperty(int stripIndex, int realTerminalIndex,
+											const QString &property, const QString &value)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("setStripTerminalProperty");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	TerminalStrip *strip = scriptStrip(m_project, stripIndex, caller, this);
+	if (!strip) return false;
+	QSharedPointer<RealTerminal> real = scriptRealTerminal(strip, realTerminalIndex, caller, this);
+	if (!real) return false;
+
+	const ElementData old_data = real->terminalData();
+	ElementData new_data = old_data;
+		//The parsers fall back to "generic" on a word they do not know:
+		//a value is only taken when it reads back the same
+	if (property == QLatin1String("type")) {
+		const ElementData::TerminalType type = ElementData::terminalTypeFromString(value);
+		if (ElementData::terminalTypeToString(type) != value) {
+			log(QStringLiteral("qet.%1: unknown terminal type '%2'").arg(caller, value));
+			return false;
+		}
+		new_data.setTerminalType(type);
+	} else if (property == QLatin1String("function")) {
+		const ElementData::TerminalFunction function = ElementData::terminalFunctionFromString(value);
+		if (ElementData::terminalFunctionToString(function) != value) {
+			log(QStringLiteral("qet.%1: unknown terminal function '%2'").arg(caller, value));
+			return false;
+		}
+		new_data.setTerminalFunction(function);
+	} else {
+		log(QStringLiteral("qet.%1: unknown property '%2' (type, function)").arg(caller, property));
+		return false;
+	}
+
+	if (new_data == old_data) return true;
+	if (Element *element = real->element()) {
+		m_project->undoStack()->push(new ChangeElementDataCommand(element, new_data));
+	} else if (real->isSpare()) {
+		m_project->undoStack()->push(new ChangeSpareTerminalDataCommand(real, new_data));
+	} else {
+		log(QStringLiteral("qet.%1: terminal %2 has no symbol and is no spare terminal")
+			.arg(caller).arg(realTerminalIndex));
+		return false;
+	}
+	return true;
+}
+
+/**
+	@brief QetScriptApi::ungroupTerminals
+	Give each named real terminal a physical position of its own again,
+	through UnGroupTerminalsCommand as the editor's "ungroup" button does.
+	Refused when none of them shares its position with another terminal.
+*/
+bool QetScriptApi::ungroupTerminals(int stripIndex, const QVariantList &realTerminalIndices)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("ungroupTerminals");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	TerminalStrip *strip = scriptStrip(m_project, stripIndex, caller, this);
+	if (!strip) return false;
+	const QVector<QSharedPointer<RealTerminal>> chosen =
+			resolveRealTerminals(strip, realTerminalIndices, caller, this, 1);
+	if (chosen.isEmpty()) return false;
+
+	const bool any_grouped = std::any_of(chosen.cbegin(), chosen.cend(),
+		[](const QSharedPointer<RealTerminal> &rt) {
+			return rt->physicalTerminal() && rt->physicalTerminal()->realTerminalCount() > 1;
+		});
+	if (!any_grouped) {
+		log(QStringLiteral("qet.%1: none of these terminals is grouped with another").arg(caller));
+		return false;
+	}
+	const int before = strip->physicalTerminalCount();
+	m_project->undoStack()->push(new UnGroupTerminalsCommand(strip, chosen));
+	return strip->physicalTerminalCount() > before;
+}
+
+/**
+	@brief QetScriptApi::unbridgeTerminals
+	Take terminals off their bridge, through UnBridgeTerminalsCommand as
+	the editor's "unbridge" button does. Refused, via
+	TerminalStrip::canUnBridge() -- the editor's own check --, unless they
+	are all on the same bridge, next to each other, at one or both ends of
+	it, and the bridge was made in the strip, not brought by the drawing.
+*/
+bool QetScriptApi::unbridgeTerminals(int stripIndex, const QVariantList &realTerminalIndices)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("unbridgeTerminals");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	TerminalStrip *strip = scriptStrip(m_project, stripIndex, caller, this);
+	if (!strip) return false;
+	const QVector<QSharedPointer<RealTerminal>> chosen =
+			resolveRealTerminals(strip, realTerminalIndices, caller, this, 1);
+	if (chosen.isEmpty()) return false;
+
+	if (!strip->canUnBridge(chosen)) {
+		log(QStringLiteral("qet.%1: these terminals cannot be unbridged -- they must be on one "
+						   "bridge made in the strip, next to each other, at an end of it")
+			.arg(caller));
+		return false;
+	}
+	m_project->undoStack()->push(new UnBridgeTerminalsCommand(strip, chosen));
+	return true;
+}
+
+namespace {
+class ChangeTerminalLayoutCommand : public QUndoCommand
+{
+public:
+	enum Field { FontSize, TerminalWidths };
+	ChangeTerminalLayoutCommand(QETProject *project, Field field, const QList<double> &before,
+			const QList<double> &after) :
+		QUndoCommand(QObject::tr("Change terminal plan layout")), m_project(project),
+		m_field(field), m_before(before), m_after(after) {}
+	void redo() override { apply(m_after); }
+	void undo() override { apply(m_before); }
+
+private:
+	void apply(const QList<double> &values)
+	{
+		if (!m_project) return;
+		auto &handler = m_project->projectPropertiesHandler().terminalStripLayoutHandler();
+		auto layout = handler.defaultLayout();
+		if (m_field == FontSize) {
+			auto font = layout->font();
+			font.setPixelSize(int(values.first()));
+			layout->setFont(font);
+		} else {
+			for (int i = 0; i < values.size(); ++i)
+				layout->m_terminal_rect[i].setWidth(values.at(i));
+		}
+		for (auto *diagram : m_project->folios()) {
+			for (auto *item : diagram->items()) {
+				if (auto *strip = qgraphicsitem_cast<TerminalStripItem *>(item))
+					strip->refreshGeometry();
+			}
+		}
+		emit handler.changed();
+	}
+	QPointer<QETProject> m_project;
+	Field m_field;
+	QList<double> m_before, m_after;
+};
+} // namespace
+
+QVariantMap QetScriptApi::terminalStripLayoutProperties() const
+{
+	if (!m_project) return {};
+	const auto layout = m_project->projectPropertiesHandler().terminalStripLayoutHandler().defaultLayout();
+	return {{QStringLiteral("font_pixel_size"), layout->font().pixelSize()},
+		{QStringLiteral("terminal_width"), layout->m_terminal_rect.first().width()}};
+}
+
+bool QetScriptApi::setTerminalStripLayoutProperty(const QString &property, const QString &value)
+{
+	if (!m_project || m_project->isReadOnly()) return false;
+	const auto layout = m_project->projectPropertiesHandler().terminalStripLayoutHandler().defaultLayout();
+	bool ok = false;
+	const double number = value.toDouble(&ok);
+	if (!ok || !std::isfinite(number) || number <= 0 || number > 1000) return false;
+	ChangeTerminalLayoutCommand::Field field;
+	QList<double> before;
+	if (property == QLatin1String("font_pixel_size")) {
+		if (std::floor(number) != number || number > 99) return false;
+		field = ChangeTerminalLayoutCommand::FontSize;
+		before.append(layout->font().pixelSize());
+	} else if (property == QLatin1String("terminal_width")) {
+		field = ChangeTerminalLayoutCommand::TerminalWidths;
+		for (const auto &rect : layout->m_terminal_rect) before.append(rect.width());
+	} else return false;
+	const QList<double> after(before.size(), number);
+	if (before != after)
+		m_project->undoStack()->push(new ChangeTerminalLayoutCommand(m_project, field, before, after));
+	return true;
+}
+
+namespace {
+/**
+	The drawing style a script names: the names a project saves it with
+	("schematic", "realistic_push_in", "realistic_screw"). False for any
+	other name.
+*/
+bool scriptDrawStyle(const QString &name, TerminalStripLayoutPattern::DrawStyle &style)
+{
+	using DrawStyle = TerminalStripLayoutPattern::DrawStyle;
+	for (const DrawStyle candidate : {DrawStyle::Schematic,
+									  DrawStyle::RealisticPushIn,
+									  DrawStyle::RealisticScrew})
+	{
+		if (name == TerminalStripLayoutPattern::drawStyleToString(candidate)) {
+			style = candidate;
+			return true;
+		}
+	}
+	return false;
+}
+}
+
+/**
+	@brief QetScriptApi::addTerminalStripDrawing
+	Place the drawing of a terminal strip on a folio, its top left corner
+	at @a x, @a y, as "Add a terminal plan" does after its dialog: the
+	same TerminalStripItem, pushed as one undo step. @a style is
+	"schematic" (the default when empty), "realistic_push_in" or
+	"realistic_screw".
+*/
+bool QetScriptApi::addTerminalStripDrawing(int folioIndex, int stripIndex, double x, double y,
+										   const QString &style)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("addTerminalStripDrawing");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	auto draw_style = TerminalStripLayoutPattern::DrawStyle::Schematic;
+	if (!style.isEmpty() && !scriptDrawStyle(style, draw_style)) {
+		log(QStringLiteral("qet.%1: unknown style '%2'").arg(caller, style));
+		return false;
+	}
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) {
+		log(QStringLiteral("qet.%1: no folio at index %2").arg(caller).arg(folioIndex));
+		return false;
+	}
+	TerminalStrip *strip = scriptStrip(m_project, stripIndex, caller, this);
+	if (!strip) return false;
+
+	Diagram *diagram = built(diagrams.at(folioIndex));
+	auto *item = new TerminalStripItem(strip);
+	item->setDrawStyle(draw_style);
+	diagram->undoStack().push(new AddGraphicsObjectCommand(item, diagram, QPointF(x, y)));
+	return item->scene() == diagram;
+}
+
+QList<TerminalStripItem *> QetScriptApi::sortedTerminalStripDrawings(int folioIndex) const
+{
+	if (!m_project) return {};
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return {};
+	DiagramContent content(built(diagrams.at(folioIndex)), false);
+	return sortedByPosition(QList<TerminalStripItem *>(content.m_terminal_strip.cbegin(),
+													   content.m_terminal_strip.cend()));
+}
+
+/**
+	@brief QetScriptApi::terminalStripDrawings
+	@return one line per terminal plan on the folio, top to bottom then
+	left to right: "index: 'name' at (x, y), style", where name is the
+	name of the terminal strip the plan draws. The index is the one
+	setTerminalStripDrawingStyle() takes.
+*/
+QStringList QetScriptApi::terminalStripDrawings(int folioIndex) const
+{
+	QStringList list;
+	const QList<TerminalStripItem *> all = sortedTerminalStripDrawings(folioIndex);
+	for (int i = 0 ; i < all.count() ; ++i)
+	{
+		TerminalStripItem *item = all.at(i);
+		const QPointer<TerminalStrip> strip = item->terminalStrip();
+		const QString name = strip ? strip->name() : QString();
+		list << QStringLiteral("%1: '%2' at (%3, %4), %5")
+				.arg(i).arg(name).arg(item->pos().x()).arg(item->pos().y())
+				.arg(TerminalStripLayoutPattern::drawStyleToString(item->drawStyle()));
+	}
+	return list;
+}
+
+/**
+	@brief QetScriptApi::setTerminalStripDrawingStyle
+	Change the drawing style of the terminal plan @a drawingIndex
+	(see terminalStripDrawings()) of a folio, as the folio's context menu
+	"Drawing style" does: one undo step. @a style is "schematic",
+	"realistic_push_in" or "realistic_screw". True when the plan has the
+	style afterwards, also when it had it already. False for one part of a
+	strip broken at placement: the break depends on the style.
+*/
+bool QetScriptApi::setTerminalStripDrawingStyle(int folioIndex, int drawingIndex,
+												const QString &style)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("setTerminalStripDrawingStyle");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	auto draw_style = TerminalStripLayoutPattern::DrawStyle::Schematic;
+	if (!scriptDrawStyle(style, draw_style)) {
+		log(QStringLiteral("qet.%1: unknown style '%2'").arg(caller, style));
+		return false;
+	}
+	const QList<TerminalStripItem *> all = sortedTerminalStripDrawings(folioIndex);
+	if (drawingIndex < 0 || drawingIndex >= all.count()) {
+		log(QStringLiteral("qet.%1: no terminal plan at index %2 on folio %3")
+			.arg(caller).arg(drawingIndex).arg(folioIndex));
+		return false;
+	}
+	TerminalStripItem *item = all.at(drawingIndex);
+	if (item->drawStyle() != draw_style && item->isSection()) {
+		log(QStringLiteral("qet.%1: the terminal plan at index %2 is one part of a "
+						   "strip broken at placement; place it again to change its style")
+			.arg(caller).arg(drawingIndex));
+		return false;
+	}
+	if (item->drawStyle() != draw_style && item->diagram())
+	{
+			//a parent command, as the folio's menu does: a bare property
+			//command would merge with the next style change of this plan
+		auto *undo = new QUndoCommand();
+		new QPropertyUndoCommand(item, "drawStyleIndex", item->drawStyleIndex(),
+								 static_cast<int>(draw_style), undo);
+		undo->setText(DiagramView::tr("Change the drawing style of %n terminal plan(s)",
+									  nullptr, 1));
+		item->diagram()->undoStack().push(undo);
+	}
+	return item->drawStyle() == draw_style;
 }
 
 QList<QetGraphicsTableItem *> QetScriptApi::sortedTables(int folioIndex) const
@@ -3667,6 +4858,62 @@ int QetScriptApi::addTable(int folioIndex, const QString &kind, const QString &n
 	}
 	log(QStringLiteral("qet.%1: the table could not be created").arg(caller));
 	return -1;
+}
+
+namespace {
+
+class ChangeTableQueryCommand : public QUndoCommand
+{
+	public:
+		ChangeTableQueryCommand(ProjectDBModel *model, const QString &query) :
+			QUndoCommand(QObject::tr("Change table query")),
+			m_model(model), m_before(model->queryString()), m_after(query) {}
+		void redo() override {if (m_model) m_model->setQuery(m_after);}
+		void undo() override {if (m_model) m_model->setQuery(m_before);}
+	private:
+		QPointer<ProjectDBModel> m_model;
+		QString m_before, m_after;
+};
+
+} // namespace
+
+/**
+	@brief QetScriptApi::tableQuery
+	Return a database table's saved query, empty for other table models.
+*/
+QString QetScriptApi::tableQuery(int folioIndex, int tableIndex) const
+{
+	const auto tables = sortedTables(folioIndex);
+	if (tableIndex < 0 || tableIndex >= tables.size()) return {};
+	auto *model = qobject_cast<ProjectDBModel *>(tables.at(tableIndex)->model());
+	return model ? model->queryString() : QString();
+}
+
+/**
+	@brief QetScriptApi::setTableQuery
+	Replace a database table's source, preserving its geometry and format.
+	Only queries accepted by the project's read-only SQL gateway are allowed.
+	The change goes through the project undo stack like other script edits.
+*/
+bool QetScriptApi::setTableQuery(int folioIndex, int tableIndex,
+								  const QString &query)
+{
+	if (!m_project || m_project->isReadOnly()) return false;
+	const auto tables = sortedTables(folioIndex);
+	if (tableIndex < 0 || tableIndex >= tables.size()) return false;
+	auto *model = qobject_cast<ProjectDBModel *>(tables.at(tableIndex)->model());
+	if (!model || query.trimmed().isEmpty()) return false;
+	QString rejection;
+	QSqlQuery check = m_project->dataBase()->newQuery(query, &rejection);
+	if (!rejection.isEmpty() || check.lastError().isValid() || !check.isActive()) {
+		log(QStringLiteral("qet.setTableQuery: invalid query"));
+		return false;
+	}
+	// Release the read cursor before setQuery refreshes the database.
+	check.finish();
+	if (model->queryString() == query) return true;
+	m_project->undoStack()->push(new ChangeTableQueryCommand(model, query));
+	return true;
 }
 
 bool QetScriptApi::deleteTable(int folioIndex, int tableIndex)

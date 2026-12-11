@@ -357,6 +357,10 @@ QList<QPair<QString, QString>> ConductorProperties::attributes() const
 		if (m_definition_mark_hides_text)
 			add("definition_mark_hides_text", QStringLiteral("1"));
 	}
+		//Only written when set: a project which blocks nothing is saved
+		//exactly as before
+	if (m_block_global_overwrite)
+		add("block_global_overwrite", QStringLiteral("true"));
 
 	QMetaEnum me = QMetaEnum::fromType<Qt::Alignment>();
 	add("horizontal-alignment", QString::fromLatin1(me.valueToKey(m_horizontal_alignment)));
@@ -433,6 +437,7 @@ void ConductorProperties::fromXml(QDomElement &e)
 	m_definition_mark    = e.attribute("definition_mark").toInt();
 	m_definition_mark_at = e.attribute("definition_mark_at", QStringLiteral("-1")).toDouble();
 	m_definition_mark_hides_text = e.attribute("definition_mark_hides_text").toInt();
+	m_block_global_overwrite = e.attribute("block_global_overwrite") == QLatin1String("true");
 	if (!qIsFinite(m_definition_mark_at) || m_definition_mark_at > 1) m_definition_mark_at = -1;
 
 	QMetaEnum me = QMetaEnum::fromType<Qt::Alignment>();
@@ -563,6 +568,31 @@ QString ConductorProperties::typeToString(ConductorType t)
 		case Multi:  return("multi");
 	}
 	return QString();
+}
+
+/**
+	@brief ConductorProperties::followDrawingStandard
+	Place the text as the drawing standard chosen asks: IEC 61082-1
+	(7.1.3.5) puts it above a horizontal conductor and to the left of a
+	vertical one (@p iec), QElectroTech has always put it below and to
+	the right. Only a side still as the other standard gives it changes,
+	so a side the user chose is kept.
+	@return true when a side changed
+*/
+bool ConductorProperties::followDrawingStandard(bool iec)
+{
+	const Qt::Alignment from_horizontal = iec ? Qt::AlignBottom : Qt::AlignTop;
+	const Qt::Alignment from_vertical   = iec ? Qt::AlignRight  : Qt::AlignLeft;
+	bool changed = false;
+	if (m_horizontal_alignment == from_horizontal) {
+		m_horizontal_alignment = iec ? Qt::AlignTop : Qt::AlignBottom;
+		changed = true;
+	}
+	if (m_vertical_alignment == from_vertical) {
+		m_vertical_alignment = iec ? Qt::AlignLeft : Qt::AlignRight;
+		changed = true;
+	}
+	return changed;
 }
 
 /**
@@ -1107,6 +1137,36 @@ void ConductorProperties::applyAgreedNodeProperties(const QList<ConductorPropert
 }
 
 /**
+	@brief ConductorProperties::sameValuesAs
+	Whether @p other holds every field this does, the block of a global
+ overwrite excepted (@see ConductorProperties::m_block_global_overwrite)
+	@param other : the properties to compare with
+	@return true when the two agree on everything but that block
+*/
+bool ConductorProperties::sameValuesAs(const ConductorProperties &other) const
+{
+	if (m_block_global_overwrite == other.m_block_global_overwrite)
+		return *this == other;
+
+	ConductorProperties one = *this;
+	ConductorProperties two = other;
+	one.m_block_global_overwrite = false;
+	two.m_block_global_overwrite = false;
+	return one == two;
+}
+
+/**
+	@brief ConductorProperties::withoutBlock
+	@return these properties without the block of a global overwrite
+*/
+ConductorProperties ConductorProperties::withoutBlock() const
+{
+	ConductorProperties properties = *this;
+	properties.m_block_global_overwrite = false;
+	return properties;
+}
+
+/**
 	@brief ConductorProperties::defaultProperties
 	@return the default properties stored in the setting file
 */
@@ -1159,7 +1219,8 @@ bool ConductorProperties::operator==(const ConductorProperties &other) const
 		other.m_vertical_alignment == m_vertical_alignment &&\
 		other.m_definition_mark == m_definition_mark &&\
 		other.m_definition_mark_at == m_definition_mark_at &&\
-		other.m_definition_mark_hides_text == m_definition_mark_hides_text
+		other.m_definition_mark_hides_text == m_definition_mark_hides_text &&\
+		other.m_block_global_overwrite == m_block_global_overwrite
 	);
 }
 

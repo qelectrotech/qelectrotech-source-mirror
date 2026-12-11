@@ -78,6 +78,7 @@ class projectDataBase : public QObject
 
 		void updateDB();
 		void updateDBForce();
+		void relabelRows(bool skipped_i_and_o, bool skip_i_and_o);
 			//updateDB() without dataBaseUpdated(): the tables brought up
 			//to date for a reader that shows nothing (a commit, a save)
 		void refresh();
@@ -442,6 +443,22 @@ class projectDataBase : public QObject
 			//and the database is not marked changed
 		void setBuildingFolio(bool building);
 		bool isBuildingFolio() const {return m_building_folios > 0;}
+			/// The folios whose items were edited since the last call
+			/// (#2069: an open revision ticks them)
+		QSet<QUuid> takeEditedFolios();
+			/// The items edited since the last call, by uuid as
+			/// QUuid::toString(): symbols, wires, shapes, texts and
+			/// pictures (#2069: an open revision marks them)
+		QSet<QString> takeEditedItems();
+			/// The uuid of @p object as takeEditedItems() gives it, empty
+			/// for an item it does not know
+		static QString editedItemUuid(QObject *object);
+			/// Drop what was noted and never written, as a drag called
+			/// off: it is no edit of the folio
+		void forgetEditedItems();
+			/// @p object, an item of a folio, was edited, added or
+			/// removed: an open revision ticks its folio
+		void noteEditedItem(QObject *object);
 		bool rowsFromDocument() const {return m_rows_from_document;}
 		QString prefillReport() const;
 		QSet<QUuid> foliosWithUnjoinedWires() const;
@@ -523,6 +540,7 @@ class projectDataBase : public QObject
 		static DerivedPotentialTypes derivedPotentialTypesOf(const QSqlDatabase &db,
 															   const PotentialGroups &groups);
 			/// The mode the project_setting rows of @p db name
+		static bool bridgesJoinPotentialOf(const QSqlDatabase &db);
 		static PotentialTypes::Mode potentialModeOf(const QSqlDatabase &db);
 			/// (Re)build the TEMP table potential_member and the TEMP view
 			/// wire_potential_view; neither is ever saved
@@ -746,6 +764,8 @@ class projectDataBase : public QObject
 		QHash<QObject *, QUuid> m_drawing_item_row;
 		QHash<QUuid, QObject *> m_drawing_row_owner;
 		QSet<QObject *> m_dirty_drawing_items;
+		QSet<QUuid> m_edited_folios;
+		QSet<QString> m_edited_items;
 			//Elements whose links changed since their link rows were last
 			//written: a link is made first and its contact group set after,
 			//so the rows are written when next read, as drawing items are.

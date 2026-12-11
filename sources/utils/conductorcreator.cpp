@@ -154,7 +154,9 @@ bool ConductorCreator::needsPotentialChoice(const QList<Terminal *> &terminals_l
 */
 ConductorProperties ConductorCreator::inheritedProperties(const Conductor *conductor)
 {
-	ConductorProperties properties = conductor->properties();
+		//A new wire is never born blocking: the block marks one wire
+		//of the potential and does not travel to another one
+	ConductorProperties properties = conductor->properties().withoutBlock();
 	if (!properties.m_cable_uuid.isNull())
 	{
 		if (properties.text == properties.m_cable)

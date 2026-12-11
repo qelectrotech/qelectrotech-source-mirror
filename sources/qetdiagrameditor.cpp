@@ -16,6 +16,9 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetdiagrameditor.h"
+#include "plc/plcchannelplacement.h"
+#include "ui/plcchanneldialog.h"
+#include "panel/panelmenu.h"
 #include "itemdescription.h"
 #include "container/qetcontainer.h"
 #include "container/qetzip.h"
@@ -27,6 +30,7 @@
 #include "autoconnect.h"
 #include "qetpalette.h"
 #include "import/fluidsim/fluidsimimport.h"
+#include "import/importconsent.h"
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
 #include "scripting/scriptlibrary.h"
@@ -83,6 +87,8 @@
 #include "diagramview.h"
 #include "elementtextpattern.h"
 #include "elementspanelwidget.h"
+#include "import/eplandxf/eplanimportdialog.h"
+#include "import/macropackage/macropackagedialog.h"
 #include "factory/elementpicturefactory.h"
 #include "factory/qetgraphicstablefactory.h"
 #include "factory/ui/listquerywidget.h"
@@ -107,6 +113,7 @@
 #include "textgrid.h"
 #include "shortcutmanager.h"
 #include "cablelist/cableexportdialog.h"
+#include "terminallist/terminalexportdialog.h"
 #include "ui/bomexportdialog.h"
 #include "ui/conductorcolortoolbutton.h"
 #include "ui/diagrambgcolorbutton.h"
@@ -140,6 +147,7 @@
 #include "undocommand/rotatetextscommand.h"
 #include "diagram.h"
 #include "TerminalStrip/ui/terminalstripeditorwindow.h"
+#include "formatpainter.h"
 #include "ui/diagrameditorhandlersizewidget.h"
 #include "TerminalStrip/ui/addterminalstripitemdialog.h"
 #include "wiringlistexport.h"
@@ -988,6 +996,24 @@ void QETDiagramEditor::setUpActions()
 			pv->project()->setTerminalStripBridgesShown(on);
 	});
 
+		//Bridges as electrical connections: one potential, one wire number
+	m_bridges_join_potential = new QAction(QET::Icons::TerminalStrip, tr("Bridges join the circuit"), this);
+	m_bridges_join_potential->setStatusTip(tr("Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge"));
+	m_bridges_join_potential->setCheckable(true);
+	ShortcutManager::instance().registerAction(m_bridges_join_potential, "diagrameditor.bridges_join_potential", tr("Diagram editors"), QKeySequence());
+	connect(m_bridges_join_potential, &QAction::triggered, [this](bool on) {
+		if (ProjectView *pv = currentProjectView()) {
+			QETProject *project = pv->project();
+			if (project->bridgesJoinPotential() == on) return;
+				//Ticking it changes what is one potential: one undo step
+			auto *undo = new QPropertyUndoCommand(project, "bridgesJoinPotential",
+												  !on, on);
+			undo->setText(on ? tr("Make bridges join the circuit")
+							 : tr("Make bridges documentation only"));
+			project->undoStack()->push(undo);
+		}
+	});
+
 		//Diagram background color picker
 	m_background_color_button = new DiagramBgColorToolButton(this, this);
 	ShortcutManager::instance().registerAction(m_background_color_button->darkModeAction(),
@@ -1143,6 +1169,20 @@ void QETDiagramEditor::setUpActions()
 		foreach (ProjectView *prjv, this->openedProjects())
 			foreach (DiagramView *dv, prjv->diagram_views())
 				dv->setCellLinesShown(checked);
+	});
+
+		//The items edited in the open revision, marked on screen (#2069)
+	m_revision_changes = new QAction(tr("Mark the changes of the open revision"), this);
+	m_revision_changes->setObjectName(QStringLiteral("revisionChanges"));
+	ShortcutManager::instance().registerAction(m_revision_changes, "diagrameditor.revision_changes", tr("Diagram editors"), QKeySequence());
+	m_revision_changes->setStatusTip(tr("Frames the items edited since the open revision was started, on screen only"));
+	m_revision_changes->setCheckable(true);
+	m_revision_changes->setChecked(settings.value("diagrameditor/revision_changes", true).toBool());
+	connect(m_revision_changes, &QAction::triggered, [this](bool checked) {
+		QSettings().setValue("diagrameditor/revision_changes", checked);
+		foreach (ProjectView *prjv, this->openedProjects())
+			foreach (DiagramView *dv, prjv->diagram_views())
+				dv->setRevisionChangesShown(checked);
 	});
 
 		//Show or hide whole kinds of items on every folio (bugtracker #301)
@@ -1366,6 +1406,42 @@ void QETDiagramEditor::setUpActions()
 		PartTypesDialog dialog(currentProject(), path, this);
 		dialog.exec();
 	});
+	// A channel of a PLC card, where it is used (IEC 61082-1, 7.4.7)
+	m_place_plc_channel = new QAction(tr("Place a PLC channel..."), this);
+	m_place_plc_channel->setObjectName(QStringLiteral("placePlcChannel"));
+	m_place_plc_channel->setStatusTip(tr("Places the channel symbol of a free entry of a PLC card on this folio, linked to the entry", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_place_plc_channel, "diagrameditor.place_plc_channel", tr("Diagram editors"), QKeySequence());
+	connect(m_place_plc_channel, &QAction::triggered, this, [this]() {
+		ProjectView *project_view = currentProjectView();
+		DiagramView *view = project_view ? project_view->currentDiagram() : nullptr;
+		if (!view || !view->diagram()) return;
+		if (view->diagram()->isReadOnly()) {
+			statusBar()->showMessage(tr("This folio is read-only: no channel can be placed on it."), 5000);
+			return;
+		}
+		PlcChannelDialog dialog(project_view->project(), this);
+		if (dialog.exec() != QDialog::Accepted || !dialog.card()) return;
+		const QPointF pos = view->mapToScene(view->viewport()->rect().center());
+		auto *sequence = new PlcChannelSequence(dialog.card(), dialog.entry(),
+												dialog.symbols(), view->diagram(),
+												pos, dialog.goOn(), this);
+		connect(sequence, &PlcChannelSequence::finished, this,
+				[this](int placed, int skipped) {
+				//Given up before the first drop: nothing to report
+			if (!placed && !skipped) return;
+			statusBar()->showMessage(skipped > 0
+				? tr("%n PLC channel(s) placed; the other free entries of the card "
+					 "have no symbol for their type: place them from Project > "
+					 "Place a PLC channel...", "", placed)
+				: tr("%n PLC channel(s) placed.", "", placed), 8000);
+		});
+		if (!sequence->start()) {
+			delete sequence;
+			statusBar()->showMessage(tr("This channel cannot be placed."), 5000);
+			return;
+		}
+		view->setFocus();
+	});
 	m_check_device_types = new QAction(tr("Check device types..."), this);
 	m_check_device_types->setObjectName(QStringLiteral("checkDeviceTypes"));
 	m_check_device_types->setStatusTip(tr("Lists the parts of each device's type which are not drawn, and the symbols beyond it", "status bar tip"));
@@ -1556,6 +1632,27 @@ void QETDiagramEditor::setUpActions()
 			//The same dialog the material list is exported with, only
 			//with the columns of the cable list
 		CableExportDialog dialog(project, this);
+		dialog.exec();
+	});
+
+		//Add a terminal list
+	m_add_terminal_list = new QAction(QET::Icons::TableOfContent, tr("Add a terminal list"), this);
+	connect(m_add_terminal_list, &QAction::triggered, this, [this]() {
+		if (this->currentDiagramView()) {
+			QetGraphicsTableFactory::createAndAddTerminalList(this->currentDiagramView()->diagram());
+		}
+	});
+
+		//Export the whole terminal list to CSV: the columns the export
+		//is asked for, a preview of them and the file, the same flow the
+		//cable list export runs
+	m_export_terminal_list = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export the terminal list to CSV format"), this);
+	connect(m_export_terminal_list, &QAction::triggered, [this]() {
+		QETProject *project = this->currentProject();
+		if (!project) {
+			return;
+		}
+		TerminalExportDialog dialog(project, this);
 		dialog.exec();
 	});
 
@@ -2412,6 +2509,39 @@ void QETDiagramEditor::setUpMenu()
 	insertMenu(settings_menu_, menu_affichage);
 	insertMenu(help_menu_, windows_menu);
 
+	// Part import: manufacturer data in EPLAN formats as elements of a collection
+	QMenu *menu_part_import = new QMenu(tr("Part import"), this);
+	menu_part_import->setObjectName(QStringLiteral("part_import_menu"));
+	insertMenu(settings_menu_, menu_part_import);
+	// one entry for every file kind: the dialog tells it by the file
+	QAction *import_part = menu_part_import->addAction(tr("Import part…"));
+	import_part->setObjectName(QStringLiteral("import_part"));
+	import_part->setStatusTip(tr("Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz), a DWG or an Asset Administration Shell (.aasx)"));
+	connect(import_part, &QAction::triggered, this, [this]() {
+		EplanImportDialog dialog(this);
+		// the file dialog over the import dialog: cancelled, the import
+		// dialog still offers a folder or a dropped file
+		QTimer::singleShot(0, &dialog, [&dialog]() { dialog.chooseSource(); });
+		if (dialog.exec() == QDialog::Accepted && m_element_collection_widget)
+			m_element_collection_widget->reload();
+	});
+	// all macros of a manufacturer in one download
+	QAction *import_macro_package = menu_part_import->addAction(tr("From a manufacturer macro package (ZIP)…"));
+	import_macro_package->setObjectName(QStringLiteral("import_macro_package"));
+	connect(import_macro_package, &QAction::triggered, this, [this]() {
+		MacroPackageDialog dialog(this);
+		dialog.exec();
+		if (!m_element_collection_widget) return;
+			// a package chosen now: its tab appears in the elements panel
+		m_element_collection_widget->updatePackageTab();
+		if (!dialog.writtenPaths().isEmpty())
+			m_element_collection_widget->reload();
+	});
+
+	// Cabinet layout: mounting surfaces, DIN rails, ducts and devices drawn
+	// to scale, and their drilling patterns as DXF
+	insertMenu(settings_menu_, new PanelMenu(this));
+
 	// File menu
 		// Add the RecentFiles menu itself, not a copy of the actions it
 		// happened to hold at construction time. RecentFiles::buildMenu()
@@ -2437,6 +2567,8 @@ void QETDiagramEditor::setUpMenu()
 	import_splan->setStatusTip(tr("Reads an sPlan 8 schematic and draws it "
 				      "anew as a QElectroTech project"));
 	connect(import_splan, &QAction::triggered, this, [this]() {
+		if (!ImportConsent::confirm(this, ImportConsent::Source::Splan))
+			return;
 		SplanImportDialog dialog(this);
 		QTimer::singleShot(0, &dialog, [&dialog]() {
 			dialog.chooseSource();
@@ -2444,7 +2576,8 @@ void QETDiagramEditor::setUpMenu()
 		if (dialog.exec() != QDialog::Accepted
 			|| dialog.resultPath().isEmpty())
 			return;
-			// the import writes its device boxes into the user collection
+			// with its box ticked, the import keeps its device boxes in
+			// the user collection
 		if (m_element_collection_widget)
 			m_element_collection_widget->reload();
 		openAndAddProject(dialog.resultPath());
@@ -2459,6 +2592,8 @@ void QETDiagramEditor::setUpMenu()
 				      "symbols, wires, cross references) as an "
 				      "editable QElectroTech project"));
 	connect(import_wscad, &QAction::triggered, this, [this]() {
+		if (!ImportConsent::confirm(this, ImportConsent::Source::Wscad))
+			return;
 		SplanImportDialog dialog(this, SplanImportDialog::Kind::Wscad);
 		QTimer::singleShot(0, &dialog, [&dialog]() {
 			dialog.chooseSource();
@@ -2466,8 +2601,8 @@ void QETDiagramEditor::setUpMenu()
 		if (dialog.exec() != QDialog::Accepted
 			|| dialog.resultPath().isEmpty())
 			return;
-			// the import writes the WSCAD symbols into the user
-			// collection
+			// with its box ticked, the import keeps the WSCAD symbols
+			// in the user collection
 		if (m_element_collection_widget)
 			m_element_collection_widget->reload();
 		openAndAddProject(dialog.resultPath());
@@ -2480,6 +2615,7 @@ void QETDiagramEditor::setUpMenu()
 	import_eplan_project->setObjectName(QStringLiteral("import_eplan_project"));
 	import_eplan_project->setStatusTip(tr("Reads an EPLAN export archive and opens it as a QElectroTech project"));
 	connect(import_eplan_project, &QAction::triggered, this, [this]() {
+		if (!ImportConsent::confirm(this, ImportConsent::Source::EplanProject)) return;
 		EplanProjectImportDialog dialog(this);
 			// the file dialog over the import dialog: cancelled, the import
 			// dialog still takes a dropped file
@@ -2616,6 +2752,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_project -> addAction(m_connect_aligned);
 	menu_project -> addAction(m_terminal_strip_labels);
 	menu_project -> addAction(m_terminal_strip_bridges);
+	menu_project -> addAction(m_bridges_join_potential);
 	menu_project -> addSeparator();
 	menu_project -> addAction(m_project_add_diagram);
 	menu_project -> addAction(m_remove_diagram_from_project);
@@ -2626,12 +2763,17 @@ void QETDiagramEditor::setUpMenu()
 	menu_project->addAction(m_device_types);
 	menu_project->addAction(m_check_device_types);
 	menu_project->addAction(m_part_types);
+	menu_project->addAction(m_place_plc_channel);
 		//Every check above at once, in the Check panel
 	menu_project->addAction(m_check_project);
 	menu_project->addAction(m_project_languages);
 	menu_project -> addSeparator();
 	menu_project -> addAction(m_csv_export);
 	menu_project -> addAction(m_export_cable_list);
+		//The terminal list export sits with the other CSV exports
+		//too: a person looking for it looks where the cable list
+		//export is, not in the menu which makes the table
+	menu_project -> addAction(m_export_terminal_list);
 	menu_project -> addAction(m_project_export_conductor_num);
 	menu_project -> addAction(m_project_export_label_lists);
 	menu_project -> addAction(m_project_export_wiring_list);
@@ -2666,7 +2808,9 @@ void QETDiagramEditor::setUpMenu()
 		//come out of the project menu and sits here together: the
 		//summary, the material list, the SPS list, the terminal strip
 		//tools and the cable list. The CSV exports stay with the other
-		//exports in the project menu, the cable list's among them.
+		//exports in the project menu, the cable list's among them; the
+		//terminal list export is there too, and keeps its own entry
+		//here as well, beside the entry which makes such a list
 	menu_lists -> addAction(m_add_summary);
 	menu_lists -> addAction(m_add_nomenclature);
 	menu_lists -> addAction(m_add_plc_list);
@@ -2679,6 +2823,8 @@ void QETDiagramEditor::setUpMenu()
 	menu_lists -> addAction(m_add_device_list);
 	menu_lists -> addAction(m_add_wiring_table);
 	menu_lists -> addAction(m_add_signal_list);
+	menu_lists -> addAction(m_add_terminal_list);
+	menu_lists -> addAction(m_export_terminal_list);
 
 	main_tool_bar         -> toggleViewAction() -> setStatusTip(tr("Display or hide the main toolbar"));
 	view_tool_bar         -> toggleViewAction() -> setStatusTip(tr("Display or hide the Display toolbar"));
@@ -2711,6 +2857,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_affichage -> addAction(m_draw_guides);
 	menu_affichage -> addAction(m_cell_rulers);
 	menu_affichage -> addAction(m_cell_lines);
+	menu_affichage -> addAction(m_revision_changes);
 	menu_affichage -> addMenu(m_shown_kinds_menu);
 	menu_affichage -> addMenu(m_background_color_button->menu());
 	menu_affichage -> addAction(m_background_color_button->darkModeAction());
@@ -4340,6 +4487,7 @@ void QETDiagramEditor::slot_updateActions()
 	m_draw_guides->                 setEnabled(opened_diagram);
 	m_cell_rulers->                 setEnabled(opened_diagram);
 	m_cell_lines->                  setEnabled(opened_diagram);
+	m_revision_changes->            setEnabled(opened_diagram);
 
 		//Project menu
 	m_project_edit_properties     -> setEnabled(opened_project);
@@ -4352,6 +4500,7 @@ void QETDiagramEditor::slot_updateActions()
 	m_layers->setEnabled(opened_project);
 	if (m_layers_status_button) m_layers_status_button->setEnabled(opened_project);
 	m_part_types->setEnabled(opened_project);
+	m_place_plc_channel->setEnabled(opened_project && editable_project);
 	m_reports->setEnabled(opened_project);
 	m_plants_locations->setEnabled(opened_project);
 	m_project_languages->setEnabled(opened_project);
@@ -4372,11 +4521,13 @@ void QETDiagramEditor::slot_updateActions()
 	m_terminal_numbering          -> setEnabled(editable_project);
 	m_cable_numbering             -> setEnabled(editable_project);
 	m_add_cable_list              -> setEnabled(editable_project);
+	m_add_terminal_list            -> setEnabled(editable_project);
 	m_add_revision_table          -> setEnabled(editable_project);
 	m_add_device_list             -> setEnabled(editable_project);
 	m_add_wiring_table            -> setEnabled(editable_project);
 	m_add_signal_list             -> setEnabled(editable_project);
 	m_export_cable_list           -> setEnabled(editable_project);
+	m_export_terminal_list        -> setEnabled(editable_project);
 	m_reload_element_drawings     -> setEnabled(opened_project);
 	m_update_elements_from_collections -> setEnabled(editable_project);
 	m_reset_symbol_texts -> setEnabled(editable_project);
@@ -4417,7 +4568,15 @@ void QETDiagramEditor::slot_updateAutoNumDock()
 void QETDiagramEditor::slot_updateUndoStack()
 {
 	if(currentProjectView())
-		undo_group.setActiveStack(currentProjectView()->project()->undoStack());
+	{
+		QETProject *project = currentProjectView()->project();
+			//A closed revision is what it was closed with: Undo and Redo
+			//would change it, and the open revision would not see it
+			//(#2069)
+		undo_group.setActiveStack(project->isRevisionLocked()
+								  ? nullptr
+								  : project->undoStack());
+	}
 }
 
 namespace {
@@ -4487,11 +4646,31 @@ void QETDiagramEditor::slot_updateComplexActions()
 	// number of selected elements and dimensions
 	int selected_elements_count = dc.count(DiagramContent::Elements);
 	int selected_dimensions_count = dc.count(DiagramContent::Dimensions);
+	int selected_shapes_count = dc.count(DiagramContent::Shapes);
+	int selected_texts_count = dc.count(DiagramContent::TextFields)
+	                         + dc.count(DiagramContent::ElementTextFields);
+	int selected_cables = 0;
+	int selected_bridge_parts = 0;
+	for (QGraphicsItem *item : diagram_->selectedItems()) {
+		if (!item) continue;
+		if (item->type() == CablePart::Type) {
+			selected_cables++;
+		} else if (item->type() == BridgePart::Type) {
+			selected_bridge_parts++;
+		}
+	}
 	m_find_element->setEnabled(selected_elements_count == 1);
 	m_contact_display->setEnabled(!ro && selectedContactMaster(diagram_));
-	m_copy_text_format->setEnabled(selected_elements_count >= 1 || selected_dimensions_count >= 1);
-	m_apply_text_format->setEnabled(!ro && ((selected_elements_count >= 1 && ElementTextFormatPattern::hasPattern()) ||
-	                                        (selected_dimensions_count >= 1 && DimensionFormatPattern::hasPattern())));
+	m_copy_text_format->setEnabled(selected_elements_count >= 1
+	                               || selected_dimensions_count >= 1
+	                               || selected_shapes_count >= 1
+	                               || selected_texts_count >= 1
+	                               || selected_cables >= 1);
+	m_apply_text_format->setEnabled(!ro && ((selected_elements_count >= 1 && ElementTextFormatPattern::hasPattern())
+	                                        || (selected_dimensions_count >= 1 && DimensionFormatPattern::hasPattern())
+	                                        || (selected_shapes_count >= 1 && ShapeFormatPattern::hasPattern())
+	                                        || (selected_texts_count >= 1 && TextFormatPattern::hasPattern())
+	                                        || (selected_cables >= 1 && CableFormatPattern::hasPattern())));
 	m_place_texts->setEnabled(!ro && selected_elements_count >= 1);
 	m_replace_symbols->setEnabled(!ro && selected_elements_count >= 1);
 	m_select_same_symbols->setEnabled(selected_elements_count >= 1);
@@ -4514,16 +4693,6 @@ void QETDiagramEditor::slot_updateComplexActions()
 		//A cable line is drawn on the folio but held by the cable, not
 		//by DiagramContent: it counts on its own for deleting and editing.
 		//A bridge line the same way: deleting it takes its whole bridge.
-	int selected_cables = 0;
-	int selected_bridge_parts = 0;
-	for (QGraphicsItem *item : diagram_->selectedItems()) {
-		if (item && item->type() == CablePart::Type) {
-			selected_cables++;
-		}
-		if (item && item->type() == BridgePart::Type) {
-			selected_bridge_parts++;
-		}
-	}
 
 		//A drawn cable line is copyable, cuttable and duplicatable on
 		//its own, although it belongs to its cable rather than to the
@@ -4707,12 +4876,15 @@ void QETDiagramEditor::slot_updateModeActions()
 		m_terminal_strip_labels -> setChecked (pv -> project() -> terminalStripLabelsShown());
 		m_terminal_strip_bridges -> setEnabled (true);
 		m_terminal_strip_bridges -> setChecked (pv -> project() -> terminalStripBridgesShown());
+		m_bridges_join_potential -> setEnabled (true);
+		m_bridges_join_potential -> setChecked (pv -> project() -> bridgesJoinPotential());
 	}
 	else
 	{
 		m_auto_conductor -> setDisabled(true);
 		m_terminal_strip_labels -> setDisabled(true);
 		m_terminal_strip_bridges -> setDisabled(true);
+		m_bridges_join_potential -> setDisabled(true);
 		m_auto_break_conductor -> setDisabled(true);
 		m_live_auto_connect -> setChecked(false);
 		m_connect_aligned -> setDisabled(true);
@@ -4850,7 +5022,10 @@ void QETDiagramEditor::addProjectView(ProjectView *project_view)
 	connect(project_view, qOverload<DiagramView*>(&ProjectView::diagramAdded), this, &QETDiagramEditor::diagramWasAdded);
 
 	if (QETProject *project = project_view -> project())
+	{
 		connect(project, &QETProject::readOnlyChanged, this, &QETDiagramEditor::slot_updateActions);
+		connect(project, &QETProject::readOnlyChanged, this, &QETDiagramEditor::slot_updateUndoStack);
+	}
 
 	//Manage request for edit or find element and titleblock
 	connect (project_view, &ProjectView::findElementRequired,
@@ -6738,29 +6913,74 @@ void QETDiagramEditor::copyTextFormat()
 
 	DimensionItem *sourceDim = nullptr;
 	Element *sourceElmt = nullptr;
+	QetShapeItem *sourceShape = nullptr;
+	CablePart *sourceCable = nullptr;
+	DiagramTextItem *sourceText = nullptr;
 
 	for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
 		if (DimensionItem *dim = qgraphicsitem_cast<DimensionItem *>(item)) {
 			sourceDim = dim;
 		} else if (Element *elmt = qgraphicsitem_cast<Element *>(item)) {
 			sourceElmt = elmt;
+		} else if (QetShapeItem *shape = dynamic_cast<QetShapeItem *>(item)) {
+			sourceShape = shape;
+		} else if (CablePart *cable = qgraphicsitem_cast<CablePart *>(item)) {
+			sourceCable = cable;
+		} else if (auto *iti = qgraphicsitem_cast<IndependentTextItem *>(item)) {
+			sourceText = iti;
+		} else if (auto *deti = qgraphicsitem_cast<DynamicElementTextItem *>(item)) {
+			sourceText = deti;
 		}
 	}
 
+	auto clearAllPatterns = []() {
+		DimensionFormatPattern::clearPattern();
+		ElementTextFormatPattern::clearPattern();
+		ShapeFormatPattern::clearPattern();
+		CableFormatPattern::clearPattern();
+		TextFormatPattern::clearPattern();
+	};
+
 	if (sourceDim) {
+		clearAllPatterns();
 		DimensionFormatPattern::setCurrentPattern(sourceDim->properties());
 		slot_updateComplexActions();
 		statusBar()->showMessage(tr("Dimension format copied"), 3000);
 		return;
 	}
 
-	if (!sourceElmt) return;
+	if (sourceElmt) {
+		ElementTextFormatPattern pattern = ElementTextFormatPattern::fromElement(sourceElmt);
+		if (pattern.isValid()) {
+			clearAllPatterns();
+			ElementTextFormatPattern::setCurrentPattern(pattern);
+			slot_updateComplexActions();
+			statusBar()->showMessage(tr("Text format of \"%1\" copied").arg(sourceElmt->name()), 3000);
+		}
+		return;
+	}
 
-	ElementTextFormatPattern pattern = ElementTextFormatPattern::fromElement(sourceElmt);
-	if (pattern.isValid()) {
-		ElementTextFormatPattern::setCurrentPattern(pattern);
+	if (sourceCable && sourceCable->cable()) {
+		clearAllPatterns();
+		CableFormatPattern::setCurrentPattern(CableFormatPattern::fromCable(sourceCable->cable()));
 		slot_updateComplexActions();
-		statusBar()->showMessage(tr("Text format of \"%1\" copied").arg(sourceElmt->name()), 3000);
+		statusBar()->showMessage(tr("Cable format copied"), 3000);
+		return;
+	}
+
+	if (sourceShape) {
+		clearAllPatterns();
+		ShapeFormatPattern::setCurrentPattern(ShapeFormatPattern::fromShape(sourceShape));
+		slot_updateComplexActions();
+		statusBar()->showMessage(tr("Shape format copied"), 3000);
+		return;
+	}
+
+	if (sourceText) {
+		clearAllPatterns();
+		TextFormatPattern::setCurrentPattern(TextFormatPattern::fromText(sourceText));
+		slot_updateComplexActions();
+		statusBar()->showMessage(tr("Text format copied"), 3000);
 	}
 }
 
@@ -6882,6 +7102,61 @@ void QETDiagramEditor::applyTextFormat()
 			dv->diagram()->undoStack().push(new ApplyElementTextFormatCommand(targetElements, pattern));
 			if (!applied) {
 				statusBar()->showMessage(tr("Text format applied to %n element(s)", "", targetElements.size()), 3000);
+			}
+			applied = true;
+		}
+	}
+
+	if (ShapeFormatPattern::hasPattern()) {
+		QList<QetShapeItem *> targetShapes;
+		for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
+			if (QetShapeItem *shape = dynamic_cast<QetShapeItem *>(item)) {
+				targetShapes.append(shape);
+			}
+		}
+		if (!targetShapes.isEmpty()) {
+			const ShapeFormatPattern &pattern = ShapeFormatPattern::currentPattern();
+			dv->diagram()->undoStack().push(new ApplyShapeFormatCommand(targetShapes, pattern));
+			if (!applied) {
+				statusBar()->showMessage(tr("Shape format applied to %n shape(s)", "", targetShapes.size()), 3000);
+			}
+			applied = true;
+		}
+	}
+
+	if (TextFormatPattern::hasPattern()) {
+		QList<DiagramTextItem *> targetTexts;
+		for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
+			if (auto *iti = qgraphicsitem_cast<IndependentTextItem *>(item)) {
+				targetTexts.append(iti);
+			} else if (auto *deti = qgraphicsitem_cast<DynamicElementTextItem *>(item)) {
+				targetTexts.append(deti);
+			}
+		}
+		if (!targetTexts.isEmpty()) {
+			const TextFormatPattern &pattern = TextFormatPattern::currentPattern();
+			dv->diagram()->undoStack().push(new ApplyTextFormatCommand(targetTexts, pattern));
+			if (!applied) {
+				statusBar()->showMessage(tr("Text format applied to %n text(s)", "", targetTexts.size()), 3000);
+			}
+			applied = true;
+		}
+	}
+
+	if (CableFormatPattern::hasPattern()) {
+		QList<Cable *> targetCables;
+		for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
+			if (CablePart *part = qgraphicsitem_cast<CablePart *>(item)) {
+				if (part->cable() && !targetCables.contains(part->cable())) {
+					targetCables.append(part->cable());
+				}
+			}
+		}
+		if (!targetCables.isEmpty()) {
+			const CableFormatPattern &pattern = CableFormatPattern::currentPattern();
+			dv->diagram()->undoStack().push(new ApplyCableFormatCommand(targetCables, pattern));
+			if (!applied) {
+				statusBar()->showMessage(tr("Cable format applied to %n cable(s)", "", targetCables.size()), 3000);
 			}
 			applied = true;
 		}

@@ -20,6 +20,7 @@
 #include <dataBase/ui/elementquerywidget.h>
 #include <dataBase/ui/plcquerywidget.h>
 #include <dataBase/ui/summaryquerywidget.h>
+#include <factory/ui/revisionquerywidget.h>
 #include <qetproject.h>
 #include <qetgraphicsitem/ViewItem/projectdbmodel.h>
 #include "ui_projectdbmodelpropertieswidget.h"
@@ -72,6 +73,7 @@ void ProjectDBModelPropertiesWidget::on_m_edit_query_pb_clicked()
 	ElementQueryWidget *nom_w = nullptr;
 	SummaryQueryWidget *sum_w = nullptr;
 	PlcQueryWidget *plc_w = nullptr;
+	RevisionQueryWidget *rev_w = nullptr;
 	if (m_model->identifier() == "nomenclature")
 	{
 		nom_w = new ElementQueryWidget(&d);
@@ -90,6 +92,12 @@ void ProjectDBModelPropertiesWidget::on_m_edit_query_pb_clicked()
 		plc_w->setQuery(m_model->queryString());
 		l->addWidget(plc_w);
 	}
+	else if (m_model->identifier() == RevisionQueryWidget::modelIdentifier())
+	{
+		rev_w = new RevisionQueryWidget(&d);
+		rev_w->setQuery(m_model->queryString());
+		l->addWidget(rev_w);
+	}
 
 	auto button_box = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
 	l->addWidget(button_box);
@@ -104,6 +112,8 @@ void ProjectDBModelPropertiesWidget::on_m_edit_query_pb_clicked()
 			m_model->setQuery(sum_w->queryStr());
 		} else if (plc_w) {
 			m_model->setQuery(plc_w->queryStr());
+		} else if (rev_w) {
+			m_model->setQuery(rev_w->query());
 		}
 	}
 }

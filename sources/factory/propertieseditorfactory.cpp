@@ -22,6 +22,8 @@
 #include <cable/cablepropertieseditorwidget.h>
 #include <cablelist/cablelistmodel.h>
 #include <cablelist/cablelistmodelpropertieswidget.h>
+#include <terminallist/terminallistmodel.h>
+#include <terminallist/terminallistmodelpropertieswidget.h>
 #include <qetgraphicsitem/ViewItem/projectdbmodel.h>
 #include <qetgraphicsitem/ViewItem/qetgraphicstableitem.h>
 #include <qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.h>
@@ -44,6 +46,7 @@
 #include <ui/inditextpropertieswidget.h>
 #include <ui/multielementinfowidget.h>
 #include <ui/shapegraphicsitempropertieswidget.h>
+#include <panel/panelshapewidget.h>
 #include <ui/structureboxpropertieswidget.h>
 
 #include <QGraphicsItem>
@@ -85,6 +88,17 @@ PropertiesEditorWidget *PropertiesEditorFactory::propertiesEditor(
 			return editor;
 		}
 		return new CableListModelPropertiesWidget(m, parent);
+	}
+	if (auto m = dynamic_cast<TerminalListModel *>(model))
+	{
+		if (editor &&
+			editor->metaObject()->className()
+				== TerminalListModelPropertiesWidget::staticMetaObject.className())
+		{
+			static_cast<TerminalListModelPropertiesWidget *>(editor)->setModel(m);
+			return editor;
+		}
+		return new TerminalListModelPropertiesWidget(m, parent);
 	}
 	return nullptr;
 }
@@ -223,6 +237,17 @@ PropertiesEditorWidget *PropertiesEditorFactory::propertiesEditor(
 			QList<QetShapeItem *> shapes_list;
 			for (QGraphicsItem *qgi : items) {
 				shapes_list.append(static_cast<QetShapeItem*>(qgi));
+			}
+
+				//A single part of a cabinet layout: its own properties
+			if (shapes_list.size() == 1 && shapes_list.first()->isPanelPart())
+			{
+				if (class_name == PanelShapePropertiesWidget::staticMetaObject.className())
+				{
+					static_cast<PanelShapePropertiesWidget*>(editor)->setItem(shapes_list.first());
+					return editor;
+				}
+				return new PanelShapePropertiesWidget(shapes_list.first(), parent);
 			}
 
 			if (class_name == ShapeGraphicsItemPropertiesWidget::staticMetaObject.className())

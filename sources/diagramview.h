@@ -68,6 +68,7 @@ class DiagramView : public PaletteGraphicsView
 		QAction          *m_generate_cabinet_thumbnail = nullptr;
 		QMenu            *m_folio_report_menu = nullptr;
 		mutable QPointer<QMenu> m_assign_layer_menu;
+		mutable QPointer<QMenu> m_draw_style_menu;
 		QPoint            m_paste_here_pos;
 		QPoint            m_press_pos;
 		DiagramContextToolbar *m_context_toolbar = nullptr;
@@ -128,6 +129,8 @@ class DiagramView : public PaletteGraphicsView
 		void updateLockedHover(const QPoint &viewport_pos);
 		void drawLockedHoverBadge(QPainter *painter) const;
 		QPointF           m_drag_last_pos;
+		/// True while the middle button drags the view
+		bool              m_panning = false;
 		QPoint            m_band_origin;
 		void updateRubberBandMode(const QPoint &viewport_pos);
 		bool              m_fresh_focus_in = false,
@@ -145,6 +148,8 @@ class DiagramView : public PaletteGraphicsView
 		QTransform m_rulers_transform;
 		qreal m_shown_zoom = 0;
 		bool m_cell_lines_shown = false;
+		bool m_revision_changes_shown = true;
+		void drawRevisionChanges(QPainter *painter, const QRectF &rect);
 			/// What the last duplicate selected, to tell when the selection
 			/// is no longer that copy. Compared only, never followed: the
 			/// items may be gone since.
@@ -170,6 +175,7 @@ class DiagramView : public PaletteGraphicsView
 		void editSelection();
 		void setEventInterface (DVEventInterface *event_interface);
 		QList<QAction *> contextMenuActions() const;
+		QAction *drawStyleMenuAction(const QList<QGraphicsItem *> &selected_items) const;
 		/// Last mouse position seen by mouseMoveEvent(), in viewport
 		/// coordinates -- (-1, -1) if the mouse hasn't moved over this
 		/// view yet. Filled from ordinary Qt mouse events, not a global
@@ -185,6 +191,7 @@ class DiagramView : public PaletteGraphicsView
 		QPointF defaultPlacementPos() const;
 		void setCellRulersShown(bool shown);
 		void setCellLinesShown(bool shown);
+		void setRevisionChangesShown(bool shown);
 			/// The folio-wide crosshair under the mouse (Display menu),
 			/// one setting for every view
 		static bool crosshairShown();

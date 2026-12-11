@@ -19,6 +19,7 @@
 #ifndef REVISIONQUERYWIDGET_H
 #define REVISIONQUERYWIDGET_H
 
+#include <QCheckBox>
 #include <QCoreApplication>
 #include <QLabel>
 #include <QVBoxLayout>
@@ -43,15 +44,35 @@ class RevisionQueryWidget : public QWidget
 				"Project properties > Revisions."), this);
 			text->setWordWrap(true);
 			layout->addWidget(text);
+			m_only_folio = new QCheckBox(QCoreApplication::translate("RevisionQueryWidget",
+				"Only this sheet's revisions"), this);
+			m_only_folio->setObjectName(QStringLiteral("onlyThisFolio"));
+			m_only_folio->setToolTip(QCoreApplication::translate("RevisionQueryWidget",
+				"List only the revisions that changed the sheet the table is on "
+				"(ticked in Project properties > Revisions or in Sheet properties)"));
+			layout->addWidget(m_only_folio);
 			layout->addStretch();
 		}
-
 		static QString modelIdentifier() {return QStringLiteral("revisions");}
-		static QString queryStr()
+			/// @return the query: every revision, or only those that
+			/// changed the table's own folio (:this_folio, #2069)
+		static QString queryStr(bool only_this_folio = false)
 		{
-			return QStringLiteral("SELECT revision, date, description, author, approver "
-								  "FROM qet_revisions ORDER BY position");
+			return only_this_folio
+					? QStringLiteral("SELECT revision, date, description, author, approver "
+									 "FROM qet_revisions WHERE :this_folio <> '' "
+									 "AND instr(folios, :this_folio) > 0 ORDER BY position")
+					: QStringLiteral("SELECT revision, date, description, author, approver "
+									 "FROM qet_revisions ORDER BY position");
 		}
+		QString query() const {return queryStr(m_only_folio->isChecked());}
+		void setQuery(const QString &query)
+		{
+			m_only_folio->setChecked(query.contains(QStringLiteral(":this_folio")));
+		}
+
+	private:
+		QCheckBox *m_only_folio = nullptr;
 };
 
 #endif // REVISIONQUERYWIDGET_H

@@ -405,6 +405,17 @@ namespace QetSettings
 		settings.setValue("diagrameditor/ask_label_and_part_placing_symbol", ask);
 	}
 
+	bool cellFromDrawnHeaders()
+	{
+		return QSettings().value("diagrameditor/cell_from_drawn_headers", false)
+			.toBool();
+	}
+
+	void setCellFromDrawnHeaders(bool drawn)
+	{
+		QSettings().setValue("diagrameditor/cell_from_drawn_headers", drawn);
+	}
+
 	/**
 	* @brief stripWiresShown
 	* @return whether a terminal strip draws the wires which end at it
@@ -462,6 +473,34 @@ namespace QetSettings
 	{
 		QSettings settings;
 		settings.setValue("terminalstrip/sort_by_label", by_label);
+	}
+
+	/**
+	* @brief terminalListSortByPlan
+	* @return whether a terminal list is ordered the way the plan is
+	* drawn within each terminal strip rather than by label -- what the
+	* checkbox of the dialog which makes or edits such a list was left
+	* at (@sa setTerminalListSortByPlan), off unless the user turned
+	* it on
+	*/
+	bool terminalListSortByPlan()
+	{
+		QSettings settings;
+		return settings.value("terminallist/sort_by_plan", false).toBool();
+	}
+
+	/**
+	* @brief setTerminalListSortByPlan
+	* Store what the checkbox of the dialog which makes or edits a
+	* terminal list was left at, so that the next list starts the way
+	* the last one was made.
+	* @sa terminalListSortByPlan
+	* @param by_plan
+	*/
+	void setTerminalListSortByPlan(bool by_plan)
+	{
+		QSettings settings;
+		settings.setValue("terminallist/sort_by_plan", by_plan);
 	}
 
 	/**

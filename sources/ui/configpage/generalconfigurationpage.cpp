@@ -40,8 +40,10 @@
 #include <qetgraphicsitem/qgraphicsitemutility.h>
 #include <foliogrid.h>
 #include <autoconnect.h>
+#include "panel/panelfootprint.h"
 #include <textgrid.h>
 #include <qetgraphicsitem/element.h>
+#include <elementtextpattern.h>
 #include <qetgraphicsitem/structureboxitem.h>
 #include <wiringrules.h>
 #include <ui/wiringruleswarning.h>
@@ -154,6 +156,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_drag_places_auto_conductor_cb->setChecked(AutoConnect::dragPlacesWithAutoConductor());
 	ui->m_ctrl_drag_copies_cb->setChecked(DiagramEventAddPaste::ctrlDragCopies());
 	ui->m_duplicate_follows_mouse_cb->setChecked(DiagramEventAddPaste::duplicateFollowsMouse());
+	ui->m_sync_panel_footprints_cb->setChecked(PanelFootprint::enabled());
 	ui->m_ask_parts_after_head_cb->setChecked(DeviceTypePlacement::askAfterHead());
 	ui->m_junction_replaces_cb->setChecked(ConnectionSymbols::newJunctionReplacesOld());
 	ui->m_structure_box_color_kpb->setColor(StructureBoxItem::newBoxColor());
@@ -205,6 +208,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_zoom_step_sb->setValue(DiagramView::zoomStep());
 	ui->m_jump_zoom_sb->setValue(DiagramView::jumpZoom());
 	ui->m_terminal_conductor_color->setChecked(Terminal::takesConductorColor());
+	ui->m_format_painter_terminal_labels_cb->setChecked(ElementTextFormatPattern::copiesTerminalLabels());
 	ui->m_outline_light_wires_cb->setChecked(Conductor::outlinesLightWires());
 	ui->m_strip_wires->setChecked(QetSettings::stripWiresShown());
 	ui->m_strip_cable_core_targets->setChecked(
@@ -214,6 +218,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_folios_by_group_cb->setChecked(QetSettings::foliosListedByGroup());
 	ui->m_macro_ask_labels_cb->setChecked(QetSettings::askLabelsPlacingMacro());
 	ui->m_symbol_ask_label_part_cb->setChecked(QetSettings::askLabelAndPartPlacingSymbol());
+	ui->m_cell_from_drawn_headers_cb->setChecked(QetSettings::cellFromDrawnHeaders());
 	ui->m_conductor_properties_panel->setChecked(settings.value("diagrameditor/conductor_properties_panel", false).toBool());
 	ui->m_wiring_rules_cb->setChecked(WiringRules::masterEnabled());
 	{
@@ -273,6 +278,8 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_border_0->setChecked(settings.value("border-columns_0", BorderCellLabels::defaultColumnsFromZero).toBool());
 	ui->m_autosave_sb->setValue(settings.value("diagrameditor/autosave-interval", 0).toInt());
 	ui->m_project_lock->setChecked(settings.value("projectlock/enabled", true).toBool());
+	ui->m_user_name_le->setText(settings.value(QStringLiteral("general/user_name")).toString());
+	ui->m_user_name_le->setPlaceholderText(QETApp::systemUserName());
 	ui->m_reopen_projects->setChecked(settings.value("projects/reopen_at_start", false).toBool());
 	ui->m_offer_backups->setChecked(settings.value("projects/offer_backups", true).toBool());
 	ui->m_working_copy_recovery->setChecked(QetSettings::workingCopyRecovery());
@@ -538,12 +545,15 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setFoliosListedByGroup(ui->m_folios_by_group_cb->isChecked());
 	QetSettings::setAskLabelsPlacingMacro(ui->m_macro_ask_labels_cb->isChecked());
 	QetSettings::setAskLabelAndPartPlacingSymbol(ui->m_symbol_ask_label_part_cb->isChecked());
+	QetSettings::setCellFromDrawnHeaders(ui->m_cell_from_drawn_headers_cb->isChecked());
 	if (ui->m_terminal_conductor_color->isChecked() != Terminal::takesConductorColor()) {
 		Terminal::setTakesConductorColor(ui->m_terminal_conductor_color->isChecked());
 		for (QETProject *project : QETApp::registeredProjects())
 			for (Diagram *diagram : project->diagrams())
 				diagram->update();
 	}
+	ElementTextFormatPattern::setCopiesTerminalLabels(
+		ui->m_format_painter_terminal_labels_cb->isChecked());
 	if (ui->m_outline_light_wires_cb->isChecked() != Conductor::outlinesLightWires()) {
 		Conductor::setOutlinesLightWires(ui->m_outline_light_wires_cb->isChecked());
 		for (QETProject *project : QETApp::registeredProjects())
@@ -577,6 +587,7 @@ void GeneralConfigurationPage::applyConf()
 	}
 	settings.setValue("diagrameditor/autosave-interval", ui->m_autosave_sb->value());
 	settings.setValue("projectlock/enabled", ui->m_project_lock->isChecked());
+	settings.setValue(QStringLiteral("general/user_name"), ui->m_user_name_le->text().trimmed());
 	settings.setValue("projects/reopen_at_start", ui->m_reopen_projects->isChecked());
 	settings.setValue("projects/offer_backups", ui->m_offer_backups->isChecked());
 	QetSettings::setWorkingCopyRecovery(ui->m_working_copy_recovery->isChecked());
@@ -601,6 +612,7 @@ void GeneralConfigurationPage::applyConf()
 	AutoConnect::setDragPlacesWithAutoConductor(ui->m_drag_places_auto_conductor_cb->isChecked());
 	DiagramEventAddPaste::setCtrlDragCopies(ui->m_ctrl_drag_copies_cb->isChecked());
 	DiagramEventAddPaste::setDuplicateFollowsMouse(ui->m_duplicate_follows_mouse_cb->isChecked());
+	PanelFootprint::setEnabled(ui->m_sync_panel_footprints_cb->isChecked());
 	DeviceTypePlacement::setAskAfterHead(ui->m_ask_parts_after_head_cb->isChecked());
 	DiagramView::setTerminalHelpLinesShown(ui->m_terminal_help_lines_cb->isChecked());
 	DockFold::setEnabled(ui->m_dock_fold_cb->isChecked());

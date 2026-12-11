@@ -88,6 +88,12 @@ namespace QetSettings
 		// label and its part number. Off by default.
 	bool askLabelAndPartPlacingSymbol();
 	void setAskLabelAndPartPlacingSymbol(bool ask);
+		// Whether the cell of a position (cross references, a cell typed in
+		// "Navigate to an element") counts from the drawn row and column
+		// headers when one of them is hidden. Off by default, so existing
+		// projects keep their positions.
+	bool cellFromDrawnHeaders();
+	void setCellFromDrawnHeaders(bool drawn);
 
 	/**
 		Which remembered folder a dialog that asks for a file starts in.
@@ -139,6 +145,16 @@ namespace QetSettings
 	*/
 	bool stripSortedByLabel();
 	void setStripSortedByLabel(bool by_label);
+
+	/**
+		Whether a terminal list is ordered the way the plan is drawn
+		(folio by folio, then left to right) within each terminal strip,
+		instead of by label. What the checkbox of the dialog which makes
+		or edits such a list was left at, so that the next list starts
+		the way the last one was made. Off by default: by label.
+	*/
+	bool terminalListSortByPlan();
+	void setTerminalListSortByPlan(bool by_plan);
 
 	/**
 		@brief Free-text drawing conventions for this installation (grid,

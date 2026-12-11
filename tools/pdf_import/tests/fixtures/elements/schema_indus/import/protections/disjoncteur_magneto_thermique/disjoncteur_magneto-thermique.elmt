@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition height="110" hotspot_x="85" hotspot_y="55" type="element" version="0.3" width="130">
+                            <names>
+                                <name lang="ar">قاطع مغناطيسي-حراري GV</name>
+                                <name lang="de">Motorschutzschalter</name>
+                                <name lang="en">Magneto-thermal circuit breaker GV</name>
+                                <name lang="fr">Disjoncteur Magnéto-thermique GV</name>
+                                <name lang="pl">Wyłącznik silnikowy</name>
+                                <name lang="cs">Magnetotepelný jistič GV</name>
+                            </names>
+                            <informations />
+                            <description>
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:dashed;line-weight:thin;filling:none;color:black" x1="-50" x2="-50" y1="-10" y2="24" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:dashed;line-weight:thin;filling:none;color:black" x1="-40" x2="17" y1="-20" y2="-20" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:dashed;line-weight:thin;filling:none;color:black" x1="-24" x2="-50" y1="24" y2="24" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:dashed;line-weight:thin;filling:none;color:black" x1="-24" x2="-50" y1="6" y2="6" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-60" x2="-40" y1="-20" y2="-20" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-50" x2="-50" y1="-30" y2="-10" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-67" x2="-67" y1="-24" y2="-16" />
+                                <rect antialias="false" height="20" style="line-style:normal;line-weight:normal;filling:none;color:black" width="20" x="-60" y="-30" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="10" y2="15" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="20" x2="20" y1="10" y2="14" />
+                                <polygon antialias="true" closed="false" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" x3="-6" y1="1" y2="-10" y3="-28" />
+                                <polygon antialias="true" closed="false" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="20" x2="20" x3="15" y1="1" y2="-10" y3="-28" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-20" x2="-20" y1="10" y2="14" />
+                                <polygon antialias="true" closed="false" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-20" x2="-20" x3="-27" y1="1" y2="-10" y3="-28" />
+                                <rect antialias="false" height="19" style="line-style:normal;line-weight:normal;filling:none;color:black" width="13" x="-4" y="15" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-3" x2="1" y1="30" y2="30" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="17" x2="21" y1="30" y2="30" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-1" x2="3" y1="18" y2="18" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="19" x2="23" y1="18" y2="18" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-23" x2="-19" y1="30" y2="30" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-21" x2="-17" y1="18" y2="18" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-18" x2="-22" y1="-32" y2="-28" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-22" x2="-18" y1="-32" y2="-28" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="2" x2="-2" y1="-32" y2="-28" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-2" x2="2" y1="-32" y2="-28" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="22" x2="18" y1="-32" y2="-28" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="18" x2="22" y1="-32" y2="-28" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="20" x2="20" y1="-36" y2="-34" />
+                                <input size="8" tagg="label" text="_" x="26" y="-17.3333" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-60" x2="-67" y1="-20" y2="-20" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-20" x2="-20" y1="-30" y2="-43" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-20" x2="-20" y1="34" y2="45" />
+                                <line antialias="true" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-19" x2="-21" y1="18" y2="30" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-13" x2="-16" y1="25" y2="28" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-13" x2="-16" y1="25" y2="22" />
+                                <rect antialias="false" height="19" style="line-style:normal;line-weight:normal;filling:none;color:black" width="13" x="-24" y="-4" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-14" x2="-20" y1="1" y2="1" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-14" x2="-14" y1="10" y2="1" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-20" x2="-14" y1="10" y2="10" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="20" x2="20" y1="-30" y2="-43" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="-30" y2="-43" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="20" x2="20" y1="34" y2="45" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="34" y2="45" />
+                                <rect antialias="false" height="19" style="line-style:normal;line-weight:normal;filling:none;color:black" width="13" x="16" y="15" />
+                                <rect antialias="false" height="19" style="line-style:normal;line-weight:normal;filling:none;color:black" width="13" x="-24" y="15" />
+                                <rect antialias="false" height="19" style="line-style:normal;line-weight:normal;filling:none;color:black" width="13" x="-24" y="15" />
+                                <rect antialias="false" height="19" style="line-style:normal;line-weight:normal;filling:none;color:black" width="13" x="16" y="-4" />
+                                <rect antialias="false" height="19" style="line-style:normal;line-weight:normal;filling:none;color:black" width="13" x="-4" y="-4" />
+                                <line antialias="true" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="21" x2="19" y1="18" y2="30" />
+                                <line antialias="true" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="1" x2="-1" y1="18" y2="30" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="26" x2="20" y1="1" y2="1" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="6" x2="0" y1="1" y2="1" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="27" x2="24" y1="25" y2="28" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="7" x2="4" y1="25" y2="28" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="26" x2="26" y1="10" y2="1" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="6" x2="6" y1="10" y2="1" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="27" x2="24" y1="25" y2="22" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="7" x2="4" y1="25" y2="22" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="20" x2="26" y1="10" y2="10" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="6" y1="10" y2="10" />
+                                <terminal orientation="n" x="-20" y="-43" />
+                                <terminal orientation="n" x="0" y="-43" />
+                                <terminal orientation="s" x="-20" y="45" />
+                                <terminal orientation="n" x="20" y="-43" />
+                                <terminal orientation="s" x="0" y="45" />
+                                <terminal orientation="s" x="20" y="45" />
+                            </description>
+                        </definition>

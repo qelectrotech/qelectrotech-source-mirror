@@ -48,6 +48,7 @@ program started and exit with code 3 -- the dialog's Cancel.
 Note: the identifiers inside this module are German (it was written for a fork whose working language is
 German); comments, messages and output are English.
 """
+import atexit
 import collections
 import csv
 import hashlib
@@ -1051,6 +1052,7 @@ def _im_archiv(wurzel, ordner, href):
 
 
 _KINDER, _AUFRAEUMEN = [], []
+_STOP, _FERTIG = threading.Event(), threading.Event()   # input closed / cleanup done
 
 
 def _stop_on_eof():
@@ -1071,6 +1073,9 @@ def _stop_on_eof():
                 pass
         except Exception:
             pass
+        # Flag the stop before the kill: the kill wakes the main thread, which may end the program at once;
+        # the atexit handler below then still ends it with code 3 instead of 0.
+        _STOP.set()
         for p in list(_KINDER):
             try:
                 p.kill()
@@ -1079,7 +1084,14 @@ def _stop_on_eof():
         for d in _AUFRAEUMEN:
             shutil.rmtree(d, ignore_errors=True)
         print("stopped", flush=True)
+        _FERTIG.set()
         os._exit(3)
+
+    def beenden():
+        if _STOP.is_set():
+            _FERTIG.wait(10)
+            os._exit(3)
+    atexit.register(beenden)
     threading.Thread(target=wache, daemon=True).start()
 
 

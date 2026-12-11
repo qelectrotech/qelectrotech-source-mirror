@@ -23,6 +23,7 @@
 #include <qetproject.h>
 #include <qetunits.h>
 #include <qtextorientationspinboxwidget.h>
+#include <utils/linewidthbox.h>
 #include <utils/textsizebox.h>
 #include "definitionmarkstyleeditor.h"
 #include "ui_conductorpropertieswidget.h"
@@ -159,6 +160,20 @@ void ConductorPropertiesWidget::setProperties(
 	ui->m_wire_color_locked_info->setToolTip(why);
 	ui->m_wire_section_locked_info->setToolTip(why);
 	ui->m_conductor_type_locked_info->setToolTip(why);
+}
+
+/**
+	@brief ConductorPropertiesWidget::followDrawingStandard
+	Put the text on the side the drawing standard chosen asks for, where
+	it is still on the side of the other one
+	(@sa ConductorProperties::followDrawingStandard)
+	@param iec : true for IEC, false for any other standard
+*/
+void ConductorPropertiesWidget::followDrawingStandard(bool iec)
+{
+	ConductorProperties followed = properties();
+	if (followed.followDrawingStandard(iec))
+		setProperties(followed);
 }
 
 /**
@@ -367,28 +382,10 @@ void ConductorPropertiesWidget::setSizeInMm(qreal px_per_mm)
 	const int dash_px = dashSizePx();
 	m_size_in_mm = mm;
 	m_px_per_mm = px_per_mm;
-	QDoubleSpinBox *sb = ui->m_cond_size_sb;
-	QSignalBlocker blocker(sb);
-	if (mm)
-	{
-			//Not the 0.4 px of the pixel range: at M = 5 that is 0.20 mm,
-			//above the 0.18 mm of ISO 128-20
-		sb->setRange(0.1, QetUnits::pxToMm(20, px_per_mm));
-		sb->setDecimals(2);
-		sb->setSingleStep(0.05);
-		sb->setSuffix(tr(" mm", "suffix of a width in millimetres"));
-	}
-	else
-	{
-		sb->setRange(0.4, 20);
-		sb->setDecimals(2);
-		sb->setSingleStep(0.2);
-		sb->setSuffix(QString());
-	}
-	if (m_cond_size_presets)
-		m_cond_size_presets->setVisible(mm);
+	LineWidthBox::configure(ui->m_cond_size_sb, m_cond_size_presets,
+							px_per_mm, 0.4, 20, 2);
+	const QSignalBlocker blocker(ui->m_cond_size_sb);
 	showCondSize(px);
-	blocker.unblock();
 
 		//The line size of the secondary color follows: whole px stored,
 		//so a quarter of a mm is the step
@@ -419,7 +416,7 @@ void ConductorPropertiesWidget::setSizeInMm(qreal px_per_mm)
 */
 void ConductorPropertiesWidget::showCondSize(qreal px)
 {
-	ui->m_cond_size_sb->setValue(m_size_in_mm ? QetUnits::pxToMm(px, m_px_per_mm) : px);
+	LineWidthBox::setPx(ui->m_cond_size_sb, m_size_in_mm ? m_px_per_mm : 0, px);
 }
 
 /**
@@ -430,13 +427,8 @@ void ConductorPropertiesWidget::showCondSize(qreal px)
 */
 qreal ConductorPropertiesWidget::condSizePx() const
 {
-	const qreal value = ui->m_cond_size_sb->value();
-	if (!m_size_in_mm)
-		return value;
-	const qreal shown = qRound(QetUnits::pxToMm(m_properties.cond_size, m_px_per_mm) * 100) / 100.0;
-	if (qFuzzyCompare(value + 1, shown + 1))
-		return m_properties.cond_size;
-	return QetUnits::mmToPx(value, m_px_per_mm);
+	return LineWidthBox::px(ui->m_cond_size_sb, m_size_in_mm ? m_px_per_mm : 0,
+							m_properties.cond_size);
 }
 
 /**
@@ -605,29 +597,7 @@ void ConductorPropertiesWidget::initWidget()
 	ui -> m_update_preview_pb -> setHidden(true);
 
 		//ISO 128-20 line widths, offered when the width is in mm
-	if (auto grid = qobject_cast<QGridLayout *>(ui->m_cond_size_sb->parentWidget()->layout()))
-	{
-		int row, column, row_span, column_span;
-		grid->getItemPosition(grid->indexOf(ui->m_cond_size_sb), &row, &column, &row_span, &column_span);
-		m_cond_size_presets = new QComboBox(this);
-		m_cond_size_presets->setToolTip(tr("Line widths of ISO 128-20", "tooltip of the conductor width presets"));
-		m_cond_size_presets->addItem(tr("Preset", "conductor width presets, nothing chosen"));
-		for (qreal mm : {0.18, 0.25, 0.35, 0.5, 0.7, 1.0})
-			m_cond_size_presets->addItem(tr("%1 mm").arg(mm, 0, 'f', 2), mm);
-		grid->removeWidget(ui->m_cond_size_sb);
-		auto box = new QHBoxLayout;
-		box->setContentsMargins(0, 0, 0, 0);
-		box->addWidget(ui->m_cond_size_sb, 1);
-		box->addWidget(m_cond_size_presets);
-		grid->addLayout(box, row, column, row_span, column_span);
-		m_cond_size_presets->setVisible(false);
-		connect(m_cond_size_presets, QOverload<int>::of(&QComboBox::activated), this, [this](int index) {
-			if (index <= 0)
-				return;
-			ui->m_cond_size_sb->setValue(m_cond_size_presets->itemData(index).toDouble());
-			m_cond_size_presets->setCurrentIndex(0);
-		});
-	}
+	m_cond_size_presets = LineWidthBox::addPresets(ui->m_cond_size_sb, this);
 
 	for (QDoubleSpinBox *sb : {ui->m_pattern_dash_sb, ui->m_pattern_gap_sb,
 				   ui->m_pattern_dot_sb, ui->m_pattern_dot_gap_sb, ui->m_cond_size_sb})

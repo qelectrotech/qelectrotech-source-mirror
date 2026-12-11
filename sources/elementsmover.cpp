@@ -41,6 +41,7 @@
 #include "qetapp.h"
 #include "qetdiagrameditor.h"
 #include "undocommand/movegraphicsitemcommand.h"
+#include "dataBase/projectdatabase.h"
 
 /**
 	@brief ElementsMover::ElementsMover Constructor
@@ -60,6 +61,19 @@ ElementsMover::~ElementsMover(){}
 bool ElementsMover::isReady() const
 {
 	return(!m_movement_running);
+}
+
+/**
+	@brief forgetMoves
+	What a gesture moved is an edit of its folio once its command is
+	pushed; anything still noted when it ends was taken back or never
+	written, and an open revision must not tick it at the next edit
+	(#2069).
+*/
+static void forgetMoves(Diagram *diagram)
+{
+	if (diagram && diagram->project() && diagram->project()->dataBase())
+		diagram->project()->dataBase()->forgetEditedItems();
 }
 
 /**
@@ -551,12 +565,16 @@ void ElementsMover::endMovement()
 					use_properties = true;
 					others_properties = (*conductors_list.cbegin())->properties();
 					for (const auto &cond :  conductors_list)
-						if (cond->properties() != others_properties)
+							//The block marks one wire and never
+							//travels, so it may not keep this
+							//comparison from seeing equal properties
+						if (!cond->properties().sameValuesAs(others_properties))
 							use_properties = false;
 				}
 
+					//A new conductor is never born blocking
 				if (use_properties)
-					conductor->setProperties(others_properties);
+					conductor->setProperties(others_properties.withoutBlock());
 				else
 				{
 					conductor -> setProperties(m_diagram -> defaultConductorProperties);
@@ -605,6 +623,8 @@ void ElementsMover::endMovement()
 		else
 			m_diagram->undoStack().push(new BatchCommand(steps, text));
 	}
+
+	forgetMoves(m_diagram);
 
 		// There is no movement in progress now
 	m_movement_running = false;
@@ -687,6 +707,7 @@ void ElementsMover::cancelMovement()
 	qDeleteAll(m_extra_commands);
 	m_extra_commands.clear();
 
+	forgetMoves(m_diagram);
 	m_current_movement -= m_current_movement;
 	m_movement_running = false;
 	m_moved_content.clear();

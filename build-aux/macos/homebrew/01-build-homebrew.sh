@@ -93,6 +93,10 @@ if [[ "$QT_FROM" = "brew" ]] ; then
 
     "$BREW" install $BREW_LIBS $BREW_QT
 
+    if [[ $QET_WITH_OCCT = 1 ]] ; then
+        "$BREW" install $BREW_OCCT
+    fi
+
     for FORMULA in $BREW_QT_OPTIONAL ; do
         if "$BREW" info --formula "$FORMULA" >/dev/null 2>&1 ; then
             "$BREW" install "$FORMULA"

@@ -44,7 +44,7 @@ OSX_MIN_TARGET="14.0"
 #          builds Intel bottles (Tier 3 since Sept. 2026).
 
 QT_FROM=aqt
-QT_VERSION=6.11.2
+QT_VERSION=6.12.0
 QT_ROOT="$WORK_DIR/Qt"
 
 # Extra aqt modules: qtpdf (PDF page import), qtimageformats (more image
@@ -111,6 +111,21 @@ QET_WITH_KF=1
 KF_VERSION=v6.10.0
 KF_GITBASE="https://invent.kde.org/frameworks"
 KF_PREFIX="$WORK_DIR/kf6"
+
+# Open CASCADE (OCCT): STEP models of the 3D cabinet layout (PR #2077).
+# With QT_FROM=aqt it is built static and universal in $OCCT_PREFIX (like
+# KF6: nothing to deploy or sign in the bundle). With QT_FROM=brew, the
+# Homebrew formula BREW_OCCT is used (arm64 only).
+# 0 = QET without OCCT.
+QET_WITH_OCCT=1
+OCCT_VERSION=V7_9_0
+OCCT_GITURL="https://github.com/Open-Cascade-SAS/OCCT.git"
+OCCT_PREFIX="$WORK_DIR/occt"
+BREW_OCCT="opencascade"
+
+# QET has no option for it: its CMakeLists.txt detects OpenCASCADE (>= 7.6)
+# with find_package(... QUIET) and defines QET_WITH_OCCT. 02-build-qet.sh
+# fails if it is not found, instead of silently building without it.
 
 # 3D mouse support through hidapi. 0 = disabled.
 QET_SPACEMOUSE=1

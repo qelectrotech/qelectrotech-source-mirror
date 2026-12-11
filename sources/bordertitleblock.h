@@ -181,6 +181,10 @@ class BorderTitleBlock : public QObject
 		void setOrigin(ProjectOrigin::Mode);
 		int columnAt(int) const;
 		int rowAt(int) const;
+		bool rowLettersSkipIAndO() const;
+		void setRowLettersSkipIAndO(bool);
+		void rowLettersChanged();
+		QString rowLabel(int) const;
 
 		// methods to set dimensions
 		void setColumnsCount(int);
@@ -232,6 +236,7 @@ class BorderTitleBlock : public QObject
 	
 	private:
 		void updateRectangles();
+		QPointF cellsTopLeft() const;
 		void updateDiagramContextForTitleBlock(
 				const DiagramContext & = DiagramContext());
 		QString incrementLetters(const QString &);
@@ -281,6 +286,7 @@ class BorderTitleBlock : public QObject
 		// titleblock basic data
 		QString btb_author_;        ///< titleblock author
 		QDate   btb_date_;          ///< titleblock date
+		TitleBlockProperties::DateManagement btb_useDate_ = TitleBlockProperties::UseDateValue; ///< how btb_date_ is read: as a value, or as "the current date"
 		QString btb_title_;         ///< titleblock title
 		QString btb_folio_;         ///< titleblock folio
 		QString btb_plant_;         ///< titleblock plant
@@ -328,6 +334,7 @@ class BorderTitleBlock : public QObject
 		bool display_rows_ = false;
 		bool display_border_ = false;
 		ProjectOrigin::Mode m_origin = ProjectOrigin::Mode::TopLeft;
+		bool m_row_letters_skip_i_and_o = false;
 		TitleBlockTemplateRenderer *m_titleblock_template_renderer;
 		Diagram *m_owner_folio = nullptr;
 		TitleBlockProperties current() const;

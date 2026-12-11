@@ -14,12 +14,14 @@ The position in sPlan decides the order only, not the coordinates.
 
     python splan_to_qet.py <schematic.spl8> [<target.qet>] [--pdf]
                            [--compare <original.pdf>] [--mapping <file.json>]
-                           [--mapping-template]
+                           [--mapping-template] [--collection]
 
 Without a target: <folder of the schematic>/QET/<name>.qet, and next to it
-<name>_open_questions.txt. "PROGRESS <percent> <step>" lines feed the
-progress bar of QElectroTech's import dialog; the last line is
-"done: <project>".
+<name>_open_questions.txt. The device boxes and helpers the import makes
+live only in the project (QElectroTech embeds them); with --collection they
+are written into the user collection instead, below Imported/sPlan/.
+"PROGRESS <percent> <step>" lines feed the progress bar of QElectroTech's
+import dialog; the last line is "done: <project>".
 """
 import hashlib
 import io
@@ -889,10 +891,21 @@ def plan_of(source, target, mapping=None):
     return plan, meta, sheet_list
 
 
-def convert(source, target, pdf=False, compare=None, mapping=None, template_only=False):
+def convert(source, target, pdf=False, compare=None, mapping=None, template_only=False,
+            collection=False):
+    """collection: keep the elements the import makes in the user collection;
+    otherwise they live only in the project."""
     _progress(2, "read")
     folder = os.path.dirname(os.path.abspath(target))
     os.makedirs(folder, exist_ok=True)
+    if collection or template_only:
+        return _convert(source, target, pdf, compare, mapping, template_only)
+    with S.project_only(folder):
+        return _convert(source, target, pdf, compare, mapping, template_only)
+
+
+def _convert(source, target, pdf, compare, mapping, template_only):
+    folder = os.path.dirname(os.path.abspath(target))
     if template_only:
         pr = splan8.read(source)
         contents = [(i, A.analyse(sh, i)) for i, sh in enumerate(pr.sheets, 1)]
@@ -1021,7 +1034,8 @@ def main(argv):
     try:
         result = convert(source, target, pdf="--pdf" in argv, compare=options.get("--compare"),
                          mapping=options.get("--mapping"),
-                         template_only="--mapping-template" in argv)
+                         template_only="--mapping-template" in argv,
+                         collection="--collection" in argv)
     except (OSError, splan8.FormatError, RuntimeError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

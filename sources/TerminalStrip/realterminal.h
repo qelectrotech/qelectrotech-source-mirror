@@ -28,6 +28,7 @@
 #include <properties/elementdata.h>
 
 class TerminalStrip;
+class Cable;
 class Element;
 class Terminal;
 class TerminalElement;
@@ -64,6 +65,10 @@ class RealTerminal
 			///empty when no cable lands on a piece worth naming (cableTarget()
 			///then falls back on the text typed in by hand).
 		QVector<QString> automaticCableTarget(QUuid cable_uuid = {}) const;
+			///The piece the wires of the cable land on, worked out from
+			///the project the way automaticCableTarget() does it; nullptr
+			///when no cable lands on a piece worth naming
+		Element *automaticTargetElement(QUuid cable_uuid = {}) const;
 
 	public:
 		~RealTerminal();
@@ -98,7 +103,16 @@ class RealTerminal
 		QVector<TerminalStripDrawer::CableConnection> cableConnections() const;
 		bool cableIsAutomatic() const;
 		bool isShield() const;
+		QUuid shieldCableUuid() const;
+		Cable *shieldCable() const;
 		QVector<QString> cableTarget(const QUuid &cable_uuid = {}) const;
+			///The same target as cableTarget(), but field by field rather
+			///than line by line: the plant (installation) first, the
+			///location second, the label (BMK) third, each empty when the
+			///target has nothing for it -- which cableTarget() cannot say,
+			///since it leaves the empty fields out of its lines. Three
+			///entries always, so every field has a place of its own.
+		QStringList cableTargetFields(const QUuid &cable_uuid = {}) const;
 			///True when cableTarget() is worked out from the project (read only),
 			///false when it is the text typed in by hand (which may be edited)
 		bool cableTargetIsAutomatic() const;
@@ -125,6 +139,7 @@ class RealTerminal
 		static QString cableWireInfoKey() { return QStringLiteral("terminal_cable_wire"); }
 			//Target typed in by hand, only read when the cables give none
 		static QString cableTargetInfoKey() { return QStringLiteral("terminal_cable_target"); }
+		static QString shieldCableInfoKey() { return QStringLiteral("terminal_cable_uuid"); }
 		static QString shieldInfoKey()    { return QStringLiteral("terminal_shield"); }
 		//Keys used to store the color and the section (mm2) of the terminal
 		static QString colorInfoKey()     { return QStringLiteral("terminal_color"); }

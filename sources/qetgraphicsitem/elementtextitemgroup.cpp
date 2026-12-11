@@ -991,7 +991,7 @@ void ElementTextItemGroup::updateXref()
 					{
 						QString xref_label = xrp.slaveLabel();
 						autonum::sequentialNumbers seq_copy = master_elmt->sequenceStruct();
-						xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt);
+						xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt, nullptr, m_parent_element->diagram());
 
 						DiagramContext dc = m_parent_element->elementInformations();
 						if(dc.value("xref").toString() != xref_label)
@@ -1023,7 +1023,7 @@ void ElementTextItemGroup::updateXref()
 				{
 					QString xref_label = xrp.slaveLabel();
 					autonum::sequentialNumbers seq_copy = master_elmt->sequenceStruct();
-					xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt);
+					xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt, nullptr, m_parent_element->diagram());
 					
 					if(!m_slave_Xref_item)
 					{
@@ -1082,7 +1082,7 @@ void ElementTextItemGroup::updateXref()
 				{
 					QString xref_label = xrp.slaveLabel();
 					autonum::sequentialNumbers seq_copy = master_elmt->sequenceStruct();
-					xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt);
+					xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt, nullptr, m_parent_element->diagram());
 
 					DiagramContext dc = m_parent_element->elementInformations();
 					if(dc.value("xref").toString() != xref_label)

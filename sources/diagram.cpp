@@ -292,7 +292,7 @@ Diagram::~Diagram()
 	clearSelection();
 	// clear undo stack to prevent errors,
 	// because contains pointers to this diagram and is elements.
-	undoStack().clear();
+	project()->undoStack()->clear();
 	//delete of QGIManager, every elements he knows are removed
 	delete qgi_manager_;
 	// remove of conductor setter
@@ -2577,6 +2577,9 @@ bool Diagram::fromXml(QDomElement &document,
 		if (Element *nvel_elmt = buildElement(element_xml, table_adr_id, consider_informations)) {
 			added_elements << nvel_elmt;
 			if (consider_informations) read_symbols.append({nvel_elmt->uuid(), element_xml});
+				//A pasted pair cross-reference has no link to come with it:
+				//it is pasted as an ordinary contact (@sa Element::pairOf())
+			else nvel_elmt->setPairOf(QUuid());
 		} else if (consider_informations) {
 				//Its definition is missing: kept as read, saved back, so a
 				//save loses nothing (F127)
@@ -3098,6 +3101,9 @@ void Diagram::addItem(QGraphicsItem *item)
 							Qt::UniqueConnection);
 				}
 			}
+				//A list which follows the symbols themselves hears
+				//about one placed after the list was made here
+			emit elementAdded(elmt);
 			break;
 		}
 		case Conductor::Type:
@@ -3142,6 +3148,22 @@ void Diagram::removeItem(QGraphicsItem *item)
 {
 	if (!item || isReadOnly()) return;
 
+	Element *removed_element = nullptr;
+	switch (item->type())
+	{
+		case Element::Type:
+		case Conductor::Type:
+		case QetShapeItem::Type:
+		case StructureBoxItem::Type:
+		case DimensionItem::Type:
+		case IndependentTextItem::Type:
+		case DiagramImageItem::Type:
+				//A deletion is an edit of the folio too (#2069): noted
+				//while the item is still on it
+			m_project->dataBase()->noteEditedItem(item->toGraphicsObject());
+			break;
+		default: {break;}
+	}
 	switch (item->type())
 	{
 		case Element::Type:
@@ -3152,6 +3174,7 @@ void Diagram::removeItem(QGraphicsItem *item)
 			if ((elmt->linkType() & Element::AllReport) && m_project->chainedReports()) {
 				m_project->scheduleAutoLink();
 			}
+			removed_element = elmt;
 			break;
 		}
 		case Conductor::Type:
@@ -3180,6 +3203,12 @@ void Diagram::removeItem(QGraphicsItem *item)
 	}
 
 	QGraphicsScene::removeItem(item);
+
+		//Now that the folio no longer holds it: a list which reads
+		//the symbols themselves drops the row it had for this element
+	if (removed_element) {
+		emit elementRemoved(removed_element);
+	}
 }
 /**
 	@brief Diagram::titleChanged
@@ -4618,6 +4647,9 @@ void Diagram::restoreText(Element* elmt)
 }
 
 QUndoStack &Diagram::undoStack() {
+		//Asked for to push an edit of this folio, most often: an open
+		//revision ticks it (#2069)
+	project()->folioAboutToBeEdited(this);
 	return *(project()->undoStack());
 }
 

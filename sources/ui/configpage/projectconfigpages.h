@@ -130,12 +130,16 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 		/// The drawing scale or the module M shown changed: pixels per
 		/// millimetre of a project drawn to scale, 0 in pixels
 	void paperPxPerMmChanged(qreal px_per_mm);
+		/// The user picked a drawing standard in the list: its stored
+		/// name ("iec", "nfpa"), empty for As before
+	void drawingStandardChosen(const QString &name);
 
 	private slots:
 	void resetUsageTracker();
 	void updateWiringRulesWidgets();
 	void updateCheckOptionsWidgets();
 	void updateModuleEnabled();
+	void updateWireTextsIecEnabled();
 	void emitPaperPxPerMm();
 
 	// attributes
@@ -152,17 +156,23 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QLabel *wire_hops_label_;
 	QComboBox *wire_hops_cb_;
 	QCheckBox *upright_symbol_texts_cb_;
+	QCheckBox *m_designation_side_cb = nullptr;
+	QCheckBox *m_contacts_iec_cb = nullptr;
 	QCheckBox *m_plant_location_cb;
 	QLabel *m_designation_display_label;
 	QComboBox *m_designation_display_cb;
 	QLabel *m_drawing_standard_label;
 	QComboBox *m_drawing_standard_cb;
+	QCheckBox *m_wire_texts_iec_cb;
+	QCheckBox *m_wire_texts_clear_cb;
 	QLabel *m_scale_label;
 	QComboBox *m_scale_cb;
 	QLabel *m_module_label;
 	QComboBox *m_module_cb;
+	QCheckBox *m_symbol_iso_widths_cb;
 	QCheckBox *m_follow_device_types_cb;
 	QCheckBox *chained_reports_cb_;
+	QCheckBox *m_bridges_join_cb = nullptr;
 	QGroupBox *chained_key_gb_;
 	QRadioButton *chained_key_label_rb_;
 	QRadioButton *chained_key_function_rb_;

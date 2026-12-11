@@ -4,16 +4,41 @@ WSCAD does not publish the format of its projects. This description was
 worked out for interoperability, to open one's own WSCAD projects in
 QElectroTech: from the files of projects made with WSCAD ELECTRIX 2025
 (program version 7.3, database version 6.4) and with older SUITE versions,
-checked against the PDF export of the same projects. The layout of the page
-files was read from the metadata of WSCAD's installed .NET assemblies
-(type and method names, constants); none of WSCAD's code was run, copied or
-translated. Reader: `wscad.py`; translation: `wscad_to_qet.py`; tests:
-`test_wscad_import.py`, which write projects in this format themselves.
+checked against the PDF export of the same projects. Reader: `wscad.py`;
+translation: `wscad_to_qet.py`; tests: `test_wscad_import.py`, which write
+projects in this format themselves.
+
+## How this was established
+
+Everything in this document can be checked with the project files alone,
+without WSCAD:
+
+- the byte layout of the page files (header, section table, packed
+  sections) from the bytes of the files: in every file seen the sections
+  follow each other and the last one ends exactly at the end of the file;
+- the database schema from the SQLite database itself (`sqlite_master`);
+  the database also names its own codes in a table `Types (Type, Value)`
+  (1 StandardSymbol, 2 Coil, 3 Kontakt, 14 Abbruchsymbol, 57 Artikel, 63
+  Hersteller …), which gives the symbol and property kinds below;
+- the page XML, once unpacked, with its element and property names;
+- the meaning of values (directions, alignment, units) by comparing many
+  pages with each other and with the PDF export of the same project.
+
+When this importer was first written, some field names were taken from the
+metadata of an installed WSCAD ELECTRIX (names of types and constants in its
+.NET assemblies). Every statement here has since been checked against the
+project files alone, and what the files do not show is marked as unknown.
+None of WSCAD's code, resources or texts was run, copied or translated, and
+no WSCAD file is part of the repository.
+
+Values marked "in all files seen" come from the projects this was checked
+with: three WSCAD demo projects (ELECTRIX 2025 and SUITE 2018), 334 page
+files and their databases.
 
 ## Use
 
 ```
-python wscad_to_qet.py <WSCAD project folder> [<target.qet>] [--pdf]
+python wscad_to_qet.py <WSCAD project folder> [<target.qet>] [--pdf] [--collection]
 ```
 
 In QElectroTech: **File > Import WSCAD project…**. Without a target the
@@ -23,8 +48,18 @@ project goes to `<project folder>/QET/<folder name>.qet`; next to it
 
 Requirements: Python 3.10 or newer with the package `cryptography` (or
 `pycryptodome`) for AES; a QElectroTech built with scripting, as for the
-sPlan import (`tools/splan_import/README.md`). The elements of the project
-are written into the user collection below `Imported/WSCAD/`.
+sPlan import (`tools/splan_import/README.md`). The elements made from the
+WSCAD symbols live only in the project: the program writes them into a
+temporary folder next to the target, QElectroTech embeds them, and the
+folder is removed. With `--collection` (in the dialog: "Keep the elements
+made from the WSCAD symbols in the user collection", off by default) they
+are written into the user collection below `Imported/WSCAD/` instead.
+
+**Third-party data.** QElectroTech does not provide or host any
+manufacturer or third-party data. You are responsible for being allowed to
+read and convert the files you import and for the terms of use of their
+source; elements built from third-party symbols must not be published or
+redistributed unless that source allows it.
 
 ## Project folder
 
@@ -40,13 +75,15 @@ are written into the user collection below `Imported/WSCAD/`.
 ```
 0   4  file mark (01 02 00 00)
 4   4  version (6.4.0.0)
-8   4  counter
+8   4  unknown (103 in all files seen)
 12  5 × 19 bytes section entries:
-       +0 bool used, +1 index, +2 kind, +3 uint32 offset, +7 uint32 length, +11 double
+       +0 bool used, +1 index, +2 kind, +3 uint32 offset, +7 uint32 length,
+       +11 8 bytes (zero in all files seen)
 ```
 
 Kind 1 = header (user, Base64), kind 2 = page, kind 5 = info (page content,
-date), kind 3 = preview images. Kinds 2 and 5 are packed:
+date); entries 3 and 4 were unused in all files seen. Kinds 2 and 5 are
+packed:
 
 ```
 +0  4  version             +4  4  unpacked length
@@ -56,7 +93,11 @@ then   AES-CBC with PKCS7 padding over a GZip stream
 ```
 
 Key and IV are stored in the section itself: this is obfuscation, not
-encryption with a secret. Unpacked: 4 bytes version + UTF-8 XML
+encryption with a secret. Reading a page needs nothing that is not in the
+file: the 32-byte key and the 16-byte IV of each section stand in front of
+the data, and decrypting with them gives valid PKCS7 padding, the GZip
+mark and complete XML in every section seen. No password, licence key or
+WSCAD program is involved. Unpacked: 4 bytes version + UTF-8 XML
 `<WS><Solution><Project><File>…`.
 
 ## Page XML
@@ -94,7 +135,10 @@ texts are `<P><T id="DE">…</T><T id="EN">…</T></P>`.
 7 master, 10 connection symbol (corner, T, bridge, crossing), 11 cable
 shield, 12 plug, 14 arrow with a target (interruption point), 15 PLC card,
 16 PLC channel, 19 socket, 20 cable core, 23 wire attribute (wire number,
-potential name).
+potential name). The kind equals `Symbol.ItemType` of the database and is
+named in its `Types` table; 10, 19 and 23 differ from that table (19 is
+ItemType 10 "BuchseKontakt") and are told apart by their symbol names and
+children (`Wire` in 23).
 
 ### Texts (`style`)
 
@@ -112,8 +156,9 @@ the PDF:
 | no `align` | base line, left |
 
 `PH`/`PHL` with `wd`/`hg`: aligned in the frame; `tc:5` cuts at the frame,
-`tc:6` wraps into lines. Line breaks in texts: a line break or `\a`. The
-font of WSCAD's PDF export is Roboto Mono (monospaced).
+`tc:6` wraps into lines. Line breaks in texts: a real line break or the two
+characters `\n`. The font of the PDF export is Roboto Mono in ELECTRIX 2025
+(monospaced), Courier New in older exports.
 
 ### Arcs
 
@@ -139,8 +184,9 @@ separated by `#|#`: 1 bit addressing, 3 prefix per language
 | `Data`, `String` | properties per id and type (57 article, 63 manufacturer …) |
 
 - `Pin.PinID` counts the `<Pin>` of the symbol in file order; the relative
-  position always matches. `xBase/yBase` differs from the page origin for
-  rotated arrows, so the position is taken from the page.
+  position always matches. `xBase/yBase` can differ from the page origin
+  (rotated arrows, plugs, cable cores and some contacts), so the position
+  is taken from the page.
 - `Connection` lists the logical pairs across corners and T symbols;
   bridges (terminals, distributors) are listed as a complete net (each with
   each).
@@ -154,7 +200,8 @@ separated by `#|#`: 1 bit addressing, 3 prefix per language
   graphics, with an empty title block template embedded in the project;
   page title, sheet, plant and location into the folio properties.
 - A symbol with `hid` and terminals → an element (its own graphics, texts,
-  terminals in the WSCAD direction) in `custom://Imported/WSCAD/`; the
+  terminals in the WSCAD direction) in `custom://Imported/WSCAD/` (a
+  temporary collection of the run, see `--collection`); the
   designator as label; article, manufacturer, designation and function text
   as element information. Right-aligned labels lie by their width to the
   right in the element (QET keeps the right edge when the value is set).
