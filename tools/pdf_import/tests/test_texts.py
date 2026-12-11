@@ -129,7 +129,19 @@ class SyntheticTest(unittest.TestCase):
         # the user field "..." is not drawn: emptied
         self.assertIn(("set_element_text", 1, "text", ""),
                       [(o["op"], o.get("index"), o.get("property"), o.get("value")) for o in ops])
+        # 24V: a text of the element where the PDF has it; "L" is the drawing's
+        added = [o for o in ops if o["op"] == "add_element_text"]
+        self.assertEqual(len(added), 1)
+        self.assertEqual((added[0]["source"], added[0]["value"]), ("text", "24V"))
+        self.assertAlmostEqual(added[0]["x"], 25, delta=0.05)
+        self.assertAlmostEqual(added[0]["y"], 10, delta=0.05)
+        size = [o for o in ops if o["op"] == "set_element_text" and o["index"] == 2
+                and o["property"] == "size"]
+        self.assertEqual(size[0]["value"], "7")
         self.assertEqual(plan.counts["labels"], 1)
+        self.assertEqual(plan.counts["element_texts"], 1)
+        self.assertTrue(any("1 texts drawn with elements match no text field" in q
+                            and '"24V" (300, 200)' in q for q in plan.questions))
         self.assertFalse(any("labels were read" in q for q in plan.questions))
 
     def test_moved_label_on_a_turned_element(self):

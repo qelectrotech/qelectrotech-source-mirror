@@ -45,11 +45,11 @@ source; elements built from third-party symbols must not be published or
 redistributed unless that source allows it.
 
 The texts drawn with an element are read back (see How it reads a page):
-its label and the information and text fields its definition has. Not
-read yet: the other texts of an element, the folio's own texts, wire
-numbers and conductor texts, the title block's fields, cross references
-and folio reports. They follow in later steps; the open questions name
-what was left out per folio.
+its label, the information and text fields its definition has, and the
+other texts as texts of the element. Not read yet: the folio's own
+texts, wire numbers and conductor texts, the title block's fields, cross
+references and folio reports. They follow in later steps; the open
+questions name what was left out per folio.
 
 ## Limits
 
@@ -88,6 +88,12 @@ what was left out per folio.
   every label read away from its field is listed. A field whose text
   was moved is found again only for the label and for user fields that
   keep their own text.
+- **Texts that match no field** become texts of their element where
+  the PDF has them, not the information they may stand for (a rating
+  such as `0,5A` written as a user text); listed per folio. The texts
+  of an element that cannot be placed become texts of the folio, in
+  the folio's text size (the scripting API sets no size there);
+  listed.
 - **Conductor definition marks** in their standard drawing (a stroke and
   the wire's colour and section) are left out and counted; a mark drawn
   with a customised style is not told apart from an element.
@@ -152,7 +158,8 @@ Requirements:
   below the top). The static texts of the definition are its drawing; a
   text where a text field of the definition starts fills that field (the
   label, an information, a user text); the label is then looked for
-  among the others.
+  among the others; what is left stays a text of the element, where the
+  PDF has it, its size and turn kept.
 - **Wires**: a conductor is one stroked polyline of horizontal and
   vertical segments; an end within 0.05 px of a terminal is joined to
   it. Two lines that cross are never joined (a junction dot joins

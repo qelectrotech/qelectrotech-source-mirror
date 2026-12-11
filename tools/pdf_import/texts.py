@@ -98,6 +98,16 @@ def _turn(degrees):
     return 0.0 if abs(r - 360) < 0.05 else r
 
 
+def free_text(fr, t):
+    """A LocalText of a text drawn by itself on the folio: x, y and
+    rotation in the scene."""
+    anchor, angle, size_px = scene_text(fr, t)
+    x, y = _box_start(anchor, angle, size_px, t.ascent or ASCENT)
+    return LocalText(text=(t.text or "").strip(), x=x, y=y, rotation=_turn(angle),
+                     size=round(size_px * PT_PER_PX * 2) / 2, scene=(x, y), anchor=anchor,
+                     item=t)
+
+
 def local_texts(m, fr):
     """The texts of the element @p m (a Match), as LocalText, in the
     order they were drawn; texts without a readable string are left out

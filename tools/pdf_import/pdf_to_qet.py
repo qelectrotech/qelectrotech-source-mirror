@@ -17,7 +17,7 @@
 
 Every page becomes a folio of the size its frame shows; the elements of
 the collection found on it are placed where they were, turned and
-mirrored as they were, with their label (texts.py); a
+mirrored as they were, with their label and texts (texts.py); a
 drawing no element of the collection makes becomes an element of the
 project only; the wires become conductors between the terminals they
 end on; the free lines and shapes become shapes. The folio's own texts,
@@ -190,7 +190,7 @@ class ImportPlan:
         self.copies = {}
         self.questions = []
         self.counts = {"elements": 0, "project": 0, "conductors": 0, "shapes": 0,
-                       "labels": 0}
+                       "labels": 0, "element_texts": 0, "free_texts": 0}
 
     def custom(self, rel):
         return f"custom://{IMPORT_FOLDER}/{rel}"
@@ -210,6 +210,7 @@ class FolioBuilder:
         self.terms = {}         # id(Match) -> {Terminal number -> uuid or index}
         self.fr = None          # the frame of the page (texts)
         self.away = []          # labels read from a text away from the label field
+        self.kept = []          # texts kept as texts of their element: no field
         self.references = 0     # texts of folio reports, not read
 
     def q(self, text):
@@ -296,6 +297,7 @@ class FolioBuilder:
         if not m.local:
             self.q(f"drawing at ({m.position[0]:.0f}, {m.position[1]:.0f}) has nothing to draw; "
                    f"left out")
+            self.free_texts(m)
             return
         filled = []
         for p in m.paths:
@@ -354,14 +356,37 @@ class FolioBuilder:
             field(index, "text", "")
         for index, t in sorted(et.moved.items()):
             place(index, t, fields[index].get("size"))
-        if et.label_added:
-            # the definition has no label field: one shows it
-            t = et.added[0]
+        for k, t in enumerate(et.added):
+            label = et.label_added and k == 0
             ops.append({"op": "add_element_text", "folio": f, "element": el,
-                        "source": "info", "value": "label",
+                        "source": "info" if label else "text",
+                        "value": "label" if label else t.text,
                         "x": round(t.x, 2), "y": round(t.y, 2)})
-            place(len(fields), t)
+            place(len(fields) + k, t)
+            if not label:
+                self.kept.append((m, t))
+                self.plan.counts["element_texts"] += 1
         self.references += len(et.references)
+
+    def free_texts(self, m):
+        """The texts of @p m, an element that is not placed: texts of the
+        folio where the PDF has them."""
+        if self.fr is None:
+            return
+        for t in m.texts:
+            if (t.text or "").strip():
+                self.free_text(T.free_text(self.fr, t), "of an element not placed")
+
+    def free_text(self, t, why):
+        f, ident = self.folio, self._id("t")
+        self.plan.ops.append({"op": "add_text", "folio": f, "text": t.text,
+                              "x": round(t.x, 2), "y": round(t.y, 2), "id": ident})
+        if t.rotation:
+            self.plan.ops.append({"op": "rotate_text", "folio": f, "index": f"${ident}",
+                                  "angle": t.rotation})
+        self.plan.counts["free_texts"] += 1
+        self.q(f"text \"{t.text}\" at ({t.x:.0f}, {t.y:.0f}) {why}: kept as a text of the "
+               f"folio, in the folio's text size (the scripting API sets none)")
 
     # -- conductors and shapes ---------------------------------------------------
     def conductor(self, w):
@@ -498,6 +523,7 @@ def plan_page(plan, folio, content, index, matcher, finder, extra_roots=()):
     for m in ps.elements:
         record = pw.choice.get(id(m))
         if record is None:
+            b.free_texts(m)
             continue
         b.element(m, record)
     for m in ps.project:
@@ -526,6 +552,12 @@ def plan_page(plan, folio, content, index, matcher, finder, extra_roots=()):
         b.q(f"{len(b.away)} labels were read from a text that does not stand where the label "
             f"of the definition does (checked against nothing else): {shown}"
             + (", ..." if len(b.away) > SHOWN else ""))
+    if b.kept:
+        shown = ", ".join(f"\"{t.text}\" ({m.position[0]:.0f}, {m.position[1]:.0f})"
+                          for m, t in b.kept[:SHOWN])
+        b.q(f"{len(b.kept)} texts drawn with elements match no text field of their "
+            f"definition: kept as texts of their element, not as its information: {shown}"
+            + (", ..." if len(b.kept) > SHOWN else ""))
     if b.references:
         b.q(f"{b.references} texts of folio reports are not read: they show where the linked "
             f"report stands, and cross references are not imported yet")
@@ -601,7 +633,8 @@ def write_questions(path, source, plan):
          f"Project: {plan.title}  ·  {plan.folios} folios  ·  {c['elements']} elements of the "
          f"collection, {c['project']} of the project only, {c['conductors']} conductors, "
          f"{c['shapes']} shapes",
-         f"Texts: {c['labels']} labels",
+         f"Texts: {c['labels']} labels, {c['element_texts']} texts of elements without a field, "
+         f"{c['free_texts']} texts of the folio",
          "", "The import could not derive these points unambiguously from the PDF. The",
          "assumption named is what the QElectroTech project shows; please check it there.",
          "The folio's own texts, wire numbers, the title block and cross references are not",
