@@ -178,12 +178,34 @@ def _css(root):
     return st
 
 
+def strichart(muster):
+    """SVG stroke-dasharray -> line style: False solid, "dashed", "dashdotted" or "dashdotdotted". The dash
+    lengths (every other value) tell them apart: one dash length is a dashed line, a long and a short dash a
+    dash-dot line, a long and two short ones a dash-dot-dot line. EPLAN's export draws structure and location
+    boxes with "3.192,0.399,0.25,0.399" (dash-dot), shields with "1.35,1.35" (dashed)."""
+    try:
+        werte = [float(v) for v in re.split(r"[\s,]+", (muster or "").strip()) if v]
+    except ValueError:
+        return "dashed"
+    if not werte or werte == [0.0] * len(werte):
+        return False
+    if len(werte) % 2:
+        werte = werte * 2                     # SVG repeats an odd list
+    striche = werte[0::2]
+    lang = max(striche)
+    kurz = [s for s in striche if s < lang / 2]
+    if not kurz:
+        return "dashed"
+    return "dashdotted" if len(kurz) == 1 else "dashdotdotted"
+
+
 def _linienstil(st):
     try:
         breite = float(st.get("stroke-width"))
     except (TypeError, ValueError):
         breite = None
-    return {"dashed": st.get("stroke-dasharray", "none") not in ("none", ""),
+    muster = st.get("stroke-dasharray", "none")
+    return {"dashed": strichart(muster) if muster not in ("none", "") else False,
             "filled": st.get("fill", "none") not in ("none", ""), "width": breite}
 
 

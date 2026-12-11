@@ -6,6 +6,7 @@ Primitives are tuples in mm, origin bottom left, y up, as the EPLAN export draws
 - ("P", points, closed, filled, dashed, colour, style)          polyline / polygon
 - ("T", anchor, text, height, angle, alignment, colour, style)  fixed text
 - ("D", anchor, text, height, angle, alignment, info)           text from an element information (dynamic text)
+dashed is False (solid), True or a line style ("dashed", "dashdotted", "dashdotdotted", "dotted").
 style is a dict with "width" (line width in mm), "bold", "italic"; colour None is black. Text alignment
 follows EPLAN's numbering: 1-3 top, 4-6 middle, 7-9 bottom, 10-12 baseline, each left/centre/right;
 missing = 7.
@@ -94,6 +95,23 @@ def _style(f):
 STYLE = "line-style:{s};line-weight:{w};filling:{f};color:black"
 
 
+# line style field of a primitive (False/True/"dashed"/"dashdotted"/"dashdotdotted") -> element line-style and
+# QPen style of a folio shape; element parts know no dash-dot-dot line, they get dash-dot
+_ELEMENT_LINE = {"dashed": "dashed", "dashdotted": "dashdotted", "dashdotdotted": "dashdotted", "dotted": "dotted"}
+_PEN_LINE = {"dashed": "DashLine", "dashdotted": "DashDotLine", "dashdotdotted": "DashDotDotLine",
+             "dotted": "DotLine"}
+
+
+def line_style(v):
+    """Element line-style of a primitive's line style field."""
+    return _ELEMENT_LINE.get(v, "dashed") if isinstance(v, str) else ("dashed" if v else "normal")
+
+
+def pen_style(v):
+    """QPen style name (folio shape) of a primitive's line style field."""
+    return _PEN_LINE.get(v, "DashLine") if isinstance(v, str) else ("DashLine" if v else "SolidLine")
+
+
 def line_weight(width):
     """EPLAN line width (mm) -> QElectroTech line weight of an element (thin 0.5 px, normal 1 px, hight 2 px,
     eleve 5 px; 1 px = 1/K mm = 0.27 mm). Without a width: thin."""
@@ -157,7 +175,7 @@ def element_xml(name, shapes, terminals, information="", names=None, infos=None)
     for f in shapes:
         if f[0] == "L":
             (x1, y1), (x2, y2) = P(*f[1]), P(*f[2])
-            st = STYLE.format(s="dashed" if f[3] else "normal", f="none", w=line_weight(_style(f).get("width")))
+            st = STYLE.format(s=line_style(f[3]), f="none", w=line_weight(_style(f).get("width")))
             parts.append(f'<line x1="{_f(x1)}" y1="{_f(y1)}" x2="{_f(x2)}" y2="{_f(y2)}" length1="1.5" '
                          f'length2="1.5" end1="none" end2="none" style="{st}" antialias="true"/>')
         elif f[0] == "A":
@@ -166,7 +184,7 @@ def element_xml(name, shapes, terminals, information="", names=None, infos=None)
             P(cx + r, cy + r)
             X, Y = cx * K - r * K, -cy * K - r * K
             a0, a1 = math.degrees(f[3]), math.degrees(f[4])
-            st = STYLE.format(s="dashed" if f[5] else "normal", f="none", w=line_weight(_style(f).get("width")))
+            st = STYLE.format(s=line_style(f[5]), f="none", w=line_weight(_style(f).get("width")))
             if abs(a1 - a0) < 1e-6 or abs(abs(a1 - a0) - 360) < 1e-6:
                 parts.append(f'<ellipse x="{_f(X)}" y="{_f(Y)}" width="{_f(2 * r * K)}" height="{_f(2 * r * K)}" '
                              f'style="{st}" antialias="true"/>')
@@ -179,7 +197,7 @@ def element_xml(name, shapes, terminals, information="", names=None, infos=None)
             if f[2]:
                 pts = pts[:-1]
             attr = " ".join(f'x{i + 1}="{_f(x)}" y{i + 1}="{_f(y)}"' for i, (x, y) in enumerate(pts))
-            st = STYLE.format(s="dashed" if f[4] else "normal", f="black" if f[3] else "none",
+            st = STYLE.format(s=line_style(f[4]), f="black" if f[3] else "none",
                               w=line_weight(_style(f).get("width")))
             parts.append(f'<polygon {attr} closed="{"true" if f[2] else "false"}" antialias="true" style="{st}"/>')
         elif f[0] == "T":
@@ -265,7 +283,7 @@ def _px(x, y):
 
 def _shape(kind, pts, dashed=False, closed=False, filled=False, colour=None, width=None):
     """width: EPLAN line width (mm) -> pen width in scene px (K px per mm); without a width 1 px."""
-    line = "DashLine" if dashed else "SolidLine"
+    line = pen_style(dashed)
     pen = f'<pen style="{line}" color="{colour or "#000000"}" widthF="{_f(max(0.3, width * K)) if width else 1}"/>'
     brush = f'<brush style="{"SolidPattern" if filled else "NoBrush"}" color="{colour or "#000000"}"/>'
     if kind == "Polygon":

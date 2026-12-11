@@ -164,6 +164,22 @@ class Geometry(unittest.TestCase):
         self.assertEqual([t.get("name") for t in root.iter("terminal")], ["A1", "A2"])
         self.assertEqual([t.get("orientation") for t in root.iter("terminal")], ["n", "s"])
 
+    def test_dash_dot_lines_stay_dash_dot(self):
+        # dash patterns of EPLAN's export: shield, free dashed line, location box, dash-dot-dot line
+        self.assertEqual(E.strichart("1.35,1.35"), "dashed")
+        self.assertEqual(E.strichart("2,2"), "dashed")
+        self.assertEqual(E.strichart("3.192,0.399,0.25,0.399"), "dashdotted")
+        self.assertEqual(E.strichart("2,0.4,0.4,0.4,0.4,0.4"), "dashdotdotted")
+        self.assertEqual(E._linienstil({"stroke-dasharray": "none"})["dashed"], False)
+        box = E._form_linie([(0, 0), (10, 0), (10, 5)], False,
+                            E._linienstil({"stroke-dasharray": "3.192,0.399,0.25,0.399"}))
+        root = ET.fromstring(G.element_xml("T", [box], [(0, 0, 1)]))
+        self.assertIn("line-style:dashdotted", root.find(".//polygon").get("style"))
+        shapes, _ = G.folio_xml([box])
+        self.assertIn('style="DashDotLine"', shapes[0])
+        shapes, _ = G.folio_xml([E._form_linie([(0, 0), (10, 0)], False, E._linienstil({"stroke-dasharray": "2,2"}))])
+        self.assertIn('style="DashLine"', shapes[0])
+
     def test_png_size_without_pymupdf(self):
         png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x08\x00\x00\x00\x04"
         self.assertEqual(G._png_size(png), (8, 4))
