@@ -241,6 +241,19 @@
            </property>
           </widget>
         </item>
+        <item>
+          <widget class="QCheckBox" name="m_link_report_arrows_cb">
+           <property name="toolTip">
+            <string>The arrow of a linked folio report leads to the report at the other end too, not only its label.</string>
+           </property>
+           <property name="text">
+            <string>Make the folio report arrows links</string>
+           </property>
+           <property name="checked">
+            <bool>false</bool>
+           </property>
+          </widget>
+        </item>
        </layout>
      </widget>
     </item>

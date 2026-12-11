@@ -13,6 +13,7 @@
 */
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QMap>
 #include <QProcess>
 #include <QRegularExpression>
@@ -27,13 +28,17 @@ class tst_pdfjumpmark : public QObject
 
 	QTemporaryDir m_dir;
 
-	QByteArray exportPdf(const QStringList &extra, const QString &name)
+	// Exported to "<name>.pdf" in the temporary folder, or to @p out
+	QByteArray exportPdf(const QStringList &extra, const QString &name,
+						 QString out = QString())
 	{
 		const QString home = m_dir.filePath(name + QStringLiteral("_home"));
 		const QString tmp = m_dir.filePath(name + QStringLiteral("_tmp"));
-		const QString out = m_dir.filePath(name + QStringLiteral(".pdf"));
+		if (out.isEmpty())
+			out = m_dir.filePath(name + QStringLiteral(".pdf"));
 		QDir().mkpath(home);
 		QDir().mkpath(tmp);
+		QDir().mkpath(QFileInfo(out).absolutePath());
 		QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
 		env.insert(QStringLiteral("QT_QPA_PLATFORM"), QStringLiteral("offscreen"));
 		env.insert(QStringLiteral("HOME"), home);
@@ -246,6 +251,50 @@ private slots:
 		QVERIFY(!pdf.contains("/JavaScript"));
 		QVERIFY(!pdf.contains("/Next"));
 		QVERIFY(!pdf.contains("/AcroForm"));
+	}
+
+	// With every new switch off the PDF has the links it had before them:
+	// a folio report's label is a link, its arrow is not. 304 is what
+	// --export-pdf wrote for industrial.qet before the switches came.
+	// --link-report-arrows makes the arrows links as well.
+	void reportArrowsAreLinksOnlyWithTheirSwitch()
+	{
+		const QByteArray plain = exportPdf({}, QStringLiteral("arrows_off"));
+		QVERIFY2(!plain.isEmpty(), "--export-pdf failed");
+		const int before = plain.count("/Subtype /Link");
+		QCOMPARE(before, 304);
+
+		const QByteArray arrows = exportPdf({QStringLiteral("--link-report-arrows")},
+											QStringLiteral("arrows_on"));
+		QVERIFY2(!arrows.isEmpty(), "--export-pdf --link-report-arrows failed");
+		QVERIFY2(arrows.count("/Subtype /Link") > before,
+				 qPrintable(QStringLiteral("%1 links with the arrows, %2 without")
+							.arg(arrows.count("/Subtype /Link")).arg(before)));
+		QVERIFY(!arrows.contains("/AcroForm"));    // the arrows alone add no frames
+	}
+
+	// "mark=" and "fitr=" are looked for in the link's fragment only, not
+	// in the path of the PDF before it: a folder named like them neither
+	// loses the frames nor moves the zoom.
+	void aPathLikeTheFragmentKeepsTheFrames()
+	{
+		const QString out = m_dir.filePath(
+			QStringLiteral("landmark=v2/fitr=1_2_3_4/out.pdf"));
+		const QByteArray pdf = exportPdf({QStringLiteral("--mark-jump-targets")},
+										 QStringLiteral("path"), out);
+		QVERIFY2(!pdf.isEmpty(), "--export-pdf --mark-jump-targets failed");
+		QVERIFY2(pdf.contains("/AcroForm"), "the frames are lost");
+		QVERIFY(pdf.contains("/T (qetmark1)"));
+		QVERIFY(pdf.contains("/JavaScript"));
+		QVERIFY(pdf.contains("/FitR "));
+		QVERIFY2(!pdf.contains("/FitR 1 2 3 4]"), "the zoom was taken from the path");
+
+		// the same frames and links as in a folder with a plain name
+		const QByteArray plain = exportPdf({QStringLiteral("--mark-jump-targets")},
+										   QStringLiteral("plainpath"));
+		QVERIFY(!plain.isEmpty());
+		QCOMPARE(pdf.count("/T (qetmark"), plain.count("/T (qetmark"));
+		QCOMPARE(pdf.count("/Subtype /Link"), plain.count("/Subtype /Link"));
 	}
 };
 

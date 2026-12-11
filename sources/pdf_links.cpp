@@ -78,7 +78,8 @@ QTransform fitToPage(const QRectF &source, const QRectF &target)
 void injectCrossRefLinks(QPdfEngine *engine, Diagram *diagram,
 						 const PageGeometry &geom,
 						 const QMap<Diagram *, int> &pageMap,
-						 const QString &outputFileName)
+						 const QString &outputFileName,
+						 bool linkReportArrows)
 {
 	if (!engine || !diagram)
 		return;
@@ -193,8 +194,10 @@ void injectCrossRefLinks(QPdfEngine *engine, Diagram *diagram,
 
 		// --- A linked folio report: the arrow itself leads to the other
 		// end too, not only its label, as a double click does in the
-		// editor ---
+		// editor; only when asked for, so that the PDF otherwise has the
+		// links it had before ---
 		if (auto *elmt = dynamic_cast<Element*>(item)) {
+			if (!linkReportArrows) continue;
 			if (Element *other = elmt->jumpTarget())
 				injectLink(elmt->mapRectToScene(elmt->boundingRect()), other);
 			continue;
@@ -365,12 +368,22 @@ static QByteArray pdfLiteral(const QByteArray &text)
 	return out + ')';
 }
 
-/// The four integers of "\a key=A_B_C_D" in \a uri, or an empty list.
+/// The four integers of "\a key=A_B_C_D" in the fragment of \a uri, or an
+/// empty list. Only the part after the last '#' is searched, and only for a
+/// parameter of its own (at its start or after '&'): the address before it
+/// is the path of the PDF, which may contain "mark=" or "fitr=" as well.
 static QList<int> fragmentNumbers(const QByteArray &uri, const QByteArray &key)
 {
-	const int at = uri.indexOf(key + '=');
+	const QByteArray fragment = uri.mid(uri.lastIndexOf('#') + 1);
+	int at = -1;
+	for (int from = fragment.indexOf(key + '='); from != -1;
+		 from = fragment.indexOf(key + '=', from + 1))
+		if (from == 0 || fragment[from - 1] == '&') {
+			at = from;
+			break;
+		}
 	if (at == -1) return {};
-	const QByteArray rest = uri.mid(at + key.size() + 1);
+	const QByteArray rest = fragment.mid(at + key.size() + 1);
 	int end = 0;
 	while (end < rest.size()
 		   && ((rest[end] >= '0' && rest[end] <= '9')

@@ -202,7 +202,8 @@ QDateTime sourceDateEpoch()
 
 int exportPdf(QETProject &project, const QString &output,
 			 bool showTerminals = false, bool embedProject = false,
-			 bool markJumpTargets = false, bool bookmarks = false)
+			 bool markJumpTargets = false, bool bookmarks = false,
+			 bool linkReportArrows = false)
 {
 	const QList<Diagram *> diagrams = project.diagrams();
 	if (diagrams.isEmpty()) {
@@ -327,7 +328,8 @@ int exportPdf(QETProject &project, const QString &output,
 					return true;
 				};
 			}
-			PdfLinks::injectCrossRefLinks(engine, diagram, geom, pageMap, output);
+			PdfLinks::injectCrossRefLinks(engine, diagram, geom, pageMap, output,
+										 linkReportArrows);
 		}
 	}
 	painter.end();
@@ -1406,6 +1408,7 @@ int run(const QStringList &args)
 	const bool embedProject = filtered.removeAll("--embed-project") > 0;
 	const bool markJumpTargets = filtered.removeAll("--mark-jump-targets") > 0;
 	const bool bookmarks = filtered.removeAll("--bookmarks") > 0;
+	const bool linkReportArrows = filtered.removeAll("--link-report-arrows") > 0;
 	const bool dxfBlocks = filtered.removeAll("--dxf-blocks") > 0;
 	const bool dxfAttributes = filtered.removeAll("--dxf-attributes") > 0;
 	const bool svgSmallPictures = filtered.removeAll("--svg-small-pictures") > 0;
@@ -1832,13 +1835,15 @@ int run(const QStringList &args)
 	}
 	if (format == "pdf")
 		return exportPdf(project, output, showTerminals, embedProject,
-						 markJumpTargets, bookmarks);
+						 markJumpTargets, bookmarks, linkReportArrows);
 	if (embedProject)
 		err << "--embed-project applies to --export-pdf only; ignored.\n";
 	if (markJumpTargets)
 		err << "--mark-jump-targets applies to --export-pdf only; ignored.\n";
 	if (bookmarks)
 		err << "--bookmarks applies to --export-pdf only; ignored.\n";
+	if (linkReportArrows)
+		err << "--link-report-arrows applies to --export-pdf only; ignored.\n";
 	if (format == "dxf")
 		return exportDxf(project, output, showTerminals, dxfBlocks, dxfAttributes);
 	if (format == "cables" || format == "wires")
