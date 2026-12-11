@@ -25,6 +25,7 @@ import os
 import sys
 import time
 import unittest
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -225,6 +226,57 @@ class HostileTest(unittest.TestCase):
             doc.pages()[0].content()
         self.assertIn("streams of the PDF inflate to more than 1 MB", str(e.exception))
 
+    def test_document_limit_bounds_the_next_stream(self):
+        # what is left of the document's limit is the most the next
+        # stream may inflate to: the memory never holds more (#2147)
+        self.limit("MAX_INFLATED_BYTES", 1024 * 1024)
+        limits = []
+        real = R.inflate
+
+        def spy(data, limit=None, past=None):
+            limits.append(R.MAX_STREAM_BYTES if limit is None else limit)
+            return real(data, limit, past)
+        self.limit("inflate", spy)
+        form = minipdf.deflate_zeros(700 * 1024)
+        bomb = minipdf.deflate_zeros(8 * 1024 * 1024)
+        res = b"<< /XObject << /Fm1 6 0 R /Fm2 7 0 R >> >>"
+        extra = [b"<< /Type /XObject /Subtype /Form /BBox [0 0 1 1] /Filter /FlateDecode "
+                 b"/Length " + str(len(f)).encode() + b" >>\nstream\n" + f + b"\nendstream"
+                 for f in (form, bomb)]
+        doc = R.PdfDocument(minipdf.build(b"/Fm1 Do /Fm2 Do", resources=res, extra=extra))
+        with self.assertRaises(R.PdfError) as e:
+            doc.pages()[0].content()
+        self.assertIn("streams of the PDF inflate to more than 1 MB", str(e.exception))
+        self.assertLessEqual(limits[-1], 1024 * 1024 - doc.inflated)
+        self.assertLessEqual(doc.inflated, 1024 * 1024)
+
+    def test_odd_xref_stream_index(self):
+        good = minipdf.build(minipdf.folio())
+        xref = good.rindex(b"xref\n")
+        body = b"\x01\x00\x00" * 6
+        stream = (b"9 0 obj\n<< /Type /XRef /Size 6 /W [1 1 1] /Index [0 6 7] /Root 2 0 R "
+                  b"/Length " + str(len(body)).encode() + b" >>\nstream\n" + body
+                  + b"\nendstream\nendobj\n")
+        data = good[:xref] + stream + b"startxref\n" + str(xref).encode() + b"\n%%EOF\n"
+        doc = R.PdfDocument(data)
+        # refused in so many words, then the file is read by a scan
+        self.assertTrue(doc.repaired)
+        self.assertEqual(len(doc.pages()), 1)
+        with self.assertRaises(R.PdfError) as e:
+            doc._xref_stream(R.Lexer(data, xref))
+        self.assertIn("/Index of odd length", str(e.exception))
+
+    def test_stream_damaged_midway(self):
+        z = zlib.compressobj(9)
+        part = b"0 0 m 10 10 l S\n" * 2000
+        good = z.compress(part) + z.flush(zlib.Z_FULL_FLUSH)
+        # cut short: what inflates is kept
+        self.assertEqual(R.inflate(good), part)
+        # an invalid block after it: an error, not half a folio
+        with self.assertRaises(R.PdfError) as e:
+            R.inflate(good + b"\x07" + b"garbage" * 10)
+        self.assertIn("damaged", str(e.exception))
+
     def test_damaged_stream(self):
         doc = R.PdfDocument(minipdf.build(b"", packed=b"x\x9c not deflate at all"))
         with self.assertRaises(R.PdfError) as e:
@@ -303,6 +355,37 @@ class AttachedProjectTest(unittest.TestCase):
                 with self.assertRaises(R.PdfError) as e:
                     R.attached_project(R.PdfDocument(pdf))
                 self.assertIn("a.qet) is damaged", str(e.exception))
+
+    def test_without_size_and_checksum(self):
+        # only the root tells: a .qet is XML with a <project> root
+        pdf = minipdf.attach(minipdf.build(minipdf.folio()), "a.qet", self.DATA, params=False)
+        self.assertEqual(R.attached_project(R.PdfDocument(pdf)), ("a.qet", self.DATA))
+        for name, data in [("not XML", b"hello"), ("other root", b"<?xml version='1.0'?><svg/>"),
+                           ("cut short", self.DATA[:60])]:
+            with self.subTest(name):
+                pdf = minipdf.attach(minipdf.build(minipdf.folio()), "a.qet", data,
+                                     params=False)
+                with self.assertRaises(R.PdfError) as e:
+                    R.attached_project(R.PdfDocument(pdf))
+                self.assertIn("not a QElectroTech project", str(e.exception))
+
+    def test_damaged_then_good(self):
+        good = dict(name="b.qet", data=self.DATA)
+        pdf = minipdf.attach(minipdf.build(minipdf.folio(), names_object=True), "a.qet",
+                             self.DATA, checksum=bytes(16), more=[good])
+        passed_over = []
+        self.assertEqual(R.attached_project(R.PdfDocument(pdf), passed_over),
+                         ("b.qet", self.DATA))
+        # said once, though /AF and /EmbeddedFiles both name it
+        self.assertEqual(len(passed_over), 1)
+        self.assertIn("a.qet) is damaged", passed_over[0])
+        # two damaged: the first reason, and how many more
+        pdf = minipdf.attach(minipdf.build(minipdf.folio()), "a.qet", self.DATA, size=3,
+                             more=[dict(good, checksum=bytes(16))])
+        with self.assertRaises(R.PdfError) as e:
+            R.attached_project(R.PdfDocument(pdf))
+        self.assertIn("a.qet) is damaged: ", str(e.exception))
+        self.assertIn("1 more attached project(s) passed over", str(e.exception))
 
 
 if __name__ == "__main__":

@@ -185,5 +185,18 @@ class MainTest(unittest.TestCase):
         self.assertOneLineError(err, "does not exist")
 
 
+    def test_damaged_then_good_attached_project(self):
+        data = b'<?xml version="1.0" encoding="UTF-8"?>\n<project>\n</project>\n'
+        path = self.pdf(minipdf.attach(minipdf.build(minipdf.folio()), "a.qet", data,
+                                       checksum=bytes(16), more=[dict(name="b.qet", data=data)]))
+        target = os.path.join(self.dir, "b.qet")
+        code, out, err = self.run_main(path, target)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("attached project not used: The project attached to the PDF (a.qet) is "
+                      "damaged", out)
+        self.assertIn("the PDF carries its project (b.qet)", out)
+        with open(target, "rb") as f:
+            self.assertEqual(f.read(), data)
+
 if __name__ == "__main__":
     unittest.main()

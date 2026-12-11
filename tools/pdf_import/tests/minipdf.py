@@ -184,25 +184,31 @@ def _text_string(text):
     return _hex_string(b"\xfe\xff" + text.encode("utf-16-be"))
 
 
-def attach(pdf, name, data, size=None, checksum=None):
+def attach(pdf, name, data, size=None, checksum=None, params=True, more=()):
     """@p pdf (from build()) with @p data attached as QElectroTech attaches
     a project (sources/pdf_links.cpp, embedFile()): an incremental update
     with the embedded file, its file specification (/AFRelationship
     /Source) and the catalog anew, with /AF and /Names /EmbeddedFiles
     (in its name dictionary when it has one of its own). @p size and
-    @p checksum: other values to state than the true ones."""
+    @p checksum: other values to state than the true ones; @p params
+    False: no /Params at all. @p more: further attachments after this
+    one, as dictionaries of these same arguments."""
+    files = [dict(name=name, data=data, size=size, checksum=checksum, params=params)]
+    files += [dict(dict(size=None, checksum=None, params=True), **f) for f in more]
     xref = int(re.search(rb"startxref\s+(\d+)\s+%%EOF\s*$", pdf).group(1))
     trailer = pdf[pdf.index(b"trailer", xref):pdf.rindex(b"startxref")].strip()
     count = int(re.search(rb"/Size (\d+)", trailer).group(1))
-    file_num, spec_num = count, count + 1
     rows = pdf.index(b"\n", xref + 5) + 1
 
     def dictionary(num):
         at = int(pdf[rows + 20 * num:rows + 20 * num + 10])
         return pdf[pdf.index(b"<<", at):pdf.index(b"endobj", at)].strip()
 
-    spec_ref = f"{spec_num} 0 R".encode()
-    embedded = b"/EmbeddedFiles << /Names [" + _text_string(name) + b" " + spec_ref + b"] >>\n"
+    for k, f in enumerate(files):
+        f["file"], f["spec"] = count + 2 * k, count + 2 * k + 1
+        f["ref"] = f"{f['spec']} 0 R".encode()
+    embedded = (b"/EmbeddedFiles << /Names ["
+                + b" ".join(_text_string(f["name"]) + b" " + f["ref"] for f in files) + b"] >>\n")
     catalog = dictionary(2)
     changed = {}
     names = re.search(rb"/Names (\d+) 0 R", catalog)
@@ -210,9 +216,7 @@ def attach(pdf, name, data, size=None, checksum=None):
         changed[int(names.group(1))] = dictionary(int(names.group(1)))[:-2] + embedded + b">>"
     else:
         catalog = catalog[:-2] + b"/Names << " + embedded + b">>\n>>"
-    changed[2] = catalog[:-2] + b"/AF [" + spec_ref + b"]\n>>"
-    packed = zlib.compress(data, 9)
-    md5 = hashlib.md5(data).digest() if checksum is None else checksum
+    changed[2] = catalog[:-2] + b"/AF [" + b" ".join(f["ref"] for f in files) + b"]\n>>"
     update = bytearray(b"" if pdf.endswith(b"\n") else b"\n")
     offsets = {}
 
@@ -220,21 +224,28 @@ def attach(pdf, name, data, size=None, checksum=None):
         offsets[num] = len(pdf) + len(update)
         update.extend(f"{num} 0 obj\n".encode() + body + b"\nendobj\n")
 
-    obj(file_num, b"<<\n/Type /EmbeddedFile\n/Subtype /application#2Fxml\n/Filter /FlateDecode"
-        b"\n/Length " + str(len(packed)).encode() + b"\n/Params << /Size "
-        + str(len(data) if size is None else size).encode() + b" /CheckSum " + _hex_string(md5)
-        + b" >>\n>>\nstream\n" + packed + b"\nendstream")
-    obj(spec_num, b"<<\n/Type /Filespec\n/F " + _hex_string(name.encode("ascii", "replace"))
-        + b"\n/UF " + _text_string(name) + b"\n/Desc " + _text_string("QElectroTech project")
-        + b"\n/AFRelationship /Source\n/EF << /F " + f"{file_num} 0 R".encode() + b" /UF "
-        + f"{file_num} 0 R".encode() + b" >>\n>>")
+    for f in files:
+        packed = zlib.compress(f["data"], 9)
+        md5 = hashlib.md5(f["data"]).digest() if f["checksum"] is None else f["checksum"]
+        stated = len(f["data"]) if f["size"] is None else f["size"]
+        params = (b"\n/Params << /Size " + str(stated).encode() + b" /CheckSum "
+                  + _hex_string(md5) + b" >>") if f["params"] else b""
+        obj(f["file"], b"<<\n/Type /EmbeddedFile\n/Subtype /application#2Fxml\n/Filter "
+            b"/FlateDecode\n/Length " + str(len(packed)).encode() + params
+            + b"\n>>\nstream\n" + packed + b"\nendstream")
+        obj(f["spec"], b"<<\n/Type /Filespec\n/F "
+            + _hex_string(f["name"].encode("ascii", "replace"))
+            + b"\n/UF " + _text_string(f["name"]) + b"\n/Desc "
+            + _text_string("QElectroTech project")
+            + b"\n/AFRelationship /Source\n/EF << /F " + f"{f['file']} 0 R".encode() + b" /UF "
+            + f"{f['file']} 0 R".encode() + b" >>\n>>")
     for num in sorted(changed):
         obj(num, changed[num])
     new_xref = len(pdf) + len(update)
     update += b"xref\n"
     for num in sorted(offsets):
         update += f"{num} 1\n{offsets[num]:010d} 00000 n \n".encode()
-    trailer = re.sub(rb"/Size \d+", f"/Size {spec_num + 1}".encode(), trailer)
+    trailer = re.sub(rb"/Size \d+", f"/Size {count + 2 * len(files)}".encode(), trailer)
     update += trailer[:-2] + f"/Prev {xref}\n>>".encode()
     update += b"\nstartxref\n" + str(new_xref).encode() + b"\n%%EOF\n"
     return pdf + bytes(update)

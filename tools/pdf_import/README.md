@@ -30,8 +30,8 @@ A PDF exported with the project attached (`--export-pdf --embed-project`,
 or "Include the project file" in Export to PDF, #2131) is not read: the
 attached `.qet` is written to the target byte for byte, and the output
 says so. An attachment whose size or MD5 checksum is not the one it
-states is passed over, with a line in the output, and the drawing is
-read instead.
+states, or that is not XML with a `<project>` root, is passed over with
+a line in the output, for the next attachment or else the drawing.
 
 Exit codes: 0 done; 1 the PDF cannot be read, or the collection is
 missing or holds no element definition; 2 wrong arguments; 3 a PDF
@@ -88,12 +88,12 @@ the open questions name what was left out per folio.
   definition and folio, so that such nets can be checked.
 - **A PDF from anyone.** The reader checks every count, length and
   nesting the file states before it uses it: a stream inflates to 64 MB
-  at most, all the streams of one PDF to 256 MB (the 27 examples need
-  2.5 MB and 4.2 MB), an xref section may not be longer than the file
-  (a longer one is ignored and the file is read by a scan for its
-  objects, under the same limits), and a damaged character map or page
-  size ends in a message. The limits are named constants at the top of
-  `pdf_reader.py`.
+  at most, all the streams of one PDF to 256 MB, never more in memory
+  (the 27 examples need 2.5 MB and 4.2 MB), an xref section may not be
+  longer than the file (a longer one is ignored and the file is read by
+  a scan for its objects, under the same limits), and a damaged
+  character map or page size ends in a message. The limits are named
+  constants at the top of `pdf_reader.py`.
 
 Requirements:
 - Python 3.10 or newer, no packages: the PDF is read with the standard

@@ -117,17 +117,21 @@ def _as_list(value):
     return value if isinstance(value, list) else [value]
 
 
-def inflate(data, limit=None):
+def inflate(data, limit=None, past=None):
     """@p data inflated by zlib, at most @p limit (MAX_STREAM_BYTES) bytes:
-    PdfError past it. A stream cut short gives what inflates."""
+    PdfError past it, @p past as its message when given. A stream cut
+    short gives what inflates. A stream damaged midway is a PdfError, not
+    the part before the damage: zlib gives none of it back (nor did this
+    reader before it had limits), and a folio read in part would lose
+    some of its drawing without a word."""
     limit = MAX_STREAM_BYTES if limit is None else limit
     try:
         out = zlib.decompressobj().decompress(data, limit + 1)
     except zlib.error as e:
         raise PdfError(f"A compressed stream of the PDF is damaged ({e}).")
     if len(out) > limit:
-        raise PdfError(f"A compressed stream of the PDF inflates to more than "
-                       f"{limit // (1024 * 1024)} MB; this import does not read it.")
+        raise PdfError(past or f"A compressed stream of the PDF inflates to more than "
+                               f"{limit // (1024 * 1024)} MB; this import does not read it.")
     return out
 
 
@@ -139,13 +143,17 @@ def _decode(dictionary, raw, doc):
     for i, name in enumerate(filters):
         p = params[i] if i < len(params) and isinstance(params[i], dict) else {}
         if name in ("FlateDecode", "Fl"):
-            data = inflate(data)
-            if doc is not None:
+            if doc is None:
+                data = inflate(data)
+            else:
+                # what is left of the document's limit bounds this stream
+                # as well, so that the memory never holds more than it
+                left = MAX_INFLATED_BYTES - doc.inflated
+                past = (f"The streams of the PDF inflate to more than "
+                        f"{MAX_INFLATED_BYTES // (1024 * 1024)} MB; this import "
+                        f"does not read it.")
+                data = inflate(data, left, past) if left < MAX_STREAM_BYTES else inflate(data)
                 doc.inflated += len(data)
-                if doc.inflated > MAX_INFLATED_BYTES:
-                    raise PdfError(f"The streams of the PDF inflate to more than "
-                                   f"{MAX_INFLATED_BYTES // (1024 * 1024)} MB; this import "
-                                   f"does not read it.")
             predictor = resolve(p.get("Predictor", 1))
             if predictor and predictor >= 10:
                 columns = resolve(p.get("Columns", 1))
@@ -440,6 +448,8 @@ class PdfDocument:
         if (not isinstance(widths, list) or not all(type(w) is int and 0 <= w <= 8 for w in widths)
                 or not isinstance(index, list) or not all(type(v) is int and v >= 0 for v in index)):
             raise PdfError("bad xref stream")
+        if len(index) % 2:
+            raise PdfError("The PDF is damaged (an xref stream /Index of odd length).")
         row, at = sum(widths), 0
         if sum(index[1::2]) * max(1, row) > len(data):
             raise PdfError("The PDF is damaged (an xref stream lists more entries than it "
@@ -667,13 +677,52 @@ def _file_name(doc, spec):
     return ""
 
 
-def attached_project(doc):
+_XML_PROLOG = re.compile(rb"(\xef\xbb\xbf)?\s*(<\?[^>]*\?>\s*|<!--.*?-->\s*)*<project[\s/>]",
+                         re.S)
+
+
+def looks_like_project(data):
+    """True when @p data is XML whose root is <project ...>, as
+    QElectroTech writes a .qet, with its end tag: the least to ask of an
+    attached project that states neither its size nor its checksum."""
+    if _XML_PROLOG.match(data) is None:
+        return False
+    return b"</project>" in data[-4096:] or data.rstrip().endswith(b"/>")
+
+
+def _attached(doc, spec, name):
+    """The bytes of the project @p spec names; PdfError when they cannot
+    be taken as they are."""
+    ef = doc.resolve(spec.get("EF"))
+    stream = doc.resolve((ef or {}).get("UF") or (ef or {}).get("F")) \
+        if isinstance(ef, dict) else None
+    if not isinstance(stream, Stream):
+        raise PdfError(f"The project attached to the PDF ({name}) has no content.")
+    data = stream.data(doc)
+    params = doc.resolve(stream.dict.get("Params"))
+    params = params if isinstance(params, dict) else {}
+    size, checksum = doc.resolve(params.get("Size")), doc.resolve(params.get("CheckSum"))
+    if isinstance(size, int) and size != len(data):
+        raise PdfError(f"The project attached to the PDF ({name}) is damaged: "
+                       f"{len(data)} bytes where it states {size}.")
+    if isinstance(checksum, bytes) and hashlib.md5(data).digest() != checksum:
+        raise PdfError(f"The project attached to the PDF ({name}) is damaged: "
+                       f"its MD5 checksum is not the one it states.")
+    if not looks_like_project(data):
+        raise PdfError(f"The file attached to the PDF as {name} is not a QElectroTech "
+                       f"project (no <project> root).")
+    return data
+
+
+def attached_project(doc, passed_over=None):
     """The project QElectroTech attached to the PDF (Export to PDF,
     "Include the project file", or --export-pdf --embed-project):
     (file name, the bytes of the .qet), or None when there is none.
-    PdfError when there is one but it cannot be taken as it is: its
-    stream is damaged, or its size or MD5 checksum is not the one it
-    states.
+    An attachment that cannot be taken as it is (its stream is damaged,
+    its size or MD5 checksum is not the one it states, or it is not XML
+    with a <project> root) is passed over for the next one, its reason
+    added to the list @p passed_over; PdfError, with the first reason,
+    when no attachment can be taken.
 
     The attachment is a file specification with /AFRelationship /Source,
     named in the catalog's /AF and in its /Names /EmbeddedFiles, whose
@@ -687,29 +736,28 @@ def attached_project(doc):
     names = doc.resolve(root.get("Names"))
     if isinstance(names, dict):
         specs += [doc.resolve(v) for _, v in _name_tree(doc, names.get("EmbeddedFiles"))]
+    seen, errors = set(), []
     for spec in specs:
-        if not isinstance(spec, dict):
+        # /AF and /EmbeddedFiles name the same specification
+        if not isinstance(spec, dict) or id(spec) in seen:
             continue
+        seen.add(id(spec))
         name = _file_name(doc, spec)
         if (doc.resolve(spec.get("AFRelationship")) != "Source"
                 or not name.lower().endswith(PROJECT_SUFFIX)):
             continue
-        ef = doc.resolve(spec.get("EF"))
-        stream = doc.resolve((ef or {}).get("UF") or (ef or {}).get("F")) \
-            if isinstance(ef, dict) else None
-        if not isinstance(stream, Stream):
-            raise PdfError(f"The project attached to the PDF ({name}) has no content.")
-        data = stream.data(doc)
-        params = doc.resolve(stream.dict.get("Params"))
-        params = params if isinstance(params, dict) else {}
-        size, checksum = doc.resolve(params.get("Size")), doc.resolve(params.get("CheckSum"))
-        if isinstance(size, int) and size != len(data):
-            raise PdfError(f"The project attached to the PDF ({name}) is damaged: "
-                           f"{len(data)} bytes where it states {size}.")
-        if isinstance(checksum, bytes) and hashlib.md5(data).digest() != checksum:
-            raise PdfError(f"The project attached to the PDF ({name}) is damaged: "
-                           f"its MD5 checksum is not the one it states.")
+        try:
+            data = _attached(doc, spec, name)
+        except PdfError as e:
+            errors.append(str(e))
+            continue
+        if passed_over is not None:
+            passed_over += errors
         return name, data
+    if errors:
+        raise PdfError(errors[0] if len(errors) == 1 else
+                       f"{errors[0]} ({len(errors) - 1} more attached project(s) passed "
+                       f"over as well.)")
     return None
 
 

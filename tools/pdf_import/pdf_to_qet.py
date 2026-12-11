@@ -581,10 +581,13 @@ def write_attached(doc, target):
     file name, or None when the PDF carries none. A damaged attachment
     is said and passed over: the drawing is read instead."""
     try:
-        found = R.attached_project(doc)
+        passed_over = []
+        found = R.attached_project(doc, passed_over)
     except R.PdfError as e:
         print(f"attached project not used: {e}", flush=True)
         return None
+    for reason in passed_over:
+        print(f"attached project not used: {reason}", flush=True)
     if found is None:
         return None
     name, data = found
