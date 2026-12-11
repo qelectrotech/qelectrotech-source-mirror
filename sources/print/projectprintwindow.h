@@ -144,6 +144,8 @@ class ProjectPrintWindow : public QMainWindow
 		QColor m_backup_diagram_background_color;
 		QHash<Diagram *, QCheckBox *> m_diagram_list_hash;
 		QList<PdfLinks::ComponentInfo> m_componentInfoList;
+			///The bookmarks of the PDF: the 0-based page of each folio and its title
+		QList<QPair<int, QString>> m_outline;
 		bool m_printing = false;
 };
 

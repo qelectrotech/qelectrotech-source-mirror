@@ -19,7 +19,9 @@
 #define PDF_LINKS_H
 
 #include <QDateTime>
+#include <QList>
 #include <QMap>
+#include <QPair>
 #include <QPageLayout>
 #include <QPointF>
 #include <QRectF>
@@ -103,8 +105,38 @@ namespace PdfLinks {
 		annotation into a native internal "/S /GoTo" action (page + /FitR or
 		/Fit destination) and rebuild the xref table.  No-op if the file has no
 		such annotations.
+
+		With @p markTargets, a link whose fragment carries "mark=L_B_R_T"
+		also marks its target after the jump: a red frame around it, which
+		blinks and goes away after 5 s. Each target gets a hidden read-only
+		button "qetmarkN", the frame, and each link an invisible push button
+		"qetjumpN" over it with the actions GoTo -> /Next [hide all frames,
+		show this one (by field name), JavaScript that lets it blink], run
+		when the mouse button goes down (/AA /D); the link carries the same
+		chain. This works in Acrobat and in the viewer of Chrome and Edge
+		(PDFium), which runs only the GoTo of a link but every action of a
+		button. A PDF/A file (pdfaid:part in its XMP) gets no frames, since
+		PDF/A allows no JavaScript.
 	*/
-	void convertUriToGoTo(const QString &pdfPath);
+	void convertUriToGoTo(const QString &pdfPath, bool markTargets = false);
+
+	/**
+		Post-process a Qt-generated PDF file: give it bookmarks (an
+		/Outlines tree), one per entry of @p entries -- a 0-based page and
+		its title, see outlineTitle() -- and open it with the bookmarks
+		shown (/PageMode /UseOutlines). The xref table is written anew as
+		Qt writes it, so embedFile() can still follow. Call it after
+		convertUriToGoTo() and before setDocumentDate(). No-op when the
+		file has bookmarks already or is not laid out as Qt writes it.
+	*/
+	void addOutline(const QString &pdfPath,
+					const QList<QPair<int, QString>> &entries);
+
+	/**
+		The bookmark title of @p diagram: its folio number as the title
+		block shows it and its title, e.g. "3 Motors".
+	*/
+	QString outlineTitle(Diagram *diagram);
 
 	/**
 		Post-process a Qt-generated PDF file: blank out the PDF/X namespace
