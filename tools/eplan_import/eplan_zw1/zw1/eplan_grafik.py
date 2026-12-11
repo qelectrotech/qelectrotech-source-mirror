@@ -108,12 +108,26 @@ def breite_px(zeile, px):
     return sum(w.get(ord(c), w[None]) for c in zeile) * px
 
 
+# Alignment 13-15 (ee26; not in the EPLAN help, which lists 1-12): written by EPLAN up to 2.2 (Beckhoff sample 2013:
+# 51 texts with 13 - 50 function texts in the PLC boxes (1.8 mm, box widths 34/54/74 mm) and one 3.5 mm page text -
+# and 5 with 14). Read from the archive against EPLAN's PDF output: column as for 1-12 (13 left, 14 centred: all five 14 texts
+# lie exactly centred on the anchor); first baseline 1.09 + 0.33 x text height below the anchor (1.8 mm: 1.68,
+# 2.5 mm: 1.91, 3.5 mm: 2.23 mm measured, +-0.02); with 13 the text starts 5.0 mm left of the anchor (all 51 texts,
+# independent of height and box width). Why EPLAN does this is open; 15 has no sample (treated like 13-14 without
+# the shift).
+AUSR_13_15 = (1.09, 0.33)
+AUSR_X = {13: -5.0}                    # alignment -> horizontal offset of the text start (mm)
+
+
 def grundlinie_px(h_mm, ausr):
     """Position of the first line's baseline below the EPLAN anchor (scene px, y down) per alignment:
-    top = top of the cell, middle = middle of the cell, bottom = bottom of the cell, 10-12 = baseline."""
+    top = top of the cell, middle = middle of the cell, bottom = bottom of the cell, 10-12 = baseline,
+    13-15 see AUSR_13_15."""
     zelle = ZELLE * h_mm * K
     oben = zelle * TAHOMA_OBEN
     a = ausr or 7
+    if a in (13, 14, 15):
+        return (AUSR_13_15[0] + AUSR_13_15[1] * h_mm) * K
     if a in (1, 2, 3):
         return oben
     if a in (4, 5, 6):
@@ -417,6 +431,8 @@ def element_xml(name, formen, anschluesse, beschreibung="", namen=None, infos=No
             X, Y = P(x, y)
             r = math.radians(-math.degrees(ang) % 360)
             c, s_ = math.cos(r), math.sin(r)
+            vx = AUSR_X.get(ausr, 0.0) * K                     # alignment 13: start 5 mm left of the anchor
+            X, Y = X + vx * c, Y + vx * s_
             for k, zeile in enumerate(t.split("\n")):
                 ly = dy + k * ZELLE * h * K          # line spacing = cell height 1.5 x text height
                 w = breite_px(zeile, px)
@@ -544,7 +560,7 @@ def text_auf_blatt(t, anker, h_mm, ang, ausr, dx=0.0, dy=0.0, fb=None, stil=None
     for k, z in enumerate(zeilen):
         if not z.strip():
             continue
-        lx = -breite_px(z, px) * (0, 0.5, 1)[spalte] - QET_RAND
+        lx = -breite_px(z, px) * (0, 0.5, 1)[spalte] - QET_RAND + AUSR_X.get(ausr, 0.0) * K
         ly = ly0 + k * h_mm * ZELLE * K          # line height = cell height 1.5 x text height
         aus.append(_input(z, ax + lx * c - ly * s_, ay + lx * s_ + ly * c, pt, ang, fb, stil))
     return "".join(aus)

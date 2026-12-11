@@ -703,6 +703,15 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
             if attr_["role"] in ("surface", "enclosure"):
                 attr_["mm_per_unit"] = f"{s_m / G.K:.6g}"
             extra[seite[1]].append(("R", (X0, Y0), (X1, Y1), attr_))
+        elif E.wert(e["props"], 0xefc5) == 401 and Y1 - Y0 < X1 - X0:
+            # shield (function definition 401): EPLAN draws its extent as an oval - two lines and two half circles
+            # of the box height - in line type 1 (Beckhoff sample 2013: the 4 shield boxes are the 4 dashed ovals
+            # of the PDF, 16 paths with the dash pattern 1.75/2.25 mm)
+            r_ = (Y1 - Y0) / 2
+            ym_ = (Y0 + Y1) / 2
+            pts_ = [(X0 + r_, Y0), (X1 - r_, Y0)] + G._bogen_punkte((X1 - r_, ym_), r_, -math.pi / 2, math.pi / 2)[1:] \
+                + [(X0 + r_, Y1)] + G._bogen_punkte((X0 + r_, ym_), r_, math.pi / 2, 3 * math.pi / 2)[1:]
+            extra[seite[1]].append(("P", pts_, True, False, "dashed"))
         else:
             extra[seite[1]].append(("P", [(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1), (X0, Y0)], True, False,
                                     e["cls"] == 88))
