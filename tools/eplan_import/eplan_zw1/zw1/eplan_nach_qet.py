@@ -226,6 +226,64 @@ def strukturteil(zeichen, wert, eigener):
     return zeichen + ".".join(w)
 
 
+def nur_verbindungsstuecke(formen):
+    """True for the graphics of a corner/branch symbol without a dot: only short horizontal/vertical stubs
+    from the insertion point. EPLAN draws them as part of the connection line running through the symbol; QET routes
+    the conductor between the end points itself, so the stubs would float as marks beside it."""
+    if not formen:
+        return False
+    for f in formen:
+        if not f or f[0] != "L":
+            return False
+        (xa, ya), (xb, yb) = f[1], f[2]
+        if min(math.hypot(xa, ya), math.hypot(xb, yb)) > 1e-3 or math.hypot(xb - xa, yb - ya) > 5.0                 or min(abs(xb - xa), abs(yb - ya)) > 1e-3:
+            return False
+    return True
+
+
+def definitionspunkt_texte(props, lagen):
+    """Placed property texts of a connection/potential definition point -> [(text, anchor mm, height, angle,
+    alignment)]: 31007 = cross-section with unit (31002 + unit, mm2 by default), other properties with their value
+    (31004 colour, 33000 potential name ...). A text stacked on another (EPLAN docking) follows one line below
+    (DockingStyle 8) or above."""
+    p = _pos(props)
+    if not p or not lagen:
+        return []
+    kv = {k: w for k, _, w in (E.wert(props, 0xea6b) or [])}
+
+    def wert(eig):
+        if eig == 31007:
+            q = str(kv.get(31002) or "")
+            return f"{q} mm²" if q else ""
+        return G.text_de(str(kv.get(eig) or ""))
+    lage = {}
+
+    def ort(key, tiefe=0):
+        if key in lage:
+            return lage[key]
+        tx, ty, h, ang, ausr, _, auf = lagen[key]
+        if auf in lagen and tiefe < 8:
+            bx, by = ort(auf, tiefe + 1)
+            a_ = lagen[auf][4] or 7
+            unten = getattr(auf, "richtung", 0) == 8 or (not getattr(auf, "richtung", 0) and a_ in (1, 2, 3))
+            ueber_a, unter_a = G.zeilenanteile(a_, lagen[auf][2] * G.ZELLE)
+            ueber_b, unter_b = G.zeilenanteile(a_, h * G.ZELLE)
+            d = (unter_a + ueber_b) if unten else -(ueber_a + unter_b)
+            w = lagen[auf][3] or 0.0
+            lage[key] = (bx + d * math.sin(w), by - d * math.cos(w))
+        else:
+            lage[key] = (p[0] + tx, p[1] + ty)
+        return lage[key]
+    aus = []
+    for key in lagen:
+        t = wert(key[0])
+        if t.strip():
+            auf = lagen[key][6]
+            ausr = (lagen[auf][4] if auf in lagen else None) or lagen[key][4]
+            aus.append((t, ort(key), lagen[key][2], lagen[key][3] or 0.0, ausr))
+    return aus
+
+
 def _struktur(s):
     """Structure identifiers of a page (60049) with their sub-levels: higher-level function 1100 and its number 1101
     ("S1" + "1" -> "S1.1", as in the DT of the functions and in EPLAN's output), mounting location 1200 and 1201."""
@@ -2042,7 +2100,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                     formen.append(("T", lage, w, h, ang, ausr))
         for idx, nr, var, lage in gr.seitensymbole(pid, ohne=ohne):
             v = gr.variante(idx, nr, var)
-            if v:
+            if v and not nur_verbindungsstuecke(gr.formen(v[0], v[2])):
                 formen += [_verschoben(f, (lage[0] / s_, lage[1] / s_)) for f in gr.formen(v[0], v[2])]
         G.KONTEXT = {"art": "seite", "folio": b.folio, "sk": s_}
         sh, inp = G.blatt_xml(formen)
@@ -2143,7 +2201,12 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
             continue
         b = blatt[seite[1]]
         x, y = _px(p)
-        t = b.setze(PUNKT, x, y, anker=0, label=_wert(e["props"], 61691) or "")
+        # connection definition point (the same table in older archives): EPLAN shows only its placed properties
+        # (cross-section, colour ...), not the potential name
+        texte_po = definitionspunkt_texte(e["props"], (G.textlagen(e["props"])))
+        for t_, anker_, h_, ang_, ausr_ in texte_po:
+            texte_je_blatt[b.folio].append(G.text_auf_blatt(t_, anker_, h_, ang_, ausr_))
+        t = b.setze(PUNKT, x, y, anker=0, label="" if texte_po else (_wert(e["props"], 61691) or ""))
         # a potential point has a connection on each side (index 0 and 1 in Connection.eod), both at the point
         vpo = gr.variante(E.wert(e["props"], 0xef4d), E.wert(e["props"], 0xef4e), E.wert(e["props"], 0xef4f))
         for i_ in range(max(2, len(gr.anschluesse(vpo[0], vpo[2])) if vpo else 2)):

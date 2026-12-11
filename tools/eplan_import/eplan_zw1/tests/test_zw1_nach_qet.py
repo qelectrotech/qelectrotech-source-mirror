@@ -181,6 +181,30 @@ class OlderArchives(unittest.TestCase):
         self.assertEqual(N.strukturteil("=", "K1", "S1"), "=K1")
         self.assertEqual(N.strukturteil("+", "S2.1", "S1.1"), "+S2.1")
 
+    def test_corner_stubs_are_not_drawn(self):
+        import eplan_nach_qet as N
+        ecke = [("L", (0.0, 0.0), (2.0, 0.0), False), ("L", (0.0, 0.0), (0.0, -2.0), False)]
+        self.assertTrue(N.nur_verbindungsstuecke(ecke))
+        self.assertFalse(N.nur_verbindungsstuecke(ecke + [("A", (0.0, 0.0), 0.5, 0.0, 360.0)]))  # dot
+        self.assertFalse(N.nur_verbindungsstuecke([("L", (1.0, 1.0), (3.0, 1.0), False)]))
+        self.assertFalse(N.nur_verbindungsstuecke([]))
+
+    def test_connection_definition_point_texts(self):
+        import eplan_nach_qet as N
+        import eplan_grafik as G
+        props = [(0xEF11, "obj", (40, [(60762, "p16", (100.0, 50.0))])),
+                 (0xEA6B, "kv", [(31002, 0, "2,5"), (31004, 0, "BUWH"), (33000, 0, "L0")])]
+        erster = G.Bezug((31007, 0))
+        erster.richtung = 8
+        lagen = {(31007, 0): (-1.4, -4.0, 2.5, 0.0, 12, False, None),
+                 (31004, 0): (-1.4, -4.0, 2.5, 0.0, 7, False, erster)}
+        texte = N.definitionspunkt_texte(props, lagen)
+        self.assertEqual([t[0] for t in texte], ["2,5 mm²", "BUWH"])
+        self.assertEqual(texte[0][1], (98.6, 46.0))
+        self.assertLess(texte[1][1][1], texte[0][1][1])          # colour one line below the cross-section
+        self.assertEqual(texte[1][4], 12)                          # alignment of the reference text
+        self.assertEqual(N.definitionspunkt_texte(props, {}), [])
+
     def test_settings_as_node_tree(self):
         import eplan_einstellungen as EST
 

@@ -898,6 +898,9 @@ class Grafik:
             return None
         fid, p = self.normblaetter[name]
         breiten = next((q[2][2] for q in p if q[0] == 0x0381 and q[2][0] == 21509), [])
+        if not breiten:
+            # older archives (2013): one field eb65 (double) per column instead of the number array
+            breiten = [q[2] for q in p if q[0] == 0xeb65 and isinstance(q[2], float)]
         ursprung = E.wert(p, 0xeb67)
         x0 = ursprung[0] if isinstance(ursprung, tuple) else 0.0
         kv = {k: v for k, _, v in (E.wert(p, 0xea6b) or [])}
