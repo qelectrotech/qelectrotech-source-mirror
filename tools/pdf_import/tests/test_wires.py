@@ -188,8 +188,8 @@ class Synthetic(unittest.TestCase):
         # the drawing at (100, 90) is written as a definition of its own
         self.assertEqual(len(plan.definitions), 1)
         xml = next(iter(plan.definitions.values()))
-        self.assertIsNotNone(ET.fromstring(xml).find("description/polygon")
-                             or ET.fromstring(xml).find("description/line"))
+        drawn = ET.fromstring(xml).find("description")
+        self.assertTrue(drawn.findall("polygon") or drawn.findall("line"))
         self.assertIn("custom/lamp.elmt", plan.copies)
         self.assertTrue(any(o["op"] == "set_folio_border" and o["property"] == "columns"
                             and o["value"] == "17" for o in ops))
