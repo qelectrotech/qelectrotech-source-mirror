@@ -3445,6 +3445,16 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
         <translation>❗</translation>
     </message>
     <message>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="224"/>
+        <source>Text at each end of the conductor</source>
+        <translation type="unfinished">Text an beiden Leiterenden</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="221"/>
+        <source>The conductor&apos;s text is also written at each end of the conductor, along its direction.</source>
+        <translation type="unfinished">Der Leitertext steht zusätzlich an beiden Enden des Leiters, in seiner Richtung.</translation>
+    </message>
+    <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="238"/>
         <source>Where the stroke stands, as a share of the conductor&apos;s length from its start. &quot;Middle&quot;: the middle of its longest stretch.</source>
         <translation>Wo der Strich steht, als Anteil der Leiterlänge ab seinem Anfang. „Mitte“: die Mitte seines längsten Abschnitts.</translation>
@@ -38201,6 +38211,167 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
         <source>Toolbars</source>
         <comment>configuration page title</comment>
         <translation>Werkzeugleisten</translation>
+    </message>
+</context>
+<context>
+    <name>WireNumberPatternDialog</name>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="43"/>
+        <source>Wire numbers by pattern</source>
+        <translation type="unfinished">Leiternummern nach Muster</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="48"/>
+        <source>New wires take their number from the pattern</source>
+        <translation type="unfinished">Neue Leiter erhalten ihre Nummer aus dem Muster</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="51"/>
+        <source>{page} folio, {column} column, {row} row, {location} location (+), {plant} plant (=), {n} counter, {n:2} at least two digits, {n:A} letters A, B ... Z, AA</source>
+        <translation type="unfinished">{page} Seite, {column} Spalte, {row} Zeile, {location} Ort (+), {plant} Anlage (=), {n} Zähler, {n:2} mindestens zwei Stellen, {n:A} Buchstaben A, B ... Z, AA</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="55"/>
+        <source>Pattern:</source>
+        <translation type="unfinished">Muster:</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="57"/>
+        <source>Starts again on each folio</source>
+        <translation type="unfinished">Beginnt auf jeder Seite neu</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="58"/>
+        <source>Starts again in each location (+)</source>
+        <translation type="unfinished">Beginnt an jedem Ort (+) neu</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="59"/>
+        <source>One counter for the project</source>
+        <translation type="unfinished">Ein Zähler für das Projekt</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="60"/>
+        <source>Counter:</source>
+        <translation type="unfinished">Zähler:</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="63"/>
+        <source>Numbers left free after each folio, for wires drawn later; the next folios keep their numbers</source>
+        <translation type="unfinished">Nummern, die nach jeder Seite frei bleiben, für später gezeichnete Leiter; die folgenden Seiten behalten ihre Nummern</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="66"/>
+        <source>Reserve per folio:</source>
+        <translation type="unfinished">Reserve je Seite:</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="68"/>
+        <source>By columns (left to right)</source>
+        <translation type="unfinished">Nach Spalten (von links nach rechts)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="69"/>
+        <source>By rows (top down)</source>
+        <translation type="unfinished">Nach Zeilen (von oben nach unten)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="70"/>
+        <source>Order on the folio:</source>
+        <translation type="unfinished">Reihenfolge auf der Seite:</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="73"/>
+        <source>Fixed: numbers stay, new wires take the first free one</source>
+        <translation type="unfinished">Fest: Nummern bleiben, neue Leiter nehmen die erste freie</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="75"/>
+        <source>Recalculate: number every wire anew, in order</source>
+        <translation type="unfinished">Neu berechnen: alle Leiter der Reihe nach neu nummerieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="76"/>
+        <source>Numbers typed by hand (L1, +24V) and frozen wires stay in both</source>
+        <translation type="unfinished">Von Hand geschriebene Nummern (L1, +24V) und eingefrorene Leiter bleiben in beiden Fällen</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="79"/>
+        <source>Numbering:</source>
+        <translation type="unfinished">Nummerierung:</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="82"/>
+        <source>First number:</source>
+        <translation type="unfinished">Erste Nummer:</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="90"/>
+        <source>Now</source>
+        <translation type="unfinished">Jetzt</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="90"/>
+        <source>New</source>
+        <translation type="unfinished">Neu</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="96"/>
+        <source>Number wires now</source>
+        <translation type="unfinished">Leiter jetzt nummerieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="142"/>
+        <source>Wire numbers by pattern...</source>
+        <translation type="unfinished">Leiternummern nach Muster...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="143"/>
+        <source>Number the wires by a pattern like {page}.{n:2}: counter per folio, location or project, reserve per folio, by columns or rows</source>
+        <translation type="unfinished">Leiter nach einem Muster wie {page}.{n:2} nummerieren: Zähler je Seite, Ort oder Projekt, Reserve je Seite, nach Spalten oder Zeilen</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="149"/>
+        <source>Diagram editors</source>
+        <translation type="unfinished">Schaltplaneditoren</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="186"/>
+        <source>(none)</source>
+        <translation type="unfinished">(keine)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="192"/>
+        <source>Every wire already has its number</source>
+        <translation type="unfinished">Jeder Leiter hat schon seine Nummer</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="91"/>
+        <source>This pattern has no fixed text around the counter: names typed by hand that it could give, such as PE for {n:A}, are numbered anew. Freeze those wires to keep them.</source>
+        <translation type="unfinished">Dieses Muster hat keinen festen Text um den Zähler: von Hand eingegebene Namen, die es ergeben kann, etwa PE bei {n:A}, werden neu nummeriert. Diese Leiter einfrieren, um sie zu behalten.</translation>
+    </message>
+</context>
+<context>
+    <name>WireNumberPattern</name>
+    <message>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="245"/>
+        <source>Unknown field %1</source>
+        <translation type="unfinished">Unbekanntes Feld %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="252"/>
+        <source>The pattern needs the counter {n}</source>
+        <translation type="unfinished">Das Muster braucht den Zähler {n}</translation>
+    </message>
+    <message>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="434"/>
+        <source>%1 is too wide: %2 digits at most</source>
+        <translation type="unfinished">%1 ist zu breit: höchstens %2 Stellen</translation>
+    </message>
+    <message>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="493"/>
+        <source>Number wires by pattern</source>
+        <translation type="unfinished">Leiter nach Muster nummerieren</translation>
     </message>
 </context>
 <context>

@@ -20,6 +20,7 @@
 #include "QPropertyUndoCommand/qpropertyundocommand.h"
 #include "autoNum/assignvariables.h"
 #include "autoNum/numerotationcontextcommands.h"
+#include "autoNum/wirenumberpattern.h"
 #include "diagram.h"
 #include "qet.h"
 #include "qetdiagrameditor.h"
@@ -241,6 +242,23 @@ void ConductorAutoNumerotation::numerateNewConductor()
 {
 	if (!m_conductor) {
 		return;
+	}
+
+		//The project numbers its wires by a pattern (WireNumberPattern)
+	if (QETProject *project = m_diagram ? m_diagram->project() : nullptr)
+	{
+		const WireNumberPattern::Settings pattern =
+			WireNumberPattern::settings(project);
+		if (pattern.active)
+		{
+			const WireNumberPattern::Plan plan = WireNumberPattern::plan(
+				project, pattern, {m_conductor});
+			if (m_parent_undo)
+				WireNumberPattern::command(plan, m_parent_undo);
+			else if (QUndoCommand *undo = WireNumberPattern::command(plan))
+				m_diagram->undoStack().push(undo);
+			return;
+		}
 	}
 
 	if (!m_diagram->conductorsAutonumName().isEmpty())
