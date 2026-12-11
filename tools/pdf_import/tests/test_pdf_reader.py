@@ -73,6 +73,8 @@ class FixtureTest(unittest.TestCase):
         # column 1 spans scene x 25..85, i.e. 25..85 x 0.7489 pt on the page
         self.assertTrue(18 < first.origin[0] < 64, first.origin)
         self.assertAlmostEqual(first.size, 12 * 0.75 * 0.998593530, places=3)
+        # the baseline lies this far below the top of the text's box
+        self.assertAlmostEqual(first.ascent, 0.905, places=3)
         for t in c.texts:
             self.assertGreaterEqual(t.end[0], t.origin[0] - 1e-6)
 

@@ -19,6 +19,7 @@ hidden headers, a title block on the right, transforms baked in, an
 attached project, files made to hang or fill the memory)."""
 
 import hashlib
+import math
 import re
 import zlib
 
@@ -78,7 +79,10 @@ def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=Tru
     @p elements: more elements, as (matrix in the scene, subpaths in
     symbol_index's form), each drawn below a cm of its own. @p wires:
     conductors, polylines in scene coordinates drawn at the scene's level
-    as QElectroTech draws them; @p dots: junction dots (x, y) of 3 px."""
+    as QElectroTech draws them; @p dots: junction dots (x, y) of 3 px.
+    An element may have a third item: its texts, drawn after it below its
+    own cm as text fields are (field_text()), in the font text_font()
+    names /F2."""
     hw = hh = 20
     w, h = hw + cols * colsize, hh + rows * rowsize
     fw = w + (tb_size if titleblock == "right" else 0)
@@ -150,7 +154,7 @@ def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=Tru
         ops.append("q " + cm(mat(el, fit)) + " 0 0 0 RG 1 w [4 2] 0 d 0 0 m 0 20 l S [] 0 d "
                    f"2.5 0 m 2.5 {k} {k} 2.5 0 2.5 c -{k} 2.5 -2.5 {k} -2.5 0 c "
                    f"-2.5 -{k} -{k} -2.5 0 -2.5 c {k} -2.5 2.5 -{k} 2.5 0 c h B* Q")
-    for m, subpaths in elements:
+    for m, subpaths, *more in elements:
         if baked:
             continue
         body = []
@@ -162,6 +166,13 @@ def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=Tru
             if closed:
                 body.append("h")
         ops.append("q " + cm(mat(m, fit)) + " 0 0 0 RG 1 w " + " ".join(body) + " S Q")
+        for x, y, text, size, angle in (more[0] if more else ()):
+            a = math.radians(angle)
+            tm = (size * math.cos(a), size * math.sin(a), size * math.sin(a), -size * math.cos(a),
+                  x, y)
+            hexa = "".join(f"{ord(c):04X}" for c in text)
+            ops.append("q " + cm(mat(m, fit)) + " 0 0 0 rg BT /F2 1 Tf "
+                       + " ".join(f"{v:.6f}" for v in tm) + f" Tm <{hexa}> Tj ET Q")
     if not baked:
         for points in wires:
             path = f"{points[0][0]} {points[0][1]} m " + " ".join(f"{x} {y} l" for x, y in points[1:])
@@ -262,6 +273,37 @@ def deflate_zeros(size, chunk=1 << 20):
         out += z.compress(block[:min(chunk, left)])
         left -= chunk
     return bytes(out + z.flush())
+
+
+ASCENT = 0.905      # em, Liberation Sans
+
+
+def field_text(x, y, text, size_pt, angle=0):
+    """A text of an element as QElectroTech draws a text field whose pos
+    is (@p x, @p y) in the element: (baseline start, text, size in px,
+    angle) for folio(elements=[(m, subpaths, [field_text(...)])])."""
+    size = size_pt / 0.75
+    a = math.radians(angle)
+    dx, dy = 4.0, 4.0 + ASCENT * size
+    return (x + dx * math.cos(a) - dy * math.sin(a), y + dx * math.sin(a) + dy * math.cos(a),
+            text, size, angle)
+
+
+def text_font():
+    """Resources naming /F2, a Type0 font whose codes are the Unicode
+    code points of the ASCII characters, with a font descriptor stating
+    its ascent: objects 6, 7 and 8, for build(extra=)."""
+    cmap = b"1 beginbfrange\n<0020> <007E> <0020>\nendbfrange"
+    res = b"<< /Font << /F2 6 0 R >> >>"
+    extra = [
+        b"<< /Type /Font /Subtype /Type0 /BaseFont /LiberationSans /Encoding /Identity-H "
+        b"/DescendantFonts [8 0 R] /ToUnicode 7 0 R >>",
+        b"<< /Length " + str(len(cmap)).encode() + b" >>\nstream\n" + cmap + b"\nendstream",
+        b"<< /Type /Font /Subtype /CIDFontType2 /BaseFont /LiberationSans /DW 556 "
+        b"/FontDescriptor << /Type /FontDescriptor /Ascent " + str(ASCENT * 1000).encode()
+        + b" /Descent -212 >> >>",
+    ]
+    return res, extra
 
 
 def font_resources(cmap, widths=b"[0 [500 500]]"):

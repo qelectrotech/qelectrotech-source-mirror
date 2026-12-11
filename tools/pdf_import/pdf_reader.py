@@ -891,11 +891,12 @@ class TextItem:
     size        font size in page units (vertical scale)
     direction   unit vector of the baseline in page coordinates
     font        the resource name (/F11) and base_font (LiberationSans...)
+    ascent      the font's ascent in em (its descriptor), None without one
     raw         the bytes of the shown strings, concatenated
     text        decoded through the font's ToUnicode map, None without one
     color       fill color; ctm, index, group as PathItem
     """
-    __slots__ = ("origin", "end", "size", "direction", "font", "base_font",
+    __slots__ = ("origin", "end", "size", "direction", "font", "base_font", "ascent",
                  "raw", "text", "color", "ctm", "index", "group")
 
     def __init__(self, **kw):
@@ -948,6 +949,7 @@ class Font:
         self.to_unicode = {}
         self.widths = {}
         self.default_width = 1000 if self.two_byte else 0
+        self.ascent = None
         cmap = doc.resolve(font_dict.get("ToUnicode"))
         if isinstance(cmap, Stream):
             try:
@@ -958,6 +960,7 @@ class Font:
         if self.two_byte:
             desc = doc.resolve((doc.resolve(font_dict.get("DescendantFonts")) or [None])[0])
             if isinstance(desc, dict):
+                self._read_ascent(doc, desc)
                 self.default_width = doc.resolve(desc.get("DW", 1000))
                 w = [doc.resolve(v) for v in doc.resolve(desc.get("W")) or []]
                 k = 0
@@ -979,9 +982,18 @@ class Font:
                 except (TypeError, IndexError):
                     pass       # damaged widths: the rest take the default
         else:
+            self._read_ascent(doc, font_dict)
             first = doc.resolve(font_dict.get("FirstChar", 0))
             for i, v in enumerate(doc.resolve(font_dict.get("Widths")) or []):
                 self.widths[first + i] = doc.resolve(v)
+
+    def _read_ascent(self, doc, font_dict):
+        """The ascent of the font descriptor, in em: where Qt puts the
+        baseline below the top of a text's box."""
+        desc = doc.resolve(font_dict.get("FontDescriptor"))
+        ascent = doc.resolve(desc.get("Ascent")) if isinstance(desc, dict) else None
+        if isinstance(ascent, (int, float)) and 0 < ascent < 4000:
+            self.ascent = ascent / 1000.0
 
     def _read_cmap(self, data):
         """The bfchar and bfrange entries of a ToUnicode map; PdfError
@@ -1207,6 +1219,7 @@ class Interpreter:
                     text["item"] = TextItem(
                         origin=origin, end=end, size=size, direction=(dx / n, dy / n),
                         font=fname, base_font=font.base_font if font else None,
+                        ascent=font.ascent if font else None,
                         raw=b"", text="" if font and font.to_unicode else None,
                         color=state.fill, ctm=state.ctm, index=self.counter,
                         group=tuple(groups))
