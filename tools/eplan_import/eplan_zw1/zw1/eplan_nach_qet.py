@@ -1234,7 +1234,11 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                 # (cable definition of a 2013 archive: "-W1-S1 RKXX" / "4x0,25 mm²")
                 def eig_wert(k_):
                     if k_ == 20010:
-                        return sichtbar_gespeichert(bmk, seite[1], p, fid) or ""
+                        # DT without the structure levels equal to the page and without empty level prefixes
+                        a0, o0, _ = alle_seiten.get(seite[1], ("", "", ""))
+                        d_ = re.sub(r"^=" + re.escape(a0) + r"(?=[+\-])", "", bmk) if a0 else bmk
+                        d_ = re.sub(r"\+" + re.escape(o0) + r"(?=-)", "", d_) if o0 else d_
+                        return re.sub(r"^\+(?=-)", "", d_)
                     if k_ == 20071:
                         n_, q_ = werte.get(20042) or "", werte.get(20043) or ""
                         ein_ = QUERSCHNITT_EINHEIT.get(str(werte.get(20068) or "0"), "mm²")
@@ -1267,8 +1271,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                 w = bmk_ident(bmk, E.wert(e["props"], 0xefc5))
             elif eig == 20073:                           # cable: type, number of cores x cross-section with unit
                 n_, q_ = werte.get(20042) or "", werte.get(20043) or ""
-                ein_ = {"2": "sqmm", "3": "AWG", "4": "mm", "5": "KCM", "6": "MCM", "7": "Zoll", "8": '"',
-                        "9": "inch", "10": "µm", "11": "kcmil", "12": "µm²"}.get(str(werte.get(20068) or "0"), "mm²")
+                ein_ = QUERSCHNITT_EINHEIT.get(str(werte.get(20068) or "0"), "mm²")
                 w = " ".join(t for t in (werte.get(20040) or "", f"{n_}x{q_} {ein_}" if n_ and q_ else "") if t)
             elif eig == 20006:                           # DT (complete)
                 w = bmk
@@ -1988,6 +1991,10 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                 # designation = QGraphicsTextItem: position = top left corner incl. 4 px margin; rotated (ee22) about
                 # this corner like free texts (text_auf_blatt)
                 label_pt, px_, dx, dy = G._text_box(kurz or "X", lx[2], lx[4])
+                # multi-line DT ("+S1" / "-Q1"): the block is aligned as a whole, the first line moves up by the
+                # lines below it (middle row: half of them, bottom row: all)
+                n_l = (kurz or "X").count("\n")
+                dy -= n_l * G.ZELLE * lx[2] * G.K * (0.0, 0.5, 1.0)[min(2, max(0, ((lx[4] or 7) - 1) // 3))]
                 ox_, oy_ = dx - G.QET_RAND, dy - G.QET_RAND - px_
                 c_, s_ = math.cos(-(lx[3] or 0.0)), math.sin(-(lx[3] or 0.0))
                 label_xy = (round(lx[0] * G.K + ox_ * c_ - oy_ * s_, 2),

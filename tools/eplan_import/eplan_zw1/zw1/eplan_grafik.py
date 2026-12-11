@@ -259,10 +259,11 @@ def form(cls, p, ausgeblendet=()):
             return None
         fmt = (E.objekte(p, 0xec59) or [[]])[0]
         eb = EBENEN.get(w(p, 0xebfb), (2.5, 7))
-        # Alignment box with fixed width (ee25 & 0x70 = 0x10, width ee27): EPLAN wraps the text.
+        # Alignment box with fixed width (ee25 bit 0x10, width ee27; 0x30 = fixed width and height, the function
+        # texts in the PLC boxes of a 2013 archive): EPLAN wraps the text.
         # Free texts only with ebf4 bit 0 (read from the archives: all wrapped page texts carry ebf4 33/49, all
         # unwrapped ones no ebf4; the exact meaning of the bit is still open, section 19 "Open")
-        if ((w(fmt, 0xee25) or 0) & 0x70) == 0x10 and w(fmt, 0xee27) and \
+        if (w(fmt, 0xee25) or 0) & 0x10 and w(fmt, 0xee27) and \
                 (cls == 52 or (w(p, 0xebf4) or 0) & 1):                        # evaluated texts (52) as well
             t = umbrechen(t, w(fmt, 0xee27), w(fmt, 0xee21) or eb[0])
         return ("T", w(p, 0xec55) or (0.0, 0.0), t, w(fmt, 0xee21) or eb[0], w(fmt, 0xee22) or 0.0,
