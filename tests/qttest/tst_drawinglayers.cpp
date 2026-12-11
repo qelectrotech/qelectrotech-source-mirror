@@ -1444,10 +1444,10 @@ class tst_drawinglayers : public QObject
 			DrawingLayers::standardPresetLayers(),
 			DrawingLayers::builtInStandardPresetLayers());
 
-		DrawingLayers::setAutoAddStandardLayersToNewProjects(true);
-		QVERIFY(DrawingLayers::autoAddStandardLayersToNewProjects());
 		DrawingLayers::setAutoAddStandardLayersToNewProjects(false);
 		QVERIFY(! DrawingLayers::autoAddStandardLayersToNewProjects());
+		DrawingLayers::setAutoAddStandardLayersToNewProjects(true);
+		QVERIFY(DrawingLayers::autoAddStandardLayersToNewProjects());
 	}
 };
 

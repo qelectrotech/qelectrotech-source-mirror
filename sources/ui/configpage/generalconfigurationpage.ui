@@ -1015,6 +1015,9 @@
             <property name="toolTip">
              <string>When checked, newly created projects start with the defined standard layers already loaded.</string>
             </property>
+            <property name="checked">
+             <bool>true</bool>
+            </property>
            </widget>
           </item>
           <item>

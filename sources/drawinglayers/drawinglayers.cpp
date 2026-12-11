@@ -1382,7 +1382,7 @@ namespace DrawingLayers
 	{
 		return QSettings()
 			.value(QStringLiteral("drawinglayers/auto-add-to-new-projects"),
-				   false)
+				   true)
 			.toBool();
 	}
 
