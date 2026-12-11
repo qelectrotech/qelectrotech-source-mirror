@@ -1399,7 +1399,7 @@ void QETDiagramEditor::setUpActions()
 	// Direct access to the material list manager
 	m_manage_material_list = new QAction(QET::Icons::DocumentSpreadsheet, tr("Manage material list..."), this);
 	m_manage_material_list->setObjectName(QStringLiteral("manageMaterialList"));
-	m_manage_material_list->setStatusTip(tr("Opens the material list manager to view, edit, import or export articles"));
+	m_manage_material_list->setStatusTip(tr("Opens the material list manager to view, edit, import or export parts"));
 	ShortcutManager::instance().registerAction(m_manage_material_list, "diagrameditor.manage_material_list", tr("Diagram editors"), QKeySequence());
 	connect(m_manage_material_list, &QAction::triggered, this, [this]() {
 		QString path = MaterialList::configuredPath();
