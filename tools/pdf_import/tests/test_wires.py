@@ -195,6 +195,60 @@ class Synthetic(unittest.TestCase):
                             and o["value"] == "17" for o in ops))
 
 
+# a terminal block and a junction, typed so that QElectroTech joins their
+# terminals into one net, drawn unlike the lamp and the bar
+BLOCK = f"""<definition type="element" width="20" height="40" hotspot_x="10" hotspot_y="20"
+  link_type="terminal"><names><name lang="en">block</name></names><description>
+  <line x1="-5" y1="-5" x2="5" y2="5" end1="none" end2="none" style="{STYLE}"/>
+  <line x1="-5" y1="5" x2="5" y2="-5" end1="none" end2="none" style="{STYLE}"/>
+  <line x1="0" y1="-20" x2="0" y2="-5" end1="none" end2="none" style="{STYLE}"/>
+  <terminal x="0" y="-20" orientation="n" name="1" uuid="{{5}}"/>
+  <terminal x="0" y="20" orientation="s" name="2" uuid="{{6}}"/>
+ </description></definition>"""
+NODE = f"""<definition type="element" width="20" height="20" hotspot_x="10" hotspot_y="10"
+  link_type="junction"><names><name lang="en">node</name></names><description>
+  <line x1="-8" y1="0" x2="8" y2="3" end1="none" end2="none" style="{STYLE}"/>
+  <terminal x="-10" y="0" orientation="w" name="1" uuid="{{7}}"/>
+  <terminal x="10" y="0" orientation="e" name="2" uuid="{{8}}"/>
+ </description></definition>"""
+
+
+class JoiningElementsTest(unittest.TestCase):
+    """Elements typed terminal or junction are listed in the open
+    questions: their terminals are one net in QElectroTech, where an older
+    definition drawn alike, typed simple, kept them apart (review of
+    #2138: schema_indus has 49 nets, its import 28)."""
+
+    def test_listed_per_definition(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        for name, xml in (("lamp", lamp()), ("block", BLOCK), ("node", NODE)):
+            with open(os.path.join(folder, name + ".elmt"), "w", encoding="utf-8") as f:
+                f.write(xml)
+        index = SI.SymbolIndex.build([("custom://", folder)])
+        block = SI.subpaths_of_definition(ET.fromstring(BLOCK))
+        node = SI.subpaths_of_definition(ET.fromstring(NODE))
+        elements = [(placed(0, False, 100 + 60 * i, 300), block) for i in range(12)]
+        elements += [(placed(0, False, 400, 450), node),
+                     (placed(0, False, 600, 450), SI.subpaths_of_definition(ET.fromstring(lamp())))]
+        content = R.PdfDocument(minipdf.build(minipdf.folio(elements=elements))).pages()[0].content()
+        plan = P.ImportPlan("t")
+        P.plan_page(plan, 0, content, index, M.Matcher(index), W.WireFinder(index),
+                    [("custom://", folder)])
+        joined = [q for q in plan.questions if "terminals into one net" in q]
+        self.assertEqual(len(joined), 2, joined)
+        blocks = next(q for q in joined if "block.elmt" in q)
+        nodes = next(q for q in joined if "node.elmt" in q)
+        self.assertTrue(blocks.startswith("Folio 1: 12 elements custom://block.elmt (type terminal) "
+                                          "join their terminals into one net: (100, 300), (160, 300)"),
+                        blocks)
+        self.assertEqual(blocks.count("("), 10 + 1)            # 10 positions shown, and the type
+        self.assertIn("(640, 300), ...; an older definition drawn alike may keep them apart", blocks)
+        self.assertTrue(nodes.startswith("Folio 1: 1 element custom://node.elmt (type junction) joins "
+                                         "its terminals into one net: (400, 450); "), nodes)
+        self.assertFalse(any("lamp.elmt" in q and "one net" in q for q in plan.questions))
+
+
 class GridTest(unittest.TestCase):
     def test_on_the_grid_only_when_near_it(self):
         self.assertEqual(P._snap(299.99999965), 300.0)
