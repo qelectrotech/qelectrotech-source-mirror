@@ -15,6 +15,7 @@ import shutil
 import stat
 import struct
 import subprocess
+import time
 import zlib
 
 SIGNATUR = b"7z\xbc\xaf\x27\x1c"
@@ -398,6 +399,16 @@ def sicherer_name(name):
 
 
 def _lesen(pfad):
+    """_lesen_roh, with every error of a malformed header (index, iterator, struct) as SiebenZipFehler."""
+    try:
+        return _lesen_roh(pfad)
+    except SiebenZipFehler:
+        raise
+    except (IndexError, StopIteration, KeyError, ValueError, OverflowError, struct.error) as e:
+        raise SiebenZipFehler(f"archive header damaged ({type(e).__name__})") from e
+
+
+def _lesen_roh(pfad):
     with open(pfad, "rb") as f:
         kopf = f.read(32)
         if len(kopf) < 32 or kopf[:6] != SIGNATUR:
@@ -533,6 +544,17 @@ def siebenzip_programm():
     return None
 
 
+def _ordnergroesse(ziel):
+    n = 0
+    for verz, _, dateien in os.walk(ziel):
+        for d in dateien:
+            try:
+                n += os.path.getsize(os.path.join(verz, d))
+            except OSError:
+                pass                      # a file 7-Zip is just writing
+    return n
+
+
 def entpacken_mit_7zip(programm, pfad, ziel, zeitgrenze=600):
     """Unpack with 7-Zip: check the name list first, then unpack into the empty folder, then check that only
     regular files were created inside the folder."""
@@ -559,9 +581,26 @@ def entpacken_mit_7zip(programm, pfad, ziel, zeitgrenze=600):
             raise SiebenZipFehler("link in the archive")
     if deklariert > MAX_GESAMT:
         raise SiebenZipFehler("archive larger than 4 GiB unpacked")
-    r = subprocess.run([programm, "x", "-y", "-snl-", f"-o{ziel}", "--", pfad], capture_output=True,
-                       timeout=zeitgrenze)
-    if r.returncode != 0:
+    # the declared sizes may lie: watch the folder while 7-Zip unpacks and stop it above the limit
+    proz = subprocess.Popen([programm, "x", "-y", "-snl-", f"-o{ziel}", "--", pfad],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    ende = time.monotonic() + zeitgrenze
+    try:
+        while True:
+            try:
+                rc = proz.wait(timeout=0.5)
+                break
+            except subprocess.TimeoutExpired:
+                pass
+            if time.monotonic() > ende:
+                raise SiebenZipFehler("7-Zip took too long to unpack the archive")
+            if _ordnergroesse(ziel) > MAX_GESAMT:
+                raise SiebenZipFehler("archive larger than 4 GiB unpacked")
+    finally:
+        if proz.poll() is None:
+            proz.kill()
+            proz.wait()
+    if rc != 0:
         raise SiebenZipFehler("7-Zip could not unpack the archive")
     wurzel = os.path.realpath(ziel)
     gesamt = 0

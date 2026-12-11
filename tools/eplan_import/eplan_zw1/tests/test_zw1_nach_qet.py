@@ -88,6 +88,46 @@ class SiebenZip(unittest.TestCase):
             sieben_z.entpacken(archiv, os.path.join(self.ordner, "x"))
 
 
+class Limits(unittest.TestCase):
+    """Review of the pull request: crafted archives must fail with a message, not exhaust memory or crash."""
+
+    def test_record_stream_has_an_output_cap(self):
+        import eodlib
+        bombe = zlib.compress(b"\x00" * (eodlib.MAX_STROM + 1), 9)
+        with self.assertRaises(ValueError):
+            eodlib._entpacke(bombe)
+        self.assertEqual(eodlib._entpacke(zlib.compress(b"abc" * 100)), b"abc" * 100)
+
+    def test_malformed_header_raises_siebenzipfehler(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        for hdr in (bytes([0x01]), bytes([0x01, 0x04, 0x06]), bytes([0x01, 0x05, 0x01, 0x11])):
+            start = struct.pack("<QQI", 0, len(hdr), zlib.crc32(hdr) & 0xFFFFFFFF)
+            f = os.path.join(d, "x.7z")
+            with open(f, "wb") as h:
+                h.write(sieben_z.SIGNATUR + b"\x00\x04" + struct.pack("<I", zlib.crc32(start) & 0xFFFFFFFF)
+                        + start + hdr)
+            with self.assertRaises(sieben_z.SiebenZipFehler):
+                sieben_z.inhalt(f)
+
+    def test_collection_folder_name_is_escaped(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        quelle = os.path.join(d, "el", "EPLAN-Import", "A & B")
+        os.makedirs(quelle)
+        with open(os.path.join(quelle, "s.elmt"), "w", encoding="utf-8") as h:
+            h.write("<definition/>")
+        wurzel = os.path.join(d, "sammlung")
+        self.assertEqual(zw1_nach_qet._behalten(os.path.join(d, "el"), wurzel), 1)
+        import xml.etree.ElementTree as ET
+        for verz, _, dateien in os.walk(wurzel):
+            if "qet_directory" in dateien:
+                ET.parse(os.path.join(verz, "qet_directory"))      # raises on a broken file
+        namen = [ET.parse(os.path.join(v, "qet_directory")).find("names/name").text
+                 for v, _, f in os.walk(wurzel) if "qet_directory" in f]
+        self.assertIn("A & B", namen)
+
+
 class TitleBlock(unittest.TestCase):
     def test_folio_title_with_greater_than(self):
         """QElectroTech leaves ">" unescaped in attributes; a folio title "CNC <=> PLC" must stay intact."""

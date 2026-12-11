@@ -7,6 +7,19 @@ Property block at a position fixed per table:
 Property stream: u16 LE property id, value depending on its type; end = id 0x0000.
 """
 import struct, zlib, os, sys
+MAX_STROM = 64 * 1024 ** 2   # one record stream unpacks to at most 64 MiB (a crafted archive cannot exhaust memory)
+
+
+def _entpacke(daten):
+    """zlib.decompress with an output cap: ValueError when the stream would unpack to more than MAX_STROM."""
+    d = zlib.decompressobj()
+    out = d.decompress(daten, MAX_STROM)
+    if d.unconsumed_tail:
+        raise ValueError('record stream larger than %d bytes unpacked' % MAX_STROM)
+    if not d.eof:
+        raise zlib.error('incomplete or truncated stream')
+    return out
+
 sys.setrecursionlimit(100000)
 
 BASE = os.environ.get('EOD_BASE', '.')
@@ -51,8 +64,8 @@ def blob_continue(fname, r, pz, csz):
             payload = b''.join(combo)
             d = zlib.decompressobj()
             try:
-                out = d.decompress(part + payload[:need])
-                if d.eof: return out
+                out = d.decompress(part + payload[:need], MAX_STROM)
+                if d.eof and not d.unconsumed_tail: return out
             except Exception: pass
     start = 0
     while True:
@@ -61,8 +74,8 @@ def blob_continue(fname, r, pz, csz):
         for k in range(4, 24):
             o = h + k; d = zlib.decompressobj()
             try:
-                out = d.decompress(part + blob[o:o+need])
-                if d.eof and not d.unused_data: return out
+                out = d.decompress(part + blob[o:o+need], MAX_STROM)
+                if d.eof and not d.unused_data and not d.unconsumed_tail: return out
             except Exception: pass
         start = h + 1
 
@@ -89,7 +102,7 @@ def records(fname):
         else:
             csz = struct.unpack('<I', r[pz-4:pz])[0]
             try:
-                stream = zlib.decompress(r[pz:pz+csz]); mode = 'zlib'
+                stream = _entpacke(r[pz:pz+csz]); mode = 'zlib'
             except Exception as e:
                 stream = None; mode = 'ERR:' + str(e)
                 cont = blob_continue(fname, r, pz, csz)

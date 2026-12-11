@@ -42,6 +42,7 @@ import sys
 import tempfile
 import threading
 import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape as xml_escape
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 ZW1 = os.path.join(HIER, "zw1")
@@ -188,6 +189,7 @@ def _behalten(elemente, wurzel):
     for verz, _, _ in os.walk(ziel):           # folder names for the collection panel
         if not os.path.exists(os.path.join(verz, "qet_directory")):
             name = "EPLAN import (.zw1)" if os.path.samefile(verz, ziel) else os.path.basename(verz)
+            name = xml_escape(name)              # a folder name with & or < must not break the file
             with open(os.path.join(verz, "qet_directory"), "w", encoding="utf-8") as f:
                 f.write(f'<qet-directory>\n    <names>\n        <name lang="en">{name}</name>\n'
                         '    </names>\n</qet-directory>\n')
