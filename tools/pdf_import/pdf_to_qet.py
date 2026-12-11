@@ -194,7 +194,7 @@ class ImportPlan:
         # the scripting API sets none, set_text_sizes() writes them
         self.text_sizes = {}
         self.counts = {"elements": 0, "project": 0, "conductors": 0, "shapes": 0,
-                       "labels": 0, "element_texts": 0, "free_texts": 0}
+                       "labels": 0, "element_texts": 0, "free_texts": 0, "wire_numbers": 0}
 
     def custom(self, rel):
         return f"custom://{IMPORT_FOLDER}/{rel}"
@@ -217,6 +217,11 @@ class FolioBuilder:
         self.unread = []        # elements showing texts, none of them read as the label
         self.kept = []          # texts kept as texts of their element: no field
         self.references = 0     # texts of folio reports, not read
+        self.built = []         # (Wire, (ref, terminal), (ref, terminal)): conductors made
+        self.joins = []         # [(ref, terminal)]: terminals one element joins
+        self.start = len(plan.ops)  # where the operations of the folio begin
+        self.folio_texts = 0    # texts of the folio placed
+        self.title_texts = []   # TextItems of the title block
 
     def q(self, text):
         self.plan.questions.append(f"Folio {self.folio + 1}: {text}")
@@ -229,7 +234,8 @@ class FolioBuilder:
     def border(self, fr):
         f = self.folio
         ops = self.plan.ops
-        # the texts of the conductors are not read yet: none is shown
+        # a conductor shows a text only when the PDF gives it its number
+        # (wire_numbers())
         ops.append({"op": "set_conductor_default", "folio": f, "property": "displaytext",
                     "value": "false"})
         for prop, value in (("columns", fr.cols), ("column-width", fr.colsize),
@@ -296,6 +302,8 @@ class FolioBuilder:
                                       round(record["terminals"][i]["x"], 1)))
         self.terms[id(m)] = {i: (record["terminals"][i]["uuid"] or order.index(i))
                              for i in range(len(record["terminals"]))}
+        if link in JOINING:
+            self.joins.append([(self.refs[id(m)], t) for t in self.terms[id(m)].values()])
         self.plan.counts["elements"] += 1
 
     def project_element(self, m, terminals):
@@ -384,7 +392,7 @@ class FolioBuilder:
             if (t.text or "").strip():
                 self.free_text(T.free_text(self.fr, t), "of an element not placed")
 
-    def free_text(self, t, why):
+    def free_text(self, t, why=None):
         f, ident = self.folio, self._id("t")
         self.plan.ops.append({"op": "add_text", "folio": f, "text": t.text,
                               "x": round(t.x, 2), "y": round(t.y, 2), "id": ident})
@@ -393,8 +401,122 @@ class FolioBuilder:
                                   "angle": t.rotation})
         self.plan.text_sizes[_text_key(f, t.x, t.y, t.text)] = t.size
         self.plan.counts["free_texts"] += 1
-        self.q(f"text \"{t.text}\" at ({t.x:.0f}, {t.y:.0f}) {why}: kept as a text of the "
-               f"folio")
+        self.folio_texts += 1
+        if why:
+            self.q(f"text \"{t.text}\" at ({t.x:.0f}, {t.y:.0f}) {why}: kept as a text of the "
+                   f"folio")
+
+    # -- the texts of the page ----------------------------------------------------
+    def page_texts(self, content, ps):
+        """The texts no element drew: the frame's headers (left, QElectroTech
+        draws them), the title block's, the conductors' and the folio's own."""
+        fr = self.fr
+        took = {id(t) for m in ps.elements + ps.project for t in m.texts}
+        took |= {id(t) for t in ps.reference_texts}
+        loose = []
+        for t in content.texts:
+            if id(t) in took or not (t.text or "").strip():
+                continue
+            (x, y), _, _ = T.scene_text(fr, t)
+            if _in_headers(fr, x, y):
+                continue
+            if fr.titleblock and _within(fr.titleblock, x, y):
+                self.title_texts.append(t)
+                continue
+            loose.append(T.WireText(fr, t))
+        by_wire, several, moved, rest = T.wire_texts(loose, [w.points for w, _, _ in self.built])
+        self.wire_numbers(by_wire)
+        if several:
+            shown = ", ".join(f"\"{t.text}\" ({t.local.x:.0f}, {t.local.y:.0f})"
+                              for t, _ in several[:SHOWN])
+            self.q(f"{len(several)} texts stand where QElectroTech puts the text of more than "
+                   f"one conductor: left out: {shown}"
+                   + (", ..." if len(several) > SHOWN else ""))
+        if moved:
+            shown = ", ".join(f"\"{t.text}\" ({t.local.x:.0f}, {t.local.y:.0f})"
+                              for t in moved[:SHOWN])
+            self.q(f"{len(moved)} texts stand by a wire, parallel to it, but not where "
+                   f"QElectroTech puts its number (a number moved by hand, or a note): left out: "
+                   f"{shown}" + (", ..." if len(moved) > SHOWN else ""))
+        if rest:
+            self.q(f"{len(rest)} texts of the folio are not read yet")
+
+    def wire_numbers(self, by_wire):
+        """Sets the number of each potential from the texts drawn on its
+        conductors: set_conductor gives it to every conductor of the
+        potential (QetScriptApi::applyConductorProperties()), which goes
+        through terminal elements and junctions."""
+        parent = {}
+
+        def find(k):
+            parent.setdefault(k, k)
+            while parent[k] != k:
+                parent[k] = parent[parent[k]]
+                k = parent[k]
+            return k
+        for _, a, b in self.built:
+            parent[find(a)] = find(b)
+        for ends in self.joins:
+            for k in ends[1:]:
+                parent[find(k)] = find(ends[0])
+        potentials = {}
+        for i, (_, a, _) in enumerate(self.built):
+            potentials.setdefault(find(a), []).append(i)
+        once, every, partly, differ, unnamed = [], 0, [], [], []
+        for wires in potentials.values():
+            shown = [t for i in wires for t in by_wire.get(i, [])]
+            if not shown:
+                continue
+            numbers = sorted({t.text for t in shown})
+            if len(numbers) > 1:
+                differ.append(shown)
+                continue
+            # set_conductor names a conductor by a terminal that carries
+            # only it; any conductor of the potential will do
+            end = next((e for i in wires for e in self.built[i][1:] if self.carried[e] == 1),
+                       None)
+            if end is None:
+                unnamed.extend(shown)
+                continue
+            size = max(1, round(shown[0].local.size))
+            for prop, value in (("num", numbers[0]), ("numsize", str(size)),
+                                ("displaytext", "true")):
+                self.plan.ops.append({"op": "set_conductor", "folio": self.folio,
+                                      "element": end[0], "terminal": end[1],
+                                      "property": prop, "value": value})
+            self.plan.counts["wire_numbers"] += 1
+            if len(wires) > 1:
+                if len(shown) == 1:
+                    once.append(shown[0])
+                elif len(shown) >= len(wires):
+                    every += 1
+                else:
+                    partly.append(shown[0])
+        if differ:
+            listed = "; ".join(", ".join(f"\"{t.text}\" ({t.local.x:.0f}, {t.local.y:.0f})"
+                                         for t in shown) for shown in differ[:SHOWN])
+            self.q(f"{len(differ)} potentials show different numbers on their conductors; "
+                   f"QElectroTech gives a number to the whole potential, so none was set: "
+                   f"{listed}"
+                   + (" ..." if len(differ) > SHOWN else ""))
+        if unnamed:
+            shown = ", ".join(f"\"{t.text}\" ({t.local.x:.0f}, {t.local.y:.0f})"
+                              for t in unnamed[:SHOWN])
+            self.q(f"{len(unnamed)} wire numbers belong to potentials whose every terminal "
+                   f"carries more than one conductor, which the scripting API cannot name: left "
+                   f"out: {shown}" + (", ..." if len(unnamed) > SHOWN else ""))
+        if once and not every and not partly:
+            # the folio shows one number per potential: QElectroTech's
+            # "one text per potential" option, on the longest conductor
+            self.plan.ops.insert(self.start, {"op": "set_conductor_default", "folio": self.folio,
+                                              "property": "onetextperfolio", "value": "true"})
+        elif once or partly:
+            fewer = once + partly
+            shown = ", ".join(f"\"{t.text}\" ({t.local.x:.0f}, {t.local.y:.0f})"
+                              for t in fewer[:SHOWN])
+            self.q(f"{len(fewer)} potentials show their number on fewer of their conductors than "
+                   f"they have; QElectroTech shows it on every one of them: {shown}"
+                   + (", ..." if len(fewer) > SHOWN else ""))
 
     # -- conductors and shapes ---------------------------------------------------
     def conductor(self, w):
@@ -454,6 +576,7 @@ class FolioBuilder:
         # and gives the property to every wire of the potential
         end = next((e for e in ((ra, ta), (rb, tb)) if self.carried[e] == 1), None)
         self.pairs[pair] = (end, w.points)
+        self.built.append((w, (ra, ta), (rb, tb)))
         if props and end is None:
             self.q(f"wire from ({w.points[0][0]:.0f}, {w.points[0][1]:.0f}) to "
                    f"({w.points[-1][0]:.0f}, {w.points[-1][1]:.0f}): "
@@ -540,6 +663,7 @@ def plan_page(plan, folio, content, index, matcher, finder, extra_roots=()):
         b.conductor(w)
     for s in pw.shapes:
         b._shape(s)
+    b.page_texts(content, ps)
     for q in ps.questions + pw.questions:
         b.q(q)
     if b.off_grid:
@@ -629,6 +753,21 @@ def generate(plan, target):
         raise RuntimeError("QElectroTech did not carry out every operation: "
                            + str(r.get("hint") or r.get("error") or "") + " " + " ".join(why[:3]))
     return r
+
+
+def _within(box, x, y, slack=0.5):
+    bx, by, bw, bh = box
+    return bx - slack <= x <= bx + bw + slack and by - slack <= y <= by + bh + slack
+
+
+def _in_headers(fr, x, y):
+    """Whether (x, y) lies in the headers of the frame's columns or rows."""
+    if not fr.border:
+        return False
+    bx, by, bw, bh = fr.border
+    if fr.col_header_height and _within((bx, by, bw, fr.col_header_height), x, y):
+        return True
+    return bool(fr.row_header_width) and _within((bx, by, fr.row_header_width, bh), x, y)
 
 
 def _text_key(folio, x, y, text):

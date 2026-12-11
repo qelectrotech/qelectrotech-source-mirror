@@ -129,6 +129,7 @@ class PageSymbols:
         self.left = {"frame": [], "titleblock": [], "wires": [], "shapes": [],
                      "text_backgrounds": [], "text_frames": [], "conductor_marks": [],
                      "references": [], "other": []}
+        self.reference_texts = []   # TextItems of the cross references left out
         self.questions = []
         self.total = 0
 
@@ -296,6 +297,18 @@ class Matcher:
         next_start = {k: (first_index[i + 1][0] if i + 1 < len(first_index) else 1 << 30)
                       for i, (_, k) in enumerate(first_index)}
         tb = fr.titleblock
+        # a text drawn right after a path of the scene is a conductor's
+        # (ConductorTextItem, painted after its conductor), whatever
+        # element's paths come before and after it
+        self._wire_texts = set()
+        last = None
+        items = sorted([(p.index, 0, p) for p in content.paths]
+                       + [(t.index, 1, t) for t in content.texts], key=lambda x: (x[0], x[1]))
+        for _, kind, item in items:
+            if kind == 0:
+                last = _key(item.ctm)
+            elif last == scene_key:
+                self._wire_texts.add(id(item))
         # what Qt wrote in page coordinates: parts of elements found below
         # are taken from it, the rest goes to the fallback
         self._baked = [p for p in groups.get(base_key, [])] if base_key in groups else []
@@ -337,7 +350,8 @@ class Matcher:
         pos = fr.origin_of(ctm)
 
         def texts_of(first, end):
-            return [t for t in content.texts if first <= t.index < end and _related(t.ctm, ctm)]
+            return [t for t in content.texts if first <= t.index < end and _related(t.ctm, ctm)
+                    and id(t) not in self._wire_texts]
 
         def add(method, cands, score, members, texts, local=None):
             m = Match(method=method, candidates=cands, position=pos, rotation=rot, mirrored=mir,
@@ -364,6 +378,7 @@ class Matcher:
             # the contacts and positions a master element shows, placed
             # below it at a fraction of a pixel: PR 3's
             out.left["references"].extend(paths)
+            out.reference_texts.extend(texts)
             return
         if not found:
             # parts Qt wrote in page coordinates (filled rectangles, outlines)

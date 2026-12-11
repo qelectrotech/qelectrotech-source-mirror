@@ -70,7 +70,7 @@ def build(content, creator="QElectroTech", media=(0, 0, 781, 533), encrypt=False
 
 def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=True,
           titleblock="bottom", tb_size=50, baked=False, scale=1.0, elements=(), wires=(),
-          dots=()):
+          dots=(), wire_texts=(), texts=()):
     """The content stream of a folio drawn the way QElectroTech's export
     draws it: the page matrix, the scene fitted below a cm, the border at
     (5, 5), the header cells, the title block and one element at (100, 90)
@@ -82,7 +82,9 @@ def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=Tru
     as QElectroTech draws them; @p dots: junction dots (x, y) of 3 px.
     An element may have a third item: its texts, drawn after it below its
     own cm as text fields are (field_text()), in the font text_font()
-    names /F2."""
+    names /F2. @p wire_texts: {wire index: [wire_text(...)]}, drawn right
+    after their wire as a conductor's texts are; @p texts: texts of the
+    folio (wire_text(...) too), drawn last."""
     hw = hh = 20
     w, h = hw + cols * colsize, hh + rows * rowsize
     fw = w + (tb_size if titleblock == "right" else 0)
@@ -167,16 +169,13 @@ def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=Tru
                 body.append("h")
         ops.append("q " + cm(mat(m, fit)) + " 0 0 0 RG 1 w " + " ".join(body) + " S Q")
         for x, y, text, size, angle in (more[0] if more else ()):
-            a = math.radians(angle)
-            tm = (size * math.cos(a), size * math.sin(a), size * math.sin(a), -size * math.cos(a),
-                  x, y)
-            hexa = "".join(f"{ord(c):04X}" for c in text)
-            ops.append("q " + cm(mat(m, fit)) + " 0 0 0 rg BT /F2 1 Tf "
-                       + " ".join(f"{v:.6f}" for v in tm) + f" Tm <{hexa}> Tj ET Q")
+            ops.append(_text_op(cm(mat(m, fit)), x, y, text, size, angle))
     if not baked:
-        for points in wires:
+        for i, points in enumerate(wires):
             path = f"{points[0][0]} {points[0][1]} m " + " ".join(f"{x} {y} l" for x, y in points[1:])
             ops.append("q " + cm(fit) + " 0 0 0 RG 1 w 2 J 0 j " + path + " S Q")
+            for t in dict(wire_texts).get(i, ()):
+                ops.append(_text_op(cm(fit), *t))
         for x, y in dots:
             r, k = 1.5, 1.5 * 0.5522847498
             ops.append("q " + cm(fit) + " 0 0 0 rg "
@@ -184,7 +183,27 @@ def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=Tru
                        f"{x - k} {y + r} {x - r} {y + k} {x - r} {y} c "
                        f"{x - r} {y - k} {x - k} {y - r} {x} {y - r} c "
                        f"{x + k} {y - r} {x + r} {y - k} {x + r} {y} c h f Q")
+        for t in texts:
+            ops.append(_text_op(cm(fit), *t))
     return " \n".join(ops).encode()
+
+
+def _text_op(under, x, y, text, size, angle):
+    a = math.radians(angle)
+    tm = (size * math.cos(a), size * math.sin(a), size * math.sin(a), -size * math.cos(a), x, y)
+    hexa = "".join(f"{ord(c):04X}" for c in text)
+    return ("q " + under + " 0 0 0 rg BT /F2 1 Tf " + " ".join(f"{v:.6f}" for v in tm)
+            + f" Tm <{hexa}> Tj ET Q")
+
+
+def wire_text(cx, cy, text, size_pt=9, angle=0):
+    """A text of the scene whose glyphs are centred on (@p cx, @p cy),
+    along its baseline, in the font text_font() names (every glyph 0.556
+    em wide): (baseline start, text, size in px, angle)."""
+    size = size_pt / 0.75
+    half = len(text) * 0.556 * size / 2
+    a = math.radians(angle)
+    return cx - half * math.cos(a), cy - half * math.sin(a), text, size, angle
 
 
 def _hex_string(raw):

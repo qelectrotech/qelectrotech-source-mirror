@@ -41,6 +41,7 @@ import symbol_index as SI  # noqa: E402
 import symbol_match as M  # noqa: E402
 import wires as W  # noqa: E402
 import pdf_to_qet as P  # noqa: E402
+import texts as T  # noqa: E402
 import minipdf  # noqa: E402
 from minipdf import field_text  # noqa: E402
 from test_symbol_index import lamp, STYLE  # noqa: E402
@@ -313,6 +314,66 @@ class TerminalNamesTest(unittest.TestCase):
         self.assertTrue(any("the PDF shows A1 by terminal 1, A2 by terminal 2 of "
                             "custom://lamp.elmt; no definition drawn alike names" in q
                             for q in questions), questions)
+
+
+class WireNumbers(Synthetic):
+    """The texts of conductors: where QElectroTech draws them
+    (Conductor::posForText()), and the potentials they number."""
+
+    # lamp A at (300, 200) joined below to lamp B at (300, 300), and from
+    # the same terminal to lamp C at (400, 300): one potential, two wires
+    WIRES = [[(300, 220), (300, 280)], [(300, 220), (300, 250), (400, 250), (400, 280)]]
+
+    def plan(self, wire_texts=(), texts=()):
+        res, extra = minipdf.text_font()
+        content = R.PdfDocument(minipdf.build(minipdf.folio(
+            elements=self.lamps((300, 200), (300, 300), (400, 300)), wires=self.WIRES,
+            wire_texts=wire_texts, texts=texts), resources=res, extra=extra)).pages()[0].content()
+        plan = P.ImportPlan("t")
+        P.plan_page(plan, 0, content, self.index, self.matcher, self.finder,
+                    [("custom://", self.dir)])
+        return plan
+
+    @staticmethod
+    def numbers(plan):
+        return [o["value"] for o in plan.ops if o["op"] == "set_conductor"
+                and o["property"] == "num"]
+
+    def test_anchor(self):
+        self.assertEqual(T.wire_anchor([(300, 220), (300, 280)]), (300, 250, "v"))
+        self.assertEqual(T.wire_anchor([(10, 0), (0, 0)]), (5, 0, "h"))
+        # not straight: the middle of the longest segment, the first of them
+        self.assertEqual(T.wire_anchor(self.WIRES[1]), (350, 250, "h"))
+        self.assertEqual(T.wire_anchor([(0, 0), (0, 20), (20, 20), (20, 40)]), (0, 10, "v"))
+
+    def test_number_on_every_wire(self):
+        # right of the vertical wire, turned 270; below the horizontal one
+        plan = self.plan({0: [minipdf.wire_text(311, 250, "X12", 7, 270)],
+                          1: [minipdf.wire_text(350, 261, "X12", 7)]})
+        self.assertEqual(self.numbers(plan), ["X12"])
+        props = {o["property"]: o["value"] for o in plan.ops if o["op"] == "set_conductor"}
+        self.assertEqual(props, {"num": "X12", "numsize": "7", "displaytext": "true"})
+        self.assertEqual(plan.counts["wire_numbers"], 1)
+        self.assertFalse(any(o["op"] == "add_text" or o["op"] == "set_conductor_default"
+                             and o["property"] == "onetextperfolio" for o in plan.ops))
+
+    def test_one_number_per_potential(self):
+        # above the wire this time (the other alignment)
+        plan = self.plan({1: [minipdf.wire_text(350, 241, "7", 7)]})
+        self.assertEqual(self.numbers(plan), ["7"])
+        default = [o for o in plan.ops if o["op"] == "set_conductor_default"
+                   and o["property"] == "onetextperfolio"]
+        self.assertEqual(default, [{"op": "set_conductor_default", "folio": 0,
+                                    "property": "onetextperfolio", "value": "true"}])
+        # set before the elements and conductors of the folio
+        self.assertLess(plan.ops.index(default[0]),
+                        next(i for i, o in enumerate(plan.ops) if o["op"] == "add_element"))
+
+    def test_different_numbers(self):
+        plan = self.plan({0: [minipdf.wire_text(311, 250, "1", 7, 270)],
+                          1: [minipdf.wire_text(350, 261, "2", 7)]})
+        self.assertEqual(self.numbers(plan), [])
+        self.assertTrue(any("different numbers" in q for q in plan.questions))
 
 
 class FixtureNets(unittest.TestCase):

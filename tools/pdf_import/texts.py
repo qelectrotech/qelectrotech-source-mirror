@@ -277,3 +277,106 @@ def read(record, texts, largest=None):
     out.unread = out.label is None and not slave and bool(rest)
     out.added += rest
     return out
+
+
+# -- the texts of conductors (wire numbers) ------------------------------------
+# A conductor's text (ConductorTextItem) is drawn centred on the point
+# Conductor::posForText() gives, turned 0 degrees by a horizontal segment and
+# 270 by a vertical one (the defaults of horizrotatetext and
+# vertirotatetext), on one side of the wire: below or right by default,
+# above or left with the other alignment, pushed off the wire a pixel at a
+# time while they touch.
+WIRE_ALONG = 2.5        # px between the middle of a text and that point
+WIRE_NEAR = 25.0        # px: a text this near a wire and parallel to it
+                        # is taken for a moved number when it fits no wire
+
+
+def wire_anchor(points):
+    """(x, y, "h" or "v") where QElectroTech puts the text of a conductor
+    of @p points (Conductor::posForText()): the middle of the conductor
+    when all its segments are horizontal or all vertical, else the middle
+    of its longest segment, the first of the longest ones."""
+    segs = [(a, b) for a, b in zip(points, points[1:]) if a != b]
+    if not segs:
+        return points[0][0], points[0][1], "h"
+    length = sum(math.dist(a, b) for a, b in segs)
+    (x1, y1), (x2, y2) = segs[0][0], segs[-1][1]
+    if all(abs(a[0] - b[0]) < 1e-6 for a, b in segs):
+        return x1, y1 + (length / 2 if y2 > y1 else -length / 2), "v"
+    if all(abs(a[1] - b[1]) < 1e-6 for a, b in segs):
+        return x1 + (length / 2 if x2 > x1 else -length / 2), y1, "h"
+    longest = segs[0]
+    for s in segs[1:]:
+        if math.dist(*s) > math.dist(*longest) + 1e-9:
+            longest = s
+    (ax, ay), (bx, by) = longest
+    return (ax + bx) / 2, (ay + by) / 2, "h" if abs(ay - by) < 1e-6 else "v"
+
+
+class WireText:
+    """A text of the folio as a conductor's text would be: its string, its
+    middle and turn in the scene, its size (pt) and its LocalText."""
+    __slots__ = ("text", "middle", "angle", "size_px", "local")
+
+    def __init__(self, fr, t):
+        (ox, oy), self.angle, self.size_px = scene_text(fr, t)
+        ex, ey = R.apply(fr.to_scene, *t.end) if t.end else (ox, oy)
+        self.middle = ((ox + ex) / 2, (oy + ey) / 2)
+        self.local = free_text(fr, t)
+        self.text = self.local.text
+
+    def offset(self, x, y):
+        """(along, across): the middle of the text from (x, y), along its
+        baseline and across it."""
+        a = math.radians(self.angle)
+        dx, dy = self.middle[0] - x, self.middle[1] - y
+        return dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+
+    def fits(self, x, y, way):
+        """Whether QElectroTech would draw this text as the text of a
+        conductor whose text point is (x, y) on a @p way segment."""
+        turn = self.local.rotation
+        if (way == "h") != (turn in (0.0, 180.0)) or turn not in (0.0, 90.0, 180.0, 270.0):
+            return False
+        along, across = self.offset(x, y)
+        # the baseline lies a margin and part of the text's height off
+        # the wire, on either side
+        return abs(along) <= WIRE_ALONG and 0.4 * self.size_px <= abs(across) <= 1.4 * self.size_px + 4
+
+    def near(self, points):
+        """Whether the text stands by a segment of @p points, parallel."""
+        turn = self.local.rotation
+        mx, my = self.middle
+        for (ax, ay), (bx, by) in zip(points, points[1:]):
+            if ay == by and turn in (0.0, 180.0) and min(ax, bx) <= mx <= max(ax, bx) \
+                    and abs(my - ay) <= WIRE_NEAR:
+                return True
+            if ax == bx and turn in (90.0, 270.0) and min(ay, by) <= my <= max(ay, by) \
+                    and abs(mx - ax) <= WIRE_NEAR:
+                return True
+        return False
+
+
+def wire_texts(texts, wires):
+    """Which of @p texts (WireText) are the texts of which of @p wires
+    (lists of points): ({wire index: [WireText]}, [(WireText, [wire
+    indexes])] that fit several wires, [WireText] by a wire, parallel,
+    where QElectroTech would not put its text, [WireText] left)."""
+    anchors = [wire_anchor(p) for p in wires]
+    by_wire, several, moved, rest = {}, [], [], []
+    for t in texts:
+        hits = [i for i, (x, y, way) in enumerate(anchors) if t.fits(x, y, way)]
+        if len(hits) > 1:
+            # between two wires: the side QElectroTech takes by default,
+            # below a horizontal wire, right of a vertical one
+            below = [i for i in hits if t.offset(*anchors[i][:2])[1] > 0]
+            hits = below if len(below) == 1 else hits
+        if len(hits) == 1:
+            by_wire.setdefault(hits[0], []).append(t)
+        elif hits:
+            several.append((t, hits))
+        elif any(t.near(p) for p in wires):
+            moved.append(t)
+        else:
+            rest.append(t)
+    return by_wire, several, moved, rest

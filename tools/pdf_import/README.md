@@ -46,8 +46,8 @@ redistributed unless that source allows it.
 
 The texts drawn with an element are read back (see How it reads a page):
 its label, the information and text fields its definition has, and the
-other texts as texts of the element. Not read yet: the folio's own
-texts, wire numbers and conductor texts, the title block's fields, cross
+other texts as texts of the element; so are the numbers of the wires.
+Not read yet: the folio's own texts, the title block's fields, cross
 references and folio reports. They follow in later steps; the open
 questions name what was left out per folio.
 
@@ -166,6 +166,16 @@ Requirements:
   conductors only through the terminal they share). A wire that ends on
   the drawing of an element of the project only makes a terminal there.
   Colour, width and dashes are kept.
+- **Wire numbers**: QElectroTech draws a conductor's text right after
+  the conductor, centred on the middle of the conductor when it runs
+  straight, else on the middle of its longest segment, turned 0
+  degrees by a horizontal segment and 270 by a vertical one, on either
+  side. A text standing so is the number of that conductor. The number
+  is set on the whole potential, as QElectroTech's own dialog does
+  (through terminal elements and junctions): one potential showing
+  different numbers, or a text fitting two conductors, is asked about.
+  When every potential of a folio shows its number once, the folio's
+  option "one text per potential" is set.
 - **Left out**: generated tables (summary, parts list), text frames and
   backgrounds, conductor marks, cross references below elements and the
   texts of folio reports; counted in the open questions.
