@@ -1291,6 +1291,9 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                 n_, q_ = werte.get(20042) or "", werte.get(20043) or ""
                 ein_ = QUERSCHNITT_EINHEIT.get(str(werte.get(20068) or "0"), "mm²")
                 w = f"{n_}x{q_} {ein_}" if n_ and q_ else ""
+            elif eig == 31007:                           # connection/core: cross-section with unit (as definition point)
+                q_ = str(werte_idx.get((31002, idx)) or werte.get(31002) or "")
+                w = f"{q_} mm²" if q_ else ""
             elif eig == 20006:                           # DT (complete)
                 w = bmk
             elif eig == 20053:                           # cable: number of cores x cross-section ("8x0,34")
