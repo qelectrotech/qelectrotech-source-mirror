@@ -226,6 +226,61 @@ def strukturteil(zeichen, wert, eigener):
     return zeichen + ".".join(w)
 
 
+# identifier blocks of a DT text in EPLAN order with the name of their block in the PLC scheme
+# (SymbolicAddressFormat.Sep<name>Main / Sub); "-" = device tag, its "." = sub-counter
+SYMB_BLOECKE = (("==", "FunctionalAssignment"), ("=", "PlantDesignation"), ("++", "PlaceOfInstallation"),
+                ("+", "MountingLocation"), ("#", "UserDefined"))
+
+
+def symb_schema(einst):
+    """Separators of the format of the symbolic address of the project's PLC scheme (help
+    plcprocessorgui_r_formatsymbolischeadresse: every prefix replaceable, DT always, connection optional) or None if
+    the archive does not hold them (only the older settings layout of a 2013 archive does). Scheme =
+    PlcProcessor.Scheme.LastUsed (the scheme last chosen in the PLC settings; a CPU-specific scheme is not in the
+    2013 archive)."""
+    name = einst.get("PlcProcessor.Scheme.LastUsed", "")
+    vor = f"PlcProcessor.Scheme.{name}.Data.SymbolicAddressFormat."
+    sep = {k[len(vor):]: w for k, w in einst.items() if name and k.startswith(vor + "Sep")}
+    return sep or None
+
+
+def symbolische_adresse_formatieren(dt, anschluss, sep, projekt_bloecke, ohne_klammern=False):
+    """Symbolic address from the DT text of the sensor/actuator found by the PLC target tracking, its connection and
+    the separators of the scheme (symb_schema): every prefix is replaced by its separator (help), e.g. "=S1.7+S1-K2"
+    with connection "A1" and the TwinCat scheme of the Beckhoff sample (all separators "_", plant "") ->
+    "S1_7_S1_K2_A1". Observed, not documented (Beckhoff sample, all 33 addresses on 14 sheets agree):
+    - the connection designation of the sensor/actuator is appended with SepConnectionDesignation;
+    - a plug designation keeps its ":" (the scheme has no separator for it): "=Band+S1-U1:-X06", 0 ->
+      "Band_S1_U1:-X06_0";
+    - a block the project uses (projekt_bloecke, here = and +) stays with its separator even where the device has
+      none: "=MatZuf-S1", 4 -> "MatZuf__S1_4"; blocks the project does not use are left out;
+    - the Main/Sub switches of the scheme (all stored ones are 1) do not change the result and are not read.
+    ohne_klammern: setting "hide brackets in DT", which the help says also applies to the symbolic address."""
+    if not dt:
+        return ""
+    if ohne_klammern:
+        dt = re.sub(r"\(([^()]*)\)", r"\1", dt, count=1)
+    kopf, rest = (dt[:dt.index("-")], dt[dt.index("-"):]) if "-" in dt else (dt, "")
+    teile = dict.fromkeys((z for z, _ in SYMB_BLOECKE), None)
+    for m in re.finditer(r"(==|=|\+\+|\+|#)([^=+#:]*)", kopf):
+        teile[m.group(1)] = m.group(2)
+    aus = ""
+    for z, n in SYMB_BLOECKE:
+        if teile[z] is None and z not in projekt_bloecke:
+            continue
+        haupt, *unter = (teile[z] or "").split(".")
+        aus += sep.get(f"Sep{n}Main", z) + haupt + "".join(sep.get(f"Sep{n}Sub", ".") + u for u in unter)
+    rest, _, stecker = rest.partition(":")
+    for b in re.findall(r"-([^-]*)", rest):
+        haupt, *unter = b.split(".")
+        aus += sep.get("SepDeviceTag", "-") + haupt + "".join(sep.get("SepSubCounter", ".") + u for u in unter)
+    if stecker:
+        aus += ":" + stecker
+    if anschluss:
+        aus += sep.get("SepConnectionDesignation", ":") + anschluss
+    return aus
+
+
 QUERSCHNITT_EINHEIT = {"2": "sqmm", "3": "AWG", "4": "mm", "5": "KCM", "6": "MCM", "7": "Zoll", "8": '"', "9": "inch",
                        "10": "µm", "11": "kcmil", "12": "µm²"}      # 20068, otherwise mm²
 
@@ -921,18 +976,23 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         return None
 
     sps_gefunden = {}                                  # (PLC connection, index) -> found sensor/actuator
+    sps_ziel_anschluss = {}                            # (PLC connection, index) -> (end point text, its connection)
 
     def sps_ziel_ermittelt(fid, idx):
-        """Symbolic address (determined, 20403) as in EPLAN (checked on 15 sheets of a test project):
-        - only for PLC connections with a PLC address (20400); without an address (e.g. channels of a third-party
-          controller) empty;
+        """Symbolic address (determined, 20403) as in EPLAN (checked on 15 sheets of a test project and the 2013
+        Beckhoff sample):
+        - empty for a deactivated I/O connection (20438) and with "without sensor/actuator search" (20196); observed,
+          not documented: in the test project exactly the channels without PLC address carry 20438, while the
+          Beckhoff sample shows symbolic addresses at channels that have no PLC address at all;
         - search from the connection via the connections: sensor (input) or actuator (output) found -> end;
           continue via "target tracking (PLC) to" (eb07), interruption points of the same name and through
           feed-through terminals (100) or plug pins (101) WITHOUT their own connection logic (connection a <-> b of
           the same level); a terminal WITH logic but without forwarding (plug terminal 100/5) ends the search;
         - result = text of the function where the search ends, complete (=plant+location DT, :plug if any),
-          without its own connection: "=CA+MASCHINE-S171", "=EB+CA-XSUB441:15", "=SC+CA-A615:AX.4 X2"."""
-        if not G.text_de({k_: w_ for k_, i_, w_ in (E.wert(F[fid]["props"], 0xea6b) or [])}.get(20400) or "").strip():
+          without its own connection: "=CA+MASCHINE-S171", "=EB+CA-XSUB441:15", "=SC+CA-A615:AX.4 X2"; the
+          connection itself is kept in sps_ziel_anschluss for the scheme format (symb_formatiert)."""
+        w_ = {k_: w_ for k_, i_, w_ in (E.wert(F[fid]["props"], 0xea6b) or [])}
+        if str(w_.get(20438) or "0") == "1" or str(w_.get(20196) or "0") == "1":
             return ""
         sig_ = sps_signal(fid, idx)
         if sig_ is None:
@@ -958,8 +1018,10 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                 c_ = anschluss_logik(o, k)
                 if c_.get(0xeb06) == such_:
                     sps_gefunden[(fid, idx)] = o
+                    sps_ziel_anschluss[(fid, idx)] = (t_, an_)
                     return t_
                 letzt_ = t_
+                sps_ziel_anschluss[(fid, idx)] = (t_, an_)
                 pr_o = F[o]["props"]
                 if E.wert(pr_o, 0xefc5) in (100, 101) and not c_:
                     weiter_ = [k ^ 1]                    # terminal/plug pin without logic: other side (level)
@@ -970,6 +1032,25 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                         gesehen_.add((o, j_))
                         offen_.append((o, j_))
         return letzt_
+
+    projekt_bloecke = {z_ for r_ in funk.values() for z_, _ in SYMB_BLOECKE
+                       if re.search(r"(?:^|[^=+#])" + re.escape(z_) + r"[^=+#\-:]", r_.get("bmk") or "")}
+
+    symb_cache = {}
+
+    def symb_formatiert(fid, idx):
+        """Determined symbolic address in the format of the project's PLC scheme (symb_schema,
+        symbolische_adresse_formatieren) or None if the archive holds no such format."""
+        if "sep" not in symb_cache:
+            symb_cache["sep"] = symb_schema(einst)
+        sep_ = symb_cache["sep"]
+        if sep_ is None:
+            return None
+        if (fid, idx) not in sps_ziel_anschluss and sps_ziel_ermittelt(fid, idx) == "":
+            return ""
+        dt_, an_ = sps_ziel_anschluss.get((fid, idx), ("", ""))
+        return symbolische_adresse_formatieren(
+            dt_, an_, sep_, projekt_bloecke, einst.get("ESBase.BmkSet.SetSuppressBracketsInDevTags") == "1")
 
     alle_seiten = {}
     for pid_, e_ in PG.items():
@@ -1117,6 +1198,11 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
             werte_idx = {(k_, i_): w_ for k_, i_, w_ in (E.wert(F[fid]["props"], 0xea6b) or [])}
         g_ = fid if nachbarn.get((fid, 0)) else (gegenstueck(fid) or fid)
         a0, o0, _ = alle_seiten.get(seite_pid, ("", "", ""))
+        if werte_idx.get((20402, 0)) and eig != 20403:
+            return werte_idx.get((20402, 0))
+        f_ = symb_formatiert(g_, 0)
+        if f_ is not None:
+            return f_                      # scheme format of the project (2013 archive): complete, like EPLAN's PDF
         if eig in (20201, 20403):
             # according to format 20202 "[20201<20403 ...]" 20201 shows the determined address; manual (20402) wins
             w_e = werte_idx.get((20402, 0)) or sps_ziel_ermittelt(g_, 0)

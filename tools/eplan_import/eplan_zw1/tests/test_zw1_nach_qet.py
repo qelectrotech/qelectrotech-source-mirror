@@ -276,6 +276,26 @@ class OlderArchives(unittest.TestCase):
                                                  "EsCrossReference.Format.ShowInBrackets": "0",
                                                  "TrDMProject.Frame": "FN1"})
 
+    def test_symbolic_address_in_scheme_format(self):
+        import eplan_nach_qet as N
+        vor = "PlcProcessor.Scheme.Sch.Data.SymbolicAddressFormat."
+        einst = {"PlcProcessor.Scheme.LastUsed": "Sch", vor + "SepPlantDesignationMain": "",
+                 vor + "SepPlantDesignationSub": "_", vor + "SepMountingLocationMain": "_", vor + "SepDeviceTag": "_",
+                 vor + "SepSubCounter": "_", vor + "SepConnectionDesignation": "_", vor + "PlantDesignationSub": "1"}
+        sep = N.symb_schema(einst)
+        self.assertEqual(sep["SepDeviceTag"], "_")
+        self.assertNotIn("PlantDesignationSub", sep)
+        self.assertIsNone(N.symb_schema({"PlcProcessor.Scheme.LastUsed": "Sch"}))
+        bloecke = {"=", "+"}
+        f = N.symbolische_adresse_formatieren
+        self.assertEqual(f("=A1.2+B3-K4", "X1", sep, bloecke), "A1_2_B3_K4_X1")
+        self.assertEqual(f("=A1-K4", "7", sep, bloecke), "A1__K4_7")            # empty location keeps its separator
+        self.assertEqual(f("=A1-K4", "7", sep, {"="}), "A1_K4_7")              # location not used in the project
+        self.assertEqual(f("=A1+B3-U1:-X2", "0", sep, bloecke), "A1_B3_U1:-X2_0")
+        self.assertEqual(f("=A1+B3-A2.1", "", sep, bloecke), "A1_B3_A2_1")
+        self.assertEqual(f("=A1+B3-W(1)", "1", sep, bloecke, ohne_klammern=True), "A1_B3_W1_1")
+        self.assertEqual(f("", "1", sep, bloecke), "")
+
 
 class Programm(unittest.TestCase):
     def test_readability_check(self):
