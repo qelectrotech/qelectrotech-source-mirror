@@ -1288,25 +1288,38 @@ namespace DrawingLayers
 			 false}};
 	}
 
-	QList<Layer> standardPresetLayers()
+	Set builtInStandardPresetSet()
+	{
+		Set set;
+		for (const Layer& preset : builtInStandardPresetLayers())
+			set.layers.append(preset);
+		return set;
+	}
+
+	Set standardPresetSet()
 	{
 		const QSettings settings;
 		const QString key = QStringLiteral("drawinglayers/standard-layers-xml");
 		if (! settings.contains(key))
-			return builtInStandardPresetLayers();
+			return builtInStandardPresetSet();
 
 		const QByteArray xml = settings.value(key).toByteArray();
 		QDomDocument doc;
 		if (! doc.setContent(xml))
-			return builtInStandardPresetLayers();
+			return builtInStandardPresetSet();
 
 		QDomElement layers_elem = doc.documentElement();
 		if (layers_elem.tagName() != QLatin1String("layers"))
 			layers_elem = layers_elem.firstChildElement(QStringLiteral("layers"));
 		if (layers_elem.isNull())
-			return builtInStandardPresetLayers();
+			return builtInStandardPresetSet();
 
-		return Set::fromXml(layers_elem).userLayers();
+		return Set::fromXml(layers_elem);
+	}
+
+	QList<Layer> standardPresetLayers()
+	{
+		return standardPresetSet().userLayers();
 	}
 
 	void saveStandardPresetLayers(const QList<Layer>& layers)
@@ -1315,9 +1328,27 @@ namespace DrawingLayers
 		for (Layer layer : layers)
 		{
 			layer.name = layer.name.trimmed();
-			if (layer.name.isEmpty() || isFixed(layer.name))
+			if (layer.name.isEmpty())
 				continue;
-			layer.fixed_kind = FixedKind::None;
+			const FixedKind fk = layer.isFixed() ? layer.fixed_kind
+												 : fixedKindOf(layer.name);
+			layer.fixed_kind = fk;
+			if (fk != FixedKind::None)
+			{
+				for (Layer& existing : set.layers)
+				{
+					if (existing.fixed_kind == fk)
+					{
+						existing.description = layer.description;
+						existing.color		 = layer.color;
+						existing.visible	 = layer.visible;
+						existing.printable	 = layer.printable;
+						existing.locked		 = layer.locked;
+						break;
+					}
+				}
+				continue;
+			}
 			bool exists = false;
 			for (Layer& existing : set.layers)
 			{
@@ -1382,7 +1413,28 @@ namespace DrawingLayers
 
 	void loadStandardPresets(Set& set)
 	{
-		for (const Layer& preset : standardPresetLayers())
+		const Set preset_set = standardPresetSet();
+		if (hasCustomStandardPresetLayers())
+		{
+			for (const Layer& preset_fixed : preset_set.fixedLayers())
+			{
+				for (Layer& existing : set.layers)
+				{
+					if (existing.fixed_kind == preset_fixed.fixed_kind)
+					{
+						if (! preset_fixed.description.isEmpty())
+							existing.description = preset_fixed.description;
+						existing.color	   = preset_fixed.color;
+						existing.visible   = preset_fixed.visible;
+						existing.printable = preset_fixed.printable;
+						existing.locked	   = preset_fixed.locked;
+						break;
+					}
+				}
+			}
+		}
+
+		for (const Layer& preset : preset_set.userLayers())
 		{
 			bool found = false;
 			for (Layer& existing : set.layers)

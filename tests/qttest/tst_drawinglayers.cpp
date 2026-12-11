@@ -1369,7 +1369,7 @@ class tst_drawinglayers : public QObject
 	{
 		const bool prev_custom = DrawingLayers::hasCustomStandardPresetLayers();
 		const QList<DrawingLayers::Layer> prev_layers =
-			DrawingLayers::standardPresetLayers();
+			DrawingLayers::standardPresetSet().layers;
 		const bool prev_auto =
 			DrawingLayers::autoAddStandardLayersToNewProjects();
 		auto restore = qScopeGuard([=]() {
@@ -1388,6 +1388,30 @@ class tst_drawinglayers : public QObject
 
 		StandardLayersDialog dlg;
 		QCOMPARE(dlg.windowTitle(), QStringLiteral("Define standard layers"));
+		// Built-in fixed layers (10..80) are shown and cannot be renamed/removed
+		auto* table = dlg.findChild<QTableWidget*>(
+			QStringLiteral("standardLayersTable"));
+		QVERIFY(table);
+		QCOMPARE(
+			table->rowCount(),
+			DrawingLayers::builtInStandardPresetSet().layers.size());
+		QVERIFY(! dlg.renameLayer(QStringLiteral("60"), QStringLiteral("61")));
+		dlg.removeLayer(QStringLiteral("60"));
+		QCOMPARE(
+			table->rowCount(),
+			DrawingLayers::builtInStandardPresetSet().layers.size());
+
+		// Customize fixed layer 60 (Pictures): set printable = false, locked = true
+		for (int r = 0; r < table->rowCount(); ++r)
+		{
+			if (table->item(r, 0)->text() == QStringLiteral("60"))
+			{
+				table->item(r, 4)->setCheckState(Qt::Unchecked);
+				table->item(r, 5)->setCheckState(Qt::Checked);
+				break;
+			}
+		}
+
 		QVERIFY(dlg.addLayer(
 			QStringLiteral("900"),
 			QStringLiteral("Cabinet mounting")));
@@ -1403,6 +1427,8 @@ class tst_drawinglayers : public QObject
 			set.description(QStringLiteral("901")),
 			QStringLiteral("Cabinet mounting"));
 		QVERIFY(! set.contains(QStringLiteral("100")));
+		QVERIFY(! set.isPrintable(DrawingLayers::FixedKind::Pictures));
+		QVERIFY(set.isLocked(DrawingLayers::FixedKind::Pictures));
 
 		dlg.resetToDefaults();
 		dlg.save();

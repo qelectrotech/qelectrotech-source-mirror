@@ -1722,7 +1722,7 @@ QString LayersDialog::resolveMissingLayer(
 
 StandardLayersDialog::StandardLayersDialog(QWidget* parent) :
 	QDialog(parent),
-	m_layers_list(DrawingLayers::standardPresetLayers()),
+	m_layers_list(DrawingLayers::standardPresetSet().layers),
 	m_reset_to_builtin(! DrawingLayers::hasCustomStandardPresetLayers())
 {
 	setWindowTitle(tr("Define standard layers"));
@@ -1968,9 +1968,11 @@ QString StandardLayersDialog::currentLayer() const
 
 void StandardLayersDialog::updateButtonStates()
 {
-	const bool has_selection = ! currentLayer().isEmpty();
-	if (m_rename_btn) m_rename_btn->setEnabled(has_selection);
-	if (m_remove_btn) m_remove_btn->setEnabled(has_selection);
+	const QString selected		= currentLayer();
+	const bool	  has_selection = ! selected.isEmpty();
+	const bool	  fixed			= has_selection && DrawingLayers::isFixed(selected);
+	if (m_rename_btn) m_rename_btn->setEnabled(has_selection && ! fixed);
+	if (m_remove_btn) m_remove_btn->setEnabled(has_selection && ! fixed);
 }
 
 void StandardLayersDialog::filterLayers(const QString& filter_text)
@@ -2097,7 +2099,8 @@ bool StandardLayersDialog::renameLayer(
 	const QString& name, const QString& new_name)
 {
 	const QString clean = new_name.trimmed();
-	if (clean.isEmpty() || clean == name || DrawingLayers::isFixed(clean))
+	if (clean.isEmpty() || clean == name || DrawingLayers::isFixed(name)
+		|| DrawingLayers::isFixed(clean))
 		return false;
 	for (const auto& l : m_layers_list)
 	{
@@ -2118,6 +2121,7 @@ bool StandardLayersDialog::renameLayer(
 
 void StandardLayersDialog::removeLayer(const QString& name)
 {
+	if (DrawingLayers::isFixed(name)) return;
 	for (int i = 0; i < m_layers_list.size(); ++i)
 	{
 		if (m_layers_list.at(i).name == name)
@@ -2132,7 +2136,7 @@ void StandardLayersDialog::removeLayer(const QString& name)
 
 void StandardLayersDialog::resetToDefaults()
 {
-	m_layers_list	   = DrawingLayers::builtInStandardPresetLayers();
+	m_layers_list	   = DrawingLayers::builtInStandardPresetSet().layers;
 	m_reset_to_builtin = true;
 	refresh();
 }
@@ -2187,7 +2191,9 @@ bool StandardLayersDialog::exportLayers(const QString& file_path)
 	QETApp::rememberFileDir(path);
 
 	DrawingLayers::Set set;
+	set.layers.clear();
 	for (const auto& l : m_layers_list) set.layers.append(l);
+	set.ensureFixedLayers();
 
 	QFile file(path);
 	if (! file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
@@ -2218,7 +2224,9 @@ bool StandardLayersDialog::importLayers(const QString& file_path)
 	const QByteArray raw = file.readAll();
 
 	DrawingLayers::Set set;
+	set.layers.clear();
 	for (const auto& l : m_layers_list) set.layers.append(l);
+	set.ensureFixedLayers();
 
 	int	 imported = 0;
 	bool ok		  = false;
@@ -2231,7 +2239,7 @@ bool StandardLayersDialog::importLayers(const QString& file_path)
 			&imported);
 	if (! ok) return false;
 
-	m_layers_list	   = set.userLayers();
+	m_layers_list	   = set.layers;
 	m_reset_to_builtin = false;
 	refresh();
 	return true;

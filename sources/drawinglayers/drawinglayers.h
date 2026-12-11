@@ -194,6 +194,8 @@ namespace DrawingLayers
 
 	QList<Layer>				   builtInStandardPresetLayers();
 	QList<Layer>				   standardPresetLayers();
+	Set							   builtInStandardPresetSet();
+	Set							   standardPresetSet();
 	void						   saveStandardPresetLayers(const QList<Layer>& layers);
 	void						   resetStandardPresetLayers();
 	bool						   hasCustomStandardPresetLayers();
