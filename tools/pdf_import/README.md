@@ -44,10 +44,12 @@ read and convert the files you import and for the terms of use of their
 source; elements built from third-party symbols must not be published or
 redistributed unless that source allows it.
 
-What the first version does not read yet: texts (labels, element
-texts, free texts), wire numbers and conductor texts, the title block's
-fields, cross references and folio reports. They follow in later steps;
-the open questions name what was left out per folio.
+The texts drawn with an element are read back (see How it reads a page):
+its label and the information and text fields its definition has. Not
+read yet: the other texts of an element, the folio's own texts, wire
+numbers and conductor texts, the title block's fields, cross references
+and folio reports. They follow in later steps; the open questions name
+what was left out per folio.
 
 ## Limits
 
@@ -73,7 +75,19 @@ the open questions name what was left out per folio.
   recognised and listed, but not set: the scripting API has no such
   property.
 - **Elements drawn only with texts.** Wires that end on them find no
-  terminal until texts are read; they stay free lines, listed.
+  terminal; they stay free lines, listed.
+- **Which text is the label.** The PDF shows strings, not which field
+  drew them. A text standing where the label field of the definition
+  starts is the label; otherwise the largest text that looks like a
+  label (a word with a letter, not a value such as `63A`, not the name
+  of a terminal), or the only text of the element. On the 27 examples
+  991 of the 1943 labels of the originals come back on their element
+  and 197 differ; of the 755 missing, 546 belong to elements drawn
+  only with texts, which are not placed. 373 labels are set where the
+  original had none (a contact showing its coil's label, a user text):
+  every label read away from its field is listed. A field whose text
+  was moved is found again only for the label and for user fields that
+  keep their own text.
 - **Conductor definition marks** in their standard drawing (a stroke and
   the wire's colour and section) are left out and counted; a mark drawn
   with a customised style is not told apart from an element.
@@ -131,6 +145,14 @@ Requirements:
   terminal's own name only on request); else the shortest path in the
   collection, and a question. Names by the terminals that no definition
   drawn alike has are asked about.
+- **Texts of an element**: QElectroTech draws them after the element,
+  below a transform that only moves and turns the element's. Each is
+  brought back to where a text field showing it would start (the box of
+  a text has a margin of 4 px, and its baseline lies the font's ascent
+  below the top). The static texts of the definition are its drawing; a
+  text where a text field of the definition starts fills that field (the
+  label, an information, a user text); the label is then looked for
+  among the others.
 - **Wires**: a conductor is one stroked polyline of horizontal and
   vertical segments; an end within 0.05 px of a terminal is joined to
   it. Two lines that cross are never joined (a junction dot joins
@@ -138,8 +160,8 @@ Requirements:
   the drawing of an element of the project only makes a terminal there.
   Colour, width and dashes are kept.
 - **Left out**: generated tables (summary, parts list), text frames and
-  backgrounds, conductor marks and cross references below elements;
-  counted in the open questions.
+  backgrounds, conductor marks, cross references below elements and the
+  texts of folio reports; counted in the open questions.
 
 ## Files
 
@@ -151,6 +173,7 @@ Requirements:
 | `symbol_index.py` | the element collections as QElectroTech draws them into a PDF (Qt's arcs, ellipses, rounded rectangles and line ends), exact keys, samples, terminals; cached as JSON |
 | `symbol_match.py` | the elements on a page, and what is left: frame, title block, wires, shapes, texts' frames, references |
 | `wires.py` | wires, junctions and free shapes; the terminals of the elements found, the choice between definitions drawn alike; the nets |
+| `texts.py` | the texts of an element: its label, information and text fields |
 | `pdf_dump.py` | debugging aid: per page a JSON of what was read and an SVG in scene coordinates |
 | `tests/` | unit tests, fixtures exported from `examples/` |
 
