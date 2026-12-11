@@ -1174,8 +1174,10 @@ def textlagen(props, satz=0):
             continue                  # ebf6 = Placement.Visibility (EPLAN API): 1 invisible (0 visible, 2 by layer)
         if E.wert(o, 0xebf6) in (None, 2) and E.wert(o, 0xebfb) in NICHT_GEDRUCKT and not any(
                 (E.wert(q, 0xec56) or (65535,))[0] != 65535 and (E.wert(q, 0xec56) or (0, 0, None))[2] == i
-                for q in roh.values()):
-            continue                  # layer does not print (Layer.eod efef = 0), e.g. part documents 22149 ff.
+                and E.wert(q, 0xebfb) not in NICHT_GEDRUCKT for q in roh.values()):
+            # layer does not print (Layer.eod efef = 0), e.g. part documents 22149 ff.; kept only as the reference of
+            # a printed text (a chain all on non-printing layers, e.g. a terminal strip definition, shows nothing)
+            continue
         eig, pfad = E.wert(o, 0xed63), E.wert(o, 0xee19)
         idx = _index(o)
         alt = lagen.get((eig, idx))

@@ -226,6 +226,36 @@ def strukturteil(zeichen, wert, eigener):
     return zeichen + ".".join(w)
 
 
+QUERSCHNITT_EINHEIT = {"2": "sqmm", "3": "AWG", "4": "mm", "5": "KCM", "6": "MCM", "7": "Zoll", "8": '"', "9": "inch",
+                       "10": "µm", "11": "kcmil", "12": "µm²"}      # 20068, otherwise mm²
+
+
+def ziel_format(fmt):
+    """True if fmt is a property format of the form [20201<property,...][SP][LF]... (20202) that format_auswerten
+    can evaluate: every bracket is a property reference or a space/line feed."""
+    teile = re.findall(r"\[([^\]]*)\]", (fmt or "").split("@@")[0])
+    return bool(teile) and any(t.startswith("20201<") for t in teile) and \
+        all(t.startswith("20201<") or t in ("SP", "LF") for t in teile)
+
+
+def format_auswerten(fmt, wert):
+    """Evaluate a property format 20202 ("[20201<20010,...][SP][20201<20040,...][LF]..."): wert(property) gives
+    the value of a referenced property; SP = space, LF = line break. Spaces/breaks next to empty values and at the
+    ends are dropped."""
+    aus = []
+    for t in re.findall(r"\[([^\]]*)\]", (fmt or "").split("@@")[0]):
+        if t == "SP":
+            aus.append(" ")
+        elif t == "LF":
+            aus.append("\n")
+        else:
+            m = re.match(r"20201<(\d+)", t)
+            aus.append((wert(int(m.group(1))) or "") if m else "")
+    text = re.sub(r" *\n *", "\n", "".join(aus))
+    text = re.sub(r"\n+", "\n", re.sub(r" +", " ", text))
+    return text.strip(" \n")
+
+
 def nur_verbindungsstuecke(formen):
     """True for the graphics of a corner/branch symbol without a dot: only short horizontal/vertical stubs
     from the insertion point. EPLAN draws them as part of the connection line running through the symbol; QET routes
@@ -1199,6 +1229,23 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                 w = funktionstext(fid, werte)
             elif eig == 20901:                                       # additional field: exactly this index
                 w = G.text_de(werte_idx.get((eig, idx)) or je_bmk[bmk].get((eig, idx)) or "")
+            elif eig == 20201 and not spsan and ziel_format(werte_idx.get((20202, idx)) or ""):
+                # user-defined property: format 20202 [index] = sequence of [20201<property ...], [SP], [LF]
+                # (cable definition of a 2013 archive: "-W1-S1 RKXX" / "4x0,25 mm²")
+                def eig_wert(k_):
+                    if k_ == 20010:
+                        return sichtbar_gespeichert(bmk, seite[1], p, fid) or ""
+                    if k_ == 20071:
+                        n_, q_ = werte.get(20042) or "", werte.get(20043) or ""
+                        ein_ = QUERSCHNITT_EINHEIT.get(str(werte.get(20068) or "0"), "mm²")
+                        return f"{n_}x{q_} {ein_}" if n_ and q_ else ""
+                    return G.text_de(str(werte.get(k_) or ""))
+                w = format_auswerten(werte_idx.get((20202, idx)), eig_wert)
+            elif eig == 20200 and idx >= 1 and (artikel.get(fid) or artikel.get(je_bmk_fid.get(bmk))):
+                # type number of the part with this index (PLC box of a 2013 archive: "EL1002" at the bottom right;
+                # the value is the type number of the part reference, the same as in the parts list)
+                arts_ = artikel.get(fid) or artikel.get(je_bmk_fid.get(bmk), [])
+                w = arts_[idx - 1].get("Typnummer (22002)", "") if idx <= len(arts_) else ""
             elif 22000 <= eig < 23000:
                 # article property: idx = article * 1000 + property index (eplan_grafik._index); auxiliary functions
                 # show the articles of their main function (same DT)
@@ -1257,8 +1304,9 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                 w = G.text_de(je_bmk[bmk][(eig, 0)])
             else:
                 w = ""
-            # alignment box with fixed width (ee25 & 0x70 = 0x10): EPLAN wraps the text
-            if w and (getattr(lagen, "boxart", {}).get((eig, idx), 0) & 0x70) == 0x10 and \
+            # alignment box with fixed width (ee25 bit 0x10; 0x30 = fixed width and height, e.g. the function text
+            # in the PLC boxes of a 2013 archive): EPLAN wraps the text
+            if w and (getattr(lagen, "boxart", {}).get((eig, idx), 0) & 0x10) and \
                     getattr(lagen, "boxbreite", {}).get((eig, idx)):
                 w = G.umbrechen(w, lagen.boxbreite[(eig, idx)], lagen[(eig, idx)][2])
             werte_k[(eig, idx)] = w or ""
@@ -2131,6 +2179,14 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         n_ = "".join(t_.get(k_, "") for k_ in ("20012", "20013", "20014"))
         return n_ or "".join(_kv(pr, 60144).get(k_, "") for k_ in ("20013", "20014")) or "?"
 
+    def ip_anzeige(pr):
+        fmt_, kv_ = E.wert(pr, 60145), E.wert(pr, 60144)
+        if not (isinstance(fmt_, str) and isinstance(kv_, list) and all(isinstance(t, tuple) for t in kv_)):
+            return ""
+        # only the name part (identifier); structure lines of the format are not shown at the arrow
+        zeile_ = [z for z in fmt_.splitlines() if "20013" in z or "20014" in z]
+        return (bmk_aus_format(zeile_[0], {k: v for k, i, v in kv_ if i == 0}) or "") if zeile_ else ""
+
     def seitenfolge(pid_):
         a_, o_, nr_ = alle_seiten.get(pid_, ("", "", ""))
         return (int(nr_) if nr_.isdigit() else 10 ** 6, a_, o_)
@@ -2180,11 +2236,14 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
             richt = pts_[benutzt[0]][2] if pts_ else (4 if var_ip == 3 else 1 if var_ip == 1 else 2 if var_ip == 0 else 8)
             ang_ip = math.pi / 2 if richt in (1, 4) else 0.0
             ox, oy, ausr_ip = {1: (0.0, -d_, 6), 4: (0.0, d_, 4), 2: (-d_, 0.0, 6), 8: (d_, 0.0, 4)}.get(richt, (l0[0], l0[1], l0[4] or 7))
-        txt = n
+        # name as EPLAN shows it: the display format stored at the interruption point (60145 with the values 60144,
+        # e.g. "[20012]<20013><20014>" -> "-L0:1A" with the identifier prefix; "<20012><20013><20014>" -> "L1")
+        n_anz = ip_anzeige(e["props"]) or n
+        txt = n_anz
         if oid in ip_partner:
             pa = ip_partner[oid]
             vw = ort_verweis(pa[1], pa[2][0], seite[1]).lstrip("/")    # at arrows without a leading slash
-            txt = f"{vw} / {n}" if l0 and ausr_ip in (3, 6, 9, 12) else f"{n} / {vw}"
+            txt = f"{vw} / {n_anz}" if l0 and ausr_ip in (3, 6, 9, 12) else f"{n_anz} / {vw}"
         if l0:
             G.KONTEXT = {"art": "ip", "folio": b.folio, "fid": oid}
             texte_je_blatt[b.folio].append(G.text_auf_blatt(txt, (p[0] + ox, p[1] + oy), l0[2], ang_ip, ausr_ip))

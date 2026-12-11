@@ -218,6 +218,24 @@ class OlderArchives(unittest.TestCase):
         self.assertIn((72.0, 32.0), formen[1][1])
         self.assertEqual(gr.blockformen([(0xEA69, "ref", (5, 8))]), [])
 
+    def test_property_format_of_a_cable_definition(self):
+        import eplan_nach_qet as N
+        teil = ",0,0,0,0,0,0,0,0,,0,0,0,0,0>]"
+        fmt = (f"[20201<20010{teil}[SP][20201<20040{teil}[LF][20201<20071{teil}[SP][20201<20044{teil}"
+               f"[20201<20011{teil}@@EPLAN 5")
+        self.assertTrue(N.ziel_format(fmt))
+        werte = {20010: "-W1-S1", 20040: "RKXX", 20071: "4x0,25 mm²"}
+        self.assertEqual(N.format_auswerten(fmt, werte.get), "-W1-S1 RKXX\n4x0,25 mm²")
+        werte[20044] = "24VDC"
+        self.assertEqual(N.format_auswerten(fmt, werte.get), "-W1-S1 RKXX\n4x0,25 mm² 24VDC")
+        self.assertFalse(N.ziel_format("[20201<20010,0>][TAB]"))
+        self.assertFalse(N.ziel_format(""))
+
+    def test_interruption_point_name_with_prefix_only_if_formatted(self):
+        import eplan_nach_qet as N
+        self.assertEqual(N.bmk_aus_format("[20012]<20013><20014>", {20013: "L0:", 20014: "1A"}), "-L0:1A")
+        self.assertEqual(N.bmk_aus_format("<20012><20013><20014>", {20013: "L", 20014: "1"}), "L1")
+
     def test_settings_as_node_tree(self):
         import eplan_einstellungen as EST
 
