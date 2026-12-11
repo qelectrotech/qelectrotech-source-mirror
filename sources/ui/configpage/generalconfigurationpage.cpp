@@ -49,6 +49,8 @@
 #include <ui/wiringruleswarning.h>
 #include <editor/terminalnamecheck.h>
 #include <ElementsCollection/qetlabelsfile.h>
+#include <drawinglayers/drawinglayers.h>
+#include <ui/layersdialog.h>
 #include <ui/prefixconfigurationdialog.h>
 #ifdef BUILD_WITHOUT_KF
 #	include <ui/nokde/kcolorbutton.h>
@@ -285,6 +287,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_working_copy_recovery->setChecked(QetSettings::workingCopyRecovery());
 	ui->m_qetdb_enabled->setChecked(QetSettings::qetdbEnabled());
 	ui->m_previous_versions_sb->setValue(PreviousVersions::count());
+	ui->m_auto_standard_layers_cb->setChecked(DrawingLayers::autoAddStandardLayersToNewProjects());
 	
 	QString fontInfos = settings.value("diagramitemfont", "Liberation Sans").toString() + " " +
 			settings.value("diagramitemsize", "9").toString() + " (" +
@@ -736,6 +739,7 @@ void GeneralConfigurationPage::applyConf()
 		//Same rule as the material file : it is a plain file, kept as
 		//chosen even when it doesn't exist yet.
 	CableTypeList::setConfiguredPath(ui->m_cable_type_list_path_le->text().trimmed());
+	DrawingLayers::setAutoAddStandardLayersToNewProjects(ui->m_auto_standard_layers_cb->isChecked());
 
 		//The way a cable lines up its texts at the beginning of its
 		//line, for every cable which says nothing about it itself --
@@ -1035,6 +1039,12 @@ void GeneralConfigurationPage::on_m_prefix_pb_clicked()
 void GeneralConfigurationPage::on_m_company_prefix_pb_clicked()
 {
 	openPrefixDialog(true);
+}
+
+void GeneralConfigurationPage::on_m_define_standard_layers_pb_clicked()
+{
+	StandardLayersDialog dialog(this);
+	dialog.exec();
 }
 
 /**

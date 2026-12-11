@@ -1364,6 +1364,91 @@ class tst_drawinglayers : public QObject
 		QVERIFY(! content.contains(QStringLiteral("10 - Frame and title block")));
 		QVERIFY(! content.contains(QStringLiteral("50 - Graphics")));
 	}
+
+	void customStandardLayersDialogAndSetting()
+	{
+		const bool prev_custom = DrawingLayers::hasCustomStandardPresetLayers();
+		const QList<DrawingLayers::Layer> prev_layers =
+			DrawingLayers::standardPresetSet().layers;
+		const bool prev_auto =
+			DrawingLayers::autoAddStandardLayersToNewProjects();
+		auto restore = qScopeGuard([=]() {
+			if (prev_custom)
+				DrawingLayers::saveStandardPresetLayers(prev_layers);
+			else
+				DrawingLayers::resetStandardPresetLayers();
+			DrawingLayers::setAutoAddStandardLayersToNewProjects(prev_auto);
+		});
+
+		DrawingLayers::resetStandardPresetLayers();
+		QVERIFY(! DrawingLayers::hasCustomStandardPresetLayers());
+		QCOMPARE(
+			DrawingLayers::standardPresetLayers(),
+			DrawingLayers::builtInStandardPresetLayers());
+
+		StandardLayersDialog dlg;
+		QCOMPARE(dlg.windowTitle(), QStringLiteral("Define standard layers"));
+		// Built-in fixed layers (10..80) are shown and cannot be renamed/removed
+		auto* table = dlg.findChild<QTableWidget*>(
+			QStringLiteral("standardLayersTable"));
+		QVERIFY(table);
+		QCOMPARE(
+			table->rowCount(),
+			DrawingLayers::builtInStandardPresetSet().layers.size());
+		QVERIFY(! dlg.renameLayer(QStringLiteral("60"), QStringLiteral("61")));
+		dlg.removeLayer(QStringLiteral("60"));
+		QCOMPARE(
+			table->rowCount(),
+			DrawingLayers::builtInStandardPresetSet().layers.size());
+
+		// Customize fixed layer 60 (Pictures): set printable = false, locked = true
+		bool found_60 = false;
+		for (int r = 0; r < table->rowCount(); ++r)
+		{
+			if (table->item(r, 0)->data(Qt::UserRole).toString()
+				== QStringLiteral("60"))
+			{
+				QCOMPARE(table->item(r, 0)->text(), QStringLiteral("60 *"));
+				table->item(r, 4)->setCheckState(Qt::Unchecked);
+				table->item(r, 5)->setCheckState(Qt::Checked);
+				found_60 = true;
+				break;
+			}
+		}
+		QVERIFY(found_60);
+		QVERIFY(dlg.findChild<QLabel*>(
+			QStringLiteral("standardLayersFootnote")));
+
+		QVERIFY(dlg.addLayer(
+			QStringLiteral("900"),
+			QStringLiteral("Cabinet mounting")));
+		QVERIFY(dlg.renameLayer(QStringLiteral("900"), QStringLiteral("901")));
+		dlg.removeLayer(QStringLiteral("100"));
+		dlg.save();
+
+		QVERIFY(DrawingLayers::hasCustomStandardPresetLayers());
+		DrawingLayers::Set set;
+		DrawingLayers::loadStandardPresets(set);
+		QVERIFY(set.contains(QStringLiteral("901")));
+		QCOMPARE(
+			set.description(QStringLiteral("901")),
+			QStringLiteral("Cabinet mounting"));
+		QVERIFY(! set.contains(QStringLiteral("100")));
+		QVERIFY(! set.isPrintable(DrawingLayers::FixedKind::Pictures));
+		QVERIFY(set.isLocked(DrawingLayers::FixedKind::Pictures));
+
+		dlg.resetToDefaults();
+		dlg.save();
+		QVERIFY(! DrawingLayers::hasCustomStandardPresetLayers());
+		QCOMPARE(
+			DrawingLayers::standardPresetLayers(),
+			DrawingLayers::builtInStandardPresetLayers());
+
+		DrawingLayers::setAutoAddStandardLayersToNewProjects(false);
+		QVERIFY(! DrawingLayers::autoAddStandardLayersToNewProjects());
+		DrawingLayers::setAutoAddStandardLayersToNewProjects(true);
+		QVERIFY(DrawingLayers::autoAddStandardLayersToNewProjects());
+	}
 };
 
 QET_APP_TEST_MAIN(tst_drawinglayers)

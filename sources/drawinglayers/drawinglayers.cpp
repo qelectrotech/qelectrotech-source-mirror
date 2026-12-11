@@ -30,6 +30,7 @@
 #include <QGraphicsItem>
 #include <QObject>
 #include <QPointer>
+#include <QSettings>
 
 namespace DrawingLayers
 {
@@ -1227,7 +1228,7 @@ namespace DrawingLayers
 		return count > 0;
 	}
 
-	QList<Layer> standardPresetLayers()
+	QList<Layer> builtInStandardPresetLayers()
 	{
 		return {
 			{QStringLiteral("100"),
@@ -1287,6 +1288,111 @@ namespace DrawingLayers
 			 false}};
 	}
 
+	Set builtInStandardPresetSet()
+	{
+		Set set;
+		for (const Layer& preset : builtInStandardPresetLayers())
+			set.layers.append(preset);
+		return set;
+	}
+
+	Set standardPresetSet()
+	{
+		const QSettings settings;
+		const QString key = QStringLiteral("drawinglayers/standard-layers-xml");
+		if (! settings.contains(key))
+			return builtInStandardPresetSet();
+
+		const QByteArray xml = settings.value(key).toByteArray();
+		QDomDocument doc;
+		if (! doc.setContent(xml))
+			return builtInStandardPresetSet();
+
+		QDomElement layers_elem = doc.documentElement();
+		if (layers_elem.tagName() != QLatin1String("layers"))
+			layers_elem = layers_elem.firstChildElement(QStringLiteral("layers"));
+		if (layers_elem.isNull())
+			return builtInStandardPresetSet();
+
+		return Set::fromXml(layers_elem);
+	}
+
+	QList<Layer> standardPresetLayers()
+	{
+		return standardPresetSet().userLayers();
+	}
+
+	void saveStandardPresetLayers(const QList<Layer>& layers)
+	{
+		Set set;
+		for (Layer layer : layers)
+		{
+			layer.name = layer.name.trimmed();
+			if (layer.name.isEmpty())
+				continue;
+			const FixedKind fk = layer.isFixed() ? layer.fixed_kind
+												 : fixedKindOf(layer.name);
+			layer.fixed_kind = fk;
+			if (fk != FixedKind::None)
+			{
+				for (Layer& existing : set.layers)
+				{
+					if (existing.fixed_kind == fk)
+					{
+						existing.description = layer.description;
+						existing.color		 = layer.color;
+						existing.visible	 = layer.visible;
+						existing.printable	 = layer.printable;
+						existing.locked		 = layer.locked;
+						break;
+					}
+				}
+				continue;
+			}
+			bool exists = false;
+			for (Layer& existing : set.layers)
+			{
+				if (existing.name == layer.name)
+				{
+					existing = layer;
+					exists = true;
+					break;
+				}
+			}
+			if (! exists)
+				set.layers.append(layer);
+		}
+		QSettings().setValue(
+			QStringLiteral("drawinglayers/standard-layers-xml"),
+			QString::fromUtf8(exportToXml(set)));
+	}
+
+	void resetStandardPresetLayers()
+	{
+		QSettings().remove(QStringLiteral("drawinglayers/standard-layers-xml"));
+	}
+
+	bool hasCustomStandardPresetLayers()
+	{
+		return QSettings().contains(
+			QStringLiteral("drawinglayers/standard-layers-xml"));
+	}
+
+	bool autoAddStandardLayersToNewProjects()
+	{
+		return QSettings()
+			.value(QStringLiteral("drawinglayers/auto-add-to-new-projects"),
+				   true)
+			.toBool();
+	}
+
+	void setAutoAddStandardLayersToNewProjects(bool enabled)
+	{
+		QSettings().setValue(
+			QStringLiteral("drawinglayers/auto-add-to-new-projects"),
+			enabled);
+	}
+
 	QList<Group> standardPresetGroups()
 	{
 		QStringList without_bmk;
@@ -1307,7 +1413,28 @@ namespace DrawingLayers
 
 	void loadStandardPresets(Set& set)
 	{
-		for (const Layer& preset : standardPresetLayers())
+		const Set preset_set = standardPresetSet();
+		if (hasCustomStandardPresetLayers())
+		{
+			for (const Layer& preset_fixed : preset_set.fixedLayers())
+			{
+				for (Layer& existing : set.layers)
+				{
+					if (existing.fixed_kind == preset_fixed.fixed_kind)
+					{
+						if (! preset_fixed.description.isEmpty())
+							existing.description = preset_fixed.description;
+						existing.color	   = preset_fixed.color;
+						existing.visible   = preset_fixed.visible;
+						existing.printable = preset_fixed.printable;
+						existing.locked	   = preset_fixed.locked;
+						break;
+					}
+				}
+			}
+		}
+
+		for (const Layer& preset : preset_set.userLayers())
 		{
 			bool found = false;
 			for (Layer& existing : set.layers)
