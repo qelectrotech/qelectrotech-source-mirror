@@ -130,14 +130,17 @@ class Daten:
                 if o and o.count("/") >= 2:
                     k = o.split("/")
                     self.objekt[f"{k[1]}_{k[2]}"] = pid
-            # 1140 plant, 1240 location, 1540 document type, 11000 page counter, 11011 page description
+            # 1140 plant, 1240 location, 1540 document type, 11000 page counter, 11011 page description.
+            # The pages in the order of the archive, which is EPLAN's page navigator order: structure identifiers
+            # follow the order of the identifier database, not the alphabet (EPLAN help pleditorgui_k_start), and
+            # a main page comes before its sub-pages ("1" before "1.1"). A sort by the strings put "=E01" before
+            # "=GB1" and "=MA3" before "=VA1" where EPLAN's jump chains of the interruption points run
+            # =GB1 -> =E01 and =VA2 -> =MA3, and it put every sub-page behind all whole page numbers.
             self.seiten = []
-            for pid, name in c.execute("SELECT packageid, name FROM page_package"):
+            for pid, name in c.execute("SELECT packageid, name FROM page_package ORDER BY packageid"):
                 p = self.props[pid]
                 self.seiten.append({"id": pid, "name": name, "anlage": p.get(1140, ""), "ort": p.get(1240, ""),
                                     "doku": p.get(1540, ""), "nr": p.get(11000, ""), "titel": p.get(11011, "")})
-            self.seiten.sort(key=lambda s: (s["anlage"], s["ort"], s["doku"],
-                                            int(s["nr"]) if s["nr"].isdigit() else 10 ** 6, s["nr"]))
             self.verbindungen = []
             for (pid,) in c.execute("SELECT packageid FROM mergedconnection_package"):
                 p = self.props[pid]

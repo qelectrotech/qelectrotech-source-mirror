@@ -189,6 +189,27 @@ class Reading(unittest.TestCase):
         self.assertEqual(rolle["17_101"], ("slave", "NO", "simple"))
         self.assertNotIn("17_200", rolle)            # a switch with no main function of its tag
 
+    def test_pages_in_the_order_of_the_archive(self):
+        # EPLAN writes the pages in its page navigator order: the structure identifiers in the order of their
+        # database (=GB1 before =E01), a main page before its sub-pages (1, 1.1, 2)
+        db_path = os.path.join(self.tmp.name, "order.db")
+        db = sqlite3.connect(db_path)
+        db.executescript("""
+            CREATE TABLE property (packageid INTEGER, propid INTEGER, propindex INTEGER, value TEXT);
+            CREATE TABLE page_package (packageid INTEGER, name TEXT);
+            CREATE TABLE function_package (packageid INTEGER);
+            CREATE TABLE mergedconnection_package (packageid INTEGER);
+        """)
+        pages = [(5, "E01_1", "=E01", "1"), (2, "GB1_1", "=GB1", "1"), (4, "GB1_2", "=GB1", "2"),
+                 (3, "GB1_1.1", "=GB1", "1.1")]
+        db.executemany("INSERT INTO page_package VALUES (?, ?)", [(i, n) for i, n, _, _ in pages])
+        for i, _, plant, nr in pages:
+            db.executemany("INSERT INTO property VALUES (?, ?, 0, ?)", [(i, 1140, plant), (i, 11000, nr)])
+        db.commit()
+        db.close()
+        D = E.Daten(db_path)
+        self.assertEqual([s["name"] for s in D.seiten], ["GB1_1", "GB1_1.1", "GB1_2", "E01_1"])
+
     def test_terminals_and_names(self):
         D = E.Daten(os.path.join(self.x, "manifest.db"))
         stat = __import__("collections").Counter()
