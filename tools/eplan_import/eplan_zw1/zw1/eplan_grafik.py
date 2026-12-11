@@ -236,7 +236,7 @@ def skaliert(f, s):
 def ohne_uebersetzungsmarke(s):
     """"{{Text}}" = text marked as not to be translated (EPLAN help translategui_k_mehrsprachigetexte:
     shown in the dialog as {{+A}}); the drawing shows only the text."""
-    return re.sub(r"\{\{(.*?)\}\}", r"\1", s) if s and "{{" in s else s
+    return re.sub(r"\{\{(.*?)\}\}", r"\1", s, flags=re.S) if s and "{{" in s else s
 
 
 def text_de(s):

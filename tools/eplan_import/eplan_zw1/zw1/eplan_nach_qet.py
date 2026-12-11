@@ -173,7 +173,7 @@ def _lagen(symbol, eigene):
 DIAGNOSE = [t for t in os.environ.get("EPLAN_DIAGNOSE", "").split("|") if t]   # texts whose origin is reported
 KLEMMEN_BMK_VON_LINKS = os.environ.get("EPLAN_KLEMMEN_VON_LINKS", "1") == "1"
 VORZEICHEN = {1000: "==", 1100: "=", 1101: ".", 1300: "++", 1200: "+", 1201: ".", 1500: "&", 1600: "#", 20012: "-",
-              20015: "."}
+              20015: ".", 20016: "-"}   # 20016: prefix of the second device tag level (DT "-W1-S1" stored as W/1/S/1)
 
 
 def bmk_aus_format(fmt, werte):
@@ -1287,6 +1287,10 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                 n_, q_ = werte.get(20042) or "", werte.get(20043) or ""
                 ein_ = QUERSCHNITT_EINHEIT.get(str(werte.get(20068) or "0"), "mm²")
                 w = " ".join(t for t in (werte.get(20040) or "", f"{n_}x{q_} {ein_}" if n_ and q_ else "") if t)
+            elif eig == 20071:                           # cable: number of cores x cross-section with unit
+                n_, q_ = werte.get(20042) or "", werte.get(20043) or ""
+                ein_ = QUERSCHNITT_EINHEIT.get(str(werte.get(20068) or "0"), "mm²")
+                w = f"{n_}x{q_} {ein_}" if n_ and q_ else ""
             elif eig == 20006:                           # DT (complete)
                 w = bmk
             elif eig == 20053:                           # cable: number of cores x cross-section ("8x0,34")
