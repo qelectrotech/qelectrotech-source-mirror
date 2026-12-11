@@ -173,6 +173,34 @@ class OlderArchives(unittest.TestCase):
         self.assertEqual(N.bmk_aus_format("[1100]<1100>[1101]<1101>[1200]<1200>",
                                           {1100: "S1", 1101: "1", 1200: "S1"}), "=S1.1+S1")
 
+    def test_cross_reference_leaves_out_equal_levels(self):
+        import eplan_nach_qet as N
+        self.assertEqual(N.strukturteil("=", "S1.7", "S1.1"), "=.7")
+        self.assertEqual(N.strukturteil("=", "S1.1", "S1.1"), "")
+        self.assertEqual(N.strukturteil("=", "Band", "S1.1"), "=Band")
+        self.assertEqual(N.strukturteil("=", "K1", "S1"), "=K1")
+        self.assertEqual(N.strukturteil("+", "S2.1", "S1.1"), "+S2.1")
+
+    def test_settings_as_node_tree(self):
+        import eplan_einstellungen as EST
+
+        def knoten(nid, typ, eltern, name, wert=None):
+            kurz = name.encode()[:16].ljust(16, b"\x00")
+            b = b"\x0a" + struct.pack(">I", nid) + bytes(2) + bytes(4) + struct.pack(">H", typ) \
+                + struct.pack(">I", eltern) + kurz + b"\x00"
+            if wert is not None:
+                b += b"\xff\xff"
+                if len(name) > 16:
+                    b += b"\xdf\xff" + name.encode() + b"\x00"
+                b += b"\xe4\xff" + bytes(4) + b"\xf3\xff" + wert.encode() + b"\x00"
+            return b + bytes(12)
+        daten = (knoten(1, 9, 0, "EsCrossReference") + knoten(2, 9, 1, "Format")
+                 + knoten(3, 7, 2, "SeparatorBetweenPageAndPath", ".") + knoten(4, 7, 2, "ShowInBrackets", "0")
+                 + knoten(5, 9, 0, "TrDMProject") + knoten(6, 7, 5, "Frame", "FN1"))
+        self.assertEqual(EST.lesen_baum(daten), {"EsCrossReference.Format.SeparatorBetweenPageAndPath": ".",
+                                                 "EsCrossReference.Format.ShowInBrackets": "0",
+                                                 "TrDMProject.Frame": "FN1"})
+
 
 class Programm(unittest.TestCase):
     def test_readability_check(self):

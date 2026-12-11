@@ -211,6 +211,21 @@ def bmk_aus_format(fmt, werte):
         return None
 
 
+def strukturteil(zeichen, wert, eigener):
+    """Structure identifier of a cross-reference target in the context of the own page: nothing if equal; with
+    sub-levels ("S1.7" from 1100 + 1101) the levels equal to the own page are left out and only their separators
+    stay, as in EPLAN's output ("=S1.7" seen from "=S1.1" -> "=.7")."""
+    if wert == eigener:
+        return ""
+    w, e = wert.split("."), eigener.split(".")
+    if len(w) > 1 and len(w) == len(e):
+        gleich = 0
+        while gleich < len(w) - 1 and w[gleich] == e[gleich]:
+            gleich += 1
+        w = [""] * gleich + w[gleich:]
+    return zeichen + ".".join(w)
+
+
 def _struktur(s):
     """Structure identifiers of a page (60049) with their sub-levels: higher-level function 1100 and its number 1101
     ("S1" + "1" -> "S1.1", as in the DT of the functions and in EPLAN's output), mounting location 1200 and 1201."""
@@ -951,7 +966,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         sp = pfad_spalte(pid_, _pos(F[f]["props"])[0], spalten, breite)
         t_seite = einst.get("EsCrossReference.Format.SeparatorForPage", "/")
         t_pfad = einst.get("EsCrossReference.Format.SeparatorBetweenPageAndPath", "/")
-        qv = f"{'=' + anl if anl != a0 else ''}{'+' + ort if ort != o0 else ''}{t_seite}{nr}{t_pfad}{sp}"
+        qv = f"{strukturteil('=', anl, a0)}{strukturteil('+', ort, o0)}{t_seite}{nr}{t_pfad}{sp}"
         return f"({qv})" if einst.get("EsCrossReference.Format.ShowInBrackets") == "1" else qv
 
     def pfadtext(f, links=False):
@@ -2077,7 +2092,9 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
     def ort_verweis(pid_, x_, von_):
         anl, ort, nr = alle_seiten.get(pid_, ("", "", ""))
         a0, o0, _ = alle_seiten.get(von_, ("", "", ""))
-        return f"{'=' + anl if anl != a0 else ''}{'+' + ort if ort != o0 else ''}/{nr}/{pfad_spalte(pid_, x_)}"
+        t_seite = einst.get("EsCrossReference.Format.SeparatorForPage", "/")
+        t_pfad = einst.get("EsCrossReference.Format.SeparatorBetweenPageAndPath", "/")
+        return f"{strukturteil('=', anl, a0)}{strukturteil('+', ort, o0)}{t_seite}{nr}{t_pfad}{pfad_spalte(pid_, x_)}"
     erste = set()
     for oid, e in IP.items():
         seite, p = _wert(e["props"], 60402), _pos(e["props"])
