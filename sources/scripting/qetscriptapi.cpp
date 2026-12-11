@@ -3715,17 +3715,26 @@ QString QetScriptApi::folioProperty(int folioIndex, const QString &property) con
 	if (property == QLatin1String("template"))
 		return diagram->border_and_titleblock.titleBlockTemplateName();
 	TitleBlockProperties p = diagram->border_and_titleblock.exportTitleBlock();
+	// The date is not a plain string field (value + mode); exportDate()
+	// speaks the same vocabulary setFolioProperty() accepts, so a set
+	// reads back unchanged.
+	if (property == QLatin1String("date"))
+		return p.exportDate();
 	QString *field = titleBlockField(p, property);
 	return field ? *field : QString();
 }
 
 /**
 	@brief QetScriptApi::setFolioProperty
-	Set one text field of a folio's title block (title, author, filename,
+	Set one field of a folio's title block (title, author, filename,
 	plant, locmach, indexrev, folio) via ChangeTitleBlockCommand,
-	like setFolioTitle() which this generalises. The date and the template are
-	not offered: the date has a use-current-date mode that a plain string
-	cannot express honestly.
+	like setFolioTitle() which this generalises; the template goes
+	through its own branch below.
+	The date carries a mode besides the value (a fixed date vs. the
+	current date), so a plain string cannot express it honestly on its
+	own -- it takes the vocabulary exportDate() writes instead:
+	"yyyyMMdd", "today", "now" or "null". A set reads back unchanged
+	through folioProperty().
 */
 bool QetScriptApi::setFolioProperty(int folioIndex, const QString &property, const QString &value)
 {
@@ -3761,6 +3770,36 @@ bool QetScriptApi::setFolioProperty(int folioIndex, const QString &property, con
 
 	TitleBlockProperties old_p = diagram->border_and_titleblock.exportTitleBlock();
 	TitleBlockProperties new_p = old_p;
+	// The date is a QDate plus a mode (fixed value vs. the current date),
+	// not a plain string field, so it takes the exportDate() vocabulary --
+	// see the doc comment above. Everything else is a QString and goes
+	// through titleBlockField() below.
+	if (property == QLatin1String("date")) {
+		if (value.compare(QLatin1String("now"), Qt::CaseInsensitive) == 0) {
+			new_p.useDate = TitleBlockProperties::CurrentDate;
+			new_p.date = QDate::currentDate();
+		} else if (value.isEmpty() || value == QLatin1String("null")) {
+			new_p.useDate = TitleBlockProperties::UseDateValue;
+			new_p.date = QDate();
+		} else {
+			const bool today = value.compare(QLatin1String("today"), Qt::CaseInsensitive) == 0;
+			QDate d = today ? QDate::currentDate()
+					: QDate::fromString(value, QStringLiteral("yyyyMMdd"));
+			if (!d.isValid())
+				d = QDate::fromString(value, Qt::ISODate);
+			if (!d.isValid()) {
+				log(QStringLiteral("qet.setFolioProperty: bad date '%1'; expected "
+						  "yyyyMMdd, ISO (yyyy-MM-dd), 'today', 'now' or 'null'")
+					.arg(value));
+				return false;
+			}
+			new_p.useDate = TitleBlockProperties::UseDateValue;
+			new_p.date = d;
+		}
+		if (old_p.useDate == new_p.useDate && old_p.date == new_p.date) return true;
+		m_project->undoStack()->push(new ChangeTitleBlockCommand(diagram, old_p, new_p));
+		return true;
+	}
 	QString *field = titleBlockField(new_p, property);
 	if (!field) {
 		log(QStringLiteral("qet.setFolioProperty: unknown property '%1'; expected one of %2")

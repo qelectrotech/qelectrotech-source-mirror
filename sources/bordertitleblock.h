@@ -286,6 +286,7 @@ class BorderTitleBlock : public QObject
 		// titleblock basic data
 		QString btb_author_;        ///< titleblock author
 		QDate   btb_date_;          ///< titleblock date
+		TitleBlockProperties::DateManagement btb_useDate_ = TitleBlockProperties::UseDateValue; ///< how btb_date_ is read: as a value, or as "the current date"
 		QString btb_title_;         ///< titleblock title
 		QString btb_folio_;         ///< titleblock folio
 		QString btb_plant_;         ///< titleblock plant
