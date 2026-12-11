@@ -192,7 +192,13 @@ namespace DrawingLayers
 	bool	   importFromXml(
 		Set& set, const QByteArray& xml_content, int* imported_count = nullptr);
 
+	QList<Layer>				   builtInStandardPresetLayers();
 	QList<Layer>				   standardPresetLayers();
+	void						   saveStandardPresetLayers(const QList<Layer>& layers);
+	void						   resetStandardPresetLayers();
+	bool						   hasCustomStandardPresetLayers();
+	bool						   autoAddStandardLayersToNewProjects();
+	void						   setAutoAddStandardLayersToNewProjects(bool enabled);
 	QList<Group>				   standardPresetGroups();
 	void						   loadStandardPresets(Set& set);
 	bool						   ensureLayer(Set& set, const QString& name, bool create_custom = false);

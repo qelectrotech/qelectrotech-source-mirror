@@ -30,6 +30,7 @@
 #include <QGraphicsItem>
 #include <QObject>
 #include <QPointer>
+#include <QSettings>
 
 namespace DrawingLayers
 {
@@ -1227,7 +1228,7 @@ namespace DrawingLayers
 		return count > 0;
 	}
 
-	QList<Layer> standardPresetLayers()
+	QList<Layer> builtInStandardPresetLayers()
 	{
 		return {
 			{QStringLiteral("100"),
@@ -1285,6 +1286,80 @@ namespace DrawingLayers
 			 true,
 			 true,
 			 false}};
+	}
+
+	QList<Layer> standardPresetLayers()
+	{
+		const QSettings settings;
+		const QString key = QStringLiteral("drawinglayers/standard-layers-xml");
+		if (! settings.contains(key))
+			return builtInStandardPresetLayers();
+
+		const QByteArray xml = settings.value(key).toByteArray();
+		QDomDocument doc;
+		if (! doc.setContent(xml))
+			return builtInStandardPresetLayers();
+
+		QDomElement layers_elem = doc.documentElement();
+		if (layers_elem.tagName() != QLatin1String("layers"))
+			layers_elem = layers_elem.firstChildElement(QStringLiteral("layers"));
+		if (layers_elem.isNull())
+			return builtInStandardPresetLayers();
+
+		return Set::fromXml(layers_elem).userLayers();
+	}
+
+	void saveStandardPresetLayers(const QList<Layer>& layers)
+	{
+		Set set;
+		for (Layer layer : layers)
+		{
+			layer.name = layer.name.trimmed();
+			if (layer.name.isEmpty() || isFixed(layer.name))
+				continue;
+			layer.fixed_kind = FixedKind::None;
+			bool exists = false;
+			for (Layer& existing : set.layers)
+			{
+				if (existing.name == layer.name)
+				{
+					existing = layer;
+					exists = true;
+					break;
+				}
+			}
+			if (! exists)
+				set.layers.append(layer);
+		}
+		QSettings().setValue(
+			QStringLiteral("drawinglayers/standard-layers-xml"),
+			QString::fromUtf8(exportToXml(set)));
+	}
+
+	void resetStandardPresetLayers()
+	{
+		QSettings().remove(QStringLiteral("drawinglayers/standard-layers-xml"));
+	}
+
+	bool hasCustomStandardPresetLayers()
+	{
+		return QSettings().contains(
+			QStringLiteral("drawinglayers/standard-layers-xml"));
+	}
+
+	bool autoAddStandardLayersToNewProjects()
+	{
+		return QSettings()
+			.value(QStringLiteral("drawinglayers/auto-add-to-new-projects"),
+				   false)
+			.toBool();
+	}
+
+	void setAutoAddStandardLayersToNewProjects(bool enabled)
+	{
+		QSettings().setValue(
+			QStringLiteral("drawinglayers/auto-add-to-new-projects"),
+			enabled);
 	}
 
 	QList<Group> standardPresetGroups()

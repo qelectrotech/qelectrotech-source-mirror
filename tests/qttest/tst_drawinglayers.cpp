@@ -1364,6 +1364,58 @@ class tst_drawinglayers : public QObject
 		QVERIFY(! content.contains(QStringLiteral("10 - Frame and title block")));
 		QVERIFY(! content.contains(QStringLiteral("50 - Graphics")));
 	}
+
+	void customStandardLayersDialogAndSetting()
+	{
+		const bool prev_custom = DrawingLayers::hasCustomStandardPresetLayers();
+		const QList<DrawingLayers::Layer> prev_layers =
+			DrawingLayers::standardPresetLayers();
+		const bool prev_auto =
+			DrawingLayers::autoAddStandardLayersToNewProjects();
+		auto restore = qScopeGuard([=]() {
+			if (prev_custom)
+				DrawingLayers::saveStandardPresetLayers(prev_layers);
+			else
+				DrawingLayers::resetStandardPresetLayers();
+			DrawingLayers::setAutoAddStandardLayersToNewProjects(prev_auto);
+		});
+
+		DrawingLayers::resetStandardPresetLayers();
+		QVERIFY(! DrawingLayers::hasCustomStandardPresetLayers());
+		QCOMPARE(
+			DrawingLayers::standardPresetLayers(),
+			DrawingLayers::builtInStandardPresetLayers());
+
+		StandardLayersDialog dlg;
+		QCOMPARE(dlg.windowTitle(), QStringLiteral("Define standard layers"));
+		QVERIFY(dlg.addLayer(
+			QStringLiteral("900"),
+			QStringLiteral("Cabinet mounting")));
+		QVERIFY(dlg.renameLayer(QStringLiteral("900"), QStringLiteral("901")));
+		dlg.removeLayer(QStringLiteral("100"));
+		dlg.save();
+
+		QVERIFY(DrawingLayers::hasCustomStandardPresetLayers());
+		DrawingLayers::Set set;
+		DrawingLayers::loadStandardPresets(set);
+		QVERIFY(set.contains(QStringLiteral("901")));
+		QCOMPARE(
+			set.description(QStringLiteral("901")),
+			QStringLiteral("Cabinet mounting"));
+		QVERIFY(! set.contains(QStringLiteral("100")));
+
+		dlg.resetToDefaults();
+		dlg.save();
+		QVERIFY(! DrawingLayers::hasCustomStandardPresetLayers());
+		QCOMPARE(
+			DrawingLayers::standardPresetLayers(),
+			DrawingLayers::builtInStandardPresetLayers());
+
+		DrawingLayers::setAutoAddStandardLayersToNewProjects(true);
+		QVERIFY(DrawingLayers::autoAddStandardLayersToNewProjects());
+		DrawingLayers::setAutoAddStandardLayersToNewProjects(false);
+		QVERIFY(! DrawingLayers::autoAddStandardLayersToNewProjects());
+	}
 };
 
 QET_APP_TEST_MAIN(tst_drawinglayers)

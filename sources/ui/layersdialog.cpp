@@ -46,6 +46,7 @@
 #include <drawinglayers/drawinglayers.h>
 #include <projectview.h>
 #include <qet.h>
+#include <qetapp.h>
 #include <qetdiagrameditor.h>
 #include <qetgraphicsitem/conductortextitem.h>
 #include <qetgraphicsitem/crossrefitem.h>
@@ -1713,4 +1714,533 @@ QString LayersDialog::resolveMissingLayer(
 		}
 	}
 	return resolved;
+}
+
+// ============================================================================
+// StandardLayersDialog
+// ============================================================================
+
+StandardLayersDialog::StandardLayersDialog(QWidget* parent) :
+	QDialog(parent),
+	m_layers_list(DrawingLayers::standardPresetLayers()),
+	m_reset_to_builtin(! DrawingLayers::hasCustomStandardPresetLayers())
+{
+	setWindowTitle(tr("Define standard layers"));
+	setMinimumSize(680, 460);
+
+	auto* layout = new QVBoxLayout(this);
+	auto* hint	 = new QLabel(
+		tr("Define standard layers. These layers are loaded by "
+		   "\"Load standard layers\" and can be added automatically when "
+		   "creating new projects."),
+		this);
+	hint->setWordWrap(true);
+	layout->addWidget(hint);
+
+	auto* layers_box	= new QGroupBox(tr("Define standard layers"), this);
+	auto* layers_layout = new QHBoxLayout(layers_box);
+	auto* layers_vbox	= new QVBoxLayout();
+
+	auto* filter_layout = new QHBoxLayout();
+	filter_layout->addWidget(new QLabel(tr("Filter:"), this));
+	m_filter_edit = new QLineEdit(this);
+	m_filter_edit->setObjectName(QStringLiteral("standardLayerFilterEdit"));
+	m_filter_edit->setPlaceholderText(tr("Search by name or description..."));
+	m_filter_edit->setClearButtonEnabled(true);
+	filter_layout->addWidget(m_filter_edit, 1);
+	layers_vbox->addLayout(filter_layout);
+
+	m_table = new QTableWidget(0, 6, this);
+	m_table->setObjectName(QStringLiteral("standardLayersTable"));
+	m_table->setHorizontalHeaderLabels(
+		{tr("Layer"),
+		 tr("Description"),
+		 tr("Color"),
+		 tr("Show"),
+		 tr("Print"),
+		 tr("Locked")});
+	m_table->verticalHeader()->setVisible(false);
+	m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
+	m_table->setSelectionMode(QAbstractItemView::SingleSelection);
+	m_table->horizontalHeader()->setSectionResizeMode(
+		0,
+		QHeaderView::ResizeToContents);
+	m_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
+	m_table->horizontalHeader()->setSectionResizeMode(
+		2,
+		QHeaderView::ResizeToContents);
+	m_table->horizontalHeader()->setSectionResizeMode(
+		3,
+		QHeaderView::ResizeToContents);
+	m_table->horizontalHeader()->setSectionResizeMode(
+		4,
+		QHeaderView::ResizeToContents);
+	m_table->horizontalHeader()->setSectionResizeMode(
+		5,
+		QHeaderView::ResizeToContents);
+	layers_vbox->addWidget(m_table, 1);
+	layers_layout->addLayout(layers_vbox, 1);
+
+	auto*	   btn_col = new QVBoxLayout();
+	const auto button  =
+		[this](QVBoxLayout* column, const QString& text, const char* name)
+	{
+		auto* b = new QPushButton(text, this);
+		b->setObjectName(QLatin1String(name));
+		b->setAutoDefault(false);
+		column->addWidget(b);
+		return b;
+	};
+	auto* add_btn = button(btn_col, tr("Add new layer..."), "stdLayerAdd");
+	m_rename_btn  = button(btn_col, tr("Rename layer..."), "stdLayerRename");
+	m_remove_btn  = button(btn_col, tr("Remove layer"), "stdLayerRemove");
+	auto* import_btn = button(btn_col, tr("Import..."), "stdLayerImport");
+	auto* export_btn = button(btn_col, tr("Export..."), "stdLayerExport");
+	auto* reset_btn =
+		button(btn_col, tr("Reset to defaults"), "stdLayerResetDefaults");
+	btn_col->addStretch();
+	layers_layout->addLayout(btn_col);
+	layout->addWidget(layers_box, 1);
+
+	auto* buttons = new QDialogButtonBox(
+		QDialogButtonBox::Ok | QDialogButtonBox::Cancel,
+		this);
+	connect(buttons, &QDialogButtonBox::accepted, this, [this]() {
+		save();
+		accept();
+	});
+	connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+	layout->addWidget(buttons);
+
+	connect(
+		m_filter_edit,
+		&QLineEdit::textChanged,
+		this,
+		&StandardLayersDialog::filterLayers);
+	connect(
+		m_table,
+		&QTableWidget::itemSelectionChanged,
+		this,
+		&StandardLayersDialog::updateButtonStates);
+
+	connect(
+		m_table,
+		&QTableWidget::itemChanged,
+		this,
+		[this](QTableWidgetItem* item)
+		{
+			if (m_refreshing || ! item) return;
+			const int row = item->row();
+			if (row < 0 || row >= m_layers_list.size()) return;
+			auto& layer = m_layers_list[row];
+			if (item->column() == 1)
+			{
+				layer.description  = item->text().trimmed();
+				m_reset_to_builtin = false;
+			}
+			else if (item->column() == 3)
+			{
+				layer.visible	   = (item->checkState() == Qt::Checked);
+				m_reset_to_builtin = false;
+			}
+			else if (item->column() == 4)
+			{
+				layer.printable	   = (item->checkState() == Qt::Checked);
+				m_reset_to_builtin = false;
+			}
+			else if (item->column() == 5)
+			{
+				layer.locked	   = (item->checkState() == Qt::Checked);
+				m_reset_to_builtin = false;
+			}
+		});
+
+	connect(
+		add_btn,
+		&QPushButton::clicked,
+		this,
+		[this]()
+		{
+			bool		  ok   = false;
+			const QString name = QInputDialog::getText(
+									 this,
+									 tr("Add new layer"),
+									 tr("Layer name (e.g. 100, Dimensions):"),
+									 QLineEdit::Normal,
+									 QString(),
+									 &ok)
+									 .trimmed();
+			if (! ok || name.isEmpty()) return;
+			if (DrawingLayers::isFixed(name))
+			{
+				QMessageBox::information(
+					this,
+					tr("Add new layer"),
+					tr("Layer \"%1\" is a built-in layer.").arg(name));
+				return;
+			}
+			for (const auto& l : m_layers_list)
+			{
+				if (l.name == name)
+				{
+					QMessageBox::information(
+						this,
+						tr("Add new layer"),
+						tr("A layer named \"%1\" already exists.").arg(name));
+					return;
+				}
+			}
+			const QString desc =
+				QInputDialog::getText(
+					this,
+					tr("Layer description"),
+					tr("Description for \"%1\" (optional):").arg(name),
+					QLineEdit::Normal,
+					QString(),
+					&ok)
+					.trimmed();
+			if (! ok) return;
+			addLayer(name, desc);
+		});
+
+	connect(
+		m_rename_btn,
+		&QPushButton::clicked,
+		this,
+		[this]()
+		{
+			const QString old_name = currentLayer();
+			if (old_name.isEmpty()) return;
+			bool		  ok	   = false;
+			const QString new_name = QInputDialog::getText(
+										 this,
+										 tr("Rename layer"),
+										 tr("New name for \"%1\":").arg(old_name),
+										 QLineEdit::Normal,
+										 old_name,
+										 &ok)
+										 .trimmed();
+			if (! ok || new_name.isEmpty() || new_name == old_name) return;
+			if (! renameLayer(old_name, new_name))
+			{
+				QMessageBox::information(
+					this,
+					tr("Rename layer"),
+					tr("Cannot rename layer to \"%1\".").arg(new_name));
+			}
+		});
+
+	connect(
+		m_remove_btn,
+		&QPushButton::clicked,
+		this,
+		[this]()
+		{
+			const QString name = currentLayer();
+			if (! name.isEmpty()) removeLayer(name);
+		});
+
+	connect(
+		import_btn,
+		&QPushButton::clicked,
+		this,
+		[this]() { importLayers(); });
+	connect(
+		export_btn,
+		&QPushButton::clicked,
+		this,
+		[this]() { exportLayers(); });
+	connect(
+		reset_btn,
+		&QPushButton::clicked,
+		this,
+		&StandardLayersDialog::resetToDefaults);
+
+	refresh();
+}
+
+QString StandardLayersDialog::currentLayer() const
+{
+	const int row = m_table ? m_table->currentRow() : -1;
+	if (row < 0 || ! m_table->item(row, 0)) return QString();
+	return m_table->item(row, 0)->text();
+}
+
+void StandardLayersDialog::updateButtonStates()
+{
+	const bool has_selection = ! currentLayer().isEmpty();
+	if (m_rename_btn) m_rename_btn->setEnabled(has_selection);
+	if (m_remove_btn) m_remove_btn->setEnabled(has_selection);
+}
+
+void StandardLayersDialog::filterLayers(const QString& filter_text)
+{
+	const QString text = filter_text.trimmed();
+	for (int row = 0; row < m_table->rowCount(); ++row)
+	{
+		if (text.isEmpty())
+		{
+			m_table->setRowHidden(row, false);
+			continue;
+		}
+		const QString name =
+			m_table->item(row, 0) ? m_table->item(row, 0)->text() : QString();
+		const QString desc =
+			m_table->item(row, 1) ? m_table->item(row, 1)->text() : QString();
+		const bool match = name.contains(text, Qt::CaseInsensitive)
+						   || desc.contains(text, Qt::CaseInsensitive);
+		m_table->setRowHidden(row, ! match);
+	}
+}
+
+void StandardLayersDialog::refresh()
+{
+	m_refreshing		  = true;
+	const QString current = currentLayer();
+	m_table->setRowCount(int(m_layers_list.size()));
+	for (int row = 0; row < m_layers_list.size(); ++row)
+	{
+		const auto& l = m_layers_list.at(row);
+
+		auto* name_item = new QTableWidgetItem(l.name);
+		name_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+		m_table->setItem(row, 0, name_item);
+
+		auto* desc_item = new QTableWidgetItem(l.description);
+		desc_item->setFlags(
+			Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsEditable);
+		m_table->setItem(row, 1, desc_item);
+
+		auto* color_btn = new QPushButton(this);
+		paintColorButton(color_btn, l.color);
+		color_btn->setContextMenuPolicy(Qt::CustomContextMenu);
+		connect(
+			color_btn,
+			&QPushButton::clicked,
+			this,
+			[this, layer_name = l.name, color_btn]()
+			{ chooseLayerColor(layer_name, color_btn); });
+		connect(
+			color_btn,
+			&QPushButton::customContextMenuRequested,
+			this,
+			[this, layer_name = l.name, color_btn](const QPoint& pos)
+			{
+				QMenu menu;
+				auto* reset_action =
+					menu.addAction(tr("Reset to individual color"));
+				auto* choose_action = menu.addAction(tr("Choose color..."));
+				auto* selected		= menu.exec(color_btn->mapToGlobal(pos));
+				if (selected == reset_action)
+					setLayerColor(layer_name, QColor());
+				else if (selected == choose_action)
+					chooseLayerColor(layer_name, color_btn);
+			});
+		m_table->setCellWidget(row, 2, color_btn);
+
+		auto* shown = new QTableWidgetItem();
+		shown->setFlags(
+			Qt::ItemIsEnabled | Qt::ItemIsUserCheckable | Qt::ItemIsSelectable);
+		shown->setCheckState(l.visible ? Qt::Checked : Qt::Unchecked);
+		m_table->setItem(row, 3, shown);
+
+		auto* printable = new QTableWidgetItem();
+		printable->setFlags(
+			Qt::ItemIsEnabled | Qt::ItemIsUserCheckable | Qt::ItemIsSelectable);
+		printable->setCheckState(l.printable ? Qt::Checked : Qt::Unchecked);
+		m_table->setItem(row, 4, printable);
+
+		auto* locked = new QTableWidgetItem();
+		locked->setFlags(
+			Qt::ItemIsEnabled | Qt::ItemIsUserCheckable | Qt::ItemIsSelectable);
+		locked->setCheckState(l.locked ? Qt::Checked : Qt::Unchecked);
+		m_table->setItem(row, 5, locked);
+
+		if (l.name == current) m_table->setCurrentCell(row, 0);
+	}
+	m_refreshing = false;
+	if (m_filter_edit && ! m_filter_edit->text().isEmpty())
+		filterLayers(m_filter_edit->text());
+	updateButtonStates();
+}
+
+bool StandardLayersDialog::addLayer(
+	const QString& name, const QString& description)
+{
+	const QString clean = name.trimmed();
+	if (clean.isEmpty() || DrawingLayers::isFixed(clean)) return false;
+	for (const auto& l : m_layers_list)
+	{
+		if (l.name == clean) return false;
+	}
+	m_layers_list.append(DrawingLayers::Layer(
+		clean,
+		description.trimmed(),
+		true,
+		true,
+		false,
+		DrawingLayers::FixedKind::None));
+	m_reset_to_builtin = false;
+	refresh();
+	for (int row = 0; row < m_table->rowCount(); ++row)
+	{
+		if (m_table->item(row, 0) && m_table->item(row, 0)->text() == clean)
+		{
+			m_table->setCurrentCell(row, 0);
+			break;
+		}
+	}
+	return true;
+}
+
+bool StandardLayersDialog::renameLayer(
+	const QString& name, const QString& new_name)
+{
+	const QString clean = new_name.trimmed();
+	if (clean.isEmpty() || clean == name || DrawingLayers::isFixed(clean))
+		return false;
+	for (const auto& l : m_layers_list)
+	{
+		if (l.name == clean) return false;
+	}
+	for (auto& l : m_layers_list)
+	{
+		if (l.name == name)
+		{
+			l.name			   = clean;
+			m_reset_to_builtin = false;
+			refresh();
+			return true;
+		}
+	}
+	return false;
+}
+
+void StandardLayersDialog::removeLayer(const QString& name)
+{
+	for (int i = 0; i < m_layers_list.size(); ++i)
+	{
+		if (m_layers_list.at(i).name == name)
+		{
+			m_layers_list.removeAt(i);
+			m_reset_to_builtin = false;
+			refresh();
+			return;
+		}
+	}
+}
+
+void StandardLayersDialog::resetToDefaults()
+{
+	m_layers_list	   = DrawingLayers::builtInStandardPresetLayers();
+	m_reset_to_builtin = true;
+	refresh();
+}
+
+void StandardLayersDialog::setLayerColor(
+	const QString& name, const QColor& color)
+{
+	for (auto& l : m_layers_list)
+	{
+		if (l.name == name)
+		{
+			l.color			   = color;
+			m_reset_to_builtin = false;
+			refresh();
+			return;
+		}
+	}
+}
+
+void StandardLayersDialog::chooseLayerColor(
+	const QString& name, QWidget* button)
+{
+	QColor current;
+	for (const auto& l : m_layers_list)
+	{
+		if (l.name == name)
+		{
+			current = l.color;
+			break;
+		}
+	}
+	const QColor chosen = QColorDialog::getColor(
+		current.isValid() ? current : Qt::black,
+		button ? button : this,
+		tr("Layer color for \"%1\"").arg(name));
+	if (chosen.isValid()) setLayerColor(name, chosen);
+}
+
+bool StandardLayersDialog::exportLayers(const QString& file_path)
+{
+	QString path = file_path;
+	if (path.isEmpty())
+	{
+		path = QFileDialog::getSaveFileName(
+			this,
+			tr("Export standard layers"),
+			QETApp::lastFileDir(QETApp::documentDir()),
+			tr("Layer files (*.csv *.xml);;CSV files (*.csv);;XML files "
+			   "(*.xml)"));
+	}
+	if (path.isEmpty()) return false;
+	QETApp::rememberFileDir(path);
+
+	DrawingLayers::Set set;
+	for (const auto& l : m_layers_list) set.layers.append(l);
+
+	QFile file(path);
+	if (! file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
+	if (path.endsWith(QLatin1String(".xml"), Qt::CaseInsensitive))
+		file.write(DrawingLayers::exportToXml(set));
+	else
+		file.write(DrawingLayers::exportToCsv(set).toUtf8());
+	return true;
+}
+
+bool StandardLayersDialog::importLayers(const QString& file_path)
+{
+	QString path = file_path;
+	if (path.isEmpty())
+	{
+		path = QFileDialog::getOpenFileName(
+			this,
+			tr("Import standard layers"),
+			QETApp::lastFileDir(QETApp::documentDir()),
+			tr("Layer files (*.csv *.xml);;CSV files (*.csv);;XML files "
+			   "(*.xml)"));
+	}
+	if (path.isEmpty()) return false;
+	QETApp::rememberFileDir(path);
+
+	QFile file(path);
+	if (! file.open(QIODevice::ReadOnly)) return false;
+	const QByteArray raw = file.readAll();
+
+	DrawingLayers::Set set;
+	for (const auto& l : m_layers_list) set.layers.append(l);
+
+	int	 imported = 0;
+	bool ok		  = false;
+	if (path.endsWith(QLatin1String(".xml"), Qt::CaseInsensitive))
+		ok = DrawingLayers::importFromXml(set, raw, &imported);
+	else
+		ok = DrawingLayers::importFromCsv(
+			set,
+			QString::fromUtf8(raw),
+			&imported);
+	if (! ok) return false;
+
+	m_layers_list	   = set.userLayers();
+	m_reset_to_builtin = false;
+	refresh();
+	return true;
+}
+
+void StandardLayersDialog::save()
+{
+	if (m_reset_to_builtin)
+		DrawingLayers::resetStandardPresetLayers();
+	else
+		DrawingLayers::saveStandardPresetLayers(m_layers_list);
 }

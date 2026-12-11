@@ -3007,6 +3007,11 @@ void QETDiagramEditor::saveAs()
 bool QETDiagramEditor::newProject()
 {
 	auto new_project = new QETProject(this);
+	if (DrawingLayers::autoAddStandardLayersToNewProjects()) {
+		DrawingLayers::Set layers = new_project->drawingLayers();
+		DrawingLayers::loadStandardPresets(layers);
+		new_project->setDrawingLayers(layers);
+	}
 
 	// add new diagram
 	new_project -> addNewDiagram();

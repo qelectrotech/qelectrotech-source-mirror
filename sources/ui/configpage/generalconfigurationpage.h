@@ -52,6 +52,7 @@ class GeneralConfigurationPage : public ConfigPage
 		void on_m_user_macros_path_cb_currentIndexChanged(int index);
 		void on_m_prefix_pb_clicked();
 		void on_m_company_prefix_pb_clicked();
+		void on_m_define_standard_layers_pb_clicked();
 		void on_m_material_list_browse_pb_clicked();
 		void on_m_material_list_create_pb_clicked();
 		void on_m_cable_type_list_browse_pb_clicked();
