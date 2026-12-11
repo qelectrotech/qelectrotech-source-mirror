@@ -34,7 +34,7 @@ APP_IMG_DIR="$WORK_DIR/qelectrotech.appdir"
 #            only for older QET branches.
 
 QT_FROM=aqt
-QT_VERSION=6.12.1
+QT_VERSION=6.12.0
 QT_ARCH=linux_gcc_64
 QT_ROOT="$WORK_DIR/Qt"
 
