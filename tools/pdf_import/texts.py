@@ -101,14 +101,24 @@ def _turn(degrees):
     return 0.0 if abs(r - 360) < 0.05 else r
 
 
+def points(size_px):
+    """The font size in points of a text @p size_px high on the page.
+    Qt draws a font of p points round(p * 4 / 3) pixels high (7 pt: 9 px,
+    5 pt: 7 px), so a whole number of points is taken when one gives that
+    height, else the nearest half point."""
+    whole = round(size_px * PT_PER_PX)
+    if abs(round(whole / PT_PER_PX) - size_px) < 0.05:
+        return float(whole)
+    return round(size_px * PT_PER_PX * 2) / 2
+
+
 def free_text(fr, t):
     """A LocalText of a text drawn by itself on the folio: x, y and
     rotation in the scene."""
     anchor, angle, size_px = scene_text(fr, t)
     x, y = _box_start(anchor, angle, size_px, t.ascent or ASCENT)
     return LocalText(text=(t.text or "").strip(), x=x, y=y, rotation=_turn(angle),
-                     size=round(size_px * PT_PER_PX * 2) / 2, scene=(x, y), anchor=anchor,
-                     item=t)
+                     size=points(size_px), scene=(x, y), anchor=anchor, item=t)
 
 
 def local_texts(m, fr):

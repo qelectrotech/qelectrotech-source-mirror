@@ -193,6 +193,7 @@ class ImportPlan:
         # (folio, x, y, text) -> font size (pt) of a text of the folio:
         # the scripting API sets none, set_text_sizes() writes them
         self.text_sizes = {}
+        self.folio_texts = {}   # folio -> texts of the folio placed there
         self.counts = {"elements": 0, "project": 0, "conductors": 0, "shapes": 0,
                        "labels": 0, "element_texts": 0, "free_texts": 0, "wire_numbers": 0}
 
@@ -220,7 +221,6 @@ class FolioBuilder:
         self.built = []         # (Wire, (ref, terminal), (ref, terminal)): conductors made
         self.joins = []         # [(ref, terminal)]: terminals one element joins
         self.start = len(plan.ops)  # where the operations of the folio begin
-        self.folio_texts = 0    # texts of the folio placed
         self.title_texts = []   # TextItems of the title block
 
     def q(self, text):
@@ -401,7 +401,7 @@ class FolioBuilder:
                                   "angle": t.rotation})
         self.plan.text_sizes[_text_key(f, t.x, t.y, t.text)] = t.size
         self.plan.counts["free_texts"] += 1
-        self.folio_texts += 1
+        self.plan.folio_texts[f] = self.plan.folio_texts.get(f, 0) + 1
         if why:
             self.q(f"text \"{t.text}\" at ({t.x:.0f}, {t.y:.0f}) {why}: kept as a text of the "
                    f"folio")
@@ -430,16 +430,16 @@ class FolioBuilder:
             shown = ", ".join(f"\"{t.text}\" ({t.local.x:.0f}, {t.local.y:.0f})"
                               for t, _ in several[:SHOWN])
             self.q(f"{len(several)} texts stand where QElectroTech puts the text of more than "
-                   f"one conductor: left out: {shown}"
+                   f"one conductor: kept as texts of the folio: {shown}"
                    + (", ..." if len(several) > SHOWN else ""))
         if moved:
             shown = ", ".join(f"\"{t.text}\" ({t.local.x:.0f}, {t.local.y:.0f})"
                               for t in moved[:SHOWN])
             self.q(f"{len(moved)} texts stand by a wire, parallel to it, but not where "
-                   f"QElectroTech puts its number (a number moved by hand, or a note): left out: "
-                   f"{shown}" + (", ..." if len(moved) > SHOWN else ""))
-        if rest:
-            self.q(f"{len(rest)} texts of the folio are not read yet")
+                   f"QElectroTech puts its number (a number moved by hand, or a note): kept as "
+                   f"texts of the folio: {shown}" + (", ..." if len(moved) > SHOWN else ""))
+        for t in [t for t, _ in several] + moved + rest:
+            self.free_text(t.local)
 
     def wire_numbers(self, by_wire):
         """Sets the number of each potential from the texts drawn on its
@@ -470,6 +470,8 @@ class FolioBuilder:
             numbers = sorted({t.text for t in shown})
             if len(numbers) > 1:
                 differ.append(shown)
+                for t in shown:
+                    self.free_text(t.local)
                 continue
             # set_conductor names a conductor by a terminal that carries
             # only it; any conductor of the potential will do
@@ -477,8 +479,10 @@ class FolioBuilder:
                        None)
             if end is None:
                 unnamed.extend(shown)
+                for t in shown:
+                    self.free_text(t.local)
                 continue
-            size = max(1, round(shown[0].local.size))
+            size = max(1, round(shown[0].local.size))      # numsize: whole points
             for prop, value in (("num", numbers[0]), ("numsize", str(size)),
                                 ("displaytext", "true")):
                 self.plan.ops.append({"op": "set_conductor", "folio": self.folio,
@@ -496,15 +500,15 @@ class FolioBuilder:
             listed = "; ".join(", ".join(f"\"{t.text}\" ({t.local.x:.0f}, {t.local.y:.0f})"
                                          for t in shown) for shown in differ[:SHOWN])
             self.q(f"{len(differ)} potentials show different numbers on their conductors; "
-                   f"QElectroTech gives a number to the whole potential, so none was set: "
-                   f"{listed}"
+                   f"QElectroTech gives a number to the whole potential, so none was set and "
+                   f"the numbers are kept as texts of the folio: {listed}"
                    + (" ..." if len(differ) > SHOWN else ""))
         if unnamed:
             shown = ", ".join(f"\"{t.text}\" ({t.local.x:.0f}, {t.local.y:.0f})"
                               for t in unnamed[:SHOWN])
             self.q(f"{len(unnamed)} wire numbers belong to potentials whose every terminal "
-                   f"carries more than one conductor, which the scripting API cannot name: left "
-                   f"out: {shown}" + (", ..." if len(unnamed) > SHOWN else ""))
+                   f"carries more than one conductor, which the scripting API cannot name: kept "
+                   f"as texts of the folio: {shown}" + (", ..." if len(unnamed) > SHOWN else ""))
         if once and not every and not partly:
             # the folio shows one number per potential: QElectroTech's
             # "one text per potential" option, on the longest conductor
@@ -774,7 +778,8 @@ def _text_key(folio, x, y, text):
     return folio, round(float(x), 1), round(float(y), 1), text
 
 
-_INPUT = re.compile(r'<input [^>]*\buuid="[^"]*"[^>]*/>')
+# a free text: its rich text holds ">" unescaped, so attribute by attribute
+_INPUT = re.compile(r'<input(?:\s+[\w:-]+="[^"]*")*\s*/>')
 _ATTR = re.compile(r'\b(x|y|text|font)="([^"]*)"')
 
 
@@ -841,11 +846,12 @@ def write_questions(path, source, plan):
          f"collection, {c['project']} of the project only, {c['conductors']} conductors, "
          f"{c['shapes']} shapes",
          f"Texts: {c['labels']} labels, {c['element_texts']} texts of elements without a field, "
-         f"{c['free_texts']} texts of the folio",
+         f"{c['wire_numbers']} wire numbers, {c['free_texts']} texts of the folio"
+         + (" (" + ", ".join(f"folio {f + 1}: {n}" for f, n in sorted(plan.folio_texts.items()))
+            + ")" if plan.folio_texts else ""),
          "", "The import could not derive these points unambiguously from the PDF. The",
          "assumption named is what the QElectroTech project shows; please check it there.",
-         "The folio's own texts, wire numbers, the title block and cross references are not",
-         "imported yet.", ""]
+         "The title block's fields and cross references are not imported yet.", ""]
     z += ["- " + q for q in plan.questions]
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(z) + "\n")

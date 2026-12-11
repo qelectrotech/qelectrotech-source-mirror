@@ -46,8 +46,8 @@ redistributed unless that source allows it.
 
 The texts drawn with an element are read back (see How it reads a page):
 its label, the information and text fields its definition has, and the
-other texts as texts of the element; so are the numbers of the wires.
-Not read yet: the folio's own texts, the title block's fields, cross
+other texts as texts of the element; so are the numbers of the wires and
+the folio's own texts. Not read yet: the title block's fields, cross
 references and folio reports. They follow in later steps; the open
 questions name what was left out per folio.
 
@@ -176,6 +176,14 @@ Requirements:
   different numbers, or a text fitting two conductors, is asked about.
   When every potential of a folio shows its number once, the folio's
   option "one text per potential" is set.
+- **Texts of the folio**: a text no element, conductor, title block or
+  header drew is placed as a text of the folio, where the PDF has it,
+  turned and sized as there (the scripting API places a text in the
+  folio's own size; the size is written into the project once
+  QElectroTech has saved it). So are the texts of drawings that are no
+  element of the collection and have no path, and the numbers the
+  import could not give a conductor. Their count is in the header of
+  the open questions.
 - **Left out**: generated tables (summary, parts list), text frames and
   backgrounds, conductor marks, cross references below elements and the
   texts of folio reports; counted in the open questions.

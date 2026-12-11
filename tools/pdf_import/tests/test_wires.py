@@ -369,11 +369,26 @@ class WireNumbers(Synthetic):
         self.assertLess(plan.ops.index(default[0]),
                         next(i for i, o in enumerate(plan.ops) if o["op"] == "add_element"))
 
-    def test_different_numbers(self):
+    def test_different_numbers_stay_texts(self):
         plan = self.plan({0: [minipdf.wire_text(311, 250, "1", 7, 270)],
                           1: [minipdf.wire_text(350, 261, "2", 7)]})
         self.assertEqual(self.numbers(plan), [])
+        self.assertEqual(sorted(o["text"] for o in plan.ops if o["op"] == "add_text"), ["1", "2"])
         self.assertTrue(any("different numbers" in q for q in plan.questions))
+
+    def test_texts_of_the_folio(self):
+        # by the wire but not where its number goes; and far from any wire
+        plan = self.plan(texts=[minipdf.wire_text(350, 226, "note", 9),
+                                minipdf.wire_text(700, 400, "free", 12)])
+        self.assertEqual(self.numbers(plan), [])
+        added = {o["text"]: o for o in plan.ops if o["op"] == "add_text"}
+        self.assertEqual(sorted(added), ["free", "note"])
+        self.assertTrue(any("not where QElectroTech puts its number" in q and "note" in q
+                            for q in plan.questions))
+        self.assertFalse(any("free" in q for q in plan.questions))
+        self.assertEqual(plan.counts["free_texts"], 2)
+        size = {k[3]: v for k, v in plan.text_sizes.items()}
+        self.assertEqual(size, {"note": 9, "free": 12})
 
 
 class FixtureNets(unittest.TestCase):

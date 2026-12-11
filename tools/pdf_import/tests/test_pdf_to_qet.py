@@ -204,7 +204,7 @@ if __name__ == "__main__":
 
 RICH = ('&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; '
         '&quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;&#xa;&lt;html&gt;&lt;head&gt;'
-        '&lt;/head&gt;&lt;body style=&quot; font-family:\'Liberation Sans\'; font-size:9pt; '
+        '&lt;/head>&lt;body style=&quot; font-family:\'Liberation Sans\'; font-size:9pt; '
         'font-weight:400;&quot;&gt;&#xa;&lt;p style=&quot; margin-top:0px;&quot;&gt;{}'
         '&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;')
 
