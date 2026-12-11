@@ -1402,15 +1402,22 @@ class tst_drawinglayers : public QObject
 			DrawingLayers::builtInStandardPresetSet().layers.size());
 
 		// Customize fixed layer 60 (Pictures): set printable = false, locked = true
+		bool found_60 = false;
 		for (int r = 0; r < table->rowCount(); ++r)
 		{
-			if (table->item(r, 0)->text() == QStringLiteral("60"))
+			if (table->item(r, 0)->data(Qt::UserRole).toString()
+				== QStringLiteral("60"))
 			{
+				QCOMPARE(table->item(r, 0)->text(), QStringLiteral("60 *"));
 				table->item(r, 4)->setCheckState(Qt::Unchecked);
 				table->item(r, 5)->setCheckState(Qt::Checked);
+				found_60 = true;
 				break;
 			}
 		}
+		QVERIFY(found_60);
+		QVERIFY(dlg.findChild<QLabel*>(
+			QStringLiteral("standardLayersFootnote")));
 
 		QVERIFY(dlg.addLayer(
 			QStringLiteral("900"),

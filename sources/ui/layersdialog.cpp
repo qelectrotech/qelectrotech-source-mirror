@@ -1802,6 +1802,13 @@ StandardLayersDialog::StandardLayersDialog(QWidget* parent) :
 	layers_layout->addLayout(btn_col);
 	layout->addWidget(layers_box, 1);
 
+	auto* footnote = new QLabel(
+		tr("* Standard layers cannot be renamed or removed."),
+		this);
+	footnote->setObjectName(QStringLiteral("standardLayersFootnote"));
+	footnote->setWordWrap(true);
+	layout->addWidget(footnote);
+
 	auto* buttons = new QDialogButtonBox(
 		QDialogButtonBox::Ok | QDialogButtonBox::Cancel,
 		this);
@@ -1963,7 +1970,8 @@ QString StandardLayersDialog::currentLayer() const
 {
 	const int row = m_table ? m_table->currentRow() : -1;
 	if (row < 0 || ! m_table->item(row, 0)) return QString();
-	return m_table->item(row, 0)->text();
+	const QVariant data = m_table->item(row, 0)->data(Qt::UserRole);
+	return data.isValid() ? data.toString() : m_table->item(row, 0)->text();
 }
 
 void StandardLayersDialog::updateButtonStates()
@@ -2004,7 +2012,10 @@ void StandardLayersDialog::refresh()
 	{
 		const auto& l = m_layers_list.at(row);
 
-		auto* name_item = new QTableWidgetItem(l.name);
+		const QString display_name =
+			l.isFixed() ? QStringLiteral("%1 *").arg(l.name) : l.name;
+		auto* name_item = new QTableWidgetItem(display_name);
+		name_item->setData(Qt::UserRole, l.name);
 		name_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
 		m_table->setItem(row, 0, name_item);
 
