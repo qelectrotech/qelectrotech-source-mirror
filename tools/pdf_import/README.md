@@ -126,8 +126,11 @@ Requirements:
   together are only asked about. Rectangles that Qt writes in page
   coordinates are matched as rectangles.
 - **Definitions drawn alike**: the one whose terminals lie where the
-  wires end; without wires the shortest path in the collection, and a
-  question.
+  wires end; then the one whose terminal names the PDF shows by its
+  terminals (the names are texts of the element: QElectroTech draws a
+  terminal's own name only on request); else the shortest path in the
+  collection, and a question. Names by the terminals that no definition
+  drawn alike has are asked about.
 - **Wires**: a conductor is one stroked polyline of horizontal and
   vertical segments; an end within 0.05 px of a terminal is joined to
   it. Two lines that cross are never joined (a junction dot joins
@@ -147,7 +150,7 @@ Requirements:
 | `frame.py` | the border, the headers and the title block of a page; the map from the page to the scene |
 | `symbol_index.py` | the element collections as QElectroTech draws them into a PDF (Qt's arcs, ellipses, rounded rectangles and line ends), exact keys, samples, terminals; cached as JSON |
 | `symbol_match.py` | the elements on a page, and what is left: frame, title block, wires, shapes, texts' frames, references |
-| `wires.py` | wires, junctions and free shapes; the terminals of the elements found; the nets |
+| `wires.py` | wires, junctions and free shapes; the terminals of the elements found, the choice between definitions drawn alike; the nets |
 | `pdf_dump.py` | debugging aid: per page a JSON of what was read and an SVG in scene coordinates |
 | `tests/` | unit tests, fixtures exported from `examples/` |
 

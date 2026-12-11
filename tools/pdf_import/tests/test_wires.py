@@ -16,7 +16,8 @@
 """Tests of wires.py, of the stacked elements of symbol_match and of the
 plan pdf_to_qet.py makes: wires joined at the terminals they end on, a
 crossing without a junction, a junction, a free end, the choice between
-definitions drawn alike, elements drawn at the same place, and the
+definitions drawn alike (by their terminals, then by the names of their
+terminals), elements drawn at the same place, and the
 operations of the scripting API (not run: no QElectroTech binary
 needed). On the fixture PDFs the nets found are checked against the nets
 their .qet holds (expected.json, written once with the dev binary)."""
@@ -41,6 +42,7 @@ import symbol_match as M  # noqa: E402
 import wires as W  # noqa: E402
 import pdf_to_qet as P  # noqa: E402
 import minipdf  # noqa: E402
+from minipdf import field_text  # noqa: E402
 from test_symbol_index import lamp, STYLE  # noqa: E402
 from test_symbol_match import placed, EXPECTED, FIXTURES  # noqa: E402
 
@@ -48,6 +50,8 @@ from test_symbol_match import placed, EXPECTED, FIXTURES  # noqa: E402
 LAMP_SIDES = lamp("lampsides").replace(
     'x="0" y="-20" orientation="n"', 'x="-20" y="0" orientation="w"').replace(
     'x="0" y="20" orientation="s"', 'x="20" y="0" orientation="e"')
+# drawn like the lamp; its terminals are named X1 and X2, the lamp's 1 and 2
+LAMP_X = lamp("lampx").replace('name="1"', 'name="X1"').replace('name="2"', 'name="X2"')
 BAR = f"""<definition type="element" width="20" height="40" hotspot_x="10" hotspot_y="20"
   link_type="simple"><names><name lang="en">bar</name></names><description>
   <line x1="-5" y1="-12" x2="5" y2="12" end1="none" end2="none" style="{STYLE}"/>
@@ -260,6 +264,55 @@ class GridTest(unittest.TestCase):
 
 def near(p, points, tol=1.6):
     return next((q for q in points if math.hypot(p[0] - q[0], p[1] - q[1]) <= tol), None)
+
+
+class TerminalNamesTest(unittest.TestCase):
+    """Definitions drawn alike, told apart by the names of their
+    terminals drawn by them."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dir = tempfile.mkdtemp()
+        for name, xml in (("lamp", lamp()), ("lampx", LAMP_X)):
+            with open(os.path.join(cls.dir, name + ".elmt"), "w", encoding="utf-8") as f:
+                f.write(xml)
+        cls.index = SI.SymbolIndex.build([("custom://", cls.dir)])
+        cls.drawing = SI.subpaths_of_definition(ET.fromstring(lamp()))
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.dir)
+
+    def choose(self, names):
+        texts = [field_text(4, -28, names[0], 6), field_text(2, 12, names[1], 6)] if names else []
+        res, extra = minipdf.text_font()
+        content = R.PdfDocument(minipdf.build(minipdf.folio(
+            elements=[(placed(0, False, 300, 200), self.drawing, texts)]), resources=res,
+            extra=extra)).pages()[0].content()
+        fr = F.detect(content)
+        ps = M.Matcher(self.index).page(content, fr)
+        pw = W.WireFinder(self.index).page(ps, fr)
+        m = next(m for m in ps.elements if m.position == (300.0, 200.0))
+        return self.index.records[pw.choice[id(m)]]["path"], pw.questions
+
+    def test_names_decide(self):
+        path, questions = self.choose(("X1", "X2"))
+        self.assertEqual(path, "custom://lampx.elmt")
+        self.assertFalse(any("drawn alike" in q for q in questions))
+        self.assertFalse(any("the PDF shows" in q for q in questions))
+
+    def test_without_names_the_rule(self):
+        path, questions = self.choose(None)
+        self.assertEqual(path, "custom://lamp.elmt")
+        self.assertTrue(any("(300, 200) is drawn alike by 2 definitions" in q for q in questions))
+
+    def test_names_of_none_are_a_question(self):
+        path, questions = self.choose(("A1", "A2"))
+        self.assertEqual(path, "custom://lamp.elmt")
+        self.assertTrue(any("(300, 200) is drawn alike by 2 definitions" in q for q in questions))
+        self.assertTrue(any("the PDF shows A1 by terminal 1, A2 by terminal 2 of "
+                            "custom://lamp.elmt; no definition drawn alike names" in q
+                            for q in questions), questions)
 
 
 class FixtureNets(unittest.TestCase):
