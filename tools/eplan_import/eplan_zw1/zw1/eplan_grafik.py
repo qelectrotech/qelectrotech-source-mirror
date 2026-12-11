@@ -39,6 +39,7 @@ KONTEXT = {}
 TAHOMA_EM = 1.5 * 2048 / 2472
 ZELLE = 1.5                     # cell height of the font / text height
 TAHOMA_EM_MASSSTAB, ZELLE_MASSSTAB = TAHOMA_EM, ZELLE
+OHNE_SCHRIFTSTIL = False           # see schrift_einstellen()
 
 
 def schrift_einstellen(einstellungen, programmversion):
@@ -47,11 +48,19 @@ def schrift_einstellen(einstellungen, programmversion):
     em of the font (em 1.5 x h instead of 1.5 * 2048/2472 x h, all text sizes x 2472/2048 = +20.7 %); from
     EPLAN 2023 on the switch no longer has an effect and all projects are true to scale.
     Program version = ProjectInfo 10043 (version last used)."""
-    global TAHOMA_EM, ZELLE
+    global TAHOMA_EM, ZELLE, OHNE_SCHRIFTSTIL
     try:
         alt = int(str(programmversion or "").split(".")[0]) < 2000
     except ValueError:
         alt = False
+    # Font style bits: an archive last saved with EPLAN 2.2 (Beckhoff sample 2013, version 2.2.5) has texts with
+    # bit 0 set in the text format (e.g. 1, 5, 49), but its PDF output contains no bold font at all (only Tahoma).
+    # So for versions up to 2.2 the bits are not read as bold/italic. Newer versions (e.g. 2023) print bit 0 bold.
+    try:
+        teile = [int(t) for t in str(programmversion or "").split(".")[:2]]
+        OHNE_SCHRIFTSTIL = len(teile) == 2 and tuple(teile) <= (2, 2)
+    except ValueError:
+        OHNE_SCHRIFTSTIL = False
     v = 2472 / 2048 if alt and str(einstellungen.get("GedViewer.TypeFontCreation", "1")) == "0" else 1.0
     TAHOMA_EM, ZELLE = TAHOMA_EM_MASSSTAB * v, ZELLE_MASSSTAB * v
     return v
@@ -130,6 +139,26 @@ FARBE_VON_EBENE = 49534
 EBENENFARBE = {}
 # Layer -> line width (Layer.eod eff5, mm): applies to graphics without their own width (ebfe missing or 0)
 EBENENBREITE = {}
+# Layer -> line type (Layer.eod eff3): applies to graphics without their own line type (ebfc)
+EBENENTYP = {}
+# EPLAN line type number -> QET line style. Read from the archives against EPLAN's PDF output: 0 solid; 1 and 2
+# dashed (PDF dash patterns 1.75/2.25 mm and 2/2 mm); 3 dash-dot (Beckhoff 2013: the 15 lines with ebfc 3 are the
+# 15 dash-dot paths of the PDF). Other numbers are drawn dashed (QET knows only dashed, dotted and dash-dot).
+LINIENART = {0: None, 1: "dashed", 2: "dashed", 3: "dashdotted"}
+
+
+def linienart(p):
+    """QET line style of a graphic (None = solid): own line type ebfc, else that of the layer (eff3).
+    ebfd is the colour, not the line type."""
+    t = E.wert(p, 0xebfc)
+    if not isinstance(t, int) or isinstance(t, bool):
+        t = EBENENTYP.get(E.wert(p, 0xebfb), 0)
+    return LINIENART.get(t, "dashed") if t else None
+
+
+def strichart(v):
+    """Line style field of a basic shape (None/False/True/"dashed"/"dashdotted") -> QET element line-style."""
+    return v if isinstance(v, str) else ("dashed" if v else "normal")
 
 
 def linienbreite(p):
@@ -145,7 +174,7 @@ def textstil(fmt):
     """Font style of a text format (ec59, property 60965): bit 0 bold, bit 1 italic (EPLAN PDF output:
     company name 16385 -> Tahoma-Bold, "SIEMENS" 1 -> Tahoma-Bold, normal texts 16384)."""
     f = E.wert(fmt, 60965) if fmt else None
-    f = f if isinstance(f, int) else 0
+    f = f if isinstance(f, int) and not OHNE_SCHRIFTSTIL else 0
     return {"fett": bool(f & 1), "kursiv": bool(f & 2)}
 
 
@@ -219,7 +248,7 @@ def form(cls, p, ausgeblendet=()):
     if cls in (30, 83) and w(p, 0xebf6) == 1:
         return None                     # text with ebf6 = Placement.Visibility 1 (invisible, EPLAN API), as for
                                         # property texts (textlagen); e.g. path function texts of an older archive
-    gestrichelt = (w(p, 0xebfd) or 0) not in (0, 65531)
+    gestrichelt = linienart(p) or False
     fb = farbe(w(p, 0xebfd), w(p, 0xebfb))           # pen colour (last tuple field; None = black)
     st = {"breite": linienbreite(p)}
     if cls == 31:
@@ -353,7 +382,7 @@ def element_xml(name, formen, anschluesse, beschreibung="", namen=None, infos=No
         if f[0] == "L":
             (x1, y1), (x2, y2) = P(*f[1]), P(*f[2])
             teile.append(f'<line x1="{_f(x1)}" y1="{_f(y1)}" x2="{_f(x2)}" y2="{_f(y2)}" length1="1.5" length2="1.5" '
-                         f'end1="none" end2="none" style="{STIL.format(s="dashed" if f[3] else "normal", f="none", w=strichstaerke(_stil(f).get("breite")))}" '
+                         f'end1="none" end2="none" style="{STIL.format(s=strichart(f[3]), f="none", w=strichstaerke(_stil(f).get("breite")))}" '
                          f'antialias="true"/>')
         elif f[0] == "A":
             (cx, cy), r = f[1], f[2]
@@ -361,7 +390,7 @@ def element_xml(name, formen, anschluesse, beschreibung="", namen=None, infos=No
             P(cx + r, cy + r)
             X, Y = cx * K - r * K, -cy * K - r * K
             a0, a1 = math.degrees(f[3]), math.degrees(f[4])
-            stil = STIL.format(s="dashed" if f[5] else "normal", f="none", w=strichstaerke(_stil(f).get("breite")))
+            stil = STIL.format(s=strichart(f[5]), f="none", w=strichstaerke(_stil(f).get("breite")))
             if abs(a1 - a0) < 1e-6 or abs(abs(a1 - a0) - 360) < 1e-6:
                 teile.append(f'<ellipse x="{_f(X)}" y="{_f(Y)}" width="{_f(2 * r * K)}" height="{_f(2 * r * K)}" '
                              f'style="{stil}" antialias="true"/>')
@@ -375,7 +404,7 @@ def element_xml(name, formen, anschluesse, beschreibung="", namen=None, infos=No
                 pts = pts[:-1]
             attr = " ".join(f'x{i + 1}="{_f(x)}" y{i + 1}="{_f(y)}"' for i, (x, y) in enumerate(pts))
             teile.append(f'<polygon {attr} closed="{"true" if f[2] else "false"}" antialias="true" '
-                         f'style="{STIL.format(s="dashed" if f[4] else "normal", f="black" if f[3] else "none", w=strichstaerke(_stil(f).get("breite")))}"/>')
+                         f'style="{STIL.format(s=strichart(f[4]), f="black" if f[3] else "none", w=strichstaerke(_stil(f).get("breite")))}"/>')
         elif f[0] == "T":
             (x, y), t, h, ang, ausr = f[1], f[2], f[3], f[4], f[5]
             pt, px, _, dy = _text_box(t, h, ausr)
@@ -459,7 +488,7 @@ def _px(x, y):
 
 def _shape(typ, pts, gestrichelt=False, geschlossen=False, gefuellt=False, fb=None, breite=None):
     """breite: EPLAN line width (mm) -> pen width in scene px (K px per mm); without a width 1 px."""
-    stil = "DashLine" if gestrichelt else "SolidLine"
+    stil = {"normal": "SolidLine", "dashdotted": "DashDotLine", "dotted": "DotLine"}.get(strichart(gestrichelt), "DashLine")
     pen = f'<pen style="{stil}" color="{fb or "#000000"}" widthF="{_f(max(0.3, breite * K)) if breite else 1}"/>'
     brush = f'<brush style="{"SolidPattern" if gefuellt else "NoBrush"}" color="{fb or "#000000"}"/>'
     if typ == "Polygon":
@@ -673,6 +702,10 @@ class Grafik:
                     self.ausgeblendet.add(E.wert(p, 0xeff2))
                 EBENEN[E.wert(p, 0xeff2)] = (E.wert(p, 0xee21) or 2.5, E.wert(p, 0xee26) or 7)
                 EBENENFARBE[E.wert(p, 0xeff2)] = E.wert(p, 0xeff4)      # colour of the layer (see farbe())
+                try:
+                    EBENENTYP[E.wert(p, 0xeff2)] = int(E.wert(p, 0xeff3) or 0)   # line type of the layer
+                except (TypeError, ValueError):
+                    pass
                 if isinstance(E.wert(p, 0xeff5), (int, float)):
                     EBENENBREITE[E.wert(p, 0xeff2)] = E.wert(p, 0xeff5)  # line width of the layer (mm)
         NICHT_GEDRUCKT.clear()
