@@ -1230,7 +1230,13 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                     # (Beckhoff sample: "=K1/3.5" below every card DT on the sensor pages)
                     rel_ = bool(g_) and (qv_relevant(g_) or (spsan and any(
                         qv_relevant(z_) for z_ in qv_ziele(g_, funk.get(g_, {}).get("bmk", "")))))
-                    w = querverweis(g_, seite[1]) if rel_ else ""
+                    # the reference points to the card itself (its main function in the overview), not to the
+                    # channel: Beckhoff sample "=K1/3.3" below "=K1+K1-DI1" with the card at x = 160 (column 3) and
+                    # the channels at x = 168/180 (column 4)
+                    karte_ = haupt_anderswo(fid, bmk) if spsan and g_ else None
+                    if karte_ and fn_seite.get(karte_) != fn_seite.get(g_):
+                        karte_ = None
+                    w = querverweis(karte_ or g_, seite[1]) if rel_ else ""
                 else:
                     # auxiliary function -> its main function, main function -> all auxiliary functions of the same name
                     # and the same representation type (EPLAN help "main and auxiliary functions"), qv_relevant per
