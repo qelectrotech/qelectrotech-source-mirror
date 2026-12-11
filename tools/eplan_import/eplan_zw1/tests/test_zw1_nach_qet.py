@@ -236,19 +236,14 @@ class OlderArchives(unittest.TestCase):
         self.assertEqual(N.bmk_aus_format("[20012]<20013><20014>", {20013: "L0:", 20014: "1A"}), "-L0:1A")
         self.assertEqual(N.bmk_aus_format("<20012><20013><20014>", {20013: "L", 20014: "1"}), "L1")
 
-    def test_line_type_from_graphic_or_layer(self):
+    def test_line_type_of_a_graphic(self):
         import eplan_grafik as G
-        G.EBENENTYP.clear()
-        G.EBENENTYP.update({104: 1, 105: 3})
-        try:
-            self.assertEqual(G.linienart([(0xebfc, "s2", 3), (0xebfb, "s2", 100)]), "dashdotted")
-            self.assertIsNone(G.linienart([(0xebfc, "s2", 0), (0xebfb, "s2", 104)]))      # own type wins
-            self.assertEqual(G.linienart([(0xebfb, "s2", 104)]), "dashed")              # type of the layer
-            self.assertIsNone(G.linienart([(0xebfd, "s2", 5), (0xebfb, "s2", 100)]))    # ebfd = colour
-            self.assertEqual(G.strichart(True), "dashed")
-            self.assertEqual(G.strichart(None), "normal")
-        finally:
-            G.EBENENTYP.clear()
+        self.assertEqual(G.linienart([(0xebfc, "s2", 3), (0xebfb, "s2", 100)]), "dashdotted")
+        self.assertEqual(G.linienart([(0xebfc, "s2", 1)]), "dashed")
+        self.assertIsNone(G.linienart([(0xebfc, "s2", 0), (0xebfb, "s2", 104)]))
+        self.assertIsNone(G.linienart([(0xebfd, "s2", 5), (0xebfb, "s2", 100)]))    # ebfd = colour
+        self.assertEqual(G.strichart(True), "dashed")
+        self.assertEqual(G.strichart(None), "normal")
 
     def test_no_bold_in_eplan_2_2_archives(self):
         import eplan_grafik as G

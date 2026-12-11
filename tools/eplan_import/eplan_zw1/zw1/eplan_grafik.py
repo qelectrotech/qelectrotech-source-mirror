@@ -24,7 +24,12 @@ X0, H_MM = 20, 297
 RICHTUNG = {1: "n", 2: "e", 4: "s", 8: "w"}
 # Types of the graphic properties (fixed, so that the majority vote does not bend them)
 # Font of the texts: EPLAN font table (company-level setting GedViewer.Fonts, not in the project archive); the EPLAN
-# PDFs of all test projects embed Tahoma as font 0. Override with EPLAN_SCHRIFT.
+# PDFs of all test projects embed Tahoma as font 0 (also the 2013 archive, whose project settings name ARIAL only as
+# PPEDb.STANDARD_FONT_FACE_KEY, the parts database font, not the drawing font; GedViewer.Fonts is empty there).
+# Mapping rule: the EPLAN font is written to QET as is (QET uses the system font of that name); Tahoma ships with
+# Windows, elsewhere Qt substitutes a sans font. No archive seen names another drawing font (ISOCPEUR/Arial would
+# be kept as named). Override with EPLAN_SCHRIFT. Text sizes: the em is rounded to whole QET pixels
+# (1 px = 0.27 mm), so sizes differ from EPLAN by up to +-0.13 mm em (about +-3 % for small texts).
 SCHRIFT = os.environ.get("EPLAN_SCHRIFT", "Tahoma")
 # Diagnostics: EPLAN_TEXTPROTOKOLL=<file> -> every folio text with its origin (KONTEXT set by the caller) as a JSON line
 PROTOKOLL = [] if os.environ.get("EPLAN_TEXTPROTOKOLL") else None
@@ -39,7 +44,7 @@ KONTEXT = {}
 TAHOMA_EM = 1.5 * 2048 / 2472
 ZELLE = 1.5                     # cell height of the font / text height
 TAHOMA_EM_MASSSTAB, ZELLE_MASSSTAB = TAHOMA_EM, ZELLE
-OHNE_SCHRIFTSTIL = False           # see schrift_einstellen()
+EPLAN_BIS_2_2 = False           # see schrift_einstellen()
 
 
 def schrift_einstellen(einstellungen, programmversion):
@@ -48,7 +53,7 @@ def schrift_einstellen(einstellungen, programmversion):
     em of the font (em 1.5 x h instead of 1.5 * 2048/2472 x h, all text sizes x 2472/2048 = +20.7 %); from
     EPLAN 2023 on the switch no longer has an effect and all projects are true to scale.
     Program version = ProjectInfo 10043 (version last used)."""
-    global TAHOMA_EM, ZELLE, OHNE_SCHRIFTSTIL
+    global TAHOMA_EM, ZELLE, EPLAN_BIS_2_2
     try:
         alt = int(str(programmversion or "").split(".")[0]) < 2000
     except ValueError:
@@ -58,9 +63,9 @@ def schrift_einstellen(einstellungen, programmversion):
     # So for versions up to 2.2 the bits are not read as bold/italic. Newer versions (e.g. 2023) print bit 0 bold.
     try:
         teile = [int(t) for t in str(programmversion or "").split(".")[:2]]
-        OHNE_SCHRIFTSTIL = len(teile) == 2 and tuple(teile) <= (2, 2)
+        EPLAN_BIS_2_2 = len(teile) == 2 and tuple(teile) <= (2, 2)
     except ValueError:
-        OHNE_SCHRIFTSTIL = False
+        EPLAN_BIS_2_2 = False
     v = 2472 / 2048 if alt and str(einstellungen.get("GedViewer.TypeFontCreation", "1")) == "0" else 1.0
     TAHOMA_EM, ZELLE = TAHOMA_EM_MASSSTAB * v, ZELLE_MASSSTAB * v
     return v
@@ -139,8 +144,6 @@ FARBE_VON_EBENE = 49534
 EBENENFARBE = {}
 # Layer -> line width (Layer.eod eff5, mm): applies to graphics without their own width (ebfe missing or 0)
 EBENENBREITE = {}
-# Layer -> line type (Layer.eod eff3): applies to graphics without their own line type (ebfc)
-EBENENTYP = {}
 # EPLAN line type number -> QET line style. Read from the archives against EPLAN's PDF output: 0 solid; 1 and 2
 # dashed (PDF dash patterns 1.75/2.25 mm and 2/2 mm); 3 dash-dot (Beckhoff 2013: the 15 lines with ebfc 3 are the
 # 15 dash-dot paths of the PDF). Other numbers are drawn dashed (QET knows only dashed, dotted and dash-dot).
@@ -148,11 +151,11 @@ LINIENART = {0: None, 1: "dashed", 2: "dashed", 3: "dashdotted"}
 
 
 def linienart(p):
-    """QET line style of a graphic (None = solid): own line type ebfc, else that of the layer (eff3).
-    ebfd is the colour, not the line type."""
+    """QET line style of a graphic (None = solid): its own line type ebfc. ebfd is the colour, not the line type.
+    The layer's eff3 is not used: in a 2023 archive layer 1113 carries 6 on 10113 lines that EPLAN prints solid."""
     t = E.wert(p, 0xebfc)
     if not isinstance(t, int) or isinstance(t, bool):
-        t = EBENENTYP.get(E.wert(p, 0xebfb), 0)
+        return None
     return LINIENART.get(t, "dashed") if t else None
 
 
@@ -174,7 +177,7 @@ def textstil(fmt):
     """Font style of a text format (ec59, property 60965): bit 0 bold, bit 1 italic (EPLAN PDF output:
     company name 16385 -> Tahoma-Bold, "SIEMENS" 1 -> Tahoma-Bold, normal texts 16384)."""
     f = E.wert(fmt, 60965) if fmt else None
-    f = f if isinstance(f, int) and not OHNE_SCHRIFTSTIL else 0
+    f = f if isinstance(f, int) and not EPLAN_BIS_2_2 else 0
     return {"fett": bool(f & 1), "kursiv": bool(f & 2)}
 
 
@@ -667,7 +670,15 @@ class Grafik:
         # graphic blocks (Block.eod, older archives: the box graphics of a macro); placed on the page by objects of
         # class 144 (ea69 = block, ef11/ed5a = position) - the block keeps its graphic objects itself (ea65)
         blk = os.path.join(x, "Block.eod")
-        self.bloecke = E.lesen(blk, typen)[0] if os.path.exists(blk) else {}
+        # A property type is not the same in every block object (the 2013 sample: 39 of 146 blocks, among them
+        # the seven panel boxes of the fieldbus overview, only parse with the alternative types); known types are
+        # tried first, so blocks readable before stay identical
+        import eodlib
+        vorher, eodlib.AUSWEICHTYPEN = eodlib.AUSWEICHTYPEN, True
+        try:
+            self.bloecke = E.lesen(blk, typen)[0] if os.path.exists(blk) else {}
+        finally:
+            eodlib.AUSWEICHTYPEN = vorher
         # evaluated placeholder texts (report pages, title page) and forms (name -> form ID)
         pht = os.path.join(x, "PlaceHolderText.eod")
         self.platzhalter = E.lesen(pht, typen)[0] if os.path.exists(pht) else {}
@@ -702,10 +713,6 @@ class Grafik:
                     self.ausgeblendet.add(E.wert(p, 0xeff2))
                 EBENEN[E.wert(p, 0xeff2)] = (E.wert(p, 0xee21) or 2.5, E.wert(p, 0xee26) or 7)
                 EBENENFARBE[E.wert(p, 0xeff2)] = E.wert(p, 0xeff4)      # colour of the layer (see farbe())
-                try:
-                    EBENENTYP[E.wert(p, 0xeff2)] = int(E.wert(p, 0xeff3) or 0)   # line type of the layer
-                except (TypeError, ValueError):
-                    pass
                 if isinstance(E.wert(p, 0xeff5), (int, float)):
                     EBENENBREITE[E.wert(p, 0xeff2)] = E.wert(p, 0xeff5)  # line width of the layer (mm)
         NICHT_GEDRUCKT.clear()
@@ -846,7 +853,12 @@ class Grafik:
         for pid, t, o in blk[1]:
             if pid != 0xea65 or t != "obj" or not isinstance(o, tuple):
                 continue
-            f = form(o[0], o[1], self.ausgeblendet)
+            if not isinstance(E.wert(o[1], 0xebfb), (int, type(None))):
+                continue                     # object read with an alternative type that does not fit (no layer)
+            try:
+                f = form(o[0], o[1], self.ausgeblendet)
+            except (TypeError, ValueError, IndexError):
+                f = None                     # same: values of the wrong type, the object is left out
             if not f:
                 continue
             if f[0] == "L":
@@ -1204,8 +1216,12 @@ def textlagen(props, satz=0):
         return x + ax, y + ay, E.wert(o, 0xed63) in (20028, 20029)
     lagen, relation, boxbreite, boxart, stil = {}, {}, {}, {}, {}
     for i, o in roh.items():
-        if E.wert(o, 0xebf6) == 1:
-            continue                  # ebf6 = Placement.Visibility (EPLAN API): 1 invisible (0 visible, 2 by layer)
+        eig_o = E.wert(o, 0xed63)
+        if E.wert(o, 0xebf6) == 1 and not (EPLAN_BIS_2_2 and eig_o == 20300):
+            # ebf6 = Placement.Visibility (EPLAN API): 1 invisible (0 visible, 2 by layer). Exception: an archive of
+            # EPLAN up to 2.2 sets 1 on the cross-reference (20300) of every PLC connection, but EPLAN prints it
+            # (Beckhoff sample: "=K1/3.5" below the card DT on all sensor pages)
+            continue
         if E.wert(o, 0xebf6) in (None, 2) and E.wert(o, 0xebfb) in NICHT_GEDRUCKT and not any(
                 (E.wert(q, 0xec56) or (65535,))[0] != 65535 and (E.wert(q, 0xec56) or (0, 0, None))[2] == i
                 and E.wert(q, 0xebfb) not in NICHT_GEDRUCKT for q in roh.values()):

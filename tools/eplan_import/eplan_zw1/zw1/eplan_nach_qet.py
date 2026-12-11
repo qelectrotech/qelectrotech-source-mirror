@@ -1216,7 +1216,12 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
             elif eig == 20300:
                 g_ = gegenstueck(fid) or (haupt_anderswo(fid, bmk) if fid in box_rect else None)
                 if g_ or fid in box_rect:
-                    w = querverweis(g_, seite[1]) if g_ and qv_relevant(g_) else ""
+                    # PLC connection -> its counterpart in the PLC overview: the channel there shows no DT of its
+                    # own, the visible DT is that of the card (main function of the same DT), so the card decides
+                    # (Beckhoff sample: "=K1/3.5" below every card DT on the sensor pages)
+                    rel_ = bool(g_) and (qv_relevant(g_) or (spsan and any(
+                        qv_relevant(z_) for z_ in qv_ziele(g_, funk.get(g_, {}).get("bmk", "")))))
+                    w = querverweis(g_, seite[1]) if rel_ else ""
                 else:
                     # auxiliary function -> its main function, main function -> all auxiliary functions of the same name
                     # and the same representation type (EPLAN help "main and auxiliary functions"), qv_relevant per
