@@ -233,6 +233,9 @@ namespace {
 		/// correction does (CheckFixes::label()), empty if none
 	constexpr int finding_role = Qt::UserRole + 4;
 	constexpr int fix_role = Qt::UserRole + 5;
+		/// On a row of what the check could not evaluate: true. Such a
+		/// row is information, no finding: not counted, not accepted
+	constexpr int unchecked_role = Qt::UserRole + 6;
 }
 
 /**
@@ -296,6 +299,13 @@ void CheckPanelDockWidget::fillCheck(QTreeWidgetItem *root, ProjectCheck::Kind k
 			row->setText(2, m_places.value(row).cell);
 		}
 	}
+	for (const QString &line : result.unchecked) {
+		auto *row = new QTreeWidgetItem(root);
+		row->setData(0, unchecked_role, true);
+		row->setText(0, line);
+		row->setToolTip(0, line);
+		row->setIcon(0, style()->standardIcon(QStyle::SP_MessageBoxInformation));
+	}
 	updateCheck(root);
 	root->setExpanded(true);
 }
@@ -325,10 +335,14 @@ void CheckPanelDockWidget::updateCheck(QTreeWidgetItem *root)
 		root->setForeground(0, palette().brush(QPalette::Disabled, QPalette::Text));
 		return;
 	}
-	int open = 0, accepted = 0;
+	int open = 0, accepted = 0, unchecked = 0;
 	const bool show_accepted = m_show_accepted->isChecked();
 	for (int i = 0 ; i < root->childCount() ; ++i) {
 		QTreeWidgetItem *row = root->child(i);
+		if (row->data(0, unchecked_role).toBool()) {
+			++unchecked;
+			continue;
+		}
 		const QString text = row->data(0, text_role).toString();
 		if (row->data(0, accepted_role).toBool()) {
 			++accepted;
@@ -351,6 +365,19 @@ void CheckPanelDockWidget::updateCheck(QTreeWidgetItem *root)
 			? row->text(0)
 			//: %1 is the finding, %2 what its correction does
 			: tr("%1\nFix: %2").arg(row->text(0), fix));
+	}
+	if (!open && unchecked) {
+			// Not "nothing found": the rows below say what was left out
+		root->setText(0, accepted
+			//: %1 is the check; %n counts the findings the project accepted
+			? tr("%1: nothing found, %n accepted, not everything checked", nullptr, accepted).arg(title)
+			//: %1 is the check
+			: tr("%1: nothing found, not everything checked").arg(title));
+		root->setIcon(0, style()->standardIcon(QStyle::SP_MessageBoxInformation));
+		if (!note.isEmpty())
+			//: %1 is the check's tool tip, %2 what it could not check
+			root->setToolTip(0, tr("%1\n%2").arg(ProjectCheck::toolTip(kind), note));
+		return;
 	}
 	if (!open) {
 		root->setText(0, accepted
@@ -376,14 +403,22 @@ void CheckPanelDockWidget::updateCheck(QTreeWidgetItem *root)
 void CheckPanelDockWidget::updateSummary()
 {
 	m_finding_count = 0;
+	bool unchecked = false;
 	for (int i = 0 ; i < m_tree->topLevelItemCount() ; ++i) {
 		QTreeWidgetItem *root = m_tree->topLevelItem(i);
-		for (int j = 0 ; j < root->childCount() ; ++j)
-			if (!root->child(j)->data(0, accepted_role).toBool()) ++m_finding_count;
+		for (int j = 0 ; j < root->childCount() ; ++j) {
+			const QTreeWidgetItem *row = root->child(j);
+			if (row->data(0, unchecked_role).toBool()) unchecked = true;
+			else if (!row->data(0, accepted_role).toBool()) ++m_finding_count;
+		}
 	}
-	m_summary->setText(m_finding_count
-		? tr("%n finding(s). Run the checks again after a change.", nullptr, m_finding_count)
-		: tr("Nothing found."));
+	if (m_finding_count)
+		m_summary->setText(tr("%n finding(s). Run the checks again after a change.",
+							  nullptr, m_finding_count));
+	else
+		m_summary->setText(unchecked
+			? tr("Nothing found, but not everything could be checked: see the list.")
+			: tr("Nothing found."));
 }
 
 /// Take away the findings listed under @p root
@@ -407,11 +442,12 @@ QTreeWidgetItem *CheckPanelDockWidget::checkRow(ProjectCheck::Kind kind) const
 }
 
 /// The finding's row @p row is, or is a place of; null for a check's row
+/// and for a row of what a check could not evaluate
 QTreeWidgetItem *CheckPanelDockWidget::findingRow(QTreeWidgetItem *row) const
 {
 	if (!row || !row->parent()) return nullptr;
 	while (row->parent()->parent()) row = row->parent();
-	return row;
+	return row->data(0, unchecked_role).toBool() ? nullptr : row;
 }
 
 /**

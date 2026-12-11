@@ -3039,6 +3039,26 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
         <translation>Nichts gefunden.</translation>
     </message>
     <message>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="421"/>
+        <source>Nothing found, but not everything could be checked: see the list.</source>
+        <translation type="unfinished">Nichts gefunden, aber nicht alles konnte geprüft werden: siehe Liste.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="375"/>
+        <source>%1: nothing found, not everything checked</source>
+        <extracomment>%1 is the check</extracomment>
+        <translation type="unfinished">%1: nichts gefunden, nicht alles geprüft</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="373"/>
+        <source>%1: nothing found, %n accepted, not everything checked</source>
+        <extracomment>%1 is the check; %n counts the findings the project accepted</extracomment>
+        <translation type="unfinished">
+            <numerusform>%1: nichts gefunden, %n akzeptiert, nicht alles geprüft</numerusform>
+            <numerusform>%1: nichts gefunden, %n akzeptiert, nicht alles geprüft</numerusform>
+        </translation>
+    </message>
+    <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="477"/>
         <source>List this finding again</source>
         <translation>Diese Erkenntnis erneut auflisten</translation>
@@ -20077,6 +20097,22 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <translation type="unfinished">
             <numerusform>%n Schutzorgan, dessen Einspeiseseite nicht gefunden wurde (kein Quellensymbol und keine offene Zuleitung), nicht geprüft.</numerusform>
             <numerusform>%n Schutzorgane, deren Einspeiseseite nicht gefunden wurde (kein Quellensymbol und keine offene Zuleitung), nicht geprüft.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1430"/>
+        <source>%n protective device(s) not checked: supply side not found (add a source symbol at the infeed)</source>
+        <translation type="unfinished">
+            <numerusform>%n Schutzorgan nicht geprüft: Einspeiseseite nicht gefunden (Quellensymbol an der Einspeisung setzen)</numerusform>
+            <numerusform>%n Schutzorgane nicht geprüft: Einspeiseseite nicht gefunden (Quellensymbol an der Einspeisung setzen)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1572"/>
+        <source>%n residual current device(s) not checked: supply side not found (add a source symbol at the infeed)</source>
+        <translation type="unfinished">
+            <numerusform>%n Fehlerstrom-Schutzeinrichtung nicht geprüft: Einspeiseseite nicht gefunden (Quellensymbol an der Einspeisung setzen)</numerusform>
+            <numerusform>%n Fehlerstrom-Schutzeinrichtungen nicht geprüft: Einspeiseseite nicht gefunden (Quellensymbol an der Einspeisung setzen)</numerusform>
         </translation>
     </message>
 </context>

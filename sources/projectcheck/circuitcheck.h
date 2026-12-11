@@ -52,7 +52,8 @@ class QETProject;
 	leads to the supply: a source symbol, or a wire from a folio report
 	linked to no other. Never its terminal numbers, since a device may be
 	fed from below; a device whose supply side is not found is counted
-	in the note.
+	in the note and in the result's unchecked lines, which the panel
+	shows, so that "nothing found" is not read as "checked".
 
 	What cannot be decided from the schematic (no supply found, no rated
 	current) is said in the result's note, never assumed. They read the

@@ -1427,6 +1427,10 @@ ProjectCheck::Result CircuitCheck::wireProtection(QETProject *project)
 		notes << ProjectCheck::tr("%n protective device(s) whose supply side was not found "
 								  "(no source symbol and no open supply wire), not checked.",
 								  nullptr, no_supply);
+	if (no_supply)
+		result.unchecked << ProjectCheck::tr("%n protective device(s) not checked: supply side "
+											 "not found (add a source symbol at the infeed)",
+											 nullptr, no_supply);
 	if (unknown)
 		notes << ProjectCheck::tr("%n wire(s) with no cross-section between 1.5 and 120 mm², "
 								  "not checked.", nullptr, unknown);
@@ -1564,6 +1568,10 @@ ProjectCheck::Result CircuitCheck::residualCurrent(QETProject *project)
 		notes << ProjectCheck::tr("%n residual current device(s) whose supply side was not found "
 								  "(no source symbol and no open supply wire), not checked.",
 								  nullptr, no_supply);
+	if (no_supply)
+		result.unchecked << ProjectCheck::tr("%n residual current device(s) not checked: supply "
+											 "side not found (add a source symbol at the infeed)",
+											 nullptr, no_supply);
 	if (not_followed)
 		notes << ProjectCheck::tr("%n socket-outlet(s) whose supply was not followed back to a "
 								  "protective device.", nullptr, not_followed);

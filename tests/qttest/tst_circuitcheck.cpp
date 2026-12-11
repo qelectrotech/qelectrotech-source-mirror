@@ -447,6 +447,7 @@ class tst_circuitcheck : public QObject
 			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::ResidualCurrent);
 			QVERIFY2(result.findings.isEmpty(), qPrintable(texts(result).join(QLatin1Char('|'))));
 			QVERIFY2(result.note.isEmpty(), qPrintable(result.note));
+			QVERIFY2(result.unchecked.isEmpty(), qPrintable(result.unchecked.join(QLatin1Char('|'))));
 		}
 
 		/// Two RCDs of 30 mA in series, the second fed from below: listed
@@ -492,6 +493,43 @@ class tst_circuitcheck : public QObject
 			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::ResidualCurrent);
 			QVERIFY2(result.findings.isEmpty(), qPrintable(texts(result).join(QLatin1Char('|'))));
 			QVERIFY(!result.note.isEmpty());
+			QCOMPARE(result.unchecked.size(), 1);
+			QVERIFY2(result.unchecked.first().startsWith(QStringLiteral("1 residual current device")),
+					 qPrintable(result.unchecked.first()));
+		}
+
+		/// What a check could not evaluate is a visible line in the panel,
+		/// not a finding: not counted, nothing to accept or fix, and the
+		/// check does not say "nothing found" alone
+		void panelShowsWhatWasNotChecked()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *rcd = place(diagram, QStringLiteral("breaker"), QStringLiteral("-F1"),
+								 QStringLiteral("RCD 30 mA"));
+			Element *x1 = place(diagram, QStringLiteral("socket"), QStringLiteral("-X1"));
+			QVERIFY(rcd && x1);
+			wire(pin(rcd, QStringLiteral("2")), pin(x1, QStringLiteral("L")));
+			const auto kind = ProjectCheck::Kind::ResidualCurrent;
+			CheckPanelDockWidget panel;
+			panel.setProject(&project);
+			panel.run();
+				// The findings of the other checks (the open terminals)
+			const int others = panel.findingCount();
+			CheckSettings::setRuleEnabled(&project, kind, true);
+			panel.run();
+			QTreeWidgetItem *root = panel.checkRow(kind);
+			QVERIFY(root);
+			QCOMPARE(root->childCount(), 1);
+			QTreeWidgetItem *row = root->child(0);
+			QVERIFY2(row->text(0).contains(QStringLiteral("not checked")), qPrintable(row->text(0)));
+			QVERIFY(!row->isHidden());
+			QVERIFY2(root->text(0).contains(QStringLiteral("not everything checked")),
+					 qPrintable(root->text(0)));
+			QVERIFY(panel.fixOf(row).isEmpty());
+			QVERIFY(!panel.setAccepted(row, true));
+			QCOMPARE(panel.findingCount(), others);
 		}
 
 		/// Wire protection takes the output from the supply as well: a

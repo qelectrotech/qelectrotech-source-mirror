@@ -118,6 +118,10 @@ class ProjectCheck
 				/// Why the check found nothing to check (switched off for
 				/// the project, no limit set); empty when it ran
 			QString note;
+				/// What the check ran on but could not evaluate, one
+				/// short line each ("7 devices not checked"). The panel
+				/// shows them as information, never as findings
+			QStringList unchecked;
 			QVector<Finding> findings;
 		};
 
