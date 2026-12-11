@@ -13,6 +13,7 @@
 */
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QMap>
 #include <QProcess>
 #include <QRegularExpression>
@@ -27,13 +28,17 @@ class tst_pdfjumpmark : public QObject
 
 	QTemporaryDir m_dir;
 
-	QByteArray exportPdf(const QStringList &extra, const QString &name)
+	// Exported to "<name>.pdf" in the temporary folder, or to @p out
+	QByteArray exportPdf(const QStringList &extra, const QString &name,
+						 QString out = QString())
 	{
 		const QString home = m_dir.filePath(name + QStringLiteral("_home"));
 		const QString tmp = m_dir.filePath(name + QStringLiteral("_tmp"));
-		const QString out = m_dir.filePath(name + QStringLiteral(".pdf"));
+		if (out.isEmpty())
+			out = m_dir.filePath(name + QStringLiteral(".pdf"));
 		QDir().mkpath(home);
 		QDir().mkpath(tmp);
+		QDir().mkpath(QFileInfo(out).absolutePath());
 		QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
 		env.insert(QStringLiteral("QT_QPA_PLATFORM"), QStringLiteral("offscreen"));
 		env.insert(QStringLiteral("HOME"), home);
@@ -246,6 +251,30 @@ private slots:
 		QVERIFY(!pdf.contains("/JavaScript"));
 		QVERIFY(!pdf.contains("/Next"));
 		QVERIFY(!pdf.contains("/AcroForm"));
+	}
+
+	// "mark=" and "fitr=" are looked for in the link's fragment only, not
+	// in the path of the PDF before it: a folder named like them neither
+	// loses the frames nor moves the zoom.
+	void aPathLikeTheFragmentKeepsTheFrames()
+	{
+		const QString out = m_dir.filePath(
+			QStringLiteral("landmark=v2/fitr=1_2_3_4/out.pdf"));
+		const QByteArray pdf = exportPdf({QStringLiteral("--mark-jump-targets")},
+										 QStringLiteral("path"), out);
+		QVERIFY2(!pdf.isEmpty(), "--export-pdf --mark-jump-targets failed");
+		QVERIFY2(pdf.contains("/AcroForm"), "the frames are lost");
+		QVERIFY(pdf.contains("/T (qetmark1)"));
+		QVERIFY(pdf.contains("/JavaScript"));
+		QVERIFY(pdf.contains("/FitR "));
+		QVERIFY2(!pdf.contains("/FitR 1 2 3 4]"), "the zoom was taken from the path");
+
+		// the same frames and links as in a folder with a plain name
+		const QByteArray plain = exportPdf({QStringLiteral("--mark-jump-targets")},
+										   QStringLiteral("plainpath"));
+		QVERIFY(!plain.isEmpty());
+		QCOMPARE(pdf.count("/T (qetmark"), plain.count("/T (qetmark"));
+		QCOMPARE(pdf.count("/Subtype /Link"), plain.count("/Subtype /Link"));
 	}
 };
 
