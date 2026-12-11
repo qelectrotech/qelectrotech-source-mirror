@@ -2262,6 +2262,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         vip = gr.variante(E.wert(e["props"], 0xef4d), E.wert(e["props"], 0xef4e), E.wert(e["props"], 0xef4f))
         lg_ip = _lagen(gr.textlagen(vip[0], vip[2], e["props"]) if vip else {}, G.textlagen(e["props"]))
         l0 = lg_ip.get((20010, 0))
+        gestapelt = False
         if l0:
             # text on the open side of the arrow (away from the connected line), readable; spacing as in the
             # symbol. Line upwards -> text below, ends at the arrow (right-aligned in the rotated text) etc.
@@ -2271,6 +2272,13 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
             richt = pts_[benutzt[0]][2] if pts_ else (4 if var_ip == 3 else 1 if var_ip == 1 else 2 if var_ip == 0 else 8)
             ang_ip = math.pi / 2 if richt in (1, 4) else 0.0
             ox, oy, ausr_ip = {1: (0.0, -d_, 6), 4: (0.0, d_, 4), 2: (-d_, 0.0, 6), 8: (d_, 0.0, 4)}.get(richt, (l0[0], l0[1], l0[4] or 7))
+            # own horizontal text position at a vertical arrow (archive: 20010 with angle 0, alignment 11 above or
+            # 2 below the arrow): EPLAN keeps it horizontal and puts the cross-reference one line further away from
+            # the arrow instead of "name / cross-reference" (PDF of a test project: "=.7/1.0" above "-L0:1B")
+            eigen_ = (G.textlagen(e["props"]) or {}).get((20010, 0))
+            gestapelt = bool(eigen_) and richt in (1, 4) and abs(eigen_[3]) < 1e-3 and abs(eigen_[1]) > 1e-3
+            if gestapelt:
+                ox, oy, ang_ip, ausr_ip = eigen_[0], eigen_[1], 0.0, eigen_[4] or 7
         # name as EPLAN shows it: the display format stored at the interruption point (60145 with the values 60144,
         # e.g. "[20012]<20013><20014>" -> "-L0:1A" with the identifier prefix; "<20012><20013><20014>" -> "L1")
         n_anz = ip_anzeige(e["props"]) or n
@@ -2279,7 +2287,13 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
             pa = ip_partner[oid]
             vw = ort_verweis(pa[1], pa[2][0], seite[1]).lstrip("/")    # at arrows without a leading slash
             kopf_, _, name_ = n_anz.rpartition("\n")          # cross-reference on the name line, below the structure
-            txt = kopf_ + "\n" * bool(kopf_) + (f"{vw} / {name_}" if l0 and ausr_ip in (3, 6, 9, 12) else f"{name_} / {vw}")
+            if l0 and gestapelt:
+                G.KONTEXT = {"art": "ip", "folio": b.folio, "fid": oid}
+                schritt_ = math.copysign(l0[2] * G.ZELLE, oy) * (1 + n_anz.count("\n") * (oy < 0))
+                texte_je_blatt[b.folio].append(G.text_auf_blatt(vw, (p[0] + ox, p[1] + oy + schritt_), l0[2], 0.0,
+                                                                ausr_ip))
+            else:
+                txt = kopf_ + "\n" * bool(kopf_) + (f"{vw} / {name_}" if l0 and ausr_ip in (3, 6, 9, 12) else f"{name_} / {vw}")
         if l0:
             G.KONTEXT = {"art": "ip", "folio": b.folio, "fid": oid}
             texte_je_blatt[b.folio].append(G.text_auf_blatt(txt, (p[0] + ox, p[1] + oy), l0[2], ang_ip, ausr_ip))
