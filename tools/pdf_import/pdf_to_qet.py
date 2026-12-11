@@ -60,6 +60,7 @@ import frame as F                                # noqa: E402
 import symbol_index as SI                        # noqa: E402
 import symbol_match as M                         # noqa: E402
 import texts as T                                # noqa: E402
+import titleblock as TB                          # noqa: E402
 import wires as W                                # noqa: E402
 
 IMPORT_FOLDER = "pdf_import"                     # below custom:// while the project is made
@@ -195,7 +196,7 @@ class ImportPlan:
         self.text_sizes = {}
         self.folio_texts = {}   # folio -> texts of the folio placed there
         self.counts = {"elements": 0, "project": 0, "conductors": 0, "shapes": 0,
-                       "labels": 0, "element_texts": 0, "free_texts": 0, "wire_numbers": 0}
+                       "labels": 0, "element_texts": 0, "free_texts": 0, "wire_numbers": 0, "templates": 0, "title_fields": 0}
 
     def custom(self, rel):
         return f"custom://{IMPORT_FOLDER}/{rel}"
@@ -522,6 +523,67 @@ class FolioBuilder:
                    f"they have; QElectroTech shows it on every one of them: {shown}"
                    + (", ..." if len(fewer) > SHOWN else ""))
 
+    def title_block(self, ps, templates):
+        """The template of the folio's title block, when one of the
+        collection draws it so, and the fields its texts give for sure."""
+        fr, f = self.fr, self.folio
+        d = TB.drawn(ps.left["titleblock"], self.title_texts) if fr.titleblock else None
+        if d is None:
+            if self.title_texts:
+                self.q(f"{len(self.title_texts)} texts of the title block not read: no outline "
+                       f"found")
+            return
+        template, _ = TB.recognise(templates, d)
+        odd = []
+        if template is not None:
+            sure, unsure, odd = TB.read_cells(template, d)
+            if odd:
+                template = None
+        if template is None:
+            sure, unsure = TB.read_labels(templates, [s for _, _, s in d.texts])
+            self.q(f"the title block is no template of the collection (a template of the "
+                   f"project, or one changed): the folio keeps the default template, with the "
+                   f"fields its texts name ({', '.join(sorted(k for k in sure if k in TB.FIELDS)) or 'none'})")
+            used = set()
+        else:
+            self.plan.counts["templates"] += 1
+            if template.name != "default":
+                self.plan.ops.append({"op": "set_folio", "folio": f, "property": "template",
+                                      "value": template.name})
+        unread = []
+        for key, value in sorted(sure.items()):
+            if key in TB.FIELDS:
+                self.plan.ops.append({"op": "set_folio", "folio": f, "property": TB.FIELDS[key],
+                                      "value": value})
+                self.plan.counts["title_fields"] += 1
+            elif key == "folio":
+                total = self.plan.folios
+                form = {f"{f + 1}/{total}": "%id/%total", str(f + 1): "%id"}.get(value, value)
+                self.plan.ops.append({"op": "set_folio", "folio": f, "property": "folio",
+                                      "value": form})
+                self.plan.counts["title_fields"] += 1
+                if form == value:
+                    unread.append(f"folio \"{value}\" set as written: it does not read as "
+                                  f"the folio's number")
+            elif key == "date":
+                unread.append(f"date \"{value}\" not set: its form depends on the language "
+                              f"QElectroTech ran in")
+            elif key not in TB.COMPUTED:
+                unread.append(f"{key} \"{value}\" not set: the scripting API sets no field of "
+                              f"the folio's own")
+        for key, value in unsure:
+            if key not in TB.COMPUTED:
+                unread.append(f"{key} not set: \"{value}\" does not read as it alone")
+        if template is None:
+            known = {v for k, v in sure.items()}
+            rest = [s for _, _, s in d.texts if s and not any(v and v in s for v in known)]
+            if rest:
+                unread.append(f"{len(rest)} texts not read: " + ", ".join(f"\"{s}\""
+                                                                          for s in rest[:SHOWN])
+                              + (", ..." if len(rest) > SHOWN else ""))
+        for line in unread:
+            self.q("title block: " + line)
+
     # -- conductors and shapes ---------------------------------------------------
     def conductor(self, w):
         f = self.folio
@@ -644,7 +706,7 @@ def _hex(rgb):
     return "#" + "".join(f"{max(0, min(255, round(c * 255))):02x}" for c in rgb[:3])
 
 
-def plan_page(plan, folio, content, index, matcher, finder, extra_roots=()):
+def plan_page(plan, folio, content, index, matcher, finder, extra_roots=(), templates=()):
     """Adds one page to @p plan as folio number @p folio (from 0)."""
     b = FolioBuilder(plan, folio, index, extra_roots)
     fr = F.detect(content)
@@ -668,6 +730,7 @@ def plan_page(plan, folio, content, index, matcher, finder, extra_roots=()):
     for s in pw.shapes:
         b._shape(s)
     b.page_texts(content, ps)
+    b.title_block(ps, templates)
     for q in ps.questions + pw.questions:
         b.q(q)
     if b.off_grid:
@@ -714,12 +777,14 @@ def plan_of(source, index, extra_roots=()):
     info = doc.info()
     title = info.get("Title") or os.path.splitext(os.path.basename(source))[0]
     plan = ImportPlan(title)
+    from qet_sheet import symbols as S
     matcher, finder = M.Matcher(index), W.WireFinder(index)
+    templates = TB.templates(TB.default_folder(S.COMMON))
     pages = doc.pages()
     plan.folios = len(pages)
     for i, page in enumerate(pages):
         _progress(35 + 40 * i / max(1, len(pages)), f"folio {i + 1}")
-        plan_page(plan, i, page.content(), index, matcher, finder, extra_roots)
+        plan_page(plan, i, page.content(), index, matcher, finder, extra_roots, templates)
     return plan
 
 
@@ -849,9 +914,11 @@ def write_questions(path, source, plan):
          f"{c['wire_numbers']} wire numbers, {c['free_texts']} texts of the folio"
          + (" (" + ", ".join(f"folio {f + 1}: {n}" for f, n in sorted(plan.folio_texts.items()))
             + ")" if plan.folio_texts else ""),
+         f"Title blocks: {c['templates']} of {plan.folios} folios drawn by a template of the "
+         f"collection, {c['title_fields']} fields set",
          "", "The import could not derive these points unambiguously from the PDF. The",
          "assumption named is what the QElectroTech project shows; please check it there.",
-         "The title block's fields and cross references are not imported yet.", ""]
+         "Cross references and folio reports are not imported yet.", ""]
     z += ["- " + q for q in plan.questions]
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(z) + "\n")

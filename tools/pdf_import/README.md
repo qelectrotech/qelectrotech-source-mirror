@@ -47,8 +47,8 @@ redistributed unless that source allows it.
 The texts drawn with an element are read back (see How it reads a page):
 its label, the information and text fields its definition has, and the
 other texts as texts of the element; so are the numbers of the wires and
-the folio's own texts. Not read yet: the title block's fields, cross
-references and folio reports. They follow in later steps; the open
+the folio's own texts and the title block. Not read yet: cross
+references and folio reports. They follow in a later step; the open
 questions name what was left out per folio.
 
 ## Limits
@@ -184,6 +184,15 @@ Requirements:
   element of the collection and have no path, and the numbers the
   import could not give a conductor. Their count is in the header of
   the open questions.
+- **Title block**: a template of the collection (`titleblocks/`
+  beside the common elements, or `QET_COMMON_TBT_DIR`) is recognised
+  when its cells, at the width drawn, are the cells drawn and its
+  values give the strings drawn; the folio gets it, and the title,
+  author, file name, plant, location, revision and folio number read
+  from its cells. A title block drawn by a template of the project, or
+  one changed, keeps the default template, with the fields whose label
+  ("Author: ...") names one. Dates, the template's own fields and a
+  cell read two ways are not set, and asked about.
 - **Left out**: generated tables (summary, parts list), text frames and
   backgrounds, conductor marks, cross references below elements and the
   texts of folio reports; counted in the open questions.
@@ -197,6 +206,7 @@ Requirements:
 | `frame.py` | the border, the headers and the title block of a page; the map from the page to the scene |
 | `symbol_index.py` | the element collections as QElectroTech draws them into a PDF (Qt's arcs, ellipses, rounded rectangles and line ends), exact keys, samples, terminals; cached as JSON |
 | `symbol_match.py` | the elements on a page, and what is left: frame, title block, wires, shapes, texts' frames, references |
+| `titleblock.py` | the title block templates of the collection, their cells at a width, the template drawn and the fields its strings give |
 | `wires.py` | wires, junctions and free shapes; the terminals of the elements found, the choice between definitions drawn alike; the nets |
 | `texts.py` | the texts of an element: its label, information and text fields |
 | `pdf_dump.py` | debugging aid: per page a JSON of what was read and an SVG in scene coordinates |
