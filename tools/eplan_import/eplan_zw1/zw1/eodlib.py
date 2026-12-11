@@ -249,6 +249,12 @@ def _parse_stream(buf, types, learn=True, budget=200000, tail=0, erweitert=False
             except Fail:
                 sep[0] -= 1; raise
         if pid in (0, 0xffff): raise Fail
+        if pid < 0xe000 and pid not in (0x0380, 0x0381):
+            # property IDs are e000-fffe (every value check below requires that of the next ID); the end of an
+            # object is the one place without that check, so a value read as an empty object ("ff ff" = class ffff +
+            # end) would otherwise go on with an invented ID from the middle of the value (older archive: page
+            # property ee4a = d8 whose bytes begin with ff ff)
+            raise Fail
         if pid == 0x0380:
             # array encoding: 80 03 | u32 X | u8 | u32 count | count x null-terminated string
             if pos+11 > len(buf): raise Fail

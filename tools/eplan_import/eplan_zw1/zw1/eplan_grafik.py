@@ -216,6 +216,9 @@ def form(cls, p, ausgeblendet=()):
     w = E.wert
     if w(p, 0xebfb) in ausgeblendet:
         return None
+    if cls in (30, 83) and w(p, 0xebf6) == 1:
+        return None                     # text with ebf6 = Placement.Visibility 1 (invisible, EPLAN API), as for
+                                        # property texts (textlagen); e.g. path function texts of an older archive
     gestrichelt = (w(p, 0xebfd) or 0) not in (0, 65531)
     fb = farbe(w(p, 0xebfd), w(p, 0xebfb))           # pen colour (last tuple field; None = black)
     st = {"breite": linienbreite(p)}

@@ -10,7 +10,18 @@
    "68": {
     "ee2e": "str",
     "ee30": "str",
-    "ee31": "str"
+    "ee31": "str",
+    "ee4a": "d8",
+    "ee4c": "d8"
+   }
+  },
+  "Connection.eod": {
+   "18": {
+    "ee30": "str",
+    "ee31": "str",
+    "ee4a": "d8",
+    "ee4c": "d8",
+    "fa0b": "ref"
    }
   },
   "FctDefLib.fdb/FctDef.eod": {
@@ -39,17 +50,32 @@
     "ee2e": "str",
     "ee30": "str",
     "ee31": "str",
+    "ee4a": "str",
     "fb7c": "str",
     "ffe4": "str",
     "fff0": "str",
     "fff8": "str",
     "fffd": "str"
+   },
+   "59": {
+    "eb1c": "s2",
+    "ee30": "str",
+    "ee4a": "d8",
+    "ee4c": "d8"
    }
   },
   "IPoint.eod": {
    "70": {
     "e000": "str",
-    "ee2e": "str"
+    "ea65": "str",
+    "eaed": "d8",
+    "eaee": "d8",
+    "ee2e": "str",
+    "ee4a": "d8",
+    "ee4c": "d8",
+    "ee51": "d8",
+    "ee53": "d8",
+    "ee55": "d8"
    }
   },
   "Location.eod": {
@@ -60,7 +86,12 @@
   "Page.eod": {
    "4": {
     "e300": "b1",
+    "ee4a": "d8",
+    "ee4c": "d8",
+    "ee4e": "d8",
+    "ee5c": "d8",
     "efe0": "str",
+    "efe2": "str",
     "efea": "str",
     "f5eb": "str",
     "fbea": "str",
@@ -71,6 +102,14 @@
    "243": {
     "f673": "b1",
     "f677": "str"
+   }
+  },
+  "Potential.eod": {
+   "192": {
+    "f503": "s2"
+   },
+   "93": {
+    "f0fc": "str"
    }
   }
  }

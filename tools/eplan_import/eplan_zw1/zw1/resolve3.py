@@ -14,7 +14,10 @@ def resolve_ep(d,s):
     if not isinstance(i,int):
         # Stream split wrongly (seen with routed 3D connections: an x/y/z path list stands at this place)
         out.update(kind='Anschlussindex nicht lesbar',pinidx=None,calc=None); return out
-    if cls==17 or tid in F:
+    # the reference class names the table: 93 potential, 70 interruption point, 17 function. Record IDs are
+    # only unique per table (an older archive numbers Function, IPoint and Potential each from 1), so the class
+    # decides before the ID is looked up in the function table
+    if cls not in (93,70) and (cls==17 or tid in F):
         e=F.get(tid)
         if not e or not e['props']: out.update(kind='Funktion (nicht parsebar)'); return out
         b,fd=bmk(tid); pl=pins(fd); k6=kvd(fd,0xea6b)

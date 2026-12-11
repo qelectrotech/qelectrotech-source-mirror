@@ -67,6 +67,19 @@ def _kv(props, pid):
     return {}
 
 
+def _objekt(typ, oid):
+    """Key of a connection end object: a function by its ID, any other object (interruption point, potential,
+    instance) by table and ID - record IDs are only unique within one table (an older archive numbers Function,
+    IPoint and Potential each from 1)."""
+    return oid if typ.startswith("Funktion") else f"{typ.split()[0]}:{oid}"
+
+
+def _ende(r, s):
+    """(object key, connection index) of end s ("A"/"B") of a row of Verbindungen_aufgeloest.csv; ValueError if the
+    index is not readable."""
+    return (_objekt(r[f"{s}_typ"], int(r[f"{s}_objekt_id"] or 0)), int(r[f"{s}_anschlussindex_0basiert"] or 0))
+
+
 def _wert(props, pid):
     for p, t, v in props or []:
         if p == pid:
@@ -159,7 +172,8 @@ def _lagen(symbol, eigene):
 
 DIAGNOSE = [t for t in os.environ.get("EPLAN_DIAGNOSE", "").split("|") if t]   # texts whose origin is reported
 KLEMMEN_BMK_VON_LINKS = os.environ.get("EPLAN_KLEMMEN_VON_LINKS", "1") == "1"
-VORZEICHEN = {1000: "==", 1100: "=", 1300: "++", 1200: "+", 1500: "&", 1600: "#", 20012: "-", 20015: "."}
+VORZEICHEN = {1000: "==", 1100: "=", 1101: ".", 1300: "++", 1200: "+", 1201: ".", 1500: "&", 1600: "#", 20012: "-",
+              20015: "."}
 
 
 def bmk_aus_format(fmt, werte):
@@ -195,6 +209,16 @@ def bmk_aus_format(fmt, werte):
         return gruppe(0)[0]
     except (ValueError, IndexError):
         return None
+
+
+def _struktur(s):
+    """Structure identifiers of a page (60049) with their sub-levels: higher-level function 1100 and its number 1101
+    ("S1" + "1" -> "S1.1", as in the DT of the functions and in EPLAN's output), mounting location 1200 and 1201."""
+    s = dict(s)
+    for k, n in (("1100", "1101"), ("1200", "1201")):
+        if s.get(n):
+            s[k] = s.get(k, "") + "." + s[n]
+    return s
 
 
 def _seitennr(s):
@@ -418,14 +442,16 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
 
     _fortschritt(20, "pages")
     # pages in sheet order
-    seiten = []
+    seiten, stufen = [], {}
     for pid, e in PG.items():
-        s = _kv(e["props"], 60049)
-        if not s:
+        roh_s = _kv(e["props"], 60049)
+        if not roh_s:
             continue
+        s = _struktur(roh_s)
         nr = _seitennr(s)
         titel = _de(_kv(e["props"], 60011).get("11011", ""))
         seiten.append((pid, s.get("1100", ""), s.get("1200", ""), nr, titel))
+        stufen[pid] = roh_s
     # page order as in the EPLAN page navigator: structure identifiers in the order of the structure identifier
     # management (Location.eod 60083, help pleditorgui_k_start), within that the page name
     reihe = {}
@@ -436,13 +462,17 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
 
     def rang(block, wert):
         return (-math.inf, "") if not wert else (reihe.get((block, wert), math.inf), wert)
-    seiten.sort(key=lambda a: (rang("1100", a[1]), rang("1200", a[2]), _seitenfolge(a[3], a[1], a[2])))
+    seiten.sort(key=lambda a: tuple(rang(k, stufen[a[0]].get(k, "")) for k in ("1100", "1101", "1200", "1201"))
+                + (_seitenfolge(a[3], a[1], a[2]),))
     if nur_seiten:
         seiten = [s for s in seiten if s[3] in nur_seiten]
 
-    # form of the report page = name 11015 + page type ea8f (= form type ede5 in Form.eod)
+    # form of the report page = name 11015 + page type ea8f (= form type ede5 in Form.eod). Only a page with a
+    # page type has a form: a schematic page stores none (multi-line default), and a form name left in its 11015
+    # (an older archive keeps the title page form there on schematic pages) is not drawn by EPLAN
     formular = {pid: (_kv(e["props"], 60011).get("11015", ""), E.wert(e["props"], 0xea8f))
-                     if _kv(e["props"], 60011).get("11015") else "" for pid, e in PG.items()}
+                     if _kv(e["props"], 60011).get("11015") and E.wert(e["props"], 0xea8f) is not None else ""
+                for pid, e in PG.items()}
     # scale (11048, e.g. 10 = 1:10 in the panel layout): positions on such pages are model dimensions
     massstab = {}
     for pid_, e_ in PG.items():
@@ -676,8 +706,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
     platziert = collections.defaultdict(set)    # function -> connection indices with placed connection (page 60402)
     for r in _csv(out, "Verbindungen_aufgeloest.csv"):
         try:
-            a = (int(r["A_objekt_id"] or 0), int(r["A_anschlussindex_0basiert"] or 0))
-            z = (int(r["B_objekt_id"] or 0), int(r["B_anschlussindex_0basiert"] or 0))
+            a, z = _ende(r, "A"), _ende(r, "B")
         except ValueError:
             continue
         nachbarn[a].append((z, r["B_berechnet"]))
@@ -716,7 +745,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         n_ = "".join(t_.get(k_, "") for k_ in ("20012", "20013", "20014")) or \
             "".join(_kv(e_["props"], 60144).get(k_, "") for k_ in ("20013", "20014"))
         if n_:
-            ip_gleich[n_].append(oid_)
+            ip_gleich[n_].append(_objekt("IPoint", oid_))
     ip_von = {o_: n_ for n_, l_ in ip_gleich.items() for o_ in l_}
 
     def anschluss_logik(fid, idx):
@@ -832,7 +861,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
 
     alle_seiten = {}
     for pid_, e_ in PG.items():
-        k_ = _kv(e_["props"], 60049)
+        k_ = _struktur(_kv(e_["props"], 60049))
         if k_:
             alle_seiten[pid_] = (k_.get("1100", ""), k_.get("1200", ""), _seitennr(k_))
     pfadtexte = collections.defaultdict(list)          # page -> [(x, text)] of the path function texts (layer 110)
@@ -1130,12 +1159,12 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                 w = bmk[bmk.index("-"):] if "-" in bmk else ""
             elif eig == 20010 and klemme:
                 # terminal: visible DT where 20010 is placed visibly. Without a visible DT stored by EPLAN (60145)
-                # AND without its own placement the terminal takes the DT from the left (help) and shows none
-                # (test project: only terminal 1 of -XD1 carries 60145, the following terminals do not)
+                # the terminal takes the DT from the left (help) and shows none, even where the text is placed
+                # (test projects: only terminal 1 of -XD1 carries 60145, the following terminals do not; an older
+                # archive places 20010 at every terminal of -XM1/-XP0, EPLAN prints it only at the one with 60145)
                 pr_k = F[fid]["props"] if fid in F else None
                 ohne_fmt = not (pr_k and isinstance(E.wert(pr_k, 60145), str))
-                eigene_k = (20010, 0) in G.textlagen(pr_k) if pr_k else False
-                w = "" if (ohne_fmt and not eigene_k and KLEMMEN_BMK_VON_LINKS) else sichtbar(bmk, seite[1], p, fid)
+                w = "" if (ohne_fmt and KLEMMEN_BMK_VON_LINKS) else sichtbar(bmk, seite[1], p, fid)
             elif eig == 20010 and werte.get(20010):
                 w = werte[20010]
             elif eig == 20010 and spsan:
@@ -1909,7 +1938,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
 
     def nb_wert(pid, eig, idx, quelle, lage, nb):
         kv_s = _kv(PG[pid]["props"], 60011) if pid in PG else {}
-        st = _kv(PG[pid]["props"], 60049) if pid in PG else {}
+        st = _struktur(_kv(PG[pid]["props"], 60049)) if pid in PG else {}
         if quelle == 53 and eig == 19005:                       # column number from the position in the column bar
             x0, br = nb["spalten"]
             x, i = x0, 0
@@ -1927,7 +1956,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                 if not (0 <= j < len(folge) and k >= 0):
                     return ""
                 # structure of the neighbouring sheet only if it differs (as for the DT; e.g. "=DA/28.1" on =DB)
-                s_n = _kv(PG[folge[j]]["props"], 60049) if folge[j] in PG else {}
+                s_n = _struktur(_kv(PG[folge[j]]["props"], 60049)) if folge[j] in PG else {}
                 vor = "".join(z + s_n[k_] for z, k_ in (("=", "1100"), ("+", "1200"))
                               if s_n.get(k_) and s_n.get(k_) != st.get(k_))
                 return (vor + "/" if vor else "") + name_von.get(folge[j], "")
@@ -2018,7 +2047,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         if seite and seite[1] in blatt and lage and im_blatt(lage):
             t = blatt[seite[1]].setze(PUNKT, *_px(lage), anker=0, label="")
             for i in range(4):
-                pins[(oid, i)] = (t, 0)
+                pins[(_objekt("Instance-Objekt", oid), i)] = (t, 0)
 
     _fortschritt(86, "interruptions")
     # interruption points: name = 20012+20013+20014 (e.g. "5L4+"); those of the same name in pairs in page order
@@ -2072,7 +2101,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
             # symbol. Line upwards -> text below, ends at the arrow (right-aligned in the rotated text) etc.
             d_ = max(abs(l0[0]), abs(l0[1]), 2.0)
             pts_ = gr.anschluesse(vip[0], vip[2]) if vip else []
-            benutzt = [i_ for i_ in range(len(pts_)) if nachbarn.get((oid, i_))] or [0]
+            benutzt = [i_ for i_ in range(len(pts_)) if nachbarn.get((_objekt("IPoint", oid), i_))] or [0]
             richt = pts_[benutzt[0]][2] if pts_ else (4 if var_ip == 3 else 1 if var_ip == 1 else 2 if var_ip == 0 else 8)
             ang_ip = math.pi / 2 if richt in (1, 4) else 0.0
             ox, oy, ausr_ip = {1: (0.0, -d_, 6), 4: (0.0, d_, 4), 2: (-d_, 0.0, 6), 8: (d_, 0.0, 4)}.get(richt, (l0[0], l0[1], l0[4] or 7))
@@ -2090,14 +2119,18 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         # (Variant.eod edbe/edbf + edbd); Connection.eod eb2c/eb2f uses both (index 1 e.g. 127 and 95 times in two
         # test projects) -> both onto the one connection of the QET arrow
         for i_ in range(max(1, len(gr.anschluesse(vip[0], vip[2])) if vip else 1)):
-            pins[(oid, i_)] = (t, 0)
+            pins[(_objekt("IPoint", oid), i_)] = (t, 0)
     for oid, e in PO.items():
         seite, p = _wert(e["props"], 60402), _pos(e["props"])
         if not seite or seite[1] not in blatt or not im_blatt(p):
             continue
         b = blatt[seite[1]]
         x, y = _px(p)
-        pins[(oid, 0)] = (b.setze(PUNKT, x, y, anker=0, label=_wert(e["props"], 61691) or ""), 0)
+        t = b.setze(PUNKT, x, y, anker=0, label=_wert(e["props"], 61691) or "")
+        # a potential point has a connection on each side (index 0 and 1 in Connection.eod), both at the point
+        vpo = gr.variante(E.wert(e["props"], 0xef4d), E.wert(e["props"], 0xef4e), E.wert(e["props"], 0xef4f))
+        for i_ in range(max(2, len(gr.anschluesse(vpo[0], vpo[2])) if vpo else 2)):
+            pins[(_objekt("Potential", oid), i_)] = (t, 0)
 
     _fortschritt(88, "connections")
     # connections (only within one sheet; across sheets they run via the arrows)
@@ -2112,8 +2145,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
             nicht["ohne Seite"] += 1
             continue
         try:
-            a = pins.get((int(r["A_objekt_id"] or 0), int(r["A_anschlussindex_0basiert"] or 0)))
-            z = pins.get((int(r["B_objekt_id"] or 0), int(r["B_anschlussindex_0basiert"] or 0)))
+            a, z = pins.get(_ende(r, "A")), pins.get(_ende(r, "B"))
         except ValueError:
             a = z = None
         if not a or not z:

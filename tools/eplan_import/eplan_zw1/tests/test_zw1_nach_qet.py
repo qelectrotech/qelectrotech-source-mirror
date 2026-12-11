@@ -145,6 +145,35 @@ class TitleBlock(unittest.TestCase):
         self.assertEqual(folio.get("titleblocktemplateCollection"), "embedded")
 
 
+class OlderArchives(unittest.TestCase):
+    """Rules found with an EPLAN P8 archive from 2013 (older than the other test archives)."""
+
+    def test_property_ids_below_e000_are_refused(self):
+        import eodlib
+        # ea61 ref, then ee4a d8 whose bytes begin with ff ff: read as an empty object (class ffff + end) it would
+        # go on with an invented id 1fff from the middle of the value
+        wert = struct.pack("<d", 13.562499999999998)
+        self.assertEqual(wert[:2], bytes([0xFF, 0xFF]))
+        strom = struct.pack("<HHI", 0xEA61, 4, 7) + struct.pack("<H", 0xEE4A) + wert + bytes(2)
+        props, _ = eodlib.parse_stream(strom, {0xEA61: "ref"}, learn=True)
+        self.assertEqual([(p_, t_) for p_, t_, _ in props], [(0xEA61, "ref"), (0xEE4A, "d8")])
+
+    def test_connection_ends_are_keyed_by_table(self):
+        import eplan_nach_qet as N
+        zeile = {"A_typ": "Funktion", "A_objekt_id": "30", "A_anschlussindex_0basiert": "1",
+                 "B_typ": "IPoint", "B_objekt_id": "30", "B_anschlussindex_0basiert": "0"}
+        self.assertEqual(N._ende(zeile, "A"), (30, 1))
+        self.assertEqual(N._ende(zeile, "B"), ("IPoint:30", 0))
+        self.assertNotEqual(N._ende(zeile, "A")[0], N._ende(zeile, "B")[0])
+
+    def test_page_structure_with_sub_level(self):
+        import eplan_nach_qet as N
+        self.assertEqual(N._struktur({"1100": "S1", "1101": "1", "1200": "S1"})["1100"], "S1.1")
+        self.assertEqual(N._struktur({"1100": "S1", "1200": "S1"}), {"1100": "S1", "1200": "S1"})
+        self.assertEqual(N.bmk_aus_format("[1100]<1100>[1101]<1101>[1200]<1200>",
+                                          {1100: "S1", 1101: "1", 1200: "S1"}), "=S1.1+S1")
+
+
 class Programm(unittest.TestCase):
     def test_readability_check(self):
         zw1_nach_qet.pruefe_lesbarkeit({"Page.eod": (10, 10), "Function.eod": (95, 100)})
