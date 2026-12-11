@@ -210,6 +210,7 @@ class FolioBuilder:
         self.terms = {}         # id(Match) -> {Terminal number -> uuid or index}
         self.fr = None          # the frame of the page (texts)
         self.away = []          # labels read from a text away from the label field
+        self.unread = []        # elements showing texts, none of them read as the label
         self.kept = []          # texts kept as texts of their element: no field
         self.references = 0     # texts of folio reports, not read
 
@@ -345,6 +346,8 @@ class FolioBuilder:
             self.plan.counts["labels"] += 1
             if et.label_how != "field":
                 self.away.append((m, et.label))
+        elif et.unread:
+            self.unread.append(m)
         for key, t in sorted(et.infos.items()):
             ops.append({"op": "set_info", "folio": f, "element": el, "key": key,
                         "value": t.text})
@@ -552,6 +555,11 @@ def plan_page(plan, folio, content, index, matcher, finder, extra_roots=()):
         b.q(f"{len(b.away)} labels were read from a text that does not stand where the label "
             f"of the definition does (checked against nothing else): {shown}"
             + (", ..." if len(b.away) > SHOWN else ""))
+    if b.unread:
+        shown = ", ".join(f"({m.position[0]:.0f}, {m.position[1]:.0f})" for m in b.unread[:SHOWN])
+        b.q(f"{len(b.unread)} elements show texts but no label was read: none stands where "
+            f"the label of the definition does, and none looks like a label; their texts "
+            f"stay texts of the element: {shown}" + (", ..." if len(b.unread) > SHOWN else ""))
     if b.kept:
         shown = ", ".join(f"\"{t.text}\" ({m.position[0]:.0f}, {m.position[1]:.0f})"
                           for m, t in b.kept[:SHOWN])

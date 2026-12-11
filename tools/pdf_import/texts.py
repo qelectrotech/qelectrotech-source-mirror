@@ -48,6 +48,9 @@ ASCENT = 0.905          # em, when the PDF does not say (Liberation Sans)
 REPORTS = ("next_report", "previous_report")
 NO_INFO = ("formula", "formula_id")   # informations QElectroTech computes itself
 FIELD_DISTANCE = 1.5    # px between a text and where a field starts
+# a label away from its field: the largest text that looks like one
+# (label_of()); off, only a text where the label field starts is read
+LARGEST_LABEL = True
 SIZE_SLACK = 0.6        # pt between the size of a text and of a field
 # what a label looks like: one word with a letter (Q1, KM12, -X3, 4Q1,
 # XE:2, H1.2), not a value with its unit (63A, 230VAC, 400/230V, 2,5mm²)
@@ -145,6 +148,8 @@ class ElementTexts:
     label_how   "field" (where its field starts), "moved" (its field
                 stands elsewhere) or "added" (the definition has no
                 label field), None without a label
+    unread      True when the element shows texts but none was taken
+                for its label: they stay texts of the element
     references  the texts of a folio report: the position of the report
                 it is linked to, which QElectroTech writes once the
                 reports are linked again (cross references: not read yet)
@@ -153,7 +158,7 @@ class ElementTexts:
     def __init__(self):
         self.static, self.label, self.infos, self.references = [], None, {}, []
         self.shown, self.moved, self.cleared, self.added = {}, {}, [], []
-        self.label_added, self.label_how = False, None
+        self.label_added, self.label_how, self.unread = False, None, False
 
 
 def _nearest(texts, x, y, limit=None, used=()):
@@ -172,19 +177,19 @@ def looks_like_label(text):
             and not VALUE.match(text))
 
 
-def label_of(texts, field=None, terminals=(), alone=True):
+def label_of(texts, field=None, terminals=()):
     """The text taken for the label among @p texts (LocalTexts no field
     of the definition explains), or None: one that looks like a label
-    and is no name of the element's @p terminals (or else, @p alone, the
-    only text there is); of these the largest
+    and is no name of the element's @p terminals; of these the largest
     (a label is written larger than the marks of the terminals), then
     with the definition's label @p field the nearest to where it starts,
-    else the nearest to the element's origin."""
+    else the nearest to the element's origin. A text that does not look
+    like a label is never taken, even alone by its element: on the
+    examples that guessed as many labels wrong as right."""
     names = {n for n in terminals if n}
     looks = [t for t in texts if looks_like_label(t.text) and t.text not in names]
     if not looks:
-        # a text alone by an element is its label, whatever it reads
-        return texts[0] if alone and len(texts) == 1 and texts[0].text not in names else None
+        return None
     if field is not None and field.get("size"):
         sized = [t for t in looks if abs(t.size - field["size"]) <= SIZE_SLACK]
         looks = sized or looks
@@ -195,10 +200,18 @@ def label_of(texts, field=None, terminals=(), alone=True):
     return _nearest(looks, 0.0, 0.0)
 
 
-def read(record, texts):
+def read(record, texts, largest=None):
     """The ElementTexts of an element placed with the index @p record
     (None for an element of the project only) from its @p texts
-    (local_texts())."""
+    (local_texts()). @p largest: whether a label away from its field is
+    looked for (LARGEST_LABEL when None).
+
+    A slave (a contact, say) gets no label: QElectroTech shows the label
+    of the master it is linked to in its label field, and nothing while
+    it is not linked, so the text the PDF shows there stays a text of
+    the element until the cross references are read."""
+    largest = LARGEST_LABEL if largest is None else largest
+    slave = bool(record) and record.get("link_type") == "slave"
     out = ElementTexts()
     used = set()
     statics = record["texts"] if record else []
@@ -236,7 +249,10 @@ def read(record, texts):
             continue
         if f["from"] == "ElementInfo" and f["info"] and f["info"] not in NO_INFO:
             if f["info"] == "label":
-                out.label, out.label_how = hit, "field"
+                if slave:
+                    used.discard(id(hit))
+                else:
+                    out.label, out.label_how = hit, "field"
             else:
                 out.infos[f["info"]] = hit
         elif f["from"] != "UserText" or hit.text != f["text"].strip():
@@ -244,14 +260,12 @@ def read(record, texts):
             # QElectroTech computes: shown as the PDF has it
             out.shown[i] = hit
     rest = [t for t in texts if id(t) not in used]
-    if out.label is None:
+    if out.label is None and not slave and largest:
         index = next((i for i, f in enumerate(fields)
                       if f["from"] == "ElementInfo" and f["info"] == "label"
                       and i not in found), None)
         hit = label_of(rest, fields[index] if index is not None else None,
-                       [t["name"] for t in record["terminals"]] if record else (),
-                       # a thumbnail's text names what it shows
-                       alone=not record or record.get("link_type") != "thumbnail")
+                       [t["name"] for t in record["terminals"]] if record else ())
         if hit is not None:
             rest.remove(hit)
             out.label = hit
@@ -260,5 +274,6 @@ def read(record, texts):
             else:
                 out.added.append(hit)
                 out.label_added, out.label_how = True, "added"
+    out.unread = out.label is None and not slave and bool(rest)
     out.added += rest
     return out

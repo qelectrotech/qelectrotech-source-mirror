@@ -81,10 +81,54 @@ class LabelOfTest(unittest.TestCase):
         texts = [text("X1", 0, -20, 9), text("X2", 0, 20, 9)]
         self.assertIsNone(T.label_of(texts, terminals=["X1", "X2"]))
 
-    def test_a_text_alone_is_the_label(self):
-        self.assertEqual(T.label_of([text("10A")]).text, "10A")
-        self.assertIsNone(T.label_of([text("10A")], alone=False))
+    def test_a_text_alone_is_no_label(self):
+        # alone by its element, a text that does not look like a label
+        # is not taken for one (3a guessed as many wrong as right)
+        self.assertIsNone(T.label_of([text("10A")]))
         self.assertIsNone(T.label_of([text("10A"), text("16A")]))
+
+
+def fake_record(link_type="simple"):
+    return {"texts": [], "terminals": [], "link_type": link_type,
+            "fields": [{"from": "ElementInfo", "info": "label", "text": "", "x": 12.0,
+                        "y": -30.0, "rotation": 0.0, "size": 9.0}]}
+
+
+class ReadTest(unittest.TestCase):
+    """read() on a record without a drawing: the decisions on labels."""
+
+    def test_label_at_its_field(self):
+        et = T.read(fake_record(), [text("Q1", 12, -30)])
+        self.assertEqual((et.label.text, et.label_how, et.added), ("Q1", "field", []))
+
+    def test_slave_gets_no_label(self):
+        # QElectroTech shows the master's label there once linked, and
+        # nothing before: the text stays a text of the element
+        for where in ((12, -30), (40, 0)):
+            et = T.read(fake_record("slave"), [text("KM1", *where)])
+            self.assertIsNone(et.label)
+            self.assertEqual([t.text for t in et.added], ["KM1"])
+            self.assertFalse(et.unread)
+
+    def test_terminal_keeps_its_label(self):
+        et = T.read(fake_record("terminal"), [text("X0.3", 12, -30)])
+        self.assertEqual(et.label.text, "X0.3")
+
+    def test_largest_away_from_the_field(self):
+        texts = [text("KM1", 40, 0, 9), text("A1", 0, -20, 6)]
+        et = T.read(fake_record(), texts)
+        self.assertEqual((et.label.text, et.label_how), ("KM1", "moved"))
+        et = T.read(fake_record(), texts, largest=False)
+        self.assertIsNone(et.label)
+        self.assertTrue(et.unread)
+        self.assertEqual(len(et.added), 2)
+
+    def test_unread_label(self):
+        et = T.read(fake_record(), [text("10A", 40, 0)])
+        self.assertIsNone(et.label)
+        self.assertTrue(et.unread)
+        self.assertEqual([t.text for t in et.added], ["10A"])
+        self.assertFalse(T.read(fake_record(), []).unread)
 
 
 class SyntheticTest(unittest.TestCase):

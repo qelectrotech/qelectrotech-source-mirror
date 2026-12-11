@@ -80,14 +80,14 @@ questions name what was left out per folio.
   drew them. A text standing where the label field of the definition
   starts is the label; otherwise the largest text that looks like a
   label (a word with a letter, not a value such as `63A`, not the name
-  of a terminal), or the only text of the element. On the 27 examples
-  991 of the 1943 labels of the originals come back on their element
-  and 197 differ; of the 755 missing, 546 belong to elements drawn
-  only with texts, which are not placed. 373 labels are set where the
-  original had none (a contact showing its coil's label, a user text):
-  every label read away from its field is listed. A field whose text
-  was moved is found again only for the label and for user fields that
-  keep their own text.
+  of a terminal). On the 27 examples that second rule finds 638 labels
+  of the originals and sets 375 that differ or that the original did
+  not have; every label it sets is listed, and so is every element
+  whose texts gave no label. A slave (a contact) gets no label:
+  QElectroTech shows there the label of the master it is linked to,
+  and nothing until it is linked, so its text stays a text of the
+  element. A field whose text was moved is found again only for the
+  label and for user fields that keep their own text.
 - **Texts that match no field** become texts of their element where
   the PDF has them, not the information they may stand for (a rating
   such as `0,5A` written as a user text); listed per folio. The texts
