@@ -1668,6 +1668,8 @@ target_compile_definitions(tst_pdflinkorder PRIVATE
 # all frames -> show the target's frame -> JavaScript, with a push button
 # over the link carrying the same chain; none of it without the switch.
 # An output path containing "mark=" or "fitr=" keeps the frames and zoom.
+# Without --link-report-arrows the folio report arrows are no links:
+# 304 links in industrial.qet, as before.
 add_executable(
   tst_pdfjumpmark
   tst_pdfjumpmark.cpp)

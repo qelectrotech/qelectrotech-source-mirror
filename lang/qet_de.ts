@@ -20675,6 +20675,16 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <translation>Seite einrichten</translation>
     </message>
     <message>
+        <location filename="../sources/print/projectprintwindow.ui" line="247"/>
+        <source>The arrow of a linked folio report leads to the report at the other end too, not only its label.</source>
+        <translation>Auch der Pfeil eines verknüpften Folienverweises führt zum Verweis am anderen Ende, nicht nur seine Beschriftung.</translation>
+    </message>
+    <message>
+        <location filename="../sources/print/projectprintwindow.ui" line="250"/>
+        <source>Make the folio report arrows links</source>
+        <translation>Pfeile der Folienverweise als Link</translation>
+    </message>
+    <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="76"/>
         <source>Print options</source>
         <comment>window title</comment>

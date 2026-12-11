@@ -253,6 +253,26 @@ private slots:
 		QVERIFY(!pdf.contains("/AcroForm"));
 	}
 
+	// With every new switch off the PDF has the links it had before them:
+	// a folio report's label is a link, its arrow is not. 304 is what
+	// --export-pdf wrote for industrial.qet before the switches came.
+	// --link-report-arrows makes the arrows links as well.
+	void reportArrowsAreLinksOnlyWithTheirSwitch()
+	{
+		const QByteArray plain = exportPdf({}, QStringLiteral("arrows_off"));
+		QVERIFY2(!plain.isEmpty(), "--export-pdf failed");
+		const int before = plain.count("/Subtype /Link");
+		QCOMPARE(before, 304);
+
+		const QByteArray arrows = exportPdf({QStringLiteral("--link-report-arrows")},
+											QStringLiteral("arrows_on"));
+		QVERIFY2(!arrows.isEmpty(), "--export-pdf --link-report-arrows failed");
+		QVERIFY2(arrows.count("/Subtype /Link") > before,
+				 qPrintable(QStringLiteral("%1 links with the arrows, %2 without")
+							.arg(arrows.count("/Subtype /Link")).arg(before)));
+		QVERIFY(!arrows.contains("/AcroForm"));    // the arrows alone add no frames
+	}
+
 	// "mark=" and "fitr=" are looked for in the link's fragment only, not
 	// in the path of the PDF before it: a folder named like them neither
 	// loses the frames nor moves the zoom.

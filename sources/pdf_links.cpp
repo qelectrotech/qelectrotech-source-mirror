@@ -78,7 +78,8 @@ QTransform fitToPage(const QRectF &source, const QRectF &target)
 void injectCrossRefLinks(QPdfEngine *engine, Diagram *diagram,
 						 const PageGeometry &geom,
 						 const QMap<Diagram *, int> &pageMap,
-						 const QString &outputFileName)
+						 const QString &outputFileName,
+						 bool linkReportArrows)
 {
 	if (!engine || !diagram)
 		return;
@@ -193,8 +194,10 @@ void injectCrossRefLinks(QPdfEngine *engine, Diagram *diagram,
 
 		// --- A linked folio report: the arrow itself leads to the other
 		// end too, not only its label, as a double click does in the
-		// editor ---
+		// editor; only when asked for, so that the PDF otherwise has the
+		// links it had before ---
 		if (auto *elmt = dynamic_cast<Element*>(item)) {
+			if (!linkReportArrows) continue;
 			if (Element *other = elmt->jumpTarget())
 				injectLink(elmt->mapRectToScene(elmt->boundingRect()), other);
 			continue;
