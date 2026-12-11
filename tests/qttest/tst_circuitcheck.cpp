@@ -1,0 +1,742 @@
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
+#include "ElementsCollection/elementslocation.h"
+#include "ElementsCollection/xmlelementcollection.h"
+#include "autoNum/numerotationcontext.h"
+#include "dataBase/projectdatabase.h"
+#include "diagram.h"
+#include "factory/elementfactory.h"
+#include "projectcheck.h"
+#include "projectcheck/checkfixes.h"
+#include "projectcheck/checksettings.h"
+#include "projectcheck/circuitcheck.h"
+#include "qetapptest.h"
+#include "qetgraphicsitem/conductor.h"
+#include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/terminal.h"
+#include "qetproject.h"
+#include "ui/checkpaneldockwidget.h"
+
+#include <QDomDocument>
+#include <QTreeWidget>
+#include <QUndoStack>
+#include <QtTest>
+
+/**
+	The checks of the Check panel that read the schematic as a circuit
+	(CircuitCheck) and the panel's own checks of links and labels, with
+	their corrections (CheckFixes): interlocks of reversing contactors,
+	a self-holding with no off contact, wires too thin for their
+	protection, a socket-outlet with no RCD, a contact with no coil.
+*/
+class tst_circuitcheck : public QObject
+{
+	Q_OBJECT
+
+	int m_position = 0;
+
+		/// A symbol import/<file>.elmt of @p link_type with the
+		/// kindInformations @p kind and the terminals @p pins
+	static bool define(QETProject *project, const QString &file, const QString &name,
+					   const QString &link_type, const QString &kind,
+					   const QStringList &pins)
+	{
+		auto *collection = project->embeddedElementCollection();
+		if (collection->exist(QStringLiteral("import/") + file + QStringLiteral(".elmt")))
+			return true;
+		QString terminals;
+		for (int i = 0 ; i < pins.size() ; ++i)
+			terminals += QStringLiteral("<terminal x=\"%1\" y=\"%2\" orientation=\"%3\" "
+										"name=\"%4\" uuid=\"%5\"/>")
+					.arg(10 * (i / 2)).arg(i % 2 ? 20 : -20)
+					.arg(i % 2 ? QStringLiteral("s") : QStringLiteral("n"))
+					.arg(pins.at(i), QUuid::createUuid().toString());
+		QDomDocument definition;
+		if (!definition.setContent(QString(
+				R"(<definition type="element" link_type="%1" uuid="%2" width="60" height="60" hotspot_x="10" hotspot_y="30">
+<names><name lang="en">%3</name></names>
+<kindInformations>%4</kindInformations>
+<description><line x1="0" y1="-10" x2="0" y2="10"/>%5</description></definition>)")
+				.arg(link_type, QUuid::createUuid().toString(), name, kind, terminals)))
+			return false;
+		return collection->addElementDefinition(QStringLiteral("import"), file,
+												definition.documentElement());
+	}
+
+	static QString info(const QString &name, const QString &value)
+	{
+		return QStringLiteral("<kindInformation name=\"%1\">%2</kindInformation>").arg(name, value);
+	}
+
+		/// The symbols of the tests: a coil, a main contact, auxiliary
+		/// contacts, push-buttons, a protective device, a socket-outlet, a
+		/// source, a PLC channel and the two folio reports
+	static bool defineAll(QETProject *project)
+	{
+		return define(project, QStringLiteral("coil"), QStringLiteral("Coil"), QStringLiteral("master"),
+					  info(QStringLiteral("type"), QStringLiteral("coil")), {QStringLiteral("A1"), QStringLiteral("A2")})
+			&& define(project, QStringLiteral("main"), QStringLiteral("Main contact"), QStringLiteral("slave"),
+					  info(QStringLiteral("type"), QStringLiteral("power")) + info(QStringLiteral("state"), QStringLiteral("NO")),
+					  {QStringLiteral("1"), QStringLiteral("2")})
+			&& define(project, QStringLiteral("no"), QStringLiteral("NO contact"), QStringLiteral("slave"),
+					  info(QStringLiteral("type"), QStringLiteral("simple")) + info(QStringLiteral("state"), QStringLiteral("NO")),
+					  {QStringLiteral("13"), QStringLiteral("14")})
+			&& define(project, QStringLiteral("nc"), QStringLiteral("NC contact"), QStringLiteral("slave"),
+					  info(QStringLiteral("type"), QStringLiteral("simple")) + info(QStringLiteral("state"), QStringLiteral("NC")),
+					  {QStringLiteral("21"), QStringLiteral("22")})
+			&& define(project, QStringLiteral("button_no"), QStringLiteral("Push-button"), QStringLiteral("simple"),
+					  QString(), {QStringLiteral("13"), QStringLiteral("14")})
+			&& define(project, QStringLiteral("button_nc"), QStringLiteral("Push-button"), QStringLiteral("simple"),
+					  QString(), {QStringLiteral("11"), QStringLiteral("12")})
+			&& define(project, QStringLiteral("breaker"), QStringLiteral("Circuit-breaker"), QStringLiteral("master"),
+					  info(QStringLiteral("type"), QStringLiteral("protection")),
+					  {QStringLiteral("1"), QStringLiteral("2"), QStringLiteral("3"), QStringLiteral("4")})
+			&& define(project, QStringLiteral("socket"), QStringLiteral("Socket-outlet"), QStringLiteral("simple"),
+					  QString(), {QStringLiteral("L"), QStringLiteral("N")})
+			&& define(project, QStringLiteral("source"), QStringLiteral("Single-phase source"), QStringLiteral("simple"),
+					  QString(), {QStringLiteral("L"), QStringLiteral("N")})
+			&& define(project, QStringLiteral("channel"), QStringLiteral("PLC input"), QStringLiteral("slave"),
+					  info(QStringLiteral("type"), QStringLiteral("plc")), {QStringLiteral("1"), QStringLiteral("2")})
+			&& define(project, QStringLiteral("next"), QStringLiteral("Folio report"), QStringLiteral("next_report"),
+					  QString(), {QStringLiteral("1")})
+			&& define(project, QStringLiteral("previous"), QStringLiteral("Folio report"), QStringLiteral("previous_report"),
+					  QString(), {QStringLiteral("1")});
+	}
+
+	Element *place(Diagram *diagram, const QString &file, const QString &label,
+				   const QString &designation = QString())
+	{
+		int state = 0;
+		Element *element = ElementFactory::Instance()->createElement(
+			ElementsLocation(QStringLiteral("embed://import/") + file + QStringLiteral(".elmt"),
+							 diagram->project()),
+			nullptr, &state);
+		if (state || !element) return nullptr;
+		diagram->addItem(element);
+		const int position = m_position++;
+		element->setPos(100 + 100 * (position % 10), 150 + 120 * (position / 10));
+		auto info = element->elementInformations();
+		info.remove(QStringLiteral("formula"));
+		info.addValue(QStringLiteral("label"), label);
+		if (!designation.isEmpty()) info.addValue(QStringLiteral("designation"), designation);
+		element->setElementInformations(info);
+		return element;
+	}
+
+	static Terminal *pin(Element *element, const QString &name)
+	{
+		for (Terminal *terminal : element->terminals())
+			if (terminal->name() == name) return terminal;
+		return nullptr;
+	}
+
+		/// A wire from @p a to @p b, with the function @p function and the
+		/// cross-section @p section
+	static Conductor *wire(Terminal *a, Terminal *b, const QString &function = QString(),
+						   const QString &section = QString())
+	{
+		if (!a || !b) return nullptr;
+		auto *conductor = new Conductor(a, b);
+		a->diagram()->addItem(conductor);
+		ConductorProperties properties = conductor->properties();
+		properties.m_function = function;
+		properties.m_wire_section = section;
+		conductor->setProperties(properties);
+		return conductor;
+	}
+
+		/// A reversing pair: K1 and K2 whose main contacts join the two
+		/// poles of Q1 when both are closed, each pulled in by a button.
+		/// @p interlock 0 none, 1 K2 waits for K1 only, 2 each for the other
+	bool reversing(Diagram *diagram, int interlock, Element **k1, Element **k2)
+	{
+		Element *q1 = place(diagram, QStringLiteral("breaker"), QStringLiteral("-Q1"));
+		*k1 = place(diagram, QStringLiteral("coil"), QStringLiteral("-K1"));
+		*k2 = place(diagram, QStringLiteral("coil"), QStringLiteral("-K2"));
+		Element *m1 = place(diagram, QStringLiteral("main"), QStringLiteral("-K1"));
+		Element *m2 = place(diagram, QStringLiteral("main"), QStringLiteral("-K2"));
+		Element *s1 = place(diagram, QStringLiteral("button_no"), QStringLiteral("-S1"));
+		Element *s2 = place(diagram, QStringLiteral("button_no"), QStringLiteral("-S2"));
+		Element *motor = place(diagram, QStringLiteral("socket"), QStringLiteral("-M1"));
+		if (!q1 || !*k1 || !*k2 || !m1 || !m2 || !s1 || !s2 || !motor) return false;
+		m1->linkToElement(*k1);
+		m2->linkToElement(*k2);
+			// power: Q1.2 -> K1 -> M1.L <- K2 <- Q1.4
+		wire(pin(q1, QStringLiteral("2")), pin(m1, QStringLiteral("1")));
+		wire(pin(q1, QStringLiteral("4")), pin(m2, QStringLiteral("1")));
+		wire(pin(m1, QStringLiteral("2")), pin(motor, QStringLiteral("L")));
+		wire(pin(m2, QStringLiteral("2")), pin(motor, QStringLiteral("L")));
+			// control: L+ -> S1 -> [K2 NC] -> K1 -> M
+		wire(pin(s1, QStringLiteral("13")), pin(s2, QStringLiteral("13")), QStringLiteral("L+"));
+		wire(pin(*k1, QStringLiteral("A2")), pin(*k2, QStringLiteral("A2")), QStringLiteral("M"));
+		const auto path = [&](Element *button, Element *coil, Element *other, bool lock) {
+			if (!lock) {
+				wire(pin(button, QStringLiteral("14")), pin(coil, QStringLiteral("A1")));
+				return;
+			}
+			Element *nc = place(diagram, QStringLiteral("nc"), other->elementInformations()
+								.value(QStringLiteral("label")).toString());
+			nc->linkToElement(other);
+			wire(pin(button, QStringLiteral("14")), pin(nc, QStringLiteral("21")));
+			wire(pin(nc, QStringLiteral("22")), pin(coil, QStringLiteral("A1")));
+		};
+		path(s1, *k1, *k2, interlock >= 2);
+		path(s2, *k2, *k1, interlock >= 1);
+		return true;
+	}
+
+	static QStringList texts(const ProjectCheck::Result &result)
+	{
+		QStringList list;
+		for (const auto &finding : result.findings) list << finding.text;
+		return list;
+	}
+
+	private slots:
+		void initTestCase()
+		{
+			QLocale::setDefault(QLocale::c());
+		}
+
+		/// Contactors whose main contacts short-circuit the supply are
+		/// listed when they can pull in together, when only one waits for
+		/// the other, and not when each has a NC contact of the other
+		void interlocks_data()
+		{
+			QTest::addColumn<int>("interlock");
+			QTest::addColumn<QString>("expected");
+			QTest::newRow("none") << 0 << QStringLiteral("can pull in at the same time");
+			QTest::newRow("one way") << 1 << QStringLiteral("in one direction only");
+			QTest::newRow("both ways") << 2 << QString();
+		}
+		void interlocks()
+		{
+			QFETCH(int, interlock);
+			QFETCH(QString, expected);
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *k1 = nullptr, *k2 = nullptr;
+			QVERIFY(reversing(diagram, interlock, &k1, &k2));
+			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::ControlCircuit);
+			QCOMPARE(result.kind, ProjectCheck::Kind::ControlCircuit);
+			const QStringList found = texts(result);
+			if (expected.isEmpty()) {
+				QVERIFY2(found.isEmpty(), qPrintable(found.join(QLatin1Char('\n'))));
+				return;
+			}
+			QCOMPARE(found.size(), 1);
+			QVERIFY2(found.first().contains(expected), qPrintable(found.first()));
+			QVERIFY(found.first().contains(QStringLiteral("-K1")));
+			QVERIFY(found.first().contains(QStringLiteral("-K2")));
+			QCOMPARE(result.findings.first().places.size(), 2);
+		}
+
+		/// A coil held by its own NO contact with nothing to switch it
+		/// off is listed; a NC stop button in the path takes the finding
+		void selfHolding_data()
+		{
+			QTest::addColumn<bool>("stop");
+			QTest::newRow("no stop") << false;
+			QTest::newRow("stop button") << true;
+		}
+		void selfHolding()
+		{
+			QFETCH(bool, stop);
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *k1 = place(diagram, QStringLiteral("coil"), QStringLiteral("-K3"));
+			Element *k2 = place(diagram, QStringLiteral("coil"), QStringLiteral("-K4"));
+			Element *hold = place(diagram, QStringLiteral("no"), QStringLiteral("-K3"));
+			Element *start = place(diagram, QStringLiteral("button_no"), QStringLiteral("-S3"));
+			Element *other = place(diagram, QStringLiteral("button_no"), QStringLiteral("-S5"));
+			QVERIFY(k1 && k2 && hold && start && other);
+			hold->linkToElement(k1);
+			wire(pin(k1, QStringLiteral("A2")), pin(k2, QStringLiteral("A2")), QStringLiteral("M"));
+			wire(pin(other, QStringLiteral("14")), pin(k2, QStringLiteral("A1")));
+			Terminal *feed = pin(other, QStringLiteral("13"));
+			if (stop) {
+				Element *off = place(diagram, QStringLiteral("button_nc"), QStringLiteral("-S4"));
+				QVERIFY(off);
+				wire(feed, pin(off, QStringLiteral("11")), QStringLiteral("L+"));
+				feed = pin(off, QStringLiteral("12"));
+				wire(feed, pin(start, QStringLiteral("13")));
+			} else {
+				wire(feed, pin(start, QStringLiteral("13")), QStringLiteral("L+"));
+			}
+			wire(pin(start, QStringLiteral("13")), pin(hold, QStringLiteral("13")));
+			wire(pin(start, QStringLiteral("14")), pin(k1, QStringLiteral("A1")));
+			wire(pin(hold, QStringLiteral("14")), pin(k1, QStringLiteral("A1")));
+
+			const QStringList found = texts(
+				ProjectCheck::run(&project, ProjectCheck::Kind::ControlCircuit));
+			if (stop) {
+				QVERIFY2(found.isEmpty(), qPrintable(found.join(QLatin1Char('\n'))));
+			} else {
+				QCOMPARE(found.size(), 1);
+				QVERIFY2(found.first().contains(QStringLiteral("-K3 holds itself")),
+						 qPrintable(found.first()));
+			}
+		}
+
+		/// No rail named and no protective device: nothing is assumed, the
+		/// note says what was not checked
+		void noSupplyIsANote()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *k1 = place(diagram, QStringLiteral("coil"), QStringLiteral("-K1"));
+			Element *k2 = place(diagram, QStringLiteral("coil"), QStringLiteral("-K2"));
+			Element *contact = place(diagram, QStringLiteral("no"), QStringLiteral("-K1"));
+			QVERIFY(k1 && k2 && contact);
+			contact->linkToElement(k1);
+			wire(pin(contact, QStringLiteral("14")), pin(k2, QStringLiteral("A1")));
+			wire(pin(k1, QStringLiteral("A1")), pin(k2, QStringLiteral("A2")));
+			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::ControlCircuit);
+			QVERIFY(result.findings.isEmpty());
+			QVERIFY2(!result.note.isEmpty(), "the note says what was not checked");
+		}
+
+		/// Iz of IEC 60364-5-52 B.52.4 (B1, PVC, three loaded) at 40 °C
+		void capacity()
+		{
+			QCOMPARE(CircuitCheck::capacityOf(1.5), 15.5 * 0.87);
+			QCOMPARE(CircuitCheck::capacityOf(2.5), 21 * 0.87);
+			QCOMPARE(CircuitCheck::capacityOf(3), 21 * 0.87);
+			QCOMPARE(CircuitCheck::capacityOf(120), 239 * 0.87);
+			QCOMPARE(CircuitCheck::capacityOf(1), 0.0);
+			QCOMPARE(CircuitCheck::capacityOf(150), 0.0);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("1,5")), 1.5);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("3x2.5 mm²")), 2.5);
+			QCOMPARE(CircuitCheck::sectionOf(QString()), 0.0);
+		}
+
+		/// A C16 circuit-breaker over 1.5 mm² (13.5 A) is listed, over
+		/// 2.5 mm² (18.3 A) not; a breaker with no current is a note
+		void wireProtection_data()
+		{
+			QTest::addColumn<QString>("designation");
+			QTest::addColumn<QString>("section");
+			QTest::addColumn<int>("findings");
+			QTest::addColumn<bool>("note");
+			QTest::newRow("C16 1.5") << QStringLiteral("C16") << QStringLiteral("1,5") << 1 << false;
+			QTest::newRow("C16 2.5") << QStringLiteral("C16") << QStringLiteral("2,5") << 0 << false;
+			QTest::newRow("10 A 1.5") << QStringLiteral("MCB 10 A") << QStringLiteral("1.5") << 0 << false;
+			QTest::newRow("no current") << QString() << QStringLiteral("1,5") << 0 << true;
+		}
+		void wireProtection()
+		{
+			QFETCH(QString, designation);
+			QFETCH(QString, section);
+			QFETCH(int, findings);
+			QFETCH(bool, note);
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *q = place(diagram, QStringLiteral("breaker"), QStringLiteral("-Q2"), designation);
+			Element *load = place(diagram, QStringLiteral("socket"), QStringLiteral("-X1"));
+			Element *source = place(diagram, QStringLiteral("source"), QStringLiteral("-G1"));
+			QVERIFY(q && load && source);
+			wire(pin(source, QStringLiteral("L")), pin(q, QStringLiteral("1")));
+			wire(pin(q, QStringLiteral("2")), pin(load, QStringLiteral("L")), QString(), section);
+			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::WireProtection);
+			QCOMPARE(result.findings.size(), findings);
+			QCOMPARE(!result.note.isEmpty(), note);
+			if (findings)
+				QVERIFY2(result.findings.first().text.contains(QStringLiteral("16 A")),
+						 qPrintable(result.findings.first().text));
+		}
+
+		/// A socket-outlet behind a breaker and no RCD is listed; behind
+		/// an RCD of 30 mA it is not
+		void socketOutlets_data()
+		{
+			QTest::addColumn<QString>("rcd");
+			QTest::addColumn<int>("findings");
+			QTest::newRow("no RCD") << QString() << 1;
+			QTest::newRow("RCD 30 mA") << QStringLiteral("RCD 30 mA") << 0;
+			QTest::newRow("RCD 300 mA") << QStringLiteral("RCD 300 mA") << 1;
+		}
+		void socketOutlets()
+		{
+			QFETCH(QString, rcd);
+			QFETCH(int, findings);
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *q = place(diagram, QStringLiteral("breaker"), QStringLiteral("-Q3"),
+							   rcd.isEmpty() ? QStringLiteral("C16") : rcd);
+			Element *socket = place(diagram, QStringLiteral("socket"), QStringLiteral("-X2"));
+			Element *source = place(diagram, QStringLiteral("source"), QStringLiteral("-G1"));
+			QVERIFY(q && socket && source);
+			wire(pin(source, QStringLiteral("L")), pin(q, QStringLiteral("1")));
+			wire(pin(source, QStringLiteral("N")), pin(q, QStringLiteral("3")));
+			wire(pin(q, QStringLiteral("2")), pin(socket, QStringLiteral("L")));
+			wire(pin(q, QStringLiteral("4")), pin(socket, QStringLiteral("N")));
+			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::ResidualCurrent);
+			QCOMPARE(result.findings.size(), findings);
+		}
+
+		/// A board whose RCD -F1 is fed from below (2 and 4): the RCBO -F2
+		/// on the same supply is beside it, not behind it, and the
+		/// socket-outlet -X1 behind -F3 is behind -F1. Fed from above the
+		/// same: nothing is listed either way. The supply is a source
+		/// symbol, or wires that end at folio reports leading nowhere
+		void residualCurrentFromTheSupply_data()
+		{
+			QTest::addColumn<bool>("from_below");
+			QTest::addColumn<bool>("open_wires");
+			QTest::newRow("fed from above") << false << false;
+			QTest::newRow("fed from below") << true << false;
+			QTest::newRow("open wires, from above") << false << true;
+			QTest::newRow("open wires, from below") << true << true;
+		}
+		void residualCurrentFromTheSupply()
+		{
+			QFETCH(bool, from_below);
+			QFETCH(bool, open_wires);
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *source = open_wires
+				? place(diagram, QStringLiteral("previous"), QStringLiteral("L"))
+				: place(diagram, QStringLiteral("source"), QStringLiteral("-G1"));
+			Element *neutral = open_wires
+				? place(diagram, QStringLiteral("previous"), QStringLiteral("N"))
+				: source;
+			Element *rcd = place(diagram, QStringLiteral("breaker"), QStringLiteral("-F1"),
+								 QStringLiteral("RCD 30 mA"));
+			Element *rcbo = place(diagram, QStringLiteral("breaker"), QStringLiteral("-F2"),
+								  QStringLiteral("RCBO C16 30 mA"));
+			Element *mcb = place(diagram, QStringLiteral("breaker"), QStringLiteral("-F3"),
+								 QStringLiteral("C16"));
+			Element *x1 = place(diagram, QStringLiteral("socket"), QStringLiteral("-X1"));
+			Element *x2 = place(diagram, QStringLiteral("socket"), QStringLiteral("-X2"));
+			QVERIFY(source && neutral && rcd && rcbo && mcb && x1 && x2);
+			const QString in_l = from_below ? QStringLiteral("2") : QStringLiteral("1");
+			const QString in_n = from_below ? QStringLiteral("4") : QStringLiteral("3");
+			const QString out_l = from_below ? QStringLiteral("1") : QStringLiteral("2");
+			const QString out_n = from_below ? QStringLiteral("3") : QStringLiteral("4");
+			wire(pin(source, open_wires ? QStringLiteral("1") : QStringLiteral("L")), pin(rcd, in_l));
+			wire(pin(neutral, open_wires ? QStringLiteral("1") : QStringLiteral("N")), pin(rcd, in_n));
+			wire(pin(rcd, in_l), pin(rcbo, QStringLiteral("1")));
+			wire(pin(rcd, in_n), pin(rcbo, QStringLiteral("3")));
+			wire(pin(rcbo, QStringLiteral("2")), pin(x2, QStringLiteral("L")));
+			wire(pin(rcbo, QStringLiteral("4")), pin(x2, QStringLiteral("N")));
+			wire(pin(rcd, out_l), pin(mcb, QStringLiteral("1")));
+			wire(pin(rcd, out_n), pin(mcb, QStringLiteral("3")));
+			wire(pin(mcb, QStringLiteral("2")), pin(x1, QStringLiteral("L")));
+			wire(pin(mcb, QStringLiteral("4")), pin(x1, QStringLiteral("N")));
+			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::ResidualCurrent);
+			QVERIFY2(result.findings.isEmpty(), qPrintable(texts(result).join(QLatin1Char('|'))));
+			QVERIFY2(result.note.isEmpty(), qPrintable(result.note));
+		}
+
+		/// Two RCDs of 30 mA in series, the second fed from below: listed
+		/// once, the second behind the first
+		void residualCurrentInSeries()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *source = place(diagram, QStringLiteral("source"), QStringLiteral("-G1"));
+			Element *f1 = place(diagram, QStringLiteral("breaker"), QStringLiteral("-F1"),
+								QStringLiteral("RCD 30 mA"));
+			Element *f2 = place(diagram, QStringLiteral("breaker"), QStringLiteral("-F2"),
+								QStringLiteral("RCD 30 mA"));
+			Element *x1 = place(diagram, QStringLiteral("socket"), QStringLiteral("-X1"));
+			QVERIFY(source && f1 && f2 && x1);
+			wire(pin(source, QStringLiteral("L")), pin(f1, QStringLiteral("1")));
+			wire(pin(source, QStringLiteral("N")), pin(f1, QStringLiteral("3")));
+			wire(pin(f1, QStringLiteral("2")), pin(f2, QStringLiteral("2")));
+			wire(pin(f1, QStringLiteral("4")), pin(f2, QStringLiteral("4")));
+			wire(pin(f2, QStringLiteral("1")), pin(x1, QStringLiteral("L")));
+			wire(pin(f2, QStringLiteral("3")), pin(x1, QStringLiteral("N")));
+			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::ResidualCurrent);
+			QCOMPARE(texts(result), QStringList{QStringLiteral(
+				"-F2 behind -F1 is not selective: the one in front must be of type S, "
+				"with an IΔn of at least 3 × 30 mA")});
+		}
+
+		/// No source and no open supply wire: which side of the RCD is
+		/// its input is not known. Nothing is listed, the note says so
+		void residualCurrentWithNoSupplyIsANote()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *rcd = place(diagram, QStringLiteral("breaker"), QStringLiteral("-F1"),
+								 QStringLiteral("RCD 300 mA"));
+			Element *x1 = place(diagram, QStringLiteral("socket"), QStringLiteral("-X1"));
+			Element *x2 = place(diagram, QStringLiteral("socket"), QStringLiteral("-X2"));
+			QVERIFY(rcd && x1 && x2);
+			wire(pin(rcd, QStringLiteral("1")), pin(x1, QStringLiteral("L")));
+			wire(pin(rcd, QStringLiteral("2")), pin(x2, QStringLiteral("L")));
+			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::ResidualCurrent);
+			QVERIFY2(result.findings.isEmpty(), qPrintable(texts(result).join(QLatin1Char('|'))));
+			QVERIFY(!result.note.isEmpty());
+		}
+
+		/// Wire protection takes the output from the supply as well: a
+		/// C16 fed from below protects the 1.5 mm² wire on its terminal 1
+		void wireProtectionFedFromBelow()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *q = place(diagram, QStringLiteral("breaker"), QStringLiteral("-Q2"),
+							   QStringLiteral("C16"));
+			Element *load = place(diagram, QStringLiteral("socket"), QStringLiteral("-X1"));
+			Element *source = place(diagram, QStringLiteral("source"), QStringLiteral("-G1"));
+			QVERIFY(q && load && source);
+			wire(pin(source, QStringLiteral("L")), pin(q, QStringLiteral("2")), QString(),
+				 QStringLiteral("1,5"));
+			wire(pin(q, QStringLiteral("1")), pin(load, QStringLiteral("L")), QString(),
+				 QStringLiteral("1,5"));
+			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::WireProtection);
+			QCOMPARE(result.findings.size(), 1);
+			QCOMPARE(result.findings.first().places.size(), 2);
+			QCOMPARE(result.findings.first().places.at(1).item.data(),
+					 static_cast<QGraphicsObject *>(pin(q, QStringLiteral("1"))->conductors().first()));
+		}
+
+		/// A contact with no coil is listed, and its correction links it
+		/// to the one coil of its label in one undo step
+		void unlinkedContactIsFixed()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *coil = place(diagram, QStringLiteral("coil"), QStringLiteral("-K7"));
+			Element *contact = place(diagram, QStringLiteral("no"), QStringLiteral("-K7"));
+			QVERIFY(coil && contact);
+			const auto kind = ProjectCheck::Kind::UnlinkedContacts;
+			auto result = ProjectCheck::run(&project, kind);
+			QCOMPARE(result.findings.size(), 1);
+			const QString fix = CheckFixes::label(&project, kind, result.findings.first());
+			QVERIFY2(fix.contains(QStringLiteral("-K7")), qPrintable(fix));
+			const int steps = project.undoStack()->count();
+			QCOMPARE(CheckFixes::apply(&project, kind, result.findings.first()), fix);
+			QCOMPARE(project.undoStack()->count(), steps + 1);
+			QVERIFY(!contact->isFree());
+			QVERIFY(ProjectCheck::run(&project, kind).findings.isEmpty());
+			project.undoStack()->undo();
+			QVERIFY(contact->isFree());
+			QCOMPARE(ProjectCheck::run(&project, kind).findings.size(), 1);
+		}
+
+		/// The panel shows the correction in bold and puts it right from
+		/// the finding's row, then runs the checks again
+		void panelFixesAFinding()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *coil = place(diagram, QStringLiteral("coil"), QStringLiteral("-K6"));
+			Element *contact = place(diagram, QStringLiteral("no"), QStringLiteral("-K6"));
+			QVERIFY(coil && contact);
+			CheckPanelDockWidget panel;
+			panel.setProject(&project);
+			panel.run();
+			QTreeWidgetItem *root = panel.checkRow(ProjectCheck::Kind::UnlinkedContacts);
+			QVERIFY(root);
+			QCOMPARE(root->childCount(), 1);
+			QTreeWidgetItem *row = root->child(0);
+			QVERIFY(row->font(0).bold());
+			QVERIFY(!panel.fixOf(row).isEmpty());
+			QVERIFY(row->toolTip(0).contains(panel.fixOf(row)));
+			QVERIFY(panel.applyFix(row));
+			QVERIFY(!contact->isFree());
+			root = panel.checkRow(ProjectCheck::Kind::UnlinkedContacts);
+			QVERIFY(root);
+			QCOMPARE(root->childCount(), 0);
+		}
+
+		/// A folio report linked to no other is listed under open wire ends;
+		/// its correction links it to the one free report of its label on
+		/// another folio, in one undo step
+		void openReportIsFixed()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *first = project.addNewDiagram();
+			Diagram *second = project.addNewDiagram();
+			Element *next = place(first, QStringLiteral("next"), QStringLiteral("R1"));
+			Element *previous = place(second, QStringLiteral("previous"), QStringLiteral("R1"));
+			Element *other = place(second, QStringLiteral("previous"), QStringLiteral("R2"));
+			Element *x1 = place(first, QStringLiteral("socket"), QStringLiteral("-X1"));
+			Element *x2 = place(second, QStringLiteral("socket"), QStringLiteral("-X2"));
+			QVERIFY(next && previous && other && x1 && x2);
+			wire(pin(x1, QStringLiteral("L")), pin(next, QStringLiteral("1")));
+			wire(pin(previous, QStringLiteral("1")), pin(x2, QStringLiteral("L")));
+			project.dataBase()->updateDB();
+
+			const auto kind = ProjectCheck::Kind::OpenWireEnds;
+			const auto findingOf = [&](Element *report) {
+				for (const auto &finding : ProjectCheck::run(&project, kind).findings)
+					for (const auto &place : finding.places)
+						if (place.element == report->uuid() || place.item.data() == report)
+							return finding;
+				return ProjectCheck::Finding();
+			};
+			const ProjectCheck::Finding finding = findingOf(next);
+			QVERIFY2(!finding.places.isEmpty(), "the open report is listed");
+			const QString fix = CheckFixes::label(&project, kind, finding);
+			QVERIFY2(fix.contains(QStringLiteral("R1")), qPrintable(fix));
+			const int steps = project.undoStack()->count();
+			QCOMPARE(CheckFixes::apply(&project, kind, finding), fix);
+			QCOMPARE(project.undoStack()->count(), steps + 1);
+			QCOMPARE(next->linkedElements(), QList<Element *>{previous});
+			QVERIFY(other->isFree());
+			project.undoStack()->undo();
+			QVERIFY(next->isFree());
+			QVERIFY(previous->isFree());
+		}
+
+		/// Two free reports of one label on other folios: no correction
+		void ambiguousReportHasNoFix()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *first = project.addNewDiagram();
+			Diagram *second = project.addNewDiagram();
+			Diagram *third = project.addNewDiagram();
+			Element *next = place(first, QStringLiteral("next"), QStringLiteral("R1"));
+			QVERIFY(next);
+			QVERIFY(place(second, QStringLiteral("previous"), QStringLiteral("R1")));
+			QVERIFY(place(third, QStringLiteral("previous"), QStringLiteral("R1")));
+			ProjectCheck::Finding finding;
+			ProjectCheck::Place place;
+			place.item = next;
+			finding.places << place;
+			QVERIFY(CheckFixes::label(&project, ProjectCheck::Kind::OpenWireEnds, finding).isEmpty());
+		}
+
+		/// A coil with no label that follows an element numbering is given
+		/// the first free number of it, in one undo step; with no
+		/// numbering no correction is offered
+		void unlabelledDeviceIsFixed()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			NumerotationContext rule;
+			rule.addValue(QStringLiteral("string"), QStringLiteral("-K"), 1);
+			rule.addValue(QStringLiteral("unit"), 1, 1, 1);
+			const QUuid id = QUuid::createUuid();
+			project.addElementAutoNum(QStringLiteral("Coils"), rule, id);
+			Diagram *diagram = project.addNewDiagram();
+			Element *taken = place(diagram, QStringLiteral("coil"), QStringLiteral("-K1"));
+			Element *coil = place(diagram, QStringLiteral("coil"), QString());
+			Element *loose = place(diagram, QStringLiteral("coil"), QString());
+			QVERIFY(taken && coil && loose);
+			coil->setFormulaSchemeId(id);
+
+			const auto kind = ProjectCheck::Kind::UnlabelledDevices;
+			auto result = ProjectCheck::run(&project, kind);
+			QCOMPARE(result.findings.size(), 2);
+			ProjectCheck::Finding of_coil, of_loose;
+			for (const auto &finding : std::as_const(result.findings))
+				(finding.places.first().item.data() == coil ? of_coil : of_loose) = finding;
+			QVERIFY(CheckFixes::label(&project, kind, of_loose).isEmpty());
+			const QString fix = CheckFixes::label(&project, kind, of_coil);
+			QVERIFY2(!fix.isEmpty(), "a correction is offered");
+			const int steps = project.undoStack()->count();
+			QCOMPARE(CheckFixes::apply(&project, kind, of_coil), fix);
+			QCOMPARE(project.undoStack()->count(), steps + 1);
+			const QString label = coil->actualLabel();
+			QVERIFY2(!label.isEmpty() && label != QStringLiteral("-K1"), qPrintable(label));
+			QCOMPARE(ProjectCheck::run(&project, kind).findings.size(), 1);
+			project.undoStack()->undo();
+			QVERIFY(coil->actualLabel().isEmpty());
+			QCOMPARE(ProjectCheck::run(&project, kind).findings.size(), 2);
+		}
+
+		/// A PLC channel linked to no card is listed by PLC channels
+		/// (upstream's PlcLooseEnds), not a second time as a contact
+		void unlinkedPlcChannelIsListedOnce()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *channel = place(diagram, QStringLiteral("channel"), QStringLiteral("-A1"));
+			QVERIFY(channel && channel->isFree());
+			QVERIFY(ProjectCheck::run(&project, ProjectCheck::Kind::UnlinkedContacts).findings.isEmpty());
+			QCOMPARE(ProjectCheck::run(&project, ProjectCheck::Kind::PlcLooseEnds).findings.size(), 1);
+		}
+
+		/// Two coils of one label: no correction is offered
+		void ambiguousContactHasNoFix()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			QVERIFY(place(diagram, QStringLiteral("coil"), QStringLiteral("-K8")));
+			QVERIFY(place(diagram, QStringLiteral("coil"), QStringLiteral("-K8")));
+			QVERIFY(place(diagram, QStringLiteral("no"), QStringLiteral("-K8")));
+			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::UnlinkedContacts);
+			QCOMPARE(result.findings.size(), 1);
+			QVERIFY(CheckFixes::label(&project, ProjectCheck::Kind::UnlinkedContacts,
+									  result.findings.first()).isEmpty());
+		}
+
+		/// A coil with no label, and a free terminal of a wired symbol
+		void labelsAndTerminals()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *unlabelled = place(diagram, QStringLiteral("coil"), QString());
+			Element *coil = place(diagram, QStringLiteral("coil"), QStringLiteral("-K9"));
+			Element *button = place(diagram, QStringLiteral("button_no"), QStringLiteral("-S9"));
+			QVERIFY(unlabelled && coil && button);
+			wire(pin(button, QStringLiteral("14")), pin(coil, QStringLiteral("A1")));
+
+			const auto labels = ProjectCheck::run(&project, ProjectCheck::Kind::UnlabelledDevices);
+			QCOMPARE(labels.findings.size(), 1);
+			QCOMPARE(labels.findings.first().places.first().item.data(), unlabelled);
+
+			const auto open = ProjectCheck::run(&project, ProjectCheck::Kind::UnconnectedTerminals);
+			QCOMPARE(open.findings.size(), 2);
+			QVERIFY(texts(open).join(QLatin1Char('|')).contains(QStringLiteral("-K9: 1 terminal(s) not connected: A2"))
+					|| texts(open).join(QLatin1Char('|')).contains(QStringLiteral("-K9: 1 terminal not connected: A2")));
+		}
+
+		/// The three checks whose rule does not hold for every
+		/// installation are off until switched on; the others are on
+		void defaults()
+		{
+			QETProject project;
+			for (auto kind : ProjectCheck::kinds()) {
+				QVERIFY(!ProjectCheck::title(kind).isEmpty());
+				QVERIFY(!ProjectCheck::toolTip(kind).isEmpty());
+				if (ProjectCheck::onlyForScale(kind)) continue;
+				QCOMPARE(CheckSettings::ruleEnabled(&project, kind), !ProjectCheck::offByDefault(kind));
+			}
+			QVERIFY(ProjectCheck::offByDefault(ProjectCheck::Kind::WireProtection));
+			CheckSettings::setRuleEnabled(&project, ProjectCheck::Kind::WireProtection, true);
+			QVERIFY(CheckSettings::ruleEnabled(&project, ProjectCheck::Kind::WireProtection));
+			QVERIFY(!CheckSettings::ruleEnabled(&project, ProjectCheck::Kind::ResidualCurrent));
+			CheckSettings::setRuleEnabled(&project, ProjectCheck::Kind::WireProtection, false);
+			QVERIFY(!CheckSettings::ruleEnabled(&project, ProjectCheck::Kind::WireProtection));
+		}
+};
+
+QET_APP_TEST_MAIN(tst_circuitcheck)
+#include "tst_circuitcheck.moc"

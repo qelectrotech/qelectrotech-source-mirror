@@ -40,6 +40,11 @@ class QETProject;
 	and texts on wires, step 8 of docs/mm-scale.md) read the built folios: the caller
 	builds the lazy ones first. The others read the project database only.
 	A check reports; it changes nothing in the project.
+
+	The checks from UnlinkedContacts on are the panel's own: links, labels,
+	PLC channels, terminals and cables read on the built folios, and the
+	circuit read as a graph of its potentials (CircuitCheck). Some findings
+	have a correction of one undo step: CheckFixes.
 */
 class ProjectCheck
 {
@@ -66,7 +71,16 @@ class ProjectCheck
 			LineWidths,        ///< wire and shape widths off the series of ISO 128-20, or too close together
 			DesignationSide,   ///< designation right of or below its symbol (IEC 61082-1 7.1.6.1)
 			ContactDirection,  ///< contact operating right to left or downwards (IEC 61082-1 7.4.4.4)
-			PlcLooseEnds       ///< PLC entries with no channel, channels with no card (IEC 61082-1 7.4.7)
+			PlcLooseEnds,      ///< PLC entries with no channel, channels with no card (IEC 61082-1 7.4.7)
+			UnlinkedContacts,  ///< contacts linked to no master
+			UnlabelledDevices, ///< main functions (masters) with no label
+			PlcChannels,       ///< PLC channels with no card or no address
+			LooseTerminals,    ///< strip terminals in no terminal strip
+			CableTargets,      ///< cables with no label or a core on no wire
+			UnconnectedTerminals, ///< free terminals of a wired symbol
+			ControlCircuit,    ///< interlocks and self-holding (CircuitCheck)
+			WireProtection,    ///< In of a protective device above Iz of its wires
+			ResidualCurrent    ///< RCDs in series, socket-outlets with no RCD
 		};
 		Q_ENUM(Kind)
 
@@ -122,6 +136,10 @@ class ProjectCheck
 			/// switched on there (CheckSettings)
 		static bool offByDefault(Kind kind);
 		static Result run(QETProject *project, Kind kind);
+			/// A place for a built item: its folio and the cell its middle
+			/// is in
+		static Place itemPlace(QETProject *project, QGraphicsObject *item,
+							   const QString &text);
 
 	private:
 		static Result duplicateLabels(QETProject *project);
@@ -141,6 +159,12 @@ class ProjectCheck
 		static Result designationSide(QETProject *project);
 		static Result contactDirection(QETProject *project);
 		static Result plcLooseEnds(QETProject *project);
+		static Result unlinkedContacts(QETProject *project);
+		static Result unlabelledDevices(QETProject *project);
+		static Result plcChannels(QETProject *project);
+		static Result looseTerminals(QETProject *project);
+		static Result cableTargets(QETProject *project);
+		static Result unconnectedTerminals(QETProject *project);
 };
 
 #endif // PROJECTCHECK_H

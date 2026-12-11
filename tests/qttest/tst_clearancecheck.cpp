@@ -753,7 +753,8 @@ private slots:
 		project.setProjectProperties(CheckSettings::withRulesOff(
 			project.projectProperties(),
 			{Kind::ConductorClearance, Kind::TextOnLines, Kind::LineWidths,
-			 Kind::DesignationSide, Kind::ContactDirection, Kind::PlcLooseEnds}));
+			 Kind::DesignationSide, Kind::ContactDirection, Kind::PlcLooseEnds,
+			 Kind::UnconnectedTerminals, Kind::WireProtection, Kind::ResidualCurrent}));
 		QCOMPARE(project.toXml().toString(), before);
 
 		CheckSettings::setRuleEnabled(&project, Kind::TextOnLines, true);
