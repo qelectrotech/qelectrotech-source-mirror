@@ -25,6 +25,7 @@
 #include <editor/graphicspart/elementimage.h>
 #include <editor/graphicspart/partimage.h>
 #include <factory/elementpicturefactory.h>
+#include <elementscollectioncache.h>
 
 namespace {
 /// A 20 x 10 PNG: its left half red, its right half blue
@@ -274,6 +275,33 @@ class tst_partimage : public QObject
 			QCOMPARE(part.rect().center(), QPointF(15, 15));
 		}
 
+			/// A preview cached by a version that does not draw pictures
+			/// must not be shown for an element with a picture
+		void cachedApartWithAPicture()
+		{
+			const char *uuid = "{a45ed1a0-1dac-4cce-979f-8b500076b638}";
+			const QString without = QStringLiteral(
+						"<definition><uuid uuid=\"%1\"/><description>"
+						"<line x1=\"0\" y1=\"0\" x2=\"10\" y2=\"0\"/>"
+						"</description></definition>").arg(uuid);
+			QString with = without;
+			with.replace(QStringLiteral("</description>"),
+						 QStringLiteral("<image x=\"0\" y=\"0\" width=\"5\""
+										" height=\"5\"/></description>"));
+
+			pugi::xml_document plain, pictured;
+			QVERIFY(plain.load_string(without.toUtf8().constData()));
+			QVERIFY(pictured.load_string(with.toUtf8().constData()));
+			const QUuid plain_key = ElementsCollectionCache::cacheUuid(
+						plain.document_element());
+			const QUuid pictured_key = ElementsCollectionCache::cacheUuid(
+						pictured.document_element());
+			QCOMPARE(plain_key, QUuid(uuid));
+			QVERIFY(pictured_key != plain_key);
+			QVERIFY(!pictured_key.isNull());
+			QCOMPARE(pictured_key, ElementsCollectionCache::cacheUuid(
+						 pictured.document_element()));
+		}
 };
 
 QTEST_MAIN(tst_partimage)

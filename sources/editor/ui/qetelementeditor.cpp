@@ -413,8 +413,9 @@ bool QETElementEditor::toLocation(const ElementsLocation &location)
 	ElementPictureFactory::instance()->dropCache(location);
 	if (ElementsCollectionCache *cache = QETApp::collectionCache()) {
 		if (cache->fetchData(location)) {
-			cache->cacheName(location.toString(), location.uuid());
-			cache->cachePixmap(location.toString(), location.uuid());
+			const QUuid uuid = ElementsCollectionCache::cacheUuid(location);
+			cache->cacheName(location.toString(), uuid);
+			cache->cachePixmap(location.toString(), uuid);
 		}
 	}
 
