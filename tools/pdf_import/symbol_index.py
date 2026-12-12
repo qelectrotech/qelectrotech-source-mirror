@@ -53,7 +53,7 @@ import xml.etree.ElementTree as ET
 import zlib
 
 KAPPA = 0.5522847498            # QT_PATH_KAPPA
-INDEX_VERSION = 5
+INDEX_VERSION = 6
 GRID = 100                      # exact key: 0.01 px
 SAMPLE_STEP = 1.0               # px between two samples
 SAMPLE_UNIT = 10                # samples stored in 0.1 px
@@ -593,16 +593,33 @@ def _names(root):
     return out
 
 
+def _dynamic_text(e):
+    """A text field of a definition (<dynamic_text>), in the order the
+    element numbers them: where it starts (its pos), its turn, its size
+    in points, and what it shows: "from" UserText (its "text"),
+    ElementInfo (the information "info") or CompositeText."""
+    try:
+        size = float(e.get("font", "").split(",")[1])
+    except (IndexError, ValueError):
+        size = None
+    return {"from": e.get("text_from", "UserText"), "info": (e.findtext("info_name") or "").strip(),
+            "text": e.findtext("text") or "", "x": _f(e, "x", 0.0), "y": _f(e, "y", 0.0),
+            "rotation": _f(e, "rotation", 0.0), "size": size}
+
+
 def definition_record(root, path=""):
     """The index record of a <definition> element (an ElementTree
     element), or None when it is not a drawable definition."""
     if root is None or root.tag != "definition":
         return None
     desc = root.find("description")
-    subpaths, kinds, texts, terminals, rects = [], {}, [], [], []
+    subpaths, kinds, texts, terminals, rects, fields = [], {}, [], [], [], []
     filled = dashed = 0
     if desc is not None:
         for e in desc:
+            if e.tag == "dynamic_text":
+                fields.append(_dynamic_text(e))
+                continue
             if e.tag == "text":
                 texts.append({"text": e.get("text", ""), "x": _f(e, "x", 0.0), "y": _f(e, "y", 0.0),
                               "rotation": _f(e, "rotation", 0.0), "size": _f(e, "size")})
@@ -646,6 +663,7 @@ def definition_record(root, path=""):
         "hotspot": [_f(root, "hotspot_x"), _f(root, "hotspot_y")],
         "terminals": terminals,
         "texts": texts,
+        "fields": fields,
         "primitives": kinds,
         "segments": len(tokens),
         "rects": rects,

@@ -37,6 +37,7 @@ right angles or with curves, is a free shape, listed in the questions.
 """
 
 import math
+import re
 
 import symbol_index as SI
 import symbol_match as M
@@ -55,6 +56,8 @@ REACH = 6.0              # px: ... or a wire that stops this short of its
                          # drawing, going on in its direction (older SFC
                          # elements have their terminals 5 px off the drawing)
 MARK_SIZE = 16.0         # px: the most a single-line mark spans
+NAME_DISTANCE = 12.0     # px from a terminal to a text that names it
+NAME_LENGTH = 4          # characters at most of a terminal's name (A1, 13, PE)
 ORIENT = {"n": (0, -1), "e": (1, 0), "s": (0, 1), "w": (-1, 0)}
 
 
@@ -229,9 +232,35 @@ class WireFinder:
                                 (t["x"], t["y"], t["orientation"]), t["name"], t["uuid"]))
         return out
 
-    def _choose(self, m, ends):
+    def _names_by(self, m, record, fr):
+        """For each named terminal of @p record placed as @p m: the texts
+        of the element drawn within NAME_DISTANCE of it that could be a
+        terminal's name, {terminal number: [string, ...]}."""
+        texts = []
+        for t in m.texts:
+            s = (t.text or "").strip()
+            if s and len(s) <= NAME_LENGTH:
+                a = M.R.apply(fr.to_scene, *t.origin)
+                b = M.R.apply(fr.to_scene, *t.end)
+                texts.append((s, a, b))
+        out = {}
+        for t in self._placed_terminals(m, record):
+            near = [s for s, a, b in texts if _to_segment(t.x, t.y, a, b) <= NAME_DISTANCE]
+            if near:
+                out[t.number] = near
+        return out
+
+    def _named(self, m, record, fr):
+        """How many terminals of @p record have their name drawn by them."""
+        names = self._names_by(m, record, fr)
+        terms = self.index.records[record]["terminals"]
+        return sum(1 for n, near in names.items() if terms[n]["name"] and terms[n]["name"] in near)
+
+    def _choose(self, m, ends, fr=None):
         """The candidate whose terminals meet the most wire ends; among
-        equals the shortest collection path, then the first by name."""
+        equals the one with the most terminal names the PDF shows by its
+        terminals, then the shortest collection path, then the first by
+        name. The second value says when the rule decided between equals."""
         if len(m.candidates) == 1:
             return m.candidates[0], False
 
@@ -242,12 +271,38 @@ class WireFinder:
                        for x, y in ends):
                     n += 1
             return n
-        scored = sorted(((-hits(i), len(self.index.records[i]["path"]),
+        def named(i):
+            return self._named(m, i, fr) if fr is not None and m.texts else 0
+        scored = sorted(((-hits(i), -named(i), len(self.index.records[i]["path"]),
                           self.index.records[i]["path"], i) for i in m.candidates))
         best = scored[0]
-        tied = [s for s in scored if s[:1] == best[:1]]
+        tied = [s for s in scored if s[:2] == best[:2]]
         # several definitions that also meet the same wires: the rule decides
-        return best[3], len(tied) > 1
+        return best[4], len(tied) > 1
+
+    def _other_names(self, m, record, fr):
+        """[(name of the terminal, text)] for the named terminals of the
+        chosen @p record by which the PDF shows another name, when
+        the definition draws none of these texts itself (empty when one
+        of the terminals has its own name drawn by it)."""
+        if not m.texts:
+            return []
+        rec = self.index.records[record]
+        names = self._names_by(m, record, fr)
+        terms = rec["terminals"]
+        if any(terms[n]["name"] in near for n, near in names.items()):
+            return []
+        own = {(t["text"] or "").strip() for t in rec["texts"]}
+        out = []
+        for n, near in sorted(names.items()):
+            if not terms[n]["name"]:
+                # a terminal without a name: its number is a text of the folio
+                continue
+            shown = [s for s in near if s not in own and _terminal_like(s)]
+            if len(shown) == 1:
+                out.append((terms[n]["name"], shown[0]))
+        # one name by one terminal says little: a label stands there too
+        return out if len(out) >= 2 else []
 
     # -- the page ----------------------------------------------------------
     def page(self, ps, fr):
@@ -301,7 +356,7 @@ class WireFinder:
         for m in ps.elements:
             if not m.candidates:
                 continue
-            record, tied = self._choose(m, ends)
+            record, tied = self._choose(m, ends, fr)
             out.choice[id(m)] = record
             if tied:
                 names = sorted(self.index.records[i]["path"] for i in m.candidates)
@@ -309,6 +364,13 @@ class WireFinder:
                     f"element at ({m.position[0]:.0f}, {m.position[1]:.0f}) is drawn alike by "
                     f"{len(names)} definitions; took {self.index.records[record]['path']} "
                     f"(the shortest path), the others: {', '.join(n for n in names if n != self.index.records[record]['path'])}")
+            other = self._other_names(m, record, fr)
+            if other:
+                out.questions.append(
+                    f"element at ({m.position[0]:.0f}, {m.position[1]:.0f}): the PDF shows "
+                    + ", ".join(f"{s} by terminal {n}" for n, s in other)
+                    + f" of {self.index.records[record]['path']}; no definition drawn alike "
+                      f"names its terminals so")
             out.terminals[id(m)] = self._placed_terminals(m, record)
 
         # every wire end on a terminal
@@ -453,6 +515,12 @@ class WireFinder:
                 + f", at ({x:.0f}, {y:.0f})")
             return t
         return None
+
+
+def _terminal_like(s):
+    """A terminal's name: a number, or letters then a number (13, A1, X2,
+    L3), or PE."""
+    return bool(re.match(r"^([A-Z]{0,2}\d{1,3}|PE|N)$", s))
 
 
 def _scene_segments(m):
