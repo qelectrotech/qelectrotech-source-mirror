@@ -7477,6 +7477,13 @@ Bu metni tek başına taşımak için Shift tuşunu basılı tutup sürükleyin<
     </message>
 </context>
 <context>
+    <name>EdzPackage</name>
+    <message>
+        <source>No part (*.part.xml) found inside the .edz</source>
+        <translation type="unfinished">.edz içinde parça (*.part.xml) bulunamadı</translation>
+    </message>
+</context>
+<context>
     <name>ESEventMeasure</name>
     <message>
         <location filename="../sources/editor/esevent/eseventmeasure.cpp" line="38"/>
@@ -7770,6 +7777,40 @@ Bu metni tek başına taşımak için Shift tuşunu basılı tutup sürükleyin<
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="468"/>
         <source>Text files (*.txt)</source>
         <translation type="unfinished">Metin dosyaları (*.txt)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n macro(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n makro</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n 3D macro(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n 3B makro</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n document(s), %1 MB (not copied)</source>
+        <translation type="unfinished">
+            <numerusform>%n belge, %1 MB (kopyalanmaz)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Double click: the element in full size</source>
+        <translation type="unfinished">Çift tıklama: öğe tam boyutta</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n element(s) imported into %1</source>
+        <translation type="unfinished">
+            <numerusform>%n öğe şuraya aktarıldı: %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n element(s) edited since an earlier import kept as they are</source>
+        <translation type="unfinished">
+            <numerusform>Önceki içe aktarmadan sonra düzenlenmiş %n öğe olduğu gibi bırakıldı</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -9999,6 +10040,10 @@ Written to %4</source>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1063"/>
         <source>Property of the folder %1</source>
         <translation>%1 klasörü özelliği</translation>
+    </message>
+    <message>
+        <source>Import EPLAN parts</source>
+        <translation type="unfinished">EPLAN parçalarını içe aktar</translation>
     </message>
 </context>
 <context>
