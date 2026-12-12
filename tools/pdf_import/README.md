@@ -16,7 +16,8 @@ does not say unambiguously, one line per point, with the folio, the
 position, what was found and what was assumed. Nothing is dropped
 silently: a drawing that no element of the collection makes becomes an
 element of the project only, and a line that ends on no terminal a free
-line, and both are listed there. `--elements` adds a folder of elements
+line, and both are listed there. A text of the PDF quoted there is put
+on one line and cut after 80 characters, with its length. `--elements` adds a folder of elements
 (a user or company collection) to look in besides the common one; the
 elements found there are embedded in the project. "PROGRESS <percent>
 <step>" lines can feed a progress bar; the last line is
@@ -48,7 +49,7 @@ The texts drawn with an element are read back (see How it reads a page):
 its label, the information and text fields its definition has, and the
 other texts as texts of the element; so are the numbers of the wires and
 the folio's own texts and the title block. Not read yet: cross
-references and folio reports. They follow in a later step; the open
+references, folio reports and the links between masters and slaves. They follow in a later step; the open
 questions name what was left out per folio.
 
 ## Limits
@@ -75,7 +76,9 @@ questions name what was left out per folio.
   recognised and listed, but not set: the scripting API has no such
   property.
 - **Elements drawn only with texts.** Wires that end on them find no
-  terminal; they stay free lines, listed.
+  terminal; they stay free lines, listed. Their texts are read with the
+  element drawn before them in the PDF, which shows no border between
+  the two.
 - **Which text is the label.** The PDF shows strings, not which field
   drew them. A text standing where the label field of the definition
   starts is the label; otherwise the largest text that looks like a
@@ -112,7 +115,7 @@ questions name what was left out per folio.
   (the 27 examples need 2.5 MB and 4.2 MB), an xref section may not be
   longer than the file (a longer one is ignored and the file is read by
   a scan for its objects, under the same limits), and a damaged
-  character map or page size ends in a message. The limits are named
+  stream, character map or page size ends in a message. The limits are named
   constants at the top of `pdf_reader.py`.
 
 Requirements:
@@ -193,7 +196,11 @@ Requirements:
   one changed, keeps the default template, with the fields whose label
   ("Author: ...") names one. Dates, the template's own fields, a
   cell read two ways and a cell string longer than 500 characters
-  (`MAX_CELL_TEXT`) are not set, and asked about.
+  (`MAX_CELL_TEXT`) are not set, and asked about. A cell's strings are
+  matched with a template's values in a time linear in their length,
+  without backtracking. A template file containing `<!DOCTYPE` or
+  `<!ENTITY` (QElectroTech writes neither), larger than 4 MiB or not
+  well formed is skipped, and the output names it.
 - **Left out**: generated tables (summary, parts list), text frames and
   backgrounds, conductor marks, cross references below elements and the
   texts of folio reports; counted in the open questions.
@@ -240,4 +247,4 @@ ends before QElectroTech is needed (wrong arguments, a PDF refused or
 damaged, a collection missing or empty, an attached project). The index
 is built from the
 definitions the fixture projects embed (`tests/fixtures/elements/`);
-all tests run in about three seconds.
+all tests run in about five seconds.
