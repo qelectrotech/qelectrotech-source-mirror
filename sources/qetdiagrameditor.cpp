@@ -2609,11 +2609,12 @@ void QETDiagramEditor::setUpMenu()
 	});
 	menu_fichier -> addSeparator();
 	//menu_fichier -> addAction(import_diagram);
-		//An EPLAN export archive (.epdz) as a new QElectroTech project
+		//An EPLAN project archive (.zw1) or export archive (.epdz) as a new
+		//QElectroTech project
 	QAction *import_eplan_project = menu_fichier->addAction(
-		QET::Icons::DocumentOpen, tr("Import EPLAN project (.epdz)…"));
+		QET::Icons::DocumentOpen, tr("Import EPLAN project (.zw1, .epdz)…"));
 	import_eplan_project->setObjectName(QStringLiteral("import_eplan_project"));
-	import_eplan_project->setStatusTip(tr("Reads an EPLAN export archive and opens it as a QElectroTech project"));
+	import_eplan_project->setStatusTip(tr("Reads an EPLAN project archive or export archive and opens it as a QElectroTech project"));
 	connect(import_eplan_project, &QAction::triggered, this, [this]() {
 		if (!ImportConsent::confirm(this, ImportConsent::Source::EplanProject)) return;
 		EplanProjectImportDialog dialog(this);

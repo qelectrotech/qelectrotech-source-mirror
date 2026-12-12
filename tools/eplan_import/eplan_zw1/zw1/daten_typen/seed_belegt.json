@@ -1,0 +1,5 @@
+{
+  "_herkunft": "Types checked on the raw records of the archives. 0xee58 and 0xee5a (Page.eod, page grid X/Y like 0xee4a/0xee4c): 8 byte IEEE double 10.0 each (00..00 24 40), directly followed by the next id (0xee5a or 0xeead). Without this entry the parser learned 'arr2' and swallowed the rest of the page record (60049 page name, 60011 page properties).",
+  "0xee58": "d8",
+  "0xee5a": "d8"
+}
