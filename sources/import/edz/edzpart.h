@@ -36,6 +36,19 @@ struct EdzPin {
 };
 
 /**
+	@brief What a connection point of a part takes, from the
+	connectionpoints.xml of an EDZ: wire cross-section, torque and tool.
+*/
+struct EdzConnectionPoint {
+	QString name;           ///< connection designation, e.g. "A1"
+	double min_section = 0; ///< mm2, 0: not given
+	double max_section = 0; ///< mm2, 0: not given
+	double torque = 0;      ///< Nm, 0: not given
+	QString screwdriver;    ///< e.g. "PH3"
+	int max_wires = 0;
+};
+
+/**
 	@brief The portable data of an EPLAN part, read from its part.xml.
 
 	Mirrors the fields the standalone edz2qet.py prototype maps: identity and
@@ -63,6 +76,18 @@ class EdzPart
 		QString picture()      const { return m_picture; }
 		QMap<QString, QString> names() const { return m_names; }
 		QList<EdzPin> pins()   const { return m_pins; }
+		/// an attribute of the <part> as it is, e.g. "P_ARTICLE_WEIGHT"
+		QString attribute(const QString &name) const { return m_attributes.value(name); }
+		/// the texts of the free properties (product line, series ...)
+		QStringList freeTexts() const { return m_free_texts; }
+
+		/// one language of an EPLAN multilingual text: Turkish, else
+		/// English, else the first one
+		static QString text(const QString &multilingual);
+		/// the connection points of a connectionpoints.xml
+		static QList<EdzConnectionPoint> connectionPoints(const QByteArray &xml);
+		/// the long name of the manufacturer of a manufacturer.xml ("INOVANCE")
+		static QString manufacturerName(const QByteArray &xml);
 
 	private:
 		bool parsePart(const QDomElement &part);
@@ -77,6 +102,8 @@ class EdzPart
 		QString m_picture;       ///< picture file name, if any
 		QMap<QString, QString> m_names;   ///< 2-letter lang -> localized name
 		QList<EdzPin> m_pins;
+		QMap<QString, QString> m_attributes;
+		QStringList m_free_texts;
 };
 
 #endif // EDZPART_H

@@ -57,8 +57,19 @@ class EplanMacroReader
 			as the power supply or one rack layout per base unit.
 		*/
 		bool read(const QString &path, int index = 0);
+		/**
+			The same for any representation type (@p func_type: 1
+			multi-line, 2 single-line, 4 overview ...): its @p index-th
+			variant. Pictures with their file in the macro are read as
+			well (EplanSymbolData::pictures).
+		*/
+		bool read(const QString &path, int index, int func_type);
 		/// number of multi-line schematic variants of the macro
 		static int variantCount(const QString &path);
+		/// number of variants of representation type @p func_type
+		static int variantCount(const QString &path, int func_type);
+		/// the variants of the macro at @p path, empty if it cannot be read
+		static QVector<EplanMacroVariant> variantsOf(const QString &path);
 		/// what the read variant shows ("Power Supply", "Rack layout A"),
 		/// from its description; may be empty
 		QString variantName() const { return m_variant_name; }
