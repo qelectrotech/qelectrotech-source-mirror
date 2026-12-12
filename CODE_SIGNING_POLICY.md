@@ -2,14 +2,14 @@
 
 ## English
 
-The Windows installers and executables of QElectroTech are digitally signed so that Windows can verify who published them and that they were not modified after the build.
+The Windows MSI installer of QElectroTech is digitally signed so that Windows can verify who published it and that it was not modified after the build.
 
 **Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).**
 
 ### What is signed
 
-- Only the Windows binaries (installer and executables) built by the project's own GitHub Actions workflow from the official source code at https://github.com/qelectrotech/qelectrotech-source-mirror.
-- Nothing is signed from a developer's computer, and no third-party binary is signed under this certificate other than the libraries (Qt, KDE Frameworks, SQLite, etc.) shipped inside the QElectroTech package.
+- Only the Windows MSI installer, built by the project's own GitHub Actions workflow from the official source code at https://github.com/qelectrotech/qelectrotech-source-mirror. The other Windows downloads (the .exe installer and the portable archive) are not signed.
+- Nothing is signed from a developer's computer, and nothing other than QElectroTech's own installer is signed under this certificate.
 - Signing requests are triggered by the release/nightly workflow; the private key never leaves SignPath's infrastructure.
 
 ### Team roles
@@ -32,14 +32,14 @@ If you believe a signed QElectroTech binary is malicious or was signed by mistak
 
 ## Français
 
-Les installateurs et exécutables Windows de QElectroTech sont signés numériquement, afin que Windows puisse vérifier qui les a publiés et qu'ils n'ont pas été modifiés après leur compilation.
+L'installateur MSI Windows de QElectroTech est signé numériquement, afin que Windows puisse vérifier qui l'a publié et qu'il n'a pas été modifié après sa compilation.
 
 **Signature de code gratuite fournie par [SignPath.io](https://signpath.io), certificat de la [SignPath Foundation](https://signpath.org).**
 
 ### Ce qui est signé
 
-- Uniquement les binaires Windows (installateur et exécutables), compilés par le workflow GitHub Actions du projet à partir du code source officiel : https://github.com/qelectrotech/qelectrotech-source-mirror.
-- Rien n'est signé depuis l'ordinateur d'un développeur, et aucun binaire tiers n'est signé avec ce certificat, hormis les bibliothèques (Qt, KDE Frameworks, SQLite, etc.) livrées dans le paquet QElectroTech.
+- Uniquement l'installateur MSI Windows, compilé par le workflow GitHub Actions du projet à partir du code source officiel : https://github.com/qelectrotech/qelectrotech-source-mirror. Les autres téléchargements Windows (l'installateur .exe et l'archive portable) ne sont pas signés.
+- Rien n'est signé depuis l'ordinateur d'un développeur, et rien d'autre que l'installateur de QElectroTech n'est signé avec ce certificat.
 - Les demandes de signature sont déclenchées par le workflow de version/nightly ; la clé privée ne quitte jamais l'infrastructure de SignPath.
 
 ### Rôles de l'équipe

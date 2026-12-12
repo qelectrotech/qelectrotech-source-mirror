@@ -31,7 +31,7 @@ Like many other open source software, QElectroTech is provided as is, without an
 
 ### Code signing policy
 
-The Windows binaries of QElectroTech are digitally signed.
+The Windows MSI installer of QElectroTech is digitally signed.
 
 Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
