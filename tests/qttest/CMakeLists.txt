@@ -630,6 +630,9 @@ qet_add_app_test(tst_plantcounter tst_plantcounter.cpp)
 # Renumber conductors: one number per potential, folio then top-left order,
 # frozen and unchosen kept, plant counters, one undo step.
 qet_add_app_test(tst_renumberwires tst_renumberwires.cpp)
+# Wires a folio could not join to a terminal and kept (F127, F128): taken
+# out of the folio by the Clean project option, given back by undo.
+qet_add_app_test(tst_unreconnectedwires tst_unreconnectedwires.cpp)
 # Placing a macro: its labels and question-mark texts.
 qet_add_app_test(tst_macrolabels tst_macrolabels.cpp)
 # qet_plc_io: one row per PLC I/O entry, with the slave linked to it.
