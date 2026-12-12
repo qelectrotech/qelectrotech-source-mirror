@@ -232,6 +232,24 @@ class tst_borderpropertiespaper : public QObject
 		w.setPxPerMm(0);
 		QCOMPARE(paper->currentText(), QString("A3"));
 	}
+
+	/// Issue 2152: the folio size under the paper size follows a paper
+	/// size picked, not only a folio opened again
+	void folio_size_follows_the_paper()
+	{
+		BorderProperties bp;
+		BorderPropertiesWidget w(bp);
+		w.setTitleBlockSize(50, Qt::BottomEdge, Qt::AlignTop);
+		auto *paper = w.findChild<QComboBox *>("m_paper_cb");
+		auto *label = w.findChildren<QLabel *>().last();
+		const QString before = label->text();
+		paper->setCurrentIndex(paper->findText("A3"));
+		emit paper->activated(paper->currentIndex());
+		const QString picked = label->text();
+		QVERIFY2(picked != before, qPrintable(picked));
+		w.setProperties(w.properties());
+		QCOMPARE(label->text(), picked);
+	}
 };
 
 QTEST_MAIN(tst_borderpropertiespaper)

@@ -310,6 +310,8 @@ void BorderPropertiesWidget::applyPaperSize()
 	ui->m_rows_count_sp->setValue(rows);
 	ui->m_rows_height_sp->setValue(row_height);
 	m_updating = false;
+		//The spin boxes said nothing while they were set
+	showFolioSize();
 }
 
 /**
