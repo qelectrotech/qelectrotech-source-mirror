@@ -94,6 +94,11 @@ class MachineInfo
 					"MSVC " + QString(QT_STRINGIFY(_MSC_FULL_VER));
 #endif
 			QString QT=QString(QT_VERSION_STR);
+#ifdef QET_KF_VERSION
+			QString KF=QString(QET_KF_VERSION);
+#else
+			QString KF=QString("unknown");
+#endif
 			QString date=QString(__DATE__);
 			QString time=QString(__TIME__);
 			QString arch=QString(QSysInfo::buildCpuArchitecture());
