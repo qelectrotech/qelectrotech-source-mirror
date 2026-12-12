@@ -140,6 +140,8 @@
 #include "utils/qetsettings.h"
 #include "utils/qetutils.h"
 #include "undocommand/groupitemscommand.h"
+#include "undocommand/scalegroupcommand.h"
+#include "undocommand/symboltopicturecommand.h"
 #include "undocommand/alignselectioncommand.h"
 #include "undocommand/mirrorselectioncommand.h"
 #include "undocommand/resetsymboltextscommand.h"
@@ -1970,6 +1972,8 @@ void QETDiagramEditor::setUpActions()
 	m_group_selected_texts = m_selection_actions_group.addAction( QET::Icons::textGroup,         tr("Group selected texts"));
 	m_group_selection      = m_selection_actions_group.addAction( tr("Group", "fr: Grouper") );
 	m_ungroup_selection    = m_selection_actions_group.addAction( tr("Ungroup") );
+	m_scale_group          = m_selection_actions_group.addAction( tr("Scale the group...") );
+	m_symbol_to_picture    = m_selection_actions_group.addAction( tr("Convert to picture") );
 
 	ShortcutManager::instance().registerAction(m_delete_selection, "diagrameditor.delete_selection", tr("Diagram editors"), Qt::Key_Delete);
 	ShortcutManager::instance().registerAction(m_rotate_selection, "diagrameditor.rotate_selection", tr("Diagram editors"), Qt::Key_Space);
@@ -2123,12 +2127,18 @@ void QETDiagramEditor::setUpActions()
 	m_group_selected_texts->setData("group_selected_texts");
 	m_group_selection     ->setData("group_selection");
 	m_ungroup_selection   ->setData("ungroup_selection");
+	m_scale_group         ->setData("scale_group");
+	m_scale_group         ->setVisible(ScaleGroupCommand::enabledInSettings());
+	m_symbol_to_picture   ->setData("symbol_to_picture");
+	m_symbol_to_picture   ->setVisible(ScaleGroupCommand::enabledInSettings());
 
 		//No default key: Ctrl+G is "jump to element". A user can bind one.
 	ShortcutManager::instance().registerAction(m_group_selection, "diagrameditor.group_selection", tr("Diagram editors"), QKeySequence());
 	ShortcutManager::instance().registerAction(m_ungroup_selection, "diagrameditor.ungroup_selection", tr("Diagram editors"), QKeySequence());
 	m_group_selection  ->setStatusTip(tr("Groups the selected elements, texts, shapes and images: they are selected, moved and copied together", "status bar tip"));
 	m_ungroup_selection->setStatusTip(tr("Breaks up the selected groups", "status bar tip"));
+	m_scale_group->setStatusTip(tr("Scales the selected group: pictures, shapes, free texts and symbols without terminals grow or shrink, other symbols keep their size and only move", "status bar tip"));
+	m_symbol_to_picture->setStatusTip(tr("Replaces the selected symbols without terminals, such as panel layouts, by pictures of themselves: they look the same in earlier versions, but are no longer parts in the lists", "status bar tip"));
 
 	connect(&m_selection_actions_group, &QActionGroup::triggered, this, &QETDiagramEditor::selectionGroupTriggered);
 
@@ -2712,6 +2722,8 @@ void QETDiagramEditor::setUpMenu()
 	QMenu *group_menu = menu_edition -> addMenu(QET::Icons::textGroup, tr("Group", "fr: Grouper"));
 	group_menu -> addAction(m_group_selection);
 	group_menu -> addAction(m_ungroup_selection);
+	group_menu -> addAction(m_scale_group);
+	group_menu -> addAction(m_symbol_to_picture);
 	group_menu -> addSeparator();
 	group_menu -> addAction(m_group_selected_texts);
 	m_align_menu = menu_edition -> addMenu(tr("Align"));
@@ -4345,6 +4357,42 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 		findElementInPanel(currentElement()->location());
 	else if (value == "edit_selected_element")
 		dv->editSelection();
+	else if (value == "scale_group")
+	{
+		if (ScaleGroupCommand::canScale(diagram))
+		{
+			bool ok = false;
+			const int percent = QInputDialog::getInt(
+					this, tr("Scale the group"),
+					tr("Size in percent of the current one:\n"
+					   "pictures, shapes, free texts and symbols without "
+					   "terminals take it,\nsymbols with terminals keep "
+					   "their size and only move."),
+					100, 10, 1000, 5, &ok);
+			if (ok && percent != 100)
+			{
+				auto *command = new ScaleGroupCommand(
+						diagram->selectedItems(), percent / 100.0, diagram);
+				if (command->isValid())
+					diagram->undoStack().push(command);
+				else
+					delete command;
+			}
+		}
+	}
+	else if (value == "symbol_to_picture")
+	{
+		if (SymbolToPictureCommand::canConvert(diagram))
+		{
+			auto *command = new SymbolToPictureCommand(
+					SymbolToPictureCommand::convertible(diagram->selectedItems()),
+					diagram);
+			if (command->isValid())
+				diagram->undoStack().push(command);
+			else
+				delete command;
+		}
+	}
 	else if (value == "group_selection" || value == "ungroup_selection")
 	{
 		GroupItemsCommand *command = value == "group_selection"
@@ -4624,6 +4672,8 @@ void QETDiagramEditor::slot_updateComplexActions()
 			    << m_group_selected_texts
 			    << m_group_selection
 			    << m_ungroup_selection
+			    << m_scale_group
+			    << m_symbol_to_picture
 			    << m_select_same_symbols
 			    << m_show_as_dot
 			    << m_replace_symbols;
@@ -4747,6 +4797,10 @@ void QETDiagramEditor::slot_updateComplexActions()
 
 	m_group_selection  ->setEnabled(GroupItemsCommand::canGroup(diagram_));
 	m_ungroup_selection->setEnabled(GroupItemsCommand::canUngroup(diagram_));
+	m_scale_group->setVisible(ScaleGroupCommand::enabledInSettings());
+	m_scale_group->setEnabled(ScaleGroupCommand::canScale(diagram_));
+	m_symbol_to_picture->setVisible(ScaleGroupCommand::enabledInSettings());
+	m_symbol_to_picture->setEnabled(SymbolToPictureCommand::canConvert(diagram_));
 
 	// actions need only one editable item
 	int selected_image = dc.count(DiagramContent::Images);

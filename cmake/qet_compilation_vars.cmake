@@ -1237,6 +1237,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/resetsymboltextscommand.h
   ${QET_DIR}/sources/undocommand/rotateselectioncommand.cpp
   ${QET_DIR}/sources/undocommand/rotateselectioncommand.h
+  ${QET_DIR}/sources/undocommand/scalegroupcommand.cpp
+  ${QET_DIR}/sources/undocommand/scalegroupcommand.h
+  ${QET_DIR}/sources/undocommand/symboltopicturecommand.cpp
+  ${QET_DIR}/sources/undocommand/symboltopicturecommand.h
   ${QET_DIR}/sources/undocommand/promoteshapecommand.cpp
   ${QET_DIR}/sources/undocommand/promoteshapecommand.h
   ${QET_DIR}/sources/undocommand/rotatetextscommand.cpp

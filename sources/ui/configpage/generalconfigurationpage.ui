@@ -513,6 +513,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_scale_groups_cb">
+            <property name="text">
+             <string>Offer to scale a group of items and to convert symbols to pictures (Edit menu, Group)</string>
+            </property>
+            <property name="toolTip">
+             <string>Pictures, shapes, free texts and symbols without terminals grow or shrink with the factor; symbols with terminals keep their size and only move, back onto the grid. A symbol without terminals can also become a picture of itself.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_strong_selection_cb">
             <property name="text">
              <string>Frame selected symbols clearly, in the highlight colour</string>

@@ -11422,6 +11422,16 @@ atayabilirsiz. Metin ve sayı girişleri ayrıca mevcut.</translation>
         <translation>Seçili bir iletkenin özelliklerini Seçim özellikleri panelinde göster</translation>
     </message>
     <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui"/>
+        <source>Offer to scale a group of items and to convert symbols to pictures (Edit menu, Group)</source>
+        <translation type="unfinished">Öğe grubunu ölçekleme ve sembolü resme çevirme komutlarını göster (Düzenle menüsü, Grup)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui"/>
+        <source>Pictures, shapes, free texts and symbols without terminals grow or shrink with the factor; symbols with terminals keep their size and only move, back onto the grid. A symbol without terminals can also become a picture of itself.</source>
+        <translation type="unfinished">Resimler, şekiller, serbest metinler ve ucu olmayan semboller bu oranla büyür ya da küçülür; ucu olan semboller boyutlarını korur, yalnızca yer değiştirir ve ızgaraya oturur. Ucu olmayan bir sembol kendi resmine de çevrilebilir.</translation>
+    </message>
+    <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="219"/>
         <source>Draw a connected terminal in the color of its conductor</source>
         <translation>Bağlı bir klemensi iletkeninin renginde çiz</translation>
@@ -21999,6 +22009,40 @@ Serbestçe yerleştirmek için taşırken Ctrl tuşunu basılı tutun.</translat
         <translation>Grubu çöz</translation>
     </message>
     <message>
+        <location filename="../sources/qetdiagrameditor.cpp"/>
+        <source>Scale the group...</source>
+        <translation type="unfinished">Grubu ölçekle...</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp"/>
+        <source>Convert to picture</source>
+        <translation type="unfinished">Resme çevir</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp"/>
+        <source>Replaces the selected symbols without terminals, such as panel layouts, by pictures of themselves: they look the same in earlier versions, but are no longer parts in the lists</source>
+        <translation type="unfinished">Seçili, ucu olmayan sembolleri (örneğin montaj görünümlerini) kendi resimleriyle değiştirir: eski sürümlerde de aynı görünürler, ama artık listelerde parça olarak yer almazlar</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp"/>
+        <source>Scale the group</source>
+        <translation type="unfinished">Grubu ölçekle</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp"/>
+        <source>Scales the selected group: pictures, shapes, free texts and symbols without terminals grow or shrink, other symbols keep their size and only move</source>
+        <translation type="unfinished">Seçili grubu ölçekler: resimler, şekiller, serbest metinler ve ucu olmayan semboller büyür ya da küçülür, diğer semboller boyutlarını korur ve yalnızca yer değiştirir</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp"/>
+        <source>Size in percent of the current one:
+pictures, shapes, free texts and symbols without terminals take it,
+symbols with terminals keep their size and only move.</source>
+        <translation type="unfinished">Şimdiki boyutun yüzdesi olarak yeni boyut:
+resimler, şekiller, serbest metinler ve ucu olmayan semboller buna uyar,
+ucu olan semboller boyutlarını korur ve yalnızca yer değiştirir.</translation>
+    </message>
+    <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1897"/>
         <source>Insert the last element</source>
         <translation>Son öğeyi ekle</translation>
@@ -26491,6 +26535,16 @@ Değiştirmek ister misiniz?</translation>
         <location filename="../sources/undocommand/rotateselectioncommand.cpp" line="38"/>
         <source>Rotate the selection</source>
         <translation>Seçimi döndür</translation>
+    </message>
+    <message>
+        <location filename="../sources/undocommand/scalegroupcommand.cpp"/>
+        <source>Scale the group</source>
+        <translation type="unfinished">Grubu ölçekle</translation>
+    </message>
+    <message>
+        <location filename="../sources/undocommand/symboltopicturecommand.cpp"/>
+        <source>Convert to picture</source>
+        <translation type="unfinished">Resme çevir</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/rotateselectioncommand.cpp" line="38"/>
