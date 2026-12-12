@@ -20,6 +20,7 @@ schema_indus.pdf, the template and fields of a folio."""
 
 import os
 import sys
+import time
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -91,6 +92,68 @@ class TemplateTest(unittest.TestCase):
     def test_labels_without_template(self):
         sure, unsure = TB.read_labels(TB.templates(FOLDER), ["Author: IM", "Fisier", "x: y"])
         self.assertEqual(sure, {"author": "IM"})
+
+
+# a template whose value backtracks: text after three variables
+SLOW = """<titleblocktemplate name="slow"><logos/>
+<grid cols="t100%;" rows="25;">
+<field row="0" col="0" name="x" displaylabel="false">
+<value><translation lang="en">%{a}-%{b}-%{c}.</translation></value>
+<label><translation lang="en">X</translation></label></field>
+</grid></titleblocktemplate>"""
+
+
+class LongCellTest(unittest.TestCase):
+    """A cell text longer than MAX_CELL_TEXT is matched with no template:
+    a hostile PDF cannot make the match backtrack for long."""
+
+    def setUp(self):
+        self.start = time.time()
+
+    def tearDown(self):
+        self.assertLess(time.time() - self.start, 10, "took too long")
+
+    def test_backtracking_template(self):
+        t = TB.Template("slow", SLOW)
+        text = "-" * (TB.MAX_CELL_TEXT + 1)
+        d = TB.Drawn(1000, 25, {(0, 0, 1000, 25)}, [(500, 12, text)])
+        sure, unsure, odd = TB.read_cells(t, d)
+        self.assertEqual((sure, unsure, odd), ({}, [], [text]))
+        # at the limit it is still matched (and fails, as it has no ".")
+        d = TB.Drawn(1000, 25, {(0, 0, 1000, 25)}, [(500, 12, "-" * 100)])
+        self.assertEqual(TB.read_cells(t, d)[2], ["-" * 100])
+
+    @unittest.skipUnless(os.path.isdir(FOLDER), "no titleblocks/ beside tools/")
+    def test_megabyte_cell(self):
+        t = template("default")
+        text = "Autor: " + "A" * 1000000
+        d = drawn(t, 1040, {"author": text})
+        self.assertEqual(TB.read_cells(t, d)[2], [text])
+        self.assertEqual(TB.read_labels(TB.templates(FOLDER), [text]), ({}, []))
+
+    @unittest.skipUnless(os.path.isdir(FOLDER), "no titleblocks/ beside tools/")
+    def test_open_question(self):
+        import types
+        import pdf_to_qet as P
+        t = template("default")
+        d = drawn(t, 1040, {"author": "Author: " + "A" * 5000, "title": "Volet"})
+        plan = P.ImportPlan("t")
+        plan.folios = 1
+        questions = []
+        me = types.SimpleNamespace(fr=types.SimpleNamespace(titleblock=(0, 0, 1040, 50)),
+                                   folio=0, title_texts=["x"], plan=plan, q=questions.append)
+        old = TB.drawn
+        TB.drawn = lambda paths, texts: d
+        try:
+            P.FolioBuilder.title_block(me, types.SimpleNamespace(left={"titleblock": []}),
+                                       TB.templates(FOLDER))
+        finally:
+            TB.drawn = old
+        self.assertTrue(any(f"1 texts longer than {TB.MAX_CELL_TEXT} characters not read "
+                            f"(the longest: 5008 characters)" in q for q in questions), questions)
+        self.assertFalse(any("A" * 100 in q for q in questions))
+        fields = {o["property"]: o["value"] for o in plan.ops if o["op"] == "set_folio"}
+        self.assertNotIn("author", fields)
 
 
 @unittest.skipUnless(os.path.isdir(FOLDER), "no titleblocks/ beside tools/")

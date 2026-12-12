@@ -191,8 +191,9 @@ Requirements:
   author, file name, plant, location, revision and folio number read
   from its cells. A title block drawn by a template of the project, or
   one changed, keeps the default template, with the fields whose label
-  ("Author: ...") names one. Dates, the template's own fields and a
-  cell read two ways are not set, and asked about.
+  ("Author: ...") names one. Dates, the template's own fields, a
+  cell read two ways and a cell string longer than 500 characters
+  (`MAX_CELL_TEXT`) are not set, and asked about.
 - **Left out**: generated tables (summary, parts list), text frames and
   backgrounds, conductor marks, cross references below elements and the
   texts of folio reports; counted in the open questions.

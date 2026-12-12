@@ -576,11 +576,18 @@ class FolioBuilder:
                 unread.append(f"{key} not set: \"{value}\" does not read as it alone")
         if template is None:
             known = {v for k, v in sure.items()}
-            rest = [s for _, _, s in d.texts if s and not any(v and v in s for v in known)]
+            rest = [s for _, _, s in d.texts if s and len(s) <= TB.MAX_CELL_TEXT
+                    and not any(v and v in s for v in known)]
             if rest:
                 unread.append(f"{len(rest)} texts not read: " + ", ".join(f"\"{s}\""
                                                                           for s in rest[:SHOWN])
                               + (", ..." if len(rest) > SHOWN else ""))
+        # a string, or the strings of one cell together, too long to read
+        long = {s for _, _, s in d.texts if len(s) > TB.MAX_CELL_TEXT}
+        long |= {s for s in odd if len(s) > TB.MAX_CELL_TEXT}
+        if long:
+            unread.append(f"{len(long)} texts longer than {TB.MAX_CELL_TEXT} characters not "
+                          f"read (the longest: {max(len(s) for s in long)} characters)")
         for line in unread:
             self.q("title block: " + line)
 

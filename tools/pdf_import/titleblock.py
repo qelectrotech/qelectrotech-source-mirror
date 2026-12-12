@@ -49,6 +49,13 @@ COMPUTED = {"folio-id", "folio-total", "previous-folio-num", "next-folio-num",
             "savedfilename", "savedfilepath", "saveddate-eu", "saveddate-us"}
 VARIABLE = re.compile(r"%\{([^}]+)\}|%([A-Za-z_][\w-]*)")
 TOLERANCE = 0.6         # px between a cell drawn and a cell of a template
+# the longest string a cell may have to be read. A value with several
+# variables and text after them matches by backtracking, in a time that
+# grows with the length to the power of their number: %{a}-%{b}-%{c}.
+# takes 0.15 s on 500 characters, 1.2 s on 1000. No shipped template has
+# text after its variables (their match is linear); the longest cell of
+# the 27 examples has 153 characters.
+MAX_CELL_TEXT = 500
 
 
 class Cell:
@@ -319,6 +326,9 @@ def read_cells(template, d):
             odd.append(s)
     for cell, strings in by_cell.values():
         text = " ".join(strings).strip()
+        if len(text) > MAX_CELL_TEXT:
+            odd.append(text)        # no template draws it: none is matched
+            continue
         rest = _strip_label(text, cell)
         read = False
         for value in cell.values or [""]:
@@ -363,6 +373,8 @@ def read_labels(templates_, texts):
                         votes[lab][names[0]] += 1
     sure, unsure = {}, []
     for s in texts:
+        if len(s) > MAX_CELL_TEXT:
+            continue
         head, colon, value = s.partition(":")
         count = votes.get(head.strip().lower()) if colon else None
         value = value.strip()
