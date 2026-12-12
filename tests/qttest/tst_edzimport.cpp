@@ -8,9 +8,11 @@
 #include "import/edz/edzsevenzip.h"
 #include "container/miniz/miniz.h"
 #include "import/eplandxf/eplanelementbuilder.h"
+#include "import/eplandxf/eplanimportdialog.h"
 #include "import/eplandxf/eplanmacroreader.h"
 #include "import/eplandxf/eplanpartimporter.h"
 
+#include <QApplication>
 #include <QBuffer>
 #include <QCheckBox>
 #include <QDomDocument>
@@ -20,6 +22,7 @@
 #include <QPushButton>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QTimer>
 
 /**
 	The import of EPLAN parts (.edz) in depth: the table of contents of a
@@ -85,6 +88,24 @@ class TstEdzImport : public QObject
 		if (!file.open(QIODevice::WriteOnly)) return QString();
 		file.write(content);
 		return path;
+	}
+
+	/// A zipped .edz holding @p files (name, content)
+	QString zip(const QString &name, const QList<QPair<QByteArray, QByteArray>> &files)
+	{
+		mz_zip_archive z;
+		mz_zip_zero_struct(&z);
+		if (!mz_zip_writer_init_heap(&z, 0, 0)) return QString();
+		for (const auto &f : files)
+			mz_zip_writer_add_mem(&z, f.first.constData(), f.second.constData(),
+					      size_t(f.second.size()), MZ_DEFAULT_COMPRESSION);
+		void *buf = nullptr;
+		size_t size = 0;
+		const bool done = mz_zip_writer_finalize_heap_archive(&z, &buf, &size);
+		const QByteArray bytes = done ? QByteArray(static_cast<const char *>(buf), qsizetype(size))
+					      : QByteArray();
+		mz_zip_writer_end(&z);
+		return bytes.isEmpty() ? QString() : writeFile(name, bytes);
 	}
 
 	private slots:
@@ -319,25 +340,6 @@ class TstEdzImport : public QObject
 		/// 7-Zip one, its backslashes turned; a name leaving the folder stops it
 		void zipped()
 		{
-			auto zip = [this](const QString &name, const QList<QPair<QByteArray, QByteArray>> &files) {
-				mz_zip_archive z;
-				mz_zip_zero_struct(&z);
-				if (!mz_zip_writer_init_heap(&z, 0, 0)) return QString();
-				for (const auto &f : files)
-					mz_zip_writer_add_mem(&z, f.first.constData(), f.second.constData(),
-							      size_t(f.second.size()), MZ_DEFAULT_COMPRESSION);
-				void *buf = nullptr;
-				size_t size = 0;
-				const bool done = mz_zip_writer_finalize_heap_archive(&z, &buf, &size);
-				const QByteArray bytes = done ? QByteArray(static_cast<const char *>(buf), qsizetype(size))
-							      : QByteArray();
-				mz_zip_writer_end(&z);
-				const QString path = m_dir.filePath(name);
-				QFile file(path);
-				if (bytes.isEmpty() || !file.open(QIODevice::WriteOnly)) return QString();
-				file.write(bytes);
-				return path;
-			};
 			const QString good = zip(QStringLiteral("zipped.edz"),
 				{{"manifest.xml", "<manifest/>"}, {"items\\part\\x.part.xml", "<part/>"}});
 			QVERIFY(!good.isEmpty());
@@ -415,6 +417,44 @@ class TstEdzImport : public QObject
 				if (l->text().startsWith(QLatin1String("Warning"))) warning = l;
 			QVERIFY(warning);
 			QVERIFY(!warning->isHidden());
+		}
+		/// An .edz chosen in Part import > Import part... is imported in
+		/// the dialog of the collection, with its parts and preview
+		void partImportUsesEdzDialog()
+		{
+			const QString edz = zip(QStringLiteral("menu.edz"),
+				{{"manifest.xml", "<manifest/>"},
+				 {"items\\part\\x.part.xml",
+				  "<partsmanagement type=\"EPLAN.PartsManagement\"><part "
+				  "P_ARTICLE_PARTNR=\"ACM.PLC-1\" P_ARTICLE_TYPENR=\"PLC-1\" "
+				  "P_ARTICLE_MANUFACTURER=\"ACM\"/></partsmanagement>"}});
+			QVERIFY(!edz.isEmpty());
+			EplanImportDialog dialog;
+			auto *terms = dialog.findChild<QCheckBox *>(QStringLiteral("accept_terms"));
+			QVERIFY(terms);
+			terms->setChecked(true);
+			QVERIFY(dialog.setSource(edz));
+			QPushButton *import = nullptr;
+			for (QPushButton *b : dialog.findChildren<QPushButton *>())
+				if (b->text() == QLatin1String("Import")) import = b;
+			QVERIFY(import);
+			QVERIFY(import->isEnabled());
+
+			QString opened;
+			QTimer close;
+			close.setInterval(20);
+			connect(&close, &QTimer::timeout, &dialog, [&]() {
+				QWidget *modal = QApplication::activeModalWidget();
+				if (!modal || modal == &dialog) return;
+				if (opened.isEmpty()) opened = QString::fromLatin1(modal->metaObject()->className());
+				if (auto *d = qobject_cast<QDialog *>(modal)) d->reject();
+				else modal->close();
+			});
+			close.start();
+			import->click();
+			close.stop();
+			QCOMPARE(opened, QStringLiteral("EdzImportDialog"));
+			QVERIFY(dialog.result() != QDialog::Accepted);
 		}
 };
 
