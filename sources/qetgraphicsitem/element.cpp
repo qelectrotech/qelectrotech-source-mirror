@@ -859,6 +859,36 @@ std::optional<QPointF> Element::dotPoint() const
 }
 
 /**
+	@brief Element::canBeScaled
+	@return true if this symbol may be drawn bigger or smaller than its
+	definition: one without terminals, as a panel layout, whose size no
+	wire and no grid depends on
+*/
+bool Element::canBeScaled() const
+{
+	return m_terminals.isEmpty();
+}
+
+/**
+	@brief Element::setSymbolScale
+	Draw this symbol @p factor times the size of its definition, about its
+	hotspot, its texts with it. Saved as the attribute scale, left out at
+	1, so a project without a scaled symbol saves exactly as before; an
+	earlier version reading it draws the symbol at its own size.
+	Kept with the project.
+*/
+void Element::setSymbolScale(qreal factor)
+{
+	factor = qBound(min_symbol_scale, factor, max_symbol_scale);
+	if (qFuzzyCompare(factor, scale()))
+		return;
+	prepareGeometryChange();
+	setScale(factor);
+	scheduleTextsStore();
+	update();
+}
+
+/**
 	@brief Element::setShownAsDot
 	Draw this T-junction as its three lines and a dot where they meet, or
 	again as its own drawing. Kept with the project.
@@ -1942,6 +1972,12 @@ bool Element::fromXml(QDomElement &e,
 		DrawingLayers::readAttribute(this, e);
 	}
 
+		//Drawn bigger or smaller (setSymbolScale()); 1 when left out
+	bool scale_ok = false;
+	const qreal symbol_scale = e.attribute(QStringLiteral("scale")).toDouble(&scale_ok);
+	if (scale_ok && symbol_scale > 0)
+		setSymbolScale(symbol_scale);
+
 	m_state = QET::GIOK;
 	return(true);
 }
@@ -2004,6 +2040,9 @@ QDomElement Element::toXml(
 		//a T-junction drawn as a dot; left out otherwise
 	if (m_shown_as_dot)
 		element.setAttribute(QStringLiteral("shownAsDot"), QStringLiteral("true"));
+		//a symbol drawn bigger or smaller; left out otherwise
+	if (!qFuzzyCompare(scale(), 1.0))
+		element.setAttribute(QStringLiteral("scale"), QString::number(scale()));
 	const QString layer = DrawingLayers::layerOf(this);
 	if (!layer.isEmpty()) {
 		element.setAttribute(QStringLiteral("layer"), layer);
@@ -3161,6 +3200,8 @@ QDomElement Element::ownValuesXml(QDomDocument &document) const
 		element.setAttribute(QStringLiteral("reportStar"), QStringLiteral("true"));
 	if (!m_pair_of.isNull())
 		element.setAttribute(QStringLiteral("pairOf"), m_pair_of.toString());
+	if (!qFuzzyCompare(scale(), 1.0))
+		element.setAttribute(QStringLiteral("scale"), QString::number(scale()));
 	appendDataXml(document, element);
 	appendTerminalLabelsXml(document, element);
 	return element;

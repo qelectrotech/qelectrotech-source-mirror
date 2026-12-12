@@ -58,6 +58,7 @@ class Element : public QetGraphicsItem
 	Q_PROPERTY(bool verticalMirror READ hasVerticalMirror WRITE setVerticalMirror NOTIFY mirrorChanged)
 	Q_PROPERTY(QVariantMap potentialSources READ potentialSourcesMap WRITE setPotentialSourcesMap)
 	Q_PROPERTY(bool shownAsDot READ isShownAsDot WRITE setShownAsDot)
+	Q_PROPERTY(qreal symbolScale READ symbolScale WRITE setSymbolScale)
 	Q_PROPERTY(QString layer READ layer WRITE setLayer)
 	Q_PROPERTY(bool reportStar READ isReportStar WRITE setReportStar)
 	Q_PROPERTY(QString pairOf READ pairOfText WRITE setPairOfText)
@@ -424,6 +425,14 @@ class Element : public QetGraphicsItem
 			/// instead of its own drawing
 		bool isShownAsDot() const {return m_shown_as_dot;}
 		void setShownAsDot(bool dot);
+			/// How much bigger or smaller than its definition this
+			/// symbol is drawn on the folio, about its hotspot; 1 as
+			/// always. Only for a symbol without terminals (canBeScaled())
+		qreal symbolScale() const {return scale();}
+		void setSymbolScale(qreal factor);
+		bool canBeScaled() const;
+		static constexpr qreal min_symbol_scale = 0.05;
+		static constexpr qreal max_symbol_scale = 20;
 		std::optional<QPointF> dotPoint() const;
 			/// A folio report linked to every report of the other kind
 			/// it is given, not only to one (a star: one +24V going out
