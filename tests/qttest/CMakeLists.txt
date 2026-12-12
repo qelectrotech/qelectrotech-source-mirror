@@ -3067,6 +3067,9 @@ target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")
 # Format painter for shapes, cables, and direct text items.
 qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)
+# Element editor: the <image> part of a symbol, drawn in its box, turned,
+# mirrored and flipped with the selection, saved and read back.
+qet_add_app_test(tst_partimage tst_partimage.cpp)
 
 if(QET_HAS_SCRIPTING)
   add_executable(tst_scriptcable tst_scriptcable.cpp)

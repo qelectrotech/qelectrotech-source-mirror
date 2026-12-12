@@ -35,6 +35,7 @@
 #include "graphicspart/partellipse.h"
 #include "graphicspart/partline.h"
 #include "graphicspart/partpolygon.h"
+#include "graphicspart/partimage.h"
 #include "graphicspart/partrectangle.h"
 #include "graphicspart/partplctable.h"
 #include "graphicspart/partterminal.h"
@@ -1348,6 +1349,7 @@ ElementContent ElementScene::loadContent(const QDomDocument &xml_document)
 				else if (qde.tagName() == "arc")        cep = new PartArc       (m_element_editor);
 				else if (qde.tagName() == "dynamic_text") cep = new PartDynamicTextField (m_element_editor);
 				else if (qde.tagName() == "plc_table")  cep = new PartPlcTable  (m_element_editor);
+				else if (qde.tagName() == "image")      cep = new PartImage     (m_element_editor);
 				//For the input (aka the old text field) we try to convert it to the new partDynamicTextField
 				else if (qde.tagName() == "input") cep = pdtf = new PartDynamicTextField(m_element_editor);
 				else continue;
