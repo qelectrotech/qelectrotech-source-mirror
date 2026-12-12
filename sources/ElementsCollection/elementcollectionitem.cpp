@@ -17,6 +17,7 @@
 */
 
 #include "elementcollectionitem.h"
+#include "pugixml.hpp"
 
 #include <QCoreApplication>
 #include <QThread>
@@ -320,6 +321,17 @@ void ElementCollectionItem::applyDeferredData()
 	for (auto it = m_deferred_data.constBegin() ; it != m_deferred_data.constEnd() ; ++it)
 		QStandardItem::setData(it.value(), it.key());
 	m_deferred_data.clear();
+}
+
+/**
+	@brief ElementCollectionItem::setKindData
+	Keep the element's kind (its link_type), read from its @a definition,
+	so a list can offer only the symbols that fit (see ElementDialog).
+*/
+void ElementCollectionItem::setKindData(const pugi::xml_node &definition)
+{
+	setData(QString::fromUtf8(definition.attribute("link_type").as_string("simple")),
+		LinkTypeRole);
 }
 
 void setUpData(ElementCollectionItem *eci) {

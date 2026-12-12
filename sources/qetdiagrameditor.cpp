@@ -7023,7 +7023,13 @@ void QETDiagramEditor::replaceSelectedSymbols()
 	const QList<Element *> elements = DiagramContent(diagram).m_elements;
 	if (elements.isEmpty())
 		return;
-	const ElementsLocation location = ElementDialog::getOpenElementLocation(this);
+		//What fits: the kind they share, if they share one
+	ElementDialog::Fit fit;
+	fit.link_type = elements.first()->elementData().typeToString();
+	for (Element *element : elements)
+		if (element->elementData().typeToString() != fit.link_type)
+			fit.link_type.clear();
+	const ElementsLocation location = ElementDialog::getReplacementLocation(fit, this);
 	if (!location.isElement())
 		return;
 

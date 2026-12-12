@@ -21,9 +21,13 @@
 #include "ElementsCollection/elementslocation.h"
 
 #include <QDialog>
+#include <QTimer>
 
 class QDialogButtonBox;
 class QFileNameEdit;
+class QCheckBox;
+class QLineEdit;
+class QModelIndex;
 class QTreeView;
 class ElementsCollectionModel;
 
@@ -53,6 +57,12 @@ class ElementDialog : public QDialog
 		ElementDialog(const ElementDialog &);
 
 	public:
+			/// What a symbol replacing others must be: the same kind
+			/// (link_type, empty for any)
+		struct Fit {
+			QString link_type;
+		};
+		void setFit(const Fit &fit);
 		ElementsLocation location() const;
 
 	private:
@@ -62,6 +72,11 @@ class ElementDialog : public QDialog
 		void updateWidget();
 		void checkCurrentLocation();
 		void checkAccept();
+		void filterTree();
+		void hideRows(const QModelIndex &parent, bool hide);
+		bool fits(const QModelIndex &index) const;
+		bool fitOn() const;
+		void addElements(const QModelIndex &parent, QModelIndexList &list) const;
 	
 		// attributes
 	private:
@@ -71,11 +86,17 @@ class ElementDialog : public QDialog
 		QFileNameEdit *m_text_field     = nullptr;
 		QTreeView *m_tree_view          = nullptr;
 		ElementsCollectionModel *m_model= nullptr;
+		QLineEdit *m_search_field       = nullptr;
+		QTimer m_search_timer;
+		Fit m_fit;
+		QCheckBox *m_fit_cb             = nullptr;
 
 	public:
 		static ElementsLocation getOpenElementLocation(QWidget *parent = nullptr);
 		static ElementsLocation getSaveElementLocation(QWidget *parent = nullptr);
 		static ElementsLocation getSaveTemplateLocation(QWidget *parent = nullptr);
+		static ElementsLocation getReplacementLocation(const Fit &fit,
+							       QWidget *parent = nullptr);
 	private:
 		static ElementsLocation execConfiguredDialog(int, QWidget *parent = nullptr);
 
