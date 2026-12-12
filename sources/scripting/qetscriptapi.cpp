@@ -28,6 +28,7 @@
 #include <bomexport.h>
 #include <cablelist/cablelistrows.h>
 #include <cablelist/cablequerywidget.h>
+#include <terminallist/terminallistrows.h>
 #include <dataBase/ui/elementquerywidget.h>
 #include <dataBase/ui/summaryquerywidget.h>
 #include <diagramcontent.h>
@@ -391,6 +392,34 @@ bool QetScriptApi::exportCableList(const QString &output)
 	QString error;
 	if (!BomExport::writeCsv(output, CableList::toCsv(m_project), &error)) {
 		log(QStringLiteral("qet.exportCableList: %1").arg(error));
+		return false;
+	}
+	return true;
+}
+
+/**
+	@brief QetScriptApi::exportTerminalList
+	Write the terminal list of this project to @p output as CSV -- the
+	same bytes the "Export the terminal list to CSV format" action of the
+	diagram editor writes with its own parts at their defaults: every
+	default column, the header line, the rows by label rather than in
+	plan order. Written from the project in memory rather than through
+	runFlag(): there is no CLI flag for it and no reopening of the file
+	to do it through.
+	@param output path of the file to write
+	@return true when the file was written
+*/
+bool QetScriptApi::exportTerminalList(const QString &output)
+{
+	if (!m_project) {
+		log(QStringLiteral("qet.exportTerminalList: no project"));
+		return false;
+	}
+	QString error;
+	const QByteArray csv = TerminalList::toCsv(
+				m_project, QStringList(), true, false);
+	if (!BomExport::writeCsv(output, csv, &error)) {
+		log(QStringLiteral("qet.exportTerminalList: %1").arg(error));
 		return false;
 	}
 	return true;
