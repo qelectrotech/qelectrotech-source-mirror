@@ -862,11 +862,13 @@ std::optional<QPointF> Element::dotPoint() const
 	@brief Element::canBeScaled
 	@return true if this symbol may be drawn bigger or smaller than its
 	definition: one without terminals, as a panel layout, whose size no
-	wire and no grid depends on
+	wire and no grid depends on. Not a cabinet footprint: its size is the
+	article's, in millimetres (PanelFootprint::sizeTransform())
 */
 bool Element::canBeScaled() const
 {
-	return m_terminals.isEmpty();
+	return m_terminals.isEmpty()
+		&& m_data.m_type != ElementData::Thumbnail;
 }
 
 /**

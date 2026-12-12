@@ -331,6 +331,30 @@ class tst_groupscale : public QObject
 			QCOMPARE(qAlpha(image.pixel(int(40 * per_px), int(80 * per_px))), 0);
 		}
 
+		void notForAFootprint()
+		{
+				// a cabinet footprint takes its size from its article
+			const QString path = project();
+			QFile f(path);
+			QVERIFY(f.open(QIODevice::ReadOnly));
+			QString qet = QString::fromUtf8(f.readAll());
+			f.close();
+			qet.replace(QLatin1String("hotspot_x=\"0\" hotspot_y=\"0\" link_type=\"simple\""),
+				    QLatin1String("hotspot_x=\"0\" hotspot_y=\"0\" link_type=\"thumbnail\""));
+			QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+			f.write(qet.toUtf8());
+			f.close();
+			QETProject project(path);
+			Diagram *diagram = project.diagrams().first();
+			Element *footprint = symbol(diagram, false);
+			QVERIFY(footprint);
+			QVERIFY(!footprint->canBeScaled());
+			selectGroup(diagram);
+			QVERIFY(SymbolToPictureCommand::convertible(diagram->selectedItems()).isEmpty());
+			diagram->undoStack().push(new ScaleGroupCommand(diagram->selectedItems(), 2, diagram));
+			QCOMPARE(footprint->symbolScale(), 1.0);
+		}
+
 		void notForAPlainSelection()
 		{
 			const QString path = project();
