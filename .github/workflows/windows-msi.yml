@@ -19,7 +19,7 @@ on:
         options:
           - test-signing
           - release-signing
-        default: test-signing
+        default: release-signing
 
 # Rolling Qt6 nightly release, updated on every build. Replaces the old
 # "nightly" tag, which became immutable while the "Release immutability"
