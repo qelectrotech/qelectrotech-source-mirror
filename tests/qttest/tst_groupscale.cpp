@@ -25,6 +25,7 @@
 #include "qetproject.h"
 #include "qetresult.h"
 #include "undocommand/scalegroupcommand.h"
+#include "undocommand/symboltopicturecommand.h"
 
 #include <QDomDocument>
 #include <QPixmap>
@@ -260,6 +261,74 @@ class tst_groupscale : public QObject
 			diagram->undoStack().push(new ScaleGroupCommand(diagram->selectedItems(), 2, diagram));
 			const QRectF scene_after = rect->mapRectToScene(rect->rect());
 			QCOMPARE(scene_after.size(), scene_before.size());
+		}
+
+		void panelToPicture()
+		{
+			const QString path = project();
+			QETProject qet(path);
+			Diagram *diagram = qet.diagrams().first();
+			Element *panel = symbol(diagram, false);
+			Element *with_terminals = symbol(diagram, true);
+			diagram->clearSelection();
+			with_terminals->setSelected(true);
+			QVERIFY(SymbolToPictureCommand::convertible(diagram->selectedItems()).isEmpty());
+			selectGroup(diagram);
+			QVERIFY(SymbolToPictureCommand::canConvert(diagram));
+			QCOMPARE(SymbolToPictureCommand::convertible(diagram->selectedItems()),
+				 QList<Element *>{panel});
+
+			panel->setSymbolScale(1.5);
+			const QRectF rect = panel->sceneBoundingRect();
+			const QString before = xml(diagram);
+			const int images_before = diagram->items().size();
+			diagram->undoStack().push(new SymbolToPictureCommand({panel}, diagram));
+
+			QVERIFY(!symbol(diagram, false));
+			QVERIFY(symbol(diagram, true));
+			DiagramImageItem *picture = first<DiagramImageItem>(diagram);
+			QVERIFY(picture);
+			QCOMPARE(ItemGroups::groupOf(picture), m_group);
+			const QRectF image_rect = picture->mapRectToScene(picture->imageRect());
+			QVERIFY2(qAbs(image_rect.left() - rect.left()) < 1
+				 && qAbs(image_rect.top() - rect.top()) < 1
+				 && qAbs(image_rect.width() - rect.width()) < 1
+				 && qAbs(image_rect.height() - rect.height()) < 1,
+				 qPrintable(QStringLiteral("%1,%2 %3x%4 for %5,%6 %7x%8")
+					    .arg(image_rect.left()).arg(image_rect.top())
+					    .arg(image_rect.width()).arg(image_rect.height())
+					    .arg(rect.left()).arg(rect.top())
+					    .arg(rect.width()).arg(rect.height())));
+			const QString after = xml(diagram);
+			QVERIFY(!after.contains(QLatin1String("<transform")));
+			QVERIFY(after.contains(QLatin1String("<image")));
+			const QString keep = qEnvironmentVariable("QET_KEEP_GROUPSCALE");
+			if (!keep.isEmpty()) {
+				QVERIFY(qet.write().isOk());
+				const QString kept = QString(keep).replace(QLatin1String(".qet"), QLatin1String("_picture.qet"));
+				QFile::remove(kept);
+				QVERIFY(QFile::copy(path, kept));
+			}
+
+			diagram->undoStack().undo();
+			QVERIFY(symbol(diagram, false));
+			QVERIFY(!first<DiagramImageItem>(diagram));
+			QCOMPARE(diagram->items().size(), images_before);
+			QCOMPARE(xml(diagram), before);
+		}
+
+		void panelPicturePixels()
+		{
+			const QString path = project();
+			QETProject qet(path);
+			Diagram *diagram = qet.diagrams().first();
+			const QImage image = SymbolToPictureCommand::picture(symbol(diagram, false)).toImage();
+			QVERIFY(!image.isNull());
+				// the filled box inside, 10..70 x 10..40 of the panel
+			const qreal per_px = image.width() / symbol(diagram, false)->sceneBoundingRect().width();
+			QCOMPARE(qAlpha(image.pixel(int(40 * per_px), int(25 * per_px))), 255);
+				// outside both boxes: transparent
+			QCOMPARE(qAlpha(image.pixel(int(40 * per_px), int(80 * per_px))), 0);
 		}
 
 		void notForAPlainSelection()
