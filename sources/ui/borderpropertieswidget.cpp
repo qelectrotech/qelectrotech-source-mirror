@@ -25,6 +25,7 @@
 
 #include <QGridLayout>
 #include <QLabel>
+#include <QSettings>
 
 #include <cmath>
 #include <iterator>
@@ -68,6 +69,9 @@ namespace {
 	/// Fewest columns or rows a folio may have: BorderTitleBlock raises
 	/// any lower count to 3 (MIN_COLUMN_COUNT, MIN_ROW_COUNT)
 	const int min_count = 3;
+
+	/// Setting: a paper size keeps the number of columns and rows
+	const char keep_cells_key[] = "diagrameditor/paper_keeps_cell_count";
 
 	/**
 		@brief fitCells
@@ -146,6 +150,16 @@ BorderPropertiesWidget::BorderPropertiesWidget(const BorderProperties &bp, QWidg
 	if (TitleBlockTemplate *tbt = QETApp::defaultTitleBlockTemplate())
 		m_titleblock_height = tbt->height();
 
+	ui->m_keep_cells_cb->setChecked(
+				QSettings().value(QLatin1String(keep_cells_key), false).toBool());
+	connect(ui->m_keep_cells_cb, &QCheckBox::toggled, this, [this](bool keep) {
+		QSettings().setValue(QLatin1String(keep_cells_key), keep);
+		if (m_paper_picked)
+			applyPaperSize();
+		else
+			showMatchingPaperSize();
+	});
+
 		//activated() is only emitted for a choice the user makes
 	auto paper_picked = [this]() {
 		m_paper_picked = ui->m_paper_cb->currentIndex() > 0;
@@ -162,6 +176,8 @@ BorderPropertiesWidget::BorderPropertiesWidget(const BorderProperties &bp, QWidg
 					if (!m_updating) {
 						m_wanted_column_width = ui->m_columns_width_sp->value();
 						m_wanted_row_height = ui->m_rows_height_sp->value();
+						m_wanted_column_count = ui->m_colums_count_sp->value();
+						m_wanted_row_count = ui->m_rows_count_sp->value();
 					}
 					showMatchingPaperSize();
 				});
@@ -192,6 +208,11 @@ void BorderPropertiesWidget::setProperties(const BorderProperties &bp)
 	ui -> m_rows_count_sp      ->setValue   (m_properties.rows_count);
 	ui -> m_rows_height_sp     ->setValue   (m_properties.rows_height);
 	ui -> m_display_rows_cb    ->setChecked (m_properties.display_rows);
+		//A spin box already showing the value says nothing
+	m_wanted_column_width = ui->m_columns_width_sp->value();
+	m_wanted_row_height   = ui->m_rows_height_sp->value();
+	m_wanted_column_count = ui->m_colums_count_sp->value();
+	m_wanted_row_count    = ui->m_rows_count_sp->value();
 	showMatchingPaperSize();
 }
 
@@ -287,7 +308,8 @@ int BorderPropertiesWidget::sheetMarginMm() const
 	Set the columns and rows so the folio, title block included, has the
 	size of the chosen paper, less its margins in a project drawn to scale
 	(fitPaperSize()). The column width and row height stay close to the
-	current ones.
+	current ones, or the number of columns and rows stays the same if
+	"Keep the number of columns and rows" is ticked.
 */
 void BorderPropertiesWidget::applyPaperSize()
 {
@@ -317,8 +339,9 @@ void BorderPropertiesWidget::applyPaperSize()
 /**
 	@brief BorderPropertiesWidget::fitPaperSize
 	Compute the columns and rows that give the folio, title block
-	included, the size of a paper, with cells close to the current ones.
-	In a project drawn to scale the folio is the paper less
+	included, the size of a paper, with cells close to the current ones,
+	or with the current number of cells if "Keep the number of columns
+	and rows" is ticked. In a project drawn to scale the folio is the paper less
 	sheetMarginMm() on each edge.
 	@param index : index of the paper in paper_sizes
 	@param landscape : true for landscape, false for portrait
@@ -342,6 +365,19 @@ bool BorderPropertiesWidget::fitPaperSize(int index, bool landscape,
 		width -= m_titleblock_height;
 	if (width < min_cell * min_count || height < min_cell * min_count)
 		return false;
+
+	if (ui->m_keep_cells_cb->isChecked())
+	{
+			//The cells take what the paper gives, whole pixels: the folio
+			//may end up to a pixel per cell short of the paper
+		columns = qBound(min_count, m_wanted_column_count,
+						 ui->m_colums_count_sp->maximum());
+		rows = qBound(min_count, m_wanted_row_count,
+					  ui->m_rows_count_sp->maximum());
+		column_width = width / columns;
+		row_height = height / rows;
+		return column_width >= min_cell && row_height >= min_cell;
+	}
 
 	const QPair<int, int> c = fitCells(width,
 									   m_wanted_column_width,
