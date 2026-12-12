@@ -156,6 +156,48 @@ class LongCellTest(unittest.TestCase):
         self.assertNotIn("author", fields)
 
 
+class TemplateFileTest(unittest.TestCase):
+    """A template file with a document type or entities, or too large, is
+    skipped and named; the others are read."""
+
+    def setUp(self):
+        import tempfile
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+
+    def write(self, name, data):
+        with open(os.path.join(self.dir.name, name), "wb") as f:
+            f.write(data)
+
+    def test_skipped(self):
+        self.write("good.titleblock", SLOW.encode())
+        laughs = ('<!DOCTYPE t [<!ENTITY a "xxxxxxxxxx">'
+                  + "".join(f'<!ENTITY {chr(98 + i)} "' + f"&{chr(97 + i)};" * 10 + '">'
+                            for i in range(9)) + "]>" + SLOW.replace("%{a}", "&j;"))
+        self.write("laughs.titleblock", laughs.encode())
+        self.write("entity.titleblock", SLOW.replace("<grid", "<!ENTITY x 'y'><grid").encode())
+        self.write("broken.titleblock", b"<titleblocktemplate>")
+        self.write("big.titleblock", SLOW.encode() + b" " * TB.MAX_TEMPLATE_BYTES)
+        skipped = []
+        start = time.time()
+        found = TB.templates(self.dir.name, skipped)
+        self.assertLess(time.time() - start, 5)
+        self.assertEqual([t.name for t in found], ["good"])
+        why = dict(skipped)
+        self.assertEqual(sorted(why), ["big.titleblock", "broken.titleblock",
+                                       "entity.titleblock", "laughs.titleblock"])
+        self.assertIn("document type or entities", why["laughs.titleblock"])
+        self.assertIn("document type or entities", why["entity.titleblock"])
+        self.assertIn("larger than", why["big.titleblock"])
+        self.assertIn("not read", why["broken.titleblock"])
+
+    @unittest.skipUnless(os.path.isdir(FOLDER), "no titleblocks/ beside tools/")
+    def test_shipped_templates_are_all_read(self):
+        skipped = []
+        self.assertTrue(TB.templates(FOLDER, skipped))
+        self.assertEqual(skipped, [])
+
+
 @unittest.skipUnless(os.path.isdir(FOLDER), "no titleblocks/ beside tools/")
 class FixtureTest(unittest.TestCase):
     def test_schema_indus(self):

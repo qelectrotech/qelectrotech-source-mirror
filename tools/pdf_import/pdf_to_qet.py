@@ -786,7 +786,10 @@ def plan_of(source, index, extra_roots=()):
     plan = ImportPlan(title)
     from qet_sheet import symbols as S
     matcher, finder = M.Matcher(index), W.WireFinder(index)
-    templates = TB.templates(TB.default_folder(S.COMMON))
+    skipped = []
+    templates = TB.templates(TB.default_folder(S.COMMON), skipped)
+    for name, why in skipped:
+        print(f"title block template {name} skipped: {why}", flush=True)
     pages = doc.pages()
     plan.folios = len(pages)
     for i, page in enumerate(pages):

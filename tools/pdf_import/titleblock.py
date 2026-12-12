@@ -56,6 +56,9 @@ TOLERANCE = 0.6         # px between a cell drawn and a cell of a template
 # text after its variables (their match is linear); the longest cell of
 # the 27 examples has 153 characters.
 MAX_CELL_TEXT = 500
+# a template larger than this is not read: the largest shipped one, with
+# its logos, has 448679 bytes
+MAX_TEMPLATE_BYTES = 4 * 1024 * 1024
 
 
 class Cell:
@@ -167,19 +170,37 @@ def _qround(v):
     return int(v + 0.5) if v >= 0 else -int(-v + 0.5)
 
 
-def templates(folder):
-    """The templates of the collection in @p folder (titleblocks/)."""
+def templates(folder, skipped=None):
+    """The templates of the collection in @p folder (titleblocks/); each
+    one not read is added to @p skipped as (file name, why).
+
+    A template with a document type or entities is not read: QElectroTech
+    writes none (TitleBlockTemplate::saveToXmlFile()), and expat, which
+    ElementTree uses, expands internal entities. Expat 2.4 and later stop
+    an expansion out of proportion with the input, but a Python may be
+    linked with an older expat."""
     out = []
     if not folder or not os.path.isdir(folder):
         return out
     for name in sorted(os.listdir(folder)):
         if not name.endswith(".titleblock"):
             continue
+        path = os.path.join(folder, name)
+        why = None
         try:
-            with open(os.path.join(folder, name), encoding="utf-8") as f:
-                out.append(Template(name[:-len(".titleblock")], f.read()))
-        except (OSError, ET.ParseError, ValueError):
-            continue
+            if os.path.getsize(path) > MAX_TEMPLATE_BYTES:
+                why = f"larger than {MAX_TEMPLATE_BYTES} bytes"
+            else:
+                with open(path, "rb") as f:
+                    data = f.read(MAX_TEMPLATE_BYTES + 1)
+                if b"<!DOCTYPE" in data or b"<!ENTITY" in data:
+                    why = "it declares a document type or entities"
+                else:
+                    out.append(Template(name[:-len(".titleblock")], data.decode("utf-8")))
+        except (OSError, ET.ParseError, ValueError) as e:
+            why = f"not read: {e}"
+        if why and skipped is not None:
+            skipped.append((name, why))
     return out
 
 
