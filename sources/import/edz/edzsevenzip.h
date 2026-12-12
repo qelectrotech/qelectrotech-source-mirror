@@ -19,10 +19,14 @@
 #define EDZSEVENZIP_H
 
 #include <QString>
+#include <QVector>
+
+#include <functional>
 
 /**
 	Extract every entry of the 7-Zip archive at @a archivePath into @a destDir,
-	using the bundled (public-domain) LZMA SDK — no external 7-Zip needed.
+	using the bundled (public-domain) LZMA SDK — no external 7-Zip needed;
+	a ZIP archive (a zipped .edz) is read with the bundled miniz.
 	An entry whose name is absolute, holds a ':', has a part ending in a dot
 	or a space, or climbs out of @a destDir with ".." stops the extraction
 	with an error; nothing is written outside it.
@@ -30,5 +34,33 @@
 */
 bool sevenZipExtract(const QString &archivePath, const QString &destDir,
 		     QString &error);
+
+/// An entry of a 7-Zip archive, as sevenZipList() gives it
+struct SevenZipEntry
+{
+	QString name;      ///< path inside the archive, with '/'
+	quint64 size = 0;  ///< unpacked size in bytes
+	bool dir = false;
+};
+
+/**
+	The entries of the 7-Zip archive at @a archivePath, without unpacking
+	anything.
+	@return true on success; on failure @a error explains why.
+*/
+bool sevenZipList(const QString &archivePath, QVector<SevenZipEntry> &entries,
+		  QString &error);
+
+/**
+	Like sevenZipExtract(), but only the entries @a accept takes (by their
+	name inside the archive, with '/'), and at most @a maxBytes unpacked
+	bytes in all (0: no limit). Entries left out are not decoded: in an
+	archive that is not solid, as EPLAN writes them, that also saves the
+	time of unpacking them.
+*/
+bool sevenZipExtract(const QString &archivePath, const QString &destDir,
+		     QString &error,
+		     const std::function<bool(const QString &)> &accept,
+		     quint64 maxBytes = 0);
 
 #endif // EDZSEVENZIP_H

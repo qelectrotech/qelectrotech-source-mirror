@@ -34,6 +34,25 @@ EdzArchive::~EdzArchive() = default;
 */
 bool EdzArchive::extract(const QString &edz_path)
 {
+	if (!extract(edz_path, {}, 0))
+		return false;
+	if (partXmlPath().isEmpty()) {
+		m_error = tr("No *.part.xml found inside the .edz");
+		return false;
+	}
+	return true;
+}
+
+/**
+	Extract the files of the .edz at @a edz_path that @a accept takes
+	(all of them if it is empty), at most @a max_bytes unpacked bytes (0:
+	no limit), into a fresh temporary directory.
+	@return true on success
+*/
+bool EdzArchive::extract(const QString &edz_path,
+						 const std::function<bool(const QString &)> &accept,
+						 quint64 max_bytes)
+{
 	m_error.clear();
 
 	const QFileInfo fi(edz_path);
@@ -42,9 +61,9 @@ bool EdzArchive::extract(const QString &edz_path)
 		return false;
 	}
 
-	// A .edz is a 7-Zip archive (magic "7z\xBC\xAF\x27\x1C"). Some EPLAN exports
-	// are instead zip-format ("PK\x03\x04"); the bundled reader only does 7z, so
-	// detect that up front and say so clearly rather than failing opaquely.
+	// A .edz is a 7-Zip archive (magic "7z\xBC\xAF\x27\x1C"); some
+	// manufacturers (Lenze) ship it zipped ("PK\x03\x04"), which EPLAN reads
+	// too. The archive reader takes both; anything else is said clearly.
 	QFile probe(fi.absoluteFilePath());
 	if (!probe.open(QIODevice::ReadOnly)) {
 		m_error = tr("Cannot read %1").arg(edz_path);
@@ -53,15 +72,8 @@ bool EdzArchive::extract(const QString &edz_path)
 	const QByteArray magic = probe.read(6);
 	probe.close();
 	static const QByteArray k7z("7z\xBC\xAF\x27\x1C", 6);
-	if (!magic.startsWith(k7z)) {
-		if (magic.startsWith(QByteArray("PK\x03\x04", 4))) {
-			m_error = tr(
-				"This .edz is a zip-format package, which is not yet "
-				"supported (only 7-Zip .edz files can be imported).");
-		} else {
-			m_error = tr(
-				"Not a valid .edz package (unrecognised archive format).");
-		}
+	if (!magic.startsWith(k7z) && !magic.startsWith(QByteArray("PK\x03\x04", 4))) {
+		m_error = tr("Not a valid .edz package (unrecognised archive format).");
 		return false;
 	}
 
@@ -72,15 +84,16 @@ bool EdzArchive::extract(const QString &edz_path)
 		return false;
 	}
 
-	if (!sevenZipExtract(fi.absoluteFilePath(), m_dir->path(), m_error)) {
-		return false;
-	}
-
-	if (partXmlPath().isEmpty()) {
-		m_error = tr("No *.part.xml found inside the .edz");
+	if (!sevenZipExtract(fi.absoluteFilePath(), m_dir->path(), m_error,
+						 accept, max_bytes)) {
 		return false;
 	}
 	return true;
+}
+
+QString EdzArchive::filePath(const QString &name) const
+{
+	return m_dir ? QDir(m_dir->path()).filePath(name) : QString();
 }
 
 /** @return the temporary folder holding the extracted tree (empty if none). */

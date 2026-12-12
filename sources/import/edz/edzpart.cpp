@@ -201,6 +201,19 @@ bool EdzPart::parsePart(const QDomElement &part)
 		return false;
 	}
 	m_pins.clear();
+	m_attributes.clear();
+	m_free_texts.clear();
+	const QDomNamedNodeMap attributes = part.attributes();
+	for (int i = 0 ; i < attributes.count() ; ++i) {
+		const QDomAttr a = attributes.item(i).toAttr();
+		m_attributes.insert(a.name(), a.value());
+	}
+	for (QDomElement free = part.firstChildElement(QStringLiteral("freeproperty"));
+		 !free.isNull();
+		 free = free.nextSiblingElement(QStringLiteral("freeproperty"))) {
+		const QString t = text(free.attribute(QStringLiteral("P_ARTICLE_FREE_DATA_VALUE")));
+		if (!t.isEmpty()) m_free_texts << t;
+	}
 
 	m_part_number  = part.attribute(QStringLiteral("P_ARTICLE_PARTNR"));
 	m_manufacturer = part.attribute(QStringLiteral("P_ARTICLE_MANUFACTURER"));
@@ -286,4 +299,47 @@ bool EdzPart::parsePart(const QDomElement &part)
 				 return natLess(a.designation, b.designation);
 			 });
 	return true;
+}
+
+QString EdzPart::text(const QString &multilingual)
+{
+	for (const auto &p : langDict(multilingual))
+		if (p.first.startsWith(QLatin1String("tr_")) && !p.second.isEmpty())
+			return p.second;
+	return pickLang(multilingual);
+}
+
+QList<EdzConnectionPoint> EdzPart::connectionPoints(const QByteArray &xml)
+{
+	QList<EdzConnectionPoint> out;
+	QDomDocument doc;
+	if (!doc.setContent(xml)) return out;
+	const QDomNodeList points = doc.elementsByTagName(QStringLiteral("terminalPosition"));
+	for (int i = 0 ; i < points.size() ; ++i) {
+		const QDomElement e = points.at(i).toElement();
+		EdzConnectionPoint p;
+		p.name = e.attribute(QStringLiteral("name"));
+		if (p.name.isEmpty()) continue;
+		p.min_section = e.attribute(QStringLiteral("mincrosssection")).toDouble();
+		p.max_section = e.attribute(QStringLiteral("maxcrosssection")).toDouble();
+		p.torque = e.attribute(QStringLiteral("maxtorque")).toDouble();
+		p.screwdriver = e.attribute(QStringLiteral("screwdrives")).trimmed();
+		p.max_wires = e.attribute(QStringLiteral("maxwirecount")).toInt();
+		out << p;
+	}
+	return out;
+}
+
+QString EdzPart::manufacturerName(const QByteArray &xml)
+{
+	QDomDocument doc;
+	if (!doc.setContent(xml)) return QString();
+	const QDomElement address = doc.documentElement()
+			.firstChildElement(QStringLiteral("address"));
+	for (const char *key : {"P_PART_ADDRESS_LONGNAME", "P_PART_ADDRESS_NAME1",
+							"P_PART_ADDRESS_SHORTNAME"}) {
+		const QString name = address.attribute(QLatin1String(key)).trimmed();
+		if (!name.isEmpty()) return name;
+	}
+	return QString();
 }

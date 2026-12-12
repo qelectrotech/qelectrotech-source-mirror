@@ -181,7 +181,11 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/import/edz/edzelementbuilder.cpp
   ${QET_DIR}/sources/import/edz/edzelementbuilder.h
   ${QET_DIR}/sources/import/edz/edzimporter.cpp
+  ${QET_DIR}/sources/import/edz/edzpackage.cpp
+  ${QET_DIR}/sources/import/edz/edzimportdialog.cpp
   ${QET_DIR}/sources/import/edz/edzimporter.h
+  ${QET_DIR}/sources/import/edz/edzpackage.h
+  ${QET_DIR}/sources/import/edz/edzimportdialog.h
   ${QET_DIR}/sources/import/edz/edzsevenzip.cpp
   ${QET_DIR}/sources/import/edz/edzsevenzip.h
   ${QET_DIR}/sources/import/eplanproject/epdzimport.cpp

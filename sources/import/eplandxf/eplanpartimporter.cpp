@@ -26,6 +26,7 @@
 #include "../edz/edzarchive.h"
 #include "../edz/edzelementbuilder.h"
 #include "../edz/edzimporter.h"
+#include "../edz/edzpackage.h"
 #include "../edz/edzpart.h"
 #include "../macropackage/macropackage.h"
 #include "dwgreader.h"
@@ -33,6 +34,10 @@
 #include "eplanelementbuilder.h"
 #include "eplanmacroreader.h"
 
+#include <editor/graphicspart/elementimage.h>
+
+#include <QBuffer>
+#include <QCollator>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -40,6 +45,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QPainter>
 #include <QRegularExpression>
 #include <QSet>
 #include <QStringDecoder>
@@ -49,6 +55,77 @@
 #include <cmath>
 
 namespace {
+	/**
+		A panel layout of many parts (an Easy320 front view: 6000 lines,
+		polylines and arcs) as one picture: the element editor and the
+		diagram handle a picture far better than thousands of lines.
+		Drawn at up to 10 px per mm, at most 2048 px a side, transparent.
+	*/
+	EplanSymbolData asPicture(const EplanSymbolData &data)
+	{
+		QRectF box;
+		auto grow = [&box](const QRectF &r) { box = box.isNull() ? r : box.united(r); };
+		for (const QLineF &l : data.lines) grow(QRectF(l.p1(), l.p2()).normalized());
+		for (const auto &c : data.circles)
+			grow(QRectF(c.first.x() - c.second, c.first.y() - c.second, 2 * c.second, 2 * c.second));
+		for (const QRectF &r : data.filled) grow(r.normalized());
+		for (const EplanDxfText &t : data.texts) grow(QRectF(t.anchor, QSizeF(0.01, 0.01)));
+		if (box.width() <= 0 || box.height() <= 0) return data;
+		box.adjust(-0.5, -0.5, 0.5, 0.5);
+
+		const double ppm = qMin(10.0, 2048.0 / qMax(box.width(), box.height()));
+		QImage image(qMax(1, int(std::ceil(box.width() * ppm))),
+			     qMax(1, int(std::ceil(box.height() * ppm))), QImage::Format_ARGB32);
+		image.fill(Qt::transparent);
+		QPainter painter(&image);
+		painter.setRenderHint(QPainter::Antialiasing);
+		// EPLAN: mm, y up; the picture: px, y down
+		auto at = [&](const QPointF &p) {
+			return QPointF((p.x() - box.left()) * ppm, (box.bottom() - p.y()) * ppm);
+		};
+		QPen pen(Qt::black, qMax(1.0, 0.18 * ppm));
+		pen.setCapStyle(Qt::RoundCap);
+		painter.setPen(pen);
+		QVector<QLineF> lines;
+		lines.reserve(data.lines.size());
+		for (const QLineF &l : data.lines) lines << QLineF(at(l.p1()), at(l.p2()));
+		painter.drawLines(lines);
+		for (const auto &c : data.circles)
+			painter.drawEllipse(at(c.first), c.second * ppm, c.second * ppm);
+		painter.setPen(Qt::NoPen);
+		painter.setBrush(Qt::black);
+		for (const QRectF &r : data.filled)
+			painter.drawRect(QRectF(at(r.topLeft()), at(r.bottomRight())).normalized());
+		painter.setPen(Qt::black);
+		for (const EplanDxfText &t : data.texts) {
+			QFont font(QStringLiteral("Liberation Sans"));
+			// EPLAN's height is that of the capitals
+			font.setPixelSize(qMax(1, int(std::lround(t.height / 0.72 * ppm))));
+			painter.setFont(font);
+			const QFontMetricsF fm(font);
+			const double w = fm.horizontalAdvance(t.text);
+			const double hf = t.halign == 1 || t.halign == 4 ? 0.5 : t.halign == 2 ? 1 : 0;
+			const double vf = t.valign == 2 ? 0.5 : t.valign == 3 ? 1 : 0;
+			painter.save();
+			painter.translate(at(t.anchor));
+			painter.rotate(-t.rotation);
+			painter.drawText(QPointF(-w * hf, fm.capHeight() * vf - (t.valign == 1 ? fm.descent() : 0)), t.text);
+			painter.restore();
+		}
+		painter.end();
+
+		QByteArray png;
+		QBuffer buffer(&png);
+		buffer.open(QIODevice::WriteOnly);
+		image.save(&buffer, "PNG");
+
+		EplanSymbolData out;
+		out.pictures << EplanPicture{QRectF(box.left(), box.top(), box.width(), box.height()), png};
+		out.pin_fields = false;
+		out.scale = data.scale;
+		out.source = data.source;
+		return out;
+	}
 	using Files = QMap<QString, QByteArray>;  // path in the package -> content
 
 	using Article = QMap<QString, QString>;   // commercialdata.csv column -> value
@@ -843,155 +920,502 @@ QMap<QString, QString> EplanPartImporter::wspakPartInfo(const QString &path)
 	return wspakInfo(path);
 }
 
+namespace {
+	/// what a representation type of a macro is called in the name of an element
+	QString representation(int func_type)
+	{
+		switch (func_type) {
+			case 1: return QStringLiteral("Schematic");
+			case 2: return QStringLiteral("Single-line");
+			case 4: return QStringLiteral("Overview");
+			case 6: return QStringLiteral("Panel layout");
+		}
+		return QStringLiteral("Representation %1").arg(func_type);
+	}
+
+	/// one variant of a macro as it was read
+	struct ReadVariant
+	{
+		EplanSymbolData data;
+		QString letters;
+		QString description;
+		QString name;
+		QStringList skipped;
+	};
+
+	/// the area @p data draws on, mm
+	QRectF bounds(const EplanSymbolData &data)
+	{
+		QRectF r;
+		auto add = [&r](const QRectF &b) { r = r.isNull() ? b : r.united(b); };
+		for (const QLineF &l : data.lines) add(QRectF(l.p1(), l.p2()).normalized());
+		for (const auto &c : data.circles)
+			add(QRectF(c.first - QPointF(c.second, c.second), c.first + QPointF(c.second, c.second)));
+		for (const EplanDxfPin &p : data.pins) add(QRectF(p.pos, QSizeF(0.01, 0.01)));
+		for (const QRectF &f : data.filled) add(f);
+		for (const EplanPicture &p : data.pictures) add(p.rect);
+		return r;
+	}
+
+	/// @p data moved by @p d, mm
+	void translate(EplanSymbolData &data, const QPointF &d)
+	{
+		for (QLineF &l : data.lines) l.translate(d);
+		for (QLineF &l : data.dashed) l.translate(d);
+		for (auto &c : data.circles) c.first += d;
+		for (EplanDxfText &t : data.texts) { t.anchor += d; t.insert += d; }
+		for (EplanDxfPin &p : data.pins) p.pos += d;
+		for (EplanDxfField &f : data.fields) f.anchor += d;
+		for (QRectF &f : data.filled) f.translate(d);
+		for (EplanPicture &p : data.pictures) p.rect.translate(d);
+	}
+
+	/**
+		The parts of a device split over several variants of a macro, as
+		EPLAN shows a terminal block A1..A9 and another one B1..B9 of the
+		same module: more than one variant, none sharing a terminal.
+	*/
+	bool splitDevice(const QVector<ReadVariant> &variants)
+	{
+		if (variants.size() < 2) return false;
+		QSet<QString> seen;
+		for (const ReadVariant &v : variants) {
+			if (v.data.pins.isEmpty()) return false;
+			for (const EplanDxfPin &p : v.data.pins) {
+				if (seen.contains(p.name)) return false;
+				seen.insert(p.name);
+			}
+		}
+		return true;
+	}
+
+	/// "A1-A9", the range of the terminals of @p pins
+	QString pinRange(const QVector<EplanDxfPin> &pins)
+	{
+		if (pins.isEmpty()) return QString();
+		QStringList names;
+		for (const EplanDxfPin &p : pins)
+			if (!p.name.trimmed().isEmpty()) names << p.name;
+		if (names.isEmpty()) return QString();
+		QCollator collator;
+		collator.setNumericMode(true);
+		std::sort(names.begin(), names.end(), collator);
+		return names.size() == 1 ? names.first()
+					 : names.first() + QChar(0x2013) + names.last();
+	}
+
+	/**
+		What the connection points of a part take, written once for all
+		terminals that take the same: "A1-B9: 0.13-0.33 mm2, 1 Nm, PH3".
+	*/
+	QString connectionSummary(const QList<EdzConnectionPoint> &points)
+	{
+		QMap<QString, QStringList> by_spec;
+		QStringList order;
+		for (const EdzConnectionPoint &p : points) {
+			QStringList spec;
+			if (p.max_section > 0)
+				spec << (p.min_section > 0
+					 ? QStringLiteral("%1-%2 mm2").arg(p.min_section).arg(p.max_section)
+					 : QStringLiteral("max. %1 mm2").arg(p.max_section));
+			if (p.torque > 0) spec << QStringLiteral("%1 Nm").arg(p.torque);
+			if (!p.screwdriver.isEmpty()) spec << p.screwdriver;
+			if (spec.isEmpty()) continue;
+			const QString key = spec.join(QStringLiteral(", "));
+			if (!by_spec.contains(key)) order << key;
+			by_spec[key] << p.name;
+		}
+		QStringList out;
+		for (const QString &key : std::as_const(order)) {
+			const QStringList &names = by_spec.value(key);
+			out << QStringLiteral("%1: %2")
+				       .arg(names.size() == 1 ? names.first()
+						    : names.first() + QChar(0x2013) + names.last(), key);
+			if (out.size() == 4) break;
+		}
+		return out.join(QStringLiteral("; "));
+	}
+
+	/// sets the element information @p name of @p doc unless it has one
+	void addInformation(QDomDocument &doc, const QString &name, const QString &value)
+	{
+		if (value.trimmed().isEmpty()) return;
+		QDomElement definition = doc.documentElement();
+		QDomElement infos = definition.firstChildElement(QStringLiteral("elementInformations"));
+		if (infos.isNull()) {
+			infos = doc.createElement(QStringLiteral("elementInformations"));
+			definition.insertBefore(infos, definition.firstChildElement(QStringLiteral("informations")));
+		}
+		for (QDomElement e = infos.firstChildElement(); !e.isNull(); e = e.nextSiblingElement())
+			if (e.attribute(QStringLiteral("name")) == name) return;
+		QDomElement e = doc.createElement(QStringLiteral("elementInformation"));
+		e.setAttribute(QStringLiteral("name"), name);
+		e.setAttribute(QStringLiteral("show"), QStringLiteral("1"));
+		e.appendChild(doc.createTextNode(value.trimmed()));
+		infos.appendChild(e);
+	}
+
+	/// a number of the part data with its unit, empty when it is 0
+	QString measure(const EdzPart &part, const char *name, const QString &unit)
+	{
+		const double v = part.attribute(QLatin1String(name)).toDouble();
+		return v > 0 ? QStringLiteral("%1 %2").arg(v).arg(unit) : QString();
+	}
+}
+
 bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufacturer,
 				  const QString &category, const QString &type,
 				  const QString &collection_dir)
 {
+	return importEdz(edz_path, manufacturer, category, type, collection_dir, EdzImportOptions());
+}
+
+/**
+	Imports the parts of an EPLAN part (.edz): for each part an element
+	of its part data (generic symbol) and, out of its EPLAN macros, one
+	element per variant of the representation types @p options asks for.
+	Only the files these need are unpacked: 3D macros only for the panel
+	layout, the picture only for the product picture, documents never.
+*/
+bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufacturer,
+				  const QString &category, const QString &type,
+				  const QString &collection_dir, const EdzImportOptions &options)
+{
 	clear();
-	QString folder;
-	if (!ensureDirs(collection_dir, {manufacturer, category, type}, &folder, &m_error)) return false;
-	EdzImporter importer;
-	QDomDocument generic;
-	QString generic_name;
-	if (!importer.build(edz_path, &generic, &generic_name)) {
-		m_error = importer.errorString();
+	EdzPackage package;
+	if (!package.readArchive(edz_path)) {
+		m_error = package.errorString();
 		return false;
 	}
-	if (store(generic, QDir(folder).filePath(generic_name), 0) == Stored::Failed) return false;
-
-	// The EDZ may carry the manufacturer's EPLAN macro: its connection
-	// points and PLC channels give an element of their own next to the one
-	// built from the part data above -- a generic symbol, or the drawing
-	// of the macro where manufacturer graphics are on
-	EdzArchive archive;
-	if (!archive.extract(edz_path)) return finish();
-	EdzPart part;
-	const bool has_part = part.parse(archive.partXmlPath());
-	QStringList emas;
-	for (QDirIterator it(archive.extractedDir(), {QStringLiteral("*.ema")}, QDir::Files,
-			     QDirIterator::Subdirectories);
-	     it.hasNext();)
-		emas << it.next();
-	// 3D macros first: where a macro of the same name without "_3D" exists,
-	// its schematic is written last and stays
-	std::sort(emas.begin(), emas.end(), [](const QString &a, const QString &b) {
-		const bool a3 = a.contains(QStringLiteral("_3D"), Qt::CaseInsensitive);
-		const bool b3 = b.contains(QStringLiteral("_3D"), Qt::CaseInsensitive);
-		return a3 != b3 ? a3 : a < b;
-	});
-	// An EDZ may hold the macros of accessories as well (the base unit of an
-	// ET 200SP module, 3D macros with a schematic of their own): only the
-	// macro of the part itself is "<type> Schematic", the others are named
-	// after their file, so that they do not overwrite each other.
-	auto key = [](const QString &s) {
-		return s.toUpper().remove(QRegularExpression(QStringLiteral("[^A-Z0-9]")));
-	};
-	auto own = [&](const QString &ema) {
-		const QString base = QFileInfo(ema).completeBaseName()
-					     .remove(QRegularExpression(QStringLiteral("_[23]D_?$"),
-									QRegularExpression::CaseInsensitiveOption));
-		// "3RM10xx-1xx04": a lower-case x stands for any character
-		QString wild;
-		for (const QChar c : base)
-			if (c == QLatin1Char('x')) wild += QLatin1Char('.');
-			else if (c.isLetterOrNumber()) wild += QRegularExpression::escape(QString(c.toUpper()));
-		const QRegularExpression match(QStringLiteral("^") + wild);
-		for (const QString &id : {type, has_part ? part.orderNumber() : QString(),
-					  has_part ? part.typeNumber() : QString()})
-			if (!key(id).isEmpty() && (match.match(key(id)).hasMatch() || key(base).startsWith(key(id))))
-				return true;
+	const QVector<EdzPackagePart> all_parts = package.parts();
+	QVector<EdzPackagePart> parts;
+	for (const EdzPackagePart &p : all_parts)
+		if (options.parts.isEmpty() || options.parts.contains(p.key)) parts << p;
+	if (parts.isEmpty()) {
+		m_error = QStringLiteral("None of the chosen parts is in the .edz");
 		return false;
+	}
+
+	const bool layout = options.panel_layout && m_graphics;
+	const bool picture = options.product_picture && m_graphics;
+	QSet<QString> wanted;
+	for (const EdzPackagePart &p : std::as_const(parts)) {
+		wanted << p.part_xml << p.connection_points << p.manufacturer_xml;
+		for (const QString &m : p.macros) wanted << m;
+		if (layout)
+			for (const QString &m : p.macros_3d) wanted << m;
+		if (picture) wanted << p.picture;
+	}
+	wanted.remove(QString());
+	EdzArchive archive;
+	if (!archive.extract(edz_path, [&wanted](const QString &name) { return wanted.contains(name); },
+			     options.max_bytes)) {
+		m_error = archive.errorString();
+		return false;
+	}
+	auto read = [&archive](const QString &name) {
+		QFile f(archive.filePath(name));
+		return !name.isEmpty() && f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
 	};
-	int schematics = 0;
-	for (const QString &ema : std::as_const(emas))
-		if (EplanMacroReader::variantCount(ema) > 0) ++schematics;
-	for (const QString &ema : std::as_const(emas)) {
-		const QString owner = schematics <= 1 || own(ema)
-			? type
-			: QFileInfo(ema).completeBaseName().remove(
-				  QRegularExpression(QStringLiteral("_[23]D_?$"), QRegularExpression::CaseInsensitiveOption));
-		// the 2D panel layout (front view) may sit in its own macro
-		// ("<type>_2D.ema") or next to the schematic in the same one
-		EplanMacroReader layout;
-		const bool has_layout = layout.readLayout(ema);
-		if (has_layout && !m_graphics) {
-			m_messages << QStringLiteral("%1: panel layout skipped (manufacturer graphics off)")
-					      .arg(QFileInfo(ema).fileName());
+
+	for (const EdzPackagePart &pp : std::as_const(parts)) {
+		EdzPart part;
+		if (!part.parse(archive.filePath(pp.part_xml))) {
+			m_messages << QStringLiteral("%1: %2").arg(pp.key, part.errorString());
+			continue;
 		}
+		// the part the user named goes to its type folder, its accessories
+		// (expansion cards of a PLC ...) to folders of their own type
+		const bool main = pp.key == all_parts.first().key;
+		QString part_type = main ? type : part.typeNumber();
+		if (part_type.isEmpty()) part_type = pp.key.section(QLatin1Char('.'), 1);
+		if (part_type.isEmpty()) part_type = pp.key;
+		QString folder = collection_dir;
+		if (options.subfolders
+		    && !ensureDirs(collection_dir, {manufacturer, category, part_type}, &folder, &m_error))
+			return false;
+		if (!options.subfolders && !QDir().mkpath(folder)) {
+			m_error = QStringLiteral("Cannot create the folder %1").arg(folder);
+			return false;
+		}
+		// EPLAN marks the inputs of a drive (DI1, AI1 ...) as PLC
+		// connection points too; only a PLC part (product group 26) or
+		// one that names none becomes a PLC module with a channel table
+		const QString group = part.attribute(QStringLiteral("P_ARTICLE_PRODUCTGROUP")).trimmed();
+		const bool plc = group.isEmpty() || group == QLatin1String("26");
+		if (!plc) m_not_plc << QFileInfo(folder).absoluteFilePath();
+
+		const QList<EdzConnectionPoint> points = EdzPart::connectionPoints(read(pp.connection_points));
+		QString notes = connectionSummary(points);
+		const QString url = part.attribute(QStringLiteral("P_ARTICLE_EXTERNAL_DOCUMENT_1"))
+					    .section(QLatin1Char('\n'), 0, 0).trimmed();
+		if (url.startsWith(QLatin1String("http"))) notes += (notes.isEmpty() ? QString() : QStringLiteral("; ")) + url;
+		const QVector<QPair<QString, QString>> part_info {
+			{QStringLiteral("width"), measure(part, "P_ARTICLE_WIDTH", QStringLiteral("mm"))},
+			{QStringLiteral("height"), measure(part, "P_ARTICLE_HEIGHT", QStringLiteral("mm"))},
+			{QStringLiteral("depth"), measure(part, "P_ARTICLE_DEPTH", QStringLiteral("mm"))},
+			{QStringLiteral("category"), part.freeTexts().join(QStringLiteral(" / "))},
+			{QStringLiteral("notes"), notes}};
+		auto withPartInfo = [&part_info](QDomDocument &doc) {
+			for (const auto &kv : part_info) addInformation(doc, kv.first, kv.second);
+		};
+
+		// the element of the part data
 		{
-			if (has_layout && m_graphics) {
-				const EplanSymbolData data = layout.symbol();
+			QDomDocument generic = EdzElementBuilder::build(part);
+			withPartInfo(generic);
+			QString base = part.orderNumber();
+			if (base.isEmpty()) base = part.partNumber();
+			if (base.isEmpty()) base = QFileInfo(edz_path).completeBaseName();
+			base.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9._-]")), QStringLiteral("_"));
+			if (store(generic, QDir(folder).filePath(base + QStringLiteral(".elmt")), 0) == Stored::Failed)
+				return false;
+		}
+
+		QSet<QString> drawn_pins;  // of the multi-line variants, to compare with the connection points
+		QStringList emas = pp.macros;
+		if (layout) emas += pp.macros_3d;
+		for (const QString &ema_name : std::as_const(emas)) {
+			const QString ema = archive.filePath(ema_name);
+			if (!QFileInfo::exists(ema)) continue;
+			const QString owner = part_type;
+
+			// the 2D panel layout (front view) may sit in the 3D macro
+			// or next to the schematic in the same one
+			EplanMacroReader layout_reader;
+			const bool has_layout = layout_reader.readLayout(ema);
+			if (has_layout && !options.panel_layout) {
+				// not asked for
+			} else if (has_layout && !m_graphics) {
+				m_messages << QStringLiteral("%1: panel layout skipped (manufacturer graphics off)")
+						      .arg(QFileInfo(ema).fileName());
+			} else if (has_layout) {
+				EplanSymbolData data = layout_reader.symbol();
+				const qsizetype parts = data.lines.size() + data.circles.size() + data.texts.size();
+				const bool as_picture = parts > 500;
+				if (as_picture) {
+					data = asPicture(data);
+					// EPLAN draws a small part enlarged (page scale 4:1): its
+					// true width and height, when the shape agrees, bring it
+					// to the size of the cabinet's other parts
+					const double w = QString(part.attribute(QStringLiteral("P_ARTICLE_WIDTH"))).replace(QLatin1Char(','), QLatin1Char('.')).toDouble();
+					const double h = QString(part.attribute(QStringLiteral("P_ARTICLE_HEIGHT"))).replace(QLatin1Char(','), QLatin1Char('.')).toDouble();
+					if (!data.pictures.isEmpty() && w > 0 && h > 0) {
+						QRectF &r = data.pictures.first().rect;
+						if (qAbs(r.width() / r.height() - w / h) < 0.05 * (w / h))
+							r = QRectF(r.left(), r.top(), w, h);
+					}
+				}
 				const QString element_name = QStringLiteral("%1 Panel layout").arg(owner);
 				const QVector<QPair<QString, QString>> info {
 					{QStringLiteral("manufacturer"), manufacturer},
-					{QStringLiteral("manufacturer_reference"), has_part ? part.orderNumber() : type},
-					{QStringLiteral("designation"), has_part && !part.typeNumber().isEmpty() ? part.typeNumber() : type},
-					{QStringLiteral("description"), layout.description()}};
+					{QStringLiteral("manufacturer_reference"), part.orderNumber()},
+					{QStringLiteral("designation"), part.typeNumber().isEmpty() ? part_type : part.typeNumber()},
+					{QStringLiteral("description"), layout_reader.description()}};
 				QDomDocument doc = EplanElementBuilder::build(
 					data, {{QStringLiteral("de"), element_name}, {QStringLiteral("en"), element_name}}, info);
-				const QString out = QDir(folder).filePath(safe(element_name) + QStringLiteral(".elmt"));
-				const Stored stored = store(doc, out);
+				withPartInfo(doc);
+				const Stored stored = store(doc, QDir(folder).filePath(safe(element_name) + QStringLiteral(".elmt")));
 				if (stored == Stored::Failed) return false;
-				if (stored == Stored::Written) {
-					m_messages << QStringLiteral("%1: panel layout from the EPLAN macro (%2 lines)")
-							      .arg(element_name).arg(data.lines.size());
-					if (!layout.skipped().isEmpty())
-						m_messages << QStringLiteral("not taken over: %1").arg(layout.skipped().join(QStringLiteral(", ")));
+				if (stored == Stored::Written)
+					m_messages << (as_picture
+						? QStringLiteral("%1: panel layout from the EPLAN macro, %2 parts drawn as one picture")
+							.arg(element_name).arg(parts)
+						: QStringLiteral("%1: panel layout from the EPLAN macro (%2 lines)")
+							.arg(element_name).arg(data.lines.size()));
+			}
+
+			QVector<int> types;
+			if (options.schematic) types << 1;
+			if (options.single_line) types << 2;
+			if (options.overview) types << 4;
+			for (const int func_type : std::as_const(types)) {
+				QVector<ReadVariant> variants;
+				const int count = EplanMacroReader::variantCount(ema, func_type);
+				for (int index = 0; index < count; ++index) {
+					EplanMacroReader reader;
+					if (!reader.read(ema, index, func_type)) {
+						m_messages << QStringLiteral("%1: %2").arg(QFileInfo(ema).fileName(), reader.errorString());
+						continue;
+					}
+					ReadVariant v;
+					v.data = reader.symbol();
+					sortPins(v.data.pins);
+					if (func_type != 4) {
+						// EPLAN's small circle at a connection point: in QET
+						// the terminal itself shows where the wire goes
+						QSet<QPair<double, double>> at;
+						for (const EplanDxfPin &p : std::as_const(v.data.pins))
+							at.insert({p.pos.x(), p.pos.y()});
+						v.data.circles.erase(std::remove_if(v.data.circles.begin(), v.data.circles.end(),
+							[&at](const QPair<QPointF, double> &c) {
+								return qFuzzyCompare(c.second, 1.0)
+									&& at.contains({c.first.x(), c.first.y()});
+							}), v.data.circles.end());
+					}
+					if (func_type == 4) {
+						// an overview shows the connection points but is not
+						// wired: their names are drawn, they are no terminals
+						for (const EplanDxfPin &p : std::as_const(v.data.pins)) {
+							EplanDxfText t;
+							t.text = p.name;
+							t.anchor = t.insert = p.pos + QPointF(1.2, 0.6);
+							t.height = 2;
+							v.data.texts << t;
+						}
+						v.data.pins.clear();
+					}
+					v.letters = reader.deviceLetters();
+					v.description = reader.description();
+					v.name = reader.variantName().simplified();
+					v.skipped = reader.skipped();
+					variants << v;
+				}
+				if (variants.isEmpty()) continue;
+				if (func_type == 1)
+					for (const ReadVariant &v : std::as_const(variants))
+						for (const EplanDxfPin &p : v.data.pins)
+							// "TX;RX;GD": one terminal of several connection points
+							for (const QString &n : p.name.split(QLatin1Char(';')))
+								drawn_pins << n.trimmed();
+				const bool split = func_type == 1 && splitDevice(variants);
+
+				auto storeVariant = [&](const EplanSymbolData &raw, const QString &element_name,
+							const QString &display_name, const ReadVariant &v,
+							const QString &comment) -> bool {
+					// a variant without terminals is a drawing only
+					if (!m_graphics && raw.pins.isEmpty()) return true;
+					const EplanSymbolData data = shape(raw);
+					const QVector<QPair<QString, QString>> info {
+						{QStringLiteral("manufacturer"), manufacturer},
+						{QStringLiteral("manufacturer_reference"), part.orderNumber()},
+						{QStringLiteral("designation"), part.typeNumber().isEmpty() ? part_type : part.typeNumber()},
+						{QStringLiteral("description"), v.description},
+						{QStringLiteral("label"), QLatin1Char('-') + (v.letters.isEmpty() ? QStringLiteral("K") : v.letters)},
+						{QStringLiteral("comment"), comment}};
+					QDomDocument doc = EplanElementBuilder::build(
+						data, {{QStringLiteral("de"), display_name}, {QStringLiteral("en"), display_name}}, info);
+					withPartInfo(doc);
+					const QVector<PlcChannels::Channel> channels =
+						PlcChannels::fromMacro(data.pins, EplanElementBuilder::terminalNames(data.pins));
+					if (plc && channels.size() >= 2) PlcChannels::setChannels(doc, channels);
+					const QString out = QDir(folder).filePath(safe(element_name) + QStringLiteral(".elmt"));
+					const Stored stored = store(doc, out);
+					if (stored == Stored::Failed) return false;
+					if (stored == Stored::Kept) return true;
+					m_from_macro.removeAll(out);
+					m_messages << (func_type == 4 ? QStringLiteral("%1: drawing from the EPLAN macro, not wired")
+							      .arg(display_name)
+						       : m_graphics ? QStringLiteral("%1: %2 terminals, drawing from the EPLAN macro")
+								  .arg(display_name).arg(data.pins.size())
+						       : QStringLiteral("%1: %2 terminals from the EPLAN macro, generic symbol")
+							      .arg(display_name).arg(data.pins.size()));
+					if (plc && channels.size() >= 2) {
+						m_from_macro << out;
+						m_messages << QStringLiteral("%1: PLC module with %2 channels (%3..%4) from the EPLAN macro")
+								      .arg(QFileInfo(out).fileName()).arg(channels.size())
+								      .arg(channels.first().name, channels.last().name);
+					}
+					if (!v.skipped.isEmpty())
+						m_messages << QStringLiteral("not taken over: %1").arg(v.skipped.join(QStringLiteral(", ")));
+					return true;
+				};
+
+				for (int index = 0; index < variants.size(); ++index) {
+					const ReadVariant &v = variants.at(index);
+					// A keeps the plain name, B, C ... show parts of the device
+					// (power supply, rack layout, a terminal block)
+					QString element_name = QStringLiteral("%1 %2").arg(owner, representation(func_type));
+					if (index > 0) {
+						element_name += QLatin1Char(' ') + (index < 26 ? QString(QChar('A' + index)) : QString::number(index + 1));
+						QString what = v.name;
+						if (what.size() > 40) what = what.left(39) + QChar(0x2026);
+						if (!what.isEmpty() && what != v.description) element_name += QStringLiteral(" (%1)").arg(what);
+					}
+					QString display_name = element_name;
+					QString comment;
+					if (split) {
+						const QString range = pinRange(v.data.pins);
+						if (!range.isEmpty()) display_name += QStringLiteral(" (%1)").arg(range);
+						comment = QStringLiteral("Part %1 of %2 of the device: terminals %3")
+								  .arg(index + 1).arg(variants.size()).arg(range);
+					}
+					if (!storeVariant(v.data, element_name, display_name, v, comment)) return false;
+				}
+
+				// the parts of a split device side by side, as one element
+				if (split && options.merge_split) {
+					ReadVariant merged = variants.first();
+					double right = bounds(merged.data).right();
+					const double top = bounds(merged.data).bottom();  // y up
+					for (int index = 1; index < variants.size(); ++index) {
+						EplanSymbolData d = variants.at(index).data;
+						const QRectF b = bounds(d);
+						translate(d, QPointF(right + 16 - b.left(), top - b.bottom()));
+						right = bounds(d).right();
+						merged.data.lines += d.lines;
+						merged.data.circles += d.circles;
+						merged.data.texts += d.texts;
+						merged.data.pins += d.pins;
+						merged.data.fields += d.fields;
+						merged.data.filled += d.filled;
+						merged.data.dashed += d.dashed;
+						merged.data.pictures += d.pictures;
+						merged.skipped += variants.at(index).skipped;
+					}
+					const QString element_name = QStringLiteral("%1 %2 (all parts)").arg(owner, representation(func_type));
+					if (!storeVariant(merged.data, element_name, element_name, merged,
+							  QStringLiteral("All %1 parts of the device in one").arg(variants.size())))
+						return false;
 				}
 			}
 		}
-		// every multi-line variant: A is the device as a whole and keeps the
-		// plain name, B, C ... show parts of it (power supply, rack layout)
-		const int variants = qMax(1, EplanMacroReader::variantCount(ema));
-		for (int index = 0; index < variants; ++index) {
-			EplanMacroReader reader;
-			if (!reader.read(ema, index)) {
-				if (!has_layout && index == 0)
-					m_messages << QStringLiteral("%1: %2").arg(QFileInfo(ema).fileName(), reader.errorString());
-				continue;
+
+		// connection points of the part that no schematic variant shows
+		if (options.schematic && !drawn_pins.isEmpty()) {
+			QStringList missing;
+			for (const EdzConnectionPoint &p : points)
+				if (!drawn_pins.contains(p.name)) missing << p.name;
+			if (!missing.isEmpty())
+				m_messages << QStringLiteral("%1: connection points not in any schematic: %2")
+						      .arg(part_type, missing.join(QStringLiteral(", ")));
+		}
+
+		// the product picture, as an element of its own
+		if (picture && !pp.picture.isEmpty()) {
+			const QByteArray data = ElementImage::shrunk(read(pp.picture), 1024);
+			const QSizeF size = ElementImage::fromData(data).naturalSize();
+			if (size.isEmpty()) {
+				m_messages << QStringLiteral("%1: the product picture cannot be read").arg(part_type);
+			} else {
+				EplanSymbolData symbol;
+				symbol.pin_fields = false;
+				symbol.source = QStringLiteral("Product picture of the manufacturer's EPLAN part");
+				const QSizeF mm = size.scaled(40, 40, Qt::KeepAspectRatio);
+				symbol.pictures.append({QRectF(QPointF(0, 0), mm), data});
+				const QString element_name = QStringLiteral("%1 Product picture").arg(part_type);
+				const QVector<QPair<QString, QString>> info {
+					{QStringLiteral("manufacturer"), manufacturer},
+					{QStringLiteral("manufacturer_reference"), part.orderNumber()},
+					{QStringLiteral("designation"), part.typeNumber().isEmpty() ? part_type : part.typeNumber()},
+					{QStringLiteral("description"), part.description()}};
+				QDomDocument doc = EplanElementBuilder::build(
+					symbol, {{QStringLiteral("de"), element_name}, {QStringLiteral("en"), element_name}}, info);
+				withPartInfo(doc);
+				const Stored stored = store(doc, QDir(folder).filePath(safe(element_name) + QStringLiteral(".elmt")));
+				if (stored == Stored::Failed) return false;
+				if (stored == Stored::Written)
+					m_messages << QStringLiteral("%1: %2 x %3 px, %4 kB")
+							      .arg(element_name).arg(qRound(size.width())).arg(qRound(size.height()))
+							      .arg((data.size() + 1023) / 1024);
 			}
-			EplanSymbolData data = reader.symbol();
-			sortPins(data.pins);
-			// a variant without terminals is a drawing only
-			if (!m_graphics && data.pins.isEmpty()) continue;
-			data = shape(data);
-			const QString letters = reader.deviceLetters();
-			const QVector<QPair<QString, QString>> info {
-				{QStringLiteral("manufacturer"), manufacturer},
-				{QStringLiteral("manufacturer_reference"), has_part ? part.orderNumber() : QString()},
-				{QStringLiteral("designation"), has_part && !part.typeNumber().isEmpty() ? part.typeNumber() : type},
-				{QStringLiteral("description"), reader.description()},
-				{QStringLiteral("label"), QLatin1Char('-') + (letters.isEmpty() ? QStringLiteral("K") : letters)}};
-			QString element_name = QStringLiteral("%1 Schematic").arg(owner);
-			if (index > 0) {
-				element_name += QLatin1Char(' ') + (index < 26 ? QString(QChar('A' + index)) : QString::number(index + 1));
-				QString what = reader.variantName().simplified();
-				if (what.size() > 40) what = what.left(39) + QChar(0x2026);
-				if (!what.isEmpty() && what != reader.description()) element_name += QStringLiteral(" (%1)").arg(what);
-			}
-			QDomDocument doc = EplanElementBuilder::build(
-				data, {{QStringLiteral("de"), element_name}, {QStringLiteral("en"), element_name}}, info);
-			// the channels the macro defines (a single one is a channel macro
-			// or a signalling contact, not an I/O module)
-			const QVector<PlcChannels::Channel> channels =
-				PlcChannels::fromMacro(data.pins, EplanElementBuilder::terminalNames(data.pins));
-			if (channels.size() >= 2) PlcChannels::setChannels(doc, channels);
-			const QString out = QDir(folder).filePath(safe(element_name) + QStringLiteral(".elmt"));
-			const Stored stored = store(doc, out);
-			if (stored == Stored::Failed) return false;
-			if (stored == Stored::Kept) continue;
-			m_from_macro.removeAll(out);
-			m_messages << (m_graphics ? QStringLiteral("%1: %2 terminals, drawing from the EPLAN macro")
-						  : QStringLiteral("%1: %2 terminals from the EPLAN macro, generic symbol"))
-					      .arg(element_name).arg(data.pins.size());
-			if (channels.size() >= 2) {
-				m_from_macro << out;
-				m_messages << QStringLiteral("%1: PLC module with %2 channels (%3..%4) from the EPLAN macro")
-						      .arg(QFileInfo(out).fileName()).arg(channels.size())
-						      .arg(channels.first().name, channels.last().name);
-			}
-			if (!reader.skipped().isEmpty())
-				m_messages << QStringLiteral("not taken over: %1").arg(reader.skipped().join(QStringLiteral(", ")));
+		}
+
+		if (!pp.documents.isEmpty()) {
+			QStringList names;
+			for (const QString &d : pp.documents) names << QFileInfo(d).fileName();
+			m_messages << QStringLiteral("%1: documents in the .edz, not copied: %2")
+					      .arg(part_type, names.join(QStringLiteral(", ")));
 		}
 	}
 	return finish();
@@ -1194,6 +1618,7 @@ void EplanPartImporter::clear()
 	m_written.clear();
 	m_kept.clear();
 	m_from_macro.clear();
+	m_not_plc.clear();
 	m_messages.clear();
 	m_error.clear();
 }
@@ -1495,6 +1920,9 @@ bool EplanPartImporter::importMacroPackage(MacroPackage &package, const QStringL
 */
 bool EplanPartImporter::finish()
 {
-	m_messages << PlcChannels::applyToFolders(m_written, m_from_macro);
+	QStringList written;
+	for (const QString &p : std::as_const(m_written))
+		if (!m_not_plc.contains(QFileInfo(p).absolutePath())) written << p;
+	m_messages << PlcChannels::applyToFolders(written, m_from_macro);
 	return true;
 }

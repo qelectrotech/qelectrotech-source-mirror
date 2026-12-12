@@ -19,7 +19,7 @@
 
 #include <editor/ui/qetelementeditor.h>
 #include <elementscategoryeditor.h>
-#include <import/edz/edzimporter.h>
+#include <import/edz/edzimportdialog.h>
 #include "../import/macropackage/macropackagetree.h"
 #include <newelementwizard.h>
 #include <qetapp.h>
@@ -905,24 +905,22 @@ void ElementsCollectionWidget::importEdz()
 		return;
 	}
 
-	const QString edz_path = QFileDialog::getOpenFileName(
-		this, tr("Import an EPLAN part"), QETApp::lastFileDir(QString()),
+	const QStringList edz_paths = QFileDialog::getOpenFileNames(
+		this, tr("Import EPLAN parts"), QETApp::lastFileDir(QString()),
 		tr("EPLAN parts (*.edz)"));
-	if (edz_path.isEmpty()) {
+	if (edz_paths.isEmpty()) {
 		return;
 	}
-	QETApp::rememberFileDir(edz_path);
+	QETApp::rememberFileDir(edz_paths.first());
 
-	EdzImporter importer;
-	if (!importer.importToDirectory(edz_path, feci->fileSystemPath())) {
-		QET::QetMessageBox::critical(
-			this, tr("Import EPLAN"),
-			tr("Could not import this part:\n%1")
-				.arg(importer.errorString()));
-		return;
+		//Parts, representations and pictures are chosen in the dialog,
+		//which shows a preview and writes a report
+	EdzImportDialog dialog(feci->fileSystemPath(), this);
+	dialog.addFiles(edz_paths);
+	if (dialog.exec() == QDialog::Accepted
+		|| !dialog.writtenPaths().isEmpty()) {
+		reload();
 	}
-
-	reload();
 }
 
 /**

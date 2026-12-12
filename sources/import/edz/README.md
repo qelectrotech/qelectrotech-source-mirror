@@ -9,40 +9,94 @@ project.
 ## Using it
 
 Right-click a writable collection folder in the elements panel →
-**Import an EPLAN part (.edz)…** → choose the file. The generated element is
-written into that folder and the panel reloads.
+**Import an EPLAN part (.edz)…** → choose one or more files. The
+**Import EPLAN parts** dialog (`EdzImportDialog`) then:
+
+- lists the parts of each package (a PLC with its expansion cards, a drive
+  with its options…) with what each one carries; untick the parts you do
+  not want; manufacturer and type of a file can be edited (double click),
+  they name the folders;
+- adds more files, or every `.edz` of a folder and its subfolders;
+- lets you choose the elements to make: multi-line schematic, overview,
+  single-line, panel layout, product picture (reduced to 1024 px), and a
+  device split over several symbols also as one element;
+- **Preview** builds the elements into a temporary folder and shows them;
+- **Import** writes them, by default into
+  `<manufacturer>/<category>/<type>` below the folder, and shows a report
+  that can be saved as a text file.
+
+The menu entry *Part import* and the command line
+(`--import-eplan <file.edz> <dir> --manufacturer M --type T`) use the same
+importer, `EplanPartImporter::importEdz()`. On the command line:
+`--overview`, `--single-line`, `--no-panel-layout`, `--product-picture`,
+`--merge-split`, `--part KEY` (repeatable).
 
 ## What is imported
 
-A `.edz` is a 7-Zip archive containing a part definition (`*.part.xml`), an EPLAN
-macro (`*.ema`), a product image and metadata. Only the **portable** part data is
-used:
+A `.edz` is a 7-Zip archive (one LZMA block per file). Its `manifest.xml`
+lists the parts of the package, each with its files below
+`items/<partxml|macro|picture|document>/`:
 
-- **Terminals** — each `<functiontemplate>` with a physical connection
-  designation becomes a QET terminal, labelled from its connection description.
-- **Element information** — manufacturer, order number, designation and comment
-  fill the QET element-information fields used by the BOM / nomenclature.
-- **Localized names** — one `<name lang="xx">` per language the part provides, so
-  the element labels itself in any QET UI language.
-- **Symbol** — a generic symbol is generated (a body rectangle with one
-  west-facing terminal per pin). The EPLAN `.ema` macro geometry is **not**
-  reproduced: it is tokenised EPLAN PXF that references EPLAN's own symbol
-  libraries. A generic symbol is sufficient for wiring and BOM; swap in a nicer
-  symbol in the element editor afterwards if desired.
+| Item | File | Use |
+|------|------|-----|
+| `partxml/part` | `<key>.part.xml` | identity, terminals, element information |
+| `partxml/connectionpoints` | `<key>.connectionpoints.xml` | wire cross-section, torque, screwdriver (notes) |
+| `partxml/manufacturer` | `<short>.manufacturer.xml` | long manufacturer name |
+| `macro/groupsymbolmacro` | `<type>.ema` | schematic, overview, single-line |
+| `macro/graphicmacro` | `<type>_3D.ema` | 3D; may hold the 2D panel layout |
+| `picture` | `.png`/`.jpg` | product picture |
+| `document` | `.pdf` | named in the report, never copied |
+
+`EdzPackage` reads the manifest without unpacking anything else (a package
+without manifest is described from its file names); `EdzArchive` then
+unpacks only the files the chosen options need, refusing paths out of the
+archive and more than 2 GB unpacked. A 150 MB 3D macro is only unpacked
+for the panel layout, the PDFs never.
+
+Per part:
+
+- **Generic element** from the part data (`EdzElementBuilder`): one terminal
+  per connection, element information (manufacturer, order number,
+  designation, description, width/height/depth, product line, connection
+  data and the data sheet URL in the notes).
+- **One element per variant** of each representation type asked for
+  (`EplanMacroReader::read(path, index, func_type)`: 1 multi-line,
+  2 single-line, 4 overview, 6 panel layout), named
+  `<type> Schematic`, `<type> Schematic B (…)`, `<type> Overview`…
+  An overview is not wired: its connection points become texts.
+- **Split devices**: variants of a macro that share no terminal (a module
+  drawn as terminal block A1–A9 and B1–B9) are named with their terminal
+  range and "Part n of m"; optionally also merged side by side into one
+  element `<type> Schematic (all parts)`.
+- **Pictures in macros** (`O91`, a logo or a photo, whose file the macro
+  carries as `ExternalFile` in hex or base64) become `<image>` parts.
+- **Product picture** as an element of its own, reduced to 1024 px
+  (`ElementImage::shrunk()`).
+- The report names connection points that no schematic shows.
+
+The manufacturer's drawings (macros, pictures) are taken over only when
+*Reproduce the manufacturer's drawings* is ticked; otherwise the generic
+symbol is used. The dialog ticks it at first, with its warning in view,
+and remembers the user's choice; the command line and the *Part import*
+menu keep it off unless asked for (`--manufacturer-graphics`).
 
 ## Structure
 
 | File | Role |
 |------|------|
-| `edzarchive.*` | Extract the `.edz` to a temp dir; locate `part.xml` |
-| `edzsevenzip.*` | 7-Zip extraction via the bundled LZMA SDK (no external 7-Zip) |
-| `edzpart.*` | Parse `part.xml` into a portable model |
-| `edzelementbuilder.*` | Build the `.elmt` element from the model |
-| `edzimporter.*` | Orchestrate the above and write into a collection folder |
+| `edzpackage.*` | Table of contents of a package: parts and their files |
+| `edzarchive.*` | Unpack the `.edz`, all or only chosen files, into a temp dir |
+| `edzsevenzip.*` | List / extract 7-Zip via the bundled LZMA SDK (no external 7-Zip) |
+| `edzpart.*` | Parse `part.xml`, connection points and manufacturer |
+| `edzelementbuilder.*` | Build the generic `.elmt` from the part data |
+| `edzimportdialog.*` | The import dialog (parts, options, preview, report) |
+| `edzimporter.*` | The former one-element import, kept for its API |
 | `lzma/` | Vendored public-domain LZMA SDK (decode-only subset) |
 
-The non-UI classes are deliberately decoupled from the widget so they can be
-tested headless.
+The macros are read and drawn by `../eplandxf/eplanmacroreader.*` and
+`../eplandxf/eplanelementbuilder.*`; `../eplandxf/eplanpartimporter.*`
+puts it all together. Tests: `tests/qttest/tst_edzimport.cpp` (made-up
+data only).
 
 ## Terms of Use / Legal notice
 
@@ -58,16 +112,17 @@ individual manufacturer. You are solely responsible for ensuring that your use
 of `.edz` data complies with the applicable Terms of Use and any applicable
 law. If in doubt, contact EPLAN or the part manufacturer directly.
 
-QET's `.edz` reader parses only the portable, factual part data
-(pin designations, order numbers, manufacturer names). It does not reproduce
-any EPLAN-proprietary geometry or symbol data.
+By default QET's `.edz` reader uses only the portable, factual part data
+(pin designations, order numbers, manufacturer names). The manufacturer's
+drawings and pictures are reproduced only when the user asks for them and
+accepts the responsibility for the terms of use of the source.
 
 ## Bundled LZMA SDK
 
 `lzma/` contains the decode-only subset of Igor Pavlov's **LZMA SDK** (public
 domain — see `lzma/LZMA-SDK-LICENSE.txt`), so a `.edz` can be unpacked without an
-external 7-Zip install. Only 7-Zip-format `.edz` files are supported; zip-format
-packages are detected and reported but not yet handled.
+external 7-Zip install. A zipped `.edz` (some
+manufacturers, such as Lenze, ship them so) is read with the bundled miniz.
 
 ## Manufacturer macro packages (`sources/import/macropackage/`)
 

@@ -44,6 +44,24 @@ struct AasxImportOptions
 };
 
 /**
+	@brief What the import of an EPLAN part (.edz) takes out of it. The
+	defaults are what the import always took: the multi-line schematics,
+	and the panel layout where manufacturer graphics are on.
+*/
+struct EdzImportOptions
+{
+	bool schematic = true;        ///< multi-line variants (MacroFuncType 1)
+	bool single_line = false;     ///< single-line variants (2)
+	bool overview = false;        ///< overview variants (4), with manufacturer graphics only
+	bool panel_layout = true;     ///< 2D panel layout (6), with manufacturer graphics only
+	bool product_picture = false; ///< an element with the product picture, with manufacturer graphics only
+	bool merge_split = false;     ///< also one element with all the parts of a split device
+	QStringList parts;            ///< keys of the parts to import; empty: all of them
+	bool subfolders = true;       ///< into <manufacturer>/<category>/<type>; off: straight into the folder
+	quint64 max_bytes = quint64(2) * 1024 * 1024 * 1024;  ///< most bytes unpacked
+};
+
+/**
 	@brief Imports manufacturer data in EPLAN and other formats as QET elements.
 
 	Two kinds of import:
@@ -87,6 +105,10 @@ class EplanPartImporter
 		bool importEdz(const QString &edz_path, const QString &manufacturer,
 			       const QString &category, const QString &type,
 			       const QString &collection_dir);
+		/// the same, with what to take out of it
+		bool importEdz(const QString &edz_path, const QString &manufacturer,
+			       const QString &category, const QString &type,
+			       const QString &collection_dir, const EdzImportOptions &options);
 		/// articles out of a manufacturer's macro package (ZIP or folder
 		/// with EPLAN macros and article data), by type or order number
 		/// An article whose type folder exists already is left as it is
@@ -162,6 +184,8 @@ class EplanPartImporter
 		QStringList m_written;
 		QStringList m_kept;
 		QStringList m_from_macro;	///< elements with the channel table of their EPLAN macro
+		/// folders of parts that are no PLC (a drive): no channel table there
+		QStringList m_not_plc;
 		QStringList m_messages;
 		QString m_error;
 		int m_imported = 0;

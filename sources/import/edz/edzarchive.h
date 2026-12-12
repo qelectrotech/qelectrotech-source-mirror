@@ -22,6 +22,8 @@
 #include <QString>
 #include <QScopedPointer>
 
+#include <functional>
+
 class QTemporaryDir;
 
 /**
@@ -46,6 +48,12 @@ class EdzArchive
 		~EdzArchive();
 
 		bool extract(const QString &edz_path);
+		/// only the files @p accept takes, at most @p max_bytes unpacked
+		bool extract(const QString &edz_path,
+					 const std::function<bool(const QString &)> &accept,
+					 quint64 max_bytes);
+		/// where file @p name of the archive ('/') was unpacked
+		QString filePath(const QString &name) const;
 
 		QString extractedDir() const;
 		QString partXmlPath() const;
