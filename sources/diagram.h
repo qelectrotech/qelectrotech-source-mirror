@@ -171,6 +171,18 @@ class Diagram : public QGraphicsScene
 		static QUuid derivedUuid(const QString &reason, const QString &project_title,
 								 int index, const QString &title,
 								 const std::function<bool(const QUuid &)> &used);
+
+			//A wire this folio could not load and holds to save it back
+			//(F127, F128). Public so that a command removing such a wire can
+			//keep it and put it back (ProjectView::cleanProject())
+		struct KeptWire {
+			QDomElement xml;
+			QPointer<Terminal> end[2]; ///< an end found, null if not
+			bool found[2] = {false, false};
+			QUuid element[2];          ///< an end not found: its symbol
+			QUuid terminal[2];         ///< and its terminal
+			bool as_read = false;      ///< no end can be read: written unchanged
+		};
 	private:
 
 			//Wires of the loaded file whose ends could not be found
@@ -181,14 +193,6 @@ class Diagram : public QGraphicsScene
 			//What the folio could not load, written back as it was read
 			//(F127, F128): symbols whose definition is missing, and wires
 			//to a terminal not found
-		struct KeptWire {
-			QDomElement xml;
-			QPointer<Terminal> end[2]; ///< an end found, null if not
-			bool found[2] = {false, false};
-			QUuid element[2];          ///< an end not found: its symbol
-			QUuid terminal[2];         ///< and its terminal
-			bool as_read = false;      ///< no end can be read: written unchanged
-		};
 		QDomDocument m_kept_document;
 		QList<QDomElement> m_kept_symbols;
 		QList<KeptWire> m_kept_wires;
@@ -225,6 +229,13 @@ class Diagram : public QGraphicsScene
 		QStringList itemsOutsideSheet() const;
 		QStringList symbolsNotLoaded() const;
 		QSet<QUuid> keptSymbolUuids() const;
+			//Wires this folio keeps because it could not load them (F127, F128)
+		QSet<QUuid> keptWireUuids() const;
+			//Drop such a wire from what gets saved back, handing it over to the
+			//caller to hold; false when this folio keeps no such wire
+		bool takeKeptWire(const QUuid &wire, KeptWire &taken);
+			//Put back what takeKeptWire() gave
+		void restoreKeptWire(const KeptWire &wire);
 		void setEventInterface (DiagramEventInterface *event_interface);
 		void clearEventInterface();
 

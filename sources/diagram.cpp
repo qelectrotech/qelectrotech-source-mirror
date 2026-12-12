@@ -1139,6 +1139,50 @@ QSet<QUuid> Diagram::keptSymbolUuids() const
 }
 
 /**
+	@brief Diagram::keptWireUuids
+	@return the uuids of the wires this folio could not join to a terminal
+	and holds to save them back (F127, F128)
+*/
+QSet<QUuid> Diagram::keptWireUuids() const
+{
+	QSet<QUuid> uuids;
+	for (const KeptWire &wire : m_kept_wires)
+		uuids.insert(QUuid(wire.xml.attribute(QStringLiteral("uuid"))));
+	return uuids;
+}
+
+/**
+	@brief Diagram::takeKeptWire
+	Drop from what gets saved back (F127, F128) the wire @p wire this folio
+	keeps, and hand it over in @p taken: a command removing such wires holds
+	them until it undoes the removal. The xml node stays owned by
+	m_kept_document(), so putting it back reads the same attributes.
+	@return false when this folio keeps no wire of that uuid
+*/
+bool Diagram::takeKeptWire(const QUuid &wire, KeptWire &taken)
+{
+	for (int i = 0 ; i < m_kept_wires.size() ; ++i) {
+		if (QUuid(m_kept_wires.at(i).xml.attribute(QStringLiteral("uuid"))) != wire)
+			continue;
+		taken = m_kept_wires.takeAt(i);
+		return true;
+	}
+	return false;
+}
+
+/**
+	@brief Diagram::restoreKeptWire
+	Put back a wire takeKeptWire() gave, so it is saved again and joins its
+	two terminals on the next load, once the definition has them where they
+	were.
+*/
+void Diagram::restoreKeptWire(const KeptWire &wire)
+{
+	if (wire.xml.isNull()) return;
+	m_kept_wires.append(wire);
+}
+
+/**
 	@brief Diagram::keepWire
 	Keep @p wire, which could not be joined to its terminals, to save it
 	back (F127, F128). An end found (@p found1, @p found2) is written from
