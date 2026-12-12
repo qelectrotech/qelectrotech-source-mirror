@@ -29,6 +29,14 @@ You are free to use, copy, modify and redistribute it under the terms of the lic
 
 Like many other open source software, QElectroTech is provided as is, without any warranty.
 
+### Code signing policy
+
+The Windows binaries of QElectroTech are digitally signed.
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+See the [code signing policy](CODE_SIGNING_POLICY.md) (what is signed, who approves it, privacy).
+
 ### Trademarks
 
 EPLAN, EPLAN Data Portal, FluidSIM, sPlan and WSCAD, and the names of manufacturers whose part data can be imported, are trademarks or registered trademarks of their respective owners. They are named only to say which files QElectroTech can read. QElectroTech is not affiliated with, endorsed or sponsored by any of them. The imports read the files by their published or observed format; no code of these products is included.
