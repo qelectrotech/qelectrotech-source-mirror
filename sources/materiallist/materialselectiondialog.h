@@ -50,6 +50,8 @@ class MaterialSelectionDialog : public QDialog
 		MaterialRecord selectedRecord() const;
 		bool selectByArticleNumber(const QString &article_number);
 		QStringList existingCategories() const;
+		void setManageMode(bool manage);
+		bool isManageMode() const { return m_manage_mode; }
 		void accept() override;
 		void done(int result) override;
 
@@ -103,6 +105,7 @@ class MaterialSelectionDialog : public QDialog
 		QString m_path;
 		MaterialListData m_data;
 		EditMode m_edit_mode = EditMode::View;
+		bool m_manage_mode = false;
 		int m_editing_row = -1;
 		MaterialRecord m_editing_original;
 		bool m_shown_once = false;

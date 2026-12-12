@@ -1242,6 +1242,16 @@
               </property>
              </widget>
             </item>
+            <item>
+             <widget class="QPushButton" name="m_material_list_manage_pb">
+              <property name="toolTip">
+               <string extracomment="tooltip of the button opening the material list manager">Open the material list manager</string>
+              </property>
+              <property name="text">
+               <string>Manage...</string>
+              </property>
+             </widget>
+            </item>
            </layout>
           </item>
           <item row="8" column="0">

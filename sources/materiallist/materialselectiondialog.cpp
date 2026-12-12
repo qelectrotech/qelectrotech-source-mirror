@@ -778,6 +778,15 @@ void MaterialSelectionDialog::treeSelectionChanged()
 	updateButtons();
 }
 
+void MaterialSelectionDialog::setManageMode(bool manage)
+{
+	m_manage_mode = manage;
+	ui->m_button_box->setStandardButtons(
+		manage ? QDialogButtonBox::Close
+			   : (QDialogButtonBox::Ok | QDialogButtonBox::Cancel));
+	updateButtons();
+}
+
 void MaterialSelectionDialog::treeItemDoubleClicked(QTreeWidgetItem *item, int)
 {
 	if (m_edit_mode != EditMode::View || !item) {
@@ -785,7 +794,11 @@ void MaterialSelectionDialog::treeItemDoubleClicked(QTreeWidgetItem *item, int)
 	}
 	const QVariant row_var = item->data(0, SourceRowRole);
 	if (row_var.isValid() && row_var.toInt() >= 0) {
-		accept();
+		if (m_manage_mode) {
+			on_m_edit_entry_btn_clicked();
+		} else {
+			accept();
+		}
 	}
 }
 
@@ -909,6 +922,10 @@ bool MaterialSelectionDialog::selectRecord(const MaterialRecord &record)
 void MaterialSelectionDialog::accept()
 {
 	if (m_edit_mode != EditMode::View) {
+		return;
+	}
+	if (m_manage_mode) {
+		QDialog::accept();
 		return;
 	}
 	if (selectedRecord().values.isEmpty())
