@@ -14076,6 +14076,129 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     </message>
 </context>
 <context>
+    <name>ImageEditor</name>
+    <message>
+        <source>Keep proportions</source>
+        <translation type="unfinished">Oranları koru</translation>
+    </message>
+    <message>
+        <source>The handles and the size boxes keep the proportions of the picture</source>
+        <translation type="unfinished">Tutamaçlar ve boyut kutuları resmin oranlarını korur</translation>
+    </message>
+    <message>
+        <source>Mirrored</source>
+        <translation type="unfinished">Aynalanmış</translation>
+    </message>
+    <message>
+        <source>Restore proportions</source>
+        <translation type="unfinished">Oranları geri yükle</translation>
+    </message>
+    <message>
+        <source>Give the picture the proportions of its file again</source>
+        <translation type="unfinished">Resme dosyasındaki oranları yeniden ver</translation>
+    </message>
+    <message>
+        <source>Replace the picture...</source>
+        <translation type="unfinished">Resmi değiştir...</translation>
+    </message>
+    <message>
+        <source>X :</source>
+        <translation type="unfinished">X :</translation>
+    </message>
+    <message>
+        <source>Y :</source>
+        <translation type="unfinished">Y :</translation>
+    </message>
+    <message>
+        <source>Width :</source>
+        <translation type="unfinished">Genişlik :</translation>
+    </message>
+    <message>
+        <source>Height :</source>
+        <translation type="unfinished">Yükseklik :</translation>
+    </message>
+    <message>
+        <source>Angle :</source>
+        <translation type="unfinished">Açı :</translation>
+    </message>
+    <message>
+        <source>Opacity :</source>
+        <translation type="unfinished">Opaklık :</translation>
+    </message>
+    <message>
+        <source>Turn an image</source>
+        <translation type="unfinished">Bir resmi döndür</translation>
+    </message>
+    <message>
+        <source>Change the opacity of an image</source>
+        <translation type="unfinished">Bir resmin opaklığını değiştir</translation>
+    </message>
+    <message>
+        <source>Keep the proportions of an image</source>
+        <translation type="unfinished">Bir resmin oranlarını koru</translation>
+    </message>
+    <message>
+        <source>Mirror an image</source>
+        <translation type="unfinished">Bir resmi aynala</translation>
+    </message>
+    <message>
+        <source>Choose a picture</source>
+        <translation type="unfinished">Bir resim seçin</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.svg)</source>
+        <translation type="unfinished">Resimler (*.png *.jpg *.jpeg *.svg)</translation>
+    </message>
+    <message>
+        <source>Add a picture</source>
+        <translation type="unfinished">Resim ekle</translation>
+    </message>
+    <message>
+        <source>The file %1 cannot be read.</source>
+        <translation type="unfinished">%1 dosyası okunamıyor.</translation>
+    </message>
+    <message>
+        <source>This file is not a PNG, JPEG or SVG picture that can be read.</source>
+        <translation type="unfinished">Bu dosya okunabilen bir PNG, JPEG ya da SVG resmi değil.</translation>
+    </message>
+    <message>
+        <source>Large picture</source>
+        <translation type="unfinished">Büyük resim</translation>
+    </message>
+    <message>
+        <source>This picture is %1 x %2 pixels. Make it at most %3 pixels on its longest side? A smaller picture keeps the element file small.</source>
+        <translation type="unfinished">Bu resim %1 x %2 piksel. En uzun kenarı en fazla %3 piksel olacak şekilde küçültülsün mü? Daha küçük bir resim öğe dosyasını küçük tutar.</translation>
+    </message>
+    <message>
+        <source>This picture takes %1 MB. It is saved inside the element, so every project using the element grows by as much. Add it anyway?</source>
+        <translation type="unfinished">Bu resim %1 MB yer kaplıyor. Öğenin içine kaydedilir; bu yüzden öğeyi kullanan her proje bu kadar büyür. Yine de eklensin mi?</translation>
+    </message>
+    <message>
+        <source>No picture</source>
+        <translation type="unfinished">Resim yok</translation>
+    </message>
+    <message>
+        <source>%1 picture, %2 x %3, %4 kB</source>
+        <translation type="unfinished">%1 resmi, %2 x %3, %4 kB</translation>
+    </message>
+    <message>
+        <source>Move an image</source>
+        <translation type="unfinished">Bir resmi taşı</translation>
+    </message>
+    <message>
+        <source>Resize an image</source>
+        <translation type="unfinished">Bir resmi yeniden boyutlandır</translation>
+    </message>
+    <message>
+        <source>Restore the proportions of an image</source>
+        <translation type="unfinished">Bir resmin oranlarını geri yükle</translation>
+    </message>
+    <message>
+        <source>Replace an image</source>
+        <translation type="unfinished">Bir resmi değiştir</translation>
+    </message>
+</context>
+<context>
     <name>ImagePropertiesWidget</name>
     <message>
         <location filename="../sources/ui/imagepropertieswidget.ui" line="14"/>
@@ -19607,6 +19730,13 @@ Atlanan: %3</translation>
         <location filename="../sources/editor/graphicspart/partellipse.cpp" line="327"/>
         <source>Change a rectangle</source>
         <translation>Bir dikdörtgeni düzenle</translation>
+    </message>
+</context>
+<context>
+    <name>PartImage</name>
+    <message>
+        <source>Resize an image</source>
+        <translation type="unfinished">Bir resmi yeniden boyutlandır</translation>
     </message>
 </context>
 <context>
@@ -28336,6 +28466,14 @@ the conditions are not valid</source>
         <comment>message box content</comment>
         <translation>Öğe mevcut değil.</translation>
     </message>
+    <message>
+        <source>Add a picture</source>
+        <translation type="unfinished">Resim ekle</translation>
+    </message>
+    <message>
+        <source>Add a PNG, JPEG or SVG picture, saved inside the element</source>
+        <translation type="unfinished">Öğenin içine kaydedilen bir PNG, JPEG ya da SVG resmi ekle</translation>
+    </message>
 </context>
 <context>
     <name>QETMainWindow</name>
@@ -32824,6 +32962,10 @@ Bunları nasıl yerleştirmek istersiniz?</translation>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1643"/>
         <source>Position %1</source>
         <translation type="unfinished">Konum %1</translation>
+    </message>
+    <message>
+        <source>image</source>
+        <translation type="unfinished">resim</translation>
     </message>
 </context>
 <context>

@@ -18,6 +18,7 @@
 #include "editorcommands.h"
 #include <diagram.h>
 #include "symbolscale.h"
+#include "graphicspart/partimage.h"
 
 /**
 	@brief ElementEditionCommand::ElementEditionCommand
@@ -523,6 +524,9 @@ void RotateElementsCommand::undo()
 			PartRectangle* rect = qgraphicsitem_cast<PartRectangle*>(item);
 			rect->setRotation(rect->rotation()-90);
 		}
+		else if (item->type() == PartImage::Type) {
+			qgraphicsitem_cast<PartImage*>(item)->rotateAboutOrigin(-90);
+		}
 		else if (item->type() == PartArc::Type) {
 			PartArc* arc = qgraphicsitem_cast<PartArc*>(item);
 			arc->setRotation(arc->rotation()-90);
@@ -571,6 +575,9 @@ void RotateElementsCommand::redo()
 		else if (item->type() == PartRectangle::Type) {
 			PartRectangle* rect = qgraphicsitem_cast<PartRectangle*>(item);
 			rect->setRotation(rect->rotation()+90);
+		}
+		else if (item->type() == PartImage::Type) {
+			qgraphicsitem_cast<PartImage*>(item)->rotateAboutOrigin(+90);
 		}
 		else if (item->type() == PartArc::Type) {
 			PartArc* arc = qgraphicsitem_cast<PartArc*>(item);
@@ -632,6 +639,9 @@ void RotateFineElementsCommand::undo()
 			PartDynamicTextField* dyntext = qgraphicsitem_cast<PartDynamicTextField*>(item);
 			dyntext->setRotation(dyntext->rotation()-5);
 		}
+		else if (item->type() == PartImage::Type) {
+			qgraphicsitem_cast<PartImage*>(item)->rotateAboutOrigin(-5);
+		}
 		else {
 			//item->setRotation(item->rotation()-5);
 		}
@@ -660,6 +670,9 @@ void RotateFineElementsCommand::redo()
 		else if (item->type() == PartDynamicTextField::Type) {
 			PartDynamicTextField* dyntext = qgraphicsitem_cast<PartDynamicTextField*>(item);
 			dyntext->setRotation(dyntext->rotation()+5);
+		}
+		else if (item->type() == PartImage::Type) {
+			qgraphicsitem_cast<PartImage*>(item)->rotateAboutOrigin(+5);
 		}
 		else {
 			//item->setRotation(item->rotation()+5);
@@ -723,6 +736,8 @@ void MirrorElementsCommand::redo()
 		} else if (item->type() == PartRectangle::Type) {
 			PartRectangle* rect = qgraphicsitem_cast<PartRectangle*>(item);
 			rect->mirror(m_axis_x);
+		} else if (item->type() == PartImage::Type) {
+			qgraphicsitem_cast<PartImage*>(item)->mirror(m_axis_x);
 		} else if (item->type() == PartTerminal::Type) {
 			PartTerminal* term = qgraphicsitem_cast<PartTerminal*>(item);
 			term->mirror(m_axis_x);
@@ -772,6 +787,8 @@ void FlipElementsCommand::redo()
 		} else if (item->type() == PartRectangle::Type) {
 			PartRectangle* rect = qgraphicsitem_cast<PartRectangle*>(item);
 			rect->flip(m_axis_y);
+		} else if (item->type() == PartImage::Type) {
+			qgraphicsitem_cast<PartImage*>(item)->flip(m_axis_y);
 		} else if (item->type() == PartTerminal::Type) {
 			PartTerminal* term = qgraphicsitem_cast<PartTerminal*>(item);
 			term->flip(m_axis_y);
