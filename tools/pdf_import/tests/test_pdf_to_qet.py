@@ -198,10 +198,6 @@ class MainTest(unittest.TestCase):
         with open(target, "rb") as f:
             self.assertEqual(f.read(), data)
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 RICH = ('&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; '
         '&quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;&#xa;&lt;html&gt;&lt;head&gt;'
         '&lt;/head>&lt;body style=&quot; font-family:\'Liberation Sans\'; font-size:9pt; '
@@ -240,3 +236,22 @@ class TextSizesTest(unittest.TestCase):
         self.assertEqual(first.count("font-size:9pt"), 1)
         self.assertIn('font="Liberation Sans,6.5,-1', second)
         self.assertIn("font-size:6.5pt", second)
+
+
+class ClipTest(unittest.TestCase):
+    """A text of the PDF quoted in an open question stays on one line and
+    short, however long the PDF makes it."""
+
+    def test_short_text_unchanged(self):
+        self.assertEqual(P._clip("-K1"), "-K1")
+
+    def test_line_break(self):
+        self.assertEqual(P._clip("Offset\nnull"), "Offset null")
+
+    def test_megabyte(self):
+        clipped = P._clip("A" * 1000000 + "\n")
+        self.assertEqual(clipped, "A" * P.QUOTED + "... (1000001 characters)")
+
+
+if __name__ == "__main__":
+    unittest.main()

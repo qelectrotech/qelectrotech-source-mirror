@@ -69,6 +69,7 @@ GRID_SNAP = 0.05                                 # px: an element this near the 
 _NS = _uuid.UUID("6f1b3c2e-6a51-4d0e-9a57-2f1d1f0e5a10")
 JOINING = ("terminal", "junction")             # link types whose terminals are one net
 SHOWN = 10                                       # positions listed in one grouped question
+QUOTED = 80                                      # characters of a text quoted in a question
 LEFT_OUT = {
     "text_backgrounds": "backgrounds of texts",
     "text_frames": "frames of texts",
@@ -84,6 +85,15 @@ def _progress(percent, step):
 
 def escape(text):
     return _escape(str(text), {'"': "&quot;"})
+
+
+def _clip(text):
+    """A text of the PDF as a question quotes it: on one line, and cut
+    after QUOTED characters, so a hostile PDF cannot fill the file."""
+    text = " ".join(text.split("\n"))
+    if len(text) <= QUOTED:
+        return text
+    return f"{text[:QUOTED]}... ({len(text)} characters)"
 
 
 def _num(v):
@@ -404,7 +414,7 @@ class FolioBuilder:
         self.plan.counts["free_texts"] += 1
         self.plan.folio_texts[f] = self.plan.folio_texts.get(f, 0) + 1
         if why:
-            self.q(f"text \"{t.text}\" at ({t.x:.0f}, {t.y:.0f}) {why}: kept as a text of the "
+            self.q(f"text \"{_clip(t.text)}\" at ({t.x:.0f}, {t.y:.0f}) {why}: kept as a text of the "
                    f"folio")
 
     # -- the texts of the page ----------------------------------------------------
@@ -428,13 +438,13 @@ class FolioBuilder:
         by_wire, several, moved, rest = T.wire_texts(loose, [w.points for w, _, _ in self.built])
         self.wire_numbers(by_wire)
         if several:
-            shown = ", ".join(f"\"{t.text}\" ({t.local.x:.0f}, {t.local.y:.0f})"
+            shown = ", ".join(f"\"{_clip(t.text)}\" ({t.local.x:.0f}, {t.local.y:.0f})"
                               for t, _ in several[:SHOWN])
             self.q(f"{len(several)} texts stand where QElectroTech puts the text of more than "
                    f"one conductor: kept as texts of the folio: {shown}"
                    + (", ..." if len(several) > SHOWN else ""))
         if moved:
-            shown = ", ".join(f"\"{t.text}\" ({t.local.x:.0f}, {t.local.y:.0f})"
+            shown = ", ".join(f"\"{_clip(t.text)}\" ({t.local.x:.0f}, {t.local.y:.0f})"
                               for t in moved[:SHOWN])
             self.q(f"{len(moved)} texts stand by a wire, parallel to it, but not where "
                    f"QElectroTech puts its number (a number moved by hand, or a note): kept as "
@@ -498,14 +508,14 @@ class FolioBuilder:
                 else:
                     partly.append(shown[0])
         if differ:
-            listed = "; ".join(", ".join(f"\"{t.text}\" ({t.local.x:.0f}, {t.local.y:.0f})"
+            listed = "; ".join(", ".join(f"\"{_clip(t.text)}\" ({t.local.x:.0f}, {t.local.y:.0f})"
                                          for t in shown) for shown in differ[:SHOWN])
             self.q(f"{len(differ)} potentials show different numbers on their conductors; "
                    f"QElectroTech gives a number to the whole potential, so none was set and "
                    f"the numbers are kept as texts of the folio: {listed}"
                    + (" ..." if len(differ) > SHOWN else ""))
         if unnamed:
-            shown = ", ".join(f"\"{t.text}\" ({t.local.x:.0f}, {t.local.y:.0f})"
+            shown = ", ".join(f"\"{_clip(t.text)}\" ({t.local.x:.0f}, {t.local.y:.0f})"
                               for t in unnamed[:SHOWN])
             self.q(f"{len(unnamed)} wire numbers belong to potentials whose every terminal "
                    f"carries more than one conductor, which the scripting API cannot name: kept "
@@ -517,7 +527,7 @@ class FolioBuilder:
                                               "property": "onetextperfolio", "value": "true"})
         elif once or partly:
             fewer = once + partly
-            shown = ", ".join(f"\"{t.text}\" ({t.local.x:.0f}, {t.local.y:.0f})"
+            shown = ", ".join(f"\"{_clip(t.text)}\" ({t.local.x:.0f}, {t.local.y:.0f})"
                               for t in fewer[:SHOWN])
             self.q(f"{len(fewer)} potentials show their number on fewer of their conductors than "
                    f"they have; QElectroTech shows it on every one of them: {shown}"
@@ -563,23 +573,23 @@ class FolioBuilder:
                                       "value": form})
                 self.plan.counts["title_fields"] += 1
                 if form == value:
-                    unread.append(f"folio \"{value}\" set as written: it does not read as "
+                    unread.append(f"folio \"{_clip(value)}\" set as written: it does not read as "
                                   f"the folio's number")
             elif key == "date":
-                unread.append(f"date \"{value}\" not set: its form depends on the language "
+                unread.append(f"date \"{_clip(value)}\" not set: its form depends on the language "
                               f"QElectroTech ran in")
             elif key not in TB.COMPUTED:
-                unread.append(f"{key} \"{value}\" not set: the scripting API sets no field of "
+                unread.append(f"{key} \"{_clip(value)}\" not set: the scripting API sets no field of "
                               f"the folio's own")
         for key, value in unsure:
             if key not in TB.COMPUTED:
-                unread.append(f"{key} not set: \"{value}\" does not read as it alone")
+                unread.append(f"{key} not set: \"{_clip(value)}\" does not read as it alone")
         if template is None:
             known = {v for k, v in sure.items()}
             rest = [s for _, _, s in d.texts if s and len(s) <= TB.MAX_CELL_TEXT
                     and not any(v and v in s for v in known)]
             if rest:
-                unread.append(f"{len(rest)} texts not read: " + ", ".join(f"\"{s}\""
+                unread.append(f"{len(rest)} texts not read: " + ", ".join(f"\"{_clip(s)}\""
                                                                           for s in rest[:SHOWN])
                               + (", ..." if len(rest) > SHOWN else ""))
         # a string, or the strings of one cell together, too long to read
@@ -753,7 +763,7 @@ def plan_page(plan, folio, content, index, matcher, finder, extra_roots=(), temp
             + "; an older definition drawn alike may keep them apart, so the original may "
               "have separate nets there")
     if b.away:
-        shown = ", ".join(f"{t.text} ({m.position[0]:.0f}, {m.position[1]:.0f})"
+        shown = ", ".join(f"{_clip(t.text)} ({m.position[0]:.0f}, {m.position[1]:.0f})"
                           for m, t in b.away[:SHOWN])
         b.q(f"{len(b.away)} labels were read from a text that does not stand where the label "
             f"of the definition does (checked against nothing else): {shown}"
@@ -764,7 +774,7 @@ def plan_page(plan, folio, content, index, matcher, finder, extra_roots=(), temp
             f"the label of the definition does, and none looks like a label; their texts "
             f"stay texts of the element: {shown}" + (", ..." if len(b.unread) > SHOWN else ""))
     if b.kept:
-        shown = ", ".join(f"\"{t.text}\" ({m.position[0]:.0f}, {m.position[1]:.0f})"
+        shown = ", ".join(f"\"{_clip(t.text)}\" ({m.position[0]:.0f}, {m.position[1]:.0f})"
                           for m, t in b.kept[:SHOWN])
         b.q(f"{len(b.kept)} texts drawn with elements match no text field of their "
             f"definition: kept as texts of their element, not as its information: {shown}"
