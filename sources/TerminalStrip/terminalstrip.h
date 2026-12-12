@@ -123,6 +123,11 @@ class TerminalStrip : public QObject
 		bool isBridgeable(const QVector<QSharedPointer<RealTerminal>> &real_terminals) const;
 		bool isBridgeable(QSharedPointer<TerminalStripBridge> bridge, const QVector<QSharedPointer<RealTerminal>> &real_terminals) const;
 		bool setBridge(const QVector<QSharedPointer<RealTerminal>> &real_terminals);
+			///Take @p bridge out of this strip and put it back: what the
+			///deletion of a terminal needs when the bridge it leaves has
+			///too few terminals left to be a bridge any more
+		void removeBridge(const QSharedPointer<TerminalStripBridge> &bridge);
+		void restoreBridge(const QSharedPointer<TerminalStripBridge> &bridge);
 		QSet<int> reservedBridgeTracks(int first, int last) const;
 		QList<int> availableBridgeTracks(const QVector<QSharedPointer<RealTerminal>> &members,
 				const QSharedPointer<TerminalStripBridge> &ignore = {}) const;

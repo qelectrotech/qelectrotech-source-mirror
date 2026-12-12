@@ -21,6 +21,9 @@
 #include <cable/cablemanager.h>
 #include <diagram.h>
 #include <qetproject.h>
+#include <TerminalStrip/realterminal.h>
+#include <TerminalStrip/terminalstrip.h>
+#include <TerminalStrip/terminalstripbridge.h>
 #include "addgraphicsobjectcommand.h"
 #include <qetdiagrameditor.h>
 #include <qetgraphicsitem/ViewItem/qetgraphicstableitem.h>
@@ -106,6 +109,45 @@ DeleteQGraphicsItemCommand::DeleteQGraphicsItemCommand(
 		}
 	}
 
+		//The deleted symbols take their terminal with them out of their
+		//terminal block, and the bridges they are in lose them: the
+		//count of a bridge goes down, and one left with a single
+		//terminal is no bridge any more. The undo puts both back the
+		//way they were, every terminal in its place.
+	for (const auto &terminal : m_removed_contents.m_terminal_elements)
+	{
+		if (terminal.isNull() || !terminal->parentTerminalStrip()) {
+			continue;
+		}
+		TerminalStrip *strip_ = terminal->parentTerminalStrip();
+		const auto real_ = terminal->realTerminal();
+		const auto physical_ = real_ ? real_->physicalTerminal() : QSharedPointer<PhysicalTerminal>();
+		if (physical_ && physical_->terminalStrip() == strip_) {
+			m_left_terminals.append({strip_, physical_, strip_->pos(physical_)});
+		}
+		if (!real_) {
+			continue;
+		}
+		for (const auto &bridge_ : strip_->bridgesOf(real_))
+		{
+			if (!bridge_) {
+				continue;
+			}
+			LeftBridge *record_ = nullptr;
+			for (LeftBridge &left_ : m_left_bridges) {
+				if (left_.bridge == bridge_) {
+					record_ = &left_;
+					break;
+				}
+			}
+			if (!record_) {
+				m_left_bridges.append({strip_, bridge_, bridge_->realTerminals(), {}, false});
+				record_ = &m_left_bridges.last();
+			}
+			record_->leaving << real_;
+		}
+	}
+
 	setText(QString(QObject::tr(
 				"delete %1",
 				"undo caption - %1 is a sentence listing the removed content"))
@@ -149,6 +191,29 @@ bool DeleteQGraphicsItemCommand::hasNonDeletableTerminal(const DiagramContent &c
     }
 
     return false;
+}
+
+/**
+ * @brief DeleteQGraphicsItemCommand::hasMultiLevelTerminal
+ * Return true if @a content holds a terminal element which belongs to a
+ * physical terminal with more than one level. Such a one is left to the
+ * terminal strip editor for now: which level of the terminal goes with
+ * the symbol is not decided yet.
+ * @param content
+ */
+bool DeleteQGraphicsItemCommand::hasMultiLevelTerminal(const DiagramContent &content)
+{
+	for (const auto &terminal : content.m_terminal_elements)
+	{
+		if (!terminal.isNull()
+			&& terminal->parentTerminalStrip()
+			&& terminal->realTerminal()->physicalTerminal()
+			&& terminal->realTerminal()->physicalTerminal()->levelCount() != 1) {
+			return true;
+		}
+	}
+
+	return false;
 }
 
 /**
@@ -369,6 +434,30 @@ void DeleteQGraphicsItemCommand::undo()
 		CableManager::rebindOrphanCores(m_diagram->project());
 	}
 
+		//The terminals the deleted symbols took with them come back to
+		//their place in their terminal block, the last one first so
+		//every one of them finds its place again
+	for (auto it = m_left_terminals.crbegin() ; it != m_left_terminals.crend() ; ++it)
+	{
+		if (it->strip && it->physical) {
+			it->strip->insertTerminals(it->position, {it->physical});
+		}
+	}
+
+		//The bridges the deleted terminals left come back the way they
+		//were: what stayed is taken off first, so every terminal of a
+		//bridge returns in the place it had
+	for (const LeftBridge &left_ : m_left_bridges)
+	{
+		if (left_.dissolved && left_.strip) {
+			left_.strip->restoreBridge(left_.bridge);
+		}
+		if (left_.bridge) {
+			left_.bridge->removeTerminals(left_.bridge->realTerminals());
+			left_.bridge->addTerminals(left_.terminals);
+		}
+	}
+
 	QUndoCommand::undo();
 }
 
@@ -379,6 +468,30 @@ void DeleteQGraphicsItemCommand::undo()
 void DeleteQGraphicsItemCommand::redo()
 {
 	m_diagram -> showMe();
+
+		//The bridges the deleted terminals are in lose them, and one
+		//left with a single terminal is no bridge any more
+	for (LeftBridge &left_ : m_left_bridges)
+	{
+		if (left_.bridge) {
+			left_.bridge->removeTerminals(left_.leaving);
+			if (!left_.dissolved && left_.bridge->realTerminals().size() < 2) {
+				left_.dissolved = true;
+			}
+			if (left_.dissolved && left_.strip) {
+				left_.strip->removeBridge(left_.bridge);
+			}
+		}
+	}
+
+		//The deleted symbols take their terminal with them out of their
+		//terminal block: what the terminal strip editor shows follows
+	for (const LeftTerminal &left_ : m_left_terminals)
+	{
+		if (left_.strip && left_.physical) {
+			left_.strip->removeTerminal(left_.physical);
+		}
+	}
 
 	for(Conductor *c : m_removed_contents.conductors(DiagramContent::AnyConductor))
 	{
