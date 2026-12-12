@@ -64,7 +64,11 @@ def nets_of(pw):
     return sorted(sorted((round(t.x, 1), round(t.y, 1)) for t in n) for n in pw.nets())
 
 
-class Synthetic(unittest.TestCase):
+class SyntheticBase(unittest.TestCase):
+    """Definitions in a temporary folder, their index and finders, and the
+    helpers to draw and read a page of them; no tests of its own, so the
+    classes below run theirs once each."""
+
     @classmethod
     def setUpClass(cls):
         cls.dir = tempfile.mkdtemp()
@@ -93,6 +97,10 @@ class Synthetic(unittest.TestCase):
 
     def lamps(self, *places):
         return [(placed(0, False, x, y), self.lamp) for x, y in places]
+
+
+class Synthetic(SyntheticBase):
+    """Wires, junctions and the choice of a definition on pages drawn here."""
 
     def test_wire_between_terminals(self):
         ps, pw = self.run_page(self.lamps((300, 200), (300, 300)), [[(300, 220), (300, 280)]])
@@ -316,7 +324,7 @@ class TerminalNamesTest(unittest.TestCase):
                             for q in questions), questions)
 
 
-class WireNumbers(Synthetic):
+class WireNumbers(SyntheticBase):
     """The texts of conductors: where QElectroTech draws them
     (Conductor::posForText()), and the potentials they number."""
 
