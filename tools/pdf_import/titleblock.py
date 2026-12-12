@@ -52,9 +52,10 @@ TOLERANCE = 0.6         # px between a cell drawn and a cell of a template
 # the longest string a cell may have to be read. A value with several
 # variables and text after them matches by backtracking, in a time that
 # grows with the length to the power of their number: %{a}-%{b}-%{c}.
-# takes 0.15 s on 500 characters, 1.2 s on 1000. No shipped template has
-# text after its variables (their match is linear); the longest cell of
-# the 27 examples has 153 characters.
+# takes 0.15 s on 500 characters, 1.2 s on 1000; four such variables,
+# about 18 s on 500. No shipped template has text after its variables:
+# on 500 characters theirs match within 2 ms. The longest cell of the 27
+# examples has 153 characters.
 MAX_CELL_TEXT = 500
 # a template larger than this is not read: the largest shipped one, with
 # its logos, has 448679 bytes
