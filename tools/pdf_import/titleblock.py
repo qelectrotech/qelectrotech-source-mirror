@@ -49,13 +49,12 @@ COMPUTED = {"folio-id", "folio-total", "previous-folio-num", "next-folio-num",
             "savedfilename", "savedfilepath", "saveddate-eu", "saveddate-us"}
 VARIABLE = re.compile(r"%\{([^}]+)\}|%([A-Za-z_][\w-]*)")
 TOLERANCE = 0.6         # px between a cell drawn and a cell of a template
-# the longest string a cell may have to be read. A value with several
-# variables and text after them matches by backtracking, in a time that
-# grows with the length to the power of their number: %{a}-%{b}-%{c}.
-# takes 0.15 s on 500 characters, 1.2 s on 1000; four such variables,
-# about 18 s on 500. No shipped template has text after its variables:
-# on 500 characters theirs match within 2 ms. The longest cell of the 27
-# examples has 153 characters.
+# the longest string a cell may have to be read; a longer one matches no
+# template. The match itself (_shortest()) takes a time proportional to
+# the length times the number of fixed texts of the value, so this is a
+# second guard: it keeps a hostile PDF's cell out of the fields and of
+# the open questions. The longest cell of the 27 examples has 153
+# characters.
 MAX_CELL_TEXT = 500
 # a template larger than this is not read: the largest shipped one, with
 # its logos, has 448679 bytes
@@ -303,16 +302,64 @@ def _same(a, b):
 
 
 # -- the fields -----------------------------------------------------------------
-def _pattern(value):
-    """(regex, [variable names]) of a cell's value; None for no variable."""
-    names, parts, last = [], [], 0
+def _pieces(value):
+    """([fixed texts], [variable names]) of a cell's value: one fixed text
+    more than variables, the first before the first variable, the last
+    after the last one (either may be empty)."""
+    fixed, names, last = [], [], 0
     for m in VARIABLE.finditer(value):
-        parts.append(re.escape(value[last:m.start()]))
-        parts.append("(.*?)")
+        fixed.append(value[last:m.start()])
         names.append(m.group(1) or m.group(2))
         last = m.end()
-    parts.append(re.escape(value[last:]))
-    return "".join(parts), names
+    fixed.append(value[last:])
+    return fixed, names
+
+
+def _shortest(fixed, text):
+    """The values of the variables, each as short as it can be in turn,
+    when @p text reads as the value whose fixed texts are @p fixed; None
+    when it does not. A value has no line break.
+
+    This is what a regular expression with (.*?) for each variable gives,
+    without its backtracking: each fixed text is looked for from the
+    left, where it first occurs. A later place can only make the next
+    value longer, so if the first fails every later one fails too; the one
+    exception is a fixed text holding a line break, whose place the first
+    line break then fixes. The time is the length of @p text times the
+    number of fixed texts."""
+    if len(fixed) == 1:
+        return () if text == fixed[0] else None
+    if not text.startswith(fixed[0]) or not text.endswith(fixed[-1]):
+        return None
+    cur, end = len(fixed[0]), len(text) - len(fixed[-1])
+    if end < cur:
+        return None
+    values = []
+    for part in fixed[1:-1]:
+        nl = text.find("\n", cur)
+        nl = len(text) if nl < 0 else nl
+        k = part.find("\n")
+        if k < 0:
+            at = text.find(part, cur, min(nl, end))
+        else:
+            at = nl - k
+            if at < cur or at + len(part) > end or not text.startswith(part, at):
+                at = -1
+        if at < 0:
+            return None
+        values.append(text[cur:at])
+        cur = at + len(part)
+    if text.find("\n", cur, end) >= 0:
+        return None
+    values.append(text[cur:end])
+    return tuple(values)
+
+
+def _longest(fixed, text):
+    """As _shortest(), each value as long as it can be in turn, as (.*)
+    gives: the same search from the right."""
+    back = _shortest([part[::-1] for part in reversed(fixed)], text[::-1])
+    return None if back is None else tuple(v[::-1] for v in reversed(back))
 
 
 def _strip_label(text, cell):
@@ -354,18 +401,17 @@ def read_cells(template, d):
         rest = _strip_label(text, cell)
         read = False
         for value in cell.values or [""]:
-            regex, names = _pattern(value.strip())
+            fixed, names = _pieces(value.strip())
             if rest is None:
                 break
-            m = re.fullmatch(regex, rest)
-            if not m:
+            shortest = _shortest(fixed, rest)
+            if shortest is None:
                 continue
             read = True
-            greedy = re.fullmatch(regex.replace("(.*?)", "(.*)"), rest)
-            if len(names) > 1 and (greedy is None or greedy.groups() != m.groups()):
+            if len(names) > 1 and _longest(fixed, rest) != shortest:
                 unsure.extend((n, rest) for n in names)
                 break
-            for n, v in zip(names, m.groups()):
+            for n, v in zip(names, shortest):
                 v = v.strip()
                 if n in sure and sure[n] != v:
                     unsure.append((n, v))
@@ -388,7 +434,7 @@ def read_labels(templates_, texts):
     for t in templates_:
         for c in t.cells:
             for value in c.values:
-                _, names = _pattern(value.strip())
+                _, names = _pieces(value.strip())
                 if len(names) == 1 and value.strip() in (f"%{names[0]}", f"%{{{names[0]}}}"):
                     for lab in set(x.lower() for x in c.labels):
                         votes.setdefault(lab, {}).setdefault(names[0], 0)
