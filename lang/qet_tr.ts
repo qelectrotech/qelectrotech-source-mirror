@@ -1573,8 +1573,8 @@ Not: Bu durum &quot;Otomatik Numaralandırma&quot;&apos;ya engel koymaz veya izi
 <context>
     <name>BridgeCopy</name>
     <message>
-        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="686"/>
         <location filename="../sources/diagramview.cpp" line="877"/>
+        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="686"/>
         <source>Paste a bridge</source>
         <translation>Bir köprü yapıştır</translation>
     </message>
@@ -1822,8 +1822,8 @@ Not: Bu durum &quot;Otomatik Numaralandırma&quot;&apos;ya engel koymaz veya izi
 <context>
     <name>CableCopy</name>
     <message>
-        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="673"/>
         <location filename="../sources/diagramview.cpp" line="862"/>
+        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="673"/>
         <source>Paste a cable</source>
         <translation>Kablo yapıştır</translation>
     </message>
@@ -3028,11 +3028,13 @@ Bunları da yeniden numaralandırmak istiyor musunuz?</numerusform>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="321"/>
         <source>%1 (accepted)</source>
+        <extracomment>%1 is a finding the project accepted</extracomment>
         <translation type="unfinished">%1 (kabul edildi)</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="323"/>
         <source>%1 (accepted: %2)</source>
+        <extracomment>%1 is a finding the project accepted, %2 the note given then</extracomment>
         <translation type="unfinished">%1 (kabul edildi: %2)</translation>
     </message>
     <message numerus="yes">
@@ -3046,6 +3048,7 @@ Bunları da yeniden numaralandırmak istiyor musunuz?</numerusform>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="339"/>
         <source>%1: nothing found</source>
+        <extracomment>%1 is the check</extracomment>
         <translation type="unfinished">%1: bulgu yok</translation>
     </message>
     <message numerus="yes">
@@ -3059,6 +3062,7 @@ Bunları da yeniden numaralandırmak istiyor musunuz?</numerusform>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="347"/>
         <source>%1 (%2)</source>
+        <extracomment>%1 is the check, %2 how many findings it has</extracomment>
         <translation type="unfinished">%1 (%2)</translation>
     </message>
     <message numerus="yes">
@@ -5063,6 +5067,7 @@ Devam edilsin mi?</translation>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="252"/>
         <source>%1 %2</source>
+        <extracomment>%1 is the symbol&apos;s name, %2 its label</extracomment>
         <translation type="unfinished">%1 %2</translation>
     </message>
     <message numerus="yes">
@@ -5120,6 +5125,7 @@ Devam edilsin mi?</translation>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="129"/>
         <source>Which device type is %1? Its parts are then checked against it.</source>
+        <extracomment>%1 is the device&apos;s label, such as &quot;-K1&quot;</extracomment>
         <translation type="unfinished">%1 hangi cihaz tipi? Parçaları ona göre denetlenir.</translation>
     </message>
     <message>
@@ -5130,6 +5136,7 @@ Devam edilsin mi?</translation>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="142"/>
         <source>Which device type is %1? Its pins are then checked against it.</source>
+        <extracomment>%1 is the connector&apos;s name, such as &quot;X1&quot;</extracomment>
         <translation type="unfinished">%1 hangi cihaz tipi? Pinleri ona göre denetlenir.</translation>
     </message>
     <message>
@@ -9484,36 +9491,36 @@ Devam edilsin mi?</translation>
 <context>
     <name>ElementScene</name>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="328"/>
+        <location filename="../sources/editor/elementscene.cpp" line="329"/>
         <source>Move a primitive</source>
         <translation>Öncülü Taşıma</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="328"/>
+        <location filename="../sources/editor/elementscene.cpp" line="329"/>
         <source>move</source>
         <comment>undo caption</comment>
         <translation>taşı</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="983"/>
+        <location filename="../sources/editor/elementscene.cpp" line="984"/>
         <source>Edit author information</source>
         <comment>window title</comment>
         <translation>Yazar metinlerini düzenle</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="988"/>
+        <location filename="../sources/editor/elementscene.cpp" line="989"/>
         <source>You can use this field to specify the authors of this element, its license, or any other information you may find useful.</source>
         <translatorcomment>I am not sure about this. It should be checked.</translatorcomment>
         <translation>Bu ücretsiz alanı, öğenin, lisansının veya yararlı bulduğunuz diğer tüm bilgilerin yazarlarından bahsetmek için kullanabilirsiniz.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="1097"/>
+        <location filename="../sources/editor/elementscene.cpp" line="1098"/>
         <source>Edit names</source>
         <comment>window title</comment>
         <translation>Adları düzenle</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="1099"/>
+        <location filename="../sources/editor/elementscene.cpp" line="1100"/>
         <source>You may enter the element name in several languages.</source>
         <translation>Öğenin adını birden çok dilde belirtebilirsiniz.</translation>
     </message>
@@ -13376,8 +13383,9 @@ Any setting other than “No rounding” may cause rendering errors in the proje
         <translation>Tekrarlanan klemens adları: %1. Cihaz bunları gerçekten tekrarlıyorsa, N veya PE&apos;de sık olduğu gibi, sorun yok.</translation>
     </message>
     <message numerus="yes">
+        <location filename="../sources/genericdevice/genericdevice.cpp" line="655"/>
         <source>%n terminal(s) without a name.</source>
-        <translation type="vanished">
+        <translation>
             <numerusform>Adı olmayan %n klemens.</numerusform>
         </translation>
     </message>
@@ -13806,135 +13814,105 @@ Any setting other than “No rounding” may cause rendering errors in the proje
 <context>
     <name>GraphicsTablePropertiesEditor</name>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="14"/>
         <source>Table properties</source>
-        <translation type="unfinished">Tablo özellikleri</translation>
+        <translation type="obsolete">Tablo özellikleri</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="24"/>
         <source>Display</source>
-        <translation type="unfinished">Görünüm</translation>
+        <translation type="obsolete">Görünüm</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="33"/>
         <source>Table name</source>
-        <translation type="unfinished">Tablo adı</translation>
+        <translation type="obsolete">Tablo adı</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="79"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="331"/>
         <source>None</source>
         <translation>Yok</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="46"/>
         <source>All</source>
-        <translation type="unfinished">Tümü</translation>
+        <translation type="obsolete">Tümü</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="220"/>
         <source>Lines to display :</source>
-        <translation type="unfinished">Gösterilecek satırlar :</translation>
+        <translation type="obsolete">Gösterilecek satırlar :</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="126"/>
         <source>Y :</source>
-        <translation type="unfinished">Y :</translation>
+        <translation type="obsolete">Y :</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="59"/>
         <source>Next table</source>
-        <translation type="unfinished">Sonraki tablo</translation>
+        <translation type="obsolete">Sonraki tablo</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="136"/>
         <source>X :</source>
-        <translation type="unfinished">X :</translation>
+        <translation type="obsolete">X :</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="174"/>
         <source>Previous table</source>
-        <translation type="unfinished">Önceki tablo</translation>
+        <translation type="obsolete">Önceki tablo</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="210"/>
         <source>Previous table :</source>
-        <translation type="unfinished">Önceki tablo :</translation>
+        <translation type="obsolete">Önceki tablo :</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="40"/>
         <source>Geometry and lines</source>
-        <translation type="unfinished">Geometri ve çizgiler</translation>
+        <translation type="obsolete">Geometri ve çizgiler</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="197"/>
         <source>Apply geometry to all tables linked to this one</source>
-        <translation type="unfinished">Geometriyi bu tabloya bağlı tüm tablolara uygula</translation>
+        <translation type="obsolete">Geometriyi bu tabloya bağlı tüm tablolara uygula</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="100"/>
         <source>Fit table to sheet</source>
-        <translation type="unfinished">Tabloyu sayfaya sığdır</translation>
+        <translation type="obsolete">Tabloyu sayfaya sığdır</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="230"/>
         <source>TextLabel</source>
-        <translation type="unfinished">Metin etiketi</translation>
+        <translation type="obsolete">Metin etiketi</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="246"/>
         <source>Header</source>
-        <translation type="unfinished">Başlık</translation>
+        <translation type="obsolete">Başlık</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="270"/>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="429"/>
         <source>Margin</source>
-        <translation type="unfinished">Kenar boşluğu</translation>
+        <translation type="obsolete">Kenar boşluğu</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="339"/>
         <source>Alignment :</source>
-        <translation type="unfinished">Hizalama :</translation>
+        <translation type="obsolete">Hizalama :</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="346"/>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="489"/>
         <source>Left</source>
-        <translation type="unfinished">Sol</translation>
+        <translation type="obsolete">Sol</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="353"/>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="496"/>
         <source>Center</source>
-        <translation type="unfinished">Orta</translation>
+        <translation type="obsolete">Orta</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="360"/>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="503"/>
         <source>Right</source>
-        <translation type="unfinished">Sağ</translation>
+        <translation type="obsolete">Sağ</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="383"/>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="526"/>
         <source>Font</source>
-        <translation type="unfinished">Yazı tipi</translation>
+        <translation type="obsolete">Yazı tipi</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="396"/>
         <source>Table</source>
-        <translation type="unfinished">Tablo</translation>
+        <translation type="obsolete">Tablo</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="482"/>
         <source>Alignment:</source>
-        <translation type="unfinished">Hizalama:</translation>
+        <translation type="obsolete">Hizalama:</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui" line="553"/>
         <source>Content</source>
-        <translation type="unfinished">İçerik</translation>
+        <translation type="obsolete">İçerik</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="141"/>
@@ -14078,122 +14056,154 @@ Any setting other than “No rounding” may cause rendering errors in the proje
 <context>
     <name>ImageEditor</name>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="79"/>
         <source>Keep proportions</source>
         <translation type="unfinished">Oranları koru</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="81"/>
         <source>The handles and the size boxes keep the proportions of the picture</source>
         <translation type="unfinished">Tutamaçlar ve boyut kutuları resmin oranlarını korur</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="83"/>
         <source>Mirrored</source>
         <translation type="unfinished">Aynalanmış</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="84"/>
         <source>Restore proportions</source>
         <translation type="unfinished">Oranları geri yükle</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="86"/>
         <source>Give the picture the proportions of its file again</source>
         <translation type="unfinished">Resme dosyasındaki oranları yeniden ver</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="87"/>
         <source>Replace the picture...</source>
         <translation type="unfinished">Resmi değiştir...</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="90"/>
         <source>X :</source>
         <translation type="unfinished">X :</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="91"/>
         <source>Y :</source>
         <translation type="unfinished">Y :</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="92"/>
         <source>Width :</source>
         <translation type="unfinished">Genişlik :</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="93"/>
         <source>Height :</source>
         <translation type="unfinished">Yükseklik :</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="94"/>
         <source>Angle :</source>
         <translation type="unfinished">Açı :</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="95"/>
         <source>Opacity :</source>
         <translation type="unfinished">Opaklık :</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="118"/>
         <source>Turn an image</source>
         <translation type="unfinished">Bir resmi döndür</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="122"/>
         <source>Change the opacity of an image</source>
         <translation type="unfinished">Bir resmin opaklığını değiştir</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="125"/>
         <source>Keep the proportions of an image</source>
         <translation type="unfinished">Bir resmin oranlarını koru</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="128"/>
         <source>Mirror an image</source>
         <translation type="unfinished">Bir resmi aynala</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="190"/>
         <source>Choose a picture</source>
         <translation type="unfinished">Bir resim seçin</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="191"/>
         <source>Pictures (*.png *.jpg *.jpeg *.svg)</source>
         <translation type="unfinished">Resimler (*.png *.jpg *.jpeg *.svg)</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="199"/>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="220"/>
         <source>Add a picture</source>
         <translation type="unfinished">Resim ekle</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="200"/>
         <source>The file %1 cannot be read.</source>
         <translation type="unfinished">%1 dosyası okunamıyor.</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="221"/>
         <source>This file is not a PNG, JPEG or SVG picture that can be read.</source>
         <translation type="unfinished">Bu dosya okunabilen bir PNG, JPEG ya da SVG resmi değil.</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="230"/>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="255"/>
         <source>Large picture</source>
         <translation type="unfinished">Büyük resim</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="231"/>
         <source>This picture is %1 x %2 pixels. Make it at most %3 pixels on its longest side? A smaller picture keeps the element file small.</source>
         <translation type="unfinished">Bu resim %1 x %2 piksel. En uzun kenarı en fazla %3 piksel olacak şekilde küçültülsün mü? Daha küçük bir resim öğe dosyasını küçük tutar.</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="256"/>
         <source>This picture takes %1 MB. It is saved inside the element, so every project using the element grows by as much. Add it anyway?</source>
         <translation type="unfinished">Bu resim %1 MB yer kaplıyor. Öğenin içine kaydedilir; bu yüzden öğeyi kullanan her proje bu kadar büyür. Yine de eklensin mi?</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="297"/>
         <source>No picture</source>
         <translation type="unfinished">Resim yok</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="300"/>
         <source>%1 picture, %2 x %3, %4 kB</source>
         <translation type="unfinished">%1 resmi, %2 x %3, %4 kB</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="366"/>
         <source>Move an image</source>
         <translation type="unfinished">Bir resmi taşı</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="392"/>
         <source>Resize an image</source>
         <translation type="unfinished">Bir resmi yeniden boyutlandır</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="407"/>
         <source>Restore the proportions of an image</source>
         <translation type="unfinished">Bir resmin oranlarını geri yükle</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/imageeditor.cpp" line="424"/>
         <source>Replace an image</source>
         <translation type="unfinished">Bir resmi değiştir</translation>
     </message>
@@ -14494,76 +14504,60 @@ Bu dosyayı içe aktararak şunları onaylarsınız:
 <context>
     <name>IndiTextPropertiesWidget</name>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="14"/>
         <source>Form</source>
-        <translation>Form</translation>
+        <translation type="vanished">Form</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="20"/>
         <source>X :</source>
-        <translation>X :</translation>
+        <translation type="vanished">X :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="30"/>
         <source>Advanced Editor</source>
-        <translation>Gelişmiş Editör</translation>
+        <translation type="vanished">Gelişmiş Editör</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="37"/>
         <source>Size :</source>
-        <translation>Boyut :</translation>
+        <translation type="vanished">Boyut :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="47"/>
         <source>Angle:</source>
-        <translation>Açı :</translation>
+        <translation type="vanished">Açı :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="57"/>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="96"/>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="151"/>
         <source>px</source>
-        <translation>px</translation>
+        <translation type="vanished">px</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="112"/>
         <source>°</source>
-        <translation>°</translation>
+        <translation type="vanished">°</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="125"/>
         <source>Y :</source>
-        <translation>Y :</translation>
+        <translation type="vanished">Y :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="135"/>
         <source>Width:</source>
-        <translation type="unfinished">Genişlik:</translation>
+        <translation type="obsolete">Genişlik:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="145"/>
         <source>Text width; the text wraps at this width. Auto: no automatic line wrap</source>
-        <translation type="unfinished">Metin genişliği; metin bu genişlikte alt satıra kaydırılır. Otomatik: otomatik satır kaydırma yapılmaz</translation>
+        <translation type="obsolete">Metin genişliği; metin bu genişlikte alt satıra kaydırılır. Otomatik: otomatik satır kaydırma yapılmaz</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="148"/>
         <source>Auto</source>
-        <translation type="unfinished">Otomatik</translation>
+        <translation type="obsolete">Otomatik</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="167"/>
         <source>The contents, the size and the font of the text can not be modified because formatted in html.
 Please use the advanced editor for this.</source>
-        <translation>Metin içeriği, boyutu ve yazı tipi html&apos;deki biçimlendirmeler nedeniyle değiştirilemez.
+        <translation type="vanished">Metin içeriği, boyutu ve yazı tipi html&apos;deki biçimlendirmeler nedeniyle değiştirilemez.
 Lütfen bunun için gelişmiş editörü kullanın.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="188"/>
         <source>Text</source>
-        <translation>Metin</translation>
+        <translation type="vanished">Metin</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="195"/>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="575"/>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="615"/>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="696"/>
@@ -14571,9 +14565,8 @@ Lütfen bunun için gelişmiş editörü kullanın.</translation>
         <translation>Yazı Tipi</translation>
     </message>
     <message>
-        <location filename="../sources/ui/inditextpropertieswidget.ui" line="181"/>
         <source>Click here to cancel html formatting</source>
-        <translation>HTML biçimlendirmeyi iptal et</translation>
+        <translation type="vanished">HTML biçimlendirmeyi iptal et</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="104"/>
@@ -19735,6 +19728,7 @@ Atlanan: %3</translation>
 <context>
     <name>PartImage</name>
     <message>
+        <location filename="../sources/editor/graphicspart/partimage.cpp" line="473"/>
         <source>Resize an image</source>
         <translation type="unfinished">Bir resmi yeniden boyutlandır</translation>
     </message>
@@ -22117,19 +22111,16 @@ Give them another numbering first.</source>
 <context>
     <name>ProjectDBModelPropertiesWidget</name>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/projectdbmodelpropertieswidget.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">Form</translation>
+        <translation type="obsolete">Form</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/projectdbmodelpropertieswidget.ui" line="20"/>
         <source>Request</source>
-        <translation type="unfinished">İstek</translation>
+        <translation type="obsolete">İstek</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/ViewItem/ui/projectdbmodelpropertieswidget.ui" line="30"/>
         <source>Reload</source>
-        <translation type="unfinished">Yeniden yükle</translation>
+        <translation type="obsolete">Yeniden yükle</translation>
     </message>
 </context>
 <context>
@@ -26074,8 +26065,8 @@ Serbestçe yerleştirmek için taşırken Ctrl tuşunu basılı tutun.</translat
         <translation>Sayfada bir öğeyi hızla arar ve seçer</translation>
     </message>
     <message>
-        <location filename="../sources/diagramtoolbarsettings.cpp" line="76"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="2387"/>
+        <location filename="../sources/diagramtoolbarsettings.cpp" line="76"/>
         <source>Connections</source>
         <comment>toolbar title</comment>
         <translation>Bağlantılar</translation>
@@ -26937,32 +26928,32 @@ Yine de devam edilsin mi?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/diagramtoolbarsettings.cpp" line="68"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="2372"/>
+        <location filename="../sources/diagramtoolbarsettings.cpp" line="68"/>
         <source>Tools</source>
         <translation>Araçlar</translation>
     </message>
     <message>
-        <location filename="../sources/diagramtoolbarsettings.cpp" line="70"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="2375"/>
+        <location filename="../sources/diagramtoolbarsettings.cpp" line="70"/>
         <source>Display</source>
         <translation>Görünüm</translation>
     </message>
     <message>
-        <location filename="../sources/diagramtoolbarsettings.cpp" line="72"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="2378"/>
+        <location filename="../sources/diagramtoolbarsettings.cpp" line="72"/>
         <source>Diagram</source>
         <translation>Şema</translation>
     </message>
     <message>
-        <location filename="../sources/diagramtoolbarsettings.cpp" line="74"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="2381"/>
+        <location filename="../sources/diagramtoolbarsettings.cpp" line="74"/>
         <source>Add</source>
         <translation>Ekle</translation>
     </message>
     <message>
-        <location filename="../sources/diagramtoolbarsettings.cpp" line="78"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="2384"/>
+        <location filename="../sources/diagramtoolbarsettings.cpp" line="78"/>
         <source>Depth</source>
         <comment>toolbar title</comment>
         <translation>Derinlik</translation>
@@ -27776,18 +27767,18 @@ Bundan bir betik yapmak için yapay zekâ asistanınıza sorun: aşağıdaki dü
         <translation>Öğenin özelliklerini düzenleme</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1184"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1188"/>
         <source>Undo</source>
         <comment>fr: Annuler</comment>
         <translation>İptal</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1185"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1189"/>
         <source>Redo</source>
         <translation>Yeniden yap</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1223"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1227"/>
         <source>Depth</source>
         <comment>toolbar title</comment>
         <translation>Derinlik</translation>
@@ -27812,73 +27803,73 @@ Bundan bir betik yapmak için yapay zekâ asistanınıza sorun: aşağıdaki dü
         <translation>Yakınlaştırma yok</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1260"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1264"/>
         <source>Add a line</source>
         <translation>Bir Çizgi ekle</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1261"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1265"/>
         <source>Add a rectangle</source>
         <translation>Bir dikdörtgen ekle</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1262"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1266"/>
         <source>Add an ellipse</source>
         <translation>Bir elips ekle</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1263"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1267"/>
         <source>Add a polygon</source>
         <translation>Çokgen ekle</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1264"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1268"/>
         <source>Add text</source>
         <translation>Metin ekle</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1265"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1269"/>
         <source>Add an arc</source>
         <translation>Yay ekle</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1266"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1270"/>
         <source>Add a terminal</source>
         <translation>Bir terminal ekle</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1267"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1271"/>
         <source>Add a dynamic text field</source>
         <translation>Dinamik metin alanı ekle</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1289"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1303"/>
         <source>Double-click to finish the shape, Right click to cancel the last point</source>
         <translation>Şekli bitirmek için çift tıkla, sağ tık ile son noktayı iptal et</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1290"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1304"/>
         <source>Add non-editable element text in diagrams</source>
         <translation>Diyagramlara düzenlemez bir metin öğesi ekleyin</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1291"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1305"/>
         <source>Add element text that can be edited in diagrams</source>
         <translation>Diyagramlara düzenlenebilir bir metin öğesi ekleyin</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1293"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1308"/>
         <source>Parts</source>
         <comment>toolbar title</comment>
         <translation>Parçalar</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2120"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2136"/>
         <source>Warning</source>
         <translation>Uyarı</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2120"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2136"/>
         <source>Importing a large dxf can take time 
 please wait while importing...</source>
         <translation>Büyük bir DXF&apos;i içe aktarmak zaman alabilir
@@ -27905,66 +27896,66 @@ lütfen içe aktarma sırasında bekleyin...</translation>
         <translation>Yapıştır ...</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="569"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="572"/>
         <source>[Changed]</source>
         <comment>window title tag</comment>
         <translation>[Düzeltildi]</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="573"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="576"/>
         <source> [Read only]</source>
         <comment>window title tag</comment>
         <translation> [Salt Okunur]</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1545"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1561"/>
         <source>No modification</source>
         <translation>Değişiklik yok</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1665"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1681"/>
         <source>Elements Editor</source>
         <comment>status bar message</comment>
         <translation>Öğe Editörü</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="657"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="812"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="660"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="816"/>
         <source>%n selected parts.</source>
         <translation>
             <numerusform>%n Seçilen Parça(lar).</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="888"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="892"/>
         <source>Missing terminal</source>
         <comment>warning title</comment>
         <translation>Terminal Yokluğu</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="889"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="893"/>
         <source>&lt;br&gt;Without terminal, the element can not be connected to other elements via conductors.</source>
         <comment>warning description</comment>
         <translation>&lt;br&gt;Bir terminalin yokluğunda, eleman diğer elemanlara iletkenler ile bağlanamaz.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="910"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="914"/>
         <source>Missing terminal</source>
         <translation>Terminal yokluğu</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="911"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="915"/>
         <source>&lt;br&gt;&lt;b&gt;Error&lt;/b&gt;:&lt;br&gt;Sheet references must have a single terminal.&lt;br&gt;&lt;b&gt;Solution&lt;/b&gt;:&lt;br&gt;Check that the element has only one terminal</source>
         <translation>&lt;br&gt;&lt;b&gt;Hata&lt;/b&gt; :&lt;br&gt;Sayfa raporlarının yanlızca bir terminali olmalıdır.&lt;br&gt;&lt;b&gt;Çözüm&lt;/b&gt; :&lt;br&gt;Öğelerin yanlızca bir terminali olduğunu kontrol edin</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="987"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="991"/>
         <source>The verification of this element generated</source>
         <comment>message box content</comment>
         <translation>Bu öğenin doğrulaması oluşturuldu</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="990"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="994"/>
         <source> %n errors</source>
         <comment>errors</comment>
         <translation>
@@ -27972,12 +27963,12 @@ lütfen içe aktarma sırasında bekleyin...</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="995"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="999"/>
         <source> and</source>
         <translation> ve</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="997"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1001"/>
         <source> %n Warnings</source>
         <comment>warnings</comment>
         <translation>
@@ -27985,142 +27976,138 @@ lütfen içe aktarma sırasında bekleyin...</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1007"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1011"/>
         <source>&lt;b&gt;%1&lt;/b&gt; : %2</source>
         <comment>warning title: warning description</comment>
         <translation>&lt;b&gt;%1&lt;/b&gt; : %2</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1014"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1018"/>
         <source>Errors</source>
         <translation>Hatalar</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1017"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1021"/>
         <source>Warnings</source>
         <translation>Uyarılar</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="252"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="254"/>
         <source>The file %1 does not exist.</source>
         <comment>message box content</comment>
         <translation>%1 Dosyası mevcut değil.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="99"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="101"/>
         <source>Display</source>
         <comment>menu entry</comment>
         <translation>Görünüm</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="258"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2027"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="260"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2043"/>
         <source>Unable to open the file %1.</source>
         <comment>message box content</comment>
         <translation>%1 Dosyası açılamıyor.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="265"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2032"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="267"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2048"/>
         <source>This file is not a valid XML document</source>
         <comment>message box content</comment>
         <translation>Bu dosya geçerli bir XML belgesi değil</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="271"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2038"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="273"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2054"/>
         <source>Error</source>
         <comment>toolbar title</comment>
         <translation>Hata</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="282"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="369"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="284"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="371"/>
         <source>Read only edition</source>
         <comment>message box title</comment>
         <translation>Salt okunur sürüm</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="283"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="370"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="285"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="372"/>
         <source>You are not allowed to modify this element. Thus it will be edited read-only.</source>
         <comment>message box content</comment>
         <translation>Bu öğeyi değiştirmek için gerekli ayrıcalıklara sahip değilsiniz. Salt okunur modda açılacaktır.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="329"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="397"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="331"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="399"/>
         <source>Error</source>
         <comment>message box title</comment>
         <translation>Hata</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="330"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="332"/>
         <source>Unable to write to this file</source>
         <comment>message box content</comment>
         <translation>Bu dosyaya yazılamıyor</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="398"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="400"/>
         <source>Unable to save the element</source>
         <comment>message box content</comment>
         <translation>Öğe kaydedilemiyor</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="616"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="619"/>
         <source>Too many primitives, list not generated: %1</source>
         <translation>Çok fazla ilkel, liste oluşturulmadı: %1</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="930"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="934"/>
         <source>Incorrect number of terminals</source>
         <translation>Hatalı klemens sayısı</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="931"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="935"/>
         <source>&lt;br&gt;&lt;b&gt;Error&lt;/b&gt;:&lt;br&gt;Conductor definitions can only have one terminal.&lt;br&gt;&lt;b&gt;Solution&lt;/b&gt;:&lt;br&gt;Verify that the element has only one terminal</source>
         <translation>&lt;br&gt;&lt;b&gt;Hata&lt;/b&gt;:&lt;br&gt;İletken tanımlarının yalnızca bir klemensi olabilir.&lt;br&gt;&lt;b&gt;Çözüm&lt;/b&gt;:&lt;br&gt;Öğenin yalnızca bir klemensi olduğunu doğrulayın</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="952"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="956"/>
         <source>Duplicate terminal names</source>
         <translation>Yinelenen klemens adları</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="953"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="957"/>
         <source>&lt;br&gt;&lt;b&gt;Error&lt;/b&gt;:&lt;br&gt;Several terminals have the same name: %1.&lt;br&gt;&lt;b&gt;Solution&lt;/b&gt;:&lt;br&gt;Give each terminal a unique name, for example N.1 and N.2. The terminals concerned are selected.</source>
         <translation>&lt;br&gt;&lt;b&gt;Hata&lt;/b&gt;:&lt;br&gt;Birkaç klemens aynı ada sahip: %1.&lt;br&gt;&lt;b&gt;Çözüm&lt;/b&gt;:&lt;br&gt;Her klemense benzersiz bir ad verin, örneğin N.1 ve N.2. İlgili klemensler seçildi.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="974"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="978"/>
         <source>Terminals without a name</source>
         <translation>Adsız klemensler</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="975"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="979"/>
         <source>&lt;br&gt;%n terminals without a name. Without unique terminal names, the wiring list (what connects to what) cannot name each terminal, so it cannot be used to wire the cabinet in the workshop.</source>
         <translation>
             <numerusform>&lt;br&gt;Adı olmayan %n klemens. Benzersiz klemens adları olmadan kablaj listesi (neyin nereye bağlandığı) her klemensi adlandıramaz, bu yüzden atölyede panoyu kablolamak için kullanılamaz.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1057"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1061"/>
         <source>Unable to open file</source>
         <comment>message box title</comment>
         <translation>Dosya açılamadı</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1059"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1063"/>
         <source>It appears the %1 file which you are trying to open does not exist or does not exist anymore.</source>
         <translation>Açmaya çalıştığınız %1 dosyası artık mevcut değil gibi görünüyor.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1188"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1189"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1192"/>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1193"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1194"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1195"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1196"/>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1197"/>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1198"/>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1199"/>
@@ -28131,276 +28118,280 @@ lütfen içe aktarma sırasında bekleyin...</translation>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1204"/>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1205"/>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1206"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1207"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1208"/>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1209"/>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1210"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1212"/>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1213"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1229"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1214"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1216"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1217"/>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1233"/>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1237"/>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1241"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1247"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1252"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1253"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1254"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1255"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1287"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1317"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1343"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1374"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1423"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1245"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1251"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1256"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1257"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1258"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1259"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1301"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1332"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1358"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1389"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1438"/>
         <source>Element editors</source>
         <translation>Öğe düzenleyicileri</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1245"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1249"/>
         <source>Scale the element...</source>
         <translation>Öğeyi ölçeklendir...</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1283"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1297"/>
         <source>Set the insertion point</source>
         <translation>Ekleme noktasını ayarla</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1285"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1299"/>
         <source>Click a terminal or a corner: it becomes the point the symbol is placed by</source>
         <translation>Bir klemense veya köşeye tıklayın: sembolün yerleştirildiği nokta olur</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1298"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1313"/>
         <source>Tape measure</source>
         <translation>Şerit metre</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1300"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1315"/>
         <source>Measure distance and angle between points</source>
         <translation>Noktalar arasındaki mesafeyi ve açıyı ölç</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1320"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1335"/>
         <source>Clear measurements</source>
         <translation>Ölçümleri temizle</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1321"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1336"/>
         <source>Clear all tape measurements from the editor</source>
         <translation>Düzenleyicideki tüm şerit metre ölçümlerini temizle</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1326"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1341"/>
         <source>Measurements cleared</source>
         <translation>Ölçümler temizlendi</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1339"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1354"/>
         <source>Show the background frame</source>
         <translation>Arka plan çerçevesini göster</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1347"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1362"/>
         <source>Background frame size...</source>
         <translation>Arka plan çerçevesi boyutu...</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1350"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1365"/>
         <source>Background frame size</source>
         <translation>Arka plan çerçevesi boyutu</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1355"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1361"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1370"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1376"/>
         <source> px</source>
         <translation> px</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1357"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1401"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1372"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1416"/>
         <source>Width</source>
         <translation>Genişlik</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1363"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1402"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1378"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1417"/>
         <source>Height</source>
         <translation>Yükseklik</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1379"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1394"/>
         <source>Selection frame...</source>
         <translation>Seçim çerçevesi...</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1380"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1395"/>
         <source>The frame a click on the placed symbol hits: worked out from the drawing, or set by hand</source>
         <translation>Yerleştirilen sembole tıklamanın isabet ettiği çerçeve: çizimden hesaplanır veya elle ayarlanır</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1383"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1398"/>
         <source>Selection frame</source>
         <translation>Seçim çerçevesi</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1385"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1400"/>
         <source>Set by hand</source>
         <translation>Elle ayarlandı</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1399"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1414"/>
         <source>Left</source>
         <translation>Sol</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1400"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1415"/>
         <source>Top</source>
         <translation>Üst</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1581"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1597"/>
         <source>X: %1  Y: %2</source>
         <translation>X: %1  Y: %2</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1591"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1607"/>
         <source>What a click, a selection rectangle and Select All pick</source>
         <translation>Bir tıklama, bir seçim dikdörtgeni ve Tümünü seç&apos;in seçtikleri</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1595"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1611"/>
         <source>Everything</source>
         <translation>Her şey</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1596"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1612"/>
         <source>Drawing</source>
         <translation>Çizim</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1597"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1613"/>
         <source>Texts</source>
         <translation>Metinler</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1598"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1614"/>
         <source>Terminals</source>
         <translation>Klemensler</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1602"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1618"/>
         <source>Select: %1</source>
         <translation>Seç: %1</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1623"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1639"/>
         <source>The step parts snap to; crosses mark the grid of 10, the folio&apos;s</source>
         <translation>Parçaların hizalandığı adım; artılar sayfanınki olan 10 ızgarasını işaretler</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1627"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1658"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1643"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1674"/>
         <source>Grid %1</source>
         <translation>Izgara %1</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1628"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1644"/>
         <source>Grid following the zoom</source>
         <translation>Yakınlaştırmayı izleyen ızgara</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1644"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1660"/>
         <source>Zoom of the symbol on screen; a click offers fixed ones</source>
         <translation>Sembolün ekrandaki yakınlaştırması; bir tıklama sabit değerler sunar</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1647"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1663"/>
         <source>%1 %</source>
         <translation>%1 %</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1652"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1668"/>
         <source>Whole symbol</source>
         <translation>Sembolün tamamı</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1659"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1675"/>
         <source>Grid %1 (zoom)</source>
         <translation>Izgara %1 (yakınlaştırma)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1660"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1676"/>
         <source>Zoom %1 %</source>
         <translation>Yakınlaştırma %1 %</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1678"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1694"/>
         <source>Collections</source>
         <translation>Kütüphaneler</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1696"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1712"/>
         <source>The collections panel</source>
         <translation>Kütüphaneler paneli</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1697"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1713"/>
         <source>Shows the collections: double-click an element, or drag it onto the drawing, to paste its parts</source>
         <translation>Kütüphaneleri gösterir: parçalarını yapıştırmak için bir öğeye çift tıklayın veya onu çizimin üzerine sürükleyin</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1921"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1937"/>
         <source>Export as SVG</source>
         <comment>dialog title</comment>
         <translation>SVG olarak dışa aktar</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1923"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1939"/>
         <source>SVG image (*.svg)</source>
         <comment>filetypes allowed when exporting an element to SVG</comment>
         <translation>SVG resmi (*.svg)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1934"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1950"/>
         <source>Export failed</source>
         <translation>Dışa aktarma başarısız</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1935"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1951"/>
         <source>Unable to write to the file « %1 ».</source>
         <translation>« %1 » dosyasına yazılamıyor.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1984"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2000"/>
         <source>Reload element</source>
         <comment>dialog title</comment>
         <translation>Öğeyi yeniden yükle</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1985"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2001"/>
         <source>This element has been modified since last save. If you reload it, these changes will be lost. Do you really want to reload this element?</source>
         <comment>dialog content</comment>
         <translation>Bu öğede değişiklik yaptınız. Yeniden yüklerseniz, bu değişiklikler kaybolacaktır. Öğeyi gerçekten yeniden yüklemek istiyor musunuz?</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2161"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2177"/>
         <source>Import an element to resize</source>
         <translation>Yeniden boyutlandırılacak bir öğe içe aktar</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2163"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2179"/>
         <source>QElectroTech elements (*.elmt)</source>
         <translation>QElectroTech öğeleri (*.elmt)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1792"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1821"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1887"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1808"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1837"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1903"/>
         <source>Registration failed</source>
         <translation>Kaydedilemedi</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1792"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1821"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1887"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1808"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1837"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1903"/>
         <source>The recording failed,
 the conditions are not valid</source>
         <translatorcomment>I am not sure about this.It should be checked.</translatorcomment>
@@ -28408,69 +28399,71 @@ the conditions are not valid</source>
 Şartlar sağlanamıyor</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1860"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1876"/>
         <source>Save as</source>
         <comment>dialog title</comment>
         <translation>Farklı kaydet</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1862"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1878"/>
         <source>QElectroTech elements (*.elmt)</source>
         <comment>filetypes allowed when saving an element file</comment>
         <translation>QElectroTech Öğeleri (* .elmt)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1103"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1107"/>
         <source>Save current element?</source>
         <comment>dialog title</comment>
         <translation>Mevcut öğeyi kaydet ?</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1105"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1109"/>
         <source>Do you wish to save the element %1?</source>
         <comment>dialog content - %1 is an element name</comment>
         <translation>%1 öğesini kaydetmek istiyor musunuz?</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="547"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="550"/>
         <source>Open a file</source>
         <comment>dialog title</comment>
         <translation>Bir dosya aç</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="549"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="552"/>
         <source>QElectroTech elements (*.elmt);;XML files (*.xml);;All files (*)</source>
         <comment>filetypes allowed when opening an element file</comment>
         <translation>QElectroTech Öğeleri (*.elmt);;XML Dosyaları (*.xml);;Tüm Dosyalar (*)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="345"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="351"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2053"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2059"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="347"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="353"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2069"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2075"/>
         <source>Non-existent element.</source>
         <comment>message box title</comment>
         <translation>Varolmayan öğe.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="346"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2054"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="348"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2070"/>
         <source>The chosen virtual path does not match an element.</source>
         <comment>message box content</comment>
         <translation>Seçilen sanal yol bir öğe ile eşleşmiyor.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="352"/>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2060"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="354"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2076"/>
         <source>The element does not exist.</source>
         <comment>message box content</comment>
         <translation>Öğe mevcut değil.</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1272"/>
         <source>Add a picture</source>
         <translation type="unfinished">Resim ekle</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1306"/>
         <source>Add a PNG, JPEG or SVG picture, saved inside the element</source>
         <translation type="unfinished">Öğenin içine kaydedilen bir PNG, JPEG ya da SVG resmi ekle</translation>
     </message>
@@ -29387,97 +29380,97 @@ bu klasörün çevrilmiş adı okunamadı, bu nedenle yerine klasör adı göste
         <translation>Sil</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="109"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="110"/>
         <source>cut parts</source>
         <comment>undo caption</comment>
         <translation>kesilmiş parçalar</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="131"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="132"/>
         <source>move</source>
         <comment>undo caption</comment>
         <translation>Taşıma</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="173"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="174"/>
         <source>modify names</source>
         <comment>undo caption</comment>
         <translation>isimleri değiştir</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="222"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="223"/>
         <source>bring forward</source>
         <comment>undo caption</comment>
         <translation>Ön plana getir</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="225"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="226"/>
         <source>raise</source>
         <comment>undo caption</comment>
         <translation>yakına getir</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="228"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="229"/>
         <source>lower</source>
         <comment>undo caption</comment>
         <translation>tut</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="231"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="232"/>
         <source>Send to back</source>
         <comment>undo caption</comment>
         <translation>en alta gönder</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="334"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="335"/>
         <source>Modification complementary information</source>
         <comment>undo caption</comment>
         <translation>ek bilgiyi değiştir</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="466"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="467"/>
         <source>scale %1</source>
         <comment>undo caption -- %1 is the resized primitive type name</comment>
         <translation>boyutlandır %1</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="468"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="469"/>
         <source>scale %1primitives</source>
         <comment>undo caption -- %1 always &gt; 1</comment>
         <translation>%1 temel öğeyi yeniden boyutlandır</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="488"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="489"/>
         <source>Modify item properties</source>
         <translation>Öğe özelliklerini değiştir</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="502"/>
-        <location filename="../sources/editor/editorcommands.cpp" line="607"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="503"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="614"/>
         <source>Rotate the selection</source>
         <comment>undo caption</comment>
         <translation>Seçimi döndür</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="693"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="706"/>
         <source>Mirror selection</source>
         <comment>undo caption</comment>
         <translation>Seçimi aynala</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="742"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="757"/>
         <source>Flip selection</source>
         <comment>undo caption</comment>
         <translation>Seçimi çevir</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="801"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="818"/>
         <source>scale the element</source>
         <comment>undo caption</comment>
         <translation>öğeyi ölçeklendir</translation>
     </message>
     <message>
-        <location filename="../sources/editor/editorcommands.cpp" line="886"/>
+        <location filename="../sources/editor/editorcommands.cpp" line="903"/>
         <source>frame</source>
         <comment>undo caption</comment>
         <translation>çerçeve</translation>
@@ -29521,7 +29514,7 @@ bu klasörün çevrilmiş adı okunamadı, bu nedenle yerine klasör adı göste
         <translation>Klemens</translation>
     </message>
     <message>
-        <location filename="../sources/editor/esevent/eseventaddtext.cpp" line="65"/>
+        <location filename="../sources/qetinformation.cpp" line="465"/>
         <location filename="../sources/formulabuilder.cpp" line="102"/>
         <location filename="../sources/formulabuilder.cpp" line="103"/>
         <location filename="../sources/formulabuilder.cpp" line="104"/>
@@ -29529,7 +29522,7 @@ bu klasörün çevrilmiş adı okunamadı, bu nedenle yerine klasör adı göste
         <location filename="../sources/formulabuilder.cpp" line="112"/>
         <location filename="../sources/formulabuilder.cpp" line="113"/>
         <location filename="../sources/formulabuilder.cpp" line="114"/>
-        <location filename="../sources/qetinformation.cpp" line="465"/>
+        <location filename="../sources/editor/esevent/eseventaddtext.cpp" line="65"/>
         <location filename="../sources/titleblock/titleblockbulkformat.cpp" line="187"/>
         <source>Text</source>
         <translation>Metin</translation>
@@ -29681,7 +29674,7 @@ Değiştirmek ister misiniz?</translation>
         <translation>Panoya dışa aktar</translation>
     </message>
     <message>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="429"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="430"/>
         <location filename="../sources/qetgraphicsitem/element.cpp" line="1182"/>
         <source>Warning: the element has been saved with a more recent version of QElectroTech.</source>
         <translation>Uyarı: Ürün QElectroTech&apos;in daha sonraki bir sürümü ile kaydedilmiştir.</translation>
@@ -30131,8 +30124,8 @@ Değiştirmek ister misiniz?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="976"/>
         <location filename="../sources/undocommand/rotatetextscommand.cpp" line="111"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="976"/>
         <source>Rotate %1</source>
         <translation>%1 döndür</translation>
     </message>
@@ -30260,7 +30253,7 @@ Değiştirmek ister misiniz?</translation>
     </message>
     <message>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="209"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1630"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1660"/>
         <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1872"/>
         <location filename="../sources/qetgraphicsitem/element.cpp" line="4590"/>
         <source>Type</source>
@@ -30268,37 +30261,37 @@ Değiştirmek ister misiniz?</translation>
     </message>
     <message>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="210"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1631"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1661"/>
         <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1873"/>
         <location filename="../sources/qetgraphicsitem/element.cpp" line="4591"/>
         <source>Address</source>
         <translation>Adres</translation>
     </message>
     <message>
+        <location filename="../sources/qetinformation.cpp" line="442"/>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="212"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1633"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1663"/>
         <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1875"/>
         <location filename="../sources/qetgraphicsitem/element.cpp" line="4593"/>
-        <location filename="../sources/qetinformation.cpp" line="442"/>
         <source>Annotation</source>
         <translation>Açıklama</translation>
     </message>
     <message>
+        <location filename="../sources/qetinformation.cpp" line="508"/>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="213"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1634"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1664"/>
         <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1876"/>
         <location filename="../sources/qetgraphicsitem/element.cpp" line="4594"/>
-        <location filename="../sources/qetinformation.cpp" line="508"/>
         <source>Cross-reference</source>
         <translation>Çapraz referans</translation>
     </message>
     <message>
-        <location filename="../sources/editor/graphicspart/partplctable.cpp" line="211"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1632"/>
-        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1874"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4592"/>
         <location filename="../sources/qetinformation.cpp" line="443"/>
         <location filename="../sources/qetinformation.cpp" line="460"/>
+        <location filename="../sources/editor/graphicspart/partplctable.cpp" line="211"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1662"/>
+        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1874"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4592"/>
         <source>Function</source>
         <translation>Fonksiyon</translation>
     </message>
@@ -30308,8 +30301,8 @@ Değiştirmek ister misiniz?</translation>
         <translation type="unfinished">Uzak uç nokta</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/findpartdialog.cpp" line="67"/>
         <location filename="../sources/qetinformation.cpp" line="409"/>
+        <location filename="../sources/materiallist/findpartdialog.cpp" line="67"/>
         <source>Device type</source>
         <translation type="unfinished">Cihaz tipi</translation>
     </message>
@@ -30614,8 +30607,8 @@ Değiştirmek ister misiniz?</translation>
         <translation>Model</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/findpartdialog.cpp" line="67"/>
         <location filename="../sources/qetinformation.cpp" line="410"/>
+        <location filename="../sources/materiallist/findpartdialog.cpp" line="67"/>
         <source>Category</source>
         <translation>Kategori</translation>
     </message>
@@ -30640,9 +30633,9 @@ Değiştirmek ister misiniz?</translation>
         <translation>Ürün numarası</translation>
     </message>
     <message>
+        <location filename="../sources/qetinformation.cpp" line="446"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="144"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="67"/>
-        <location filename="../sources/qetinformation.cpp" line="446"/>
         <source>Manufacturer</source>
         <translation>Üretici</translation>
     </message>
@@ -30657,8 +30650,8 @@ Değiştirmek ister misiniz?</translation>
         <translation>Dahili numara</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/findpartdialog.cpp" line="68"/>
         <location filename="../sources/qetinformation.cpp" line="449"/>
+        <location filename="../sources/materiallist/findpartdialog.cpp" line="68"/>
         <source>Supplier</source>
         <translation>Tedarikçi</translation>
     </message>
@@ -30829,9 +30822,9 @@ Değiştirmek ister misiniz?</translation>
     </message>
     <message>
         <location filename="../sources/conductorproperties.cpp" line="1250"/>
-        <location filename="../sources/ElementsCollection/elementslocation.cpp" line="405"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="953"/>
         <location filename="../sources/qetapp.cpp" line="3504"/>
+        <location filename="../sources/ElementsCollection/elementslocation.cpp" line="405"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="983"/>
         <location filename="../sources/SearchAndReplace/searchandreplaceworker.cpp" line="420"/>
         <location filename="../sources/SearchAndReplace/searchandreplaceworker.cpp" line="543"/>
         <location filename="../sources/SearchAndReplace/searchandreplaceworker.cpp" line="578"/>
@@ -30847,7 +30840,7 @@ Değiştirmek ister misiniz?</translation>
         <translation>Derleme : </translation>
     </message>
     <message>
-        <location filename="../sources/machine_info.cpp" line="459"/>
+        <location filename="../sources/machine_info.cpp" line="460"/>
         <source>Compilation :   </source>
         <translation>Derleme :   </translation>
     </message>
@@ -31079,7 +31072,7 @@ Değiştirmek ister misiniz?</translation>
         <translation>Bir öğe aç</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2112"/>
+        <location filename="../sources/editor/ui/qetelementeditor.cpp" line="2128"/>
         <source>Import a dxf file</source>
         <translation>Bir DXF dosyası içe aktar</translation>
     </message>
@@ -31788,6 +31781,7 @@ Etkinleştirmek için: QElectroTech&apos;i yapılandır &gt; Genel &gt; Projeler
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="93"/>
+        <location filename="../sources/formulabuilder.cpp" line="93"/>
         <source>Equals</source>
         <translation>Eşittir</translation>
     </message>
@@ -31806,6 +31800,7 @@ Etkinleştirmek için: QElectroTech&apos;i yapılandır &gt; Genel &gt; Projeler
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="94"/>
+        <location filename="../sources/formulabuilder.cpp" line="94"/>
         <source>Differs from</source>
         <translation>Farklıdır</translation>
     </message>
@@ -31815,6 +31810,7 @@ Etkinleştirmek için: QElectroTech&apos;i yapılandır &gt; Genel &gt; Projeler
         <translation>İki değer farklıysa doğru.</translation>
     </message>
     <message>
+        <location filename="../sources/formulabuilder.cpp" line="95"/>
         <location filename="../sources/formulabuilder.cpp" line="95"/>
         <source>Greater than</source>
         <translation>Büyüktür</translation>
@@ -31841,6 +31837,7 @@ Etkinleştirmek için: QElectroTech&apos;i yapılandır &gt; Genel &gt; Projeler
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="96"/>
+        <location filename="../sources/formulabuilder.cpp" line="96"/>
         <source>At least</source>
         <translation>En az</translation>
     </message>
@@ -31852,10 +31849,12 @@ Etkinleştirmek için: QElectroTech&apos;i yapılandır &gt; Genel &gt; Projeler
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="97"/>
+        <location filename="../sources/formulabuilder.cpp" line="97"/>
         <source>Smaller than</source>
         <translation>Küçüktür</translation>
     </message>
     <message>
+        <location filename="../sources/formulabuilder.cpp" line="98"/>
         <location filename="../sources/formulabuilder.cpp" line="98"/>
         <source>At most</source>
         <translation>En fazla</translation>
@@ -31902,6 +31901,7 @@ Etkinleştirmek için: QElectroTech&apos;i yapılandır &gt; Genel &gt; Projeler
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="102"/>
+        <location filename="../sources/formulabuilder.cpp" line="102"/>
         <source>Contains</source>
         <translation>İçerir</translation>
     </message>
@@ -31912,6 +31912,7 @@ Etkinleştirmek için: QElectroTech&apos;i yapılandır &gt; Genel &gt; Projeler
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="103"/>
+        <location filename="../sources/formulabuilder.cpp" line="103"/>
         <source>Starts with</source>
         <translation>İle başlar</translation>
     </message>
@@ -31921,6 +31922,7 @@ Etkinleştirmek için: QElectroTech&apos;i yapılandır &gt; Genel &gt; Projeler
         <translation>Metin diğer metinle başlıyorsa doğru, büyük/küçük harf fark etmeksizin.</translation>
     </message>
     <message>
+        <location filename="../sources/formulabuilder.cpp" line="104"/>
         <location filename="../sources/formulabuilder.cpp" line="104"/>
         <source>Ends with</source>
         <translation>İle biter</translation>
@@ -32416,10 +32418,9 @@ Etkinleştirmek için: QElectroTech&apos;i yapılandır &gt; Genel &gt; Projeler
         <translation>Köprünün bir çizgisini silme</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="49"/>
         <source>(No action)</source>
         <comment>spacemouse config: unbound button</comment>
-        <translation type="unfinished">(İşlem yok)</translation>
+        <translation type="obsolete">(İşlem yok)</translation>
     </message>
     <message>
         <location filename="../sources/editor/esevent/eseventsetorigin.cpp" line="73"/>
@@ -32964,8 +32965,15 @@ Bunları nasıl yerleştirmek istersiniz?</translation>
         <translation type="unfinished">Konum %1</translation>
     </message>
     <message>
+        <location filename="../sources/editor/esevent/eseventaddimage.cpp" line="89"/>
         <source>image</source>
         <translation type="unfinished">resim</translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/graphicspart/partimage.h" line="65"/>
+        <source>image</source>
+        <comment>element part name</comment>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -35519,96 +35527,78 @@ Diğer alanlar kullanılmaz.</translation>
 <context>
     <name>SpaceMouseConfigPage</name>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="71"/>
         <source>Link a button number on your 3D mouse (SpaceMouse, SpacePilot...) to a QElectroTech action. The button number depends on your device and its driver -- see its documentation, or try the values one by one starting from 0.</source>
         <comment>spacemouse config page intro</comment>
-        <translation type="unfinished">3B farenizdeki (SpaceMouse, SpacePilot...) bir düğme numarasını bir QElectroTech işlemine atayın. Düğme numarası aygıtınıza ve sürücüsüne bağlıdır; belgelerine bakın veya 0&apos;dan başlayarak değerleri tek tek deneyin.</translation>
+        <translation type="obsolete">3B farenizdeki (SpaceMouse, SpacePilot...) bir düğme numarasını bir QElectroTech işlemine atayın. Düğme numarası aygıtınıza ve sürücüsüne bağlıdır; belgelerine bakın veya 0&apos;dan başlayarak değerleri tek tek deneyin.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="81"/>
         <source>Button no.</source>
-        <translation type="unfinished">Düğme no.</translation>
+        <translation type="obsolete">Düğme no.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="81"/>
         <source>Action</source>
-        <translation type="unfinished">İşlem</translation>
+        <translation type="obsolete">İşlem</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="90"/>
         <source>Add a link</source>
-        <translation type="unfinished">Atama ekle</translation>
+        <translation type="obsolete">Atama ekle</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="98"/>
         <source>Buttons</source>
-        <translation type="unfinished">Düğmeler</translation>
+        <translation type="obsolete">Düğmeler</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="134"/>
         <source>Small movements below this threshold are ignored. Raise it if the view drifts when you are not touching the mouse.</source>
-        <translation type="unfinished">Bu eşiğin altındaki küçük hareketler yok sayılır. Fareye dokunmadığınızda görünüm kayıyorsa bu değeri artırın.</translation>
+        <translation type="obsolete">Bu eşiğin altındaki küçük hareketler yok sayılır. Fareye dokunmadığınızda görünüm kayıyorsa bu değeri artırın.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="138"/>
         <source>Push / pull the cap</source>
-        <translation type="unfinished">Kontrol başlığını it / çek</translation>
+        <translation type="obsolete">Kontrol başlığını it / çek</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="140"/>
         <source>Twist the cap</source>
-        <translation type="unfinished">Kontrol başlığını döndür</translation>
+        <translation type="obsolete">Kontrol başlığını döndür</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="145"/>
         <source>Reverse horizontal movement</source>
-        <translation type="unfinished">Yatay hareketi tersine çevir</translation>
+        <translation type="obsolete">Yatay hareketi tersine çevir</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="147"/>
         <source>Reverse vertical movement</source>
-        <translation type="unfinished">Dikey hareketi tersine çevir</translation>
+        <translation type="obsolete">Dikey hareketi tersine çevir</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="149"/>
         <source>Reverse zoom</source>
-        <translation type="unfinished">Yakınlaştırma yönünü tersine çevir</translation>
+        <translation type="obsolete">Yakınlaştırma yönünü tersine çevir</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="153"/>
         <source>Pan speed:</source>
-        <translation type="unfinished">Kaydırma hızı:</translation>
+        <translation type="obsolete">Kaydırma hızı:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="154"/>
         <source>Zoom speed:</source>
-        <translation type="unfinished">Yakınlaştırma hızı:</translation>
+        <translation type="obsolete">Yakınlaştırma hızı:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="155"/>
         <source>Zoom by:</source>
-        <translation type="unfinished">Yakınlaştırma hareketi:</translation>
+        <translation type="obsolete">Yakınlaştırma hareketi:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="156"/>
         <source>Dead zone:</source>
-        <translation type="unfinished">Ölü bölge:</translation>
+        <translation type="obsolete">Ölü bölge:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="161"/>
         <source>Movement</source>
-        <translation type="unfinished">Hareket</translation>
+        <translation type="obsolete">Hareket</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="219"/>
         <source>Remove this link</source>
-        <translation type="unfinished">Bu atamayı kaldır</translation>
+        <translation type="obsolete">Bu atamayı kaldır</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/spacemouseconfigpage.cpp" line="295"/>
         <source>3D mouse</source>
         <comment>configuration page title</comment>
-        <translation type="unfinished">3B fare</translation>
+        <translation type="obsolete">3B fare</translation>
     </message>
 </context>
 <context>
