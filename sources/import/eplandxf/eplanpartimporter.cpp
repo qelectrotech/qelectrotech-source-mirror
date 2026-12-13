@@ -1113,8 +1113,9 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 	Imports the parts of an EPLAN part (.edz): for each part an element
 	of its part data (generic symbol) and, out of its EPLAN macros, one
 	element per variant of the representation types @p options asks for.
-	Only the files these need are unpacked: 3D macros only for the panel
-	layout, the picture only for the product picture, documents never.
+	Only the files these need are unpacked: 3D macros for the panel
+	layout and the schematics (an accessory's may be in one), the picture
+	only for the product picture, documents never.
 */
 bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufacturer,
 				  const QString &category, const QString &type,
