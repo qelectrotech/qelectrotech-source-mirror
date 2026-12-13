@@ -528,6 +528,9 @@ void CrashHandler::install(const LogRing *ring, const QString &dump_path)
 		+ "Git: " GIT_COMMIT_SHA "\n"
 		+ "OS: " + QSysInfo::prettyProductName().toUtf8() + " (" + QSysInfo::currentCpuArchitecture().toUtf8() + ")\n"
 		+ "Qt: " QT_VERSION_STR "\n"
+#ifdef QET_KF_VERSION
+		+ "KF: " QET_KF_VERSION "\n"
+#endif
 		+ "---\n";
 	g_header_len = qMin<int>(header.size(), static_cast<int>(sizeof(g_header)) - 1);
 	std::memcpy(g_header, header.constData(), static_cast<size_t>(g_header_len));
