@@ -43,6 +43,8 @@ class ElementsCollectionCache : public QObject
 	bool setPixmapStorageFormat(const QString &);
 	QString pixmapStorageFormat() const;
 	bool fetchElement(ElementsLocation &location);
+	static QUuid cacheUuid(const ElementsLocation &location);
+	static QUuid cacheUuid(const pugi::xml_node &definition);
 	QString name() const;
 	QPixmap pixmap() const;
 	bool fetchData(const ElementsLocation &);

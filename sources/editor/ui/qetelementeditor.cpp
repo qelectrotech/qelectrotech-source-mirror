@@ -37,6 +37,7 @@
 #include <editor/esevent/eseventaddarc.h>
 #include <editor/esevent/eseventaddtext.h>
 #include <editor/esevent/eseventaddterminal.h>
+#include <editor/esevent/eseventaddimage.h>
 #include <editor/esevent/eseventsetorigin.h>
 #include <editor/esevent/eseventadddynamictextfield.h>
 #include <editor/esevent/eseventmeasure.h>
@@ -51,6 +52,7 @@
 #include "terminaleditor.h"
 #include "texteditor.h"
 #include "dynamictextfieldeditor.h"
+#include "imageeditor.h"
 #include <newelementwizard.h>
 #include <editor/editorcommands.h>
 #include <dxf/dxftoelmt.h>
@@ -411,8 +413,9 @@ bool QETElementEditor::toLocation(const ElementsLocation &location)
 	ElementPictureFactory::instance()->dropCache(location);
 	if (ElementsCollectionCache *cache = QETApp::collectionCache()) {
 		if (cache->fetchData(location)) {
-			cache->cacheName(location.toString(), location.uuid());
-			cache->cachePixmap(location.toString(), location.uuid());
+			const QUuid uuid = ElementsCollectionCache::cacheUuid(location);
+			cache->cacheName(location.toString(), uuid);
+			cache->cachePixmap(location.toString(), uuid);
 		}
 	}
 
@@ -745,7 +748,8 @@ void QETElementEditor::updateInformations()
 			return;
 		}
 		else if (cep_list.length() == 1 &&
-				 (selection_xml_name == "polygon" || selection_xml_name == "terminal"))
+				 (selection_xml_name == "polygon" || selection_xml_name == "terminal"
+				  || selection_xml_name == "image"))
 		{
 #if TODO_LIST
 #pragma message("@TODO maybe allowing multipart edit when number of points is the same?")
@@ -1265,6 +1269,8 @@ void QETElementEditor::setupActions()
 	auto *add_arc                = new QAction(QET::Icons::PartArc,       tr("Add an arc"),         m_add_part_action_grp);
 	auto *add_terminal           = new QAction(QET::Icons::Terminal,      tr("Add a terminal"),                m_add_part_action_grp);
 	auto *add_dynamic_text_field = new QAction(QET::Icons::PartTextField, tr("Add a dynamic text field"), m_add_part_action_grp);
+	auto *add_image              = new QAction(QET::Icons::InsertImage,   tr("Add a picture"),
+											   m_add_part_action_grp);
 
 	for (auto action : m_add_part_action_grp->actions()) {
 		action -> setCheckable(true);
@@ -1278,6 +1284,14 @@ void QETElementEditor::setupActions()
 	connect(add_arc,       &QAction::triggered, [this]() {m_elmt_scene->setEventInterface(new ESEventAddArc(m_elmt_scene));});
 	connect(add_terminal,  &QAction::triggered, [this]() {m_elmt_scene->setEventInterface(new ESEventAddTerminal(m_elmt_scene));});
 	connect(add_dynamic_text_field, &QAction::triggered, [this]() {m_elmt_scene->setEventInterface(new ESEventAddDynamicTextField(m_elmt_scene));});
+	connect(add_image, &QAction::triggered, [this]() {
+		const QByteArray data = ImageEditor::chooseImageData(this);
+		if (data.isEmpty()) {
+			UncheckAddPrimitive();
+			return;
+		}
+		m_elmt_scene->setEventInterface(new ESEventAddImage(m_elmt_scene, data));
+	});
 
 		//Draw first, then say where the symbol is inserted
 	auto *set_origin = new QAction(QET::Icons::HotSpot, tr("Set the insertion point"), m_add_part_action_grp);
@@ -1289,6 +1303,7 @@ void QETElementEditor::setupActions()
 	add_polygon -> setStatusTip(tr("Double-click to finish the shape, Right click to cancel the last point"));
 	add_text    -> setStatusTip(tr("Add non-editable element text in diagrams"));
 	add_dynamic_text_field -> setStatusTip(tr("Add element text that can be edited in diagrams"));
+	add_image -> setStatusTip(tr("Add a PNG, JPEG or SVG picture, saved inside the element"));
 
 	auto parts_toolbar =  addToolBar(tr("Parts", "toolbar title"));
 	parts_toolbar -> setAllowedAreas(Qt::AllToolBarAreas);
@@ -1528,6 +1543,7 @@ void QETElementEditor::initGui()
 	m_editors["text"]         = new TextEditor(this);
 	m_editors["style"]        = new StyleEditor(this);
 	m_editors["dynamic_text"] = new DynamicTextFieldEditor(this);
+	m_editors["image"]        = new ImageEditor(this);
 
 	m_elmt_scene = new ElementScene(this, this);
 	m_view = new ElementView(m_elmt_scene, this);
