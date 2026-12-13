@@ -181,7 +181,11 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/import/edz/edzelementbuilder.cpp
   ${QET_DIR}/sources/import/edz/edzelementbuilder.h
   ${QET_DIR}/sources/import/edz/edzimporter.cpp
+  ${QET_DIR}/sources/import/edz/edzpackage.cpp
+  ${QET_DIR}/sources/import/edz/edzimportdialog.cpp
   ${QET_DIR}/sources/import/edz/edzimporter.h
+  ${QET_DIR}/sources/import/edz/edzpackage.h
+  ${QET_DIR}/sources/import/edz/edzimportdialog.h
   ${QET_DIR}/sources/import/edz/edzsevenzip.cpp
   ${QET_DIR}/sources/import/edz/edzsevenzip.h
   ${QET_DIR}/sources/import/eplanproject/epdzimport.cpp
@@ -504,6 +508,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/devicetype/devicetypeplacement.h
   ${QET_DIR}/sources/autoNum/renumberconductorscommand.cpp
   ${QET_DIR}/sources/autoNum/renumberconductorscommand.h
+  ${QET_DIR}/sources/autoNum/wirenumberpattern.cpp
+  ${QET_DIR}/sources/autoNum/wirenumberpattern.h
   ${QET_DIR}/sources/autoNum/renumberelementscommand.cpp
   ${QET_DIR}/sources/autoNum/renumberelementscommand.h
   ${QET_DIR}/sources/autoNum/autonumschemecommand.cpp
@@ -636,6 +642,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/editor/esevent/eseventadddynamictextfield.h
   ${QET_DIR}/sources/editor/esevent/eseventaddellipse.cpp
   ${QET_DIR}/sources/editor/esevent/eseventaddellipse.h
+  ${QET_DIR}/sources/editor/esevent/eseventaddimage.cpp
+  ${QET_DIR}/sources/editor/esevent/eseventaddimage.h
   ${QET_DIR}/sources/editor/esevent/eseventaddline.cpp
   ${QET_DIR}/sources/editor/esevent/eseventaddline.h
   ${QET_DIR}/sources/editor/esevent/eseventaddpolygon.cpp
@@ -667,6 +675,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/editor/graphicspart/partdynamictextfield.h
   ${QET_DIR}/sources/editor/graphicspart/partellipse.cpp
   ${QET_DIR}/sources/editor/graphicspart/partellipse.h
+  ${QET_DIR}/sources/editor/graphicspart/elementimage.cpp
+  ${QET_DIR}/sources/editor/graphicspart/elementimage.h
+  ${QET_DIR}/sources/editor/graphicspart/partimage.cpp
+  ${QET_DIR}/sources/editor/graphicspart/partimage.h
   ${QET_DIR}/sources/editor/graphicspart/partline.cpp
   ${QET_DIR}/sources/editor/graphicspart/partline.h
   ${QET_DIR}/sources/editor/graphicspart/partpolygon.cpp
@@ -689,6 +701,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/editor/ui/lineeditor.h
   ${QET_DIR}/sources/editor/ui/polygoneditor.cpp
   ${QET_DIR}/sources/editor/ui/polygoneditor.h
+  ${QET_DIR}/sources/editor/ui/imageeditor.cpp
+  ${QET_DIR}/sources/editor/ui/imageeditor.h
   ${QET_DIR}/sources/editor/ui/rectangleeditor.cpp
   ${QET_DIR}/sources/editor/ui/rectangleeditor.h
   ${QET_DIR}/sources/editor/ui/scaleelementdialog.cpp
@@ -809,6 +823,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/qetgraphicsitem/conductor.h
   ${QET_DIR}/sources/qetgraphicsitem/conductordefinitionmark.cpp
   ${QET_DIR}/sources/qetgraphicsitem/conductordefinitionmark.h
+  ${QET_DIR}/sources/qetgraphicsitem/conductorendlabels.cpp
+  ${QET_DIR}/sources/qetgraphicsitem/conductorendlabels.h
   ${QET_DIR}/sources/qetgraphicsitem/conductortextitem.cpp
   ${QET_DIR}/sources/qetgraphicsitem/conductortextitem.h
   ${QET_DIR}/sources/qetgraphicsitem/crossrefitem.cpp
@@ -1165,6 +1181,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/thirdpartybinaryinstalldialog.h
   ${QET_DIR}/sources/ui/titleblockpropertieswidget.cpp
   ${QET_DIR}/sources/ui/titleblockpropertieswidget.h
+  ${QET_DIR}/sources/ui/wirenumberpatterndialog.cpp
+  ${QET_DIR}/sources/ui/wirenumberpatterndialog.h
   ${QET_DIR}/sources/ui/xrefdisplaydialog.cpp
   ${QET_DIR}/sources/ui/xrefdisplaydialog.h
   ${QET_DIR}/sources/ui/xrefpropertieswidget.cpp

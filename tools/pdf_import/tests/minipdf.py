@@ -19,6 +19,7 @@ hidden headers, a title block on the right, transforms baked in, an
 attached project, files made to hang or fill the memory)."""
 
 import hashlib
+import math
 import re
 import zlib
 
@@ -69,7 +70,7 @@ def build(content, creator="QElectroTech", media=(0, 0, 781, 533), encrypt=False
 
 def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=True,
           titleblock="bottom", tb_size=50, baked=False, scale=1.0, elements=(), wires=(),
-          dots=()):
+          dots=(), wire_texts=(), texts=()):
     """The content stream of a folio drawn the way QElectroTech's export
     draws it: the page matrix, the scene fitted below a cm, the border at
     (5, 5), the header cells, the title block and one element at (100, 90)
@@ -78,7 +79,12 @@ def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=Tru
     @p elements: more elements, as (matrix in the scene, subpaths in
     symbol_index's form), each drawn below a cm of its own. @p wires:
     conductors, polylines in scene coordinates drawn at the scene's level
-    as QElectroTech draws them; @p dots: junction dots (x, y) of 3 px."""
+    as QElectroTech draws them; @p dots: junction dots (x, y) of 3 px.
+    An element may have a third item: its texts, drawn after it below its
+    own cm as text fields are (field_text()), in the font text_font()
+    names /F2. @p wire_texts: {wire index: [wire_text(...)]}, drawn right
+    after their wire as a conductor's texts are; @p texts: texts of the
+    folio (wire_text(...) too), drawn last."""
     hw = hh = 20
     w, h = hw + cols * colsize, hh + rows * rowsize
     fw = w + (tb_size if titleblock == "right" else 0)
@@ -150,7 +156,7 @@ def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=Tru
         ops.append("q " + cm(mat(el, fit)) + " 0 0 0 RG 1 w [4 2] 0 d 0 0 m 0 20 l S [] 0 d "
                    f"2.5 0 m 2.5 {k} {k} 2.5 0 2.5 c -{k} 2.5 -2.5 {k} -2.5 0 c "
                    f"-2.5 -{k} -{k} -2.5 0 -2.5 c {k} -2.5 2.5 -{k} 2.5 0 c h B* Q")
-    for m, subpaths in elements:
+    for m, subpaths, *more in elements:
         if baked:
             continue
         body = []
@@ -162,10 +168,14 @@ def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=Tru
             if closed:
                 body.append("h")
         ops.append("q " + cm(mat(m, fit)) + " 0 0 0 RG 1 w " + " ".join(body) + " S Q")
+        for x, y, text, size, angle in (more[0] if more else ()):
+            ops.append(_text_op(cm(mat(m, fit)), x, y, text, size, angle))
     if not baked:
-        for points in wires:
+        for i, points in enumerate(wires):
             path = f"{points[0][0]} {points[0][1]} m " + " ".join(f"{x} {y} l" for x, y in points[1:])
             ops.append("q " + cm(fit) + " 0 0 0 RG 1 w 2 J 0 j " + path + " S Q")
+            for t in dict(wire_texts).get(i, ()):
+                ops.append(_text_op(cm(fit), *t))
         for x, y in dots:
             r, k = 1.5, 1.5 * 0.5522847498
             ops.append("q " + cm(fit) + " 0 0 0 rg "
@@ -173,7 +183,27 @@ def folio(cols=17, colsize=60, rows=8, rowsize=80, show_cols=True, show_rows=Tru
                        f"{x - k} {y + r} {x - r} {y + k} {x - r} {y} c "
                        f"{x - r} {y - k} {x - k} {y - r} {x} {y - r} c "
                        f"{x + k} {y - r} {x + r} {y - k} {x + r} {y} c h f Q")
+        for t in texts:
+            ops.append(_text_op(cm(fit), *t))
     return " \n".join(ops).encode()
+
+
+def _text_op(under, x, y, text, size, angle):
+    a = math.radians(angle)
+    tm = (size * math.cos(a), size * math.sin(a), size * math.sin(a), -size * math.cos(a), x, y)
+    hexa = "".join(f"{ord(c):04X}" for c in text)
+    return ("q " + under + " 0 0 0 rg BT /F2 1 Tf " + " ".join(f"{v:.6f}" for v in tm)
+            + f" Tm <{hexa}> Tj ET Q")
+
+
+def wire_text(cx, cy, text, size_pt=9, angle=0):
+    """A text of the scene whose glyphs are centred on (@p cx, @p cy),
+    along its baseline, in the font text_font() names (every glyph 0.556
+    em wide): (baseline start, text, size in px, angle)."""
+    size = size_pt / 0.75
+    half = len(text) * 0.556 * size / 2
+    a = math.radians(angle)
+    return cx - half * math.cos(a), cy - half * math.sin(a), text, size, angle
 
 
 def _hex_string(raw):
@@ -184,25 +214,31 @@ def _text_string(text):
     return _hex_string(b"\xfe\xff" + text.encode("utf-16-be"))
 
 
-def attach(pdf, name, data, size=None, checksum=None):
+def attach(pdf, name, data, size=None, checksum=None, params=True, more=()):
     """@p pdf (from build()) with @p data attached as QElectroTech attaches
     a project (sources/pdf_links.cpp, embedFile()): an incremental update
     with the embedded file, its file specification (/AFRelationship
     /Source) and the catalog anew, with /AF and /Names /EmbeddedFiles
     (in its name dictionary when it has one of its own). @p size and
-    @p checksum: other values to state than the true ones."""
+    @p checksum: other values to state than the true ones; @p params
+    False: no /Params at all. @p more: further attachments after this
+    one, as dictionaries of these same arguments."""
+    files = [dict(name=name, data=data, size=size, checksum=checksum, params=params)]
+    files += [dict(dict(size=None, checksum=None, params=True), **f) for f in more]
     xref = int(re.search(rb"startxref\s+(\d+)\s+%%EOF\s*$", pdf).group(1))
     trailer = pdf[pdf.index(b"trailer", xref):pdf.rindex(b"startxref")].strip()
     count = int(re.search(rb"/Size (\d+)", trailer).group(1))
-    file_num, spec_num = count, count + 1
     rows = pdf.index(b"\n", xref + 5) + 1
 
     def dictionary(num):
         at = int(pdf[rows + 20 * num:rows + 20 * num + 10])
         return pdf[pdf.index(b"<<", at):pdf.index(b"endobj", at)].strip()
 
-    spec_ref = f"{spec_num} 0 R".encode()
-    embedded = b"/EmbeddedFiles << /Names [" + _text_string(name) + b" " + spec_ref + b"] >>\n"
+    for k, f in enumerate(files):
+        f["file"], f["spec"] = count + 2 * k, count + 2 * k + 1
+        f["ref"] = f"{f['spec']} 0 R".encode()
+    embedded = (b"/EmbeddedFiles << /Names ["
+                + b" ".join(_text_string(f["name"]) + b" " + f["ref"] for f in files) + b"] >>\n")
     catalog = dictionary(2)
     changed = {}
     names = re.search(rb"/Names (\d+) 0 R", catalog)
@@ -210,9 +246,7 @@ def attach(pdf, name, data, size=None, checksum=None):
         changed[int(names.group(1))] = dictionary(int(names.group(1)))[:-2] + embedded + b">>"
     else:
         catalog = catalog[:-2] + b"/Names << " + embedded + b">>\n>>"
-    changed[2] = catalog[:-2] + b"/AF [" + spec_ref + b"]\n>>"
-    packed = zlib.compress(data, 9)
-    md5 = hashlib.md5(data).digest() if checksum is None else checksum
+    changed[2] = catalog[:-2] + b"/AF [" + b" ".join(f["ref"] for f in files) + b"]\n>>"
     update = bytearray(b"" if pdf.endswith(b"\n") else b"\n")
     offsets = {}
 
@@ -220,21 +254,28 @@ def attach(pdf, name, data, size=None, checksum=None):
         offsets[num] = len(pdf) + len(update)
         update.extend(f"{num} 0 obj\n".encode() + body + b"\nendobj\n")
 
-    obj(file_num, b"<<\n/Type /EmbeddedFile\n/Subtype /application#2Fxml\n/Filter /FlateDecode"
-        b"\n/Length " + str(len(packed)).encode() + b"\n/Params << /Size "
-        + str(len(data) if size is None else size).encode() + b" /CheckSum " + _hex_string(md5)
-        + b" >>\n>>\nstream\n" + packed + b"\nendstream")
-    obj(spec_num, b"<<\n/Type /Filespec\n/F " + _hex_string(name.encode("ascii", "replace"))
-        + b"\n/UF " + _text_string(name) + b"\n/Desc " + _text_string("QElectroTech project")
-        + b"\n/AFRelationship /Source\n/EF << /F " + f"{file_num} 0 R".encode() + b" /UF "
-        + f"{file_num} 0 R".encode() + b" >>\n>>")
+    for f in files:
+        packed = zlib.compress(f["data"], 9)
+        md5 = hashlib.md5(f["data"]).digest() if f["checksum"] is None else f["checksum"]
+        stated = len(f["data"]) if f["size"] is None else f["size"]
+        params = (b"\n/Params << /Size " + str(stated).encode() + b" /CheckSum "
+                  + _hex_string(md5) + b" >>") if f["params"] else b""
+        obj(f["file"], b"<<\n/Type /EmbeddedFile\n/Subtype /application#2Fxml\n/Filter "
+            b"/FlateDecode\n/Length " + str(len(packed)).encode() + params
+            + b"\n>>\nstream\n" + packed + b"\nendstream")
+        obj(f["spec"], b"<<\n/Type /Filespec\n/F "
+            + _hex_string(f["name"].encode("ascii", "replace"))
+            + b"\n/UF " + _text_string(f["name"]) + b"\n/Desc "
+            + _text_string("QElectroTech project")
+            + b"\n/AFRelationship /Source\n/EF << /F " + f"{f['file']} 0 R".encode() + b" /UF "
+            + f"{f['file']} 0 R".encode() + b" >>\n>>")
     for num in sorted(changed):
         obj(num, changed[num])
     new_xref = len(pdf) + len(update)
     update += b"xref\n"
     for num in sorted(offsets):
         update += f"{num} 1\n{offsets[num]:010d} 00000 n \n".encode()
-    trailer = re.sub(rb"/Size \d+", f"/Size {spec_num + 1}".encode(), trailer)
+    trailer = re.sub(rb"/Size \d+", f"/Size {count + 2 * len(files)}".encode(), trailer)
     update += trailer[:-2] + f"/Prev {xref}\n>>".encode()
     update += b"\nstartxref\n" + str(new_xref).encode() + b"\n%%EOF\n"
     return pdf + bytes(update)
@@ -251,6 +292,37 @@ def deflate_zeros(size, chunk=1 << 20):
         out += z.compress(block[:min(chunk, left)])
         left -= chunk
     return bytes(out + z.flush())
+
+
+ASCENT = 0.905      # em, Liberation Sans
+
+
+def field_text(x, y, text, size_pt, angle=0):
+    """A text of an element as QElectroTech draws a text field whose pos
+    is (@p x, @p y) in the element: (baseline start, text, size in px,
+    angle) for folio(elements=[(m, subpaths, [field_text(...)])])."""
+    size = size_pt / 0.75
+    a = math.radians(angle)
+    dx, dy = 4.0, 4.0 + ASCENT * size
+    return (x + dx * math.cos(a) - dy * math.sin(a), y + dx * math.sin(a) + dy * math.cos(a),
+            text, size, angle)
+
+
+def text_font():
+    """Resources naming /F2, a Type0 font whose codes are the Unicode
+    code points of the ASCII characters, with a font descriptor stating
+    its ascent: objects 6, 7 and 8, for build(extra=)."""
+    cmap = b"1 beginbfrange\n<0020> <007E> <0020>\nendbfrange"
+    res = b"<< /Font << /F2 6 0 R >> >>"
+    extra = [
+        b"<< /Type /Font /Subtype /Type0 /BaseFont /LiberationSans /Encoding /Identity-H "
+        b"/DescendantFonts [8 0 R] /ToUnicode 7 0 R >>",
+        b"<< /Length " + str(len(cmap)).encode() + b" >>\nstream\n" + cmap + b"\nendstream",
+        b"<< /Type /Font /Subtype /CIDFontType2 /BaseFont /LiberationSans /DW 556 "
+        b"/FontDescriptor << /Type /FontDescriptor /Ascent " + str(ASCENT * 1000).encode()
+        + b" /Descent -212 >> >>",
+    ]
+    return res, extra
 
 
 def font_resources(cmap, widths=b"[0 [500 500]]"):

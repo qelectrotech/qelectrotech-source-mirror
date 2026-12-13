@@ -791,6 +791,8 @@ qet_add_app_test(tst_collectionitemafterquit tst_collectionitemafterquit.cpp)
 qet_add_app_test(tst_collectionmodelquit tst_collectionmodelquit.cpp)
 target_compile_definitions(tst_collectionmodelquit PRIVATE
   "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+# The dialog that picks a symbol from the collections has a search field.
+qet_add_app_test(tst_elementdialogsearch tst_elementdialogsearch.cpp)
 # The first call of QETApp::langFromSetting() can come from several of the
 # collection's loading threads at once.
 qet_add_app_test(tst_langfromsettingthreads tst_langfromsettingthreads.cpp)
@@ -1056,6 +1058,11 @@ qet_add_app_test(tst_connectordeviceplan tst_connectordeviceplan.cpp)
 # dialog placing one lists the parts, says which of them are already placed
 # and can place them all at once, every part on a folio of its own.
 qet_add_app_test(tst_terminalstripbreak tst_terminalstripbreak.cpp)
+
+# Deleting the symbol of a terminal a bridge of its terminal block
+# joins: the bridge loses it and the undo brings both back. A terminal
+# held by a level of a multi-level one is left to the strip editor.
+qet_add_app_test(tst_deleteterminal tst_deleteterminal.cpp)
 
 # What a wire which is no core of a cable is named by: what it reaches
 # past the folio reports (cross-references) it runs into. The plan of a
@@ -2896,6 +2903,11 @@ qet_add_app_test(tst_outlinelightwires tst_outlinelightwires.cpp)
 # the separation lets through from the other -- the voltage / protocol and
 # the drawing -- and a new number of its own.
 qet_add_app_test(tst_functionseparation tst_functionseparation.cpp)
+# The conductor's text at each end, along the wire.
+qet_add_app_test(tst_conductorendlabels tst_conductorendlabels.cpp)
+# Wire numbers by pattern: fields, settings kept with the project, and
+# the numbers given in fixed and in recalculate mode.
+qet_add_app_test(tst_wirenumberpattern tst_wirenumberpattern.cpp)
 
 # Settings for every test. get_property(... TESTS) only sees the tests added
 # so far, so they wait for the end of this file: a test takes them wherever
@@ -3043,6 +3055,10 @@ target_compile_definitions(tst_labellistexport PRIVATE
 # single DXF with black-box frames, the part data of an .edz, and the
 # fingerprint that keeps elements edited since their import.
 qet_add_app_test(tst_eplanpartimport tst_eplanpartimport.cpp)
+# The import of EPLAN parts (.edz) in depth: packages of several parts,
+# part data and connection points, all representation types of a macro,
+# its pictures, the product picture and the import dialog.
+qet_add_app_test(tst_edzimport tst_edzimport.cpp)
 # Cabinet layout in 2D: mounting surfaces, DIN rails, ducts, cut-outs,
 # devices and terminal strips drawn to scale, their holes, the DXF of the
 # drilling pattern, undo, the properties panel and the script API; the heat
@@ -3068,6 +3084,9 @@ target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")
 # Format painter for shapes, cables, and direct text items.
 qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)
+# Element editor: the <image> part of a symbol, drawn in its box, turned,
+# mirrored and flipped with the selection, saved and read back.
+qet_add_app_test(tst_partimage tst_partimage.cpp)
 
 if(QET_HAS_SCRIPTING)
   add_executable(tst_scriptcable tst_scriptcable.cpp)

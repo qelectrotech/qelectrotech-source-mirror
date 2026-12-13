@@ -28,6 +28,9 @@ class ElementTextItemGroup;
 class Terminal;
 class QetGraphicsTableItem;
 class QGraphicsScene;
+class TerminalStrip;
+class TerminalStripBridge;
+class RealTerminal;
 
 class DeleteQGraphicsItemCommand : public QUndoCommand
 {
@@ -35,6 +38,7 @@ class DeleteQGraphicsItemCommand : public QUndoCommand
 		DeleteQGraphicsItemCommand(Diagram *diagram, const DiagramContent &content, QUndoCommand * parent = nullptr);
 		~DeleteQGraphicsItemCommand() override;
 		static bool hasNonDeletableTerminal(const DiagramContent &content);
+		static bool hasMultiLevelTerminal(const DiagramContent &content);
 
 	private:
 		DeleteQGraphicsItemCommand(const DeleteQGraphicsItemCommand &);
@@ -47,6 +51,26 @@ class DeleteQGraphicsItemCommand : public QUndoCommand
 
 		// attributes
 	private:
+			/// A terminal symbol's place in its terminal block, kept to
+			/// put the terminal back there on undo
+		struct LeftTerminal {
+			QPointer<TerminalStrip> strip;
+			QSharedPointer<PhysicalTerminal> physical;
+			int position{0};
+		};
+			/// A bridge the deleted terminals leave: every member it
+			/// had, to put back on undo, the ones the deletion takes
+			/// with it, and whether the bridge left the strip with too
+			/// few terminals to be a bridge any more
+		struct LeftBridge {
+			QPointer<TerminalStrip> strip;
+			QSharedPointer<TerminalStripBridge> bridge;
+			QVector<QSharedPointer<RealTerminal>> terminals;
+			QVector<QSharedPointer<RealTerminal>> leaving;
+			bool dissolved{false};
+		};
+		QList<LeftTerminal> m_left_terminals;
+		QList<LeftBridge> m_left_bridges;
 		DiagramContent m_removed_contents;
 		Diagram *m_diagram;
 		QHash <Element *, QList<Element *> > m_link_hash; /// keep linked element for each removed element linked to other element.
