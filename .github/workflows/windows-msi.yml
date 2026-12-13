@@ -19,7 +19,7 @@ on:
         options:
           - test-signing
           - release-signing
-        default: test-signing
+        default: release-signing
 
 # Rolling Qt6 nightly release, updated on every build. Replaces the old
 # "nightly" tag, which became immutable while the "Release immutability"
@@ -345,7 +345,7 @@ jobs:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
           project-slug: 'qelectrotech-source-mirror'
-          signing-policy-slug: ${{ github.event.inputs.signing_policy || 'test-signing' }}
+          signing-policy-slug: ${{ github.event.inputs.signing_policy || 'release-signing' }}
           artifact-configuration-slug: 'MSI'
           github-artifact-id: ${{ steps.upload_unsigned.outputs.artifact-id }}
           wait-for-completion: true
@@ -364,7 +364,7 @@ jobs:
           if ("${{ steps.sign.outcome }}" -eq "success") {
             Write-Host "MSI signed successfully via SignPath."
           } else {
-            Write-Warning "MSI signing skipped or failed (outcome: ${{ steps.sign.outcome }}) — shipping UNSIGNED MSI. Check the SignPath signing request (policy: ${{ github.event.inputs.signing_policy || 'test-signing' }})."
+            Write-Warning "MSI signing skipped or failed (outcome: ${{ steps.sign.outcome }}) — shipping UNSIGNED MSI. Check the SignPath signing request (policy: ${{ github.event.inputs.signing_policy || 'release-signing' }})."
           }
 
       - name: Upload signed MSI artifact

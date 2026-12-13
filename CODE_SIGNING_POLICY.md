@@ -16,8 +16,8 @@ The Windows MSI installer of QElectroTech is digitally signed so that Windows ca
 
 | Role | Who |
 |---|---|
-| Committers and reviewers | [Contributors of the project](https://github.com/qelectrotech/qelectrotech-source-mirror/graphs/contributors) |
-| Approvers (authorise each signing) | [scorpio810](https://github.com/scorpio810) (Laurent), [ispyisail](https://github.com/ispyisail) (Shane), [Joshua-cla](https://github.com/Joshua-cla) (Joshua), [plc-user](https://github.com/plc-user) |
+| Committers and reviewers | [ispyisail](https://github.com/ispyisail) (Shane), [Joshua-cla](https://github.com/Joshua-cla) (Joshua), [plc-user](https://github.com/plc-user) |
+| Approvers (authorise each signing) | [scorpio810](https://github.com/scorpio810) (Laurent) |
 
 ### Privacy policy
 
@@ -46,8 +46,8 @@ L'installateur MSI Windows de QElectroTech est signé numériquement, afin que W
 
 | Rôle | Qui |
 |---|---|
-| Contributeurs et relecteurs | [Contributeurs du projet](https://github.com/qelectrotech/qelectrotech-source-mirror/graphs/contributors) |
-| Approbateurs (autorisent chaque signature) | [scorpio810](https://github.com/scorpio810) (Laurent), [ispyisail](https://github.com/ispyisail) (Shane), [Joshua-cla](https://github.com/Joshua-cla) (Joshua), [plc-user](https://github.com/plc-user) |
+| Contributeurs et relecteurs | [ispyisail](https://github.com/ispyisail) (Shane), [Joshua-cla](https://github.com/Joshua-cla) (Joshua), [plc-user](https://github.com/plc-user)|
+| Approbateurs (autorisent chaque signature) | [scorpio810](https://github.com/scorpio810) (Laurent) |
 
 ### Politique de confidentialité
 
