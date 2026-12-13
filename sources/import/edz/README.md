@@ -18,18 +18,26 @@ Right-click a writable collection folder in the elements panel →
   they name the folders;
 - adds more files, or every `.edz` of a folder and its subfolders;
 - lets you choose the elements to make: multi-line schematic, overview,
-  single-line, panel layout, product picture (reduced to 1024 px), and a
-  device split over several symbols also as one element;
+  single-line, panel layout, and a device split over several symbols also
+  as one element;
+- has two boxes of their own, both off whenever the dialog opens, each
+  with its warning: *Reproduce the manufacturer's drawings (macros)* and
+  *Product picture (reduced to 1024 px)*;
+- enables **Import** only once *I have read this and take the
+  responsibility.* is ticked, under the same terms text as *Part import*;
 - **Preview** builds the elements into a temporary folder and shows them;
 - **Import** writes them, by default into
   `<manufacturer>/<category>/<type>` below the folder, and shows a report
-  that can be saved as a text file.
+  that can be saved as a text file. The report says that the elements are
+  for the user's own projects, not for the QElectroTech collection.
 
 The menu entry *Part import* and the command line
 (`--import-eplan <file.edz> <dir> --manufacturer M --type T`) use the same
 importer, `EplanPartImporter::importEdz()`. On the command line:
-`--overview`, `--single-line`, `--no-panel-layout`, `--product-picture`,
-`--merge-split`, `--part KEY` (repeatable).
+`--manufacturer-graphics`, `--overview`, `--single-line`,
+`--no-panel-layout`, `--product-picture`, `--merge-split`, `--part KEY`
+(repeatable). `--manufacturer-graphics` and `--product-picture` each print
+a warning about the terms of use of the source.
 
 ## What is imported
 
@@ -74,11 +82,18 @@ Per part:
   (`ElementImage::shrunk()`).
 - The report names connection points that no schematic shows.
 
-The manufacturer's drawings (macros, pictures) are taken over only when
-*Reproduce the manufacturer's drawings* is ticked; otherwise the generic
-symbol is used. The dialog ticks it at first, with its warning in view,
-and remembers the user's choice; the command line and the *Part import*
-menu keep it off unless asked for (`--manufacturer-graphics`).
+The geometry of the manufacturer's macros (their lines, texts and the
+pictures they carry) is taken over only when *Reproduce the
+manufacturer's drawings* is ticked (`--manufacturer-graphics`); otherwise
+an element per macro variant keeps only its terminals and their names, on
+a generic symbol, and the overview and the panel layout are not made. The
+product picture is a choice of its own (`--product-picture`). Both are off
+whenever the dialog opens, on the command line and in *Part import*,
+unless asked for.
+
+The elements made from an `.edz` are for the user's own projects. They are
+not to be added to the QElectroTech collection or redistributed: the
+drawings and pictures in them may be protected works of the manufacturer.
 
 ## Structure
 
@@ -114,8 +129,9 @@ law. If in doubt, contact EPLAN or the part manufacturer directly.
 
 By default QET's `.edz` reader uses only the portable, factual part data
 (pin designations, order numbers, manufacturer names). The manufacturer's
-drawings and pictures are reproduced only when the user asks for them and
-accepts the responsibility for the terms of use of the source.
+drawings and the product picture are reproduced only when the user asks
+for them, each on its own, and nothing is imported before the user accepts
+the responsibility for the terms of use of the source.
 
 ## Bundled LZMA SDK
 

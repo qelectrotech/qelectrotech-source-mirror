@@ -1097,7 +1097,8 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 	}
 
 	const bool layout = options.panel_layout && m_graphics;
-	const bool picture = options.product_picture && m_graphics;
+	// the product picture is a choice of its own, apart from the drawings
+	const bool picture = options.product_picture;
 	QSet<QString> wanted;
 	for (const EdzPackagePart &p : std::as_const(parts)) {
 		wanted << p.part_xml << p.connection_points << p.manufacturer_xml;

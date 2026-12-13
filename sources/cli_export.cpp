@@ -1569,8 +1569,8 @@ int run(const QStringList &args)
 			       "(DXF, DWG, macro); off: generic symbols from the technical data\n"
 			       "  --force         also overwrite elements edited since their import\n"
 			       "  --overview, --single-line  .edz: also these variants of its macros\n"
-			       "  --product-picture  .edz: also an element with the product picture\n"
-			       "                  (with --manufacturer-graphics)\n"
+			       "  --product-picture  .edz: also an element with the product picture;\n"
+			       "                  the same terms as --manufacturer-graphics apply\n"
 			       "  --merge-split   .edz: also one element with all parts of a split device\n"
 			       "  --part KEY      .edz: only this part (e.g. INO.GE20-4DI); repeatable\n"
 			       "  --aasx-element  .aasx: also build the element from its EDZ/DXF/DWG\n"
@@ -1586,6 +1586,11 @@ int run(const QStringList &args)
 		if (graphics)
 			err << "Warning: --manufacturer-graphics reproduces the manufacturer's own "
 			       "drawings. They are protected by the rights of their owner: you are "
+			       "responsible for the terms of use of the source, and the elements must "
+			       "not be redistributed or published unless the source allows it.\n";
+		if (edz_options.product_picture)
+			err << "Warning: --product-picture takes over the manufacturer's picture of "
+			       "the part. It is protected by the rights of its owner: you are "
 			       "responsible for the terms of use of the source, and the elements must "
 			       "not be redistributed or published unless the source allows it.\n";
 		const QString source = positional.at(0);

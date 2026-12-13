@@ -57,6 +57,7 @@ class EdzImportDialog : public QDialog
 		void chooseFiles();
 		void chooseFolder();
 		void optionsChanged();
+		void updateButtons();
 		void preview();
 		void runImport();
 		bool importAll(const QString &dir, bool force, QStringList *report,
@@ -76,6 +77,8 @@ class EdzImportDialog : public QDialog
 		QCheckBox *m_subfolders = nullptr;
 		QCheckBox *m_graphics = nullptr;
 		QLabel *m_graphics_warning = nullptr;
+		QLabel *m_picture_warning = nullptr;
+		QCheckBox *m_terms = nullptr;
 		QCheckBox *m_force = nullptr;
 		QListWidget *m_preview = nullptr;
 		QPushButton *m_preview_button = nullptr;
