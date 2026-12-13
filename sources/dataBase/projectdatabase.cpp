@@ -7283,6 +7283,9 @@ QList<projectDataBase::ProjectSetting> projectDataBase::elementValueRowsOf(const
 		//Only a folio report linked as a star has the row
 	if (element.attribute(QStringLiteral("reportStar")) == QLatin1String("true"))
 		rows.append({section, 0, QStringLiteral("reportStar"), QStringLiteral("true")});
+		//Only a symbol drawn bigger or smaller has the row
+	if (element.hasAttribute(QStringLiteral("scale")))
+		rows.append({section, 0, QStringLiteral("scale"), element.attribute(QStringLiteral("scale"))});
 		//Only a T-junction shown as a dot has the row
 	if (element.attribute(QStringLiteral("shownAsDot")) == QLatin1String("true"))
 		rows.append({section, 0, QStringLiteral("shownAsDot"), QStringLiteral("true")});

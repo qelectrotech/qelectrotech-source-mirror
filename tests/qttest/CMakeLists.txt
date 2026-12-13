@@ -568,6 +568,7 @@ qet_add_app_test(tst_folioautonumcopy tst_folioautonumcopy.cpp)
 # A folio's group and sub-group: named, or its plant and location; title
 # block variables, kept by .qet and .qetdb, absent from older files.
 qet_add_app_test(tst_foliogroup tst_foliogroup.cpp)
+qet_add_app_test(tst_groupscale tst_groupscale.cpp)
 qet_add_app_test(tst_drawingstandard tst_drawingstandard.cpp)
 target_compile_definitions(tst_drawingstandard PRIVATE
   QET_EXAMPLES_DIR="${QET_DIR}/examples")
