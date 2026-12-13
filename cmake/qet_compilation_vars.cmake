@@ -638,6 +638,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/editor/esevent/eseventadddynamictextfield.h
   ${QET_DIR}/sources/editor/esevent/eseventaddellipse.cpp
   ${QET_DIR}/sources/editor/esevent/eseventaddellipse.h
+  ${QET_DIR}/sources/editor/esevent/eseventaddimage.cpp
+  ${QET_DIR}/sources/editor/esevent/eseventaddimage.h
   ${QET_DIR}/sources/editor/esevent/eseventaddline.cpp
   ${QET_DIR}/sources/editor/esevent/eseventaddline.h
   ${QET_DIR}/sources/editor/esevent/eseventaddpolygon.cpp
@@ -669,6 +671,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/editor/graphicspart/partdynamictextfield.h
   ${QET_DIR}/sources/editor/graphicspart/partellipse.cpp
   ${QET_DIR}/sources/editor/graphicspart/partellipse.h
+  ${QET_DIR}/sources/editor/graphicspart/elementimage.cpp
+  ${QET_DIR}/sources/editor/graphicspart/elementimage.h
+  ${QET_DIR}/sources/editor/graphicspart/partimage.cpp
+  ${QET_DIR}/sources/editor/graphicspart/partimage.h
   ${QET_DIR}/sources/editor/graphicspart/partline.cpp
   ${QET_DIR}/sources/editor/graphicspart/partline.h
   ${QET_DIR}/sources/editor/graphicspart/partpolygon.cpp
@@ -691,6 +697,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/editor/ui/lineeditor.h
   ${QET_DIR}/sources/editor/ui/polygoneditor.cpp
   ${QET_DIR}/sources/editor/ui/polygoneditor.h
+  ${QET_DIR}/sources/editor/ui/imageeditor.cpp
+  ${QET_DIR}/sources/editor/ui/imageeditor.h
   ${QET_DIR}/sources/editor/ui/rectangleeditor.cpp
   ${QET_DIR}/sources/editor/ui/rectangleeditor.h
   ${QET_DIR}/sources/editor/ui/scaleelementdialog.cpp
@@ -1219,6 +1227,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/itemmodelcommand.h
   ${QET_DIR}/sources/undocommand/linkelementcommand.cpp
   ${QET_DIR}/sources/undocommand/linkelementcommand.h
+  ${QET_DIR}/sources/undocommand/reportstarcommand.cpp
+  ${QET_DIR}/sources/undocommand/reportstarcommand.h
+  ${QET_DIR}/sources/undocommand/pairrepresentation.cpp
+  ${QET_DIR}/sources/undocommand/pairrepresentation.h
   ${QET_DIR}/sources/undocommand/movediagramcommand.cpp
   ${QET_DIR}/sources/undocommand/movediagramcommand.h
   ${QET_DIR}/sources/undocommand/removediagramcommand.cpp
