@@ -18,6 +18,7 @@
 #ifndef EPLANPARTIMPORTER_H
 #define EPLANPARTIMPORTER_H
 
+#include <QCoreApplication>
 #include <QDomDocument>
 #include <QMap>
 #include <QString>
@@ -95,6 +96,8 @@ struct EdzImportOptions
 */
 class EplanPartImporter
 {
+	Q_DECLARE_TR_FUNCTIONS(EplanPartImporter)
+
 	public:
 		bool importPackage(const QString &path, const QString &category,
 				   const QString &collection_dir);
