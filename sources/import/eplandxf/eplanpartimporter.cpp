@@ -98,7 +98,12 @@ namespace {
 			painter.drawRect(QRectF(at(r.topLeft()), at(r.bottomRight())).normalized());
 		painter.setPen(Qt::black);
 		for (const EplanDxfText &t : data.texts) {
-			QFont font(QStringLiteral("Liberation Sans"));
+			// the font of the element texts (EplanElementBuilder), else a
+			// metric match of it: the picture differs least between systems
+			QFont font;
+			font.setFamilies({QStringLiteral("Liberation Sans"), QStringLiteral("Arial"),
+					  QStringLiteral("Helvetica")});
+			font.setStyleHint(QFont::SansSerif);
 			// EPLAN's height is that of the capitals
 			font.setPixelSize(qMax(1, int(std::lround(t.height / 0.72 * ppm))));
 			painter.setFont(font);
@@ -1191,8 +1196,8 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 						      .arg(QFileInfo(ema).fileName());
 			} else if (has_layout) {
 				EplanSymbolData data = layout_reader.symbol();
-				const qsizetype parts = data.lines.size() + data.circles.size() + data.texts.size();
-				const bool as_picture = parts > 500;
+				const qsizetype drawn = data.lines.size() + data.circles.size() + data.texts.size();
+				const bool as_picture = drawn > 500;
 				if (as_picture) {
 					data = asPicture(data);
 					// EPLAN draws a small part enlarged (page scale 4:1): its
@@ -1220,7 +1225,7 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 				if (stored == Stored::Written)
 					m_messages << (as_picture
 						? tr("%1: panel layout from the EPLAN macro, %2 parts drawn as one picture")
-							.arg(element_name).arg(parts)
+							.arg(element_name).arg(drawn)
 						: tr("%1: panel layout from the EPLAN macro (%2 lines)")
 							.arg(element_name).arg(data.lines.size()));
 			}
