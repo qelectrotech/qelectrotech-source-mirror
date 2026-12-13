@@ -1065,6 +1065,24 @@ void TerminalStrip::removeIndependentBridge(const QSharedPointer<TerminalStripBr
 	if (m_bridge.removeOne(bar)) emit bridgeChanged();
 }
 
+/**
+ * @brief TerminalStrip::removeBridge
+ * @param bridge
+ */
+void TerminalStrip::removeBridge(const QSharedPointer<TerminalStripBridge> &bridge)
+{
+	removeIndependentBridge(bridge);
+}
+
+/**
+ * @brief TerminalStrip::restoreBridge
+ * @param bridge
+ */
+void TerminalStrip::restoreBridge(const QSharedPointer<TerminalStripBridge> &bridge)
+{
+	restoreIndependentBridge(bridge);
+}
+
 void TerminalStrip::setBridgeMembers(const QSharedPointer<TerminalStripBridge> &bar,
 									 const QVector<QSharedPointer<RealTerminal>> &members)
 {

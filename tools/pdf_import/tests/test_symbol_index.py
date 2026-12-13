@@ -119,6 +119,23 @@ class RecordTest(unittest.TestCase):
         self.assertTrue(r["exact"])
         self.assertTrue(r["drawing"].endswith("#H1"))
         self.assertEqual(len(SI.unpack_samples(r["samples"])) > 50, True)
+        self.assertEqual(r["fields"], [])
+
+    def test_text_fields(self):
+        fields = ('<dynamic_text x="12" y="-30" rotation="90" text_from="ElementInfo" '
+                  'font="Liberation Sans,9,-1,5,50,0,0,0,0,0,Regular"><text></text>'
+                  '<info_name>label</info_name></dynamic_text>'
+                  '<dynamic_text x="5" y="2.5" text_from="UserText" font="bad"><text>...</text>'
+                  '</dynamic_text>')
+        r = record(lamp(text=fields))
+        # in the order the element numbers its text fields
+        self.assertEqual(r["fields"], [
+            {"from": "ElementInfo", "info": "label", "text": "", "x": 12.0, "y": -30.0,
+             "rotation": 90.0, "size": 9.0},
+            {"from": "UserText", "info": "", "text": "...", "x": 5.0, "y": 2.5,
+             "rotation": 0.0, "size": None}])
+        # fields are not part of the drawing
+        self.assertEqual(r["exact"], record(lamp())["exact"])
 
     def test_key_ignores_order_and_direction(self):
         a = record(lamp())

@@ -25,6 +25,16 @@
 #include <QStringList>
 
 /**
+	@brief A picture of a symbol (a manufacturer's logo, a product photo):
+	the file (PNG, JPEG or SVG) stretched to @a rect, mm, y up.
+*/
+struct EplanPicture
+{
+	QRectF rect;
+	QByteArray data;
+};
+
+/**
 	@brief The drawing of one symbol, in EPLAN drawing coordinates (mm, y up).
 */
 struct EplanSymbolData
@@ -35,6 +45,9 @@ struct EplanSymbolData
 	QVector<EplanDxfPin> pins;       ///< sorted top-left to bottom-right; may be empty
 	QVector<EplanDxfField> fields;   ///< empty: one function field per terminal
 	QVector<QRectF> filled;          ///< solid black areas (transformer windings)
+	QVector<EplanPicture> pictures;  ///< written as <image> parts
+	/// lines of @a lines drawn dashed, as EPLAN draws the frame of a black box
+	QVector<QLineF> dashed;
 	bool pin_fields = true;          ///< no fields: a function field per terminal
 	double scale = 2.5;              ///< px per mm: EPLAN 8 mm grid -> 20 px; 2.0 for a 5 mm grid (WSCAD)
 	QString source;                  ///< note for the element, empty: from DXF data
