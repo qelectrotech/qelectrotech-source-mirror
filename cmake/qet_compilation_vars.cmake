@@ -1239,6 +1239,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/movediagramcommand.h
   ${QET_DIR}/sources/undocommand/removediagramcommand.cpp
   ${QET_DIR}/sources/undocommand/removediagramcommand.h
+  ${QET_DIR}/sources/undocommand/removeunreconnectedwirescommand.cpp
+  ${QET_DIR}/sources/undocommand/removeunreconnectedwirescommand.h
   ${QET_DIR}/sources/undocommand/reportlinkkeycommand.cpp
   ${QET_DIR}/sources/undocommand/reportlinkkeycommand.h
   ${QET_DIR}/sources/undocommand/setautonumcontextcommand.cpp
@@ -1255,6 +1257,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/resetsymboltextscommand.h
   ${QET_DIR}/sources/undocommand/rotateselectioncommand.cpp
   ${QET_DIR}/sources/undocommand/rotateselectioncommand.h
+  ${QET_DIR}/sources/undocommand/scalegroupcommand.cpp
+  ${QET_DIR}/sources/undocommand/scalegroupcommand.h
+  ${QET_DIR}/sources/undocommand/symboltopicturecommand.cpp
+  ${QET_DIR}/sources/undocommand/symboltopicturecommand.h
   ${QET_DIR}/sources/undocommand/promoteshapecommand.cpp
   ${QET_DIR}/sources/undocommand/promoteshapecommand.h
   ${QET_DIR}/sources/undocommand/rotatetextscommand.cpp
