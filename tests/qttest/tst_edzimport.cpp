@@ -531,6 +531,32 @@ class TstEdzImport : public QObject
 				 qPrintable(names(written).join(QStringLiteral(", "))));
 		}
 
+		/// The type typed in goes to the first part asked for, also when
+		/// it is not the first of the package
+		void typeOfFirstPartAskedFor()
+		{
+			const QString edz = macroEdz(QStringLiteral("two.edz"), "PLC-1",
+						     {{"PLC-1.ema", 2}}, "CARD-4");
+			QVERIFY(!edz.isEmpty());
+			QTemporaryDir out;
+			EplanPartImporter importer;
+			EdzImportOptions options;
+			options.parts << QStringLiteral("ACM.CARD-4");
+			QVERIFY2(importer.importEdz(edz, QStringLiteral("Acme"), QStringLiteral("PLC"),
+						    QStringLiteral("MyCard"), out.path(), options),
+				 qPrintable(importer.errorString()));
+			QVERIFY(!importer.writtenPaths().isEmpty());
+			for (const QString &path : importer.writtenPaths())
+				QVERIFY2(path.contains(QLatin1String("/MyCard/")), qPrintable(path));
+
+				// no type given: the part's own
+			EplanPartImporter own;
+			QVERIFY(own.importEdz(edz, QStringLiteral("Acme"), QStringLiteral("PLC"),
+					      QString(), out.path(), options));
+			for (const QString &path : own.writtenPaths())
+				QVERIFY2(path.contains(QLatin1String("/CARD-4/")), qPrintable(path));
+		}
+
 		/// An .edz chosen in Part import > Import part... is imported in
 		/// the dialog of the collection, with its parts and preview
 		void partImportUsesEdzDialog()

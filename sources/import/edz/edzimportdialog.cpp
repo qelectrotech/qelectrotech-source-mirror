@@ -327,8 +327,11 @@ void EdzImportDialog::addFiles(const QStringList &paths)
 					manufacturer = part.manufacturer();
 				file_item->setText(Manufacturer,
 						   EplanPartImporter::shortManufacturer(manufacturer));
-				file_item->setText(Type, read && !part.typeNumber().isEmpty()
-							 ? part.typeNumber() : p.key.section(QLatin1Char('.'), 1));
+				const QString own_type = read && !part.typeNumber().isEmpty()
+					? part.typeNumber() : p.key.section(QLatin1Char('.'), 1);
+				file_item->setText(Type, own_type);
+				// the type of the first part: not to be given to another
+				file_item->setData(Type, DataRole, own_type);
 				first = false;
 			}
 			auto *item = new QTreeWidgetItem(file_item);
@@ -435,8 +438,16 @@ bool EdzImportDialog::importAll(const QString &dir, bool force, QStringList *rep
 		if (o.parts.isEmpty()) continue;
 		QString manufacturer = file->text(Manufacturer).trimmed();
 		if (manufacturer.isEmpty()) manufacturer = tr("Unknown manufacturer");
+		// the type is for the first part ticked: the one typed in, or that
+		// part's own if the first part of the file is not ticked and the
+		// type is still the one read from it
 		QString type = file->text(Type).trimmed();
-		if (type.isEmpty()) type = QFileInfo(file->text(Name)).completeBaseName();
+		const bool first_ticked = file->childCount()
+			&& file->child(0)->checkState(Name) == Qt::Checked;
+		if (!first_ticked && type == file->data(Type, DataRole).toString())
+			type.clear();
+		if (type.isEmpty() && first_ticked)
+			type = QFileInfo(file->text(Name)).completeBaseName();
 
 		EplanPartImporter importer;
 		importer.setForce(force);

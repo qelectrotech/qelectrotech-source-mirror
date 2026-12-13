@@ -1166,10 +1166,12 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 			m_messages << QStringLiteral("%1: %2").arg(pp.key, part.errorString());
 			continue;
 		}
-		// the part the user named goes to its type folder, its accessories
-		// (expansion cards of a PLC ...) to folders of their own type
-		const bool main = pp.key == all_parts.first().key;
-		QString part_type = main ? type : part.typeNumber();
+		// the type the user gave goes to the first part asked for, the
+		// others (expansion cards of a PLC ...) to folders of their own
+		// type; with no type given, the first one too
+		const bool main = pp.key == parts.first().key;
+		QString part_type = main ? type.trimmed() : QString();
+		if (part_type.isEmpty()) part_type = part.typeNumber();
 		if (part_type.isEmpty()) part_type = pp.key.section(QLatin1Char('.'), 1);
 		if (part_type.isEmpty()) part_type = pp.key;
 		QString folder = collection_dir;
