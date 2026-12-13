@@ -31,6 +31,14 @@ Without a target: <folder of the PDF>/QET/<name>.qet, and next to it
 for besides the common collection (a user or company collection); the
 elements found there are embedded in the project. "PROGRESS <percent>
 <step>" lines feed a progress bar; the last line is "done: <project>".
+
+A PDF exported with the project attached (--export-pdf --embed-project,
+or "Include the project file" in Export to PDF) gives that project back
+byte for byte, and the drawing is not read.
+
+Exit codes: 0 done, 1 the PDF or the collection cannot be read, 2 wrong
+arguments, 3 a PDF QElectroTech did not make. An error is one line on
+the standard error, "error: ...".
 """
 import hashlib
 import math
@@ -56,6 +64,8 @@ IMPORT_FOLDER = "pdf_import"                     # below custom:// while the pro
 GRID = 10                                        # px: the grid of a folio (Diagram::xGrid, yGrid)
 GRID_SNAP = 0.05                                 # px: an element this near the grid is put on it
 _NS = _uuid.UUID("6f1b3c2e-6a51-4d0e-9a57-2f1d1f0e5a10")
+JOINING = ("terminal", "junction")             # link types whose terminals are one net
+SHOWN = 10                                       # positions listed in one grouped question
 LEFT_OUT = {
     "text_backgrounds": "backgrounds of texts",
     "text_frames": "frames of texts",
@@ -193,6 +203,8 @@ class FolioBuilder:
         self.carried = {}       # (element ref, terminal) -> conductors on it so far
         self.pairs = {}         # terminals joined so far -> (end to name it by, path)
         self.off_grid = []      # positions of elements left off the grid
+        self.joining = {}       # (path, link type) -> positions of elements that join
+                                # their terminals into one net
         self.terms = {}         # id(Match) -> {Terminal number -> uuid or index}
 
     def q(self, text):
@@ -259,6 +271,12 @@ class FolioBuilder:
     def element(self, m, record_number):
         record = self.index.records[record_number]
         self._place(m, self._path_of(record))
+        link = record.get("link_type", "simple")
+        if link in JOINING:
+            # the PDF shows the drawing, not the type: an older definition
+            # drawn alike may be "simple" and keep its terminals apart
+            self.joining.setdefault((record["path"], link), []).append(
+                tuple(_snap(v) for v in m.position))
         # add_conductor names a terminal by its uuid, or by its place in
         # QElectroTech's order: top to bottom, then left to right
         order = sorted(range(len(record["terminals"])),
@@ -435,10 +453,17 @@ def plan_page(plan, folio, content, index, matcher, finder, extra_roots=()):
     for q in ps.questions + pw.questions:
         b.q(q)
     if b.off_grid:
-        shown = ", ".join(f"({x:g}, {y:g})" for x, y in b.off_grid[:10])
+        shown = ", ".join(f"({x:g}, {y:g})" for x, y in b.off_grid[:SHOWN])
         b.q(f"{len(b.off_grid)} elements lie off the {GRID} px grid, as in the PDF, and were "
             f"left there (moved, they would leave their wires): {shown}"
-            + (", ..." if len(b.off_grid) > 10 else ""))
+            + (", ..." if len(b.off_grid) > SHOWN else ""))
+    for (path, link), at in sorted(b.joining.items()):
+        shown = ", ".join(f"({x:g}, {y:g})" for x, y in at[:SHOWN])
+        b.q(f"{len(at)} {'element' if len(at) == 1 else 'elements'} {path} (type {link}) "
+            f"{'joins its' if len(at) == 1 else 'join their'} terminals into one net: {shown}"
+            + (", ..." if len(at) > SHOWN else "")
+            + "; an older definition drawn alike may keep them apart, so the original may "
+              "have separate nets there")
     for key, what in LEFT_OUT.items():
         if ps.left.get(key):
             b.q(f"{len(ps.left[key])} paths left out: {what}")
@@ -524,24 +549,60 @@ def default_target(source):
                         safe_name(os.path.splitext(os.path.basename(source))[0]) + ".qet")
 
 
+class CollectionError(RuntimeError):
+    """The collection of elements to look for cannot be used."""
+
+
 def load_index(extra=(), cache=None):
     from qet_sheet import symbols as S
-    if not S.COMMON or not os.path.isdir(S.COMMON):
-        raise FileNotFoundError("the common collection is not found: set "
-                                "QET_COMMON_ELEMENTS_DIR")
+    if not S.COMMON:
+        raise CollectionError("the common collection is not found: set QET_COMMON_ELEMENTS_DIR "
+                              "to the elements folder of QElectroTech")
+    for what, folder in [("common collection", S.COMMON)] + [("--elements", e) for e in extra]:
+        if not os.path.isdir(folder):
+            raise CollectionError(f"the {what} folder {os.path.abspath(folder)} does not exist")
     roots = SI.collection_roots(S.COMMON, extra)
     cache = cache or SI.default_cache(roots)
     if not os.path.exists(cache):
         _progress(10, "index (first run: a minute or two)")
     index, seconds, how = SI.SymbolIndex.load_or_build(roots, cache)
     print(f"index: {how} {len(index.records)} definitions in {seconds:.1f} s", flush=True)
+    if not index.records:
+        # every drawing would become an element of the project only
+        raise CollectionError("no element definition found in "
+                              + ", ".join(os.path.abspath(r) for _, r in roots)
+                              + ": set QET_COMMON_ELEMENTS_DIR to the elements folder of "
+                              "QElectroTech")
     return index, roots
+
+
+def write_attached(doc, target):
+    """Writes the project attached to @p doc to @p target as it is: its
+    file name, or None when the PDF carries none. A damaged attachment
+    is said and passed over: the drawing is read instead."""
+    try:
+        found = R.attached_project(doc)
+    except R.PdfError as e:
+        print(f"attached project not used: {e}", flush=True)
+        return None
+    if found is None:
+        return None
+    name, data = found
+    os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
+    with open(target, "wb") as f:
+        f.write(data)
+    print(f"project: the PDF carries its project ({name}); written byte for byte, "
+          f"the drawing is not read", flush=True)
+    return name
 
 
 def convert(source, target, extra=(), cache=None):
     _progress(2, "read")
     doc = R.PdfDocument.open(source)
     R.check_creator(doc)
+    if write_attached(doc, target):
+        _progress(100, "done")
+        return target
     _progress(5, "index")
     index, roots = load_index(extra, cache)
     _progress(35, "folios")
@@ -565,33 +626,46 @@ def main(argv):
     while "--elements" in argv:
         k = argv.index("--elements")
         if k + 1 >= len(argv):
-            print("--elements needs a folder", file=sys.stderr)
-            return 2
+            return _error("--elements needs a folder", 2)
         extra.append(argv[k + 1])
         del argv[k:k + 2]
     if "--index-cache" in argv:
         k = argv.index("--index-cache")
         if k + 1 >= len(argv):
-            print("--index-cache needs a file", file=sys.stderr)
-            return 2
+            return _error("--index-cache needs a file", 2)
         cache = argv[k + 1]
         del argv[k:k + 2]
-    args = [a for a in argv if not a.startswith("--")]
+    unknown = [a for a in argv if a.startswith("--")]
+    if unknown:
+        return _error(f"unknown option {unknown[0]}", 2)
+    args = list(argv)
+    if len(args) > 2:
+        return _error(f"one PDF and one target at most, not {len(args)} files", 2)
     if not args:
-        print(__doc__.strip().split("\n\n")[1], file=sys.stderr)
+        print(next(p for p in __doc__.split("\n\n") if "pdf_to_qet.py <" in p), file=sys.stderr)
         return 2
     source = args[0]
     target = args[1] if len(args) > 1 else default_target(source)
     try:
         result = convert(source, target, extra, cache)
     except R.NotQElectroTechError as e:
-        print(f"error: {e}", file=sys.stderr)
-        return 3
+        return _error(e, 3)
+    except (MemoryError, RecursionError) as e:
+        # before RuntimeError, which RecursionError is
+        return _error(f"the PDF is too large or too deeply nested to read ({type(e).__name__})",
+                      1)
     except (OSError, R.PdfError, RuntimeError) as e:
-        print(f"error: {e}", file=sys.stderr)
-        return 1
+        return _error(e, 1)
+    except Exception as e:      # noqa: BLE001 -- a damaged PDF, said in one line
+        return _error(f"the PDF could not be read ({type(e).__name__}: {e}); please report "
+                      f"it with the PDF", 1)
     print("done:", result)
     return 0
+
+
+def _error(message, code):
+    print("error: " + " ".join(str(message).split()), file=sys.stderr)
+    return code
 
 
 if __name__ == "__main__":

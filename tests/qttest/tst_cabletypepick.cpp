@@ -26,6 +26,9 @@
 
 #include <QAbstractItemModel>
 #include <QFile>
+#include <QGuiApplication>
+#include <QHeaderView>
+#include <QScreen>
 #include <QTableView>
 #include <QTemporaryDir>
 #include <QUndoStack>
@@ -43,6 +46,12 @@
 	   nothing about it, nor by taking the same type again;
 	 - the two go as a pair: a line with a part number and no maker
 	   does not leave the cable with the maker of its former type.
+
+	The same window also remembers how it was left: the width given to
+	the columns of the type list, and the size of the window, come back
+	the next time it opens. What cannot be taken over is left alone: a
+	column layout saved for another number of columns, and a size which
+	is bigger than the screen the window opens on now.
 */
 class tst_cabletypepick : public QObject
 {
@@ -64,6 +73,25 @@ class tst_cabletypepick : public QObject
 			return true;
 		}
 		return false;
+	}
+
+		///The list of the cable types, the table whose columns the user
+		///resizes : it is the one carrying the core colors column. The
+		///other table of the window holds the cables of the project.
+	static QTableView *typeTable(CableCreateDialog &dialog)
+	{
+		const QString colors = CableTypeList::translatedColumn(QStringLiteral("core_colors"));
+		const auto tables = dialog.findChildren<QTableView *>();
+		for (QTableView *table : tables) {
+			QAbstractItemModel *model = table->model();
+			if (!model) continue;
+			for (int column = 0; column < model->columnCount(); ++column) {
+				if (model->headerData(column, Qt::Horizontal).toString() == colors) {
+					return table;
+				}
+			}
+		}
+		return nullptr;
 	}
 
   private slots:
@@ -227,6 +255,115 @@ class tst_cabletypepick : public QObject
 		QCOMPARE(cable->type(), QStringLiteral("OLFLEX 4G1"));
 		QCOMPARE(cable->manufacturer(), QString());
 		QCOMPARE(cable->manufacturerReference(), QStringLiteral("OLF-0004"));
+	}
+
+		//The width given to a column of the type list is the width the
+		//next window has, whether the window was left through Cancel
+		//or through OK.
+	void theWidthOfAColumnComesBack()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		CablePartData part;
+		part.uuid = QUuid::createUuid();
+
+			//Left through Cancel
+		{
+			CableCreateDialog dialog(folio, QList<CableCrossing>(), part);
+			QTableView *table = typeTable(dialog);
+			QVERIFY(table);
+			table->horizontalHeader()->resizeSection(0, 222);
+			dialog.reject();
+		}
+
+			//Left through OK, with the column at another width
+		{
+			CableCreateDialog dialog(folio, QList<CableCrossing>(), part);
+			QTableView *table = typeTable(dialog);
+			QVERIFY(table);
+			QCOMPARE(table->horizontalHeader()->sectionSize(0), 222);
+			table->horizontalHeader()->resizeSection(0, 333);
+			QVERIFY(pick(dialog, QStringLiteral("NYM-J 3G2,5")));
+			dialog.accept();
+		}
+
+		CableCreateDialog again(folio, QList<CableCrossing>(), part);
+		QTableView *table = typeTable(again);
+		QVERIFY(table);
+		QCOMPARE(table->horizontalHeader()->sectionSize(0), 333);
+	}
+
+		//The window itself comes back at the size it was left at
+	void theSizeOfTheWindowComesBack()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		CablePartData part;
+		part.uuid = QUuid::createUuid();
+
+		{
+			CableCreateDialog dialog(folio, QList<CableCrossing>(), part);
+			dialog.resize(700, 500);
+			dialog.reject();
+		}
+
+		CableCreateDialog again(folio, QList<CableCrossing>(), part);
+		QCOMPARE(again.size(), QSize(700, 500));
+	}
+
+		//A size saved on a bigger screen is taken down to the screen
+		//the window opens on now
+	void theSizeIsKeptWithinTheScreen()
+	{
+		CableTypeList::saveDialogSize(QSize(5000, 4000));
+
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		CablePartData part;
+		part.uuid = QUuid::createUuid();
+		CableCreateDialog dialog(folio, QList<CableCrossing>(), part);
+
+		const QSize available = QGuiApplication::primaryScreen()->availableSize();
+		QVERIFY(dialog.width() <= available.width());
+		QVERIFY(dialog.height() <= available.height());
+	}
+
+		//A column layout saved for another number of columns is not
+		//given back: it says nothing about where the columns of this
+		//file stand, and applying it would move them about.
+	void aLayoutOfOtherColumnsIsLeftOut()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		CablePartData part;
+		part.uuid = QUuid::createUuid();
+
+			//The file as the tests set it up: five columns, the first
+			//one widened and remembered
+		{
+			CableCreateDialog dialog(folio, QList<CableCrossing>(), part);
+			QTableView *table = typeTable(dialog);
+			QVERIFY(table);
+			QCOMPARE(table->model()->columnCount(), 5);
+			table->horizontalHeader()->resizeSection(0, 222);
+			dialog.reject();
+		}
+		QVERIFY(!CableTypeList::savedHeaderState(5).isEmpty());
+
+			//A type file of three columns gets no layout of five
+		QFile file(m_dir.filePath(QStringLiteral("cables.csv")));
+		QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+		file.write("Designation;Number of cores;Core colors\n"
+				   "designation;cores;core_colors\n"
+				   "H07RN-F 3G1,5;3;\n");
+		file.close();
+		QVERIFY(CableTypeList::savedHeaderState(3).isEmpty());
+
+		CableCreateDialog dialog(folio, QList<CableCrossing>(), part);
+		QTableView *table = typeTable(dialog);
+		QVERIFY(table);
+		QCOMPARE(table->model()->columnCount(), 3);
+		QVERIFY(table->horizontalHeader()->sectionSize(0) != 222);
 	}
 };
 

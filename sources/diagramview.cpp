@@ -31,6 +31,7 @@
 #include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 
 #include <QActionGroup>
+#include <algorithm>
 #include "diagramcommands.h"
 #include "cable/addcablecommand.h"
 #include "bridge/bridgecopy.h"
@@ -3611,8 +3612,10 @@ QList<QAction *> DiagramView::contextMenuActions() const
 	realistic styles, or nullptr when no terminal plan is selected.
 	The style is checked when every selected plan has it. Choosing one is
 	a single undo step for all the selected plans. The entries are disabled
-	when a selected plan is one part of a strip broken at placement: the
-	break depends on the style, so such a plan is placed again instead.
+	when the folio is read-only or a selected plan is one part of a strip
+	broken at placement (the break depends on the style, so such a plan is
+	placed again instead); contextMenuActions() then leaves the submenu
+	out, as it does for any submenu with no usable entry.
 */
 QAction *DiagramView::drawStyleMenuAction(const QList<QGraphicsItem *> &selected_items) const
 {

@@ -39,7 +39,16 @@ class RealTerminal;
 class SortTerminalStripCommand : public QUndoCommand
 {
 	public:
-		SortTerminalStripCommand(TerminalStrip *strip, QUndoCommand *parent = nullptr);
+		/**
+		 * @param strip : the terminal block to sort
+		 * @param rebuild_bridges : delete the bridges @a strip has and
+		 * bring the ones drawn on the folios in their place. The ones
+		 * set in the editor by hand go with them; the undo brings the
+		 * old ones back whole.
+		 * @param parent
+		 */
+		SortTerminalStripCommand(TerminalStrip *strip, bool rebuild_bridges = false,
+								 QUndoCommand *parent = nullptr);
 
 		void undo() override;
 		void redo() override;
@@ -90,6 +99,10 @@ class SortTerminalStripCommand : public QUndoCommand
 			//strip the button was pressed in
 		QHash<TerminalStrip *, QList<TerminalStrip::DrawingBridge>> m_bridges_before;
 		QHash<TerminalStrip *, QList<TerminalStrip::DrawingBridge>> m_bridges_after;
+			//The rebuild asked for: the bridges @c m_strip had, kept to
+			//bring them back on undo
+		bool m_rebuild_bridges{false};
+		QVector<QSharedPointer<TerminalStripBridge>> m_saved_bridges;
 };
 
 #endif // SORTTERMINALSTRIPCOMMAND_H

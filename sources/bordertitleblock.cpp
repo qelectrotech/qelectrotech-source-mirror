@@ -393,6 +393,7 @@ TitleBlockProperties BorderTitleBlock::localTitleBlock() const
 
 	ip.author = btb_author_;
 	ip.date = btb_date_;
+	ip.useDate = btb_useDate_;
 	ip.title = btb_title_;
 	ip.filename = btb_filename_;
 	ip.plant = btb_plant_;
@@ -533,6 +534,7 @@ void BorderTitleBlock::importTitleBlock(const TitleBlockProperties &ip)
 {
 	btb_author_ = ip.author;
 	btb_date_ = ip.date;
+	btb_useDate_ = ip.useDate;
 	btb_filename_ = ip.filename;
 	btb_plant_ = ip.plant;
 	btb_locmach_ = ip.locmach;

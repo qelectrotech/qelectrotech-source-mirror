@@ -71,7 +71,8 @@ class tst_wiretargets : public QObject
 	}
 
 	/// A terminal symbol of its own on @p diagram, named @p label
-	static Element *terminal(Diagram *diagram, const QString &label)
+	static Element *terminal(Diagram *diagram, const QString &label,
+							 const QPointF &pos = QPointF(100, 150))
 	{
 		auto *collection = diagram->project()->embeddedElementCollection();
 		if (!collection->exist(QStringLiteral("import/terminal.elmt"))) {
@@ -96,11 +97,27 @@ class tst_wiretargets : public QObject
 			nullptr, &state);
 		if (state || !element) return nullptr;
 		diagram->addItem(element);
-		element->setPos(100, 150);
+		element->setPos(pos);
 		auto info = element->elementInformations();
 		info.addValue(QStringLiteral("label"), label);
 		info.remove(QStringLiteral("formula"));
 		element->setElementInformations(info);
+		return element;
+	}
+
+	/// A report of the fixture's own kind, linked to nothing and
+	/// carrying no wire of its own
+	static Element *deadReport(Diagram *diagram, const QPointF &pos)
+	{
+		int state = 0;
+		Element *element = ElementFactory::Instance()->createElement(
+			ElementsLocation(QStringLiteral("embed://import/10_electric/10_allpole/"
+											"100_folio_referencing/02going_arrow.elmt"),
+							 diagram->project()),
+			nullptr, &state);
+		if (state || !element) return nullptr;
+		diagram->addItem(element);
+		element->setPos(pos);
 		return element;
 	}
 
@@ -193,6 +210,64 @@ class tst_wiretargets : public QObject
 		QVERIFY(wire(from->terminals().first(), pair.first->terminals().first()));
 		QVERIFY(wire(pair.second->terminals().first(), one->terminals().first()));
 		QVERIFY(wire(pair.second->terminals().first(), two->terminals().first()));
+
+		setLabel(pair.first, QStringLiteral("K1"));
+		setLabel(pair.second, QStringLiteral("K1"));
+		project.setChainedReportsKey(QETProject::ReportLinkKey::Label);
+		project.setChainedReports(true);
+		QTRY_VERIFY(!pair.first->isFree());
+
+		const auto wires = wiresOf(from);
+		QCOMPARE(wires.size(), 1);
+		QCOMPARE(wires.first().first, QStringLiteral("12K1:A1"));
+	}
+
+		//A report with nothing beyond it is no destination: the wire is
+		//named by the device it reaches past it, although the dead end
+		//comes first in the file
+	void aDeadEndReportDoesNotEndTheSearch()
+	{
+		QETProject project(fixture());
+		QCOMPARE(project.state(), QETProject::Ok);
+		const auto pair = reports(project);
+		QVERIFY(pair.first && pair.second);
+
+		Element *from = terminal(pair.first->diagram(), QStringLiteral("X1:1"));
+		Element *dead = deadReport(pair.second->diagram(), QPointF(300, 150));
+		Element *to = terminal(pair.second->diagram(), QStringLiteral("12K1:A1"));
+		QVERIFY(from && dead && to);
+		QVERIFY(wire(from->terminals().first(), pair.first->terminals().first()));
+		QVERIFY(wire(pair.second->terminals().first(), dead->terminals().first()));
+		QVERIFY(wire(pair.second->terminals().first(), to->terminals().first()));
+		QVERIFY(dead->isFree());
+
+		setLabel(pair.first, QStringLiteral("K1"));
+		setLabel(pair.second, QStringLiteral("K1"));
+		project.setChainedReportsKey(QETProject::ReportLinkKey::Label);
+		project.setChainedReports(true);
+		QTRY_VERIFY(!pair.first->isFree());
+
+		const auto wires = wiresOf(from);
+		QCOMPARE(wires.size(), 1);
+		QCOMPARE(wires.first().first, QStringLiteral("12K1:A1"));
+	}
+
+		//Which device names the wire is the first one in the drawing,
+		//not the first wire in the file
+	void theFirstDeviceInTheDrawingNamesTheWire()
+	{
+		QETProject project(fixture());
+		QCOMPARE(project.state(), QETProject::Ok);
+		const auto pair = reports(project);
+		QVERIFY(pair.first && pair.second);
+
+		Element *from = terminal(pair.first->diagram(), QStringLiteral("X1:1"));
+		Element *low = terminal(pair.second->diagram(), QStringLiteral("12K1:A2"), QPointF(100, 300));
+		Element *high = terminal(pair.second->diagram(), QStringLiteral("12K1:A1"), QPointF(100, 100));
+		QVERIFY(from && low && high);
+		QVERIFY(wire(from->terminals().first(), pair.first->terminals().first()));
+		QVERIFY(wire(pair.second->terminals().first(), low->terminals().first()));
+		QVERIFY(wire(pair.second->terminals().first(), high->terminals().first()));
 
 		setLabel(pair.first, QStringLiteral("K1"));
 		setLabel(pair.second, QStringLiteral("K1"));

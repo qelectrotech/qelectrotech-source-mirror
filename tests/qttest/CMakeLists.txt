@@ -1664,6 +1664,31 @@ target_compile_definitions(tst_pdflinkorder PRIVATE
   "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
   "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\"")
 
+# --export-pdf --mark-jump-targets: each link's action chain GoTo -> hide
+# all frames -> show the target's frame -> JavaScript, with a push button
+# over the link carrying the same chain; none of it without the switch.
+add_executable(
+  tst_pdfjumpmark
+  tst_pdfjumpmark.cpp)
+add_test(NAME tst_pdfjumpmark COMMAND tst_pdfjumpmark)
+add_dependencies(tst_pdfjumpmark qelectrotech)
+target_link_libraries(tst_pdfjumpmark PRIVATE Qt::Test)
+target_compile_definitions(tst_pdfjumpmark PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+  "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\"")
+
+# --export-pdf --bookmarks: one bookmark per folio in page order, the PDF
+# opens on them, its xref table matches, and --embed-project still works.
+add_executable(
+  tst_pdfbookmarks
+  tst_pdfbookmarks.cpp)
+add_test(NAME tst_pdfbookmarks COMMAND tst_pdfbookmarks)
+add_dependencies(tst_pdfbookmarks qelectrotech)
+target_link_libraries(tst_pdfbookmarks PRIVATE Qt::Test)
+target_compile_definitions(tst_pdfbookmarks PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+  "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\"")
+
 # One text per potential: the number goes on the same conductor in every
 # run when two conductors tie for longest. Exports
 # fixtures/one_text_per_potential_tie.qet through the real binary, several
@@ -2855,6 +2880,10 @@ target_compile_definitions(tst_terminalbranches PRIVATE
 # together is the project's choice -- the labels they carry, or the
 # function of the wires their terminals hold.
 qet_add_app_test(tst_chainedreportkey tst_chainedreportkey.cpp)
+# Star folio reports (one report linked to every report of its name on
+# the other folios) and pair cross-references (a contact drawn once more,
+# left out of its master's contact mirror): links, undo, save and load.
+qet_add_app_test(tst_starandpairxref tst_starandpairxref.cpp)
 
 # A core of a cable: section, colour and type are locked in the dialog and
 # show a small sign saying why, so an edit cannot write over the cable
@@ -3026,6 +3055,9 @@ qet_add_app_test(tst_panellayout tst_panellayout.cpp)
 # the picture of the view, a STEP model assigned to a device (read only
 # with Open CASCADE; the test writes its own model), the script API.
 qet_add_app_test(tst_panel3d tst_panel3d.cpp)
+# A script sets a folio's title block date: the exportDate() vocabulary
+# ("yyyyMMdd", "today", "now", "null"), one undo per set, save/reload.
+qet_add_app_test(tst_foliodate tst_foliodate.cpp)
 # File > Import sPlan schematic: target, command line, progress and result
 # of the import program, and the menu command (tools/splan_import has the
 # tests of the translation itself).
@@ -3039,6 +3071,9 @@ target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")
 # Format painter for shapes, cables, and direct text items.
 qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)
+# Element editor: the <image> part of a symbol, drawn in its box, turned,
+# mirrored and flipped with the selection, saved and read back.
+qet_add_app_test(tst_partimage tst_partimage.cpp)
 
 if(QET_HAS_SCRIPTING)
   add_executable(tst_scriptcable tst_scriptcable.cpp)

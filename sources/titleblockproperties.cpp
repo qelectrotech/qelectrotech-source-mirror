@@ -47,6 +47,7 @@ bool TitleBlockProperties::operator==(const TitleBlockProperties &ip) {
 		ip.title == title &&\
 		ip.author == author &&\
 		ip.date == date &&\
+		ip.useDate == useDate &&\
 		ip.filename == filename &&\
 		ip.plant == plant &&\
 		ip.locmach == locmach &&\

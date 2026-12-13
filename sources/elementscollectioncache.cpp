@@ -152,6 +152,36 @@ QString ElementsCollectionCache::pixmapStorageFormat() const
 }
 
 /**
+	@brief ElementsCollectionCache::cacheUuid
+	Every QElectroTech on this computer shares the cache, also versions
+	that do not draw pictures (<image> parts) and cached an element with a
+	picture without it. Such an element is therefore cached under another
+	uuid, made from its own, so that their previews are not shown here.
+	@param location : an element
+	@return the uuid the element is cached under
+*/
+QUuid ElementsCollectionCache::cacheUuid(const ElementsLocation &location)
+{
+	if (!location.isElement())
+		return QUuid();
+	const auto document = location.pugiXml();
+	return cacheUuid(document.document_element());
+}
+
+/**
+	@brief ElementsCollectionCache::cacheUuid
+	@param definition : the <definition> of an element
+	@return the uuid the element is cached under, see above
+*/
+QUuid ElementsCollectionCache::cacheUuid(const pugi::xml_node &definition)
+{
+	const QUuid uuid(definition.child("uuid").attribute("uuid").as_string());
+	if (definition.child("description").child("image"))
+		return QUuid::createUuidV5(uuid, QStringLiteral("image"));
+	return uuid;
+}
+
+/**
 	@brief ElementsCollectionCache::fetchElement
 	Retrieve the data for a given element, using the cache if available,
 	filling it otherwise. Data are then available through pixmap() and name() methods.
@@ -171,7 +201,7 @@ bool ElementsCollectionCache::fetchElement(ElementsLocation &location)
 	}
 	else
 	{
-		auto uuid = location.uuid();
+		auto uuid = cacheUuid(location);
 		QString element_path = location.toString();
 		bool got_name   = fetchNameFromCache(element_path, uuid);
 		bool got_pixmap = fetchPixmapFromCache(element_path, uuid);
