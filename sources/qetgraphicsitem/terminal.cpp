@@ -869,6 +869,12 @@ bool Terminal::canBeLinkedTo(Terminal *other_terminal)
 	if (other_terminal == this || isLinkedTo(other_terminal))
 		return false;
 
+		//A pair cross-reference is a drawing only: its contact is wired
+		//where it really stands (@sa Element::pairOf())
+	if ((parentElement() && parentElement()->isPairRepresentation())
+		|| (other_terminal->parentElement() && other_terminal->parentElement()->isPairRepresentation()))
+		return false;
+
 	if (!hasRoomForWire() || !other_terminal->hasRoomForWire())
 		return false;
 

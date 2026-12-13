@@ -160,6 +160,8 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 	}
 	ui->m_component_info_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
 	ui->m_embed_project_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
+	ui->m_mark_jump_targets_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
+	ui->m_bookmarks_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
 	setUpLayerGroups();
 	if (m_project) {
 		const DrawingLayers::Set print_set = m_project->drawingLayers().forPrinting();
@@ -184,6 +186,8 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 
 	QSettings settings;
 	ui->m_component_info_cb->setChecked(settings.value("print/default/componentinfo", false).toBool());
+	ui->m_mark_jump_targets_cb->setChecked(settings.value("print/default/markjumptargets", false).toBool());
+	ui->m_bookmarks_cb->setChecked(settings.value("print/default/bookmarks", false).toBool());
 	ui->m_fit_in_page_cb->setChecked(settings.value("print/default/fitinpage", true).toBool());
 	ui->m_use_full_page_cb->setChecked(settings.value("print/default/fullpage", false).toBool());
 		//To scale is only for a project drawn in millimetres, where it is
@@ -508,10 +512,12 @@ void ProjectPrintWindow::requestPaint()
 	// Build diagram -> first physical PDF page number map (1-based)
 	// Must be done before the print loop since page numbers depend on order
 	QMap<Diagram*, int> diagramPageMap;
+	m_outline.clear();
 	{
 		int pageNum = 1;
 		for (auto diagram : selectedDiagram()) {
 			diagramPageMap.insert(diagram, pageNum);
+			m_outline << qMakePair(pageNum - 1, PdfLinks::outlineTitle(diagram));
 			// Each diagram may span multiple pages if not fit_page
 			if (!fitInPage()) {
 				auto option = exportProperties();
@@ -1109,6 +1115,8 @@ void ProjectPrintWindow::savePrintProperties()
 	QSettings settings;
 	exportProperties().toSettings(settings, "print/default");
 	settings.setValue("print/default/componentinfo", ui->m_component_info_cb->isChecked());
+	settings.setValue("print/default/markjumptargets", ui->m_mark_jump_targets_cb->isChecked());
+	settings.setValue("print/default/bookmarks", ui->m_bookmarks_cb->isChecked());
 	settings.setValue("print/default/fitinpage", ui->m_fit_in_page_cb->isChecked());
 	if (m_project->scale() == QETProject::Scale::Mm) {
 		settings.setValue("print/default/toscale", ui->m_to_scale_cb->isChecked());
@@ -1336,7 +1344,8 @@ void ProjectPrintWindow::print()
 		// compositing the backing store before the window is destroyed,
 		// which prevents the black screen observed on Apple Silicon under
 		// macOS Sequoia (QPrintPreviewWidget + CALayer timing issue).
-		QTimer::singleShot(0, this, [this, pdfFile]() {
+		const QList<QPair<int, QString>> outline = m_outline;
+		QTimer::singleShot(0, this, [this, pdfFile, outline]() {
 			// Convert component-info link annotations into invisible text annotations
 			if (ui->m_component_info_cb->isChecked() && !m_componentInfoList.isEmpty()) {
 				PdfLinks::convertComponentInfoAnnotations(pdfFile, m_componentInfoList);
@@ -1345,8 +1354,11 @@ void ProjectPrintWindow::print()
 
 			// Convert URI link annotations into native internal GoTo/FitR
 			// actions so cross-references jump inside the document.
-			PdfLinks::convertUriToGoTo(pdfFile);
+			PdfLinks::convertUriToGoTo(pdfFile,
+									   ui->m_mark_jump_targets_cb->isChecked());
 			PdfLinks::removeUnusedPdfxNamespace(pdfFile);
+			if (ui->m_bookmarks_cb->isChecked())
+				PdfLinks::addOutline(pdfFile, outline);
 
 			// The project file as an attachment of the PDF
 			if (ui->m_embed_project_cb->isChecked()

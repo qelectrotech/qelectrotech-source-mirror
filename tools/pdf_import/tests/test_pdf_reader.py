@@ -23,6 +23,7 @@ import json
 import math
 import os
 import sys
+import time
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -173,6 +174,135 @@ class SyntheticTest(unittest.TestCase):
         self.assertEqual(len(c.strokes), 1)
         seg = c.strokes[0].subpaths[0].segments[0]
         self.assertEqual(seg[1:], ((200.0, 0.0), (210.0, 0.0)))
+
+
+class HostileTest(unittest.TestCase):
+    """PDFs made to hang the reader, fill the memory or end in a
+    traceback (review of #2138): each ends quickly, in a PdfError or in a
+    page read without what is damaged."""
+
+    def setUp(self):
+        self.start = time.time()
+
+    def tearDown(self):
+        self.assertLess(time.time() - self.start, 10, "took too long")
+
+    def limit(self, name, value):
+        old = getattr(R, name)
+        setattr(R, name, value)
+        self.addCleanup(setattr, R, name, old)
+
+    def test_huge_xref_count(self):
+        good = minipdf.build(minipdf.folio())
+        data = good.replace(b"xref\n0 6\n", b"xref\n0 9999999999\n")
+        self.assertNotEqual(data, good)
+        # longer than the file: the table is damaged, and rebuilt by a scan
+        doc = R.PdfDocument(data)
+        self.assertTrue(doc.repaired)
+        self.assertEqual(len(doc.pages()), 1)
+        with self.assertRaises(R.PdfError) as e:
+            R.PdfDocument(b"%PDF-1.4\n" + data[data.index(b"xref"):].replace(b" obj", b""))
+        self.assertIn("damaged", str(e.exception))
+
+    def test_inflate_limit(self):
+        bomb = minipdf.deflate_zeros(8 * 1024 * 1024)
+        self.assertLess(len(bomb), 16 * 1024)
+        self.limit("MAX_STREAM_BYTES", 1024 * 1024)
+        doc = R.PdfDocument(minipdf.build(b"", packed=bomb))
+        with self.assertRaises(R.PdfError) as e:
+            doc.pages()[0].content()
+        self.assertIn("more than 1 MB", str(e.exception))
+        self.assertEqual(len(R.inflate(minipdf.deflate_zeros(1024 * 1024))), 1024 * 1024)
+
+    def test_inflate_limit_for_a_document(self):
+        self.limit("MAX_INFLATED_BYTES", 1024 * 1024)
+        form = minipdf.deflate_zeros(700 * 1024)
+        res = b"<< /XObject << /Fm1 6 0 R /Fm2 7 0 R >> >>"
+        extra = [b"<< /Type /XObject /Subtype /Form /BBox [0 0 1 1] /Filter /FlateDecode "
+                 b"/Length " + str(len(form)).encode() + b" >>\nstream\n" + form + b"\nendstream"] * 2
+        doc = R.PdfDocument(minipdf.build(b"/Fm1 Do /Fm2 Do", resources=res, extra=extra))
+        with self.assertRaises(R.PdfError) as e:
+            doc.pages()[0].content()
+        self.assertIn("streams of the PDF inflate to more than 1 MB", str(e.exception))
+
+    def test_damaged_stream(self):
+        doc = R.PdfDocument(minipdf.build(b"", packed=b"x\x9c not deflate at all"))
+        with self.assertRaises(R.PdfError) as e:
+            doc.pages()[0].content()
+        self.assertIn("damaged", str(e.exception))
+
+    def test_damaged_media_box(self):
+        for media in [("0", "0", "/W", "533"), (0, 0, 781), (0, 0, 0, 0), ("0", "0", "1e999", "1")]:
+            with self.subTest(media=media):
+                doc = R.PdfDocument(minipdf.build(minipdf.folio(), media=media))
+                with self.assertRaises(R.PdfError) as e:
+                    doc.pages()
+                self.assertIn("page 1 has no valid MediaBox", str(e.exception))
+
+    def text_with(self, cmap, widths=b"[0 [500 500]]"):
+        res, extra = minipdf.font_resources(cmap, widths)
+        doc = R.PdfDocument(minipdf.build(b"BT /F1 12 Tf <00010002> Tj ET", resources=res,
+                                          extra=extra))
+        texts = doc.pages()[0].content().texts
+        self.assertEqual(len(texts), 1)
+        return texts[0]
+
+    def test_character_map(self):
+        good = b"1 beginbfrange\n<0001> <0002> <0041>\nendbfrange"
+        self.assertEqual(self.text_with(good).text, "AB")
+        # a /W range over every 32-bit code: skipped, the widths take the default
+        self.assertEqual(self.text_with(good, b"[0 4294967295 500]").text, "AB")
+
+    def test_damaged_character_map(self):
+        for name, cmap in [
+                ("odd digits", b"1 beginbfrange\n<001> <0002> <0041>\nendbfrange"),
+                ("backwards", b"1 beginbfrange\n<0010> <0001> <0041>\nendbfrange"),
+                ("every 32-bit code", b"1 beginbfrange\n<00000000> <FFFFFFFF> <0041>\nendbfrange"),
+                ("past the last code", b"1 beginbfrange\n<0000> <00FF> <FFFF>\nendbfrange"),
+                ("odd bfchar", b"1 beginbfchar\n<0001> <041>\nendbfchar")]:
+            with self.subTest(name):
+                # the text is kept, undecoded
+                self.assertIsNone(self.text_with(cmap).text)
+
+    def test_nesting_and_long_numbers(self):
+        doc = R.PdfDocument(minipdf.build(b"[" * 100000))
+        with self.assertRaises(R.PdfError) as e:
+            doc.pages()[0].content()
+        self.assertIn("nested too deep", str(e.exception))
+        c = R.PdfDocument(minipdf.build(b"1" * 5000 + b" 0 m 10 0 l S")).pages()[0].content()
+        # int() refuses 5000 digits: read as a float, the page is read
+        self.assertEqual(c.strokes[0].subpaths[0].start[0], math.inf)
+
+
+class AttachedProjectTest(unittest.TestCase):
+    """The project --export-pdf --embed-project attaches (#2131), as
+    sources/pdf_links.cpp writes it."""
+
+    DATA = ('<?xml version="1.0" encoding="UTF-8"?>\r\n<project title="\u00c9tude">\n'
+            '</project>\n').encode("utf-8") + bytes(range(256))
+
+    def test_found_as_it_is(self):
+        for names_object in (False, True):
+            with self.subTest(names_object=names_object):
+                pdf = minipdf.attach(minipdf.build(minipdf.folio(), names_object=names_object),
+                                     "schema \u00e9.qet", self.DATA)
+                doc = R.PdfDocument(pdf)
+                self.assertFalse(doc.repaired)
+                self.assertEqual(R.attached_project(doc), ("schema \u00e9.qet", self.DATA))
+                self.assertEqual(len(doc.pages()), 1)
+
+    def test_none(self):
+        self.assertIsNone(R.attached_project(R.PdfDocument(minipdf.build(minipdf.folio()))))
+        other = minipdf.attach(minipdf.build(minipdf.folio()), "notes.txt", b"hello")
+        self.assertIsNone(R.attached_project(R.PdfDocument(other)))
+
+    def test_damaged(self):
+        for name, kw in [("size", {"size": 12}), ("checksum", {"checksum": bytes(16)})]:
+            with self.subTest(name):
+                pdf = minipdf.attach(minipdf.build(minipdf.folio()), "a.qet", self.DATA, **kw)
+                with self.assertRaises(R.PdfError) as e:
+                    R.attached_project(R.PdfDocument(pdf))
+                self.assertIn("a.qet) is damaged", str(e.exception))
 
 
 if __name__ == "__main__":
