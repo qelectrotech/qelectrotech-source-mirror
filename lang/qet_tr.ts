@@ -3038,11 +3038,13 @@ Bunları da yeniden numaralandırmak istiyor musunuz?</numerusform>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="321"/>
         <source>%1 (accepted)</source>
+        <extracomment>%1 is a finding the project accepted</extracomment>
         <translation type="unfinished">%1 (kabul edildi)</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="323"/>
         <source>%1 (accepted: %2)</source>
+        <extracomment>%1 is a finding the project accepted, %2 the note given then</extracomment>
         <translation type="unfinished">%1 (kabul edildi: %2)</translation>
     </message>
     <message numerus="yes">
@@ -3056,6 +3058,7 @@ Bunları da yeniden numaralandırmak istiyor musunuz?</numerusform>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="339"/>
         <source>%1: nothing found</source>
+        <extracomment>%1 is the check</extracomment>
         <translation type="unfinished">%1: bulgu yok</translation>
     </message>
     <message numerus="yes">
@@ -3069,6 +3072,7 @@ Bunları da yeniden numaralandırmak istiyor musunuz?</numerusform>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="347"/>
         <source>%1 (%2)</source>
+        <extracomment>%1 is the check, %2 how many findings it has</extracomment>
         <translation type="unfinished">%1 (%2)</translation>
     </message>
     <message numerus="yes">
@@ -5083,6 +5087,7 @@ Devam edilsin mi?</translation>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="252"/>
         <source>%1 %2</source>
+        <extracomment>%1 is the symbol&apos;s name, %2 its label</extracomment>
         <translation type="unfinished">%1 %2</translation>
     </message>
     <message numerus="yes">
@@ -5140,6 +5145,7 @@ Devam edilsin mi?</translation>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="129"/>
         <source>Which device type is %1? Its parts are then checked against it.</source>
+        <extracomment>%1 is the device&apos;s label, such as &quot;-K1&quot;</extracomment>
         <translation type="unfinished">%1 hangi cihaz tipi? Parçaları ona göre denetlenir.</translation>
     </message>
     <message>
@@ -5150,6 +5156,7 @@ Devam edilsin mi?</translation>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="142"/>
         <source>Which device type is %1? Its pins are then checked against it.</source>
+        <extracomment>%1 is the connector&apos;s name, such as &quot;X1&quot;</extracomment>
         <translation type="unfinished">%1 hangi cihaz tipi? Pinleri ona göre denetlenir.</translation>
     </message>
     <message>
