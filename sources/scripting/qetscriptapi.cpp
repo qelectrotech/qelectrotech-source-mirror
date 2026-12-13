@@ -3663,6 +3663,91 @@ QString QetScriptApi::queryError() const
 }
 
 /**
+	@brief QetScriptApi::exportQuery
+	Write the rows of the read-only @p sql query to @p output as CSV --
+	the same bytes every CSV export of this program writes: UTF-8 BOM,
+	';' between the fields, every field quoted, one line of column names
+	first in the order the query names them. The SQL is the same
+	qet.query() takes, through the same read-only check: a statement
+	which is not a single SELECT or WITH ... SELECT is refused before it
+	reaches SQLite, and no file is written then.
+
+	Nothing of the project is written back here either (see query() for
+	why updateDB() is not called): the rows are read as the database
+	has them, straight from the open project.
+
+	A result past projectDataBase::MaxResultRows writes no file at all:
+	a cut list under a name which looks complete is worse than no file,
+	and queryError() says what happened. An empty result is a file of
+	its own -- the line of column names and no rows -- because an empty
+	list and a failure are not the same thing.
+	@param sql a single read-only SELECT or WITH ... SELECT
+	@param output path of the file to write
+	@return true when the file was written
+*/
+bool QetScriptApi::exportQuery(const QString &sql, const QString &output)
+{
+	m_query_error.clear();
+	if (!m_project || !m_project->dataBase()) {
+		m_query_error = QStringLiteral("no project database");
+		log(QStringLiteral("qet.exportQuery: %1").arg(m_query_error));
+		return false;
+	}
+
+	QString rejection;
+	QSqlQuery q = m_project->dataBase()->newQuery(sql, &rejection);
+	if (!rejection.isEmpty()) {
+		m_query_error = rejection;
+		log(QStringLiteral("qet.exportQuery: %1").arg(rejection));
+		return false;
+	}
+	if (q.lastError().isValid()) {
+		m_query_error = q.lastError().text();
+		log(QStringLiteral("qet.exportQuery: %1").arg(m_query_error));
+		return false;
+	}
+
+	const QSqlRecord record = q.record();
+	QStringList header;
+	for (int i = 0 ; i < record.count() ; ++i) {
+		header << record.fieldName(i);
+	}
+	QByteArray csv("\xEF\xBB\xBF");
+	csv += BomExport::csvRecord(header);
+
+	int rows = 0;
+	while (q.next())
+	{
+		//The same ceiling qet.query() has, and a stricter answer to
+		//it: that one returns the rows it got and says it cut them,
+		//this one writes no file, so nothing on disk looks complete
+		//when it is not
+		//@see projectDataBase::MaxResultRows.
+		if (++rows > projectDataBase::MaxResultRows) {
+			m_query_error = QStringLiteral(
+						"result truncated at %1 rows; add a LIMIT or a "
+						"WHERE clause")
+					.arg(projectDataBase::MaxResultRows);
+			log(QStringLiteral("qet.exportQuery: %1").arg(m_query_error));
+			return false;
+		}
+		QStringList values;
+		for (int i = 0 ; i < record.count() ; ++i) {
+			values << (q.isNull(i) ? QString() : q.value(i).toString());
+		}
+		csv += BomExport::csvRecord(values);
+	}
+
+	QString error;
+	if (!BomExport::writeCsv(output, csv, &error)) {
+		m_query_error = error;
+		log(QStringLiteral("qet.exportQuery: %1").arg(error));
+		return false;
+	}
+	return true;
+}
+
+/**
 	@brief QetScriptApi::deleteConductor
 	Delete the single conductor attached to a terminal (same addressing as
 	setConductorProperty()). Unlike a property change this removes only that

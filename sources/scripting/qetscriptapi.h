@@ -555,6 +555,8 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE QStringList tables() const;
 		Q_INVOKABLE QVariantList query(const QString &sql);
 		Q_INVOKABLE QString queryError() const;
+		Q_INVOKABLE bool exportQuery(const QString &sql,
+									 const QString &output);
 
 		// -- removing a conductor or a folio; folio properties beyond the title --
 		Q_INVOKABLE bool deleteConductor(int folioIndex, const QString &elementUuid, int terminalIndex);
