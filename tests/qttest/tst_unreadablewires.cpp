@@ -28,6 +28,8 @@
 #include "qetproject.h"
 #include "undocommand/removeunreconnectedwirescommand.h"
 
+#include <QFile>
+#include <QTemporaryDir>
 #include <QUndoStack>
 
 class tst_unreadablewires : public QObject
@@ -36,6 +38,8 @@ class tst_unreadablewires : public QObject
 
 	private:
 		QETProject *m_project = nullptr;
+		///the project file this test builds for itself, in a folder of its own
+		QTemporaryDir m_dir;
 
 		///how many wires the folios of @p project keep
 		static int keptCount(QETProject *project)
@@ -49,9 +53,33 @@ class tst_unreadablewires : public QObject
 	private slots:
 		void init()
 		{
-			const QString fixture = QFINDTESTDATA("fixtures/unreadable_wires.qet");
-			QVERIFY2(!fixture.isEmpty(), "fixture project not found");
-			m_project = new QETProject(fixture);
+			//Two wires whose ends cannot be read, added here rather than kept
+			//as a fixture: a fixture of a project that loses something on a
+			//save would be what the checks of saved data have to report, and
+			//this test is about loading, not about saving
+			const QString base = QFINDTESTDATA("../../examples/conductor_definition_mark.qet");
+			QVERIFY2(!base.isEmpty(), "example project not found");
+			QFile in(base);
+			QVERIFY(in.open(QIODevice::ReadOnly | QIODevice::Text));
+			QString xml = QString::fromUtf8(in.readAll());
+			in.close();
+
+			const QString unreadable = QStringLiteral(
+				"<conductor horizontal-alignment=\"AlignBottom\" vertirotatetext=\"270\" x=\"0\" y=\"0\"/>"
+				"<conductor horizontal-alignment=\"AlignBottom\" vertirotatetext=\"270\" x=\"0\" y=\"0\"/>");
+			const int open = xml.indexOf(QStringLiteral("<conductors>"));
+			const int close = xml.indexOf(QStringLiteral("</conductors>"), open);
+			QVERIFY(open >= 0 && close > open);
+			xml.insert(close, unreadable);
+
+			QVERIFY(m_dir.isValid());
+			const QString path = m_dir.filePath(QStringLiteral("unreadable_wires.qet"));
+			QFile out(path);
+			QVERIFY(out.open(QIODevice::WriteOnly | QIODevice::Text));
+			out.write(xml.toUtf8());
+			out.close();
+
+			m_project = new QETProject(path);
 			QCOMPARE(m_project->state(), QETProject::Ok);
 		}
 
