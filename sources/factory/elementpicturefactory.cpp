@@ -18,6 +18,7 @@
 #include "elementpicturefactory.h"
 
 #include <ElementsCollection/elementslocation.h>
+#include <editor/graphicspart/elementimage.h>
 #include <editor/graphicspart/partline.h>
 #include <properties/elementdata.h>
 #include <qetapp.h>
@@ -590,6 +591,35 @@ void ElementPictureFactory::parseElement(const QDomElement &dom, QPainter &paint
 	else if (dom.tagName() == "arc")     (parseArc    (dom, painter, prim));
 	else if (dom.tagName() == "polygon") (parsePolygon(dom, painter, prim));
 	else if (dom.tagName() == "text")    (parseText   (dom, painter, prim));
+	else if (dom.tagName() == "image")   (parseImage  (dom, painter, prim));
+}
+
+/**
+	@brief ElementPictureFactory::parseImage
+	Draws the picture of an <image> part, see ElementImage: never in the
+	colour the symbol may take from its conductors. The DXF export gets
+	its outline, as a closed polygon.
+*/
+void ElementPictureFactory::parseImage(const QDomElement &dom, QPainter &painter, primitives &prim) const
+{
+	qreal x, y, w, h;
+	if (!QET::attributeIsAReal(dom, QStringLiteral("x"), &x)) return;
+	if (!QET::attributeIsAReal(dom, QStringLiteral("y"), &y)) return;
+	if (!QET::attributeIsAReal(dom, QStringLiteral("width"), &w)) return;
+	if (!QET::attributeIsAReal(dom, QStringLiteral("height"), &h)) return;
+	const QRectF box = QRectF(x, y, w, h).normalized();
+	if (box.isEmpty()) return;
+
+	const qreal angle = dom.attribute(QStringLiteral("rotation"), "0").toDouble();
+	const bool mirrored = dom.attribute(QStringLiteral("mirror")) == QLatin1String("true");
+	const qreal opacity = dom.attribute(QStringLiteral("opacity"), "1").toDouble();
+
+	const ElementImage image = ElementImage::fromXml(dom);
+	image.draw(painter, box, angle, mirrored, opacity);
+
+	QPolygonF outline = ElementImage::boxTransform(box, angle, mirrored).map(QPolygonF(box));
+	if (!outline.isClosed()) outline << outline.first();
+	prim.m_polygons << QVector<QPointF>(outline.begin(), outline.end());
 }
 
 void ElementPictureFactory::parseLine(const QDomElement &dom, QPainter &painter, primitives &prim) const
