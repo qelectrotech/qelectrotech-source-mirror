@@ -34,6 +34,7 @@
 
 #include <QDomDocument>
 #include <QtTest>
+#include "ui/conductorpropertieswidget.h"
 
 /**
 	A cable runs across wires which the user then takes away by deleting
@@ -272,6 +273,16 @@ class tst_cableorphan : public QObject
 		QCOMPARE(wires.at(1)->drawnColor(), earth->color);
 		QVERIFY(wires.at(0)->properties().m_wire_color.isEmpty());
 		QCOMPARE(wires.at(0)->properties().color, own);
+
+			//The locked colour field shows the colour and its swatch
+		{
+			ConductorPropertiesWidget form(wires.at(1)->properties());
+			auto *swatch = form.findChild<QAction *>(QStringLiteral("core_color_swatch"));
+			QVERIFY(swatch);
+			QVERIFY(swatch->toolTip().startsWith(QLatin1String("GNYE")));
+			form.setProperties(ConductorProperties());
+			QVERIFY(!form.findChild<QAction *>(QStringLiteral("core_color_swatch")));
+		}
 
 			//No core any more: its own colour again
 		ConductorProperties free;

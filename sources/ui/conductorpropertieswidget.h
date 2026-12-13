@@ -26,6 +26,7 @@
 class QTextOrientationSpinBoxWidget;
 class QComboBox;
 class QPushButton;
+class QAction;
 class QETProject;
 
 namespace Ui {
@@ -96,6 +97,8 @@ class ConductorPropertiesWidget : public QWidget
 		PotentialTypes m_potential_types;
 		QTextOrientationSpinBoxWidget *m_verti_select, *m_horiz_select;
 		bool m_text_locked = false;
+			///The swatch of the core colour in the locked colour field
+		QAction *m_core_swatch = nullptr;
 			/// The project whose definition mark style the
 			/// "Customize..." button edits; null where there is
 			/// none to edit

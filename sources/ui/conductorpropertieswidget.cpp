@@ -154,8 +154,23 @@ void ConductorPropertiesWidget::setProperties(
 	ui->m_conductor_type_locked_info->setVisible(from_cable);
 		//The locked colour field shows, greyed, the colour the cable
 		//gives the core: shown only, never read back into the wire
-	ui->m_wire_color_le->setPlaceholderText(
-		from_cable ? ConductorColorCodes::coreColor(m_properties) : QString());
+	const QString core_color = from_cable
+			? ConductorColorCodes::coreColor(m_properties) : QString();
+	ui->m_wire_color_le->setPlaceholderText(core_color);
+		//and, before it, the swatch of that colour when it is a known one
+	delete m_core_swatch;
+	m_core_swatch = nullptr;
+	if (const auto *code = ConductorColorCodes::findCoreColor(core_color)) {
+			//The field is locked, which would grey the swatch out: the
+			//locked look keeps the colour, or there is nothing to show
+		QIcon swatch = ConductorColorCodes::swatch(*code);
+		for (const int size : {16, 32})
+			swatch.addPixmap(swatch.pixmap(size, size), QIcon::Disabled);
+		m_core_swatch = ui->m_wire_color_le->addAction(
+			swatch, QLineEdit::LeadingPosition);
+		m_core_swatch->setObjectName(QStringLiteral("core_color_swatch"));
+		m_core_swatch->setToolTip(ConductorColorCodes::displayName(*code));
+	}
 	const QString why = from_cable
 			? (m_properties.m_cable.isEmpty()
 			   ? tr("This wire is a core of a cable: section, colour and type come from the cable.")
