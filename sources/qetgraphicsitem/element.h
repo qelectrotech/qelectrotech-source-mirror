@@ -427,7 +427,8 @@ class Element : public QetGraphicsItem
 		void setShownAsDot(bool dot);
 			/// How much bigger or smaller than its definition this
 			/// symbol is drawn on the folio, about its hotspot; 1 as
-			/// always. Only for a symbol without terminals (canBeScaled())
+			/// always. Only for a symbol without terminals (canBeScaled()):
+			/// any other stays at 1
 		qreal symbolScale() const {return scale();}
 		void setSymbolScale(qreal factor);
 		bool canBeScaled() const;

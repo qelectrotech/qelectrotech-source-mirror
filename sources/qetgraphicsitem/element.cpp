@@ -877,11 +877,14 @@ bool Element::canBeScaled() const
 	hotspot, its texts with it. Saved as the attribute scale, left out at
 	1, so a project without a scaled symbol saves exactly as before; an
 	earlier version reading it draws the symbol at its own size.
-	Kept with the project.
+	Kept with the project. A symbol with terminals (canBeScaled() false)
+	stays at its own size, whatever its file or a script says, so that its
+	terminals stay on the grid.
 */
 void Element::setSymbolScale(qreal factor)
 {
-	factor = qBound(min_symbol_scale, factor, max_symbol_scale);
+	factor = canBeScaled() ? qBound(min_symbol_scale, factor, max_symbol_scale)
+			       : 1.0;
 	if (qFuzzyCompare(factor, scale()))
 		return;
 	prepareGeometryChange();

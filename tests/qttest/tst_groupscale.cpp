@@ -18,6 +18,7 @@
 #include "diagram.h"
 #include "itemgroups.h"
 #include "qetapptest.h"
+#include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/diagramimageitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/independenttextitem.h"
@@ -78,6 +79,55 @@ class tst_groupscale : public QObject
 		if (!f.open(QIODevice::WriteOnly)) return QString();
 		f.write(qet.toUtf8());
 		return path;
+	}
+
+		/// a project of one folio: two symbols with terminals in one
+		/// group, joined by a wire shaped by hand (down, across, up)
+		/// whose path is given in its <segment> children
+	QString wiredProject()
+	{
+		const QString g = m_group.toString();
+		auto placed = [&](const char *uuid, int first_id, int x) {
+			return QStringLiteral(
+				"<element type=\"embed://import/b.elmt\" x=\"%1\" y=\"200\" orientation=\"0\" uuid=\"%2\" group=\"%3\"><terminals>"
+				"<terminal orientation=\"2\" x=\"0\" y=\"10\" id=\"%4\"/>"
+				"<terminal orientation=\"0\" x=\"0\" y=\"-10\" id=\"%5\"/>"
+				"</terminals><inputs/></element>")
+				.arg(x).arg(QLatin1String(uuid), g).arg(first_id).arg(first_id + 1);
+		};
+		const QString qet = QStringLiteral(
+			"<project title=\"t\" version=\"0.100.0\"><properties/>"
+			"<diagram title=\"f\" order=\"1\" version=\"0.100.0\" cols=\"17\" rows=\"8\" colsize=\"60\" rowsize=\"80\" height=\"660\">"
+			"<elements>%1%2</elements>"
+			"<conductors><conductor uuid=\"{66666666-6666-6666-6666-666666666666}\" terminal1=\"0\" terminal2=\"3\" type=\"multi\" num=\"\">"
+			"<segment orientation=\"vertical\" length=\"40\"/>"
+			"<segment orientation=\"horizontal\" length=\"200\"/>"
+			"<segment orientation=\"vertical\" length=\"-60\"/>"
+			"</conductor></conductors></diagram>"
+			"<collection><category name=\"import\"><names><name lang=\"en\">import</name></names>"
+			"<element name=\"b.elmt\"><definition type=\"element\" width=\"30\" height=\"40\" hotspot_x=\"15\" hotspot_y=\"20\" link_type=\"simple\" version=\"0.100.0\">"
+			"<names><name lang=\"en\">b</name></names><informations/><description>"
+			"<rect x=\"-5\" y=\"-10\" width=\"10\" height=\"20\" antialias=\"false\" style=\"line-style:normal;line-weight:normal;filling:none;color:black\"/>"
+			"<terminal x=\"0\" y=\"-10\" orientation=\"n\" name=\"n\" type=\"Generic\"/>"
+			"<terminal x=\"0\" y=\"10\" orientation=\"s\" name=\"s\" type=\"Generic\"/>"
+			"</description></definition></element></category></collection></project>")
+			.arg(placed("{77777777-7777-7777-7777-777777777777}", 0, 100),
+			     placed("{88888888-8888-8888-8888-888888888888}", 2, 300));
+		const QString path = m_dir.filePath(QStringLiteral("wired.qet"));
+		QFile f(path);
+		if (!f.open(QIODevice::WriteOnly)) return QString();
+		f.write(qet.toUtf8());
+		return path;
+	}
+
+		/// the scene points of the path of @a conductor
+	static QList<QPointF> pathOf(Conductor *conductor)
+	{
+		QList<QPointF> points;
+		const QPainterPath path = conductor->path();
+		for (int i = 0 ; i < path.elementCount() ; ++i)
+			points << conductor->mapToScene(QPointF(path.elementAt(i)));
+		return points;
 	}
 
 	static QString xml(Diagram *diagram)
@@ -353,6 +403,72 @@ class tst_groupscale : public QObject
 			QVERIFY(SymbolToPictureCommand::convertible(diagram->selectedItems()).isEmpty());
 			diagram->undoStack().push(new ScaleGroupCommand(diagram->selectedItems(), 2, diagram));
 			QCOMPARE(footprint->symbolScale(), 1.0);
+		}
+
+		/// A wire shaped by hand between two symbols of the group gets
+		/// its own path back on undo, and the scaled one again on redo
+		void undoGivesTheWireBack()
+		{
+			const QString path = wiredProject();
+			QVERIFY(!path.isEmpty());
+			QETProject qet(path);
+			QVERIFY(!qet.diagrams().isEmpty());
+			Diagram *diagram = qet.diagrams().first();
+			Conductor *wire = first<Conductor>(diagram);
+			QVERIFY(wire);
+			const QList<QPointF> before = pathOf(wire);
+			QVERIFY2(before.size() >= 4, "the wire keeps its hand-made path");
+
+			selectGroup(diagram);
+			auto *command = new ScaleGroupCommand(diagram->selectedItems(), 2, diagram);
+			QVERIFY(command->isValid());
+			diagram->undoStack().push(command);
+			const QList<QPointF> scaled = pathOf(wire);
+			QVERIFY(scaled != before);
+
+			diagram->undoStack().undo();
+			QCOMPARE(pathOf(wire), before);
+			diagram->undoStack().redo();
+			QCOMPARE(pathOf(wire), scaled);
+			diagram->undoStack().undo();
+			QCOMPARE(pathOf(wire), before);
+		}
+
+		/// A scale in the file of a symbol with terminals (a file edited
+		/// by hand, or from elsewhere) is not taken: its terminals stay on
+		/// the grid, and the project saves as QElectroTech 0.100 wrote it
+		void noScaleForASymbolWithTerminals()
+		{
+			QString path = project();
+			QFile f(path);
+			QVERIFY(f.open(QIODevice::ReadOnly));
+			QString text = QString::fromUtf8(f.readAll());
+			f.close();
+			const QString uuid = QStringLiteral("uuid=\"{11111111-1111-1111-1111-111111111111}\"");
+			const QString panel = QStringLiteral("uuid=\"{55555555-5555-5555-5555-555555555555}\"");
+			QVERIFY(text.contains(uuid) && text.contains(panel));
+			text.replace(uuid, uuid + QStringLiteral(" scale=\"2\""));
+			text.replace(panel, panel + QStringLiteral(" scale=\"2\""));
+			QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+			f.write(text.toUtf8());
+			f.close();
+
+			QETProject qet(path);
+			Diagram *diagram = qet.diagrams().first();
+			Element *symbol = tst_groupscale::symbol(diagram, true);
+			Element *panel_symbol = tst_groupscale::symbol(diagram, false);
+			QVERIFY(symbol && panel_symbol);
+			QCOMPARE(symbol->symbolScale(), 1.0);
+			QCOMPARE(panel_symbol->symbolScale(), 2.0);
+			symbol->setProperty("symbolScale", 3.0);
+			QCOMPARE(symbol->symbolScale(), 1.0);
+			const QDomElement saved = diagram->toXml().documentElement();
+			int scaled_symbols = 0;
+			const QDomNodeList elements = saved.elementsByTagName(QStringLiteral("element"));
+			for (int i = 0 ; i < elements.size() ; ++i)
+				if (elements.at(i).toElement().hasAttribute(QStringLiteral("scale")))
+					++scaled_symbols;
+			QCOMPARE(scaled_symbols, 1);
 		}
 
 		void notForAPlainSelection()
