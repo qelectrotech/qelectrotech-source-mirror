@@ -602,6 +602,23 @@ QPointF Conductor::extendTerminal(const QPointF &terminal, Qet::Orientation term
 namespace {
 	/// See Conductor::outlinesLightWires(); -1 until read from the settings
 	int s_outlines_light_wires = -1;
+	/// See Conductor::drawsCoreColors(); -1 until read from the settings
+	int s_draws_core_colors = -1;
+	/// A two-colour core with no stripe length of its own gets this one,
+	/// the one a green-yellow wire picked from the colour menu gets
+	constexpr qreal core_dash_size = 10;
+
+	/**
+		@return the colour code of the cable core @p properties is, when
+		Conductor::drawsCoreColors() and the core's colour is a known one;
+		nullptr otherwise
+	*/
+	const ConductorColorCodes::Code *drawnCoreColor(const ConductorProperties &properties)
+	{
+		if (!Conductor::drawsCoreColors()) return nullptr;
+		return ConductorColorCodes::findCoreColor(
+			ConductorColorCodes::coreColor(properties));
+	}
 	/// A wire lighter than this (0 black, 1 white) gets the outline
 	constexpr qreal light_wire_lightness = 0.85;
 }
@@ -633,6 +650,35 @@ void Conductor::setOutlinesLightWires(bool outline)
 }
 
 /**
+	@brief Conductor::drawsCoreColors
+	@return true if a wire which is a core of a cable is drawn in the
+	colour its cable gives that core (BK, GNYE, or "sw", "gnge" of DIN
+	47100), in place of its own colour. Off by default. Nothing is
+	stored: the wire keeps its own colour, used again once it is no
+	core any more or the setting is off.
+*/
+bool Conductor::drawsCoreColors()
+{
+	if (s_draws_core_colors < 0) {
+		QSettings settings;
+		s_draws_core_colors = settings.value(
+			QStringLiteral("diagrameditor/draw_core_colors"), false).toBool();
+	}
+	return s_draws_core_colors;
+}
+
+/**
+	@brief Conductor::setDrawsCoreColors
+	@param draw : see drawsCoreColors(); kept in the settings
+*/
+void Conductor::setDrawsCoreColors(bool draw)
+{
+	s_draws_core_colors = draw;
+	QSettings settings;
+	settings.setValue(QStringLiteral("diagrameditor/draw_core_colors"), draw);
+}
+
+/**
 	Dessine le conducteur sans antialiasing.
 	@param painter Le QPainter a utiliser pour dessiner le conducteur
 	@param options Les options de style pour le conducteur
@@ -653,7 +699,11 @@ void Conductor::paint(QPainter *painter, const QStyleOptionGraphicsItem *options
 	const QET::Palette::SheetInk sheet_ink = PaletteGraphicsView::paintingInk(qw);
 	PotentialType potential_type;
 	const bool typed = potentialTypeFormat(&potential_type);
-	QColor final_conductor_color(typed ? potential_type.color : m_properties.color);
+		//A core of a cable takes the colour of its core, when asked for;
+		//a potential type, which the project draws from, still wins
+	const ConductorColorCodes::Code *core = typed ? nullptr : drawnCoreColor(m_properties);
+	QColor final_conductor_color(typed ? potential_type.color
+								 : core ? core->color : m_properties.color);
 		//False when a highlight, alert or selection colour replaces it
 	bool own_colour = false;
 	if (m_preview) {
@@ -741,12 +791,15 @@ void Conductor::paint(QPainter *painter, const QStyleOptionGraphicsItem *options
 	}
 	painter -> drawPath(painted_path);
 		//Draw the second color
-	if(m_properties.m_bicolor && !typed)
+	const bool bicolor = core ? core->isTwoColour() : m_properties.m_bicolor;
+	if (bicolor && !typed)
 	{
-		final_conductor_pen.setColor(m_properties.m_color_2);
+		final_conductor_pen.setColor(core ? core->color_2 : m_properties.m_color_2);
 		final_conductor_pen.setStyle(Qt::CustomDashLine);
+		const qreal dash_size = core && m_properties.m_dash_size < 2
+				? core_dash_size : m_properties.m_dash_size;
 		QVector<qreal> dash_pattern;
-		dash_pattern << m_properties.m_dash_size << m_properties.m_dash_size *2;
+		dash_pattern << dash_size << dash_size *2;
 		final_conductor_pen.setDashPattern(dash_pattern);
 		painter->save();
 		painter->setPen(final_conductor_pen);
@@ -2888,12 +2941,15 @@ bool isContained(const QPointF &a, const QPointF &b, const QPointF &c) {
 /**
 	@brief Conductor::drawnColor
 	@return the colour the conductor is drawn in: its potential type's when
-	the project draws from them, else its own
+	the project draws from them, its core's when it is a core of a cable
+	drawn in its core colour (drawsCoreColors()), else its own
 */
 QColor Conductor::drawnColor() const
 {
 	PotentialType type;
-	return potentialTypeFormat(&type) ? type.color : m_properties.color;
+	if (potentialTypeFormat(&type)) return type.color;
+	if (const auto *core = drawnCoreColor(m_properties)) return core->color;
+	return m_properties.color;
 }
 
 /**

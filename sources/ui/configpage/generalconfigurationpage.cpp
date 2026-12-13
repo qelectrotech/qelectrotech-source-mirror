@@ -212,6 +212,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_terminal_conductor_color->setChecked(Terminal::takesConductorColor());
 	ui->m_format_painter_terminal_labels_cb->setChecked(ElementTextFormatPattern::copiesTerminalLabels());
 	ui->m_outline_light_wires_cb->setChecked(Conductor::outlinesLightWires());
+	ui->m_draw_core_colors_cb->setChecked(Conductor::drawsCoreColors());
 	ui->m_strip_wires->setChecked(QetSettings::stripWiresShown());
 	ui->m_strip_cable_core_targets->setChecked(
 		QetSettings::stripCableCoreTargetsShown());
@@ -559,6 +560,12 @@ void GeneralConfigurationPage::applyConf()
 		ui->m_format_painter_terminal_labels_cb->isChecked());
 	if (ui->m_outline_light_wires_cb->isChecked() != Conductor::outlinesLightWires()) {
 		Conductor::setOutlinesLightWires(ui->m_outline_light_wires_cb->isChecked());
+		for (QETProject *project : QETApp::registeredProjects())
+			for (Diagram *diagram : project->diagrams())
+				diagram->update();
+	}
+	if (ui->m_draw_core_colors_cb->isChecked() != Conductor::drawsCoreColors()) {
+		Conductor::setDrawsCoreColors(ui->m_draw_core_colors_cb->isChecked());
 		for (QETProject *project : QETApp::registeredProjects())
 			for (Diagram *diagram : project->diagrams())
 				diagram->update();

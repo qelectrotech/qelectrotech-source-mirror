@@ -152,6 +152,10 @@ void ConductorPropertiesWidget::setProperties(
 	ui->m_wire_color_locked_info->setVisible(from_cable);
 	ui->m_wire_section_locked_info->setVisible(from_cable);
 	ui->m_conductor_type_locked_info->setVisible(from_cable);
+		//The locked colour field shows, greyed, the colour the cable
+		//gives the core: shown only, never read back into the wire
+	ui->m_wire_color_le->setPlaceholderText(
+		from_cable ? ConductorColorCodes::coreColor(m_properties) : QString());
 	const QString why = from_cable
 			? (m_properties.m_cable.isEmpty()
 			   ? tr("This wire is a core of a cable: section, colour and type come from the cable.")
