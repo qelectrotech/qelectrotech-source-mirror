@@ -1068,6 +1068,40 @@ namespace {
 	}
 }
 
+namespace {
+	/// "PLC-1_3D.ema" -> "PLC-1": the name of a macro without its 2D or 3D mark
+	QString macroName(const QString &ema)
+	{
+		static const QRegularExpression mark(QStringLiteral("_[23]D_?$"),
+						     QRegularExpression::CaseInsensitiveOption);
+		return QFileInfo(ema).completeBaseName().remove(mark);
+	}
+
+	/**
+		Is the macro @p ema one of the part named by @p ids (type, order
+		and type number), rather than of an accessory? Its name starts
+		with one of them, letters and digits only; a lower-case x in it
+		stands for any character ("3RM10xx-1xx04").
+	*/
+	bool macroOfPart(const QString &ema, const QStringList &ids)
+	{
+		auto key = [](const QString &s) {
+			return s.toUpper().remove(QRegularExpression(QStringLiteral("[^A-Z0-9]")));
+		};
+		const QString base = macroName(ema);
+		QString wild;
+		for (const QChar c : base)
+			if (c == QLatin1Char('x')) wild += QLatin1Char('.');
+			else if (c.isLetterOrNumber()) wild += QRegularExpression::escape(QString(c.toUpper()));
+		const QRegularExpression match(QStringLiteral("^") + wild);
+		for (const QString &id : ids)
+			if (!key(id).isEmpty()
+			    && (match.match(key(id)).hasMatch() || key(base).startsWith(key(id))))
+				return true;
+		return false;
+	}
+}
+
 bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufacturer,
 				  const QString &category, const QString &type,
 				  const QString &collection_dir)
@@ -1102,12 +1136,15 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 	}
 
 	const bool layout = options.panel_layout && m_graphics;
+	// a 3D macro may hold, besides the 3D model, the panel layout and the
+	// schematic of an accessory (the base unit of an ET 200SP module)
+	const bool any_schematic = options.schematic || options.single_line || options.overview;
 	const bool picture = options.product_picture && m_graphics;
 	QSet<QString> wanted;
 	for (const EdzPackagePart &p : std::as_const(parts)) {
 		wanted << p.part_xml << p.connection_points << p.manufacturer_xml;
 		for (const QString &m : p.macros) wanted << m;
-		if (layout)
+		if (layout || any_schematic)
 			for (const QString &m : p.macros_3d) wanted << m;
 		if (picture) wanted << p.picture;
 	}
@@ -1178,12 +1215,26 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 		}
 
 		QSet<QString> drawn_pins;  // of the multi-line variants, to compare with the connection points
-		QStringList emas = pp.macros;
-		if (layout) emas += pp.macros_3d;
+		// 3D macros first: a schematic of the same name out of the 2D
+		// macro, written after it, replaces it and stays
+		QStringList emas;
+		if (layout || any_schematic) emas += pp.macros_3d;
+		emas += pp.macros;
+		// A part may carry the macros of its accessories as well (the base
+		// unit of an ET 200SP module, in a 3D macro): only the macros of the
+		// part itself are "<type> Schematic", the others are named after
+		// their file, so that they do not overwrite each other
+		int with_schematic = 0;
+		for (const QString &ema_name : std::as_const(emas))
+			if (QFileInfo::exists(archive.filePath(ema_name))
+			    && EplanMacroReader::variantCount(archive.filePath(ema_name)) > 0)
+				++with_schematic;
+		const QStringList part_ids {part_type, part.orderNumber(), part.typeNumber()};
 		for (const QString &ema_name : std::as_const(emas)) {
 			const QString ema = archive.filePath(ema_name);
 			if (!QFileInfo::exists(ema)) continue;
-			const QString owner = part_type;
+			const QString owner = with_schematic <= 1 || macroOfPart(ema, part_ids)
+				? part_type : macroName(ema);
 
 			// the 2D panel layout (front view) may sit in the 3D macro
 			// or next to the schematic in the same one
