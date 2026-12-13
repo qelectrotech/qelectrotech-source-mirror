@@ -166,6 +166,14 @@ class EplanPartImporter
 			On: the manufacturer's drawing is reproduced.
 		*/
 		void setManufacturerGraphics(bool on) { m_graphics = on; }
+		/**
+			importEdz() calls @p progress at each part (@a part of @a parts
+			of the file) and each macro of it (@a what); when it returns
+			false the import stops there, cancelled: what was written
+			stays, errorString() says so.
+		*/
+		using Progress = std::function<bool(int part, int parts, const QString &what)>;
+		void setProgress(const Progress &progress) { m_progress = progress; }
 		bool manufacturerGraphics() const { return m_graphics; }
 		QStringList writtenPaths() const { return m_written; }
 		/// existing elements left as they are (edited since their import)
@@ -184,6 +192,7 @@ class EplanPartImporter
 
 		bool m_force = false;
 		bool m_graphics = false;	///< reproduce the manufacturer's drawing
+		Progress m_progress;
 		QStringList m_written;
 		QStringList m_kept;
 		QStringList m_from_macro;	///< elements with the channel table of their EPLAN macro

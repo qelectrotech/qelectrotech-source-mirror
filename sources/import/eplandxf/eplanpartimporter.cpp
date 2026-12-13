@@ -1160,7 +1160,14 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 		return !name.isEmpty() && f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
 	};
 
-	for (const EdzPackagePart &pp : std::as_const(parts)) {
+	auto goOn = [this, &parts](int index, const QString &what) {
+		if (!m_progress || m_progress(index, int(parts.size()), what)) return true;
+		m_error = tr("Cancelled");
+		return false;
+	};
+	for (int part_index = 0; part_index < parts.size(); ++part_index) {
+		const EdzPackagePart &pp = parts.at(part_index);
+		if (!goOn(part_index, pp.key)) return false;
 		EdzPart part;
 		if (!part.parse(archive.filePath(pp.part_xml))) {
 			m_messages << QStringLiteral("%1: %2").arg(pp.key, part.errorString());
@@ -1235,6 +1242,7 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 		for (const QString &ema_name : std::as_const(emas)) {
 			const QString ema = archive.filePath(ema_name);
 			if (!QFileInfo::exists(ema)) continue;
+			if (!goOn(part_index, QFileInfo(ema).fileName())) return false;
 			const QString owner = with_schematic <= 1 || macroOfPart(ema, part_ids)
 				? part_type : macroName(ema);
 

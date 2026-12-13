@@ -42,6 +42,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPainter>
+#include <QProgressDialog>
 #include <QPicture>
 #include <QPixmap>
 #include <QtMath>
@@ -287,7 +288,16 @@ void EdzImportDialog::addFiles(const QStringList &paths)
 	for (int i = 0; i < m_tree->topLevelItemCount(); ++i)
 		listed << m_tree->topLevelItem(i)->data(Name, DataRole).toString();
 	QStringList failed;
-	for (const QString &path : paths) {
+	// a folder of many files takes a while: shown, and can be stopped
+	QProgressDialog progress(tr("Reading the EPLAN parts..."), tr("Cancel"), 0,
+				 int(paths.size()), this);
+	progress.setWindowModality(Qt::WindowModal);
+	progress.setMinimumDuration(500);
+	for (int n = 0; n < paths.size(); ++n) {
+		const QString &path = paths.at(n);
+		progress.setValue(n);
+		progress.setLabelText(QFileInfo(path).fileName());
+		if (progress.wasCanceled()) break;
 		const QString file = QFileInfo(path).absoluteFilePath();
 		if (listed.contains(file)) continue;
 		listed << file;
@@ -345,6 +355,7 @@ void EdzImportDialog::addFiles(const QStringList &paths)
 		}
 		file_item->setExpanded(package.parts().size() > 1);
 	}
+	progress.setValue(int(paths.size()));
 	for (int c = 0; c < m_tree->columnCount(); ++c)
 		m_tree->resizeColumnToContents(c);
 	QGuiApplication::restoreOverrideCursor();
@@ -432,10 +443,23 @@ bool EdzImportDialog::importAll(const QString &dir, bool force, QStringList *rep
 	bool any = false;
 	QString category = m_category->text().trimmed();
 	if (category.isEmpty()) category = QStringLiteral("General");
+	// the parts of all files, one step each: a big package takes a while
+	int total = 0;
+	for (int i = 0; i < m_tree->topLevelItemCount(); ++i)
+		total += int(options(m_tree->topLevelItem(i)).parts.size());
+	QProgressDialog progress(tr("Importing the EPLAN parts..."), tr("Cancel"), 0, total, this);
+	progress.setWindowModality(Qt::WindowModal);
+	progress.setMinimumDuration(500);
+	int done = 0;
 	for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
 		const QTreeWidgetItem *file = m_tree->topLevelItem(i);
 		const EdzImportOptions o = options(file);
 		if (o.parts.isEmpty()) continue;
+		if (progress.wasCanceled()) {
+			*report << tr("Cancelled: %1 and the files after it were not imported")
+					   .arg(file->text(Name));
+			break;
+		}
 		QString manufacturer = file->text(Manufacturer).trimmed();
 		if (manufacturer.isEmpty()) manufacturer = tr("Unknown manufacturer");
 		// the type is for the first part ticked: the one typed in, or that
@@ -450,6 +474,13 @@ bool EdzImportDialog::importAll(const QString &dir, bool force, QStringList *rep
 			type = QFileInfo(file->text(Name)).completeBaseName();
 
 		EplanPartImporter importer;
+		const QString file_name = file->text(Name);
+		importer.setProgress([&progress, done, &file_name](int part, int, const QString &what) {
+			progress.setValue(done + part);
+			progress.setLabelText(QStringLiteral("%1\n%2").arg(file_name, what));
+			QCoreApplication::processEvents();
+			return !progress.wasCanceled();
+		});
 		importer.setForce(force);
 		importer.setManufacturerGraphics(m_graphics->isChecked());
 		const bool ok = importer.importEdz(file->data(Name, DataRole).toString(),
@@ -460,7 +491,9 @@ bool EdzImportDialog::importAll(const QString &dir, bool force, QStringList *rep
 		*written << importer.writtenPaths();
 		*kept += int(importer.keptPaths().size());
 		any = any || ok;
+		done += int(o.parts.size());
 	}
+	progress.setValue(total);
 	return any;
 }
 

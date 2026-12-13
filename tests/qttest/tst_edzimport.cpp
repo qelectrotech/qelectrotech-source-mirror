@@ -557,6 +557,25 @@ class TstEdzImport : public QObject
 				QVERIFY2(path.contains(QLatin1String("/CARD-4/")), qPrintable(path));
 		}
 
+		/// The import stops when the progress says so, and says why
+		void cancelled()
+		{
+			const QString edz = macroEdz(QStringLiteral("cancel.edz"), "PLC-1",
+						     {{"PLC-1.ema", 2}}, "CARD-4");
+			QTemporaryDir out;
+			EplanPartImporter importer;
+			int calls = 0;
+			importer.setProgress([&calls](int part, int parts, const QString &) {
+				++calls;
+				return !(part == 1 && parts == 2);
+			});
+			QVERIFY(!importer.importEdz(edz, QStringLiteral("Acme"), QStringLiteral("PLC"),
+						    QStringLiteral("PLC-1"), out.path(), EdzImportOptions()));
+			QCOMPARE(importer.errorString(), QStringLiteral("Cancelled"));
+			QVERIFY(calls >= 2);
+			QVERIFY(!importer.writtenPaths().isEmpty());	// the first part stays
+		}
+
 		/// An .edz chosen in Part import > Import part... is imported in
 		/// the dialog of the collection, with its parts and preview
 		void partImportUsesEdzDialog()
