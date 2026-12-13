@@ -20,33 +20,36 @@
 
 #include <QUndoCommand>
 #include <QHash>
-#include <QSet>
-#include <QUuid>
+#include <QPointer>
 
 #include <diagram.h>
+
+class QETProject;
 
 /**
 	@brief The RemoveUnreconnectedWiresCommand class
 	Undo/redo support for deleting the wires a folio keeps because it could
-	not join them to a terminal (Diagram::keptWireUuids(), F127, F128).
-	redo() takes such wires out of the folios, so that none of them is
-	saved back; undo() puts back every wire it took, as it was, so the folio
-	saves it again and it joins its two terminals on the next load, once
-	the definition has them where they were.
+	not join them to a terminal (Diagram::keptWireCount(), F127, F128).
+	redo() takes those wires out of every folio of the project, so that none
+	of them is saved back; undo() puts back every wire it took, as it was,
+	so that its folio saves it again and it joins its two terminals on the
+	next load, once the definition has them where they were.
+
+	Wires are taken per folio rather than by uuid: a wire whose ends cannot
+	be read is kept with no uuid at all, so two of them name one uuid and
+	only one of them would be taken.
 */
 class RemoveUnreconnectedWiresCommand : public QUndoCommand
 {
 	public:
-		///@param wires the uuids of the wires each folio keeps, by folio
-		RemoveUnreconnectedWiresCommand(const QHash<Diagram *, QSet<QUuid>> &wires,
-										QUndoCommand *parent = nullptr);
+		///@param project the project whose folios keep such wires
+		RemoveUnreconnectedWiresCommand(QETProject *project, QUndoCommand *parent = nullptr);
 
 		void undo() override;
 		void redo() override;
 
 	private:
-		///the wires each folio keeps, by folio: what redo() takes
-		QHash<Diagram *, QSet<QUuid>> m_wires;
+		QPointer<QETProject> m_project;
 		///what redo() took, by folio: what undo() puts back
 		QHash<Diagram *, QList<Diagram::KeptWire>> m_taken;
 };

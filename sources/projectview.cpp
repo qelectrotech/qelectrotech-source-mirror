@@ -968,14 +968,15 @@ int ProjectView::cleanProject()
 			//A folio not built keeps its wires in the file as it was and
 			//cannot give them up (lazy folios): building them lets each
 			//folio hand over the wires it could not join to a terminal
-			m_project->diagrams();
-			QHash<Diagram *, QSet<QUuid>> wires;
-			for (Diagram *folio : m_project->folios()) {
-				const QSet<QUuid> kept = folio->keptWireUuids();
-				if (!kept.isEmpty()) wires.insert(folio, kept);
+			bool any = false;
+			for (Diagram *folio : m_project->diagrams()) {
+				if (folio->keptWireCount()) {
+					any = true;
+					break;
+				}
 			}
-			if (!wires.isEmpty()) {
-				m_project->undoStack()->push(new RemoveUnreconnectedWiresCommand(wires));
+			if (any) {
+				m_project->undoStack()->push(new RemoveUnreconnectedWiresCommand(m_project));
 			}
 		}
 	}

@@ -229,13 +229,15 @@ class Diagram : public QGraphicsScene
 		QStringList itemsOutsideSheet() const;
 		QStringList symbolsNotLoaded() const;
 		QSet<QUuid> keptSymbolUuids() const;
-			//Wires this folio keeps because it could not load them (F127, F128)
-		QSet<QUuid> keptWireUuids() const;
-			//Drop such a wire from what gets saved back, handing it over to the
-			//caller to hold; false when this folio keeps no such wire
-		bool takeKeptWire(const QUuid &wire, KeptWire &taken);
-			//Put back what takeKeptWire() gave
-		void restoreKeptWire(const KeptWire &wire);
+			//How many wires this folio keeps because it could not load them
+			//(F127, F128): wires whose ends cannot be read carry no uuid, so
+			//this counts them rather than naming them
+		int keptWireCount() const;
+			//Drop every wire this folio keeps from what gets saved back,
+			//handing them over to the caller to hold until it puts them back
+		QList<KeptWire> takeKeptWires();
+			//Put back what takeKeptWires() gave
+		void restoreKeptWires(const QList<KeptWire> &wires);
 		void setEventInterface (DiagramEventInterface *event_interface);
 		void clearEventInterface();
 

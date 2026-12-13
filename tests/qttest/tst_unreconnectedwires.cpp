@@ -29,11 +29,8 @@
 #include "qetproject.h"
 #include "undocommand/removeunreconnectedwirescommand.h"
 
-#include <QHash>
-#include <QSet>
 #include <QTemporaryDir>
 #include <QUndoStack>
-#include <QUuid>
 
 class tst_unreconnectedwires : public QObject
 {
@@ -42,27 +39,14 @@ class tst_unreconnectedwires : public QObject
 	private:
 		QETProject *m_project = nullptr;
 
-		///the wires each folio of @p project keeps, folio to wire uuids
-		static QHash<Diagram *, QSet<QUuid>> keptWires(QETProject *project)
-		{
-			QHash<Diagram *, QSet<QUuid>> wires;
-				//Builds the folios that are not built yet: only a built folio
-				//knows what it could not load
-			for (Diagram *folio : project->diagrams()) {
-				const QSet<QUuid> kept = folio->keptWireUuids();
-				if (!kept.isEmpty()) wires.insert(folio, kept);
-			}
-			return wires;
-		}
-
-		QHash<Diagram *, QSet<QUuid>> keptWires() const {return keptWires(m_project);}
-
-		///every kept wire of the project, however many folios hold them
-		static int wireCount(const QHash<Diagram *, QSet<QUuid>> &wires)
+		///how many wires the folios of @p project keep
+		static int keptCount(QETProject *project)
 		{
 			int count = 0;
-			for (auto it = wires.constBegin() ; it != wires.constEnd() ; ++it)
-				count += it.value().size();
+				//Builds the folios that are not built yet: only a built folio
+				//knows what it could not load
+			for (Diagram *folio : project->diagrams())
+				count += folio->keptWireCount();
 			return count;
 		}
 
@@ -85,53 +69,49 @@ class tst_unreconnectedwires : public QObject
 		///definition no longer has, so the folio keeps them
 		void theFolioKeepsTheWiresItCouldNotJoin()
 		{
-			const auto wires = keptWires();
-			QCOMPARE(wireCount(wires), 3);
+			QCOMPARE(keptCount(m_project), 3);
 		}
 
 		///What the command takes is no longer kept, so the folio no longer
 		///saves it back
 		void theCommandTakesThem()
 		{
-			const auto wires = keptWires();
-			QCOMPARE(wireCount(wires), 3);
+			QCOMPARE(keptCount(m_project), 3);
 
-			RemoveUnreconnectedWiresCommand command(wires);
+			RemoveUnreconnectedWiresCommand command(m_project);
 			command.redo();
 
-			QCOMPARE(wireCount(keptWires()), 0);
+			QCOMPARE(keptCount(m_project), 0);
 		}
 
 		///Putting them back gives the folio the very wires it held, so
 		///they are saved again
 		void undoingGivesThemBack()
 		{
-			const auto wires = keptWires();
-			QCOMPARE(wireCount(wires), 3);
+			QCOMPARE(keptCount(m_project), 3);
 
-			RemoveUnreconnectedWiresCommand command(wires);
+			RemoveUnreconnectedWiresCommand command(m_project);
 			command.redo();
-			QCOMPARE(wireCount(keptWires()), 0);
+			QCOMPARE(keptCount(m_project), 0);
 
 			command.undo();
-			QCOMPARE(wireCount(keptWires()), 3);
+			QCOMPARE(keptCount(m_project), 3);
 		}
 
 		///A command put on the project's stack takes the wires on redo
 		///and gives them back on undo, like the dialog's caller does
 		void onTheProjectStack()
 		{
-			const auto wires = keptWires();
-			QCOMPARE(wireCount(wires), 3);
+			QCOMPARE(keptCount(m_project), 3);
 
-			m_project->undoStack()->push(new RemoveUnreconnectedWiresCommand(wires));
-			QCOMPARE(wireCount(keptWires()), 0);
+			m_project->undoStack()->push(new RemoveUnreconnectedWiresCommand(m_project));
+			QCOMPARE(keptCount(m_project), 0);
 
 			m_project->undoStack()->undo();
-			QCOMPARE(wireCount(keptWires()), 3);
+			QCOMPARE(keptCount(m_project), 3);
 
 			m_project->undoStack()->redo();
-			QCOMPARE(wireCount(keptWires()), 0);
+			QCOMPARE(keptCount(m_project), 0);
 		}
 
 		///What a file written after the command holds: opening it again
@@ -139,10 +119,9 @@ class tst_unreconnectedwires : public QObject
 		///terminal is still drawn
 		void theWrittenFileNoLongerHoldsThem()
 		{
-			const auto wires = keptWires();
-			QCOMPARE(wireCount(wires), 3);
+			QCOMPARE(keptCount(m_project), 3);
 
-			RemoveUnreconnectedWiresCommand command(wires);
+			RemoveUnreconnectedWiresCommand command(m_project);
 			command.redo();
 
 			QTemporaryDir dir;
@@ -153,7 +132,7 @@ class tst_unreconnectedwires : public QObject
 
 			QETProject *fresh = new QETProject(path);
 			QCOMPARE(fresh->state(), QETProject::Ok);
-			QCOMPARE(wireCount(keptWires(fresh)), 0);
+			QCOMPARE(keptCount(fresh), 0);
 			int drawn = 0;
 			for (Diagram *folio : fresh->diagrams())
 				drawn += folio->conductors().size();

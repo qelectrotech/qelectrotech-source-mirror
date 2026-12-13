@@ -18,17 +18,17 @@
 #include "removeunreconnectedwirescommand.h"
 
 #include <diagram.h>
+#include <qetproject.h>
 
 /**
 	@brief RemoveUnreconnectedWiresCommand::RemoveUnreconnectedWiresCommand
-	@param wires the uuids of the wires each folio keeps because it could
-	not join them to a terminal, by folio
+	@param project the project whose folios keep wires they could not join
+	to a terminal
 	@param parent
 */
-RemoveUnreconnectedWiresCommand::RemoveUnreconnectedWiresCommand(
-		const QHash<Diagram *, QSet<QUuid>> &wires, QUndoCommand *parent) :
+RemoveUnreconnectedWiresCommand::RemoveUnreconnectedWiresCommand(QETProject *project, QUndoCommand *parent) :
 	QUndoCommand(parent),
-	m_wires(wires)
+	m_project(project)
 {
 	setText(QObject::tr("Delete conductors that could not be reconnected",
 						"undo command text"));
@@ -36,23 +36,20 @@ RemoveUnreconnectedWiresCommand::RemoveUnreconnectedWiresCommand(
 
 /**
 	@brief RemoveUnreconnectedWiresCommand::redo
-	Take the wires this command was given out of their folio, so that none
-	of them is written back with the folio. What is taken is kept here, so
-	that undo() can put the very same wire back.
+	Take out of every folio of the project the wires it keeps because it
+	could not join them to a terminal, so that none of them is written back
+	with the folio. What is taken is kept here, so that undo() can put the
+very same wires back.
 */
 void RemoveUnreconnectedWiresCommand::redo()
 {
-	for (auto it = m_wires.constBegin() ; it != m_wires.constEnd() ; ++it) {
-		Diagram *folio = it.key();
-		if (!folio) continue;
-		QList<Diagram::KeptWire> taken;
-		for (const QUuid &wire : it.value()) {
-			Diagram::KeptWire kept;
-			if (folio->takeKeptWire(wire, kept))
-				taken.append(kept);
-		}
+	if (!m_project) return;
+		//A folio not built keeps its wires in the file as it was and cannot
+		//hand them over: diagrams() builds those (lazy folios)
+	for (Diagram *folio : m_project->diagrams()) {
+		if (!folio->keptWireCount()) continue;
 			//Replaces what an earlier redo() took: undo() put it back first
-		m_taken.insert(folio, taken);
+		m_taken.insert(folio, folio->takeKeptWires());
 	}
 }
 
@@ -64,9 +61,7 @@ void RemoveUnreconnectedWiresCommand::redo()
 void RemoveUnreconnectedWiresCommand::undo()
 {
 	for (auto it = m_taken.constBegin() ; it != m_taken.constEnd() ; ++it) {
-		Diagram *folio = it.key();
-		if (!folio) continue;
-		for (const Diagram::KeptWire &kept : it.value())
-			folio->restoreKeptWire(kept);
+		if (it.key())
+			it.key()->restoreKeptWires(it.value());
 	}
 }
