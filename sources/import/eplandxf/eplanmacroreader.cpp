@@ -67,6 +67,46 @@ namespace {
 		      << QLineF(b.x(), b.y(), a.x(), b.y()) << QLineF(a.x(), b.y(), a.x(), a.y());
 	}
 
+	/// does the function @p e show a text of the property @p id (A771)?
+	bool placesProperty(const QDomElement &e, const QString &id)
+	{
+		for (QDomElement c = e.firstChildElement(QStringLiteral("S53x5")); !c.isNull();
+		     c = c.nextSiblingElement(QStringLiteral("S53x5")))
+			if (c.attribute(QStringLiteral("A771")) == id
+			    && c.attribute(QStringLiteral("A406")) != QLatin1String("1"))
+				return true;
+		return false;
+	}
+
+	/**
+		A connection point of a macro. One function may stand for several
+		connection points ("485+;485-;GND" with the descriptions ";;"),
+		which EPLAN draws one grid step (8 mm) apart from its position.
+	*/
+	void addPin(EplanSymbolData &symbol, const EplanDxfPin &pin, const QString &descriptions)
+	{
+		const QStringList names = pin.name.split(QLatin1Char(';'));
+		bool several = names.size() > 1;
+		for (const QString &n : names) several = several && !n.trimmed().isEmpty();
+		if (!several) {
+			symbol.pins << pin;
+			// EPLAN's connection point: a small circle the wire ends at
+			symbol.circles << qMakePair(pin.pos, 1.0);
+			return;
+		}
+		// multilingual texts end in ';' too: their descriptions stay out
+		const QStringList functions = descriptions.contains(QLatin1Char('@'))
+				? QStringList() : descriptions.split(QLatin1Char(';'));
+		for (int i = 0; i < names.size(); ++i) {
+			EplanDxfPin p = pin;
+			p.name = names.at(i).trimmed();
+			p.function = functions.size() == names.size() ? functions.at(i).trimmed() : QString();
+			p.pos = pin.pos + QPointF(8.0 * i, 0);
+			symbol.pins << p;
+			symbol.circles << qMakePair(p.pos, 1.0);
+		}
+	}
+
 	EplanDxfText text(const QString &s, const QPointF &at, int halign)
 	{
 		EplanDxfText t;
@@ -244,7 +284,7 @@ namespace {
 			const int j = int(number(style.attribute(QStringLiteral("A966")), 0));
 			if (j >= 1 && j <= 9) {
 				t.halign = (j - 1) % 3;
-				t.valign = (j - 1) / 3 == 0 ? 3 : (j - 1) / 3 == 1 ? 2 : 0;
+				t.valign = (j - 1) / 3 == 0 ? 3 : (j - 1) / 3 == 1 ? 2 : 1;
 			}
 			sym.texts << t;
 		}
@@ -345,18 +385,39 @@ namespace {
 
 int EplanMacroReader::variantCount(const QString &path)
 {
+	return variantCount(path, 1);
+}
+
+QVector<EplanMacroVariant> EplanMacroReader::variantsOf(const QString &path)
+{
+	QFile f(path);
+	EplanMacroReader reader;
+	if (!f.open(QIODevice::ReadOnly) || !reader.load(f.readAll()))
+		return {};
+	return reader.variants();
+}
+
+int EplanMacroReader::variantCount(const QString &path, int func_type)
+{
+	const QString type = QString::number(func_type);
 	QFile f(path);
 	QDomDocument doc;
 	if (!f.open(QIODevice::ReadOnly) || !doc.setContent(&f)) return 0;
 	int n = 0;
 	for (QDomElement v = doc.documentElement().firstChildElement(QStringLiteral("MacroVariant")); !v.isNull();
 	     v = v.nextSiblingElement(QStringLiteral("MacroVariant")))
-		if (v.attribute(QStringLiteral("MacroFuncType")) == QLatin1String("1")) ++n;
+		if (v.attribute(QStringLiteral("MacroFuncType")) == type) ++n;
 	return n;
 }
 
 bool EplanMacroReader::read(const QString &path, int index)
 {
+	return read(path, index, 1);
+}
+
+bool EplanMacroReader::read(const QString &path, int index, int func_type)
+{
+	const QString type = QString::number(func_type);
 	m_symbol = EplanSymbolData();
 	m_letters.clear();
 	m_description.clear();
@@ -385,14 +446,33 @@ bool EplanMacroReader::read(const QString &path, int index)
 	int seen = 0;
 	for (QDomElement v = root.firstChildElement(QStringLiteral("MacroVariant")); !v.isNull();
 	     v = v.nextSiblingElement(QStringLiteral("MacroVariant"))) {
-		if (v.attribute(QStringLiteral("MacroFuncType")) == QLatin1String("1") && seen++ == index) {
+		if (v.attribute(QStringLiteral("MacroFuncType")) == type && seen++ == index) {
 			variant = v;
 			break;
 		}
 	}
 	if (variant.isNull()) {
-		m_error = QStringLiteral("The macro has no multi-line schematic variant");
+		m_error = func_type == 1
+				? QStringLiteral("The macro has no multi-line schematic variant")
+				: QStringLiteral("The macro has no variant of representation type %1").arg(func_type);
 		return false;
+	}
+	// the files of the pictures, which the macro carries with it
+	// (ExternalFile, hexadecimal or base64), by their path
+	QHash<QString, QByteArray> files;
+	{
+		const QDomNodeList external = root.elementsByTagName(QStringLiteral("ExternalFile"));
+		for (int k = 0; k < external.size(); ++k) {
+			const QDomElement e = external.at(k).toElement();
+			const QString file = e.attribute(QStringLiteral("Path"));
+			if (file.isEmpty() || files.contains(file)) continue;
+			const QByteArray text = e.text().trimmed().toLatin1();
+			const QString coding = e.attribute(QStringLiteral("Coding"));
+			if (coding.compare(QLatin1String("Hex"), Qt::CaseInsensitive) == 0)
+				files.insert(file, QByteArray::fromHex(text));
+			else if (coding.compare(QLatin1String("Base64"), Qt::CaseInsensitive) == 0)
+				files.insert(file, QByteArray::fromBase64(text));
+		}
 	}
 	const QString full = language(variant.attribute(QStringLiteral("Description"),
 							root.attribute(QStringLiteral("Description"))));
@@ -455,6 +535,7 @@ bool EplanMacroReader::read(const QString &path, int index)
 					continue;
 				const QRectF box = QRectF(pos + a, pos + b).normalized();
 				addRect(m_symbol.lines, box.topLeft(), box.bottomRight());
+				addRect(m_symbol.dashed, box.topLeft(), box.bottomRight());
 				for (const QString &t : {QStringLiteral("P150"), QStringLiteral("P144")}) {
 					const QString letters = e.firstChildElement(t).attribute(QStringLiteral("P20013"));
 					if (!letters.isEmpty() && m_letters.isEmpty()) m_letters = letters;
@@ -470,9 +551,11 @@ bool EplanMacroReader::read(const QString &path, int index)
 					m_symbol.texts << text(line.trimmed(), QPointF(box.right() - 5, y), 2);
 					y -= 3.5;
 				}
-				// part number ("MURR.86153" -> "86153") at the lower right corner
+				// part number ("MURR.86153" -> "86153") at the lower right
+				// corner, where the macro shows it (EPLAN hides the number
+				// a macro keeps of another part)
 				const QString number = props.attribute(QStringLiteral("P20100_1")).section(QLatin1Char('.'), 1);
-				if (!number.isEmpty())
+				if (!number.isEmpty() && placesProperty(e, QStringLiteral("20100")))
 					m_symbol.texts << text(number, QPointF(box.right() - 2, box.top() + 2), 2);
 			} else if (e.hasAttribute(QStringLiteral("A185"))) {
 				EplanDxfPin pin;
@@ -495,12 +578,18 @@ bool EplanMacroReader::read(const QString &path, int index)
 					}
 				}
 				pin.plc = plcPoint(e, props, pin.name, language(e.attribute(QStringLiteral("A186"))));
-				m_symbol.pins << pin;
-				// EPLAN's connection point: a small circle the wire ends at
-				m_symbol.circles << qMakePair(pos, 1.0);
+				addPin(m_symbol, pin, e.attribute(QStringLiteral("A186")));
 			}
 		} else if (tag == QLatin1String("O91")) {
-			++skipped[QStringLiteral("picture")];
+			// picture: its box A1651/A1652, its file A1671
+			QPointF a, b;
+			const QByteArray data = files.value(e.attribute(QStringLiteral("A1671")));
+			if (e.attribute(QStringLiteral("A406")) == QLatin1String("1")) continue;
+			if (data.isEmpty() || !pointOrZero(e, QStringLiteral("A1651"), &a)
+			    || !pointOrZero(e, QStringLiteral("A1652"), &b))
+				++skipped[QStringLiteral("picture without its file")];
+			else
+				m_symbol.pictures.append({QRectF(a, b).normalized(), data});
 		} else if (e.hasAttribute(QStringLiteral("Build"))) {
 			++skipped[tag];
 		}
@@ -508,7 +597,7 @@ bool EplanMacroReader::read(const QString &path, int index)
 	for (auto it = skipped.cbegin(); it != skipped.cend(); ++it)
 		m_skipped << QStringLiteral("%1 x %2").arg(it.value()).arg(it.key());
 
-	if (m_symbol.pins.isEmpty() && m_symbol.lines.isEmpty()) {
+	if (m_symbol.pins.isEmpty() && m_symbol.lines.isEmpty() && m_symbol.pictures.isEmpty()) {
 		m_error = QStringLiteral("The schematic of the macro holds no drawing");
 		return false;
 	}
@@ -535,6 +624,7 @@ void EplanMacroReader::addFunction(const QDomElement &e)
 			return;
 		const QRectF box = QRectF(pos + a, pos + b).normalized();
 		addRect(m_symbol.lines, box.topLeft(), box.bottomRight());
+		addRect(m_symbol.dashed, box.topLeft(), box.bottomRight());
 		for (const QString &t : {QStringLiteral("P150"), QStringLiteral("P144")}) {
 			const QString letters = e.firstChildElement(t).attribute(QStringLiteral("P20013"));
 			if (!letters.isEmpty() && m_letters.isEmpty()) m_letters = letters;
@@ -550,9 +640,10 @@ void EplanMacroReader::addFunction(const QDomElement &e)
 			m_symbol.texts << text(line.trimmed(), QPointF(box.right() - 5, y), 2);
 			y -= 3.5;
 		}
-		// part number ("MURR.86153" -> "86153") at the lower right corner
+		// part number ("MURR.86153" -> "86153") at the lower right
+		// corner, where the macro shows it
 		const QString number = props.attribute(QStringLiteral("P20100_1")).section(QLatin1Char('.'), 1);
-		if (!number.isEmpty())
+		if (!number.isEmpty() && placesProperty(e, QStringLiteral("20100")))
 			m_symbol.texts << text(number, QPointF(box.right() - 2, box.top() + 2), 2);
 	} else if (e.hasAttribute(QStringLiteral("A185"))) {
 		EplanDxfPin pin;
@@ -575,9 +666,7 @@ void EplanMacroReader::addFunction(const QDomElement &e)
 			}
 		}
 		pin.plc = plcPoint(e, props, pin.name, language(e.attribute(QStringLiteral("A186"))));
-		m_symbol.pins << pin;
-		// EPLAN's connection point: a small circle the wire ends at
-		m_symbol.circles << qMakePair(pos, 1.0);
+		addPin(m_symbol, pin, e.attribute(QStringLiteral("A186")));
 	}
 }
 
@@ -641,6 +730,13 @@ bool EplanMacroReader::readLayout(const QString &path)
 		// lines, polylines, rectangles, ellipses, arcs and texts
 		if (!addGraphic(m_symbol, e, Frame())) ++skipped[tag];
 	}
+	// other manufacturers (Inovance, Lenze) draw the view with the page's
+	// own objects (O31 lines, O34 polylines, O32 arcs, O30 texts), as in a
+	// schematic; the frame of the part placement (an S89x5 in O17) is no
+	// part of it
+	if (owners.isEmpty())
+		for (const QDomElement &e : std::as_const(all))
+			if (e.tagName().startsWith(QLatin1Char('O'))) addGraphic(m_symbol, e, Frame());
 	for (auto it = skipped.cbegin(); it != skipped.cend(); ++it)
 		m_skipped << QStringLiteral("%1 x %2").arg(it.value()).arg(it.key());
 	if (m_symbol.lines.isEmpty() && m_symbol.circles.isEmpty()) {

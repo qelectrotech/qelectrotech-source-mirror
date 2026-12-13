@@ -21,6 +21,7 @@
 #include "../../qetmessagebox.h"
 #include "../aasx/aasxpackage.h"
 #include "../edz/edzarchive.h"
+#include "../edz/edzimportdialog.h"
 #include "../edz/edzpart.h"
 #include "eplanpartimporter.h"
 
@@ -510,6 +511,17 @@ void EplanImportDialog::runImport()
 	if (category.isEmpty() && m_kind != Source::Package && m_kind != Source::Folder)
 		category = QStringLiteral("General");
 	const QString type = m_type->text().trimmed();
+
+	// an .edz goes to the dialog the collection uses too: its parts and
+	// representations are chosen there, with a preview
+	if (m_kind == Source::Edz) {
+		EdzImportDialog edz(dir, this);
+		edz.addFiles({source});
+		edz.exec();
+		m_written = edz.writtenPaths();
+		if (!m_written.isEmpty()) accept();
+		return;
+	}
 
 	EplanPartImporter importer;
 	importer.setManufacturerGraphics(m_graphics->isChecked());

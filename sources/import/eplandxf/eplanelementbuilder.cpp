@@ -17,6 +17,8 @@
 */
 #include "eplanelementbuilder.h"
 
+#include <editor/graphicspart/elementimage.h>
+
 #include <QSet>
 #include <QUuid>
 #include <QtMath>
@@ -32,7 +34,7 @@ namespace {
 	// QET's dynamic texts keep an inner margin: offset glyph <-> field top (font 5)
 	const double OFF_TOP = 4, OFF_MID = 8, OFF_BOT = 12;
 
-	QString font(int size)
+	QString font(double size)
 	{
 		return QStringLiteral("Liberation Sans,%1,-1,5,50,0,0,0,0,0,Regular").arg(size);
 	}
@@ -53,7 +55,7 @@ namespace {
 	}
 
 	QDomElement makeText(QDomDocument &doc, double x, double y, const QString &text,
-			     int size = 5, double rotation = 0)
+			     double size = 5, double rotation = 0)
 	{
 		QDomElement e = doc.createElement(QStringLiteral("text"));
 		e.setAttribute(QStringLiteral("x"), num(x));
@@ -164,6 +166,14 @@ namespace {
 			if (finite(f.anchor)) out.fields << f;
 		for (const QRectF &r : data.filled)
 			if (finite(r.topLeft()) && finite(r.bottomRight())) out.filled << r;
+		out.dashed.clear();
+		for (const QLineF &l : data.dashed)
+			if (finite(l.p1()) && finite(l.p2())) out.dashed << l;
+		out.pictures.clear();
+		for (const EplanPicture &p : data.pictures)
+			if (finite(p.rect.topLeft()) && finite(p.rect.bottomRight())
+					&& !p.rect.isEmpty() && !p.data.isEmpty())
+				out.pictures << p;
 		return out;
 	}
 }
@@ -246,6 +256,14 @@ QDomDocument EplanElementBuilder::build(const EplanSymbolData &raw,
 			ox = qMin(ox, c.first.x() - c.second);
 			oy = qMax(oy, c.first.y() + c.second);
 		}
+	} else if (!data.pictures.isEmpty()) {
+		// a product picture only
+		ox = data.pictures.first().rect.left();
+		oy = data.pictures.first().rect.bottom();
+		for (const EplanPicture &p : data.pictures) {
+			ox = qMin(ox, p.rect.left());
+			oy = qMax(oy, p.rect.bottom());
+		}
 	} else {
 		return doc;
 	}
@@ -255,11 +273,33 @@ QDomDocument EplanElementBuilder::build(const EplanSymbolData &raw,
 	QVector<double> xs, ys;
 	QVector<HLine> hlines;
 	QVector<QLineF> px_lines;
-	for (const QLineF &l : data.lines) px_lines << QLineF(T(l.p1()), T(l.p2()));
+	QVector<QLineF> edges;  // every line drawn, px: where terminals go
+	for (const QLineF &l : data.lines)
+		if (!data.dashed.contains(l)) px_lines << QLineF(T(l.p1()), T(l.p2()));
+	for (const QLineF &l : data.dashed) {
+		const QPointF a = T(l.p1()), c = T(l.p2());
+		xs << a.x() << c.x();
+		ys << a.y() << c.y();
+		edges << QLineF(a, c);
+		QDomElement e = doc.createElement(QStringLiteral("line"));
+		e.setAttribute(QStringLiteral("x1"), num(a.x()));
+		e.setAttribute(QStringLiteral("y1"), num(a.y()));
+		e.setAttribute(QStringLiteral("x2"), num(c.x()));
+		e.setAttribute(QStringLiteral("y2"), num(c.y()));
+		e.setAttribute(QStringLiteral("end1"), QStringLiteral("none"));
+		e.setAttribute(QStringLiteral("end2"), QStringLiteral("none"));
+		e.setAttribute(QStringLiteral("length1"), QStringLiteral("1.5"));
+		e.setAttribute(QStringLiteral("length2"), QStringLiteral("1.5"));
+		e.setAttribute(QStringLiteral("antialias"), QStringLiteral("false"));
+		e.setAttribute(QStringLiteral("style"), QString(STYLE).replace(
+			QStringLiteral("line-style:normal"), QStringLiteral("line-style:dashed")));
+		parts << e;
+	}
 	for (const QLineF &l : cleanLines(px_lines)) {
 		const QPointF a = l.p1(), c = l.p2();
 		xs << a.x() << c.x();
 		ys << a.y() << c.y();
+		edges << l;
 		if (num(a.y()) == num(c.y()))
 			hlines.append({num(a.y()).toDouble(), qMin(a.x(), c.x()), qMax(a.x(), c.x())});
 		QDomElement e = doc.createElement(QStringLiteral("line"));
@@ -308,10 +348,30 @@ QDomDocument EplanElementBuilder::build(const EplanSymbolData &raw,
 		parts << e;
 	}
 
+	for (const EplanPicture &p : data.pictures) {
+		const ElementImage image = ElementImage::fromData(p.data);
+		if (image.isNull()) continue;
+		const QPointF a = T(QPointF(p.rect.left(), p.rect.bottom()));  // upper left (y up)
+		xs << a.x() << a.x() + p.rect.width() * S;
+		ys << a.y() << a.y() + p.rect.height() * S;
+		QDomElement e = doc.createElement(QStringLiteral("image"));
+		e.setAttribute(QStringLiteral("x"), num(a.x()));
+		e.setAttribute(QStringLiteral("y"), num(a.y()));
+		e.setAttribute(QStringLiteral("width"), num(p.rect.width() * S));
+		e.setAttribute(QStringLiteral("height"), num(p.rect.height() * S));
+		e.setAttribute(QStringLiteral("rotation"), QStringLiteral("0"));
+		e.setAttribute(QStringLiteral("format"), image.format());
+		e.setAttribute(QStringLiteral("uuid"), uuidStr());
+		e.appendChild(doc.createTextNode(image.base64()));
+		parts.prepend(e);  // under the drawing
+	}
+
 	QVector<QRectF> boxes;  // space taken by horizontal texts
 	for (const EplanDxfText &t : data.texts) {
-		// a smaller scale (5 mm grid) leaves less room: allow the next smaller font there
-		const int size = qMax(S < 2.5 ? 4 : 5, int(rnd(t.height * S * 1.1)));
+		// EPLAN's text height is that of the capitals, as is a QET font
+		// size in px; EPLAN's font is narrower: 0.88 matches the widths.
+		// In half steps, not under 4 (3.5 on the 5 mm grid)
+		const double size = qMax(S < 2.5 ? 3.5 : 4.0, rnd(t.height * S * 0.88 * 2) / 2);
 		const double w = 0.6 * size * t.text.size();  // rough text width in px
 		QPointF a = T(t.anchor);
 		double rot = std::fmod(t.rotation, 360.0);
@@ -321,6 +381,8 @@ QDomDocument EplanElementBuilder::build(const EplanSymbolData &raw,
 			const double vf = t.valign == 2 ? 0.5 : t.valign == 3 ? 1 : 0;
 			a.rx() -= w * hf;
 			a.ry() += size * vf;
+			// bottom of the letters, not their baseline
+			if (t.valign == 1) a.ry() -= size * 0.25;
 			const QRectF box(a.x(), a.y() - size, w, size);
 			// EPLAN's font is narrower: drop texts that would overlap in QET
 			const bool overlaps = std::any_of(boxes.cbegin(), boxes.cend(), [&](const QRectF &o) {
@@ -343,7 +405,8 @@ QDomDocument EplanElementBuilder::build(const EplanSymbolData &raw,
 	}
 	QVector<Terminal> terminals;
 	QVector<PinText> pin_texts;
-	for (const EplanDxfPin &p : pins) {
+	for (int pi = 0; pi < pins.size(); ++pi) {
+		const EplanDxfPin &p = pins.at(pi);
 		const QPointF q = T(p.pos);
 		const double x = rnd(q.x() / 10) * 10, y = rnd(q.y() / 10) * 10;
 		const QVector<QPair<QString, double>> dist {
@@ -354,7 +417,32 @@ QDomDocument EplanElementBuilder::build(const EplanSymbolData &raw,
 		for (const auto &d : dist) {
 			if (d.second < best) { best = d.second; ori = d.first; }
 		}
-		terminals.append({x, y, ori, p.name});
+		// EPLAN draws a connection point a little inside the box, the wire
+		// running to it over the edge; in QET the wire ends at the edge:
+		// the terminal goes to the nearest line it faces, 6 mm at most
+		double terminal_x = x, terminal_y = y;
+		{
+			const bool vertical = ori == QLatin1String("n") || ori == QLatin1String("s");
+			const double sign = ori == QLatin1String("n") || ori == QLatin1String("w") ? -1 : 1;
+			double nearest = 6 * S + 0.5;
+			for (const QLineF &l : std::as_const(edges)) {
+				if (vertical) {
+					if (qAbs(l.y1() - l.y2()) > 0.5) continue;
+					if (x < qMin(l.x1(), l.x2()) - 0.5 || x > qMax(l.x1(), l.x2()) + 0.5) continue;
+					const double d = (l.y1() - y) * sign;
+					if (d > 0.5 && d < nearest) { nearest = d; terminal_y = l.y1(); }
+				} else {
+					if (qAbs(l.x1() - l.x2()) > 0.5) continue;
+					if (y < qMin(l.y1(), l.y2()) - 0.5 || y > qMax(l.y1(), l.y2()) + 0.5) continue;
+					const double d = (l.x1() - x) * sign;
+					if (d > 0.5 && d < nearest) { nearest = d; terminal_x = l.x1(); }
+				}
+			}
+			// on the grid where the edge is close to it
+			if (qAbs(terminal_y - rnd(terminal_y / 10) * 10) < 1) terminal_y = rnd(terminal_y / 10) * 10;
+			if (qAbs(terminal_x - rnd(terminal_x / 10) * 10) < 1) terminal_x = rnd(terminal_x / 10) * 10;
+		}
+		terminals.append({terminal_x, terminal_y, ori, p.name});
 		// terminal name outside at the wire, function inside -- unless the
 		// symbol itself already prints that text next to the terminal (an
 		// EPLAN PLC channel box labels "DI", "VS" inside), which would only
@@ -368,19 +456,36 @@ QDomDocument EplanElementBuilder::build(const EplanSymbolData &raw,
 		// a PLC channel named after its function ("DI"): written once, level
 		// inside the box as EPLAN shows it, not again turned at the wire
 		const bool same = !p.name.isEmpty() && p.function == p.name;
-		const bool show_name = !same && !p.name.isEmpty() && !shown(p.name);
+		// a connection point without designation is numbered for QET, but
+		// EPLAN shows no name there
+		const bool show_name = !same && !p.name.isEmpty() && !shown(p.name)
+				       && !data.pins.at(pi).name.trimmed().isEmpty();
 		const bool show_func = !p.function.isEmpty() && !shown(p.function);
 		const int nl = show_name ? p.name.size() : 0, fl = p.function.size();
+		// EPLAN writes connection points 1.8 mm high: size 4 in QET,
+		// a character about 2.6 px wide
+		const double ps = 4, cw = 0.64 * ps;
 		if (ori == QLatin1String("e") || ori == QLatin1String("w")) {
 			const bool e = ori == QLatin1String("e");
-			if (show_name) parts << makeText(doc, e ? x + 3 : x - 3 - 3.2 * nl, y - 2, p.name);
+			if (show_name) parts << makeText(doc, e ? x + 3 : x - 3 - cw * nl, y - 2, p.name, ps);
 			if (show_func)
-				parts << makeText(doc, e ? x - 6 - 3.2 * fl : x + 6, y + 6, p.function);
+				parts << makeText(doc, e ? x - 6 - cw * fl : x + 6, y + 6, p.function, ps);
 		} else {
 			const bool n = ori == QLatin1String("n");
-			if (show_name) parts << makeText(doc, x - 2, n ? y - 3 : y + 3 + 3.2 * nl, p.name, 5, -90);
-			if (show_func)
-				parts << makeText(doc, x + 2, n ? y + 8 : y - 4, p.function);
+			// a short designation level and centred inside the box, as
+			// EPLAN writes "+24V" or "1A" next to a terminal on its edge
+			// (terminals are a grid step, 20 px, apart); a long one turned
+			// outside, where it does not run into its neighbours
+			const bool level = nl > 0 && cw * nl <= 18;
+			if (level)
+				parts << makeText(doc, x - cw / 2 * nl, n ? y + 8 : y - 5, p.name, ps);
+			else if (show_name)
+				parts << makeText(doc, x - 2, n ? y - 3 : y + 3 + cw * nl, p.name, ps, -90);
+			// the function centred below it, inside the box
+			if (show_func) {
+				const double fy = level ? (n ? y + 14 : y - 11) : (n ? y + 8 : y - 5);
+				parts << makeText(doc, x - cw / 2 * fl, fy, p.function, ps);
+			}
 		}
 		pin_texts.append({x, y, ori, nl});
 		xs << x;

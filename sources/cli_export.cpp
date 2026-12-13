@@ -1472,6 +1472,7 @@ int run(const QStringList &args)
 		bool force = false;
 		QStringList types;   // --type may be given several times (macro package)
 		AasxImportOptions aasx_options;
+		EdzImportOptions edz_options;
 		bool graphics = false;
 		for (int i = 0; i < rest.size(); ++i) {
 			const QString &a = rest.at(i);
@@ -1485,6 +1486,18 @@ int run(const QStringList &args)
 				aasx_options.copy_files = true;
 			} else if (a == "--manufacturer-graphics") {
 				graphics = true;
+			} else if (a == "--overview") {
+				edz_options.overview = true;
+			} else if (a == "--single-line") {
+				edz_options.single_line = true;
+			} else if (a == "--no-panel-layout") {
+				edz_options.panel_layout = false;
+			} else if (a == "--product-picture") {
+				edz_options.product_picture = true;
+			} else if (a == "--merge-split") {
+				edz_options.merge_split = true;
+			} else if (a == "--part" && i + 1 < rest.size()) {
+				edz_options.parts << rest.at(++i);
 			} else if (a.startsWith("--") && i + 1 < rest.size()) {
 				if (a == "--type") types << rest.at(i + 1);
 				opts.insert(a.mid(2), rest.at(++i));
@@ -1548,11 +1561,18 @@ int run(const QStringList &args)
 			err << "Usage: qelectrotech --import-eplan <package.zip | folder | file.dxf | file.edz | file.dwg | file.aasx> "
 			       "<collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] "
 			       "[--wspak part.wspak] [--manufacturer-graphics] [--aasx-element] [--aasx-files] [--force]\n"
+			       "       [.edz: --overview] [--single-line] [--no-panel-layout] [--product-picture]\n"
+			       "       [--merge-split] [--part KEY ...]\n"
 			       "       qelectrotech --import-eplan <collection_dir> --macro-package <zip | folder> "
 			       "(--type T [--type T2 ...] | --all) [--category C] [--manufacturer-graphics]\n"
 			       "  --manufacturer-graphics  also reproduce the manufacturer's drawing "
 			       "(DXF, DWG, macro); off: generic symbols from the technical data\n"
 			       "  --force         also overwrite elements edited since their import\n"
+			       "  --overview, --single-line  .edz: also these variants of its macros\n"
+			       "  --product-picture  .edz: also an element with the product picture\n"
+			       "                  (with --manufacturer-graphics)\n"
+			       "  --merge-split   .edz: also one element with all parts of a split device\n"
+			       "  --part KEY      .edz: only this part (e.g. INO.GE20-4DI); repeatable\n"
 			       "  --aasx-element  .aasx: also build the element from its EDZ/DXF/DWG\n"
 			       "  --aasx-files    .aasx: also copy its documents and STEP model; you are\n"
 			       "                  responsible for the manufacturer's terms of use and must\n"
@@ -1597,7 +1617,7 @@ int run(const QStringList &args)
 			}
 			ok = edz ? importer.importEdz(source, opts.value("manufacturer"),
 						      opts.value("category", "General"), opts.value("type"),
-						      positional.at(1))
+						      positional.at(1), edz_options)
 				 : importer.importDxf(source, opts.value("edz"), opts.value("manufacturer"),
 						      opts.value("category", "General"), opts.value("type"),
 						      positional.at(1));
