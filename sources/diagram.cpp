@@ -1139,6 +1139,47 @@ QSet<QUuid> Diagram::keptSymbolUuids() const
 }
 
 /**
+	@brief Diagram::keptWireCount
+	@return how many wires this folio could not join to a terminal and
+	holds to save them back (F127, F128). Counted rather than named: a
+	wire whose ends cannot be read is kept as it was read, with no uuid,
+	so several of them are not told apart by one.
+*/
+int Diagram::keptWireCount() const
+{
+	return m_kept_wires.size();
+}
+
+/**
+	@brief Diagram::takeKeptWires
+	Drop every wire this folio keeps (F127, F128) from what gets saved
+	back, and hand all of them over in the return value: a command
+	deleting such wires holds them until it undoes the deletion. The xml
+	nodes stay owned by m_kept_document(), so putting them back reads the
+	same attributes.
+	@return what this folio kept, empty when it kept none
+*/
+QList<Diagram::KeptWire> Diagram::takeKeptWires()
+{
+	const QList<KeptWire> taken = std::as_const(m_kept_wires);
+	m_kept_wires.clear();
+	return taken;
+}
+
+/**
+	@brief Diagram::restoreKeptWires
+	Put back the wires takeKeptWires() gave, so that they are saved again
+	and join their two terminals on the next load, once the definition has
+	them where they were.
+*/
+void Diagram::restoreKeptWires(const QList<KeptWire> &wires)
+{
+	for (const KeptWire &wire : wires)
+		if (!wire.xml.isNull())
+			m_kept_wires.append(wire);
+}
+
+/**
 	@brief Diagram::keepWire
 	Keep @p wire, which could not be joined to its terminals, to save it
 	back (F127, F128). An end found (@p found1, @p found2) is written from
