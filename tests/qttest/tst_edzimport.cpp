@@ -576,6 +576,24 @@ class TstEdzImport : public QObject
 			QVERIFY(!importer.writtenPaths().isEmpty());	// the first part stays
 		}
 
+		/// A zipped .edz in a folder named with letters outside the code
+		/// page is read
+		void zippedInTurkishFolder()
+		{
+			QVERIFY(QDir(m_dir.path()).mkpath(QStringLiteral("şı çğ")));
+			const QString edz = macroEdz(QStringLiteral("şı çğ/paket.edz"), "PLC-1",
+						     {{"PLC-1.ema", 2}});
+			QVERIFY(!edz.isEmpty());
+			QTemporaryDir out;
+			EplanPartImporter importer;
+			EdzImportOptions options;
+			options.subfolders = false;
+			QVERIFY2(importer.importEdz(edz, QStringLiteral("Acme"), QStringLiteral("PLC"),
+						    QStringLiteral("PLC-1"), out.path(), options),
+				 qPrintable(importer.errorString()));
+			QCOMPARE(terminalsOf(importer.writtenPaths(), QStringLiteral("PLC-1_Schematic")), 2);
+		}
+
 		/// An .edz chosen in Part import > Import part... is imported in
 		/// the dialog of the collection, with its parts and preview
 		void partImportUsesEdzDialog()

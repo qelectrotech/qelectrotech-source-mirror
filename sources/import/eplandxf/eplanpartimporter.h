@@ -59,7 +59,7 @@ struct EdzImportOptions
 	bool merge_split = false;     ///< also one element with all the parts of a split device
 	QStringList parts;            ///< keys of the parts to import; empty: all of them
 	bool subfolders = true;       ///< into <manufacturer>/<category>/<type>; off: straight into the folder
-	quint64 max_bytes = quint64(2) * 1024 * 1024 * 1024;  ///< most bytes unpacked
+	quint64 max_bytes = quint64(1) * 1024 * 1024 * 1024;  ///< most bytes unpacked
 };
 
 /**
