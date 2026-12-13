@@ -21,9 +21,11 @@
 #include <qetinformation.h>
 
 #include <QCoreApplication>
+#include <QDataStream>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QIODevice>
 #include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
@@ -194,24 +196,42 @@ QString CableTypeList::defaultPath()
 
 /**
 	@brief CableTypeList::savedHeaderState
+	@param columns how many columns the type file has now
 	@return the saved column layout of the selection window, empty when the
-	window was never opened or the layout could not be read back.
+	window was never opened, the layout could not be read back, or it was
+	saved for another number of columns : a layout of five columns says
+	nothing about where the columns of a ten column file stand.
 */
-QByteArray CableTypeList::savedHeaderState()
+QByteArray CableTypeList::savedHeaderState(int columns)
 {
 	QSettings settings;
-	return settings.value(QStringLiteral("cable-management/cable-type-list-header")).toByteArray();
+	const QByteArray saved = settings.value(QStringLiteral("cable-management/cable-type-list-header")).toByteArray();
+
+	QDataStream stream(saved);
+	qint32 saved_columns = 0;
+	QByteArray state;
+	stream >> saved_columns >> state;
+	if (stream.status() != QDataStream::Ok) {
+		return QByteArray();
+	}
+	return saved_columns == columns ? state : QByteArray();
 }
 
 /**
 	@brief CableTypeList::saveHeaderState
-	Remember the column layout of the selection window.
+	Remember the column layout of the selection window, together with how
+	many columns it was laid out for.
 	@param state the header state as saved by QHeaderView::saveState()
+	@param columns how many columns the type file has
 */
-void CableTypeList::saveHeaderState(const QByteArray &state)
+void CableTypeList::saveHeaderState(const QByteArray &state, int columns)
 {
+	QByteArray saved;
+	QDataStream stream(&saved, QIODevice::WriteOnly);
+	stream << qint32(columns) << state;
+
 	QSettings settings;
-	settings.setValue(QStringLiteral("cable-management/cable-type-list-header"), state);
+	settings.setValue(QStringLiteral("cable-management/cable-type-list-header"), saved);
 }
 
 /**

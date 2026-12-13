@@ -150,6 +150,11 @@ class TerminalStrip : public QObject
 		};
 		QList<DrawingBridge> automaticBridges() const;
 		void setAutomaticBridges(const QList<DrawingBridge> &bridges);
+			/// Every bridge of this strip -- the ones set here by hand
+			/// and the ones the drawing brought in
+		QVector<QSharedPointer<TerminalStripBridge>> bridges() const {return m_bridge;}
+			/// Replace every bridge of this strip with @p bridges
+		void setBridges(const QVector<QSharedPointer<TerminalStripBridge>> &bridges);
 
 			/**
 				Every bridge this terminal sits in: a terminal may lie

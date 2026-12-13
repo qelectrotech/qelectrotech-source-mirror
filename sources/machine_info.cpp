@@ -97,6 +97,7 @@ void MachineInfo::send_info_to_debug()
 		  + " - " + pc.built.arch
 		  + " - Date : " + pc.built.date
 		  + " : " + pc.built.time;
+	qInfo()<< "KDE Frameworks : " + pc.built.KF;
 	qInfo()<< "Run with Qt "+ QString(qVersion())
 		  + " using"
 		  + QString(" %1 thread(s)").arg(pc.cpu.ThreadCount);
@@ -466,6 +467,7 @@ QString MachineInfo::compilation_info()
 	if (strlen(GIT_COMMIT_SHA)) {
 		compilation_info += "<br> Git Revision : " + QString(GIT_COMMIT_SHA);
 	}
+	compilation_info += "<br>KDE Frameworks : " + pc.built.KF;
 	compilation_info += " <br>Run with Qt " + QString(qVersion());
 	compilation_info += " using"
 			+ QString(" %1 thread(s)").arg(pc.cpu.ThreadCount);
