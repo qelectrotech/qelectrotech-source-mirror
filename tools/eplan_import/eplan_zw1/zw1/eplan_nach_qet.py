@@ -1350,7 +1350,12 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                 w = querverweis(g_, seite[1]) if g_ and qv_relevant(g_) else ""
             elif eig == 20300:
                 g_ = gegenstueck(fid) or (haupt_anderswo(fid, bmk) if fid in box_rect else None)
-                if g_ or fid in box_rect:
+                # a device box or PLC box (1303, 301) that is itself the main function (no eb16) and has no
+                # counterpart lists its auxiliary functions like any main function (help "main and auxiliary
+                # functions"; Beckhoff sample: "/2.5 /2.4" below the panel box -A1, "/3.0 /4.0" below -U1)
+                haupt_kasten_ = fid in box_rect and not g_ and E.wert(F[fid]["props"], 0xeb16) is None \
+                    and E.wert(F[fid]["props"], 0xefc5) in (1303, 301)
+                if (g_ or fid in box_rect) and not haupt_kasten_:
                     # PLC connection -> its counterpart in the PLC overview: the channel there shows no DT of its
                     # own, the visible DT is that of the card (main function of the same DT), so the card decides
                     # (Beckhoff sample: "=K1/3.5" below every card DT on the sensor pages)
