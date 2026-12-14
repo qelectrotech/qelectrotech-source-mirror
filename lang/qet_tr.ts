@@ -1525,47 +1525,57 @@ Not: Bu durum &quot;Otomatik Numaralandırma&quot;&apos;ya engel koymaz veya izi
         <translation>Sütunları ve satırları, antet dahil sayfa bu kâğıt biçiminin boyutunda olacak şekilde ayarlar; PDF dışa aktarımında olduğu gibi inç başına 96 nokta esas alınır.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="135"/>
+        <location filename="../sources/ui/borderpropertieswidget.ui" line="103"/>
+        <source>When a paper format is chosen, keep the number of columns and rows and make them wider or narrower to fill the paper, instead of keeping their size and changing their number. The drawing on the folio keeps its size and place.</source>
+        <translation type="unfinished">Bir kâğıt biçimi seçildiğinde, sütun ve satırların boyutunu koruyup sayısını değiştirmek yerine sayısını koru ve kâğıdı dolduracak şekilde genişlet ya da daralt. Sayfadaki çizim boyutunu ve yerini korur.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/borderpropertieswidget.ui" line="106"/>
+        <source>Keep the number of columns and rows</source>
+        <translation type="unfinished">Sütun ve satır sayısını koru</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="139"/>
         <source>Custom</source>
         <translation>Özelleştir</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="138"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="142"/>
         <source>Landscape</source>
         <translation>Yatay</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="139"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="143"/>
         <source>Portrait</source>
         <translation>Dikey</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="414"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="452"/>
         <source>Folio size: %1 × %2 mm</source>
         <translation>Sayfa boyutu: %1 × %2 mm</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="416"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="454"/>
         <source>, %1 mm in from each edge of the sheet</source>
         <translation type="unfinished">, sayfa kenarlarından %1 mm içeride</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="439"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="477"/>
         <source>. Smallest paper that holds it: %1 %2, %3 mm free across and %4 mm free down</source>
         <translation>. Onu alan en küçük kâğıt: %1 %2, enine %3 mm ve boyuna %4 mm boşluk</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="441"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="479"/>
         <source>landscape</source>
         <translation>yatay</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="441"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="479"/>
         <source>portrait</source>
         <translation>dikey</translation>
     </message>
     <message>
-        <location filename="../sources/ui/borderpropertieswidget.cpp" line="445"/>
+        <location filename="../sources/ui/borderpropertieswidget.cpp" line="483"/>
         <source>. It is larger than A0</source>
         <translation>. A0&apos;dan büyük</translation>
     </message>
