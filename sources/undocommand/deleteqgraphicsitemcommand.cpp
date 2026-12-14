@@ -123,7 +123,8 @@ DeleteQGraphicsItemCommand::DeleteQGraphicsItemCommand(
 		const auto real_ = terminal->realTerminal();
 		const auto physical_ = real_ ? real_->physicalTerminal() : QSharedPointer<PhysicalTerminal>();
 		if (physical_ && physical_->terminalStrip() == strip_) {
-			m_left_terminals.append({strip_, physical_, strip_->pos(physical_)});
+			m_left_terminals.append({strip_, physical_, strip_->pos(physical_),
+									 physical_->realTerminals(), real_, false});
 		}
 		if (!real_) {
 			continue;
@@ -435,11 +436,16 @@ void DeleteQGraphicsItemCommand::undo()
 	}
 
 		//The terminals the deleted symbols took with them come back to
-		//their place in their terminal block, the last one first so
+		//their place in their terminal block: every level of a
+		//multi-level terminal in the place it had, the last one first so
 		//every one of them finds its place again
 	for (auto it = m_left_terminals.crbegin() ; it != m_left_terminals.crend() ; ++it)
 	{
-		if (it->strip && it->physical) {
+		if (!it->strip || !it->physical) {
+			continue;
+		}
+		it->physical->setTerminals(it->levels);
+		if (it->left_strip) {
 			it->strip->insertTerminals(it->position, {it->physical});
 		}
 	}
@@ -485,11 +491,22 @@ void DeleteQGraphicsItemCommand::redo()
 	}
 
 		//The deleted symbols take their terminal with them out of their
-		//terminal block: what the terminal strip editor shows follows
-	for (const LeftTerminal &left_ : m_left_terminals)
+		//terminal block: what the terminal strip editor shows follows.
+		//A block with one level goes with it; a level of a bigger block
+		//leaves and the block stays -- until the last level goes, and
+		//the block goes with it too.
+	for (LeftTerminal &left_ : m_left_terminals)
 	{
-		if (left_.strip && left_.physical) {
+		if (!left_.strip || !left_.physical || !left_.leaving) {
+			continue;
+		}
+		const auto physical_of_leaving_ = left_.leaving->physicalTerminal();
+		left_.left_strip = left_.levels.size() <= 1
+			|| (physical_of_leaving_ && physical_of_leaving_->realTerminalCount() <= 1);
+		if (left_.left_strip) {
 			left_.strip->removeTerminal(left_.physical);
+		} else {
+			left_.strip->removeTerminal(left_.leaving);
 		}
 	}
 
