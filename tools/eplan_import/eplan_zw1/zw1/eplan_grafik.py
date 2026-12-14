@@ -274,7 +274,9 @@ def ohne_uebersetzungsmarke(s):
 
 
 # text of one language: ";" ends it, ";;" stands for a ";" inside the text (observed, not documented: the
-# evaluated multi-value cells of a cable overview read "??_??@=A-S1;;=A-S2;;=A;" and EPLAN prints "=A-S1; =A-S2; =A")
+# evaluated multi-value cells of a cable overview read "??_??@=A-S1;;=A-S2;;=A;" and EPLAN prints "=A-S1; =A-S2; =A");
+# likewise "@@" stands for an "@" inside the text (observed, not documented: an e-mail address on a title page reads
+# "name@@example.de" in every language and EPLAN prints one "@")
 SPRACHTEXT = r"((?:[^;]|;;)*)"
 
 
@@ -285,9 +287,9 @@ def text_de(s):
     for muster in (r"de_DE@", r"\?\?_\?\?@", r"##_##@"):
         m = re.search(muster + SPRACHTEXT, s)
         if m:
-            return ohne_uebersetzungsmarke(m.group(1).replace(";;", ";"))
+            return ohne_uebersetzungsmarke(m.group(1).replace(";;", ";").replace("@@", "@"))
     m = re.match(r"[a-z]{2}_[A-Z]{2}@" + SPRACHTEXT, s)
-    return ohne_uebersetzungsmarke(m.group(1).replace(";;", ";") if m else s)
+    return ohne_uebersetzungsmarke(m.group(1).replace(";;", ";").replace("@@", "@") if m else s)
 
 
 def _ohne_klammern(t):
