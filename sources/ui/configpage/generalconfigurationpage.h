@@ -55,6 +55,7 @@ class GeneralConfigurationPage : public ConfigPage
 		void on_m_define_standard_layers_pb_clicked();
 		void on_m_material_list_browse_pb_clicked();
 		void on_m_material_list_create_pb_clicked();
+		void on_m_material_list_manage_pb_clicked();
 		void on_m_cable_type_list_browse_pb_clicked();
 		void on_m_cable_type_list_create_pb_clicked();
 		void on_m_indi_text_font_pb_clicked();

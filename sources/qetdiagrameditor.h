@@ -299,6 +299,7 @@ class QETDiagramEditor : public QETMainWindow
 		QAction *m_check_device_types = nullptr;
 		QAction *m_device_types = nullptr;
 		QAction *m_layers = nullptr;
+		QAction *m_manage_material_list = nullptr;
 		QAction *m_part_types = nullptr;
 			/// Place a channel of a PLC card (IEC 61082-1, 7.4.7)
 		QAction *m_place_plc_channel = nullptr;
