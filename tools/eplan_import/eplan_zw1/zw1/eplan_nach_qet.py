@@ -778,8 +778,16 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                 + [(X0 + r_, Y1)] + G._bogen_punkte((X0 + r_, ym_), r_, math.pi / 2, 3 * math.pi / 2)[1:]
             extra[seite[1]].append(("P", pts_, True, False, "dashed"))
         else:
+            # graphic block of the box function (ea69) at the position of the function, like the placed blocks of
+            # class 144: it holds the box outline itself and is drawn instead of the extent (observed, not
+            # documented: the sensor black boxes of a 2013 archive have a 16 mm extent, their block a 24 mm frame,
+            # the light barrier symbol and "+" / "-"); boxes of a macro get it inside their part (black boxes below)
+            ref_ = E.wert(e["props"], 0xebf1)
+            makro_ = ref_ and ref_[0] == 26 and E.wert(e["props"], 0xefc5) in (1303, 301)
+            block_ = gr.blockformen(e["props"]) if s_m == 1.0 and not makro_ else []
             extra[seite[1]].append(("P", [(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1), (X0, Y0)], True, False,
-                                    e["cls"] == 88))
+                                    e["cls"] == 88) if not block_ else None)
+            extra[seite[1]] += block_
     info_seite = {pid: (anl, ort) for pid, anl, ort, _, _ in seiten}
 
     def sichtbar(bmk, pid, p, fid=None):
@@ -1681,13 +1689,18 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         formen = []
         for kf in kaesten_m:
             a0, b0, a1, b1 = box_rect[kf][:4]
-            formen.append(("P", [(a0 + rel[0], b0 + rel[1]), (a1 + rel[0], b0 + rel[1]), (a1 + rel[0], b1 + rel[1]),
-                                 (a0 + rel[0], b1 + rel[1]), (a0 + rel[0], b0 + rel[1])], True, False, False))
             pk = F[kf]["props"]
+            block_ = gr.blockformen(pk)
+            if not block_:
+                formen.append(("P", [(a0 + rel[0], b0 + rel[1]), (a1 + rel[0], b0 + rel[1]),
+                                     (a1 + rel[0], b1 + rel[1]), (a0 + rel[0], b1 + rel[1]),
+                                     (a0 + rel[0], b0 + rel[1])], True, False, False))
             vb = gr.variante(E.wert(pk, 0xef4d), E.wert(pk, 0xef4e), E.wert(pk, 0xef4f))
             if vb:
                 dk = (_pos(pk)[0] + rel[0], _pos(pk)[1] + rel[1])
                 formen += [_verschoben(f, dk) for f in gr.formen(vb[0], vb[2])]
+            # graphic block of the box function itself (ea69, see the extent above) instead of the outline
+            formen += [_verschoben(f, rel) for f in block_]
             if kf != bfid:
                 im_kasten[kf] = bfid
                 extra[pid][box_rect[kf][5]] = None

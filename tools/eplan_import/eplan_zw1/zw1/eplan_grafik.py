@@ -141,7 +141,11 @@ GRAFIK_TYPEN = {0xec73: "p16", 0xec74: "p16", 0xec89: "d8", 0xec8a: "d8", 0xec8b
                 0xee27: "d8", 0xee28: "d8", 0xed96: "b1", 0xed97: "s2", 0xedbe: "p16", 0xedbf: "b1",
                 0xedbd: "obj", 0xeb51: "str", 0xeb52: "s2", 0xef4d: "s2", 0xef4e: "s2", 0xef4f: "b1",
                 0xf0e7: "str", 0xf141: "p16", 0xf144: "p16", 0xf147: "p16", 0xf148: "p16", 0xf149: "p16",
-                0xf14a: "str"}
+                0xf14a: "str",
+                # two flags of a polyline (class 34) in the blocks of a 2013 archive, one byte each ("cf ec 01 d0 ec 01"
+                # before the end of the object; read from the archive): unknown, without them the blocks of the five
+                # sensor black boxes (light barrier symbol, "+" / "-") did not parse
+                0xeccf: "b1", 0xecd0: "b1"}
 # Layer (EPLAN layer number) -> (font height mm, alignment): defaults for texts without their own values
 EBENEN = {}
 # Layers that are not printed (Layer.eod efef = 0, or HIDDEN/VIS); also applies to property texts (textlagen)
