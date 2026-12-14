@@ -21,6 +21,8 @@
 #include <QDialog>
 #include <QPointer>
 
+#include "../drawinglayers/drawinglayers.h"
+
 class Diagram;
 class QGraphicsObject;
 class QGroupBox;
@@ -114,6 +116,48 @@ class LayersDialog : public QDialog
 	QPushButton*		  m_put_btn	   = nullptr;
 	QPushButton*		  m_take_btn   = nullptr;
 	bool				  m_refreshing = false;
+};
+
+/**
+	@brief The StandardLayersDialog class
+	Settings > Projects > Define standard layers...: lets the user customize
+	the list of standard layers loaded by "Load standard layers" and
+	optionally added automatically to newly created projects.
+*/
+class StandardLayersDialog : public QDialog
+{
+	Q_OBJECT
+  public:
+	explicit StandardLayersDialog(QWidget* parent = nullptr);
+
+	const QList<DrawingLayers::Layer>& layers() const { return m_layers_list; }
+
+  public slots:
+	void refresh();
+	bool addLayer(const QString& name, const QString& description = QString());
+	bool renameLayer(const QString& name, const QString& new_name);
+	void removeLayer(const QString& name);
+	void resetToDefaults();
+	void filterLayers(const QString& filter_text);
+	bool exportLayers(const QString& file_path = QString());
+	bool importLayers(const QString& file_path = QString());
+	void save();
+
+  private slots:
+	void updateButtonStates();
+
+  private:
+	QString currentLayer() const;
+	void	chooseLayerColor(const QString& name, QWidget* button = nullptr);
+	void	setLayerColor(const QString& name, const QColor& color);
+
+	QList<DrawingLayers::Layer> m_layers_list;
+	bool						m_reset_to_builtin = false;
+	QLineEdit*					m_filter_edit	   = nullptr;
+	QTableWidget*				m_table			   = nullptr;
+	QPushButton*				m_rename_btn	   = nullptr;
+	QPushButton*				m_remove_btn	   = nullptr;
+	bool						m_refreshing	   = false;
 };
 
 #endif // LAYERSDIALOG_H

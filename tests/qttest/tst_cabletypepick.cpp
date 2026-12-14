@@ -28,9 +28,12 @@
 #include <QFile>
 #include <QGuiApplication>
 #include <QHeaderView>
+#include <QLineEdit>
+#include <QMenu>
 #include <QScreen>
 #include <QTableView>
 #include <QTemporaryDir>
+#include <QToolButton>
 #include <QUndoStack>
 #include <QtTest>
 
@@ -174,6 +177,42 @@ class tst_cabletypepick : public QObject
 		entry.setValues(record);
 		QCOMPARE(CableTypeList::manufacturer(entry.record()), CableTypeList::manufacturer(record));
 		QCOMPARE(CableTypeList::manufacturerReference(entry.record()), CableTypeList::manufacturerReference(record));
+	}
+
+	/// The colors picked from the menu beside the core colors go one
+	/// after the other, in the order of the cores, after what is typed
+	void coreColorsPickedInOrder()
+	{
+		CableTypeEntryDialog entry({QStringLiteral("designation"),
+									QStringLiteral("core_colors")});
+		auto *button = entry.findChild<QToolButton *>(QStringLiteral("core_colors_button"));
+		QVERIFY(button && button->menu());
+		QLineEdit *edit = nullptr;
+		for (QLineEdit *e : entry.findChildren<QLineEdit *>())
+			if (e->toolTip().contains(QLatin1String("order of the cores"))) edit = e;
+		QVERIFY(edit);
+
+		auto pick = [&](const QString &code) {
+			for (QAction *a : button->menu()->actions())
+				if (a->text().startsWith(code + QLatin1Char(' '))) { a->trigger(); return; }
+			QFAIL(qPrintable(code));
+		};
+		pick(QStringLiteral("BN"));
+		pick(QStringLiteral("BK"));
+		pick(QStringLiteral("BK"));
+		pick(QStringLiteral("GNYE"));
+		QCOMPARE(edit->text(), QStringLiteral("BN,BK,BK,GNYE"));
+		QCOMPARE(CableTypeList::coreColors(entry.record()).size(), 4);
+
+		edit->setText(QStringLiteral("br;sw ; "));
+		pick(QStringLiteral("BU"));
+		QCOMPARE(edit->text(), QStringLiteral("br;sw,BU"));
+
+		QCOMPARE(CableTypeEntryDialog::withoutLastCoreColor(QStringLiteral("BN,BK|GY, ")),
+				 QStringLiteral("BN,BK"));
+		QCOMPARE(CableTypeEntryDialog::withoutLastCoreColor(QStringLiteral("BN")), QString());
+		QCOMPARE(CableTypeEntryDialog::withCoreColor(QString(), QStringLiteral("RD")),
+				 QStringLiteral("RD"));
 	}
 
 	void changingTheTypeTakesThePartNumber()
