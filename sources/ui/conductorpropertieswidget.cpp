@@ -119,6 +119,7 @@ void ConductorPropertiesWidget::setProperties(
 	ui->m_one_text_per_folio_cb -> setChecked (m_properties.m_one_text_per_folio);
 	ui->m_definition_mark_cb    -> setChecked (m_properties.m_definition_mark);
 	ui->m_definition_mark_hides_text_cb -> setChecked (m_properties.m_definition_mark_hides_text);
+	ui->m_end_labels_cb->setChecked(m_properties.m_end_labels);
 	ui->m_definition_mark_at_sb -> setValue  (m_properties.m_definition_mark_at < 0
 						   ? -1 : qRound(m_properties.m_definition_mark_at * 100));
 	ui->m_earth_cb              -> setChecked (m_properties.singleLineProperties.hasGround);
@@ -151,6 +152,25 @@ void ConductorPropertiesWidget::setProperties(
 	ui->m_wire_color_locked_info->setVisible(from_cable);
 	ui->m_wire_section_locked_info->setVisible(from_cable);
 	ui->m_conductor_type_locked_info->setVisible(from_cable);
+		//The locked colour field shows, greyed, the colour the cable
+		//gives the core: shown only, never read back into the wire
+	const QString core_color = from_cable
+			? ConductorColorCodes::coreColor(m_properties) : QString();
+	ui->m_wire_color_le->setPlaceholderText(core_color);
+		//and, before it, the swatch of that colour when it is a known one
+	delete m_core_swatch;
+	m_core_swatch = nullptr;
+	if (const auto *code = ConductorColorCodes::findCoreColor(core_color)) {
+			//The field is locked, which would grey the swatch out: the
+			//locked look keeps the colour, or there is nothing to show
+		QIcon swatch = ConductorColorCodes::swatch(*code);
+		for (const int size : {16, 32})
+			swatch.addPixmap(swatch.pixmap(size, size), QIcon::Disabled);
+		m_core_swatch = ui->m_wire_color_le->addAction(
+			swatch, QLineEdit::LeadingPosition);
+		m_core_swatch->setObjectName(QStringLiteral("core_color_swatch"));
+		m_core_swatch->setToolTip(ConductorColorCodes::displayName(*code));
+	}
 	const QString why = from_cable
 			? (m_properties.m_cable.isEmpty()
 			   ? tr("This wire is a core of a cable: section, colour and type come from the cable.")
@@ -228,6 +248,7 @@ ConductorProperties ConductorPropertiesWidget::properties() const
 	properties_.m_one_text_per_folio    = ui -> m_one_text_per_folio_cb -> isChecked();
 	properties_.m_definition_mark       = ui -> m_definition_mark_cb -> isChecked();
 	properties_.m_definition_mark_hides_text = ui -> m_definition_mark_hides_text_cb -> isChecked();
+	properties_.m_end_labels = ui->m_end_labels_cb->isChecked();
 	const int at_percent = ui->m_definition_mark_at_sb->value();
 	properties_.m_definition_mark_at   = at_percent < 0 ? -1 : at_percent / 100.0;
 		//The box shows whole percents: keep the stored place unless it

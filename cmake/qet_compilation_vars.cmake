@@ -181,7 +181,11 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/import/edz/edzelementbuilder.cpp
   ${QET_DIR}/sources/import/edz/edzelementbuilder.h
   ${QET_DIR}/sources/import/edz/edzimporter.cpp
+  ${QET_DIR}/sources/import/edz/edzpackage.cpp
+  ${QET_DIR}/sources/import/edz/edzimportdialog.cpp
   ${QET_DIR}/sources/import/edz/edzimporter.h
+  ${QET_DIR}/sources/import/edz/edzpackage.h
+  ${QET_DIR}/sources/import/edz/edzimportdialog.h
   ${QET_DIR}/sources/import/edz/edzsevenzip.cpp
   ${QET_DIR}/sources/import/edz/edzsevenzip.h
   ${QET_DIR}/sources/import/eplanproject/epdzimport.cpp
@@ -504,6 +508,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/devicetype/devicetypeplacement.h
   ${QET_DIR}/sources/autoNum/renumberconductorscommand.cpp
   ${QET_DIR}/sources/autoNum/renumberconductorscommand.h
+  ${QET_DIR}/sources/autoNum/wirenumberpattern.cpp
+  ${QET_DIR}/sources/autoNum/wirenumberpattern.h
   ${QET_DIR}/sources/autoNum/renumberelementscommand.cpp
   ${QET_DIR}/sources/autoNum/renumberelementscommand.h
   ${QET_DIR}/sources/autoNum/autonumschemecommand.cpp
@@ -817,6 +823,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/qetgraphicsitem/conductor.h
   ${QET_DIR}/sources/qetgraphicsitem/conductordefinitionmark.cpp
   ${QET_DIR}/sources/qetgraphicsitem/conductordefinitionmark.h
+  ${QET_DIR}/sources/qetgraphicsitem/conductorendlabels.cpp
+  ${QET_DIR}/sources/qetgraphicsitem/conductorendlabels.h
   ${QET_DIR}/sources/qetgraphicsitem/conductortextitem.cpp
   ${QET_DIR}/sources/qetgraphicsitem/conductortextitem.h
   ${QET_DIR}/sources/qetgraphicsitem/crossrefitem.cpp
@@ -1173,6 +1181,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/thirdpartybinaryinstalldialog.h
   ${QET_DIR}/sources/ui/titleblockpropertieswidget.cpp
   ${QET_DIR}/sources/ui/titleblockpropertieswidget.h
+  ${QET_DIR}/sources/ui/wirenumberpatterndialog.cpp
+  ${QET_DIR}/sources/ui/wirenumberpatterndialog.h
   ${QET_DIR}/sources/ui/xrefdisplaydialog.cpp
   ${QET_DIR}/sources/ui/xrefdisplaydialog.h
   ${QET_DIR}/sources/ui/xrefpropertieswidget.cpp
@@ -1229,6 +1239,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/movediagramcommand.h
   ${QET_DIR}/sources/undocommand/removediagramcommand.cpp
   ${QET_DIR}/sources/undocommand/removediagramcommand.h
+  ${QET_DIR}/sources/undocommand/removeunreconnectedwirescommand.cpp
+  ${QET_DIR}/sources/undocommand/removeunreconnectedwirescommand.h
   ${QET_DIR}/sources/undocommand/reportlinkkeycommand.cpp
   ${QET_DIR}/sources/undocommand/reportlinkkeycommand.h
   ${QET_DIR}/sources/undocommand/setautonumcontextcommand.cpp
@@ -1245,6 +1257,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/resetsymboltextscommand.h
   ${QET_DIR}/sources/undocommand/rotateselectioncommand.cpp
   ${QET_DIR}/sources/undocommand/rotateselectioncommand.h
+  ${QET_DIR}/sources/undocommand/scalegroupcommand.cpp
+  ${QET_DIR}/sources/undocommand/scalegroupcommand.h
+  ${QET_DIR}/sources/undocommand/symboltopicturecommand.cpp
+  ${QET_DIR}/sources/undocommand/symboltopicturecommand.h
   ${QET_DIR}/sources/undocommand/promoteshapecommand.cpp
   ${QET_DIR}/sources/undocommand/promoteshapecommand.h
   ${QET_DIR}/sources/undocommand/rotatetextscommand.cpp

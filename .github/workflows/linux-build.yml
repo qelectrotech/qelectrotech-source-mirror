@@ -82,9 +82,9 @@ jobs:
         # the allocator does with the freed block: the commit before #868
         # crashes every time built Debug and survives every time built
         # -O3 -DNDEBUG, so a Release job would never catch a regression here.
-        # -g1 keeps line tables only. Full debug information is copied into
-        # every test program that links the application, and filled the
-        # runner's disk; -O0 stays as it is.
+        # -g1 replaces CMake's default Debug flags (-g); full debug info in
+        # every test program that links the application filled the disk.
+        # No -O flag is added: the build must stay unoptimised (see above).
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           cmake -B build -G Ninja \

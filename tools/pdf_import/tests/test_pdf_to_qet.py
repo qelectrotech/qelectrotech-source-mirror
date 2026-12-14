@@ -185,5 +185,73 @@ class MainTest(unittest.TestCase):
         self.assertOneLineError(err, "does not exist")
 
 
+    def test_damaged_then_good_attached_project(self):
+        data = b'<?xml version="1.0" encoding="UTF-8"?>\n<project>\n</project>\n'
+        path = self.pdf(minipdf.attach(minipdf.build(minipdf.folio()), "a.qet", data,
+                                       checksum=bytes(16), more=[dict(name="b.qet", data=data)]))
+        target = os.path.join(self.dir, "b.qet")
+        code, out, err = self.run_main(path, target)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("attached project not used: The project attached to the PDF (a.qet) is "
+                      "damaged", out)
+        self.assertIn("the PDF carries its project (b.qet)", out)
+        with open(target, "rb") as f:
+            self.assertEqual(f.read(), data)
+
+RICH = ('&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; '
+        '&quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;&#xa;&lt;html&gt;&lt;head&gt;'
+        '&lt;/head>&lt;body style=&quot; font-family:\'Liberation Sans\'; font-size:9pt; '
+        'font-weight:400;&quot;&gt;&#xa;&lt;p style=&quot; margin-top:0px;&quot;&gt;{}'
+        '&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;')
+
+
+def free_input(text, x, y):
+    return (f'<input font="Liberation Sans,9,-1,5,50,0,0,0,0,0,Regular" rotation="0" '
+            f'text="{RICH.format(text)}" uuid="{{0}}" x="{x}" y="{y}"/>')
+
+
+class TextSizesTest(unittest.TestCase):
+    """The size of the texts of the folio, written after QElectroTech
+    saved the project (the scripting API sets none)."""
+
+    def test_sizes_written_per_folio(self):
+        project = ("<project><diagram order=\"1\"><inputs>" + free_input("A &amp;amp; B", 10, 20)
+                   + free_input("kept", 30, 40) + "</inputs></diagram>"
+                   "<diagram order=\"2\"><inputs>" + free_input("A &amp;amp; B", 10, 20)
+                   + "</inputs></diagram></project>")
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "p.qet")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(project)
+            plan = P.ImportPlan("t")
+            plan.text_sizes = {P._text_key(0, 10, 20, "A & B"): 14,
+                               P._text_key(1, 10.04, 19.98, "A & B"): 6.5}
+            self.assertEqual(P.set_text_sizes(path, plan), 2)
+            with open(path, encoding="utf-8") as f:
+                out = f.read()
+        first, second = out.split("<diagram order=\"2\">")
+        self.assertIn('font="Liberation Sans,14,-1', first)
+        self.assertIn("font-size:14pt", first)
+        # the text not placed by the import keeps its size
+        self.assertEqual(first.count("font-size:9pt"), 1)
+        self.assertIn('font="Liberation Sans,6.5,-1', second)
+        self.assertIn("font-size:6.5pt", second)
+
+
+class ClipTest(unittest.TestCase):
+    """A text of the PDF quoted in an open question stays on one line and
+    short, however long the PDF makes it."""
+
+    def test_short_text_unchanged(self):
+        self.assertEqual(P._clip("-K1"), "-K1")
+
+    def test_line_break(self):
+        self.assertEqual(P._clip("Offset\nnull"), "Offset null")
+
+    def test_megabyte(self):
+        clipped = P._clip("A" * 1000000 + "\n")
+        self.assertEqual(clipped, "A" * P.QUOTED + "... (1000001 characters)")
+
+
 if __name__ == "__main__":
     unittest.main()
