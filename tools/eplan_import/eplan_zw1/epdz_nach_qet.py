@@ -311,6 +311,48 @@ def _textlage(tf):
     return (x, y), ang
 
 
+_EINS = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)          # SVG matrix (a b c d e f): x' = a x + c y + e, y' = b x + d y + f
+
+
+def _mal(m, n):
+    """The matrix m applied after n."""
+    a, b, c, d, e, f = m
+    a2, b2, c2, d2, e2, f2 = n
+    return (a * a2 + c * b2, b * a2 + d * b2, a * c2 + c * d2, b * c2 + d * d2,
+            a * e2 + c * f2 + e, b * e2 + d * f2 + f)
+
+
+def _matrix(tf):
+    """SVG transform list (matrix, translate, scale, rotate) -> matrix; an unknown or broken part counts as
+    none."""
+    m = _EINS
+    for art, werte in re.findall(r"(matrix|translate|scale|rotate)\s*\(([^)]*)\)", tf or ""):
+        try:
+            v = [float(z) for z in re.split(r"[\s,]+", werte.strip()) if z]
+        except ValueError:
+            continue
+        if art == "matrix" and len(v) == 6:
+            n = tuple(v)
+        elif art == "translate" and v:
+            n = (1.0, 0.0, 0.0, 1.0, v[0], v[1] if len(v) > 1 else 0.0)
+        elif art == "scale" and v:
+            n = (v[0], 0.0, 0.0, v[1] if len(v) > 1 else v[0], 0.0, 0.0)
+        elif art == "rotate" and v:
+            w = math.radians(v[0])
+            c, s_ = math.cos(w), math.sin(w)
+            n = (c, s_, -s_, c, 0.0, 0.0)
+            if len(v) == 3:
+                n = _mal(_mal((1.0, 0.0, 0.0, 1.0, v[1], v[2]), n), (1.0, 0.0, 0.0, 1.0, -v[1], -v[2]))
+        else:
+            continue
+        m = _mal(m, n)
+    return m
+
+
+def _punkt(m, p):
+    return (m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5])
+
+
 class Gruppe:
     """An EPLAN group of the page (function, connection definition point, interruption point)."""
 
@@ -346,37 +388,49 @@ def seite_lesen(datei):
             return {"linien": owner.linien, "kreise": owner.kreise, "texte": owner.texte, "bilder": frei["bilder"]}
         return rahmen if im_rahmen else frei
 
-    def lauf(e, owner, im_rahmen):
+    # A group's transform places its contents: EPLAN writes the graphics of a block (a DXF/DWG drawing
+    # placed on the page, <desc>BlockReference</desc>) in the block's own coordinates, under
+    # transform="matrix(0 0.75 -0.75 0 319.05 131.106)". The page's outer group "transformation" only turns
+    # y up; the import works in those coordinates (mm, y up) and leaves it out.
+    def lauf(e, owner, im_rahmen, m=_EINS):
         for ch in e:
             tag = ch.tag.replace(SV, "")
             if tag == "g":
                 ident = ch.get("id") or ""
                 d = ch.find(SV + "desc")
                 rahmen_hier = im_rahmen or (d is not None and d.text == "Frame")
+                m_ = m
+                if ident != "transformation" and ch.get("transform"):
+                    m_ = _mal(m, _matrix(ch.get("transform")))
                 if re.match(r"Id\d+_\d+$", ident):
                     t = ch.find(SV + "title")
                     g = Gruppe(ident, t.text if t is not None else "", owner)
                     gruppen.append(g)
-                    lauf(ch, g, rahmen_hier)
+                    lauf(ch, g, rahmen_hier, m_)
                 else:
-                    lauf(ch, owner, rahmen_hier)
+                    lauf(ch, owner, rahmen_hier, m_)
             elif tag == "a":
                 if owner is not None:
-                    m = re.findall(r"'(Id\d+_\d+)'", ch.get(XL + "href") or "")
-                    if len(m) >= 2 and m[0] == owner.id:
-                        owner.partner = m[1]
-                lauf(ch, owner, im_rahmen)
+                    ids = re.findall(r"'(Id\d+_\d+)'", ch.get(XL + "href") or "")
+                    if len(ids) >= 2 and ids[0] == owner.id:
+                        owner.partner = ids[1]
+                lauf(ch, owner, im_rahmen, m)
             elif tag == "path":
                 for pts, zu in pfad(ch.get("d") or ""):
+                    if m != _EINS:
+                        pts = [_punkt(m, q) for q in pts]
                     ablage(owner, im_rahmen)["linien"].append((pts, zu, stil(ch)))
             elif tag == "circle":
-                k = ((float(ch.get("cx")), float(ch.get("cy"))), float(ch.get("r")), stil(ch))
+                k = (_punkt(m, (float(ch.get("cx")), float(ch.get("cy")))),
+                     float(ch.get("r")) * math.sqrt(abs(m[0] * m[3] - m[1] * m[2])), stil(ch))
                 ablage(owner, im_rahmen)["kreise"].append(k)
             elif tag == "text":
                 text = "".join(ch.itertext())
                 if not text.strip():
                     continue
                 lage, ang = _textlage(ch.get("transform"))
+                if m != _EINS:
+                    lage, ang = _punkt(m, lage), ang + math.atan2(m[1], m[0])
                 try:
                     h = float(st.get(ch.get("class") or "", {}).get("font-size", "2.2356").rstrip("px"))
                 except ValueError:
@@ -385,10 +439,11 @@ def seite_lesen(datei):
                     {"text": text, "lage": lage, "winkel": ang, "hoehe": round(h * SCHRIFT_ZU_HOEHE * 20) / 20})
             elif tag == "image":
                 x, y = float(ch.get("x", 0)), float(ch.get("y", 0))
-                b = (ch.get(XL + "href") or "", x, y, x + float(ch.get("width", 0)), y + float(ch.get("height", 0)))
-                (rahmen if im_rahmen else frei)["bilder"].append(b)
+                (x0, y0), (x1, y1) = _punkt(m, (x, y)), _punkt(m, (x + float(ch.get("width", 0)),
+                                                                   y + float(ch.get("height", 0))))
+                (rahmen if im_rahmen else frei)["bilder"].append((ch.get(XL + "href") or "", x0, y0, x1, y1))
             elif tag not in ("desc", "title", "defs", "style", "script"):
-                lauf(ch, owner, im_rahmen)
+                lauf(ch, owner, im_rahmen, m)
     lauf(root, None, False)
     return gruppen, frei, rahmen
 

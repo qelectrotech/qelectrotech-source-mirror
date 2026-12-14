@@ -180,6 +180,27 @@ class Geometry(unittest.TestCase):
         shapes, _ = G.folio_xml([E._form_linie([(0, 0), (10, 0)], False, E._linienstil({"stroke-dasharray": "2,2"}))])
         self.assertIn('style="DashLine"', shapes[0])
 
+    def test_a_block_is_drawn_where_it_is_placed(self):
+        # a block (a DXF drawing placed on the page) in its own coordinates, turned by 90 degrees and scaled by
+        # 0.75 as in an EPLAN export; the page's outer group only turns y up and is left out
+        with tempfile.TemporaryDirectory() as base:
+            path = os.path.join(base, "page.svg")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(SVG_HEAD + '<g id="transformation" transform="matrix(1,0,0,-1,-0,297)">'
+                        '<path class="P1" d="M1 2 H3"/>'
+                        '<g transform="matrix(0 0.75 -0.75 0 300 100)"><desc>BlockReference</desc><g><desc>block'
+                        '</desc><path class="P1" d="M4 -8 H8"/><circle class="P1" cx="0" cy="0" r="2"/>'
+                        '</g></g></g></svg>')
+            _, free, _ = E.seite_lesen(path)
+        self.assertEqual(free["linien"][0][0], [(1.0, 2.0), (3.0, 2.0)])
+        (a, b), _, _ = free["linien"][1]
+        self.assertAlmostEqual(a[0], 306)
+        self.assertAlmostEqual(a[1], 103)
+        self.assertAlmostEqual(b[0], 306)
+        self.assertAlmostEqual(b[1], 106)
+        (c, r, _), = free["kreise"]
+        self.assertEqual((c, r), ((300.0, 100.0), 1.5))
+
     def test_png_size_without_pymupdf(self):
         png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x08\x00\x00\x00\x04"
         self.assertEqual(G._png_size(png), (8, 4))
