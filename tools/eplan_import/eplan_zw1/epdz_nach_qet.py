@@ -15,7 +15,8 @@ What an .epdz holds (an EPLAN export for EPLAN eVIEW/eBUILD, a 7-Zip archive):
   "253/<class>/<number>/0" (17 function, 59 connection definition point, 70 interruption point);
 - one SVG per page (packages/pages/items/pagesvg). Every function is a group id="Id<class>_<number>" with
   <title> = its full device tag; its graphics lie on the page turned and placed already (mm, y up).
-  Connections are free lines outside any group; frame and title block are in the group described "Frame".
+  Connections are free open lines outside any group (a closed path is graphics); frame and title block are
+  in the group described "Frame".
 
 Translation (EPLAN property numbers as in the EPLAN help):
 - terminal = end point of the symbol graphics on which a connection line ends (EPLAN draws connections from
@@ -653,10 +654,15 @@ class Seite:
     def __init__(self, info, gruppen, frei, rahmen, D, stat):
         self.info, self.gruppen, self.frei, self.rahmen = info, gruppen, frei, rahmen
         self.D, self.stat = D, stat
-        self.v = netze(frei["linien"])
+        # Only open lines can be connections: EPLAN draws a connection from connection point to connection
+        # point, a closed path is graphics (a box around a PLC card or a macro). Taken as a conductor, a box
+        # whose edge runs through several terminals joined their conductors (four phase conductors in one
+        # sample archive, the box (67,119)-(101,133) through the terminals at y = 119).
+        self.leitungen = [l_ for l_ in frei["linien"] if not l_[1]]
+        self.v = netze(self.leitungen)
         self.linien_an = collections.defaultdict(list)
         netzpunkte = set()
-        for pts, _, _ in frei["linien"]:
+        for pts, _, _ in self.leitungen:
             for p in pts:
                 netzpunkte.add(_schluessel(p))
             for a, b in zip(pts, pts[1:]):
@@ -696,7 +702,7 @@ class Seite:
                         self.anschl[h.id].append((p, g.oid))
         # a conductor ending on a symbol line: EPLAN draws the connection to the connection point, which may
         # lie inside a stroke of the symbol (a stroke from y 254 to 257.5, the conductor ending at 256)
-        enden = [pts[0] for pts, _, _ in frei["linien"]] + [pts[-1] for pts, _, _ in frei["linien"]]
+        enden = [pts[0] for pts, _, _ in self.leitungen] + [pts[-1] for pts, _, _ in self.leitungen]
         for g in gruppen:
             if g.klasse != "17":
                 continue
@@ -759,8 +765,8 @@ class Seite:
         if hasattr(self, "graph"):
             return
         self.graph, self.koord = collections.defaultdict(dict), {}
-        enden = [p for pts, _, _ in self.frei["linien"] for p in (pts[0], pts[-1])]
-        for pts, _, _ in self.frei["linien"]:
+        enden = [p for pts, _, _ in self.leitungen for p in (pts[0], pts[-1])]
+        for pts, _, _ in self.leitungen:
             for a, b in zip(pts, pts[1:]):
                 auf = [a, b] + [p for p in enden if _auf_strecke(p, a, b)]
                 auf.sort(key=lambda p: math.dist(a, p))
@@ -798,7 +804,7 @@ class Seite:
         return [self.koord[k] for k in reversed(kette)]
 
     def grafik_linien(self):
-        return [l_ for l_ in self.frei["linien"] if self.netz(l_[0][0]) not in self.draht_netze]
+        return [l_ for l_ in self.frei["linien"] if l_[1] or self.netz(l_[0][0]) not in self.draht_netze]
 
     # terminal names -----------------------------------------------------------------------------------------------
     def namen(self, verbindungen):

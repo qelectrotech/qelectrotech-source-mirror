@@ -242,6 +242,46 @@ class Reading(unittest.TestCase):
         self.assertEqual(se.weg((105.0, 210.0), (150.0, 230.0)), [(105.0, 210.0), (105.0, 230.0), (150.0, 230.0)])
 
 
+class _Props:
+    """Stands in for Daten: the properties of the functions by object identifier, no connection list."""
+
+    def __init__(self, props=None):
+        self.p = props or {}
+
+    def funktion(self, oid):
+        return self.p.get(oid, {})
+
+
+def read_page(body, props=None):
+    """A page drawn by hand (SVG body, mm, y up) as the import reads it, terminal names given."""
+    with tempfile.TemporaryDirectory() as base:
+        path = os.path.join(base, "page.svg")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(SVG_HEAD + body + "</svg>")
+        page = E.Seite({"name": "page"}, *E.seite_lesen(path), _Props(props),
+                       __import__("collections").Counter())
+    page.namen([])
+    return page
+
+
+class Conductors(unittest.TestCase):
+    def test_a_closed_box_is_no_conductor(self):
+        # two conductors from -A1 down to -B1; a box (a closed path) whose lower edge runs through both upper
+        # terminals, as EPLAN draws a box around a card
+        page = read_page(
+            '<g id="Id17_1"><title>-A1</title><path class="P1" d="M10 30 L10 20"/>'
+            '<path class="P1" d="M20 30 L20 20"/></g>'
+            '<g id="Id17_2"><title>-B1</title><path class="P1" d="M10 0 L10 -5"/>'
+            '<path class="P1" d="M20 0 L20 -5"/></g>'
+            '<path class="P1" d="M10 20 L10 0"/><path class="P1" d="M20 20 L20 0"/>'
+            '<path class="P1" d="M5 20 H25 V25 H5 Z"/>')
+        pairs = {frozenset((page.anschl[a[0]][a[1]][0], page.anschl[b[0]][b[1]][0]))
+                 for a, b, _ in page.kanten([])}
+        self.assertEqual(pairs, {frozenset({(10.0, 20.0), (10.0, 0.0)}), frozenset({(20.0, 20.0), (20.0, 0.0)})})
+        self.assertIn([(5.0, 20.0), (25.0, 20.0), (25.0, 25.0), (5.0, 25.0), (5.0, 20.0)],
+                      [pts for pts, _, _ in page.grafik_linien()])
+
+
 def _binary():
     path = os.environ.get("QET_BINARY", "").strip()
     return path if path and os.path.isfile(path) else None
