@@ -5,9 +5,10 @@ Primitives are tuples in mm, origin bottom left, y up, as the EPLAN export draws
 - ("A", centre, r, start, end, dashed, colour, style)          arc or circle (angles in radians, start == end: circle)
 - ("P", points, closed, filled, dashed, colour, style)          polyline / polygon
 - ("T", anchor, text, height, angle, alignment, colour, style)  fixed text
-- ("D", anchor, text, height, angle, alignment, info)           text from an element information (dynamic text)
+- ("D", anchor, text, height, angle, alignment, info, colour, style)  text from an element information (dynamic
+  text); colour and style may be left out
 dashed is False (solid), True or a line style ("dashed", "dashdotted", "dashdotdotted", "dotted").
-style is a dict with "width" (line width in mm), "bold", "italic"; colour None is black. Text alignment
+style is a dict with "width" (line width in mm), "bold", "italic", "underline"; colour None is black. Text alignment
 follows EPLAN's numbering: 1-3 top, 4-6 middle, 7-9 bottom, 10-12 baseline, each left/centre/right;
 missing = 7.
 
@@ -123,13 +124,13 @@ def line_weight(width):
 
 def font(pt, style=None):
     """QFont string (family,pointSize,pixelSize,styleHint,weight,italic,underline,strikeOut,fixedPitch,rawMode,
-    styleName) with bold/italic."""
+    styleName) with bold/italic/underline."""
     style = style or {}
-    bold, italic = bool(style.get("bold")), bool(style.get("italic"))
-    if not bold and not italic:
+    bold, italic, under = bool(style.get("bold")), bool(style.get("italic")), bool(style.get("underline"))
+    if not bold and not italic and not under:
         return f"{FONT},{_f(pt)},-1,5,50,0,0,0,0,0,Regular"
     # without a style name: with "Bold", Qt picked a slanted Tahoma for the PDF export; weight and italic suffice
-    return f"{FONT},{_f(pt)},-1,5,{75 if bold else 50},{1 if italic else 0},0,0,0,0"
+    return f"{FONT},{_f(pt)},-1,5,{75 if bold else 50},{1 if italic else 0},{1 if under else 0},0,0,0"
 
 
 def _f(v):
@@ -215,7 +216,7 @@ def element_xml(name, shapes, terminals, information="", names=None, infos=None)
                 tx, ty = X - ly * s_, Y + ly * c    # baseline point in the rotated text frame
                 parts.append(f'<text text="{html.escape(line, quote=True)}" x="{_f(tx)}" y="{_f(ty)}" '
                              f'rotation="{_f(-math.degrees(ang) % 360)}"{align_attr} '
-                             f'font="{font(pt, _style(f))}" color="#000000"/>')
+                             f'font="{font(pt, _style(f))}" color="{_colour(f, 6) or "#000000"}"/>')
                 lx0 = -w * (0, 0.5, 1)[column]
                 for ex, ey in ((lx0, -px), (lx0 + w, 0.3 * px)):
                     xs.append(tx + ex * c - ey * s_)
@@ -225,6 +226,7 @@ def element_xml(name, shapes, terminals, information="", names=None, infos=None)
             # 4 px margin and rotated about it -- the same sums as text_on_folio, so that the text stands where
             # the fixed shape stood. The alignment is kept (QElectroTech holds that edge when the value changes).
             (x, y), t, h, ang, alignment, info_ = f[1], f[2], f[3], f[4], f[5], f[6]
+            colour = _colour(f, 7)
             px, pt = font_px(h), font_pt(h)
             column = ((alignment or 7) - 1) % 3
             X, Y = P(x, y)
@@ -245,7 +247,8 @@ def element_xml(name, shapes, terminals, information="", names=None, infos=None)
                        f'Valignment="AlignTop" frame="false" rotation="{_f(-math.degrees(ang) % 360)}" '
                        f'keep_visual_rotation="false" text_from="ElementInfo" uuid="{{{u_d}}}" '
                        f'font="{font(pt, _style(f))}"><text>{html.escape(t)}</text>'
-                       f'<info_name>{html.escape(info_)}</info_name></dynamic_text>')
+                       f'<info_name>{html.escape(info_)}</info_name>'
+                       + (f'<color>{colour}</color>' if colour else '') + '</dynamic_text>')
     for i, (x, y, r) in enumerate(terminals):
         X, Y = P(x, y)
         u = uuid.uuid5(uuid.NAMESPACE_URL, f"{name}/{i}")

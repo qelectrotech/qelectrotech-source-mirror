@@ -238,6 +238,43 @@ class Geometry(unittest.TestCase):
         for t, em in zip(free["texte"], (3.105, 2.2356)):
             self.assertLessEqual(abs(G.font_px(t["hoehe"]) - em * G.K), 0.5)
 
+    def test_texts_keep_bold_italic_and_colour(self):
+        # EPLAN exports the look of each text in the page's style: blue device tags, bold headings, italic and
+        # underlined texts; black stays the default
+        style = ('<style>text.F1{fill: rgb(0,0,255); font-size: 3.105px; font-weight: bold}'
+                 'text.F2{fill: rgb(0,0,0); font-size: 3.105px; font-style: italic}'
+                 'text.F3{fill: rgb(124,165,82); font-size: 2.2356px; text-decoration: underline}</style>')
+        with tempfile.TemporaryDirectory() as base:
+            path = os.path.join(base, "page.svg")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(SVG_HEAD + style + '<text class="F1" transform="translate(30 20) scale(1,-1)">-K1</text>'
+                        '<text class="F2" transform="translate(30 30) scale(1,-1)">Note</text>'
+                        '<text class="F3" transform="translate(30 40) scale(1,-1)">BK</text>'
+                        '<text class="F1" transform="translate(30 50) scale(1,-1)">=A1</text></svg>')
+            _, free, _ = E.seite_lesen(path)
+        bold, italic, under, label = free["texte"]
+        self.assertEqual((bold["farbe"], bold["stil"]), ("#0000ff", {"bold": True}))
+        self.assertEqual((italic["farbe"], italic["stil"]), (None, {"italic": True}))
+        self.assertEqual((under["farbe"], under["stil"]), ("#7ca552", {"underline": True}))
+
+        def weight_italic_underline(font):
+            return tuple(font.split(",")[4:7])
+        # folio texts: font and HTML colour of the text field
+        folio = [ET.fromstring(x) for x in E._blatttexte(free["texte"][:3])]
+        self.assertEqual([weight_italic_underline(i.get("font")) for i in folio],
+                         [("75", "0", "0"), ("50", "1", "0"), ("50", "0", "1")])
+        self.assertIn('color="#0000ff"', folio[0].get("text"))
+        self.assertNotIn("color", folio[1].get("text"))
+        # element texts: fixed text and text from an information (the label)
+        root = ET.fromstring(G.element_xml("T", [E._form_text(bold), E._form_text(label, info="label")],
+                                           [(0, 0, 1)]))
+        text, dyn = root.find(".//text"), root.find(".//dynamic_text")
+        self.assertEqual(text.get("color"), "#0000ff")
+        self.assertEqual(weight_italic_underline(text.get("font")), ("75", "0", "0"))
+        self.assertEqual(dyn.findtext("color"), "#0000ff")
+        self.assertEqual(weight_italic_underline(dyn.get("font")), ("75", "0", "0"))
+        self.assertEqual((E.farbe("#00F"), E.farbe("none"), E.farbe("rgb(0, 0, 0)")), ("#0000ff", None, None))
+
     def test_png_size_without_pymupdf(self):
         png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x08\x00\x00\x00\x04"
         self.assertEqual(G._png_size(png), (8, 4))

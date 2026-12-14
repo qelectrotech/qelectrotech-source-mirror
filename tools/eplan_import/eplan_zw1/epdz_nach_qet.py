@@ -339,6 +339,35 @@ def ausrichtung(st):
     return _ZEILE.get(st.get("dominant-baseline", ""), 1) + _SPALTE.get(st.get("text-anchor", ""), 0)
 
 
+def farbe(wert):
+    """SVG colour of a text (fill: "rgb(0,0,255)" or "#0000ff") -> "#rrggbb"; black, none or unreadable -> None
+    (black, as before). EPLAN exports the colour of each text: blue device tags, green connection point
+    texts, red PLC addresses."""
+    wert = (wert or "").strip().lower()
+    m = re.fullmatch(r"rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)", wert)
+    if m:
+        wert = "#" + "".join(f"{min(255, int(v)):02x}" for v in m.groups())
+    elif re.fullmatch(r"#[0-9a-f]{3}", wert):
+        wert = "#" + "".join(c * 2 for c in wert[1:])
+    if not re.fullmatch(r"#[0-9a-f]{6}", wert) or wert == "#000000":
+        return None
+    return wert
+
+
+def schrift(st):
+    """Text style of the page -> {"bold", "italic", "underline"} (only the ones that are set), as eplan_grafik
+    reads them: font-weight bold (or 600 and more), font-style italic/oblique, text-decoration underline."""
+    aus = {}
+    gewicht = st.get("font-weight", "").strip().lower()
+    if gewicht in ("bold", "bolder") or (gewicht.isdigit() and int(gewicht) >= 600):
+        aus["bold"] = True
+    if st.get("font-style", "").strip().lower() in ("italic", "oblique"):
+        aus["italic"] = True
+    if "underline" in st.get("text-decoration", "").lower():
+        aus["underline"] = True
+    return aus
+
+
 def _textlage(tf):
     """transform of a text (rotate(a cx cy) translate(x y) scale(1,-1)) -> anchor (mm) and angle (radians,
     counter-clockwise). Which point of the text the anchor is says ausrichtung()."""
@@ -485,7 +514,7 @@ def seite_lesen(datei):
                     h = 2.2356
                 ablage(owner, im_rahmen)["texte"].append(
                     {"text": text, "lage": lage, "winkel": ang, "hoehe": round(h * SCHRIFT_ZU_HOEHE * 20) / 20,
-                     "ausrichtung": ausrichtung(st_t)})
+                     "ausrichtung": ausrichtung(st_t), "farbe": farbe(st_t.get("fill")), "stil": schrift(st_t)})
             elif tag == "image":
                 try:
                     x, y, w, h = (float(ch.get(a_, 0)) for a_ in ("x", "y", "width", "height"))
@@ -515,9 +544,11 @@ def _form_kreis(c, r, st, d=(0.0, 0.0)):
 
 def _form_text(t, d=(0.0, 0.0), info=None):
     x, y = t["lage"]
+    farbe_, stil = t.get("farbe"), dict(t.get("stil") or {})
     if info:
-        return ("D", (x - d[0], y - d[1]), t["text"], t["hoehe"], t["winkel"], t.get("ausrichtung", 1), info)
-    return ("T", (x - d[0], y - d[1]), t["text"], t["hoehe"], t["winkel"], t.get("ausrichtung", 1), None, {})
+        return ("D", (x - d[0], y - d[1]), t["text"], t["hoehe"], t["winkel"], t.get("ausrichtung", 1), info,
+                farbe_, stil)
+    return ("T", (x - d[0], y - d[1]), t["text"], t["hoehe"], t["winkel"], t.get("ausrichtung", 1), farbe_, stil)
 
 
 def _blattgrafik(linien, kreise):
@@ -525,7 +556,8 @@ def _blattgrafik(linien, kreise):
 
 
 def _blatttexte(texte):
-    return [G.text_on_folio(t["text"], t["lage"], t["hoehe"], t["winkel"], t.get("ausrichtung", 1)) for t in texte]
+    return [G.text_on_folio(t["text"], t["lage"], t["hoehe"], t["winkel"], t.get("ausrichtung", 1),
+                            colour=t.get("farbe"), style=t.get("stil")) for t in texte]
 
 
 # --- nets --------------------------------------------------------------------------------------------------------
