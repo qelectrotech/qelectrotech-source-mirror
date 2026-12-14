@@ -281,6 +281,18 @@ class Conductors(unittest.TestCase):
         self.assertIn([(5.0, 20.0), (25.0, 20.0), (25.0, 25.0), (5.0, 25.0), (5.0, 20.0)],
                       [pts for pts, _, _ in page.grafik_linien()])
 
+    def test_a_connection_point_on_the_outline_of_its_device(self):
+        # a black box -A1 (its outline the first group) with the device connection point -A1:3 on its top edge,
+        # wired up to -B1
+        page = read_page(
+            '<g id="Id17_1"><title>-A1</title><path class="P1" d="M0 0 H30 V20 H0 Z"/></g>'
+            '<g id="Id17_2"><title>-A1:3</title><path class="P1" d="M14 18 H16 V20 H14 Z"/></g>'
+            '<g id="Id17_3"><title>-B1</title><path class="P1" d="M15 30 L15 35"/></g>'
+            '<path class="P1" d="M15 20 L15 30"/>',
+            {"17_2": {20038: "3"}, "17_3": {20038: "1;2"}})
+        self.assertEqual([(p, o, page.pins[("Id17_1", i)]) for i, (p, o) in enumerate(page.anschl["Id17_1"])],
+                         [((15.0, 20.0), "17_2", "3")])
+
 
 def _binary():
     path = os.environ.get("QET_BINARY", "").strip()

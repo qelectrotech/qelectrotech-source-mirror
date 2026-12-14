@@ -687,10 +687,18 @@ class Seite:
         self.teile = collections.defaultdict(list)
         for g in gruppen:
             self.teile[self.haupt_von[g.id].id].append(g)
+        # A point on the graphics of two groups of one part belongs to the one with connection point
+        # designations: the device connection points of a black box sit on its outline (-7S5:3 at (216,91)
+        # on the top edge of -7S5 in a sample archive), and the outline, an earlier group, took the point and
+        # lost its name.
+        def benannt(g):
+            p_ = D.funktion(g.oid)
+            return bool((p_.get(20038) or "").strip() or (p_.get(20030) or "").strip())
+        reihe = sorted(gruppen, key=lambda g: not benannt(g))
         # terminals: end points (all corners of a polyline) of the symbol graphics on a net point
         self.anschl = collections.defaultdict(list)          # main group -> [(point, oid of the subgroup)]
         gesehen = set()
-        for g in gruppen:
+        for g in reihe:
             if g.klasse not in ("17", "70"):
                 continue
             h = self.haupt_von[g.id]
@@ -703,7 +711,7 @@ class Seite:
         # a conductor ending on a symbol line: EPLAN draws the connection to the connection point, which may
         # lie inside a stroke of the symbol (a stroke from y 254 to 257.5, the conductor ending at 256)
         enden = [pts[0] for pts, _, _ in self.leitungen] + [pts[-1] for pts, _, _ in self.leitungen]
-        for g in gruppen:
+        for g in reihe:
             if g.klasse != "17":
                 continue
             h = self.haupt_von[g.id]
