@@ -152,8 +152,10 @@ def _symbolpfad(gr, lib, sid, vid, var, cache, rolle=None):
 def _lagen(symbol, eigene):
     """Property texts of a placement: if the function has its own text positions, these are ALL visible texts
     (EPLAN copies the symbol defaults into the function on insertion; what is missing there was removed) - of the
-    symbol only the per-connection texts remain (20028/20029). Without own positions the symbol defaults apply."""
-    if not eigene:
+    symbol only the per-connection texts remain (20028/20029). Without own positions the symbol defaults apply; a
+    placement whose own texts are all invisible or on non-printing layers shows none (the terminal strip definition
+    "+S1-XP0" on layer 202 beside the outlet-direction legend of a 2013 archive)."""
+    if not eigene and not getattr(eigene, "eigene_texte", False):
         aus = G.Lagen(symbol)
         aus.relation = dict(getattr(symbol, "relation", {}))
         aus.boxbreite = dict(getattr(symbol, "boxbreite", {}))

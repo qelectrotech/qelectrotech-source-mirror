@@ -1152,6 +1152,7 @@ class Lagen(dict):
     boxbreite = {}                     # (property, index) -> width of the alignment box (ee27, mm): wrapping
     boxart = {}                        # (property, index) -> ee25 (wrap mode & 0x70)
     stil = {}                          # (property, index) -> {"fett", "kursiv"} (textstil)
+    eigene_texte = False               # the placement has text records of its own (even if none of them prints)
 
 
 class Bezug(tuple):
@@ -1273,6 +1274,7 @@ def textlagen(props, satz=0):
         lagen[(eig, idx)] = (x, y, E.wert(fmt, 0xee21) or eb[0], E.wert(fmt, 0xee22) or 0.0,
                              E.wert(fmt, 0xee26) or eb[1], am, auf, pfad)
     aus = Lagen({k: v[:7] for k, v in lagen.items()})
+    aus.eigene_texte = bool(roh)
     aus.relation = relation
     aus.boxbreite = boxbreite
     aus.boxart = boxart
