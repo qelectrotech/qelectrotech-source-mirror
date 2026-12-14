@@ -337,8 +337,11 @@ def form(cls, p, ausgeblendet=()):
             c, s = math.cos(ang), math.sin(ang)
             ecken = [(a[0] + (x - a[0]) * c - (y - a[1]) * s, a[1] + (x - a[0]) * s + (y - a[1]) * c) for x, y in ecken]
         return ("P", ecken + [ecken[0]], True, bool((w(p, 0xebf4) or 0) & 64), gestrichelt, fb, st)
-    if cls in (30, 83, 52):            # 52 = evaluated placeholder text (form/report)
-        t = _ohne_klammern(text_de(w(p, 0xec5f) or ""))
+    if cls in (30, 83, 52, 122):       # 52 = evaluated placeholder text (form/report)
+        # 122 = hyperlink: a multilingual text (f281) and the linked file (f282, "$(DOC)\\name.doc"); the help lists
+        # "text contents" (19201) for texts and hyperlinks alike, EPLAN shows the text at the placement. The file
+        # itself is not drawn
+        t = _ohne_klammern(text_de((w(p, 0xf281) if cls == 122 else w(p, 0xec5f)) or ""))
         # "&..." texts (macro/article abbreviations like "&KU.M25") lie almost all on layer 1028 "Graphic.control text"
         # (Layer.eod efef = 0, not printed) and drop out by the layer rule; on printing layers EPLAN shows them
         # (cabinet layout of a test project, layer 1006: "&KU.M12", "&D5,0") -> no special case for "&"
