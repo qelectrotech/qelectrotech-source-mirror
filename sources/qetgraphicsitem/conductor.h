@@ -125,6 +125,8 @@ class Conductor : public QGraphicsObject
 		static bool valideXml (QDomElement &);
 		static bool outlinesLightWires();
 		static void setOutlinesLightWires(bool outline);
+		static bool drawsCoreColors();
+		static void setDrawsCoreColors(bool draw);
 		static QUndoCommand *followDrawingStandard(
 				const QList<Conductor *> &conductors, bool iec);
 		bool fromXml (QDomElement &);

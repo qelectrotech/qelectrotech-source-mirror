@@ -17,6 +17,8 @@
 #include <QCheckBox>
 #include <QDomDocument>
 #include <QFile>
+#include <QFileInfo>
+#include <QDir>
 #include <QImage>
 #include <QLabel>
 #include <QPushButton>
@@ -123,6 +125,79 @@ class TstEdzImport : public QObject
 			  "P_ARTICLE_PARTNR=\"ACM.PLC-1\" P_ARTICLE_ORDERNR=\"PLC-1\" "
 			  "P_ARTICLE_TYPENR=\"PLC-1\" P_ARTICLE_MANUFACTURER=\"ACM\"/></partsmanagement>"},
 			 {"items\\picture\\Acme\\plc.png", png(40, 30)}});
+	}
+
+	/// a macro of one multi-line variant with @p pins terminals 1..n
+	static QByteArray macro(int pins)
+	{
+		QByteArray out = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+			"<EplanPxfRoot Type=\"WindowMacro\" Description=\"en_US@Module;\">\n"
+			" <MacroVariant MacroFuncType=\"1\" VariantId=\"0\">\n"
+			"  <O17><S40x1201 A762=\"0/0\"/><S89x5 A1651=\"0/0\" A1652=\"16/40\"/>"
+			"<P150 P20013=\"KF\"/></O17>\n";
+		for (int i = 1; i <= pins; ++i)
+			out += QByteArray("  <O17 A185=\"") + QByteArray::number(i)
+			       + "\"><S40x1201 A762=\"0/" + QByteArray::number(i * 8) + "\"/></O17>\n";
+		return out + " </MacroVariant>\n</EplanPxfRoot>\n";
+	}
+
+	/// part xml of a made-up part @p type of Acme
+	static QByteArray partXml(const QByteArray &type)
+	{
+		return "<partsmanagement type=\"EPLAN.PartsManagement\"><part "
+		       "P_ARTICLE_PARTNR=\"ACM." + type + "\" P_ARTICLE_ORDERNR=\"" + type + "\" "
+		       "P_ARTICLE_TYPENR=\"" + type + "\" P_ARTICLE_MANUFACTURER=\"ACM\"/></partsmanagement>";
+	}
+
+	/// a zipped .edz: part @p type with its macros (file name, pins);
+	/// a name with _3D is a graphic macro
+	QString macroEdz(const QString &name, const QByteArray &type,
+			 const QList<QPair<QByteArray, int>> &macros,
+			 const QByteArray &second_type = QByteArray())
+	{
+		QByteArray manifest = "<manifest version=\"2.0\"><packages>"
+			"<package type=\"part\" key=\"ACM." + type + "\"><items>"
+			"<item type=\"partxml\" name=\"part\" locator=\"ACM." + type + ".part.xml\"/>";
+		QList<QPair<QByteArray, QByteArray>> files;
+		for (const auto &m : macros) {
+			manifest += QByteArray("<item type=\"macro\" name=\"")
+				    + (m.first.contains("_3D") ? "graphicmacro" : "groupsymbolmacro")
+				    + "\" locator=\"Acme\\" + m.first + "\"/>";
+			files << qMakePair(QByteArray("items\\macro\\Acme\\") + m.first, macro(m.second));
+		}
+		manifest += "</items></package>";
+		files << qMakePair(QByteArray("items\\partxml\\ACM.") + type + ".part.xml", partXml(type));
+		if (!second_type.isEmpty()) {
+			manifest += "<package type=\"part\" key=\"ACM." + second_type + "\"><items>"
+				"<item type=\"partxml\" name=\"part\" locator=\"ACM." + second_type + ".part.xml\"/>"
+				"</items></package>";
+			files << qMakePair(QByteArray("items\\partxml\\ACM.") + second_type + ".part.xml",
+					   partXml(second_type));
+		}
+		manifest += "</packages></manifest>";
+		files.prepend(qMakePair(QByteArray("manifest.xml"), manifest));
+		return zip(name, files);
+	}
+
+	/// the terminals of the element written as @p base_name, -1 if none
+	static int terminalsOf(const QStringList &written, const QString &base_name)
+	{
+		for (const QString &path : written) {
+			if (QFileInfo(path).completeBaseName() != base_name) continue;
+			QFile f(path);
+			if (!f.open(QIODevice::ReadOnly)) return -1;
+			return int(f.readAll().count("<terminal "));
+		}
+		return -1;
+	}
+
+	/// the base names of @p written
+	static QStringList names(const QStringList &written)
+	{
+		QStringList out;
+		for (const QString &path : written) out << QFileInfo(path).completeBaseName();
+		out.sort();
+		return out;
 	}
 
 	private slots:
@@ -484,6 +559,107 @@ class TstEdzImport : public QObject
 			};
 			QCOMPARE(pictures(true), 1);
 			QCOMPARE(pictures(false), 0);
+		}
+
+		/// The schematic of a part that only its 3D macro carries is
+		/// made, without the panel layout and the manufacturer's drawings
+		void schematicOf3DMacro()
+		{
+			const QString edz = macroEdz(QStringLiteral("only3d.edz"), "PLC-1",
+						     {{"PLC-1_3D.ema", 2}});
+			QVERIFY(!edz.isEmpty());
+			QTemporaryDir out;
+			EplanPartImporter importer;
+			EdzImportOptions options;
+			options.panel_layout = false;
+			options.subfolders = false;
+			QVERIFY2(importer.importEdz(edz, QStringLiteral("Acme"), QStringLiteral("PLC"),
+						    QStringLiteral("PLC-1"), out.path(), options),
+				 qPrintable(importer.errorString()));
+			QCOMPARE(terminalsOf(importer.writtenPaths(), QStringLiteral("PLC-1_Schematic")), 2);
+		}
+
+		/// The 2D macro of the part wins over its 3D one of the same
+		/// name; the macro of an accessory keeps a name of its own
+		void macrosKeepTheirNames()
+		{
+			const QString edz = macroEdz(QStringLiteral("names.edz"), "PLC-1",
+						     {{"PLC-1.ema", 2}, {"PLC-1_3D.ema", 3}, {"BASE-1_3D.ema", 4}});
+			QVERIFY(!edz.isEmpty());
+			QTemporaryDir out;
+			EplanPartImporter importer;
+			EdzImportOptions options;
+			options.subfolders = false;
+			QVERIFY2(importer.importEdz(edz, QStringLiteral("Acme"), QStringLiteral("PLC"),
+						    QStringLiteral("PLC-1"), out.path(), options),
+				 qPrintable(importer.errorString()));
+			const QStringList written = importer.writtenPaths();
+			QCOMPARE(terminalsOf(written, QStringLiteral("PLC-1_Schematic")), 2);
+			QVERIFY2(terminalsOf(written, QStringLiteral("BASE-1_Schematic")) == 4,
+				 qPrintable(names(written).join(QStringLiteral(", "))));
+		}
+
+		/// The type typed in goes to the first part asked for, also when
+		/// it is not the first of the package
+		void typeOfFirstPartAskedFor()
+		{
+			const QString edz = macroEdz(QStringLiteral("two.edz"), "PLC-1",
+						     {{"PLC-1.ema", 2}}, "CARD-4");
+			QVERIFY(!edz.isEmpty());
+			QTemporaryDir out;
+			EplanPartImporter importer;
+			EdzImportOptions options;
+			options.parts << QStringLiteral("ACM.CARD-4");
+			QVERIFY2(importer.importEdz(edz, QStringLiteral("Acme"), QStringLiteral("PLC"),
+						    QStringLiteral("MyCard"), out.path(), options),
+				 qPrintable(importer.errorString()));
+			QVERIFY(!importer.writtenPaths().isEmpty());
+			for (const QString &path : importer.writtenPaths())
+				QVERIFY2(path.contains(QLatin1String("/MyCard/")), qPrintable(path));
+
+				// no type given: the part's own
+			EplanPartImporter own;
+			QVERIFY(own.importEdz(edz, QStringLiteral("Acme"), QStringLiteral("PLC"),
+					      QString(), out.path(), options));
+			for (const QString &path : own.writtenPaths())
+				QVERIFY2(path.contains(QLatin1String("/CARD-4/")), qPrintable(path));
+		}
+
+		/// The import stops when the progress says so, and says why
+		void cancelled()
+		{
+			const QString edz = macroEdz(QStringLiteral("cancel.edz"), "PLC-1",
+						     {{"PLC-1.ema", 2}}, "CARD-4");
+			QTemporaryDir out;
+			EplanPartImporter importer;
+			int calls = 0;
+			importer.setProgress([&calls](int part, int parts, const QString &) {
+				++calls;
+				return !(part == 1 && parts == 2);
+			});
+			QVERIFY(!importer.importEdz(edz, QStringLiteral("Acme"), QStringLiteral("PLC"),
+						    QStringLiteral("PLC-1"), out.path(), EdzImportOptions()));
+			QCOMPARE(importer.errorString(), QStringLiteral("Cancelled"));
+			QVERIFY(calls >= 2);
+			QVERIFY(!importer.writtenPaths().isEmpty());	// the first part stays
+		}
+
+		/// A zipped .edz in a folder named with letters outside the code
+		/// page is read
+		void zippedInTurkishFolder()
+		{
+			QVERIFY(QDir(m_dir.path()).mkpath(QStringLiteral("şı çğ")));
+			const QString edz = macroEdz(QStringLiteral("şı çğ/paket.edz"), "PLC-1",
+						     {{"PLC-1.ema", 2}});
+			QVERIFY(!edz.isEmpty());
+			QTemporaryDir out;
+			EplanPartImporter importer;
+			EdzImportOptions options;
+			options.subfolders = false;
+			QVERIFY2(importer.importEdz(edz, QStringLiteral("Acme"), QStringLiteral("PLC"),
+						    QStringLiteral("PLC-1"), out.path(), options),
+				 qPrintable(importer.errorString()));
+			QCOMPARE(terminalsOf(importer.writtenPaths(), QStringLiteral("PLC-1_Schematic")), 2);
 		}
 
 		/// An .edz chosen in Part import > Import part... is imported in

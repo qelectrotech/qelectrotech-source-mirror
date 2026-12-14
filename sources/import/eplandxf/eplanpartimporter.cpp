@@ -98,7 +98,12 @@ namespace {
 			painter.drawRect(QRectF(at(r.topLeft()), at(r.bottomRight())).normalized());
 		painter.setPen(Qt::black);
 		for (const EplanDxfText &t : data.texts) {
-			QFont font(QStringLiteral("Liberation Sans"));
+			// the font of the element texts (EplanElementBuilder), else a
+			// metric match of it: the picture differs least between systems
+			QFont font;
+			font.setFamilies({QStringLiteral("Liberation Sans"), QStringLiteral("Arial"),
+					  QStringLiteral("Helvetica")});
+			font.setStyleHint(QFont::SansSerif);
 			// EPLAN's height is that of the capitals
 			font.setPixelSize(qMax(1, int(std::lround(t.height / 0.72 * ppm))));
 			painter.setFont(font);
@@ -1063,6 +1068,40 @@ namespace {
 	}
 }
 
+namespace {
+	/// "PLC-1_3D.ema" -> "PLC-1": the name of a macro without its 2D or 3D mark
+	QString macroName(const QString &ema)
+	{
+		static const QRegularExpression mark(QStringLiteral("_[23]D_?$"),
+						     QRegularExpression::CaseInsensitiveOption);
+		return QFileInfo(ema).completeBaseName().remove(mark);
+	}
+
+	/**
+		Is the macro @p ema one of the part named by @p ids (type, order
+		and type number), rather than of an accessory? Its name starts
+		with one of them, letters and digits only; a lower-case x in it
+		stands for any character ("3RM10xx-1xx04").
+	*/
+	bool macroOfPart(const QString &ema, const QStringList &ids)
+	{
+		auto key = [](const QString &s) {
+			return s.toUpper().remove(QRegularExpression(QStringLiteral("[^A-Z0-9]")));
+		};
+		const QString base = macroName(ema);
+		QString wild;
+		for (const QChar c : base)
+			if (c == QLatin1Char('x')) wild += QLatin1Char('.');
+			else if (c.isLetterOrNumber()) wild += QRegularExpression::escape(QString(c.toUpper()));
+		const QRegularExpression match(QStringLiteral("^") + wild);
+		for (const QString &id : ids)
+			if (!key(id).isEmpty()
+			    && (match.match(key(id)).hasMatch() || key(base).startsWith(key(id))))
+				return true;
+		return false;
+	}
+}
+
 bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufacturer,
 				  const QString &category, const QString &type,
 				  const QString &collection_dir)
@@ -1074,8 +1113,9 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 	Imports the parts of an EPLAN part (.edz): for each part an element
 	of its part data (generic symbol) and, out of its EPLAN macros, one
 	element per variant of the representation types @p options asks for.
-	Only the files these need are unpacked: 3D macros only for the panel
-	layout, the picture only for the product picture, documents never.
+	Only the files these need are unpacked: 3D macros for the panel
+	layout and the schematics (an accessory's may be in one), the picture
+	only for the product picture, documents never.
 */
 bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufacturer,
 				  const QString &category, const QString &type,
@@ -1092,18 +1132,21 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 	for (const EdzPackagePart &p : all_parts)
 		if (options.parts.isEmpty() || options.parts.contains(p.key)) parts << p;
 	if (parts.isEmpty()) {
-		m_error = QStringLiteral("None of the chosen parts is in the .edz");
+		m_error = tr("None of the chosen parts is in the .edz");
 		return false;
 	}
 
 	const bool layout = options.panel_layout && m_graphics;
+	// a 3D macro may hold, besides the 3D model, the panel layout and the
+	// schematic of an accessory (the base unit of an ET 200SP module)
+	const bool any_schematic = options.schematic || options.single_line || options.overview;
 	// the product picture is a choice of its own, apart from the drawings
 	const bool picture = options.product_picture;
 	QSet<QString> wanted;
 	for (const EdzPackagePart &p : std::as_const(parts)) {
 		wanted << p.part_xml << p.connection_points << p.manufacturer_xml;
 		for (const QString &m : p.macros) wanted << m;
-		if (layout)
+		if (layout || any_schematic)
 			for (const QString &m : p.macros_3d) wanted << m;
 		if (picture) wanted << p.picture;
 	}
@@ -1119,16 +1162,25 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 		return !name.isEmpty() && f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
 	};
 
-	for (const EdzPackagePart &pp : std::as_const(parts)) {
+	auto goOn = [this, &parts](int index, const QString &what) {
+		if (!m_progress || m_progress(index, int(parts.size()), what)) return true;
+		m_error = tr("Cancelled");
+		return false;
+	};
+	for (int part_index = 0; part_index < parts.size(); ++part_index) {
+		const EdzPackagePart &pp = parts.at(part_index);
+		if (!goOn(part_index, pp.key)) return false;
 		EdzPart part;
 		if (!part.parse(archive.filePath(pp.part_xml))) {
 			m_messages << QStringLiteral("%1: %2").arg(pp.key, part.errorString());
 			continue;
 		}
-		// the part the user named goes to its type folder, its accessories
-		// (expansion cards of a PLC ...) to folders of their own type
-		const bool main = pp.key == all_parts.first().key;
-		QString part_type = main ? type : part.typeNumber();
+		// the type the user gave goes to the first part asked for, the
+		// others (expansion cards of a PLC ...) to folders of their own
+		// type; with no type given, the first one too
+		const bool main = pp.key == parts.first().key;
+		QString part_type = main ? type.trimmed() : QString();
+		if (part_type.isEmpty()) part_type = part.typeNumber();
 		if (part_type.isEmpty()) part_type = pp.key.section(QLatin1Char('.'), 1);
 		if (part_type.isEmpty()) part_type = pp.key;
 		QString folder = collection_dir;
@@ -1136,7 +1188,7 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 		    && !ensureDirs(collection_dir, {manufacturer, category, part_type}, &folder, &m_error))
 			return false;
 		if (!options.subfolders && !QDir().mkpath(folder)) {
-			m_error = QStringLiteral("Cannot create the folder %1").arg(folder);
+			m_error = tr("Cannot create the folder %1").arg(folder);
 			return false;
 		}
 		// EPLAN marks the inputs of a drive (DI1, AI1 ...) as PLC
@@ -1174,12 +1226,27 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 		}
 
 		QSet<QString> drawn_pins;  // of the multi-line variants, to compare with the connection points
-		QStringList emas = pp.macros;
-		if (layout) emas += pp.macros_3d;
+		// 3D macros first: a schematic of the same name out of the 2D
+		// macro, written after it, replaces it and stays
+		QStringList emas;
+		if (layout || any_schematic) emas += pp.macros_3d;
+		emas += pp.macros;
+		// A part may carry the macros of its accessories as well (the base
+		// unit of an ET 200SP module, in a 3D macro): only the macros of the
+		// part itself are "<type> Schematic", the others are named after
+		// their file, so that they do not overwrite each other
+		int with_schematic = 0;
+		for (const QString &ema_name : std::as_const(emas))
+			if (QFileInfo::exists(archive.filePath(ema_name))
+			    && EplanMacroReader::variantCount(archive.filePath(ema_name)) > 0)
+				++with_schematic;
+		const QStringList part_ids {part_type, part.orderNumber(), part.typeNumber()};
 		for (const QString &ema_name : std::as_const(emas)) {
 			const QString ema = archive.filePath(ema_name);
 			if (!QFileInfo::exists(ema)) continue;
-			const QString owner = part_type;
+			if (!goOn(part_index, QFileInfo(ema).fileName())) return false;
+			const QString owner = with_schematic <= 1 || macroOfPart(ema, part_ids)
+				? part_type : macroName(ema);
 
 			// the 2D panel layout (front view) may sit in the 3D macro
 			// or next to the schematic in the same one
@@ -1188,12 +1255,12 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 			if (has_layout && !options.panel_layout) {
 				// not asked for
 			} else if (has_layout && !m_graphics) {
-				m_messages << QStringLiteral("%1: panel layout skipped (manufacturer graphics off)")
+				m_messages << tr("%1: panel layout skipped (manufacturer graphics off)")
 						      .arg(QFileInfo(ema).fileName());
 			} else if (has_layout) {
 				EplanSymbolData data = layout_reader.symbol();
-				const qsizetype parts = data.lines.size() + data.circles.size() + data.texts.size();
-				const bool as_picture = parts > 500;
+				const qsizetype drawn = data.lines.size() + data.circles.size() + data.texts.size();
+				const bool as_picture = drawn > 500;
 				if (as_picture) {
 					data = asPicture(data);
 					// EPLAN draws a small part enlarged (page scale 4:1): its
@@ -1220,9 +1287,9 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 				if (stored == Stored::Failed) return false;
 				if (stored == Stored::Written)
 					m_messages << (as_picture
-						? QStringLiteral("%1: panel layout from the EPLAN macro, %2 parts drawn as one picture")
-							.arg(element_name).arg(parts)
-						: QStringLiteral("%1: panel layout from the EPLAN macro (%2 lines)")
+						? tr("%1: panel layout from the EPLAN macro, %2 parts drawn as one picture")
+							.arg(element_name).arg(drawn)
+						: tr("%1: panel layout from the EPLAN macro (%2 lines)")
 							.arg(element_name).arg(data.lines.size()));
 			}
 
@@ -1305,20 +1372,20 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 					if (stored == Stored::Failed) return false;
 					if (stored == Stored::Kept) return true;
 					m_from_macro.removeAll(out);
-					m_messages << (func_type == 4 ? QStringLiteral("%1: drawing from the EPLAN macro, not wired")
+					m_messages << (func_type == 4 ? tr("%1: drawing from the EPLAN macro, not wired")
 							      .arg(display_name)
-						       : m_graphics ? QStringLiteral("%1: %2 terminals, drawing from the EPLAN macro")
+						       : m_graphics ? tr("%1: %2 terminals, drawing from the EPLAN macro")
 								  .arg(display_name).arg(data.pins.size())
-						       : QStringLiteral("%1: %2 terminals from the EPLAN macro, generic symbol")
+						       : tr("%1: %2 terminals from the EPLAN macro, generic symbol")
 							      .arg(display_name).arg(data.pins.size()));
 					if (plc && channels.size() >= 2) {
 						m_from_macro << out;
-						m_messages << QStringLiteral("%1: PLC module with %2 channels (%3..%4) from the EPLAN macro")
+						m_messages << tr("%1: PLC module with %2 channels (%3..%4) from the EPLAN macro")
 								      .arg(QFileInfo(out).fileName()).arg(channels.size())
 								      .arg(channels.first().name, channels.last().name);
 					}
 					if (!v.skipped.isEmpty())
-						m_messages << QStringLiteral("not taken over: %1").arg(v.skipped.join(QStringLiteral(", ")));
+						m_messages << tr("not taken over: %1").arg(v.skipped.join(QStringLiteral(", ")));
 					return true;
 				};
 
@@ -1378,7 +1445,7 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 			for (const EdzConnectionPoint &p : points)
 				if (!drawn_pins.contains(p.name)) missing << p.name;
 			if (!missing.isEmpty())
-				m_messages << QStringLiteral("%1: connection points not in any schematic: %2")
+				m_messages << tr("%1: connection points not in any schematic: %2")
 						      .arg(part_type, missing.join(QStringLiteral(", ")));
 		}
 
@@ -1387,7 +1454,7 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 			const QByteArray data = ElementImage::shrunk(read(pp.picture), 1024);
 			const QSizeF size = ElementImage::fromData(data).naturalSize();
 			if (size.isEmpty()) {
-				m_messages << QStringLiteral("%1: the product picture cannot be read").arg(part_type);
+				m_messages << tr("%1: the product picture cannot be read").arg(part_type);
 			} else {
 				EplanSymbolData symbol;
 				symbol.pin_fields = false;
@@ -1406,7 +1473,7 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 				const Stored stored = store(doc, QDir(folder).filePath(safe(element_name) + QStringLiteral(".elmt")));
 				if (stored == Stored::Failed) return false;
 				if (stored == Stored::Written)
-					m_messages << QStringLiteral("%1: %2 x %3 px, %4 kB")
+					m_messages << tr("%1: %2 x %3 px, %4 kB")
 							      .arg(element_name).arg(qRound(size.width())).arg(qRound(size.height()))
 							      .arg((data.size() + 1023) / 1024);
 			}
@@ -1415,7 +1482,7 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 		if (!pp.documents.isEmpty()) {
 			QStringList names;
 			for (const QString &d : pp.documents) names << QFileInfo(d).fileName();
-			m_messages << QStringLiteral("%1: documents in the .edz, not copied: %2")
+			m_messages << tr("%1: documents in the .edz, not copied: %2")
 					      .arg(part_type, names.join(QStringLiteral(", ")));
 		}
 	}

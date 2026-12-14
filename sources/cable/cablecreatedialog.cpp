@@ -18,6 +18,7 @@
 #include "cablecreatedialog.h"
 
 #include "editcablecommand.h"
+#include <conductorcolorcodes.h>
 #include <diagram.h>
 #include <qetgraphicsitem/conductor.h>
 #include <qetproject.h>
@@ -35,6 +36,7 @@
 #include <QItemSelectionModel>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
 #include <QMessageBox>
 #include <QModelIndex>
 #include <QPushButton>
@@ -44,6 +46,7 @@
 #include <QStandardItemModel>
 #include <QTableView>
 #include <QTabWidget>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 #include <utility>
@@ -1371,7 +1374,7 @@ CableTypeEntryDialog::CableTypeEntryDialog(const QStringList &columns, QWidget *
 			edit->setClearButtonEnabled(true);
 			if (column == QLatin1String("core_colors"))
 			{
-				edit->setPlaceholderText(QStringLiteral("br,sw,gr,bl,gnge"));
+				edit->setPlaceholderText(QStringLiteral("BN,BK,GY,BU,GNYE"));
 				edit->setToolTip(tr("The color of each core, separated by a "
 									"comma and in the order of the cores."));
 			}
@@ -1380,7 +1383,18 @@ CableTypeEntryDialog::CableTypeEntryDialog(const QStringList &columns, QWidget *
 
 		label->setBuddy(field);
 		grid->addWidget(label, i, 0, Qt::AlignRight | Qt::AlignVCenter);
-		grid->addWidget(field, i, 1);
+		if (column == QLatin1String("core_colors"))
+		{
+				//the field, and beside it the colours of the wires to
+				//pick from, one core after the other
+			auto *row = new QHBoxLayout;
+			row->addWidget(field, 1);
+			row->addWidget(coreColorButton(static_cast<QLineEdit *>(field)));
+			grid->addLayout(row, i, 1);
+		}
+		else {
+			grid->addWidget(field, i, 1);
+		}
 		m_fields.append(field);
 	}
 	grid->setColumnStretch(1, 1);
@@ -1398,6 +1412,114 @@ CableTypeEntryDialog::CableTypeEntryDialog(const QStringList &columns, QWidget *
 	}
 
 	setMinimumWidth(420);
+}
+
+namespace {
+	/**
+		Keeps a menu open when one of its actions marked "stay_open" is
+		clicked: the core colors are picked one after the other.
+	*/
+	class StayOpenFilter : public QObject
+	{
+		public:
+			using QObject::QObject;
+
+		protected:
+			bool eventFilter(QObject *watched, QEvent *event) override
+			{
+				if (event->type() == QEvent::MouseButtonRelease)
+				{
+					auto *menu = qobject_cast<QMenu *>(watched);
+					QAction *action = menu ? menu->activeAction() : nullptr;
+					if (action && action->isEnabled()
+						&& action->property("stay_open").toBool())
+					{
+						action->trigger();
+						return true;
+					}
+				}
+				return QObject::eventFilter(watched, event);
+			}
+	};
+
+	/// @p colors without the separators and spaces at its end
+	QString chopSeparators(QString colors)
+	{
+		while (!colors.isEmpty()
+			   && (colors.back().isSpace()
+				   || QStringLiteral(",;|").contains(colors.back())))
+			colors.chop(1);
+		return colors;
+	}
+}
+
+/**
+	@brief CableTypeEntryDialog::coreColorButton
+	The button beside the core colors: a menu of the IEC 60757 codes the
+	wire colors use, each click adding one core at the end of @p edit.
+	The field stays free text: anything typed there is kept.
+	@param edit the core colors field
+	@return the button
+*/
+QToolButton *CableTypeEntryDialog::coreColorButton(QLineEdit *edit)
+{
+	auto *button = new QToolButton(this);
+	button->setObjectName(QStringLiteral("core_colors_button"));
+	button->setText(QStringLiteral("…"));
+	button->setToolTip(tr("Add the colors of the cores, in the order of "
+						  "the cores"));
+	button->setPopupMode(QToolButton::InstantPopup);
+
+	auto *menu = new QMenu(button);
+	menu->installEventFilter(new StayOpenFilter(menu));
+	for (const auto &code : ConductorColorCodes::all())
+	{
+		const QString text = code.code;
+		QAction *a = menu->addAction(ConductorColorCodes::swatch(code),
+									 ConductorColorCodes::displayName(code));
+		a->setProperty("stay_open", true);
+		connect(a, &QAction::triggered, edit, [edit, text]() {
+			edit->setText(withCoreColor(edit->text(), text));
+		});
+	}
+	menu->addSeparator();
+	QAction *undo = menu->addAction(tr("Remove the last color"));
+	undo->setProperty("stay_open", true);
+	connect(undo, &QAction::triggered, edit, [edit]() {
+		edit->setText(withoutLastCoreColor(edit->text()));
+	});
+	QAction *clear = menu->addAction(tr("Clear"));
+	connect(clear, &QAction::triggered, edit, &QLineEdit::clear);
+	button->setMenu(menu);
+	return button;
+}
+
+/**
+	@brief CableTypeEntryDialog::withCoreColor
+	@param colors the core colors as they stand
+	@param code the color of the next core
+	@return @p colors with @p code at its end, after a comma
+*/
+QString CableTypeEntryDialog::withCoreColor(const QString &colors,
+											const QString &code)
+{
+	const QString before = chopSeparators(colors);
+	return before.isEmpty() ? code : before + QLatin1Char(',') + code;
+}
+
+/**
+	@brief CableTypeEntryDialog::withoutLastCoreColor
+	@param colors the core colors as they stand, separated by , ; or |
+	as the cable type file reads them
+	@return @p colors without the last one
+*/
+QString CableTypeEntryDialog::withoutLastCoreColor(const QString &colors)
+{
+	const QString all = chopSeparators(colors);
+	qsizetype cut = -1;
+	for (const QChar separator : {QLatin1Char(','), QLatin1Char(';'), QLatin1Char('|')})
+		cut = qMax(cut, all.lastIndexOf(separator));
+	return cut < 0 ? QString() : chopSeparators(all.left(cut));
 }
 
 /**

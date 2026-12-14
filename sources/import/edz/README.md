@@ -58,8 +58,11 @@ lists the parts of the package, each with its files below
 `EdzPackage` reads the manifest without unpacking anything else (a package
 without manifest is described from its file names); `EdzArchive` then
 unpacks only the files the chosen options need, refusing paths out of the
-archive and more than 2 GB unpacked. A 150 MB 3D macro is only unpacked
-for the panel layout, the PDFs never.
+archive and more than 1 GB unpacked. A 3D macro (up to 150 MB) is unpacked
+for the panel layout and for the schematics, since it may carry the
+schematic of an accessory (the base unit of an ET 200SP module); the PDFs
+never. A zipped `.edz` is mapped, not read into memory. Reading many files
+and importing show a progress dialog with *Cancel*.
 
 Per part:
 
@@ -71,7 +74,11 @@ Per part:
   (`EplanMacroReader::read(path, index, func_type)`: 1 multi-line,
   2 single-line, 4 overview, 6 panel layout), named
   `<type> Schematic`, `<type> Schematic B (…)`, `<type> Overview`…
-  An overview is not wired: its connection points become texts.
+  An overview is not wired: its connection points become texts. The 3D
+  macros are read first, so a 2D macro of the same name gives the
+  schematic that stays; a macro of an accessory, whose name is not the
+  part's type or order number, is named after its file instead.
+  The *Type* of a file in the dialog names the first part ticked.
 - **Split devices**: variants of a macro that share no terminal (a module
   drawn as terminal block A1–A9 and B1–B9) are named with their terminal
   range and "Part n of m"; optionally also merged side by side into one

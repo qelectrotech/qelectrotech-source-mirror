@@ -20,6 +20,7 @@
 #include "cable/cable.h"
 #include "cable/cablemanager.h"
 #include "cable/cablepart.h"
+#include "conductorcolorcodes.h"
 #include "conductorproperties.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
@@ -33,6 +34,7 @@
 
 #include <QDomDocument>
 #include <QtTest>
+#include "ui/conductorpropertieswidget.h"
 
 /**
 	A cable runs across wires which the user then takes away by deleting
@@ -240,6 +242,55 @@ class tst_cableorphan : public QObject
 			QCOMPARE(p.m_cable_uuid, cable->uuid());
 			QVERIFY(!p.m_cable.isEmpty());
 		}
+	}
+
+		//With the setting on, a core is drawn in the colour its cable
+		//gives it -- an IEC code or a DIN 47100 short -- and shows it in
+		//its locked field; nothing of it is stored in the wire
+	void coresDrawnInTheirCoreColor()
+	{
+		const QList<Conductor *> wires = twoWires();
+		QCOMPARE(wires.size(), 2);
+		Cable *cable = cableAcross(wires);
+		QVERIFY(cable);
+		cable->setCoreColors({QStringLiteral("BU"), QStringLiteral("gn-ge")});
+		CableManager::refreshLabels(m_project);
+
+		const QColor own = wires.at(0)->properties().color;
+		const bool was = Conductor::drawsCoreColors();
+		Conductor::setDrawsCoreColors(false);
+		QCOMPARE(wires.at(0)->drawnColor(), own);
+
+		Conductor::setDrawsCoreColors(true);
+		QCOMPARE(ConductorColorCodes::coreColor(wires.at(0)->properties()),
+				 QStringLiteral("BU"));
+		QCOMPARE(wires.at(0)->drawnColor(),
+				 ConductorColorCodes::find(QStringLiteral("BU"))->color);
+		const auto *earth = ConductorColorCodes::findCoreColor(
+			ConductorColorCodes::coreColor(wires.at(1)->properties()));
+		QVERIFY(earth);
+		QCOMPARE(earth->code, QStringLiteral("GNYE"));
+		QCOMPARE(wires.at(1)->drawnColor(), earth->color);
+		QVERIFY(wires.at(0)->properties().m_wire_color.isEmpty());
+		QCOMPARE(wires.at(0)->properties().color, own);
+
+			//The locked colour field shows the colour and its swatch
+		{
+			ConductorPropertiesWidget form(wires.at(1)->properties());
+			auto *swatch = form.findChild<QAction *>(QStringLiteral("core_color_swatch"));
+			QVERIFY(swatch);
+			QVERIFY(swatch->toolTip().startsWith(QLatin1String("GNYE")));
+			form.setProperties(ConductorProperties());
+			QVERIFY(!form.findChild<QAction *>(QStringLiteral("core_color_swatch")));
+		}
+
+			//No core any more: its own colour again
+		ConductorProperties free;
+		QCOMPARE(ConductorColorCodes::coreColor(free), QString());
+		QVERIFY(!ConductorColorCodes::findCoreColor(QStringLiteral("free text")));
+		QCOMPARE(ConductorColorCodes::findCoreColor(QStringLiteral(" sw "))->code,
+				 QStringLiteral("BK"));
+		Conductor::setDrawsCoreColors(was);
 	}
 
 		//Deleting the symbols takes their wires away, but the marks of
