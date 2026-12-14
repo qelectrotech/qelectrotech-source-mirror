@@ -460,6 +460,32 @@ class Conductors(unittest.TestCase):
                   page.kanten([{"von": "-XD9:3", "nach": "-TB1:OutDC:-"}]) if c]
         self.assertEqual(listed, [((20.0, -5.0), (20.0, 6.0))])
 
+    def test_a_connection_point_without_designation(self):
+        # the same power supply; the list names the conductor between the two inner points "-TB1:OutDC" ->
+        # "-TB1:OutDC": no connection point, the inner points have no designation
+        connections = [{"von": "-XD9:3", "nach": "-TB1:OutDC:-"}, {"von": "-TB1:OutDC", "nach": "-TB1:OutDC"}]
+        page = read_page(
+            '<g id="Id17_1"><title>-TB1</title><path class="P1" d="M10 12 H40 V30 H10 Z"/></g>'
+            '<g id="Id17_2"><title>-TB1:-</title><path class="P1" d="M20 6 V9"/><path class="P1" d="M20 11 V12"/>'
+            '<circle class="P1" cx="20" cy="10" r="1"/>'
+            '<text class="F1" transform="translate(21 13.9) scale(1, -1)">-</text></g>'
+            '<g id="Id17_3"><title>-TB1:-</title><path class="P1" d="M30 6 V9"/><path class="P1" d="M30 11 V12"/>'
+            '<circle class="P1" cx="30" cy="10" r="1"/>'
+            '<text class="F1" transform="translate(31 13.9) scale(1, -1)">-</text></g>'
+            '<g id="Id17_9"><title>-XD9:3</title><path class="P1" d="M20 -5 V-10"/></g>'
+            '<path class="P1" d="M20 6 V-5"/><path class="P1" d="M20 11 H30 V11"/>',
+            {"17_1": {20001: "-TB1", 20006: "-TB1"},
+             "17_2": {20001: "-TB1:-", 20006: "-TB1", 20038: "-"},
+             "17_3": {20001: "-TB1:-", 20006: "-TB1", 20038: "-"},
+             "17_9": {20001: "-XD9:3", 20006: "-XD9", 20038: "3"}},
+            connections)
+        names = {p: page.pins[("Id17_1", i)] for i, (p, _) in enumerate(page.anschl["Id17_1"])}
+        self.assertEqual(names, {(20.0, 6.0): "-", (20.0, 11.0): "", (30.0, 11.0): ""})
+        edges = {frozenset((page.anschl[a[0]][a[1]][0], page.anschl[b[0]][b[1]][0])): c and c["von"]
+                 for a, b, c in page.kanten(connections)}
+        self.assertEqual(edges, {frozenset({(20.0, -5.0), (20.0, 6.0)}): "-XD9:3",
+                                 frozenset({(20.0, 11.0), (30.0, 11.0)}): "-TB1:OutDC"})
+
 
 def _binary():
     path = os.environ.get("QET_BINARY", "").strip()

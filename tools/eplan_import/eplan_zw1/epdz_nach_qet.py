@@ -1090,6 +1090,69 @@ class Seite:
                     self.doppelt.add((h.id, i))
                     self.stat["name_leer"] -= 1
                     self.stat["doppelt"] += 1
+        # 5. connections of a device with itself whose ends have no connection point designation
+        self.ohne_bezeichnung = self._ohne_bezeichnung(verbindungen)
+
+    def _ohne_bezeichnung(self, verbindungen):
+        """Connections "TAG:plug" -> "TAG:plug" of the list -> [(terminal, terminal, connection)] on this page.
+
+        The list names a connection end "TAG:plug" (no connection point) when its connection point has no
+        designation: a device connection point with two connection points has one designation ("+") for the
+        outer point, the inner one has none. The power supply -TB1 of the ejemplo sample joins its two inner
+        "+" and its three inner "-" points inside: the list has three connections "-TB1:OutDC" ->
+        "-TB1:OutDC", and the outer points are wired to "-TB1:OutDC:+" and "-TB1:OutDC:-". Such a connection is
+        a conductor drawn between two connection points of that device in one net (the nearest first); its
+        ends lose a name that only their text gave them and no connection of the list asks for."""
+        idx = self.index()
+        bmk = getattr(self.D, "bmk", frozenset())
+        je_tag = collections.defaultdict(list)
+        for c in verbindungen:
+            tag, _, stecker = c["von"].partition(":")
+            if c["von"] != c["nach"] or not stecker or ":" in stecker or c["von"] in bmk \
+                    or _suche(idx, c["von"], alle=True):
+                continue
+            je_tag[tag].append(c)
+        paare = []
+        for tag, cs in je_tag.items():
+            pkte, bez = [], set()
+            for h in self.haupt:
+                for i, (pt, o) in enumerate(self.anschl[h.id]):
+                    p = self.D.funktion(o)
+                    namen_o = [z.strip() for z in (p.get(20038) or "").split(";") if z.strip()]
+                    if h.klasse == "17" and p.get(20006) == tag and namen_o and (h.id, i) not in self.doppelt:
+                        pkte.append(((h.id, i), pt))
+                        bez.update(namen_o)
+            if cs[0]["von"].partition(":")[2] in bez:
+                continue                          # "TAG:plug" names a connection point after all
+            # two different connection points (the two points of one are no connection of the list)
+            kand = sorted((math.dist(p, q), a, b) for j, (a, p) in enumerate(pkte) for b, q in pkte[j + 1:]
+                          if self.netz(p) == self.netz(q)
+                          and self.anschl[a[0]][a[1]][1] != self.anschl[b[0]][b[1]][1])
+            uf = Vereinigung()
+            for _, a, b in kand:
+                if not cs:
+                    break
+                if uf.finde(a) != uf.finde(b):
+                    uf.vereine(a, b)
+                    paare.append((a, b, cs.pop(0)))
+        # the names of their ends: gone, unless a connection of the list ends at the point by its name
+        for a, b, _ in paare:
+            for k in (a, b):
+                if self.pins.get(k) and not self._gebraucht(k, idx, verbindungen):
+                    self.pins[k] = ""
+                    self.stat["name_leer"] += 1
+                    self.stat["name_ohne_bezeichnung"] += 1
+        return paare
+
+    def _gebraucht(self, k, idx, verbindungen):
+        """Whether a connection of the list ends at terminal k by its name and reaches k's net."""
+        netz = self.netz(self.anschl[k[0]][k[1]][0])
+        for c in verbindungen:
+            for e1, e2 in ((c["von"], c["nach"]), (c["nach"], c["von"])):
+                if k in _suche(idx, e1, alle=True) and any(
+                        self.netz(self.anschl[h][i][0]) == netz for h, i in _suche(idx, e2, alle=True) if (h, i) != k):
+                    return True
+        return False
 
     def benenne(self, ende, netz):
         """Name an unnamed terminal in the net after the connection end "TAG:terminal" (also
@@ -1159,6 +1222,12 @@ class Seite:
                     kanten.append((a_, b_, c))
                     self.stat["verbindungen_aus_liste"] += 1
                 break
+        for a_, b_, c in getattr(self, "ohne_bezeichnung", []):
+            paar = frozenset({a_, b_})
+            if paar not in benutzt and a_ in netz_von and b_ in netz_von:
+                benutzt.add(paar)
+                kanten.append((a_, b_, c))
+                self.stat["verbindungen_aus_liste"] += 1
         uf = Vereinigung()
         for a_, b_, _ in kanten:
             uf.vereine(a_, b_)
