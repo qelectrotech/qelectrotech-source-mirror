@@ -72,17 +72,24 @@ bool runZip(const QString &archivePath, const QString &destDir, QString &error,
 	    const std::function<bool(const QString &)> &accept, quint64 maxBytes,
 	    QVector<SevenZipEntry> *entries)
 {
+	// mapped, not read: an archive of several hundred MB is not copied
+	// into memory. Not mz_zip_reader_init_file(): miniz opens the file with
+	// fopen(), which on Windows takes no path with letters outside the
+	// code page (a folder named in Turkish, say)
 	QFile file(archivePath);
 	if (!file.open(QIODevice::ReadOnly)) {
 		error = QStringLiteral("Cannot open archive: %1").arg(archivePath);
 		return false;
 	}
-	const QByteArray bytes = file.readAll();
-	file.close();
+	const uchar *bytes = file.size() > 0 ? file.map(0, file.size()) : nullptr;
+	if (!bytes) {
+		error = QStringLiteral("Cannot read archive: %1").arg(archivePath);
+		return false;
+	}
 
 	mz_zip_archive zip;
 	mz_zip_zero_struct(&zip);
-	if (!mz_zip_reader_init_mem(&zip, bytes.constData(), size_t(bytes.size()), 0)) {
+	if (!mz_zip_reader_init_mem(&zip, bytes, size_t(file.size()), 0)) {
 		error = QStringLiteral("zip decode failed: %1")
 				.arg(QString::fromLatin1(mz_zip_get_error_string(mz_zip_get_last_error(&zip))));
 		return false;
@@ -126,20 +133,21 @@ bool runZip(const QString &archivePath, const QString &destDir, QString &error,
 			continue;
 		}
 		dest.mkpath(QFileInfo(out_path).path());
-		size_t size = 0;
-		void *data = mz_zip_reader_extract_to_heap(&zip, i, &size, 0);
-		if (!data) {
-			error = QStringLiteral("zip decode failed: %1").arg(rel);
+		// written as it is unpacked, not held in memory whole
+		QFile f(out_path);
+		if (!f.open(QIODevice::WriteOnly)) {
+			error = QStringLiteral("Cannot write %1").arg(out_path);
 			ok = false;
 			break;
 		}
-		QFile f(out_path);
-		if (!f.open(QIODevice::WriteOnly)
-		    || f.write(static_cast<const char *>(data), qint64(size)) != qint64(size)) {
-			error = QStringLiteral("Cannot write %1").arg(out_path);
+		const auto write = [](void *opaque, mz_uint64, const void *buf, size_t n) -> size_t {
+			QFile *out = static_cast<QFile *>(opaque);
+			return out->write(static_cast<const char *>(buf), qint64(n)) == qint64(n) ? n : 0;
+		};
+		if (!mz_zip_reader_extract_to_callback(&zip, i, write, &f, 0)) {
+			error = QStringLiteral("zip decode failed: %1").arg(rel);
 			ok = false;
 		}
-		mz_free(data);
 	}
 	mz_zip_reader_end(&zip);
 	return ok;
