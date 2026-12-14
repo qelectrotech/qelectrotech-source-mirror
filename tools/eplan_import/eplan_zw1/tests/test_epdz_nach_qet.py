@@ -95,7 +95,8 @@ def make_export(folder):
     packages = [(1, "Test project", "project"), (2, "1", "page"), (3, "2", "page"),
                 (10, "-K1", "function"), (11, "-K1", "function"), (12, "-S1", "function"),
                 (13, "-H1", "function"), (14, "L1", "interruptionpoint"), (15, "L1", "interruptionpoint"),
-                (20, "W1", "mergedconnection"), (21, "W2", "mergedconnection"), (30, "Cabinet", "installationspace")]
+                (20, "W1", "mergedconnection"), (21, "W2", "mergedconnection"),
+                (22, "W3", "mergedconnection"), (30, "Cabinet", "installationspace")]
     db.executemany("INSERT INTO package VALUES (?, ?, ?)", packages)
     props = {
         2: {1140: "=A1", 1240: "+S1", 11000: "1", 11011: "Control"},
@@ -113,6 +114,8 @@ def make_export(folder):
         # the two conductors differ in colour and potential: a master/slave link must not mind that
         20: {31019: "-K1:A1", 31020: "-S1:13", 31004: "BK", 31007: "1.5", 33003: "L1", 31003: "0.4 m"},
         21: {31019: "-K1:14", 31020: "-H1:X1", 31004: "BU", 31007: "0.75", 33003: "N"},
+        # from -K1:A2 on page 1 over the interruption points to the contact -K1:13 on page 2
+        22: {31019: "-K1:A2", 31020: "-K1:13", 31004: "RD", 31007: "2.5", 33003: "N2"},
     }
     for pid, values in props.items():
         db.executemany("INSERT INTO property VALUES (?, ?, 0, ?)", [(pid, k, v) for k, v in values.items()])
@@ -122,7 +125,7 @@ def make_export(folder):
                    [(2, "packages/pages/items/pagesvg/1.svg"), (3, "packages/pages/items/pagesvg/2.svg"),
                     (30, "packages/installationspaces/items/installationspacee3d/space.e3d")])
     db.executemany("INSERT INTO function_package VALUES (?)", [(10,), (11,), (12,), (13,)])
-    db.executemany("INSERT INTO mergedconnection_package VALUES (?)", [(20,), (21,)])
+    db.executemany("INSERT INTO mergedconnection_package VALUES (?)", [(20,), (21,), (22,)])
     db.execute("INSERT INTO installationspace_package VALUES (30, 'Cabinet')")
     db.commit()
     db.close()
@@ -293,7 +296,7 @@ class Reading(unittest.TestCase):
         self.assertEqual([s["name"] for s in D.seiten], ["1", "2"])
         self.assertEqual(D.seiten[0]["titel"], "Control")
         self.assertEqual(D.funktion("17_100")[20001], "-K1")
-        self.assertEqual(len(D.verbindungen), 2)
+        self.assertEqual(len(D.verbindungen), 3)
         self.assertEqual(D.verbindungen[0]["farbe"], "BK")
         rolle, _ = E._rollen(D, {"17_100", "17_101", "17_200", "17_103"})
         self.assertEqual(rolle["17_100"], ("master", "coil"))
@@ -585,6 +588,13 @@ class Import(unittest.TestCase):
         self.assertTrue(any(abs(abs(v) - 45 * G.K) < 1.5 for v in lengths), lengths)
         props = {(c.get("conductor_color"), c.get("function")) for c in page1.find("conductors")}
         self.assertIn(("BK", "L1"), props)
+
+    def test_a_connection_over_interruption_points(self):
+        # no conductor of one page carries -K1:A2 -> -K1:13: both of its conductors end at an interruption
+        # point; they get its values all the same
+        props = [(f.get("title"), e.get("conductor_color"), e.get("conductor_section"), e.get("function"))
+                 for f in self.folios() for e in f.find("conductors")]
+        self.assertEqual([p[0] for p in props if p[1:] == ("RD", "2.5", "N2")], ["Control", "Lamp"], props)
 
     def test_master_slave_and_reports_linked(self):
         def links(folio):

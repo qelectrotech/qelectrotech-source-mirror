@@ -1442,7 +1442,7 @@ def umsetzen(epdz, ziel_qet, arbeit=None, sammlung=True, entpackt=None):
 
     plan = Plan(os.path.splitext(os.path.basename(epdz))[0], os.path.dirname(os.path.abspath(ziel_qet)))
     artikel = _artikel_in_sammlung(wurzel) if sammlung else None
-    teil_je_oid, je_blatt, kanten_alle, pfeile = {}, {}, [], {}
+    teil_je_oid, je_blatt, kanten_alle, pfeile, blaetter = {}, {}, [], {}, []
 
     for si, se in enumerate(seiten):
         _fortschritt(15 + 65 * si / max(1, len(seiten)), "pages")
@@ -1494,6 +1494,7 @@ def umsetzen(epdz, ziel_qet, arbeit=None, sammlung=True, entpackt=None):
                 texte += _blatttexte(g.texte)
         for a_, b_, c in se.kanten(D.verbindungen):
             kanten_alle.append((b, se, teil_von, a_, b_, c))
+        blaetter.append((b, se, teil_von))
         je_blatt[b.index] = (formen, texte, bilder)
 
     # Report arrows. The jump target of an interruption point is the next one of the same name (EPLAN's jump
@@ -1599,6 +1600,30 @@ def umsetzen(epdz, ziel_qet, arbeit=None, sammlung=True, entpackt=None):
         ea, eb = (ta.folio.index, ta.ref, 0), (tb.folio.index, tb.ref, 0)
         if ea in ende_teil and eb in ende_teil:
             ueber.vereine(ea, eb)
+    # A connection of the list that no conductor carries -- its ends on two pages, or on one page in two nets
+    # joined by interruption points -- still runs through the potential that joins both ends: an interruption
+    # point carries the connection on (EPLAN help interruptionpointgui_k_start). Without it a potential of
+    # conductors that all end at interruption points got no colour, section or potential name although the
+    # list has them (-XD5:25 -> -TA1:X12:1 in the ejemplo sample, over the points "-TA1-XD12.1").
+    getragen = {id(c) for *_, c in kanten_alle if c}
+    offen = [c for c in D.verbindungen if id(c) not in getragen]
+    if offen:
+        enden_von = collections.defaultdict(list)          # connection end -> [(folio, part, terminal)]
+        for b, se, teil_von in blaetter:
+            idx = se.index()
+            for c in offen:
+                for e in (c["von"], c["nach"]):
+                    for hid, i in _suche(idx, e, alle=True):
+                        if hid in teil_von and (hid, i) not in se.doppelt:
+                            t, ein = teil_von[hid]
+                            enden_von[e].append((b.index, t.ref, _anschluss_index(t, se.anschl[hid][i][0], ein)))
+        for c in offen:
+            treffer = next((ea for ea in enden_von.get(c["von"], []) if ea in ende_teil
+                            for eb in enden_von.get(c["nach"], []) if eb != ea and eb in ende_teil
+                            and ueber.finde(ea) == ueber.finde(eb)), None)
+            if treffer is not None and treffer not in werte:
+                werte[treffer] = c
+                stat["verbindungen_ueber_abbruchstellen"] += 1
     je_netz, je_pot = collections.defaultdict(list), collections.defaultdict(set)
     for e in ende_teil:
         je_netz[potential.finde(e)].append(e)
@@ -1656,7 +1681,8 @@ def umsetzen(epdz, ziel_qet, arbeit=None, sammlung=True, entpackt=None):
                f"terminals {stat['anschluesse']} (named from a text {stat['name_text']}, from the connection list "
                f"{stat['name_liste']}, in order {stat['name_reihenfolge']}, unnamed {stat['name_leer']}), "
                f"conductors {gezeichnet} (from the connection list {stat['verbindungen_aus_liste']}, from the "
-               f"drawing {stat['verbindungen_aus_zeichnung']}, with the drawn path {stat['leiterweg']}), "
+               f"drawing {stat['verbindungen_aus_zeichnung']}, with the drawn path {stat['leiterweg']}; list values "
+               f"over interruption points {stat['verbindungen_ueber_abbruchstellen']}), "
                f"not drawn {dict(nicht)}, report arrows {stat['pfeile']}, arrows without partner {stat['pfeil_einzeln'] + len(plan.open)}, "
                f"master/slave {stat['verknuepft']}, graphics groups {stat['grafik_gruppe']}, articles without a "
                f"part in the collection {stat['artikel_ohne_bauteil']}, failed operations {len(fehl)}")
