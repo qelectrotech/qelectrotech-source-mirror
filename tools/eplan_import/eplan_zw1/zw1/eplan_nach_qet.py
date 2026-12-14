@@ -1447,6 +1447,14 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
             if key in lage_k:
                 return lage_k[key]
             tx, ty, h, ang, ausr, am, auf = lagen[key]
+            # an empty text of a vertical chain takes no line: the text docks to the last text above it that has a
+            # value, with that text's line count (else a multi-line text docked to an empty cross-reference below a
+            # two-line DT overlaps the DT: "400V / 32A / 11,5kW" under "+S1 / -Q1")
+            for _ in range(12):
+                if not (auf in lagen and not getattr(auf, "richtung", 0) & 0x60 and not stapel_w.get(auf, "").strip()
+                        and lagen[auf][6] in lagen and not getattr(lagen[auf][6], "richtung", 0) & 0x60):
+                    break
+                auf = lagen[auf][6]
             if auf in lagen and tiefe < 12:
                 bx, by = lage_von(auf, tiefe + 1)
                 if getattr(auf, "richtung", 0) & 0x60:
