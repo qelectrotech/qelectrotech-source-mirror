@@ -284,6 +284,17 @@ class Reading(unittest.TestCase):
         D = E.Daten(db_path)
         self.assertEqual([s["name"] for s in D.seiten], ["GB1_1", "GB1_1.1", "GB1_2", "E01_1"])
 
+    def test_connection_ends_with_a_plug_or_a_terminal_strip(self):
+        idx = E._Index(list)
+        idx["-A1:11"] = [("Id17_1", 0)]
+        idx["-X1:2"] = [("Id17_2", 0)]
+        idx.bmk = frozenset({"-A1", "-X1", "-X1:2", "-X1:21"})
+        # a plug designation missing at the terminal: "-A1:11" stands for "-A1:I3:11"
+        self.assertEqual(E._suche(idx, "-A1:I3:11"), [("Id17_1", 0)])
+        # connection point 2 of terminal 21 of the strip -X1 is not terminal 2
+        self.assertEqual(E._suche(idx, "-X1:21:2"), [])
+        self.assertEqual(E.Daten(os.path.join(self.x, "manifest.db")).bmk, {"-K1", "-S1", "-H1"})
+
     def test_terminals_and_names(self):
         D = E.Daten(os.path.join(self.x, "manifest.db"))
         stat = __import__("collections").Counter()

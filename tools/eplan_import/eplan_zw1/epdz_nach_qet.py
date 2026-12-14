@@ -154,6 +154,8 @@ class Daten:
                                               "potential": p.get(33003, "") or p.get(20045, ""),
                                               "laenge": p.get(31003, "")})
             self.funktionen = [pid for (pid,) in c.execute("SELECT packageid FROM function_package")]
+            # the full device tags of the functions ("-X1:3" is a terminal of the strip -X1)
+            self.bmk = {p[20001].strip() for p in self.props.values() if p.get(20001)}
         finally:
             c.close()
 
@@ -614,14 +616,20 @@ def ecken(pts):
     return Q[1:-1]
 
 
+class _Index(collections.defaultdict):
+    """Connection end -> terminals; bmk: the full device tags of the functions (Daten.bmk)."""
+    bmk = frozenset()
+
+
 def _suche(idx, ende):
     """Terminals for the connection end "TAG:terminal" or "TAG:plug:terminal". The export writes the plug
     designation only once per plug as a text; where it is missing at the terminal, "TAG:terminal" counts when
-    it is unique."""
+    it is unique. Not when "TAG:middle" is a function itself: "-X1:9:1" is connection point 1 of terminal 9 of
+    the strip -X1, not of a plug 9, and "-X1:1" would be terminal 1."""
     if ende in idx:
         return idx[ende]
     teile = ende.split(":")
-    if len(teile) >= 3:
+    if len(teile) >= 3 and ":".join(teile[:-1]) not in getattr(idx, "bmk", ()):
         kurz = teile[0] + ":" + teile[-1]
         if len(idx.get(kurz, [])) == 1:
             return idx[kurz]
@@ -1032,7 +1040,8 @@ class Seite:
 
     def index(self):
         """Connection end ("TAG:terminal") -> [(main group id, terminal index)]."""
-        idx = collections.defaultdict(list)
+        idx = _Index(list)
+        idx.bmk = getattr(self.D, "bmk", frozenset())
         for h in self.haupt:
             for i, (_, o) in enumerate(self.anschl[h.id]):
                 name = self.pins.get((h.id, i))
