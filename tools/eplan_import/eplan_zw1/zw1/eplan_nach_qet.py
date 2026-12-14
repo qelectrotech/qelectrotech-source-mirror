@@ -49,6 +49,11 @@ ZEIGEN = {20030, 20100, 20400, 20901, 31004, 31002, 20011, 20027, 20031, 20040, 
 # article properties (EPLAN number -> parts list column) for property texts at symbols and boxes
 ARTIKEL_SPALTE = {22002: "Typnummer (22002)", 22003: "Bestellnummer (22003)", 22004: "Bezeichnung 1 (22004)",
                   22005: "Bezeichnung 2 (22005)", 22007: "Hersteller (22007)", 22017: "Technische Kenngrößen (22017)"}
+# article properties as seen from the function (indexed by the article, 1..50 = 20100[index]) -> property of the
+# article itself; the EPLAN property list gives both the same name (20193 FUNC_ARTICLE_DESCR1 "Artikel: Bezeichnung 1"
+# = 22004 ARTICLE_DESCR1, 20194 = 22005, 20919 Bestellnummer = 22003, 20920 Lieferant = 22008, 20921 Hersteller =
+# 22007)
+FUNKTION_ARTIKEL = {20193: 22004, 20194: 22005, 20919: 22003, 20920: 22008, 20921: 22007}
 K = 1560 / 420                    # px per mm (A3 sheet 420 mm over 10 columns of 156 px)
 X0, H_MM = 20, 297
 FORTSCHRITT = None        # callback (percent, step) for the progress lines
@@ -1391,6 +1396,11 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                 # the value is the type number of the part reference, the same as in the parts list)
                 arts_ = artikel.get(fid) or artikel.get(je_bmk_fid.get(bmk), [])
                 w = arts_[idx - 1].get("Typnummer (22002)", "") if idx <= len(arts_) else ""
+            elif eig in FUNKTION_ARTIKEL and idx >= 1 and (eig, idx) not in werte_idx:
+                # article property of the function (article number 20100[idx], else that of the main function)
+                nr_ = werte_idx.get((20100, idx)) or je_bmk[bmk].get((20100, idx)) or ""
+                w = str(artikel_daten.get(nr_, {}).get((FUNKTION_ARTIKEL[eig], 0)) or "")
+                w = G.text_de(w) if "@" in w else w
             elif 22000 <= eig < 23000:
                 # article property: idx = article * 1000 + property index (eplan_grafik._index); auxiliary functions
                 # show the articles of their main function (same DT)
