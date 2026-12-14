@@ -368,6 +368,12 @@ QString MaterialList::translatedColumn(const QString &column)
 	if (column == QLatin1String("auxiliary")) {
 		return QCoreApplication::translate("MaterialList", "Auxiliary block");
 	}
+	if (column == QLatin1String("cores")) {
+		return QCoreApplication::translate("MaterialList", "Cores");
+	}
+	if (column == QLatin1String("core_colors")) {
+		return QCoreApplication::translate("MaterialList", "Core colors");
+	}
 
 	const QString translated = QETInformation::translatedInfoKey(column);
 	return translated.isEmpty() ? column : translated;
@@ -416,6 +422,11 @@ QMap<QString, QString> MaterialList::headerAliasMap()
 	map.insert(QStringLiteral("auxiliary"), QStringLiteral("auxiliary"));
 	const QString auxiliary_label = QCoreApplication::translate("MaterialList", "Auxiliary block").toLower();
 	map.insert(auxiliary_label, QStringLiteral("auxiliary"));
+
+	map.insert(QStringLiteral("cores"), QStringLiteral("cores"));
+	map.insert(QCoreApplication::translate("MaterialList", "Cores").toLower(), QStringLiteral("cores"));
+	map.insert(QStringLiteral("core_colors"), QStringLiteral("core_colors"));
+	map.insert(QCoreApplication::translate("MaterialList", "Core colors").toLower(), QStringLiteral("core_colors"));
 
 	return map;
 }

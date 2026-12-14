@@ -167,6 +167,31 @@ void CableTypeList::setConfiguredPath(const QString &path)
 	settings.setValue(settingsKey(), path.isEmpty() ? QStringLiteral("default") : path);
 }
 
+QString CableTypeList::useMaterialListSettingsKey()
+{
+	return QStringLiteral("cable-management/use-material-list");
+}
+
+bool CableTypeList::usesMaterialList()
+{
+	return QSettings().value(useMaterialListSettingsKey(), false).toBool();
+}
+
+void CableTypeList::setUsesMaterialList(bool use)
+{
+	QSettings().setValue(useMaterialListSettingsKey(), use);
+}
+
+QString CableTypeList::activePath()
+{
+	if (usesMaterialList()) {
+		const QString mat = MaterialList::configuredPath();
+		return mat.isEmpty() ? MaterialList::defaultPath() : mat;
+	}
+	const QString path = configuredPath();
+	return path.isEmpty() ? defaultPath() : path;
+}
+
 /**
 	@brief CableTypeList::defaultFileName
 	@return the file name used when the cable type file is created without
@@ -419,6 +444,12 @@ QString CableTypeList::manufacturer(const CableTypeRecord &record)
 QString CableTypeList::manufacturerReference(const CableTypeRecord &record)
 {
 	return record.value(QETInformation::ELMT_MANUFACTURER_REF).trimmed();
+}
+
+bool CableTypeList::isCableRecord(const CableTypeRecord &record)
+{
+	return !record.value(QStringLiteral("cores")).trimmed().isEmpty()
+		|| !record.value(QStringLiteral("core_colors")).trimmed().isEmpty();
 }
 
 /**
@@ -880,4 +911,171 @@ bool CableTypeList::createFile(const QString &path, QString *error)
 bool CableTypeList::isEmptyFile(const QString &path)
 {
 	return !hasContent(path);
+}
+
+bool CableTypeList::loadFromMaterialList(const QString &path, CableTypeListData *data, QString *error)
+{
+	if (error) {
+		error->clear();
+	}
+	if (!data) {
+		if (error) {
+			*error = QCoreApplication::translate("CableTypeList", "No receiver for the cable types file.");
+		}
+		return false;
+	}
+
+	data->columns.clear();
+	data->records.clear();
+	data->separator = QLatin1Char(';');
+
+	MaterialListData mat;
+	if (!MaterialList::load(path, &mat, error)) {
+		return false;
+	}
+
+	data->separator = mat.separator;
+	static const QStringList preferred_columns = {
+		QStringLiteral("designation"),
+		QStringLiteral("cores"),
+		QStringLiteral("core_colors"),
+		QStringLiteral("manufacturer"),
+		QStringLiteral("manufacturer_reference"),
+		QStringLiteral("description"),
+		QStringLiteral("supplier"),
+		QStringLiteral("unity"),
+		QStringLiteral("unit_price"),
+		QStringLiteral("notes")
+	};
+	for (const QString &col : preferred_columns) {
+		if (col == QLatin1String("designation")
+			|| col == QLatin1String("cores")
+			|| col == QLatin1String("core_colors")
+			|| mat.columns.contains(col)) {
+			data->columns.append(col);
+		}
+	}
+
+	for (const MaterialRecord &mrec : std::as_const(mat.records)) {
+		CableTypeRecord crec;
+		crec.values = mrec.values;
+		crec.extra = mrec.extra;
+		if (isCableRecord(crec)) {
+			data->records.append(crec);
+		}
+	}
+	return true;
+}
+
+bool CableTypeList::appendRecordToMaterialList(const QString &path,
+											   const CableTypeRecord &record,
+											   QString *error)
+{
+	if (error) {
+		error->clear();
+	}
+
+	MaterialListData mat;
+	if (hasContent(path)) {
+		if (!MaterialList::load(path, &mat, error)) {
+			return false;
+		}
+		if (mat.columns.isEmpty()) {
+			if (error) {
+				*error = QCoreApplication::translate("CableTypeList", "The file contains no header: missing columns.");
+			}
+			return false;
+		}
+	} else {
+		mat.columns = MaterialList::defaultColumns();
+		mat.separator = QLatin1Char(';');
+	}
+
+	for (const QString &col : {QStringLiteral("designation"),
+							   QStringLiteral("cores"),
+							   QStringLiteral("core_colors")}) {
+		if (!mat.columns.contains(col)) {
+			mat.columns.append(col);
+		}
+	}
+	for (auto it = record.values.cbegin(); it != record.values.cend(); ++it) {
+		if (!it.value().trimmed().isEmpty() && !mat.columns.contains(it.key())) {
+			mat.columns.append(it.key());
+		}
+	}
+
+	MaterialRecord mrec;
+	mrec.values = record.values;
+	mrec.extra = record.extra;
+	if (mat.columns.contains(QStringLiteral("category"))
+		&& mrec.value(QStringLiteral("category")).trimmed().isEmpty()) {
+		mrec.setValue(QStringLiteral("category"),
+					  QCoreApplication::translate("CableTypeList", "Cables"));
+	}
+	mat.records.append(mrec);
+	return MaterialList::writeFile(path, mat, error);
+}
+
+bool CableTypeList::updateRecordInMaterialList(const QString &path,
+											   const CableTypeRecord &before,
+											   const CableTypeRecord &after,
+											   QString *error)
+{
+	if (error) {
+		error->clear();
+	}
+
+	MaterialListData mat;
+	if (!MaterialList::load(path, &mat, error)) {
+		return false;
+	}
+	if (mat.columns.isEmpty()) {
+		if (error) {
+			*error = QCoreApplication::translate("CableTypeList", "The file contains no header: missing columns.");
+		}
+		return false;
+	}
+
+	int row = -1;
+	for (int i = 0; i < mat.records.size(); ++i) {
+		if (mat.records.at(i).values == before.values) {
+			row = i;
+			break;
+		}
+	}
+	if (row < 0) {
+		for (int i = 0; i < mat.records.size(); ++i) {
+			const MaterialRecord &cand = mat.records.at(i);
+			if (cand.value(QStringLiteral("designation")) == before.value(QStringLiteral("designation"))
+				&& cand.value(QStringLiteral("cores")) == before.value(QStringLiteral("cores"))
+				&& cand.value(QStringLiteral("core_colors")) == before.value(QStringLiteral("core_colors"))
+				&& cand.value(QStringLiteral("manufacturer")) == before.value(QStringLiteral("manufacturer"))
+				&& cand.value(QStringLiteral("manufacturer_reference")) == before.value(QStringLiteral("manufacturer_reference"))) {
+				row = i;
+				break;
+			}
+		}
+	}
+	if (row < 0) {
+		if (error) {
+			*error = QCoreApplication::translate(
+				"CableTypeList",
+				"This entry no longer exists in the file: it may have been modified in the meantime.");
+		}
+		return false;
+	}
+
+	for (const QString &col : {QStringLiteral("cores"), QStringLiteral("core_colors")}) {
+		if (!mat.columns.contains(col)) {
+			mat.columns.append(col);
+		}
+	}
+	for (auto it = after.values.cbegin(); it != after.values.cend(); ++it) {
+		if (!it.value().trimmed().isEmpty() && !mat.columns.contains(it.key())) {
+			mat.columns.append(it.key());
+		}
+		mat.records[row].setValue(it.key(), it.value());
+	}
+	mat.records[row].extra = after.extra;
+	return MaterialList::writeFile(path, mat, error);
 }

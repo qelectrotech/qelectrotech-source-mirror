@@ -80,6 +80,10 @@ class CableTypeList
 		static QString settingsKey();
 		static QString configuredPath();
 		static void setConfiguredPath(const QString &path);
+		static QString useMaterialListSettingsKey();
+		static bool usesMaterialList();
+		static void setUsesMaterialList(bool use);
+		static QString activePath();
 		static QString defaultPath();
 		static QString defaultFileName();
 
@@ -108,11 +112,14 @@ class CableTypeList
 		static QStringList coreColors(const CableTypeRecord &record);
 		static QString manufacturer(const CableTypeRecord &record);
 		static QString manufacturerReference(const CableTypeRecord &record);
+		static bool isCableRecord(const CableTypeRecord &record);
 
 		//File io
 		static bool load(const QString &path, CableTypeListData *data, QString *error = nullptr);
+		static bool loadFromMaterialList(const QString &path, CableTypeListData *data, QString *error = nullptr);
 		static bool writeFile(const QString &path, const CableTypeListData &data, QString *error = nullptr);
 		static bool appendRecord(const QString &path, const CableTypeRecord &record, QString *error = nullptr);
+		static bool appendRecordToMaterialList(const QString &path, const CableTypeRecord &record, QString *error = nullptr);
 		/**
 			@brief Rewrite one line of a cable type file, the way a
 			spreadsheet saves a row he just edited.
@@ -127,6 +134,10 @@ class CableTypeList
 								 const CableTypeRecord &before,
 								 const CableTypeRecord &after,
 								 QString *error = nullptr);
+		static bool updateRecordInMaterialList(const QString &path,
+											   const CableTypeRecord &before,
+											   const CableTypeRecord &after,
+											   QString *error = nullptr);
 		static bool createFile(const QString &path, QString *error = nullptr);
 		static bool isEmptyFile(const QString &path);
 

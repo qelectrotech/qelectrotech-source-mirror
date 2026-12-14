@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "cablelist/cabletypelist.h"
+#include "materiallist/materiallist.h"
 
 #include <QFile>
 #include <QTemporaryDir>
@@ -240,6 +241,61 @@ class tst_cabletypelist : public QObject
 				 QStringLiteral("ymj"));
 		QCOMPARE(CableTypeList::designation(data.records.last()),
 				 QStringLiteral("H07V-K 3G1,5"));
+	}
+
+	void unifiedMaterialListRoundtrip()
+	{
+		const QString path = write(
+			QStringLiteral("unified_materials.csv"),
+			QStringLiteral(
+				"Article number;Textual description;Manufacturer;Order number;Category;Unit price;Cores;Core colors\n"
+				"designation;description;manufacturer;manufacturer_reference;category;unit_price;cores;core_colors\n"
+				"ETN.236029;MCB 10A 1p B;Eaton;236029;Protection;8.50;;\n"
+				"NYM-J 5x1.5;Installation cable;Lapp;1001;Cables;1.95;5;bn|bk|gy|bu|gnye\n"
+				"SIE.3RT2015;Contactor;Siemens;3RT2015;Relays;24.00;;\n"));
+		QVERIFY(!path.isEmpty());
+
+		// 1. Filtered load returns only cable entries, ignoring regular parts
+		CableTypeListData cables;
+		QString error;
+		QVERIFY2(CableTypeList::loadFromMaterialList(path, &cables, &error), qPrintable(error));
+		QCOMPARE(cables.records.size(), 1);
+		QCOMPARE(CableTypeList::designation(cables.records.first()), QStringLiteral("NYM-J 5x1.5"));
+		QCOMPARE(CableTypeList::coreCount(cables.records.first()), 5);
+		QCOMPARE(CableTypeList::manufacturer(cables.records.first()), QStringLiteral("Lapp"));
+
+		// 2. Appending a new cable preserves all existing non-cable parts and sets category
+		CableTypeRecord added;
+		added.setValue(QStringLiteral("designation"), QStringLiteral("OLFLEX 3G1.5"));
+		added.setValue(QStringLiteral("cores"), QStringLiteral("3"));
+		added.setValue(QStringLiteral("core_colors"), QStringLiteral("bn|bu|gnye"));
+		added.setValue(QStringLiteral("manufacturer"), QStringLiteral("Lapp"));
+		QVERIFY2(CableTypeList::appendRecordToMaterialList(path, added, &error), qPrintable(error));
+
+		MaterialListData mat;
+		QVERIFY2(MaterialList::load(path, &mat, &error), qPrintable(error));
+		QCOMPARE(mat.records.size(), 4);
+		QCOMPARE(mat.records.at(0).value(QStringLiteral("designation")), QStringLiteral("ETN.236029"));
+		QCOMPARE(mat.records.at(2).value(QStringLiteral("designation")), QStringLiteral("SIE.3RT2015"));
+		QCOMPARE(mat.records.at(3).value(QStringLiteral("designation")), QStringLiteral("OLFLEX 3G1.5"));
+		QCOMPARE(mat.records.at(3).value(QStringLiteral("category")), QStringLiteral("Cables"));
+
+		// 3. Updating a cable preserves its non-cable columns (unit_price, category) and other parts
+		QVERIFY2(CableTypeList::loadFromMaterialList(path, &cables, &error), qPrintable(error));
+		QCOMPARE(cables.records.size(), 2);
+		const CableTypeRecord before = cables.records.first();
+		CableTypeRecord after = before;
+		after.setValue(QStringLiteral("cores"), QStringLiteral("7"));
+		after.setValue(QStringLiteral("manufacturer"), QStringLiteral("Helukabel"));
+		QVERIFY2(CableTypeList::updateRecordInMaterialList(path, before, after, &error), qPrintable(error));
+
+		QVERIFY2(MaterialList::load(path, &mat, &error), qPrintable(error));
+		QCOMPARE(mat.records.size(), 4);
+		QCOMPARE(mat.records.at(1).value(QStringLiteral("cores")), QStringLiteral("7"));
+		QCOMPARE(mat.records.at(1).value(QStringLiteral("manufacturer")), QStringLiteral("Helukabel"));
+		QCOMPARE(mat.records.at(1).value(QStringLiteral("unit_price")), QStringLiteral("1.95"));
+		QCOMPARE(mat.records.at(1).value(QStringLiteral("category")), QStringLiteral("Cables"));
+		QCOMPARE(mat.records.at(0).value(QStringLiteral("designation")), QStringLiteral("ETN.236029"));
 	}
 };
 

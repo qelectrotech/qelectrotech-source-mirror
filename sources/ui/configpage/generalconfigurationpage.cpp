@@ -452,6 +452,16 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 			   "hint shown in the cable type file field when no file is configured yet")
 				.arg(CableTypeList::defaultPath()));
 	}
+	const bool use_mat_for_cables = CableTypeList::usesMaterialList();
+	ui->m_cable_use_material_list_cb->setChecked(use_mat_for_cables);
+	const auto update_cable_path_enabled = [this](bool use_material) {
+		ui->m_cable_type_list_path_le->setEnabled(!use_material);
+		ui->m_cable_type_list_browse_pb->setEnabled(!use_material);
+		ui->m_cable_type_list_create_pb->setEnabled(!use_material);
+	};
+	update_cable_path_enabled(use_mat_for_cables);
+	connect(ui->m_cable_use_material_list_cb, &QCheckBox::toggled,
+			this, update_cable_path_enabled);
 
 	fillLang();	
 }
@@ -749,6 +759,7 @@ void GeneralConfigurationPage::applyConf()
 		//Same rule as the material file : it is a plain file, kept as
 		//chosen even when it doesn't exist yet.
 	CableTypeList::setConfiguredPath(ui->m_cable_type_list_path_le->text().trimmed());
+	CableTypeList::setUsesMaterialList(ui->m_cable_use_material_list_cb->isChecked());
 	DrawingLayers::setAutoAddStandardLayersToNewProjects(ui->m_auto_standard_layers_cb->isChecked());
 
 		//The way a cable lines up its texts at the beginning of its

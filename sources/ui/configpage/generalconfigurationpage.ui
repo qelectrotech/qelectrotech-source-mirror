@@ -1358,6 +1358,16 @@
             </item>
            </layout>
           </item>
+          <item row="9" column="1">
+           <widget class="QCheckBox" name="m_cable_use_material_list_cb">
+            <property name="toolTip">
+             <string>Read and save cable types directly inside the materials list file (entries with cores or core colors), instead of maintaining a separate cable type file.</string>
+            </property>
+            <property name="text">
+             <string>Use the materials list file for cable types</string>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </item>

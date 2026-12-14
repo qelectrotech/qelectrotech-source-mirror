@@ -508,12 +508,13 @@ void CableCreateDialog::loadTypeFile()
 
 	m_new_model->clear();
 
-	QString path = CableTypeList::configuredPath();
-	if (path.isEmpty()) {
-		path = CableTypeList::defaultPath();
-	}
+	const QString path = typeFilePath();
 	m_types = CableTypeListData();
-	CableTypeList::load(path, &m_types);
+	if (CableTypeList::usesMaterialList()) {
+		CableTypeList::loadFromMaterialList(path, &m_types);
+	} else {
+		CableTypeList::load(path, &m_types);
+	}
 
 	m_new_model->setHorizontalHeaderLabels(CableTypeList::translatedHeader(m_types.columns));
 
@@ -1057,11 +1058,7 @@ int CableCreateDialog::neededCores() const
 */
 QString CableCreateDialog::typeFilePath() const
 {
-	QString path = CableTypeList::configuredPath();
-	if (path.isEmpty()) {
-		path = CableTypeList::defaultPath();
-	}
-	return path;
+	return CableTypeList::activePath();
 }
 
 /**
@@ -1086,7 +1083,10 @@ void CableCreateDialog::addTypeRecord()
 
 	const QString path = typeFilePath();
 	QString error;
-	if (!CableTypeList::appendRecord(path, entry.record(), &error))
+	const bool ok = CableTypeList::usesMaterialList()
+		? CableTypeList::appendRecordToMaterialList(path, entry.record(), &error)
+		: CableTypeList::appendRecord(path, entry.record(), &error);
+	if (!ok)
 	{
 		QMessageBox::critical(this,
 							  tr("Cannot be written"),
@@ -1103,7 +1103,13 @@ void CableCreateDialog::addTypeRecord()
 	const CableTypeRecord written = entry.record();
 	for (int row = 0; row < m_types.records.size(); ++row)
 	{
-		if (!(m_types.records.at(row) == written)) continue;
+		const CableTypeRecord &cand = m_types.records.at(row);
+		const bool match = (cand == written)
+			|| (CableTypeList::usesMaterialList()
+				&& CableTypeList::designation(cand) == CableTypeList::designation(written)
+				&& CableTypeList::coreCount(cand) == CableTypeList::coreCount(written)
+				&& CableTypeList::coreColors(cand) == CableTypeList::coreColors(written));
+		if (!match) continue;
 
 		const QModelIndex source = m_new_model->index(row, 0);
 		m_new_table->setCurrentIndex(m_new_proxy->mapFromSource(source));
@@ -1152,7 +1158,10 @@ void CableCreateDialog::editTypeRecord()
 
 	const QString path = typeFilePath();
 	QString error;
-	if (!CableTypeList::updateRecord(path, before, after, &error))
+	const bool ok = CableTypeList::usesMaterialList()
+		? CableTypeList::updateRecordInMaterialList(path, before, after, &error)
+		: CableTypeList::updateRecord(path, before, after, &error);
+	if (!ok)
 	{
 		QMessageBox::critical(this,
 							  tr("Cannot be written"),
