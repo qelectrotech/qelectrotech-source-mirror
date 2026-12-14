@@ -566,6 +566,9 @@ def _bogen_punkte(c, r, a0, a1, n=None):
 
 def _input(t, x, y, pt, ang=0.0, fb=None, stil=None):
     font = schrift(pt, stil)
+    # QET reads the text as HTML, which collapses spaces: leading spaces and runs of spaces of the archive text
+    # (e.g. "     .0" indented below "=S1" in a legend) become non-breaking spaces of the same width
+    t = re.sub(r"^ +| {2,}", lambda m: "\u00a0" * len(m.group()), t, flags=re.M)
     inhalt = html.escape(t).replace("\n", "<br/>")
     if fb:                                  # <input> has no colour attribute; QET reads the text as HTML (setHtml)
         inhalt = f'<font color="{fb}">{inhalt}</font>'
