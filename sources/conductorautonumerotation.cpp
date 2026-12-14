@@ -90,6 +90,10 @@ void ConductorAutoNumerotation::applyText(const QString& t)
 					new_value,
 					m_parent_undo);
 		undo = m_parent_undo;
+			//The parent is pushed only once the whole step is made:
+			//the next wire of the same step, on this potential, takes
+			//its text from this one and must find it already there
+		m_conductor->setProperties(cp);
 	}
 	else
 	{
@@ -126,6 +130,8 @@ void ConductorAutoNumerotation::applyText(const QString& t)
 						old_value,
 						new_value,
 						undo);
+			if (m_parent_undo)
+				cond->setProperties(cp2);
 		}
 	}
 

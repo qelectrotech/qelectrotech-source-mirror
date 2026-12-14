@@ -114,6 +114,15 @@ private slots:
 </description></definition>)"));
 		QVERIFY(m_project->embeddedElementCollection()->addElementDefinition(
 			QStringLiteral("import"), QStringLiteral("four"), doc.documentElement()));
+		QDomDocument block;
+		block.setContent(QStringLiteral(
+			R"(<definition type="element" link_type="terminal" width="10" height="20" hotspot_x="5" hotspot_y="10">
+<names><name lang="en">block</name></names><description>
+<circle x="0" y="-5" diameter="10" style="line-style:normal;line-weight:normal;filling:none;color:black"/>
+<terminal x="5" y="-10" orientation="n" name="1"/><terminal x="5" y="10" orientation="s" name="2"/>
+</description></definition>)"));
+		QVERIFY(m_project->embeddedElementCollection()->addElementDefinition(
+			QStringLiteral("import"), QStringLiteral("block"), block.documentElement()));
 		wireNumbering();
 	}
 
@@ -138,6 +147,39 @@ private slots:
 		QCOMPARE(counter(), QStringLiteral("1"));
 		m_diagram->undoStack().redo();
 		QCOMPARE(counter(), QStringLiteral("5"));
+	}
+
+		//A terminal block put between two symbols, its two wires laid in
+		//one step: the second wire is on the potential of the first
+		//through the block, and takes its number, not an empty text
+	void wiresThroughABlock()
+	{
+		Element *top = place(QStringLiteral("four"), QPointF(1000, 100));
+		Element *block = place(QStringLiteral("block"), QPointF(1000, 300));
+		Element *bottom = place(QStringLiteral("four"), QPointF(1000, 500));
+		QVERIFY(top && block && bottom);
+
+		auto *step = new QUndoCommand();
+		QList<Conductor *> list;
+		const QList<QPair<Terminal *, Terminal *>> ends {
+			{top->terminals().at(0), block->terminals().at(0)},
+			{block->terminals().at(1), bottom->terminals().at(0)}};
+		for (const auto &end : ends)
+		{
+			auto *conductor = new Conductor(end.first, end.second);
+			new AddGraphicsObjectCommand(conductor, m_diagram, QPointF(), step);
+			ConductorAutoNumerotation can(conductor, m_diagram, step);
+			can.numerate();
+			list << conductor;
+		}
+		m_diagram->undoStack().push(step);
+		QCOMPARE(texts(list), QStringList({QStringLiteral("W5"), QStringLiteral("W5")}));
+		QCOMPARE(counter(), QStringLiteral("6"));
+
+		m_diagram->undoStack().undo();
+		QCOMPARE(counter(), QStringLiteral("5"));
+		m_diagram->undoStack().redo();
+		QCOMPARE(texts(list), QStringList({QStringLiteral("W5"), QStringLiteral("W5")}));
 	}
 
 		//Three symbols placed in one step, as "insert n x" places them,
