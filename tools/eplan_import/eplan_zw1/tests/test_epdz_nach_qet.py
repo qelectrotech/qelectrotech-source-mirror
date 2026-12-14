@@ -201,6 +201,29 @@ class Geometry(unittest.TestCase):
         (c, r, _), = free["kreise"]
         self.assertEqual((c, r), ((300.0, 100.0), 1.5))
 
+    def test_texts_keep_their_alignment(self):
+        # EPLAN exports right-aligned and centred texts and texts on the baseline as they are aligned
+        style = ('<style>text.F1{font-size:2.2356px;text-anchor:end;dominant-baseline:alphabetic}'
+                 'text.F2{font-size:2.2356px;text-anchor:middle;dominant-baseline:alphabetic}'
+                 'text.F3{font-size:2.2356px;text-anchor:start;dominant-baseline:text-before-edge}</style>')
+        with tempfile.TemporaryDirectory() as base:
+            path = os.path.join(base, "page.svg")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(SVG_HEAD + style + '<text class="F1" transform="translate(168 249.407) scale(1, -1)">X13'
+                        '</text><text class="F2" transform="translate(24 288.45) scale(1, -1)">0</text>'
+                        '<text class="F3" transform="translate(30 20) scale(1, -1)">A</text></svg>')
+            _, free, _ = E.seite_lesen(path)
+        self.assertEqual([t["ausrichtung"] for t in free["texte"]], [12, 11, 1])
+        right, centre, top = (ET.fromstring(G.text_on_folio(t["text"], t["lage"], t["hoehe"], t["winkel"],
+                                                            t["ausrichtung"])) for t in free["texte"])
+        x_anchor, y_anchor = G._px(168, 249.407)
+        # the right-aligned text ends at its anchor, its baseline lies on it: the text field (4 px margin)
+        # starts a text width left of it and its top lies above it
+        self.assertLess(float(right.get("x")), x_anchor - 10)
+        self.assertLess(float(right.get("y")), y_anchor - 5)
+        self.assertLess(float(centre.get("x")), G._px(24, 0)[0] - 4)
+        self.assertAlmostEqual(float(top.get("x")), G._px(30, 0)[0] - G.QET_MARGIN, places=1)
+
     def test_png_size_without_pymupdf(self):
         png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x08\x00\x00\x00\x04"
         self.assertEqual(G._png_size(png), (8, 4))

@@ -295,9 +295,23 @@ _TRANSL = re.compile(r"translate\(\s*([-\d.eE]+)[ ,]+([-\d.eE]+)\s*\)")
 _ROT = re.compile(r"rotate\(\s*([-\d.eE]+)(?:[ ,]+([-\d.eE]+)[ ,]+([-\d.eE]+))?\s*\)")
 
 
+# SVG text-anchor -> column of EPLAN's alignment (left, centre, right); dominant-baseline -> its row (top,
+# middle, bottom, baseline: alignments 1, 4, 7, 10)
+_SPALTE = {"start": 0, "middle": 1, "end": 2}
+_ZEILE = {"text-before-edge": 1, "hanging": 1, "central": 4, "middle": 4, "text-after-edge": 7, "alphabetic": 10}
+
+
+def ausrichtung(st):
+    """Text style of the page (text-anchor, dominant-baseline) -> EPLAN alignment 1-12 (eplan_grafik). EPLAN
+    exports a text with its own alignment: right-aligned connection point names ("X13" ending at x = 168),
+    centred column numbers, texts on the baseline ("alphabetic"); without the values the anchor is the top left
+    as before."""
+    return _ZEILE.get(st.get("dominant-baseline", ""), 1) + _SPALTE.get(st.get("text-anchor", ""), 0)
+
+
 def _textlage(tf):
     """transform of a text (rotate(a cx cy) translate(x y) scale(1,-1)) -> anchor (mm) and angle (radians,
-    counter-clockwise). The anchor is the top left (dominant-baseline text-before-edge)."""
+    counter-clockwise). Which point of the text the anchor is says ausrichtung()."""
     m = _TRANSL.search(tf or "")
     x, y = (float(m.group(1)), float(m.group(2))) if m else (0.0, 0.0)
     r = _ROT.search(tf or "")
@@ -431,12 +445,14 @@ def seite_lesen(datei):
                 lage, ang = _textlage(ch.get("transform"))
                 if m != _EINS:
                     lage, ang = _punkt(m, lage), ang + math.atan2(m[1], m[0])
+                st_t = st.get(ch.get("class") or "", {})
                 try:
-                    h = float(st.get(ch.get("class") or "", {}).get("font-size", "2.2356").rstrip("px"))
+                    h = float(st_t.get("font-size", "2.2356").rstrip("px"))
                 except ValueError:
                     h = 2.2356
                 ablage(owner, im_rahmen)["texte"].append(
-                    {"text": text, "lage": lage, "winkel": ang, "hoehe": round(h * SCHRIFT_ZU_HOEHE * 20) / 20})
+                    {"text": text, "lage": lage, "winkel": ang, "hoehe": round(h * SCHRIFT_ZU_HOEHE * 20) / 20,
+                     "ausrichtung": ausrichtung(st_t)})
             elif tag == "image":
                 x, y = float(ch.get("x", 0)), float(ch.get("y", 0))
                 (x0, y0), (x1, y1) = _punkt(m, (x, y)), _punkt(m, (x + float(ch.get("width", 0)),
@@ -465,8 +481,8 @@ def _form_kreis(c, r, st, d=(0.0, 0.0)):
 def _form_text(t, d=(0.0, 0.0), info=None):
     x, y = t["lage"]
     if info:
-        return ("D", (x - d[0], y - d[1]), t["text"], t["hoehe"], t["winkel"], 1, info)
-    return ("T", (x - d[0], y - d[1]), t["text"], t["hoehe"], t["winkel"], 1, None, {})
+        return ("D", (x - d[0], y - d[1]), t["text"], t["hoehe"], t["winkel"], t.get("ausrichtung", 1), info)
+    return ("T", (x - d[0], y - d[1]), t["text"], t["hoehe"], t["winkel"], t.get("ausrichtung", 1), None, {})
 
 
 def _blattgrafik(linien, kreise):
@@ -474,7 +490,7 @@ def _blattgrafik(linien, kreise):
 
 
 def _blatttexte(texte):
-    return [G.text_on_folio(t["text"], t["lage"], t["hoehe"], t["winkel"], 1) for t in texte]
+    return [G.text_on_folio(t["text"], t["lage"], t["hoehe"], t["winkel"], t.get("ausrichtung", 1)) for t in texte]
 
 
 # --- nets --------------------------------------------------------------------------------------------------------
@@ -617,7 +633,8 @@ def _textmitte(t):
     x, y = t["lage"]
     w, h = 0.6 * t["hoehe"] * len(t["text"].strip()), t["hoehe"]
     c, s = math.cos(t["winkel"]), math.sin(t["winkel"])
-    dx, dy = w / 2, -h / 2
+    a = t.get("ausrichtung", 1)
+    dx, dy = w / 2 - w / 2 * ((a - 1) % 3), -h / 2 if a <= 3 else 0.0 if a <= 6 else h / 2
     return (x + dx * c - dy * s, y + dx * s + dy * c)
 
 
