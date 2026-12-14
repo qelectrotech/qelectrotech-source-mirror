@@ -1836,19 +1836,19 @@ Not: Bu durum &quot;Otomatik Numaralandırma&quot;&apos;ya engel koymaz veya izi
 <context>
     <name>CableCreateDialog</name>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="187"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="967"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1243"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="190"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="970"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1246"/>
         <source>Cable</source>
         <translation>Kablo</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="196"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="199"/>
         <source>(no type)</source>
         <translation>(tip yok)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="197"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="200"/>
         <source>Change the type: %1, %n core(s)</source>
         <comment>which type this window changes, and how many cores that cable has now</comment>
         <translation>
@@ -1856,7 +1856,7 @@ Not: Bu durum &quot;Otomatik Numaralandırma&quot;&apos;ya engel koymaz veya izi
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="203"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="206"/>
         <source>%n recognized core(s)</source>
         <comment>how many cores the line just crossed</comment>
         <translation>
@@ -1864,159 +1864,159 @@ Not: Bu durum &quot;Otomatik Numaralandırma&quot;&apos;ya engel koymaz veya izi
         </translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="296"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="405"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="299"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="408"/>
         <source>Search:</source>
         <translation>Ara:</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="299"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="302"/>
         <source>Filter cable types</source>
         <translation>Kablo tiplerini süz</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="308"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="311"/>
         <source>Hide types which have fewer cores than this cable</source>
         <translation>Bu kablodan daha az damarı olan tipleri gizle</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="310"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="313"/>
         <source>Hide types which have fewer cores than recognized conductors</source>
         <translation>Tanınan iletkenlerden daha az damarı olan tipleri gizle</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="319"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="322"/>
         <source>Uncheck to also see the types which have fewer cores: taking them makes the cores beyond their number leave the cable.</source>
         <translation>Daha az damarı olan tipleri de görmek için işareti kaldırın: bunlardan birini seçmek, sayısının ötesindeki damarların kablodan çıkmasına yol açar.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="322"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="325"/>
         <source>A struck through line is a type which has fewer cores than recognized conductors: it cannot carry this cable.</source>
         <translation>Üstü çizili satır, tanınan iletkenlerden daha az damarı olan bir tiptir: bu kabloyu taşıyamaz.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="356"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="359"/>
         <source>New entry</source>
         <translation>Yeni girdi</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="357"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="360"/>
         <source>Add a new cable type to the list</source>
         <translation>Listeye yeni bir kablo tipi ekle</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="362"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="365"/>
         <source>Edit entry</source>
         <translation>Girdiyi düzenle</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="363"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="366"/>
         <source>Edit the cable type selected in the list.</source>
         <translation>Listede seçili kablo tipini düzenle.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="372"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="375"/>
         <source>New cable</source>
         <translation>Yeni kablo</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="408"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="411"/>
         <source>Filter existing cables</source>
         <translation>Mevcut kabloları süz</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="412"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="415"/>
         <source>Hide cables which have fewer free cores than recognized conductors</source>
         <translation>Tanınan iletkenlerden daha az boş damarı olan kabloları gizle</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="419"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="422"/>
         <source>A struck through line is a cable which has fewer free cores than recognized conductors: it cannot receive them.</source>
         <translation>Üstü çizili satır, tanınan iletkenlerden daha az boş damarı olan bir kablodur: bunları alamaz.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="445"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="448"/>
         <source>Existing cables</source>
         <translation>Mevcut kablolar</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="485"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="580"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="488"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="583"/>
         <source>Designation</source>
         <translation>Tanım</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="486"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="489"/>
         <source>Plant (=)</source>
         <translation>Tesis (=)</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="487"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="490"/>
         <source>Location (+)</source>
         <translation>Konum (+)</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="581"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="584"/>
         <source>Type</source>
         <translation>Tip</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="582"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="585"/>
         <source>Cores</source>
         <translation>Damarlar</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="583"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="586"/>
         <source>Plant</source>
         <translation>Tesis</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="584"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="587"/>
         <source>Location</source>
         <translation>Konum</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="596"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="599"/>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="658"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="661"/>
         <source>This type has fewer cores than this cable: %1 instead of %2. The cores beyond %1 leave the cable and their marks disappear from the drawing.</source>
         <translation>Bu tipin damar sayısı bu kablodan az: %2 yerine %1. %1 sayısının ötesindeki damarlar kablodan çıkar ve işaretleri çizimden kaybolur.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="665"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="668"/>
         <source>Too many cores selected: the type offers only %1, %2 conductors are recognized</source>
         <translation>Çok fazla damar seçildi: tip yalnızca %1 sunuyor, %2 iletken tanındı</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="672"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="675"/>
         <source>Only %1 free cores, %2 requested</source>
         <translation>Yalnızca %1 boş damar var, %2 istendi</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="701"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="704"/>
         <source>No cable type available: configure the cable type file in the preferences.</source>
         <translation>Kullanılabilir kablo tipi yok: tercihlerde kablo tipleri dosyasını yapılandırın.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="716"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="719"/>
         <source>Choose a cable type.</source>
         <translation>Bir kablo tipi seçin.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="717"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="720"/>
         <source>Choose an existing cable.</source>
         <translation>Mevcut bir kablo seçin.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="730"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="733"/>
         <source>%1 cores instead of %2: the extra cores stay unplaced.</source>
         <translation>%2 yerine %1 damar: fazla damarlar yerleştirilmeden kalır.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="961"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="964"/>
         <source>%n crossed conductor(s) already bound to another cable
 
 If you confirm, the other cable will lose these cores. Do you want to continue?</source>
@@ -2028,14 +2028,14 @@ Onaylarsanız diğer kablo bu damarları kaybedecek. Devam etmek istiyor musunuz
         </translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1089"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1155"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1092"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1158"/>
         <source>Cannot be written</source>
         <translation>Yazılamıyor</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1090"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1156"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1093"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1159"/>
         <source>Cannot write to the file:
 %1
 %2</source>
@@ -2044,7 +2044,7 @@ Onaylarsanız diğer kablo bu damarları kaybedecek. Devam etmek istiyor musunuz
 %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1236"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1239"/>
         <source>%n core(s) of this cable bound to a conductor. With the chosen type, they leave this cable and their mark disappears from the drawing. Continue?</source>
         <comment>ask before cores lose the mark they show on the drawing</comment>
         <translation>
@@ -2763,52 +2763,67 @@ Bunları da yeniden numaralandırmak istiyor musunuz?</numerusform>
 <context>
     <name>CableTypeEntryDialog</name>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1340"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1343"/>
         <source>New entry</source>
         <translation>Yeni girdi</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1344"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1347"/>
         <source>Enter the cable type to add. Fields left empty stay empty in the file.</source>
         <translation>Eklenecek kablo tipini girin. Boş bırakılan alanlar dosyada boş kalır.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1364"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1367"/>
         <source>How many cores this type has. The dash means the file does not specify.</source>
         <translation>Bu tipin kaç damarı olduğu. Tire, dosyanın bunu belirtmediği anlamına gelir.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1375"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1378"/>
         <source>The color of each core, separated by a comma and in the order of the cores.</source>
         <translation>Her damarın rengi, virgülle ayrılmış ve damar sırasına göre.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1390"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1404"/>
         <source>Save</source>
         <translation>Kaydet</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1391"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1405"/>
         <source>Cancel</source>
         <translation>İptal</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1451"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1469"/>
+        <source>Add the colors of the cores, in the order of the cores</source>
+        <translation type="unfinished">Damar renklerini damar sırasıyla ekle</translation>
+    </message>
+    <message>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1486"/>
+        <source>Remove the last color</source>
+        <translation type="unfinished">Son rengi kaldır</translation>
+    </message>
+    <message>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1491"/>
+        <source>Clear</source>
+        <translation type="unfinished">Temizle</translation>
+    </message>
+    <message>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1573"/>
         <source>Edit entry</source>
         <translation>Girdiyi düzenle</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1454"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1576"/>
         <source>Edit the cable type selected in the list. Fields left empty stay empty in the file.</source>
         <translation>Listede seçili kablo tipini düzenleyin. Boş bırakılan alanlar dosyada boş kalır.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1486"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1608"/>
         <source>No details</source>
         <translation>Ayrıntı yok</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1487"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1609"/>
         <source>Enter at least one detail to create an entry.</source>
         <translation>Bir girdi oluşturmak için en az bir ayrıntı girin.</translation>
     </message>
@@ -2896,7 +2911,7 @@ Bunları da yeniden numaralandırmak istiyor musunuz?</numerusform>
 <context>
     <name>ChangeCableTypeCommand</name>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1297"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1300"/>
         <location filename="../sources/cable/editcablecommand.cpp" line="285"/>
         <source>Change the cable type</source>
         <translation>Kablo tipini değiştir</translation>
