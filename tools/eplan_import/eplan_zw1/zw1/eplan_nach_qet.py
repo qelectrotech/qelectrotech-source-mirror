@@ -1458,6 +1458,10 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                 # it from the first and show none (EPLAN output: "=SB-A3" only at the first of eight channels)
                 if fid in F and F[fid]["props"] and E.wert(F[fid]["props"], 0xeaf0) is None:
                     w = ""
+                elif fid in F and F[fid]["props"] and isinstance(E.wert(F[fid]["props"], 0xeaf1), str):
+                    # the visible DT EPLAN stored (format 60145 with the values 60144), with the structure levels it
+                    # names (Beckhoff sample, fieldbus overview =S1.7: "=S1.7+S1-A1-A2")
+                    w = sichtbar(bmk, seite[1], p, fid)
                 else:
                     a0, o0, _ = alle_seiten.get(seite[1], ("", "", ""))
                     w = re.sub(r"^=" + re.escape(a0) + r"(?=[+\-])", "", bmk) if a0 else bmk
