@@ -17,6 +17,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetapptest.h"
+#include "TerminalStrip/UndoCommand/setstripbridgescommand.h"
 #include "TerminalStrip/UndoCommand/sortterminalstripcommand.h"
 #include "TerminalStrip/UndoCommand/bridgeterminalscommand.h"
 #include "TerminalStrip/physicalterminal.h"
@@ -2817,7 +2818,7 @@ private slots:
 	//The sort button brings the bridges of the drawing into the strip:
 	//what is drawn becomes a bridge of the strip, spanning every
 	//terminal it lies across, and one undo takes it back
-	void sortingBringsTheBridgesOfTheDrawing()
+	void settingBringsTheBridgesOfTheDrawing()
 	{
 		const QString fixture = QFINDTESTDATA("fixtures/bridge_tracks.qet");
 		QETProject project(fixture);
@@ -2834,7 +2835,10 @@ private slots:
 		drawn->addTerminal(terminalOf(terminals.at(0)));
 		drawn->addTerminal(terminalOf(terminals.at(2)));
 
-		project.diagrams().first()->undoStack().push(new SortTerminalStripCommand(strip));
+			//What the drawing says about the bridges is brought in by
+			//the button of its own, the sorting does not touch them
+		project.diagrams().first()->undoStack().push(
+			new SetStripBridgesCommand(strip, SetStripBridgesCommand::OneBlock, false));
 
 		const auto bridges = strip->automaticBridges();
 		QVERIFY2(bridges.size() == 1, "what is drawn becomes a bridge of the strip");
@@ -2880,7 +2884,10 @@ private slots:
 		QCOMPARE(first->column(), 1);
 		QVERIFY2(second->column() == 2, "the second bridge runs beside the first");
 
-		project.diagrams().first()->undoStack().push(new SortTerminalStripCommand(strip));
+			//The grooves are worked out when the bridges are set, not
+			//when the terminals are sorted
+		project.diagrams().first()->undoStack().push(
+			new SetStripBridgesCommand(strip, SetStripBridgesCommand::OneBlock, false));
 
 		const auto bridges = strip->automaticBridges();
 		QCOMPARE(bridges.size(), 2);
