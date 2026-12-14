@@ -487,6 +487,26 @@ class Conductors(unittest.TestCase):
                                  frozenset({(20.0, 11.0), (30.0, 11.0)}): "-TB1:OutDC"})
 
 
+    def test_two_conductors_onto_one_stroke_are_one_terminal(self):
+        # device connection point -TB2:13: its outer point (40,6) wired to -XD10, its inner stroke 11-12 reached
+        # by two drawn connections from the contact inside the device (a symbol without function)
+        page = read_page(
+            '<g id="Id17_1"><title>-TB2</title><path class="P1" d="M30 12 H60 V30 H30 Z"/></g>'
+            '<g id="Id17_2"><title>-TB2:13</title><path class="P1" d="M40 6 V9"/><path class="P1" d="M40 11 V12"/>'
+            '<circle class="P1" cx="40" cy="10" r="1"/>'
+            '<text class="F1" transform="translate(41 6.5) scale(1, -1)">13</text></g>'
+            '<g id="Id17_5"><title>-TB2</title><path class="P1" d="M42 14 L44 16"/></g>'
+            '<g id="Id17_9"><title>-XD10:5</title><path class="P1" d="M40 -5 V-10"/></g>'
+            '<path class="P1" d="M40 6 V-5"/><path class="P1" d="M40 14 V11"/><path class="P1" d="M40 14 V12"/>'
+            '<path class="P1" d="M40 14 H42"/>',
+            {"17_1": {20001: "-TB2", 20006: "-TB2"},
+             "17_2": {20001: "-TB2:13", 20006: "-TB2", 20038: "13"},
+             "17_9": {20001: "-XD10:5", 20006: "-XD10", 20038: "5"}})
+        edges = {frozenset((page.anschl[a[0]][a[1]][0], page.anschl[b[0]][b[1]][0])) for a, b, _ in page.kanten([])}
+        self.assertNotIn(frozenset({(40.0, 11.0), (40.0, 12.0)}), edges)
+        self.assertEqual(len([e for e in edges if (42.0, 14.0) in e]), 1)
+
+
 def _binary():
     path = os.environ.get("QET_BINARY", "").strip()
     return path if path and os.path.isfile(path) else None

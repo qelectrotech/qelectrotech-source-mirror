@@ -1078,15 +1078,19 @@ class Seite:
             if not neu:
                 break
         # an unnamed point right beside a named terminal of the same symbol in the same net is that terminal
-        # (the conductor runs over a corner into the stroke): dropped
+        # (the conductor runs over a corner into the stroke): dropped. So is the second of two unnamed points of
+        # one connection point in one net: EPLAN draws two connections onto the inner stroke of a device
+        # connection point (to (140,141) and to (140,142) on the stroke 141-142 of -TB2:13, whose other point is
+        # the outer one at (140,136)), which made a conductor of 1 mm from the point to itself.
         self.doppelt = set()
         for h in self.haupt:
             a = self.anschl[h.id]
-            for i, (p, _) in enumerate(a):
+            for i, (p, o) in enumerate(a):
                 if self.pins.get((h.id, i)) or h.klasse != "17":
                     continue
-                if any(j != i and self.pins.get((h.id, j)) and self.netz(p) == self.netz(q)
-                       and math.dist(p, q) <= 4.0 for j, (q, _) in enumerate(a)):
+                if any(j != i and self.netz(p) == self.netz(q) and math.dist(p, q) <= 4.0
+                       and (self.pins.get((h.id, j)) or (j < i and oo == o and (h.id, j) not in self.doppelt))
+                       for j, (q, oo) in enumerate(a)):
                     self.doppelt.add((h.id, i))
                     self.stat["name_leer"] -= 1
                     self.stat["doppelt"] += 1
