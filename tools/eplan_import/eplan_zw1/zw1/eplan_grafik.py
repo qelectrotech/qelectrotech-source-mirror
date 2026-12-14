@@ -703,6 +703,17 @@ def in_projekt_einfuegen(qet, je_blatt):
     open(qet, "w", encoding="utf-8").write("".join(teile))
 
 
+def _verschoben_um(f, d):
+    """Graphic primitive f moved by d (mm)."""
+    def v(q):
+        return (q[0] + d[0], q[1] + d[1])
+    if f[0] == "L":
+        return ("L", v(f[1]), v(f[2])) + tuple(f[3:])
+    if f[0] == "P":
+        return ("P", [v(q) for q in f[1]]) + tuple(f[2:])
+    return (f[0], v(f[1])) + tuple(f[2:])
+
+
 # --- Load libraries and page graphics -----------------------------------------------------------------
 
 class Grafik:
@@ -893,36 +904,34 @@ class Grafik:
                     out.append(f)
         return out
 
-    def blockformen(self, p):
+    def blockformen(self, p, tiefe=0):
         """Graphics of a placed block (class 144): the objects of the block record (Block.eod, ea65) moved to the
-        position of the placement."""
+        position of the placement. A block placed inside a block (an object of class 144 in its ea65 list, with its
+        own block ea69 and position ef11/ed5a relative to the outer block) is drawn the same way (the DIP switches
+        of the Beckhoff sample's terminal boxes: frame, "ON", "1..8", "Add:1")."""
         ref, lage = E.wert(p, 0xea69), None
         for o in E.objekte(p, 0xef11):
             lage = E.wert(o, 0xed5a) or lage
         blk = self.bloecke.get(ref[1]) if isinstance(ref, tuple) and len(ref) == 2 else None
         if not lage or not blk or not blk[1]:
             return []
-        def v(q):
-            return (q[0] + lage[0], q[1] + lage[1])
         out = []
         for pid, t, o in blk[1]:
             if pid != 0xea65 or t != "obj" or not isinstance(o, tuple):
                 continue
             if not isinstance(E.wert(o[1], 0xebfb), (int, type(None))):
                 continue                     # object read with an alternative type that does not fit (no layer)
+            if o[0] == 144:
+                if tiefe < 8:
+                    out += [_verschoben_um(f, lage) for f in self.blockformen(o[1], tiefe + 1)]
+                continue
             try:
                 f = form(o[0], o[1], self.ausgeblendet)
             except (TypeError, ValueError, IndexError):
                 f = None                     # same: values of the wrong type, the object is left out
             if not f:
                 continue
-            if f[0] == "L":
-                f = ("L", v(f[1]), v(f[2])) + tuple(f[3:])
-            elif f[0] == "P":
-                f = ("P", [v(q) for q in f[1]]) + tuple(f[2:])
-            else:
-                f = (f[0], v(f[1])) + tuple(f[2:])
-            out.append(f)
+            out.append(_verschoben_um(f, lage))
         return out
 
     def masse(self, seite_id):
