@@ -359,9 +359,31 @@ class tst_circuitcheck : public QObject
 			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::WireProtection);
 			QCOMPARE(result.findings.size(), findings);
 			QCOMPARE(!result.note.isEmpty(), note);
+			// a device left out is listed as not checked, not hidden in the note
+			QCOMPARE(!result.unchecked.isEmpty(), note);
 			if (findings)
 				QVERIFY2(result.findings.first().text.contains(QStringLiteral("16 A")),
 						 qPrintable(result.findings.first().text));
+		}
+
+		/// A breaker labelled "D21" (French: disjoncteur 21) is not read as
+		/// a D-curve breaker of 21 A: with no current given it is a note
+		void labelIsNotARating()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *q = place(diagram, QStringLiteral("breaker"), QStringLiteral("D21"));
+			Element *load = place(diagram, QStringLiteral("socket"), QStringLiteral("-X1"));
+			Element *source = place(diagram, QStringLiteral("source"), QStringLiteral("-G1"));
+			QVERIFY(q && load && source);
+			QCOMPARE(CircuitCheck::ratedCurrentOf(q), 0.0);
+			wire(pin(source, QStringLiteral("L")), pin(q, QStringLiteral("1")));
+			wire(pin(q, QStringLiteral("2")), pin(load, QStringLiteral("L")), QString(), QStringLiteral("1,5"));
+			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::WireProtection);
+			QCOMPARE(result.findings.size(), 0);
+			QVERIFY(!result.note.isEmpty());
+			QCOMPARE(result.unchecked.size(), 1);
 		}
 
 		/// A socket-outlet behind a breaker and no RCD is listed; behind
@@ -493,7 +515,8 @@ class tst_circuitcheck : public QObject
 			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::ResidualCurrent);
 			QVERIFY2(result.findings.isEmpty(), qPrintable(texts(result).join(QLatin1Char('|'))));
 			QVERIFY(!result.note.isEmpty());
-			QCOMPARE(result.unchecked.size(), 1);
+			// the RCD, and the sockets behind it, which are not followed back
+			QCOMPARE(result.unchecked.size(), 2);
 			QVERIFY2(result.unchecked.first().startsWith(QStringLiteral("1 residual current device")),
 					 qPrintable(result.unchecked.first()));
 		}
@@ -521,7 +544,8 @@ class tst_circuitcheck : public QObject
 			panel.run();
 			QTreeWidgetItem *root = panel.checkRow(kind);
 			QVERIFY(root);
-			QCOMPARE(root->childCount(), 1);
+			// the RCD with no supply side, and the socket not followed back
+			QCOMPARE(root->childCount(), 2);
 			QTreeWidgetItem *row = root->child(0);
 			QVERIFY2(row->text(0).contains(QStringLiteral("not checked")), qPrintable(row->text(0)));
 			QVERIFY(!row->isHidden());

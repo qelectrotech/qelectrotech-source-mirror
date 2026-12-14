@@ -1295,6 +1295,8 @@ ProjectCheck::Result CircuitCheck::controlCircuit(QETProject *project)
 		//: %1 lists coils
 		notes << ProjectCheck::tr("Circuit too large to follow, not checked: %1.")
 				 .arg(not_checked.join(QStringLiteral(", ")));
+	// every case left out is listed, so "nothing found" is not read as all checked
+	result.unchecked = notes;
 	result.note = notes.join(QLatin1Char(' '));
 	return result;
 }
@@ -1314,7 +1316,11 @@ double CircuitCheck::ratedCurrentOf(Element *e)
 	for (const QString &key : {QETInformation::ELMT_DESCRIPTION, QETInformation::ELMT_DESIGNATION,
 							   QETInformation::ELMT_COMMENT, QETInformation::ELMT_LABEL}) {
 		const QString text = infoOf(e, key);
+		// a label like "D21" or "C3" is the designation of the device
+		// (French "disjoncteur" D, IEC class letters), not a characteristic
+		const bool label = key == QETInformation::ELMT_LABEL;
 		for (const QRegularExpression *re : {&curve, &amps}) {
+			if (label && re == &curve) continue;
 			auto it = re->globalMatch(text);
 			while (it.hasNext()) best = qMax(best, numberOf(it.next().captured(1)));
 		}
@@ -1420,9 +1426,11 @@ ProjectCheck::Result CircuitCheck::wireProtection(QETProject *project)
 			{e}, too_thin);
 	}
 	QStringList notes;
-	if (no_current)
+	if (no_current) {
 		notes << ProjectCheck::tr("%n protective device(s) with no current rating, not checked.",
 								  nullptr, no_current);
+		result.unchecked << notes.last();
+	}
 	if (no_supply)
 		notes << ProjectCheck::tr("%n protective device(s) whose supply side was not found "
 								  "(no source symbol and no open supply wire), not checked.",
@@ -1431,9 +1439,11 @@ ProjectCheck::Result CircuitCheck::wireProtection(QETProject *project)
 		result.unchecked << ProjectCheck::tr("%n protective device(s) not checked: supply side "
 											 "not found (add a source symbol at the infeed)",
 											 nullptr, no_supply);
-	if (unknown)
+	if (unknown) {
 		notes << ProjectCheck::tr("%n wire(s) with no cross-section between 1.5 and 120 mm², "
 								  "not checked.", nullptr, unknown);
+		result.unchecked << notes.last();
+	}
 	result.note = notes.join(QLatin1Char(' '));
 	return result;
 }
@@ -1561,9 +1571,11 @@ ProjectCheck::Result CircuitCheck::residualCurrent(QETProject *project)
 	}
 
 	QStringList notes;
-	if (undecided)
+	if (undecided) {
 		notes << ProjectCheck::tr("%n case(s) not decided: an RCD with no IΔn in its texts "
 								  "(such as 30 mA).", nullptr, undecided);
+		result.unchecked << notes.last();
+	}
 	if (no_supply)
 		notes << ProjectCheck::tr("%n residual current device(s) whose supply side was not found "
 								  "(no source symbol and no open supply wire), not checked.",
@@ -1572,9 +1584,11 @@ ProjectCheck::Result CircuitCheck::residualCurrent(QETProject *project)
 		result.unchecked << ProjectCheck::tr("%n residual current device(s) not checked: supply "
 											 "side not found (add a source symbol at the infeed)",
 											 nullptr, no_supply);
-	if (not_followed)
+	if (not_followed) {
 		notes << ProjectCheck::tr("%n socket-outlet(s) whose supply was not followed back to a "
 								  "protective device.", nullptr, not_followed);
+		result.unchecked << notes.last();
+	}
 	result.note = notes.join(QLatin1Char(' '));
 	return result;
 }
