@@ -6529,7 +6529,7 @@ Bu metni tek başına taşımak için Shift tuşunu basılı tutup sürükleyin<
     </message>
     <message numerus="yes">
         <location filename="../sources/diagramview.cpp" line="3673"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="4713"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="4827"/>
         <source>Change the drawing style of %n terminal plan(s)</source>
         <translation type="unfinished">
             <numerusform>%n klemens planının çizim stilini değiştir</numerusform>
@@ -7735,111 +7735,136 @@ Bu metni tek başına taşımak için Shift tuşunu basılı tutup sürükleyin<
 <context>
     <name>EdzImportDialog</name>
     <message numerus="yes">
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="104"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="105"/>
         <source>%n macro(s)</source>
         <translation type="unfinished">
             <numerusform>%n makro</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="106"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="107"/>
         <source>%n 3D macro(s)</source>
         <translation type="unfinished">
             <numerusform>%n 3B makro</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="108"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="109"/>
         <source>picture</source>
         <translation type="unfinished">resim</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="113"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="114"/>
         <source>%n document(s), %1 MB (not copied)</source>
         <translation type="unfinished">
             <numerusform>%n belge, %1 MB (kopyalanmaz)</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="125"/>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="372"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="126"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="406"/>
         <source>Import EPLAN parts</source>
         <translation type="unfinished">EPLAN parçalarını içe aktar</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="128"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="129"/>
         <source>Into the folder: %1</source>
         <translation type="unfinished">Klasöre: %1</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="135"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Part</source>
         <translation type="unfinished">Parça</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="135"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Manufacturer</source>
         <translation type="unfinished">Üretici</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="135"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Type</source>
         <translation type="unfinished">Tip</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="137"/>
         <source>Content</source>
         <translation type="unfinished">İçerik</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="138"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="139"/>
         <source>Untick the parts not to import. Manufacturer and type of a file can be edited: they name the folders of the elements.</source>
         <translation type="unfinished">İçe aktarılmayacak parçaların işaretini kaldırın. Bir dosyanın üretici ve tipi düzenlenebilir (çift tıklayın): öğe klasörlerinin adını verirler.</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="141"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="142"/>
         <source>Add files…</source>
         <translation type="unfinished">Dosya ekle…</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="142"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="143"/>
         <source>Add a folder…</source>
         <translation type="unfinished">Klasör ekle…</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="143"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="144"/>
         <source>Remove</source>
         <translation type="unfinished">Kaldır</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="158"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="159"/>
         <source>Elements to make</source>
         <translation type="unfinished">Oluşturulacak öğeler</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="166"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="167"/>
         <source>Multi-line schematic</source>
         <translation type="unfinished">Çok hatlı şema</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="167"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="168"/>
         <source>Overview</source>
         <translation type="unfinished">Genel bakış</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="168"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="169"/>
         <source>Single-line</source>
         <translation type="unfinished">Tek hatlı</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="169"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="170"/>
         <source>Panel layout</source>
         <translation type="unfinished">Pano yerleşimi</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="170"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="187"/>
+        <source>Reproduce the manufacturer&apos;s drawings (macros)</source>
+        <translation type="unfinished">Üreticinin çizimlerini kullan (makrolar)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="189"/>
+        <source>Off: generic symbols from the part data only. The overview and the panel layout need it.</source>
+        <translation type="unfinished">Kapalı: yalnız parça verisinden genel semboller. Genel bakış ve pano yerleşimi için gereklidir.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="192"/>
+        <source>Warning: the manufacturer&apos;s drawings (macros) are protected works of their owner. Reproduce them only where the terms of use of the source allow it, and do not redistribute or publish the elements made from them.</source>
+        <translation type="unfinished">Uyarı: üreticinin çizimleri (makrolar) sahibinin korunan eserleridir. Bunları yalnız kaynağın kullanım koşulları izin veriyorsa kullanın ve bunlardan yapılan öğeleri yeniden dağıtmayın ya da yayımlamayın.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="204"/>
         <source>Product picture (reduced to 1024 px)</source>
         <translation type="unfinished">Ürün resmi (1024 piksele küçültülür)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="206"/>
+        <source>Also an element showing the picture of the part</source>
+        <translation type="unfinished">Parçanın resmini gösteren bir öğe de yap</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="208"/>
+        <source>Warning: the product picture is the manufacturer&apos;s photograph or rendering, a protected work of its owner. Take it over only where the terms of use of the source allow it, and do not redistribute or publish the elements made from it.</source>
+        <translation type="unfinished">Uyarı: ürün resmi üreticinin fotoğrafı ya da görselidir, sahibinin korunan bir eseridir. Bunu yalnız kaynağın kullanım koşulları izin veriyorsa alın ve bundan yapılan öğeleri yeniden dağıtmayın ya da yayımlamayın.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="171"/>
@@ -7857,124 +7882,126 @@ Bu metni tek başına taşımak için Shift tuşunu basılı tutup sürükleyin<
         <translation type="unfinished">Kategori:</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="187"/>
         <source>Reproduce the manufacturer&apos;s drawings (macros, pictures)</source>
-        <translation type="unfinished">Üreticinin çizimlerini kullan (makrolar, resimler)</translation>
+        <translation type="obsolete">Üreticinin çizimlerini kullan (makrolar, resimler)</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="190"/>
         <source>Off: generic symbols from the part data only. The overview, the panel layout and the pictures need it.</source>
-        <translation type="unfinished">Kapalı: yalnızca parça verisinden genel semboller. Genel bakış, pano yerleşimi ve resimler bunu gerektirir.</translation>
+        <translation type="obsolete">Kapalı: yalnızca parça verisinden genel semboller. Genel bakış, pano yerleşimi ve resimler bunu gerektirir.</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="193"/>
         <source>Warning: the manufacturer&apos;s drawings (macros, pictures) are protected works of their owner. Reproduce them only where the terms of use of the source allow it, and do not redistribute or publish the elements made from them.</source>
-        <translation type="unfinished">Uyarı: üreticinin çizimleri (makrolar, resimler) sahibinin korunan eserleridir. Bunları yalnızca kaynağın kullanım koşulları izin veriyorsa kullanın ve bunlardan yapılan öğeleri yeniden dağıtmayın veya yayımlamayın.</translation>
+        <translation type="obsolete">Uyarı: üreticinin çizimleri (makrolar, resimler) sahibinin korunan eserleridir. Bunları yalnızca kaynağın kullanım koşulları izin veriyorsa kullanın ve bunlardan yapılan öğeleri yeniden dağıtmayın veya yayımlamayın.</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="204"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="234"/>
         <source>Also overwrite elements edited since an earlier import</source>
         <translation type="unfinished">Önceki içe aktarmadan sonra düzenlenmiş öğelerin de üzerine yaz</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="233"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="263"/>
         <source>Preview</source>
         <translation type="unfinished">Önizleme</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="256"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="290"/>
         <source>Import</source>
         <translation type="unfinished">İçe aktar</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="292"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="326"/>
         <source>Reading the EPLAN parts...</source>
         <translation type="unfinished">EPLAN parçaları okunuyor...</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="292"/>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="450"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="326"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="489"/>
         <source>Cancel</source>
         <translation type="unfinished">İptal</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="364"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="398"/>
         <source>These files cannot be read:
 %1</source>
         <translation type="unfinished">Bu dosyalar okunamıyor:
 %1</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="373"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="407"/>
         <source>EPLAN parts (*.edz)</source>
         <translation type="unfinished">EPLAN parçaları (*.edz)</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="383"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="417"/>
         <source>Import the EPLAN parts of a folder</source>
         <translation type="unfinished">Bir klasördeki EPLAN parçalarını içe aktar</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="392"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="426"/>
         <source>There is no .edz file in this folder.</source>
         <translation type="unfinished">Bu klasörde .edz dosyası yok.</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="450"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="489"/>
         <source>Importing the EPLAN parts...</source>
         <translation type="unfinished">EPLAN parçaları içe aktarılıyor...</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="459"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="498"/>
         <source>Cancelled: %1 and the files after it were not imported</source>
         <translation type="unfinished">İptal edildi: %1 ve ondan sonraki dosyalar içe aktarılmadı</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="464"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="503"/>
         <source>Unknown manufacturer</source>
         <translation type="unfinished">Bilinmeyen üretici</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="489"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="528"/>
         <source>Failed: %1</source>
         <translation type="unfinished">Başarısız: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="552"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="591"/>
         <source>%n element(s) imported into %1</source>
         <translation type="unfinished">
             <numerusform>%n öğe şuraya aktarıldı: %1</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="555"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="594"/>
         <source>%n element(s) edited since an earlier import kept as they are</source>
         <translation type="unfinished">
             <numerusform>Önceki içe aktarmadan sonra düzenlenmiş %n öğe olduğu gibi bırakıldı</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="561"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="596"/>
+        <source>These elements are for your own projects: do not add them to the QElectroTech collection and do not redistribute them.</source>
+        <translation type="unfinished">Bu öğeler yalnız kendi projeleriniz içindir: QElectroTech kütüphanesine eklemeyin ve yeniden dağıtmayın.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="602"/>
         <source>EPLAN import report</source>
         <translation type="unfinished">EPLAN içe aktarma raporu</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="566"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="607"/>
         <source>Save…</source>
         <translation type="unfinished">Kaydet…</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="570"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="611"/>
         <source>Save the report</source>
         <translation type="unfinished">Raporu kaydet</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="572"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="613"/>
         <source>Text files (*.txt)</source>
         <translation type="unfinished">Metin dosyaları (*.txt)</translation>
     </message>
     <message>
-        <location filename="../sources/import/edz/edzimportdialog.cpp" line="213"/>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="243"/>
         <source>Double click: the element in full size</source>
         <translation type="unfinished">Çift tıklama: öğe tam boyutta</translation>
     </message>
@@ -10670,6 +10697,7 @@ Written to %4</source>
         <translation type="unfinished">Uyarı: üreticilerin çizimleri (DXF dosyaları, makrolar) sahiplerinin korunan eserleridir. Bunları yalnızca kaynağın kullanım koşullarının izin verdiği yerde çoğaltın; bunlardan yapılan öğeleri dağıtmayın veya yayımlamayın.</translation>
     </message>
     <message>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="222"/>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="176"/>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="112"/>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="182"/>
@@ -10677,6 +10705,7 @@ Written to %4</source>
         <translation type="unfinished">Üretici verileri (EPLAN Data Portal&apos;dan, bir üreticinin web sitesinden veya başka bir kaynaktan) o kaynağın kullanım koşullarına tabidir. Bunlara uymaktan siz sorumlusunuz. Bu verilerden içe aktarılan öğeler, kaynak izin vermedikçe dağıtılmamalı veya yayımlanmamalıdır. QElectroTech hiçbir üretici verisi içermez.</translation>
     </message>
     <message>
+        <location filename="../sources/import/edz/edzimportdialog.cpp" line="230"/>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="184"/>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="120"/>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="189"/>
@@ -10844,72 +10873,72 @@ Written to %4</source>
         <translation type="unfinished">Seçilen parçaların hiçbiri .edz içinde yok</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1166"/>
+        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1167"/>
         <source>Cancelled</source>
         <translation type="unfinished">İptal edildi</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1190"/>
+        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1191"/>
         <source>Cannot create the folder %1</source>
         <translation type="unfinished">%1 klasörü oluşturulamıyor</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1257"/>
+        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1258"/>
         <source>%1: panel layout skipped (manufacturer graphics off)</source>
         <translation type="unfinished">%1: pano yerleşimi atlandı (üretici çizimleri kapalı)</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1289"/>
+        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1290"/>
         <source>%1: panel layout from the EPLAN macro, %2 parts drawn as one picture</source>
         <translation type="unfinished">%1: EPLAN makrosundan pano yerleşimi, %2 parça tek bir resim olarak çizildi</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1291"/>
+        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1292"/>
         <source>%1: panel layout from the EPLAN macro (%2 lines)</source>
         <translation type="unfinished">%1: EPLAN makrosundan pano yerleşimi (%2 çizgi)</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1374"/>
+        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1375"/>
         <source>%1: drawing from the EPLAN macro, not wired</source>
         <translation type="unfinished">%1: EPLAN makrosundan çizim, bağlantısız</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1376"/>
+        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1377"/>
         <source>%1: %2 terminals, drawing from the EPLAN macro</source>
         <translation type="unfinished">%1: %2 klemens, EPLAN makrosundan çizim</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1378"/>
+        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1379"/>
         <source>%1: %2 terminals from the EPLAN macro, generic symbol</source>
         <translation type="unfinished">%1: EPLAN makrosundan %2 klemens, genel sembol</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1382"/>
+        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1383"/>
         <source>%1: PLC module with %2 channels (%3..%4) from the EPLAN macro</source>
         <translation type="unfinished">%1: EPLAN makrosundan %2 kanallı PLC modülü (%3..%4)</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1387"/>
+        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1388"/>
         <source>not taken over: %1</source>
         <translation type="unfinished">alınmadı: %1</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1447"/>
+        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1448"/>
         <source>%1: connection points not in any schematic: %2</source>
         <translation type="unfinished">%1: hiçbir şemada olmayan bağlantı noktaları: %2</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1456"/>
+        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1457"/>
         <source>%1: the product picture cannot be read</source>
         <translation type="unfinished">%1: ürün resmi okunamıyor</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1475"/>
+        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1476"/>
         <source>%1: %2 x %3 px, %4 kB</source>
         <translation type="unfinished">%1: %2 x %3 px, %4 kB</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1484"/>
+        <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1485"/>
         <source>%1: documents in the .edz, not copied: %2</source>
         <translation type="unfinished">%1: .edz içindeki belgeler, kopyalanmadı: %2</translation>
     </message>
@@ -30650,7 +30679,7 @@ Değiştirmek ister misiniz?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="976"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="1005"/>
         <location filename="../sources/undocommand/rotatetextscommand.cpp" line="111"/>
         <source>Rotate %1</source>
         <translation>%1 döndür</translation>
@@ -31788,8 +31817,8 @@ Lütfen bağlantıyı takip ederek indirin ve kurulum klasörüne çıkartın</t
     </message>
     <message>
         <location filename="../sources/elementtextsmover.cpp" line="174"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="905"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="4970"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="934"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5084"/>
         <source>Move %1</source>
         <translation>%1 taşı</translation>
     </message>
@@ -31943,99 +31972,99 @@ Lütfen bağlantıyı takip ederek indirin ve kurulum klasörüne çıkartın</t
         </translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="884"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="913"/>
         <source>insert %1</source>
         <translation>%1 ekle</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="1357"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="1428"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="1386"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="1457"/>
         <source>Edit the conductor properties</source>
         <translation>İletken özelliklerini düzenle</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="2296"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="2325"/>
         <source>Edit a text</source>
         <translation>Bir metni düzenle</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="2319"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="2348"/>
         <source>Change the color of a text</source>
         <translation>Bir metnin rengini değiştir</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="2337"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="2366"/>
         <source>Rotate a text</source>
         <translation>Bir metni döndür</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="2809"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="2838"/>
         <source>Edit line of a form</source>
         <translation>Bir şeklin çizgisini düzenle</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="2821"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="2850"/>
         <source>Edit filling a form</source>
         <translation>Bir şeklin dolgusunu düzenle</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="2829"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="2858"/>
         <source>Rotate a shape</source>
         <translation>Bir şekli döndür</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3036"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3154"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3065"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3183"/>
         <source>Change the shape of %1</source>
         <translation>%1 şeklini değiştir</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3182"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3211"/>
         <source>Close/Open %1</source>
         <translation>%1 kapat/aç</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="4514"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="4628"/>
         <source>Change terminal plan layout</source>
         <translation type="unfinished">Klemens planı yerleşimini değiştir</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="4869"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="4983"/>
         <source>Change table query</source>
         <translation type="unfinished">Tablo sorgusunu değiştir</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5380"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5494"/>
         <source>Resize an image</source>
         <translation>Bir resmi yeniden boyutlandır</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5406"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5520"/>
         <source>Rotate an image</source>
         <translation>Bir resmi döndür</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5782"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5896"/>
         <source>Edit element text</source>
         <translation>Öğe metnini düzenle</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5928"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="6042"/>
         <source>Automatically number an element</source>
         <translation>Bir öğeyi otomatik numaralandır</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5970"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="6084"/>
         <source>Renumber elements (%1)</source>
         <translation>Öğeleri yeniden numaralandır (%1)</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="6912"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="7026"/>
         <source>Search and replace</source>
         <translation>Ara ve değiştir</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="7203"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="7317"/>
         <location filename="../sources/scripting/qetscripting.cpp" line="156"/>
         <location filename="../sources/scripting/qetscripting.cpp" line="241"/>
         <source>Script</source>

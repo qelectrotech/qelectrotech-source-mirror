@@ -1140,7 +1140,8 @@ bool EplanPartImporter::importEdz(const QString &edz_path, const QString &manufa
 	// a 3D macro may hold, besides the 3D model, the panel layout and the
 	// schematic of an accessory (the base unit of an ET 200SP module)
 	const bool any_schematic = options.schematic || options.single_line || options.overview;
-	const bool picture = options.product_picture && m_graphics;
+	// the product picture is a choice of its own, apart from the drawings
+	const bool picture = options.product_picture;
 	QSet<QString> wanted;
 	for (const EdzPackagePart &p : std::as_const(parts)) {
 		wanted << p.part_xml << p.connection_points << p.manufacturer_xml;

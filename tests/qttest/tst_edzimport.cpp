@@ -110,6 +110,23 @@ class TstEdzImport : public QObject
 		return bytes.isEmpty() ? QString() : writeFile(name, bytes);
 	}
 
+	/// A zipped .edz of one part, made up, with its product picture
+	QString pictureEdz(const QString &name)
+	{
+		return zip(name,
+			{{"manifest.xml",
+			  "<manifest version=\"2.0\"><packages>"
+			  "<package type=\"part\" key=\"ACM.PLC-1\"><items>"
+			  "<item type=\"partxml\" name=\"part\" locator=\"ACM.PLC-1.part.xml\"/>"
+			  "<item type=\"picture\" name=\"picturefile\" locator=\"Acme\\plc.png\"/>"
+			  "</items></package></packages></manifest>"},
+			 {"items\\partxml\\ACM.PLC-1.part.xml",
+			  "<partsmanagement type=\"EPLAN.PartsManagement\"><part "
+			  "P_ARTICLE_PARTNR=\"ACM.PLC-1\" P_ARTICLE_ORDERNR=\"PLC-1\" "
+			  "P_ARTICLE_TYPENR=\"PLC-1\" P_ARTICLE_MANUFACTURER=\"ACM\"/></partsmanagement>"},
+			 {"items\\picture\\Acme\\plc.png", png(40, 30)}});
+	}
+
 	/// a macro of one multi-line variant with @p pins terminals 1..n
 	static QByteArray macro(int pins)
 	{
@@ -472,27 +489,78 @@ class TstEdzImport : public QObject
 			QCOMPARE(doc.elementsByTagName(QStringLiteral("circle")).size(), 0);
 		}
 
-		/// The dialog: nothing to import without a file; the drawings of
-		/// the manufacturer on, with their warning, until turned off
+		/// The dialog: the drawings and the picture of the manufacturer off
+		/// whenever it opens, whatever was chosen before, each with its
+		/// warning once ticked; Import only once a part is ticked and the
+		/// terms are accepted
 		void dialog()
 		{
-			QSettings().remove(QStringLiteral("edzimport/graphics"));
+				// the choice an earlier version remembered
+			QSettings().setValue(QStringLiteral("edzimport/graphics"), true);
+			QSettings().setValue(QStringLiteral("edzimport/picture"), true);
 			EdzImportDialog dialog(m_dir.path());
 			QPushButton *import = nullptr;
 			for (QPushButton *b : dialog.findChildren<QPushButton *>())
 				if (b->text() == QLatin1String("Import")) import = b;
 			QVERIFY(import);
 			QVERIFY(!import->isEnabled());
-			QCheckBox *graphics =
-				dialog.findChild<QCheckBox *>(QStringLiteral("manufacturer_graphics"));
-			QVERIFY(graphics);
-			QVERIFY(graphics->isChecked());
-			QLabel *warning = nullptr;
-			for (QLabel *l : dialog.findChildren<QLabel *>())
-				if (l->text().startsWith(QLatin1String("Warning"))) warning = l;
-			QVERIFY(warning);
-			QVERIFY(!warning->isHidden());
+			auto *graphics = dialog.findChild<QCheckBox *>(QStringLiteral("manufacturer_graphics"));
+			auto *picture = dialog.findChild<QCheckBox *>(QStringLiteral("product_picture"));
+			auto *terms = dialog.findChild<QCheckBox *>(QStringLiteral("accept_terms"));
+			auto *graphics_warning = dialog.findChild<QLabel *>(QStringLiteral("graphics_warning"));
+			auto *picture_warning = dialog.findChild<QLabel *>(QStringLiteral("picture_warning"));
+			auto *terms_text = dialog.findChild<QLabel *>(QStringLiteral("import_terms_text"));
+			QVERIFY(graphics && picture && terms && graphics_warning && picture_warning && terms_text);
+			QVERIFY(!graphics->isChecked());
+			QVERIFY(!picture->isChecked());
+			QVERIFY(!terms->isChecked());
+			QVERIFY(graphics_warning->isHidden());
+			QVERIFY(picture_warning->isHidden());
+			QVERIFY(terms_text->text().contains(QLatin1String("terms of use")));
+
+			graphics->setChecked(true);
+			QVERIFY(!graphics_warning->isHidden());
+			QVERIFY(picture_warning->isHidden());
+			picture->setChecked(true);
+			QVERIFY(!picture_warning->isHidden());
+
+			const QString edz = pictureEdz(QStringLiteral("dialog.edz"));
+			QVERIFY(!edz.isEmpty());
+			dialog.addFiles({edz});
+			QVERIFY(!import->isEnabled());	// a part ticked, the terms not
+			terms->setChecked(true);
+			QVERIFY(import->isEnabled());
+			terms->setChecked(false);
+			QVERIFY(!import->isEnabled());
+			QSettings().remove(QStringLiteral("edzimport/graphics"));
+			QSettings().remove(QStringLiteral("edzimport/picture"));
 		}
+
+		/// The product picture is a choice of its own: taken with the
+		/// drawings of the manufacturer off, left out when not asked for
+		void pictureApartFromDrawings()
+		{
+			const QString edz = pictureEdz(QStringLiteral("picture.edz"));
+			QVERIFY(!edz.isEmpty());
+			auto pictures = [&](bool asked) {
+				QTemporaryDir out;
+				EplanPartImporter importer;
+				importer.setManufacturerGraphics(false);
+				EdzImportOptions options;
+				options.product_picture = asked;
+				if (!importer.importEdz(edz, QStringLiteral("Acme"), QStringLiteral("PLC"),
+							QStringLiteral("PLC-1"), out.path(), options))
+					return -1;
+				int count = 0;
+				for (const QString &path : importer.writtenPaths())
+					if (QFileInfo(path).completeBaseName().contains(
+						QLatin1String("Product"), Qt::CaseInsensitive)) ++count;
+				return count;
+			};
+			QCOMPARE(pictures(true), 1);
+			QCOMPARE(pictures(false), 0);
+		}
+
 		/// The schematic of a part that only its 3D macro carries is
 		/// made, without the panel layout and the manufacturer's drawings
 		void schematicOf3DMacro()
