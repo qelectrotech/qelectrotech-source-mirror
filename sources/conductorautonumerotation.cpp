@@ -296,6 +296,10 @@ void ConductorAutoNumerotation::numerateNewConductor()
 		if (m_parent_undo)
 		{
 			new SetAutoNumContextCommand(setter, autoNum_name, context, new_context, m_parent_undo);
+				//The parent is pushed only once the whole step is
+				//made: the next wire of the same step must find the
+				//counter already gone on, or it takes the same number
+			setter(autoNum_name, new_context);
 		}
 		else
 		{

@@ -628,6 +628,9 @@ qet_add_app_test(tst_foliotree tst_foliotree.cpp)
 # "number format 1 - Plant": a conductor numbering part counting each plant
 # (=) on its own; counts kept by .qet and .qetdb.
 qet_add_app_test(tst_plantcounter tst_plantcounter.cpp)
+# Wires or symbols numbered in one step (automatic connection, "insert
+# n x") each take a number; the counter goes on by as many; one undo.
+qet_add_app_test(tst_autonumonestep tst_autonumonestep.cpp)
 # Renumber conductors: one number per potential, folio then top-left order,
 # frozen and unchosen kept, plant counters, one undo step.
 qet_add_app_test(tst_renumberwires tst_renumberwires.cpp)
