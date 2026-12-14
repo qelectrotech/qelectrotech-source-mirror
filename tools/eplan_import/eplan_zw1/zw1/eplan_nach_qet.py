@@ -1731,6 +1731,20 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
             if kf != bfid:
                 im_kasten[kf] = bfid
                 extra[pid][box_rect[kf][5]] = None
+                # the placed property texts of a further box of the macro (DT, cross-reference ...) go into the
+                # part as well: the box keeps its own text positions (ea65), as the main box below
+                werte_k = {}
+                for k_, i_, w_ in (E.wert(pk, 0xea6b) or []):
+                    werte_k.setdefault(k_, w_)
+                lagen_k = _lagen(gr.textlagen(vb[0], vb[2], pk) if vb else {}, G.textlagen(pk))
+                bmk_kf = funk.get(kf, {}).get("bmk", "")
+                if (20010, 0) in lagen_k:
+                    werte_k[20010] = sichtbar(bmk_kf, pid, _pos(pk), kf)
+                ges_k = []
+                _texte(kf, F[kf], _pos(pk), blatt[pid], lagen_k, [], roh_von(kf), [n for n in roh_von(kf) if n],
+                       False, False, werte_k, bmk_kf, (4, pid), sammel=ges_k)
+                formen += [_verschoben(t_, rel) for t_ in ges_k]
+                texte_im_bauteil.add(kf)
         formen += [_verschoben(f, rel) for f in gr.seitenformen(pid, nur=g)]
         for i_, n_, v_, lage_ in gr.seitensymbole(pid, nur=g):
             vv = gr.variante(i_, n_, v_)
