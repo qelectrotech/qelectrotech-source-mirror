@@ -21,6 +21,7 @@
 #include "conductorproperties.h"
 
 #include <QCoreApplication>
+#include <QHash>
 #include <QPainter>
 #include <QPixmap>
 
@@ -74,6 +75,59 @@ const ConductorColorCodes::Code *ConductorColorCodes::find(const QString &text)
 		}
 	}
 	return nullptr;
+}
+
+/**
+	@brief ConductorColorCodes::findCoreColor
+	The colour of a cable core, as a cable type file writes it: an IEC
+	60757 code, or the German short of DIN 47100 many files use ("sw",
+	"gnge"), case, spaces and a dash or slash between two colours left
+	aside.
+	@param text : a core colour
+	@return its code, or nullptr when it is none of them
+*/
+const ConductorColorCodes::Code *ConductorColorCodes::findCoreColor(const QString &text)
+{
+	QString wanted = text.trimmed().toUpper();
+	wanted.remove(QLatin1Char('-'));
+	wanted.remove(QLatin1Char('/'));
+	wanted.remove(QLatin1Char(' '));
+	if (const Code *code = find(wanted)) {
+		return code;
+	}
+
+	static const QHash<QString, QString> din {
+		{QStringLiteral("SW"),   QStringLiteral("BK")},
+		{QStringLiteral("BR"),   QStringLiteral("BN")},
+		{QStringLiteral("GR"),   QStringLiteral("GY")},
+		{QStringLiteral("BL"),   QStringLiteral("BU")},
+		{QStringLiteral("GNGE"), QStringLiteral("GNYE")},
+		{QStringLiteral("RT"),   QStringLiteral("RD")},
+		{QStringLiteral("OR"),   QStringLiteral("OG")},
+		{QStringLiteral("GE"),   QStringLiteral("YE")},
+		{QStringLiteral("VI"),   QStringLiteral("VT")},
+		{QStringLiteral("WS"),   QStringLiteral("WH")},
+		{QStringLiteral("RS"),   QStringLiteral("PK")},
+		{QStringLiteral("TK"),   QStringLiteral("TQ")},
+	};
+	const auto it = din.constFind(wanted);
+	return it == din.constEnd() ? nullptr : find(it.value());
+}
+
+/**
+	@brief ConductorColorCodes::coreColor
+	@param properties : a wire's properties
+	@return the colour of the cable core the wire is, as its cable gives
+	it in the generated cable field ("-W1:BK"), or an empty string when
+	the wire is no core or its core has no colour
+*/
+QString ConductorColorCodes::coreColor(const ConductorProperties &properties)
+{
+	if (properties.m_cable_uuid.isNull()) {
+		return QString();
+	}
+	const qsizetype colon = properties.m_cable.lastIndexOf(QLatin1Char(':'));
+	return colon < 0 ? QString() : properties.m_cable.mid(colon + 1).trimmed();
 }
 
 /**
