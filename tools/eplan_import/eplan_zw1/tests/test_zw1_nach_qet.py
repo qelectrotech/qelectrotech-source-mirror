@@ -184,6 +184,24 @@ class OlderArchives(unittest.TestCase):
         self.assertEqual(G.text_de("de_DE@Einspeisung;en_US@Power supply;"), "Einspeisung")
         self.assertEqual(G.umbrechen("=AAAAAAAAAA;=BBBBBBBBBB", 20, 2.0), "=AAAAAAAAAA;\n=BBBBBBBBBB")
 
+    def test_conductor_colour_from_the_layer(self):
+        import eplan_grafik as G
+        alt = dict(G.EBENENFARBE)
+        try:
+            G.EBENENFARBE.clear()
+            G.EBENENFARBE.update({311: 1, **{e: 1 for e in range(540, 547)}})
+            self.assertEqual(G.leiterfarbe("-16002", "0"), "#ff0000")       # from layer EPLAN311
+            self.assertEqual(G.leiterfarbe("5", "0"), "#0000ff")            # own connection graphic
+            self.assertEqual(G.leiterfarbe(None, "3"), "#ff0000")           # PE on layer 542
+            G.EBENENFARBE[542] = 3
+            self.assertEqual(G.leiterfarbe(None, "3"), "#00ff00")
+            self.assertEqual(G.leiterfarbe(None, ""), "#ff0000")
+            G.EBENENFARBE[311] = 73
+            self.assertIsNone(G.leiterfarbe())                              # no evidence for its RGB value
+        finally:
+            G.EBENENFARBE.clear()
+            G.EBENENFARBE.update(alt)
+
     def test_cross_reference_leaves_out_equal_levels(self):
         import eplan_nach_qet as N
         self.assertEqual(N.strukturteil("=", "S1.7", "S1.1"), "=.7")

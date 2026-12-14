@@ -201,6 +201,36 @@ def _stil(f):
 SW_DRUCK = {65533: "#ffffff", 65532: "#e1e1e1"}
 
 
+# Colour of connections (conductors). EPLAN help potentialbrowsergui_k_prinzippotenziale: autoconnect lines lie on
+# layer EPLAN311 (Symbolgrafik.Verbindungssymbole.Autoconnecting); connections with the potential types L, N, PE/PEN,
+# +, M, -, SH each on a layer of their own (e.g. EPLAN540 [L]), by default set like EPLAN311; the layer settings
+# apply only where the connection has no connection graphic of its own (31005 "Autoconnecting line: colour",
+# -16002 = from layer). Potential type 31006 = 1..7 in the order of the help, on layer 539 + type (observed, not
+# documented: the potential definitions of the archives carry 2 at "N", 3 at "PE", 7 at "SH", 6 at a 0 V potential).
+EBENE_VERBINDUNGEN = 311
+# EPLAN colour number -> RGB for the basic colours only (observed, not documented: the colour PDF of an EPLAN 2.2
+# archive prints layer colour 1 red, 5 blue and 6 magenta, the order of the AutoCAD colour index; 2 yellow, 3 green,
+# 4 cyan follow that order). Other numbers stay black (no evidence for their RGB value).
+GRUNDFARBEN = {1: "#ff0000", 2: "#ffff00", 3: "#00ff00", 4: "#00ffff", 5: "#0000ff", 6: "#ff00ff"}
+
+
+def leiterfarbe(eigene=None, potenzialtyp=None):
+    """QET colour (#rrggbb) of a connection from its own graphic colour 31005 or the layer; None = black."""
+    def zahl(w):
+        try:
+            return int(w) if w not in (None, "") else None
+        except ValueError:
+            return None
+    n = zahl(eigene)
+    if n in (-16002, FARBE_VON_EBENE):
+        n = None
+    if n is None:
+        typ = zahl(potenzialtyp)
+        ebene = 539 + typ if typ and 1 <= typ <= 7 and (539 + typ) in EBENENFARBE else EBENE_VERBINDUNGEN
+        n = EBENENFARBE.get(ebene)
+    return GRUNDFARBEN.get(n)
+
+
 def farbe(farb_id, ebene):
     """EPLAN colour number (possibly "from layer") -> QET colour as in the black-and-white PDF; None = black."""
     if farb_id is None or farb_id == FARBE_VON_EBENE:

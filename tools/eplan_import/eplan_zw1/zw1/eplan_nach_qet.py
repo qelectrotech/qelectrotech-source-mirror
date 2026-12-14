@@ -2436,6 +2436,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
     gezeichnet = 0
     nicht = collections.Counter()          # reason -> number of connections not drawn
     schon = set()
+    leiter_standard, leiter_abweichend = {}, []      # folio -> default conductor colour; deviating conductors
     for r in _csv(out, "Verbindungen_aufgeloest.csv"):
         # without a page (Connection.eod without eb2a/60402) = not placed: automatic bridges between partial terminals
         # (at the last connection), connections via interruption points etc. - EPLAN does not draw them (help
@@ -2459,9 +2460,30 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         elif a == z or paar in schon or ta.pos(aa) == tz.pos(az):
             nicht["doppelt/deckungsgleich"] += 1   # QET does not allow duplicate connections and coincident points
         else:
+            # colour of the connection (layer or own connection graphic): the folio default before the first
+            # conductor, a deviating colour afterwards (set at the end, so that it does not split potentials while
+            # the conductors are being added)
+            fb_ = G.leiterfarbe(r.get("31005 Autoconnecting line: Farbe"), r.get("31006 Potenzialtyp"))
+            if ta.blatt.folio not in leiter_standard:
+                leiter_standard[ta.blatt.folio] = G.leiterfarbe()
+                if leiter_standard[ta.blatt.folio]:
+                    ta.blatt.ops.append({"op": "set_conductor_default", "folio": ta.blatt.folio, "property": "color",
+                                         "value": leiter_standard[ta.blatt.folio]})
             ta.blatt.draht(ta, aa, tz, az)
+            if fb_ != leiter_standard[ta.blatt.folio]:
+                leiter_abweichend.append((ta.blatt, a, z, fb_ or "#000000"))
             schon.add(paar)
             gezeichnet += 1
+    # QET names a conductor by a terminal that carries only that one; the colour applies to its whole potential
+    belegt_ = collections.Counter(e_ for p_ in schon for e_ in p_)
+    leiter_ohne_farbe = 0
+    for lb_, ende_a, ende_b, lf_ in leiter_abweichend:
+        ende_ = next((e_ for e_ in (ende_a, ende_b) if belegt_[e_] == 1), None)
+        if ende_ is None:
+            leiter_ohne_farbe += 1
+            continue
+        lb_.ops.append({"op": "set_conductor", "folio": lb_.folio, "element": ende_[0].ref,
+                        "terminal": ende_[0].an(ende_[1]).uuid, "property": "color", "value": lf_})
 
     _fortschritt(92, "tables")
     # reports from EPLAN as table sheets
@@ -2494,6 +2516,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         "funktionen_nur_anschlusspunkte": stat["punkte"], "symbolvarianten": sum(1 for v in cache.values() if v),
         "variantensaetze_unlesbar": getattr(gr, "varianten_unlesbar", 0), "anschluesse": len(pins),
         "verbindungen_gezeichnet": gezeichnet, "verbindungen_nicht_gezeichnet": dict(nicht),
+        "leiterfarbe_nicht_gesetzt": leiter_ohne_farbe,
         "seitengrafik_formen": sum(len(v) for v in formen_je_blatt.values()),
         "bilder": sum(len(v) for v in bilder_je_blatt.values()), "bilder_nicht_uebernommen": bilder_nicht,
         "bilder_nicht_uebernommen_dateien": dict(getattr(gr, "bilder_fehlend", {})) | dict(G.BILDER_NICHT_EINGEBETTET),
