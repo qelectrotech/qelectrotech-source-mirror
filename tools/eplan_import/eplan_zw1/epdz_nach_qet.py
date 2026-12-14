@@ -942,7 +942,19 @@ class Seite:
                     self.stat["name_reihenfolge" if name else "name_leer"] += 1
         # 4. cross-check with the connection list: when the named end is not in the net of its other end but a
         # free point of the same connection point is, the name belongs there (a device connection point with a
-        # stroke inside and outside, its text nearer the inner one)
+        # stroke inside and outside, its text nearer the inner one). When that point has a name whose own
+        # connections do not fit either, the two names change places: a terminal with two connection points
+        # shows only its terminal number, halfway between them ("1" at y 129 between the points at y 128 and
+        # 132 in a sample archive), and its distance named them the wrong way round.
+        def erfuellt(h, j, idx):
+            """Whether the connections of the list ending at terminal (h, j) reach its net; None without any."""
+            ja = None
+            for c_ in verbindungen:
+                for e1, e2 in ((c_["von"], c_["nach"]), (c_["nach"], c_["von"])):
+                    if (h, j) in _suche(idx, e1):
+                        ja = bool(ja) or any(self.netz(self.anschl[h2][i2][0]) == self.netz(self.anschl[h][j][0])
+                                             for h2, i2 in _suche(idx, e2))
+            return ja
         for _ in range(500):
             idx, neu = self.index(), 0
             for c in verbindungen:
@@ -960,6 +972,15 @@ class Seite:
                         if frei_:
                             self.pins[(hb, frei_[0])], self.pins[(hb, ib)] = self.pins[(hb, ib)], ""
                             self.stat["name_umgesetzt"] += 1
+                            neu += 1
+                            break
+                        tausch = [j for j, (q, oo) in enumerate(self.anschl[hb])
+                                  if j != ib and oo == o and self.pins.get((hb, j)) and self.netz(q) in netze_a
+                                  and erfuellt(hb, j, idx) is False]
+                        if tausch:
+                            j = tausch[0]
+                            self.pins[(hb, j)], self.pins[(hb, ib)] = self.pins[(hb, ib)], self.pins[(hb, j)]
+                            self.stat["name_getauscht"] += 1
                             neu += 1
                             break
                     if neu:

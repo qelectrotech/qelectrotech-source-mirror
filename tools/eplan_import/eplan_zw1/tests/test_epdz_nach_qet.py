@@ -296,7 +296,7 @@ class _Props:
         return self.p.get(oid, {})
 
 
-def read_page(body, props=None):
+def read_page(body, props=None, connections=()):
     """A page drawn by hand (SVG body, mm, y up) as the import reads it, terminal names given."""
     with tempfile.TemporaryDirectory() as base:
         path = os.path.join(base, "page.svg")
@@ -304,7 +304,7 @@ def read_page(body, props=None):
             f.write(SVG_HEAD + body + "</svg>")
         page = E.Seite({"name": "page"}, *E.seite_lesen(path), _Props(props),
                        __import__("collections").Counter())
-    page.namen([])
+    page.namen(list(connections))
     return page
 
 
@@ -336,6 +336,23 @@ class Conductors(unittest.TestCase):
             {"17_2": {20038: "3"}, "17_3": {20038: "1;2"}})
         self.assertEqual([(p, o, page.pins[("Id17_1", i)]) for i, (p, o) in enumerate(page.anschl["Id17_1"])],
                          [((15.0, 20.0), "17_2", "3")])
+
+    def test_names_of_a_terminal_follow_the_connection_list(self):
+        # a terminal -X1:1 with the connection points 1 and 2 shows only its number "1", here nearer the lower
+        # point; the connection list joins -X1:1:1 to -A1 above and -X1:1:2 to -B1 below
+        page = read_page(
+            '<g id="Id17_10"><title>-X1:1</title><path class="P1" d="M50 29.25 V28"/>'
+            '<circle class="P1" cx="50" cy="30" r="0.75"/><path class="P1" d="M50 32 V30.75"/>'
+            '<text class="F1" transform="translate(51 29.5) scale(1, -1)">1</text></g>'
+            '<g id="Id17_11"><title>-A1</title><path class="P1" d="M50 40 L50 45"/></g>'
+            '<g id="Id17_12"><title>-B1</title><path class="P1" d="M50 20 L50 15"/></g>'
+            '<path class="P1" d="M50 32 L50 40"/><path class="P1" d="M50 28 L50 20"/>',
+            {"17_10": {20001: "-X1:1", 20006: "-X1", 20038: "1;2", 20030: "1"},
+             "17_11": {20001: "-A1", 20006: "-A1", 20038: "A1"},
+             "17_12": {20001: "-B1", 20006: "-B1", 20038: "B1"}},
+            [{"von": "-X1:1:1", "nach": "-A1:A1"}, {"von": "-X1:1:2", "nach": "-B1:B1"}])
+        names = {p: page.pins[("Id17_10", i)] for i, (p, _) in enumerate(page.anschl["Id17_10"])}
+        self.assertEqual(names, {(50.0, 32.0): "1", (50.0, 28.0): "2"})
 
 
 def _binary():
