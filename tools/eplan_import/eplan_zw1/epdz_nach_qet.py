@@ -904,12 +904,16 @@ class Seite:
         for h in self.haupt:
             if h.klasse != "17":
                 continue
-            frei_h = {}
+            frei_h, nummer = {}, {}
             for g in self.teile[h.id]:
                 p = D.funktion(g.oid)
                 n = [z.strip() for z in (p.get(20038) or "").split(";") if z.strip()]
                 if not n and p.get(20030):
                     n = [p[20030].strip()] * 2
+                elif len(n) > 1 and (p.get(20030) or "").strip():
+                    # a terminal shows its terminal number (20030), not the designations of its connection
+                    # points: "2" on terminal -24VDC:2 with the points "1;2" names neither of them
+                    nummer[g.oid] = p[20030].strip()
                 frei_h[g.oid] = n
             self.namen_frei[h.id] = frei_h
             # 1. the connection point text of the group next to the point
@@ -917,7 +921,7 @@ class Seite:
             texte_h = [t for g in self.teile[h.id] for t in g.texte]
             for i, (pt, o) in enumerate(self.anschl[h.id]):
                 for t in texte_h:
-                    if t["text"].strip() in frei_h.get(o, []):
+                    if t["text"].strip() in frei_h.get(o, []) and t["text"].strip() != nummer.get(o):
                         d = math.dist(pt, _textmitte(t))
                         if d <= 6.0:
                             kand.append((d, i, o, t["text"].strip()))

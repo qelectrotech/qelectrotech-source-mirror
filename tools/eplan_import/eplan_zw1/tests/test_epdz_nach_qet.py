@@ -379,6 +379,23 @@ class Conductors(unittest.TestCase):
         names = {p: page.pins[("Id17_10", i)] for i, (p, _) in enumerate(page.anschl["Id17_10"])}
         self.assertEqual(names, {(50.0, 32.0): "1", (50.0, 28.0): "2"})
 
+    def test_a_terminal_number_names_no_connection_point(self):
+        # terminal -X2:2 (connection points "1;2") shows its number "2" beside its one drawn point; the
+        # connection list joins its point 1 to -A1
+        page = read_page(
+            '<g id="Id17_20"><title>-X2:2</title><path class="P1" d="M50 29.25 V28"/>'
+            '<circle class="P1" cx="50" cy="30" r="0.75"/>'
+            '<text class="F1" transform="translate(51 29.5) scale(1, -1)">2</text></g>'
+            '<g id="Id17_21"><title>-A1</title><path class="P1" d="M50 20 L50 15"/>'
+            '<text class="F1" transform="translate(51 19.5) scale(1, -1)">A1</text></g>'
+            '<path class="P1" d="M50 28 L50 20"/>',
+            {"17_20": {20001: "-X2:2", 20006: "-X2", 20038: "1;2", 20030: "2"},
+             "17_21": {20001: "-A1", 20006: "-A1", 20038: "A1"}},
+            [{"von": "-A1:A1", "nach": "-X2:2:1"}])
+        self.assertEqual([page.pins[("Id17_20", i)] for i in range(len(page.anschl["Id17_20"]))], ["1"])
+        self.assertEqual([c["nach"] for _, _, c in page.kanten([{"von": "-A1:A1", "nach": "-X2:2:1"}])],
+                         ["-X2:2:1"])
+
 
 def _binary():
     path = os.environ.get("QET_BINARY", "").strip()
