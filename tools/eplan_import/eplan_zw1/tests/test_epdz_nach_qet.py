@@ -540,6 +540,49 @@ class PictureReferences(unittest.TestCase):
                 self.assertIsNone(E._im_archiv(x, pages, href), href)
 
 
+class DamagedArchive(unittest.TestCase):
+    """A damaged archive: what can be read comes, the rest is left out and counted, and a missing manifest
+    says so."""
+
+    def test_broken_paths_give_what_was_read(self):
+        self.assertEqual(E.pfad("M 1 2 L 3 4 L"), [([(1.0, 2.0), (3.0, 4.0)], False)])
+        self.assertEqual(E.pfad("M 1 2 L 3 4 M 5"), [([(1.0, 2.0), (3.0, 4.0)], False)])
+        for d in ("M 10", "H 5", "5 5 M 1 1 2 2", "M 1 2 A 1 1 0 0", ""):
+            self.assertEqual(E.pfad(d), [], d)
+
+    def test_broken_shapes_and_pages_are_left_out(self):
+        with tempfile.TemporaryDirectory() as base:
+            x = make_export(os.path.join(base, "x"))
+            pages = os.path.join(x, "packages", "pages", "items", "pagesvg")
+            with open(os.path.join(pages, "1.svg"), "w", encoding="utf-8") as f:
+                f.write(PAGE_1.replace("</svg>", '<circle class="P1" cx="1" cy="2"/><image x="a" width="3"/>'
+                                                 '<path class="P1" d="H 5"/></svg>'))
+            with open(os.path.join(pages, "2.svg"), "w", encoding="utf-8") as f:
+                f.write(PAGE_2[:200])                       # cut off: no XML
+            D = E.Daten(os.path.join(x, "manifest.db"))
+            stat, left_out = __import__("collections").Counter(), __import__("collections").Counter()
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                read = [E.seite_laden(x, pages, s, D, stat, left_out) for s in D.seiten]
+                # a page name of manifest.db leading out of the archive
+                outside = E.seite_laden(x, pages, {"name": "../../../../../outside"}, D, stat, left_out)
+            self.assertIsNotNone(read[0])
+            self.assertEqual(len(read[0].anschl["Id17_100"]), 2)
+            self.assertIsNone(read[1])
+            self.assertIsNone(outside)
+            self.assertEqual(left_out["seite_nicht_lesbar"], 2)
+            self.assertIn("page 2 left out", out.getvalue())
+
+    def test_no_manifest(self):
+        with tempfile.TemporaryDirectory() as base:
+            with self.assertRaisesRegex(RuntimeError, "no manifest.db"):
+                E.Daten(os.path.join(base, "manifest.db"))
+            with open(os.path.join(base, "manifest.db"), "wb") as f:
+                f.write(b"not a database, " * 64)
+            with self.assertRaisesRegex(RuntimeError, "cannot be read"):
+                E.Daten(os.path.join(base, "manifest.db"))
+
+
 STOP_PROBE = r"""
 import subprocess, sys
 sys.path.insert(0, sys.argv[1])

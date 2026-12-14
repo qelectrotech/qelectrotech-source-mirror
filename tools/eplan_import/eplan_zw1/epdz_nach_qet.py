@@ -120,6 +120,15 @@ class Daten:
     """manifest.db: the properties of each package, functions by object identifier, pages, connections."""
 
     def __init__(self, db):
+        if not os.path.isfile(db):
+            raise RuntimeError("the archive holds no manifest.db: it is no EPLAN export (.epdz), or it is damaged")
+        try:
+            self._lesen(db)
+        except sqlite3.DatabaseError as e:
+            raise RuntimeError(f"the manifest.db of the archive cannot be read ({e}): the archive is damaged, "
+                               "or it is no EPLAN export (.epdz)") from e
+
+    def _lesen(self, db):
         c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
         try:
             self.props = collections.defaultdict(dict)
@@ -253,12 +262,26 @@ def _bogen(p0, rx, ry, phi, gross, dreh, p1):
 
 
 def pfad(d):
-    """SVG path -> [(points, closed)] (M, L, H, V, A, Z; absolute commands, as the EPLAN export writes them)."""
+    """SVG path -> [(points, closed)] (M, L, H, V, A, Z; absolute commands, as the EPLAN export writes them).
+    A broken path (cut off, or drawing before its first M) gives what was read up to the break."""
     tok = re.findall(r"[MLHVAZmlhvaz]|-?\d*\.?\d+(?:[eE][-+]?\d+)?", d)
+    try:
+        return _pfad(tok)
+    except _Kaputt as e:
+        return [(pts, zu) for pts, zu in e.args[0] if len(pts) >= 2]
+
+
+class _Kaputt(Exception):
+    """A broken path; args[0]: the strokes read so far."""
+
+
+def _pfad(tok):
     zuege, cur, cmd, i = [], None, None, 0
 
     def zahl():
         nonlocal i
+        if i >= len(tok) or tok[i].isalpha():
+            raise _Kaputt(zuege)
         v = float(tok[i])
         i += 1
         return v
@@ -274,6 +297,8 @@ def pfad(d):
                     zuege[-1] = (pts, True)
                     cur = pts[0] if pts else cur
                 continue
+        if cmd is None or (cmd != "M" and cur is None):
+            raise _Kaputt(zuege)
         if cmd == "M":
             cur = (zahl(), zahl())
             zuege.append(([cur], False))
@@ -440,8 +465,11 @@ def seite_lesen(datei):
                         pts = [_punkt(m, q) for q in pts]
                     ablage(owner, im_rahmen)["linien"].append((pts, zu, stil(ch)))
             elif tag == "circle":
-                k = (_punkt(m, (float(ch.get("cx")), float(ch.get("cy")))),
-                     float(ch.get("r")) * math.sqrt(abs(m[0] * m[3] - m[1] * m[2])), stil(ch))
+                try:
+                    k = (_punkt(m, (float(ch.get("cx", 0)), float(ch.get("cy", 0)))),
+                         float(ch.get("r")) * math.sqrt(abs(m[0] * m[3] - m[1] * m[2])), stil(ch))
+                except (TypeError, ValueError):
+                    continue                     # a circle without a readable radius or centre is left out
                 ablage(owner, im_rahmen)["kreise"].append(k)
             elif tag == "text":
                 text = "".join(ch.itertext())
@@ -459,9 +487,11 @@ def seite_lesen(datei):
                     {"text": text, "lage": lage, "winkel": ang, "hoehe": round(h * SCHRIFT_ZU_HOEHE * 20) / 20,
                      "ausrichtung": ausrichtung(st_t)})
             elif tag == "image":
-                x, y = float(ch.get("x", 0)), float(ch.get("y", 0))
-                (x0, y0), (x1, y1) = _punkt(m, (x, y)), _punkt(m, (x + float(ch.get("width", 0)),
-                                                                   y + float(ch.get("height", 0))))
+                try:
+                    x, y, w, h = (float(ch.get(a_, 0)) for a_ in ("x", "y", "width", "height"))
+                except ValueError:
+                    continue
+                (x0, y0), (x1, y1) = _punkt(m, (x, y)), _punkt(m, (x + w, y + h))
                 (rahmen if im_rahmen else frei)["bilder"].append((ch.get(XL + "href") or "", x0, y0, x1, y1))
             elif tag not in ("desc", "title", "defs", "style", "script"):
                 lauf(ch, owner, im_rahmen, m)
@@ -1243,6 +1273,23 @@ def _stop_on_eof():
     threading.Thread(target=wache, daemon=True).start()
 
 
+def seite_laden(x, svg_ordner, s, D, stat, nicht):
+    """The page @p s of the unpacked archive @p x as read, or None: no drawing, a drawing outside the archive
+    (the page name comes from manifest.db) or one that is no XML. A damaged page is left out and counted in
+    the import report (nicht["seite_nicht_lesbar"]), so that the other pages still come."""
+    datei = _im_archiv(x, svg_ordner, s["name"] + ".svg")
+    if not datei or not os.path.isfile(datei):
+        if datei is None:
+            nicht["seite_nicht_lesbar"] += 1
+        return None
+    try:
+        return Seite(s, *seite_lesen(datei), D, stat)
+    except (ET.ParseError, OSError, UnicodeError) as e:
+        print(f"page {s['name']} left out, its drawing cannot be read: {e}")
+        nicht["seite_nicht_lesbar"] += 1
+        return None
+
+
 def umsetzen(epdz, ziel_qet, arbeit=None, sammlung=True, entpackt=None):
     """Translate @p epdz into the project @p ziel_qet. sammlung: keep the parts made from the EPLAN symbols in
     the user collection (otherwise they live only in the project); entpackt: the archive already unpacked.
@@ -1269,9 +1316,9 @@ def umsetzen(epdz, ziel_qet, arbeit=None, sammlung=True, entpackt=None):
     _fortschritt(8, "pages")
     seiten = []
     for s in D.seiten:
-        datei = os.path.join(svg_ordner, s["name"] + ".svg")
-        if os.path.exists(datei):
-            seiten.append(Seite(s, *seite_lesen(datei), D, stat))
+        se = seite_laden(x, svg_ordner, s, D, stat, nicht)
+        if se:
+            seiten.append(se)
     if not seiten:
         raise RuntimeError("the archive holds no page drawing (packages/pages/items/pagesvg)")
     rolle, je_bmk = _rollen(D, {g.oid for se in seiten for g in se.gruppen})
