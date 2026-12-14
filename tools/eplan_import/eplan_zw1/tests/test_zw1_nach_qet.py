@@ -178,6 +178,12 @@ class OlderArchives(unittest.TestCase):
         nr = ["1.a", "2", "1.1", "1", "1.2"]
         self.assertEqual(sorted(nr, key=lambda n: N._seitenfolge(n, "", "")), ["1", "1.1", "1.2", "1.a", "2"])
 
+    def test_escaped_semicolon_in_a_language_text(self):
+        import eplan_grafik as G
+        self.assertEqual(G.text_de("??_??@=A-S1;;=A-S2;;=A;"), "=A-S1;=A-S2;=A")
+        self.assertEqual(G.text_de("de_DE@Einspeisung;en_US@Power supply;"), "Einspeisung")
+        self.assertEqual(G.umbrechen("=AAAAAAAAAA;=BBBBBBBBBB", 20, 2.0), "=AAAAAAAAAA;\n=BBBBBBBBBB")
+
     def test_cross_reference_leaves_out_equal_levels(self):
         import eplan_nach_qet as N
         self.assertEqual(N.strukturteil("=", "S1.7", "S1.1"), "=.7")

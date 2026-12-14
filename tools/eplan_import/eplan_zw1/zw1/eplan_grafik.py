@@ -239,16 +239,21 @@ def ohne_uebersetzungsmarke(s):
     return re.sub(r"\{\{(.*?)\}\}", r"\1", s, flags=re.S) if s and "{{" in s else s
 
 
+# text of one language: ";" ends it, ";;" stands for a ";" inside the text (observed, not documented: the
+# evaluated multi-value cells of a cable overview read "??_??@=A-S1;;=A-S2;;=A;" and EPLAN prints "=A-S1; =A-S2; =A")
+SPRACHTEXT = r"((?:[^;]|;;)*)"
+
+
 def text_de(s):
     """'??_??@Text;' / 'de_DE@Text;en_US@…;' -> 'Text'"""
     if not s:
         return ""
-    for muster in (r"de_DE@([^;]*)", r"\?\?_\?\?@([^;]*)", r"##_##@([^;]*)"):
-        m = re.search(muster, s)
+    for muster in (r"de_DE@", r"\?\?_\?\?@", r"##_##@"):
+        m = re.search(muster + SPRACHTEXT, s)
         if m:
-            return ohne_uebersetzungsmarke(m.group(1))
-    m = re.match(r"[a-z]{2}_[A-Z]{2}@([^;]*)", s)
-    return ohne_uebersetzungsmarke(m.group(1) if m else s)
+            return ohne_uebersetzungsmarke(m.group(1).replace(";;", ";"))
+    m = re.match(r"[a-z]{2}_[A-Z]{2}@" + SPRACHTEXT, s)
+    return ohne_uebersetzungsmarke(m.group(1).replace(";;", ";") if m else s)
 
 
 def _ohne_klammern(t):
@@ -1116,7 +1121,8 @@ def umbrechen(text, breite, h):
     """Line wrapping at a fixed width like EPLAN (wrap mode ee25 & 0x70 = 0x10, EPLAN help "Text frame"): per
     paragraph (line break); no wrap if text height x 5 x character count < width or the line fits; else the line
     breaks at the last word separator (space, ";", whitespace; not the non-breaking space) up to which the text
-    fits into the width, at least at the first one; the separator is dropped. Words are not split.
+    fits into the width, at least at the first one; a white-space separator is dropped, a ";" stays at the end of
+    its line (list of values, cable overview). Words are not split.
     Advance width = Tahoma hmtx x em 1.243 x h (matches the line breaks in EPLAN's PDF output)."""
     px = h * TAHOMA_EM
 
@@ -1129,10 +1135,10 @@ def umbrechen(text, breite, h):
             pos = [i for i, c in enumerate(rest) if trenner(c)]
             if not pos:
                 break
-            passt = [i for i in pos if breite_px(rest[:i], px) <= breite]
+            passt = [i for i in pos if breite_px(rest[:i + (rest[i] == ";")], px) <= breite]
             i = passt[-1] if passt else pos[0]
-            zeilen.append(rest[:i])
-            rest = rest[i + 1:]
+            zeilen.append(rest[:i + 1] if rest[i] == ";" else rest[:i])
+            rest = rest[i + 1:].lstrip(" ") if rest[i] == ";" else rest[i + 1:]
         zeilen.append(rest)
         aus.append("\n".join(zeilen))
     return "\n".join(aus)
