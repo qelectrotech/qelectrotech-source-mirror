@@ -2292,8 +2292,13 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         if quelle == 14:
             if eig in (10021, 10023, 10027, 10058):             # 10027 current date: value stored in the project
                 return _datum(pinfo.get(str(eig)))
+            if eig == 10000 and not pinfo.get("10000") and pinfo.get("10009"):
+                # project name: not stored in an older archive's ProjectInfo.xml; it is the name of the project
+                # file without its extension (10009 "project name (complete)" = path of the .elk; help: a project
+                # is created with a name without extension)
+                return os.path.splitext(re.split(r"[\\/]", pinfo["10009"])[-1])[0]
             return _de(pinfo.get(str(eig), ""))
-        if quelle == 21:                                        # property of the form itself (18041 additional field)
+        if quelle == 21:                                       # property of the form itself (18041 additional field)
             return _de(nb["kv_i"].get((eig, idx)) or "")
         nb_fehlt[(quelle, eig)] += 1
         return ""
