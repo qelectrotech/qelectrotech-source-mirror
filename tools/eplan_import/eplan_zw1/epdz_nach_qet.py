@@ -74,8 +74,11 @@ SV = "{http://www.w3.org/2000/svg}"
 XL = "{http://www.w3.org/1999/xlink}"
 ORDNER = "EPLAN_import/EPDZ"                  # folder of the generated parts in the collection
 TOL = 0.02                                    # mm: points closer than this are the same point
-# SVG font size (em) -> EPLAN text height: in the export 2.5 mm -> 2.2356, 1.8 mm -> 1.6146
-SCHRIFT_ZU_HOEHE = 2.5 / 2.2356
+# SVG font size (em) -> EPLAN text height. The export writes the em of the text, 1.242 x its height (the cell of
+# 1.5 x the height is ascent + descent of Tahoma, eplan_grafik.TAHOMA_EM): the font sizes of two sample archives
+# are 1.242, 1.6146, 1.863, 2.2356, 2.484, 3.105, 3.726, 4.347, 6.21 and 37.26, that is heights of 1, 1.3, 1.5,
+# 1.8, 2, 2.5, 3, 3.5, 5 and 30 mm. eplan_grafik turns the height back into the same em.
+SCHRIFT_ZU_HOEHE = 1 / G.TAHOMA_EM
 # function definition categories without master/slave role (terminals, cables, PLC, connection points, ...)
 OHNE_ROLLE = {100, 101, 300, 301, 400, 401, 8, 1302, 15}
 # EPLAN manufacturer abbreviation (part of the article number 20100) -> manufacturer

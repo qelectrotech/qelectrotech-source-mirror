@@ -224,6 +224,20 @@ class Geometry(unittest.TestCase):
         self.assertLess(float(centre.get("x")), G._px(24, 0)[0] - 4)
         self.assertAlmostEqual(float(top.get("x")), G._px(30, 0)[0] - G.QET_MARGIN, places=1)
 
+    def test_texts_keep_their_size(self):
+        # the export writes the em of a text: 3.105 for 2.5 mm, 2.2356 for 1.8 mm; the folio text gets that em
+        # again (to the pixel)
+        with tempfile.TemporaryDirectory() as base:
+            path = os.path.join(base, "page.svg")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(SVG_HEAD + '<style>text.F2{font-size:3.105px}</style>'
+                        '<text class="F2" transform="translate(30 20) scale(1, -1)">-K1</text>'
+                        '<text class="F1" transform="translate(30 10) scale(1, -1)">13</text></svg>')
+            _, free, _ = E.seite_lesen(path)
+        self.assertEqual([t["hoehe"] for t in free["texte"]], [2.5, 1.8])
+        for t, em in zip(free["texte"], (3.105, 2.2356)):
+            self.assertLessEqual(abs(G.font_px(t["hoehe"]) - em * G.K), 0.5)
+
     def test_png_size_without_pymupdf(self):
         png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x08\x00\x00\x00\x04"
         self.assertEqual(G._png_size(png), (8, 4))
