@@ -312,16 +312,22 @@ def format_auswerten(fmt, wert):
 
 
 def nur_verbindungsstuecke(formen):
-    """True for the graphics of a corner/branch symbol without a dot: only short horizontal/vertical stubs
-    from the insertion point. EPLAN draws them as part of the connection line running through the symbol; QET routes
-    the conductor between the end points itself, so the stubs would float as marks beside it."""
+    """True for the graphics of a corner/branch symbol without a dot: only short lines between the insertion point
+    and the stub ends on its axes (corner: two stubs; T-piece with target definition: stubs plus the diagonal between
+    two stub ends, EPLAN help egedgui_d_tstueck). EPLAN draws them as part of the connection line running through the
+    symbol (and may show a T-piece as a dot instead, project setting "Display connection branches", which an archive
+    of EPLAN 2.2 does not store); QET routes the conductor between the end points itself, so the stubs would float as
+    marks beside it."""
     if not formen:
         return False
+
+    def auf_achse(q):
+        return math.hypot(*q) <= 5.0 and min(abs(q[0]), abs(q[1])) <= 1e-3
+
     for f in formen:
-        if not f or f[0] != "L":
+        if not f or f[0] != "L" or not (auf_achse(f[1]) and auf_achse(f[2])):
             return False
-        (xa, ya), (xb, yb) = f[1], f[2]
-        if min(math.hypot(xa, ya), math.hypot(xb, yb)) > 1e-3 or math.hypot(xb - xa, yb - ya) > 5.0                 or min(abs(xb - xa), abs(yb - ya)) > 1e-3:
+        if math.hypot(f[2][0] - f[1][0], f[2][1] - f[1][1]) > 5.0:
             return False
     return True
 

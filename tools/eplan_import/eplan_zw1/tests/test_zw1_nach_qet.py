@@ -199,6 +199,11 @@ class OlderArchives(unittest.TestCase):
         self.assertFalse(N.nur_verbindungsstuecke(ecke + [("A", (0.0, 0.0), 0.5, 0.0, 360.0)]))  # dot
         self.assertFalse(N.nur_verbindungsstuecke([("L", (1.0, 1.0), (3.0, 1.0), False)]))
         self.assertFalse(N.nur_verbindungsstuecke([]))
+        # T-piece with target definition: stubs and the diagonal between two stub ends
+        t = [("L", (0.0, 2.0), (0.0, 0.0), False), ("L", (-2.0, 0.0), (0.0, 0.0), False),
+             ("L", (0.0, 2.0), (2.0, 0.0), False)]
+        self.assertTrue(N.nur_verbindungsstuecke(t))
+        self.assertFalse(N.nur_verbindungsstuecke([("L", (1.0, 1.0), (2.0, 0.0), False)]))
 
     def test_connection_definition_point_texts(self):
         import eplan_nach_qet as N
