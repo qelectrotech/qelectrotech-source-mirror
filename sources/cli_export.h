@@ -42,7 +42,7 @@ namespace CLIExport {
 		@return process exit code (0 on success).
 
 		Usage:
-		  qelectrotech --export-pdf     <project.qet> <output.pdf> [--show-terminals] [--embed-project]
+		  qelectrotech --export-pdf     <project.qet> <output.pdf> [--show-terminals] [--embed-project] [--mark-jump-targets] [--bookmarks]
 		  qelectrotech --export-png     <project.qet> <output_dir> [--show-terminals]
 		  qelectrotech --export-svg     <project.qet> <output_dir> [--show-terminals] [--svg-small-pictures]
 		  qelectrotech --export-dxf     <project.qet> <output_dir> [--show-terminals] [--dxf-blocks] [--dxf-attributes]
@@ -78,6 +78,11 @@ namespace CLIExport {
 		--embed-project: put the project into the PDF as an attachment, a
 		      .qet file, so that it can be read back from the PDF exactly.
 		      Anyone who gets the PDF gets the project too.
+		--mark-jump-targets: after a jump along a cross-reference link, a
+		      red frame blinks around the target for 5 s, as EPLAN does.
+		      The PDF then holds form fields and JavaScript.
+		--bookmarks: one PDF bookmark per folio, "<folio> <title>", and
+		      the PDF opens with the bookmarks shown.
 		--dxf-blocks: write each symbol as a DXF block, placed with one
 		      INSERT per use, so a CAD program selects it as one object.
 		--dxf-attributes: as --dxf-blocks, and a symbol's texts (its label,

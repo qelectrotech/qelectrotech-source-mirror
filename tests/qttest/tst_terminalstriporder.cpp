@@ -112,6 +112,8 @@ private slots:
 	void sortFollowsMovedElements();
 	void labelOrderFollowsTheLabel();
 	void sortByLabelWhenAsked();
+	void sortKeepsTheBridgesOfTheBlock();
+	void rebuildReplacesTheBridgesOfTheBlock();
 };
 
 void tst_terminalstriporder::init()
@@ -304,6 +306,35 @@ void tst_terminalstriporder::sortByLabelWhenAsked()
 				 QStringLiteral("{4861e268-d344-413e-a86f-034ea5ada16c}"),
 				 QStringLiteral("{891b70f2-2822-41c3-9f94-28efb448b5c4}"),
 			 }));
+}
+
+	/// Without the rebuild, the sorting leaves the bridges of the block
+	/// alone -- what the button does when the question is answered No
+void tst_terminalstriporder::sortKeepsTheBridgesOfTheBlock()
+{
+	auto *strip_ = strip();
+	QVERIFY(strip_);
+	QVERIFY(strip_->hasBridges());
+
+	m_project->undoStack()->push(new SortTerminalStripCommand(strip_));
+	QVERIFY(strip_->hasBridges());
+}
+
+	/// The rebuild: what the block has is deleted once and the bridges
+	/// of the drawing take their place -- here nothing is drawn, so the
+	/// block comes out with none at all -- and the undo brings the old
+	/// ones back whole, the ones set by hand among them
+void tst_terminalstriporder::rebuildReplacesTheBridgesOfTheBlock()
+{
+	auto *strip_ = strip();
+	QVERIFY(strip_);
+	QVERIFY(strip_->hasBridges());
+
+	m_project->undoStack()->push(new SortTerminalStripCommand(strip_, true));
+	QVERIFY(!strip_->hasBridges());
+
+	m_project->undoStack()->undo();
+	QVERIFY(strip_->hasBridges());
 }
 
 int main(int argc, char **argv)

@@ -594,6 +594,9 @@ QByteArray QetLogger::buildDiagnosticsReport() const
 	header += "Git: " GIT_COMMIT_SHA "\n";
 	header += "OS: " % QSysInfo::prettyProductName() % " (" % QSysInfo::currentCpuArchitecture() % ")\n";
 	header += "Qt: " QT_VERSION_STR "\n";
+#ifdef QET_KF_VERSION
+	header += "KF: " QET_KF_VERSION "\n";
+#endif
 	header += "---\n";
 
 	QByteArray body;

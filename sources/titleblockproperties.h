@@ -49,6 +49,9 @@ class TitleBlockProperties {
 	static TitleBlockProperties defaultProperties();
 	
 	QDate finalDate() const ;
+		/// The date as the XML writes it: "now", "null" or "yyyyMMdd" --
+		/// the vocabulary QetScriptApi::setFolioProperty() accepts back.
+	QString exportDate() const;
 	QString resolvedFolioGroup() const;
 	QString resolvedFolioSubgroup() const;
 
@@ -75,7 +78,6 @@ class TitleBlockProperties {
 	QET::QetCollection collection; ///<Specify the location of the title block
 
 	private:
-	QString exportDate() const;
 	void setDateFromString(const QString &);
 };
 #endif
