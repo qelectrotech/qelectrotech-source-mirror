@@ -77,6 +77,11 @@ class BorderPropertiesWidget : public QWidget
 			/// size left, so A4, A3 and A4 again gives the first A4 back
 		int m_wanted_column_width = 0;
 		int m_wanted_row_height = 0;
+			/// the column and row counts last set by hand: kept when a
+			/// paper size is picked with "Keep the number of columns and
+			/// rows" ticked
+		int m_wanted_column_count = 0;
+		int m_wanted_row_count = 0;
 };
 
 #endif // BORDERPROPERTIESWIDGET_H

@@ -53,6 +53,8 @@ namespace ConductorColorCodes
 
 	const QList<Code> &all();
 	const Code *find(const QString &text);
+	const Code *findCoreColor(const QString &text);
+	QString coreColor(const ConductorProperties &properties);
 	QString displayName(const Code &code);
 	QIcon swatch(const Code &code);
 	void apply(const Code &code, ConductorProperties &properties);

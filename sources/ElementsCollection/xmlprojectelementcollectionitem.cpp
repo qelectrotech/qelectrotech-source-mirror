@@ -222,7 +222,13 @@ void XmlProjectElementCollectionItem::setUpData()
 			//Set the local name and all informations of the element
 			//in the data Qt::UserRole+1, these data will be use for search.
 		ElementsLocation location(embeddedPath(), m_project);
-		DiagramContext context = location.elementInformations();
+			//Read once, for the search words and for the kind
+		const pugi::xml_document document = location.pugiXml();
+		const pugi::xml_node definition = document.document_element();
+		DiagramContext context;
+		context.fromXml(definition.child("elementInformations"),
+				"elementInformation");
+		setKindData(definition);
 		QStringList search_list;
 		for (QString key : context.keys()) {
 			search_list.append(context.value(key).toString());
