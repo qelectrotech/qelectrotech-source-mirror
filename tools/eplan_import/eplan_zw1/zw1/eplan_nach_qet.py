@@ -485,6 +485,22 @@ def _kontaktspiegel(P, F, funk, gr, einst, blatt, fn_seite, massstab, teile, ext
                 kv9 = {(k, i): w for x in o if x[1] == "kv" for k, i, w in x[2]}
                 an_ = [kv9[(21000, i)] for i in sorted(i for k, i in kv9 if k == 21000)]
                 liste.append((E.wert(o, 60004) or 0, E.wert(o, 61381), E.wert(o, 61382), E.wert(o, 61383), an_))
+        if not liste:
+            # older article records (class 117 of a 2013 archive; observed, not documented): the templates are not
+            # objects but sections of the record, each opened by f25b = 99 and holding the function definition as
+            # efc5/efc6/efc7 (as at the function) and the connections as 21000 index 1.. in ea6b
+            vor_ = None
+            for q in pr_:
+                if q[0] == 0xf25b and q[2] == 99:
+                    vor_ = [len(liste), None, None, None, []]
+                    liste.append(vor_)
+                elif vor_ is not None and q[0] in (0xefc5, 0xefc6, 0xefc7) and vor_[q[0] - 0xefc4] is None:
+                    vor_[q[0] - 0xefc4] = q[2]
+                elif vor_ is not None and q[0] == 0xea6b and q[1] == "kv":
+                    kv9 = {(k, i): w for k, i, w in q[2]}
+                    vor_[4] = [kv9[(21000, i)] for i in sorted(i for k, i in kv9 if k == 21000)]
+                    vor_ = None
+            liste = [tuple(v_) for v_ in liste if v_[1] is not None]
         # article record per (article number 62041/22001, variant 62042); the function selects it via 20100/20101
         # (FUNC_ARTICLE_PARTNR / FUNC_ARTICLE_VARIANT)
         vorlagen[(kv_[22001], str(E.wert(pr_, 62042) or "1"))] = sorted(liste)
@@ -531,7 +547,8 @@ def _kontaktspiegel(P, F, funk, gr, einst, blatt, fn_seite, massstab, teile, ext
             for _, fd, c6, c7, an_ in vorlagen.get((werte[(20100, i)], str(werte.get((20101, i)) or "1")), []):
                 if fd == E.wert(pr, 0xefc5) and an_ == roh_h[:len(an_)]:
                     continue                                    # template of the main function itself
-                treffer = next((k_ for k_ in frei if namen(k_)[:len(an_)] == an_
+                # same connections in any order: a make contact placed as 14/13 is the template 13/14
+                treffer = next((k_ for k_ in frei if sorted(namen(k_)[:len(an_)]) == sorted(an_)
                                 and E.wert(F[k_]["props"], 0xefc5) == fd), None)
                 if treffer:
                     frei.remove(treffer)
