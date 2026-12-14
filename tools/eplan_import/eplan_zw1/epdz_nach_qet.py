@@ -683,17 +683,19 @@ class _Index(collections.defaultdict):
     bmk = frozenset()
 
 
-def _suche(idx, ende):
+def _suche(idx, ende, alle=False):
     """Terminals for the connection end "TAG:terminal" or "TAG:plug:terminal". The export writes the plug
     designation only once per plug as a text; where it is missing at the terminal, "TAG:terminal" counts when
-    it is unique. Not when "TAG:middle" is a function itself: "-X1:9:1" is connection point 1 of terminal 9 of
-    the strip -X1, not of a plug 9, and "-X1:1" would be terminal 1."""
+    it is unique, or with @p alle all of them (the caller then picks the one in the net of the other end: a
+    power supply has "-" three times, "-TB1:OutDC:-" is one of them). Not when "TAG:middle" is a function
+    itself: "-X1:9:1" is connection point 1 of terminal 9 of the strip -X1, not of a plug 9, and "-X1:1" would
+    be terminal 1."""
     if ende in idx:
         return idx[ende]
     teile = ende.split(":")
     if len(teile) >= 3 and ":".join(teile[:-1]) not in getattr(idx, "bmk", ()):
         kurz = teile[0] + ":" + teile[-1]
-        if len(idx.get(kurz, [])) == 1:
+        if len(idx.get(kurz, [])) == 1 or (alle and kurz in idx):
             return idx[kurz]
     return []
 
@@ -1037,9 +1039,18 @@ class Seite:
             for c in verbindungen:
                 for von, nach in ((c["von"], c["nach"]), (c["nach"], c["von"])):
                     A, B = _suche(idx, von), _suche(idx, nach)
-                    if not A or not B:
+                    if not A:
                         continue
                     netze_a = {self.netz(self.anschl[h][i][0]) for h, i in A}
+                    if not B:
+                        # "-TB1:OutDC:-" with three points "-" of the plug: the name moves only when exactly
+                        # one of them has a free point of its connection point in the net of the other end
+                        # (-XD9:3 is wired to the outer point of the first "-", its text nearer the inner one)
+                        B = [(hb, ib) for hb, ib in _suche(idx, nach, alle=True)
+                             if any(oo == self.anschl[hb][ib][1] and not self.pins.get((hb, j))
+                                    and self.netz(q) in netze_a for j, (q, oo) in enumerate(self.anschl[hb]))]
+                        if len(B) != 1:
+                            continue
                     if any(self.netz(self.anschl[h][i][0]) in netze_a for h, i in B):
                         continue
                     for hb, ib in B:
@@ -1136,8 +1147,9 @@ class Seite:
                     if (h, i) not in self.doppelt}
         kanten, benutzt = [], set()
         for c in verbindungen:
-            for a_ in _suche(idx, c["von"]):
-                b_ = next((b2 for b2 in _suche(idx, c["nach"]) if b2 != a_ and netz_von.get(b2) == netz_von.get(a_)),
+            for a_ in _suche(idx, c["von"], alle=True):
+                b_ = next((b2 for b2 in _suche(idx, c["nach"], alle=True)
+                           if b2 != a_ and netz_von.get(b2) == netz_von.get(a_)),
                           None)
                 if b_ is None:
                     continue

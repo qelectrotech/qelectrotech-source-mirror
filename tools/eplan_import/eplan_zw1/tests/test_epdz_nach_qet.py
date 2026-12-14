@@ -434,6 +434,33 @@ class Conductors(unittest.TestCase):
                          ["-X2:2:1"])
 
 
+    def test_an_ambiguous_end_is_found_in_the_net_of_its_other_end(self):
+        # a power supply -TB1 with two device connection points "-" of its plug OutDC, each with an outer and
+        # an inner connection point; the inner ones are joined inside, the texts "-" stand nearer them. The
+        # connection list wires -XD9:3 to "-TB1:OutDC:-": the outer point of the first one.
+        page = read_page(
+            '<g id="Id17_1"><title>-TB1</title><path class="P1" d="M10 12 H40 V30 H10 Z"/></g>'
+            '<g id="Id17_2"><title>-TB1:-</title><path class="P1" d="M20 6 V9"/><path class="P1" d="M20 11 V12"/>'
+            '<circle class="P1" cx="20" cy="10" r="1"/>'
+            '<text class="F1" transform="translate(21 13.9) scale(1, -1)">-</text></g>'
+            '<g id="Id17_3"><title>-TB1:-</title><path class="P1" d="M30 6 V9"/><path class="P1" d="M30 11 V12"/>'
+            '<circle class="P1" cx="30" cy="10" r="1"/>'
+            '<text class="F1" transform="translate(31 13.9) scale(1, -1)">-</text></g>'
+            '<g id="Id17_9"><title>-XD9:3</title><path class="P1" d="M20 -5 V-10"/></g>'
+            '<path class="P1" d="M20 6 V-5"/><path class="P1" d="M20 11 H30 V11"/>',
+            {"17_1": {20001: "-TB1", 20006: "-TB1"},
+             "17_2": {20001: "-TB1:-", 20006: "-TB1", 20038: "-"},
+             "17_3": {20001: "-TB1:-", 20006: "-TB1", 20038: "-"},
+             "17_9": {20001: "-XD9:3", 20006: "-XD9", 20038: "3"}},
+            [{"von": "-XD9:3", "nach": "-TB1:OutDC:-"}])
+        names = {p: page.pins[("Id17_1", i)] for i, (p, _) in enumerate(page.anschl["Id17_1"])}
+        self.assertEqual(names[(20.0, 6.0)], "-")
+        self.assertEqual(names[(20.0, 11.0)], "")
+        listed = [(page.anschl[a[0]][a[1]][0], page.anschl[b[0]][b[1]][0]) for a, b, c in
+                  page.kanten([{"von": "-XD9:3", "nach": "-TB1:OutDC:-"}]) if c]
+        self.assertEqual(listed, [((20.0, -5.0), (20.0, 6.0))])
+
+
 def _binary():
     path = os.environ.get("QET_BINARY", "").strip()
     return path if path and os.path.isfile(path) else None
