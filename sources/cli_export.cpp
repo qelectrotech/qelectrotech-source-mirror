@@ -1441,7 +1441,8 @@ int run(const QStringList &args)
 		const int i = filtered.indexOf(QLatin1String(name));
 		if (i < 0)
 			continue;
-		if (i + 1 >= filtered.size() || filtered.at(i + 1).isEmpty()) {
+		if (i + 1 >= filtered.size() || filtered.at(i + 1).isEmpty()
+				|| filtered.at(i + 1).startsWith(QLatin1String("--"))) {
 			err << name << " needs a name.\n";
 			return 2;
 		}

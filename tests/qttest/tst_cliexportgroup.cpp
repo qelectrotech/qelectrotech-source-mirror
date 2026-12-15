@@ -141,6 +141,8 @@ private slots:
 					       << QStringLiteral("--folio-group \"PlantA\" --folio-subgroup \"Y\"");
 		QTest::newRow("no name") << QStringList{p, g}
 					 << QStringLiteral("--folio-group needs a name");
+		QTest::newRow("an option for a name") << QStringList{p, g, s, QStringLiteral("Y")}
+						      << QStringLiteral("--folio-group needs a name");
 		QTest::newRow("sub-group alone") << QStringList{p, s, QStringLiteral("Y")}
 						 << QStringLiteral("--folio-subgroup needs --folio-group");
 		QTest::newRow("given twice") << QStringList{p, g, QStringLiteral("PlantA"), g, QStringLiteral("PlantB")}
