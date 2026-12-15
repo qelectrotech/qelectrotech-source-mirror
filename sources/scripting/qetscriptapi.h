@@ -462,6 +462,11 @@ class QetScriptApi : public QObject
 											  double dx, double dy);
 		Q_INVOKABLE QString routeConductor(int folioIndex, const QString &elementUuid,
 										   int terminalIndex);
+			// The same three, the wire named by its uuid (conductorUuids())
+		Q_INVOKABLE QStringList conductorSegmentsByUuid(int folioIndex, const QString &conductorUuid) const;
+		Q_INVOKABLE bool moveConductorSegmentByUuid(int folioIndex, const QString &conductorUuid,
+													int segmentIndex, double dx, double dy);
+		Q_INVOKABLE QString routeConductorByUuid(int folioIndex, const QString &conductorUuid);
 		Q_INVOKABLE QString routeConductorBetween(int folioIndex,
 												  const QString &elementUuidA, int terminalIndexA,
 												  const QString &elementUuidB, int terminalIndexB);
@@ -741,6 +746,8 @@ class QetScriptApi : public QObject
 		Terminal *findTerminal(int folioIndex, const QString &elementUuid, int terminalIndex,
 							   const QString &caller);
 		QString applyRoute(Conductor *conductor, const QString &caller);
+		bool moveSegmentOf(Conductor *conductor, int segmentIndex, double dx, double dy,
+						   const QString &caller);
 		Conductor *findConductor(int folioIndex, const QString &elementUuid, int terminalIndex,
 								 const QString &caller);
 		QList<IndependentTextItem *> sortedTexts(int folioIndex) const;

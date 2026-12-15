@@ -119,6 +119,71 @@ private slots:
 		QCOMPARE(r.value(QStringLiteral("junk")).toString(), QString());
 		QCOMPARE(r.value(QStringLiteral("none")).toString(), QString());
 	}
+
+		// Corners as an assistant writes them: space between pairs, the
+		// terminals' own points at either end, "x, y" with a space.
+	void cornerFormats()
+	{
+		const QJsonObject r = run(QStringLiteral(
+			"var p = 'embed://import/probe/v2_fuse.elmt';\n"
+			"var a = qet.addElement(0, p, 400, 300);\n"
+			"var b = qet.addElement(0, p, 600, 500);\n"
+			"qet.addConductor(0, a, 1, b, 0);\n"
+			"var pa = qet.terminalPosition(0, a, 1), pb = qet.terminalPosition(0, b, 0);\n"
+			"var mid = Math.round((pa.y + pb.y) / 2);\n"
+			"var c1 = pa.x + ',' + mid, c2 = pb.x + ',' + mid;\n"
+			"function segs() { return qet.conductorSegments(0, a, 1); }\n"
+			"var out = {};\n"
+			"out.semi = qet.setConductorPathBetween(0, a, 1, b, 0, c1 + ';' + c2); out.semiSegs = segs();\n"
+			"out.space = qet.setConductorPathBetween(0, a, 1, b, 0, c1 + ' ' + c2); out.spaceSegs = segs();\n"
+			"out.spaced = qet.setConductorPathBetween(0, a, 1, b, 0, pa.x + ', ' + mid + ' ; ' + pb.x + ', ' + mid); out.spacedSegs = segs();\n"
+			"out.ends = qet.setConductorPathBetween(0, a, 1, b, 0, pa.x + ',' + pa.y + ';' + c1 + ';' + c2 + ';' + pb.x + ',' + pb.y); out.endsSegs = segs();\n"
+			"out.junk = qet.setConductorPathBetween(0, a, 1, b, 0, '1,2,3');\n"
+			"qet.log('PROBE ' + JSON.stringify(out));\n"));
+		QVERIFY2(!r.isEmpty(), "the script logged nothing");
+		const QJsonArray ref = r.value(QStringLiteral("semiSegs")).toArray();
+		QCOMPARE(ref.size(), 3);
+		for (const char *k : {"space", "spaced", "ends"}) {
+			QCOMPARE(r.value(QString::fromLatin1(k)).toString(), QStringLiteral("set"));
+			QCOMPARE(r.value(QString::fromLatin1(k) + QStringLiteral("Segs")).toArray(), ref);
+		}
+		QCOMPARE(r.value(QStringLiteral("junk")).toString(), QString());
+	}
+
+		// The same wire by its uuid: segments, move, route.
+	void byUuid()
+	{
+		const QJsonObject r = run(QStringLiteral(
+			"var p = 'embed://import/probe/v2_fuse.elmt';\n"
+			"var a = qet.addElement(0, p, 400, 300);\n"
+			"var b = qet.addElement(0, p, 600, 500);\n"
+			"var had = qet.conductorUuids(0);\n"
+			"qet.addConductor(0, a, 1, b, 0);\n"
+			"var u = qet.conductorUuids(0).filter(function (x) { return had.indexOf(x) < 0; })[0];\n"
+			"var pa = qet.terminalPosition(0, a, 1), pb = qet.terminalPosition(0, b, 0);\n"
+			"var mid = Math.round((pa.y + pb.y) / 2);\n"
+			"qet.setConductorPathBetween(0, a, 1, b, 0, pa.x + ',' + mid + ';' + pb.x + ',' + mid);\n"
+			"var out = {same: JSON.stringify(qet.conductorSegmentsByUuid(0, u)) == JSON.stringify(qet.conductorSegments(0, a, 1))};\n"
+			"out.before = qet.conductorSegmentsByUuid(0, u);\n"
+			"out.moved = qet.moveConductorSegmentByUuid(0, u, 1, 0, 20);\n"
+			"out.after = qet.conductorSegmentsByUuid(0, u);\n"
+			"out.staticMove = qet.moveConductorSegmentByUuid(0, u, 0, 0, 20);\n"
+			"out.badIndex = qet.moveConductorSegmentByUuid(0, u, 9, 0, 20);\n"
+			"out.routed = qet.routeConductorByUuid(0, u);\n"
+			"out.badUuid = qet.routeConductorByUuid(0, '{00000000-0000-0000-0000-000000000001}');\n"
+			"out.badSegs = qet.conductorSegmentsByUuid(0, '{00000000-0000-0000-0000-000000000001}');\n"
+			"qet.log('PROBE ' + JSON.stringify(out));\n"));
+		QVERIFY2(!r.isEmpty(), "the script logged nothing");
+		QVERIFY(r.value(QStringLiteral("same")).toBool());
+		QVERIFY(r.value(QStringLiteral("moved")).toBool());
+		QVERIFY(r.value(QStringLiteral("before")).toArray() != r.value(QStringLiteral("after")).toArray());
+		QVERIFY(!r.value(QStringLiteral("staticMove")).toBool());
+		QVERIFY(!r.value(QStringLiteral("badIndex")).toBool());
+		const QString routed = r.value(QStringLiteral("routed")).toString();
+		QVERIFY2(routed == QStringLiteral("routed") || routed == QStringLiteral("no-route"), qPrintable(routed));
+		QCOMPARE(r.value(QStringLiteral("badUuid")).toString(), QString());
+		QCOMPARE(r.value(QStringLiteral("badSegs")).toArray().size(), 0);
+	}
 };
 
 QTEST_APPLESS_MAIN(tst_scriptconductorpath)
