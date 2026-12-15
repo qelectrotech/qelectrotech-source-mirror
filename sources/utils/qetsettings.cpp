@@ -320,10 +320,12 @@ namespace QetSettings
 			"diagrameditor/split_wire_numbers").toString();
 		if (value == QLatin1String("ask"))
 			return SplitWireNumbers::Ask;
-		if (value == QLatin1String("one"))
-			return SplitWireNumbers::OneSide;
+		if (value == QLatin1String("first"))
+			return SplitWireNumbers::FirstKeeps;
+		if (value == QLatin1String("second"))
+			return SplitWireNumbers::SecondKeeps;
 		if (value == QLatin1String("both"))
-			return SplitWireNumbers::BothSides;
+			return SplitWireNumbers::BothNew;
 		return SplitWireNumbers::Keep;
 	}
 
@@ -336,10 +338,13 @@ namespace QetSettings
 			case SplitWireNumbers::Ask:
 				value = QStringLiteral("ask");
 				break;
-			case SplitWireNumbers::OneSide:
-				value = QStringLiteral("one");
+			case SplitWireNumbers::FirstKeeps:
+				value = QStringLiteral("first");
 				break;
-			case SplitWireNumbers::BothSides:
+			case SplitWireNumbers::SecondKeeps:
+				value = QStringLiteral("second");
+				break;
+			case SplitWireNumbers::BothNew:
 				value = QStringLiteral("both");
 				break;
 		}

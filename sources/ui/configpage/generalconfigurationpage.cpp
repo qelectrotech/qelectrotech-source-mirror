@@ -227,10 +227,12 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 		QComboBox *cb = ui->m_split_wire_numbers_cb;
 		cb->addItem(tr("Both sides keep the number"), int(Numbers::Keep));
 		cb->addItem(tr("Ask each time"), int(Numbers::Ask));
-		cb->addItem(tr("One side keeps it, the other gets a new one"),
-			    int(Numbers::OneSide));
+		cb->addItem(tr("The top or left side keeps it"),
+			    int(Numbers::FirstKeeps));
+		cb->addItem(tr("The bottom or right side keeps it"),
+			    int(Numbers::SecondKeeps));
 		cb->addItem(tr("Both sides get new numbers"),
-			    int(Numbers::BothSides));
+			    int(Numbers::BothNew));
 		cb->setCurrentIndex(
 			cb->findData(int(QetSettings::splitWireNumbers())));
 	}

@@ -215,16 +215,21 @@ void ConductorAutoNumerotation::setNumber(
 	new_properties.text = number.text;
 	new_properties.m_formula = number.m_formula;
 
-	QVariant old_value, new_value;
-		//The counters first: the formula is worked out with them
-	old_value.setValue(wire->sequenceNum());
-	new_value.setValue(sequence);
-	new QPropertyUndoCommand(
-				wire, "sequenceNum", old_value, new_value, m_parent_undo);
+		//The text is worked out from the formula with the counters:
+		//they are set before the properties, and after them too, which
+		//is before them for the undo. A wire whose number was frozen
+		//since then does not work its text out on the counters alone
+	QVariant old_sequence, new_sequence, old_value, new_value;
+	old_sequence.setValue(wire->sequenceNum());
+	new_sequence.setValue(sequence);
 	old_value.setValue(old_properties);
 	new_value.setValue(new_properties);
-	new QPropertyUndoCommand(
-				wire, "properties", old_value, new_value, m_parent_undo);
+	new QPropertyUndoCommand(wire, "sequenceNum", old_sequence,
+				 new_sequence, m_parent_undo);
+	new QPropertyUndoCommand(wire, "properties", old_value,
+				 new_value, m_parent_undo);
+	new QPropertyUndoCommand(wire, "sequenceNum", old_sequence,
+				 new_sequence, m_parent_undo);
 	wire->replaceSequenceNum(sequence);
 	wire->setProperties(new_properties);
 }

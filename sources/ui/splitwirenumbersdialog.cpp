@@ -17,6 +17,7 @@
 */
 #include "splitwirenumbersdialog.h"
 
+#include <QButtonGroup>
 #include <QCheckBox>
 #include <QDialogButtonBox>
 #include <QHBoxLayout>
@@ -37,16 +38,16 @@ namespace {
 class SplitWirePreview : public QWidget
 {
 	public:
-		SplitWirePreview(const QPair<QString, QString> &texts,
+		SplitWirePreview(const SplitWireNumbersDialog::Answer &answer,
 				 const QString &number, bool horizontal,
 				 QRadioButton *button) :
-			m_texts(texts),
+			m_answer(answer),
 			m_number(number),
 			m_horizontal(horizontal),
 			m_button(button)
 		{
-			const int text = qMax(textWidth(texts.first),
-					      textWidth(texts.second));
+			const int text = qMax(textWidth(answer.first),
+					      textWidth(answer.second));
 			const int wire = qMax(60, text + 16);
 			m_length = 2 * wire + symbol_length;
 			setFixedSize(horizontal ? QSize(m_length + 20, 80)
@@ -58,6 +59,7 @@ class SplitWirePreview : public QWidget
 		{
 				//As the folio is: black on white in any theme
 			QPainter p(this);
+			p.setOpacity(m_answer.possible ? 1.0 : 0.35);
 			p.setRenderHint(QPainter::Antialiasing);
 			p.setPen(QColor(200, 200, 200));
 			p.setBrush(Qt::white);
@@ -75,17 +77,18 @@ class SplitWirePreview : public QWidget
 			p.drawLine(-half, 0, half, 0);
 			p.setBrush(Qt::NoBrush);
 			p.drawRect(-symbol, -6, symbol_length, 12);
-			const QString left = m_horizontal ? m_texts.first
-							  : m_texts.second;
-			const QString right = m_horizontal ? m_texts.second
-							   : m_texts.first;
+			const QString left = m_horizontal ? m_answer.first
+							  : m_answer.second;
+			const QString right = m_horizontal ? m_answer.second
+							   : m_answer.first;
 			drawText(&p, QRect(-half, -24, half - symbol, 20), left);
 			drawText(&p, QRect(symbol, -24, half - symbol, 20), right);
 		}
 
 		void mousePressEvent(QMouseEvent *event) override
 		{
-			m_button->setChecked(true);
+			if (m_button->isEnabled())
+				m_button->setChecked(true);
 			event->accept();
 		}
 
@@ -109,7 +112,7 @@ class SplitWirePreview : public QWidget
 			p->drawText(rect, Qt::AlignCenter, text);
 		}
 
-		const QPair<QString, QString> m_texts;
+		const SplitWireNumbersDialog::Answer m_answer;
 		const QString m_number;
 		const bool m_horizontal;
 		QRadioButton *m_button;
@@ -142,35 +145,58 @@ SplitWireNumbersDialog::SplitWireNumbersDialog(const Example &example,
 	question->setWordWrap(true);
 	layout->addWidget(question);
 
-	m_one_side_rb = new QRadioButton(
-		tr("One side keeps the number, the other gets a new one"), this);
-	m_one_side_rb->setObjectName(QStringLiteral("m_one_side_rb"));
-	m_one_side_rb->setChecked(true);
-	m_both_sides_rb = new QRadioButton(
-		tr("Both sides get new numbers"), this);
-	m_both_sides_rb->setObjectName(QStringLiteral("m_both_sides_rb"));
+	using Numbers = QetSettings::SplitWireNumbers;
+	m_answers = new QButtonGroup(this);
+	bool all_possible = true;
 	auto *answers = new QHBoxLayout();
-	const QList<QPair<QRadioButton *, QPair<QString, QString>>> list {
-		{m_one_side_rb, example.one_side},
-		{m_both_sides_rb, example.both_sides}};
-	for (const auto &answer : list)
+	for (const Answer &answer : example.answers)
 	{
+		QString label, name;
+		switch (answer.numbers) {
+			case Numbers::FirstKeeps:
+				label = example.horizontal
+					? tr("The left side keeps the number")
+					: tr("The top side keeps the number");
+				name = QStringLiteral("m_first_keeps_rb");
+				break;
+			case Numbers::SecondKeeps:
+				label = example.horizontal
+					? tr("The right side keeps the number")
+					: tr("The bottom side keeps the number");
+				name = QStringLiteral("m_second_keeps_rb");
+				break;
+			default:
+				label = tr("Both sides get new numbers");
+				name = QStringLiteral("m_both_new_rb");
+				break;
+		}
+		auto *button = new QRadioButton(label, this);
+		button->setObjectName(name);
+		button->setEnabled(answer.possible);
+		all_possible = all_possible && answer.possible;
+		m_answers->addButton(button, int(answer.numbers));
+			//The one proposed, or the first that can be
+		if (answer.possible && (answer.numbers == example.proposed
+					|| !m_answers->checkedButton()))
+			button->setChecked(true);
+
 		auto *column = new QVBoxLayout();
-		column->addWidget(answer.first);
-		column->addWidget(new SplitWirePreview(answer.second, example.number,
-						       example.horizontal,
-						       answer.first),
+		column->addWidget(button);
+		column->addWidget(new SplitWirePreview(answer, example.number,
+						       example.horizontal, button),
 				  0, Qt::AlignHCenter);
 		column->addStretch();
 		answers->addLayout(column);
 	}
 	layout->addLayout(answers);
 
-	auto *note = new QLabel(
-		tr("New numbers are blue. The side still joined to other wires "
-		   "keeps the number, otherwise the top or left one. The other "
-		   "wires of a side follow its number. Cancel leaves the number "
-		   "on both sides."), this);
+	QString note_text = tr("New numbers are blue; the other wires of a side "
+			       "follow its number. Cancel leaves the number on "
+			       "both sides.");
+	if (!all_possible)
+		note_text += QLatin1Char('\n')
+			+ tr("A side with a frozen number keeps it.");
+	auto *note = new QLabel(note_text, this);
 	note->setWordWrap(true);
 	layout->addWidget(note);
 
@@ -194,9 +220,7 @@ SplitWireNumbersDialog::SplitWireNumbersDialog(const Example &example,
 */
 QetSettings::SplitWireNumbers SplitWireNumbersDialog::choice() const
 {
-	return m_both_sides_rb->isChecked()
-		? QetSettings::SplitWireNumbers::BothSides
-		: QetSettings::SplitWireNumbers::OneSide;
+	return QetSettings::SplitWireNumbers(m_answers->checkedId());
 }
 
 /**

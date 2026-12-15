@@ -97,8 +97,9 @@ namespace QetSettings
 	enum class SplitWireNumbers {
 		Keep,		///< Both sides keep the number
 		Ask,		///< Ask each time
-		OneSide,	///< One side keeps it, the other gets a new one
-		BothSides	///< Both sides get a new one
+		FirstKeeps,	///< Only the top or left side keeps it
+		SecondKeeps,	///< Only the bottom or right side keeps it
+		BothNew		///< Both sides get a new one
 	};
 	SplitWireNumbers splitWireNumbers();
 	void setSplitWireNumbers(SplitWireNumbers numbers);

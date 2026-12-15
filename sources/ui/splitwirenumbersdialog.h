@@ -21,15 +21,15 @@
 #include "../utils/qetsettings.h"
 
 #include <QDialog>
-#include <QPair>
+#include <QList>
 
+class QButtonGroup;
 class QCheckBox;
-class QRadioButton;
 
 /**
 	@brief The SplitWireNumbersDialog class
 	Asks which numbers the two sides of a numbered wire take when a symbol
-	that parts its potential is put on it, showing both answers drawn. The
+	that parts its potential is put on it, showing each answer drawn. The
 	choice can be remembered: it is then the setting
 	QetSettings::splitWireNumbers(), and the question is not asked again.
 */
@@ -38,16 +38,26 @@ class SplitWireNumbersDialog : public QDialog
 	Q_OBJECT
 
 	public:
+			/// One answer and the numbers it gives
+		struct Answer {
+			QetSettings::SplitWireNumbers numbers =
+				QetSettings::SplitWireNumbers::Keep;
+			QString first;		///< Top or left side
+			QString second;		///< Bottom or right side
+				/// false: a frozen number forbids it
+			bool possible = true;
+		};
+
 			/// The wire the question is about
 		struct Example {
 			QString symbol;		///< Name of the symbol
 			QString number;		///< Number of the old wire
-				/// Numbers of the top (left) and bottom (right)
-				/// side for each answer
-			QPair<QString, QString> one_side;
-			QPair<QString, QString> both_sides;
 			bool horizontal = false;
 			int wires = 0;		///< Wires cut in the step
+			QList<Answer> answers;
+				/// The answer ticked when the dialog opens
+			QetSettings::SplitWireNumbers proposed =
+				QetSettings::SplitWireNumbers::FirstKeeps;
 		};
 
 		explicit SplitWireNumbersDialog(const Example &example,
@@ -60,8 +70,7 @@ class SplitWireNumbersDialog : public QDialog
 							 QWidget *parent);
 
 	private:
-		QRadioButton *m_one_side_rb;
-		QRadioButton *m_both_sides_rb;
+		QButtonGroup *m_answers;
 		QCheckBox *m_remember_cb;
 };
 
