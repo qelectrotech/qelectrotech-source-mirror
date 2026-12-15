@@ -54,7 +54,6 @@ class FolioGroupDialog : public QDialog
 				 QWidget *parent);
 
 	private:
-		QList<Diagram *> m_folios;
 		QMap<FolioGroupEdit::Field, QLineEdit *> m_edits;
 		QMap<FolioGroupEdit::Field, QString> m_values;
 		QMap<FolioGroupEdit::Field, int> m_own;

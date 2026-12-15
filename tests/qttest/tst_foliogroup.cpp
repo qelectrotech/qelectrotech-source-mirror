@@ -20,6 +20,7 @@
 #include "qetgraphicsitem/ViewItem/projectdbmodel.h"
 #include "properties/revisionlist.h"
 #include "dataBase/ui/summaryquerywidget.h"
+#include "ui/foliogroupdialog.h"
 #include "diagram.h"
 #include "qetapptest.h"
 #include "qetproject.h"
@@ -29,7 +30,9 @@
 #include "utils/foliogroupselection.h"
 #include "utils/qetsettings.h"
 
+#include <QCheckBox>
 #include <QDomDocument>
+#include <QLineEdit>
 #include <QSettings>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -574,6 +577,32 @@ private slots:
 
 		r = apply({a, b, c}, changes, true);
 		QCOMPARE(r.at(2).plant, QStringLiteral("P9"));
+	}
+
+		//The dialog asks only for the fields edited, the box ticked or not:
+		//a field left as it is never overwrites the folios' own values
+	void dialogChangesOnlyEditedFields()
+	{
+		QETProject project;
+		Diagram *one = project.addNewDiagram();
+		Diagram *two = project.addNewDiagram();
+		Diagram *three = project.addNewDiagram();
+		setFolio(one, QStringLiteral("P1"), QStringLiteral("L1"));
+		setFolio(two, QStringLiteral("P1"), QStringLiteral("L1"));
+		setFolio(three, QStringLiteral("P1"), QStringLiteral("OWN"));
+
+		FolioGroupDialog dialog(QStringLiteral("P1"), {one, two, three});
+		const QList<QLineEdit *> edits = dialog.findChildren<QLineEdit *>();
+		const QList<FolioGroupEdit::Field> fields = FolioGroupEdit::fields();
+		QCOMPARE(edits.size(), fields.size());
+		dialog.findChild<QCheckBox *>()->setChecked(true);
+		QVERIFY(dialog.changes().isEmpty());
+
+		edits.at(fields.indexOf(FolioGroupEdit::Field::Plant))->setText(QStringLiteral("P2"));
+		const QList<FolioGroupEdit::Change> changes = dialog.changes();
+		QCOMPARE(changes.size(), 1);
+		QCOMPARE(changes.first().field, FolioGroupEdit::Field::Plant);
+		QVERIFY(dialog.changeOwn());
 	}
 
 		//One undo step for the whole group; undone, every folio is back

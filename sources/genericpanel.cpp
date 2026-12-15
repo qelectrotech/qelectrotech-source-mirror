@@ -91,7 +91,7 @@ Diagram *GenericPanel::diagramForItem(QTreeWidgetItem *item) const
 
 /**
 	@brief GenericPanel::foliosUnder
-	@param item : a folio group or sub-group row (#1878 C9)
+	@param item : a folio group or sub-group row (#730)
 	@return the folios listed under @p item, at any depth, in the order
 	of the panel, which is the project's
 */
