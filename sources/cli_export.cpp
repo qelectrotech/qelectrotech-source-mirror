@@ -1901,8 +1901,14 @@ int run(const QStringList &args)
 			<< " <project.qet> <output>\n";
 		return 2;
 	}
-	QList<Diagram *> folios = project.diagrams();
-	if (folioChoice) {
+		//Only the drawings build the folios: diagrams() builds every
+		//folio, which the other verbs leave to lazy loading
+	const bool drawing = format == "pdf" || format == "png"
+			|| format == "svg" || format == "dxf";
+	QList<Diagram *> folios;
+	if (drawing)
+		folios = project.diagrams();
+	if (drawing && folioChoice) {
 		folios = FolioGroupSelection::select(folios, *folioChoice);
 		if (folios.isEmpty()) {
 			err << "No folio in group '" << folioChoice->text() << "'.";
