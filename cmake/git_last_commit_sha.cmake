@@ -37,5 +37,16 @@ if(GIT_FOUND AND EXISTS "${PROJECT_SOURCE_DIR}/.git")
   endif()
 endif()
 
-# This adds to definitions => .cpp
-add_definitions(-DGIT_COMMIT_SHA="${GIT_COMMIT_SHA}")
+# Only the files that print the commit get the definition. Given to every
+# file, it changes every compile command, and each new commit rebuilds the
+# whole program. A file that starts to use GIT_COMMIT_SHA goes in this list.
+set(QET_GIT_COMMIT_SHA_FILES
+  ${QET_DIR}/sources/logging/crashhandler.cpp
+  ${QET_DIR}/sources/logging/qetlogger.cpp
+  ${QET_DIR}/sources/machine_info.cpp)
+
+# A source file property counts only for the targets of the directory that
+# sets it: tests/qttest, which compiles some of these files itself, sets it
+# again.
+set_property(SOURCE ${QET_GIT_COMMIT_SHA_FILES} APPEND PROPERTY
+  COMPILE_DEFINITIONS GIT_COMMIT_SHA="${GIT_COMMIT_SHA}")

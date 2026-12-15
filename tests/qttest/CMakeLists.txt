@@ -1471,6 +1471,11 @@ target_compile_definitions(tst_spacemouseconnexion PRIVATE
 target_include_directories(tst_spacemouseconnexion PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_spacemouseconnexion PRIVATE Qt::Test Qt::Core)
 
+# tst_crashhandler and tst_crashdumps compile files that print the commit; see
+# cmake/git_last_commit_sha.cmake.
+set_property(SOURCE ${QET_GIT_COMMIT_SHA_FILES} APPEND PROPERTY
+  COMPILE_DEFINITIONS GIT_COMMIT_SHA="${GIT_COMMIT_SHA}")
+
 # CrashHandler::formatInt() -- the async-signal-safe decimal formatter the
 # signal handler uses for the "Signal: N" line of a crash dump. Compiles
 # crashhandler.cpp and logring.cpp alongside; the handler deliberately
