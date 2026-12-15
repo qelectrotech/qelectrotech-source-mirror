@@ -256,7 +256,11 @@ void ElementsPanelWidget::editDiagramProperties()
 */
 void ElementsPanelWidget::editFolioGroupProperties()
 {
-	const QList<Diagram *> folios = m_group_folios;
+		//a folio deleted since the menu opened is left out
+	QList<Diagram *> folios;
+	for (const QPointer<Diagram> &folio : std::as_const(m_group_folios))
+		if (folio)
+			folios << folio.data();
 	m_group_folios.clear();
 	FolioGroupDialog::edit(m_group_name, folios, this);
 }
@@ -576,10 +580,13 @@ void ElementsPanelWidget::handleContextMenu(const QPoint &pos) {
 				//the row clicked, which a right-click does not make
 				//current: its folios, taken now
 			m_group_name = item -> text(0);
-			m_group_folios = elements_panel -> foliosUnder(item);
-			prj_group_prop -> setEnabled(!m_group_folios.isEmpty()
-						     && m_group_folios.first() -> project()
-						     && !m_group_folios.first() -> project() -> isReadOnly());
+			const QList<Diagram *> folios = elements_panel -> foliosUnder(item);
+			m_group_folios.clear();
+			for (Diagram *folio : folios)
+				m_group_folios << folio;
+			prj_group_prop -> setEnabled(!folios.isEmpty()
+						     && folios.first() -> project()
+						     && !folios.first() -> project() -> isReadOnly());
 			context_menu -> addAction(prj_group_prop);
 			break;
 		}

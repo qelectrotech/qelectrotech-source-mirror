@@ -54,8 +54,7 @@ QString labelOf(FolioGroupEdit::Field field)
 FolioGroupDialog::FolioGroupDialog(const QString &name,
 				   const QList<Diagram *> &folios,
 				   QWidget *parent) :
-	QDialog(parent),
-	m_folios(folios)
+	QDialog(parent)
 {
 	setWindowTitle(tr("Group properties"));
 	setObjectName(QStringLiteral("FolioGroupDialog"));
@@ -112,9 +111,9 @@ QList<FolioGroupEdit::Change> FolioGroupDialog::changes() const
 	for (FolioGroupEdit::Field field : FolioGroupEdit::fields()) {
 		const QString to = m_edits.value(field) -> text();
 		const QString from = m_values.value(field);
-			// with the box ticked, a field left as it is still gives the
-			// folios with their own value the group's
-		if (to != from || (changeOwn() && m_own.value(field) > 0))
+			// only the fields edited: the box ticked, those change the
+			// folios with their own value too
+		if (to != from)
 			list << FolioGroupEdit::Change{field, from, to};
 	}
 	return list;

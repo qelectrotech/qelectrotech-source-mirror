@@ -20,6 +20,8 @@
 
 #include "elementspanel.h"
 
+#include <QPointer>
+
 /**
 	@brief The ElementsPanelWidget class
 	This class embeds an elements panel under a toolbar
@@ -41,7 +43,7 @@ class ElementsPanelWidget : public QWidget {
 	private:
 		///The folio group row right-clicked: its name and folios (#730)
 	QString m_group_name;
-	QList<Diagram *> m_group_folios;
+	QList<QPointer<Diagram>> m_group_folios;
 	ElementsPanel *elements_panel;
 	QAction *open_directory, *copy_path;
 	QAction *prj_activate,
