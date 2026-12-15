@@ -29,6 +29,7 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminalelement.h"
 #include "qetproject.h"
+#include "TerminalStrip/UndoCommand/groupterminalscommand.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
 
 #include <QDomDocument>
@@ -225,6 +226,91 @@ class tst_deleteterminal : public QObject
 		const auto physicals_ = strip_->physicalTerminal();
 		QCOMPARE(physicals_.size(), 3);
 		QCOMPARE(physicals_.at(1)->realTerminals().constFirst()->label(), QStringLiteral("X1:2"));
+	}
+
+		//A level of a multi-level terminal leaves its block when its
+		//symbol is deleted -- the other levels stay, in their place
+	void aLevelLeavesTheBlockWhenItsSymbolIsDeleted()
+	{
+		QETProject project;
+		Diagram *diagram_ = project.addNewDiagram();
+		auto *strip_ = stripWith(diagram_, QStringLiteral("X1"), 3);
+		QVERIFY(strip_);
+
+		const auto physicals_ = strip_->physicalTerminal();
+		QCOMPARE(physicals_.size(), 3);
+		const auto receiver_ = physicals_.constFirst();
+		QVector<QSharedPointer<RealTerminal>> to_group_;
+		to_group_ << physicals_.at(1)->realTerminals().constFirst()
+				  << physicals_.at(2)->realTerminals().constFirst();
+		diagram_->undoStack().push(new GroupTerminalsCommand(strip_, receiver_, to_group_));
+		QCOMPARE(strip_->physicalTerminalCount(), 1);
+		const auto block_ = strip_->physicalTerminal().constFirst();
+		QCOMPARE(block_->realTerminalCount(), 3);
+
+		Element *middle_ = nullptr;
+		for (Element *element_ : diagram_->elements()) {
+			if (element_->elementInformations().value(QStringLiteral("label")).toString()
+				== QStringLiteral("X1:2")) {
+				middle_ = element_;
+			}
+		}
+		QVERIFY(middle_);
+		deleteSymbol(diagram_, middle_);
+
+			//The level goes, the block keeps the other two
+		QCOMPARE(strip_->realTerminals().count(), 2);
+		QCOMPARE(block_->realTerminalCount(), 2);
+
+		diagram_->undoStack().undo();
+		QCOMPARE(block_->realTerminalCount(), 3);
+		QStringList levels_;
+		for (const auto &level_ : block_->realTerminals()) {
+			levels_ << (level_ ? level_->label() : QStringLiteral("?"));
+		}
+		QCOMPARE(levels_, QStringList({QStringLiteral("X1:1"), QStringLiteral("X1:2"),
+									   QStringLiteral("X1:3")}));
+	}
+
+		//Every level of a terminal at once: the block leaves the strip
+		//and the undo brings it back with all of its levels
+	void allLevelsOfATerminalCanBeDeleted()
+	{
+		QETProject project;
+		Diagram *diagram_ = project.addNewDiagram();
+		auto *strip_ = stripWith(diagram_, QStringLiteral("X1"), 3);
+		QVERIFY(strip_);
+
+		const auto physicals_ = strip_->physicalTerminal();
+		QCOMPARE(physicals_.size(), 3);
+		const auto receiver_ = physicals_.constFirst();
+		QVector<QSharedPointer<RealTerminal>> to_group_;
+		to_group_ << physicals_.at(1)->realTerminals().constFirst()
+				  << physicals_.at(2)->realTerminals().constFirst();
+		diagram_->undoStack().push(new GroupTerminalsCommand(strip_, receiver_, to_group_));
+		QCOMPARE(strip_->physicalTerminalCount(), 1);
+		const auto block_ = strip_->physicalTerminal().constFirst();
+
+		QList<Element *> symbols_;
+		for (Element *element_ : diagram_->elements()) {
+			const auto label_ = element_->elementInformations().value(QStringLiteral("label")).toString();
+			if (label_.startsWith(QStringLiteral("X1:"))) {
+				symbols_ << element_;
+			}
+		}
+		QCOMPARE(symbols_.size(), 3);
+		diagram_->clearSelection();
+		for (Element *symbol_ : symbols_) {
+			symbol_->setSelected(true);
+		}
+		DiagramContent content(diagram_, true);
+		diagram_->undoStack().push(new DeleteQGraphicsItemCommand(diagram_, content));
+
+		QCOMPARE(strip_->physicalTerminalCount(), 0);
+
+		diagram_->undoStack().undo();
+		QCOMPARE(strip_->physicalTerminalCount(), 1);
+		QCOMPARE(block_->realTerminalCount(), 3);
 	}
 
 		//A terminal held by a level of a multi-level terminal is left

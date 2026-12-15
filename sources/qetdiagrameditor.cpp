@@ -151,6 +151,8 @@
 #include "undocommand/rotatetextscommand.h"
 #include "diagram.h"
 #include "TerminalStrip/ui/terminalstripeditorwindow.h"
+#include "TerminalStrip/physicalterminal.h"
+#include "TerminalStrip/realterminal.h"
 #include "formatpainter.h"
 #include "ui/diagrameditorhandlersizewidget.h"
 #include "TerminalStrip/ui/addterminalstripitemdialog.h"
@@ -4255,10 +4257,32 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 				//says so: the message is the one it always was, with
 				//the question added, and the bridges lose the terminal
 				//(DeleteQGraphicsItemCommand). A terminal held back by
-				//a level of a multi-level one still goes the long way
-				//round, through the terminal strip editor.
+				//a level of a multi-level one asks as well -- and the
+				//reader may take the whole terminal with its other
+				//levels, which may stand on other folios
             bool delete_ = !DeleteQGraphicsItemCommand::hasNonDeletableTerminal(dc);
-            if (!delete_ && !DeleteQGraphicsItemCommand::hasMultiLevelTerminal(dc)) {
+            bool whole_ = false;
+            if (!delete_ && DeleteQGraphicsItemCommand::hasMultiLevelTerminal(dc)) {
+                QMessageBox box(QMessageBox::Question,
+                                tr("Unable to delete the terminal"),
+                                tr("The deletion cannot be performed because the selection contains one or more terminals "
+                                   "that are bridged and/or belong to a multi-level terminal.\n"
+                                   "Unbridge and/or remove the levels from the affected terminals so that they can be "
+                                   "deleted") + QStringLiteral("\n\n") + tr("Delete them?"),
+                                QMessageBox::Cancel, this);
+                auto *only_ = box.addButton(tr("Delete only the selected terminals"),
+                                            QMessageBox::AcceptRole);
+                auto *all_ = box.addButton(tr("Delete the whole multi-level terminals"),
+                                           QMessageBox::YesRole);
+                box.setDefaultButton(QMessageBox::Cancel);
+                box.exec();
+                if (box.clickedButton() == only_) {
+                    delete_ = true;
+                } else if (box.clickedButton() == all_) {
+                    delete_ = true;
+                    whole_ = true;
+                }
+            } else if (!delete_) {
                 delete_ = QET::QetMessageBox::question(
                               this,
                               tr("Unable to delete the terminal"),
@@ -4268,15 +4292,42 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 								 "deleted") + QStringLiteral("\n\n") + tr("Delete the selection anyway?"),
                               QMessageBox::Yes | QMessageBox::No,
                               QMessageBox::No) == QMessageBox::Yes;
-            } else if (!delete_) {
-                QET::QetMessageBox::information(this,
-                                                tr("Unable to delete the terminal"),
-                                                tr("The deletion cannot be performed because the selection contains one or more terminals "
-												   "that are bridged and/or belong to a multi-level terminal.\n"
-												   "Unbridge and/or remove the levels from the affected terminals so that they can be "
-												   "deleted"));
             }
             if (delete_) {
+				//The other levels of the multi-level terminals: their
+				//symbols go with them, wherever they stand. On this
+				//folio they join the selection, on the other folios
+				//they need a delete command of their own
+				QHash<Diagram *, QList<Element *>> others_;
+				if (whole_) {
+					for (const auto &terminal : dc.m_terminal_elements) {
+						if (terminal.isNull() || !terminal->parentTerminalStrip()
+							|| !terminal->realTerminal()) {
+							continue;
+						}
+						const auto physical_ = terminal->realTerminal()->physicalTerminal();
+						if (!physical_ || physical_->realTerminalCount() < 2) {
+							continue;
+						}
+						for (const auto &level_ : physical_->realTerminals()) {
+							Element *symbol_ = level_ ? level_->element() : nullptr;
+							if (!symbol_ || dc.m_elements.contains(symbol_)) {
+								continue;
+							}
+							others_[symbol_->diagram()] << symbol_;
+						}
+					}
+					const auto here_ = others_.take(diagram);
+					for (Element *symbol_ : here_) {
+						symbol_->setSelected(true);
+					}
+					if (!here_.isEmpty()) {
+						dc += DiagramContent(diagram, true);
+					}
+					if (!others_.isEmpty()) {
+						diagram->undoStack().beginMacro(tr("Delete the terminals"));
+					}
+				}
 					//A cable line is not held by DiagramContent: it is
 					//removed by its own command, which also lets the cable
 					//it belongs to go when no line of it is left anywhere.
@@ -4325,6 +4376,19 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 					} else {
 						diagram->undoStack().push(new BatchCommand(steps, tr("Delete")));
 					}
+				}
+					//The other levels on the other folios: a delete
+					//command each, in the same undo step as everything
+					//else here
+				if (whole_ && !others_.isEmpty()) {
+					for (auto it = others_.constBegin() ; it != others_.constEnd() ; ++it) {
+						for (Element *symbol_ : it.value()) {
+							symbol_->setSelected(true);
+						}
+						DiagramContent other_(it.key(), true);
+						it.key()->undoStack().push(new DeleteQGraphicsItemCommand(it.key(), other_));
+					}
+					diagram->undoStack().endMacro();
 				}
                 dv->adjustSceneRect();
             }
