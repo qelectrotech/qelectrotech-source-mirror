@@ -1918,8 +1918,12 @@ int run(const QStringList &args)
 				err << " The project has no folio groups.\n";
 			} else {
 				err << " Its groups are:\n";
-				for (const FolioGroupSelection::Choice &c : there)
-					err << "  " << c.text() << " (" << c.count << " folio(s))\n";
+				for (const FolioGroupSelection::Choice &c : there) {
+					err << "  --folio-group \"" << c.group << "\"";
+					if (c.has_subgroup)
+						err << " --folio-subgroup \"" << c.subgroup << "\"";
+					err << "  (" << c.count << " folio(s))\n";
+				}
 			}
 			return 2;
 		}
