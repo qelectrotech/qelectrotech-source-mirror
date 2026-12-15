@@ -171,6 +171,7 @@ private slots:
 			"out.badIndex = qet.moveConductorSegmentByUuid(0, u, 9, 0, 20);\n"
 			"out.routed = qet.routeConductorByUuid(0, u);\n"
 			"out.badUuid = qet.routeConductorByUuid(0, '{00000000-0000-0000-0000-000000000001}');\n"
+			"out.junkUuid = qet.routeConductorByUuid(0, 'not a uuid');\n"
 			"out.badSegs = qet.conductorSegmentsByUuid(0, '{00000000-0000-0000-0000-000000000001}');\n"
 			"qet.log('PROBE ' + JSON.stringify(out));\n"));
 		QVERIFY2(!r.isEmpty(), "the script logged nothing");
@@ -182,6 +183,7 @@ private slots:
 		const QString routed = r.value(QStringLiteral("routed")).toString();
 		QVERIFY2(routed == QStringLiteral("routed") || routed == QStringLiteral("no-route"), qPrintable(routed));
 		QCOMPARE(r.value(QStringLiteral("badUuid")).toString(), QString());
+		QCOMPARE(r.value(QStringLiteral("junkUuid")).toString(), QString());
 		QCOMPARE(r.value(QStringLiteral("badSegs")).toArray().size(), 0);
 	}
 };

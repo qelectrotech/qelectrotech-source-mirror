@@ -1482,6 +1482,10 @@ Conductor *QetScriptApi::findConductorByUuid(int folioIndex, const QString &cond
 		return nullptr;
 	}
 	const QUuid wanted(conductorUuid);
+	if (wanted.isNull()) {
+		log(QStringLiteral("qet.%1: '%2' is not a conductor uuid").arg(caller, conductorUuid));
+		return nullptr;
+	}
 	for (Conductor *c : built(m_project->folios().at(folioIndex))->conductors())
 		if (c->uuid() == wanted) return c;
 	log(QStringLiteral("qet.%1: no conductor %2 on folio %3").arg(caller, conductorUuid).arg(folioIndex));
