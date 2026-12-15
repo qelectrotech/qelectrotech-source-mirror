@@ -41,7 +41,16 @@ class ConductorAutoNumerotation
 
 		//methods
 		void        numerate       ();
+		void        numerateAnew   (
+			const QList<Conductor *> &step = {},
+			const QList<Conductor *> &leaving = {});
 		void        applyText      (const QString&);
+		static bool isActive(Diagram *diagram);
+		static QStringList nextTexts(
+			Diagram *diagram,
+			const QList<Conductor *> &wires,
+			const QList<Conductor *> &step = {},
+			const QList<Conductor *> &leaving = {});
 		static void newProperties(Diagram *diagram,
 					  ConductorProperties &cp,
 					  autonum::sequentialNumbers &seq);
@@ -50,6 +59,9 @@ class ConductorAutoNumerotation
 		//methods
 		void numeratePotential ();
 		void numerateNewConductor ();
+		void setNumber (Conductor *wire,
+				const ConductorProperties &number,
+				const autonum::sequentialNumbers &sequence);
 
 		//attributes
 		Diagram            *m_diagram;

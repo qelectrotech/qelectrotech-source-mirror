@@ -114,7 +114,8 @@ namespace WireNumberPattern
 		int kept = 0;
 	};
 	Plan plan(QETProject *project, const Settings &settings,
-		  const QList<Conductor *> &drawn = {});
+		  const QList<Conductor *> &drawn = {},
+		  const QList<Conductor *> &leaving = {});
 	QUndoCommand *command(const Plan &plan, QUndoCommand *parent = nullptr);
 }
 
