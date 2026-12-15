@@ -1690,6 +1690,11 @@ bool QetScriptApi::moveConductorSegmentByUuid(int folioIndex, const QString &con
 	return conductor && moveSegmentOf(conductor, segmentIndex, dx, dy, caller);
 }
 
+/**
+	@brief QetScriptApi::moveSegmentOf
+	Moves one segment of @a conductor by dx, dy. The caller must already
+	have checked isReadOnly(); this does not.
+*/
 bool QetScriptApi::moveSegmentOf(Conductor *conductor, int segmentIndex, double dx, double dy,
 								 const QString &caller)
 {
@@ -1901,8 +1906,9 @@ QString QetScriptApi::setConductorPathBetween(int folioIndex,
 		const qreal x = xy.value(0).toDouble(&okx), y = xy.value(1).toDouble(&oky);
 		if (xy.size() != 2 || !okx || !oky || !qIsFinite(x) || !qIsFinite(y)) {
 			log(QStringLiteral("qet.%1: '%2' is not a corner x,y; expected the corners "
-							   "between the two terminals as \"x,y;x,y\" (scene coordinates)")
-				.arg(caller, pair));
+							   "between the two terminals as \"x,y;x,y\" (scene coordinates). "
+							   "Got: %3")
+				.arg(caller, pair, corners));
 			return QString();
 		}
 		points << QPointF(x, y);
