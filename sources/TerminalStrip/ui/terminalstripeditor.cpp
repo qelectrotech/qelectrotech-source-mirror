@@ -24,6 +24,7 @@
 #include <undocommand/changeelementdatacommand.h>
 #include "terminalstripmodel.h"
 #include <diagram.h>
+#include <TerminalStrip/UndoCommand/setstripbridgescommand.h>
 #include <TerminalStrip/UndoCommand/sortterminalstripcommand.h>
 #include <TerminalStrip/UndoCommand/groupterminalscommand.h>
 #include <TerminalStrip/UndoCommand/changeterminallevel.h>
@@ -131,9 +132,12 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 		//brings the bridges of the drawing in with the sorting
 	ui->m_auto_ordering_pb->setToolTip(tr(
 		"Sort the terminals the way the drawing is laid out, or by label "
-		"when the general settings ask for it, and bring "
-		"the bridges drawn there in with them. What the drawing brought "
-		"is read-only here: it is changed in the drawing or not at all."));
+		"when the general settings ask for it."));
+	ui->m_set_bridges_pb->setToolTip(tr(
+		"Bring the bridges drawn on the folios into the terminal blocks: "
+		"what happens to the bridges the blocks hold, and which blocks "
+		"it reaches, is asked. What the drawing brought is read-only "
+		"here: it is changed in the drawing or not at all."));
 
 		//Call for update the state of child widgets
 	selectionChanged();
@@ -1038,28 +1042,62 @@ QPair<TerminalStripModel::Column, QVector<modelRealTerminalData> > TerminalStrip
 /**
  * @brief TerminalStripEditor::on_m_auto_pos_pb_clicked
  */
+		//The sorting orders the terminals of its block; the bridges of
+		//the drawing are brought in by the button of their own
 void TerminalStripEditor::on_m_auto_ordering_pb_clicked()
 {
 	if (m_project && m_current_strip) {
-			//The sorting can bring the bridges of the drawing in on
-			//clean ground: the ones the block holds now -- the ones set
-			//here by hand among them -- deleted once and rebuilt. Ask
-			//before taking any away.
-		bool rebuild_ = false;
-		if (m_current_strip->hasBridges()) {
-			rebuild_ = QMessageBox::question(
-						   this,
-						   tr("Delete the existing bridges?"),
-						   tr("Sorting brings the bridges drawn on the folios "
-							  "into the terminal block.\n\n"
-							  "Delete the bridges the block has now and rebuild "
-							  "them from the drawing? The bridges set here by "
-							  "hand are deleted with them."),
-						   QMessageBox::Yes | QMessageBox::No,
-						   QMessageBox::No) == QMessageBox::Yes;
-		}
-		m_project->undoStack()->push(new SortTerminalStripCommand(m_current_strip, rebuild_));
+		m_project->undoStack()->push(new SortTerminalStripCommand(m_current_strip));
 	}
+}
+
+/**
+ * @brief TerminalStripEditor::on_m_set_bridges_pb_clicked
+ * Bring the bridges drawn on the folios into the terminal blocks. What
+ * happens to the bridges the blocks hold, and which blocks it reaches,
+ * is asked first.
+ */
+void TerminalStripEditor::on_m_set_bridges_pb_clicked()
+{
+	if (!m_project || !m_current_strip) {
+		return;
+	}
+
+		//First what happens to the bridges the block holds: they may be
+		//deleted once and rebuilt from the drawing, the ones set here by
+		//hand among them
+	bool delete_ = false;
+	if (m_current_strip->hasBridges()) {
+		delete_ = QMessageBox::question(
+					  this,
+					  tr("Delete the existing bridges?"),
+					  tr("The bridges drawn on the folios are brought into the terminal blocks.\n\n"
+						 "Delete the bridges the blocks hold now and rebuild them from the drawing? "
+						 "The bridges set here by hand are deleted with them."),
+					  QMessageBox::Yes | QMessageBox::No,
+					  QMessageBox::No) == QMessageBox::Yes;
+	}
+
+		//Then which blocks the drawing's bridges are set in
+	QMessageBox box(QMessageBox::Question,
+					tr("Set the bridges"),
+					tr("Set the bridges drawn on the folios in every terminal block of the "
+					   "project, or only in this one?"),
+					QMessageBox::Cancel, this);
+	auto *only_ = box.addButton(tr("Only this terminal block"), QMessageBox::AcceptRole);
+	auto *all_ = box.addButton(tr("Every terminal block"), QMessageBox::YesRole);
+	box.setDefaultButton(only_);
+	box.exec();
+	SetStripBridgesCommand::Scope scope_;
+	if (box.clickedButton() == all_) {
+		scope_ = SetStripBridgesCommand::EveryBlock;
+	} else if (box.clickedButton() == only_) {
+		scope_ = SetStripBridgesCommand::OneBlock;
+	} else {
+		return;
+	}
+
+	m_project->undoStack()->push(new SetStripBridgesCommand(m_current_strip, scope_, delete_));
 }
 
 /**

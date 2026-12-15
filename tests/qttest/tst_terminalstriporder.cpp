@@ -17,6 +17,7 @@
 */
 #include "qetapptest.h"
 
+#include "TerminalStrip/UndoCommand/setstripbridgescommand.h"
 #include "TerminalStrip/UndoCommand/sortterminalstripcommand.h"
 #include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/realterminal.h"
@@ -114,6 +115,8 @@ private slots:
 	void sortByLabelWhenAsked();
 	void sortKeepsTheBridgesOfTheBlock();
 	void rebuildReplacesTheBridgesOfTheBlock();
+	void settingBridgesForEveryBlock();
+	void settingBridgesForOneBlockLeavesTheOthers();
 };
 
 void tst_terminalstriporder::init()
@@ -330,12 +333,74 @@ void tst_terminalstriporder::rebuildReplacesTheBridgesOfTheBlock()
 	QVERIFY(strip_);
 	QVERIFY(strip_->hasBridges());
 
-	m_project->undoStack()->push(new SortTerminalStripCommand(strip_, true));
+	m_project->undoStack()->push(
+		new SetStripBridgesCommand(strip_, SetStripBridgesCommand::OneBlock, true));
 	QVERIFY(!strip_->hasBridges());
 
 	m_project->undoStack()->undo();
 	QVERIFY(strip_->hasBridges());
 }
+
+	/// A second block of its own, with a bridge of its own
+	static TerminalStrip *secondBlock(QETProject &project)
+	{
+		auto *other_ = project.newTerminalStrip(QString(), QString(), QStringLiteral("X2"));
+		if (!other_) {
+			return nullptr;
+		}
+		QVector<QSharedPointer<RealTerminal>> over_;
+		for (int i = 0 ; i < 2 ; ++i) {
+			ElementData spare_data;
+			spare_data.m_informations.addValue(QStringLiteral("label"),
+											  QStringLiteral("X2:%1").arg(i + 1));
+			over_ << RealTerminal::createSpare(spare_data);
+		}
+		for (const auto &real_ : over_) {
+			other_->addTerminal(real_);
+		}
+		if (!other_->setBridge(over_)) {
+			return nullptr;
+		}
+		return other_;
+	}
+
+	/// Every block of the project is set when the reader asks for it
+	void tst_terminalstriporder::settingBridgesForEveryBlock()
+	{
+		auto *strip_ = strip();
+		QVERIFY(strip_);
+		QVERIFY(strip_->hasBridges());
+		auto *other_ = secondBlock(*m_project);
+		QVERIFY(other_);
+
+		m_project->undoStack()->push(
+			new SetStripBridgesCommand(strip_, SetStripBridgesCommand::EveryBlock, true));
+		QVERIFY(!strip_->hasBridges());
+		QVERIFY(!other_->hasBridges());
+
+		m_project->undoStack()->undo();
+		QVERIFY(strip_->hasBridges());
+		QVERIFY(other_->hasBridges());
+	}
+
+	/// Only the block the button was pressed in is set otherwise
+	void tst_terminalstriporder::settingBridgesForOneBlockLeavesTheOthers()
+	{
+		auto *strip_ = strip();
+		QVERIFY(strip_);
+		QVERIFY(strip_->hasBridges());
+		auto *other_ = secondBlock(*m_project);
+		QVERIFY(other_);
+
+		m_project->undoStack()->push(
+			new SetStripBridgesCommand(strip_, SetStripBridgesCommand::OneBlock, true));
+		QVERIFY(!strip_->hasBridges());
+		QVERIFY(other_->hasBridges());
+
+		m_project->undoStack()->undo();
+		QVERIFY(strip_->hasBridges());
+		QVERIFY(other_->hasBridges());
+	}
 
 int main(int argc, char **argv)
 {
