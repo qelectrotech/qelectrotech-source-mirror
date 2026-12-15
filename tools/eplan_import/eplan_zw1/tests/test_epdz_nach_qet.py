@@ -193,8 +193,17 @@ class Geometry(unittest.TestCase):
                         '<path class="P1" d="M1 2 H3"/>'
                         '<g transform="matrix(0 0.75 -0.75 0 300 100)"><desc>BlockReference</desc><g><desc>block'
                         '</desc><path class="P1" d="M4 -8 H8"/><circle class="P1" cx="0" cy="0" r="2"/>'
-                        '</g></g></g></svg>')
+                        '<text class="F1" transform="translate(1 1) scale(1,-1)">T</text>'
+                        '<image x="0" y="0" width="4" height="2"/></g></g>'
+                        '<g transform="matrix(-0.5 0 0 0.5 50 50)"><image x="0" y="0" width="4" height="2"/></g>'
+                        '</g></svg>')
             _, free, _ = E.seite_lesen(path)
+        # line width and text height shrink with the block; an image under a turned block is left out, a
+        # mirrored one keeps an ordered box
+        self.assertAlmostEqual(free["linien"][1][2]["width"], 0.25 * 0.75)
+        self.assertAlmostEqual(free["texte"][0]["hoehe"],
+                               round(2.2356 * 0.75 * E.SCHRIFT_ZU_HOEHE * 20) / 20)
+        self.assertEqual(free["bilder"], [("", 48.0, 50.0, 50.0, 51.0)])
         self.assertEqual(free["linien"][0][0], [(1.0, 2.0), (3.0, 2.0)])
         (a, b), _, _ = free["linien"][1]
         self.assertAlmostEqual(a[0], 306)
@@ -333,6 +342,9 @@ class Reading(unittest.TestCase):
         self.assertEqual(E._suche(idx, "-A1:I3:11"), [("Id17_1", 0)])
         # connection point 2 of terminal 21 of the strip -X1 is not terminal 2
         self.assertEqual(E._suche(idx, "-X1:21:2"), [])
+        # a plug function -A1:X1 does not stop it: "-A1:11" is no function of its own
+        idx.bmk = idx.bmk | {"-A1:X1"}
+        self.assertEqual(E._suche(idx, "-A1:X1:11"), [("Id17_1", 0)])
         self.assertEqual(E.Daten(os.path.join(self.x, "manifest.db")).bmk, {"-K1", "-S1", "-H1"})
 
     def test_terminals_and_names(self):
@@ -436,7 +448,6 @@ class Conductors(unittest.TestCase):
         self.assertEqual([c["nach"] for _, _, c in page.kanten([{"von": "-A1:A1", "nach": "-X2:2:1"}])],
                          ["-X2:2:1"])
 
-
     def test_an_ambiguous_end_is_found_in_the_net_of_its_other_end(self):
         # a power supply -TB1 with two device connection points "-" of its plug OutDC, each with an outer and
         # an inner connection point; the inner ones are joined inside, the texts "-" stand nearer them. The
@@ -488,7 +499,6 @@ class Conductors(unittest.TestCase):
                  for a, b, c in page.kanten(connections)}
         self.assertEqual(edges, {frozenset({(20.0, -5.0), (20.0, 6.0)}): "-XD9:3",
                                  frozenset({(20.0, 11.0), (30.0, 11.0)}): "-TB1:OutDC"})
-
 
     def test_two_conductors_onto_one_stroke_are_one_terminal(self):
         # device connection point -TB2:13: its outer point (40,6) wired to -XD10, its inner stroke 11-12 reached

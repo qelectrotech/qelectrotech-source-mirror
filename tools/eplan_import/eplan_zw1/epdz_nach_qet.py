@@ -164,7 +164,7 @@ class Daten:
                                               "laenge": p.get(31003, "")})
             self.funktionen = [pid for (pid,) in c.execute("SELECT packageid FROM function_package")]
             # the full device tags of the functions ("-X1:3" is a terminal of the strip -X1)
-            self.bmk = {p[20001].strip() for p in self.props.values() if p.get(20001)}
+            self.bmk = {str(p[20001]).strip() for p in self.props.values() if p.get(20001)}
         finally:
             c.close()
 
@@ -422,6 +422,11 @@ def _matrix(tf):
     return m
 
 
+def _massstab(m):
+    """The length scale of the matrix m (1 without a transform)."""
+    return math.sqrt(abs(m[0] * m[3] - m[1] * m[2]))
+
+
 def _punkt(m, p):
     return (m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5])
 
@@ -453,8 +458,11 @@ def seite_lesen(datei):
     frei = {"linien": [], "kreise": [], "texte": [], "bilder": []}
     rahmen = {"linien": [], "kreise": [], "texte": [], "bilder": []}
 
-    def stil(e):
-        return _linienstil(st.get(e.get("class") or "", {}))
+    def stil(e, m=_EINS):
+        s_ = _linienstil(st.get(e.get("class") or "", {}))
+        if m != _EINS and s_["width"] is not None:
+            s_["width"] *= _massstab(m)
+        return s_
 
     def ablage(owner, im_rahmen):
         if owner is not None:
@@ -492,11 +500,11 @@ def seite_lesen(datei):
                 for pts, zu in pfad(ch.get("d") or ""):
                     if m != _EINS:
                         pts = [_punkt(m, q) for q in pts]
-                    ablage(owner, im_rahmen)["linien"].append((pts, zu, stil(ch)))
+                    ablage(owner, im_rahmen)["linien"].append((pts, zu, stil(ch, m)))
             elif tag == "circle":
                 try:
                     k = (_punkt(m, (float(ch.get("cx", 0)), float(ch.get("cy", 0)))),
-                         float(ch.get("r")) * math.sqrt(abs(m[0] * m[3] - m[1] * m[2])), stil(ch))
+                         float(ch.get("r")) * _massstab(m), stil(ch, m))
                 except (TypeError, ValueError):
                     continue                     # a circle without a readable radius or centre is left out
                 ablage(owner, im_rahmen)["kreise"].append(k)
@@ -512,6 +520,7 @@ def seite_lesen(datei):
                     h = float(st_t.get("font-size", "2.2356").rstrip("px"))
                 except ValueError:
                     h = 2.2356
+                h *= _massstab(m)
                 ablage(owner, im_rahmen)["texte"].append(
                     {"text": text, "lage": lage, "winkel": ang, "hoehe": round(h * SCHRIFT_ZU_HOEHE * 20) / 20,
                      "ausrichtung": ausrichtung(st_t), "farbe": farbe(st_t.get("fill")), "stil": schrift(st_t)})
@@ -520,7 +529,10 @@ def seite_lesen(datei):
                     x, y, w, h = (float(ch.get(a_, 0)) for a_ in ("x", "y", "width", "height"))
                 except ValueError:
                     continue
+                if abs(m[1]) > 1e-9 or abs(m[2]) > 1e-9:
+                    continue                     # an image under a turned block: QET cannot turn it, left out
                 (x0, y0), (x1, y1) = _punkt(m, (x, y)), _punkt(m, (x + w, y + h))
+                x0, x1, y0, y1 = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)
                 (rahmen if im_rahmen else frei)["bilder"].append((ch.get(XL + "href") or "", x0, y0, x1, y1))
             elif tag not in ("desc", "title", "defs", "style", "script"):
                 lauf(ch, owner, im_rahmen, m)
@@ -689,12 +701,14 @@ def _suche(idx, ende, alle=False):
     it is unique, or with @p alle all of them (the caller then picks the one in the net of the other end: a
     power supply has "-" three times, "-TB1:OutDC:-" is one of them). Not when "TAG:middle" is a function
     itself: "-X1:9:1" is connection point 1 of terminal 9 of the strip -X1, not of a plug 9, and "-X1:1" would
-    be terminal 1."""
+    be terminal 1, itself a function. A plug function "-A1:X1" does not stop it: "-A1:3" is no function of its
+    own but a connection point of the device -A1."""
     if ende in idx:
         return idx[ende]
     teile = ende.split(":")
-    if len(teile) >= 3 and ":".join(teile[:-1]) not in getattr(idx, "bmk", ()):
-        kurz = teile[0] + ":" + teile[-1]
+    bmk = getattr(idx, "bmk", ())
+    kurz = teile[0] + ":" + teile[-1]
+    if len(teile) >= 3 and not (":".join(teile[:-1]) in bmk and kurz in bmk):
         if len(idx.get(kurz, [])) == 1 or (alle and kurz in idx):
             return idx[kurz]
     return []
@@ -1109,10 +1123,12 @@ class Seite:
         ends lose a name that only their text gave them and no connection of the list asks for."""
         idx = self.index()
         bmk = getattr(self.D, "bmk", frozenset())
+        # a connection of the list is drawn once: a device shown on several pages does not use it again
+        verbraucht = self.D.__dict__.setdefault("_ohne_bezeichnung_verbraucht", set())
         je_tag = collections.defaultdict(list)
         for c in verbindungen:
             tag, _, stecker = c["von"].partition(":")
-            if c["von"] != c["nach"] or not stecker or ":" in stecker or c["von"] in bmk \
+            if id(c) in verbraucht or c["von"] != c["nach"] or not stecker or ":" in stecker or c["von"] in bmk \
                     or _suche(idx, c["von"], alle=True):
                 continue
             je_tag[tag].append(c)
@@ -1139,6 +1155,7 @@ class Seite:
                 if uf.finde(a) != uf.finde(b):
                     uf.vereine(a, b)
                     paare.append((a, b, cs.pop(0)))
+                    verbraucht.add(id(paare[-1][2]))
         # the names of their ends: gone, unless a connection of the list ends at the point by its name
         for a, b, _ in paare:
             for k in (a, b):
@@ -1396,12 +1413,12 @@ def seite_laden(x, svg_ordner, s, D, stat, nicht):
     the import report (nicht["seite_nicht_lesbar"]), so that the other pages still come."""
     datei = _im_archiv(x, svg_ordner, s["name"] + ".svg")
     if not datei or not os.path.isfile(datei):
-        if datei is None:
-            nicht["seite_nicht_lesbar"] += 1
+        nicht["seite_nicht_lesbar" if datei is None else "seite_ohne_zeichnung"] += 1
         return None
     try:
         return Seite(s, *seite_lesen(datei), D, stat)
-    except (ET.ParseError, OSError, UnicodeError) as e:
+    except (ET.ParseError, OSError, UnicodeError, ValueError, KeyError, TypeError, IndexError,
+            AttributeError) as e:
         print(f"page {s['name']} left out, its drawing cannot be read: {e}")
         nicht["seite_nicht_lesbar"] += 1
         return None
