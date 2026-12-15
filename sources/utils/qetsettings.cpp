@@ -156,14 +156,14 @@ namespace QetSettings
 	/**
 	* @brief qetdbEnabled
 	* @return whether Save As offers a project as one SQLite file, .qetdb
-	* (QET-SQL-FORMAT S4a). Off unless the user turned it on, while the
-	* format is experimental. Opening a .qetdb does not need it.
+	* (QET-SQL-FORMAT S4a). On unless the user turned it off. Opening a
+	* .qetdb does not need it.
 	* @sa setQetdbEnabled
 	*/
 	bool qetdbEnabled()
 	{
 		QSettings settings;
-		return settings.value("qetdb/enabled", false).toBool();
+		return settings.value("qetdb/enabled", true).toBool();
 	}
 
 	/**
@@ -175,6 +175,38 @@ namespace QetSettings
 	{
 		QSettings settings;
 		settings.setValue("qetdb/enabled", enabled);
+	}
+
+	/**
+	* @brief defaultProjectFormat
+	* @return the file type Save As starts on for a project that has no
+	* file yet: "qetdb" (the default), "qetz" or "qet". Only the
+	* selection in the dialog; the user can pick another file type there.
+	* "qetdb" counts only while qetdbEnabled(), the caller falls back to
+	* "qetz" otherwise. A stored value that is none of the three reads as
+	* "qetdb".
+	* @sa setDefaultProjectFormat
+	*/
+	QString defaultProjectFormat()
+	{
+		QSettings settings;
+		const QString format = settings.value(
+			"project/default_format", "qetdb").toString();
+		return format == "qet" || format == "qetz" ? format : "qetdb";
+	}
+
+	/**
+	* @brief setDefaultProjectFormat
+	* Store the file type Save As starts on for a new project.
+	* @sa defaultProjectFormat
+	* @param format "qetdb", "qetz" or "qet"; anything else is stored as "qetdb"
+	*/
+	void setDefaultProjectFormat(const QString &format)
+	{
+		QSettings settings;
+		settings.setValue(
+			"project/default_format",
+			format == "qet" || format == "qetz" ? format : "qetdb");
 	}
 
 	/**

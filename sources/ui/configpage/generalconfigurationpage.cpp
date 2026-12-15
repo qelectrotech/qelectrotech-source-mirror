@@ -47,6 +47,7 @@
 #include <elementtextpattern.h>
 #include <qetgraphicsitem/structureboxitem.h>
 #include <wiringrules.h>
+#include <QStandardItemModel>
 #include <ui/wiringruleswarning.h>
 #include <editor/terminalnamecheck.h>
 #include <ElementsCollection/qetlabelsfile.h>
@@ -303,6 +304,25 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_offer_backups->setChecked(settings.value("projects/offer_backups", true).toBool());
 	ui->m_working_copy_recovery->setChecked(QetSettings::workingCopyRecovery());
 	ui->m_qetdb_enabled->setChecked(QetSettings::qetdbEnabled());
+	{
+		QComboBox *cb = ui->m_default_format_cb;
+		cb->addItem(tr("One database file (.qetdb)"), "qetdb");
+		cb->addItem(tr("Zipped project (.qetz)"), "qetz");
+		cb->addItem(tr("Project (.qet)"), "qet");
+		cb->setCurrentIndex(
+			cb->findData(QetSettings::defaultProjectFormat()));
+			//.qetdb can be the start only while it is offered
+		const auto allow_qetdb = [cb](bool offered) {
+			auto *model = qobject_cast<QStandardItemModel *>(cb->model());
+			const int row = cb->findData("qetdb");
+			if (model && row >= 0 && model->item(row))
+				model->item(row)->setEnabled(offered);
+			if (!offered && cb->currentIndex() == row)
+				cb->setCurrentIndex(cb->findData("qetz"));
+		};
+		allow_qetdb(ui->m_qetdb_enabled->isChecked());
+		connect(ui->m_qetdb_enabled, &QCheckBox::toggled, cb, allow_qetdb);
+	}
 	ui->m_previous_versions_sb->setValue(PreviousVersions::count());
 	ui->m_auto_standard_layers_cb->setChecked(DrawingLayers::autoAddStandardLayersToNewProjects());
 	
@@ -621,6 +641,8 @@ void GeneralConfigurationPage::applyConf()
 	settings.setValue("projects/offer_backups", ui->m_offer_backups->isChecked());
 	QetSettings::setWorkingCopyRecovery(ui->m_working_copy_recovery->isChecked());
 	QetSettings::setQetdbEnabled(ui->m_qetdb_enabled->isChecked());
+	QetSettings::setDefaultProjectFormat(
+		ui->m_default_format_cb->currentData().toString());
 	PreviousVersions::setCount(ui->m_previous_versions_sb->value());
 
 	settings.setValue("diagrameditor/grid_display_startup", ui->grid_startup_cb->isChecked());

@@ -3116,6 +3116,8 @@ target_compile_definitions(tst_splanimportdialog PRIVATE
 qet_add_app_test(tst_wscadimportdialog tst_wscadimportdialog.cpp)
 target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")
+# The file type Save As starts on for a new project: .qetdb by default.
+qet_add_app_test(tst_defaultprojectformat tst_defaultprojectformat.cpp)
 # Format painter for shapes, cables, and direct text items.
 qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)
 # Element editor: the <image> part of a symbol, drawn in its box, turned,
