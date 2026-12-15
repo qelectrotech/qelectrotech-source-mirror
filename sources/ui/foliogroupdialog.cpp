@@ -26,6 +26,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPointer>
 #include <QUndoCommand>
 #include <QUndoStack>
 #include <QVBoxLayout>
@@ -133,10 +134,21 @@ void FolioGroupDialog::edit(const QString &name, const QList<Diagram *> &folios,
 	if (!project || project -> isReadOnly())
 		return;
 
+		// a folio removed while the dialog is open (a script, the live
+		// mode) is left out, the project closed ends it
+	QList<QPointer<Diagram>> guarded;
+	for (Diagram *folio : folios)
+		guarded << folio;
+	QPointer<QETProject> guarded_project = project;
+
 	FolioGroupDialog dialog(name, folios, parent);
-	if (dialog.exec() != QDialog::Accepted)
+	if (dialog.exec() != QDialog::Accepted || !guarded_project)
 		return;
+	QList<Diagram *> still_there;
+	for (const QPointer<Diagram> &folio : guarded)
+		if (folio)
+			still_there << folio.data();
 	if (QUndoCommand *command = FolioGroupEdit::command(
-		    folios, dialog.changes(), dialog.changeOwn()))
-		project -> undoStack() -> push(command);
+		    still_there, dialog.changes(), dialog.changeOwn()))
+		guarded_project -> undoStack() -> push(command);
 }
