@@ -16,6 +16,7 @@
 				along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "projectdbmodel.h"
+#include <utils/foliogroupselection.h>
 
 #include <algorithm>
 
@@ -544,7 +545,7 @@ void ProjectDBModel::fillValue()
 	if (!query_.exec()) {
 		qDebug() << "Query error : " << query_.lastError();
 	}
-	QString last_group, last_subgroup;
+	QStringList last_group, last_subgroup;
 	bool first_row = true;
 	
 	while (query_.next())
@@ -586,16 +587,45 @@ void ProjectDBModel::fillValue()
 				}
 				return row;
 			};
-			const bool new_group = first_row || group != last_group;
-			if (new_group && (!group.isEmpty() || !first_row)) {
-				m_record << heading(group.isEmpty() ? tr("No group") : group);
+				//A name may be several levels ("PlantA / LocationX"): a
+				//heading for each level that changed, each set in under
+				//the one above it
+			const QStringList group_levels = FolioGroupSelection::levels(group);
+			const QStringList subgroup_levels = FolioGroupSelection::levels(subgroup);
+			const auto indent = [](int depth) {
+				return QString(4 * depth, QLatin1Char(' '));
+			};
+			int same = 0;   // the first levels as on the row before
+			if (!first_row) {
+				while (same < group_levels.size() && same < last_group.size()
+				       && group_levels.at(same) == last_group.at(same)) {
+					++ same;
+				}
 			}
-			if (!subgroup.isEmpty() && (new_group || subgroup != last_subgroup)) {
-					//A sub-group under its group, set in
-				m_record << heading(QStringLiteral("    ") + subgroup);
+			const bool new_group = first_row || group_levels != last_group;
+			if (new_group && group_levels.isEmpty() && !first_row) {
+				m_record << heading(tr("No group"));
 			}
-			last_group = group;
-			last_subgroup = subgroup;
+			if (new_group) {
+				for (int d = same ; d < group_levels.size() ; ++ d) {
+					m_record << heading(indent(d) + group_levels.at(d));
+				}
+			}
+			int same_sub = 0;
+			if (!new_group) {
+				while (same_sub < subgroup_levels.size() && same_sub < last_subgroup.size()
+				       && subgroup_levels.at(same_sub) == last_subgroup.at(same_sub)) {
+					++ same_sub;
+				}
+			}
+			if (new_group || subgroup_levels != last_subgroup) {
+				for (int d = same_sub ; d < subgroup_levels.size() ; ++ d) {
+					m_record << heading(indent(int(group_levels.size()) + d)
+							    + subgroup_levels.at(d));
+				}
+			}
+			last_group = group_levels;
+			last_subgroup = subgroup_levels;
 			first_row = false;
 		}
 		m_record << record_;

@@ -1051,9 +1051,9 @@ void ProjectPrintWindow::setUpGroupChoice()
 		tr("Check only the folios of one folio group or sub-group"));
 	m_folio_group_cb->addItem(tr("Check one group..."));
 	for (const FolioGroupSelection::Choice &choice : choices) {
-		const QString text = choice.has_subgroup
-			? QStringLiteral("    ") + choice.subgroup
-			: choice.group;
+			// each level under the one above it, set in
+		const QString text = QString(4 * choice.depth, QLatin1Char(' '))
+			+ choice.name();
 		m_folio_group_cb->addItem(tr("%1 (%n folio(s))", nullptr, choice.count)
 					  .arg(text));
 		m_folio_group_cb->setItemData(m_folio_group_cb->count() - 1,

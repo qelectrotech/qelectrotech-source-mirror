@@ -596,6 +596,72 @@ private slots:
 		QVERIFY(!command({one, two}, {{Field::Plant, QStringLiteral("NONE"),
 			QStringLiteral("X")}}, false));
 	}
+
+		//Levels (#730): " / " splits a name, a bare "/" does not
+	void groupLevels()
+	{
+		using FolioGroupSelection::levels;
+		QCOMPARE(levels(QStringLiteral("PlantA / LocX")), (QStringList{"PlantA", "LocX"}));
+		QCOMPARE(levels(QStringLiteral("I/O lists")), (QStringList{"I/O lists"}));
+		QCOMPARE(levels(QStringLiteral(" A  /  B / ")), (QStringList{"A", "B"}));
+		QVERIFY(levels(QString()).isEmpty());
+	}
+
+		//A group picks the folios of its levels below; the list is a
+		//tree, depth first
+	void groupChoicesWithLevels()
+	{
+		using namespace FolioGroupSelection;
+		const QList<Place> places {
+			{QStringLiteral("A / X"), QStringLiteral("C")},
+			{QStringLiteral("B"), QString()},
+			{QStringLiteral("A / Y"), QString()},
+			{QStringLiteral("A / X"), QStringLiteral("T")},
+		};
+		QStringList texts;
+		QList<int> depths;
+		for (const Choice &c : choices(places)) {
+			texts << c.text();
+			depths << c.depth;
+		}
+		QCOMPARE(texts, (QStringList{"A", "A / X", "A / X / C", "A / X / T", "A / Y", "B"}));
+		QCOMPARE(depths, (QList<int>{0, 1, 2, 2, 1, 0}));
+
+		const Choice a {QStringLiteral("A"), {}, false, 0};
+		QVERIFY(matches(places.at(0), a));
+		QVERIFY(matches(places.at(2), a));
+		QVERIFY(!matches(places.at(1), a));
+		QVERIFY(!matches({QStringLiteral("AB"), {}}, a));
+		const Choice ax {QStringLiteral("A / X"), {}, false, 0};
+		QVERIFY(!matches(places.at(2), ax));
+		const Choice axc {QStringLiteral("A / X"), QStringLiteral("C"), true, 0};
+		QVERIFY(matches(places.at(0), axc));
+		QVERIFY(!matches(places.at(3), axc));
+	}
+
+	void summaryHeadingsWithLevels()
+	{
+		QETProject project;
+		Diagram *one = project.addNewDiagram();
+		Diagram *two = project.addNewDiagram();
+		Diagram *three = project.addNewDiagram();
+		setFolio(one, QString(), QString(), QStringLiteral("PlantA / LocX"), QStringLiteral("Circuits"));
+		setFolio(two, QString(), QString(), QStringLiteral("PlantA / LocX"), QStringLiteral("Terminals"));
+		setFolio(three, QString(), QString(), QStringLiteral("PlantA / LocY"), QString());
+		for (auto [d, t] : {std::pair{one, "one"}, {two, "two"}, {three, "three"}}) {
+			TitleBlockProperties tb = d->border_and_titleblock.exportTitleBlock();
+			tb.title = QString::fromLatin1(t);
+			d->border_and_titleblock.importTitleBlock(tb);
+		}
+		project.dataBase()->updateDB();
+
+		ProjectDBModel model(&project);
+		model.setIdentifier(QStringLiteral("summary"));
+		model.setQuery(QStringLiteral("SELECT title FROM project_summary_view ORDER BY pos"));
+		model.setGroupHeadings(true);
+		QCOMPARE(column0(model), (QStringList{"PlantA", "    LocX", "        Circuits", "one",
+						      "        Terminals", "two", "    LocY", "three"}));
+	}
 };
 
 QET_APP_TEST_MAIN(tst_foliogroup)

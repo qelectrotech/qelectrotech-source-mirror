@@ -94,9 +94,11 @@ namespace CLIExport {
 		      PNG, SVG, DXF); with --folio-subgroup S, only those of its
 		      sub-group S. A folio's group is the one its title block shows:
 		      its own, else its plant; its sub-group its own, else its
-		      location. A group with no folio is an error that lists the
-		      groups there are. File names keep the folio's number in the
-		      project.
+		      location. A name with " / " is several levels: G picks
+		      the folios of its levels below too ("PlantA" picks those
+		      of "PlantA / LocationX"). A group with no folio is an
+		      error that lists the groups there are. File names keep the
+		      folio's number in the project.
 		--svg-small-pictures: in an SVG, each picture at most four times the
 		      size it is drawn at instead of its full resolution: a much
 		      smaller file, still sharp when printed.

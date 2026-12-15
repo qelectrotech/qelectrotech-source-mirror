@@ -19,14 +19,34 @@
 
 #include "diagram.h"
 
+#include <QRegularExpression>
+
+#include <functional>
+
 namespace FolioGroupSelection
 {
+
+QStringList levels(const QString &name)
+{
+	static const QRegularExpression separator(QStringLiteral("\\s+/\\s+"));
+	QStringList list;
+	for (const QString &level : name.split(separator))
+		if (!level.trimmed().isEmpty())
+			list << level.trimmed();
+	return list;
+}
 
 QString Choice::text() const
 {
 	return has_subgroup
 		? QStringLiteral("%1 / %2").arg(group, subgroup)
 		: group;
+}
+
+QString Choice::name() const
+{
+	const QStringList l = levels(has_subgroup ? subgroup : group);
+	return l.isEmpty() ? QString() : l.last();
 }
 
 bool Choice::operator==(const Choice &other) const
@@ -47,41 +67,75 @@ Place placeOf(const Diagram *folio)
 		subgroup.isEmpty() ? tb.locmach() : subgroup};
 }
 
+namespace {
+
+	/// @p prefix is the first levels of @p list
+bool startsWith(const QStringList &list, const QStringList &prefix)
+{
+	if (prefix.size() > list.size())
+		return false;
+	for (int i = 0 ; i < prefix.size() ; ++ i)
+		if (list.at(i) != prefix.at(i))
+			return false;
+	return true;
+}
+
+	/// A node of the tree of groups, then sub-groups
+struct Node
+{
+	Choice choice;
+	QList<int> children;  // indexes in the node list, in order of first folio
+};
+
+}
+
 QList<Choice> choices(const QList<Place> &places)
 {
-	QList<Choice> groups;
-	QList<QList<Choice>> subgroups;  // per entry of groups
+		//The tree of every group and sub-group prefix, in the order of
+		//its first folio; node 0 is the root, which is not offered
+	QList<Node> nodes {Node{}};
+	auto child = [&nodes](int parent, const Choice &c) {
+		for (int n : nodes.at(parent).children)
+			if (nodes.at(n).choice == c)
+				return n;
+		nodes << Node{c, {}};
+		nodes[parent].children << int(nodes.size() - 1);
+		return int(nodes.size() - 1);
+	};
 	for (const Place &place : places) {
-		if (place.group.isEmpty())
+		const QStringList g = levels(place.group);
+		if (g.isEmpty())
 			continue;
-		int g = 0;
-		while (g < groups.size() && groups.at(g).group != place.group)
-			++ g;
-		if (g == groups.size()) {
-			groups << Choice{place.group, QString(), false, 0};
-			subgroups << QList<Choice>();
+		int at = 0;
+		for (int i = 0 ; i < g.size() ; ++ i) {
+			at = child(at, Choice{g.mid(0, i + 1).join(QStringLiteral(" / ")),
+					      QString(), false, 0, 0});
+			++ nodes[at].choice.count;
 		}
-		++ groups[g].count;
-		if (place.subgroup.isEmpty())
-			continue;
-		QList<Choice> &subs = subgroups[g];
-		int s = 0;
-		while (s < subs.size() && subs.at(s).subgroup != place.subgroup)
-			++ s;
-		if (s == subs.size())
-			subs << Choice{place.group, place.subgroup, true, 0};
-		++ subs[s].count;
+		const QString group = g.join(QStringLiteral(" / "));
+		const QStringList s = levels(place.subgroup);
+		for (int i = 0 ; i < s.size() ; ++ i) {
+			at = child(at, Choice{group, s.mid(0, i + 1).join(QStringLiteral(" / ")),
+					      true, 0, 0});
+			++ nodes[at].choice.count;
+		}
 	}
 
+		//Depth first. A level holding all the folios of the one above
+		//picks nothing more: it is left out, its own levels are not
 	QList<Choice> list;
-	for (int g = 0 ; g < groups.size() ; ++ g) {
-		list << groups.at(g);
-			// one sub-group holding the whole group picks nothing more
-		const QList<Choice> &subs = subgroups.at(g);
-		if (subs.size() == 1 && subs.first().count == groups.at(g).count)
-			continue;
-		list << subs;
-	}
+	std::function<void(int, int, int)> walk = [&](int n, int depth, int parent_count) {
+		for (int c : nodes.at(n).children) {
+			Choice choice = nodes.at(c).choice;
+			const bool shown = n == 0 || choice.count != parent_count;
+			if (shown) {
+				choice.depth = depth;
+				list << choice;
+			}
+			walk(c, shown ? depth + 1 : depth, choice.count);
+		}
+	};
+	walk(0, 0, 0);
 	return list;
 }
 
@@ -96,9 +150,11 @@ QList<Choice> choices(const QList<Diagram *> &folios)
 
 bool matches(const Place &place, const Choice &choice)
 {
-	if (place.group != choice.group)
-		return false;
-	return !choice.has_subgroup || place.subgroup == choice.subgroup;
+	const QStringList group = levels(place.group);
+	if (!choice.has_subgroup)
+		return !group.isEmpty() && startsWith(group, levels(choice.group));
+	return group == levels(choice.group)
+		&& startsWith(levels(place.subgroup), levels(choice.subgroup));
 }
 
 QList<Diagram *> select(const QList<Diagram *> &folios, const Choice &choice)
