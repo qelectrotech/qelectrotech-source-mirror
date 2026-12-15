@@ -256,10 +256,9 @@ void ElementsPanelWidget::editDiagramProperties()
 */
 void ElementsPanelWidget::editFolioGroupProperties()
 {
-	QTreeWidgetItem *item = elements_panel -> currentItem();
-	if (!item || item -> type() != QET::FolioGroup) return;
-	FolioGroupDialog::edit(item -> text(0),
-			       elements_panel -> foliosUnder(item), this);
+	const QList<Diagram *> folios = m_group_folios;
+	m_group_folios.clear();
+	FolioGroupDialog::edit(m_group_name, folios, this);
 }
 
 /**
@@ -483,11 +482,6 @@ void ElementsPanelWidget::updateButtons()
 	if (current_type == QET::Project) {
 		bool is_writable = !(elements_panel -> selectedProject() -> isReadOnly());
 		prj_add_diagram -> setEnabled(is_writable);
-	} else if (current_type == QET::FolioGroup) {
-		const QList<Diagram *> folios = elements_panel -> foliosUnder(current_item);
-		prj_group_prop -> setEnabled(!folios.isEmpty()
-					     && folios.first() -> project()
-					     && !folios.first() -> project() -> isReadOnly());
 	} else if (current_type == QET::Diagram) {
 		// Fetch ALL selected diagrams instead of just one
 		QList<Diagram *> selected_diagrams = elements_panel -> selectedDiagrams();
@@ -578,9 +572,17 @@ void ElementsPanelWidget::handleContextMenu(const QPoint &pos) {
 			context_menu -> addAction(prj_move_diagram_downx10);
 			context_menu -> addAction(prj_move_diagram_downx100);
 			break;
-		case QET::FolioGroup:
+		case QET::FolioGroup: {
+				//the row clicked, which a right-click does not make
+				//current: its folios, taken now
+			m_group_name = item -> text(0);
+			m_group_folios = elements_panel -> foliosUnder(item);
+			prj_group_prop -> setEnabled(!m_group_folios.isEmpty()
+						     && m_group_folios.first() -> project()
+						     && !m_group_folios.first() -> project() -> isReadOnly());
 			context_menu -> addAction(prj_group_prop);
 			break;
+		}
 		case QET::TitleBlockTemplatesCollection:
 			context_menu -> addAction(tbt_add);
 			break;

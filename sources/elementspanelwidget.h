@@ -39,6 +39,9 @@ class ElementsPanelWidget : public QWidget {
 	
 	// attributes
 	private:
+		///The folio group row right-clicked: its name and folios (#730)
+	QString m_group_name;
+	QList<Diagram *> m_group_folios;
 	ElementsPanel *elements_panel;
 	QAction *open_directory, *copy_path;
 	QAction *prj_activate,
