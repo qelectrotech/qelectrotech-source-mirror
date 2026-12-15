@@ -17,6 +17,7 @@
 */
 #include "dataBase/projectdatabase.h"
 #include "qetgraphicsitem/ViewItem/projectdbmodel.h"
+#include "dataBase/ui/summaryquerywidget.h"
 #include "diagram.h"
 #include "qetapptest.h"
 #include "qetproject.h"
@@ -31,6 +32,7 @@
 #include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <QCheckBox>
 
 /**
 	A folio's group and sub-group: named by the user, or left empty to be
@@ -444,6 +446,18 @@ private slots:
 		model.setGroupHeadings(false);
 		QVERIFY(!model.toXml(doc).hasAttribute(QStringLiteral("group_headings")));
 		QCOMPARE(model.rowCount(), 4);
+	}
+
+		//The summary's query dialog has the tick box, off by default
+	void summaryDialogHasTheTickBox()
+	{
+		SummaryQueryWidget widget;
+		auto *box = widget.findChild<QCheckBox *>(QStringLiteral("m_group_headings_cb"));
+		QVERIFY(box);
+		QVERIFY(!widget.groupHeadings());
+		widget.setGroupHeadings(true);
+		QVERIFY(box->isChecked());
+		QVERIFY(widget.groupHeadings());
 	}
 };
 
