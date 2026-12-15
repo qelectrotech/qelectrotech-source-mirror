@@ -605,7 +605,7 @@ void ProjectDBModel::fillValue()
 				}
 			}
 			const bool new_group = first_row || group_levels != last_group;
-			if (new_group && group_levels.isEmpty() && !first_row) {
+			if (new_group && group_levels.isEmpty()) {
 				m_record << heading(tr("No group"));
 			}
 			if (new_group) {
@@ -680,7 +680,9 @@ QString ProjectDBModel::headingQuery(const QString &query, const QString &as_sav
 		QStringLiteral("\\s+FROM\\s+project_summary_view\\b"),
 		QRegularExpression::CaseInsensitiveOption);
 	static const QRegularExpression other(
-		QStringLiteral("\\b(JOIN|UNION|INTERSECT|EXCEPT)\\b|\\(\\s*SELECT\\b"),
+		QStringLiteral("\\b(JOIN|UNION|INTERSECT|EXCEPT|DISTINCT|GROUP\\s+BY|HAVING)\\b"
+			       "|\\b(count|sum|avg|min|max|total|group_concat)\\s*\\("
+			       "|\\(\\s*SELECT\\b"),
 		QRegularExpression::CaseInsensitiveOption);
 	if (!query.trimmed().startsWith(QLatin1String("SELECT"), Qt::CaseInsensitive)) {
 		return QString();
