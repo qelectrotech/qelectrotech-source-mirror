@@ -1482,6 +1482,10 @@ Conductor *QetScriptApi::findConductorByUuid(int folioIndex, const QString &cond
 		return nullptr;
 	}
 	const QUuid wanted(conductorUuid);
+	if (wanted.isNull()) {
+		log(QStringLiteral("qet.%1: '%2' is not a conductor uuid").arg(caller, conductorUuid));
+		return nullptr;
+	}
 	for (Conductor *c : built(m_project->folios().at(folioIndex))->conductors())
 		if (c->uuid() == wanted) return c;
 	log(QStringLiteral("qet.%1: no conductor %2 on folio %3").arg(caller, conductorUuid).arg(folioIndex));
@@ -1597,17 +1601,9 @@ bool QetScriptApi::setConductorPropertyByUuid(int folioIndex, const QString &con
 	no handle on it in the GUI). Points are in scene coordinates, matching
 	element_geometry().
 */
-QStringList QetScriptApi::conductorSegments(int folioIndex, const QString &elementUuid,
-											int terminalIndex) const
+namespace {
+QStringList segmentLines(Conductor *conductor)
 {
-	// const_cast: findConductor logs, and log() writes to stderr, which is
-	// not a const operation on this object. The lookup itself changes
-	// nothing.
-	auto *self = const_cast<QetScriptApi *>(this);
-	Conductor *conductor = self->findConductor(folioIndex, elementUuid, terminalIndex,
-											   QStringLiteral("conductorSegments"));
-	if (!conductor) return {};
-
 	QStringList result;
 	const QList<ConductorSegment *> segs = conductor->segmentsList();
 	for (int i = 0; i < segs.count(); ++i) {
@@ -1621,6 +1617,32 @@ QStringList QetScriptApi::conductorSegments(int folioIndex, const QString &eleme
 				 seg->isStatic() ? QStringLiteral("static") : QStringLiteral("movable"));
 	}
 	return result;
+}
+} // namespace
+
+QStringList QetScriptApi::conductorSegments(int folioIndex, const QString &elementUuid,
+											int terminalIndex) const
+{
+	// const_cast: findConductor logs, and log() writes to stderr, which is
+	// not a const operation on this object. The lookup itself changes
+	// nothing.
+	auto *self = const_cast<QetScriptApi *>(this);
+	Conductor *conductor = self->findConductor(folioIndex, elementUuid, terminalIndex,
+											   QStringLiteral("conductorSegments"));
+	return conductor ? segmentLines(conductor) : QStringList();
+}
+
+/**
+	@brief QetScriptApi::conductorSegmentsByUuid
+	conductorSegments() for the wire @p conductorUuid (conductorUuids()),
+	which names it even where its terminals carry other wires too.
+*/
+QStringList QetScriptApi::conductorSegmentsByUuid(int folioIndex, const QString &conductorUuid) const
+{
+	auto *self = const_cast<QetScriptApi *>(this);
+	Conductor *conductor = self->findConductorByUuid(folioIndex, conductorUuid,
+													 QStringLiteral("conductorSegmentsByUuid"));
+	return conductor ? segmentLines(conductor) : QStringList();
 }
 
 /**
@@ -1642,24 +1664,49 @@ bool QetScriptApi::moveConductorSegment(int folioIndex, const QString &elementUu
 										double dx, double dy)
 {
 	if (!m_project) return false;
+	const QString caller = QStringLiteral("moveConductorSegment");
 	if (m_project->isReadOnly()) {
-		log(QStringLiteral("qet.moveConductorSegment: project is read-only"));
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
 		return false;
 	}
-	Conductor *conductor = findConductor(folioIndex, elementUuid, terminalIndex,
-										 QStringLiteral("moveConductorSegment"));
-	if (!conductor) return false;
+	Conductor *conductor = findConductor(folioIndex, elementUuid, terminalIndex, caller);
+	return conductor && moveSegmentOf(conductor, segmentIndex, dx, dy, caller);
+}
 
+/**
+	@brief QetScriptApi::moveConductorSegmentByUuid
+	moveConductorSegment() for the wire @p conductorUuid (conductorUuids()).
+*/
+bool QetScriptApi::moveConductorSegmentByUuid(int folioIndex, const QString &conductorUuid,
+											  int segmentIndex, double dx, double dy)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("moveConductorSegmentByUuid");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	Conductor *conductor = findConductorByUuid(folioIndex, conductorUuid, caller);
+	return conductor && moveSegmentOf(conductor, segmentIndex, dx, dy, caller);
+}
+
+/**
+	@brief QetScriptApi::moveSegmentOf
+	Moves one segment of @a conductor by dx, dy. The caller must already
+	have checked isReadOnly(); this does not.
+*/
+bool QetScriptApi::moveSegmentOf(Conductor *conductor, int segmentIndex, double dx, double dy,
+								 const QString &caller)
+{
 	const QList<ConductorSegment *> segs = conductor->segmentsList();
 	if (segmentIndex < 0 || segmentIndex >= segs.count()) {
-		log(QStringLiteral("qet.moveConductorSegment: terminal %1 of %2 has %3 "
-						   "segment(s), no index %4")
-			.arg(terminalIndex).arg(elementUuid).arg(segs.count()).arg(segmentIndex));
+		log(QStringLiteral("qet.%1: the conductor has %2 segment(s), no index %3")
+			.arg(caller).arg(segs.count()).arg(segmentIndex));
 		return false;
 	}
 	if (segs.at(segmentIndex)->isStatic()) {
-		log(QStringLiteral("qet.moveConductorSegment: segment %1 is anchored to a "
-						   "terminal and cannot be moved").arg(segmentIndex));
+		log(QStringLiteral("qet.%1: segment %2 is anchored to a terminal and cannot be moved")
+			.arg(caller).arg(segmentIndex));
 		return false;
 	}
 
@@ -1763,6 +1810,22 @@ QString QetScriptApi::routeConductor(int folioIndex, const QString &elementUuid,
 }
 
 /**
+	@brief QetScriptApi::routeConductorByUuid
+	routeConductor() for the wire @p conductorUuid (conductorUuids()).
+*/
+QString QetScriptApi::routeConductorByUuid(int folioIndex, const QString &conductorUuid)
+{
+	if (!m_project) return QString();
+	const QString caller = QStringLiteral("routeConductorByUuid");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return QString();
+	}
+	Conductor *conductor = findConductorByUuid(folioIndex, conductorUuid, caller);
+	return conductor ? applyRoute(conductor, caller) : QString();
+}
+
+/**
 	@brief QetScriptApi::routeConductorBetween
 	routeConductor() for the conductor joining two given terminals, which
 	names it even where either terminal carries other conductors too --
@@ -1792,7 +1855,9 @@ QString QetScriptApi::routeConductorBetween(int folioIndex,
 /**
 	@brief QetScriptApi::setConductorPathBetween
 	Give the conductor joining two terminals the path through @p corners
-	("x,y;x,y;…", scene coordinates, from terminal A's side), as one
+	("x,y;x,y;…", scene coordinates, from terminal A's side; a space also
+	separates pairs; a first or last point on a terminal itself is the
+	same point twice and is taken once), as one
 	ChangeConductorCommand through Conductor::setPathPoints() -- the path
 	a hand drag would leave, saved and kept on reload. An importer uses it
 	to draw a wire where the source drawing had it (EPLAN export: the
@@ -1830,12 +1895,20 @@ QString QetScriptApi::setConductorPathBetween(int folioIndex,
 		return QString();
 	}
 	QList<QPointF> points{a->dockConductor()};
-	for (const QString &pair : corners.split(QLatin1Char(';'), Qt::SkipEmptyParts)) {
+		//Corners are "x,y" pairs, ';' between them; a space between pairs
+		//is taken as well, and a pair written "x, y" is not split by it
+	QString normalised = corners.trimmed();
+	normalised.replace(QRegularExpression(QStringLiteral("\\s*,\\s*")), QStringLiteral(","));
+	normalised.replace(QRegularExpression(QStringLiteral("[;\\s]+")), QStringLiteral(";"));
+	for (const QString &pair : normalised.split(QLatin1Char(';'), Qt::SkipEmptyParts)) {
 		const QStringList xy = pair.split(QLatin1Char(','));
 		bool okx = false, oky = false;
 		const qreal x = xy.value(0).toDouble(&okx), y = xy.value(1).toDouble(&oky);
 		if (xy.size() != 2 || !okx || !oky || !qIsFinite(x) || !qIsFinite(y)) {
-			log(QStringLiteral("qet.%1: '%2' is not a corner x,y").arg(caller, pair));
+			log(QStringLiteral("qet.%1: '%2' is not a corner x,y; expected the corners "
+							   "between the two terminals as \"x,y;x,y\" (scene coordinates). "
+							   "Got: %3")
+				.arg(caller, pair, corners));
 			return QString();
 		}
 		points << QPointF(x, y);
