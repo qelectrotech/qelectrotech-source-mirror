@@ -17,15 +17,15 @@
 */
 #include "sortterminalstripcommand.h"
 
-#include "../../bridge/bridgemanager.h"
-#include "../../qetproject.h"
-#include "../terminalstrip.h"
-#include "../physicalterminal.h"
-#include "../realterminal.h"
-#include "../../diagram.h"
-#include "../../positionorder.h"
-#include "../../qetgraphicsitem/element.h"
-#include "../../utils/qetutils.h"
+#include <qetproject.h>
+#include <TerminalStrip/terminalstrip.h>
+#include <TerminalStrip/physicalterminal.h>
+#include <TerminalStrip/realterminal.h>
+#include <diagram.h>
+#include <positionorder.h>
+#include <qetgraphicsitem/element.h>
+#include <utils/qetutils.h>
+#include <utils/qetsettings.h>
 
 SortTerminalStripCommand::SortTerminalStripCommand(TerminalStrip *strip, QUndoCommand *parent) :
 	QUndoCommand(parent),
@@ -35,32 +35,15 @@ SortTerminalStripCommand::SortTerminalStripCommand(TerminalStrip *strip, QUndoCo
 	m_old_order = m_strip->physicalTerminal();
 	m_new_order = m_strip->physicalTerminal();
 	sort();
-
-		//The bridges of the drawing come with the sorting -- and with
-		//every strip of the project at once: the hand pressing the
-		//button wants the plan in step everywhere, not only where it
-		//happened to stand. One undo takes all of it back.
-	if (m_strip->project()) {
-		const auto strips = m_strip->project()->terminalStrip();
-		for (TerminalStrip *strip : strips) {
-			if (!strip) {
-				continue;
-			}
-			m_bridges_before.insert(strip, strip->automaticBridges());
-			m_bridges_after.insert(strip, BridgeManager::bridgesForStrip(m_strip->project(), strip));
-		}
-	}
 }
 
+		//The sorting orders the terminals of its block and nothing
+		//else: the bridges of the drawing are brought in by the button
+		//of their own, wherever they are wanted
 void SortTerminalStripCommand::undo()
 {
 	if (m_strip) {
 		m_strip->setOrderTo(m_old_order);
-		for (auto it = m_bridges_before.constBegin() ; it != m_bridges_before.constEnd() ; ++it) {
-			if (it.key()) {
-				it.key()->setAutomaticBridges(it.value());
-			}
-		}
 	}
 }
 
@@ -68,11 +51,6 @@ void SortTerminalStripCommand::redo()
 {
 	if (m_strip) {
 		m_strip->setOrderTo(m_new_order);
-		for (auto it = m_bridges_after.constBegin() ; it != m_bridges_after.constEnd() ; ++it) {
-			if (it.key()) {
-				it.key()->setAutomaticBridges(it.value());
-			}
-		}
 	}
 }
 
@@ -95,11 +73,14 @@ void SortTerminalStripCommand::sort()
 									   : QSharedPointer<RealTerminal>();
 	};
 
+		//The rule is read once, not for every comparison
+	const bool by_label_ = QetSettings::stripSortedByLabel();
 	std::stable_sort(m_new_order.begin(), m_new_order.end(),
-			[&position_of](const QSharedPointer<PhysicalTerminal> &arg1,
+			[&position_of, by_label_](const QSharedPointer<PhysicalTerminal> &arg1,
 						const QSharedPointer<PhysicalTerminal> &arg2)
 	{
-		return planOrderLessThan(position_of(arg1), position_of(arg2));
+		return by_label_ ? labelOrderLessThan(position_of(arg1), position_of(arg2))
+						 : planOrderLessThan(position_of(arg1), position_of(arg2));
 	});
 }
 
@@ -148,3 +129,33 @@ bool SortTerminalStripCommand::planOrderLessThan(
 	}
 	return QETUtils::naturalLessThan(a_->label(), b_->label());
 }
+
+/**
+	@brief SortTerminalStripCommand::labelOrderLessThan
+	Order two real terminals by label, in natural order ("X1:2" before
+	"X1:10", whatever the case). Two terminals of the same label, as the
+	top and bottom of one terminal drawn twice, keep the plan order, so
+	the result stays stable. A missing terminal goes last.
+	@a a_ terminal to compare
+	@a b_ other terminal to compare
+	@return true if @a a_ comes before @a b_
+*/
+bool SortTerminalStripCommand::labelOrderLessThan(
+		const QSharedPointer<RealTerminal> &a_,
+		const QSharedPointer<RealTerminal> &b_)
+{
+	if (!a_ || !b_) {
+		return a_ && !b_;		//a missing terminal goes last
+	}
+
+	const auto label_a = a_->label();
+	const auto label_b = b_->label();
+	if (QETUtils::naturalLessThan(label_a, label_b)) {
+		return true;
+	}
+	if (QETUtils::naturalLessThan(label_b, label_a)) {
+		return false;
+	}
+	return planOrderLessThan(a_, b_);
+}
+

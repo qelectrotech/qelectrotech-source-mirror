@@ -18,7 +18,7 @@
 #ifndef IMAGEPROPERTIESWIDGET_H
 #define IMAGEPROPERTIESWIDGET_H
 
-#include "../PropertiesEditor/propertieseditorwidget.h"
+#include <PropertiesEditor/propertieseditorwidget.h>
 
 class DiagramImageItem;
 
@@ -43,6 +43,7 @@ class ImagePropertiesWidget : public PropertiesEditorWidget
 		void reset() override;
 		bool setLiveEdit(bool live_edit) override;
 		QUndoCommand* associatedUndo() const override;
+		QString title() const override {return tr("Picture properties");}
 	protected:
 		bool event(QEvent *event) override;
 
@@ -76,6 +77,7 @@ class ImagePropertiesWidget : public PropertiesEditorWidget
 		qreal m_skewX;
 		qreal m_skewY;
 		QString m_label;
+		QString m_layer;
 		// Guards the width/height spinboxes' mutual updates when
 		// "Conserver les proportions" is checked, so setting one
 		// programmatically in response to the other doesn't re-trigger

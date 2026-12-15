@@ -262,6 +262,27 @@ namespace QetSettings
 	}
 
 	/**
+	* @brief duplicateLabelsByDesignation
+	* @return whether symbols with one label in one place are one device
+	* when looking for duplicates, clashing only on different part numbers
+	* (DuplicateLabels::ComponentRule::SameDesignation). Off by default,
+	* so existing users see the same results until they tick the box.
+	* @sa setDuplicateLabelsByDesignation
+	*/
+	bool duplicateLabelsByDesignation()
+	{
+		QSettings settings;
+		return settings.value("duplicate_labels/by_designation", false)
+			.toBool();
+	}
+
+	void setDuplicateLabelsByDesignation(bool by_designation)
+	{
+		QSettings settings;
+		settings.setValue("duplicate_labels/by_designation", by_designation);
+	}
+
+	/**
 	* @brief duplicateLabelsCaseSensitive
 	* @return whether K1 and k1 are different labels when looking for
 	* duplicates. Off by default: schemes rarely tell two devices apart by
@@ -278,6 +299,360 @@ namespace QetSettings
 	{
 		QSettings settings;
 		settings.setValue("duplicate_labels/case_sensitive", sensitive);
+	}
+
+	bool askLabelsPlacingMacro()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/ask_labels_placing_macro", false).toBool();
+	}
+
+	void setAskLabelsPlacingMacro(bool ask)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/ask_labels_placing_macro", ask);
+	}
+
+	SplitWireNumbers splitWireNumbers()
+	{
+		QSettings settings;
+		const QString value = settings.value(
+			"diagrameditor/split_wire_numbers").toString();
+		if (value == QLatin1String("ask"))
+			return SplitWireNumbers::Ask;
+		if (value == QLatin1String("first"))
+			return SplitWireNumbers::FirstKeeps;
+		if (value == QLatin1String("second"))
+			return SplitWireNumbers::SecondKeeps;
+		if (value == QLatin1String("both"))
+			return SplitWireNumbers::BothNew;
+		return SplitWireNumbers::Keep;
+	}
+
+	void setSplitWireNumbers(SplitWireNumbers numbers)
+	{
+		QString value = QStringLiteral("keep");
+		switch (numbers) {
+			case SplitWireNumbers::Keep:
+				break;
+			case SplitWireNumbers::Ask:
+				value = QStringLiteral("ask");
+				break;
+			case SplitWireNumbers::FirstKeeps:
+				value = QStringLiteral("first");
+				break;
+			case SplitWireNumbers::SecondKeeps:
+				value = QStringLiteral("second");
+				break;
+			case SplitWireNumbers::BothNew:
+				value = QStringLiteral("both");
+				break;
+		}
+		QSettings settings;
+		settings.setValue("diagrameditor/split_wire_numbers", value);
+	}
+
+	namespace {
+		/**
+		* @brief lastDirKey
+		* @param which
+		* @return the settings key holding the folder the last file of
+		* @p which was picked from
+		*/
+		QString lastDirKey(QetSettings::FileDialog which)
+		{
+			switch (which) {
+				case QetSettings::FileDialog::Picture:
+					return "filedialogs/last_picture_dir";
+				case QetSettings::FileDialog::Pdf:
+					return "filedialogs/last_pdf_dir";
+				case QetSettings::FileDialog::File:
+					break;
+			}
+			return "filedialogs/last_file_dir";
+		}
+	}
+
+	/**
+	* @brief rememberLastDir
+	* @return whether a dialog that asks for a file or a folder starts in
+	* the folder the last one was picked from instead of the pictures or
+	* the documents folder (@sa setRememberLastDir), off unless the user
+	* turned it on
+	*/
+	bool rememberLastDir()
+	{
+		QSettings settings;
+		return settings.value("filedialogs/remember_last_dir", false).toBool();
+	}
+
+	/**
+	* @brief setRememberLastDir
+	* Store whether a dialog that asks for a file or a folder starts in
+	* the folder the last one was picked from. Turning it off forgets the
+	* folders, so that nothing of the user's disk stays in the settings.
+	* @sa rememberLastDir
+	* @param remember
+	*/
+	void setRememberLastDir(bool remember)
+	{
+		QSettings settings;
+		settings.setValue("filedialogs/remember_last_dir", remember);
+		if (!remember) {
+			settings.remove("filedialogs/last_picture_dir");
+			settings.remove("filedialogs/last_pdf_dir");
+			settings.remove("filedialogs/last_file_dir");
+		}
+	}
+
+	/**
+	* @brief lastDir
+	* @param which
+	* @return the folder the last file of @p which was picked from, empty
+	* when none was picked yet or the setting is off (@sa setLastDir)
+	*/
+	QString lastDir(FileDialog which)
+	{
+		if (!rememberLastDir()) return QString();
+		QSettings settings;
+		return settings.value(lastDirKey(which), QString()).toString();
+	}
+
+	/**
+	* @brief setLastDir
+	* Store the folder the last file of @p which was picked from.
+	* Nothing is stored while the setting is off.
+	* @sa lastDir
+	* @param which
+	* @param dir
+	*/
+	void setLastDir(FileDialog which, const QString &dir)
+	{
+		if (!rememberLastDir()) return;
+		QSettings settings;
+		settings.setValue(lastDirKey(which), dir);
+	}
+	bool askLabelAndPartPlacingSymbol()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/ask_label_and_part_placing_symbol", false).toBool();
+	}
+
+	void setAskLabelAndPartPlacingSymbol(bool ask)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/ask_label_and_part_placing_symbol", ask);
+	}
+
+	bool cellFromDrawnHeaders()
+	{
+		return QSettings().value("diagrameditor/cell_from_drawn_headers", false)
+			.toBool();
+	}
+
+	void setCellFromDrawnHeaders(bool drawn)
+	{
+		QSettings().setValue("diagrameditor/cell_from_drawn_headers", drawn);
+	}
+
+	/**
+	* @brief stripWiresShown
+	* @return whether a terminal strip draws the wires which end at it
+	* (@sa setStripWiresShown), off unless the user turned it on
+	*/
+	bool stripWiresShown()
+	{
+		QSettings settings;
+		return settings.value("terminalstrip/wires_shown", false).toBool();
+	}
+
+	/**
+	* @brief setStripWiresShown
+	* Store whether a terminal strip draws the wires which end at it.
+	* @sa stripWiresShown
+	* @param shown
+	*/
+	void setStripWiresShown(bool shown)
+	{
+		QSettings settings;
+		settings.setValue("terminalstrip/wires_shown", shown);
+	}
+
+	bool stripCableCoreTargetsShown()
+	{
+		return QSettings().value("terminalstrip/cable_core_targets_shown", false)
+			.toBool();
+	}
+
+	void setStripCableCoreTargetsShown(bool shown)
+	{
+		QSettings().setValue("terminalstrip/cable_core_targets_shown", shown);
+	}
+
+	/**
+	* @brief stripSortedByLabel
+	* @return whether a terminal strip is sorted by the label of its
+	* terminals rather than by the plan order (@sa setStripSortedByLabel),
+	* off unless the user turned it on
+	*/
+	bool stripSortedByLabel()
+	{
+		QSettings settings;
+		return settings.value("terminalstrip/sort_by_label", false).toBool();
+	}
+
+	/**
+	* @brief setStripSortedByLabel
+	* Store whether a terminal strip is sorted by the label of its
+	* terminals rather than by the plan order.
+	* @sa stripSortedByLabel
+	* @param by_label
+	*/
+	void setStripSortedByLabel(bool by_label)
+	{
+		QSettings settings;
+		settings.setValue("terminalstrip/sort_by_label", by_label);
+	}
+
+	/**
+	* @brief terminalListSortByPlan
+	* @return whether a terminal list is ordered the way the plan is
+	* drawn within each terminal strip rather than by label -- what the
+	* checkbox of the dialog which makes or edits such a list was left
+	* at (@sa setTerminalListSortByPlan), off unless the user turned
+	* it on
+	*/
+	bool terminalListSortByPlan()
+	{
+		QSettings settings;
+		return settings.value("terminallist/sort_by_plan", false).toBool();
+	}
+
+	/**
+	* @brief setTerminalListSortByPlan
+	* Store what the checkbox of the dialog which makes or edits a
+	* terminal list was left at, so that the next list starts the way
+	* the last one was made.
+	* @sa terminalListSortByPlan
+	* @param by_plan
+	*/
+	void setTerminalListSortByPlan(bool by_plan)
+	{
+		QSettings settings;
+		settings.setValue("terminallist/sort_by_plan", by_plan);
+	}
+
+	/**
+	* @brief duplicateLabelsSignalsByPlant
+	* @return whether the duplicate check takes a wire number to be unique
+	* per plant (=) of the wire's folio rather than in the whole project
+	* (DuplicateLabels::SignalScope::Plant), as in projects numbered per
+	* installation. Off by default: one number, one potential, project-wide.
+	* @sa setDuplicateLabelsSignalsByPlant
+	*/
+	bool duplicateLabelsSignalsByPlant()
+	{
+		QSettings settings;
+		return settings.value("duplicate_labels/signals_by_plant", false).toBool();
+	}
+
+	void setDuplicateLabelsSignalsByPlant(bool by_plant)
+	{
+		QSettings settings;
+		settings.setValue("duplicate_labels/signals_by_plant", by_plant);
+	}
+
+	/**
+	* @brief unwiredSymbolsSkipWirelessFolios
+	* @return whether the Check panel's symbols with no wire leaves out
+	* the folios that have no wire at all: panel layouts, terminal plans,
+	* cover sheets. On by default.
+	*/
+	bool unwiredSymbolsSkipWirelessFolios()
+	{
+		QSettings settings;
+		return settings.value("check_panel/unwired_skip_wireless_folios", true).toBool();
+	}
+
+	void setUnwiredSymbolsSkipWirelessFolios(bool skip)
+	{
+		QSettings settings;
+		settings.setValue("check_panel/unwired_skip_wireless_folios", skip);
+	}
+
+	/**
+	* @brief unwiredSymbolsSkipStripTerminals
+	* @return whether the Check panel's symbols with no wire leaves out
+	* strip terminals, since a spare terminal has no wire. On by default.
+	*/
+	bool unwiredSymbolsSkipStripTerminals()
+	{
+		QSettings settings;
+		return settings.value("check_panel/unwired_skip_strip_terminals", true).toBool();
+	}
+
+	void setUnwiredSymbolsSkipStripTerminals(bool skip)
+	{
+		QSettings settings;
+		settings.setValue("check_panel/unwired_skip_strip_terminals", skip);
+	}
+
+	/**
+	* @brief unwiredSymbolsSkipContacts
+	* @return whether the Check panel's symbols with no wire leaves out
+	* auxiliary contacts, which may be spares shown for the cross
+	* reference. Off by default.
+	*/
+	bool unwiredSymbolsSkipContacts()
+	{
+		QSettings settings;
+		return settings.value("check_panel/unwired_skip_contacts", false).toBool();
+	}
+
+	void setUnwiredSymbolsSkipContacts(bool skip)
+	{
+		QSettings settings;
+		settings.setValue("check_panel/unwired_skip_contacts", skip);
+	}
+
+	/**
+	* @brief newFolioTakesPreviousGroup
+	* @return whether a new folio starts with the group and sub-group of the
+	* folio it comes after (QETProject::addNewDiagram()), so a run of folios
+	* of one group is drawn without typing the group on each. Off by
+	* default: a new folio then has none, as before.
+	* @sa setNewFolioTakesPreviousGroup
+	*/
+	bool newFolioTakesPreviousGroup()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/new_folio_takes_previous_group", false).toBool();
+	}
+
+	void setNewFolioTakesPreviousGroup(bool takes)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/new_folio_takes_previous_group", takes);
+	}
+
+	/**
+	* @brief foliosListedByGroup
+	* @return whether the Projects panel lists a project's folios as a tree,
+	* under their group and then their sub-group (GenericPanel::
+	* folioGroupPaths(), #1878 C9). Off by default: the folios are then
+	* listed flat, as before.
+	* @sa setFoliosListedByGroup
+	*/
+	bool foliosListedByGroup()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/folios_listed_by_group", false).toBool();
+	}
+
+	void setFoliosListedByGroup(bool listed)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/folios_listed_by_group", listed);
 	}
 
 	/**

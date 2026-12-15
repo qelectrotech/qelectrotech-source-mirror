@@ -42,22 +42,48 @@ namespace TerminalStripDrawer
 			//Symbol of the type of the terminal (fuse, diode, led...) scaled to fit in box
 		void drawTypeSymbol(QPainter *painter, const QRectF &box,
 							ElementData::TerminalType type, bool led);
+			//How the wire entries of a terminal are shared between the top and
+			//the bottom of its body, by its form: a 2-conductor through terminal
+			//has one hole on each side (the drawing as it has always been), a
+			//3-conductor two above and one under, a 4-conductor and the
+			//sensor/actuator terminal two and two, the pluggable terminal one
+			//and one (the opening under it is drawn as a rectangle)
+		QPair<int, int> entryRowsForForm(ElementData::TerminalForm form);
+			//The part a terminal draws, worked out of its form: a fuse terminal
+			//draws the fuse holder and a sectionable one the disconnect knife
+			//even when their function says nothing about it, and for those two
+			//the form wins over the function
+		ElementData::TerminalType effectiveType(ElementData::TerminalType type,
+											 ElementData::TerminalForm form);
 			//What is needed to draw the cable under a terminal
 		struct CableCell
 		{
 			qreal x{0};          ///< x of the middle of the terminal, in the strip coordinates
-			qreal bottom{0};     ///< y of the bottom of the terminal
+			qreal bottom{0};     ///< outward coordinate of the terminal edge
 			QString cable;       ///< name of the cable (hose)
 			QString wire;        ///< color / number of the wire
 			bool shield{false};  ///< true if the terminal is the shield of the cable
 			QSharedPointer<AbstractRealTerminalInterface> terminal; ///< to ask where the cable goes
+			QUuid cable_uuid;
+			int cable_slot{-1};
+			QString key() const { return CableConnection{cable_uuid, cable, {}}.key(); }
 		};
+		int upperCableCount(const AbstractTerminalStripInterface &strip,
+							const AbstractRealTerminalInterface &terminal);
+		void appendCableCells(QVector<CableCell> &cells,
+							  const AbstractTerminalStripInterface &strip,
+							  const QSharedPointer<AbstractRealTerminalInterface> &terminal,
+							  const QRectF &terminal_rect, bool above);
 			//Draw the cables under the terminals, whichever style draws them :
 			//consecutive terminals with the same cable share one cable, which ends
 			//together in a short stub and a box naming where it goes (see drawCables()
 			//in terminalstripdrawer.cpp for the whole drawing)
 		void drawCables(QPainter *painter, const QVector<CableCell> &cells,
-						const TerminalStripLayoutPattern &pattern);
+						const TerminalStripLayoutPattern &pattern, bool above = false,
+						qreal minimum_box_depth = 0);
+		QRectF upperCableBounds(const QVector<CableCell> &cells,
+							   const TerminalStripLayoutPattern &pattern,
+							   qreal minimum_box_depth);
 			//How much deeper than the end zone (m_cable_end_length) the boxes of
 			//the cables need: a box reaching into another one is set lower than
 			//the others, and the strip must reserve the room for it or the lower
@@ -65,6 +91,34 @@ namespace TerminalStripDrawer
 			//same cells, so the two can never disagree.
 		qreal cableBoxesExtraDepth(const QVector<CableCell> &cells,
 								   const TerminalStripLayoutPattern &pattern);
+		QRectF coreTargetBoxBounds(const QVector<CableCell> &cells,
+								   const TerminalStripLayoutPattern &pattern);
+			//What is needed to draw the wire of a terminal above the strip
+		struct WireCell
+		{
+			qreal x{0};             ///< x of the middle of the terminal, in the strip coordinates
+			qreal top{0};           ///< y of the top edge of the strip
+			QString target;         ///< what the other end of the wire is called ("12K1:A1")
+			QStringList definition; ///< what the wire is made of, type, colour, section
+		};
+			//Draw the wires above the terminals, whichever style draws them:
+			//one stub per terminal which has a wire of its own, going up from
+			//the strip, naming where it lands at its top and saying what it
+			//is made of in a gap in the middle -- the gap grows with every
+			//value which has something to say (see drawWires() in
+			//terminalstripdrawer.cpp for the whole drawing)
+		void drawWires(QPainter *painter, const QVector<WireCell> &cells,
+					   const TerminalStripLayoutPattern &pattern);
+			//The y of the highest point those wires reach, in the strip's own
+			//coordinates: the drawing has to reserve the room above its top
+			//for it or the top of a wire is cut off. The same rule the drawing
+			//uses, worked out of the same cells, so the two can never disagree.
+		qreal wiresTop(const QVector<WireCell> &cells,
+					   const TerminalStripLayoutPattern &pattern);
+			//Whether the wires are drawn at all, off by default so that the
+			//projects drawn before it existed look the same
+		bool wiresShown();
+		void setWiresShown(bool shown);
 	}
 }
 

@@ -16,22 +16,23 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "diagrameventaddpaste.h"
-#include "../autoNum/ui/pastenumberingimport.h"
+#include <autoNum/ui/pastenumberingimport.h>
 
-#include "../cable/addcablecommand.h"
-#include "../cable/cablecopy.h"
-#include "../cable/cablepart.h"
-#include "../cable/editcablecommand.h"
-#include "../diagram.h"
-#include "../foliogrid.h"
-#include "../diagramcommands.h"
-#include "../qetapp.h"
-#include "../qetdiagrameditor.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../bridge/bridge.h"
-#include "../bridge/bridgecopy.h"
-#include "../bridge/bridgepart.h"
-#include "../qetproject.h"
+#include <cable/addcablecommand.h>
+#include <cable/cablecopy.h>
+#include <cable/cablepart.h>
+#include <cable/editcablecommand.h>
+#include <diagram.h>
+#include <foliogrid.h>
+#include <diagramcommands.h>
+#include <qetapp.h>
+#include <qetdiagrameditor.h>
+#include <qetgraphicsitem/conductor.h>
+#include <bridge/bridge.h>
+#include <bridge/bridgecopy.h>
+#include <bridge/bridgepart.h>
+#include <qetproject.h>
+#include <shortcutmanager.h>
 
 #include <QSettings>
 
@@ -39,6 +40,7 @@
 #include <QClipboard>
 #include <QCoreApplication>
 #include <QCursor>
+#include <QGraphicsLineItem>
 #include <QGraphicsSceneMouseEvent>
 #include <QGraphicsView>
 #include <QKeyEvent>
@@ -55,9 +57,11 @@
 	@param placement : UnderCursor moves the group under the cursor
 	(default), AtOrigin leaves it at its original XML position and warps
 	the OS cursor to the group's origin so baseline and screen match.
+	@param fragment : the diagram fragment to place, as Diagram::toXml()
+	writes it; the clipboard's when empty
 */
 	DiagramEventAddPaste::DiagramEventAddPaste(Diagram *diagram, const QPointF &start_pos,
-						   PastePlacement placement) :
+						   PastePlacement placement, const QString &fragment) :
 	DiagramEventInterface(diagram)
 {
 	m_placement = placement;
@@ -67,7 +71,8 @@
 		//DiagramEventAddMacro does.
 	init();
 
-	const QString clipboard_text = QApplication::clipboard()->text();
+	const QString clipboard_text = fragment.isEmpty() ? QApplication::clipboard()->text()
+													  : fragment;
 	if (clipboard_text.isEmpty()) return;
 
 	QDomDocument document_xml;
@@ -98,6 +103,29 @@
 		db->setUpdateBlocked(false);
 		db->updateDB();
 	}
+
+		//What the erase-label-on-copy preference takes away when the copy
+		//lands is taken away now, so that what is carried about is what
+		//will be dropped (issue #2122). The formula goes too, or the label
+		//would be worked out of it again; it is handed back in commit(),
+		//because PasteDiagramCommand reads it to know which numbering the
+		//copy follows, and erases it itself. None of it is written to the
+		//project's store: the copy still has the uuid of the symbol copied,
+		//whose information the store holds under it.
+	if (QSettings().value("diagramcommands/erase-label-on-copy", true).toBool())
+	{
+		for (Element *e : std::as_const(m_content.m_elements)) {
+			m_copied_information.append({e, e->elementInformations()});
+			e->setStoresInformation(false);
+			PasteDiagramCommand::eraseInformation(m_diagram, e);
+		}
+		for (Conductor *c : std::as_const(m_content.m_conductors_to_move)) {
+			ConductorProperties cp = c->properties();
+			cp.text = QString();
+			c->setProperties(cp);
+		}
+	}
+
 	if (!m_content.count() && m_cables.isEmpty() && m_bridges.isEmpty()) return;
 
 	QList<QGraphicsItem *> movable = m_content.items(MovableItems);
@@ -120,6 +148,15 @@
 		}
 	}
 	if (movable.isEmpty()) return;
+
+		//The copy is on its way now: while it is carried about it
+		//still answers to the symbol it was made of, so no end of a
+		//bridge may follow it. Taken after every way this constructor
+		//can give up, so a paste with nothing to place never holds it
+		//-- it stays on the folio until another tool takes over, and
+		//every symbol must keep taking its ends along meanwhile
+		//(BridgeManager::ReadingGuard)
+	m_reading.emplace();
 
 		//Compute the top-left of all items' actual on-screen bounding
 		//boxes (not their raw pos()) and snap to grid: this is the point
@@ -149,9 +186,11 @@
 			qRound(p.x() / xGrid) * xGrid,
 			qRound(p.y() / yGrid) * yGrid);
 	};
-	const QPointF grid_origin = (m_placement == AtOrigin)
-			? snapGrid(top_left)
+	m_original_pos = snapGrid(top_left);
+	const QPointF grid_origin = (m_placement != UnderCursor)
+			? m_original_pos
 			: snapGrid(start_pos);
+	m_current_pos = grid_origin;
 
 	if (m_placement == UnderCursor) {
 			//Land the pasted content under the cursor immediately, rather than
@@ -226,6 +265,11 @@
 		m_initial_cursor = m_group_origin;
 		m_baseline_captured = true;
 	}
+	if (m_placement == InPlace) {
+		m_initial_cursor = snapGrid(start_pos);
+		m_current_pos = m_initial_cursor;
+		m_baseline_captured = true;
+	}
 
 	m_diagram->clearSelection();
 	for (auto *item : movable) {
@@ -252,6 +296,7 @@
 */
 DiagramEventAddPaste::~DiagramEventAddPaste()
 {
+	removeHelpLines();
 	if (!m_finished && m_diagram) {
 		removeItems();
 		m_finished = true;
@@ -276,6 +321,26 @@ DiagramEventAddPaste::~DiagramEventAddPaste()
 	}
 }
 
+bool DiagramEventAddPaste::ctrlDragCopies()
+{
+	return QSettings().value(QStringLiteral("diagrameditor/ctrl_drag_copies"), false).toBool();
+}
+
+void DiagramEventAddPaste::setCtrlDragCopies(bool copies)
+{
+	QSettings().setValue(QStringLiteral("diagrameditor/ctrl_drag_copies"), copies);
+}
+
+bool DiagramEventAddPaste::duplicateFollowsMouse()
+{
+	return QSettings().value(QStringLiteral("diagrameditor/duplicate_follows_mouse"), false).toBool();
+}
+
+void DiagramEventAddPaste::setDuplicateFollowsMouse(bool follows)
+{
+	QSettings().setValue(QStringLiteral("diagrameditor/duplicate_follows_mouse"), follows);
+}
+
 /**
 	@brief DiagramEventAddPaste::clipboardHasDiagram
 	@return true if the clipboard holds a diagram fragment
@@ -296,16 +361,146 @@ void DiagramEventAddPaste::init()
 	const auto views = m_diagram->views();
 	for (auto *view : views) {
 		view->setContextMenuPolicy(Qt::NoContextMenu);
+		view->setFocus(Qt::OtherFocusReason);
 	}
 }
 
 void DiagramEventAddPaste::showHint()
 {
-	if (m_status_bar) {
-		m_status_bar->showMessage(
-			tr("Click to place the pasted content, Esc or right-click to cancel",
-			   "status bar tip while positioning a paste"));
+	if (!m_status_bar) return;
+
+	const QKeySequence x_seq = ShortcutManager::instance().currentSequence(
+		QStringLiteral("diagrameditor.paste_lock_x"));
+	const QKeySequence y_seq = ShortcutManager::instance().currentSequence(
+		QStringLiteral("diagrameditor.paste_lock_y"));
+	const QString x_str = x_seq.isEmpty() ? QStringLiteral("X") : x_seq.toString(QKeySequence::NativeText);
+	const QString y_str = y_seq.isEmpty() ? QStringLiteral("Y") : y_seq.toString(QKeySequence::NativeText);
+
+	QString status;
+	if (m_lock_x && m_lock_y) {
+		status = tr("Original position (X+Y locked)", "status bar lock state");
+	} else if (m_lock_x) {
+		status = tr("Original X locked (move along Y)", "status bar lock state");
+	} else if (m_lock_y) {
+		status = tr("Original Y locked (move along X)", "status bar lock state");
 	}
+
+	QString msg = tr("Click to place, Esc or right-click to cancel. [%1]: lock X, [%2]: lock Y, [%1]+[%2]: original position",
+			 "status bar tip while positioning a paste").arg(x_str, y_str);
+	if (!status.isEmpty()) {
+		msg += QStringLiteral(" -- ") + status;
+	}
+	m_status_bar->showMessage(msg);
+}
+
+void DiagramEventAddPaste::updateEffectivePosition()
+{
+	const QPointF target = m_initial_cursor + (m_original_pos - m_group_origin);
+	QPointF effective_pos = m_current_pos;
+	QPointF visible_pos = m_group_origin + (m_current_pos - m_initial_cursor);
+	if (m_lock_x) {
+		effective_pos.setX(target.x());
+		visible_pos.setX(m_original_pos.x());
+	}
+	if (m_lock_y) {
+		effective_pos.setY(target.y());
+		visible_pos.setY(m_original_pos.y());
+	}
+	if ((m_lock_x || m_lock_y) && m_diagram && !m_diagram->views().isEmpty()) {
+		if (auto *view = m_diagram->views().at(0)) {
+			if (!view->viewport()->rect().contains(view->mapFromScene(visible_pos.toPoint()))) {
+				view->ensureVisible(QRectF(visible_pos, QSizeF(100, 100)), 50, 50);
+			}
+		}
+	}
+	moveTo(effective_pos);
+	updateHelpLines();
+}
+
+void DiagramEventAddPaste::updateHelpLines()
+{
+	if (!m_diagram) return;
+
+	if (!m_lock_x && !m_lock_y) {
+		if (m_help_line_x) m_help_line_x->setVisible(false);
+		if (m_help_line_y) m_help_line_y->setVisible(false);
+		return;
+	}
+
+	const bool dark = Diagram::background_color.lightness() < 128;
+	const QColor color = dark ? QColor(85, 170, 255) : QColor(0, 102, 204);
+	QPen pen(color, 1.0, Qt::DashLine);
+	pen.setCosmetic(true);
+
+	QRectF rect = m_diagram->border_and_titleblock.insideBorderRect();
+	if (rect.isEmpty()) {
+		rect = m_diagram->sceneRect();
+	}
+	const qreal left = rect.isValid() ? rect.left() - 5000 : -10000;
+	const qreal right = rect.isValid() ? rect.right() + 5000 : 10000;
+	const qreal top = rect.isValid() ? rect.top() - 5000 : -10000;
+	const qreal bottom = rect.isValid() ? rect.bottom() + 5000 : 10000;
+
+	// When X is locked (or both): movement is along Y, show dashed line on Y axis at original X
+	if (m_lock_x) {
+		if (!m_help_line_y) {
+			m_help_line_y = new QGraphicsLineItem();
+			m_help_line_y->setPen(pen);
+			m_help_line_y->setZValue(1e6);
+			m_diagram->addItem(m_help_line_y);
+		} else {
+			m_help_line_y->setPen(pen);
+		}
+		m_help_line_y->setLine(m_original_pos.x(), top, m_original_pos.x(), bottom);
+		m_help_line_y->setVisible(true);
+	} else if (m_help_line_y) {
+		m_help_line_y->setVisible(false);
+	}
+
+	// When Y is locked (or both): movement is along X, show dashed line on X axis at original Y
+	if (m_lock_y) {
+		if (!m_help_line_x) {
+			m_help_line_x = new QGraphicsLineItem();
+			m_help_line_x->setPen(pen);
+			m_help_line_x->setZValue(1e6);
+			m_diagram->addItem(m_help_line_x);
+		} else {
+			m_help_line_x->setPen(pen);
+		}
+		m_help_line_x->setLine(left, m_original_pos.y(), right, m_original_pos.y());
+		m_help_line_x->setVisible(true);
+	} else if (m_help_line_x) {
+		m_help_line_x->setVisible(false);
+	}
+}
+
+void DiagramEventAddPaste::removeHelpLines()
+{
+	if (m_help_line_x) {
+		if (m_diagram) m_diagram->removeItem(m_help_line_x);
+		delete m_help_line_x;
+		m_help_line_x = nullptr;
+	}
+	if (m_help_line_y) {
+		if (m_diagram) m_diagram->removeItem(m_help_line_y);
+		delete m_help_line_y;
+		m_help_line_y = nullptr;
+	}
+}
+
+bool DiagramEventAddPaste::matchesShortcut(const QKeyEvent *event, const QString &action_id) const
+{
+	const QKeySequence sequence = ShortcutManager::instance().currentSequence(action_id);
+	if (sequence.isEmpty()) {
+		return false;
+	}
+	const int key = event->key();
+	if (key == Qt::Key_Control || key == Qt::Key_Shift || key == Qt::Key_Alt || key == Qt::Key_Meta) {
+		return false;
+	}
+	const Qt::KeyboardModifiers mods = event->modifiers() & (Qt::ShiftModifier | Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier);
+	const int key_with_mod = (mods != Qt::NoModifier) ? (int(mods) | key) : key;
+	return sequence.matches(QKeySequence(key_with_mod)) == QKeySequence::ExactMatch;
 }
 
 /**
@@ -371,7 +566,8 @@ void DiagramEventAddPaste::moveTo(const QPointF &scene_pos)
 void DiagramEventAddPaste::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 {
 	if (!m_running) return;
-	moveTo(event->scenePos());
+	m_current_pos = event->scenePos();
+	updateEffectivePosition();
 	event->setAccepted(true);
 }
 
@@ -395,9 +591,32 @@ void DiagramEventAddPaste::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 	}
 }
 
+bool DiagramEventAddPaste::handlesShortcutOverride(QKeyEvent *event) const
+{
+	return m_running && (
+		matchesShortcut(event, QStringLiteral("diagrameditor.paste_lock_x"))
+		|| matchesShortcut(event, QStringLiteral("diagrameditor.paste_lock_y")));
+}
+
 void DiagramEventAddPaste::keyPressEvent(QKeyEvent *event)
 {
 	if (!m_running) return;
+
+	if (matchesShortcut(event, QStringLiteral("diagrameditor.paste_lock_x"))) {
+		m_lock_x = !m_lock_x;
+		updateEffectivePosition();
+		showHint();
+		event->setAccepted(true);
+		return;
+	}
+
+	if (matchesShortcut(event, QStringLiteral("diagrameditor.paste_lock_y"))) {
+		m_lock_y = !m_lock_y;
+		updateEffectivePosition();
+		showHint();
+		event->setAccepted(true);
+		return;
+	}
 
 	switch (event->key()) {
 		case Qt::Key_Escape:
@@ -432,6 +651,7 @@ void DiagramEventAddPaste::keyPressEvent(QKeyEvent *event)
 void DiagramEventAddPaste::commit()
 {
 	if (m_finished || !m_diagram) return;
+	removeHelpLines();
 	m_finished = true;
 	m_running = false;
 
@@ -469,6 +689,16 @@ void DiagramEventAddPaste::commit()
 	}
 	m_bridges.clear();
 
+		//PasteDiagramCommand erases the labels itself, and finds the
+		//numbering of each copy by the formula it was copied with.
+	for (const auto &copied : std::as_const(m_copied_information)) {
+		if (copied.first) {
+			PasteDiagramCommand::setInformation(copied.first, copied.second);
+			copied.first->setStoresInformation(true);
+		}
+	}
+	m_copied_information.clear();
+
 PasteNumberingImport::push(m_diagram->views().isEmpty() ? nullptr : m_diagram->views().first(),
 							   m_diagram, m_content, m_copied_schemes, cable_commands + bridge_commands);
 
@@ -487,6 +717,7 @@ PasteNumberingImport::push(m_diagram->views().isEmpty() ? nullptr : m_diagram->v
 void DiagramEventAddPaste::cancel()
 {
 	if (m_finished || !m_diagram) return;
+	removeHelpLines();
 	removeItems();
 	m_finished = true;
 	m_running = false;

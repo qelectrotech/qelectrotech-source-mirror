@@ -32,6 +32,15 @@ class SlaveElement : public Element
 		void linkToElement(Element *elmt) override;
 		void unlinkAllElements() override;
 		void unlinkElement(Element *elmt) override;
+
+	private:
+		void watchPlcMaster(Element *master);
+		void schedulePlcCrossRefRefresh();
+		void refreshPlcCrossRef();
+
+			/// What %{plc_crossref} follows (watchPlcMaster())
+		QList<QMetaObject::Connection> m_plc_watch;
+		bool m_plc_refresh_queued = false;
 };
 
 #endif // SLAVEELEMENT_H

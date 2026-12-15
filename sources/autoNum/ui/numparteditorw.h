@@ -18,7 +18,7 @@
 #ifndef NUMPARTEDITORW_H
 #define NUMPARTEDITORW_H
 
-#include "../numerotationcontext.h"
+#include <autoNum/numerotationcontext.h>
 
 #include <QValidator>
 #include <QWidget>
@@ -51,6 +51,7 @@ class NumPartEditorW : public QWidget
 				   string,idfolio,folio,plant,locmach,
 				   elementline,elementcolumn,elementprefix,
 				   wrap,
+				   unitplant,
 				  };
 		NumerotationContext toNumContext();
 		bool isValid ();

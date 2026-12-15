@@ -18,6 +18,8 @@
 #ifndef QET_PROJECT_H
 #define QET_PROJECT_H
 
+#include "drawinglayers/drawinglayers.h"
+#include "devicetype/devicetype.h"
 #include <functional>
 #include "ElementsCollection/elementslocation.h"
 #include "NameList/nameslist.h"
@@ -27,6 +29,9 @@
 #include "dataBase/projectdatabase.h"
 #include "dataBase/qetdbfile.h"
 #include "properties/projectlanguages.h"
+#include "properties/potentialtypes.h"
+#include "properties/revisionlist.h"
+#include "properties/definitionmarkstyle.h"
 #include "properties/reportproperties.h"
 #include "properties/xrefproperties.h"
 #include "titleblock/templatescollection.h"
@@ -34,11 +39,13 @@
 #include "wirehops.h"
 #include "wiringrules.h"
 #include "diagram.h"
+#include <QPointer>
 #include "autoNum/assignvariables.h"
 #include "container/qetcontainerdb.h"
 #include "container/qetzreader.h"
 #include "projectlock.h"
 #include "projectorigin.h"
+#include "qetunits.h"
 
 #ifdef BUILD_WITHOUT_KF
 #	include "ui/nokde/kautosavefile.h"
@@ -59,6 +66,7 @@
 
 class Diagram;
 class Element;
+class ReportElement;
 class ElementsLocation;
 class QETResult;
 class TitleBlockTemplate;
@@ -70,6 +78,7 @@ class QTimer;
 class TerminalStrip;
 class Cable;
 class Bridge;
+class Conductor;
 
 
 #include <QColor>
@@ -113,6 +122,7 @@ class QETProject : public QObject
 
 		Q_PROPERTY(bool autoConductor READ autoConductor WRITE setAutoConductor)
 	Q_PROPERTY(bool autoBreakConductor READ autoBreakConductor WRITE setAutoBreakConductor)
+	Q_PROPERTY(bool bridgesJoinPotential READ bridgesJoinPotential WRITE setBridgesJoinPotential)
 
 		// constructors, destructor
 	public:
@@ -125,6 +135,10 @@ class QETProject : public QObject
 
 		void autoLinkReportElements();
 		void scheduleAutoLink();
+		static QString starReportName(const ReportElement *report);
+		QList<ReportElement *> starReportCandidates(const ReportElement *star);
+		void reportKeySourceChanged(Conductor *conductor);
+		void recheckReportKeys(Conductor *conductor);
 
 	private:
 		QETProject(const QETProject &);
@@ -153,6 +167,9 @@ class QETProject : public QObject
 		void buildFolioToShow(Diagram *folio);
 		void buildPartnerSymbols(const QList<Diagram *> &folios, const QSet<QUuid> &partners);
 		void buildFoliosHolding(ElementData::Types kinds, bool free_only);
+		QList<projectDataBase::FolioSymbol> unbuiltSymbols(ElementData::Types kinds,
+														   bool free_only) const;
+		Element *buildSymbol(const QUuid &symbol);
 		void buildFoliosHoldingSymbols(const QSet<QUuid> &symbols);
 		void buildFoliosHoldingTables();
 		QSet<QUuid> symbolsOnUnbuiltFolios() const;
@@ -171,6 +188,13 @@ class QETProject : public QObject
 		QString pathNameTitle() const;
 		QString title() const;
 		QVersionNumber declaredQElectroTechVersion();
+			/// Whether the project was last saved by a newer QElectroTech
+			/// than this one: saving it here may lose what that version
+			/// added (#1267, #1289)
+		bool savedByNewerVersion() const;
+			/// The user agreed, this session, to save it here all the same
+		bool newerVersionSaveAccepted() const {return m_newer_version_save_accepted;}
+		void acceptNewerVersionSave() {m_newer_version_save_accepted = true;}
 		void setTitle(const QString &);
 
 		/// Enable/disable the asynchronous crash-recovery backup for all
@@ -337,12 +361,163 @@ class QETProject : public QObject
 		void setWireHops(WireHops::Mode mode);
 		bool uprightSymbolTexts() const;
 		void setUprightSymbolTexts(bool upright);
+		bool designationLeftOrAbove() const;
+		void setDesignationLeftOrAbove(bool on);
+		bool contactsIecWay() const;
+		void setContactsIecWay(bool on);
+		bool plantAndLocationInherited() const;
+		void setPlantAndLocationInherited(bool inherited);
+			/// What the label field of a symbol shows: its label only, or
+			/// its IEC 81346 reference designation, short or full
+		enum class DesignationDisplay {Label, Short, Full};
+			/// The standard the project is drawn to (#1289, #1878 C6). It
+			/// changes nothing by itself: features check it. AsBefore is
+			/// a project as it always was, the default.
+		enum class DrawingStandard {AsBefore, Iec, Nfpa};
+		DrawingStandard drawingStandard() const;
+			/// What the project stores, as typed: "iec", "nfpa", empty for
+			/// As before, or a value this QElectroTech does not know
+			/// (kept as it is, read as AsBefore)
+		QString drawingStandardText() const;
+		void setDrawingStandard(DrawingStandard standard);
+		static QString drawingStandardName(DrawingStandard standard);
+		static DrawingStandard drawingStandardFromName(const QString &name, bool *known = nullptr);
+			/// What a pixel of the drawing means on paper: nothing fixed
+			/// (Px, the project as it always was, the default), or
+			/// 10 px = M (Mm), see docs/mm-scale.md and moduleMm().
+		enum class Scale {Px, Mm};
+		Scale scale() const;
+			/// What the project stores, as typed: "mm", empty for Px, or a
+			/// value this QElectroTech does not know (kept as it is, read
+			/// as Px)
+		QString scaleText() const;
+		void setScale(Scale scale);
+		static QString scaleName(Scale scale);
+		static Scale scaleFromName(const QString &name, bool *known = nullptr);
+			/// The module M of IEC 61082-1 in mm (5.7.3.2), the length of
+			/// the 10 px grid step on paper in a project drawn to scale
+			/// (Scale::Mm): 1.8, 2.0, 2.5 (the default), 3.5 or 5.0. A
+			/// value this QElectroTech does not know is kept as typed and
+			/// read as 2.5. Means nothing in a project of Scale::Px.
+		qreal moduleMm() const;
+			/// What the project stores, as typed: "1.8", "2.0", "3.5",
+			/// "5.0", empty for 2.5, or a value this QElectroTech does not
+			/// know
+		QString moduleText() const;
+		void setModuleMm(qreal module_mm);
+			/// Pixels per millimetre of paper, 10 / moduleMm(). Only for
+			/// a project of Scale::Mm: the caller decides what Px means.
+		qreal pxPerMm() const;
+			/// Pixels per millimetre of paper for a caller that has a
+			/// pixel project to keep as it was: pxPerMm() for Scale::Mm,
+			/// 0 for Scale::Px. A caller tests it for > 0 and keeps its
+			/// own pixel fallback.
+		qreal paperPxPerMm() const;
+			/// The project properties that hold the drawing scale and the
+			/// module M, as they are stored in the file
+		static QString drawingScaleKey();
+		static QString drawingModuleKey();
+		static QString wireTextsClearKey();
+			/// Whether a wire text placed automatically is slid along
+			/// its wire off the other wires (IEC 61082-1, 7.1.3.5); off as
+			/// before. Stored only when on.
+		bool wireTextsClear() const;
+		void setWireTextsClear(bool on);
+		static QString symbolIsoWidthsKey();
+			/// Whether the project draws the line weights of its symbols
+			/// at the widths of ISO 128-20 (0.25, 0.5 and 1.0 mm) in a
+			/// project drawn to scale; off as before. Stored only when on.
+		bool symbolIsoWidths() const;
+		void setSymbolIsoWidths(bool on);
+			/// The pixels per millimetre the symbol weights are drawn at
+			/// when they are in mm: pxPerMm() for a project drawn to
+			/// scale that asks for it, else 0 (1, 2 and 5 px)
+		qreal symbolWeightsPxPerMm() const;
+		static QList<qreal> modulesMm();
+		static QString moduleName(qreal module_mm);
+		static qreal moduleFromName(const QString &name, bool *known = nullptr);
+		DesignationDisplay designationDisplay() const;
+		void setDesignationDisplay(DesignationDisplay display);
+		bool followDeviceTypes() const;
+		void setFollowDeviceTypes(bool follow);
 		const ProjectLanguages &languages() const {return m_languages;}
 		void setLanguages(const ProjectLanguages &languages);
+		const PotentialTypes &potentialTypes() const {return m_potential_types;}
+			/// The project's revision history (#1295, rule 2)
+		const RevisionList &revisions() const {return m_revisions;}
+		void setRevisions(const RevisionList &revisions);
+			/// @p folio is about to be edited through the undo stack: an
+			/// open revision ticks it (#2069)
+		void folioAboutToBeEdited(Diagram *folio);
+			/// The items edited in the open revision, by uuid as
+			/// QUuid::toString(); none without an open revision (#2069)
+		const QSet<QString> &openRevisionItems() const {return m_open_revision_items;}
+		void setPotentialTypes(const PotentialTypes &potential_types);
+			/// How the definition marks of this project's conductors
+			/// are drawn; carried by the project, so it looks the
+			/// same wherever it is opened
+		const DefinitionMarkStyle &definitionMarkStyle() const {return m_definition_mark_style;}
+		void setDefinitionMarkStyle(const DefinitionMarkStyle &style);
+			/// The type @p wire takes from the source terminals of its
+			/// potential, in the mode that draws from them; empty otherwise
+		QString derivedPotentialType(const QUuid &wire);
+			/// Work the types from the sources out again once control
+			/// returns, or at the next derivedPotentialType(): after an
+			/// edit, a new list or mode, or opening. Nothing in other modes.
+		void scheduleDerivedPotentialTypes();
 		QStringList translatableTexts();
+			/// The values the "number format 1 - Plant" parts of the
+			/// conductor numbering @p scheme last gave in @p plant, one
+			/// per such part; empty when none was given there yet
+		QStringList conductorPlantCounter(const QString &scheme, const QString &plant) const;
+		void setConductorPlantCounter(const QString &scheme, const QString &plant,
+									  const QStringList &values);
+			/// Every plant counter: numbering scheme, then plant
+		QHash<QString, QHash<QString, QStringList>> conductorPlantCounters() const
+				{return m_conductor_plant_counters;}
+		void renameConductorPlantCounters(const QString &from, const QString &to);
+			/// The device types this project keeps (<devicetypes>), by name
+		QList<DeviceType> deviceTypes() const {return m_device_types.values();}
+		DeviceType deviceType(const QString &name) const {return m_device_types.value(name);}
+		void setDeviceType(const DeviceType &type);
+			/// The named layers of the project's free drawing
+		const DrawingLayers::Set &drawingLayers() const {return m_drawing_layers;}
+		void setDrawingLayers(const DrawingLayers::Set &layers);
+		void ensureDrawingLayer(const QString &name);
+		void removeDeviceType(const QString &name);
 		bool chainedReports() const;
 		void setChainedReports(bool enable);
 		bool hasChainedReportsAttribute() const;
+			/// What two folio reports must share to be chained together
+			/// (reportMatchKey()): the label each of them carries, or the
+			/// function of the wire its terminal holds
+		enum class ReportLinkKey { Label, Function };
+			/// What a project writes for its key in the file, and reads
+		static QString reportLinkKeyToString(ReportLinkKey key);
+		static ReportLinkKey reportLinkKeyFromString(const QString &name);
+		ReportLinkKey chainedReportsKey() const;
+		void setChainedReportsKey(ReportLinkKey key);
+			/// Whether this project chains its folio reports by the
+			/// function of the wire each of them holds: what is new in
+			/// this change happens only then
+		bool chainsByWireFunction() const;
+			/// Take away the folio report links of the potential
+			/// @p conductor is in, when this project chains by the wire
+			/// function: a name written over the potential stays on its
+			/// folio, and the chaining makes the links again
+			/// (reportKeySourceChanged). Nothing in a project chaining by
+			/// the label, or not at all: its links are nobody's to take
+			/// away (Conductor::setPropertyToPotential)
+		void dissolveReportLinksOfPotential(Conductor *conductor);
+			/// The folio report links of the potentials of @p wires: each
+			/// pair of reports a link joins, in the order they are found
+			/// (DissolveReportLinksCommand)
+		QList<QPair<Element *, Element *>> reportLinksOfPotential(
+				const QList<Conductor *> &wires) const;
+			/// Take away every folio report link of this project
+		void dissolveReportLinks();
+			/// Draw every report's texts as its link state says
+		void refreshReportTexts();
 		bool terminalLabelSplit() const;
 		void setTerminalLabelSplit(bool split);
 		WiringRules::Settings wiringRules() const;
@@ -360,10 +535,17 @@ class QETProject : public QObject
 			/// by default
 		bool terminalStripBridgesShown() const { return m_terminal_strip_bridges; }
 		void setTerminalStripBridgesShown(bool shown);
+			/// Terminals joined by a bridge -- of the terminal strip editor
+			/// or drawn on a folio -- are one potential, as if a wire ran
+			/// between them: one wire number, and edits made to the whole
+			/// potential cross the bridge (relatedPotentialTerminal()).
+			/// Off by default: a bridge is then what it always was (#2048)
+		bool bridgesJoinPotential() const { return m_bridges_join_potential; }
+		void setBridgesJoinPotential(bool join);
 		void setAutoElement (bool ae);
 		void autoFolioNumberingNewFolios ();
 		void autoFolioNumberingSelectedFolios(int, int, const QString&);
-		ProjectOrigin::Mode Origin() const;
+		ProjectOrigin::Mode origin() const;
 		void setOrigin(ProjectOrigin::Mode mode);
 
 		QDomDocument toXml(QHash<int, QByteArray> *kept_folios = nullptr,
@@ -374,6 +556,11 @@ class QETProject : public QObject
 		void rememberDiskState(const QByteArray *content = nullptr, const QByteArray *hash = nullptr);
 		bool changedOnDisk(QDateTime *when = nullptr) const;
 		bool isReadOnly() const;
+			/// Read-only for its file: opened read-only, or not writable
+		bool isFileReadOnly() const;
+			/// Locked by its revisions (#2069): the last one is closed
+			/// and none is open. It can be saved, not edited
+		bool isRevisionLocked() const;
 			/// Opened from a .qetz of a later format (opened read-only)
 		bool isFromLaterVersion() const {return m_from_later_version;}
 		void setReadOnly(bool);
@@ -383,6 +570,13 @@ class QETProject : public QObject
 		void setOpenedReadOnlyByLock(bool by_lock);
 		bool isEmpty() const;
 		ElementsLocation importElement(ElementsLocation &location);
+			/// An embedded element and the element of a collection it was taken from
+		struct OutdatedElement {
+			ElementsLocation embedded;
+			ElementsLocation source;
+		};
+		QList<OutdatedElement> outdatedElements() const;
+		void updateElement(const OutdatedElement &element, bool follow_moved_origin = false);
 		QString integrateTitleBlockTemplate(const TitleBlockTemplateLocation &, MoveTitleBlockTemplatesHandler *handler);
 		bool usesElement(const ElementsLocation &) const;
 		QList <ElementsLocation> unusedElements() const;
@@ -395,6 +589,7 @@ class QETProject : public QObject
 		DiagramContext projectProperties();
 		DiagramContext projectWideProperties();
 		void setProjectProperties(const DiagramContext &);
+		void setUnshownProjectProperties(const DiagramContext &);
 		QUndoStack* undoStack() {return m_undo_stack;}
 
 		QVector<TerminalStrip *> terminalStrip() const;
@@ -423,9 +618,12 @@ class QETProject : public QObject
 		void projectFilePathChanged(QETProject *, const QString &);
 		void projectTitleChanged(QETProject *, const QString &);
 		void projectInformationsChanged(QETProject *);
+			/// The revision list changed (setRevisions())
+		void revisionsChanged();
 		void diagramAdded(QETProject *, Diagram *);
 		void diagramRemoved(QETProject *, Diagram *);
 		void projectModified(QETProject *, bool);
+		void undoStackIndexChanged(int index);
 		void projectDiagramsOrderChanged(QETProject *, int, int);
 		void diagramUsedTemplate(TitleBlockTemplatesCollection *, const QString &);
 		void readOnlyChanged(QETProject *, bool);
@@ -445,6 +643,9 @@ class QETProject : public QObject
 		void autoNumContextUpdated();
 		void folioAutoNumRemoved();
 		void defaultTitleBlockPropertiesChanged();
+			/// The definition marks of this project are drawn
+			/// another way from now on
+		void definitionMarkStyleChanged();
 		void conductorAutoNumChanged();
 			/// A cable joined or left this project. Views over the
 			/// cables -- the cable list table -- listen to both to work
@@ -456,6 +657,12 @@ class QETProject : public QObject
 			/// bridges listen to both to work their rows out again.
 		void bridgeAdded(Bridge *bridge);
 		void bridgeRemoved(Bridge *bridge);
+			/// A terminal strip joined or left this project. Views over
+			/// the strips -- the terminal list table -- listen to both to
+			/// work their rows out again; during a load the strips arrive
+			/// one signal at a time, after the folios were read.
+		void terminalStripAdded(TerminalStrip *strip);
+		void terminalStripRemoved(TerminalStrip *strip);
 
 	private slots:
 		void updateDiagramsFolioData();
@@ -480,7 +687,6 @@ class QETProject : public QObject
 		 * unsaved even after being fully undone. */
 		void undoStackChanged (bool /*a*/) {
 			emit projectModified(this, projectWasModified());
-			emit projectInformationsChanged(this);
 		}
 
 	private:
@@ -497,12 +703,24 @@ class QETProject : public QObject
 		void readBridgeXml(const QDomDocument &xml_project);
 		void readUsageXml(QDomDocument &xml_project);
 		void readWireHopsXml(QDomDocument &xml_project);
+		void readAutoConductorXml(QDomDocument &xml_project);
 		void readOriginXml(QDomDocument& xml_project);
 		void readSymbolTextsXml(QDomDocument &xml_project);
+		void readDesignationSideXml(QDomDocument &xml_project);
+		void readContactDirectionXml(QDomDocument &xml_project);
+		void readPlantLocationXml(QDomDocument &xml_project);
+		void readDesignationDisplayXml(QDomDocument &xml_project);
+		void readDeviceTypeRulesXml(QDomDocument &xml_project);
 		void readLanguagesXml(QDomDocument &xml_project);
+		void readPotentialTypesXml(QDomDocument &xml_project);
+		void readRevisionsXml(QDomDocument &xml_project);
 		void readChainedReportsXml(QDomDocument &xml_project);
+		void readConductorPlantCountersXml(QDomDocument &xml_project);
+		void readDeviceTypesXml(QDomDocument &xml_project);
+		void readDrawingLayersXml(QDomDocument &xml_project);
 		void readTerminalLabelSplitXml(QDomDocument &xml_project);
 		void readWiringRulesXml(QDomDocument &xml_project);
+		void readDefinitionMarkStyleXml(QDomDocument &xml_project);
 
 		void writeProjectPropertiesXml(QDomElement &);
 		void writeDefaultPropertiesXml(QDomElement &);
@@ -514,12 +732,24 @@ class QETProject : public QObject
 	private:
 		void writeUsageXml(QDomElement &);
 		void writeWireHopsXml(QDomElement &);
+		void writeAutoConductorXml(QDomElement &);
 		void writeOriginXml(QDomElement&);
 		void writeSymbolTextsXml(QDomElement &);
+		void writeDesignationSideXml(QDomElement &);
+		void writeContactDirectionXml(QDomElement &);
+		void writePlantLocationXml(QDomElement &);
+		void writeDesignationDisplayXml(QDomElement &);
+		void writeDeviceTypeRulesXml(QDomElement &);
 		void writeLanguagesXml(QDomElement &);
+		void writePotentialTypesXml(QDomElement &);
+		void writeRevisionsXml(QDomElement &);
 		void writeChainedReportsXml(QDomElement &);
+		void writeConductorPlantCountersXml(QDomElement &);
+		void writeDeviceTypesXml(QDomElement &);
+		void writeDrawingLayersXml(QDomElement &);
 		void writeTerminalLabelSplitXml(QDomElement &);
 		void writeWiringRulesXml(QDomElement &);
+		void writeDefinitionMarkStyleXml(QDomElement &);
 		void addDiagram(Diagram *diagram, int pos = -1);
 		void detachDiagram(Diagram *diagram);
 		void writeBackup();
@@ -529,6 +759,8 @@ class QETProject : public QObject
 		static bool isContainerPath(const QString &path);
 		static QString openFileFilter();
 		QETResult writeCopyForOlderVersions(const QString &path);
+			/// The text of the .qet writeCopyForOlderVersions() writes
+		QString copyForOlderVersions();
 		bool writeContainerFile(const QString &path, QString *error = nullptr);
 		bool writeDatabaseFile(const QString &path, QString *error = nullptr);
 		bool setKeepHistory(bool on, QString *error = nullptr);
@@ -556,6 +788,7 @@ class QETProject : public QObject
 		QString project_title_;
 			/// QElectroTech version declared in the XML document at opening time
 		QVersionNumber m_project_qet_version;
+		bool m_newer_version_save_accepted = false;
 			/// Whether options were modified
 		bool m_modified = false;
 			/// Whether the project is read only
@@ -584,8 +817,17 @@ class QETProject : public QObject
 		TitleBlockTemplatesProjectCollection m_titleblocks_collection;
 			/// project-wide variables that will be made available to child diagrams
 		DiagramContext m_project_properties;
+			//scale(), moduleMm(), pxPerMm() and drawingStandard() of
+			//m_project_properties, kept by refreshScaleCache() as they are
+			//asked for at each paint (the standard for each folio cell)
+		Scale m_scale = Scale::Px;
+		DrawingStandard m_drawing_standard = DrawingStandard::AsBefore;
+		qreal m_module_mm = QetUnits::defaultModuleMm;
+		qreal m_px_per_mm = QetUnits::defaultPxPerMm;
+		void refreshScaleCache();
+		void replaceProperties(const DiagramContext &context);
 			/// undo stack for this project
-		QUndoStack *m_undo_stack;
+		QUndoStack *m_undo_stack = nullptr;
 			/// True when the loaded file had element numbering schemes
 			/// saved without an id (written before ids existed)
 		bool m_legacy_element_autonums = false;
@@ -639,10 +881,49 @@ class QETProject : public QObject
 			/// Texts drawn in a turned symbol stay horizontal (on for a new
 			/// project, off for one saved without it), see uprightSymbolTexts()
 		bool m_upright_symbol_texts = false;
+			/// The designation of a symbol placed goes to its left or
+			/// above it, see designationLeftOrAbove()
+		bool m_designation_left_or_above = false;
+			/// Space turns a contact being placed the IEC way, see
+			/// contactsIecWay()
+		bool m_contacts_iec_way = false;
+			/// %{plant} and %{location} give the place a symbol takes, see
+			/// plantAndLocationInherited()
+		bool m_plant_location_inherited = false;
+			/// What the label field of a symbol shows (the label only for
+			/// a project saved without it), see designationDisplay()
+		DesignationDisplay m_designation_display = DesignationDisplay::Label;
+			/// Placing and linking follow the device types, see
+			/// followDeviceTypes()
+		bool m_follow_device_types = false;
 			/// The texts in other languages, see ProjectLanguages
 		ProjectLanguages m_languages;
+			/// The potential types and whether conductors are drawn from them
+		PotentialTypes m_potential_types;
+		RevisionList m_revisions;
+			/// The folio that last asked for the undo stack, until the
+			/// event loop runs again (folioAboutToBeEdited())
+		QPointer<Diagram> m_folio_being_edited;
+		QSet<QString> m_open_revision_items;
+		bool m_forget_folio_scheduled = false;
+		void tickEditedFolios();
+			/// How the definition marks of this project's conductors
+			/// are drawn (definitionMarkStyle())
+		DefinitionMarkStyle m_definition_mark_style;
+			/// The types wires take from the sources, see derivedPotentialType()
+		QHash<QUuid, QString> m_derived_potential_types;
+		bool m_derived_potential_types_due = false;
+		void refreshDerivedPotentialTypes();
 		bool m_chained_reports = false;
 		bool m_has_chained_reports_attribute = false;
+			/// What pairs folio reports together, see ReportLinkKey
+		ReportLinkKey m_chained_reports_key = ReportLinkKey::Label;
+			/// Conductor numbering scheme -> plant -> the values its plant
+			/// counters last gave there (conductorPlantCounter())
+		QHash<QString, QHash<QString, QStringList>> m_conductor_plant_counters;
+		DrawingLayers::Set m_drawing_layers;
+			/// The project's device types, by name (deviceTypes())
+		QMap<QString, DeviceType> m_device_types;
 		bool m_pending_auto_link = false;
 			/// Terminals draw their label split: the label ("X1") and the
 			/// terminal number ("1") each in their own text field (off for
@@ -651,6 +932,7 @@ class QETProject : public QObject
 		WiringRules::Settings m_wiring_rules;
 	bool m_terminal_strip_labels = false;
 	bool m_terminal_strip_bridges = false;
+	bool m_bridges_join_potential = false;
 		XmlElementCollection *m_elements_collection = nullptr;
 		QTimer m_save_backup_timer,
 			   m_autosave_timer;

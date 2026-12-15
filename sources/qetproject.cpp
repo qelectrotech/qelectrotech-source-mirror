@@ -17,6 +17,9 @@
 */
 
 #include "qetproject.h"
+#include "qetunits.h"
+#include "qetgraphicsitem/dimensionitem.h"
+#include "ElementsCollection/terminaluuids.h"
 #include "TerminalStrip/terminalstriplabels.h"
 #include "container/qetcontainer.h"
 #include "container/qetcontainerdb.h"
@@ -36,6 +39,7 @@
 #include "autoNum/elementautonumschemecommand.h"
 #include "diagram.h"
 #include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/structureboxitem.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/terminal.h"
 #include "properties/terminaldata.h"
@@ -56,6 +60,7 @@
 #include "qetversion.h"
 #include "undocommand/adddiagramcommand.h"
 #include "utils/previousversions.h"
+#include "utils/qetsettings.h"
 
 #include <QCryptographicHash>
 #include <QElapsedTimer>
@@ -108,9 +113,29 @@ m_project_properties_handler{this}
 		//project saved after that keeps its own choice (readTerminalLabelSplitXml())
 	setTerminalLabelSplit(settings.value(QStringLiteral("diagrameditor/defaultterminallabelling"), false).toBool());
 
+		//A new project starts with the potential types the settings chose
+		//for new projects (Configure QElectroTech > New project). A
+		//project read keeps what its file says (readPotentialTypesXml())
+	m_potential_types = PotentialTypes::fromSettings(
+			settings, PotentialTypes::settingsKey());
+
 		//Read chained reports default from global settings (enabled for newly created projects when setting is on)
 	m_chained_reports = settings.value(QStringLiteral("project/enable-chained-reports"), false).toBool();
 	m_has_chained_reports_attribute = true;
+		//A new project chains its folio reports by the label each of them
+		//carries, or by the function of the wire its terminal holds, as
+		//the settings chose it. A project read keeps what its file says
+		//(readChainedReportsXml())
+	m_chained_reports_key = reportLinkKeyFromString(settings.value(
+				QStringLiteral("project/chained-reports-key"),
+				QStringLiteral("label")).toString());
+
+		//A new project draws its definition marks the way the last
+		//customized drawing chose it for new projects (the "Use for
+		//new projects" box of its editor), the standard drawing when
+		//nothing was ever chosen. Every project saved after that
+		//keeps its own style (readDefinitionMarkStyleXml())
+	m_definition_mark_style.fromSettings(settings, QStringLiteral("diagrameditor/default"));
 
 	int size = settings.beginReadArray(QStringLiteral("diagrameditor/defaultguides"));
 	for (int i = 0; i < size; ++i) {
@@ -225,7 +250,7 @@ QETProject::QETProject(KAutoSaveFile *backup, QObject *parent) :
 		//Failed to open from the backup, try to open the crashed
 	if (m_state != ProjectState::Ok)
 	{
-		QFile file(backup->managedFile().path());
+		QFile file(QET::autosaveManagedFilePath(backup->managedFile()));
 		m_state = openFile(&file);
 		if(m_state != ProjectState::Ok)
 		{
@@ -235,7 +260,7 @@ QETProject::QETProject(KAutoSaveFile *backup, QObject *parent) :
 		}
 	}
 		//Set the real path, instead of the path of the backup.
-	setFilePath(backup->managedFile().path());
+	setFilePath(QET::autosaveManagedFilePath(backup->managedFile()));
 	delete  backup;
 
 		//Set the project to read only mode if the file it.
@@ -455,6 +480,8 @@ void QETProject::init()
 		//An edit may give a folio shown partners not built
 	connect(m_undo_stack, &QUndoStack::indexChanged, this, [this]() {m_folios_shown.clear();});
 	connect(m_undo_stack, &QUndoStack::cleanChanged, this, &QETProject::undoStackChanged);
+		//An edit can change which wires a source reaches
+	connect(m_undo_stack, &QUndoStack::indexChanged, this, &QETProject::scheduleDerivedPotentialTypes);
 
 		//What counts as a change for writeBackup(): the undo stack moving,
 		//setModified(true), and the embedded collections, which can change
@@ -465,6 +492,10 @@ void QETProject::init()
 		//no event loop runs during a --run script. The database is the
 		//context: it is gone before the stack's clear() in the teardown.
 	connect(m_undo_stack, &QUndoStack::indexChanged, &m_data_base, &projectDataBase::commitWorkingCopy);
+		//An open revision ticks the folios each step edits (#2069)
+	connect(m_undo_stack, &QUndoStack::indexChanged, this, &QETProject::tickEditedFolios);
+	connect(m_undo_stack, &QUndoStack::indexChanged,
+			this, &QETProject::undoStackIndexChanged);
 	connect(&m_titleblocks_collection, &TitleBlockTemplatesCollection::changed, this, backup_needed);
 	connect(&m_titleblocks_collection, &TitleBlockTemplatesCollection::aboutToRemove, this, backup_needed);
 	connect(m_elements_collection, &XmlElementCollection::elementAdded, this, backup_needed);
@@ -1027,8 +1058,39 @@ void QETProject::buildFolios(const QList<Diagram *> &folios) const
 */
 void QETProject::buildFoliosHolding(ElementData::Types kinds, bool free_only)
 {
-	if (!unloadedFolioCount()) {
+	QSet<QUuid> holding;
+	for (const projectDataBase::FolioSymbol &symbol : unbuiltSymbols(kinds, free_only))
+		holding.insert(symbol.folio);
+	QList<Diagram *> to_build;
+	for (Diagram *d : std::as_const(m_diagrams_list))
+		if (!d->isLoaded() && holding.contains(d->uuid()))
+			to_build << d;
+	if (to_build.isEmpty()) {
 		return;
+	}
+	if (qEnvironmentVariableIntValue("QET_LAZY_FOLIOS_TRACE") == 1) {
+		qWarning().noquote() << "lazy folios:" << to_build.size()
+							 << "folios built for a search of"
+							 << (free_only ? "free" : "") << "symbols of kinds" << int(kinds);
+	}
+	buildFolios(to_build);
+}
+
+/**
+	@brief QETProject::unbuiltSymbols
+	The symbols on folios not built yet (lazy folios) of one of the kinds
+	@p kinds -- if @p free_only, those which may be linked to nothing once
+	built: none of the partners they were saved linked to is in the
+	project. Read from the project database: nothing is built. The rows a
+	list of symbols to link shows for those folios (see
+	projectDataBase::linkRows()), and what buildFoliosHolding() builds.
+*/
+QList<projectDataBase::FolioSymbol> QETProject::unbuiltSymbols(ElementData::Types kinds,
+															   bool free_only) const
+{
+	QList<projectDataBase::FolioSymbol> found;
+	if (!unloadedFolioCount()) {
+		return found;
 	}
 	QSet<QUuid> unbuilt;
 	QSet<QUuid> placed;
@@ -1047,7 +1109,6 @@ void QETProject::buildFoliosHolding(ElementData::Types kinds, bool free_only)
 			placed.insert(it.key());
 	}
 		//The symbols and their links as the database has them
-	QList<Diagram *> to_build;
 	for (Diagram *d : std::as_const(m_diagrams_list))
 	{
 		if (d->isLoaded()) {
@@ -1068,20 +1129,34 @@ void QETProject::buildFoliosHolding(ElementData::Types kinds, bool free_only)
 				}
 			}
 			if (!linked) {
-				to_build << d;
-				break;
+				found << symbol;
 			}
 		}
 	}
-	if (to_build.isEmpty()) {
-		return;
+	return found;
+}
+
+/**
+	@brief QETProject::buildSymbol
+	@return the symbol @p symbol, its folio built first if it is not yet
+	(lazy folios): what a list showing a symbol of a folio not built
+	needs once that symbol is chosen. nullptr if the project has none.
+*/
+Element *QETProject::buildSymbol(const QUuid &symbol)
+{
+	buildFoliosHoldingSymbols({symbol});
+		//Only the folio the database places it on: a large project has
+		//many folios built by then
+	const QSet<QUuid> folio = m_data_base.folioUuidsOfElements({symbol});
+	for (Diagram *d : std::as_const(m_diagrams_list)) {
+		if (!d->isLoaded() || (!folio.isEmpty() && !folio.contains(d->uuid()))) {
+			continue;
+		}
+		for (Element *element : d->elements())
+			if (element->uuid() == symbol)
+				return element;
 	}
-	if (qEnvironmentVariableIntValue("QET_LAZY_FOLIOS_TRACE") == 1) {
-		qWarning().noquote() << "lazy folios:" << to_build.size()
-							 << "folios built for a search of"
-							 << (free_only ? "free" : "") << "symbols of kinds" << int(kinds);
-	}
-	buildFolios(to_build);
+	return nullptr;
 }
 
 /**
@@ -1429,7 +1504,13 @@ QString QETProject::pathNameTitle() const
 		);
 	}
 
-	if (isReadOnly()) {
+	if (isRevisionLocked() && !isFileReadOnly()) {
+		final_title = tr("%1 [revision %2 closed]",
+						 "displayed title for a project whose last revision is closed - "
+						 "%1 is a displayable title, %2 the revision")
+				.arg(final_title, m_revisions.latest().revision);
+	}
+	else if (isReadOnly()) {
 		final_title = QString(
 			tr(
 				"%1 [read-only]",
@@ -1464,6 +1545,12 @@ QString QETProject::title() const
 	celui-ci a ete ouvert ; si ce projet n'a jamais ete enregistre / ouvert
 	depuis un fichier, cette methode une version nulle.
 */
+bool QETProject::savedByNewerVersion() const
+{
+	return !m_project_qet_version.isNull()
+			&& QetVersion::currentVersion() < m_project_qet_version;
+}
+
 QVersionNumber QETProject::declaredQElectroTechVersion()
 {
 	return(m_project_qet_version);
@@ -2441,8 +2528,12 @@ bool QETProject::autoConductor() const
 */
 void QETProject::setAutoConductor(bool ac)
 {
-	if (ac != m_auto_conductor)
-		m_auto_conductor = ac;
+	if (ac == m_auto_conductor) {
+		return;
+	}
+	m_auto_conductor = ac;
+		//Kept with the project, so that it is not back on at next opening
+	storeSettings();
 }
 
 /**
@@ -2503,6 +2594,155 @@ void QETProject::setUprightSymbolTexts(bool upright)
 			}
 		}
 	}
+}
+
+/**
+	@brief QETProject::designationLeftOrAbove
+	@return true if the designation of a symbol placed goes to its left on
+	a vertical line, and above it on a horizontal one (IEC 61082-1,
+	7.1.6.1; DesignationSide::moveToSide()). Off unless the project says
+	otherwise: a symbol placed keeps its designation where the symbol
+	file puts it, as it always did.
+*/
+bool QETProject::designationLeftOrAbove() const
+{
+	return m_designation_left_or_above;
+}
+
+/**
+	@brief QETProject::setDesignationLeftOrAbove
+	Set whether the designation of a symbol placed from now on goes to its
+	left or above it. Symbols already placed do not move.
+	@param on
+*/
+void QETProject::setDesignationLeftOrAbove(bool on)
+{
+	if (on == m_designation_left_or_above) {
+		return;
+	}
+	m_designation_left_or_above = on;
+	storeSettings();
+	setModified(true);
+}
+
+/**
+	@brief QETProject::contactsIecWay
+	@return true if Space turns a contact being placed, or one selected
+	on its own, the IEC way (IEC 61082-1, 7.4.4.4;
+	ContactDirection::nextIecRotation()): from
+	operating left to right on a vertical line to operating upwards on a
+	horizontal one, and back. Off unless the project says otherwise:
+	Space turns a contact a quarter clockwise, as it always did.
+*/
+bool QETProject::contactsIecWay() const
+{
+	return m_contacts_iec_way;
+}
+
+/**
+	@brief QETProject::setContactsIecWay
+	@param on
+*/
+void QETProject::setContactsIecWay(bool on)
+{
+	if (on == m_contacts_iec_way) {
+		return;
+	}
+	m_contacts_iec_way = on;
+	storeSettings();
+	setModified(true);
+}
+
+/**
+	@brief QETProject::plantAndLocationInherited
+	@return true if %{plant} and %{location} give the plant and location a
+	symbol takes: its own, else those of the structure boxes around it,
+	else its folio's (StructureBoxItem::placeOf()), as %{structure_id_full}
+	does. Off unless the project says otherwise: they then give the
+	symbol's own only, so the texts of a project saved without it do not
+	change.
+*/
+bool QETProject::plantAndLocationInherited() const {
+	return m_plant_location_inherited;
+}
+
+/**
+	@brief QETProject::setPlantAndLocationInherited
+	Set whether %{plant} and %{location} give the plant and location a
+	symbol takes, and work out again the texts of the built folios that use
+	them. A folio not built yet reads the setting when its texts are made.
+	@param inherited
+*/
+void QETProject::setPlantAndLocationInherited(bool inherited)
+{
+	if (inherited == m_plant_location_inherited) {
+		return;
+	}
+	m_plant_location_inherited = inherited;
+	storeSettings();
+	for (Diagram *diagram : builtFolios()) {
+		StructureBoxItem::refreshSymbolTexts(diagram);
+	}
+}
+
+/**
+	@brief QETProject::designationDisplay
+	@return what the label field of a symbol shows: its label only, as
+	before the setting existed; or its IEC 81346 reference designation,
+	short (=plant+location-label without the parts its structure box or
+	folio already gives, as %{structure_id}) or full (as
+	%{structure_id_full}). A text written with %{label} keeps the label
+	only, so a text which builds the designation itself does not show it
+	twice. Label only unless the project says otherwise.
+*/
+QETProject::DesignationDisplay QETProject::designationDisplay() const {
+	return m_designation_display;
+}
+
+/**
+	@brief QETProject::setDesignationDisplay
+	Set what the label field of a symbol shows, and work out again the
+	texts of the built folios. A folio not built yet reads the setting
+	when its texts are made.
+	@param display
+*/
+void QETProject::setDesignationDisplay(DesignationDisplay display)
+{
+	if (display == m_designation_display) {
+		return;
+	}
+	m_designation_display = display;
+	storeSettings();
+	for (Diagram *diagram : builtFolios()) {
+		StructureBoxItem::refreshSymbolTexts(diagram, true);
+	}
+}
+
+/**
+	@brief QETProject::followDeviceTypes
+	@return true if placing and linking follow the device types: a contact
+	is linked only to a device whose type has a free part for it, and takes
+	that part's terminals; a master placed is asked its device type. Off
+	unless the project says otherwise, so a project saved without it
+	behaves as it always did.
+*/
+bool QETProject::followDeviceTypes() const
+{
+	return m_follow_device_types;
+}
+
+/**
+	@brief QETProject::setFollowDeviceTypes
+	@param follow : whether placing and linking follow the device types
+*/
+void QETProject::setFollowDeviceTypes(bool follow)
+{
+	if (follow == m_follow_device_types) {
+		return;
+	}
+	m_follow_device_types = follow;
+	storeSettings();
+	setModified(true);
 }
 
 /**
@@ -2642,6 +2882,27 @@ void QETProject::setTerminalStripBridgesShown(bool shown)
 }
 
 /**
+	@brief QETProject::setBridgesJoinPotential
+	Make the terminals a bridge joins one potential, or not (#2048). Only
+	what is worked out from the potential changes -- the numbers and the
+	properties of wires drawn or edited from now on, the lists, the checks;
+	no wire already drawn is renamed.
+*/
+void QETProject::setBridgesJoinPotential(bool join)
+{
+	if (join == m_bridges_join_potential)
+		return;
+	m_bridges_join_potential = join;
+	storeSettings();
+		//What is worked out from a potential and shown already follows:
+		//the wire texts shown once per folio and per potential
+	for (Diagram *diagram : builtFolios())
+		for (Conductor *wire : diagram->conductors())
+			wire->calculateTextItemPosition();
+	setModified(true);
+}
+
+/**
 	@brief QETProject::autoFolioNumberingNewFolios
 	emit Signal to add new Diagram with autonum
 	properties
@@ -2681,10 +2942,10 @@ void QETProject::autoFolioNumberingSelectedFolios(int from,
 }
 
 /**
-	@brief QETProject::Origin
+	@brief QETProject::origin
 	@return specifies the origin for the sheet
 */
-ProjectOrigin::Mode QETProject::Origin() const { return m_origin; }
+ProjectOrigin::Mode QETProject::origin() const { return m_origin; }
 
 /**
 	@brief QETProject::setOrigin
@@ -2697,7 +2958,16 @@ void QETProject::setOrigin(ProjectOrigin::Mode mode)
 	if (mode == m_origin) { return; }
 	m_origin = mode;
 	storeSettings();
-	for (Diagram* diagram : diagrams()) { diagram->update(); }
+		//Every folio, built if it was not: the database rows of a folio
+		//not built keep the cells the document gave them, counted from the
+		//old corner (keepUnbuiltFolioRows())
+	for (Diagram* diagram : diagrams())
+	{
+		diagram->refreshContents();
+		diagram->border_and_titleblock.setOrigin(mode);
+		diagram->update();
+	}
+	m_data_base.updateDBForce();
 }
 
 /**
@@ -2846,11 +3116,23 @@ QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList 
 	// local, non-transmitted usage tracking (time spent on this project)
 	writeUsageXml(project_root);
 	writeWireHopsXml(project_root);
+	writeAutoConductorXml(project_root);
 	writeSymbolTextsXml(project_root);
+	writeDesignationSideXml(project_root);
+	writeContactDirectionXml(project_root);
+	writePlantLocationXml(project_root);
+	writeDesignationDisplayXml(project_root);
+	writeDeviceTypeRulesXml(project_root);
 	writeLanguagesXml(project_root);
+	writePotentialTypesXml(project_root);
+	writeRevisionsXml(project_root);
 	writeTerminalLabelSplitXml(project_root);
 	writeWiringRulesXml(project_root);
+	writeDefinitionMarkStyleXml(project_root);
 	writeChainedReportsXml(project_root);
+	writeConductorPlantCountersXml(project_root);
+	writeDeviceTypesXml(project_root);
+	writeDrawingLayersXml(project_root);
 	writeOriginXml(project_root);
 
 	// Properties for news diagrams
@@ -3134,13 +3416,23 @@ bool QETProject::writeContainerFile(const QString &path, QString *error)
 */
 QETResult QETProject::writeCopyForOlderVersions(const QString &path)
 {
-	QHash<int, QByteArray> kept_folios;
-	QDomDocument xml_project(toXml(&kept_folios));
 	QString error_message;
-	if (!QET::writeXmlText(spliceKeptFolios(xml_project.toString(4), kept_folios),
-						   path, &error_message))
+	if (!QET::writeXmlText(copyForOlderVersions(), path, &error_message))
 		return(error_message);
 	return(QETResult());
+}
+
+/**
+	@brief QETProject::copyForOlderVersions
+	@return this project as the text of a .qet, the file
+	writeCopyForOlderVersions() writes (also the project a PDF export
+	can carry, PdfLinks::embedProject())
+*/
+QString QETProject::copyForOlderVersions()
+{
+	QHash<int, QByteArray> kept_folios;
+	QDomDocument xml_project(toXml(&kept_folios));
+	return spliceKeptFolios(xml_project.toString(4), kept_folios);
 }
 
 /**
@@ -3266,7 +3558,7 @@ QETResult QETProject::write(bool overwrite_changed)
 		// new file (e.g. "Save As" to another location) whose directory is not
 		// writable.  A non-existent file reports isWritable() == false, so the
 		// old check wrongly blocked saving a read-only project elsewhere.
-	if (isReadOnly()) {
+	if (isFileReadOnly()) {
 		const QFileInfo file_info(m_file_path);
 		const bool can_write = file_info.exists()
 			? file_info.isWritable()
@@ -3310,6 +3602,7 @@ QETResult QETProject::write(bool overwrite_changed)
 	const auto failed_stamped = [&](const QString &error) {
 		if (stamped) {
 			m_project_properties = stamped_before;
+			refreshScaleCache();
 			emit projectInformationsChanged(this);
 			updateDiagramsFolioData();
 		}
@@ -3363,7 +3656,7 @@ QETResult QETProject::write(bool overwrite_changed)
 
 		// The project has just been written to a writable file (e.g. saved to
 		// a new location with "Save As"), so it is no longer read-only.
-	if (isReadOnly())
+	if (isFileReadOnly())
 		setReadOnly(false);
 
 		//The file may be a new one (Save As): the lock
@@ -3391,7 +3684,26 @@ QETResult QETProject::write(bool overwrite_changed)
 */
 bool QETProject::isReadOnly() const
 {
+	return isFileReadOnly() || isRevisionLocked();
+}
+
+bool QETProject::isFileReadOnly() const
+{
 	return(m_read_only && read_only_file_path_ == m_file_path);
+}
+
+/**
+	@brief QETProject::isRevisionLocked
+	@return true when the project's last revision was closed
+	(Project properties > Revisions > Close the revision) and none is
+	open: every edit waits for a revision started or reopened. A
+	revision without a state (typed in, or from an older project) never
+	locks.
+*/
+bool QETProject::isRevisionLocked() const
+{
+	return !m_revisions.isEmpty() && m_revisions.openIndex() < 0
+			&& m_revisions.latest().state == Revision::State::Closed;
 }
 
 /**
@@ -3716,6 +4028,127 @@ QList<ElementsLocation> QETProject::unbuiltFolioElements() const
 	return locations;
 }
 
+namespace {
+/**
+	@brief sameDefinition
+	@return true if @p a and @p b describe the same element: same tags,
+	attributes and texts, whatever the indentation and comments. The uuids of the terminals are left out: an
+	embedded element gets missing ones filled in, and keeps its own when it
+	is replaced (see TerminalUuids).
+*/
+bool sameDefinition(const QDomElement &a, const QDomElement &b)
+{
+	if (a.tagName() != b.tagName()) return false;
+
+	QDomNamedNodeMap a_attributes = a.attributes();
+	QDomNamedNodeMap b_attributes = b.attributes();
+	const bool terminal = a.tagName() == QLatin1String("terminal");
+	const auto counted = [terminal](const QDomNamedNodeMap &attributes) {
+		int count = attributes.count();
+		if (terminal && attributes.contains(QStringLiteral("uuid"))) --count;
+		return count;
+	};
+	if (counted(a_attributes) != counted(b_attributes)) return false;
+	for (int i = 0 ; i < a_attributes.count() ; ++i)
+	{
+		const QDomAttr attribute = a_attributes.item(i).toAttr();
+		if (terminal && attribute.name() == QLatin1String("uuid")) continue;
+		if (!b.hasAttribute(attribute.name())
+			|| b.attribute(attribute.name()) != attribute.value()) {
+			return false;
+		}
+	}
+
+		//The indentation between tags is no part of the element: a copy
+		//embedded in a project keeps it as text, the file it came from
+		//may not, or be indented otherwise
+	const auto significant = [](QDomNode node) {
+		while (!node.isNull()
+			   && (node.isComment()
+				   || (node.isText() && node.nodeValue().trimmed().isEmpty())))
+			node = node.nextSibling();
+		return node;
+	};
+	QDomNode a_child = significant(a.firstChild());
+	QDomNode b_child = significant(b.firstChild());
+	for ( ; !a_child.isNull() && !b_child.isNull() ;
+		  a_child = significant(a_child.nextSibling()), b_child = significant(b_child.nextSibling()))
+	{
+		if (a_child.nodeType() != b_child.nodeType()) return false;
+		if (a_child.isElement()) {
+			if (!sameDefinition(a_child.toElement(), b_child.toElement())) return false;
+		}
+		else if (a_child.nodeValue() != b_child.nodeValue()) {
+			return false;
+		}
+	}
+	return a_child.isNull() && b_child.isNull();
+}
+}
+
+/**
+	@brief QETProject::outdatedElements
+	An element placed from a collection is embedded in the project under
+	"import/" and its path in that collection. Placing it again reuses the
+	embedded copy as long as both carry the same uuid (importElement()), so
+	an element edited in its collection afterwards never reaches the project.
+	@return the embedded elements that differ from the element at the same
+	path in the user, company or common collection (the first that has one)
+*/
+QList<QETProject::OutdatedElement> QETProject::outdatedElements() const
+{
+	QList<OutdatedElement> outdated;
+	const QString import_dir = QStringLiteral("import/");
+	for (const ElementsLocation &embedded : m_elements_collection->elementsLocation())
+	{
+		if (!embedded.isElement()) continue;
+		const QString path = embedded.collectionPath(false);
+		if (!path.startsWith(import_dir)) continue;
+
+		const QString relative = path.mid(import_dir.size());
+		for (const QString &protocol : {QStringLiteral("custom://"),
+										QStringLiteral("company://"),
+										QStringLiteral("common://")})
+		{
+			ElementsLocation source(protocol % relative);
+			if (!source.exist()) continue;
+			if (!sameDefinition(embedded.xml(), source.xml()))
+				outdated << OutdatedElement{embedded, source};
+			break;
+		}
+	}
+	return outdated;
+}
+
+/**
+	@brief QETProject::updateElement
+	Replace the embedded element of @p element by its source, keeping the
+	uuids of the terminals that did not move. Placed elements keep their
+	old drawing until they are reloaded (Element::reloadPicture()).
+
+	With @p follow_moved_origin, a source drawn the same but moved as a
+	whole (its insertion point moved, TerminalUuids::commonOffset()) gives
+	each terminal the uuid of the one it was moved from instead, for the
+	placed symbols moved with it (Element::followMovedOrigin()).
+*/
+void QETProject::updateElement(const OutdatedElement &element, bool follow_moved_origin)
+{
+	ElementsLocation source = element.source;
+	ElementsLocation parent = element.embedded.parent();
+	const QDomElement old_definition = follow_moved_origin
+			? element.embedded.xml().cloneNode(true).toElement()
+			: QDomElement();
+	m_elements_collection->copy(source, parent);
+
+	if (!follow_moved_origin)
+		return;
+	QDomElement new_definition = element.embedded.xml();
+	QPointF offset;
+	if (TerminalUuids::commonOffset(old_definition, new_definition, &offset)
+		&& !offset.isNull())
+		TerminalUuids::keepShifted(old_definition, new_definition, offset);
+}
+
 /**
 	@brief QETProject::unusedElements
 	@return the list of unused element (exactly her location)
@@ -3784,7 +4217,26 @@ Diagram *QETProject::addNewDiagram(int pos)
 	Diagram *diagram = new Diagram(this);
 
 	diagram->border_and_titleblock.importBorder(defaultBorderProperties());
-	diagram->border_and_titleblock.importTitleBlock(defaultTitleBlockProperties());
+	TitleBlockProperties titleblock = defaultTitleBlockProperties();
+	if (QetSettings::newFolioTakesPreviousGroup())
+	{
+			//The folio the new one comes after: at @p pos - 1, or the last
+			//one when it is added at the end. Its own group only: one that
+			//is just its plant leaves the new folio its own plant's.
+		const int count = m_diagrams_list.count();
+		const int before = (pos < 0 || pos > count) ? count - 1 : pos - 1;
+		if (before >= 0)
+		{
+			const BorderTitleBlock &previous =
+					m_diagrams_list.at(before)->border_and_titleblock;
+			titleblock.folio_group = previous.folioGroup();
+			titleblock.folio_subgroup = previous.folioSubgroup();
+				//The == and ++ levels span many folios, as groups do
+			titleblock.higher_plant = previous.higherPlant();
+			titleblock.higher_location = previous.higherLocation();
+		}
+	}
+	diagram->border_and_titleblock.importTitleBlock(titleblock);
 	diagram->defaultConductorProperties = defaultConductorProperties();
 	diagram->queueValuesStore();
 
@@ -3934,11 +4386,23 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 		//Load the local, non-transmitted usage tracking
 	readUsageXml(xml_project);
 	readWireHopsXml(xml_project);
+	readAutoConductorXml(xml_project);
 	readSymbolTextsXml(xml_project);
+	readDesignationSideXml(xml_project);
+	readContactDirectionXml(xml_project);
+	readPlantLocationXml(xml_project);
+	readDesignationDisplayXml(xml_project);
+	readDeviceTypeRulesXml(xml_project);
 	readLanguagesXml(xml_project);
+	readPotentialTypesXml(xml_project);
+	readRevisionsXml(xml_project);
 	readTerminalLabelSplitXml(xml_project);
 	readWiringRulesXml(xml_project);
+	readDefinitionMarkStyleXml(xml_project);
 	readChainedReportsXml(xml_project);
+	readConductorPlantCountersXml(xml_project);
+	readDeviceTypesXml(xml_project);
+	readDrawingLayersXml(xml_project);
 	readOriginXml(xml_project);
 
 		//What this QET does not know of the project, kept for every format
@@ -4031,6 +4495,10 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 	m_data_base.setUpdateBlocked(false);
 	m_data_base.updateDB(xml_project);
 	m_data_base.endPrefill(unloadedFolioCount() > 0);
+		//The types wires take from the sources, once the database holds
+		//the whole project: worked out earlier, during the load's event
+		//processing, they would come from half-filled tables
+	scheduleDerivedPotentialTypes();
 		//The link rows now hold the partners on folios not built: a
 		//symbol keeps no list of its own (QETZ-DB-FIRST stage 2a-3)
 	for (Diagram *diagram : builtFolios())
@@ -4059,6 +4527,10 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 			m_kept_parts_trusted = false;
 	m_kept_folios_stale = false;
 	m_edited_since_open = false;
+		//Reading the folios is no edit for an open revision to tick
+	m_data_base.takeEditedFolios();
+	m_data_base.takeEditedItems();
+	m_folio_being_edited.clear();
 	if (m_kept_folios_trusted || m_kept_parts_trusted)
 		for (Diagram *diagram : std::as_const(m_diagrams_list))
 			diagram->rememberHeader();
@@ -4507,6 +4979,7 @@ void QETProject::readProjectPropertiesXml(QDomDocument &xml_project)
 {
 	for (const auto &dom_elmt : QET::findInDomElement(xml_project.documentElement(), QStringLiteral("properties")))
 		m_project_properties.fromXml(dom_elmt);
+	refreshScaleCache();
 }
 
 /**
@@ -4536,6 +5009,20 @@ void QETProject::readWireHopsXml(QDomDocument &xml_project)
 }
 
 /**
+	@brief QETProject::readAutoConductorXml
+	Read the <auto_conductor> element of the project, if any.
+	A project without it keeps the automatic creation of conductors on.
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readAutoConductorXml(QDomDocument &xml_project)
+{
+	const QDomElement auto_conductor = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("auto_conductor"));
+	m_auto_conductor = auto_conductor.isNull()
+			|| auto_conductor.attribute(QStringLiteral("enabled"), QStringLiteral("1")) != QLatin1String("0");
+}
+
+/**
 	@brief QETProject::readOriginXml
 	Read the <style> element and "origin" attribute of the project, if any.
 	A project without it draws origin top-left.
@@ -4545,10 +5032,10 @@ void QETProject::readOriginXml(QDomDocument& xml_project)
 {
 	const QDomElement style =
 		xml_project.documentElement().firstChildElement(
-			QStringLiteral("style"));
+			QStringLiteral("cell_origin"));
 	m_origin = style.isNull() 
 		    ? ProjectOrigin::Mode::TopLeft 
-			: ProjectOrigin::fromString(style.attribute(QStringLiteral("origin")));
+			: ProjectOrigin::fromString(style.attribute(QStringLiteral("corner")));
 }
 
 /**
@@ -4564,6 +5051,85 @@ void QETProject::readSymbolTextsXml(QDomDocument &xml_project)
 			.firstChildElement(QStringLiteral("symbol_texts"));
 	m_upright_symbol_texts = !texts.isNull()
 			&& texts.attribute(QStringLiteral("upright")) == QLatin1String("true");
+}
+
+/**
+	@brief QETProject::readDesignationSideXml
+	Read the <designation_side> element of the project, if any. A project
+	without it was saved before the setting existed, or with it off.
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readDesignationSideXml(QDomDocument &xml_project)
+{
+	const QDomElement side = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("designation_side"));
+	m_designation_left_or_above = !side.isNull()
+			&& side.attribute(QStringLiteral("on_placing")) == QLatin1String("left_or_above");
+}
+
+/**
+	@brief QETProject::readContactDirectionXml
+	Read the <contact_direction> element of the project, if any. A
+	project without it was saved before the setting existed, or with it
+	off.
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readContactDirectionXml(QDomDocument &xml_project)
+{
+	const QDomElement contacts = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("contact_direction"));
+	m_contacts_iec_way = !contacts.isNull()
+			&& contacts.attribute(QStringLiteral("on_placing")) == QLatin1String("iec");
+}
+
+/**
+	@brief QETProject::readPlantLocationXml
+	Read the <plant_location> element of the project, if any. A project
+	without it was saved before the setting existed, or with it off: its
+	%{plant} and %{location} give a symbol's own values only.
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readPlantLocationXml(QDomDocument &xml_project)
+{
+	const QDomElement place = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("plant_location"));
+	m_plant_location_inherited = !place.isNull()
+			&& place.attribute(QStringLiteral("inherited")) == QLatin1String("true");
+}
+
+/**
+	@brief QETProject::readDesignationDisplayXml
+	Read the <designation_display> element of the project, if any. A
+	project without it was saved before the setting existed, or with the
+	label only, and its symbols show their label only.
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readDesignationDisplayXml(QDomDocument &xml_project)
+{
+	const QString shown = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("designation_display"))
+			.attribute(QStringLiteral("shown"));
+	if (shown == QLatin1String("full")) {
+		m_designation_display = DesignationDisplay::Full;
+	} else if (shown == QLatin1String("short")) {
+		m_designation_display = DesignationDisplay::Short;
+	} else {
+		m_designation_display = DesignationDisplay::Label;
+	}
+}
+
+/**
+	@brief QETProject::readDeviceTypeRulesXml
+	Read the <devicetype_rules> element of the project, if any: a project
+	without it does not follow the device types (followDeviceTypes()).
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readDeviceTypeRulesXml(QDomDocument &xml_project)
+{
+	const QDomElement rules = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("devicetype_rules"));
+	m_follow_device_types = !rules.isNull()
+			&& rules.attribute(QStringLiteral("follow")) == QLatin1String("true");
 }
 
 /**
@@ -4609,6 +5175,8 @@ void QETProject::readDefaultPropertiesXml(QDomDocument &xml_project)
 			.attribute(QStringLiteral("at_first_terminal")) == QLatin1String("true");
 	m_terminal_strip_bridges = newdiagrams_elmt.firstChildElement(QStringLiteral("terminal_strip_bridges"))
 			.attribute(QStringLiteral("between_terminals")) == QLatin1String("true");
+	m_bridges_join_potential = newdiagrams_elmt.firstChildElement(QStringLiteral("bridge_potential"))
+			.attribute(QStringLiteral("join")) == QLatin1String("true");
 
 		// By default, use value find in the global conf of QElectroTech
 	default_border_properties_	   = BorderProperties::    defaultProperties();
@@ -4940,6 +5508,23 @@ void QETProject::writeWireHopsXml(QDomElement &xml_element)
 }
 
 /**
+	@brief QETProject::writeAutoConductorXml
+	Export the automatic creation of conductors as an <auto_conductor> child
+	of \a xml_element. Written only when it is off, so a project that never
+	turned it off saves exactly as before.
+*/
+void QETProject::writeAutoConductorXml(QDomElement &xml_element)
+{
+	if (m_auto_conductor) {
+		return;
+	}
+	QDomElement auto_conductor = xml_element.ownerDocument()
+			.createElement(QStringLiteral("auto_conductor"));
+	auto_conductor.setAttribute(QStringLiteral("enabled"), QStringLiteral("0"));
+	xml_element.appendChild(auto_conductor);
+}
+
+/**
 	@brief QETProject::writeOriginXml
 	Export information regarding which corner is used as the origin (the reference
 	point for the coordinate system) as a child `<style>` element within
@@ -4953,9 +5538,9 @@ void QETProject::writeOriginXml(QDomElement& xml_element)
 		return; 
 	}
 	QDomElement style = xml_element.ownerDocument().createElement(
-		QStringLiteral("style"));
+		QStringLiteral("cell_origin"));
 	style.setAttribute(
-		QStringLiteral("origin"),
+		QStringLiteral("corner"),
 		ProjectOrigin::toString(m_origin));
 	xml_element.appendChild(style);
 }
@@ -4995,12 +5580,27 @@ QStringList QETProject::translatableTexts()
 			"UNION SELECT value FROM element_information "
 			"WHERE name IN ('comment', 'function', 'description', 'designation')");
 	QSet<QString> found;
-	QSqlQuery query = m_data_base.newQuery(sql);
-	while (query.next()) {
-		const QString text = query.value(0).toString();
+	const auto collect = [&found](const QString &text) {
 		if (ProjectLanguages::isTranslatable(text)) {
 			found.insert(text);
 		}
+	};
+	QSqlQuery query = m_data_base.newQuery(sql);
+	while (query.next()) {
+		collect(query.value(0).toString());
+	}
+		//The title block of each folio: its title and additional fields
+	for (Diagram *diagram : folios()) {
+		const TitleBlockProperties title_block = diagram->border_and_titleblock.exportTitleBlock();
+		collect(title_block.title);
+		for (const QString &key : title_block.context.keys()) {
+			collect(title_block.context[key].toString());
+		}
+	}
+		//The fields of the project, which the title blocks can show
+	const DiagramContext properties = projectProperties();
+	for (const QString &key : properties.keys()) {
+		collect(properties[key].toString());
 	}
 	QStringList result(found.cbegin(), found.cend());
 	result.sort();
@@ -5034,6 +5634,260 @@ void QETProject::writeLanguagesXml(QDomElement &xml_element)
 }
 
 /**
+	@brief QETProject::readPotentialTypesXml
+	Read the <potentialtypes> element of the project, if any. A project
+	without it keeps drawing its conductors from their own style.
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readPotentialTypesXml(QDomDocument &xml_project)
+{
+	m_potential_types = PotentialTypes::fromXml(xml_project.documentElement()
+			.firstChildElement(QStringLiteral("potentialtypes")));
+}
+
+/**
+	@brief QETProject::writePotentialTypesXml
+	Write the <potentialtypes> element, only when the project has turned
+	the feature on or changed the list, so any other project saves exactly
+	as before.
+	@param xml_element : the <project> element
+*/
+void QETProject::writePotentialTypesXml(QDomElement &xml_element)
+{
+	if (m_potential_types.isDefault()) {
+		return;
+	}
+	QDomDocument document = xml_element.ownerDocument();
+	xml_element.appendChild(m_potential_types.toXml(document));
+}
+
+/**
+	@brief QETProject::readRevisionsXml
+	Read the <revisions> element of the project, if any: its revision
+	history (#1295, rule 2)
+*/
+void QETProject::readRevisionsXml(QDomDocument &xml_project)
+{
+	m_revisions = RevisionList::fromXml(xml_project.documentElement()
+			.firstChildElement(QStringLiteral("revisions")));
+	const int open = m_revisions.openIndex();
+	const QStringList open_items = open < 0 ? QStringList() : m_revisions.revisions().at(open).items;
+	m_open_revision_items = QSet<QString>(open_items.cbegin(), open_items.cend());
+}
+
+/**
+	@brief QETProject::writeRevisionsXml
+	Write the <revisions> element, only when the project has revisions,
+	so any other project saves exactly as before
+	@param xml_element : the <project> element
+*/
+void QETProject::writeRevisionsXml(QDomElement &xml_element)
+{
+	if (m_revisions.isEmpty()) {
+		return;
+	}
+	QDomDocument document = xml_element.ownerDocument();
+	xml_element.appendChild(m_revisions.toXml(document));
+}
+
+/**
+	@brief QETProject::setRevisions
+	Set the project's revision history
+*/
+void QETProject::setRevisions(const RevisionList &revisions)
+{
+	if (revisions == m_revisions) {
+		return;
+	}
+	const bool open_changed = revisions.openIndex() != m_revisions.openIndex();
+		//The items a revision marks are in no table: an edit that only
+		//adds some refreshes none of them
+	bool only_items = revisions.revisions().size() == m_revisions.revisions().size();
+	if (only_items) {
+		QList<Revision> without = revisions.revisions();
+		const QList<Revision> current = m_revisions.revisions();
+		for (int i = 0 ; i < without.size() ; ++i) {
+			without[i].items = current.at(i).items;
+		}
+		only_items = without == current;
+	}
+	const bool was_locked = isRevisionLocked();
+	m_revisions = revisions;
+		//A revision started, reopened or closed: what was edited before
+		//is not its to tick (a drag cancelled, an edit while none was
+		//open)
+	if (open_changed) {
+		m_data_base.takeEditedFolios();
+		m_data_base.takeEditedItems();
+		m_folio_being_edited.clear();
+	}
+	const int open = m_revisions.openIndex();
+	const QStringList open_items = open < 0 ? QStringList() : m_revisions.revisions().at(open).items;
+	m_open_revision_items = QSet<QString>(open_items.cbegin(), open_items.cend());
+	storeSettings();
+	setModified(true);
+	emit revisionsChanged();
+		//Closing the last revision locks the project, starting or
+		//reopening one unlocks it: the editors follow as they do a
+		//project read-only (#2069)
+	if (isRevisionLocked() != was_locked) {
+		emit readOnlyChanged(this, isReadOnly());
+		emit projectInformationsChanged(this);
+	}
+		//A revision table on a folio reads qet_revisions: tell it, as
+		//nothing else changed in the database to do so
+	if (!only_items) {
+		emit m_data_base.dataBaseUpdated();
+	}
+}
+
+/**
+	@brief QETProject::folioAboutToBeEdited
+	@p folio asked for the undo stack (Diagram::undoStack()), most often
+	to push a command that edits it: when the stack moves before the
+	event loop runs again, an open revision ticks @p folio
+	(tickEditedFolios()). The folios a command edits outside the folio
+	shown (search and replace, a script) come from the database, which
+	sees their items change.
+*/
+void QETProject::folioAboutToBeEdited(Diagram *folio)
+{
+	m_folio_being_edited = folio;
+	if (m_forget_folio_scheduled) {
+		return;
+	}
+	m_forget_folio_scheduled = true;
+	QTimer::singleShot(0, this, [this]() {
+		m_folio_being_edited.clear();
+		m_forget_folio_scheduled = false;
+	});
+}
+
+/**
+	@brief QETProject::tickEditedFolios
+	A step of the undo stack: the folios it edited are ticked on the open
+	revision, if there is one (#2069). Undone, a step edits its folios
+	again: they stay ticked.
+*/
+void QETProject::tickEditedFolios()
+{
+	QSet<QUuid> folios = m_data_base.takeEditedFolios();
+	const QSet<QString> items = m_data_base.takeEditedItems();
+	if (m_folio_being_edited) {
+		folios.insert(m_folio_being_edited->uuid());
+	}
+	m_folio_being_edited.clear();
+	const int open = m_revisions.openIndex();
+	if (open < 0 || folios.isEmpty() || isReadOnly()) {
+		return;
+	}
+	QList<Revision> revisions = m_revisions.revisions();
+	Revision &revision = revisions[open];
+	const Revision before = revision;
+		//In the project's order, whatever the order of the edits
+	for (Diagram *diagram : std::as_const(m_diagrams_list)) {
+		if (folios.contains(diagram->uuid())) {
+			revision.setChanged(diagram->uuid().toString(), true);
+		}
+	}
+		//The items, sorted so that a save is the same for the same edits
+	QStringList new_items(items.cbegin(), items.cend());
+	std::sort(new_items.begin(), new_items.end());
+	QSet<QString> known(revision.items.cbegin(), revision.items.cend());
+	for (const QString &item : std::as_const(new_items)) {
+		if (!known.contains(item)) {
+			known.insert(item);
+			revision.items << item;
+		}
+	}
+		//Who edited it: its author first, then everyone else who did
+	const QString user = QETApp::userName();
+	if (!user.isEmpty()) {
+		QStringList names = revision.author.split(QStringLiteral(", "), Qt::SkipEmptyParts);
+		if (!names.contains(user)) {
+			names << user;
+			revision.author = names.join(QStringLiteral(", "));
+		}
+	}
+	if (revision == before) {
+		return;
+	}
+	RevisionList list;
+	list.setRevisions(revisions);
+	setRevisions(list);
+}
+
+/**
+	@brief QETProject::setPotentialTypes
+	Set the potential types and whether conductors are drawn from them,
+	and redraw the folios built.
+	@param potential_types
+*/
+void QETProject::setPotentialTypes(const PotentialTypes &potential_types)
+{
+	if (potential_types == m_potential_types) {
+		return;
+	}
+	m_potential_types = potential_types;
+	storeSettings();
+	setModified(true);
+	for (Diagram *diagram : folios()) {
+		diagram->update();
+	}
+	scheduleDerivedPotentialTypes();
+}
+
+QString QETProject::derivedPotentialType(const QUuid &wire)
+{
+	if (m_potential_types.mode() != PotentialTypes::Mode::AtSource)
+		return QString();
+	if (m_derived_potential_types_due)
+		refreshDerivedPotentialTypes();
+	return m_derived_potential_types.value(wire);
+}
+
+void QETProject::scheduleDerivedPotentialTypes()
+{
+	if (m_potential_types.mode() != PotentialTypes::Mode::AtSource) {
+		if (!m_derived_potential_types.isEmpty()) {
+			m_derived_potential_types.clear();
+			for (Diagram *diagram : folios())
+				diagram->update();
+		}
+		m_derived_potential_types_due = false;
+		return;
+	}
+	if (m_derived_potential_types_due)
+		return;
+	m_derived_potential_types_due = true;
+		//Several edits in a row (a paste, a script) are worked out once
+	QTimer::singleShot(0, this, [this]() {
+		if (m_derived_potential_types_due)
+			refreshDerivedPotentialTypes();
+	});
+}
+
+/**
+	@brief QETProject::refreshDerivedPotentialTypes
+	One pass over the project database (projectDataBase::derivedPotentialTypes()),
+	never over the folios; the folios built are drawn again only when a
+	wire's derived type changed.
+*/
+void QETProject::refreshDerivedPotentialTypes()
+{
+	m_derived_potential_types_due = false;
+	if (m_potential_types.mode() != PotentialTypes::Mode::AtSource)
+		return;
+	QHash<QUuid, QString> derived = m_data_base.derivedPotentialTypes().type_of;
+	if (derived == m_derived_potential_types)
+		return;
+	m_derived_potential_types.swap(derived);
+	for (Diagram *diagram : folios())
+		if (diagram->isLoaded())
+			diagram->update();
+}
+
+/**
 	@brief QETProject::writeSymbolTextsXml
 	Export whether the texts of turned symbols stay horizontal, as a
 	<symbol_texts> child of \a xml_element. Written only when on, so a
@@ -5048,6 +5902,141 @@ void QETProject::writeSymbolTextsXml(QDomElement &xml_element)
 			.createElement(QStringLiteral("symbol_texts"));
 	texts.setAttribute(QStringLiteral("upright"), QStringLiteral("true"));
 	xml_element.appendChild(texts);
+}
+
+/**
+	@brief QETProject::writeDesignationSideXml
+	Export whether the designation of a symbol placed goes to its left or
+	above it, as a <designation_side> child of \a xml_element. Written
+	only when on, so a project with it off saves exactly as before.
+*/
+void QETProject::writeDesignationSideXml(QDomElement &xml_element)
+{
+	if (!m_designation_left_or_above) {
+		return;
+	}
+	QDomElement side = xml_element.ownerDocument()
+			.createElement(QStringLiteral("designation_side"));
+	side.setAttribute(QStringLiteral("on_placing"), QStringLiteral("left_or_above"));
+	xml_element.appendChild(side);
+}
+
+/**
+	@brief QETProject::writeContactDirectionXml
+	Export whether Space turns a contact being placed the IEC way, as a
+	<contact_direction> child of \a xml_element. Written only when on,
+	so a project with it off saves exactly as before.
+*/
+void QETProject::writeContactDirectionXml(QDomElement &xml_element)
+{
+	if (!m_contacts_iec_way) {
+		return;
+	}
+	QDomElement contacts = xml_element.ownerDocument()
+			.createElement(QStringLiteral("contact_direction"));
+	contacts.setAttribute(QStringLiteral("on_placing"), QStringLiteral("iec"));
+	xml_element.appendChild(contacts);
+}
+
+/**
+	@brief QETProject::readDefinitionMarkStyleXml
+	Read the <definition_mark_style> element of the project, if any. A
+	project without it was saved before the customized drawing existed:
+	its definition marks are drawn the way they always were.
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readDefinitionMarkStyleXml(QDomDocument &xml_project)
+{
+	m_definition_mark_style.fromXml(xml_project.documentElement()
+			.firstChildElement(QStringLiteral("definition_mark_style")));
+}
+
+/**
+	@brief QETProject::writeDefinitionMarkStyleXml
+	Export how the definition marks are drawn, as a
+	<definition_mark_style> child of \a xml_element. Written only when
+	the project turned the customized drawing on, so a project that draws
+	them the standard way saves exactly as before.
+*/
+void QETProject::writeDefinitionMarkStyleXml(QDomElement &xml_element)
+{
+	if (m_definition_mark_style.isStandard()) {
+		return;
+	}
+	QDomDocument document = xml_element.ownerDocument();
+	QDomElement style = document.createElement(QStringLiteral("definition_mark_style"));
+	m_definition_mark_style.toXml(style);
+	xml_element.appendChild(style);
+}
+
+/**
+	@brief QETProject::setDefinitionMarkStyle
+	Set how the definition marks of this project's conductors are drawn,
+	and redraw them.
+	@param style
+*/
+void QETProject::setDefinitionMarkStyle(const DefinitionMarkStyle &style)
+{
+	if (style == m_definition_mark_style) {
+		return;
+	}
+	m_definition_mark_style = style;
+	storeSettings();
+	setModified(true);
+	emit definitionMarkStyleChanged();
+}
+
+/**
+	@brief QETProject::writePlantLocationXml
+	Export whether %{plant} and %{location} give the plant and location a
+	symbol takes, as a <plant_location> child of \a xml_element. Written
+	only when on, so a project with it off saves exactly as before.
+*/
+void QETProject::writePlantLocationXml(QDomElement &xml_element)
+{
+	if (!m_plant_location_inherited) {
+		return;
+	}
+	QDomElement place = xml_element.ownerDocument()
+			.createElement(QStringLiteral("plant_location"));
+	place.setAttribute(QStringLiteral("inherited"), QStringLiteral("true"));
+	xml_element.appendChild(place);
+}
+
+/**
+	@brief QETProject::writeDesignationDisplayXml
+	Export what the label field of a symbol shows, as a
+	<designation_display> child of \a xml_element. Written only when it is
+	not the label only, so such a project saves exactly as before.
+*/
+void QETProject::writeDesignationDisplayXml(QDomElement &xml_element)
+{
+	if (m_designation_display == DesignationDisplay::Label) {
+		return;
+	}
+	QDomElement display = xml_element.ownerDocument()
+			.createElement(QStringLiteral("designation_display"));
+	display.setAttribute(QStringLiteral("shown"),
+						 m_designation_display == DesignationDisplay::Full
+						 ? QStringLiteral("full") : QStringLiteral("short"));
+	xml_element.appendChild(display);
+}
+
+/**
+	@brief QETProject::writeDeviceTypeRulesXml
+	Export whether placing and linking follow the device types, as a
+	<devicetype_rules> child of \a xml_element. Written only when on, so a
+	project with it off saves exactly as before.
+*/
+void QETProject::writeDeviceTypeRulesXml(QDomElement &xml_element)
+{
+	if (!m_follow_device_types) {
+		return;
+	}
+	QDomElement rules = xml_element.ownerDocument()
+			.createElement(QStringLiteral("devicetype_rules"));
+	rules.setAttribute(QStringLiteral("follow"), QStringLiteral("true"));
+	xml_element.appendChild(rules);
 }
 
 /**
@@ -5081,6 +6070,8 @@ void QETProject::writeWiringRulesXml(QDomElement &xml_element)
 	@brief QETProject::readChainedReportsXml
 	Read the <chained_reports> element of the project, if any.
 	A project without it was saved before this feature existed.
+	The key attribute, when it is missing, says the label of the reports:
+	a project saved before this choice chains as it always did.
 	@param xml_project : the xml description of the project
 */
 void QETProject::readChainedReportsXml(QDomDocument &xml_project)
@@ -5090,15 +6081,20 @@ void QETProject::readChainedReportsXml(QDomDocument &xml_project)
 	if (!cr_elmt.isNull()) {
 		m_has_chained_reports_attribute = true;
 		m_chained_reports = (cr_elmt.attribute(QStringLiteral("enabled"), QStringLiteral("false")) == QLatin1String("true"));
+		m_chained_reports_key = reportLinkKeyFromString(
+					cr_elmt.attribute(QStringLiteral("key")));
 	} else {
 		m_has_chained_reports_attribute = false;
 		m_chained_reports = false;
+		m_chained_reports_key = ReportLinkKey::Label;
 	}
 }
 
 /**
 	@brief QETProject::writeChainedReportsXml
 	Save the chained reports setting into the project XML.
+	The key is written only when it is not the label: a project which
+	chains by label keeps the element it always had.
 	@param xml_element : the root project element
 */
 void QETProject::writeChainedReportsXml(QDomElement &xml_element)
@@ -5109,7 +6105,193 @@ void QETProject::writeChainedReportsXml(QDomElement &xml_element)
 	QDomElement cr_elmt = xml_element.ownerDocument()
 			.createElement(QStringLiteral("chained_reports"));
 	cr_elmt.setAttribute(QStringLiteral("enabled"), m_chained_reports ? QStringLiteral("true") : QStringLiteral("false"));
+	if (m_chained_reports_key == ReportLinkKey::Function) {
+		cr_elmt.setAttribute(QStringLiteral("key"),
+							 reportLinkKeyToString(m_chained_reports_key));
+	}
 	xml_element.appendChild(cr_elmt);
+}
+
+/**
+	@brief QETProject::conductorPlantCounter
+	@return the values the plant counters ("number format 1 - Plant") of the
+	conductor numbering @p scheme last gave in @p plant, in the order of the
+	parts; empty when it has numbered nothing there yet
+*/
+QStringList QETProject::conductorPlantCounter(const QString &scheme, const QString &plant) const
+{
+	return m_conductor_plant_counters.value(scheme).value(plant);
+}
+
+/**
+	@brief QETProject::setConductorPlantCounter
+	Keep @p values as what the plant counters of @p scheme last gave in
+	@p plant, saved with the project.
+*/
+void QETProject::setConductorPlantCounter(const QString &scheme, const QString &plant,
+										  const QStringList &values)
+{
+	if (m_conductor_plant_counters.value(scheme).value(plant) == values)
+		return;
+		//None: the plant has not been counted (undoing a renumbering)
+	if (values.isEmpty()) {
+		m_conductor_plant_counters[scheme].remove(plant);
+		if (m_conductor_plant_counters.value(scheme).isEmpty())
+			m_conductor_plant_counters.remove(scheme);
+	} else {
+		m_conductor_plant_counters[scheme].insert(plant, values);
+	}
+	storeSettings();
+	setModified(true);
+}
+
+/**
+	@brief QETProject::renameConductorPlantCounters
+	The plant counters of the conductor numbering @p from are @p to's now.
+*/
+void QETProject::renameConductorPlantCounters(const QString &from, const QString &to)
+{
+	if (!m_conductor_plant_counters.contains(from) || from == to)
+		return;
+	m_conductor_plant_counters.insert(to, m_conductor_plant_counters.take(from));
+	storeSettings();
+}
+
+/**
+	@brief QETProject::readConductorPlantCountersXml
+	Read <conductor_plant_counters>: one <counter scheme= plant= values=>
+	per conductor numbering and plant, values separated by ';'.
+*/
+void QETProject::readConductorPlantCountersXml(QDomDocument &xml_project)
+{
+	m_conductor_plant_counters.clear();
+	const QDomElement counters = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("conductor_plant_counters"));
+	for (QDomElement c = counters.firstChildElement(QStringLiteral("counter")) ; !c.isNull()
+		 ; c = c.nextSiblingElement(QStringLiteral("counter")))
+		m_conductor_plant_counters[c.attribute(QStringLiteral("scheme"))]
+				.insert(c.attribute(QStringLiteral("plant")),
+						c.attribute(QStringLiteral("values")).split(QLatin1Char(';')));
+}
+
+/**
+	@brief QETProject::writeConductorPlantCountersXml
+	Write <conductor_plant_counters>, only when a plant counter has numbered
+	something: a project without them is saved as before.
+*/
+void QETProject::writeConductorPlantCountersXml(QDomElement &xml_element)
+{
+	if (m_conductor_plant_counters.isEmpty())
+		return;
+	QDomElement counters = xml_element.ownerDocument()
+			.createElement(QStringLiteral("conductor_plant_counters"));
+	QStringList schemes = m_conductor_plant_counters.keys();
+	schemes.sort();
+	for (const QString &scheme : std::as_const(schemes)) {
+		const QHash<QString, QStringList> &plants = m_conductor_plant_counters.value(scheme);
+		QStringList names = plants.keys();
+		names.sort();
+		for (const QString &plant : std::as_const(names)) {
+			QDomElement c = xml_element.ownerDocument().createElement(QStringLiteral("counter"));
+			c.setAttribute(QStringLiteral("scheme"), scheme);
+			c.setAttribute(QStringLiteral("plant"), plant);
+			c.setAttribute(QStringLiteral("values"), plants.value(plant).join(QLatin1Char(';')));
+			counters.appendChild(c);
+		}
+	}
+	xml_element.appendChild(counters);
+}
+
+/**
+	@brief QETProject::setDeviceType
+	Keep @p type in the project, in place of one of the same name.
+*/
+void QETProject::setDeviceType(const DeviceType &type)
+{
+	if (type.isNull() || m_device_types.value(type.name) == type)
+		return;
+	m_device_types.insert(type.name, type);
+	storeSettings();
+	setModified(true);
+}
+
+void QETProject::removeDeviceType(const QString &name)
+{
+	if (!m_device_types.remove(name))
+		return;
+	storeSettings();
+	setModified(true);
+}
+
+/**
+	@brief QETProject::readDeviceTypesXml
+	Read <devicetypes>: the device types the project keeps.
+*/
+void QETProject::readDeviceTypesXml(QDomDocument &xml_project)
+{
+	m_device_types.clear();
+	const QDomElement types = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("devicetypes"));
+	for (QDomElement t = types.firstChildElement(QStringLiteral("devicetype")) ; !t.isNull()
+		 ; t = t.nextSiblingElement(QStringLiteral("devicetype"))) {
+		const DeviceType type = DeviceType::fromXml(t);
+		if (!type.isNull())
+			m_device_types.insert(type.name, type);
+	}
+}
+
+/**
+	@brief QETProject::writeDeviceTypesXml
+	Write <devicetypes>, only when the project keeps one: a project without
+	device types is saved as before.
+*/
+void QETProject::writeDeviceTypesXml(QDomElement &xml_element)
+{
+	if (m_device_types.isEmpty())
+		return;
+	QDomDocument document = xml_element.ownerDocument();
+	QDomElement types = document.createElement(QStringLiteral("devicetypes"));
+	for (const DeviceType &type : std::as_const(m_device_types))
+		types.appendChild(type.toXml(document));
+	xml_element.appendChild(types);
+}
+
+/**
+	@brief QETProject::setDrawingLayers
+	Keep @p layers, and show the items of the folios built as they say.
+	A folio built later applies them when it is read.
+*/
+void QETProject::setDrawingLayers(const DrawingLayers::Set &layers)
+{
+	const bool changed = layers != m_drawing_layers;
+	m_drawing_layers = layers;
+	for (Diagram *folio : folios())
+		DrawingLayers::applyTo(folio, m_drawing_layers);
+	if (changed) storeSettings();
+}
+
+void QETProject::ensureDrawingLayer(const QString &name)
+{
+	if (DrawingLayers::ensureLayer(m_drawing_layers, name))
+	{
+		for (Diagram *folio : folios())
+			DrawingLayers::applyTo(folio, m_drawing_layers);
+		storeSettings();
+	}
+}
+
+void QETProject::readDrawingLayersXml(QDomDocument &xml_project)
+{
+	m_drawing_layers = DrawingLayers::Set::fromXml(
+				xml_project.documentElement().firstChildElement(QStringLiteral("layers")));
+}
+
+void QETProject::writeDrawingLayersXml(QDomElement &xml_element)
+{
+	if (m_drawing_layers.isEmpty())
+		return;
+	QDomDocument document = xml_element.ownerDocument();
+	xml_element.appendChild(m_drawing_layers.toXml(document));
 }
 
 bool QETProject::chainedReports() const
@@ -5133,6 +6315,130 @@ void QETProject::setChainedReports(bool enable)
 bool QETProject::hasChainedReportsAttribute() const
 {
 	return m_has_chained_reports_attribute;
+}
+
+/**
+	@brief QETProject::chainedReportsKey
+	@return what two folio reports must share to be chained together
+	(ReportLinkKey)
+*/
+QETProject::ReportLinkKey QETProject::chainedReportsKey() const
+{
+	return m_chained_reports_key;
+}
+
+/**
+	@brief QETProject::setChainedReportsKey
+	Change what two folio reports must share to be chained together.
+	Only the choice is stored here: the chains it takes away and makes
+	again belong to ChangeReportLinkKeyCommand, which undoes them
+	together with it.
+	@param key the new key
+*/
+void QETProject::setChainedReportsKey(ReportLinkKey key)
+{
+	if (key == m_chained_reports_key) {
+		return;
+	}
+	m_chained_reports_key = key;
+	storeSettings();
+}
+
+/**
+	@brief QETProject::reportLinkKeyToString
+	@return what a project writes in the file for this key: "function",
+	or "label" for the key a project has when it says nothing
+*/
+QString QETProject::reportLinkKeyToString(ReportLinkKey key)
+{
+	return key == ReportLinkKey::Function ? QStringLiteral("function")
+										  : QStringLiteral("label");
+}
+
+/**
+	@brief QETProject::reportLinkKeyFromString
+	@return the key a project chains its folio reports by, read from the
+	word its file or the settings keep for it
+*/
+QETProject::ReportLinkKey QETProject::reportLinkKeyFromString(const QString &name)
+{
+	return name == QLatin1String("function") ? ReportLinkKey::Function
+											 : ReportLinkKey::Label;
+}
+
+/**
+	@brief QETProject::chainsByWireFunction
+	@return true when this project chains its folio reports by the
+	function of the wire each of them holds (ReportLinkKey::Function)
+*/
+bool QETProject::chainsByWireFunction() const
+{
+	return m_chained_reports && m_chained_reports_key == ReportLinkKey::Function;
+}
+
+/**
+	@brief QETProject::dissolveReportLinksOfPotential
+	Take away every folio report link of the potential @p conductor is
+	in. A name written over a potential (Conductor::setPropertyToPotential)
+	stays on the folio it is written on: the wires a folio report joins
+	are one wire, but they need not carry the same name, and the chaining
+	makes the links again with the new name once the name is written
+	(QETProject::reportKeySourceChanged).
+	Nothing in a project chaining by the label of its reports, or not at
+	all: the links of such a project are made by hand and are nobody's to
+	take away, and nothing would make them again.
+	@param conductor the wire whose potential is walked
+*/
+void QETProject::dissolveReportLinksOfPotential(Conductor *conductor)
+{
+	if (!chainsByWireFunction() || !conductor) {
+		return;
+	}
+	const auto links = reportLinksOfPotential({conductor});
+	for (const auto &link : links) {
+		if (link.first && !link.first->isFree()) {
+			link.first->unlinkAllElements();
+		}
+	}
+}
+
+/**
+	@brief QETProject::reportLinksOfPotential
+	@return the folio report links of the potentials of @p wires: each
+	pair of reports a link joins, once. A report keeps one partner, so a
+	pair is all a link is (ReportElement::linkToElement)
+*/
+QList<QPair<Element *, Element *>> QETProject::reportLinksOfPotential(
+		const QList<Conductor *> &wires) const
+{
+	QList<QPair<Element *, Element *>> links;
+	QSet<Conductor *> potential;
+	QSet<Element *> done;
+	for (Conductor *conductor : wires) {
+		if (!conductor) {
+			continue;
+		}
+		potential.insert(conductor);
+		potential.unite(conductor->relatedPotentialConductors());
+	}
+	for (Conductor *wire : std::as_const(potential))
+	{
+		for (Terminal *terminal : {wire->terminal1, wire->terminal2})
+		{
+			Element *elmt = terminal ? terminal->parentElement() : nullptr;
+			if (!elmt || done.contains(elmt)) {
+				continue;
+			}
+			done.insert(elmt);
+			if ((elmt->linkType() & ElementData::AllReport) && !elmt->isFree()) {
+				Element *partner = elmt->linkedElements().value(0);
+				if (partner) {
+					links.append(qMakePair(elmt, partner));
+				}
+			}
+		}
+	}
+	return links;
 }
 
 /**
@@ -5197,6 +6503,13 @@ void QETProject::writeDefaultPropertiesXml(QDomElement &xml_element)
 		bridges.setAttribute(QStringLiteral("between_terminals"), QStringLiteral("true"));
 		xml_element.appendChild(bridges);
 	}
+		//Written only when on, so a project that never used it saves as
+		//before; an older QElectroTech skips it and keeps bridges apart
+	if (m_bridges_join_potential) {
+		QDomElement join = xml_document.createElement(QStringLiteral("bridge_potential"));
+		join.setAttribute(QStringLiteral("join"), QStringLiteral("true"));
+		xml_element.appendChild(join);
+	}
 
 		//The numbering is written from the project database, its only
 		//home (QETZ-DB-FIRST stage 2b)
@@ -5234,11 +6547,23 @@ void QETProject::storeSettings()
 	writeProjectPropertiesXml(properties);
 	root.appendChild(properties);
 	writeWireHopsXml(root);
+	writeAutoConductorXml(root);
 	writeSymbolTextsXml(root);
+	writeDesignationSideXml(root);
+	writeContactDirectionXml(root);
+	writePlantLocationXml(root);
+	writeDesignationDisplayXml(root);
+	writeDeviceTypeRulesXml(root);
 	writeLanguagesXml(root);
+	writePotentialTypesXml(root);
+	writeRevisionsXml(root);
 	writeTerminalLabelSplitXml(root);
 	writeWiringRulesXml(root);
+	writeDefinitionMarkStyleXml(root);
 	writeChainedReportsXml(root);
+	writeConductorPlantCountersXml(root);
+	writeDeviceTypesXml(root);
+	writeDrawingLayersXml(root);
 	writeOriginXml(root);
 	QDomElement new_diagrams = document.createElement(QStringLiteral("newdiagrams"));
 	writeDefaultPropertiesXml(new_diagrams);
@@ -5501,16 +6826,423 @@ DiagramContext QETProject::projectProperties()
 	return(m_project_properties);
 }
 
+namespace {
+		/// The project property holding the drawing standard: in the
+		/// project's properties so that an older QElectroTech keeps it when
+		/// it saves the project (#1289 rule 4)
+	const QString drawing_standard_key = QStringLiteral("drawing_standard");
+		/// The project property holding the drawing scale, kept the same way
+	const QString scale_key = QETProject::drawingScaleKey();
+		/// The project property holding the module M, kept the same way
+	const QString module_key = QETProject::drawingModuleKey();
+}
+
+QString QETProject::drawingScaleKey()
+{
+	return QStringLiteral("drawing_scale");
+}
+
+QString QETProject::drawingModuleKey()
+{
+	return QStringLiteral("drawing_module");
+}
+
+QString QETProject::wireTextsClearKey()
+{
+	return QStringLiteral("wire_texts_clear");
+}
+
+/**
+	@brief QETProject::wireTextsClear
+	@return whether the project asks for the texts of its wires, where they
+	are placed automatically, to be slid off the other wires: the property
+	is there (@sa Conductor::calculateTextItemPosition)
+*/
+bool QETProject::wireTextsClear() const
+{
+	return m_project_properties.value(wireTextsClearKey()).toString()
+			.trimmed().toLower() == QLatin1String("true");
+}
+
+/**
+	@brief QETProject::setWireTextsClear
+	Off removes the property, so the project saves exactly as one that
+	never had it.
+*/
+void QETProject::setWireTextsClear(bool on)
+{
+	DiagramContext properties = m_project_properties;
+	if (on)
+		properties.addValue(wireTextsClearKey(), QStringLiteral("true"));
+	else
+		properties.remove(wireTextsClearKey());
+	if (properties != m_project_properties) {
+		setProjectProperties(properties);
+		setModified(true);
+	}
+}
+
+QString QETProject::symbolIsoWidthsKey()
+{
+	return QStringLiteral("symbol_iso_widths");
+}
+
+/**
+	@brief QETProject::symbolIsoWidths
+	@return whether the project says it draws symbol weights at ISO widths:
+	the property is there. Only used in a project drawn to scale, see
+	symbolWeightsPxPerMm().
+*/
+bool QETProject::symbolIsoWidths() const
+{
+	return m_project_properties.value(symbolIsoWidthsKey()).toString()
+			.trimmed().toLower() == QLatin1String("true");
+}
+
+/**
+	@brief QETProject::setSymbolIsoWidths
+	Off removes the property, so the project saves exactly as one that
+	never had it.
+*/
+void QETProject::setSymbolIsoWidths(bool on)
+{
+	DiagramContext properties = m_project_properties;
+	if (on)
+		properties.addValue(symbolIsoWidthsKey(), QStringLiteral("true"));
+	else
+		properties.remove(symbolIsoWidthsKey());
+	if (properties != m_project_properties) {
+		setProjectProperties(properties);
+		setModified(true);
+	}
+}
+
+qreal QETProject::symbolWeightsPxPerMm() const
+{
+	return scale() == Scale::Mm && symbolIsoWidths() ? m_px_per_mm : 0;
+}
+
+/**
+	@brief QETProject::drawingStandardName
+	@return the name a standard is stored as: "iec", "nfpa", empty for
+	As before
+*/
+QString QETProject::drawingStandardName(DrawingStandard standard)
+{
+	switch (standard) {
+		case DrawingStandard::Iec:  return QStringLiteral("iec");
+		case DrawingStandard::Nfpa: return QStringLiteral("nfpa");
+		case DrawingStandard::AsBefore: break;
+	}
+	return QString();
+}
+
+/**
+	@brief QETProject::drawingStandardFromName
+	@param name : a stored value, in any case, spaces around it ignored
+	@param known : set to false for a value this QElectroTech does not
+	know, which reads as As before
+*/
+QETProject::DrawingStandard QETProject::drawingStandardFromName(const QString &name, bool *known)
+{
+	const QString value = name.trimmed().toLower();
+	if (known) *known = true;
+	if (value == QLatin1String("iec"))  return DrawingStandard::Iec;
+	if (value == QLatin1String("nfpa")) return DrawingStandard::Nfpa;
+	if (known && !value.isEmpty()) *known = false;
+	return DrawingStandard::AsBefore;
+}
+
+QString QETProject::drawingStandardText() const
+{
+	return m_project_properties.value(drawing_standard_key).toString();
+}
+
+QETProject::DrawingStandard QETProject::drawingStandard() const
+{
+	return m_drawing_standard;
+}
+
+/**
+	@brief QETProject::setDrawingStandard
+	As before removes the property, so the project saves exactly as one
+	that never had it.
+*/
+void QETProject::setDrawingStandard(DrawingStandard standard)
+{
+	DiagramContext properties = m_project_properties;
+	if (standard == DrawingStandard::AsBefore)
+		properties.remove(drawing_standard_key);
+	else
+		properties.addValue(drawing_standard_key, drawingStandardName(standard));
+	if (properties != m_project_properties) {
+		setProjectProperties(properties);
+		setModified(true);
+	}
+}
+
+/**
+	@brief QETProject::scaleName
+	@return the name a scale is stored as: "mm", empty for Px
+*/
+QString QETProject::scaleName(Scale scale)
+{
+	switch (scale) {
+		case Scale::Mm: return QStringLiteral("mm");
+		case Scale::Px: break;
+	}
+	return QString();
+}
+
+/**
+	@brief QETProject::scaleFromName
+	@param name : a stored value, in any case, spaces around it ignored
+	@param known : set to false for a value this QElectroTech does not
+	know, which reads as Px
+*/
+QETProject::Scale QETProject::scaleFromName(const QString &name, bool *known)
+{
+	const QString value = name.trimmed().toLower();
+	if (known) *known = true;
+	if (value == QLatin1String("mm")) return Scale::Mm;
+	if (known && !value.isEmpty()) *known = false;
+	return Scale::Px;
+}
+
+QString QETProject::scaleText() const
+{
+	return m_project_properties.value(scale_key).toString();
+}
+
+QETProject::Scale QETProject::scale() const
+{
+	return m_scale;
+}
+
+/**
+	@brief QETProject::refreshScaleCache
+	Read the scale, the module M, the pixels per millimetre and the
+	drawing standard from the project properties again. They are asked for
+	each time something is drawn, so the strings are parsed once, whenever
+	the properties change.
+*/
+void QETProject::refreshScaleCache()
+{
+	m_scale = scaleFromName(scaleText());
+	m_drawing_standard = drawingStandardFromName(drawingStandardText());
+	m_module_mm = moduleFromName(moduleText());
+	m_px_per_mm = QetUnits::pxPerMmFor(m_module_mm);
+}
+
+/**
+	@brief QETProject::setScale
+	Px removes the property, so the project saves exactly as one that
+	never had it.
+*/
+void QETProject::setScale(Scale scale)
+{
+	DiagramContext properties = m_project_properties;
+	if (scale == Scale::Px)
+		properties.remove(scale_key);
+	else
+		properties.addValue(scale_key, scaleName(scale));
+	if (properties != m_project_properties) {
+		setProjectProperties(properties);
+		setModified(true);
+	}
+}
+
+/**
+	@brief QETProject::modulesMm
+	@return the modules M IEC 61082-1 (5.7.3.2) allows, in mm
+*/
+QList<qreal> QETProject::modulesMm()
+{
+	return {1.8, 2.0, QetUnits::defaultModuleMm, 3.5, 5.0};
+}
+
+/**
+	@brief QETProject::moduleName
+	@return the name a module is stored as: "1.8", "2.0", "3.5", "5.0",
+	empty for 2.5 (and for a value that is none of them)
+*/
+QString QETProject::moduleName(qreal module_mm)
+{
+	if (qFuzzyCompare(module_mm, QetUnits::defaultModuleMm)) return QString();
+	for (qreal module : modulesMm())
+		if (qFuzzyCompare(module_mm, module))
+			return QString::number(module, 'f', 1);
+	return QString();
+}
+
+/**
+	@brief QETProject::moduleFromName
+	@param name : a stored value, "2" and "2,0" read as 2.0, spaces around
+	it ignored
+	@param known : set to false for a value that is none of the modules,
+	which reads as 2.5
+*/
+qreal QETProject::moduleFromName(const QString &name, bool *known)
+{
+	QString value = name.trimmed();
+	value.replace(QLatin1Char(','), QLatin1Char('.'));
+	if (known) *known = true;
+	if (value.isEmpty()) return QetUnits::defaultModuleMm;
+	bool ok = false;
+	const qreal number = value.toDouble(&ok);
+	if (ok)
+		for (qreal module : modulesMm())
+			if (qFuzzyCompare(number, module)) return module;
+	if (known) *known = false;
+	return QetUnits::defaultModuleMm;
+}
+
+QString QETProject::moduleText() const
+{
+	return m_project_properties.value(module_key).toString();
+}
+
+qreal QETProject::moduleMm() const
+{
+	return m_module_mm;
+}
+
+/**
+	@brief QETProject::setModuleMm
+	2.5 removes the property, so the project saves exactly as one that
+	never had it. The pixels of the drawing are not rescaled: only what
+	they mean on paper changes.
+*/
+void QETProject::setModuleMm(qreal module_mm)
+{
+	DiagramContext properties = m_project_properties;
+	const QString name = moduleName(module_mm);
+	if (name.isEmpty())
+		properties.remove(module_key);
+	else
+		properties.addValue(module_key, name);
+	if (properties != m_project_properties) {
+		setProjectProperties(properties);
+		setModified(true);
+	}
+}
+
+/**
+	@brief QETProject::pxPerMm
+	@return 10 / moduleMm(): the pixels of one millimetre of paper
+*/
+qreal QETProject::pxPerMm() const
+{
+	return m_px_per_mm;
+}
+
+/**
+	@brief QETProject::paperPxPerMm
+	@return pxPerMm() in a project drawn to scale (Scale::Mm), 0 in a
+	project in pixels, which has no pixels per millimetre: the caller
+	keeps the 96 dpi or the 2 px/mm it always used
+*/
+qreal QETProject::paperPxPerMm() const
+{
+	return scale() == Scale::Mm ? m_px_per_mm : 0;
+}
+
+/**
+	@brief QETProject::replaceProperties
+	Makes \a context the project properties, and if the drawing scale or
+	the module M changes, redraws what the scale draws: the thin lines of
+	the symbols and the dimensions; if the drawing standard goes to or from
+	IEC, letters the rows again. Both setters of the properties go through
+	here.
+*/
+void QETProject::replaceProperties(const DiagramContext &context)
+{
+	const bool was_iec = drawingStandard() == DrawingStandard::Iec;
+	const Scale old_scale = scale();
+	const qreal old_px_per_mm = pxPerMm();
+	const bool old_texts_clear = wireTextsClear();
+	const qreal old_weights_px_per_mm = symbolWeightsPxPerMm();
+	m_project_properties = context;
+		//What the cache is going to hold, before it does
+	const Scale new_scale = scaleFromName(scaleText());
+	const qreal new_px_per_mm = QetUnits::pxPerMmFor(moduleFromName(moduleText()));
+	const bool scale_changed = new_scale != old_scale
+			|| !qFuzzyCompare(new_px_per_mm, old_px_per_mm);
+		//Dimensions measure the drawing in mm: they say their bounds are
+		//going to change while they still give the old ones, which is
+		//what Qt keeps to paint the area they leave
+	if (scale_changed)
+		for (Diagram *diagram : diagrams())
+			for (QGraphicsItem *item : diagram->items())
+				if (auto *dimension = dynamic_cast<DimensionItem *>(item))
+					dimension->projectScaleAboutToChange();
+	refreshScaleCache();
+		//Thin lines of the symbols are 0.18 mm in a project drawn to
+		//scale, and so as many pixels as the module M says; the other
+		//weights too when the project asks for it
+	if (scale_changed
+			|| !qFuzzyCompare(1 + symbolWeightsPxPerMm(), 1 + old_weights_px_per_mm))
+	{
+		for (Diagram *diagram : diagrams())
+		{
+			for (Element *element : diagram->elements())
+				element->updateThinWeight();
+			if (scale_changed)
+				for (QGraphicsItem *item : diagram->items())
+					if (auto *dimension = dynamic_cast<DimensionItem *>(item))
+						dimension->projectScaleChanged();
+		}
+	}
+		//IEC rows have no I and no O (BorderTitleBlock::rowLabel()): the
+		//cells the folios name change. No folio is built for it (lazy
+		//folios): only the letters change, not where anything is, so the
+		//database renames the cells of the folios not built, whose rows it
+		//keeps as the document gave them (relabelRows()). The database
+		//first: the texts refreshed after it read their partners' cells.
+	const bool iec = drawingStandard() == DrawingStandard::Iec;
+	if (iec != was_iec)
+	{
+		m_data_base.updateDBForce();
+		m_data_base.relabelRows(was_iec, iec);
+		for (Diagram *diagram : folios())
+		{
+			diagram->refreshContents();
+			diagram->border_and_titleblock.rowLettersChanged();
+			diagram->update();
+		}
+	}
+		//The texts of the wires placed automatically move off the other
+		//wires, or back to the middle of their wire; a folio built later
+		//places them so when it is built
+	if (wireTextsClear() != old_texts_clear)
+		for (Diagram *diagram : builtFolios())
+			for (Conductor *conductor : diagram->conductors())
+				conductor->calculateTextItemPosition();
+}
+
 /**
 	Use \a context as project-wide properties made available to child diagrams.
 */
 void QETProject::setProjectProperties(const DiagramContext &context) {
-	m_project_properties = context;
+	replaceProperties(context);
 	storeSettings();
 		//Folio and symbol texts are made from them
 	markKeptFoliosStale();
 	updateDiagramsFolioData();
 	emit projectInformationsChanged(this);
+}
+
+/**
+	@brief QETProject::setUnshownProjectProperties
+	Like setProjectProperties(), for a change to properties no folio shows
+	(the choices of the checks, CheckSettings): stored without refreshing
+	the folios' texts (updateDiagramsFolioData()), which would build those
+	not built yet and move a folio numbering. A change of drawing standard
+	still letters the rows again (replaceProperties()).
+*/
+void QETProject::setUnshownProjectProperties(const DiagramContext &context) {
+	replaceProperties(context);
+	storeSettings();
 }
 
 /**
@@ -5539,6 +7271,7 @@ TerminalStrip *QETProject::newTerminalStrip(QString installation, QString locati
 
 	m_terminal_strip_vector.append(ts);
 	watchTerminalStrip(ts);
+	emit terminalStripAdded(ts);
 	return ts;
 }
 
@@ -5594,6 +7327,7 @@ bool QETProject::addTerminalStrip(TerminalStrip *strip)
 
 	m_terminal_strip_vector.append(strip);
 	watchTerminalStrip(strip);
+	emit terminalStripAdded(strip);
 	return true;
 }
 
@@ -5609,6 +7343,7 @@ bool QETProject::removeTerminalStrip(TerminalStrip *strip)
 	const bool removed_ = m_terminal_strip_vector.removeOne(strip);
 	if (removed_) {
 		watchTerminalStrip(strip, false);
+		emit terminalStripRemoved(strip);
 	}
 	return removed_;
 }
@@ -5892,6 +7627,113 @@ void QETProject::usedTitleBlockTemplateChanged(const QString &template_name) {
 #include "qetgraphicsitem/reportelement.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/elementtextitemgroup.h"
+#include "qetgraphicsitem/terminal.h"
+#include "qetgraphicsitem/conductor.h"
+
+namespace {
+/**
+	@brief reportMatchKey
+	The string two folio reports must share to be chained together: the
+	label each of them carries, or the function of the wire its terminal
+	holds -- the wire the report reads its texts from
+	(DynamicElementTextItem::setPotentialConductor). A report without a
+	terminal, without a wire, or whose value is empty has no key and is
+	never chained.
+	@param report the report to read
+	@param key what this project chains by
+	@return the key of \a report, empty when it has none
+*/
+QString reportMatchKey(const ReportElement *report, QETProject::ReportLinkKey key)
+{
+	if (key == QETProject::ReportLinkKey::Label) {
+		return report->elementInformations()
+				.value(QStringLiteral("label")).toString().trimmed();
+	}
+	const QList<Terminal *> terminals = report->terminals();
+	if (terminals.isEmpty()) {
+		return QString();
+	}
+	const QList<Conductor *> conductors = terminals.first()->conductors();
+	if (conductors.isEmpty()) {
+		return QString();
+	}
+	return conductors.first()->properties().m_function.trimmed();
+}
+}
+
+/**
+	@brief QETProject::starReportName
+	The name a star report (@sa Element::isReportStar()) gathers its
+	reports by: its label, else the function of the wire its terminal
+	holds, else that wire's number. Empty when it has none.
+*/
+QString QETProject::starReportName(const ReportElement *report)
+{
+	if (!report) return QString();
+	const QString label = reportMatchKey(report, ReportLinkKey::Label);
+	if (!label.isEmpty()) return label;
+	const QString function = reportMatchKey(report, ReportLinkKey::Function);
+	if (!function.isEmpty()) return function;
+	const QList<Terminal *> terminals = report->terminals();
+	if (terminals.isEmpty() || terminals.first()->conductors().isEmpty())
+		return QString();
+	return terminals.first()->conductors().first()->properties().text.trimmed();
+}
+
+/**
+	@brief QETProject::starReportCandidates
+	@return the free reports of the other kind that @p star would take if
+	it were a star: on another folio, of the same name (starReportName()),
+	in folio order. A report that is a star itself is left out.
+*/
+QList<ReportElement *> QETProject::starReportCandidates(const ReportElement *star)
+{
+	QList<ReportElement *> out;
+	if (!star) return out;
+	const QString name = starReportName(star);
+	if (name.isEmpty()) return out;
+		//A folio not built yet is built only when the database rows of
+		//a free report of the other kind on it may give that name: its
+		//label, else its wire's function, else its wire's number
+	const ElementData::Types inverse_kind(star->linkType() == Element::NextReport
+			? ElementData::PreviousReport : ElementData::NextReport);
+	const QList<projectDataBase::FolioSymbol> unbuilt = unbuiltSymbols(inverse_kind, true);
+	if (!unbuilt.isEmpty()) {
+		QList<QUuid> uuids;
+		for (const projectDataBase::FolioSymbol &symbol : unbuilt)
+			uuids << symbol.uuid;
+		const QHash<QUuid, projectDataBase::LinkRow> rows = m_data_base.linkRows(uuids);
+		QSet<QUuid> named;
+		for (const QUuid &uuid : std::as_const(uuids)) {
+			const auto row = rows.constFind(uuid);
+			QString saved;
+			if (row != rows.constEnd()) {
+				saved = row->label.trimmed();
+				if (saved.isEmpty()) saved = row->wire_function.trimmed();
+				if (saved.isEmpty()) saved = row->wire_number.trimmed();
+			}
+				//No row or no name in it: built to look, as before
+			if (saved.isEmpty() || saved == name)
+				named.insert(uuid);
+		}
+		if (!named.isEmpty())
+			buildFoliosHoldingSymbols(named);
+	}
+	const int inverse = star->linkType() == Element::NextReport
+			? Element::PreviousReport : Element::NextReport;
+	for (Diagram *diagram : m_diagrams_list) {
+		if (diagram == star->diagram()) continue;
+		for (QGraphicsItem *item : diagram->items()) {
+			auto *report = dynamic_cast<ReportElement *>(item);
+			if (!report || report->linkType() != inverse || !report->isFree()
+					|| report->isReportStar())
+				continue;
+			if (starReportName(report) == name)
+				out << report;
+		}
+	}
+	return out;
+}
 
 void QETProject::scheduleAutoLink()
 {
@@ -5905,6 +7747,142 @@ void QETProject::scheduleAutoLink()
 	});
 }
 
+/**
+	@brief QETProject::reportKeySourceChanged
+	A wire of a folio report was added to its terminal, taken off it, or
+	the function of a wire took another value. When that function is what
+	chains this project (ReportLinkKey::Function) it is what holds a chain
+	together: a link whose two reports do not share it any more does not
+	describe the drawing and is made again -- what a changed label does in
+	a project chaining by the label (ChangeElementInformationCommand).
+	Only the reports @p conductor ends on are looked at: a link elsewhere
+	in the project is nobody's to take away. The chains of the names they
+	are in are made again: a report that took another name may sit between
+	two that were chained, and the chain has to go around it -- so every
+	link of those names goes, whoever made it.
+	@param conductor the wire that changed; every report is looked at when
+	it is null
+*/
+void QETProject::reportKeySourceChanged(Conductor *conductor)
+{
+	if (!chainsByWireFunction()) {
+		return;
+	}
+		//A project opening keeps the links its file has, whoever made
+		//them: the names of the wires say nothing about that until the
+		//user edits one of them
+	if (m_state == ProjectParsingRunning) {
+		return;
+	}
+		//The chains are looked over again at once: what the change leaves
+		//free is made again by the chaining in the next turn of the event
+		//loop, and an undo brings its links back after this has run
+	recheckReportKeys(conductor);
+}
+
+/**
+	@brief QETProject::recheckReportKeys
+	The chains of the names the changed wires carry are made again: a
+	report that took another name may sit between two that were chained,
+	and the chain has to go around it -- so every link of those names
+	goes, whoever made it.
+	@param conductor the wire that changed; every report is looked at when
+	it is null
+*/
+void QETProject::recheckReportKeys(Conductor *conductor)
+{
+	QList<ReportElement *> touched;
+	if (conductor) {
+		for (Terminal *terminal : {conductor->terminal1, conductor->terminal2}) {
+			ReportElement *report = terminal
+					? dynamic_cast<ReportElement*>(
+						  terminal->parentElement()) : nullptr;
+			if (report && !touched.contains(report)) {
+				touched << report;
+			}
+		}
+	} else {
+		ElementProvider ep(this);
+		for (const QPointer<Element> &elmt_ptr : ep.find(ElementData::AllReport)) {
+			ReportElement *report = dynamic_cast<ReportElement*>(elmt_ptr.data());
+			if (report && !touched.contains(report)) {
+				touched << report;
+			}
+		}
+	}
+		//The names the chains are made again for: what these reports are
+		//called now, and what the partner of a linked one is called --
+		//the name it left
+	QSet<QString> names;
+	for (ReportElement *report : std::as_const(touched)) {
+		names << reportMatchKey(report, m_chained_reports_key);
+		ReportElement *partner = dynamic_cast<ReportElement*>(
+				report->linkedElements().value(0));
+		if (partner) {
+			names << reportMatchKey(partner, m_chained_reports_key);
+		}
+	}
+	names.remove(QString());
+	if (names.isEmpty()) {
+		return;
+	}
+	ElementProvider ep(this);
+	for (const QPointer<Element> &elmt_ptr : ep.find(ElementData::AllReport)) {
+		ReportElement *report = dynamic_cast<ReportElement*>(elmt_ptr.data());
+		if (report && !report->isFree()
+				&& names.contains(reportMatchKey(report, m_chained_reports_key))) {
+			report->unlinkAllElements();
+		}
+	}
+	scheduleAutoLink();
+}
+
+/**
+	@brief QETProject::dissolveReportLinks
+	Take away every folio report link of this project. The chains a
+	project has were made with one key: when the project starts chaining
+	by another they do not describe what the new one pairs, so they go
+	and are made again from it.
+*/
+void QETProject::dissolveReportLinks()
+{
+	ElementProvider ep(this);
+	for (const QPointer<Element> &elmt_ptr : ep.find(ElementData::AllReport)) {
+		if (!elmt_ptr) {
+			continue;
+		}
+		if (!elmt_ptr->isFree()) {
+			elmt_ptr->unlinkAllElements();
+		}
+	}
+}
+
+/**
+	@brief QETProject::refreshReportTexts
+	Make sure every report shows the text matching its current link state.
+*/
+void QETProject::refreshReportTexts()
+{
+	ElementProvider ep(this);
+	for (const QPointer<Element> &elmt_ptr : ep.find(ElementData::AllReport)) {
+		if (!elmt_ptr) {
+			continue;
+		}
+		ReportElement *report = dynamic_cast<ReportElement*>(elmt_ptr.data());
+		if (!report) {
+			continue;
+		}
+		for (DynamicElementTextItem *deti : report->dynamicTextItems()) {
+			deti->refreshReportText();
+		}
+		for (ElementTextItemGroup *group : report->textGroups()) {
+			for (DynamicElementTextItem *deti : group->texts()) {
+				deti->refreshReportText();
+			}
+		}
+	}
+}
+
 void QETProject::autoLinkReportElements()
 {
 	if (!m_chained_reports) {
@@ -5914,29 +7892,58 @@ void QETProject::autoLinkReportElements()
 	ElementProvider ep(this);
 	const QVector<QPointer<Element>> all_report_elmts = ep.find(ElementData::AllReport);
 
-	QHash<QString, QList<ReportElement*>> freeReportsByLabel;
-	QList<ReportElement*> all_reports;
+	QHash<QString, QList<ReportElement*>> freeReports;
+	QHash<QString, QList<ReportElement*>> stars;
 
 	for (const auto &elmt_ptr : all_report_elmts) {
 		if (!elmt_ptr) continue;
 		ReportElement *report = dynamic_cast<ReportElement*>(elmt_ptr.data());
 		if (!report) continue;
 
-		all_reports.append(report);
+		// A star takes the free reports of its key even when it has
+		// links already (@sa Element::isReportStar())
+		if (report->isReportStar()) {
+			const QString key = reportMatchKey(report, m_chained_reports_key);
+			if (!key.isEmpty()) {
+				stars[key].append(report);
+			}
+			continue;
+		}
 
 		// Only auto-link reports that are currently unlinked (isFree() == true)
-		// and have a non-empty label! Never overwrite existing or manual links.
+		// and have a non-empty key! Never overwrite existing or manual links.
 		if (report->isFree()) {
-			QString label = report->elementInformations().value(QStringLiteral("label")).toString().trimmed();
-			if (!label.isEmpty()) {
-				freeReportsByLabel[label].append(report);
+			const QString key = reportMatchKey(report, m_chained_reports_key);
+			if (!key.isEmpty()) {
+				freeReports[key].append(report);
 			}
 		}
 	}
 
 	bool linked_any = false;
 
-	for (auto it = freeReportsByLabel.begin(); it != freeReportsByLabel.end(); ++it) {
+		// A star first: every free report of the other kind with its key,
+		// on another folio, goes to it -- one +24V out to many sheets
+	for (auto it = stars.begin(); it != stars.end(); ++it) {
+		QList<ReportElement*> &free = freeReports[it.key()];
+		for (ReportElement *star : std::as_const(it.value())) {
+			const int inverse = star->linkType() == Element::NextReport
+					? Element::PreviousReport : Element::NextReport;
+			for (int i = 0; i < free.size(); ) {
+				ReportElement *other = free.at(i);
+				if (other->linkType() == inverse && other->diagram() != star->diagram()
+						&& !other->isReportStar()) {
+					star->linkToElement(other);
+					linked_any = true;
+					free.removeAt(i);
+				} else {
+					++i;
+				}
+			}
+		}
+	}
+
+	for (auto it = freeReports.begin(); it != freeReports.end(); ++it) {
 		QList<ReportElement*> &reports = it.value();
 		if (reports.size() < 2) continue;
 
@@ -5997,14 +8004,5 @@ void QETProject::autoLinkReportElements()
 	}
 
 	// Make sure every report shows the text matching its current link state.
-	for (ReportElement *report : std::as_const(all_reports)) {
-		for (DynamicElementTextItem *deti : report->dynamicTextItems()) {
-			deti->refreshReportText();
-		}
-		for (ElementTextItemGroup *group : report->textGroups()) {
-			for (DynamicElementTextItem *deti : group->texts()) {
-				deti->refreshReportText();
-			}
-		}
-	}
+	refreshReportTexts();
 }

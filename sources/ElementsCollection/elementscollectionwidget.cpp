@@ -17,25 +17,28 @@
 */
 #include "elementscollectionwidget.h"
 
-#include "../editor/ui/qetelementeditor.h"
-#include "../elementscategoryeditor.h"
-#include "../import/edz/edzimporter.h"
-#include "../newelementwizard.h"
-#include "../qetapp.h"
-#include "../qetdiagrameditor.h"
-#include "../qeticons.h"
-#include "../qetmessagebox.h"
-#include "../qetproject.h"
+#include <editor/ui/qetelementeditor.h>
+#include <elementscategoryeditor.h>
+#include <import/edz/edzimportdialog.h>
+#include "../import/macropackage/macropackagetree.h"
+#include <newelementwizard.h>
+#include <qetapp.h>
+#include <qetdiagrameditor.h>
+#include <qeticons.h>
+#include <qetmessagebox.h>
+#include <qetproject.h>
 #include "elementcollectionitem.h"
 #include "elementpreviewdelegate.h"
 #include "elementscollectionmodel.h"
 #include "elementslocation.h"
 #include "elementstreeview.h"
 #include "fileelementcollectionitem.h"
+#include "librarylisting.h"
 #include "xmlprojectelementcollectionitem.h"
 
 #include <QCheckBox>
 #include <QDesktopServices>
+#include <QProgressDialog>
 #include <QSettings>
 #include <QShortcut>
 #include <QListView>
@@ -172,9 +175,17 @@ void ElementsCollectionWidget::setCurrentLocation(
 	if (!location.exist())
 		return;
 
-	if (m_model)
-		m_tree_view->setCurrentIndex(
-					m_model->indexFromLocation(location));
+	if (!m_model)
+		return;
+	const QModelIndex index = m_model->indexFromLocation(location);
+	if (!index.isValid())
+		return;
+		//A current item inside a folded folder shows nothing: unfold
+		//the way to it and bring it into view
+	for (QModelIndex parent = index.parent() ; parent.isValid() ; parent = parent.parent())
+		m_tree_view->expand(parent);
+	m_tree_view->setCurrentIndex(index);
+	m_tree_view->scrollTo(index, QAbstractItemView::PositionAtCenter);
 }
 
 /**
@@ -239,6 +250,8 @@ void ElementsCollectionWidget::setUpAction()
 					 tr("Show All Folders"), this);
 	m_dir_propertie = new QAction(QET::Icons::FolderProperties,
 					  tr("Folder properties"), this);
+	m_export_list = new QAction(QET::Icons::DocumentSpreadsheet,
+					tr("Export symbol list…"), this);
 }
 
 /**
@@ -281,6 +294,24 @@ void ElementsCollectionWidget::setUpWidget()
 	m_tab_widget->setTabPosition(QTabWidget::North);
 	m_tab_widget->addTab(m_tree_view, tr("Collections"));
 	m_tab_widget->addTab(m_macros_tree_view, tr("Templates"));
+		//The macro package of a manufacturer, as chosen in Part import >
+		//From a manufacturer macro package (ZIP): listed from its index, a
+		//type is only converted into the company collection when it is
+		//asked for. The collection is read again then, and the new folder
+		//shown.
+	m_package_tree = new MacroPackageTree(this);
+	m_tab_widget->addTab(m_package_tree, tr("Manufacturer packages"));
+		//only for who uses it: shown once a package was chosen in the
+		//part import (macropackage/path), hidden for everyone else
+	updatePackageTab();
+	connect(m_package_tree, &MacroPackageTree::typeLoaded, this, [this](const QString &folder, bool fresh) {
+		if (fresh) {
+			m_folder_after_loading = folder;
+			reload();
+		} else {
+			showCollectionFolder(folder);
+		}
+	});
 
 		//Flat ranked search results.
 		//The tree search hides non-matching rows, so hits stay scattered
@@ -349,6 +380,8 @@ void ElementsCollectionWidget::setUpConnection()
 		this, &ElementsCollectionWidget::resetShowThisDir);
 	connect(m_dir_propertie, &QAction::triggered,
 		this, &ElementsCollectionWidget::dirProperties);
+	connect(m_export_list, &QAction::triggered,
+		this, &ElementsCollectionWidget::exportList);
 
 	connect(m_tree_view, &QTreeView::doubleClicked,
 			[this](const QModelIndex &index) { this->activateIndex(index); });
@@ -486,6 +519,9 @@ void ElementsCollectionWidget::customContextMenu(const QPoint &point)
 			m_context_menu->addAction(m_show_all_dir);
 
 		m_context_menu->addAction(m_dir_propertie);
+			//A list of the symbols and macros of a folder on disk
+		if (eci->type() == FileElementCollectionItem::Type)
+			m_context_menu->addAction(m_export_list);
 	}
 	if (add_open_dir)
 		m_context_menu->addAction(m_open_dir);
@@ -869,23 +905,22 @@ void ElementsCollectionWidget::importEdz()
 		return;
 	}
 
-	const QString edz_path = QFileDialog::getOpenFileName(
-		this, tr("Import an EPLAN part"), QString(),
+	const QStringList edz_paths = QFileDialog::getOpenFileNames(
+		this, tr("Import EPLAN parts"), QETApp::lastFileDir(QString()),
 		tr("EPLAN parts (*.edz)"));
-	if (edz_path.isEmpty()) {
+	if (edz_paths.isEmpty()) {
 		return;
 	}
+	QETApp::rememberFileDir(edz_paths.first());
 
-	EdzImporter importer;
-	if (!importer.importToDirectory(edz_path, feci->fileSystemPath())) {
-		QET::QetMessageBox::critical(
-			this, tr("Import EPLAN"),
-			tr("Could not import this part:\n%1")
-				.arg(importer.errorString()));
-		return;
+		//Parts, representations and pictures are chosen in the dialog,
+		//which shows a preview and writes a report
+	EdzImportDialog dialog(feci->fileSystemPath(), this);
+	dialog.addFiles(edz_paths);
+	if (dialog.exec() == QDialog::Accepted
+		|| !dialog.writtenPaths().isEmpty()) {
+		reload();
 	}
-
-	reload();
 }
 
 /**
@@ -948,6 +983,72 @@ void ElementsCollectionWidget::resetShowThisDir()
 }
 
 /**
+	@brief ElementsCollectionWidget::exportList
+	Writes a CSV of the symbols and macros of the folder at the context
+	menu and its sub-folders: name, folder, terminal names, class letter
+	(#1878 A8)
+*/
+void ElementsCollectionWidget::exportList()
+{
+	ElementCollectionItem *eci =
+		elementCollectionItemForIndex(m_index_at_context_menu);
+	if (!eci || !eci->isDir() || eci->type() != FileElementCollectionItem::Type)
+		return;
+	const QString folder =
+		static_cast<FileElementCollectionItem *>(eci)->fileSystemPath();
+
+		//A folder name may hold what a file name cannot
+	QString name = eci->localName();
+	name.replace(QRegularExpression(QStringLiteral("[/\\\\:*?\"<>|]")),
+				 QStringLiteral("_"));
+	const QString file_name = QFileDialog::getSaveFileName(
+				this, tr("Export symbol list"),
+				QDir(QETApp::documentDir()).filePath(
+					tr("symbols") % QLatin1Char('_') % name
+					% QStringLiteral(".csv")),
+				tr("CSV files (*.csv)"));
+	if (file_name.isEmpty())
+		return;
+
+		//The whole collection is thousands of files: a few seconds
+	QProgressDialog progress(tr("Reading the symbols…"), tr("Cancel"),
+							 0, 0, this);
+	progress.setWindowTitle(tr("Export symbol list"));
+	progress.setWindowModality(Qt::WindowModal);
+	progress.setMinimumDuration(500);
+	bool cancelled = false;
+	const QList<LibraryListing::Row> rows = LibraryListing().scan(folder,
+			[&progress, &cancelled](int done, int total) {
+		progress.setMaximum(total);
+		progress.setValue(done);
+		cancelled = progress.wasCanceled();
+		return !cancelled;
+	});
+	progress.reset();
+	if (cancelled)
+		return;
+
+	QString error;
+	if (!LibraryListing::write(rows, file_name, &error)) {
+		QMessageBox::critical(
+			this, tr("Export symbol list"),
+			tr("Unable to write %1:\n%2").arg(file_name, error));
+		return;
+	}
+	int macros = 0, unreadable = 0;
+	for (const auto &row : rows) {
+		if (row.macro) ++macros;
+		if (!row.error.isEmpty()) ++unreadable;
+	}
+	QMessageBox::information(
+		this, tr("Export symbol list"),
+		tr("Symbols: %1, macros: %2, files that could not be read: %3.\n"
+		   "Written to %4")
+			.arg(int(rows.size()) - macros).arg(macros).arg(unreadable)
+			.arg(file_name));
+}
+
+/**
 	@brief ElementsCollectionWidget::dirProperties
 	Open an informative dialog about the current index
 */
@@ -984,6 +1085,21 @@ void ElementsCollectionWidget::dirProperties()
 /**
 	@brief ElementsCollectionWidget::reload, the displayed collections.
 */
+/**
+	@brief ElementsCollectionWidget::updatePackageTab
+	Show the "Manufacturer packages" tab only when a macro package was
+	chosen in Part import > From a manufacturer macro package (the setting
+	macropackage/path); without one it would be an empty tab for everyone.
+*/
+void ElementsCollectionWidget::updatePackageTab()
+{
+	if (!m_tab_widget || !m_package_tree) return;
+	const int index = m_tab_widget->indexOf(m_package_tree);
+	if (index < 0) return;
+	const bool used = !QSettings().value(QStringLiteral("macropackage/path")).toString().isEmpty();
+	m_tab_widget->setTabVisible(index, used);
+}
+
 void ElementsCollectionWidget::reload()
 {
 	m_loading_timer.reset(new QElapsedTimer());
@@ -1056,6 +1172,11 @@ void ElementsCollectionWidget::loadingFinished()
 
 	m_progress_bar->hide();
 	m_tree_view->setEnabled(true);
+	if (!m_folder_after_loading.isEmpty()) {
+		const QString folder = m_folder_after_loading;
+		m_folder_after_loading.clear();
+		showCollectionFolder(folder);
+	}
 
 	if (m_loading_timer) {
 		qInfo()<<"Elements collection finished to be loaded in" << m_loading_timer->elapsed()/1000.0 << "seconds";
@@ -1064,6 +1185,24 @@ void ElementsCollectionWidget::loadingFinished()
 	else {
 		qInfo()<<"Elements collection finished to be loaded";
 	}
+}
+
+/**
+	@brief ElementsCollectionWidget::showCollectionFolder
+	Go to the collections tab and open @p folder there, a folder of one
+	of the file collections.
+*/
+void ElementsCollectionWidget::showCollectionFolder(const QString &folder)
+{
+	if (!m_model) return;
+	const ElementsLocation location(folder);
+	if (!location.exist()) return;
+	const QModelIndex index = m_model->indexFromLocation(location);
+	if (!index.isValid()) return;
+	m_tab_widget->setCurrentWidget(m_tree_view);
+	m_tree_view->setCurrentIndex(index);
+	m_tree_view->expand(index);
+	m_tree_view->scrollTo(index, QAbstractItemView::PositionAtTop);
 }
 
 /**

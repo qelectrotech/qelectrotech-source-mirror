@@ -1,4 +1,4 @@
-﻿/*
+/*
 		Copyright 2006-2026 QElectroTech Team
 		This file is part of QElectroTech.
 
@@ -36,15 +36,18 @@
 
 #include <optional>
 
-#include "../diagramcontext.h"
-#include "../titleblockproperties.h"
-#include "../borderproperties.h"
-#include "../conductorproperties.h"
+#include <diagramcontext.h>
+#include <titleblockproperties.h>
+#include <borderproperties.h>
+#include <conductorproperties.h>
+#include <properties/potentialtypes.h>
+#include <projectcheck/openwireends.h>
+#include <projectcheck/terminalbranches.h>
 #include "conductorlayout.h"
 #include "conductorpath.h"
 #include "elementplacement.h"
-#include "../autoNum/assignvariables.h"
-#include "../autoNum/numerotationcontext.h"
+#include <autoNum/assignvariables.h>
+#include <autoNum/numerotationcontext.h>
 
 class Element;
 class QETProject;
@@ -74,6 +77,8 @@ class projectDataBase : public QObject
 		virtual ~projectDataBase() override;
 
 		void updateDB();
+		void updateDBForce();
+		void relabelRows(bool skipped_i_and_o, bool skip_i_and_o);
 			//updateDB() without dataBaseUpdated(): the tables brought up
 			//to date for a reader that shows nothing (a commit, a save)
 		void refresh();
@@ -169,6 +174,9 @@ class projectDataBase : public QObject
 		static constexpr int PublicViewsVersion = 1;
 		static QStringList publicViews();
 		static QStringList publicViewStatements();
+			/// A subquery: the plant and location the structure boxes give
+			/// each element they hold (element_uuid, plant, location)
+		static QString structurePlacesSql();
 		QSqlDatabase database() const {return m_data_base;}
 		int excludedConductorCount() const;
 
@@ -435,6 +443,22 @@ class projectDataBase : public QObject
 			//and the database is not marked changed
 		void setBuildingFolio(bool building);
 		bool isBuildingFolio() const {return m_building_folios > 0;}
+			/// The folios whose items were edited since the last call
+			/// (#2069: an open revision ticks them)
+		QSet<QUuid> takeEditedFolios();
+			/// The items edited since the last call, by uuid as
+			/// QUuid::toString(): symbols, wires, shapes, texts and
+			/// pictures (#2069: an open revision marks them)
+		QSet<QString> takeEditedItems();
+			/// The uuid of @p object as takeEditedItems() gives it, empty
+			/// for an item it does not know
+		static QString editedItemUuid(QObject *object);
+			/// Drop what was noted and never written, as a drag called
+			/// off: it is no edit of the folio
+		void forgetEditedItems();
+			/// @p object, an item of a folio, was edited, added or
+			/// removed: an open revision ticks its folio
+		void noteEditedItem(QObject *object);
 		bool rowsFromDocument() const {return m_rows_from_document;}
 		QString prefillReport() const;
 		QSet<QUuid> foliosWithUnjoinedWires() const;
@@ -461,6 +485,15 @@ class projectDataBase : public QObject
 		};
 		QList<FolioSymbol> symbolsOnFolios(const QList<QUuid> &folios) const;
 		QList<QUuid> linkedSymbols(const QUuid &element) const;
+			/// What a list of symbols to link shows of a symbol on a folio
+			/// not built yet, read from qet_devices and qet_wires: its
+			/// label, comment, sub kind and position, and the first wire
+			/// on it (a folio report shows that wire's properties)
+		struct LinkRow {
+			QString label, comment, sub_kind, position;
+			QString wire_number, wire_function, wire_voltage, wire_colour, wire_section;
+		};
+		QHash<QUuid, LinkRow> linkRows(const QList<QUuid> &elements) const;
 			/// A wire placed on a folio: its text and the kinds of the
 			/// symbols at its ends (ElementData::typeToString())
 		struct FolioWire { QString text; QString kind1; QString kind2; };
@@ -468,6 +501,60 @@ class projectDataBase : public QObject
 		QString elementLabel(const QUuid &element) const;
 		QString terminalName(const QUuid &terminal, const QUuid &element) const;
 		std::optional<QSet<QUuid>> potentialWires(const QUuid &wire) const;
+			/// Every potential of the project at once: wire -> group
+			/// number, and the groups whose extent is not known
+		struct PotentialGroups {
+			QHash<QUuid, int> group_of;
+			QSet<int> unknown;
+			int count = 0;
+			bool isUnknown(const QUuid &wire) const {return unknown.contains(group_of.value(wire, -1));}
+		};
+		PotentialGroups potentialGroups() const;
+			/// The same from the tables of @p db alone, so a .qetdb read by
+			/// itself, without opening the project, gives the project's answer
+		static PotentialGroups potentialGroupsOf(const QSqlDatabase &db);
+			/// A potential that reaches more than one potential type
+		struct PotentialMismatch {
+			int potential = 0;
+			QStringList types;      ///< the different types, sorted
+			QList<QUuid> wires;     ///< the typed wires of the potential; all its wires when two sources disagree
+		};
+		QList<PotentialMismatch> potentialTypeMismatches();
+			/// The wires that lead nowhere (OpenWireEnds::check()), after
+			/// writing the links, texts and positions still held back
+		QList<OpenWireEnds::Finding> openWireEnds();
+			/// The branches between two strip terminals
+			/// (TerminalBranches::check()), after the same writes
+		QList<TerminalBranches::Finding> terminalBranches();
+			/// The types wires take from the source terminals of placed
+			/// symbols (PotentialTypes::Mode::AtSource): wire -> type, for
+			/// each potential whose sources all name one type, and the
+			/// potentials whose sources name more than one. Nothing for a
+			/// potential whose extent is unknown. Worked out from the
+			/// tables on each call, never stored.
+		struct DerivedPotentialTypes {
+			QHash<QUuid, QString> type_of;
+			QHash<int, QStringList> conflicts;   ///< potential -> the types, sorted
+		};
+		DerivedPotentialTypes derivedPotentialTypes();
+		static DerivedPotentialTypes derivedPotentialTypesOf(const QSqlDatabase &db,
+															   const PotentialGroups &groups);
+			/// The mode the project_setting rows of @p db name
+		static bool bridgesJoinPotentialOf(const QSqlDatabase &db);
+		static PotentialTypes::Mode potentialModeOf(const QSqlDatabase &db);
+			/// (Re)build the TEMP table potential_member and the TEMP view
+			/// wire_potential_view; neither is ever saved
+		void refreshPotentialMembers();
+			/// The same on the tables of @p db alone. They do not write what
+			/// the project still holds back (a wire's edited properties):
+			/// on the project's own connection use the members above, which
+			/// do. @p ok, if given, tells whether the TEMP objects could be
+			/// built; false means the answer is not to be trusted.
+			/// @p conflicts, if given, gets the potentials whose sources
+			/// disagree (DerivedPotentialTypes::conflicts)
+		static bool refreshPotentialMembersOf(QSqlDatabase db, QHash<int, QStringList> *conflicts = nullptr);
+		static QList<PotentialBond> potentialBondsOf(const QSqlDatabase &db);
+		static QList<PotentialMismatch> potentialTypeMismatchesOf(QSqlDatabase db, bool *ok = nullptr);
 		static QVariant sequenceValue(const autonum::sequentialNumbers &sequence);
 		static autonum::sequentialNumbers sequenceFromValue(const QVariant &value);
 
@@ -496,6 +583,10 @@ class projectDataBase : public QObject
 		void conductorPropertiesChanged();
 			//Queue the sender()'s drawing-item row for rewriting.
 		void drawingItemChanged();
+	public:
+			/// The row of a shape, free text or picture is to be rewritten
+		void drawingItemTouched(QObject *object);
+	private slots:
 		void drawingItemDestroyed(QObject *object);
 			//Queue the sender()'s link rows for rewriting.
 		void linksChanged();
@@ -504,6 +595,12 @@ class projectDataBase : public QObject
 
 	public:
 		void spareTerminalsChanged();
+			//The name a placed symbol gave one of its terminals, so the
+			//lists read the name the drawing shows. A terminal instance
+			//is only told apart by its uuid together with its element's
+			//(@see Element::setTerminalLabel())
+		void terminalNameChanged(const QUuid &element, const QUuid &terminal,
+								 const QString &name);
 
 	signals:
 		void dataBaseUpdated();
@@ -531,6 +628,7 @@ class projectDataBase : public QObject
 		qint64 m_committed_changes = -1;
 		QDateTime m_opened;
 		void createElementNomenclatureView();
+		void createPlcListView();
 		void createSummaryView();
 		void createWiringListView();
 		void createDrawingItemView();
@@ -640,6 +738,7 @@ class projectDataBase : public QObject
 				  m_diagram_order_changed,
 				  m_diagram_info_order_changed,
 				  m_insert_terminal_query,
+				  m_update_terminal_name_query,
 				  m_insert_conductor_query,
 				  m_update_conductor_query,
 				  m_remove_conductor_query,
@@ -665,6 +764,8 @@ class projectDataBase : public QObject
 		QHash<QObject *, QUuid> m_drawing_item_row;
 		QHash<QUuid, QObject *> m_drawing_row_owner;
 		QSet<QObject *> m_dirty_drawing_items;
+		QSet<QUuid> m_edited_folios;
+		QSet<QString> m_edited_items;
 			//Elements whose links changed since their link rows were last
 			//written: a link is made first and its contact group set after,
 			//so the rows are written when next read, as drawing items are.

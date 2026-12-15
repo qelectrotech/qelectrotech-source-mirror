@@ -18,9 +18,12 @@
 #ifndef PROJECTCONFIGPAGES_H
 #define PROJECTCONFIGPAGES_H
 #include "configpage.h"
+#include <projectcheck/checksettings.h>
+#include <QHash>
 #include <QPointer>
+#include <QSet>
 #include <QVector>
-#include "../../autoNum/autonumschemecommand.h"
+#include <autoNum/autonumschemecommand.h>
 
 class QLabel;
 class QComboBox;
@@ -123,9 +126,21 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	void readValuesFromProject() override;
 	void adjustReadOnly() override;
 
+	signals:
+		/// The drawing scale or the module M shown changed: pixels per
+		/// millimetre of a project drawn to scale, 0 in pixels
+	void paperPxPerMmChanged(qreal px_per_mm);
+		/// The user picked a drawing standard in the list: its stored
+		/// name ("iec", "nfpa"), empty for As before
+	void drawingStandardChosen(const QString &name);
+
 	private slots:
 	void resetUsageTracker();
 	void updateWiringRulesWidgets();
+	void updateCheckOptionsWidgets();
+	void updateModuleEnabled();
+	void updateWireTextsIecEnabled();
+	void emitPaperPxPerMm();
 
 	// attributes
 	protected:
@@ -141,7 +156,26 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QLabel *wire_hops_label_;
 	QComboBox *wire_hops_cb_;
 	QCheckBox *upright_symbol_texts_cb_;
+	QCheckBox *m_designation_side_cb = nullptr;
+	QCheckBox *m_contacts_iec_cb = nullptr;
+	QCheckBox *m_plant_location_cb;
+	QLabel *m_designation_display_label;
+	QComboBox *m_designation_display_cb;
+	QLabel *m_drawing_standard_label;
+	QComboBox *m_drawing_standard_cb;
+	QCheckBox *m_wire_texts_iec_cb;
+	QCheckBox *m_wire_texts_clear_cb;
+	QLabel *m_scale_label;
+	QComboBox *m_scale_cb;
+	QLabel *m_module_label;
+	QComboBox *m_module_cb;
+	QCheckBox *m_symbol_iso_widths_cb;
+	QCheckBox *m_follow_device_types_cb;
 	QCheckBox *chained_reports_cb_;
+	QCheckBox *m_bridges_join_cb = nullptr;
+	QGroupBox *chained_key_gb_;
+	QRadioButton *chained_key_label_rb_;
+	QRadioButton *chained_key_function_rb_;
 	QGroupBox *terminal_label_gb_;
 	QRadioButton *terminal_label_combined_rb_;
 	QRadioButton *terminal_label_split_rb_;
@@ -152,8 +186,17 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QSpinBox *max_wires_sb_;
 	QCheckBox *one_wire_per_report_cb_;
 	QLabel *wiring_rules_off_label_;
+	QGroupBox *m_check_options_gb;
+	QCheckBox *m_check_options_application_cb;
+	QHash<CheckSettings::Option, QCheckBox *> m_check_option_cbs;
+	QLabel *m_check_rules_label;
+	QHash<ProjectCheck::Kind, QCheckBox *> m_check_rule_cbs;
+	QSet<ProjectCheck::Kind> m_check_rules_touched;
 	QLabel *origin_label_;
 	QComboBox *origin_cb_;
+	QLabel *m_missing_layer_label = nullptr;
+	QComboBox *m_missing_layer_policy_cb = nullptr;
+	QComboBox *m_missing_layer_fallback_cb = nullptr;
 };
 
 class ProjectAutoNumConfigPage : public ProjectConfigPage {

@@ -17,21 +17,21 @@
 */
 #include "autonumberingdockwidget.h"
 
-#include "../../diagram.h"
-#include "../../diagramview.h"
-#include "../../qetgraphicsitem/element.h"
-#include "../../qeticons.h"
-#include "../elementautonumschemecommand.h"
+#include <diagram.h>
+#include <diagramview.h>
+#include <qetgraphicsitem/element.h>
+#include <qeticons.h>
+#include <autoNum/elementautonumschemecommand.h>
 #include "counterwarning.h"
 #include "renumberpreviewdialog.h"
-#include "../../qetapp.h"
-#include "../../shortcutmanager.h"
-#include "../../titleblockproperties.h"
-#include "../../ui/projectpropertiesdialog.h"
-#include "../numerotationcontext.h"
-#include "../numerotationcontextcommands.h"
+#include <qetapp.h>
+#include <shortcutmanager.h>
+#include <titleblockproperties.h>
+#include <ui/projectpropertiesdialog.h>
+#include <autoNum/numerotationcontext.h>
+#include <autoNum/numerotationcontextcommands.h>
 #include "ui_autonumberingdockwidget.h"
-#include "../../undocommand/changetitleblockcommand.h"
+#include <undocommand/changetitleblockcommand.h>
 
 #include <QComboBox>
 #include <QHBoxLayout>
@@ -455,8 +455,13 @@ void AutoNumberingDockWidget::on_m_conductor_cb_activated(int)
 	QString current_autonum = ui->m_conductor_cb->currentText();
 
 	m_project->setCurrentConductorAutoNum(current_autonum);
-	m_project_view->currentDiagram()->diagram()->setConductorsAutonumName(current_autonum);
-	m_project_view->currentDiagram()->diagram()->loadCndFolioSeq();
+		//A project can have no folio left (all deleted): the choice is
+		//still kept for the project, there is just no folio to apply it to
+	if (m_project_view && m_project_view->currentDiagram()) {
+		Diagram *diagram = m_project_view->currentDiagram()->diagram();
+		diagram->setConductorsAutonumName(current_autonum);
+		diagram->loadCndFolioSeq();
+	}
 	refreshRow(AutoNumCategory::Conductor);
 }
 
@@ -485,7 +490,9 @@ void AutoNumberingDockWidget::elementAutoNumChanged()
 void AutoNumberingDockWidget::on_m_element_cb_activated(int)
 {
 	m_project->setCurrrentElementAutonum(ui->m_element_cb->currentText());
-	m_project_view->currentDiagram()->diagram()->loadElmtFolioSeq();
+		//No folio when the project has none left (all deleted)
+	if (m_project_view && m_project_view->currentDiagram())
+		m_project_view->currentDiagram()->diagram()->loadElmtFolioSeq();
 	refreshRow(AutoNumCategory::Element);
 }
 
@@ -620,7 +627,70 @@ void AutoNumberingDockWidget::storeContext(QComboBox *combo_box, AutoNumCategory
 		case AutoNumCategory::Element:   m_project->addElementAutoNum(key, context);   break;
 		case AutoNumCategory::Folio:     m_project->addFolioAutoNum(key, context);     break;
 	}
+		//A rule which counts per folio counts for the folio being looked
+		//at, so the counter goes there as well: opening that folio again
+		//reads its own counter and would otherwise put the old number back
+		//over what the user just set.
+	if (category == AutoNumCategory::Element) {
+		storeFolioCounters(key, context);
+	}
 	m_project->setModified(true);
+}
+
+/**
+	@brief AutoNumberingDockWidget::storeFolioCounters
+	The folio-bound parts of @p context, as the folio being looked at
+	counts them, are what that folio's own counter reads now: the number
+	the field holds is the next one to give, while a folio's counter is
+	the last one it gave (insertFolioSeqHash() stores it that way).
+*/
+void AutoNumberingDockWidget::storeFolioCounters(const QString &title,
+												 const NumerotationContext &context)
+{
+	Diagram *diagram = (m_project_view && m_project_view->currentDiagram())
+					? m_project_view->currentDiagram()->diagram() : nullptr;
+	if (!diagram) {
+		return;
+	}
+	QStringList unit, ten, hundred;
+	for (int i = 0 ; i < context.size() ; ++i)
+	{
+		const QStringList item = context.itemAt(i);
+		if (item.isEmpty()) {
+			continue;
+		}
+		const QString &type = item.at(0);
+		if (type != QLatin1String("unitfolio")
+				&& type != QLatin1String("tenfolio")
+				&& type != QLatin1String("hundredfolio")) {
+			continue;
+		}
+		const int increase = item.size() > 2 && item.at(2).toInt() > 0
+				? item.at(2).toInt() : 1;
+			//The field holds the next number to give; a folio's own counter
+			//is the last one it gave, one step below (as
+			//insertFolioSeqHash() stores it).
+		const QString value = QString::number(item.at(1).toInt() - increase);
+		if (type == QLatin1String("unitfolio")) {
+			unit << value;
+		} else if (type == QLatin1String("tenfolio")) {
+			ten << value;
+		} else {
+			hundred << value;
+		}
+	}
+	if (!unit.isEmpty()) {
+		diagram->setFolioSeqValues(QStringLiteral("element"),
+								   QStringLiteral("unitfolio"), title, unit);
+	}
+	if (!ten.isEmpty()) {
+		diagram->setFolioSeqValues(QStringLiteral("element"),
+								   QStringLiteral("tenfolio"), title, ten);
+	}
+	if (!hundred.isEmpty()) {
+		diagram->setFolioSeqValues(QStringLiteral("element"),
+								   QStringLiteral("hundredfolio"), title, hundred);
+	}
 }
 
 /**

@@ -18,9 +18,10 @@
 #include "cablecreatedialog.h"
 
 #include "editcablecommand.h"
-#include "../diagram.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../qetproject.h"
+#include <conductorcolorcodes.h>
+#include <diagram.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetproject.h>
 
 #include <QAbstractItemView>
 #include <QBrush>
@@ -29,19 +30,23 @@
 #include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QGridLayout>
+#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QItemSelectionModel>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
 #include <QMessageBox>
 #include <QModelIndex>
 #include <QPushButton>
+#include <QScreen>
 #include <QSpinBox>
 #include <QStandardItem>
 #include <QStandardItemModel>
 #include <QTableView>
 #include <QTabWidget>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 #include <utility>
@@ -62,7 +67,10 @@ CableFilterProxy::CableFilterProxy(QObject *parent) :
 void CableFilterProxy::setTokens(const QStringList &tokens)
 {
 	if (m_tokens == tokens) return;
-#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
+	//beginFilterChange() exists from Qt 6.9, but endFilterChange() and the
+	//Direction enum it takes only from Qt 6.10: the check names the later
+	//of the two, so a Qt 6.9 build takes the invalidateFilter() branch
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
 	beginFilterChange();
 	m_tokens = tokens;
 	endFilterChange(QSortFilterProxyModel::Direction::Rows);
@@ -82,7 +90,9 @@ void CableFilterProxy::setTokens(const QStringList &tokens)
 void CableFilterProxy::setHideUnsuitable(bool hide)
 {
 	if (m_hide_unsuitable == hide) return;
-#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
+	//Same versions as in setTokens(): endFilterChange() and Direction are
+	//Qt 6.10, so the check names 6.10 and not 6.9
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
 	beginFilterChange();
 	m_hide_unsuitable = hide;
 	endFilterChange(QSortFilterProxyModel::Direction::Rows);
@@ -227,7 +237,27 @@ void CableCreateDialog::build()
 	refreshExisting();
 	selectionChanged();
 
-	resize(780, 540);
+		//The width he gave the columns of the type list, and the size
+		//he gave this window, come back the way he left them the last
+		//time he picked a type. A layout saved for another number of
+		//columns is left out: it says nothing about where the columns
+		//of this file stand, and applying it would move them about.
+	const int columns = m_new_model->columnCount();
+	const QByteArray state = CableTypeList::savedHeaderState(columns);
+	if (!state.isEmpty()) {
+		m_new_table->horizontalHeader()->restoreState(state);
+	}
+
+	QSize size = CableTypeList::savedDialogSize();
+	if (!size.isValid()) {
+		size = QSize(780, 540);
+	}
+		//A window he sized on a bigger screen must not open bigger
+		//than the screen it opens on now.
+	if (const QScreen *screen = QGuiApplication::primaryScreen()) {
+		size = size.boundedTo(screen->availableSize());
+	}
+	resize(size);
 }
 
 /**
@@ -468,6 +498,14 @@ void CableCreateDialog::buildPropertyRow()
 */
 void CableCreateDialog::loadTypeFile()
 {
+		//Adding or rewriting a line of the file reads the whole file
+		//again: the width he gave the columns since this window opened
+		//must stay as he left it while the rows come back.
+	QByteArray widths;
+	if (m_new_model->columnCount() > 0) {
+		widths = m_new_table->horizontalHeader()->saveState();
+	}
+
 	m_new_model->clear();
 
 	QString path = CableTypeList::configuredPath();
@@ -508,6 +546,10 @@ void CableCreateDialog::loadTypeFile()
 			items.first()->setData(fewer, CableFilterProxy::UnsuitableRole);
 			m_new_model->appendRow(items);
 		}
+	}
+
+	if (!widths.isEmpty()) {
+		m_new_table->horizontalHeader()->restoreState(widths);
 	}
 
 		//The type the cable already has is the one he came here to
@@ -945,6 +987,10 @@ void CableCreateDialog::accept()
 			//conductors which were recognised, since that is all we know.
 		m_cable->setCoreCount(qMax(cores, needed));
 		m_cable->setCoreColors(CableTypeList::coreColors(record));
+			//What it is bought as comes along with it, when the file
+			//says so: the parts list then counts it without retyping
+		m_cable->setManufacturer(CableTypeList::manufacturer(record));
+		m_cable->setManufacturerReference(CableTypeList::manufacturerReference(record));
 		m_cable->setDesignation(CableManager::nextDesignation(project, m_diagram.data()));
 		m_cable->addPart(m_part);
 		core_slots = nextFreeSlots(needed);
@@ -971,6 +1017,26 @@ void CableCreateDialog::accept()
 	assignCrossings(core_slots);
 
 	QDialog::accept();
+}
+
+/**
+	@brief CableCreateDialog::done
+	Keep the size of this window and the width he gave the columns of
+	the type list, whatever made it close -- OK, Cancel or the close
+	button. The next window then opens the way he left this one, the
+	same way the material window keeps its own size.
+	@param result
+*/
+void CableCreateDialog::done(int result)
+{
+	if (m_new_table)
+	{
+		QHeaderView *header = m_new_table->horizontalHeader();
+		const int columns = m_new_model->columnCount();
+		CableTypeList::saveHeaderState(header->saveState(), columns);
+	}
+	CableTypeList::saveDialogSize(size());
+	QDialog::done(result);
 }
 
 /**
@@ -1197,6 +1263,19 @@ void CableCreateDialog::acceptTypeChange()
 			|| m_designation_prefill_by_hand;
 	properties_after.installation = m_installation->text().trimmed();
 	properties_after.location = m_location->text().trimmed();
+		//A new type brings the manufacturer and the part number it is
+		//bought as, when the file gives them -- the two as one pair, so
+		//a cable never ends up with the maker of one type and the
+		//number of another. A line saying neither leaves what the cable
+		//had, often a number typed in by hand; so does taking the same
+		//type again, which is only saying yes to the other fields.
+	const QString manufacturer = CableTypeList::manufacturer(record);
+	const QString reference = CableTypeList::manufacturerReference(record);
+	if (type != before.type
+			&& (!manufacturer.isEmpty() || !reference.isEmpty())) {
+		properties_after.manufacturer = manufacturer;
+		properties_after.manufacturer_reference = reference;
+	}
 
 	QList<QUndoCommand *> steps;
 	if (properties_after != properties_before) {
@@ -1259,7 +1338,7 @@ void CableCreateDialog::acceptTypeChange()
 */
 CableTypeEntryDialog::CableTypeEntryDialog(const QStringList &columns, QWidget *parent) :
 	QDialog(parent),
-	m_columns(columns)
+	m_columns(CableTypeList::withManufacturerColumns(columns))
 {
 	setWindowTitle(tr("New entry"));
 
@@ -1295,7 +1374,7 @@ CableTypeEntryDialog::CableTypeEntryDialog(const QStringList &columns, QWidget *
 			edit->setClearButtonEnabled(true);
 			if (column == QLatin1String("core_colors"))
 			{
-				edit->setPlaceholderText(QStringLiteral("br,sw,gr,bl,gnge"));
+				edit->setPlaceholderText(QStringLiteral("BN,BK,GY,BU,GNYE"));
 				edit->setToolTip(tr("The color of each core, separated by a "
 									"comma and in the order of the cores."));
 			}
@@ -1304,7 +1383,18 @@ CableTypeEntryDialog::CableTypeEntryDialog(const QStringList &columns, QWidget *
 
 		label->setBuddy(field);
 		grid->addWidget(label, i, 0, Qt::AlignRight | Qt::AlignVCenter);
-		grid->addWidget(field, i, 1);
+		if (column == QLatin1String("core_colors"))
+		{
+				//the field, and beside it the colours of the wires to
+				//pick from, one core after the other
+			auto *row = new QHBoxLayout;
+			row->addWidget(field, 1);
+			row->addWidget(coreColorButton(static_cast<QLineEdit *>(field)));
+			grid->addLayout(row, i, 1);
+		}
+		else {
+			grid->addWidget(field, i, 1);
+		}
 		m_fields.append(field);
 	}
 	grid->setColumnStretch(1, 1);
@@ -1322,6 +1412,114 @@ CableTypeEntryDialog::CableTypeEntryDialog(const QStringList &columns, QWidget *
 	}
 
 	setMinimumWidth(420);
+}
+
+namespace {
+	/**
+		Keeps a menu open when one of its actions marked "stay_open" is
+		clicked: the core colors are picked one after the other.
+	*/
+	class StayOpenFilter : public QObject
+	{
+		public:
+			using QObject::QObject;
+
+		protected:
+			bool eventFilter(QObject *watched, QEvent *event) override
+			{
+				if (event->type() == QEvent::MouseButtonRelease)
+				{
+					auto *menu = qobject_cast<QMenu *>(watched);
+					QAction *action = menu ? menu->activeAction() : nullptr;
+					if (action && action->isEnabled()
+						&& action->property("stay_open").toBool())
+					{
+						action->trigger();
+						return true;
+					}
+				}
+				return QObject::eventFilter(watched, event);
+			}
+	};
+
+	/// @p colors without the separators and spaces at its end
+	QString chopSeparators(QString colors)
+	{
+		while (!colors.isEmpty()
+			   && (colors.back().isSpace()
+				   || QStringLiteral(",;|").contains(colors.back())))
+			colors.chop(1);
+		return colors;
+	}
+}
+
+/**
+	@brief CableTypeEntryDialog::coreColorButton
+	The button beside the core colors: a menu of the IEC 60757 codes the
+	wire colors use, each click adding one core at the end of @p edit.
+	The field stays free text: anything typed there is kept.
+	@param edit the core colors field
+	@return the button
+*/
+QToolButton *CableTypeEntryDialog::coreColorButton(QLineEdit *edit)
+{
+	auto *button = new QToolButton(this);
+	button->setObjectName(QStringLiteral("core_colors_button"));
+	button->setText(QStringLiteral("…"));
+	button->setToolTip(tr("Add the colors of the cores, in the order of "
+						  "the cores"));
+	button->setPopupMode(QToolButton::InstantPopup);
+
+	auto *menu = new QMenu(button);
+	menu->installEventFilter(new StayOpenFilter(menu));
+	for (const auto &code : ConductorColorCodes::all())
+	{
+		const QString text = code.code;
+		QAction *a = menu->addAction(ConductorColorCodes::swatch(code),
+									 ConductorColorCodes::displayName(code));
+		a->setProperty("stay_open", true);
+		connect(a, &QAction::triggered, edit, [edit, text]() {
+			edit->setText(withCoreColor(edit->text(), text));
+		});
+	}
+	menu->addSeparator();
+	QAction *undo = menu->addAction(tr("Remove the last color"));
+	undo->setProperty("stay_open", true);
+	connect(undo, &QAction::triggered, edit, [edit]() {
+		edit->setText(withoutLastCoreColor(edit->text()));
+	});
+	QAction *clear = menu->addAction(tr("Clear"));
+	connect(clear, &QAction::triggered, edit, &QLineEdit::clear);
+	button->setMenu(menu);
+	return button;
+}
+
+/**
+	@brief CableTypeEntryDialog::withCoreColor
+	@param colors the core colors as they stand
+	@param code the color of the next core
+	@return @p colors with @p code at its end, after a comma
+*/
+QString CableTypeEntryDialog::withCoreColor(const QString &colors,
+											const QString &code)
+{
+	const QString before = chopSeparators(colors);
+	return before.isEmpty() ? code : before + QLatin1Char(',') + code;
+}
+
+/**
+	@brief CableTypeEntryDialog::withoutLastCoreColor
+	@param colors the core colors as they stand, separated by , ; or |
+	as the cable type file reads them
+	@return @p colors without the last one
+*/
+QString CableTypeEntryDialog::withoutLastCoreColor(const QString &colors)
+{
+	const QString all = chopSeparators(colors);
+	qsizetype cut = -1;
+	for (const QChar separator : {QLatin1Char(','), QLatin1Char(';'), QLatin1Char('|')})
+		cut = qMax(cut, all.lastIndexOf(separator));
+	return cut < 0 ? QString() : chopSeparators(all.left(cut));
 }
 
 /**

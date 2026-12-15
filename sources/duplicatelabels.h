@@ -41,6 +41,31 @@ namespace DuplicateLabels
 		Component
 	};
 
+	// When symbols with one label in one place are one component.
+	enum class ComponentRule
+	{
+		// Only when QET links them (coil and contacts) or, for terminal
+		// blocks, when they are on one potential: every other drawing is a
+		// device of its own, and a second one with the label clashes.
+		LinkedOnly,
+		// Also when nothing links them: one designation (=plant+location
+		// -label, IEC 81346) names one device however often it is drawn.
+		// They clash only when they disagree -- two different part
+		// numbers.
+		SameDesignation
+	};
+
+	// Where a wire number must be unique.
+	enum class SignalScope
+	{
+		// In the whole project: two potentials with one number clash.
+		Project,
+		// In each installation (=plant of the wire's folio), as
+		// plant-structured projects number: one number may name a
+		// potential in =FACTORY and another in =SILO.
+		Plant
+	};
+
 	struct Occurrence
 	{
 		QPointer<QGraphicsObject> item;
@@ -49,8 +74,12 @@ namespace DuplicateLabels
 		QString label;
 		// Wires on one potential, or symbols representing one linked device.
 		int entity = 0;
-		// A component's place(); empty for signals.
+		// A component's place(); for a signal, its folio's plant ("=SILO")
+		// with SignalScope::Plant, else empty.
 		QString place;
+		// A component's part number (manufacturer_reference); empty when it
+		// has none, which agrees with any.
+		QString part;
 	};
 
 	struct Group
@@ -60,6 +89,9 @@ namespace DuplicateLabels
 		QString				place;
 		QVector<Occurrence> occurrences;
 		int					entity_count = 0;
+		// ComponentRule::SameDesignation: the part numbers which disagree,
+		// sorted; empty for every other group.
+		QStringList			parts;
 	};
 
 	// Labels ignoring surrounding whitespace. Empty labels and QET's
@@ -85,8 +117,9 @@ namespace DuplicateLabels
 						const autonum::FormulaContext& folio);
 
 	// Where a symbol is, as an IEC 81346 prefix such as "=P1+UV1": the
-	// element's own plant and location, else its folio's -- what the label
-	// formulas %M and %LM show. One label names one device per place.
+	// element's own plant and location, else the structure box it is in,
+	// else its folio's -- the place StructureBoxItem::placeOf() gives it.
+	// One label names one device per place.
 	QString place(Element* element);
 
 	Diagram* diagramOf(const QGraphicsObject* item);
@@ -98,9 +131,15 @@ namespace DuplicateLabels
 	// linked folio reports; terminal-type symbols (terminal blocks, splices,
 	// earth symbols) drawn on one potential are one component. Components
 	// only clash within one place; a linked device is at its master's.
+	// With ComponentRule::SameDesignation, symbols of one label in one place
+	// which nothing links are one component unless their part numbers
+	// differ; terminal blocks still follow their potentials. With
+	// SignalScope::Plant, signals only clash within one plant.
 	QVector<Group> find(
 		QETProject*			project,
-		Qt::CaseSensitivity sensitivity = Qt::CaseSensitive);
+		Qt::CaseSensitivity sensitivity = Qt::CaseSensitive,
+		ComponentRule		rule		= ComponentRule::LinkedOnly,
+		SignalScope			scope		= SignalScope::Project);
 
 } // namespace DuplicateLabels
 

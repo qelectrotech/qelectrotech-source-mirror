@@ -15,33 +15,38 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
-#include "../../container/qetcontainer.h"
+#include <container/qetcontainer.h>
 #include "projectconfigpages.h"
 
-#include "../autoNum/autonumschemecommand.h"
-#include "../autoNum/elementautonumschemecommand.h"
-#include "../autoNum/ui/counterwarning.h"
-#include "../autoNum/ui/renumberpreviewdialog.h"
-#include "../autoNum/numerotationcontext.h"
-#include "../autoNum/ui/autonumberingmanagementw.h"
-#include "../autoNum/ui/folioautonumbering.h"
-#include "../autoNum/ui/formulaautonumberingw.h"
-#include "../autoNum/ui/selectautonumw.h"
-#include "../project/projectpropertieshandler.h"
-#include "../qet.h"
-#include "../qeticons.h"
-#include "../qetproject.h"
-#include "../wiringrules.h"
-#include "../wiringruleswarning.h"
-#include "../qetgraphicsitem/element.h"
-#include "../diagram.h"
-#include "../borderpropertieswidget.h"
-#include "../conductorpropertieswidget.h"
-#include "../diagramcontextwidget.h"
-#include "../reportpropertiewidget.h"
-#include "../titleblockpropertieswidget.h"
-#include "../xrefpropertieswidget.h"
-#include "../projectorigin.h"
+#include <autoNum/autonumschemecommand.h>
+#include <autoNum/elementautonumschemecommand.h>
+#include <autoNum/ui/counterwarning.h>
+#include <autoNum/ui/renumberpreviewdialog.h>
+#include <autoNum/numerotationcontext.h>
+#include <autoNum/ui/autonumberingmanagementw.h>
+#include <autoNum/ui/folioautonumbering.h>
+#include <autoNum/ui/formulaautonumberingw.h>
+#include <autoNum/ui/selectautonumw.h>
+#include <autoNum/wirenumberpattern.h>
+#include <project/projectpropertieshandler.h>
+#include <qet.h>
+#include <qeticons.h>
+#include <qetproject.h>
+#include <undocommand/reportlinkkeycommand.h>
+#include <wiringrules.h>
+#include <ui/wiringruleswarning.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/element.h>
+#include <diagram.h>
+#include <ui/borderpropertieswidget.h>
+#include <ui/conductorpropertieswidget.h>
+#include <ui/diagramcontextwidget.h>
+#include <ui/reportpropertiewidget.h>
+#include <ui/titleblockpropertieswidget.h>
+#include <ui/xrefpropertieswidget.h>
+#include <projectorigin.h>
+#include <drawinglayers/drawinglayers.h>
+#include <qetunits.h>
 
 //#include "ui_autonumberingmanagementw.h"
 
@@ -170,9 +175,76 @@ void ProjectMainConfigPage::applyProjectConf()
 	}
 	
 	DiagramContext new_properties = project_variables_ -> context();
+		//The drawing standard is a project property, chosen in its own
+		//list: As before is no property at all, a value this
+		//QElectroTech does not know (no data) is kept as it is
+	new_properties.remove(QStringLiteral("drawing_standard"));
+		//The drawing scale likewise: Pixels is no property at all
+	new_properties.remove(QETProject::drawingScaleKey());
+		//and the module M: 2.5 mm is no property at all
+	new_properties.remove(QETProject::drawingModuleKey());
+		//and keeping wire texts off the other wires: off is no property
+	new_properties.remove(QETProject::wireTextsClearKey());
+	if (m_wire_texts_clear_cb -> isChecked())
+		new_properties.addValue(QETProject::wireTextsClearKey(), QStringLiteral("true"));
+		//and the symbol line widths: off is no property at all
+	new_properties.remove(QETProject::symbolIsoWidthsKey());
+		//All three are set before the checks are stored: which checks run by
+		//default depends on the scale
+	const QVariant standard = m_drawing_standard_cb -> currentData();
+	if (!standard.isValid())
+		new_properties.addValue(QStringLiteral("drawing_standard"), m_drawing_standard_cb -> currentText());
+	else if (!standard.toString().isEmpty())
+		new_properties.addValue(QStringLiteral("drawing_standard"), standard.toString());
+	const QVariant scale = m_scale_cb -> currentData();
+	if (!scale.isValid())
+		new_properties.addValue(QETProject::drawingScaleKey(), m_scale_cb -> currentText());
+	else if (!scale.toString().isEmpty())
+		new_properties.addValue(QETProject::drawingScaleKey(), scale.toString());
+	const QVariant module = m_module_cb -> currentData();
+	if (!module.isValid())
+		new_properties.addValue(QETProject::drawingModuleKey(), m_module_cb -> currentText());
+	else if (!QETProject::moduleName(module.toDouble()).isEmpty())
+		new_properties.addValue(QETProject::drawingModuleKey(), QETProject::moduleName(module.toDouble()));
+	if (m_symbol_iso_widths_cb -> isChecked() && m_symbol_iso_widths_cb -> isEnabled())
+		new_properties.addValue(QETProject::symbolIsoWidthsKey(), QStringLiteral("true"));
+		//The choices of the checks are project properties too, set below
+		//rather than in the table: following the application's stores
+		//none of them
+	for (const QString &key : new_properties.keys())
+		if (CheckSettings::isCheckKey(key)) new_properties.remove(key);
+		//The wire number pattern has its own dialog: kept as it is
+	for (const QString &key : new_properties.keys())
+		if (WireNumberPattern::isKey(key)) new_properties.remove(key);
+	for (const QString &key : m_project -> projectProperties().keys())
+		if (WireNumberPattern::isKey(key))
+			new_properties.addValue(key, m_project -> projectProperties().value(key));
+	QHash<CheckSettings::Option, bool> check_options;
+	if (!m_check_options_application_cb -> isChecked())
+		for (auto it = m_check_option_cbs.cbegin() ; it != m_check_option_cbs.cend() ; ++it)
+			check_options.insert(it.key(), it.value() -> isChecked());
+	new_properties = CheckSettings::withOptions(new_properties, check_options);
+		//The checks switched off, and the findings accepted in the Check
+		//panel, which this page keeps as they are
+	QList<ProjectCheck::Kind> rules_off;
+	for (auto it = m_check_rule_cbs.cbegin() ; it != m_check_rule_cbs.cend() ; ++it)
+		if (!it.value() -> isChecked()) rules_off << it.key();
+	new_properties = CheckSettings::withPanelState(new_properties, m_project -> projectProperties());
+	new_properties = CheckSettings::withRulesOff(new_properties, rules_off);
 	if (m_project -> projectProperties() != new_properties) {
 		m_project -> setProjectProperties(new_properties);
 		modified_project = true;
+	}
+
+		//The texts of the existing wires, asked for once: the box is
+		//an action, not a property of the project
+	if (m_wire_texts_iec_cb -> isChecked() && m_wire_texts_iec_cb -> isEnabled()) {
+		QList<Conductor *> conductors;
+		for (Diagram *diagram : m_project -> diagrams())
+			conductors << diagram -> conductors();
+		if (QUndoCommand *undo = Conductor::followDrawingStandard(conductors, true))
+			m_project -> undoStack() -> push(undo);
+		m_wire_texts_iec_cb -> setChecked(false);
 	}
 
 	ProjectUsageTracker &usage_tracker = m_project -> projectPropertiesHandler().usageTracker();
@@ -188,10 +260,27 @@ void ProjectMainConfigPage::applyProjectConf()
 	}
 
 	const auto project_origin = ProjectOrigin::fromString(origin_cb_->currentData().toString());
-	if (m_project->Origin() != project_origin)
+	if (m_project->origin() != project_origin)
 	{
 		m_project->setOrigin(project_origin);
 		modified_project = true;
+	}
+
+	if (m_missing_layer_policy_cb) {
+		DrawingLayers::Set dlayers = m_project->drawingLayers();
+		const auto wanted_policy = static_cast<DrawingLayers::MissingLayerPolicy>(
+			m_missing_layer_policy_cb->currentData().toInt());
+		const QString wanted_fallback =
+			(wanted_policy == DrawingLayers::MissingLayerPolicy::UseExisting && m_missing_layer_fallback_cb)
+				? m_missing_layer_fallback_cb->currentData().toString()
+				: QString();
+		if (dlayers.missing_layer_policy != wanted_policy ||
+			dlayers.missing_layer_fallback != wanted_fallback) {
+			dlayers.missing_layer_policy = wanted_policy;
+			dlayers.missing_layer_fallback = wanted_fallback;
+			m_project->setDrawingLayers(dlayers);
+			modified_project = true;
+		}
 	}
 
 	if (m_project -> uprightSymbolTexts() != upright_symbol_texts_cb_ -> isChecked()) {
@@ -199,8 +288,52 @@ void ProjectMainConfigPage::applyProjectConf()
 		modified_project = true;
 	}
 
+	if (m_project -> designationLeftOrAbove() != m_designation_side_cb -> isChecked()) {
+		m_project -> setDesignationLeftOrAbove(m_designation_side_cb -> isChecked());
+		modified_project = true;
+	}
+
+	if (m_project -> contactsIecWay() != m_contacts_iec_cb -> isChecked()) {
+		m_project -> setContactsIecWay(m_contacts_iec_cb -> isChecked());
+		modified_project = true;
+	}
+
+	if (m_project -> plantAndLocationInherited() != m_plant_location_cb -> isChecked()) {
+		m_project -> setPlantAndLocationInherited(m_plant_location_cb -> isChecked());
+		modified_project = true;
+	}
+
+	const auto designation_display = static_cast<QETProject::DesignationDisplay>(
+				m_designation_display_cb -> currentData().toInt());
+	if (m_project -> designationDisplay() != designation_display) {
+		m_project -> setDesignationDisplay(designation_display);
+		modified_project = true;
+	}
+
+	if (m_project -> followDeviceTypes() != m_follow_device_types_cb -> isChecked()) {
+		m_project -> setFollowDeviceTypes(m_follow_device_types_cb -> isChecked());
+		modified_project = true;
+	}
+
 	if (m_project -> chainedReports() != chained_reports_cb_ -> isChecked()) {
 		m_project -> setChainedReports(chained_reports_cb_ -> isChecked());
+		modified_project = true;
+	}
+
+	if (m_project -> bridgesJoinPotential() != m_bridges_join_cb -> isChecked()) {
+		m_project -> setBridgesJoinPotential(m_bridges_join_cb -> isChecked());
+		modified_project = true;
+	}
+
+	const bool by_function = chained_key_function_rb_ -> isChecked();
+	const QETProject::ReportLinkKey wanted_key = by_function
+			? QETProject::ReportLinkKey::Function
+			: QETProject::ReportLinkKey::Label;
+	if (m_project -> chainedReportsKey() != wanted_key) {
+			//The chains this project has were made with the other key:
+			//they go and are made again from the new one. One undo step
+			//carries the choice and the links it made and took away.
+		m_project -> undoStack() -> push(new ChangeReportLinkKeyCommand(m_project, wanted_key));
 		modified_project = true;
 	}
 
@@ -284,8 +417,161 @@ void ProjectMainConfigPage::initWidgets()
 											  "text. Uncheck to make them turn with the element, as before.",
 											  "tooltip"));
 
+		//The designation of a symbol placed to its left or above it
+	m_designation_side_cb = new QCheckBox(tr("Put the designation of a placed symbol on its left, "
+											 "or above it (IEC 61082-1, 7.1.6.1)",
+											 "checkbox label"));
+	m_designation_side_cb -> setObjectName(QStringLiteral("designationLeftOrAbove"));
+	m_designation_side_cb -> setToolTip(tr("A symbol placed on a vertical line gets its designation on "
+										   "its left, one on a horizontal line above it, when the symbol "
+										   "file puts it on the right or below. Symbols already placed "
+										   "do not move: Check lists them under Designation side. Uncheck "
+										   "to place symbols as before.",
+										   "tooltip"));
+
+		//Space turns a contact being placed the IEC way
+	m_contacts_iec_cb = new QCheckBox(tr("Space turns a contact to operate left to right, or "
+										 "upwards (IEC 61082-1, 7.4.4.4)",
+										 "checkbox label"));
+	m_contacts_iec_cb -> setObjectName(QStringLiteral("contactsIecWay"));
+	m_contacts_iec_cb -> setToolTip(tr("Space switches a contact being placed, or a contact "
+									   "selected on its own, between operating from left to right "
+									   "on a vertical line and operating upwards on a horizontal "
+									   "one, instead of turning it a quarter clockwise. Check lists "
+									   "the contacts placed the other way under Contact direction. "
+									   "Uncheck to turn contacts as before.",
+									   "tooltip"));
+
+		//%{plant} and %{location} of an element without its own
+	m_plant_location_cb = new QCheckBox(tr("Elements without their own plant or location show those of "
+										   "their structure box or folio",
+										   "checkbox label"));
+	m_plant_location_cb -> setToolTip(tr("The variables %{plant} and %{location} of an element that has none of "
+										 "its own give the plant and location of the structure box around it, "
+										 "else of its folio, as %{structure_id_full} does. Uncheck to show only "
+										 "the element's own, as before.",
+										 "tooltip"));
+
+		//What the label field of an element shows
+	m_drawing_standard_label = new QLabel(tr("Drawing standard:", "label when configuring"));
+	m_drawing_standard_cb = new QComboBox();
+	m_drawing_standard_cb -> setObjectName(QStringLiteral("drawingStandard"));
+	m_drawing_standard_cb -> addItem(tr("As before", "drawing standard"), QString());
+	m_drawing_standard_cb -> addItem(tr("IEC", "drawing standard"),
+			QETProject::drawingStandardName(QETProject::DrawingStandard::Iec));
+	m_drawing_standard_cb -> addItem(tr("NFPA", "drawing standard"),
+			QETProject::drawingStandardName(QETProject::DrawingStandard::Nfpa));
+	m_drawing_standard_cb -> setToolTip(tr("The standard this project is drawn to. With IEC "
+			"the rows of the folios are lettered without I and O, which read like 1 and 0. "
+			"As before keeps the project exactly as it always was.", "drawing standard tooltip")
+			+ QLatin1Char('\n')
+			+ tr("Choosing IEC writes cross references and folio reports as /3.B2, and /.B2 "
+				 "on the same sheet, where they are still as QElectroTech gives them.",
+				 "drawing standard tooltip")
+			+ QLatin1Char('\n')
+			+ tr("It also puts the text of new wires above a horizontal wire and to the "
+				 "left of a vertical one, where it is still below and to the right.",
+				 "drawing standard tooltip"));
+	m_wire_texts_iec_cb = new QCheckBox(tr("Move the texts of the existing wires there too",
+			"checkbox label"));
+	m_wire_texts_iec_cb -> setObjectName(QStringLiteral("wireTextsIecSide"));
+	m_wire_texts_iec_cb -> setToolTip(tr("With IEC chosen, OK puts the text of every wire of "
+			"the project above a horizontal wire and to the left of a vertical one, where "
+			"it is still below and to the right, in one step you can undo. Texts you moved "
+			"by hand stay where they are.", "wire texts tooltip"));
+	m_wire_texts_clear_cb = new QCheckBox(tr("Keep wire texts off other wires",
+			"checkbox label"));
+	m_wire_texts_clear_cb -> setObjectName(QStringLiteral("wireTextsClear"));
+	m_wire_texts_clear_cb -> setToolTip(tr("Where the text of a wire placed by QElectroTech "
+			"would cross another wire, slide it along its own wire to the nearest free place "
+			"(IEC 61082-1, 7.1.3.5). Texts you moved by hand stay where they are. Off keeps "
+			"the text in the middle of the wire, as before.", "wire texts tooltip"));
+
+	m_scale_label = new QLabel(tr("Drawing scale:", "label when configuring"));
+	m_scale_cb = new QComboBox();
+	m_scale_cb -> setObjectName(QStringLiteral("drawingScale"));
+	m_scale_cb -> addItem(tr("As before (pixels)", "drawing scale"), QString());
+	m_scale_cb -> addItem(tr("Millimetres (10 px grid = M)", "drawing scale"),
+			QETProject::scaleName(QETProject::Scale::Mm));
+	m_scale_cb -> setToolTip(tr("What a pixel of the drawing means on paper. It applies "
+			"to printing and PDF and DXF export to scale, paper sizes, the widths and "
+			"text heights shown in mm, dimensions and the clearance checks. Drawings "
+			"already made do not move. As before keeps the project exactly as it "
+			"always was.", "drawing scale tooltip"));
+
+	m_module_label = new QLabel(tr("Module M:", "label when configuring"));
+	m_module_cb = new QComboBox();
+	m_module_cb -> setObjectName(QStringLiteral("drawingModule"));
+	for (qreal module : QETProject::modulesMm()) {
+		const QString mm = QString::number(module, 'f', 1);
+		m_module_cb -> addItem(qFuzzyCompare(module, QetUnits::defaultModuleMm)
+				? tr("%1 mm (recommended)", "drawing module").arg(mm)
+				: tr("%1 mm", "drawing module").arg(mm), module);
+	}
+	m_module_cb -> setToolTip(tr("The module M of IEC 61082-1 (5.7.3.2): the length on "
+			"paper of the 10 px grid step, which symbols, line widths and clearances "
+			"are measured in. 2.5 mm is recommended. Only used when the drawing "
+			"scale is Millimetres. The drawing itself is not resized: only what its "
+			"pixels mean on paper changes.", "drawing module tooltip"));
+
+	m_symbol_iso_widths_cb = new QCheckBox(tr("Symbol lines at ISO widths (0.25 / 0.5 / 1.0 mm)", "checkbox label"));
+	m_symbol_iso_widths_cb -> setObjectName(QStringLiteral("symbolIsoWidths"));
+	m_symbol_iso_widths_cb -> setToolTip(tr("Draw the Normal, Strong and High line weights "
+			"of the symbols 0.25, 0.5 and 1.0 mm (ISO 128-20), as Thin is 0.18 mm. Only "
+			"when the drawing scale is Millimetres. Off keeps them 1, 2 and 5 px, as "
+			"before.", "symbol line widths tooltip"));
+
+	m_designation_display_label = new QLabel(tr("Element labels show:", "label when configuring"));
+	m_designation_display_cb = new QComboBox();
+	m_designation_display_cb -> setObjectName(QStringLiteral("designationDisplay"));
+	m_designation_display_cb -> addItem(tr("The label only (K1)", "designation display"),
+										static_cast<int>(QETProject::DesignationDisplay::Label));
+	m_designation_display_cb -> addItem(tr("Short reference designation, IEC 81346 (=+-), without "
+										   "what the folio or structure box already gives",
+										   "designation display"),
+										static_cast<int>(QETProject::DesignationDisplay::Short));
+	m_designation_display_cb -> addItem(tr("Full reference designation, IEC 81346 (=A1+B2-K1)",
+										   "designation display"),
+										static_cast<int>(QETProject::DesignationDisplay::Full));
+	m_designation_display_cb -> setToolTip(tr("What the label field of each element shows. The "
+											  "plant and location are the element's own, else those of "
+											  "its structure box or folio. Only the drawing changes: the "
+											  "label stays as typed, and a text written with %{label} "
+											  "still shows the label only.",
+											  "tooltip"));
+
+		//Placing and linking follow the device types
+	m_follow_device_types_cb = new QCheckBox(tr("Follow device types when placing and linking",
+												"checkbox label"));
+	m_follow_device_types_cb -> setObjectName(QStringLiteral("followDeviceTypes"));
+	m_follow_device_types_cb -> setToolTip(tr("A contact is linked only to a device whose type has a free part for "
+											  "it, and takes that part's terminals; a master symbol placed is asked "
+											  "its device type. Uncheck to place and link as before.",
+											  "tooltip"));
+
+	m_bridges_join_cb = new QCheckBox(tr("Bridges join the circuit", "checkbox label"));
+	m_bridges_join_cb -> setToolTip(tr("Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge. Off: a bridge is documentation only.", "tooltip"));
+
 	chained_reports_cb_ = new QCheckBox(tr("Enable chained folio reports for report elements", "checkbox label"));
-	chained_reports_cb_ -> setToolTip(tr("Automatically chains folio report elements with the same label in a forward/backward sequence.", "tooltip"));
+	chained_reports_cb_ -> setToolTip(tr("Automatically chains folio report elements that share a name in a forward/backward sequence.", "tooltip"));
+
+		//What two folio reports must share to be chained together
+	chained_key_gb_ = new QGroupBox(tr("Chain folio report elements by", "group box title"));
+	chained_key_gb_ -> setToolTip(tr("What two folio report elements must share to be chained together: "
+									 "the label each of them carries, or the function of the wire its "
+									 "terminal holds. A report without a value of its own is never "
+									 "chained. Changing this dissolves the chains of this project and "
+									 "makes them again from the new key.", "tooltip"));
+	chained_key_label_rb_ = new QRadioButton(tr("Their label", "radio button label"));
+	chained_key_function_rb_ = new QRadioButton(tr("The function of their conductor", "radio button label"));
+	QVBoxLayout *chained_key_layout = new QVBoxLayout(chained_key_gb_);
+	chained_key_layout -> addWidget(chained_key_label_rb_);
+	chained_key_layout -> addWidget(chained_key_function_rb_);
+	auto update_chained_key_enabled = [this](bool on) {
+		chained_key_gb_ -> setEnabled(on && !(m_project -> isReadOnly()));
+	};
+	update_chained_key_enabled(chained_reports_cb_ -> isChecked());
+	connect(chained_reports_cb_, &QCheckBox::toggled, this, update_chained_key_enabled);
 
 		//How the terminals draw their label: a setting of this project,
 		//so the same file draws the same way on every machine which
@@ -340,8 +626,83 @@ void ProjectMainConfigPage::initWidgets()
 											"(Configure QElectroTech > General).",
 											"informative label"));
 	wiring_rules_off_label_ -> setWordWrap(true);
+
+		//The choices of the checks (#1878 B12): kept in the project, two
+		//machines which open it find the same
+	m_check_options_gb = new QGroupBox(tr("Checks", "group box title"));
+	m_check_options_application_cb = new QCheckBox(tr("Use the application settings", "checkbox label"));
+	m_check_options_application_cb -> setObjectName(QStringLiteral("checkOptionsApplication"));
+	m_check_options_application_cb -> setToolTip(tr("The options last chosen in the Check panel and in "
+			"Find duplicate signals and components apply, and may differ from one computer to "
+			"another. Untick to give this project its own, saved in the project.", "tooltip"));
+	connect(m_check_options_application_cb, &QCheckBox::toggled, this, [this](bool use) {
+			//Show the values that will apply: the application's, or the
+			//application's as a starting point for the project's own
+		if (use)
+			for (auto it = m_check_option_cbs.cbegin() ; it != m_check_option_cbs.cend() ; ++it)
+				it.value() -> setChecked(CheckSettings::applicationValue(it.key()));
+		updateCheckOptionsWidgets();
+	});
+	const auto check_option = [this](CheckSettings::Option option, const QString &text) {
+		auto *check_box = new QCheckBox(text);
+		check_box -> setObjectName(CheckSettings::key(option));
+		m_check_option_cbs.insert(option, check_box);
+	};
+	check_option(CheckSettings::Option::DuplicatesCaseSensitive,
+				 tr("Duplicates: case-sensitive comparison", "checkbox label"));
+	check_option(CheckSettings::Option::DuplicatesByDesignation,
+				 tr("Duplicates: one designation is one device; report different part numbers",
+					"checkbox label"));
+	check_option(CheckSettings::Option::DuplicatesSignalsByPlant,
+				 tr("Duplicates: a wire number is unique within its plant (=)", "checkbox label"));
+	check_option(CheckSettings::Option::UnwiredSkipWirelessFolios,
+				 tr("Symbols with no wire: leave out folios with no wire", "checkbox label"));
+	check_option(CheckSettings::Option::UnwiredSkipStripTerminals,
+				 tr("Symbols with no wire: leave out strip terminals", "checkbox label"));
+	check_option(CheckSettings::Option::UnwiredSkipContacts,
+				 tr("Symbols with no wire: leave out auxiliary contacts", "checkbox label"));
+		//Each check of the Check panel, on or off for this project (#1878 B8)
+	m_check_rules_label = new QLabel(tr("Checks the Check panel runs on this project:",
+										"label when configuring"));
+	for (ProjectCheck::Kind kind : ProjectCheck::kinds()) {
+		auto *check_box = new QCheckBox(ProjectCheck::title(kind));
+		check_box -> setObjectName(QStringLiteral("checkRule") + ProjectCheck::id(kind));
+		check_box -> setToolTip(ProjectCheck::toolTip(kind));
+		m_check_rule_cbs.insert(kind, check_box);
+		connect(check_box, &QCheckBox::toggled, this, [this, kind]() {
+			m_check_rules_touched.insert(kind);
+		});
+	}
+		//A new scale moves the checks the user did not touch to what the
+		//project's stored choices give under that scale (the default of
+		//the scale, unless the project says otherwise): the boxes show
+		//what applying will store, and going back restores what was there
+	connect(m_scale_cb, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this]() {
+		updateModuleEnabled();
+		emitPaperPxPerMm();
+		DiagramContext stored = m_project ? m_project -> projectProperties() : DiagramContext();
+		const QVariant scale = m_scale_cb -> currentData();
+		const QString name = scale.isValid() ? scale.toString() : m_scale_cb -> currentText();
+		stored.remove(QETProject::drawingScaleKey());
+		if (!name.isEmpty()) stored.addValue(QETProject::drawingScaleKey(), name);
+		for (auto it = m_check_rule_cbs.cbegin() ; it != m_check_rule_cbs.cend() ; ++it) {
+			if (!ProjectCheck::onlyForScale(it.key()) || m_check_rules_touched.contains(it.key()))
+				continue;
+			const QSignalBlocker blocker(it.value());
+			it.value() -> setChecked(CheckSettings::ruleEnabled(stored, it.key()));
+		}
+	});
+	connect(m_module_cb, QOverload<int>::of(&QComboBox::currentIndexChanged),
+			this, &ProjectMainConfigPage::emitPaperPxPerMm);
+		//Picked by the user only, not when the page shows the project's:
+		//the labels on the other pages follow a choice, not a load
+	connect(m_drawing_standard_cb, QOverload<int>::of(&QComboBox::currentIndexChanged),
+			this, &ProjectMainConfigPage::updateWireTextsIecEnabled);
+	connect(m_drawing_standard_cb, QOverload<int>::of(&QComboBox::activated), this, [this]() {
+		emit drawingStandardChosen(m_drawing_standard_cb -> currentData().toString());
+	});
 	//origin (of a coordinate system) settings
-	origin_label_ = new QLabel(tr("Origin (of a coordinate system):"));
+	origin_label_ = new QLabel(tr("Cell numbering starts from:"));
 	origin_cb_	  = new QComboBox();
 	origin_cb_->addItem(tr("Top-Left", "project origin"),
 						ProjectOrigin::toString(ProjectOrigin::Mode::TopLeft));
@@ -351,11 +712,40 @@ void ProjectMainConfigPage::initWidgets()
 						ProjectOrigin::toString(ProjectOrigin::Mode::BottomLeft));
 	origin_cb_->addItem(tr("Bottom-Right", "project origin"),
 						ProjectOrigin::toString(ProjectOrigin::Mode::BottomRight));
-	origin_cb_->setToolTip(tr("Which corner to use as the origin (coordinate system origin) "
+	origin_cb_->setToolTip(tr("From which corner to start numbering the cells: "
 							  "Top - Left corner(default), Top - Right, "
 							  "Bottom - Left, Bottom - Right.",
 							  "tooltip"));
 
+	// Policy when placing a symbol whose default layer does not exist in this project
+	m_missing_layer_label = new QLabel(tr("Unknown symbol layer:", "label when configuring"));
+	m_missing_layer_policy_cb = new QComboBox();
+	m_missing_layer_policy_cb->setObjectName(QStringLiteral("missingLayerPolicy"));
+	m_missing_layer_policy_cb->addItem(
+		tr("Ask every time"),
+		static_cast<int>(DrawingLayers::MissingLayerPolicy::Ask));
+	m_missing_layer_policy_cb->addItem(
+		tr("Create new layer automatically"),
+		static_cast<int>(DrawingLayers::MissingLayerPolicy::AutoCreate));
+	m_missing_layer_policy_cb->addItem(
+		tr("Assign to existing layer:"),
+		static_cast<int>(DrawingLayers::MissingLayerPolicy::UseExisting));
+	m_missing_layer_policy_cb->addItem(
+		tr("Place without a layer"),
+		static_cast<int>(DrawingLayers::MissingLayerPolicy::NoLayer));
+	m_missing_layer_policy_cb->setToolTip(
+		tr("Controls what happens when a symbol with a default layer is placed "
+		   "and that layer does not exist in this project yet."));
+	m_missing_layer_fallback_cb = new QComboBox();
+	m_missing_layer_fallback_cb->setObjectName(QStringLiteral("missingLayerFallback"));
+	connect(m_missing_layer_policy_cb, QOverload<int>::of(&QComboBox::currentIndexChanged),
+			this, [this]() {
+		const bool use_existing =
+			static_cast<DrawingLayers::MissingLayerPolicy>(m_missing_layer_policy_cb->currentData().toInt())
+			== DrawingLayers::MissingLayerPolicy::UseExisting;
+		m_missing_layer_fallback_cb->setVisible(use_existing);
+		m_missing_layer_fallback_cb->setEnabled(use_existing && (!m_project || !m_project->isReadOnly()));
+	});
 }
 
 /**
@@ -391,9 +781,49 @@ void ProjectMainConfigPage::initLayout()
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(upright_symbol_texts_cb_);
+	main_layout0 -> addWidget(m_designation_side_cb);
+	main_layout0 -> addWidget(m_contacts_iec_cb);
+	main_layout0 -> addSpacing(10);
+
+	main_layout0 -> addWidget(m_plant_location_cb);
+	main_layout0 -> addSpacing(10);
+
+	QHBoxLayout *drawing_standard_layout = new QHBoxLayout();
+	drawing_standard_layout -> addWidget(m_drawing_standard_label);
+	drawing_standard_layout -> addWidget(m_drawing_standard_cb);
+	drawing_standard_layout -> addStretch();
+	main_layout0 -> addLayout(drawing_standard_layout);
+	main_layout0 -> addWidget(m_wire_texts_iec_cb);
+	main_layout0 -> addWidget(m_wire_texts_clear_cb);
+	main_layout0 -> addSpacing(10);
+
+	QHBoxLayout *scale_layout = new QHBoxLayout();
+	scale_layout -> addWidget(m_scale_label);
+	scale_layout -> addWidget(m_scale_cb);
+	scale_layout -> addSpacing(10);
+	scale_layout -> addWidget(m_module_label);
+	scale_layout -> addWidget(m_module_cb);
+	scale_layout -> addStretch();
+	main_layout0 -> addLayout(scale_layout);
+	main_layout0 -> addWidget(m_symbol_iso_widths_cb);
+	main_layout0 -> addSpacing(10);
+
+	QHBoxLayout *designation_display_layout = new QHBoxLayout();
+	designation_display_layout -> addWidget(m_designation_display_label);
+	designation_display_layout -> addWidget(m_designation_display_cb);
+	designation_display_layout -> addStretch();
+	main_layout0 -> addLayout(designation_display_layout);
+	main_layout0 -> addSpacing(10);
+
+	main_layout0 -> addWidget(m_follow_device_types_cb);
+	main_layout0 -> addSpacing(10);
+
+	main_layout0 -> addWidget(m_bridges_join_cb);
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(chained_reports_cb_);
+	main_layout0 -> addSpacing(10);
+	main_layout0 -> addWidget(chained_key_gb_);
 	main_layout0 -> addSpacing(10);
 
 	QVBoxLayout *terminal_label_layout = new QVBoxLayout(terminal_label_gb_);
@@ -415,11 +845,30 @@ void ProjectMainConfigPage::initLayout()
 	main_layout0 -> addWidget(wiring_rules_gb_);
 	main_layout0->addSpacing(10);
 
+	QVBoxLayout *check_options_layout = new QVBoxLayout(m_check_options_gb);
+	check_options_layout -> addWidget(m_check_options_application_cb);
+	for (CheckSettings::Option option : CheckSettings::options())
+		check_options_layout -> addWidget(m_check_option_cbs.value(option));
+	check_options_layout -> addSpacing(6);
+	check_options_layout -> addWidget(m_check_rules_label);
+	for (ProjectCheck::Kind kind : ProjectCheck::kinds())
+		check_options_layout -> addWidget(m_check_rule_cbs.value(kind));
+	main_layout0 -> addWidget(m_check_options_gb);
+	main_layout0 -> addSpacing(10);
+
 	QHBoxLayout* project_origin_layout0 = new QHBoxLayout();
 	project_origin_layout0->addWidget(origin_label_);
 	project_origin_layout0->addWidget(origin_cb_);
 	project_origin_layout0->addStretch();
 	main_layout0->addLayout(project_origin_layout0);
+	main_layout0->addSpacing(10);
+
+	QHBoxLayout* missing_layer_layout = new QHBoxLayout();
+	missing_layer_layout->addWidget(m_missing_layer_label);
+	missing_layer_layout->addWidget(m_missing_layer_policy_cb);
+	missing_layer_layout->addWidget(m_missing_layer_fallback_cb);
+	missing_layer_layout->addStretch();
+	main_layout0->addLayout(missing_layer_layout);
 	main_layout0->addSpacing(10);
 
 	setLayout(main_layout0);
@@ -428,12 +877,90 @@ void ProjectMainConfigPage::initLayout()
 }
 
 /**
+	@brief ProjectMainConfigPage::emitPaperPxPerMm
+	Tell the pages of the dialog what a millimetre of paper is with the
+	drawing scale and the module M shown, which are not the project's
+	until applied: the paper sizes of the new folios follow them.
+*/
+void ProjectMainConfigPage::emitPaperPxPerMm()
+{
+	const QVariant scale = m_scale_cb -> currentData();
+	const bool mm = scale.isValid()
+			&& QETProject::scaleFromName(scale.toString()) == QETProject::Scale::Mm;
+	const QVariant module = m_module_cb -> currentData();
+	emit paperPxPerMmChanged(mm && module.isValid() && module.toDouble() > 0
+			? QetUnits::pxPerMmFor(module.toDouble()) : 0);
+}
+
+/**
+	@brief ProjectMainConfigPage::updateModuleEnabled
+	The module M means something only in a project drawn to scale: the
+	list is enabled when Millimetres is chosen, and the project can be
+	edited.
+*/
+void ProjectMainConfigPage::updateModuleEnabled()
+{
+	const QVariant scale = m_scale_cb -> currentData();
+	const bool mm = scale.isValid()
+			&& QETProject::scaleFromName(scale.toString()) == QETProject::Scale::Mm;
+	m_module_cb -> setEnabled(mm && m_project && !m_project -> isReadOnly());
+	m_symbol_iso_widths_cb -> setEnabled(mm && m_project && !m_project -> isReadOnly());
+}
+
+/**
 	Read properties from the edited project then fill widgets with them.
 */
 void ProjectMainConfigPage::readValuesFromProject()
 {
 	title_value_ -> setText(m_project -> title());
-	project_variables_ -> setContext(m_project -> projectProperties());
+		//The drawing standard has its own list, not a row of the table
+	DiagramContext variables = m_project -> projectProperties();
+	variables.remove(QStringLiteral("drawing_standard"));
+	variables.remove(QETProject::drawingScaleKey());
+	variables.remove(QETProject::drawingModuleKey());
+	variables.remove(QETProject::wireTextsClearKey());
+	m_wire_texts_clear_cb -> setChecked(m_project -> wireTextsClear());
+	variables.remove(QETProject::symbolIsoWidthsKey());
+	for (const QString &key : variables.keys())
+		if (CheckSettings::isCheckKey(key)
+		    || WireNumberPattern::isKey(key)) variables.remove(key);
+	project_variables_ -> setContext(variables);
+		//A stored value this QElectroTech does not know shows as it is
+		//typed, an entry without data, and stays unless another is chosen
+	for (int i = m_drawing_standard_cb -> count() - 1 ; i > 2 ; --i)
+		m_drawing_standard_cb -> removeItem(i);
+	bool known = true;
+	const auto standard = QETProject::drawingStandardFromName(m_project -> drawingStandardText(), &known);
+	if (known) {
+		m_drawing_standard_cb -> setCurrentIndex(qMax(0, m_drawing_standard_cb -> findData(
+				QETProject::drawingStandardName(standard))));
+	} else {
+		m_drawing_standard_cb -> addItem(m_project -> drawingStandardText().trimmed());
+		m_drawing_standard_cb -> setCurrentIndex(m_drawing_standard_cb -> count() - 1);
+	}
+	for (int i = m_scale_cb -> count() - 1 ; i > 1 ; --i)
+		m_scale_cb -> removeItem(i);
+	bool scale_known = true;
+	const auto scale = QETProject::scaleFromName(m_project -> scaleText(), &scale_known);
+	if (scale_known) {
+		m_scale_cb -> setCurrentIndex(qMax(0, m_scale_cb -> findData(
+				QETProject::scaleName(scale))));
+	} else {
+		m_scale_cb -> addItem(m_project -> scaleText().trimmed());
+		m_scale_cb -> setCurrentIndex(m_scale_cb -> count() - 1);
+	}
+	for (int i = m_module_cb -> count() - 1 ; i >= QETProject::modulesMm().count() ; --i)
+		m_module_cb -> removeItem(i);
+	bool module_known = true;
+	const qreal module = QETProject::moduleFromName(m_project -> moduleText(), &module_known);
+	if (module_known) {
+		m_module_cb -> setCurrentIndex(qMax(0, m_module_cb -> findData(module)));
+	} else {
+		m_module_cb -> addItem(m_project -> moduleText().trimmed());
+		m_module_cb -> setCurrentIndex(m_module_cb -> count() - 1);
+	}
+	m_symbol_iso_widths_cb -> setChecked(m_project -> symbolIsoWidths());
+	updateModuleEnabled();
 
 	const ProjectUsageTracker &usage_tracker = m_project -> projectPropertiesHandler().usageTracker();
 	const qint64 total_seconds = usage_tracker.secondsSpent();
@@ -445,15 +972,55 @@ void ProjectMainConfigPage::readValuesFromProject()
 	const int wire_hops_index = wire_hops_cb_ -> findData(WireHops::toString(m_project -> wireHops()));
 	wire_hops_cb_ -> setCurrentIndex(qMax(0, wire_hops_index));
 	upright_symbol_texts_cb_ -> setChecked(m_project -> uprightSymbolTexts());
+	m_designation_side_cb -> setChecked(m_project -> designationLeftOrAbove());
+	m_contacts_iec_cb -> setChecked(m_project -> contactsIecWay());
+	m_plant_location_cb -> setChecked(m_project -> plantAndLocationInherited());
+	m_designation_display_cb -> setCurrentIndex(qMax(0, m_designation_display_cb -> findData(
+			static_cast<int>(m_project -> designationDisplay()))));
+	m_follow_device_types_cb -> setChecked(m_project -> followDeviceTypes());
 	chained_reports_cb_ -> setChecked(m_project -> chainedReports());
+	m_bridges_join_cb -> setChecked(m_project -> bridgesJoinPotential());
+	if (m_project -> chainedReportsKey() == QETProject::ReportLinkKey::Function) {
+		chained_key_function_rb_ -> setChecked(true);
+	} else {
+		chained_key_label_rb_ -> setChecked(true);
+	}
 	if (m_project -> terminalLabelSplit()) {
 		terminal_label_split_rb_ -> setChecked(true);
 	} else {
 		terminal_label_combined_rb_ -> setChecked(true);
 	}
 
-	const int project_origin_index = origin_cb_->findData(ProjectOrigin::toString(m_project->Origin()));
+	const int project_origin_index = origin_cb_->findData(ProjectOrigin::toString(m_project->origin()));
 	origin_cb_->setCurrentIndex(qMax(0, project_origin_index));
+
+	if (m_missing_layer_policy_cb && m_missing_layer_fallback_cb) {
+		const DrawingLayers::Set &dlayers = m_project->drawingLayers();
+		m_missing_layer_fallback_cb->clear();
+		for (const auto &choice : DrawingLayers::availableLayerChoices(dlayers)) {
+			const DrawingLayers::FixedKind fk = DrawingLayers::fixedKindOf(choice.first);
+			if (fk == DrawingLayers::FixedKind::FrameAndTitleBlock ||
+				fk == DrawingLayers::FixedKind::WireNumbers ||
+				fk == DrawingLayers::FixedKind::SymbolTexts ||
+				fk == DrawingLayers::FixedKind::CrossReferences) {
+				continue;
+			}
+			const QString label = choice.second.isEmpty()
+				? choice.first
+				: QStringLiteral("%1 - %2").arg(choice.first, choice.second);
+			m_missing_layer_fallback_cb->addItem(label, choice.first);
+		}
+		const int fb_idx = m_missing_layer_fallback_cb->findData(dlayers.missing_layer_fallback);
+		if (fb_idx >= 0) m_missing_layer_fallback_cb->setCurrentIndex(fb_idx);
+
+		const int pol_idx = m_missing_layer_policy_cb->findData(
+			static_cast<int>(dlayers.missing_layer_policy));
+		m_missing_layer_policy_cb->setCurrentIndex(qMax(0, pol_idx));
+		const bool use_existing =
+			dlayers.missing_layer_policy == DrawingLayers::MissingLayerPolicy::UseExisting;
+		m_missing_layer_fallback_cb->setVisible(use_existing);
+		m_missing_layer_fallback_cb->setEnabled(use_existing && !m_project->isReadOnly());
+	}
 
 		//The rules that apply: the project's own or the application's
 	const WiringRules::Settings wiring_rules = m_project -> wiringRules();
@@ -464,6 +1031,29 @@ void ProjectMainConfigPage::readValuesFromProject()
 	max_wires_sb_ -> setValue(wiring_rules.max_wires);
 	one_wire_per_report_cb_ -> setChecked(wiring_rules.one_wire_per_report);
 	updateWiringRulesWidgets();
+
+		//The options that apply: the project's own or the application's
+	{
+		const QSignalBlocker blocker(m_check_options_application_cb);
+		m_check_options_application_cb -> setChecked(!CheckSettings::hasOwnOptions(m_project));
+	}
+	for (auto it = m_check_option_cbs.cbegin() ; it != m_check_option_cbs.cend() ; ++it)
+		it.value() -> setChecked(CheckSettings::value(m_project, it.key()));
+	updateCheckOptionsWidgets();
+	for (auto it = m_check_rule_cbs.cbegin() ; it != m_check_rule_cbs.cend() ; ++it)
+		it.value() -> setChecked(CheckSettings::ruleEnabled(m_project, it.key()));
+	m_check_rules_touched.clear();
+}
+
+/**
+	@brief ProjectMainConfigPage::updateCheckOptionsWidgets
+	Enable the check options only when the project has its own.
+*/
+void ProjectMainConfigPage::updateCheckOptionsWidgets()
+{
+	const bool own = !m_check_options_application_cb -> isChecked();
+	for (QCheckBox *check_box : std::as_const(m_check_option_cbs))
+		check_box -> setEnabled(own);
 }
 
 /**
@@ -510,10 +1100,30 @@ void ProjectMainConfigPage::adjustReadOnly()
 	usage_reset_pb_ -> setDisabled(is_read_only);
 	wire_hops_cb_ -> setDisabled(is_read_only);
 	upright_symbol_texts_cb_ -> setDisabled(is_read_only);
+	m_designation_side_cb -> setDisabled(is_read_only);
+	m_contacts_iec_cb -> setDisabled(is_read_only);
+	m_plant_location_cb -> setDisabled(is_read_only);
+	m_designation_display_cb -> setDisabled(is_read_only);
+	m_drawing_standard_cb -> setDisabled(is_read_only);
+	m_wire_texts_clear_cb -> setDisabled(is_read_only);
+	updateWireTextsIecEnabled();
+	m_scale_cb -> setDisabled(is_read_only);
+	updateModuleEnabled();
+	m_follow_device_types_cb -> setDisabled(is_read_only);
 	chained_reports_cb_ -> setDisabled(is_read_only);
+	m_bridges_join_cb -> setDisabled(is_read_only);
+	chained_key_gb_ -> setDisabled(is_read_only || !(chained_reports_cb_ -> isChecked()));
 	terminal_label_gb_ -> setDisabled(is_read_only);
 	wiring_rules_gb_ -> setDisabled(is_read_only);
+	m_check_options_gb -> setDisabled(is_read_only);
 	origin_cb_->setDisabled(is_read_only);
+	if (m_missing_layer_policy_cb) m_missing_layer_policy_cb->setDisabled(is_read_only);
+	if (m_missing_layer_fallback_cb) {
+		const bool use_existing = m_missing_layer_policy_cb &&
+			static_cast<DrawingLayers::MissingLayerPolicy>(m_missing_layer_policy_cb->currentData().toInt())
+			== DrawingLayers::MissingLayerPolicy::UseExisting;
+		m_missing_layer_fallback_cb->setDisabled(is_read_only || !use_existing);
+	}
 }
 
 //######################################################################################//
@@ -1863,4 +2473,18 @@ void ProjectAutoNumConfigPage::changeToCableTab()
 {
 		//Tabs in order : Management, Conductors, Elements, Folios, Cables
 	changeToTab(4);
+}
+
+/**
+	@brief ProjectMainConfigPage::updateWireTextsIecEnabled
+	The texts of the existing wires can be moved to the IEC side when IEC
+	is the standard in the list, in a project that can be edited
+*/
+void ProjectMainConfigPage::updateWireTextsIecEnabled()
+{
+	const bool iec = m_drawing_standard_cb -> currentData().toString()
+			== QETProject::drawingStandardName(QETProject::DrawingStandard::Iec);
+	m_wire_texts_iec_cb -> setEnabled(iec && m_project && !m_project -> isReadOnly());
+	if (!m_wire_texts_iec_cb -> isEnabled())
+		m_wire_texts_iec_cb -> setChecked(false);
 }

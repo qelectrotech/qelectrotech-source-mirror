@@ -18,7 +18,7 @@
 #ifndef DYNAMICELEMENTTEXTITEM_H
 #define DYNAMICELEMENTTEXTITEM_H
 
-#include "../properties/xrefproperties.h"
+#include <properties/xrefproperties.h>
 #include "diagramtextitem.h"
 #include "element.h"
 
@@ -54,6 +54,7 @@ class DynamicElementTextItem : public DiagramTextItem
 	Q_PROPERTY(qreal textHeight READ textHeight WRITE setTextHeight NOTIFY textHeightChanged)
 	Q_PROPERTY(bool keepVisualRotation READ keepVisualRotation WRITE setKeepVisualRotation NOTIFY keepVisualRotationChanged)
 	Q_PROPERTY(bool rotationPointCenter READ rotationPointCenter WRITE setRotationPointCenter NOTIFY rotationPointCenterChanged)
+	Q_PROPERTY(QString layer READ layer WRITE setLayer NOTIFY layerChanged)
 	public:
 
 		enum TextFrom {
@@ -76,6 +77,7 @@ class DynamicElementTextItem : public DiagramTextItem
 		void textHeightChanged(qreal height);
 		void keepVisualRotationChanged(bool keep);
 		void rotationPointCenterChanged(bool center);
+		void layerChanged();
 
 	public:
 		DynamicElementTextItem(Element *parent_element);
@@ -108,6 +110,8 @@ class DynamicElementTextItem : public DiagramTextItem
 		/// Re-evaluate the text of a folio report (label / cross reference).
 		void refreshReportText() { updateReportText(); }
 		void refreshLabelShown();
+		QString layer() const;
+		void setLayer(const QString &l);
 
 		DynamicElementTextItem::TextFrom textFrom() const;
 		void setTextFrom (DynamicElementTextItem::TextFrom text_from);
@@ -123,11 +127,14 @@ class DynamicElementTextItem : public DiagramTextItem
 		void setInfoName(const QString &info_name);
 		QString infoName() const;
 		Element *linkedElementShown() const;
+		/// The element whose label this text draws: its master for a slave.
+		Element *labelSource() const;
 			/// Shaded blue for a moment: its symbol is where a jump landed
 		void setJumpHighlight(bool on);
 		bool isJumpHighlighted() const {return m_jump_highlight;}
 		void setCompositeText(const QString &text);
 		QString compositeText() const;
+		void refreshConductorText() {elementInfoChanged();}
 		void setFrame(const bool frame);
 		bool frame() const;
 		QUuid uuid() const;
@@ -180,6 +187,10 @@ class DynamicElementTextItem : public DiagramTextItem
 		void removeConnectionForReportFormula(const QString &formula);
 		void setupFormulaConnection();
 		void clearFormulaConnection();
+		/// Whether this text draws a label, and not the terminal number or another information
+		bool drawsLabel() const;
+		/// Watch the element the label this text draws comes from (@sa labelSource())
+		void watchLabelSource();
 		void updateReportFormulaConnection();
 		void updateReportText();
 		void updateLabel();
@@ -188,6 +199,12 @@ class DynamicElementTextItem : public DiagramTextItem
 		void setPotentialConductor();
 		void conductorPropertiesChanged();
 		QString reportReplacedCompositeText() const;
+		QString otherReportText() const;
+		void watchStarReports();
+		QString slaveXrefText(const XRefProperties &xrp, Element *master_elmt);
+		Diagram *seenFrom() const;
+		QString remoteEndpoint() const;
+		bool refreshRemoteEndpoint();
 		void zoomToLinkedElement();
 		void parentElementRotationChanged();
 		void thisRotationChanged();
@@ -216,9 +233,14 @@ class DynamicElementTextItem : public DiagramTextItem
 		DynamicElementTextItem::TextFrom m_text_from = UserText;
 		QUuid m_uuid;
 		QMetaObject::Connection m_report_formula_con;
+			/// The element whose label this text draws, when it is not the
+			/// element itself (a slave's master, @sa labelSource())
+		QMetaObject::Connection m_label_source_con;
 		QList<QMetaObject::Connection>
 		m_formula_connection,
-		m_update_slave_Xref_connection;
+		m_update_slave_Xref_connection,
+		m_star_connections,
+		m_pair_connections;
 		QColor m_user_color;
 		bool
 		m_frame = false,

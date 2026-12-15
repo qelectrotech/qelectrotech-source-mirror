@@ -18,6 +18,7 @@
 
 #include <QObject>
 #include <QHash>
+#include <QRegularExpression>
 #include "qetinformation.h"
 
 /**
@@ -32,6 +33,8 @@ QStringList QETInformation::titleblockInfoKeys()
 							  DIA_FILENAME,
 							  DIA_PLANT,
 							  DIA_LOCMACH,
+							  DIA_FOLIO_GROUP,
+							  DIA_FOLIO_SUBGROUP,
 							  DIA_INDEX_REV,
 							  QET_VERSION,
 							  DIA_FOLIO,
@@ -86,10 +89,12 @@ QHash<QString, QString> QETInformation::titleblockTranslatedKeyHashVar()
 QStringList QETInformation::folioReportInfoKeys()
 {
 	QStringList list = { ELMT_LABEL,
+						 REPORT_REMOTE_ENDPOINT,
 						 COND_FUNCTION,
 						 COND_TENSION_PROTOCOL,
 						 COND_COLOR,
-						 COND_SECTION };
+						 COND_SECTION,
+						 COND_TYPE };
 
 	return list;
 }
@@ -97,10 +102,12 @@ QHash<QString, QString> QETInformation::folioReportInfoKeyToVar()
 {
 	QHash <QString, QString> H_;
 	H_.insert(ELMT_LABEL,            infoToVar(ELMT_LABEL));
+	H_.insert(REPORT_REMOTE_ENDPOINT, REPORT_REMOTE_ENDPOINT_VAR);
 	H_.insert(COND_FUNCTION,         infoToVar(COND_FUNCTION));
 	H_.insert(COND_TENSION_PROTOCOL, infoToVar(COND_TENSION_PROTOCOL));
 	H_.insert(COND_COLOR,            infoToVar(COND_COLOR));
 	H_.insert(COND_SECTION,          infoToVar(COND_SECTION));
+	H_.insert(COND_TYPE,             infoToVar(COND_TYPE));
 
 	return H_;
 }
@@ -120,7 +127,8 @@ QStringList QETInformation::conductorInfoKeys()
 						  COND_FUNCTION,
 						  COND_TENSION_PROTOCOL,
 						  COND_COLOR,
-						  COND_SECTION };
+						  COND_SECTION,
+						 COND_TYPE };
 	return  list;
 }
 
@@ -145,6 +153,8 @@ QStringList QETInformation::elementInfoKeys()
 						 ELMT_TERMINAL_NUMBER,
 						 ELMT_PLANT,
 						 ELMT_LOCATION,
+						 ELMT_HIGHER_PLANT,
+						 ELMT_HIGHER_LOCATION,
 						 ELMT_COMMENT,
 						 ELMT_FUNCTION,
 						 ELMT_DESCRIPTION,
@@ -152,6 +162,7 @@ QStringList QETInformation::elementInfoKeys()
 						 ELMT_MANUFACTURER,
 						 ELMT_MANUFACTURER_REF,
 						 ELMT_MODEL,
+						 ELMT_DEVICE_TYPE,
 						 ELMT_CATEGORY,
 						 ELMT_VOLTAGE_RATING,
 						 ELMT_CURRENT_RATING,
@@ -163,6 +174,8 @@ QStringList QETInformation::elementInfoKeys()
 						 ELMT_WIDTH,
 						 ELMT_HEIGHT,
 						 ELMT_DEPTH,
+						 ELMT_UNIT_PRICE,
+						 ELMT_LABOUR_TIME,
 						 ELMT_AUX1,
 						 ELMT_DESCRIPTION_AUX1,
 						 ELMT_DESIGNATION_AUX1,
@@ -210,6 +223,94 @@ QStringList QETInformation::elementInfoKeys()
 }
 
 /**
+	@brief QETInformation::terminalConductorInfoKeys
+	@param connection_count : number of connection points of the symbol
+	@return the information a text of a terminal symbol can read from the
+	wires on it: the wire number, colour and section of all its wires,
+	then of the wires of each connection point (conductor_text_1 ...),
+	numbered from 1 from top to bottom, then left to right.
+	Nothing of it is stored in the symbol.
+*/
+QStringList QETInformation::terminalConductorInfoKeys(int connection_count)
+{
+	const QStringList properties = { ELMT_CONDUCTOR_TEXT,
+									 COND_COLOR,
+									 COND_SECTION };
+	QStringList list = properties;
+	for (int i = 1 ; i <= connection_count ; ++i) {
+		for (const QString &property : properties) {
+			list << property + QLatin1Char('_') + QString::number(i);
+		}
+	}
+	return list;
+}
+
+/**
+	@brief QETInformation::isTerminalConductorInfo
+	@param info : an information key
+	@param property : if not null, set to the wire property @p info reads
+	(ELMT_CONDUCTOR_TEXT, COND_COLOR or COND_SECTION)
+	@param connection : if not null, set to the connection point @p info
+	reads, from 1, or 0 for every connection point
+	@return true if @p info is one of terminalConductorInfoKeys()
+*/
+bool QETInformation::isTerminalConductorInfo(const QString &info,
+											 QString *property,
+											 int *connection)
+{
+	static const QRegularExpression rx(
+				QStringLiteral("^(conductor_text|conductor_color|conductor_section)(?:_([1-9]\\d*))?$"));
+	const QRegularExpressionMatch match = rx.match(info);
+	if (!match.hasMatch()) {
+		return false;
+	}
+	if (property) {
+		*property = match.captured(1);
+	}
+	if (connection) {
+		*connection = match.captured(2).toInt();
+	}
+	return true;
+}
+
+/**
+	@brief QETInformation::usesTerminalConductorInfo
+	@return true if @p composite_text reads one of
+	terminalConductorInfoKeys(), and so changes when a wire does
+*/
+bool QETInformation::usesTerminalConductorInfo(const QString &composite_text)
+{
+	return composite_text.contains(QLatin1String("%{conductor_text"))
+			|| composite_text.contains(QLatin1String("%{conductor_color"))
+			|| composite_text.contains(QLatin1String("%{conductor_section"));
+}
+
+/**
+	@brief QETInformation::terminalStripInfoKeys
+	@return the information a text of a terminal symbol can read from the
+	terminal strip it is assigned to: its name, installation and location.
+	Nothing of it is stored in the symbol; it is empty while the terminal
+	is in no strip.
+*/
+QStringList QETInformation::terminalStripInfoKeys()
+{
+	static const QStringList keys { ELMT_TERMINAL_STRIP,
+									ELMT_TERMINAL_STRIP_INSTALLATION,
+									ELMT_TERMINAL_STRIP_LOCATION };
+	return keys;
+}
+
+/**
+	@brief QETInformation::usesTerminalStripInfo
+	@return true if @p composite_text reads one of terminalStripInfoKeys(),
+	and so changes when the strip, or the terminal's place in one, does
+*/
+bool QETInformation::usesTerminalStripInfo(const QString &composite_text)
+{
+	return composite_text.contains(QLatin1String("%{terminal_strip"));
+}
+
+/**
  * @brief QETInformation::elementInfoToVar
  * @param info
  * @return The info to a variable or %{void} if @info
@@ -224,23 +325,43 @@ QString QETInformation::elementInfoToVar(const QString &info)
 }
 
 /**
+ * @brief QETInformation::isNumericInfoKey
+ * @param key an element information key
+ * @return true for the information which holds a plain number --
+ * width, height, depth, unit price, labour time -- and so is edited
+ * with a NumericInfoValidator, so a list can add it up later.
+ */
+bool QETInformation::isNumericInfoKey(const QString &key)
+{
+	return key == ELMT_WIDTH || key == ELMT_HEIGHT || key == ELMT_DEPTH
+			|| key == ELMT_UNIT_PRICE || key == ELMT_LABOUR_TIME;
+}
+
+/**
  * @brief QETInformation::numericInfoPattern
  * @return the pattern used to validate numeric elementInformation
- * fields (currently width/height/depth): digits with an optional "."
+ * fields (see isNumericInfoKey()): digits with an optional "."
  * as decimal separator, requiring at least one digit overall so a
  * lone "." can never be a complete, acceptable value on its own.
+ * A size in mm takes two decimals; a unit price or a labour time
+ * takes four, for a part bought by the reel (0.0045) or a job of a
+ * few minutes (0.125 h).
+ * @param key the information the value is for
  */
-QRegularExpression QETInformation::numericInfoPattern()
+QRegularExpression QETInformation::numericInfoPattern(const QString &key)
 {
+	if (key == ELMT_UNIT_PRICE || key == ELMT_LABOUR_TIME)
+		return QRegularExpression(QStringLiteral(R"(^[0-9]+$|^[0-9]*\.[0-9]{1,4}$)"));
 	return QRegularExpression(QStringLiteral(R"(^[0-9]+$|^[0-9]*\.[0-9]{1,2}$)"));
 }
 
 /**
 	@brief QETInformation::NumericInfoValidator::NumericInfoValidator
+	@param key the information the value is for, see numericInfoPattern()
 	@param parent
 */
-QETInformation::NumericInfoValidator::NumericInfoValidator(QObject *parent) :
-	QRegularExpressionValidator(numericInfoPattern(), parent)
+QETInformation::NumericInfoValidator::NumericInfoValidator(const QString &key, QObject *parent) :
+	QRegularExpressionValidator(numericInfoPattern(key), parent)
 {
 }
 
@@ -282,7 +403,10 @@ QString QETInformation::infoToVar(const QString &info)
  */
 QString QETInformation::translatedInfoKey(const QString &info)
 {
+	if (info == REPORT_REMOTE_ENDPOINT)
+		return QObject::tr("Remote endpoint");
 	if      (info == ELMT_MODEL)                       return QObject::tr("Model");
+	else if (info == ELMT_DEVICE_TYPE)                 return QObject::tr("Device type");
 	else if (info == ELMT_CATEGORY)                    return QObject::tr("Category");
 	else if (info == ELMT_VOLTAGE_RATING)              return QObject::tr("Rated voltage");
 	else if (info == ELMT_CURRENT_RATING)              return QObject::tr("Rated current");
@@ -293,6 +417,8 @@ QString QETInformation::translatedInfoKey(const QString &info)
 	else if (info == DIA_FILENAME)                     return QObject::tr("File");
 	else if (info == DIA_PLANT)                        return QObject::tr("Plant (=)");
 	else if (info == DIA_LOCMACH)                      return QObject::tr("Location (+)");
+	else if (info == DIA_FOLIO_GROUP)                  return QObject::tr("Folio group");
+	else if (info == DIA_FOLIO_SUBGROUP)               return QObject::tr("Folio sub-group");
 	else if (info == DIA_INDEX_REV)                    return QObject::tr("Revision index");
 	else if (info == DIA_POS)                          return QObject::tr("Position");
 	else if (info == QET_VERSION)                      return QObject::tr("Version of QElectroTech");
@@ -326,11 +452,16 @@ QString QETInformation::translatedInfoKey(const QString &info)
 	else if (info == ELMT_WIDTH)					   return QObject::tr("Width [mm]");
 	else if (info == ELMT_HEIGHT)                      return QObject::tr("Height [mm]");
 	else if (info == ELMT_DEPTH)                       return QObject::tr("Depth [mm]");
+	else if (info == ELMT_UNIT_PRICE)                  return QObject::tr("Unit price");
+	else if (info == ELMT_LABOUR_TIME)                 return QObject::tr("Labour time [h]");
 	else if (info == ELMT_LOCATION)                    return QObject::tr("Location (+)");
+	else if (info == ELMT_HIGHER_PLANT)                return QObject::tr("Higher-level function (==)");
+	else if (info == ELMT_HIGHER_LOCATION)             return QObject::tr("Higher-level location (++)");
 	else if (info == COND_FUNCTION)                    return QObject::tr("Function");
 	else if (info == COND_TENSION_PROTOCOL)            return QObject::tr("Voltage / Protocol");
 	else if (info == COND_COLOR)                       return QObject::tr("Wire color");
 	else if (info == COND_SECTION)                     return QObject::tr("Wire section");
+	else if (info == COND_TYPE)                        return QObject::tr("Conductor type");
 	else if (info == COND_TEXT)                        return QObject::tr("Text");
 	else if (info == COND_FORMULA)                     return QObject::tr("Text Formula");
 	else if (info == ELMT_AUX1)                        return QObject::tr("Auxiliary block 1");
@@ -375,7 +506,68 @@ QString QETInformation::translatedInfoKey(const QString &info)
 	else if (info == ELMT_PLC_COMMENT)                       return QObject::tr("PLC comment");
 	else if (info == ELMT_PLC_CROSSREF)                      return QObject::tr("PLC cross-reference");
 	else if (info == ELMT_XREF)                          return QObject::tr("Cross-reference");
-	else return QString();
+	else if (info == QLatin1String("exclude_from_bom"))  return QObject::tr("Exclude from the bill of materials");
+	else if (info == ELMT_CONDUCTOR_TEXT)                return QObject::tr("Wire number");
+	else if (info == ELMT_TERMINAL_STRIP)                return QObject::tr("Terminal strip");
+	else if (info == ELMT_TERMINAL_STRIP_INSTALLATION)   return QObject::tr("Terminal strip installation");
+	else if (info == ELMT_TERMINAL_STRIP_LOCATION)       return QObject::tr("Terminal strip location");
+
+	QString property;
+	int connection = 0;
+	if (isTerminalConductorInfo(info, &property, &connection) && connection) {
+		return QObject::tr("%1, connection point %2")
+				.arg(translatedInfoKey(property)).arg(connection);
+	}
+	return QString();
+}
+
+/**
+ * @brief QETInformation::elementCustomInfoKeys
+ * @param keys the keys of an element's information
+ * @return, sorted, the keys of @p keys that are user-defined custom
+ * properties (added with "Add a custom property"): every key that is
+ * neither in elementInfoKeys() nor one the program stores for itself.
+ */
+QStringList QETInformation::elementCustomInfoKeys(const QStringList &keys)
+{
+	const QStringList known = elementInfoKeys()
+			<< ELMT_FORMULA_ID
+			<< QStringLiteral("auto_num_locked")
+			<< QStringLiteral("potential_isolating")
+			<< QStringLiteral("label_shown")
+			<< ELMT_OUTSIDE_BOX;
+
+	QStringList custom;
+	for (const QString &key : keys) {
+		if (!known.contains(key)) {
+			custom << key;
+		}
+	}
+	custom.sort();
+	return custom;
+}
+
+/**
+ * @brief QETInformation::toInfoKey
+ * @param name a property name as the user types it, "Address A"
+ * @return @p name as an information key, "address_a": lower case,
+ * accents dropped, a space becomes "_", and anything else a key cannot
+ * hold (DiagramContext::isKeyAcceptable()) is left out. Every released
+ * QElectroTech drops a key that does not match when it opens a project.
+ */
+QString QETInformation::toInfoKey(const QString &name)
+{
+	QString key;
+	for (const QChar c : name.normalized(QString::NormalizationForm_KD).toLower())
+	{
+		if ((c >= QLatin1Char('a') && c <= QLatin1Char('z'))
+			|| (c >= QLatin1Char('0') && c <= QLatin1Char('9'))
+			|| c == QLatin1Char('-') || c == QLatin1Char('_'))
+			key += c;
+		else if (c.isSpace())
+			key += QLatin1Char('_');
+	}
+	return key;
 }
 
 QStringList QETInformation::elementEditorElementInfoKeys()
@@ -401,6 +593,8 @@ QStringList QETInformation::elementEditorElementInfoKeys()
 						 ELMT_WIDTH,
 						 ELMT_HEIGHT,
 						 ELMT_DEPTH,
+						 ELMT_UNIT_PRICE,
+						 ELMT_LABOUR_TIME,
 						 ELMT_AUX1,
 						 ELMT_DESCRIPTION_AUX1,
 						 ELMT_DESIGNATION_AUX1,

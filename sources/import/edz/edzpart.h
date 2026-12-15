@@ -22,11 +22,30 @@
 #include <QList>
 #include <QMap>
 
+class QDomElement;
+
 /** One physical connection of an EPLAN part (a pin/terminal). */
 struct EdzPin {
 	QString designation;   ///< terminal id, e.g. "1", "PE"
 	QString description;   ///< function label, e.g. "L+"
 	QString group;         ///< connector group: terminalNr if present, else functiondefinition
+	/// EPLAN function definition category.group.id, e.g. 300.1.2 = PLC
+	/// connection, digital input (0 when the part data names none)
+	int def_category = 0, def_group = 0, def_id = 0;
+	QString channel;       ///< channel designation (idx1), e.g. "Channel 1"
+};
+
+/**
+	@brief What a connection point of a part takes, from the
+	connectionpoints.xml of an EDZ: wire cross-section, torque and tool.
+*/
+struct EdzConnectionPoint {
+	QString name;           ///< connection designation, e.g. "A1"
+	double min_section = 0; ///< mm2, 0: not given
+	double max_section = 0; ///< mm2, 0: not given
+	double torque = 0;      ///< Nm, 0: not given
+	QString screwdriver;    ///< e.g. "PH3"
+	int max_wires = 0;
 };
 
 /**
@@ -41,10 +60,15 @@ class EdzPart
 {
 	public:
 		bool parse(const QString &part_xml_path);
+		/// the same from memory: an EPLAN.PartsManagement document, of
+		/// which the first <part> is read
+		bool parse(const QByteArray &part_xml);
 		QString errorString() const { return m_error; }
 
 		QString partNumber()   const { return m_part_number; }
 		QString manufacturer() const { return m_manufacturer; }
+		/// the display name instead of EPLAN's short code ("BEC" -> "Beckhoff")
+		void setManufacturer(const QString &name) { m_manufacturer = name; }
 		QString orderNumber()  const { return m_order_number; }
 		QString typeNumber()   const { return m_type_number; }
 		QString description()  const { return m_description; }
@@ -52,8 +76,22 @@ class EdzPart
 		QString picture()      const { return m_picture; }
 		QMap<QString, QString> names() const { return m_names; }
 		QList<EdzPin> pins()   const { return m_pins; }
+		/// an attribute of the <part> as it is, e.g. "P_ARTICLE_WEIGHT"
+		QString attribute(const QString &name) const { return m_attributes.value(name); }
+		/// the texts of the free properties (product line, series ...)
+		QStringList freeTexts() const { return m_free_texts; }
+
+		/// one language of an EPLAN multilingual text: Turkish, else
+		/// English, else the first one
+		static QString text(const QString &multilingual);
+		/// the connection points of a connectionpoints.xml
+		static QList<EdzConnectionPoint> connectionPoints(const QByteArray &xml);
+		/// the long name of the manufacturer of a manufacturer.xml ("INOVANCE")
+		static QString manufacturerName(const QByteArray &xml);
 
 	private:
+		bool parsePart(const QDomElement &part);
+
 		QString m_error;
 		QString m_part_number;
 		QString m_manufacturer;
@@ -64,6 +102,8 @@ class EdzPart
 		QString m_picture;       ///< picture file name, if any
 		QMap<QString, QString> m_names;   ///< 2-letter lang -> localized name
 		QList<EdzPin> m_pins;
+		QMap<QString, QString> m_attributes;
+		QStringList m_free_texts;
 };
 
 #endif // EDZPART_H

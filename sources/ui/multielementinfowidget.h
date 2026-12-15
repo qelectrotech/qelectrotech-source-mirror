@@ -18,14 +18,15 @@
 #ifndef MULTIELEMENTINFOWIDGET_H
 #define MULTIELEMENTINFOWIDGET_H
 
-#include "../PropertiesEditor/propertieseditorwidget.h"
-#include "../diagramcontext.h"
+#include <PropertiesEditor/propertieseditorwidget.h>
+#include <diagramcontext.h>
 
 #include <QHash>
 #include <QPointer>
 
 class Element;
 class QCheckBox;
+class QComboBox;
 class QGraphicsItem;
 class QLabel;
 class QLineEdit;
@@ -98,6 +99,7 @@ class MultiElementInfoWidget : public PropertiesEditorWidget
 		void takeSnapshot();
 		void fillRows();
 		void updateHeader();
+		void updateLayerCombo();
 		void updateSuggestions();
 		void rowEdited(Row *row);
 		void rowErased(Row *row);
@@ -114,6 +116,7 @@ class MultiElementInfoWidget : public PropertiesEditorWidget
 		QHash<Element *, DiagramContext> m_snapshot;
 		int m_other_items = 0;
 		QLabel *m_header = nullptr;
+		QComboBox *m_layer_cb = nullptr;
 		QList<Row *> m_rows;
 		QList<Flag *> m_flags;
 		bool m_updating = false;

@@ -1,0 +1,2595 @@
+{
+ "schema_indus.pdf": {
+  "creator": "QElectroTech",
+  "pages": [
+   {
+    "title": "Equipement d'un volet roulant",
+    "cols": 17,
+    "colsize": 60.0,
+    "rows": 8,
+    "rowsize": 80.0,
+    "folio_px": [
+     1041,
+     711
+    ],
+    "elements": [
+     [
+      100.0,
+      90.0
+     ],
+     [
+      130.0,
+      140.0
+     ],
+     [
+      130.0,
+      170.0
+     ],
+     [
+      200.0,
+      140.0
+     ],
+     [
+      200.0,
+      390.0
+     ],
+     [
+      200.0,
+      520.0
+     ]
+    ],
+    "counts": {
+     "strokes": 405,
+     "fills": 35,
+     "texts": 146,
+     "images": 0,
+     "links": 0
+    },
+    "column_labels_start": [
+     "1",
+     "2",
+     "3"
+    ],
+    "symbols": [
+     {
+      "definition": "import/sources/multifilaire/src_3p_pe_n.elmt",
+      "x": 100.0,
+      "y": 90.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 130.0,
+      "y": 140.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/recepteurs/securite/terre.elmt",
+      "x": 130.0,
+      "y": 170.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 200.0,
+      "y": 140.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/contacteur_inverseur.elmt",
+      "x": 200.0,
+      "y": 390.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 200.0,
+      "y": 520.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 220.0,
+      "y": 140.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/protections/disjoncteur_magneto_thermique/disjoncteur_magneto-thermique.elmt",
+      "x": 220.0,
+      "y": 250.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 220.0,
+      "y": 520.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/moteur_tri_2.elmt",
+      "x": 220.0,
+      "y": 580.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 240.0,
+      "y": 140.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 240.0,
+      "y": 520.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 270.0,
+      "y": 520.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/recepteurs/securite/terre.elmt",
+      "x": 310.0,
+      "y": 530.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/recepteurs/securite/terre.elmt",
+      "x": 390.0,
+      "y": 390.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/sectionneur_fusible_bi.elmt",
+      "x": 420.0,
+      "y": 220.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/transfo_mono_2.elmt",
+      "x": 420.0,
+      "y": 310.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 420.0,
+      "y": 420.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/porte_fusible_bi.elmt",
+      "x": 420.0,
+      "y": 470.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 440.0,
+      "y": 420.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/contact2.elmt",
+      "x": 570.0,
+      "y": 90.0,
+      "rotation": 270,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 570.0,
+      "y": 600.0,
+      "rotation": 90,
+      "mirrored": false
+     },
+     {
+      "definition": "import/au.elmt",
+      "x": 590.0,
+      "y": 160.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 600.0,
+      "y": 120.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bouton_poussoir2.elmt",
+      "x": 600.0,
+      "y": 220.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 600.0,
+      "y": 260.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bouton_poussoir_no.elmt",
+      "x": 600.0,
+      "y": 310.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 600.0,
+      "y": 370.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/fin_course_nc.elmt",
+      "x": 600.0,
+      "y": 410.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 600.0,
+      "y": 460.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/contact_nc.elmt",
+      "x": 600.0,
+      "y": 510.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/recepteurs/bobines/bobine.elmt",
+      "x": 600.0,
+      "y": 560.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 620.0,
+      "y": 350.0,
+      "rotation": 90,
+      "mirrored": false
+     },
+     {
+      "definition": "import/contact2.elmt",
+      "x": 650.0,
+      "y": 310.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bouton_poussoir_no.elmt",
+      "x": 750.0,
+      "y": 310.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 750.0,
+      "y": 370.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/fin_course_nc.elmt",
+      "x": 750.0,
+      "y": 410.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 750.0,
+      "y": 460.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/contact_nc.elmt",
+      "x": 750.0,
+      "y": 510.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/recepteurs/bobines/bobine.elmt",
+      "x": 750.0,
+      "y": 560.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 770.0,
+      "y": 350.0,
+      "rotation": 90,
+      "mirrored": false
+     },
+     {
+      "definition": "import/contact2.elmt",
+      "x": 800.0,
+      "y": 310.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/contact2.elmt",
+      "x": 870.0,
+      "y": 270.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 870.0,
+      "y": 370.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/voyant2.elmt",
+      "x": 870.0,
+      "y": 540.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/contact2.elmt",
+      "x": 960.0,
+      "y": 270.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bornes/borne_continuite.elmt",
+      "x": 960.0,
+      "y": 370.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/voyant2.elmt",
+      "x": 960.0,
+      "y": 540.0,
+      "rotation": 0,
+      "mirrored": false
+     }
+    ],
+    "nets": [
+     [
+      [
+       110.0,
+       70.0
+      ],
+      [
+       200.0,
+       130.0
+      ]
+     ],
+     [
+      [
+       110.0,
+       80.0
+      ],
+      [
+       220.0,
+       130.0
+      ]
+     ],
+     [
+      [
+       110.0,
+       90.0
+      ],
+      [
+       240.0,
+       130.0
+      ]
+     ],
+     [
+      [
+       110.0,
+       110.0
+      ],
+      [
+       130.0,
+       130.0
+      ]
+     ],
+     [
+      [
+       130.0,
+       150.0
+      ],
+      [
+       130.0,
+       159.0
+      ]
+     ],
+     [
+      [
+       200.0,
+       150.0
+      ],
+      [
+       200.0,
+       207.0
+      ],
+      [
+       420.0,
+       200.0
+      ]
+     ],
+     [
+      [
+       200.0,
+       295.0
+      ],
+      [
+       200.0,
+       369.0
+      ],
+      [
+       270.0,
+       369.0
+      ]
+     ],
+     [
+      [
+       200.0,
+       411.0
+      ],
+      [
+       200.0,
+       510.0
+      ],
+      [
+       290.0,
+       411.0
+      ]
+     ],
+     [
+      [
+       200.0,
+       530.0
+      ],
+      [
+       200.0,
+       559.0
+      ]
+     ],
+     [
+      [
+       220.0,
+       150.0
+      ],
+      [
+       220.0,
+       207.0
+      ],
+      [
+       440.0,
+       200.0
+      ]
+     ],
+     [
+      [
+       220.0,
+       295.0
+      ],
+      [
+       220.0,
+       369.0
+      ],
+      [
+       290.0,
+       369.0
+      ]
+     ],
+     [
+      [
+       220.0,
+       411.0
+      ],
+      [
+       220.0,
+       510.0
+      ],
+      [
+       270.0,
+       411.0
+      ]
+     ],
+     [
+      [
+       220.0,
+       530.0
+      ],
+      [
+       220.0,
+       559.0
+      ]
+     ],
+     [
+      [
+       240.0,
+       150.0
+      ],
+      [
+       240.0,
+       207.0
+      ]
+     ],
+     [
+      [
+       240.0,
+       295.0
+      ],
+      [
+       240.0,
+       369.0
+      ],
+      [
+       310.0,
+       369.0
+      ]
+     ],
+     [
+      [
+       240.0,
+       411.0
+      ],
+      [
+       240.0,
+       510.0
+      ],
+      [
+       310.0,
+       411.0
+      ]
+     ],
+     [
+      [
+       240.0,
+       530.0
+      ],
+      [
+       240.0,
+       559.0
+      ]
+     ],
+     [
+      [
+       247.0,
+       600.0
+      ],
+      [
+       270.0,
+       530.0
+      ]
+     ],
+     [
+      [
+       270.0,
+       510.0
+      ],
+      [
+       310.0,
+       519.0
+      ]
+     ],
+     [
+      [
+       390.0,
+       379.0
+      ],
+      [
+       410.0,
+       305.0
+      ],
+      [
+       420.0,
+       336.0
+      ],
+      [
+       420.0,
+       410.0
+      ]
+     ],
+     [
+      [
+       420.0,
+       240.0
+      ],
+      [
+       420.0,
+       274.0
+      ]
+     ],
+     [
+      [
+       420.0,
+       430.0
+      ],
+      [
+       420.0,
+       450.0
+      ]
+     ],
+     [
+      [
+       420.0,
+       490.0
+      ],
+      [
+       560.0,
+       600.0
+      ]
+     ],
+     [
+      [
+       440.0,
+       240.0
+      ],
+      [
+       440.0,
+       274.0
+      ]
+     ],
+     [
+      [
+       440.0,
+       336.0
+      ],
+      [
+       440.0,
+       410.0
+      ]
+     ],
+     [
+      [
+       440.0,
+       430.0
+      ],
+      [
+       440.0,
+       450.0
+      ]
+     ],
+     [
+      [
+       440.0,
+       490.0
+      ],
+      [
+       549.0,
+       90.0
+      ]
+     ],
+     [
+      [
+       580.0,
+       600.0
+      ],
+      [
+       600.0,
+       581.0
+      ],
+      [
+       750.0,
+       581.0
+      ],
+      [
+       870.0,
+       561.0
+      ],
+      [
+       960.0,
+       561.0
+      ]
+     ],
+     [
+      [
+       591.0,
+       90.0
+      ],
+      [
+       600.0,
+       110.0
+      ],
+      [
+       870.0,
+       249.0
+      ],
+      [
+       960.0,
+       249.0
+      ]
+     ],
+     [
+      [
+       600.0,
+       130.0
+      ],
+      [
+       600.0,
+       140.0
+      ]
+     ],
+     [
+      [
+       600.0,
+       180.0
+      ],
+      [
+       600.0,
+       199.0
+      ]
+     ],
+     [
+      [
+       600.0,
+       241.0
+      ],
+      [
+       600.0,
+       250.0
+      ]
+     ],
+     [
+      [
+       600.0,
+       270.0
+      ],
+      [
+       600.0,
+       289.0
+      ],
+      [
+       650.0,
+       289.0
+      ],
+      [
+       750.0,
+       289.0
+      ],
+      [
+       800.0,
+       289.0
+      ]
+     ],
+     [
+      [
+       600.0,
+       331.0
+      ],
+      [
+       600.0,
+       360.0
+      ],
+      [
+       610.0,
+       350.0
+      ]
+     ],
+     [
+      [
+       600.0,
+       380.0
+      ],
+      [
+       600.0,
+       389.0
+      ]
+     ],
+     [
+      [
+       600.0,
+       431.0
+      ],
+      [
+       600.0,
+       450.0
+      ]
+     ],
+     [
+      [
+       600.0,
+       470.0
+      ],
+      [
+       600.0,
+       489.0
+      ]
+     ],
+     [
+      [
+       600.0,
+       531.0
+      ],
+      [
+       600.0,
+       540.0
+      ]
+     ],
+     [
+      [
+       630.0,
+       350.0
+      ],
+      [
+       650.0,
+       331.0
+      ]
+     ],
+     [
+      [
+       750.0,
+       331.0
+      ],
+      [
+       750.0,
+       360.0
+      ],
+      [
+       760.0,
+       350.0
+      ]
+     ],
+     [
+      [
+       750.0,
+       380.0
+      ],
+      [
+       750.0,
+       389.0
+      ]
+     ],
+     [
+      [
+       750.0,
+       431.0
+      ],
+      [
+       750.0,
+       450.0
+      ]
+     ],
+     [
+      [
+       750.0,
+       470.0
+      ],
+      [
+       750.0,
+       489.0
+      ]
+     ],
+     [
+      [
+       750.0,
+       531.0
+      ],
+      [
+       750.0,
+       540.0
+      ]
+     ],
+     [
+      [
+       780.0,
+       350.0
+      ],
+      [
+       800.0,
+       331.0
+      ]
+     ],
+     [
+      [
+       870.0,
+       291.0
+      ],
+      [
+       870.0,
+       360.0
+      ]
+     ],
+     [
+      [
+       870.0,
+       380.0
+      ],
+      [
+       870.0,
+       519.0
+      ]
+     ],
+     [
+      [
+       960.0,
+       291.0
+      ],
+      [
+       960.0,
+       360.0
+      ]
+     ],
+     [
+      [
+       960.0,
+       380.0
+      ],
+      [
+       960.0,
+       519.0
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ "Easysolar-16Sbattery.pdf": {
+  "creator": "QElectroTech",
+  "pages": [
+   {
+    "title": "",
+    "cols": 10,
+    "colsize": 112.0,
+    "rows": 5,
+    "rowsize": 158.0,
+    "folio_px": [
+     1141,
+     861
+    ],
+    "elements": [
+     [
+      900.0,
+      180.0
+     ],
+     [
+      970.0,
+      510.0
+     ],
+     [
+      220.0,
+      640.0
+     ],
+     [
+      1120.0,
+      790.0
+     ],
+     [
+      1050.0,
+      180.0
+     ],
+     [
+      150.0,
+      640.0
+     ]
+    ],
+    "counts": {
+     "strokes": 883,
+     "fills": 63,
+     "texts": 235,
+     "images": 0,
+     "links": 0
+    },
+    "column_labels_start": [
+     "1",
+     "2",
+     "3"
+    ],
+    "symbols": [
+     {
+      "definition": "import/diferencial.elmt",
+      "x": 900.0,
+      "y": 180.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/magneto2p.elmt",
+      "x": 970.0,
+      "y": 510.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/magneto2p.elmt",
+      "x": 220.0,
+      "y": 640.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/10_electric/10_allpole/110_network_supplies/terre.elmt",
+      "x": 1120.0,
+      "y": 790.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/magneto2p.elmt",
+      "x": 1050.0,
+      "y": 180.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/magneto2p.elmt",
+      "x": 150.0,
+      "y": 640.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/magneto2p.elmt",
+      "x": 90.0,
+      "y": 640.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/diferencial.elmt",
+      "x": 810.0,
+      "y": 510.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/10_electric/11_singlepole/200_fuses_protective_gears/10_fuses/fusible.elmt",
+      "x": 710.0,
+      "y": 710.0,
+      "rotation": 90,
+      "mirrored": false
+     },
+     {
+      "definition": "import/magneto2p.elmt",
+      "x": 750.0,
+      "y": 170.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/magneto2p.elmt",
+      "x": 1080.0,
+      "y": 510.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/panelfv.elmt",
+      "x": 160.0,
+      "y": 310.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/panelfv.elmt",
+      "x": 110.0,
+      "y": 200.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/10_electric/11_singlepole/200_fuses_protective_gears/10_fuses/fusible.elmt",
+      "x": 630.0,
+      "y": 690.0,
+      "rotation": 90,
+      "mirrored": false
+     },
+     {
+      "definition": "import/magneto2p.elmt",
+      "x": 830.0,
+      "y": 170.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/magneto2p.elmt",
+      "x": 1110.0,
+      "y": 180.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/diferencial.elmt",
+      "x": 890.0,
+      "y": 510.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/magneto2p.elmt",
+      "x": 750.0,
+      "y": 510.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/sobretensiones/1fsobrevpyt.elmt",
+      "x": 750.0,
+      "y": 340.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/magneto2p.elmt",
+      "x": 300.0,
+      "y": 640.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/magneto2p.elmt",
+      "x": 990.0,
+      "y": 180.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/magneto2p.elmt",
+      "x": 1020.0,
+      "y": 510.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/panelfv.elmt",
+      "x": 160.0,
+      "y": 420.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/panelfv.elmt",
+      "x": 160.0,
+      "y": 200.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/panelfv.elmt",
+      "x": 210.0,
+      "y": 200.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/10_electric/10_allpole/130_terminals_terminal_strips/90_terminal_strips_diagram/repartiteur.elmt",
+      "x": 650.0,
+      "y": 720.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/panelfv.elmt",
+      "x": 110.0,
+      "y": 420.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/stt.elmt",
+      "x": 360.0,
+      "y": 650.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/10_electric/10_allpole/130_terminals_terminal_strips/90_terminal_strips_diagram/repartiteur.elmt",
+      "x": 970.0,
+      "y": 670.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/easysolar.elmt",
+      "x": 540.0,
+      "y": 530.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/panelfv.elmt",
+      "x": 210.0,
+      "y": 310.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/contador.elmt",
+      "x": 140.0,
+      "y": 90.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/10_electric/10_allpole/130_terminals_terminal_strips/90_terminal_strips_diagram/repartiteur.elmt",
+      "x": 650.0,
+      "y": 760.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/bateria/bateria2.elmt",
+      "x": 810.0,
+      "y": 730.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/10_electric/10_allpole/130_terminals_terminal_strips/90_terminal_strips_diagram/repartiteur.elmt",
+      "x": 940.0,
+      "y": 240.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/panelfv.elmt",
+      "x": 210.0,
+      "y": 420.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/panelfv.elmt",
+      "x": 110.0,
+      "y": 310.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/10_electric/10_allpole/130_terminals_terminal_strips/90_terminal_strips_diagram/repartiteur.elmt",
+      "x": 340.0,
+      "y": 290.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/10_electric/10_allpole/110_network_supplies/src_1pn.elmt",
+      "x": 60.0,
+      "y": 100.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/10_electric/10_allpole/130_terminals_terminal_strips/90_terminal_strips_diagram/repartiteur.elmt",
+      "x": 350.0,
+      "y": 730.0,
+      "rotation": 0,
+      "mirrored": false
+     }
+    ],
+    "nets": [
+     [
+      [
+       70.0,
+       90.0
+      ],
+      [
+       115.0,
+       90.0
+      ]
+     ],
+     [
+      [
+       70.0,
+       110.0
+      ],
+      [
+       115.0,
+       110.0
+      ]
+     ],
+     [
+      [
+       70.0,
+       600.0
+      ],
+      [
+       215.0,
+       228.0
+      ]
+     ],
+     [
+      [
+       70.0,
+       680.0
+      ],
+      [
+       130.0,
+       680.0
+      ],
+      [
+       200.0,
+       680.0
+      ],
+      [
+       280.0,
+       600.0
+      ]
+     ],
+     [
+      [
+       90.0,
+       600.0
+      ],
+      [
+       105.0,
+       228.0
+      ]
+     ],
+     [
+      [
+       90.0,
+       680.0
+      ],
+      [
+       150.0,
+       680.0
+      ],
+      [
+       220.0,
+       680.0
+      ],
+      [
+       300.0,
+       600.0
+      ]
+     ],
+     [
+      [
+       105.0,
+       338.0
+      ],
+      [
+       150.0,
+       600.0
+      ]
+     ],
+     [
+      [
+       105.0,
+       448.0
+      ],
+      [
+       220.0,
+       600.0
+      ]
+     ],
+     [
+      [
+       115.0,
+       228.0
+      ],
+      [
+       155.0,
+       228.0
+      ]
+     ],
+     [
+      [
+       115.0,
+       338.0
+      ],
+      [
+       155.0,
+       338.0
+      ]
+     ],
+     [
+      [
+       115.0,
+       448.0
+      ],
+      [
+       155.0,
+       448.0
+      ]
+     ],
+     [
+      [
+       130.0,
+       600.0
+      ],
+      [
+       215.0,
+       338.0
+      ]
+     ],
+     [
+      [
+       135.0,
+       218.0
+      ],
+      [
+       330.0,
+       290.0
+      ]
+     ],
+     [
+      [
+       135.0,
+       328.0
+      ],
+      [
+       330.0,
+       310.0
+      ]
+     ],
+     [
+      [
+       135.0,
+       438.0
+      ],
+      [
+       340.0,
+       310.0
+      ]
+     ],
+     [
+      [
+       165.0,
+       90.0
+      ],
+      [
+       750.0,
+       130.0
+      ]
+     ],
+     [
+      [
+       165.0,
+       110.0
+      ],
+      [
+       730.0,
+       130.0
+      ]
+     ],
+     [
+      [
+       165.0,
+       228.0
+      ],
+      [
+       205.0,
+       228.0
+      ]
+     ],
+     [
+      [
+       165.0,
+       338.0
+      ],
+      [
+       205.0,
+       338.0
+      ]
+     ],
+     [
+      [
+       165.0,
+       448.0
+      ],
+      [
+       205.0,
+       448.0
+      ]
+     ],
+     [
+      [
+       200.0,
+       600.0
+      ],
+      [
+       215.0,
+       448.0
+      ]
+     ],
+     [
+      [
+       280.0,
+       680.0
+      ],
+      [
+       360.0,
+       629.0
+      ],
+      [
+       480.0,
+       657.0
+      ]
+     ],
+     [
+      [
+       300.0,
+       680.0
+      ],
+      [
+       340.0,
+       629.0
+      ],
+      [
+       468.0,
+       657.0
+      ]
+     ],
+     [
+      [
+       350.0,
+       670.0
+      ],
+      [
+       980.0,
+       690.0
+      ]
+     ],
+     [
+      [
+       360.0,
+       310.0
+      ],
+      [
+       370.0,
+       730.0
+      ]
+     ],
+     [
+      [
+       422.0,
+       502.0
+      ],
+      [
+       750.0,
+       397.0
+      ]
+     ],
+     [
+      [
+       422.0,
+       515.0
+      ],
+      [
+       730.0,
+       397.0
+      ]
+     ],
+     [
+      [
+       422.0,
+       538.0
+      ],
+      [
+       960.0,
+       670.0
+      ]
+     ],
+     [
+      [
+       432.0,
+       140.0
+      ],
+      [
+       472.0,
+       140.0
+      ]
+     ],
+     [
+      [
+       432.0,
+       160.0
+      ],
+      [
+       472.0,
+       160.0
+      ]
+     ],
+     [
+      [
+       432.0,
+       180.0
+      ],
+      [
+       472.0,
+       180.0
+      ]
+     ],
+     [
+      [
+       432.0,
+       200.0
+      ],
+      [
+       472.0,
+       200.0
+      ]
+     ],
+     [
+      [
+       432.0,
+       220.0
+      ],
+      [
+       472.0,
+       220.0
+      ]
+     ],
+     [
+      [
+       432.0,
+       260.0
+      ],
+      [
+       472.0,
+       260.0
+      ]
+     ],
+     [
+      [
+       432.0,
+       280.0
+      ],
+      [
+       472.0,
+       280.0
+      ]
+     ],
+     [
+      [
+       540.0,
+       657.0
+      ],
+      [
+       609.0,
+       690.0
+      ]
+     ],
+     [
+      [
+       552.0,
+       657.0
+      ],
+      [
+       660.0,
+       760.0
+      ]
+     ],
+     [
+      [
+       612.0,
+       544.0
+      ],
+      [
+       970.0,
+       670.0
+      ]
+     ],
+     [
+      [
+       613.0,
+       502.0
+      ],
+      [
+       750.0,
+       470.0
+      ]
+     ],
+     [
+      [
+       613.0,
+       515.0
+      ],
+      [
+       730.0,
+       470.0
+      ]
+     ],
+     [
+      [
+       651.0,
+       690.0
+      ],
+      [
+       660.0,
+       720.0
+      ]
+     ],
+     [
+      [
+       660.0,
+       780.0
+      ],
+      [
+       970.0,
+       690.0
+      ]
+     ],
+     [
+      [
+       670.0,
+       720.0
+      ],
+      [
+       689.0,
+       710.0
+      ]
+     ],
+     [
+      [
+       670.0,
+       760.0
+      ],
+      [
+       744.3,
+       743.1
+      ]
+     ],
+     [
+      [
+       730.0,
+       210.0
+      ],
+      [
+       730.0,
+       300.0
+      ]
+     ],
+     [
+      [
+       730.0,
+       550.0
+      ],
+      [
+       810.0,
+       540.0
+      ],
+      [
+       890.0,
+       540.0
+      ]
+     ],
+     [
+      [
+       731.0,
+       710.0
+      ],
+      [
+       744.3,
+       720.0
+      ]
+     ],
+     [
+      [
+       750.0,
+       210.0
+      ],
+      [
+       750.0,
+       300.0
+      ]
+     ],
+     [
+      [
+       750.0,
+       550.0
+      ],
+      [
+       830.0,
+       540.0
+      ],
+      [
+       910.0,
+       540.0
+      ]
+     ],
+     [
+      [
+       770.0,
+       397.0
+      ],
+      [
+       930.0,
+       260.0
+      ],
+      [
+       990.0,
+       670.0
+      ]
+     ],
+     [
+      [
+       810.0,
+       130.0
+      ],
+      [
+       900.0,
+       150.0
+      ]
+     ],
+     [
+      [
+       810.0,
+       210.0
+      ],
+      [
+       810.0,
+       480.0
+      ]
+     ],
+     [
+      [
+       830.0,
+       130.0
+      ],
+      [
+       920.0,
+       150.0
+      ]
+     ],
+     [
+      [
+       830.0,
+       210.0
+      ],
+      [
+       830.0,
+       480.0
+      ]
+     ],
+     [
+      [
+       884.0,
+       755.0
+      ],
+      [
+       960.0,
+       690.0
+      ]
+     ],
+     [
+      [
+       890.0,
+       480.0
+      ],
+      [
+       950.0,
+       470.0
+      ],
+      [
+       1000.0,
+       470.0
+      ],
+      [
+       1060.0,
+       470.0
+      ]
+     ],
+     [
+      [
+       900.0,
+       210.0
+      ],
+      [
+       970.0,
+       140.0
+      ],
+      [
+       1030.0,
+       140.0
+      ],
+      [
+       1090.0,
+       140.0
+      ]
+     ],
+     [
+      [
+       910.0,
+       480.0
+      ],
+      [
+       970.0,
+       470.0
+      ],
+      [
+       1020.0,
+       470.0
+      ],
+      [
+       1080.0,
+       470.0
+      ]
+     ],
+     [
+      [
+       920.0,
+       210.0
+      ],
+      [
+       990.0,
+       140.0
+      ],
+      [
+       1050.0,
+       140.0
+      ],
+      [
+       1110.0,
+       140.0
+      ]
+     ],
+     [
+      [
+       990.0,
+       690.0
+      ],
+      [
+       1120.0,
+       779.0
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ "ArduinoLCD.pdf": {
+  "creator": "QElectroTech",
+  "pages": [
+   {
+    "title": "LCD 4 DATA",
+    "cols": 11,
+    "colsize": 60.0,
+    "rows": 7,
+    "rowsize": 80.0,
+    "folio_px": [
+     681,
+     631
+    ],
+    "elements": [
+     [
+      560.0,
+      140.0
+     ],
+     [
+      410.0,
+      460.0
+     ],
+     [
+      120.0,
+      70.0
+     ],
+     [
+      180.0,
+      370.0
+     ],
+     [
+      540.0,
+      100.0
+     ]
+    ],
+    "counts": {
+     "strokes": 249,
+     "fills": 10,
+     "texts": 99,
+     "images": 0,
+     "links": 0
+    },
+    "column_labels_start": [
+     "1",
+     "2",
+     "3"
+    ],
+    "symbols": [
+     {
+      "definition": "import/arduino/resistance2.elmt",
+      "x": 560.0,
+      "y": 140.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/arduino/lcd_4x16.elmt",
+      "x": 410.0,
+      "y": 460.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/arduino/arduino_uno.elmt",
+      "x": 120.0,
+      "y": 70.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/arduino/resistance_variable.elmt",
+      "x": 180.0,
+      "y": 370.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/arduino/liaison5v.elmt",
+      "x": 540.0,
+      "y": 100.0,
+      "rotation": 0,
+      "mirrored": false
+     }
+    ],
+    "nets": [
+     [
+      [
+       110.0,
+       180.0
+      ],
+      [
+       210.0,
+       380.0
+      ],
+      [
+       430.0,
+       440.0
+      ]
+     ],
+     [
+      [
+       110.0,
+       190.0
+      ],
+      [
+       210.0,
+       360.0
+      ],
+      [
+       420.0,
+       440.0
+      ],
+      [
+       460.0,
+       440.0
+      ],
+      [
+       480.0,
+       440.0
+      ],
+      [
+       490.0,
+       440.0
+      ],
+      [
+       500.0,
+       440.0
+      ],
+      [
+       510.0,
+       440.0
+      ],
+      [
+       570.0,
+       440.0
+      ]
+     ],
+     [
+      [
+       210.0,
+       370.0
+      ],
+      [
+       440.0,
+       440.0
+      ]
+     ],
+     [
+      [
+       270.0,
+       210.0
+      ],
+      [
+       550.0,
+       440.0
+      ]
+     ],
+     [
+      [
+       270.0,
+       220.0
+      ],
+      [
+       540.0,
+       440.0
+      ]
+     ],
+     [
+      [
+       270.0,
+       230.0
+      ],
+      [
+       530.0,
+       440.0
+      ]
+     ],
+     [
+      [
+       270.0,
+       240.0
+      ],
+      [
+       520.0,
+       440.0
+      ]
+     ],
+     [
+      [
+       270.0,
+       250.0
+      ],
+      [
+       470.0,
+       440.0
+      ]
+     ],
+     [
+      [
+       270.0,
+       260.0
+      ],
+      [
+       450.0,
+       440.0
+      ]
+     ],
+     [
+      [
+       560.0,
+       90.0
+      ],
+      [
+       560.0,
+       110.0
+      ]
+     ],
+     [
+      [
+       560.0,
+       150.0
+      ],
+      [
+       560.0,
+       440.0
+      ]
+     ]
+    ]
+   },
+   {
+    "title": "LCD 4 DATA ",
+    "cols": 17,
+    "colsize": 60.0,
+    "rows": 8,
+    "rowsize": 80.0,
+    "folio_px": [
+     1041,
+     711
+    ],
+    "elements": [
+     [
+      950.0,
+      220.0
+     ],
+     [
+      780.0,
+      240.0
+     ],
+     [
+      190.0,
+      310.0
+     ]
+    ],
+    "counts": {
+     "strokes": 324,
+     "fills": 5,
+     "texts": 133,
+     "images": 0,
+     "links": 0
+    },
+    "column_labels_start": [
+     "1",
+     "2",
+     "3"
+    ],
+    "symbols": [
+     {
+      "definition": "import/arduino/lcd_4x16.elmt",
+      "x": 950.0,
+      "y": 220.0,
+      "rotation": 90,
+      "mirrored": false
+     },
+     {
+      "definition": "import/arduino/cable_ide.elmt",
+      "x": 780.0,
+      "y": 240.0,
+      "rotation": 90,
+      "mirrored": false
+     },
+     {
+      "definition": "import/arduino/arduino_uno.elmt",
+      "x": 190.0,
+      "y": 310.0,
+      "rotation": 0,
+      "mirrored": false
+     }
+    ],
+    "nets": [
+     [
+      [
+       180.0,
+       420.0
+      ],
+      [
+       520.0,
+       240.0
+      ],
+      [
+       520.0,
+       370.0
+      ]
+     ],
+     [
+      [
+       180.0,
+       430.0
+      ],
+      [
+       520.0,
+       230.0
+      ],
+      [
+       520.0,
+       380.0
+      ]
+     ],
+     [
+      [
+       340.0,
+       400.0
+      ],
+      [
+       520.0,
+       260.0
+      ]
+     ],
+     [
+      [
+       340.0,
+       410.0
+      ],
+      [
+       520.0,
+       280.0
+      ]
+     ],
+     [
+      [
+       340.0,
+       450.0
+      ],
+      [
+       520.0,
+       360.0
+      ]
+     ],
+     [
+      [
+       340.0,
+       460.0
+      ],
+      [
+       520.0,
+       350.0
+      ]
+     ],
+     [
+      [
+       340.0,
+       470.0
+      ],
+      [
+       520.0,
+       340.0
+      ]
+     ],
+     [
+      [
+       340.0,
+       480.0
+      ],
+      [
+       520.0,
+       330.0
+      ]
+     ]
+    ]
+   },
+   {
+    "title": "GEIGER",
+    "cols": 17,
+    "colsize": 60.0,
+    "rows": 8,
+    "rowsize": 80.0,
+    "folio_px": [
+     1041,
+     711
+    ],
+    "elements": [
+     [
+      160.0,
+      490.0
+     ],
+     [
+      520.0,
+      550.0
+     ],
+     [
+      650.0,
+      430.0
+     ]
+    ],
+    "counts": {
+     "strokes": 262,
+     "fills": 32,
+     "texts": 41,
+     "images": 0,
+     "links": 0
+    },
+    "column_labels_start": [
+     "1",
+     "2",
+     "3"
+    ],
+    "symbols": [
+     {
+      "definition": "import/arduino/lcd_2x16.elmt",
+      "x": 160.0,
+      "y": 490.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/arduino/tube_geiger_j305b.elmt",
+      "x": 520.0,
+      "y": 550.0,
+      "rotation": 0,
+      "mirrored": false
+     },
+     {
+      "definition": "import/arduino/arduino_geiger.elmt",
+      "x": 650.0,
+      "y": 430.0,
+      "rotation": 180,
+      "mirrored": false
+     }
+    ],
+    "nets": [
+     [
+      [
+       160.0,
+       470.0
+      ],
+      [
+       480.0,
+       390.0
+      ]
+     ],
+     [
+      [
+       170.0,
+       470.0
+      ],
+      [
+       480.0,
+       380.0
+      ]
+     ],
+     [
+      [
+       180.0,
+       470.0
+      ],
+      [
+       480.0,
+       370.0
+      ]
+     ],
+     [
+      [
+       190.0,
+       470.0
+      ],
+      [
+       480.0,
+       360.0
+      ]
+     ],
+     [
+      [
+       200.0,
+       470.0
+      ],
+      [
+       480.0,
+       350.0
+      ]
+     ],
+     [
+      [
+       210.0,
+       470.0
+      ],
+      [
+       480.0,
+       340.0
+      ]
+     ],
+     [
+      [
+       220.0,
+       470.0
+      ],
+      [
+       480.0,
+       330.0
+      ]
+     ],
+     [
+      [
+       230.0,
+       470.0
+      ],
+      [
+       480.0,
+       320.0
+      ]
+     ],
+     [
+      [
+       240.0,
+       470.0
+      ],
+      [
+       480.0,
+       310.0
+      ]
+     ],
+     [
+      [
+       250.0,
+       470.0
+      ],
+      [
+       480.0,
+       300.0
+      ]
+     ],
+     [
+      [
+       260.0,
+       470.0
+      ],
+      [
+       480.0,
+       290.0
+      ]
+     ],
+     [
+      [
+       270.0,
+       470.0
+      ],
+      [
+       480.0,
+       280.0
+      ]
+     ],
+     [
+      [
+       280.0,
+       470.0
+      ],
+      [
+       480.0,
+       270.0
+      ]
+     ],
+     [
+      [
+       290.0,
+       470.0
+      ],
+      [
+       480.0,
+       260.0
+      ]
+     ],
+     [
+      [
+       300.0,
+       470.0
+      ],
+      [
+       480.0,
+       250.0
+      ]
+     ],
+     [
+      [
+       310.0,
+       470.0
+      ],
+      [
+       480.0,
+       240.0
+      ]
+     ],
+     [
+      [
+       490.0,
+       420.0
+      ],
+      [
+       520.0,
+       560.0
+      ]
+     ],
+     [
+      [
+       660.0,
+       420.0
+      ],
+      [
+       870.0,
+       560.0
+      ]
+     ]
+    ]
+   }
+  ]
+ }
+}

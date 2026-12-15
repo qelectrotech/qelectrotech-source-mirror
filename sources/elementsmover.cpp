@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "qet.h"
 #include "elementsmover.h"
 #include "qetproject.h"
 #include "autobreakconductor.h"
@@ -40,6 +41,7 @@
 #include "qetapp.h"
 #include "qetdiagrameditor.h"
 #include "undocommand/movegraphicsitemcommand.h"
+#include "dataBase/projectdatabase.h"
 
 /**
 	@brief ElementsMover::ElementsMover Constructor
@@ -59,6 +61,19 @@ ElementsMover::~ElementsMover(){}
 bool ElementsMover::isReady() const
 {
 	return(!m_movement_running);
+}
+
+/**
+	@brief forgetMoves
+	What a gesture moved is an edit of its folio once its command is
+	pushed; anything still noted when it ends was taken back or never
+	written, and an open revision must not tick it at the next edit
+	(#2069).
+*/
+static void forgetMoves(Diagram *diagram)
+{
+	if (diagram && diagram->project() && diagram->project()->dataBase())
+		diagram->project()->dataBase()->forgetEditedItems();
 }
 
 /**
@@ -122,7 +137,27 @@ int ElementsMover::beginMovement(Diagram *diagram, QGraphicsItem *driver_item)
 		}
 	}
 
-	if (!m_moved_content.count()) return(-1);
+		//The cable lines he marked together with the elements come along
+		//too: a selection of elements and lines is one thing to move.
+		//When the finger is on a line itself, that line carries its own
+		//kind -- every line of the selection is begun by the one being
+		//dragged (see CablePart) -- so there is nothing to collect here.
+	m_moved_cables.clear();
+	if (!qgraphicsitem_cast<CablePart *>(m_movement_driver))
+	{
+		for (QGraphicsItem *item : diagram->selectedItems())
+		{
+			auto *cable = qgraphicsitem_cast<CablePart *>(item);
+			if (!cable || !cable->cable()) continue;
+
+			cable->beginLineGesture();
+			m_moved_cables.append(cable);
+		}
+	}
+
+		//Cable lines alone are worth a movement too: the arrow keys move
+		//a cable that is marked on its own
+	if (!m_moved_content.count() && m_moved_cables.isEmpty()) return(-1);
 
 		//Live AutoConnect works the automatic wires out anew at the drop:
 		//until then they only follow, grey, so they do not pass for the
@@ -141,24 +176,6 @@ int ElementsMover::beginMovement(Diagram *diagram, QGraphicsItem *driver_item)
 		//never worth keeping: whatever starts here starts from nothing.
 	qDeleteAll(m_extra_commands);
 	m_extra_commands.clear();
-
-		//The cable lines he marked together with the elements come along
-		//too: a selection of elements and lines is one thing to move.
-		//When the finger is on a line itself, that line carries its own
-		//kind -- every line of the selection is begun by the one being
-		//dragged (see CablePart) -- so there is nothing to collect here.
-	m_moved_cables.clear();
-	if (!qgraphicsitem_cast<CablePart *>(m_movement_driver))
-	{
-		for (QGraphicsItem *item : diagram->selectedItems())
-		{
-			auto *cable = qgraphicsitem_cast<CablePart *>(item);
-			if (!cable || !cable->cable()) continue;
-
-			cable->beginLineGesture();
-			m_moved_cables.append(cable);
-		}
-	}
 
 		//Where every one of them stands at this moment: calling the
 		//movement off puts them all back here, recorded rather than
@@ -190,7 +207,7 @@ int ElementsMover::beginMovement(Diagram *diagram, QGraphicsItem *driver_item)
 	 * There is now a move in progress */
 	m_movement_running = true;
 
-	return(m_moved_content.count());
+	return(m_moved_content.count() + m_moved_cables.size());
 }
 
 /**
@@ -227,7 +244,8 @@ void ElementsMover::applyMovement(const QPointF &movement)
 	{
 		if (qgi == m_movement_driver)
 			continue;
-		qgi->setPos(qgi->pos() + movement);
+			//The movement is on the folio, whichever way a parent is turned
+		qgi->setPos(qgi->pos() + QET::sceneStepInParent(qgi, movement));
 	}
 
 	QVector<Conductor *>list_conductors;
@@ -247,6 +265,11 @@ void ElementsMover::applyMovement(const QPointF &movement)
 	{
 		conductor->updatePath();
 	}
+
+		//An automatic wire whose ends no longer face each other in line
+		//goes at the drop: it is not shown bent round meanwhile
+	for (const QPointer<Conductor> &c : std::as_const(m_preview_wires))
+		if (c) c->setVisible(AutoConnect::endsInLine(c));
 
 		//The cable lines he marked together with the elements come along
 		//by the very same step: one gesture moves the whole selection
@@ -355,7 +378,7 @@ void ElementsMover::endMovement()
 	QUndoCommand *undo_object{new QUndoCommand()};
 
 		//Create undo move if there is a movement
-	if (!m_current_movement.isNull()) {
+	if (!m_current_movement.isNull() && m_moved_content.count()) {
 		QUndoCommand *quc{new MoveGraphicsItemCommand(m_diagram, m_moved_content, m_current_movement, undo_object)};
 		undo_object->setText(quc->text());
 	}
@@ -486,10 +509,17 @@ void ElementsMover::endMovement()
 	{
 		QList<Conductor *> conductors_handled;
 		QSet<Terminal *> used_terminals;
+		QList<BrokenConductor> broken;
+		QString symbol;
 		for (Element *e : m_moved_content.m_elements) {
 			autoBreakConductors(m_diagram, e, undo_object,
-					    conductors_handled, used_terminals);
+					    conductors_handled, used_terminals,
+					    &broken);
+			if (symbol.isEmpty() && !broken.isEmpty())
+				symbol = e->name();
 		}
+		numberBrokenConductors(m_diagram, symbol, broken,
+				       conductors_handled, undo_object);
 	}
 
 		//Live AutoConnect: automatic wires the move left out of line go,
@@ -542,15 +572,24 @@ void ElementsMover::endMovement()
 					use_properties = true;
 					others_properties = (*conductors_list.cbegin())->properties();
 					for (const auto &cond :  conductors_list)
-						if (cond->properties() != others_properties)
+							//The block marks one wire and never
+							//travels, so it may not keep this
+							//comparison from seeing equal properties
+						if (!cond->properties().sameValuesAs(others_properties))
 							use_properties = false;
 				}
 
+					//A new conductor is never born blocking
 				if (use_properties)
-					conductor->setProperties(others_properties);
+					conductor->setProperties(others_properties.withoutBlock());
 				else
 				{
 					conductor -> setProperties(m_diagram -> defaultConductorProperties);
+						//An empty side of a function separated terminal
+						//element takes what the separation lets through
+						//from its other side (@see Conductor::
+						//applySeparatedNodePropertiesIfEmpty)
+					conductor->applySeparatedNodePropertiesIfEmpty();
 					//Autonum the new conductor, the undo command associated for this, have for parent undo_object
 					ConductorAutoNumerotation can  (conductor, m_diagram, undo_object);
 					can.numerate();
@@ -591,6 +630,8 @@ void ElementsMover::endMovement()
 		else
 			m_diagram->undoStack().push(new BatchCommand(steps, text));
 	}
+
+	forgetMoves(m_diagram);
 
 		// There is no movement in progress now
 	m_movement_running = false;
@@ -673,6 +714,7 @@ void ElementsMover::cancelMovement()
 	qDeleteAll(m_extra_commands);
 	m_extra_commands.clear();
 
+	forgetMoves(m_diagram);
 	m_current_movement -= m_current_movement;
 	m_movement_running = false;
 	m_moved_content.clear();
@@ -695,6 +737,9 @@ void ElementsMover::cancelMovement()
 void ElementsMover::endPreview()
 {
 	for (const QPointer<Conductor> &c : std::as_const(m_preview_wires))
-		if (c) c->setPreview(false);
+		if (c) {
+			c->setPreview(false);
+			c->setVisible(true);
+		}
 	m_preview_wires.clear();
 }

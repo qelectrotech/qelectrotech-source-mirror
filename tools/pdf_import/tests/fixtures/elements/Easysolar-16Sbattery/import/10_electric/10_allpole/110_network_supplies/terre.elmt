@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition version="0.80" type="element" width="20" link_type="terminal" hotspot_y="19" hotspot_x="10" height="30">
+                                <uuid uuid="{e4e753a8-9fde-4e8e-9256-0cf99d67e3de}" />
+                                <names>
+                                    <name lang="pt">Terra</name>
+                                    <name lang="cs">Uzemnění</name>
+                                    <name lang="it">Terra</name>
+                                    <name lang="el">Γείωση</name>
+                                    <name lang="nl">Aarde</name>
+                                    <name lang="ru">Земля</name>
+                                    <name lang="de">Erde</name>
+                                    <name lang="en">Ground</name>
+                                    <name lang="pl">Uziemienie</name>
+                                    <name lang="es">Tierra</name>
+                                    <name lang="ar">تأريض</name>
+                                    <name lang="fr">Terre</name>
+                                    <name lang="hu">Földelő</name>
+                                </names>
+                                <elementInformations>
+                                    <elementInformation show="1" name="comment" />
+                                    <elementInformation show="1" name="machine_manufacturer_reference" />
+                                    <elementInformation show="1" name="manufacturer_reference" />
+                                    <elementInformation show="1" name="description" />
+                                    <elementInformation show="1" name="manufacturer" />
+                                    <elementInformation show="1" name="designation" />
+                                    <elementInformation show="1" name="quantity" />
+                                    <elementInformation show="1" name="unity" />
+                                    <elementInformation show="1" name="supplier" />
+                                    <elementInformation show="1" name="plant" />
+                                    <elementInformation show="1" name="label" />
+                                </elementInformations>
+                                <informations>Author: The QElectroTech team
+License: see http://qelectrotech.org/wiki/doc/elements_license</informations>
+                                <description>
+                                    <dynamic_text Halignment="AlignLeft" uuid="{0af57a27-1887-4576-8b51-200ca996e582}" Valignment="AlignTop" text_from="ElementInfo" z="1" font="Sans Serif,9,-1,5,50,0,0,0,0,0" x="2" rotation="0" frame="false" y="-22.5" text_width="-1">
+                                        <text />
+                                        <info_name>label</info_name>
+                                    </dynamic_text>
+                                    <line x2="3" length1="1.5" length2="1.5" y1="4" x1="-3" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="4" />
+                                    <line x2="5" length1="1.5" length2="1.5" y1="2" x1="-5" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="2" />
+                                    <line x2="7" length1="1.5" length2="1.5" y1="0" x1="-7" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="0" />
+                                    <line x2="0" length1="1.5" length2="1.5" y1="-10" x1="0" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="0" />
+                                    <terminal orientation="n" x="0" y="-11" />
+                                </description>
+                            </definition>

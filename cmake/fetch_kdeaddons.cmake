@@ -97,6 +97,14 @@ if(BUILD_WITH_KF)
     find_package(KF6WidgetsAddons REQUIRED)
   endif()
 
+  # What the log, the About box and the crash/diagnostics reports say about
+  # KDE Frameworks (see define_definitions.cmake and machine_info.h).
+  if(BUILD_KF)
+    set(QET_KF_VERSION "${KF_GIT_TAG} (fetched)")
+  else()
+    set(QET_KF_VERSION "${KF6CoreAddons_VERSION} (system)")
+  endif()
+
   set(KF_PRIVATE_LIBRARIES
     KF6::WidgetsAddons
     KF6::CoreAddons

@@ -18,15 +18,24 @@
 #include "diagramview.h"
 #include "itemdescription.h"
 #include "shownkinds.h"
+#include "drawinglayers/drawinglayers.h"
+#include "undocommand/drawinglayerscommand.h"
+#include "ui/multielementinfowidget.h"
 #include "autoNum/ui/pastenumberingimport.h"
 #include "cellruler.h"
 #include "lastusedstyle.h"
 #include "utils/colordialogdoubleclick.h"
 #include "qetproject.h"
+#include "dataBase/projectdatabase.h"
 #include "QPropertyUndoCommand/qpropertyundocommand.h"
+#include "TerminalStrip/GraphicsItem/terminalstripitem.h"
+
+#include <QActionGroup>
+#include <algorithm>
 #include "diagramcommands.h"
 #include "cable/addcablecommand.h"
 #include "bridge/bridgecopy.h"
+#include "bridge/bridgemanager.h"
 #include "bridge/bridgepart.h"
 #include "bridge/bridgeundocommands.h"
 #include "cable/cablecopy.h"
@@ -42,13 +51,16 @@
 #include "qetgraphicsitem/conductortextitem.h"
 #include "qetgraphicsitem/diagramimageitem.h"
 #include "qetgraphicsitem/independenttextitem.h"
+#include "qetgraphicsitem/elementtextitemgroup.h"
 #include "qeticons.h"
 #include "QetGraphicsItemModeler/qetgraphicshandleritem.h"
 #include "qetpalette.h"
 #include <QScopeGuard>
+#include <QtMath>
 #include "titleblock/integrationmovetemplateshandler.h"
 #include "PropertiesEditor/propertieseditordialog.h"
 #include "ui/diagrampropertiesdialog.h"
+#include "ui/duplicateoffsetdialog.h"
 #include "ui/multielementinfowidget.h"
 #include "ui/multipastedialog.h"
 #include "undocommand/changetitleblockcommand.h"
@@ -133,7 +145,7 @@ DiagramView::DiagramView(Diagram *diagram, QWidget *parent) :
 	setRenderHint(QPainter::SmoothPixmapTransform, true);
 
 	setScene(m_diagram);
-	m_diagram -> undoStack().setClean();
+	m_diagram -> project() -> undoStack() -> setClean();
 	setWindowIcon(QET::Icons::QETLogo);
 	setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
 	setResizeAnchor(QGraphicsView::AnchorUnderMouse);
@@ -178,13 +190,24 @@ DiagramView::DiagramView(Diagram *diagram, QWidget *parent) :
 			m_context_toolbar->hide();
 		}
 	});
+	connect(m_diagram, &QGraphicsScene::selectionChanged,
+			this, &DiagramView::copySelectionChanged);
 
 	connect(m_diagram, &Diagram::showDiagram, this, &DiagramView::showDiagram);
 		//The diagram leaves group completion alone while a rubber band is
 		//dragged; finish it when the band is released (null rect).
 	connect(this, &QGraphicsView::rubberBandChanged, this, [this](QRect rect) {
 		if (rect.isNull()) {
+			m_diagram->filterSelection();
 			m_diagram->completeGroupSelection();
+		}
+	});
+		//What a selection rectangle catches goes through the selection
+		//filter as the rectangle grows, so what is left out never shows
+		//selected
+	connect(m_diagram, &QGraphicsScene::selectionChanged, this, [this] {
+		if (!rubberBandRect().isNull()) {
+			m_diagram->filterSelection();
 		}
 	});
 	connect(m_diagram, &QGraphicsScene::sceneRectChanged, this, &DiagramView::adjustSceneRect);
@@ -195,6 +218,10 @@ DiagramView::DiagramView(Diagram *diagram, QWidget *parent) :
 	m_side_ruler = new CellRuler(Qt::Vertical, this);
 	m_cell_rulers_shown = QSettings().value("diagrameditor/cell_rulers", false).toBool();
 	m_cell_lines_shown = QSettings().value("diagrameditor/cell_lines", false).toBool();
+	m_revision_changes_shown = QSettings().value(QStringLiteral("diagrameditor/revision_changes"), true).toBool();
+		//The open revision's items change: mark them again (#2069)
+	if (QETProject *project = m_diagram->project())
+		connect(project, &QETProject::revisionsChanged, viewport(), qOverload<>(&QWidget::update));
 	connect(&m_diagram->border_and_titleblock, &BorderTitleBlock::borderChanged, this, &DiagramView::updateCellRulers);
 	connect(&m_diagram->border_and_titleblock, &BorderTitleBlock::displayChanged, this, &DiagramView::updateCellRulers);
 	updateCellRulers();
@@ -606,6 +633,39 @@ void DiagramView::zoom(const qreal zoom_factor)
 }
 
 /**
+	@brief DiagramView::zoomBy
+	Zoom in (@p steps > 0) or out (< 0) by @p steps steps of zoomStep():
+	each one zooms by that many percent of the zoom shown, so a step feels
+	the same at 50 % and at 400 %. The result is rounded to whole fives
+	(whole percents below 20 %), the zoom shown stays a round number.
+	@param steps
+*/
+void DiagramView::zoomBy(int steps)
+{
+	if (!steps)
+		return;
+	const int step = zoomStep();
+	if (!step) {
+		for (int i = 0; i < qAbs(steps); ++i)
+			zoom(steps > 0 ? 1.15 : 0.85);
+		return;
+	}
+	const qreal percent = transform().m11() * 100;
+	qreal target = percent * qPow(1 + step / 100.0, steps);
+	const qreal grid = target < 20 ? 1 : 5;
+	target = qRound(target / grid) * grid;
+		//Always a move, however small the step: a little leeway, as 100 %
+		//may be 99.9999 % after a few scalings
+	if (steps > 0 && target <= percent + 1e-6)
+		target = (qFloor(percent / grid + 1e-6) + 1) * grid;
+	else if (steps < 0 && target >= percent - 1e-6)
+		target = (qCeil(percent / grid - 1e-6) - 1) * grid;
+	if (target <= 0)
+		return;
+	zoom(target / percent);
+}
+
+/**
 	Agrandit ou rectrecit le schema de facon a ce que tous les elements du
 	schema soient visibles a l'ecran. S'il n'y a aucun element sur le schema,
 	le zoom est reinitialise
@@ -633,6 +693,32 @@ void DiagramView::zoomContent()
 void DiagramView::zoomReset()
 {
 	resetTransform();
+	adjustGridToZoom();
+}
+
+int DiagramView::jumpZoom() {
+	return qBound(0, QSettings().value(QStringLiteral("diagrameditor/jump_zoom"), 125).toInt(), 400);
+}
+
+void DiagramView::setJumpZoom(int percent) {
+	QSettings().setValue(QStringLiteral("diagrameditor/jump_zoom"), qBound(0, percent, 400));
+}
+
+void DiagramView::showJumpTarget(const QRectF &target)
+{
+	const int percent = jumpZoom();
+	if (!percent) {
+		zoomFit();
+		return;
+	}
+		//Closer if needed, never farther than shown already
+	const qreal factor = qMax(transform().m11(), percent / 100.0);
+	adjustSceneRect();
+	setTransform(QTransform::fromScale(factor, factor));
+	centerOn(target.center());
+	QMetaObject::invokeMethod(this, [this, target]() {
+		centerOn(target.center());
+	}, Qt::QueuedConnection);
 	adjustGridToZoom();
 }
 
@@ -864,15 +950,86 @@ void DiagramView::pasteHere()
 */
 void DiagramView::duplicate(const QPoint &stepOffset)
 {
+	QSettings settings;
+	const int x_grid = FolioGrid::step(settings.value(FolioGrid::x_key), Diagram::xGrid);
+	const int y_grid = FolioGrid::step(settings.value(FolioGrid::y_key), Diagram::yGrid);
+	duplicateBy(QPointF(stepOffset.x() * x_grid, stepOffset.y() * y_grid), false);
+}
+
+/**
+	@brief DiagramView::duplicateRepeatingMove
+	Duplicate with the offset learned from the moves of the copies, as the
+	duplicate of a drawing program does (the setting
+	DuplicateOffsetDialog::savedRepeatsMove(); the spacing set in the
+	dialog is then not used). The first copy lands 4 grid steps right and
+	down; once the copy just made is moved, with the mouse or the arrow
+	keys, how far it then lies from its source is the offset of every
+	next copy, until another copy is moved. Not moved, the copies go on
+	at the same offset.
+*/
+void DiagramView::duplicateRepeatingMove()
+{
+	learnCopyMove();
+	QPointF offset;
+	if (!DuplicateOffsetDialog::learnedOffset(&offset)) {
+		QSettings settings;
+		offset = QPointF(4 * FolioGrid::step(settings.value(FolioGrid::x_key), Diagram::xGrid),
+						 4 * FolioGrid::step(settings.value(FolioGrid::y_key), Diagram::yGrid));
+	}
+	duplicateBy(offset, true);
+}
+
+/**
+	@brief DiagramView::learnCopyMove
+	If the copy the last duplicate made has been moved since it landed,
+	and does not stand on its source, keep how far it lies from its
+	source as the offset of the next copies.
+*/
+void DiagramView::learnCopyMove()
+{
+	if (!m_last_copy_learns || !m_last_copy_item
+		|| m_last_copy_item->scene() != m_diagram) return;
+	const QPointF pos = m_last_copy_item->pos();
+	if (pos == m_last_copy_landed) return;
+	const QPointF moved = pos - m_last_copy_source;
+	if (moved.isNull()) return;
+	DuplicateOffsetDialog::saveLearnedOffset(moved);
+	m_last_copy_landed = pos;
+}
+
+/**
+	@brief DiagramView::copySelectionChanged
+	Once the selection is no longer the copy the last duplicate made, the
+	move it was given is learned (learnCopyMove()) and the copy forgotten:
+	moving it later, or anything else, teaches nothing.
+*/
+void DiagramView::copySelectionChanged()
+{
+	if (!m_last_copy_item) return;
+	const QList<QGraphicsItem *> selection = m_diagram->selectedItems();
+	const QSet<QGraphicsItem *> selected(selection.cbegin(), selection.cend());
+	const QSet<QGraphicsItem *> copy(m_last_copy.cbegin(), m_last_copy.cend());
+	if (selected == copy) return;
+	learnCopyMove();
+	m_last_copy.clear();
+	m_last_copy_item.clear();
+}
+
+/**
+	@brief DiagramView::duplicateBy
+	The duplicate itself, @p offset in scene units. The copy, as it stands
+	selected afterwards, is remembered for duplicateRepeatingMove(); if
+	@p learns, the move it is given is learned.
+*/
+void DiagramView::duplicateBy(const QPointF &offset, bool learns)
+{
+	m_last_copy.clear();
+	m_last_copy_item.clear();
+
 	if (!isInteractive() || m_diagram->isReadOnly()) return;
 
 	const QList<QGraphicsItem *> selection = m_diagram->selectedItems();
 	if (selection.isEmpty()) return;
-
-	QSettings settings;
-	const int x_grid = FolioGrid::step(settings.value(FolioGrid::x_key), Diagram::xGrid);
-	const int y_grid = FolioGrid::step(settings.value(FolioGrid::y_key), Diagram::yGrid);
-	const QPointF offset(stepOffset.x() * x_grid, stepOffset.y() * y_grid);
 
 	// Mirrors copy(), but does not touch the system clipboard: Ctrl+D
 	// should not clobber whatever the user last copied with Ctrl+C.
@@ -885,6 +1042,11 @@ void DiagramView::duplicate(const QPoint &stepOffset)
 	// No position argument -- see the function comment above for why
 	// the offset is not passed here.
 	QList<Bridge *> pasted_bridges;
+	// The copies answer to the symbols they were made of until the undo
+	// step gives them identities of their own: for as long as they are
+	// stamped here, no end of a bridge may follow them
+	// (BridgeManager::ReadingGuard)
+	BridgeManager::ReadingGuard reading;
 	m_diagram->fromXml(document, QPointF(), false, &pasted, &cable_pasted,
 					   &pasted_bridges);
 	if (!pasted.count() && cable_pasted.isEmpty() && pasted_bridges.isEmpty()) return;
@@ -893,18 +1055,33 @@ void DiagramView::duplicate(const QPoint &stepOffset)
 					   | DiagramContent::Images | DiagramContent::Shapes
 					   | DiagramContent::Tables | DiagramContent::TerminalStrip
 					   | DiagramContent::Dimensions;
-	for (QGraphicsItem *item : pasted.items(movable))
+		//Still on its source here: where the source stands
+	QGraphicsObject *moving = nullptr;
+	QPointF source;
+	const auto follow = [&moving, &source](QGraphicsItem *item) {
+		if (!moving && item->toGraphicsObject()) {
+			moving = item->toGraphicsObject();
+			source = moving->pos();
+		}
+	};
+	for (QGraphicsItem *item : pasted.items(movable)) {
+		follow(item);
 		item->setPos(item->pos() + offset);
+	}
 		//The new line is stamped beside the original like everything
 		//else -- and only after that, because where each colour label
 		//ends up decides which wire it is going to take
-	for (CablePart *part : std::as_const(cable_pasted))
-		if (part) part->setPos(part->pos() + offset);
+	for (CablePart *part : std::as_const(cable_pasted)) {
+		if (!part) continue;
+		follow(part);
+		part->setPos(part->pos() + offset);
+	}
 		//A bridge line goes along the same way: moving the line is
 		//moving the line, however the moving is done
 	for (Bridge *bridge : std::as_const(pasted_bridges)) {
 		for (BridgePart *part : BridgePart::allParts()) {
 			if (part && part->bridge() == bridge) {
+				follow(part);
 				part->setPos(part->pos() + offset);
 			}
 		}
@@ -949,6 +1126,17 @@ if (command) m_diagram->undoStack().push(command);
 		//and the cable fields written out once more.
 	CableCopy::repoint(wired);
 	adjustSceneRect();
+
+		//The copy, as it now stands selected, for the next
+		//duplicateRepeatingMove(): set last, so that the selection
+		//changes above do not take it for a new selection
+	if (command && moving) {
+		m_last_copy = m_diagram->selectedItems();
+		m_last_copy_item = moving;
+		m_last_copy_source = source;
+		m_last_copy_landed = moving->pos();
+		m_last_copy_learns = learns;
+	}
 }
 
 namespace {
@@ -990,13 +1178,34 @@ void DiagramView::mousePressEvent(QMouseEvent *original)
 	}
 
 		//A press on a symbol drags it from here on: the crosshair goes to
-		//the terminal of it nearest the mouse. Not a press on one of its
+		//its insertion point, or to the terminal pressed by. Not a press on one of its
 		//terminals, which draws a wire, nor on one of its texts, which
 		//drags the text: the symbol stays where it is then
 	if (e->button() == Qt::LeftButton && !m_press_places && itemAt(e->pos())) {
 		m_press_places = true;
 		QGraphicsItem *pressed = itemAt(e->pos());
 		m_dragged_element = pressed->type() == Element::Type ? static_cast<Element *>(pressed) : nullptr;
+			//Pressed near one of its terminals: that one is the reference
+		m_reference_terminal = nullptr;
+		Element *symbol = m_dragged_element;
+		if (!symbol && pressed->type() == Terminal::Type)
+			symbol = static_cast<Terminal *>(pressed)->parentElement();
+		if (symbol) {
+				//Close to it (beside its own area, where a press draws a
+				//wire), whatever the zoom
+			constexpr qreal reach = 12;
+			const QPointF at = mapToScene(e->pos());
+			qreal best = reach + 1;
+			for (Terminal *t : symbol->terminals()) {
+				const qreal d = QLineF(t->dockConductor(), at).length();
+				if (d <= reach && d < best) {
+					best = d;
+					m_reference_terminal = t;
+				}
+			}
+			if (m_reference_terminal)
+				viewport()->update();
+		}
 		moveCrosshair(e->pos());
 	}
 
@@ -1087,6 +1296,7 @@ void DiagramView::mousePressEvent(QMouseEvent *original)
 	if (e->button() == Qt::MiddleButton)
 	{
 		m_drag_last_pos = e->pos();
+		m_panning = true;
 		viewport()->setCursor(Qt::ClosedHandCursor);
 		e->accept();
 		return;
@@ -1131,6 +1341,12 @@ void DiagramView::mousePressEvent(QMouseEvent *original)
 void DiagramView::leaveEvent(QEvent *event)
 {
 	setPointedDescription(QString());
+	if (m_locked_hover_visible)
+	{
+		m_locked_hover_visible = false;
+		m_locked_hover_layer.clear();
+		viewport()->update();
+	}
 	QGraphicsView::leaveEvent(event);
 }
 
@@ -1157,6 +1373,18 @@ void DiagramView::mouseMoveEvent(QMouseEvent *original)
 	QMouseEvent *e = onCaughtHandle(original, shifted);
 	const AcceptedBack accepted_back{e, original};
 	m_last_mouse_pos = e->pos();
+		//A placement started by a drop from the elements panel: on Windows
+		//and macOS, the end of the drag gives the keyboard focus back to
+		//the panel, despite the setFocus() of startElementPlacement(). Space,
+		//which rotates the pending element, then never reached the view
+		//before a first click (forum, pid=23632). Take the focus back as
+		//soon as the mouse moves over the folio during the placement.
+	if (e->buttons() == Qt::NoButton && m_diagram
+	    && m_diagram->eventInterfaceIsRunning() && !hasFocus()) {
+		if (!window()->isActiveWindow())
+			activateWindow();
+		setFocus(Qt::OtherFocusReason);
+	}
 	if (e->buttons() & Qt::LeftButton)
 		updateRubberBandMode(e->pos());
 		//The topmost item that is one of the folio's: the crosshair and
@@ -1181,11 +1409,17 @@ void DiagramView::mouseMoveEvent(QMouseEvent *original)
 		m_press_places = false;
 		m_dragged_element = nullptr;
 	}
-	moveCrosshair(e->pos());
+		//Qt repeats the last mouse move when the folio changes under a
+		//still mouse: after the arrow keys that must not take the
+		//crosshair back from the moved selection to the mouse
+	if (m_crosshair_held_at && *m_crosshair_held_at != QCursor::pos())
+		m_crosshair_held_at.reset();
+	if (!m_crosshair_held_at)
+		moveCrosshair(e->pos());
 		//The symbol moves after the crosshair did: put the crosshair on
 		//its terminal again once it stands where it goes
 	const auto follow_symbol = qScopeGuard([this, e] {
-		if (m_dragged_element)
+		if (m_dragged_element || (m_diagram && m_diagram->pendingElement()))
 			moveCrosshair(e->pos());
 	});
 	if (m_event_interface && m_event_interface->mouseMoveEvent(e)) {
@@ -1267,10 +1501,126 @@ void DiagramView::mouseMoveEvent(QMouseEvent *original)
 		QPainterPath selection_area;
 		selection_area.addPolygon(m_free_rubberband);
 		m_diagram->setSelectionArea(selection_area);
+		m_diagram->filterSelection();
 	}
 
 	else QGraphicsView::mouseMoveEvent(e);
 	updatePointer(e->pos(), e->buttons());
+	updateLockedHover(e->pos());
+}
+
+void DiagramView::updateLockedHover(const QPoint& viewport_pos)
+{
+	QString found_layer;
+	if (! m_event_interface && m_diagram && m_diagram->project())
+	{
+		for (QGraphicsItem* item : items(viewport_pos))
+		{
+			if (! item || ! item->isVisible()) continue;
+			const QString locked = DrawingLayers::lockedLayerOf(item);
+			if (! locked.isEmpty())
+			{
+				found_layer = locked;
+				break;
+			}
+		}
+	}
+
+	const bool now_visible = ! found_layer.isEmpty();
+	if (now_visible)
+	{
+		const bool changed = ! m_locked_hover_visible
+							 || m_locked_hover_layer != found_layer
+							 || m_locked_hover_viewport_pos != viewport_pos;
+		m_locked_hover_visible		= true;
+		m_locked_hover_layer		= found_layer;
+		m_locked_hover_viewport_pos = viewport_pos;
+		if (changed) viewport()->update();
+	}
+	else if (m_locked_hover_visible)
+	{
+		m_locked_hover_visible = false;
+		m_locked_hover_layer.clear();
+		viewport()->update();
+	}
+}
+
+void DiagramView::drawLockedHoverBadge(QPainter* painter) const
+{
+	if (! m_locked_hover_visible || ! m_diagram || ! m_diagram->project())
+		return;
+
+	const QString desc =
+		m_diagram->project()->drawingLayers().description(m_locked_hover_layer);
+	const QString label =
+		desc.isEmpty() ?
+			m_locked_hover_layer :
+			QStringLiteral("%1 - %2").arg(m_locked_hover_layer, desc);
+
+	painter->save();
+	painter->resetTransform();
+	painter->setRenderHint(QPainter::Antialiasing, true);
+
+	QFont font = painter->font();
+	font.setPointSize(8);
+	font.setBold(true);
+	painter->setFont(font);
+	const QFontMetrics fm(font);
+
+	const int icon_w = 14;
+	const int pad_x	 = 6;
+	const int pad_y	 = 4;
+	const int gap	 = 5;
+	const int text_w = fm.horizontalAdvance(label);
+	const int badge_w = pad_x + icon_w + gap + text_w + pad_x;
+	const int badge_h = qMax(22, fm.height() + pad_y * 2);
+
+	const QRect vp = viewport()->rect();
+	int			bx = m_locked_hover_viewport_pos.x() + 14;
+	int			by = m_locked_hover_viewport_pos.y() - badge_h - 6;
+	if (bx + badge_w > vp.right() - 4)
+		bx = qMax(4, m_locked_hover_viewport_pos.x() - badge_w - 10);
+	if (by < vp.top() + 4)
+		by = qMin(vp.bottom() - badge_h - 4,
+				  m_locked_hover_viewport_pos.y() + 18);
+
+	const QRectF badge_rect(bx, by, badge_w, badge_h);
+
+	// Background pill
+	painter->setPen(QPen(QColor(180, 120, 20), 1.2));
+	painter->setBrush(QColor(255, 248, 225, 240));
+	painter->drawRoundedRect(badge_rect, 4.0, 4.0);
+
+	// Closed padlock icon
+	const qreal lx = bx + pad_x + 1.0;
+	const qreal ly = by + (badge_h - 14.0) * 0.5;
+
+	// Shackle (closed arch)
+	painter->setPen(QPen(QColor(70, 70, 70), 1.6));
+	painter->setBrush(Qt::NoBrush);
+	painter->drawArc(QRectF(lx + 2.5, ly + 0.5, 7.0, 7.5), 0, 180 * 16);
+	painter->drawLine(QPointF(lx + 2.5, ly + 4.2), QPointF(lx + 2.5, ly + 6.5));
+	painter->drawLine(QPointF(lx + 9.5, ly + 4.2), QPointF(lx + 9.5, ly + 6.5));
+
+	// Lock body
+	painter->setPen(QPen(QColor(150, 95, 10), 1.0));
+	painter->setBrush(QColor(235, 175, 45));
+	painter->drawRoundedRect(QRectF(lx + 0.5, ly + 6.0, 11.0, 7.5), 1.5, 1.5);
+
+	// Keyhole
+	painter->setPen(Qt::NoPen);
+	painter->setBrush(QColor(60, 40, 10));
+	painter->drawEllipse(QPointF(lx + 6.0, ly + 9.2), 1.2, 1.2);
+	painter->drawRect(QRectF(lx + 5.4, ly + 9.8, 1.2, 2.2));
+
+	// Layer text
+	painter->setPen(QColor(50, 35, 10));
+	painter->drawText(
+		QRectF(bx + pad_x + icon_w + gap, by, text_w + 2, badge_h),
+		Qt::AlignVCenter | Qt::AlignLeft,
+		label);
+
+	painter->restore();
 }
 
 /**
@@ -1332,7 +1682,8 @@ void DiagramView::updatePointer(const QPoint &viewport_pos, Qt::MouseButtons but
 			&& !(m_diagram && m_diagram->isReadOnly());
 
 	Pointer pointer = Pointer::System;
-	if (m_crosshair_visible && crosshairShown() && m_diagram
+		//Drawn only where it stands apart from the mouse: on a grid point
+	if (m_crosshair_visible && crosshairShown() && (snapsPointer() || isDimensionTool) && m_diagram
 			&& m_diagram->border_and_titleblock.insideBorderRect().contains(m_crosshair_pos)) {
 		if (isDimensionTool)
 			pointer = Pointer::Dimension;
@@ -1435,6 +1786,15 @@ void DiagramView::mouseReleaseEvent(QMouseEvent *original)
 			m_press_places = false;
 			m_dragged_element = nullptr;
 			moveCrosshair(e->pos());
+				//Clicked by one of its terminals: the crosshair stays on
+				//it, ready for the arrow keys, until the mouse moves on
+			if (Terminal *reference = referenceTerminal(); reference && crosshairShown()) {
+				viewport()->update(crosshairArea(m_crosshair_pos));
+				m_crosshair_pos = reference->dockConductor();
+				m_crosshair_visible = true;
+				m_crosshair_held_at = QCursor::pos();
+				viewport()->update(crosshairArea(m_crosshair_pos));
+			}
 		}
 	});
 	if (m_event_interface && m_event_interface->mouseReleaseEvent(e)) return;
@@ -1476,6 +1836,7 @@ void DiagramView::mouseReleaseEvent(QMouseEvent *original)
 		// Stop drag view
 	if (e->button() == Qt::MiddleButton)
 	{
+		m_panning = false;
 		viewport()->setCursor(Qt::ArrowCursor);
 	}
 	else if (m_free_rubberbanding && !e->buttons())
@@ -1612,6 +1973,13 @@ bool DiagramView::gestures() const
 */
 void DiagramView::wheelEvent(QWheelEvent *event)
 {
+		//Some drivers turn the middle-button pan into wheel events:
+		//they must not zoom the view being panned
+	if (m_panning) {
+		event->accept();
+		return;
+	}
+
 	if (m_event_interface && m_event_interface->wheelEvent(event)) return;
 
 		//Zoom and scrolling
@@ -1630,8 +1998,20 @@ void DiagramView::wheelEvent(QWheelEvent *event)
 			verticalScrollBar()->setValue(verticalScrollBar()->value() - angle.y());
 		}
 	}
-	else if (event->modifiers() == Qt::NoModifier) //Else we suppose the wheel event are made from a mouse.
+	else if (event->modifiers() == Qt::NoModifier
+			 || (zoomStep() && event->modifiers() == Qt::AltModifier)) //Else we suppose the wheel event are made from a mouse.
 	{
+		if (zoomStep()) {
+				//One step per notch (120); a smooth wheel adds up to one.
+				//With Alt, four steps per notch: some platforms turn the
+				//wheel sideways then
+			const bool coarse = event->modifiers() == Qt::AltModifier;
+			m_wheel_rest += coarse && !angle.y() ? angle.x() : angle.y();
+			const int notches = m_wheel_rest / 120;
+			m_wheel_rest -= notches * 120;
+			zoomBy(coarse ? notches * 4 : notches);
+			return;
+		}
 		qreal value = angle.y();
 		zoom(1 + value/1000);
 	}
@@ -1781,43 +2161,33 @@ void DiagramView::keyPressEvent(QKeyEvent *e)
 			current_project->changeTabDown();
 			return;
 		case Qt::Key_Home:
-			if (dc.selectedTexts().isEmpty()) {
-				if (
-					qgraphicsitem_cast<IndependentTextItem *>(m_diagram->focusItem()) ||
-					qgraphicsitem_cast<ConductorTextItem *>(m_diagram->focusItem()) ||
-					qgraphicsitem_cast<DiagramTextItem *>(m_diagram->focusItem())
-					)
-					break;
-				current_project->changeFirstTab();
-				return;
-			}
-			else break;
 		case Qt::Key_End:
-			if (dc.selectedTexts().isEmpty()) {
-				if (
-					qgraphicsitem_cast<IndependentTextItem *>(m_diagram->focusItem()) ||
-					qgraphicsitem_cast<ConductorTextItem *>(m_diagram->focusItem()) ||
-					qgraphicsitem_cast<DiagramTextItem *>(m_diagram->focusItem())
-					)
-					break;
-				current_project->changeLastTab();
+				//A text being edited on the sheet -- free, wire or symbol
+				//text -- takes Home and End to move its cursor (#347).
+				//qgraphicsitem_cast matches one exact type only, so a
+				//symbol's text used to fall through to changing sheet.
+			if (dc.selectedTexts().isEmpty() && !textIsBeingEdited()) {
+				if (e->key() == Qt::Key_Home)
+					current_project->changeFirstTab();
+				else
+					current_project->changeLastTab();
 				return;
 			}
-			else break;
+			break;
 		case Qt::Key_ZoomOut:
-			zoom(0.85);
+			zoomBy(-1);
 			return;
 		case Qt::Key_ZoomIn:
-			zoom(1.15);
+			zoomBy(1);
 			return;
 		case Qt::Key_Minus: {
 			if (e->modifiers() & Qt::ControlModifier)
-				zoom(0.85);
+				zoomBy(-1);
 		}
 			break;
 		case Qt::Key_Plus: {
 			if (e->modifiers() & Qt::ControlModifier)
-				zoom(1.15);
+				zoomBy(1);
 		}
 			break;
 		case Qt::Key_Up: {
@@ -2120,12 +2490,14 @@ bool DiagramView::event(QEvent *e) {
 
 		// fait en sorte que les raccourcis clavier arrivent prioritairement sur la
 		// vue plutot que de remonter vers les QMenu / QAction
-	if (
-		e -> type() == QEvent::ShortcutOverride &&
-		selectedItemHasFocus()
-	) {
-		e -> accept();
-		return(true);
+	if (e -> type() == QEvent::ShortcutOverride) {
+		auto *key_event = static_cast<QKeyEvent *>(e);
+		if (selectedItemHasFocus()
+		    || (m_diagram && m_diagram->eventInterface()
+		        && m_diagram->eventInterface()->handlesShortcutOverride(key_event))) {
+			e -> accept();
+			return(true);
+		}
 	}
 	return(QGraphicsView::event(e));
 }
@@ -2196,11 +2568,64 @@ void DiagramView::setCellLinesShown(bool shown)
 	viewport()->update();
 }
 
+/**
+	@brief DiagramView::setRevisionChangesShown
+	Mark or not the items edited in the project's open revision, in this
+	view only: printing and exporting never draw it (#2069)
+*/
+void DiagramView::setRevisionChangesShown(bool shown)
+{
+	m_revision_changes_shown = shown;
+	viewport()->update();
+}
+
+/**
+	@brief DiagramView::drawRevisionChanges
+	The items edited since the open revision was started or reopened,
+	framed in orange (#2069). Drawn by the view, not the folio, so
+	nothing printed or exported carries it.
+*/
+void DiagramView::drawRevisionChanges(QPainter *painter, const QRectF &rect)
+{
+	QETProject *project = m_diagram ? m_diagram->project() : nullptr;
+	if (!m_revision_changes_shown || !project || project->openRevisionItems().isEmpty())
+		return;
+	const QSet<QString> &edited = project->openRevisionItems();
+	QList<QRectF> marks;
+	const QList<QGraphicsItem *> items = m_diagram->items(rect);
+	for (QGraphicsItem *item : items) {
+		QGraphicsObject *object = item->toGraphicsObject();
+		if (!object || !edited.contains(projectDataBase::editedItemUuid(object)))
+			continue;
+			//Inside the item's own bounds, a pen width in: moved, the
+			//item has only its bounds drawn again, and a frame outside
+			//them would leave its old lines on the screen
+		const qreal in = 1.0 / qMax(transform().m11(), 0.01);
+		const QRectF bounds = item->sceneBoundingRect();
+		marks << (bounds.width() > 2 * in && bounds.height() > 2 * in
+				  ? bounds.adjusted(in, in, -in, -in) : bounds);
+	}
+	if (marks.isEmpty())
+		return;
+	QPainter *p = scenePainter(painter);
+	p->save();
+	QPen pen(QColor(255, 140, 0), 2, Qt::DashLine);
+	pen.setCosmetic(true);
+	p->setPen(pen);
+	p->setBrush(QColor(255, 140, 0, 28));
+	p->setRenderHint(QPainter::Antialiasing, true);
+	for (const QRectF &mark : std::as_const(marks))
+		p->drawRoundedRect(mark, 3, 3);
+	p->restore();
+}
+
 namespace {
 		/// The settings, read once and then kept here for every view
 	int s_crosshair = -1;
 	int s_pointer_aids = -1;
+	int s_grid_only_placing = -1;
 	int s_terminal_help_lines = -1;
+	int s_zoom_step = -1;
 	int s_selection_rectangle = -1;
 }
 
@@ -2312,6 +2737,47 @@ void DiagramView::setPointerAids(bool on)
 }
 
 /**
+	@brief DiagramView::gridOnlyWhilePlacing
+	@return true when the pointer and the crosshair keep to the grid only
+	while a tool places something or a press on an item drags it, and
+	follow the mouse freely otherwise, so that small items are easy to
+	grab. Off by default: they always keep to the grid, as before.
+*/
+bool DiagramView::gridOnlyWhilePlacing()
+{
+	if (s_grid_only_placing < 0) {
+		QSettings settings;
+		s_grid_only_placing = settings.value(QStringLiteral("diagrameditor/grid_only_placing"), false).toBool();
+	}
+	return s_grid_only_placing;
+}
+
+/**
+	@brief DiagramView::setGridOnlyWhilePlacing
+	@param on : see gridOnlyWhilePlacing(); kept in the settings, for
+	every view from the next mouse move.
+*/
+void DiagramView::setGridOnlyWhilePlacing(bool on)
+{
+	s_grid_only_placing = on;
+	QSettings settings;
+	settings.setValue(QStringLiteral("diagrameditor/grid_only_placing"), on);
+}
+
+/**
+	@brief DiagramView::snapsPointer
+	@return true when the crosshair and the drawn pointer go to the grid
+	point under the mouse now: always, or with gridOnlyWhilePlacing()
+	while a tool runs (placing a symbol, drawing a shape or a text) or a
+	press on an item drags it
+*/
+bool DiagramView::snapsPointer() const
+{
+	return !gridOnlyWhilePlacing() || m_event_interface || m_press_places
+			|| (m_diagram && m_diagram->eventInterfaceIsRunning());
+}
+
+/**
 	@brief DiagramView::terminalHelpLinesShown
 	@return true when a symbol being placed or dragged draws a shaded line
 	from each of its terminals to the terminal in line with it; on by
@@ -2336,6 +2802,32 @@ void DiagramView::setTerminalHelpLinesShown(bool shown)
 	s_terminal_help_lines = shown;
 	QSettings settings;
 	settings.setValue(QStringLiteral("diagrameditor/terminal_help_lines"), shown);
+}
+
+/**
+	@brief DiagramView::zoomStep
+	@return how far zoomBy() goes at a time, in percent of the zoom shown:
+	with 10, 100 % goes to 110 %, 120 %, 130 % and 400 % to 440 %. 0, the
+	default: by a factor of 1.15 in and 0.85 out, as always before.
+*/
+int DiagramView::zoomStep()
+{
+	if (s_zoom_step < 0) {
+		QSettings settings;
+		s_zoom_step = qBound(0, settings.value(QStringLiteral("diagrameditor/zoom_step"), 0).toInt(), 100);
+	}
+	return s_zoom_step;
+}
+
+/**
+	@brief DiagramView::setZoomStep
+	@param percent : see zoomStep(); kept in the settings, for the next zoom
+*/
+void DiagramView::setZoomStep(int percent)
+{
+	s_zoom_step = qBound(0, percent, 100);
+	QSettings settings;
+	settings.setValue(QStringLiteral("diagrameditor/zoom_step"), s_zoom_step);
 }
 
 /**
@@ -2366,27 +2858,28 @@ void DiagramView::moveCrosshair(const QPoint &viewport_pos)
 		hideCrosshair();
 		return;
 	}
-		//A handle near the mouse catches it before the grid does; not
-		//while a press drags something: the crosshair shows where it
-		//lands, not the handles it passes
-	QGraphicsObject *handle = m_grabbing_caught || m_press_places
+		//A handle near the mouse catches it before the grid does. Not
+		//while the pointer follows the mouse freely: it is where the mouse
+		//is, nothing to catch. Nor while a press drags something: the
+		//crosshair shows where it lands, not the handles it passes
+	const bool snaps = snapsPointer();
+	QGraphicsObject *handle = m_grabbing_caught || !snaps || m_press_places
 			? nullptr : handleNear(viewport_pos);
 	m_caught_handle = handle;
 	QPointF pos = handle ? handle->scenePos()
-			     : Diagram::snapToGrid(mapToScene(viewport_pos));
-		//Dragging a symbol: on its terminal nearest the mouse, where that
-		//terminal lands, not on the mouse, which holds the symbol
-		//somewhere beside it
-	if (m_dragged_element && m_press_places && !handle) {
-		const QPointF mouse = mapToScene(viewport_pos);
-		qreal nearest = -1;
-		for (const Terminal *t : m_dragged_element->terminals()) {
-			const qreal d = QLineF(mouse, t->dockConductor()).length();
-			if (nearest < 0 || d < nearest) {
-				nearest = d;
-				pos = t->dockConductor();
-			}
-		}
+			     : snaps ? Diagram::snapToGrid(mapToScene(viewport_pos))
+			     : mapToScene(viewport_pos);
+		//Dragging a symbol, or placing a new one: on its insertion point
+		//(its origin), the one point that lands on the grid, the same
+		//wherever the symbol was grabbed
+	Element *moving = m_dragged_element && m_press_places ? m_dragged_element.data()
+			: m_diagram ? m_diagram->pendingElement() : nullptr;
+	if (moving && !handle) {
+			//The press selects the symbol only after this: the terminal
+			//pressed on counts whether or not it is selected yet
+		Terminal *reference = m_reference_terminal;
+		pos = reference && reference->parentElement() == moving ? reference->dockConductor()
+									  : moving->scenePos();
 	}
 	if (m_crosshair_visible && pos == m_crosshair_pos)
 		return;
@@ -2459,11 +2952,16 @@ QMouseEvent *DiagramView::onCaughtHandle(QMouseEvent *e, std::unique_ptr<QMouseE
 
 /**
 	@brief DiagramView::crosshairOnMovedSelection
-	After the arrow keys moved the selection, the crosshair stands on the
-	point that moved: of the selected items, the one nearest where the
-	crosshair was -- a symbol's terminal, or else the item's own origin --
-	so that a symbol can be brought in line with another one by eye, with
-	the mouse left where it is. The next mouse move takes it back.
+	After the arrow keys moved the selection, the crosshair stands on a
+	point that moved, so that it can be brought in line with another item
+	by eye, with the mouse left where it is. The next mouse move takes it
+	back.
+	The point is on one item, the same from one key press to the next:
+	the leftmost selected symbol, or the leftmost of the other items when
+	no symbol is selected. On a symbol it is the terminal nearest where
+	the crosshair was; on a text, its middle, which is seen also on a text
+	that is not selected and so shows no frame; on anything else, its
+	origin.
 */
 void DiagramView::crosshairOnMovedSelection()
 {
@@ -2472,20 +2970,41 @@ void DiagramView::crosshairOnMovedSelection()
 	DiagramContent dc(m_diagram);
 	if (dc.hasTextEditing())
 		return;
-	QList<QPointF> points;
+	QGraphicsItem *reference = nullptr;
+	bool reference_is_symbol = false;
 	for (QGraphicsItem *item : m_diagram->selectedItems()) {
-		if (item->type() == Element::Type) {
-			const auto terminals = static_cast<Element *>(item)->terminals();
-			for (const Terminal *t : terminals)
-				points << t->dockConductor();
-			if (!terminals.isEmpty())
-				continue;
+		if (item->type() == Conductor::Type)
+			continue;
+		const bool symbol = item->type() == Element::Type;
+		if (reference && reference_is_symbol && !symbol)
+			continue;
+		const QRectF rect = item->sceneBoundingRect();
+		const QRectF reference_rect = reference ? reference->sceneBoundingRect() : QRectF();
+		if (!reference || (symbol && !reference_is_symbol)
+		    || rect.left() < reference_rect.left()
+		    || (rect.left() == reference_rect.left() && rect.top() < reference_rect.top())) {
+			reference = item;
+			reference_is_symbol = symbol;
 		}
-		if (item->type() != Conductor::Type)
-			points << item->scenePos();
 	}
-	if (points.isEmpty())
+	if (!reference)
 		return;
+	QList<QPointF> points;
+	if (reference_is_symbol) {
+			//The terminal pressed on, else its insertion point
+		Terminal *terminal = referenceTerminal();
+		if (terminal && terminal->parentElement() == reference)
+			points << terminal->dockConductor();
+		else
+			points << reference->scenePos();
+	}
+	if (points.isEmpty()) {
+		if (dynamic_cast<DiagramTextItem *>(reference)
+		    || reference->type() == ElementTextItemGroup::Type)
+			points << reference->sceneBoundingRect().center();
+		else
+			points << reference->scenePos();
+	}
 	const QPointF from = m_crosshair_visible ? m_crosshair_pos
 			: mapToScene(viewport()->rect().center());
 	QPointF pos = points.first();
@@ -2502,6 +3021,7 @@ void DiagramView::crosshairOnMovedSelection()
 	m_caught_handle = nullptr;
 	m_crosshair_pos = pos;
 	m_crosshair_visible = true;
+	m_crosshair_held_at = QCursor::pos();
 	viewport()->update(crosshairArea(m_crosshair_pos));
 }
 
@@ -2528,6 +3048,20 @@ void DiagramView::hideCrosshair()
 void DiagramView::drawForeground(QPainter *painter, const QRectF &rect)
 {
 	PaletteGraphicsView::drawForeground(painter, rect);
+	drawRevisionChanges(painter, rect);
+		//The reference terminal of the selected symbol: a ring around it
+	if (Terminal *terminal = referenceTerminal()) {
+		QPainter *rp = scenePainter(painter);
+		rp->save();
+		QPen pen(QApplication::palette().color(QPalette::Highlight), 2);
+		pen.setCosmetic(true);
+		rp->setPen(pen);
+		rp->setBrush(Qt::NoBrush);
+		rp->setRenderHint(QPainter::Antialiasing, true);
+		rp->drawEllipse(terminal->dockConductor(), 4.0, 4.0);
+		rp->restore();
+	}
+	if (m_locked_hover_visible) { drawLockedHoverBadge(painter); }
 	if (!m_crosshair_visible || !crosshairShown() || !m_diagram)
 		return;
 
@@ -2815,6 +3349,16 @@ bool DiagramView::selectedItemHasFocus()
 }
 
 /**
+	@return true if the item with the focus is a text being edited in
+	place, whatever kind of text it is.
+*/
+bool DiagramView::textIsBeingEdited() const
+{
+	const auto *text = dynamic_cast<QGraphicsTextItem *>(m_diagram -> focusItem());
+	return(text && (text -> textInteractionFlags() & Qt::TextEditable));
+}
+
+/**
 	@brief DiagramView::editSelection
 	Edit the selected item if he can be edited and if only  one item is selected
 */
@@ -2917,11 +3461,126 @@ QList<QAction *> DiagramView::contextMenuActions() const
 				}));
 			list << m_generate_cabinet_thumbnail;
 			list << qde->m_conductor_reset;
+			list << qde->m_select_same_symbols;
+			list << qde->m_show_as_dot;
+			list << qde->m_replace_symbols;
 			list << m_separators.at(1);
 			list << qde->m_selection_actions_group.actions();
 			list << qde->m_align_menu->menuAction();
 			list << m_separators.at(2);
 			list << qde->m_depth_action_group->actions();
+
+			if (m_diagram && m_diagram->project()
+				&& std::any_of(
+					selected_items.cbegin(),
+					selected_items.cend(),
+					DrawingLayers::canBeOnLayer))
+			{
+				const auto& dlayers = m_diagram->project()->drawingLayers();
+				if (! m_assign_layer_menu)
+				{
+					m_assign_layer_menu = new QMenu(
+						tr("Assign to layer"),
+						const_cast<DiagramView*>(this));
+				}
+				m_assign_layer_menu->clear();
+				QMenu* layer_menu = m_assign_layer_menu;
+
+				// Determine current layer(s) of the selected layer-capable items
+				QSet<QString> current_layers;
+				const auto	  effective_selected =
+					MultiElementInfoWidget::withoutOwnTexts(selected_items);
+				for (QGraphicsItem* item : effective_selected)
+				{
+					if (DrawingLayers::canBeOnLayer(item))
+					{
+						current_layers.insert(DrawingLayers::layerOf(item));
+					}
+				}
+				const bool has_single_layer = (current_layers.size() == 1);
+				const QString single_layer =
+					has_single_layer ? *current_layers.constBegin() : QString();
+
+				auto assignSelection = [this](const QString& target_layer)
+				{
+					if (! m_diagram || ! m_diagram->project()) return;
+					QHash<QGraphicsObject*, QString> items;
+					const auto						 chosen =
+						MultiElementInfoWidget::withoutOwnTexts(
+							m_diagram->selectedItems());
+					for (QGraphicsItem* item : chosen)
+					{
+						if (DrawingLayers::canBeOnLayer(item)
+							&& item->toGraphicsObject())
+						{
+							items.insert(
+								item->toGraphicsObject(),
+								target_layer);
+						}
+					}
+					if (! items.isEmpty())
+					{
+						m_diagram->project()->undoStack()->push(
+							new DrawingLayersCommand(
+								m_diagram->project(),
+								m_diagram->project()->drawingLayers(),
+								items));
+					}
+				};
+
+				QAction* none_act = layer_menu->addAction(tr("<None>"));
+				none_act->setCheckable(true);
+				none_act->setChecked(has_single_layer && single_layer.isEmpty());
+				connect(
+					none_act,
+					&QAction::triggered,
+					this,
+					[assignSelection]() { assignSelection(QString()); });
+
+				for (const QString& layer_name : dlayers.names())
+				{
+					const DrawingLayers::FixedKind fk =
+						DrawingLayers::fixedKindOf(layer_name);
+					if (fk == DrawingLayers::FixedKind::FrameAndTitleBlock
+						|| fk == DrawingLayers::FixedKind::WireNumbers
+						|| fk == DrawingLayers::FixedKind::SymbolTexts
+						|| fk == DrawingLayers::FixedKind::CrossReferences)
+					{
+						continue;
+					}
+					const QString desc = dlayers.description(layer_name);
+					const QString label =
+						desc.isEmpty() ?
+							layer_name :
+							QStringLiteral("%1 - %2").arg(layer_name, desc);
+					QAction* act = layer_menu->addAction(label);
+					act->setCheckable(true);
+					act->setChecked(
+						has_single_layer
+						&& (single_layer == layer_name
+							|| (fk != DrawingLayers::FixedKind::None
+								&& DrawingLayers::fixedKindOf(single_layer)
+									   == fk)));
+					const QColor col = dlayers.color(layer_name);
+					if (col.isValid())
+					{
+						QPixmap pm(12, 12);
+						pm.fill(col);
+						act->setIcon(QIcon(pm));
+					}
+					connect(
+						act,
+						&QAction::triggered,
+						this,
+						[assignSelection, layer_name]()
+						{ assignSelection(layer_name); });
+				}
+				list << layer_menu->menuAction();
+			}
+
+			if (QAction *style_action = drawStyleMenuAction(selected_items)) {
+				list << style_action;
+			}
 		}
 
 			//Remove from the context menu the actions which are disabled,
@@ -2943,6 +3602,84 @@ QList<QAction *> DiagramView::contextMenuActions() const
 	}
 
 	return list;
+}
+
+/**
+	@brief DiagramView::drawStyleMenuAction
+	@param selected_items : the items selected on the folio
+	@return the action of the "Drawing style" submenu, to switch the
+	terminal plans among @p selected_items between the schematic and the
+	realistic styles, or nullptr when no terminal plan is selected.
+	The style is checked when every selected plan has it. Choosing one is
+	a single undo step for all the selected plans. The entries are disabled
+	when the folio is read-only or a selected plan is one part of a strip
+	broken at placement (the break depends on the style, so such a plan is
+	placed again instead); contextMenuActions() then leaves the submenu
+	out, as it does for any submenu with no usable entry.
+*/
+QAction *DiagramView::drawStyleMenuAction(const QList<QGraphicsItem *> &selected_items) const
+{
+	QList<QPointer<TerminalStripItem>> plans;
+	for (QGraphicsItem *qgi : selected_items) {
+		if (auto *plan = qgraphicsitem_cast<TerminalStripItem *>(qgi)) {
+			plans << plan;
+		}
+	}
+	if (plans.isEmpty()) {
+		return nullptr;
+	}
+
+	if (!m_draw_style_menu) {
+		m_draw_style_menu = new QMenu(tr("Drawing style"),
+									  const_cast<DiagramView *>(this));
+	}
+	m_draw_style_menu->clear();
+	qDeleteAll(m_draw_style_menu->findChildren<QActionGroup *>(
+				   QString(), Qt::FindDirectChildrenOnly));
+
+	const bool editable = m_diagram && !m_diagram->isReadOnly()
+		&& std::none_of(plans.cbegin(), plans.cend(),
+						[](const QPointer<TerminalStripItem> &plan) {
+							return plan->isSection();
+						});
+	auto *group = new QActionGroup(m_draw_style_menu);
+	group->setExclusive(true);
+	const QList<QPair<TerminalStripLayoutPattern::DrawStyle, QString>> styles {
+		{TerminalStripLayoutPattern::DrawStyle::Schematic, tr("Schematic")},
+		{TerminalStripLayoutPattern::DrawStyle::RealisticPushIn, tr("Realistic (push-in)")},
+		{TerminalStripLayoutPattern::DrawStyle::RealisticScrew, tr("Realistic (screw)")}
+	};
+	for (const auto &style : styles)
+	{
+		QAction *action = m_draw_style_menu->addAction(style.second);
+		action->setCheckable(true);
+		action->setActionGroup(group);
+		action->setChecked(std::all_of(plans.cbegin(), plans.cend(),
+			[&style](const QPointer<TerminalStripItem> &plan) {
+				return plan->drawStyle() == style.first;
+			}));
+		action->setEnabled(editable);
+
+		const int index = static_cast<int>(style.first);
+		connect(action, &QAction::triggered, this, [this, plans, index]()
+		{
+			auto *undo = new QUndoCommand();
+			for (const auto &plan : plans) {
+				if (plan && plan->drawStyleIndex() != index) {
+					new QPropertyUndoCommand(plan.data(), "drawStyleIndex",
+											 plan->drawStyleIndex(), index, undo);
+				}
+			}
+			undo->setText(tr("Change the drawing style of %n terminal plan(s)",
+							 nullptr, undo->childCount()));
+			if (undo->childCount() && m_diagram) {
+				m_diagram->undoStack().push(undo);
+			} else {
+				delete undo;
+			}
+		});
+	}
+	return m_draw_style_menu->menuAction();
 }
 
 /**
@@ -3068,7 +3805,7 @@ void DiagramView::contextMenuEvent(QContextMenuEvent *e)
 		if(e->isAccepted())
 		return;
 
-		if (auto qgi = m_diagram->itemAt(mapToScene(menu_pos), transform()))
+		if (auto qgi = m_diagram->pickAt(mapToScene(menu_pos), transform()))
 		{
 			if (!qgi->isSelected()) {
 				m_diagram->clearSelection();
@@ -3079,7 +3816,7 @@ void DiagramView::contextMenuEvent(QContextMenuEvent *e)
 				// is deselected and so delete all handlers, in this case,
 				// qgi become a dangling pointer.
 				// we need to call again itemAt.
-			if (auto item_ = m_diagram->itemAt(mapToScene(menu_pos), transform())) {
+			if (auto item_ = m_diagram->pickAt(mapToScene(menu_pos), transform())) {
 				item_->setSelected(true);
 			}
 		}
@@ -3092,10 +3829,72 @@ void DiagramView::contextMenuEvent(QContextMenuEvent *e)
 		updateFolioReportMenu();
 	}
 
+	QString locked_layer_at_click;
+	if (! from_keyboard && m_diagram && m_diagram->project()
+		&& ! m_diagram->isReadOnly())
+	{
+		for (QGraphicsItem* item : items(menu_pos))
+		{
+			if (! item || ! item->isVisible()) continue;
+			const QString locked = DrawingLayers::lockedLayerOf(item);
+			if (! locked.isEmpty())
+			{
+				locked_layer_at_click = locked;
+				break;
+			}
+		}
+	}
 	QList <QAction *> list = contextMenuActions();
-	if(!list.isEmpty())
+	if(!list.isEmpty() || !locked_layer_at_click.isEmpty())
 	{
 		QMenu *context_menu = new QMenu(this);
+		context_menu->setAttribute(Qt::WA_DeleteOnClose);
+		if (! locked_layer_at_click.isEmpty())
+		{
+			QETProject*	  project = m_diagram->project();
+			const QString desc =
+				project->drawingLayers().description(locked_layer_at_click);
+			const QString display =
+				desc.isEmpty() ?
+					locked_layer_at_click :
+					QStringLiteral("%1 - %2")
+						.arg(locked_layer_at_click, desc);
+			QAction* unlock_action = context_menu->addAction(
+				QET::Icons::ObjectUnlocked,
+				tr("Unlock layer \"%1\"").arg(display));
+			connect(
+				unlock_action,
+				&QAction::triggered,
+				this,
+				[this, project, locked_layer_at_click]()
+				{
+					if (! project) return;
+					DrawingLayers::Set			   set = project->drawingLayers();
+					const DrawingLayers::FixedKind fk =
+						DrawingLayers::fixedKindOf(locked_layer_at_click);
+					for (auto& l : set.layers)
+					{
+						if (l.name == locked_layer_at_click
+							|| (fk != DrawingLayers::FixedKind::None
+								&& l.fixed_kind == fk))
+						{
+							l.locked = false;
+						}
+					}
+					if (set != project->drawingLayers())
+					{
+						project->undoStack()->push(
+							new DrawingLayersCommand(project, set));
+					}
+					if (m_locked_hover_visible)
+					{
+						m_locked_hover_visible = false;
+						m_locked_hover_layer.clear();
+						viewport()->update();
+					}
+				});
+			if (! list.isEmpty()) context_menu->addSeparator();
+		}
 		context_menu->addActions(list);
 		context_menu->popup(menu_global_pos);
 		e->accept();
@@ -3512,6 +4311,13 @@ void DiagramView::mouseDoubleClickEvent(QMouseEvent *e)
 {
 	if (m_event_interface && m_event_interface -> mouseDoubleClickEvent(e)) return;
 
+		//A drawing tool on the folio has this double-click (see
+		//Diagram::mouseDoubleClickEvent): no folio properties under it.
+	if (m_diagram->eventInterfaceIsRunning() || m_diagram->toolTookLastPress()) {
+		QGraphicsView::mouseDoubleClickEvent(e);
+		return;
+	}
+
 	BorderTitleBlock &bi = m_diagram -> border_and_titleblock;
 
 	//Get the click pos on the diagram
@@ -3523,4 +4329,19 @@ void DiagramView::mouseDoubleClickEvent(QMouseEvent *e)
 		return;
 	}
 	QGraphicsView::mouseDoubleClickEvent(e);
+}
+
+/**
+	@brief DiagramView::referenceTerminal
+	@return the terminal pressed on of a symbol that is still selected,
+	the point the crosshair stands on while it is moved; else nullptr
+*/
+Terminal *DiagramView::referenceTerminal() const
+{
+	if (!m_reference_terminal || !m_diagram)
+		return nullptr;
+	Element *symbol = m_reference_terminal->parentElement();
+	if (!symbol || !symbol->isSelected() || symbol->scene() != m_diagram)
+		return nullptr;
+	return m_reference_terminal;
 }

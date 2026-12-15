@@ -18,7 +18,7 @@
 #ifndef XREFPROPERTIESWIDGET_H
 #define XREFPROPERTIESWIDGET_H
 
-#include "../properties/xrefproperties.h"
+#include <properties/xrefproperties.h>
 
 #include <QHash>
 #include <QWidget>
@@ -43,6 +43,7 @@ class XRefPropertiesWidget : public QWidget
 	QHash <QString, XRefProperties> properties();
 
 	void setReadOnly (bool = true);
+	void followDrawingStandard (bool iec);
 
 	private:
 	void buildUi();

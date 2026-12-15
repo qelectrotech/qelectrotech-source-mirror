@@ -131,6 +131,82 @@ class tst_selectionpanelheight : public QObject
 			QTest::qWait(200);
 			QTRY_VERIFY2(panel->height() < selected / 4, "the empty panel did not shrink once untabbed");
 		}
+
+			// Floating, the panel is a window of its own: it has no other
+			// panel to give room to, so it keeps the height the user gave
+			// it, through a change of selection and closing (#2039)
+		void floatingKeepsUserHeight()
+		{
+			QETDiagramEditor *editor = QetAppTest::editor();
+			QVERIFY(editor);
+			editor->resize(1600, 1500);
+			editor->show();
+			QVERIFY(QTest::qWaitForWindowExposed(editor));
+			const QString copy = m_dir.filePath("f.qet");
+			QVERIFY(QFile::copy(QFINDTESTDATA("fixtures/ten_sequential_numbers.qet"), copy));
+			QVERIFY(editor->openAndAddProject(copy, false));
+			Diagram *diagram = editor->currentProjectView()->currentDiagram()->diagram();
+			Element *element = nullptr;
+			for (QGraphicsItem *qgi : diagram->items())
+				if (qgi->type() == Element::Type)
+					element = static_cast<Element *>(qgi);
+			QVERIFY(element);
+			auto panel = editor->findChild<QDockWidget *>("diagram_properties_editor_dock_widget");
+			QVERIFY(panel);
+
+			auto select = [&](Element *e) {
+				diagram->clearSelection();
+				if (e)
+					e->setSelected(true);
+				QTest::qWait(200);
+			};
+
+			select(element);
+			QTRY_VERIFY2(panel->height() > 100, "the panel did not grow for the element");
+			panel->setFloating(true);
+			QTRY_VERIFY(panel->isFloating());
+				// What dragging the bottom edge of the window does; the
+				// height it reaches, which a window manager may adjust
+			const int start = panel->height();
+			panel->resize(panel->width(), start + 200);
+			QTRY_VERIFY2(panel->height() > start + 100, "the floating panel could not be made taller");
+			QTest::qWait(200);
+			const int user = panel->height();
+
+				// Another selection, then none, then the element again
+			select(nullptr);
+			QTest::qWait(200);
+			QCOMPARE(panel->height(), user);
+			select(element);
+			QTRY_COMPARE(panel->height(), user);
+
+				// Closed and opened again
+			panel->close();
+			QTest::qWait(200);
+			panel->show();
+			QTest::qWait(200);
+			QTRY_COMPARE(panel->height(), user);
+
+				// Docked again, the empty panel shrinks as before
+			panel->setFloating(false);
+			QTRY_VERIFY(!panel->isFloating());
+			select(element);
+			QTRY_VERIFY2(panel->height() > 100, "the docked panel did not grow for the element");
+			const int docked = panel->height();
+			select(nullptr);
+			QTRY_VERIFY2(panel->height() < docked / 4, "the docked empty panel did not shrink");
+
+				// Floated while empty, the window is only its title bar
+				// high: it grows to the editors when an element is selected
+			panel->setFloating(true);
+			QTRY_VERIFY(panel->isFloating());
+			QTest::qWait(200);
+			QVERIFY(panel->height() < 100);
+			select(element);
+			QTRY_VERIFY2(panel->height() > 100, "the panel floated while empty did not grow for the element");
+			panel->setFloating(false);
+			QTRY_VERIFY(!panel->isFloating());
+		}
 };
 
 QET_APP_TEST_MAIN(tst_selectionpanelheight)

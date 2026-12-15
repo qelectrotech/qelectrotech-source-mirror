@@ -17,11 +17,13 @@
 */
 #include "qgraphicsitemutility.h"
 
-#include "../diagram.h"
+#include <diagram.h>
 #include "element.h"
+#include "../palettegraphicsview.h"
 
 #include <QDebug>
 #include <QGraphicsItem>
+#include <QSettings>
 
 namespace QGIUtility
 {
@@ -111,17 +113,53 @@ bool centerToBottomDiagram (QGraphicsItem *item_to_center, Element *element_to_f
 	return true;
 }
 
+namespace {
+	int s_strong_selection = -1;
+	const QString strong_selection_key = QStringLiteral("diagrameditor/strong_selection_frame");
+}
+
+bool strongSelection()
+{
+	if (s_strong_selection < 0)
+		s_strong_selection = QSettings().value(strong_selection_key, false).toBool() ? 1 : 0;
+	return s_strong_selection == 1;
+}
+
+void setStrongSelection(bool strong)
+{
+	s_strong_selection = strong ? 1 : 0;
+	QSettings().setValue(strong_selection_key, strong);
+}
+
 void drawBoundingRectSelection(QGraphicsItem *item, QPainter *painter)
 {
-	painter->save();
-	QPen t;
-	t.setColor(Qt::gray);
-	t.setStyle(Qt::DashDotLine);
-	t.setCosmetic(true);
+	const bool strong = item->isSelected() && strongSelection();
+	const int radius = selectionFrameRadius();
+	if (!PaletteGraphicsView::deferSelectionFrame(painter, item->boundingRect(), strong, radius))
+		PaletteGraphicsView::drawSelectionFrame(painter, item->boundingRect(), strong, false, radius);
+}
 
-	painter->setPen(t);
-	painter->drawRoundedRect(item->boundingRect(),10,10);
-	painter->restore();
+namespace {
+int s_frame_radius = -1;
+}
+
+/**
+	@brief selectionFrameRadius
+	@return the corner radius of the frame drawn around a selected or
+	highlighted symbol, 0 to 10; the setting
+	"diagrameditor/selection_frame_radius", 10 when it is not set
+*/
+int selectionFrameRadius()
+{
+	if (s_frame_radius < 0)
+		s_frame_radius = qBound(0, QSettings().value(QStringLiteral("diagrameditor/selection_frame_radius"), 10).toInt(), 10);
+	return s_frame_radius;
+}
+
+void setSelectionFrameRadius(int radius)
+{
+	s_frame_radius = qBound(0, radius, 10);
+	QSettings().setValue(QStringLiteral("diagrameditor/selection_frame_radius"), s_frame_radius);
 }
 
 }

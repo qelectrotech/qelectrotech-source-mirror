@@ -31,6 +31,7 @@ class TerminalStrip;
 class TerminalStripBridge
 {
 		friend class TerminalStrip;
+		friend class DeleteQGraphicsItemCommand;
 
 	public:
 		static QVector<QColor> bridgeColor() {return QVector<QColor>{Qt::red, Qt::blue, Qt::white, Qt::darkGray, Qt::black};}
@@ -80,6 +81,7 @@ class TerminalStripBridge
 		QColor m_color = Qt::darkGray;
 		QUuid m_uuid = QUuid::createUuid();
 		bool m_automatic = false;
+		bool m_fixed_track = false; // Track explicitly reserved in the strip editor.
 		int m_track = 1;
 		QUuid m_source;
 		QWeakPointer<TerminalStripBridge> m_this_weak;

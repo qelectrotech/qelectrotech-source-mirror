@@ -15,35 +15,53 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
-#include "../../bordercelllabels.h"
+#include <bordercelllabels.h>
 #include "generalconfigurationpage.h"
 
-#include "../../qetgraphicsitem/dynamicelementtextitem.h"
-#include "../../connectionsymbols.h"
-#include "../../scripting/liveserver.h"
-#include "../../scripting/assistantinfo.h"
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/dynamicelementtextitem.h>
+#include <connectionsymbols.h>
+#include <scripting/liveserver.h>
+#include <scripting/assistantinfo.h>
 
-#include "../../qetapp.h"
-#include "../../diagramview.h"
-#include "../dockfold.h"
-#include "../dockfit.h"
-#include "../../qetdiagrameditor.h"
-#include "../../qeticons.h"
+#include <qetapp.h>
+#include <diagramview.h>
+#include <ui/dockfold.h>
+#include <ui/dockfit.h>
+#include <qetdiagrameditor.h>
+#include <qeticons.h>
 #include "ui_generalconfigurationpage.h"
-#include "../../materiallist/materiallist.h"
-#include "../../cablelist/cabletypelist.h"
-#include "../../utils/qetsettings.h"
-#include "../../utils/qetutils.h"
-#include "../../utils/previousversions.h"
-#include "../../qetmessagebox.h"
-#include "../../foliogrid.h"
-#include "../../textgrid.h"
-#include "../../wiringrules.h"
-#include "../wiringruleswarning.h"
-#include "../../editor/terminalnamecheck.h"
-#include "../../ElementsCollection/qetlabelsfile.h"
-#include "../prefixconfigurationdialog.h"
-#include "../nokde/kcolorbutton.h"
+#include <materiallist/materiallist.h>
+#include <materiallist/materialselectiondialog.h>
+#include <cablelist/cabletypelist.h>
+#include <utils/qetsettings.h>
+#include <utils/qetutils.h>
+#include <utils/previousversions.h>
+#include <qetmessagebox.h>
+#include <qetgraphicsitem/qgraphicsitemutility.h>
+#include <foliogrid.h>
+#include <autoconnect.h>
+#include "panel/panelfootprint.h"
+#include <textgrid.h>
+#include <qetgraphicsitem/element.h>
+#include <elementtextpattern.h>
+#include <qetgraphicsitem/structureboxitem.h>
+#include <wiringrules.h>
+#include <ui/wiringruleswarning.h>
+#include <editor/terminalnamecheck.h>
+#include <ElementsCollection/qetlabelsfile.h>
+#include <drawinglayers/drawinglayers.h>
+#include <ui/layersdialog.h>
+#include <ui/prefixconfigurationdialog.h>
+#ifdef BUILD_WITHOUT_KF
+#	include <ui/nokde/kcolorbutton.h>
+#else
+#	include <KColorButton>
+#endif
+#include <editor/elementscene.h>
+#include <devicetype/devicetypeplacement.h>
+#include <diagramevent/diagrameventaddpaste.h>
+#include <ElementsCollection/elementslocation.h>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileDialog>
@@ -51,10 +69,14 @@
 #include <QFontDialog>
 #include <QMessageBox>
 #include <QSettings>
+#include <QTemporaryFile>
+#include <QToolButton>
 
-#include "../../diagram.h"
-#include "../../qetproject.h"
-#include "../../qetgraphicsitem/terminal.h"
+#include <utility>
+
+#include <diagram.h>
+#include <qetproject.h>
+#include <qetgraphicsitem/terminal.h>
 
 namespace {
 	/**
@@ -131,9 +153,17 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_context_toolbar_cb->setChecked(settings.value("diagrameditor/context_toolbar", true).toBool());
 	ui->m_mouse_gestures_cb->setChecked(settings.value("diagrameditor/mouse_gestures", true).toBool());
 	ui->m_pointer_aids_cb->setChecked(DiagramView::pointerAids());
+	ui->m_grid_only_placing_cb->setChecked(DiagramView::gridOnlyWhilePlacing());
 	ui->m_vertical_texts_from_bottom_cb->setChecked(DynamicElementTextItem::verticalFromBottom());
 	ui->m_drag_texts_without_shift_cb->setChecked(DynamicElementTextItem::dragMovesTextAlone());
+	ui->m_drag_places_auto_conductor_cb->setChecked(AutoConnect::dragPlacesWithAutoConductor());
+	ui->m_ctrl_drag_copies_cb->setChecked(DiagramEventAddPaste::ctrlDragCopies());
+	ui->m_duplicate_follows_mouse_cb->setChecked(DiagramEventAddPaste::duplicateFollowsMouse());
+	ui->m_sync_panel_footprints_cb->setChecked(PanelFootprint::enabled());
+	ui->m_ask_parts_after_head_cb->setChecked(DeviceTypePlacement::askAfterHead());
 	ui->m_junction_replaces_cb->setChecked(ConnectionSymbols::newJunctionReplacesOld());
+	ui->m_structure_box_color_kpb->setColor(StructureBoxItem::newBoxColor());
+	ui->m_structure_box_ask_place_cb->setChecked(StructureBoxItem::askPlaceWhenDrawn());
 	ui->m_terminal_help_lines_cb->setChecked(DiagramView::terminalHelpLinesShown());
 	ui->m_dock_fold_cb->setChecked(DockFold::enabled());
 	ui->m_narrow_docks_cb->setChecked(DockFit::enabled());
@@ -151,6 +181,10 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->DiagramEditor_textGrid_cb->setCurrentIndex(text_grid_index);
 	ui->DiagramEditor_xKeyGrid_sb->setValue(settings.value("diagrameditor/key_Xgrid", 10).toInt());
 	ui->DiagramEditor_yKeyGrid_sb->setValue(settings.value("diagrameditor/key_Ygrid", 10).toInt());
+		//The arrow keys by the folio's grid step: the fixed steps are then unused
+	connect(ui->m_key_follows_grid_cb, &QCheckBox::toggled, ui->DiagramEditor_xKeyGrid_sb, &QWidget::setDisabled);
+	connect(ui->m_key_follows_grid_cb, &QCheckBox::toggled, ui->DiagramEditor_yKeyGrid_sb, &QWidget::setDisabled);
+	ui->m_key_follows_grid_cb->setChecked(settings.value("diagrameditor/key_follows_grid", false).toBool());
 	ui->DiagramEditor_xKeyGridFine_sb->setValue(settings.value("diagrameditor/key_fine_Xgrid", 1).toInt());
 	ui->DiagramEditor_yKeyGridFine_sb->setValue(settings.value("diagrameditor/key_fine_Ygrid", 1).toInt());
 	ui->DiagramEditor_Grid_PointSize_min_sb->setValue(settings.value("diagrameditor/grid_pointsize_min", 1).toInt());
@@ -168,9 +202,43 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	else
 		ui->m_use_windows_mode_rb->setChecked(true);
 	ui->m_selection_rectangle_cb->setCurrentIndex(static_cast<int>(DiagramView::selectionRectangle()));
+	ui->m_editor_like_folio_cb->setChecked(ElementScene::likeFolio());
+	ui->m_edit_collection_source_cb->setChecked(ElementsLocation::findsAndEditsCollectionSource());
+	ui->m_update_follows_moved_origin_cb->setChecked(Element::updateFollowsMovedOrigin());
+	ui->m_selection_frame_radius_sb->setValue(QGIUtility::selectionFrameRadius());
+	ui->m_strong_selection_cb->setChecked(QGIUtility::strongSelection());
 	ui->m_zoom_out_beyond_folio->setChecked(settings.value("diagrameditor/zoom-out-beyond-of-folio", false).toBool());
+	ui->m_zoom_step_sb->setValue(DiagramView::zoomStep());
+	ui->m_jump_zoom_sb->setValue(DiagramView::jumpZoom());
 	ui->m_terminal_conductor_color->setChecked(Terminal::takesConductorColor());
+	ui->m_format_painter_terminal_labels_cb->setChecked(ElementTextFormatPattern::copiesTerminalLabels());
+	ui->m_outline_light_wires_cb->setChecked(Conductor::outlinesLightWires());
+	ui->m_draw_core_colors_cb->setChecked(Conductor::drawsCoreColors());
+	ui->m_strip_wires->setChecked(QetSettings::stripWiresShown());
+	ui->m_strip_cable_core_targets->setChecked(
+		QetSettings::stripCableCoreTargetsShown());
+	ui->m_strip_sort_by_label->setChecked(QetSettings::stripSortedByLabel());
+	ui->m_new_folio_group_cb->setChecked(QetSettings::newFolioTakesPreviousGroup());
+	ui->m_folios_by_group_cb->setChecked(QetSettings::foliosListedByGroup());
+	ui->m_macro_ask_labels_cb->setChecked(QetSettings::askLabelsPlacingMacro());
+	ui->m_symbol_ask_label_part_cb->setChecked(QetSettings::askLabelAndPartPlacingSymbol());
+	{
+		using Numbers = QetSettings::SplitWireNumbers;
+		QComboBox *cb = ui->m_split_wire_numbers_cb;
+		cb->addItem(tr("Both sides keep the number"), int(Numbers::Keep));
+		cb->addItem(tr("Ask each time"), int(Numbers::Ask));
+		cb->addItem(tr("The top or left side keeps it"),
+			    int(Numbers::FirstKeeps));
+		cb->addItem(tr("The bottom or right side keeps it"),
+			    int(Numbers::SecondKeeps));
+		cb->addItem(tr("Both sides get new numbers"),
+			    int(Numbers::BothNew));
+		cb->setCurrentIndex(
+			cb->findData(int(QetSettings::splitWireNumbers())));
+	}
+	ui->m_cell_from_drawn_headers_cb->setChecked(QetSettings::cellFromDrawnHeaders());
 	ui->m_conductor_properties_panel->setChecked(settings.value("diagrameditor/conductor_properties_panel", false).toBool());
+	ui->m_scale_groups_cb->setChecked(settings.value("diagrameditor/scale_groups", false).toBool());
 	ui->m_wiring_rules_cb->setChecked(WiringRules::masterEnabled());
 	{
 			//The rules every project follows unless it sets its own (#1158)
@@ -189,6 +257,18 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_save_label_paste->setChecked(settings.value("diagramcommands/erase-label-on-copy", true).toBool());
 	ui->m_autonumber_pasted->setChecked(settings.value("diagramcommands/autonumber-pasted-elements", true).toBool());
 	ui->m_enable_chained_reports->setChecked(settings.value("project/enable-chained-reports", false).toBool());
+	ui->m_remember_last_dir_cb->setChecked(QetSettings::rememberLastDir());
+	const QString chained_key =
+			settings.value("project/chained-reports-key", "label").toString();
+	ui->m_chained_key_function_rb->setChecked(
+				QETProject::reportLinkKeyFromString(chained_key)
+				== QETProject::ReportLinkKey::Function);
+	ui->m_chained_key_label_rb->setChecked(!ui->m_chained_key_function_rb->isChecked());
+		//A key says nothing while nothing is chained
+	ui->m_chained_key_gb->setEnabled(ui->m_enable_chained_reports->isChecked());
+	connect(ui->m_enable_chained_reports, &QCheckBox::toggled,
+			ui->m_chained_key_gb, &QWidget::setEnabled,
+			Qt::UniqueConnection);
 	ui->m_enable_scripting->setChecked(QetSettings::scriptingEnabled());
 #ifdef QET_HAS_SCRIPTING
 	if (QetSettings::scriptingForcedByEnvironment()) {
@@ -217,11 +297,14 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_border_0->setChecked(settings.value("border-columns_0", BorderCellLabels::defaultColumnsFromZero).toBool());
 	ui->m_autosave_sb->setValue(settings.value("diagrameditor/autosave-interval", 0).toInt());
 	ui->m_project_lock->setChecked(settings.value("projectlock/enabled", true).toBool());
+	ui->m_user_name_le->setText(settings.value(QStringLiteral("general/user_name")).toString());
+	ui->m_user_name_le->setPlaceholderText(QETApp::systemUserName());
 	ui->m_reopen_projects->setChecked(settings.value("projects/reopen_at_start", false).toBool());
 	ui->m_offer_backups->setChecked(settings.value("projects/offer_backups", true).toBool());
 	ui->m_working_copy_recovery->setChecked(QetSettings::workingCopyRecovery());
 	ui->m_qetdb_enabled->setChecked(QetSettings::qetdbEnabled());
 	ui->m_previous_versions_sb->setValue(PreviousVersions::count());
+	ui->m_auto_standard_layers_cb->setChecked(DrawingLayers::autoAddStandardLayersToNewProjects());
 	
 	QString fontInfos = settings.value("diagramitemfont", "Liberation Sans").toString() + " " +
 			settings.value("diagramitemsize", "9").toString() + " (" +
@@ -256,10 +339,38 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 		ui->m_indi_text_font_pb->setText(fontInfos);
 	} else { ui->m_indi_text_font_pb->setText("Liberation Sans 9 (Regular)"); }
 
-		//Cable texts: what every cable writes along its own line when
-		//it has not been given a font of its own.
-	ui->m_cable_text_font_pb->setText(fontButtonLabel(QETApp::cableTextsFont()));
-	ui->m_cable_core_font_pb->setText(fontButtonLabel(QETApp::cableCoreFont()));
+		//Cable texts: one row for each of the five, since each may be
+		//written in a font of its own -- what he leaves alone keeps
+		//following the font all five share, which is what an
+		//installation which picked one before they were set apart
+		//still holds. The colours of the cores come last: all of them
+		//together, since they are drawn in one row along the line,
+		//but with a row of their own so they may be taken back too.
+	m_cable_text_rows = {
+		{QStringLiteral("designation"), ui->m_cable_designation_font_pb,
+		 ui->m_cable_designation_reset_tb},
+		{QStringLiteral("type"), ui->m_cable_type_font_pb,
+		 ui->m_cable_type_reset_tb},
+		{QStringLiteral("installation"), ui->m_cable_installation_font_pb,
+		 ui->m_cable_installation_reset_tb},
+		{QStringLiteral("location"), ui->m_cable_location_font_pb,
+		 ui->m_cable_location_reset_tb},
+		{QStringLiteral("length"), ui->m_cable_length_font_pb,
+		 ui->m_cable_length_reset_tb},
+		{QStringLiteral("cores"), ui->m_cable_core_font_pb,
+		 ui->m_cable_core_reset_tb},
+	};
+	for (const CableTextRow &row : std::as_const(m_cable_text_rows))
+	{
+		refreshCableTextRow(row);
+		connect(row.font_button, &QPushButton::clicked, this,
+				[this, row]() {editCableTextFont(row);});
+		connect(row.reset_button, &QToolButton::clicked, this,
+				[this, row]() {
+			QETApp::clearCableTextFont(row.key);
+			refreshCableTextRow(row);
+		});
+	}
 
 		//Where those texts stop in relation to the beginning of their
 		//own line, for the cables which say nothing about it themselves
@@ -410,6 +521,12 @@ void GeneralConfigurationPage::applyConf()
 	settings.setValue("diagramcommands/erase-label-on-copy", ui->m_save_label_paste->isChecked());
 	settings.setValue("diagramcommands/autonumber-pasted-elements", ui->m_autonumber_pasted->isChecked());
 	settings.setValue("project/enable-chained-reports", ui->m_enable_chained_reports->isChecked());
+	QetSettings::setRememberLastDir(ui->m_remember_last_dir_cb->isChecked());
+	settings.setValue("project/chained-reports-key",
+			QETProject::reportLinkKeyToString(
+				ui->m_chained_key_function_rb->isChecked()
+				? QETProject::ReportLinkKey::Function
+				: QETProject::ReportLinkKey::Label));
 
 		//SCRIPTING
 		//Left alone while the environment forces it on: the box is disabled
@@ -435,14 +552,57 @@ void GeneralConfigurationPage::applyConf()
 	settings.setValue("diagrameditor/highlight-integrated-elements", ui->m_highlight_integrated_elements->isChecked());
 	DiagramView::setSelectionRectangle(static_cast<DiagramView::SelectionRectangle>(
 		ui->m_selection_rectangle_cb->currentIndex()));
+	ElementScene::setLikeFolio(ui->m_editor_like_folio_cb->isChecked());
+	ElementsLocation::setFindsAndEditsCollectionSource(ui->m_edit_collection_source_cb->isChecked());
+	Element::setUpdateFollowsMovedOrigin(ui->m_update_follows_moved_origin_cb->isChecked());
+	QGIUtility::setSelectionFrameRadius(ui->m_selection_frame_radius_sb->value());
+	QGIUtility::setStrongSelection(ui->m_strong_selection_cb->isChecked());
 	settings.setValue("diagrameditor/zoom-out-beyond-of-folio", ui->m_zoom_out_beyond_folio->isChecked());
+	DiagramView::setZoomStep(ui->m_zoom_step_sb->value());
+	DiagramView::setJumpZoom(ui->m_jump_zoom_sb->value());
 	settings.setValue("diagrameditor/conductor_properties_panel", ui->m_conductor_properties_panel->isChecked());
+	settings.setValue("diagrameditor/scale_groups", ui->m_scale_groups_cb->isChecked());
+	QetSettings::setNewFolioTakesPreviousGroup(ui->m_new_folio_group_cb->isChecked());
+	QetSettings::setFoliosListedByGroup(ui->m_folios_by_group_cb->isChecked());
+	QetSettings::setAskLabelsPlacingMacro(ui->m_macro_ask_labels_cb->isChecked());
+	QetSettings::setAskLabelAndPartPlacingSymbol(ui->m_symbol_ask_label_part_cb->isChecked());
+	QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers(
+		ui->m_split_wire_numbers_cb->currentData().toInt()));
+	QetSettings::setCellFromDrawnHeaders(ui->m_cell_from_drawn_headers_cb->isChecked());
 	if (ui->m_terminal_conductor_color->isChecked() != Terminal::takesConductorColor()) {
 		Terminal::setTakesConductorColor(ui->m_terminal_conductor_color->isChecked());
 		for (QETProject *project : QETApp::registeredProjects())
 			for (Diagram *diagram : project->diagrams())
 				diagram->update();
 	}
+	ElementTextFormatPattern::setCopiesTerminalLabels(
+		ui->m_format_painter_terminal_labels_cb->isChecked());
+	if (ui->m_outline_light_wires_cb->isChecked() != Conductor::outlinesLightWires()) {
+		Conductor::setOutlinesLightWires(ui->m_outline_light_wires_cb->isChecked());
+		for (QETProject *project : QETApp::registeredProjects())
+			for (Diagram *diagram : project->diagrams())
+				diagram->update();
+	}
+	if (ui->m_draw_core_colors_cb->isChecked() != Conductor::drawsCoreColors()) {
+		Conductor::setDrawsCoreColors(ui->m_draw_core_colors_cb->isChecked());
+		for (QETProject *project : QETApp::registeredProjects())
+			for (Diagram *diagram : project->diagrams())
+				diagram->update();
+	}
+	const bool core_targets = ui->m_strip_cable_core_targets->isChecked();
+	if (ui->m_strip_wires->isChecked() != QetSettings::stripWiresShown()
+		|| core_targets != QetSettings::stripCableCoreTargetsShown()) {
+		QetSettings::setStripWiresShown(ui->m_strip_wires->isChecked());
+		QetSettings::setStripCableCoreTargetsShown(core_targets);
+		for (QETProject *project : QETApp::registeredProjects())
+			for (Diagram *diagram : project->builtFolios())
+			{
+					//Wire and destination labels can change the strip bounds.
+				diagram->refreshTerminalStrips();
+				diagram->update();
+			}
+	}
+	QetSettings::setStripSortedByLabel(ui->m_strip_sort_by_label->isChecked());
 	WiringRules::setMasterEnabled(ui->m_wiring_rules_cb->isChecked());
 	{
 		const WiringRules::Settings before = WiringRules::applicationSettings();
@@ -456,6 +616,7 @@ void GeneralConfigurationPage::applyConf()
 	}
 	settings.setValue("diagrameditor/autosave-interval", ui->m_autosave_sb->value());
 	settings.setValue("projectlock/enabled", ui->m_project_lock->isChecked());
+	settings.setValue(QStringLiteral("general/user_name"), ui->m_user_name_le->text().trimmed());
 	settings.setValue("projects/reopen_at_start", ui->m_reopen_projects->isChecked());
 	settings.setValue("projects/offer_backups", ui->m_offer_backups->isChecked());
 	QetSettings::setWorkingCopyRecovery(ui->m_working_copy_recovery->isChecked());
@@ -470,10 +631,18 @@ void GeneralConfigurationPage::applyConf()
 	settings.setValue("diagrameditor/context_toolbar", ui->m_context_toolbar_cb->isChecked());
 	settings.setValue("diagrameditor/mouse_gestures", ui->m_mouse_gestures_cb->isChecked());
 	DiagramView::setPointerAids(ui->m_pointer_aids_cb->isChecked());
+	DiagramView::setGridOnlyWhilePlacing(ui->m_grid_only_placing_cb->isChecked());
 	ConnectionSymbols::setNewJunctionReplacesOld(ui->m_junction_replaces_cb->isChecked());
+	StructureBoxItem::setNewBoxColor(ui->m_structure_box_color_kpb->color());
+	StructureBoxItem::setAskPlaceWhenDrawn(ui->m_structure_box_ask_place_cb->isChecked());
 	if (ui->m_vertical_texts_from_bottom_cb->isChecked() != DynamicElementTextItem::verticalFromBottom())
 		DynamicElementTextItem::setVerticalFromBottom(ui->m_vertical_texts_from_bottom_cb->isChecked());
 	DynamicElementTextItem::setDragMovesTextAlone(ui->m_drag_texts_without_shift_cb->isChecked());
+	AutoConnect::setDragPlacesWithAutoConductor(ui->m_drag_places_auto_conductor_cb->isChecked());
+	DiagramEventAddPaste::setCtrlDragCopies(ui->m_ctrl_drag_copies_cb->isChecked());
+	DiagramEventAddPaste::setDuplicateFollowsMouse(ui->m_duplicate_follows_mouse_cb->isChecked());
+	PanelFootprint::setEnabled(ui->m_sync_panel_footprints_cb->isChecked());
+	DeviceTypePlacement::setAskAfterHead(ui->m_ask_parts_after_head_cb->isChecked());
 	DiagramView::setTerminalHelpLinesShown(ui->m_terminal_help_lines_cb->isChecked());
 	DockFold::setEnabled(ui->m_dock_fold_cb->isChecked());
 	DockFit::setEnabled(ui->m_narrow_docks_cb->isChecked());
@@ -484,6 +653,7 @@ void GeneralConfigurationPage::applyConf()
 	settings.setValue(TextGrid::settings_key, ui->DiagramEditor_textGrid_cb->currentData());
 	settings.setValue("diagrameditor/key_Xgrid", ui->DiagramEditor_xKeyGrid_sb->value());
 	settings.setValue("diagrameditor/key_Ygrid", ui->DiagramEditor_yKeyGrid_sb->value());
+	settings.setValue("diagrameditor/key_follows_grid", ui->m_key_follows_grid_cb->isChecked());
 	settings.setValue("diagrameditor/key_fine_Xgrid", ui->DiagramEditor_xKeyGridFine_sb->value());
 	settings.setValue("diagrameditor/key_fine_Ygrid", ui->DiagramEditor_yKeyGridFine_sb->value());
 	settings.setValue("diagrameditor/grid_pointsize_min", ui->DiagramEditor_Grid_PointSize_min_sb->value());
@@ -595,6 +765,7 @@ void GeneralConfigurationPage::applyConf()
 		//Same rule as the material file : it is a plain file, kept as
 		//chosen even when it doesn't exist yet.
 	CableTypeList::setConfiguredPath(ui->m_cable_type_list_path_le->text().trimmed());
+	DrawingLayers::setAutoAddStandardLayersToNewProjects(ui->m_auto_standard_layers_cb->isChecked());
 
 		//The way a cable lines up its texts at the beginning of its
 		//line, for every cable which says nothing about it itself --
@@ -669,6 +840,7 @@ void GeneralConfigurationPage::fillLang()
 	ui->m_lang_cb->addItem(QET::Icons::pt,		tr("Portuguese"), "pt");
 	ui->m_lang_cb->addItem(QET::Icons::ro,		tr("Romanian"), "ro");
 	ui->m_lang_cb->addItem(QET::Icons::ru,		tr("Russian"), "ru");
+	ui->m_lang_cb->addItem(QET::Icons::sk,		tr("Slovak"), "sk");
 	ui->m_lang_cb->addItem(QET::Icons::sl,		tr("Slovenian"), "sl");
 	ui->m_lang_cb->addItem(QET::Icons::nl,		tr("Dutch"), "nl");
 	ui->m_lang_cb->addItem(QET::Icons::no,		tr("Norwegian"), "nb");
@@ -743,53 +915,55 @@ void GeneralConfigurationPage::on_m_dyn_text_font_pb_clicked()
 }
 
 /**
-	@brief GeneralConfigurationPage::on_m_cable_text_font_pb_clicked
-	Let him pick the font the texts of a cable are written with by
-	default: designation, type, installation, location and length.
-
-	Every cable which has not been given a font of its own follows it,
-	from now on: one which has keeps the one it was given, which is why
-	those are set on the cable itself rather than here.
+	@brief GeneralConfigurationPage::refreshCableTextRow
+	Say which font one text of a cable is written with by default, and
+	whether there is a choice of his own to take back: the reset is
+	offered only while there is one, so that a row which follows the
+	font all five share shows nothing to undo.
+	@param row the row to say it for
 */
-void GeneralConfigurationPage::on_m_cable_text_font_pb_clicked()
+void GeneralConfigurationPage::refreshCableTextRow(const CableTextRow &row)
 {
-	bool ok = false;
-	const QFont font = QFontDialog::getFont(&ok, QETApp::cableTextsFont(), this,
-			tr("Cable text font"), QFontDialog::DontUseNativeDialog);
-	if (!ok) return;
-
-	QSettings settings;
-	settings.setValue("cable-management/cable-text-font", QETUtils::fontToString(font));
-	ui->m_cable_text_font_pb->setText(fontButtonLabel(QETApp::cableTextsFont()));
+	row.font_button->setText(fontButtonLabel(QETApp::cableTextsFont(row.key)));
+	row.reset_button->setEnabled(QETApp::hasCableTextFont(row.key));
 }
 
 /**
-	@brief GeneralConfigurationPage::on_m_cable_core_font_pb_clicked
-	Let him pick the font the colours of the cores are written with by
-	default -- all of them together, the way they are drawn: one row of
-	colours beside the line, never set apart from each other.
+	@brief GeneralConfigurationPage::editCableTextFont
+	Let him pick the font one text of a cable is written with by
+	default: designation, type, installation, location or length,
+	each on its own row, so that a length may be written smaller than
+	the designation above it -- or the colours of the cores, which are
+	one row for all of them together, the way they are drawn.
+
+	Every cable which has not been given a font of its own for that
+	text follows it, from now on: one which has keeps the one it was
+	given, which is why those are set on the cable itself rather than
+	here. What he does not pick here keeps following the font all five
+	share.
+	@param row the row whose button was pressed
 */
-void GeneralConfigurationPage::on_m_cable_core_font_pb_clicked()
+void GeneralConfigurationPage::editCableTextFont(const CableTextRow &row)
 {
 	bool ok = false;
-	const QFont font = QFontDialog::getFont(&ok, QETApp::cableCoreFont(), this,
-			tr("Core colors font"), QFontDialog::DontUseNativeDialog);
+	const QFont start = QETApp::cableTextsFont(row.key);
+	const bool cores = row.key == QLatin1String("cores");
+	const QFont font = QFontDialog::getFont(&ok, start, this,
+			cores ? tr("Core colors font") : tr("Cable text font"),
+			QFontDialog::DontUseNativeDialog);
 	if (!ok) return;
 
-	QSettings settings;
-	settings.setValue("cable-management/cable-core-font", QETUtils::fontToString(font));
-	ui->m_cable_core_font_pb->setText(fontButtonLabel(QETApp::cableCoreFont()));
+	QETApp::setCableTextFont(row.key, font);
+	refreshCableTextRow(row);
 }
-
-
-
 
 void GeneralConfigurationPage::on_m_common_elmt_path_cb_currentIndexChanged(int index)
 {
 	if (index == 1)
 	{
-		QString path = QFileDialog::getExistingDirectory(this, tr("Path of the Common Collection"), QETApp::documentDir());
+		QString path = QFileDialog::getExistingDirectory(this, tr("Path of the Common Collection"), QETApp::lastFileDir(QETApp::documentDir()));
 		if (!path.isEmpty()) {
+			QETApp::rememberFileDir(path);
 			ui->m_common_elmt_path_cb->setItemData(1, path, Qt::DisplayRole);
 		}
 		else {
@@ -802,8 +976,9 @@ void GeneralConfigurationPage::on_m_company_elmt_path_cb_currentIndexChanged(int
 {
 	if (index == 1)
 	{
-		QString path = QFileDialog::getExistingDirectory(this, tr("Company collection path"), QETApp::documentDir());
+		QString path = QFileDialog::getExistingDirectory(this, tr("Company collection path"), QETApp::lastFileDir(QETApp::documentDir()));
 		if (!path.isEmpty()) {
+			QETApp::rememberFileDir(path);
 			ui->m_company_elmt_path_cb->setItemData(1, path, Qt::DisplayRole);
 		}
 		else {
@@ -816,8 +991,9 @@ void GeneralConfigurationPage::on_m_custom_elmt_path_cb_currentIndexChanged(int 
 {
 	if (index == 1)
 	{
-		QString path = QFileDialog::getExistingDirectory(this, tr("User Collection Path"), QETApp::documentDir());
+		QString path = QFileDialog::getExistingDirectory(this, tr("User Collection Path"), QETApp::lastFileDir(QETApp::documentDir()));
 		if (!path.isEmpty()) {
+			QETApp::rememberFileDir(path);
 			ui->m_custom_elmt_path_cb->setItemData(1, path, Qt::DisplayRole);
 		}
 		else {
@@ -830,8 +1006,9 @@ void GeneralConfigurationPage::on_m_company_tbt_path_cb_currentIndexChanged(int 
 {
 	if (index == 1)
 	{
-		QString path = QFileDialog::getExistingDirectory(this, tr("Company title-blocks"), QETApp::documentDir());
+		QString path = QFileDialog::getExistingDirectory(this, tr("Company title-blocks"), QETApp::lastFileDir(QETApp::documentDir()));
 		if (!path.isEmpty()) {
+			QETApp::rememberFileDir(path);
 			ui->m_company_tbt_path_cb->setItemData(1, path, Qt::DisplayRole);
 		}
 		else {
@@ -844,8 +1021,9 @@ void GeneralConfigurationPage::on_m_custom_tbt_path_cb_currentIndexChanged(int i
 {
 	if (index == 1)
 	{
-		QString path = QFileDialog::getExistingDirectory(this, tr("User Title blocks Path"), QETApp::documentDir());
+		QString path = QFileDialog::getExistingDirectory(this, tr("User Title blocks Path"), QETApp::lastFileDir(QETApp::documentDir()));
 		if (!path.isEmpty()) {
+			QETApp::rememberFileDir(path);
 			ui->m_custom_tbt_path_cb->setItemData(1, path, Qt::DisplayRole);
 		}
 		else {
@@ -858,8 +1036,9 @@ void GeneralConfigurationPage::on_m_user_macros_path_cb_currentIndexChanged(int 
 {
 	if (index == 1)
 	{
-		QString path = QFileDialog::getExistingDirectory(this, tr("User macro path"), QETApp::documentDir());
+		QString path = QFileDialog::getExistingDirectory(this, tr("User macro path"), QETApp::lastFileDir(QETApp::documentDir()));
 		if (!path.isEmpty()) {
+			QETApp::rememberFileDir(path);
 			ui->m_user_macros_path_cb->setItemData(1, path, Qt::DisplayRole);
 		}
 		else {
@@ -871,47 +1050,133 @@ void GeneralConfigurationPage::on_m_user_macros_path_cb_currentIndexChanged(int 
 /**
 	@brief GeneralConfigurationPage::on_m_prefix_pb_clicked
 	Open the dialog where the prefixes of the user collection folders are
-	configured, creating the qet_labels.xml of that collection when it
-	does not exist yet.
-	Nothing is written until that dialog is validated : cancelling it
-	leaves the collection exactly as it was.
+	configured. @see openPrefixDialog()
 */
 void GeneralConfigurationPage::on_m_prefix_pb_clicked()
 {
-		//The directory the page displays, even when the change has not
-		//been applied yet : QETApp::customElementsDir() still answers with
-		//the previously saved path, which is not what is shown when the
-		//combo has been put back on "Par defaut".
+	openPrefixDialog(false);
+}
+
+/**
+	@brief GeneralConfigurationPage::on_m_company_prefix_pb_clicked
+	Open the dialog where the prefixes of the company collection folders
+	are configured (#1918). @see openPrefixDialog()
+*/
+void GeneralConfigurationPage::on_m_company_prefix_pb_clicked()
+{
+	openPrefixDialog(true);
+}
+
+void GeneralConfigurationPage::on_m_define_standard_layers_pb_clicked()
+{
+	StandardLayersDialog dialog(this);
+	dialog.exec();
+}
+
+/**
+	@brief GeneralConfigurationPage::shownCollectionDir
+	@return the folder of the user collection, or of the company collection
+	when @a company is true, that the page displays, even when the change
+	has not been applied yet : QETApp::customElementsDir() and
+	companyElementsDir() still answer with the previously saved path,
+	which is not what is shown when the combo has been put back on
+	"By default".
+*/
+QString GeneralConfigurationPage::shownCollectionDir(bool company) const
+{
+	const QComboBox *combo = company ? ui->m_company_elmt_path_cb
+									 : ui->m_custom_elmt_path_cb;
 	QString directory;
-	switch (ui->m_custom_elmt_path_cb->currentIndex()) {
-	case 1:			//"Parcourir..." : the item itself holds the chosen path
-		directory = ui->m_custom_elmt_path_cb->itemData(1, Qt::DisplayRole).toString();
+	switch (combo->currentIndex()) {
+	case 1:			//"Browse..." : the item itself holds the chosen path
+		directory = combo->itemData(1, Qt::DisplayRole).toString();
 		break;
-	case 0:			//"Par defaut" : where a default custom collection lives
-		directory = QETApp::dataDir() + QStringLiteral("/elements/");
+	case 0:			//"By default" : where a default collection lives
+		directory = QETApp::dataDir()
+				+ (company ? QStringLiteral("/elements-company/")
+						   : QStringLiteral("/elements/"));
 		break;
 	default:
 		break;
 	}
 	if (directory.isEmpty()) {
-		directory = QETApp::customElementsDir();
+		directory = company ? QETApp::companyElementsDir()
+							: QETApp::customElementsDir();
 	}
-	directory = QDir::cleanPath(directory);
+	return QDir::cleanPath(directory);
+}
 
-	if (!QDir(directory).exists() && !QDir().mkpath(directory)) {
+/**
+	@brief GeneralConfigurationPage::openPrefixDialog
+	Open the dialog where the prefixes of the folders of the user
+	collection, or of the company collection when @a company is true, are
+	configured, creating the qet_labels.xml of that collection when it
+	does not exist yet.
+	Nothing is written until that dialog is validated : cancelling it
+	leaves the collection exactly as it was.
+	A missing user collection folder is created, and so is the default
+	company folder. A company folder chosen with "Browse..." is not : it
+	may be a shared drive that is not reachable right now, and the
+	prefixes must not go to an empty local folder in its place.
+*/
+void GeneralConfigurationPage::openPrefixDialog(bool company)
+{
+	const QString directory = shownCollectionDir(company);
+
+	const bool may_create = !company
+			|| ui->m_company_elmt_path_cb->currentIndex() == 0;
+	if (!may_create) {
+		if (!QDir(directory).exists()) {
+			QMessageBox::warning(this,
+								 tr("Folder not found"),
+								 tr("The company collection folder:\n%1\ndoes not exist or cannot be reached.")
+								 .arg(directory));
+			return;
+		}
+	} else if (!QDir(directory).exists() && !QDir().mkpath(directory)) {
 		QMessageBox::warning(this,
 							 tr("Folder not found"),
-							 tr("The user collection folder:\n%1\ndoes not exist and could not be created.")
-							 .arg(directory));
+							 company
+							 ? tr("The company collection folder:\n%1\ndoes not exist and could not be created.")
+							   .arg(directory)
+							 : tr("The user collection folder:\n%1\ndoes not exist and could not be created.")
+							   .arg(directory));
 		return;
+	}
+
+		//A company collection on a shared drive is often read-only. The
+		//file is written through QSaveFile, which creates a file in the
+		//folder: try that now rather than when OK is pressed, after the
+		//prefixes have been typed. A failed save is still reported then.
+		//QFileInfo::isWritable() is not asked: on Windows it only reads
+		//the read-only attribute, which Windows sets on many folders that
+		//can be written, and ignores the access rights of a share.
+	if (company) {
+		bool writable = false;
+		{
+			QTemporaryFile probe(QDir(directory).filePath(QStringLiteral("qet_labels-XXXXXX.tmp")));
+			writable = probe.open();
+		}
+		if (!writable) {
+			QMessageBox::warning(this,
+								 tr("Prefix file cannot be written"),
+								 tr("The prefixes of the company collection are kept in:\n%1\n"
+									"This folder cannot be written, so the prefixes cannot be changed here. "
+									"Ask whoever manages the company collection, or change the file with write access.")
+								 .arg(QetLabelsFile::labelsFilePath(directory)));
+			return;
+		}
 	}
 
 	const QList<QStringList> folders = QetLabelsFile::scanFolders(directory);
 	if (folders.isEmpty()) {
 		QMessageBox::information(this,
 								 tr("No subfolder"),
-								 tr("The user collection:\n%1\nhas no subfolder, so there is no prefix to configure.")
-								 .arg(directory));
+								 company
+								 ? tr("The company collection:\n%1\nhas no subfolder, so there is no prefix to configure.")
+								   .arg(directory)
+								 : tr("The user collection:\n%1\nhas no subfolder, so there is no prefix to configure.")
+								   .arg(directory));
 		return;
 	}
 
@@ -950,7 +1215,13 @@ void GeneralConfigurationPage::on_m_prefix_pb_clicked()
 		}
 	}
 
-	PrefixConfigurationDialog dialog(labels, folders, this);
+		//The prefix lookup reads the user file before the company one:
+		//the company dialog shows the folders where that decides
+	PrefixConfigurationDialog dialog(labels, folders, this,
+									 company ? PrefixConfigurationDialog::CompanyCollection
+											 : PrefixConfigurationDialog::UserCollection,
+									 company ? QetLabelsFile::labelsFilePath(shownCollectionDir(false))
+											 : QString());
 	dialog.exec();
 }
 
@@ -962,7 +1233,7 @@ void GeneralConfigurationPage::on_m_material_list_browse_pb_clicked()
 {
 	QString start_dir = ui->m_material_list_path_le->text();
 	start_dir = start_dir.isEmpty()
-			? QETApp::documentDir()
+			? QETApp::lastFileDir(QETApp::documentDir())
 			: QFileInfo(start_dir).absolutePath();
 
 	const QString path = QFileDialog::getOpenFileName(
@@ -972,6 +1243,7 @@ void GeneralConfigurationPage::on_m_material_list_browse_pb_clicked()
 		tr("CSV files (*.csv)"));
 
 	if (!path.isEmpty()) {
+		QETApp::rememberFileDir(path);
 		ui->m_material_list_path_le->setText(path);
 	}
 }
@@ -1019,6 +1291,50 @@ void GeneralConfigurationPage::on_m_material_list_create_pb_clicked()
 }
 
 /**
+	@brief GeneralConfigurationPage::on_m_material_list_manage_pb_clicked
+	Open the material list manager for the configured (or default) file.
+*/
+void GeneralConfigurationPage::on_m_material_list_manage_pb_clicked()
+{
+	QString path = ui->m_material_list_path_le->text().trimmed();
+	if (path.isEmpty()) {
+		path = MaterialList::defaultPath();
+	}
+	if (MaterialList::isEmptyFile(path))
+	{
+		QString error;
+		if (!MaterialList::createFile(path, &error))
+		{
+			QET::QetMessageBox::critical(
+				this,
+				tr("Cannot create"),
+				tr("Cannot create the file:\n%1\n%2").arg(path, error));
+			return;
+		}
+	}
+	MaterialSelectionDialog dialog(path, this);
+	dialog.setManageMode(true);
+	dialog.exec();
+}
+
+/**
+	@brief GeneralConfigurationPage::focusMaterialsListSettings
+	Switch to the tab holding the materials list path and focus it.
+*/
+void GeneralConfigurationPage::focusMaterialsListSettings()
+{
+	for (int i = 0; i < ui->tabWidget->count(); ++i)
+	{
+		if (ui->tabWidget->widget(i)->isAncestorOf(ui->m_material_list_path_le))
+		{
+			ui->tabWidget->setCurrentIndex(i);
+			break;
+		}
+	}
+	ui->m_material_list_path_le->setFocus();
+}
+
+/**
 	@brief GeneralConfigurationPage::on_m_cable_type_list_browse_pb_clicked
 	Let the user pick an existing cable type file.
 */
@@ -1026,7 +1342,7 @@ void GeneralConfigurationPage::on_m_cable_type_list_browse_pb_clicked()
 {
 	QString start_dir = ui->m_cable_type_list_path_le->text();
 	start_dir = start_dir.isEmpty()
-			? QETApp::documentDir()
+			? QETApp::lastFileDir(QETApp::documentDir())
 			: QFileInfo(start_dir).absolutePath();
 
 	const QString path = QFileDialog::getOpenFileName(
@@ -1036,6 +1352,7 @@ void GeneralConfigurationPage::on_m_cable_type_list_browse_pb_clicked()
 		tr("CSV files (*.csv)"));
 
 	if (!path.isEmpty()) {
+		QETApp::rememberFileDir(path);
 		ui->m_cable_type_list_path_le->setText(path);
 	}
 }

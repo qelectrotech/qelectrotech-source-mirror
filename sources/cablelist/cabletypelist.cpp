@@ -17,13 +17,15 @@
 */
 #include "cabletypelist.h"
 
-#include "../materiallist/materiallist.h"
-#include "../qetinformation.h"
+#include <materiallist/materiallist.h>
+#include <qetinformation.h>
 
 #include <QCoreApplication>
+#include <QDataStream>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QIODevice>
 #include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
@@ -194,24 +196,42 @@ QString CableTypeList::defaultPath()
 
 /**
 	@brief CableTypeList::savedHeaderState
+	@param columns how many columns the type file has now
 	@return the saved column layout of the selection window, empty when the
-	window was never opened or the layout could not be read back.
+	window was never opened, the layout could not be read back, or it was
+	saved for another number of columns : a layout of five columns says
+	nothing about where the columns of a ten column file stand.
 */
-QByteArray CableTypeList::savedHeaderState()
+QByteArray CableTypeList::savedHeaderState(int columns)
 {
 	QSettings settings;
-	return settings.value(QStringLiteral("cable-management/cable-type-list-header")).toByteArray();
+	const QByteArray saved = settings.value(QStringLiteral("cable-management/cable-type-list-header")).toByteArray();
+
+	QDataStream stream(saved);
+	qint32 saved_columns = 0;
+	QByteArray state;
+	stream >> saved_columns >> state;
+	if (stream.status() != QDataStream::Ok) {
+		return QByteArray();
+	}
+	return saved_columns == columns ? state : QByteArray();
 }
 
 /**
 	@brief CableTypeList::saveHeaderState
-	Remember the column layout of the selection window.
+	Remember the column layout of the selection window, together with how
+	many columns it was laid out for.
 	@param state the header state as saved by QHeaderView::saveState()
+	@param columns how many columns the type file has
 */
-void CableTypeList::saveHeaderState(const QByteArray &state)
+void CableTypeList::saveHeaderState(const QByteArray &state, int columns)
 {
+	QByteArray saved;
+	QDataStream stream(&saved, QIODevice::WriteOnly);
+	stream << qint32(columns) << state;
+
 	QSettings settings;
-	settings.setValue(QStringLiteral("cable-management/cable-type-list-header"), state);
+	settings.setValue(QStringLiteral("cable-management/cable-type-list-header"), saved);
 }
 
 /**
@@ -250,7 +270,20 @@ void CableTypeList::saveDialogSize(const QSize &size)
 */
 QStringList CableTypeList::defaultColumns()
 {
-	return canonicalColumns();
+	return withManufacturerColumns(canonicalColumns());
+}
+
+// The entry form always offers both fields. Extend an existing file only
+// for values actually entered, keeping its separator and custom columns.
+QStringList CableTypeList::withManufacturerColumns(QStringList columns,
+		const CableTypeRecord *filled)
+{
+	for (const auto &key : {QStringLiteral("manufacturer"),
+							QStringLiteral("manufacturer_reference")}) {
+		if (!columns.contains(key) && (!filled || !filled->value(key).isEmpty()))
+			columns.append(key);
+	}
+	return columns;
 }
 
 /**
@@ -362,6 +395,30 @@ QStringList CableTypeList::coreColors(const CableTypeRecord &record)
 		}
 	}
 	return colors;
+}
+
+/**
+	@brief CableTypeList::manufacturer
+	@param record
+	@return who makes that cable, from the manufacturer column -- the
+	column the material file uses for the same thing -- or an empty
+	string when the file has no such column or leaves the cell empty
+*/
+QString CableTypeList::manufacturer(const CableTypeRecord &record)
+{
+	return record.value(QETInformation::ELMT_MANUFACTURER).trimmed();
+}
+
+/**
+	@brief CableTypeList::manufacturerReference
+	@param record
+	@return the part number that cable is ordered by, from the
+	manufacturer_reference column, like the material file; empty when
+	the file says nothing
+*/
+QString CableTypeList::manufacturerReference(const CableTypeRecord &record)
+{
+	return record.value(QETInformation::ELMT_MANUFACTURER_REF).trimmed();
 }
 
 /**
@@ -724,6 +781,7 @@ bool CableTypeList::appendRecord(const QString &path, const CableTypeRecord &rec
 		data.separator = QLatin1Char(';');
 	}
 
+	data.columns = withManufacturerColumns(data.columns, &record);
 	data.records.append(record);
 	return writeFile(path, data, error);
 }
@@ -782,6 +840,7 @@ bool CableTypeList::updateRecord(const QString &path,
 		return false;
 	}
 
+	data.columns = withManufacturerColumns(data.columns, &after);
 	data.records[row] = after;
 	return writeFile(path, data, error);
 }

@@ -17,9 +17,14 @@
 */
 #include "prefixconfigurationdialog.h"
 
-#include "../ElementsCollection/qetlabelsfile.h"
+#include <ElementsCollection/qetlabelsfile.h>
+#include <NameList/nameslist.h>
 
 #include <QDialogButtonBox>
+#include <QDir>
+#include <QDomDocument>
+#include <QFile>
+#include <QFileInfo>
 #include <QHash>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -32,20 +37,60 @@
 #include <QTreeWidgetItem>
 #include <QTreeWidgetItemIterator>
 
+namespace {
+	/**
+		@brief folderTitle
+		@param dir_path : a directory of the collection
+		@return the name its qet_directory file gives it in the current
+		language, the title the collection panel shows for it, or an
+		empty string when the file is missing, unreadable or has no name
+	*/
+	QString folderTitle(const QString &dir_path)
+	{
+		QFile file(QDir(dir_path).filePath(QStringLiteral("qet_directory")));
+		if (!file.open(QIODevice::ReadOnly)) {
+			return QString();
+		}
+		QDomDocument document;
+		if (!document.setContent(&file)) {
+			return QString();
+		}
+		const QDomElement root = document.documentElement();
+		if (root.tagName() != QLatin1String("qet-directory")) {
+			return QString();
+		}
+		NamesList names;
+		names.fromXml(root);
+		return names.name();
+	}
+}
+
 /**
 	@brief PrefixConfigurationDialog::PrefixConfigurationDialog
 	@param labels : the loaded labels file the dialog edits
 	@param folders : every directory of the collection, as returned by
 		QetLabelsFile::scanFolders()
 	@param parent
+	@param collection : the collection @a labels belongs to
+	@param user_labels_file : for the company collection, the
+		qet_labels.xml of the user collection. The prefix lookup reads it
+		first, so a folder it gives a prefix to does not get the company
+		one: the dialog shows that prefix beside the field.
 */
-PrefixConfigurationDialog::PrefixConfigurationDialog(QetLabelsFile &labels, const QList<QStringList> &folders, QWidget *parent) :
+PrefixConfigurationDialog::PrefixConfigurationDialog(QetLabelsFile &labels, const QList<QStringList> &folders, QWidget *parent,
+													 Collection collection, const QString &user_labels_file) :
 	QDialog(parent),
 	m_labels(labels),
 	m_folders(folders),
-	m_tree(new QTreeWidget(this))
+	m_tree(new QTreeWidget(this)),
+	m_collection(collection),
+	m_user_labels_file(user_labels_file)
 {
-	setWindowTitle(tr("User collection prefixes", "title of the dialog configuring the prefixes of the user collection"));
+	if (m_collection == CompanyCollection) {
+		setWindowTitle(tr("Company collection prefixes", "title of the dialog configuring the prefixes of the company collection"));
+	} else {
+		setWindowTitle(tr("User collection prefixes", "title of the dialog configuring the prefixes of the user collection"));
+	}
 	setModal(true);
 	resize(700, 500);
 
@@ -86,6 +131,13 @@ PrefixConfigurationDialog::PrefixConfigurationDialog(QetLabelsFile &labels, cons
 		//in the middle of a dialog the user has not seen yet.
 	askWhatToDoWithOrphans();
 	buildTree();
+
+	if (m_user_prefix_count > 0) {
+		hint->setText(hint->text() + QLatin1Char('\n')
+					  + tr("The last column shows the prefix the user collection gives a folder: "
+						   "the user collection is read first, so that prefix is the one used.",
+						   "hint of the company prefix dialog"));
+	}
 }
 
 PrefixConfigurationDialog::~PrefixConfigurationDialog()
@@ -126,13 +178,15 @@ void PrefixConfigurationDialog::askWhatToDoWithOrphans()
 /**
 	@brief PrefixConfigurationDialog::buildTree
 	One item per directory of the collection, nested the way the
-	directories are, each with a line edit holding the prefix already
-	stored for that directory.
+	directories are and named the way the collection panel names them,
+	each with a line edit holding the prefix already stored for that
+	directory.
 */
 void PrefixConfigurationDialog::buildTree()
 {
 	m_tree->setUpdatesEnabled(false);
 
+	const QDir collection_dir = QFileInfo(m_labels.filePath()).absoluteDir();
 	QHash<QString, QTreeWidgetItem *> known;
 	for (const QStringList &folder : m_folders) {
 		QTreeWidgetItem *parent_item = nullptr;
@@ -145,7 +199,11 @@ void PrefixConfigurationDialog::buildTree()
 				item = parent_item == nullptr
 						? new QTreeWidgetItem(m_tree)
 						: new QTreeWidgetItem(parent_item);
-				item->setText(0, name);
+					//The title the collection panel shows, so the two can
+					//be matched; the folder name stays as the tooltip
+				const QString title = folderTitle(collection_dir.filePath(built));
+				item->setText(0, title.isEmpty() ? name : title);
+				item->setToolTip(0, name);
 				item->setFlags(item->flags() & ~Qt::ItemIsEditable);
 				known.insert(built, item);
 			}
@@ -180,8 +238,61 @@ void PrefixConfigurationDialog::buildTree()
 		m_tree->setItemWidget(parent_item, 1, edit);
 	}
 
+	showUserPrefixes();
 	m_tree->expandAll();
 	m_tree->setUpdatesEnabled(true);
+}
+
+/**
+	@brief PrefixConfigurationDialog::showUserPrefixes
+	In the dialog of the company collection, add a column with the prefix
+	the user collection gives a folder, when it gives one: the user file is
+	read first, so that prefix is the one the symbols get, whatever the
+	company field holds. Nothing is added when no folder is concerned.
+*/
+void PrefixConfigurationDialog::showUserPrefixes()
+{
+	if (m_collection != CompanyCollection || m_user_labels_file.isEmpty()) {
+		return;
+	}
+		//Both settings on the same folder: the file is the one edited here.
+		//The folders are compared, they exist when the files may not yet,
+		//and canonically, through links and the case of the drive letter.
+	const QString user_dir = QFileInfo(m_user_labels_file).absoluteDir().canonicalPath();
+	if (!user_dir.isEmpty()
+		&& user_dir == QFileInfo(m_labels.filePath()).absoluteDir().canonicalPath()) {
+		return;
+	}
+
+	int overridden = 0;
+	for (QTreeWidgetItemIterator iterator(m_tree) ; *iterator ; ++iterator) {
+		QTreeWidgetItem *item = *iterator;
+		const QStringList folder = item->data(0, Qt::UserRole).toStringList();
+		if (folder.isEmpty()) {
+			continue;
+		}
+		const QString user_prefix = QetLabelsFile::prefixForFolder(m_user_labels_file, folder);
+		if (user_prefix.isNull()) {
+			continue;
+		}
+		if (overridden == 0) {
+			m_tree->setColumnCount(3);
+			m_tree->setHeaderLabels(QStringList()
+									<< tr("Folder", "column header of the folder tree")
+									<< tr("Prefix", "column header of the prefix column")
+									<< tr("Used instead (user collection)", "column header: the prefix the user collection gives the folder, which wins over the company one"));
+			m_tree->header()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+		}
+		++overridden;
+		const QString shown = user_prefix.isEmpty()
+				? tr("no prefix", "the user collection explicitly gives the folder no prefix")
+				: user_prefix;
+		item->setText(2, shown);
+		item->setToolTip(2, tr("The user collection gives this folder the prefix \"%1\". "
+							   "The user collection is read first, so its symbols get that "
+							   "prefix, not the one set here.").arg(shown));
+	}
+	m_user_prefix_count = overridden;
 }
 
 /**
@@ -218,6 +329,7 @@ void PrefixConfigurationDialog::accept()
 		m_labels.removeOrphans(m_folders);
 	}
 
+	const bool converted = m_labels.wasConverted();
 	if (!m_labels.save()) {
 		QMessageBox::critical(this,
 							  tr("Cannot save"),
@@ -226,7 +338,15 @@ void PrefixConfigurationDialog::accept()
 		return;
 	}
 
-	if (!m_labels.backupPath().isEmpty()) {
+	if (converted && !m_labels.backupPath().isEmpty()) {
+		QMessageBox::information(this,
+								 tr("Prefix file updated"),
+								 tr("The file %1 has been rewritten in the "
+									"form this dialog uses. Every folder "
+									"keeps its prefix.\n"
+									"Its previous version was kept as:\n%2")
+								 .arg(m_labels.filePath(), m_labels.backupPath()));
+	} else if (!m_labels.backupPath().isEmpty()) {
 		QMessageBox::information(this,
 								 tr("Damaged file replaced"),
 								 tr("The file %1 could not be read: it has been replaced.\nIts copy was kept as:\n%2")

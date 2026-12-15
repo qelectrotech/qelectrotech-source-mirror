@@ -17,10 +17,18 @@
 */
 #include "elementinfopartwidget.h"
 
-#include "../SearchAndReplace/searchandreplaceworker.h"
-#include "../qetinformation.h"
+#include <SearchAndReplace/searchandreplaceworker.h>
+#include <qeticons.h>
+#include <qetinformation.h>
 #include "ui_elementinfopartwidget.h"
+#include <QAbstractItemView>
+#include <QApplication>
 #include <QCompleter>
+#include <QMouseEvent>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QPlainTextEdit>
+#include <QVBoxLayout>
 #include <QRegularExpressionValidator>
 #include <QStringListModel>
 #include <QToolButton>
@@ -56,9 +64,14 @@ ElementInfoPartWidget::ElementInfoPartWidget(
 	connect(ui->m_material_btn, &QToolButton::clicked,
 			this, &ElementInfoPartWidget::materialButtonClicked);
 
-	if (key_ == QETInformation::ELMT_WIDTH || key_ == QETInformation::ELMT_HEIGHT || key_ == QETInformation::ELMT_DEPTH)
+	ui->m_multiline_btn->setIcon(QET::Icons::EditText);
+	connect(ui->m_multiline_btn, &QToolButton::clicked,
+			this, &ElementInfoPartWidget::editOnSeveralLines);
+
+	if (QETInformation::isNumericInfoKey(key_))
 	{
-		auto *validator = new QETInformation::NumericInfoValidator(ui->line_edit);
+		ui->m_multiline_btn->setVisible(false);
+		auto *validator = new QETInformation::NumericInfoValidator(key_, ui->line_edit);
 		ui->line_edit->setValidator(validator);
 		ui->line_edit->setPlaceholderText(tr("e.g. 80.5"));
 		ui->line_edit->setToolTip(tr("Decimal number with a dot as separator (e.g. 80.5)"));
@@ -68,6 +81,13 @@ ElementInfoPartWidget::ElementInfoPartWidget(
 		this, &ElementInfoPartWidget::textEdited);
 	connect(ui->line_edit, &QLineEdit::textChanged,
 		this, &ElementInfoPartWidget::textChanged);
+	connect(ui->line_edit, &QLineEdit::editingFinished,
+		this, &ElementInfoPartWidget::editingFinished);
+		//The line edit shows a line break as a space: the tooltip shows
+		//the text as it is drawn.
+	connect(ui->line_edit, &QLineEdit::textChanged, this, [this](const QString &txt) {
+		ui->line_edit->setToolTip(txt.contains(QLatin1Char('\n')) ? txt : QString());
+	});
 }
 
 /**
@@ -112,12 +132,49 @@ void ElementInfoPartWidget::setText(const QString &txt)
 }
 
 /**
+	@brief ElementInfoPartWidget::editOnSeveralLines
+	Edit the text in a box that takes line breaks (bugtracker #348):
+	the line edit cannot show nor type them.
+*/
+void ElementInfoPartWidget::editOnSeveralLines()
+{
+	QDialog dialog(this);
+	dialog.setWindowTitle(ui->label_->text());
+
+	auto *edit = new QPlainTextEdit(&dialog);
+	edit->setPlainText(ui->line_edit->text());
+	auto *buttons = new QDialogButtonBox(
+		QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+	connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+
+	auto *layout = new QVBoxLayout(&dialog);
+	layout->addWidget(edit);
+	layout->addWidget(buttons);
+	edit->setFocus();
+
+	if (dialog.exec() != QDialog::Accepted)
+		return;
+
+	const QString txt = edit->toPlainText();
+	if (txt == ui->line_edit->text())
+		return;
+	ui->line_edit->setText(txt);
+	emit textEdited(txt);
+}
+
+/**
 	@brief ElementInfoPartWidget::setPlaceHolderText
 	@param text
 */
 void ElementInfoPartWidget::setPlaceHolderText(const QString &text)
 {
 	ui->line_edit->setPlaceholderText(text);
+}
+
+QStringList ElementInfoPartWidget::suggestions() const
+{
+	return m_suggestions_model ? m_suggestions_model->stringList() : QStringList();
 }
 
 /**
@@ -139,6 +196,10 @@ void ElementInfoPartWidget::setSuggestions(const QStringList &suggestions)
 		m_completer = new QCompleter(m_suggestions_model, this);
 		m_completer->setCaseSensitivity(Qt::CaseInsensitive);
 		m_completer->setFilterMode(Qt::MatchContains);
+		connect(m_completer, qOverload<const QString &>(&QCompleter::activated),
+				this, &ElementInfoPartWidget::suggestionActivated);
+			//After the completer's own filter, so this one is asked first
+		m_completer->popup()->installEventFilter(this);
 	}
 	m_suggestions_model->setStringList(suggestions);
 	ui->line_edit->setCompleter(m_completer);
@@ -217,4 +278,39 @@ void ElementInfoPartWidget::on_m_erase_text_clicked()
 			       ? SearchAndReplaceWorker::eraseText()
 			       : QString());
 	ui->line_edit->setDisabled(ui->m_erase_text->isChecked());
+}
+
+/**
+	@brief ElementInfoPartWidget::eventFilter
+	A click outside the open list of suggestions closes the list, and Qt
+	drops that click: the Apply or OK button clicked to finish the edit did
+	nothing, and the edit could then be lost. The click is passed on to the
+	widget under it.
+*/
+bool ElementInfoPartWidget::eventFilter(QObject *watched, QEvent *event)
+{
+	if (m_completer && watched == m_completer->popup()
+			&& event->type() == QEvent::MouseButtonPress)
+	{
+		QWidget *popup = m_completer->popup();
+		auto *mouse = static_cast<QMouseEvent *>(event);
+		const QPoint global = mouse->globalPosition().toPoint();
+		if (!popup->rect().contains(popup->mapFromGlobal(global)))
+		{
+			popup->hide();
+				//A whole click: the release that follows goes to the
+				//closed list, not to the widget, so it is sent too
+			if (QWidget *target = QApplication::widgetAt(global)) {
+				const QPointF local = target->mapFromGlobal(global);
+				QCoreApplication::postEvent(target, new QMouseEvent(
+						QEvent::MouseButtonPress, local, global, mouse->button(),
+						mouse->buttons(), mouse->modifiers()));
+				QCoreApplication::postEvent(target, new QMouseEvent(
+						QEvent::MouseButtonRelease, local, global, mouse->button(),
+						Qt::NoButton, mouse->modifiers()));
+			}
+			return true;
+		}
+	}
+	return QWidget::eventFilter(watched, event);
 }

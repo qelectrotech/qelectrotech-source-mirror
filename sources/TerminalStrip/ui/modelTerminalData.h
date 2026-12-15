@@ -21,8 +21,9 @@
 #include <QColor>
 #include <QString>
 #include <QStringList>
-#include "../../qetgraphicsitem/element.h"
-#include "../realterminal.h"
+#include <optional>
+#include <qetgraphicsitem/element.h>
+#include <TerminalStrip/realterminal.h>
 
 struct modelRealTerminalData
 {
@@ -51,7 +52,7 @@ struct modelRealTerminalData
 			modelRealTerminalData mrtd;
 			if (!real_t.isNull())
 			{
-				mrtd.level_ = real_t->level();
+				mrtd.level_ = real_t->stage();
 				mrtd.label_ = real_t->label();
 				mrtd.Xref_ = real_t->Xref();
 				mrtd.cable_ = real_t->cable();
@@ -62,6 +63,13 @@ struct modelRealTerminalData
 				mrtd.conductor_ = real_t->conductor();
 				mrtd.led_ = real_t->isLed();
 				mrtd.shield_ = real_t->isShield();
+				mrtd.shield_cable_uuid_ = real_t->shieldCableUuid();
+				if (!mrtd.cable_auto_ && !mrtd.shield_cable_uuid_.isNull()) {
+					mrtd.shield_cable_name_ = mrtd.cable_;
+					const auto info = real_t->terminalData().m_informations;
+					mrtd.cable_ = info.value(RealTerminal::cableInfoKey()).toString();
+					mrtd.cable_wire = info.value(RealTerminal::cableWireInfoKey()).toString();
+				}
 				mrtd.separator_ = real_t->hasSeparatorAfter();
 				mrtd.color_ = real_t->color();
 				mrtd.stripe_color_ = real_t->stripeColor();
@@ -70,6 +78,7 @@ struct modelRealTerminalData
 				mrtd.catalog_entry_ = real_t->catalogEntry();
 				mrtd.type_ = real_t->type();
 				mrtd.function_ = real_t->function();
+				mrtd.form_ = real_t->form();
 				mrtd.element_ = real_t->element();
 				mrtd.real_terminal = real_t.toWeakRef();
 				mrtd.bridged_ = real_t->isBridged();
@@ -93,6 +102,8 @@ struct modelRealTerminalData
 		QString conductor_;
 		bool led_ = false;
 		bool shield_ = false;
+		QUuid shield_cable_uuid_;
+		std::optional<QString> shield_cable_name_;
 		bool separator_ = false;	//A separator plate is mounted after the terminal
 		QColor color_;		//Invalid = no color set by the user
 		QColor stripe_color_;	//Second color of a two-tone color, invalid if plain
@@ -103,6 +114,7 @@ struct modelRealTerminalData
 		bool spare_ = false;	//Spare terminal, on no folio (RealTerminal::isSpare())
 
 		ElementData::TerminalType type_ = ElementData::TerminalType::TTGeneric;
+		ElementData::TerminalForm form_{};
 		ElementData::TerminalFunction function_ = ElementData::TerminalFunction::TFGeneric;
 		QPointer<Element> element_;
 

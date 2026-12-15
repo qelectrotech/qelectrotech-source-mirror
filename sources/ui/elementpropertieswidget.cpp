@@ -16,25 +16,32 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "elementpropertieswidget.h"
+#include "potentialsourceswidget.h"
 
-#include "../diagram.h"
-#include "../diagramposition.h"
-#include "../qetapp.h"
-#include "../qetproject.h"
+#include <diagram.h>
+#include <diagramposition.h>
+#include <drawinglayers/drawinglayers.h>
+#include <qetapp.h>
+#include <qetproject.h>
+#include <undocommand/drawinglayerscommand.h>
+#include <QComboBox>
 #include <QSettings>
-#include "../qetgraphicsitem/dynamicelementtextitem.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetgraphicsitem/elementtextitemgroup.h"
-#include "../qetgraphicsitem/masterelement.h"
-#include "../qeticons.h"
+#include <qetgraphicsitem/dynamicelementtextitem.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/elementtextitemgroup.h>
+#include <qetgraphicsitem/masterelement.h>
+#include <qeticons.h>
 #include "dynamicelementtextitemeditor.h"
+#include "elementarticleswidget.h"
 #include "elementinfowidget.h"
+#include "elementterminalswidget.h"
+#include "terminalpropertieswidget.h"
 #include "linksingleelementwidget.h"
 #include "masterpropertieswidget.h"
 #include "plclinkwidget.h"
 #include "dockfit.h"
 
-#include "../dataBase/qetdbfile.h"
+#include <dataBase/qetdbfile.h>
 
 #include <QCheckBox>
 #include <QDateTime>
@@ -213,21 +220,26 @@ void ElementPropertiesWidget::setTextsGroup(ElementTextItemGroup *group)
 */
 void ElementPropertiesWidget::apply()
 {
-	QList <QUndoCommand *> undo_list;
+	QUndoStack &stack = m_element->diagram()->undoStack();
+	bool macro_started = false;
 
-	foreach (PropertiesEditorWidget *pew, m_list_editor)
+		//Evaluate and push each editor's undo sequentially so editors sharing
+		//m_element->elementInformations() (Information and Articles) merge cleanly.
+	for (PropertiesEditorWidget *pew : std::as_const(m_list_editor))
+	{
 		if (QUndoCommand *undo = pew->associatedUndo())
-			undo_list << undo;
+		{
+			if (!macro_started)
+			{
+				stack.beginMacro(undo->text());
+				macro_started = true;
+			}
+			stack.push(undo);
+		}
+	}
 
-	if (undo_list.isEmpty()) return;
-
-	QString str;
-	foreach(QUndoCommand *uc, undo_list) str += uc->text() += " ";
-
-	QUndoStack &stack = m_element -> diagram() -> undoStack();
-	stack.beginMacro(str);
-	foreach(QUndoCommand *uc, undo_list) stack.push(uc);
-	stack.endMacro();
+	if (macro_started)
+		stack.endMacro();
 
 	foreach(PropertiesEditorWidget *pew, m_list_editor)
 		pew->updateUi();
@@ -273,7 +285,7 @@ void ElementPropertiesWidget::findInPanel()
 {
 	if (m_element && m_diagram)
 	{
-		m_diagram->findElementRequired(m_element.data()->location());
+		m_diagram->findElementRequired(m_element.data()->location().forFindAndEdit());
 		emit findEditClicked();
 	}
 }
@@ -286,9 +298,12 @@ void ElementPropertiesWidget::editElement()
 {
 	if (m_element && m_diagram)
 	{
-		m_diagram->findElementRequired(m_element.data()->location());
-		QETApp::instance()->openElementLocations(QList<ElementsLocation>() << m_element.data()->location());
+		const ElementsLocation location = m_element.data()->location().forFindAndEdit();
+		m_diagram->findElementRequired(location);
+			//Close the properties dialog, if any, first: it is
+			//application modal, and would block the symbol editor
 		emit findEditClicked();
+		QETApp::instance()->openElementLocations(QList<ElementsLocation>() << location);
 	}
 }
 
@@ -332,13 +347,19 @@ void ElementPropertiesWidget::updateUi()
 		m_general_widget = nullptr;
 	}
 
+	auto addInfoAndArticlesTabs = [this]()
+	{
+		m_list_editor << new ElementInfoWidget(m_element, this);
+		m_list_editor << new ElementArticlesWidget(m_element, this);
+	};
+
 		//Create editor according to the type of element
 	switch (m_element -> linkType())	{
 		case Element::Simple:
-			m_list_editor << new ElementInfoWidget(m_element, this);
+			addInfoAndArticlesTabs();
 			break;
 		case Element::Thumbnail:
-			m_list_editor << new ElementInfoWidget(m_element, this);
+			addInfoAndArticlesTabs();
 			break;
 		case Element::NextReport:
 		case Element::PreviousReport: {
@@ -349,14 +370,14 @@ void ElementPropertiesWidget::updateUi()
 				enable_chained = QSettings().value(QStringLiteral("project/enable-chained-reports"), false).toBool();
 			}
 			if (enable_chained) {
-				m_list_editor << new ElementInfoWidget(m_element, this);
+				addInfoAndArticlesTabs();
 			}
 			m_list_editor << new LinkSingleElementWidget(m_element, this);
 			break;
 		}
 		case Element::Master:
 			m_list_editor << new MasterPropertiesWidget(m_element, this);
-			m_list_editor << new ElementInfoWidget(m_element, this);
+			addInfoAndArticlesTabs();
 			break;
 		case Element::Slave:
 			if (m_element->elementData().m_slave_type == ElementData::PLCSlave)
@@ -365,7 +386,16 @@ void ElementPropertiesWidget::updateUi()
 				m_list_editor << new LinkSingleElementWidget(m_element, this);
 			break;
 		case Element::Terminale:
-			m_list_editor << new ElementInfoWidget(m_element, this);
+			m_list_editor << new TerminalPropertiesWidget(m_element, this);
+			addInfoAndArticlesTabs();
+			break;
+		case Element::Junction:
+			//A junction is a connection point on a wire rather than a
+			//part: it takes no label, no formula and no description of
+			//its own, so the information page would have nothing to say
+			//(#1500). What a junction does take -- which of its
+			//connections the wire comes in at and where it goes on to --
+			//belongs to the symbol and is set in the element editor.
 			break;
 		case Element::ConductorDefinition:
 			break;
@@ -373,6 +403,12 @@ void ElementPropertiesWidget::updateUi()
 		default:
 			break;
 	}
+		//The types its terminals give, in a project that takes them there
+	if (PotentialSourcesWidget::isWanted(m_element))
+		m_list_editor << new PotentialSourcesWidget(m_element, this);
+		//The names of the terminals and how they are drawn, this copy of
+		//the symbol's own
+	m_list_editor << new ElementTerminalsWidget(m_element, this);
 	m_list_editor << new DynamicElementTextItemEditor(m_element, this);
 
 		//Add each editors in tab widget
@@ -531,6 +567,49 @@ QWidget *ElementPropertiesWidget::generalWidget()
 		}
 	});
 	vlayout_->addWidget(lock_pos_cb);
+
+		//layer assignment for the element (e.g. installation plans: EDV, Elektroinstallation)
+	if (project) {
+		QHBoxLayout *layer_layout = new QHBoxLayout;
+		QLabel *layer_label = new QLabel(tr("Layer:"), general_widget);
+		QComboBox *layer_cb = new QComboBox(general_widget);
+		layer_cb->setObjectName(QStringLiteral("m_element_layer_cb"));
+		layer_cb->addItem(tr("Default (none)"), QString());
+		for (const auto &choice : DrawingLayers::availableLayerChoices(project->drawingLayers())) {
+			const DrawingLayers::FixedKind fk = DrawingLayers::fixedKindOf(choice.first);
+			if (fk == DrawingLayers::FixedKind::FrameAndTitleBlock ||
+				fk == DrawingLayers::FixedKind::WireNumbers ||
+				fk == DrawingLayers::FixedKind::SymbolTexts ||
+				fk == DrawingLayers::FixedKind::CrossReferences) {
+				continue;
+			}
+			const QString label_text = choice.second.isEmpty()
+				? choice.first
+				: QStringLiteral("%1 - %2").arg(choice.first, choice.second);
+			layer_cb->addItem(label_text, choice.first);
+		}
+		const QString cur_layer = m_element->layer();
+		int idx = layer_cb->findData(cur_layer);
+		if (idx < 0 && !cur_layer.isEmpty()) {
+			layer_cb->addItem(cur_layer, cur_layer);
+			idx = layer_cb->count() - 1;
+		}
+		layer_cb->setCurrentIndex(idx >= 0 ? idx : 0);
+		QPointer<QETProject> proj_ptr = project;
+		connect(layer_cb, QOverload<int>::of(&QComboBox::activated), this,
+				[element, proj_ptr, layer_cb](int index) {
+			if (!element || !proj_ptr) return;
+			const QString new_layer = layer_cb->itemData(index).toString();
+			if (element->layer() == new_layer) return;
+			QHash<QGraphicsObject *, QString> items;
+			items.insert(element.data(), new_layer);
+			proj_ptr->undoStack()->push(
+				new DrawingLayersCommand(proj_ptr, proj_ptr->drawingLayers(), items));
+		});
+		layer_layout->addWidget(layer_label);
+		layer_layout->addWidget(layer_cb, 1);
+		vlayout_->addLayout(layer_layout);
+	}
 
 		//widget for the pixmap
 	QLabel *pix = new QLabel(general_widget);

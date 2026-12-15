@@ -17,15 +17,16 @@
 */
 #include "diagramtextitem.h"
 
-#include "../diagram.h"
-#include "../diagramcommands.h"
+#include <diagram.h>
+#include <diagramcommands.h>
+#include <drawinglayers/drawinglayers.h>
 #include "dynamicelementtextitem.h"
-#include "../qetproject.h"
-#include "../qetapp.h"
-#include "../richtext/richtexteditor_p.h"
-#include "../textanchor.h"
-#include "../utils/qetutils.h"
-#include "../QetGraphicsItemModeler/textresizehandles.h"
+#include <qetproject.h>
+#include <qetapp.h>
+#include <richtext/richtexteditor_p.h>
+#include <textanchor.h>
+#include <utils/qetutils.h>
+#include <QetGraphicsItemModeler/textresizehandles.h>
 
 #include <QAbstractTextDocumentLayout>
 #include <QStyleOptionGraphicsItem>
@@ -344,6 +345,14 @@ void DiagramTextItem::setHtml(const QString &text)
 
 void DiagramTextItem::setPlainText(const QString &text)
 {
+		//The same text is drawn again as it is: rebuilding the document
+		//would cost the text layout again for nothing. A conductor's text
+		//is re-set on every project information change and every clean or
+		//dirty turn of the undo stack, which reaches every text of every
+		//folio built (Conductor::refreshText).
+	if (!m_is_html && text == toPlainText()) {
+		return;
+	}
 	QGraphicsTextItem::setPlainText(text);
 	m_is_html = false;
 }
@@ -389,6 +398,18 @@ const QTextDocument *DiagramTextItem::translatedDocument() const
 		m_translated->setTextWidth(document()->textWidth());
 	}
 	return m_translated.data();
+}
+
+/**
+	@brief DiagramTextItem::shownDocument
+	@return the text as it is drawn: in the project's active language when
+	it has words for it, else the source text. For the exports which write
+	the words themselves.
+*/
+const QTextDocument *DiagramTextItem::shownDocument() const
+{
+	const QTextDocument *translated = translatedDocument();
+	return translated ? translated : document();
 }
 
 /**
@@ -495,7 +516,9 @@ void DiagramTextItem::focusOutEvent(QFocusEvent *event)
 		//Bad hack to be re-entrant
 	setTextInteractionFlags(Qt::NoTextInteraction);
 
-	setFlag(QGraphicsItem::ItemIsMovable, true);
+	const bool locked = DrawingLayers::isLocked(this);
+	setFlag(QGraphicsItem::ItemIsMovable, ! locked);
+	setFlag(QGraphicsItem::ItemIsSelectable, ! locked);
 	setFlag(QGraphicsTextItem::ItemIsFocusable, false);
 	refreshTextResizeHandles();
 }
@@ -587,6 +610,10 @@ void DiagramTextItem::pushResizeCommand(qreal old_width, qreal new_width,
 	@param event un QGraphicsSceneMouseEvent decrivant le double-clic
 */
 void DiagramTextItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) {
+	if (DrawingLayers::isLocked(this)) {
+		event->ignore();
+		return;
+	}
 	if (!(textInteractionFlags() & Qt::TextEditable) && !m_no_editable) {
 		// rend le champ de texte editable
 		setTextInteractionFlags(Qt::TextEditorInteraction);
@@ -604,6 +631,11 @@ void DiagramTextItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) {
 */
 void DiagramTextItem::mousePressEvent (QGraphicsSceneMouseEvent *event)
 {
+	if (DrawingLayers::isLocked(this))
+	{
+		event->ignore();
+		return;
+	}
 	if (event->button() == Qt::LeftButton)
 	{
 		m_first_move = true;
@@ -637,7 +669,7 @@ void DiagramTextItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
 
 		//Set the actual pos
 		QPointF new_pos = event->scenePos() + m_mouse_to_origin_movement;
-		event->modifiers() == Qt::ControlModifier ? setPos(new_pos) : setPos(Diagram::snapToTextGrid(new_pos));
+		event->modifiers() == Qt::ControlModifier ? setPos(new_pos) : setPos(Diagram::snapToTextGrid(new_pos, this));
 
 
 		//Update the actual movement for other selected item
@@ -749,6 +781,7 @@ void DiagramTextItem::edit()
 		parent = scene()->views().first();
 
 	qdesigner_internal::RichTextEditorDialog editor(parent);
+	editor.setDefaultFont(font());
 	editor.setText(toHtml());
 
 	QVector<Qt::Alignment> alignments;

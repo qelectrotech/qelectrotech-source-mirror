@@ -20,16 +20,32 @@
 
 #include <QColor>
 #include <QPointer>
+#include <QStringList>
 #include <QUuid>
+#include <QVector>
 
 #include "properties/terminalstriplayoutpattern.h"
-#include "../../properties/elementdata.h"
+#include <properties/elementdata.h>
 
 class QPainter;
 class TerminalStrip;
 
 namespace TerminalStripDrawer
 {
+	struct CableConnection
+	{
+		QUuid uuid;
+		QString name;
+		QString wire;
+		int slot{-1};
+
+		QString key() const
+		{
+			return uuid.isNull() ? QStringLiteral("name:") + name
+								 : uuid.toString();
+		}
+	};
+
 	/**
 	 * @brief The hoverTerminal struct
 	 * Just a little struct use to know what is the physical and real terminal
@@ -91,10 +107,22 @@ namespace TerminalStripDrawer
 			//Type and led are only used to draw the symbol of the terminal.
 			//They are not pure virtual, so an implementation can ignore them.
 			virtual ElementData::TerminalType type() const { return ElementData::TTGeneric; }
+			//Form of the terminal (through terminal, multi-level...), the second
+			//choice of the Terminal page beside the type: what the terminal is
+			//built as, and what the strip draws because of it
+		virtual ElementData::TerminalForm form() const { return ElementData::TFormNone; }
 			virtual bool isLed() const { return false; }
 			//Cable (hose) connected to the terminal, drawn under the strip.
 			virtual QString cable() const { return QString(); }
 			virtual QString cableWire() const { return QString(); }
+			virtual QStringList cableCoreTargets(const QString &, const QUuid &,
+												 int) const { return {}; }
+			virtual QVector<CableConnection> cableConnections() const
+			{
+				const QString name = cable();
+				if (name.isEmpty()) return {};
+				return {{QUuid(), name, cableWire()}};
+			}
 			virtual bool isShield() const { return false; }
 			//Installation, Location and Label (BMK) of the piece the cable
 			//goes to at its far end -- the same three fields the cable list
@@ -102,6 +130,27 @@ namespace TerminalStripDrawer
 			//when the terminal has no cable, or when the cable lands on
 			//nothing past the strip's own terminals.
 			virtual QVector<QString> cableTarget() const { return QVector<QString>(); }
+			virtual QVector<QString> cableTarget(const QUuid &) const
+			{
+				return cableTarget();
+			}
+			//One entry per wire of the terminal which is no core of a
+			//cable: what the wire's other end is called ("12K1:A1"), and
+			//what it is made of in the order type, colour and section
+			//with the empty ones left out. A terminal with a twin sleeve
+			//carries two wires and gets two entries; empty when it has
+			//none -- a cable says all of that itself and is drawn under
+			//the strip.
+			struct Wire
+			{
+				QString target;
+				QStringList definition;
+			};
+			virtual QVector<Wire> wires() const { return QVector<Wire>(); }
+			//Whether the terminal has a wire of its own at all, whatever
+			//there is to say about it: the stub is drawn for every one of
+			//them, like the cables get one.
+			virtual bool hasWire() const { return false; }
 			//Color and width (mm) of the terminal, only used to draw the terminal.
 			//An invalid color means "no override" : the default color of the type is used.
 			//A width <= 0 means "unknown" : the default width of the layout is used.
@@ -114,6 +163,12 @@ namespace TerminalStripDrawer
 			virtual QString catalogEntry() const { return QString(); }
 			//A separator plate is mounted after the terminal (drawn by the realistic styles)
 			virtual bool hasSeparatorAfter() const { return false; }
+			//The stage of the terminal within its block: 0 at the foot (the
+			//PE of a multi-level one), the ones above count up. The realistic
+			//styles work the size of a level column and the row it stands in
+			//out of it, so that the stages of two terminals of the strip stand
+			//at the same height whatever the number of levels they have.
+			virtual int stage() const { return 0; }
     };
 
 	class AbstractPhysicalTerminalInterface
@@ -132,8 +187,55 @@ namespace TerminalStripDrawer
 			virtual QString installation() const = 0;
 			virtual QString location() const = 0;
 			virtual QString name() const = 0;
+			virtual bool cableAbove(const QString &) const { return false; }
 			virtual QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> physicalTerminal() const = 0;
 	};
+
+		/// One part of a terminal strip: the terminals from one of them
+		/// on, a few of them, so a strip too long for the width asked
+		/// for is drawn as several drawings of a part each.
+	struct StripSection
+	{
+		int first{0};	//Index of the first physical terminal of the part
+		int count{-1};	//How many terminals it holds, -1 for all of them
+	};
+
+	/**
+	 * @brief The SectionStrip class
+	 * The same terminals as another strip, but only those of one part
+	 * of them: what a TerminalStripItem which draws a part of a long
+	 * strip hands over to the drawer.
+	 */
+	class SectionStrip : public AbstractTerminalStripInterface
+	{
+		public:
+			SectionStrip(const QSharedPointer<AbstractTerminalStripInterface> &strip,
+						 int first, int count);
+
+			QString installation() const override;
+			QString location() const override;
+			QString name() const override;
+			bool cableAbove(const QString &key) const override;
+			QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> physicalTerminal() const override;
+
+		private:
+			QSharedPointer<AbstractTerminalStripInterface> m_strip;
+			int m_first{0};
+			int m_count{-1};
+	};
+
+		/// How the terminals of @a strip fall into parts when each is
+		/// drawn no wider than @a max_width in the given style: the
+		/// break falls after the last whole terminal which fits, and a
+		/// terminal wider than @a max_width gets a part of its own. A
+		/// strip which fits is one part of all its terminals. The width
+		/// of a part is the width of the drawing of it, header and
+		/// terminals included.
+	QVector<StripSection> calculateSections(
+			const QSharedPointer<AbstractTerminalStripInterface> &strip,
+			const QSharedPointer<TerminalStripLayoutPattern> &pattern,
+			TerminalStripLayoutPattern::DrawStyle style,
+			qreal max_width);
 
 	class TerminalStripDrawer
 	{
@@ -144,6 +246,11 @@ namespace TerminalStripDrawer
 			void setStrip(QSharedPointer<AbstractTerminalStripInterface> strip);
 			void paint(QPainter *painter);
 			QRectF boundingRect() const;
+				/// The strip itself -- the header and the terminals --
+				/// without the room around it for the wires and the
+				/// cables: what the placement of a plan on a folio
+				/// counts
+			QRectF bodyRect() const;
 
 			void setLayout(QSharedPointer<TerminalStripLayoutPattern> layout);
 			bool haveLayout() const;

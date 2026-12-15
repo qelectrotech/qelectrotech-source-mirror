@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition height="70" hotspot_x="47" hotspot_y="38" ic="true" orientation="dnny" type="element" version="0.3" width="200">
+                    <names>
+                        <name lang="fr">Contacteur inverseur</name>
+                    </names>
+                    <informations>Author: The QElectroTech team
+License: see http://qelectrotech.org/wiki/doc/elements_license</informations>
+                    <description>
+                        <input rotate="true" size="6" tagg="label" text="_" x="108" y="17" />
+                        <input rotate="true" size="6" text="_" x="108" y="-22" />
+                        <input rotate="true" size="6" text="_" x="68" y="17" />
+                        <input rotate="true" size="6" text="_" x="68" y="-22" />
+                        <input rotate="true" size="6" text="_" x="-1" y="17" />
+                        <polygon antialias="true" closed="false" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="105" x2="110" x3="110" y1="-10" y2="10" y3="20" />
+                        <input rotate="true" size="6" text="_" x="-1" y="-22" />
+                        <input rotate="true" size="6" text="_" x="39" y="17" />
+                        <input rotate="true" size="6" text="_" x="19" y="17" />
+                        <input rotate="true" size="6" text="_" x="39" y="-22" />
+                        <input rotate="true" size="6" text="_" x="88" y="17" />
+                        <input size="9" text="KM_" x="115" y="-1.5" />
+                        <input rotate="true" size="6" text="_" x="19" y="-22" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:dotted;line-weight:normal;filling:none;color:black" x1="58.3676" x2="107.56" y1="0" y2="0" />
+                        <polygon antialias="true" closed="false" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="35" x2="40" x3="40" y1="-10" y2="10" y3="20" />
+                        <polygon antialias="true" closed="false" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-5" x2="0" x3="0" y1="-10" y2="10" y3="20" />
+                        <polygon antialias="true" closed="false" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="65" x2="70" x3="70" y1="-10" y2="10" y3="20" />
+                        <polygon antialias="true" closed="false" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="15" x2="20" x3="20" y1="-10" y2="10" y3="20" />
+                        <polygon antialias="true" closed="false" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="85" x2="90" x3="90" y1="-10" y2="10" y3="20" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="70" x2="70" y1="-20" y2="-10" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="-20" y2="-10" />
+                        <arc angle="-180" antialias="true" height="5" start="-90" style="line-style:normal;line-weight:normal;filling:none;color:black" width="5" x="67.5" y="-14.5" />
+                        <input size="9" text="KM_" x="-41" y="-1.5" />
+                        <arc angle="-180" antialias="true" height="5" start="-90" style="line-style:normal;line-weight:normal;filling:none;color:black" width="5" x="-2.5" y="-14.5" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="90" x2="90" y1="-20" y2="-10" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="20" x2="20" y1="-20" y2="-10" />
+                        <arc angle="-180" antialias="true" height="5" start="-90" style="line-style:normal;line-weight:normal;filling:none;color:black" width="5" x="87.5" y="-14.5" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="110" x2="110" y1="-20" y2="-10" />
+                        <arc angle="-180" antialias="true" height="5" start="-90" style="line-style:normal;line-weight:normal;filling:none;color:black" width="5" x="17.5" y="-14.5" />
+                        <arc angle="-180" antialias="true" height="5" start="-90" style="line-style:normal;line-weight:normal;filling:none;color:black" width="5" x="107.5" y="-14.5" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="40" x2="40" y1="-20" y2="-10" />
+                        <arc angle="-180" antialias="true" height="5" start="-90" style="line-style:normal;line-weight:normal;filling:none;color:black" width="5" x="37.5" y="-14.5" />
+                        <input rotate="true" size="6" text="_" x="88" y="-22" />
+                        <polygon antialias="false" closed="false" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="50" x2="60" x3="55" x4="50" y1="-4" y2="-4" y3="4" y4="-4" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:dotted;line-weight:normal;filling:none;color:black" x1="-1.1478" x2="51.0768" y1="0" y2="0" />
+                        <terminal orientation="n" x="0" y="-21" />
+                        <terminal orientation="s" x="0" y="21" />
+                        <terminal orientation="n" x="20" y="-21" />
+                        <terminal orientation="s" x="20" y="21" />
+                        <terminal orientation="n" x="40" y="-21" />
+                        <terminal orientation="s" x="40" y="21" />
+                        <terminal orientation="n" x="70" y="-21" />
+                        <terminal orientation="s" x="70" y="21" />
+                        <terminal orientation="n" x="90" y="-21" />
+                        <terminal orientation="s" x="90" y="21" />
+                        <terminal orientation="n" x="110" y="-21" />
+                        <terminal orientation="s" x="110" y="21" />
+                    </description>
+                </definition>

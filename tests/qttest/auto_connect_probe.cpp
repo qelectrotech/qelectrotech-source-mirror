@@ -12,6 +12,8 @@
 // - moving E out of line keeps the wire drawn by hand;
 // - deleting B joins A and C in the same step;
 // - the flag is written to the file.
+// With them off, connecting the folio makes ordinary wires, and a wire read
+// as automatic is loaded as an ordinary one (#1837).
 #include <QApplication>
 #include <QDomDocument>
 #include <QFontDatabase>
@@ -22,6 +24,7 @@
 
 #include "../../sources/autoconnect.h"
 #include "../../sources/diagram.h"
+#include "../../sources/diagramcommands.h"
 #include "../../sources/diagramcontent.h"
 #include "../../sources/elementsmover.h"
 #include "../../sources/qetproject.h"
@@ -163,6 +166,35 @@ int main(int argc, char **argv)
 		diagram->undoStack().push(remove);
 		check(!B->scene(), "B deleted");
 		check(wire(aE, cW) && wire(aE, cW)->isAutomatic(), "deleting B joins A and C");
+
+		// Pasting a copied element onto the automatic wire A-C splits it
+		// and connects both sides in the same undo step; undo restores A-C.
+		{
+			auto *pasted = new Element(B->location());
+			pasted->setPos(B->pos());
+			diagram->addItem(pasted);
+			DiagramContent pasted_dc;
+			pasted_dc.m_elements << pasted;
+			auto *paste_cmd = new PasteDiagramCommand(diagram, pasted_dc);
+			paste_cmd->setAutoNumbering(false);
+			diagram->undoStack().push(paste_cmd);
+			Terminal *pW = terminal(pasted, "W");
+			Terminal *pE = terminal(pasted, "E");
+			check(!wire(aE, cW), "pasting onto A-C splits the automatic wire");
+			check(wire(aE, pW) && wire(aE, pW)->isAutomatic(), "pasting connects A-pasted");
+			check(wire(pE, cW) && wire(pE, cW)->isAutomatic(), "pasting connects pasted-C");
+
+			diagram->undoStack().undo();
+			check(!pasted->scene(), "undo paste removes pasted element");
+			check(wire(aE, cW) && wire(aE, cW)->isAutomatic(), "undo paste restores A-C");
+
+			diagram->undoStack().redo();
+			check(pasted->scene() == diagram, "redo paste brings pasted element back");
+			check(!wire(aE, cW) && wire(aE, pW) && wire(pE, cW), "redo paste re-splits A-C");
+
+			diagram->undoStack().undo();
+		}
+
 		diagram->undoStack().undo();
 		check(B->scene() && wire(aE, bW) && wire(bE, cW) && !wire(aE, cW), "undo brings B and its wires back");
 
@@ -172,6 +204,29 @@ int main(int argc, char **argv)
 		const QDomElement xml = wire(aE, bW)->toXml(doc, ids);
 		check(xml.attribute("automatic") == "true", "an automatic wire is written as automatic");
 		check(!by_hand->toXml(doc, ids).hasAttribute("automatic"), "a wire drawn by hand is not");
+
+			//A project without live automatic connections (#1837): nothing
+			//would ever remove an automatic wire there, and it cannot be
+			//selected, so the wires made are ordinary ones
+		diagram->undoStack().setIndex(0);
+		check(diagram->conductors().size() == 1, "back to the start: only D-E");
+		project.setLiveAutoConnect(false);
+		auto *plain = new QUndoCommand("connect");
+		check(AutoConnect::connectWholeDiagram(diagram, plain) == 2, "connecting the folio, live off: two wires");
+		diagram->undoStack().push(plain);
+		Conductor *ab = wire(aE, bW);
+		check(ab && !ab->isAutomatic(), "live off: A-B is an ordinary wire");
+		check(ab->flags() & QGraphicsItem::ItemIsSelectable, "live off: A-B can be selected");
+
+		QDomElement saved = ab->toXml(doc, ids);
+		saved.setAttribute("automatic", "true");
+		ab->fromXml(saved);
+		check(!ab->isAutomatic() && (ab->flags() & QGraphicsItem::ItemIsSelectable),
+			  "live off: a wire read as automatic is loaded as an ordinary one");
+		project.setLiveAutoConnect(true);
+		ab->fromXml(saved);
+		check(ab->isAutomatic() && !(ab->flags() & QGraphicsItem::ItemIsSelectable),
+			  "live on: the same wire is read as automatic");
 	}
 	catch (const std::exception &error)
 	{

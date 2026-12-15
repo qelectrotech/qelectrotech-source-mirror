@@ -17,11 +17,11 @@
 */
 #include "terminalstripitemxml.h"
 
-#include "../diagram.h"
-#include "../qetproject.h"
-#include "../qetxml.h"
-#include "../TerminalStrip/GraphicsItem/terminalstripitem.h"
-#include "../TerminalStrip/terminalstrip.h"
+#include <diagram.h>
+#include <qetproject.h>
+#include <qetxml.h>
+#include <TerminalStrip/GraphicsItem/terminalstripitem.h>
+#include <TerminalStrip/terminalstrip.h>
 
 #include <QUuid>
 
@@ -84,13 +84,39 @@ QVector<TerminalStripItem *> TerminalStripItemXml::fromXml(Diagram *diagram, con
  */
 QDomElement TerminalStripItemXml::toXml(TerminalStripItem *item, QDomDocument &document)
 {
-	if (item->terminalStrip())
+	if (!item->terminalStrip() && !item->deviceUuid().isNull())
+	{
+			//The pin plan of a connector drawn as a device : its head symbol
+			//instead of a strip
+		auto dom_element = document.createElement(STRIP_ITEM_TAG_NAME);
+
+		auto dom_device = document.createElement(QStringLiteral("device"));
+		dom_device.setAttribute(QStringLiteral("uuid"), item->deviceUuid().toString());
+		dom_element.appendChild(dom_device);
+
+		dom_element.appendChild(QETXML::qGraphicsItemPosToXml(item, document));
+
+		if (item->drawStyle() != TerminalStripLayoutPattern::DrawStyle::Schematic) {
+			dom_element.setAttribute(QStringLiteral("draw_style"),
+									 TerminalStripLayoutPattern::drawStyleToString(item->drawStyle()));
+		}
+
+		return dom_element;
+	}
+	else if (item->terminalStrip())
 	{
 		//Terminal strip item dom element
 		auto dom_element = document.createElement(STRIP_ITEM_TAG_NAME);
 
 		auto dom_strip = document.createElement(QStringLiteral("terminal_strip"));
 		dom_strip.setAttribute(QStringLiteral("uuid"), item->terminalStrip()->uuid().toString());
+			//The part of the strip this item draws: only written for an
+			//item which draws one part of a strip broken at placement,
+			//so a file saved before the break reads as the whole strip
+		if (item->sectionCount() >= 0) {
+			dom_strip.setAttribute(QStringLiteral("first"), item->sectionFirst());
+			dom_strip.setAttribute(QStringLiteral("count"), item->sectionCount());
+		}
 		dom_element.appendChild(dom_strip);
 
 		dom_element.appendChild(QETXML::qGraphicsItemPosToXml(item, document));
@@ -122,6 +148,15 @@ bool TerminalStripItemXml::fromXml(TerminalStripItem *item, QETProject *project,
 	{
 		bool a{false};
 
+		const auto device_ = xml_elmt.firstChildElement(QStringLiteral("device"));
+		if (!device_.isNull())
+		{
+				//The head symbol may be on a folio not loaded yet : the item
+				//finds it again as soon as it is
+			item->m_pending_device_uuid = QUuid(device_.attribute(QStringLiteral("uuid")));
+			a = !item->m_pending_device_uuid.isNull();
+		}
+
 		const auto ts = xml_elmt.firstChildElement(QStringLiteral("terminal_strip"));
 		if (!ts.isNull())
 		{
@@ -135,6 +170,15 @@ bool TerminalStripItemXml::fromXml(TerminalStripItem *item, QETProject *project,
 					break;
 				}
 			}
+
+				//The part of the strip this item draws: a file from
+				//before the break knew it has no such attribute and
+				//the item draws the whole strip
+			const int first_{ts.attribute(QStringLiteral("first")).toInt()};
+			const int count_{ts.hasAttribute(QStringLiteral("count"))
+							 ? ts.attribute(QStringLiteral("count")).toInt()
+							 : -1};
+			item->setSection(first_, count_);
 		}
 
 		bool b{QETXML::qGraphicsItemPosFromXml(item,

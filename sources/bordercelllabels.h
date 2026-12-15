@@ -31,17 +31,48 @@ namespace BorderCellLabels {
 	/// that a fresh install draws what the settings page shows.
 	inline constexpr bool defaultColumnsFromZero = false;
 
+	/// @return the letters rows are labelled with: all 26, or without I and
+	/// O when \a skip_i_and_o (IEC 61082-1 5.7.3.4: they read like 1 and 0).
+	inline QLatin1String rowLetters(bool skip_i_and_o)
+	{
+		return skip_i_and_o ? QLatin1String("ABCDEFGHJKLMNPQRSTUVWXYZ")
+				    : QLatin1String("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+	}
+
 	/// @return the label of row \a row, counted from 1: A..Z, then AA, AB...
 	/// (the sequence BorderTitleBlock::incrementLetters() walks through).
-	inline QString rowLabel(int row)
+	/// When \a skip_i_and_o, no label holds an I or an O: H, J... Z, AA, AB...,
+	/// which incrementLetters() does not know.
+	inline QString rowLabel(int row, bool skip_i_and_o = false)
 	{
+		const QLatin1String letters = rowLetters(skip_i_and_o);
+		const int base = int(letters.size());
 		QString label;
 		while (row > 0) {
 			--row;
-			label.prepend(QChar('A' + row % 26));
-			row /= 26;
+			label.prepend(QChar(letters.at(row % base)));
+			row /= base;
 		}
 		return label;
+	}
+
+	/// @return the row \a label names, counted from 1: the reverse of
+	/// rowLabel(), case ignored. 0 when \a label is not one rowLabel() can
+	/// write, or names a row past \a max_row.
+	inline int rowNumber(const QString &label, bool skip_i_and_o = false,
+			     int max_row = 1000000)
+	{
+		const QLatin1String letters = rowLetters(skip_i_and_o);
+		int row = 0;
+		for (const QChar c : label) {
+			const int digit = int(letters.indexOf(c.toUpper())) + 1;
+			if (digit == 0)
+				return 0;
+			row = row * int(letters.size()) + digit;
+			if (row > max_row)
+				return 0;
+		}
+		return row;
 	}
 
 	/// @return the label of column \a column, counted from 1. When

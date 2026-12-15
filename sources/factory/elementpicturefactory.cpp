@@ -17,12 +17,14 @@
 */
 #include "elementpicturefactory.h"
 
-#include "../ElementsCollection/elementslocation.h"
-#include "../editor/graphicspart/partline.h"
-#include "../properties/elementdata.h"
-#include "../qetapp.h"
-#include "../qetversion.h"
-#include "../utils/qetutils.h"
+#include <ElementsCollection/elementslocation.h>
+#include <editor/graphicspart/elementimage.h>
+#include <editor/graphicspart/partline.h>
+#include <properties/elementdata.h>
+#include <qetapp.h>
+#include <qetunits.h>
+#include <qetversion.h>
+#include <utils/qetutils.h>
 
 #include <QAbstractTextDocumentLayout>
 #include <QDomElement>
@@ -42,25 +44,117 @@ ElementPictureFactory* ElementPictureFactory::m_factory = nullptr;
 	@return the key under which the drawing of the element at location is
 	cached.
 
-	An element definition normally carries its own uuid, and that is used
-	directly. Definitions saved before uuids were written do not have one --
-	a good share of the shipped example projects are still in that state --
-	and they all presented the same null uuid as a key. The drawing of such
-	an element was therefore either rebuilt for every instance placed, or
-	stored under a key it shared with every other element lacking a uuid.
-	Derive a stable key from the location for those instead:
+	The key is derived from both the definition's uuid and its location.
+	The uuid alone is not enough: a symbol made by copying another one and
+	redrawing it keeps the original's uuid, so the two shared one cache
+	entry and whichever was drawn first in the session was shown for both
+	(#1789). The uuid stays in the key so that a definition replaced at the
+	same location by one with another uuid still gets a fresh drawing, as
+	it did when the uuid was the whole key.
 	ElementsLocation::toString() qualifies an embedded path with the id of
 	the project that owns it, and project ids come from an ever-increasing
-	counter and are never reused, so the derived key cannot collide with an
-	element of another project.
+	counter and are never reused, so the key cannot collide with an element
+	of another project. A definition with no uuid gets the same key as it
+	did before.
 */
 QUuid ElementPictureFactory::cacheKey(const ElementsLocation &location)
 {
-	const QUuid uuid = location.uuid();
-	if (!uuid.isNull()) {
-		return uuid;
-	}
-	return QUuid::createUuidV5(QUuid(), location.toString().toUtf8());
+	return QUuid::createUuidV5(location.uuid(), location.toString().toUtf8());
+}
+
+/**
+	@brief ElementPictureFactory::thinKey
+	@param key : the key of the plain drawing, see cacheKey()
+	@param thin_px : the width of thin lines, 0 for the plain drawing
+	@param iso_px_per_mm : the px per mm of the weights in mm, 0 for 1, 2, 5 px
+	@return the key of the drawing of an element for a project drawn to
+	scale, whose thin lines are 0.18 mm. Cached beside the other ones: one
+	for each width, as projects with another module M can be open together.
+*/
+QUuid ElementPictureFactory::thinKey(const QUuid &key, qreal thin_px, qreal iso_px_per_mm)
+{
+	if (thin_px <= 0 && iso_px_per_mm <= 0) return key;
+	QByteArray name = QByteArrayLiteral("thin-px-")
+			+ QByteArray::number(thin_px, 'f', 4);
+		//The weights in mm are a variant of their own, beside the thin
+		//one: a project may keep them off in the same module M
+	if (iso_px_per_mm > 0)
+		name += QByteArrayLiteral("-iso-") + QByteArray::number(iso_px_per_mm, 'f', 4);
+	return QUuid::createUuidV5(key, name);
+}
+
+/**
+	@brief ElementPictureFactory::colourKey
+	@param key : the key of the drawing in the definition's own colours
+	@param color : the colour the definition's colours are drawn in
+	@return the key of the drawing of the same definition drawn in
+	@color: cached beside the plain one, one for each colour a symbol
+	takes from its conductors, so a symbol that is not connected keeps
+	the one entry it always had. The colours a build was made for are
+	kept in m_colours, which is how dropCache() finds these keys again.
+*/
+QUuid ElementPictureFactory::colourKey(const QUuid &key, const QColor &color)
+{
+	if (!color.isValid()) return key;
+	return QUuid::createUuidV5(key, QByteArrayLiteral("colour-")
+							   + color.name(QColor::HexRgb).toUtf8());
+}
+
+/**
+	@brief ElementPictureFactory::keyFor
+	@return the key the drawing of @a location is cached under: its own,
+	then that of a project drawn to scale, then that of the colour the
+	definition is drawn in. The order matters: dropCache() walks it the
+	same way round to drop every variant of a definition.
+*/
+QUuid ElementPictureFactory::keyFor(const ElementsLocation &location, qreal thin_px,
+									const QColor &color, qreal iso_px_per_mm)
+{
+	return colourKey(thinKey(cacheKey(location), thin_px, iso_px_per_mm), color);
+}
+
+/**
+	@brief ElementPictureFactory::thinWidth
+	@param thin_px : the width of thin lines in a project drawn to scale
+	(thinPx(QETProject::pxPerMm())), 0 for the plain drawing
+	@return the width in px of the "thin" line weight
+*/
+qreal ElementPictureFactory::thinWidth(qreal thin_px)
+{
+	return thin_px > 0 ? thin_px : 0.5;
+}
+
+/**
+	@brief ElementPictureFactory::weightWidth
+	@param weight : the value of line-weight in the style of a part
+	@param thin_px : thinPx() of the project, 0 for the plain drawing
+	@param iso_px_per_mm : the px per mm of the project when it draws the
+	weights at the widths of ISO 128-20, else 0
+	@return the width in px, 0 for a weight that has none
+*/
+qreal ElementPictureFactory::weightWidth(const QString &weight, qreal thin_px,
+										 qreal iso_px_per_mm)
+{
+	if (weight == QLatin1String("thin"))
+		return thinWidth(thin_px);
+	const bool mm = iso_px_per_mm > 0;
+	if (weight == QLatin1String("normal"))
+		return mm ? QetUnits::mmToPx(normal_line_mm, iso_px_per_mm) : 1.0;
+	if (weight == QLatin1String("hight"))
+		return mm ? QetUnits::mmToPx(thick_line_mm, iso_px_per_mm) : 2.0;
+	if (weight == QLatin1String("eleve"))
+		return mm ? QetUnits::mmToPx(extra_thick_line_mm, iso_px_per_mm) : 5.0;
+	return 0;
+}
+
+/**
+	@brief ElementPictureFactory::thinPx
+	@param px_per_mm : QETProject::pxPerMm()
+	@return the width in px of thin lines in a project drawn to scale
+*/
+qreal ElementPictureFactory::thinPx(qreal px_per_mm)
+{
+	return QetUnits::mmToPx(thin_line_mm, px_per_mm);
 }
 
 /**
@@ -71,13 +165,15 @@ QUuid ElementPictureFactory::cacheKey(const ElementsLocation &location)
 	@param picture
 	@param low_picture
 */
-void ElementPictureFactory::getPictures(const ElementsLocation &location, QPicture &picture, QPicture &low_picture)
+void ElementPictureFactory::getPictures(const ElementsLocation &location, QPicture &picture, QPicture &low_picture,
+									  qreal thin_px, const QColor &color,
+									  qreal iso_px_per_mm)
 {
 	if(!location.exist()) {
 		return;
 	}
 
-	const QUuid uuid = cacheKey(location);
+	const QUuid uuid = keyFor(location, thin_px, color, iso_px_per_mm);
 
 	if(m_pictures_H.contains(uuid))
 	{
@@ -86,7 +182,7 @@ void ElementPictureFactory::getPictures(const ElementsLocation &location, QPictu
 	}
 	else
 	{
-		if (build(location))
+		if (build(location, nullptr, nullptr, QTransform(), thin_px, color, iso_px_per_mm))
 		{
 			picture = m_pictures_H.value(uuid);
 			low_picture = m_low_pictures_H.value(uuid);
@@ -105,20 +201,25 @@ void ElementPictureFactory::getPictures(const ElementsLocation &location, QPictu
 	@param texts_transform : the mirrors, then the turn, of the element
 	@param picture
 	@param low_picture
+	@param color : see getPictures()
 */
 void ElementPictureFactory::getReadablePictures(const ElementsLocation &location,
 												const QTransform &texts_transform,
 												QPicture &picture,
-												QPicture &low_picture)
+												QPicture &low_picture,
+												qreal thin_px,
+												const QColor &color,
+												qreal iso_px_per_mm)
 {
 	if(!location.exist() || texts_transform.isIdentity()) {
 		return;
 	}
 
-	const QPair<QUuid, int> key(cacheKey(location), readableKey(texts_transform));
+	const QUuid uuid = keyFor(location, thin_px, color, iso_px_per_mm);
+	const QPair<QUuid, int> key(uuid, readableKey(texts_transform));
 
 	if(!m_readable_pictures_H.contains(key)
-	   && !build(location, nullptr, nullptr, texts_transform)) {
+	   && !build(location, nullptr, nullptr, texts_transform, thin_px, color, iso_px_per_mm)) {
 		return;
 	}
 	picture = m_readable_pictures_H.value(key);
@@ -154,11 +255,25 @@ int ElementPictureFactory::readableKey(const QTransform &texts_transform)
 void ElementPictureFactory::dropCache(const ElementsLocation &location)
 {
 	const QUuid uuid = cacheKey(location);
-	m_pictures_H.remove(uuid);
-	m_low_pictures_H.remove(uuid);
+	QSet<QUuid> uuids{uuid};
+	for (const auto &widths : m_thin_widths)
+		uuids.insert(thinKey(uuid, widths.first, widths.second));
+		//And the drawings cached in each colour a symbol takes from its
+		//conductors: their keys are derived from these, so they can be
+		//found again here, see colourKey()
+	QSet<QUuid> coloured;
+	const QSet<QRgb> colours = m_colours;
+	for (const QUuid &id : uuids)
+		for (const QRgb rgb : colours)
+			coloured.insert(colourKey(id, QColor::fromRgb(rgb)));
+	uuids.unite(coloured);
+	for (const QUuid &id : uuids) {
+		m_pictures_H.remove(id);
+		m_low_pictures_H.remove(id);
+	}
 	const auto keys = m_readable_pictures_H.keys();
 	for (const auto &key : keys) {
-		if (key.first == uuid) {
+		if (uuids.contains(key.first)) {
 			m_readable_pictures_H.remove(key);
 			m_readable_low_pictures_H.remove(key);
 		}
@@ -299,7 +414,10 @@ QPicture ElementPictureFactory::pictureFromDefinition(const QDomElement &definit
 bool ElementPictureFactory::build(const ElementsLocation &location,
 				  QPicture *picture,
 				  QPicture *low_picture,
-				  const QTransform &texts_transform)
+				  const QTransform &texts_transform,
+				  qreal thin_px,
+				  const QColor &color,
+				  qreal iso_px_per_mm)
 {
 	QDomElement dom = location.xml();
 
@@ -360,6 +478,14 @@ bool ElementPictureFactory::build(const ElementsLocation &location,
 	low_painter.setPen(tmp);
 
 	m_build_texts_undo = texts_transform.inverted();
+	m_build_thin_px = thin_px;
+	m_build_iso_px_per_mm = iso_px_per_mm;
+	if (thin_px > 0 || iso_px_per_mm > 0)
+		m_thin_widths.insert(qMakePair(thin_px, iso_px_per_mm));
+		//The colour this build draws the definition's colours in, kept
+		//with its key: see colourKey()
+	m_build_color = color;
+	if (color.isValid()) m_colours.insert(color.rgb());
 
 	//scroll of the Children of the Definition: Parts of the Drawing
 	// Extract PLC master data for rendering plc_table parts
@@ -416,7 +542,11 @@ bool ElementPictureFactory::build(const ElementsLocation &location,
 	m_build_texts_undo = QTransform();
 	qDeleteAll(low_primitives.m_texts);
 
-	const auto uuid_ = cacheKey(location);
+	m_build_thin_px = 0;
+	m_build_iso_px_per_mm = 0;
+
+	const auto uuid_ = keyFor(location, thin_px, m_build_color, iso_px_per_mm);
+	m_build_color = QColor();
 	if (!texts_transform.isIdentity()) {
 			//The primitives are those of the plain drawing, already kept
 			//by the build of that one
@@ -430,13 +560,23 @@ bool ElementPictureFactory::build(const ElementsLocation &location,
 		}
 		return true;
 	}
+	if (thin_px > 0 || iso_px_per_mm > 0) {
+			//Only the drawing differs; the primitives (DXF, texts) are
+			//those of the plain build
+		qDeleteAll(primitives_.m_texts);
+		if (!picture) m_pictures_H.insert(uuid_, pic);
+		if (!low_picture) m_low_pictures_H.insert(uuid_, low_pic);
+		return true;
+	}
+		//The primitives (DXF export) belong to the plain drawing only:
+		//they hold no colour, and getPrimitives() asks for the plain key
 	if (!picture) {
 		m_pictures_H.insert(uuid_, pic);
-		m_primitives_H.insert(uuid_, primitives_);
+		if (!color.isValid()) m_primitives_H.insert(uuid_, primitives_);
 	}
 	if (!low_picture) {
 		m_low_pictures_H.insert(uuid_, low_pic);
-		m_primitives_H.insert(uuid_, primitives_);
+		if (!color.isValid()) m_primitives_H.insert(uuid_, primitives_);
 	}
 
 	return true;
@@ -451,6 +591,35 @@ void ElementPictureFactory::parseElement(const QDomElement &dom, QPainter &paint
 	else if (dom.tagName() == "arc")     (parseArc    (dom, painter, prim));
 	else if (dom.tagName() == "polygon") (parsePolygon(dom, painter, prim));
 	else if (dom.tagName() == "text")    (parseText   (dom, painter, prim));
+	else if (dom.tagName() == "image")   (parseImage  (dom, painter, prim));
+}
+
+/**
+	@brief ElementPictureFactory::parseImage
+	Draws the picture of an <image> part, see ElementImage: never in the
+	colour the symbol may take from its conductors. The DXF export gets
+	its outline, as a closed polygon.
+*/
+void ElementPictureFactory::parseImage(const QDomElement &dom, QPainter &painter, primitives &prim) const
+{
+	qreal x, y, w, h;
+	if (!QET::attributeIsAReal(dom, QStringLiteral("x"), &x)) return;
+	if (!QET::attributeIsAReal(dom, QStringLiteral("y"), &y)) return;
+	if (!QET::attributeIsAReal(dom, QStringLiteral("width"), &w)) return;
+	if (!QET::attributeIsAReal(dom, QStringLiteral("height"), &h)) return;
+	const QRectF box = QRectF(x, y, w, h).normalized();
+	if (box.isEmpty()) return;
+
+	const qreal angle = dom.attribute(QStringLiteral("rotation"), "0").toDouble();
+	const bool mirrored = dom.attribute(QStringLiteral("mirror")) == QLatin1String("true");
+	const qreal opacity = dom.attribute(QStringLiteral("opacity"), "1").toDouble();
+
+	const ElementImage image = ElementImage::fromXml(dom);
+	image.draw(painter, box, angle, mirrored, opacity);
+
+	QPolygonF outline = ElementImage::boxTransform(box, angle, mirrored).map(QPolygonF(box));
+	if (!outline.isClosed()) outline << outline.first();
+	prim.m_polygons << QVector<QPointF>(outline.begin(), outline.end());
 }
 
 void ElementPictureFactory::parseLine(const QDomElement &dom, QPainter &painter, primitives &prim) const
@@ -702,6 +871,8 @@ void ElementPictureFactory::parseText(const QDomElement &dom, QPainter &painter,
 	}
 
 	QColor text_color(dom.attribute("color", "#000000"));
+		//Texts of the symbol take the colour its drawing takes too
+	text_color = buildColor(text_color);
 
 		//Instantiate a QTextDocument (like the QGraphicsTextItem class)
 		//for generate the graphics rendering of the text
@@ -829,10 +1000,13 @@ void ElementPictureFactory::setPainterStyle(const QDomElement &dom, QPainter &pa
 				else if (style_value == "normal") pen.setStyle(Qt::SolidLine);
 			} else if (style_name == "line-weight") {
 				if (style_value == "none") pen.setColor(QColor(0, 0, 0, 0));
-				else if (style_value == "thin") pen.setWidthF(0.5);
-				else if (style_value == "normal") pen.setWidthF(1.0);
-				else if (style_value == "hight") pen.setWidthF(2.0);
-				else if (style_value == "eleve") pen.setWidthF(5.0);
+					//The pass of the low zoom draws with a cosmetic pen,
+					//whose width is in device px: the weights in mm would
+					//make normal 0.5 px at M = 5 and fade it out. It keeps
+					//1, 2 and 5 px; thin is as it was
+				else if (const qreal width = weightWidth(style_value, m_build_thin_px,
+						pen.isCosmetic() ? 0 : m_build_iso_px_per_mm); width > 0)
+					pen.setWidthF(width);
 
 			} else if (style_name == "filling") {
 				static const QMap<QString, QPair<Qt::BrushStyle, QColor>>
@@ -1315,8 +1489,38 @@ void ElementPictureFactory::setPainterStyle(const QDomElement &dom, QPainter &pa
 		}
 	}
 
+		//A symbol whose definition says it takes the colour of its conductors
+		//draws in that colour: every colour of the definition but white,
+		//which covers what is under the symbol rather than inking it
+	if (m_build_color.isValid()) {
+		pen.setColor(buildColor(pen.color()));
+		if (brush.style() != Qt::NoBrush)
+			brush.setColor(buildColor(brush.color()));
+	}
+
 	painter.setPen(pen);
 	painter.setBrush(brush);
+}
+
+/**
+	@brief ElementPictureFactory::buildColor
+	@return @a color, the colour one part of a definition is drawn in,
+	in the colour the whole drawing takes from the conductors of the
+	symbol: itself when there is none to take (m_build_color invalid),
+	when it is not a colour at all, or when it is white, which covers
+	what is under the symbol rather than inking it. The alpha is kept,
+	so a part the definition draws transparent stays so.
+	@param color : one colour of the definition
+*/
+QColor ElementPictureFactory::buildColor(const QColor &color) const
+{
+	const bool covers = color.isValid() && color.red() == 255
+		&& color.green() == 255 && color.blue() == 255;
+	if (!m_build_color.isValid() || covers)
+		return color;
+	QColor taken = m_build_color;
+	taken.setAlpha(color.alpha());
+	return taken;
 }
 
 void ElementPictureFactory::parsePlcTable(const QDomElement &dom, const QDomElement &plc_data, QPainter &painter) const

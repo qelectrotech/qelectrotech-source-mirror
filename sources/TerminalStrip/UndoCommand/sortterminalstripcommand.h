@@ -18,7 +18,7 @@
 #ifndef SORTTERMINALSTRIPCOMMAND_H
 #define SORTTERMINALSTRIPCOMMAND_H
 
-#include "../terminalstrip.h"
+#include <TerminalStrip/terminalstrip.h>
 
 #include <QHash>
 #include <QList>
@@ -39,6 +39,10 @@ class RealTerminal;
 class SortTerminalStripCommand : public QUndoCommand
 {
 	public:
+		/**
+		 * @param strip : the terminal block to sort
+		 * @param parent
+		 */
 		SortTerminalStripCommand(TerminalStrip *strip, QUndoCommand *parent = nullptr);
 
 		void undo() override;
@@ -63,6 +67,18 @@ class SortTerminalStripCommand : public QUndoCommand
 		static bool planOrderLessThan(const QSharedPointer<RealTerminal> &a_,
 									  const QSharedPointer<RealTerminal> &b_);
 
+		/**
+		 * @brief labelOrderLessThan
+		 * Order two real terminals by their label, in natural order
+		 * ("X1:2" before "X1:10"); two terminals of the same label keep
+		 * the plan order (@sa planOrderLessThan).
+		 * @param a_ : first terminal
+		 * @param b_ : second terminal
+		 * @return true if @a a_ comes before @a b_
+		 */
+		static bool labelOrderLessThan(const QSharedPointer<RealTerminal> &a_,
+									   const QSharedPointer<RealTerminal> &b_);
+
 	private:
 		void sort();
 
@@ -70,14 +86,6 @@ class SortTerminalStripCommand : public QUndoCommand
 		QPointer<TerminalStrip> m_strip;
 		QVector<QSharedPointer<PhysicalTerminal>> m_old_order,
 												  m_new_order;
-			//What the drawing says about the bridges before and after:
-			//the sorting brings the bridges in step with the plan too,
-			//and one undo takes both back
-			//What the drawing says about the bridges, for every strip of
-			//the project: one click brings them all in step, whichever
-			//strip the button was pressed in
-		QHash<TerminalStrip *, QList<TerminalStrip::DrawingBridge>> m_bridges_before;
-		QHash<TerminalStrip *, QList<TerminalStrip::DrawingBridge>> m_bridges_after;
 };
 
 #endif // SORTTERMINALSTRIPCOMMAND_H

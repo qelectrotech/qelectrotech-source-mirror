@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition version="0.90" type="element" width="60" link_type="simple" hotspot_y="42" hotspot_x="25" height="80">
+                    <uuid uuid="{02305de4-2146-4fe3-936b-a8c54ba90774}" />
+                    <names>
+                        <name lang="ru">Пост. ток &gt; Пост. ток</name>
+                        <name lang="en">PV panel</name>
+                        <name lang="es">Panel FV</name>
+                    </names>
+                    <elementInformations />
+                    <informations>Author: The QElectroTech team
+License: see http://qelectrotech.org/wiki/doc/elements_license</informations>
+                    <description>
+                        <line x2="20" length1="1.5" length2="1.5" y1="-37" x1="20" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="23" />
+                        <line x2="5" length1="1.5" length2="1.5" y1="28" x1="5" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="23" />
+                        <text color="#000000" font="Sans Serif,4,-1,5,50,0,0,0,0,0" x="7" rotation="0" y="29" text="L -" />
+                        <line x2="25" length1="1.5" length2="1.5" y1="18" x1="20" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="18" />
+                        <line x2="-5" length1="1.5" length2="1.5" y1="28" x1="-5" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="23" />
+                        <text color="#000000" font="Sans Serif,4,-1,5,50,0,0,0,0,0" x="-12" rotation="0" y="29" text="L+" />
+                        <text color="#000000" font="Sans Serif,4,-1,5,50,0,0,0,0,0" x="22" rotation="0" y="16" text="PE" />
+                        <line x2="-20" length1="1.5" length2="1.5" y1="-37" x1="-20" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="23" />
+                        <line x2="0" length1="1.5" length2="1.5" y1="-37" x1="-20" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-22" />
+                        <line x2="20" length1="1.5" length2="1.5" y1="-22" x1="0" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-37" />
+                        <line x2="20" length1="1.5" length2="1.5" y1="23" x1="-20" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="23" />
+                        <terminal uuid="{802076a4-455d-437a-961e-a1fb1c278d04}" orientation="s" type="Generic" x="5" y="28" name="" />
+                        <terminal uuid="{080fa484-b362-4d84-9f18-f13f112d22a1}" orientation="s" type="Generic" x="-5" y="28" name="" />
+                        <terminal uuid="{bff5eecb-e74e-44fb-958a-985ebaee5ea4}" orientation="e" type="Generic" x="25" y="18" name="" />
+                    </description>
+                </definition>

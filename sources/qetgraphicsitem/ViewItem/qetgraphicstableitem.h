@@ -18,11 +18,12 @@
 #ifndef QetGraphicsTableItem_H
 #define QetGraphicsTableItem_H
 
-#include "../../QetGraphicsItemModeler/qetgraphicshandleritem.h"
-#include "../../qetapp.h"
-#include "../../qetgraphicsitem/qetgraphicsitem.h"
+#include <QetGraphicsItemModeler/qetgraphicshandleritem.h>
+#include <qetapp.h>
+#include <qetgraphicsitem/qetgraphicsitem.h>
 
 #include <QFont>
+#include <QHash>
 
 class QAbstractItemModel;
 class QetGraphicsHeaderItem;
@@ -57,6 +58,13 @@ class QetGraphicsTableItem : public QetGraphicsItem
 				QMargins margins = QMargins(20,20,20,0));
 		static void checkInsufficientRowsCount(
 				QetGraphicsTableItem *first_table);
+
+			/// True while a chain of tables is being made: the check
+			/// for rows which do not fit waits until the chain is
+			/// whole, rather than asking about it once per table on
+			/// the way
+		static void setBuildInProgress(bool in_progress);
+		static bool buildInProgress();
 
 		QetGraphicsTableItem(QGraphicsItem *parent= nullptr);
 		virtual ~QetGraphicsTableItem() override;
@@ -112,6 +120,7 @@ class QetGraphicsTableItem : public QetGraphicsItem
 				const QVariant &value) override;
 
 	private:
+		void tellModelItsFolio();
 		void modelReseted();
 		void setUpColumnAndRowMinimumSize();
 		void setUpBoundingRect();
@@ -130,6 +139,8 @@ class QetGraphicsTableItem : public QetGraphicsItem
 		void previousTableDisplayRowChanged();
 		void removeUselessNextTable(bool recursive = true);
 
+		static bool s_build_in_progress;
+
 		QPointer<QAbstractItemModel> m_model;
 
 		QVector<int> m_minimum_column_width;
@@ -137,6 +148,13 @@ class QetGraphicsTableItem : public QetGraphicsItem
 		m_minimum_row_height,
 		m_number_of_row_to_display = 0,
 		m_br_margin = 10;
+
+			//The width of a text as setUpColumnAndRowMinimumSize() measured
+			//it, keyed by the text itself: the same values come back again
+			//and again (empty cells, repeated labels) and each measurement
+			//shapes the text through the font engine
+		QHash<QString, int> m_measured_text_widths;
+		QFont m_measured_text_font;
 
 		QSize
 		m_current_size,

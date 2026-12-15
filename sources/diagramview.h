@@ -18,12 +18,14 @@
 #ifndef DIAGRAMVIEW_H
 #define DIAGRAMVIEW_H
 
-#include "../ElementsCollection/elementslocation.h"
+#include <ElementsCollection/elementslocation.h>
 #include "titleblock/templatelocation.h"
 
 #include <QClipboard>
 #include <QGraphicsObject>
 #include <QPointer>
+
+#include <optional>
 #include <memory>
 #include "palettegraphicsview.h"
 
@@ -43,6 +45,7 @@ class QMenu;
 	interactive way.
 */
 class Element;
+class Terminal;
 class DiagramView : public PaletteGraphicsView
 {
 	Q_OBJECT
@@ -64,6 +67,8 @@ class DiagramView : public PaletteGraphicsView
 		QAction          *m_create_template = nullptr;
 		QAction          *m_generate_cabinet_thumbnail = nullptr;
 		QMenu            *m_folio_report_menu = nullptr;
+		mutable QPointer<QMenu> m_assign_layer_menu;
+		mutable QPointer<QMenu> m_draw_style_menu;
 		QPoint            m_paste_here_pos;
 		QPoint            m_press_pos;
 		DiagramContextToolbar *m_context_toolbar = nullptr;
@@ -75,12 +80,17 @@ class DiagramView : public PaletteGraphicsView
 		bool              m_menu_from_gesture = false;
 			/// The right press went to a running tool; a drag ends the tool
 		bool              m_gesture_over_tool = false;
+			/// What the mouse wheel turned short of one zoom step
+		int               m_wheel_rest = 0;
 		QPoint            m_gesture_origin;
 		DiagramGestureOverlay *m_gesture_overlay = nullptr;
 		QPoint            m_last_mouse_pos = QPoint(-1, -1);
 		QString           m_pointed_description;
 		QPointF           m_crosshair_pos;
 		bool              m_crosshair_visible = false;
+			/// After the arrow keys, the crosshair stays on the moved
+			/// selection until the mouse itself moves away from here
+		std::optional<QPoint> m_crosshair_held_at;
 		void moveCrosshair(const QPoint &viewport_pos);
 			/// A handle near the mouse catches the crosshair and the
 			/// pointer, as a grid point does; a press then grabs it as if
@@ -93,6 +103,12 @@ class DiagramView : public PaletteGraphicsView
 			/// The symbol a press grabbed: while it is dragged, the
 			/// crosshair stands on its terminal nearest the mouse
 		QPointer<Element> m_dragged_element;
+			/// A press near one of a symbol's terminals makes it the point
+			/// the crosshair stands on while the symbol is moved (arrow
+			/// keys or mouse); a press elsewhere on it, the insertion point
+		QPointer<Terminal> m_reference_terminal;
+		Terminal *referenceTerminal() const;
+		bool snapsPointer() const;
 		QGraphicsObject *handleNear(const QPoint &viewport_pos) const;
 		QMouseEvent *onCaughtHandle(QMouseEvent *e, std::unique_ptr<QMouseEvent> &shifted);
 		void hideCrosshair();
@@ -107,10 +123,17 @@ class DiagramView : public PaletteGraphicsView
 		bool              m_pointer_set = false;
 		void updatePointer(const QPoint &viewport_pos, Qt::MouseButtons buttons);
 		void drawPointer(QPainter *painter) const;
+		bool    m_locked_hover_visible = false;
+		QPoint  m_locked_hover_viewport_pos;
+		QString m_locked_hover_layer;
+		void updateLockedHover(const QPoint &viewport_pos);
+		void drawLockedHoverBadge(QPainter *painter) const;
 		QPointF           m_drag_last_pos;
+		/// True while the middle button drags the view
+		bool              m_panning = false;
 		QPoint            m_band_origin;
 		void updateRubberBandMode(const QPoint &viewport_pos);
-		bool              m_fresh_focus_in,
+		bool              m_fresh_focus_in = false,
 						  m_first_activation = true;
 		/// True while the view pans because Ctrl+Shift is held, as opposed
 		/// to the visualisation mode chosen from the toolbar.
@@ -125,8 +148,25 @@ class DiagramView : public PaletteGraphicsView
 		QTransform m_rulers_transform;
 		qreal m_shown_zoom = 0;
 		bool m_cell_lines_shown = false;
+		bool m_revision_changes_shown = true;
+		void drawRevisionChanges(QPainter *painter, const QRectF &rect);
+			/// What the last duplicate selected, to tell when the selection
+			/// is no longer that copy. Compared only, never followed: the
+			/// items may be gone since.
+		QList<QGraphicsItem *> m_last_copy;
+			/// One item of that copy which a move moves, where the item it
+			/// was copied from stood, and where the copy landed
+		QPointer<QGraphicsObject> m_last_copy_item;
+		QPointF m_last_copy_source;
+		QPointF m_last_copy_landed;
+			/// That copy was made by duplicateRepeatingMove(): its move
+			/// is learned
+		bool m_last_copy_learns = false;
+		void duplicateBy(const QPointF &offset, bool learns);
+		void learnCopyMove();
+		void copySelectionChanged();
 
-		
+
 	public:
 		QString title() const;
 		void editDiagramProperties();
@@ -135,6 +175,7 @@ class DiagramView : public PaletteGraphicsView
 		void editSelection();
 		void setEventInterface (DVEventInterface *event_interface);
 		QList<QAction *> contextMenuActions() const;
+		QAction *drawStyleMenuAction(const QList<QGraphicsItem *> &selected_items) const;
 		/// Last mouse position seen by mouseMoveEvent(), in viewport
 		/// coordinates -- (-1, -1) if the mouse hasn't moved over this
 		/// view yet. Filled from ordinary Qt mouse events, not a global
@@ -150,16 +191,34 @@ class DiagramView : public PaletteGraphicsView
 		QPointF defaultPlacementPos() const;
 		void setCellRulersShown(bool shown);
 		void setCellLinesShown(bool shown);
+		void setRevisionChangesShown(bool shown);
 			/// The folio-wide crosshair under the mouse (Display menu),
 			/// one setting for every view
 		static bool crosshairShown();
 		static void setCrosshairShown(bool shown);
 		static bool pointerAids();
 		static void setPointerAids(bool on);
+			/// The pointer and the crosshair keep to the grid only while
+			/// something is placed or dragged, and follow the mouse
+			/// freely otherwise; one setting for every view, off by default
+		static bool gridOnlyWhilePlacing();
+		static void setGridOnlyWhilePlacing(bool on);
 			/// The shaded lines from a dragged symbol's terminals to the
 			/// terminals in line with them; on by default
 		static bool terminalHelpLinesShown();
 		static void setTerminalHelpLinesShown(bool shown);
+			/// How far zooming in or out goes at a time, in percent of
+			/// the zoom shown; 0: by a factor of 1.15, as before
+		static int zoomStep();
+		static void setZoomStep(int percent);
+			/// The zoom, in percent, a jump along a cross reference or a
+			/// folio report shows its target at, at least: 125 by default;
+			/// 0 shows the whole folio
+		static int jumpZoom();
+		static void setJumpZoom(int percent);
+			/// Show @a target after a jump: the whole folio, or at the
+			/// jump zoom at least, @a target in the middle
+		void showJumpTarget(const QRectF &target);
 			/// What a selection rectangle selects: what it overlaps, as
 			/// always before; only what lies wholly within it; or by the
 			/// direction it is dragged in, wholly within to the right and
@@ -207,6 +266,7 @@ class DiagramView : public PaletteGraphicsView
 	
 	private:
 		void setPointedDescription(const QString &description);
+		bool textIsBeingEdited() const;
 		void handleElementDrop(QDropEvent *);
 		void updateFolioReportMenu();
 			/**
@@ -267,6 +327,7 @@ class DiagramView : public PaletteGraphicsView
 		void setVisualisationMode();
 		void setSelectionMode();
 		void zoom(const qreal zoom_factor);
+		void zoomBy(int steps);
 		void zoomFit();
 		void zoomContent();
 		void zoomReset();
@@ -277,6 +338,7 @@ class DiagramView : public PaletteGraphicsView
 		void paste(const QPointF & = QPointF(), QClipboard::Mode = QClipboard::Clipboard);
 		void pasteHere();
 		void duplicate(const QPoint &stepOffset);
+		void duplicateRepeatingMove();
 		void buildFolio();
 		void adjustSceneRect();
 		void updateWindowTitle();

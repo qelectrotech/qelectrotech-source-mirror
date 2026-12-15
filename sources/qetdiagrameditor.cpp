@@ -16,14 +16,21 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetdiagrameditor.h"
+#include "plc/plcchannelplacement.h"
+#include "ui/plcchanneldialog.h"
+#include "panel/panelmenu.h"
 #include "itemdescription.h"
 #include "container/qetcontainer.h"
 #include "container/qetzip.h"
 #include "utils/previousversions.h"
+#include "utils/projecttemplates.h"
 #include "shownkinds.h"
 #include "symboltextplacement.h"
 #include "ui/textclearancedialog.h"
 #include "autoconnect.h"
+#include "qetpalette.h"
+#include "import/fluidsim/fluidsimimport.h"
+#include "import/importconsent.h"
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
 #include "scripting/scriptlibrary.h"
@@ -33,12 +40,16 @@
 #include "scripting/assistantinfo.h"
 #endif
 #include <QDomDocument>
+#include <QInputDialog>
 #include <QTemporaryDir>
 #include <QCoreApplication>
 #include <QToolButton>
+#include <QCheckBox>
+#include <QScrollArea>
 #include <QWidgetAction>
 #include <QGridLayout>
 #include "ElementsCollection/elementscollectionwidget.h"
+#include "import/splan/splanimportdialog.h"
 #include "ElementsCollection/elementpickerpopup.h"
 #include "shortcutbarsettings.h"
 #include "diagramtoolbarsettings.h"
@@ -48,10 +59,16 @@
 #include "commandsearchpopup.h"
 #include "QWidgetAnimation/qwidgetanimation.h"
 #include "autoNum/ui/autonumberingdockwidget.h"
+#include "ui/devicenavigatordockwidget.h"
+#include "ui/checkpaneldockwidget.h"
+#include "ui/wirenumberpatterndialog.h"
+#include "ui/toolmenu.h"
 #include "conductornumexport.h"
+#include "labellistexport.h"
 #include "diagramcommands.h"
 #include "diagramcontent.h"
 #include "diagramevent/diagrameventaddimage.h"
+#include "import/eplanproject/eplanprojectimportdialog.h"
 #ifdef QET_HAS_QTPDF
 #include "diagramevent/diagrameventaddpdf.h"
 #endif
@@ -61,6 +78,7 @@
 #include "diagramevent/diagrameventaddcable.h"
 #include "diagramevent/diagrameventaddbridge.h"
 #include "diagramevent/diagrameventfillet.h"
+#include "diagramevent/diagrameventaddstructurebox.h"
 #include "diagramevent/diagrameventaddtext.h"
 #include "cable/cablepart.h"
 #include "cable/editcablecommand.h"
@@ -70,8 +88,11 @@
 #include "diagramview.h"
 #include "elementtextpattern.h"
 #include "elementspanelwidget.h"
+#include "import/eplandxf/eplanimportdialog.h"
+#include "import/macropackage/macropackagedialog.h"
 #include "factory/elementpicturefactory.h"
 #include "factory/qetgraphicstablefactory.h"
+#include "factory/ui/listquerywidget.h"
 #include "print/projectprintwindow.h"
 #include "project/projectpropertieshandler.h"
 #include "ui/multielementinfowidget.h"
@@ -93,10 +114,23 @@
 #include "textgrid.h"
 #include "shortcutmanager.h"
 #include "cablelist/cableexportdialog.h"
+#include "terminallist/terminalexportdialog.h"
 #include "ui/bomexportdialog.h"
 #include "ui/conductorcolortoolbutton.h"
 #include "ui/diagrambgcolorbutton.h"
 #include "ui/duplicatelabelsdialog.h"
+#include "ui/devicetypecheckdialog.h"
+#include "ui/devicetypesdialog.h"
+#include "drawinglayers/drawinglayers.h"
+#include "undocommand/drawinglayerscommand.h"
+#include "ui/layersdialog.h"
+#include "materiallist/materiallist.h"
+#include "materiallist/materialselectiondialog.h"
+#include "ui/parttypesdialog.h"
+#include "ui/reportsdialog.h"
+#include "ui/plantslocationsdialog.h"
+#include "ui/potentialcheckdialog.h"
+#include "ui/openwireendsdialog.h"
 #include "ui/duplicateoffsetdialog.h"
 #include "ui/jumptoelementdialog.h"
 #include "ui/diagrampropertieseditordockwidget.h"
@@ -108,12 +142,18 @@
 #include "utils/qetsettings.h"
 #include "utils/qetutils.h"
 #include "undocommand/groupitemscommand.h"
+#include "undocommand/scalegroupcommand.h"
+#include "undocommand/symboltopicturecommand.h"
 #include "undocommand/alignselectioncommand.h"
 #include "undocommand/mirrorselectioncommand.h"
+#include "undocommand/resetsymboltextscommand.h"
 #include "undocommand/rotateselectioncommand.h"
 #include "undocommand/rotatetextscommand.h"
 #include "diagram.h"
 #include "TerminalStrip/ui/terminalstripeditorwindow.h"
+#include "TerminalStrip/physicalterminal.h"
+#include "TerminalStrip/realterminal.h"
+#include "formatpainter.h"
 #include "ui/diagrameditorhandlersizewidget.h"
 #include "TerminalStrip/ui/addterminalstripitemdialog.h"
 #include "wiringlistexport.h"
@@ -157,6 +197,8 @@
 #include <QUrl>
 #include <algorithm>
 #include "foliogrid.h"
+#include "replacesymbols.h"
+#include "elementdialog.h"
 
 namespace {
 	/**
@@ -328,6 +370,8 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	setUpUndoStack();
 	setUpSelectionPropertiesEditor();
 	setUpAutonumberingWidget();
+	setUpDeviceNavigatorDock();
+	setUpCheckPanelDock();
 
 	setUpActions();
 	setUpToolBar();
@@ -516,6 +560,52 @@ void QETDiagramEditor::setUpAutonumberingWidget()
 }
 
 /**
+	@brief QETDiagramEditor::setUpDeviceNavigatorDock
+	Set up the device navigator dock widget
+*/
+void QETDiagramEditor::setUpDeviceNavigatorDock()
+{
+	m_device_navigator_dock = new DeviceNavigatorDockWidget(this);
+	m_device_navigator_dock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+	m_device_navigator_dock->setFeatures(
+		QDockWidget::DockWidgetClosable |
+		QDockWidget::DockWidgetMovable |
+		QDockWidget::DockWidgetFloatable);
+	addDockWidget(Qt::LeftDockWidgetArea, m_device_navigator_dock);
+	tabifyDockWidget(qdw_pa, m_device_navigator_dock);
+	m_device_navigator_dock->hide();
+
+	connect(m_device_navigator_dock, &QDockWidget::visibilityChanged, this, [this](bool visible) {
+		if (visible && currentProject() && m_device_navigator_dock) {
+			m_device_navigator_dock->setProject(currentProject());
+		}
+	});
+}
+
+/**
+	@brief QETDiagramEditor::setUpCheckPanelDock
+	The Check panel (#1878 B1), below the folios, hidden until it is asked
+	for: Project > Check project, or the Display menu.
+*/
+void QETDiagramEditor::setUpCheckPanelDock()
+{
+	m_check_panel_dock = new CheckPanelDockWidget(this);
+	m_check_panel_dock->setAllowedAreas(Qt::AllDockWidgetAreas);
+	m_check_panel_dock->setFeatures(
+		QDockWidget::DockWidgetClosable |
+		QDockWidget::DockWidgetMovable |
+		QDockWidget::DockWidgetFloatable);
+	addDockWidget(Qt::BottomDockWidgetArea, m_check_panel_dock);
+	m_check_panel_dock->hide();
+
+	connect(m_check_panel_dock, &QDockWidget::visibilityChanged, this, [this](bool visible) {
+		if (visible && m_check_panel_dock) {
+			m_check_panel_dock->setProject(currentProject());
+		}
+	});
+}
+
+/**
 	@brief QETDiagramEditor::setUpActions
 	Set up all Qaction
 */
@@ -585,6 +675,20 @@ void QETDiagramEditor::setUpActions()
 		//No default shortcut: Ctrl+Shift+V is taken by m_paste_origin.
 	ShortcutManager::instance().registerAction(m_paste_element_info, "diagrameditor.paste_element_info", tr("Diagram editors"), QKeySequence());
 
+	m_paste_lock_x = new QAction(tr("Lock X axis (paste mode)"), this);
+	m_paste_lock_x->setStatusTip(tr("Locks the X coordinate while positioning a paste, so items move only along Y", "status bar tip"));
+	m_paste_lock_x->setEnabled(false);
+	ShortcutManager::instance().registerAction(
+		m_paste_lock_x, "diagrameditor.paste_lock_x",
+		tr("Diagram editors"), QKeySequence(Qt::Key_X));
+
+	m_paste_lock_y = new QAction(tr("Lock Y axis (paste mode)"), this);
+	m_paste_lock_y->setStatusTip(tr("Locks the Y coordinate while positioning a paste, so items move only along X", "status bar tip"));
+	m_paste_lock_y->setEnabled(false);
+	ShortcutManager::instance().registerAction(
+		m_paste_lock_y, "diagrameditor.paste_lock_y",
+		tr("Diagram editors"), QKeySequence(Qt::Key_Y));
+
 	m_cut   -> setStatusTip(tr("Puts selected elements into the clipboard", "status bar tip"));
 	m_copy  -> setStatusTip(tr("Copies selected elements", "status bar tip"));
 	m_paste -> setStatusTip(tr("Pastes elements from the clipboard into the sheet", "status bar tip"));
@@ -627,6 +731,7 @@ void QETDiagramEditor::setUpActions()
 
 		dv->diagram()->setEventInterface(
 					new DiagramEventAddPaste(dv->diagram(), start_pos, placement));
+		dv->setFocus(Qt::OtherFocusReason);
 	};
 	connect(m_paste, &QAction::triggered, [start_paste]() {
 		start_paste(DiagramEventAddPaste::UnderCursor);
@@ -729,6 +834,12 @@ void QETDiagramEditor::setUpActions()
 		else delete undo;
 	});
 
+	m_show_as_dot = new QAction(tr("Show as a dot"), this);
+	m_show_as_dot->setCheckable(true);
+	m_show_as_dot->setStatusTip(tr("Draws the selected T-junctions as their lines and a dot where they meet", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_show_as_dot, "diagrameditor.show_as_dot", tr("Diagram editors"), QKeySequence());
+	connect(m_show_as_dot, &QAction::triggered, this, &QETDiagramEditor::showSelectedAsDot);
+
 	m_text_clearance = new QAction(tr("Keep texts clear of wires..."), this);
 	m_text_clearance->setStatusTip(tr("Move the texts that sit on a wire off it, in one undo step", "status bar tip"));
 	ShortcutManager::instance().registerAction(m_text_clearance, "diagrameditor.text_clearance", tr("Diagram editors"), QKeySequence());
@@ -740,6 +851,11 @@ void QETDiagramEditor::setUpActions()
 		if (QUndoCommand *undo = TextClearance::command(dialog.plan()))
 			dv->diagram()->undoStack().push(undo);
 	});
+
+	m_replace_symbols = new QAction(QET::Icons::Element, tr("Replace the symbols..."), this);
+	m_replace_symbols->setStatusTip(tr("Replaces the selected symbols by a symbol from a collection, keeping their place, label and wires", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_replace_symbols, "diagrameditor.replace_symbols", tr("Diagram editors"), QKeySequence());
+	connect(m_replace_symbols, &QAction::triggered, this, &QETDiagramEditor::replaceSelectedSymbols);
 
 		//Duplicate: copy the selection and place it at a configured,
 		//grid-step offset immediately -- no interactive follow-the-
@@ -755,6 +871,20 @@ void QETDiagramEditor::setUpActions()
 		auto *dv = currentDiagramView();
 		if (!dv || !dv->diagram()) return;
 
+			//The copy on the mouse, put down with a click, when so set
+			//(Settings > General, off by default)
+		if (DiagramEventAddPaste::duplicateFollowsMouse()) {
+			if (dv->diagram()->isReadOnly() || dv->diagram()->selectedItems().isEmpty()) return;
+			const QPoint last_pos = dv->lastMousePos();
+			const QPoint view_pos = (last_pos.x() >= 0 && dv->viewport()->rect().contains(last_pos))
+					? last_pos
+					: dv->viewport()->rect().center();
+			dv->diagram()->setEventInterface(new DiagramEventAddPaste(
+				dv->diagram(), dv->mapToScene(view_pos), DiagramEventAddPaste::UnderCursor,
+				dv->diagram()->selectionFragment()));
+			return;
+		}
+
 			//Ask the first time only -- every later press reuses whatever
 			//was confirmed then, so the shortcut can be tapped repeatedly
 			//without an interruption each time. m_configure_duplicate
@@ -762,23 +892,29 @@ void QETDiagramEditor::setUpActions()
 		if (!DuplicateOffsetDialog::hasSavedStepOffset()) {
 			DuplicateOffsetDialog dialog(this);
 			if (dialog.exec() != QDialog::Accepted) return;
-			DuplicateOffsetDialog::saveStepOffset(dialog.stepOffset());
+			dialog.save();
 		}
-		dv->duplicate(DuplicateOffsetDialog::savedStepOffset());
+			//A setting, off by default: the offset is then learned from
+			//the move given to the copy just made, not the spacing
+		if (DuplicateOffsetDialog::savedRepeatsMove())
+			dv->duplicateRepeatingMove();
+		else
+			dv->duplicate(DuplicateOffsetDialog::savedStepOffset());
 	});
 
 		//Reopens the dialog above on demand, to change the spacing or
 		//direction a later Ctrl+D should use. Enabled unconditionally
 		//(see slot_updateComplexActions()): it only ever writes a
 		//setting, so it does not need a diagram open or anything
-		//selected the way m_duplicate itself does.
+		//selected the way m_duplicate itself does. Ctrl+Shift+D, beside
+		//Ctrl+D: it only opens the dialog, it does not duplicate.
 	m_configure_duplicate = new QAction(tr("Configure duplication..."), this);
-	ShortcutManager::instance().registerAction(m_configure_duplicate, "diagrameditor.configure_duplicate", tr("Diagram editors"), QKeySequence());
+	ShortcutManager::instance().registerAction(m_configure_duplicate, "diagrameditor.configure_duplicate", tr("Diagram editors"), Qt::CTRL | Qt::SHIFT | Qt::Key_D);
 	m_configure_duplicate->setStatusTip(tr("Choose the spacing and direction used by Duplicate", "status bar tip"));
 	connect(m_configure_duplicate, &QAction::triggered, [this]() {
 		DuplicateOffsetDialog dialog(this);
 		if (dialog.exec() == QDialog::Accepted) {
-			DuplicateOffsetDialog::saveStepOffset(dialog.stepOffset());
+			dialog.save();
 		}
 	});
 
@@ -864,6 +1000,24 @@ void QETDiagramEditor::setUpActions()
 	connect(m_terminal_strip_bridges, &QAction::triggered, [this](bool on) {
 		if (ProjectView *pv = currentProjectView())
 			pv->project()->setTerminalStripBridgesShown(on);
+	});
+
+		//Bridges as electrical connections: one potential, one wire number
+	m_bridges_join_potential = new QAction(QET::Icons::TerminalStrip, tr("Bridges join the circuit"), this);
+	m_bridges_join_potential->setStatusTip(tr("Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge"));
+	m_bridges_join_potential->setCheckable(true);
+	ShortcutManager::instance().registerAction(m_bridges_join_potential, "diagrameditor.bridges_join_potential", tr("Diagram editors"), QKeySequence());
+	connect(m_bridges_join_potential, &QAction::triggered, [this](bool on) {
+		if (ProjectView *pv = currentProjectView()) {
+			QETProject *project = pv->project();
+			if (project->bridgesJoinPotential() == on) return;
+				//Ticking it changes what is one potential: one undo step
+			auto *undo = new QPropertyUndoCommand(project, "bridgesJoinPotential",
+												  !on, on);
+			undo->setText(on ? tr("Make bridges join the circuit")
+							 : tr("Make bridges documentation only"));
+			project->undoStack()->push(undo);
+		}
 	});
 
 		//Diagram background color picker
@@ -970,6 +1124,15 @@ void QETDiagramEditor::setUpActions()
 		QSettings().setValue(TextGrid::settings_key, action->data());
 		emit QETApp::instance()->textGridChanged();
 	});
+	m_text_grid_menu->addSeparator();
+	QAction *text_middle = m_text_grid_menu->addAction(tr("Snap the middle of the text"));
+	text_middle->setToolTip(tr("Puts the middle of a moved text on the grid instead of the top "
+							   "left corner of its frame, e.g. a terminal number centred on a grid line."));
+	text_middle->setCheckable(true);
+	text_middle->setChecked(QSettings().value(TextGrid::middle_key, false).toBool());
+	connect(text_middle, &QAction::toggled, this, [](bool on) {
+		QSettings().setValue(TextGrid::middle_key, on);
+	});
 	connect(QETApp::instance(), &QETApp::textGridChanged,
 			this, &QETDiagramEditor::updateTextGridButton);
 	updateTextGridButton();
@@ -1014,6 +1177,20 @@ void QETDiagramEditor::setUpActions()
 				dv->setCellLinesShown(checked);
 	});
 
+		//The items edited in the open revision, marked on screen (#2069)
+	m_revision_changes = new QAction(tr("Mark the changes of the open revision"), this);
+	m_revision_changes->setObjectName(QStringLiteral("revisionChanges"));
+	ShortcutManager::instance().registerAction(m_revision_changes, "diagrameditor.revision_changes", tr("Diagram editors"), QKeySequence());
+	m_revision_changes->setStatusTip(tr("Frames the items edited since the open revision was started, on screen only"));
+	m_revision_changes->setCheckable(true);
+	m_revision_changes->setChecked(settings.value("diagrameditor/revision_changes", true).toBool());
+	connect(m_revision_changes, &QAction::triggered, [this](bool checked) {
+		QSettings().setValue("diagrameditor/revision_changes", checked);
+		foreach (ProjectView *prjv, this->openedProjects())
+			foreach (DiagramView *dv, prjv->diagram_views())
+				dv->setRevisionChangesShown(checked);
+	});
+
 		//Show or hide whole kinds of items on every folio (bugtracker #301)
 	m_shown_kinds_menu = new QMenu(tr("Show"), this);
 	const QList<QPair<ShownKinds::Kind, QString>> kinds {
@@ -1023,7 +1200,8 @@ void QETDiagramEditor::setUpActions()
 		{ShownKinds::Shapes,          tr("Shapes")},
 		{ShownKinds::Pictures,        tr("Pictures")},
 		{ShownKinds::Tables,          tr("Tables")},
-		{ShownKinds::CrossReferences, tr("Cross-references")}};
+		{ShownKinds::CrossReferences, tr("Cross-references")},
+		{ShownKinds::DrawingAids,     tr("Drawing aids")}};
 	for (const auto &kind : kinds)
 	{
 		QAction *action = m_shown_kinds_menu->addAction(kind.second);
@@ -1042,6 +1220,48 @@ void QETDiagramEditor::setUpActions()
 	m_hidden_kinds_label = new QLabel(this);
 	m_hidden_kinds_label->setToolTip(tr("See Display > Show"));
 	statusBar()->addPermanentWidget(m_hidden_kinds_label);
+		//The selection filter: what a click, a selection rectangle and
+		//Select All pick, e.g. symbols without their texts
+	m_selection_filter_menu = new QMenu(tr("Selection filter"), this);
+	auto selection_filter_group = new QActionGroup(m_selection_filter_menu);
+	const QList<QPair<Diagram::SelectionFilter, QString>> selection_filters {
+		{Diagram::SelectionFilter::All,         tr("Everything")},
+		{Diagram::SelectionFilter::Automatic,   tr("Automatic: symbols with their texts")},
+		{Diagram::SelectionFilter::Symbols,     tr("Symbols")},
+		{Diagram::SelectionFilter::Conductors,  tr("Conductors")},
+		{Diagram::SelectionFilter::FreeTexts,   tr("Free texts")},
+		{Diagram::SelectionFilter::SymbolTexts, tr("Symbol texts")}};
+	for (const auto &selection_filter : selection_filters) {
+		QAction *action = m_selection_filter_menu->addAction(selection_filter.second);
+		action->setCheckable(true);
+		action->setData(int(selection_filter.first));
+		selection_filter_group->addAction(action);
+		connect(action, &QAction::triggered, this, [this, selection_filter] {
+			Diagram::setSelectionFilter(selection_filter.first);
+			updateSelectionFilterButton();
+		});
+	}
+	m_layers_status_menu = new QMenu(tr("Layers"), this);
+	m_layers_status_menu->setObjectName(QStringLiteral("layers_status_menu"));
+	connect(m_layers_status_menu, &QMenu::aboutToShow, this, &QETDiagramEditor::populateLayersStatusMenu);
+	m_layers_status_button = new QToolButton(this);
+	m_layers_status_button->setObjectName(QStringLiteral("layers_status_button"));
+	m_layers_status_button->setText(tr("Layers"));
+	m_layers_status_button->setMenu(m_layers_status_menu);
+	m_layers_status_button->setPopupMode(QToolButton::InstantPopup);
+	m_layers_status_button->setToolButtonStyle(Qt::ToolButtonTextOnly);
+	m_layers_status_button->setAutoRaise(true);
+	m_layers_status_button->setToolTip(tr("Show or hide drawing layers, or open layer settings"));
+	statusBar()->addPermanentWidget(m_layers_status_button);
+
+	m_selection_filter_button = new QToolButton(this);
+	m_selection_filter_button->setMenu(m_selection_filter_menu);
+	m_selection_filter_button->setPopupMode(QToolButton::InstantPopup);
+	m_selection_filter_button->setToolButtonStyle(Qt::ToolButtonTextOnly);
+	m_selection_filter_button->setAutoRaise(true);
+	m_selection_filter_button->setToolTip(tr("What a click, a selection rectangle and Select All pick"));
+	statusBar()->addPermanentWidget(m_selection_filter_button);
+	updateSelectionFilterButton();
 		//The grid step beside the zoom, always in sight; a click on it
 		//picks another, as on the toolbar
 	m_grid_status_button = new QToolButton(this);
@@ -1130,6 +1350,172 @@ void QETDiagramEditor::setUpActions()
 				dialog->show();
 			}
 		});
+	// The device types of the project and of the user's library
+	m_device_types = new QAction(tr("Device types..."), this);
+	m_device_types->setObjectName(QStringLiteral("deviceTypes"));
+	m_device_types->setStatusTip(tr("Make and change the device types of the project and of your library", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_device_types, "diagrameditor.device_types", tr("Diagram editors"), QKeySequence());
+	connect(m_device_types, &QAction::triggered, this, [this]() {
+		if (ProjectView *view = currentProjectView()) {
+			DeviceTypesDialog dialog(view->project(), this);
+			dialog.exec();
+		}
+	});
+	// Named layers of the free drawing
+	m_layers = new QAction(tr("Layers..."), this);
+	m_layers->setObjectName(QStringLiteral("projectLayers"));
+	m_layers->setStatusTip(tr("Shows and hides the layers of the free drawing, and their groups", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_layers, "diagrameditor.layers", tr("Diagram editors"), QKeySequence());
+	connect(m_layers, &QAction::triggered, this, [this]() {
+		if (ProjectView *view = currentProjectView()) {
+			auto *dialog = new LayersDialog(view->project(), this);
+			dialog->setAttribute(Qt::WA_DeleteOnClose);
+			dialog->show();
+		}
+	});
+	// The project's lists: parts, wires, terminals, cables, PLC
+	m_reports = new QAction(QET::Icons::DocumentSpreadsheet, tr("Reports..."), this);
+	m_reports->setObjectName(QStringLiteral("projectReports"));
+	m_reports->setStatusTip(tr("Shows the project's lists and exports them to CSV or PDF", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_reports, "diagrameditor.reports", tr("Diagram editors"), QKeySequence());
+	connect(m_reports, &QAction::triggered, this, [this]() {
+		if (ProjectView *view = currentProjectView()) {
+			auto *dialog = new ReportsDialog(view->project(), this);
+			dialog->setAttribute(Qt::WA_DeleteOnClose);
+			dialog->show();
+		}
+	});
+	// The project's plants and locations with their counts
+	m_plants_locations = new QAction(tr("Plants and locations..."), this);
+	m_plants_locations->setObjectName(QStringLiteral("plantsLocations"));
+	m_plants_locations->setStatusTip(tr("Lists the project's plants and locations with their symbol and folio counts", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_plants_locations, "diagrameditor.plants_locations", tr("Diagram editors"), QKeySequence());
+	connect(m_plants_locations, &QAction::triggered, this, [this]() {
+		if (ProjectView *view = currentProjectView()) {
+			auto *dialog = new PlantsLocationsDialog(view->project(), this);
+			dialog->setAttribute(Qt::WA_DeleteOnClose);
+			connect(dialog, &PlantsLocationsDialog::showFolio, view, [view](int position) {
+				if (!view->project()) return;
+				view->showDiagram(view->project()->folios().value(position - 1));
+			});
+			dialog->show();
+		}
+	});
+	// Direct access to the material list manager
+	m_manage_material_list = new QAction(QET::Icons::DocumentSpreadsheet, tr("Manage material list..."), this);
+	m_manage_material_list->setObjectName(QStringLiteral("manageMaterialList"));
+	m_manage_material_list->setStatusTip(tr("Opens the material list manager to view, edit, import or export parts"));
+	ShortcutManager::instance().registerAction(m_manage_material_list, "diagrameditor.manage_material_list", tr("Diagram editors"), QKeySequence());
+	connect(m_manage_material_list, &QAction::triggered, this, [this]() {
+		QString path = MaterialList::configuredPath();
+		if (path.isEmpty()) path = MaterialList::defaultPath();
+		if (MaterialList::isEmptyFile(path)) {
+			QString error;
+			if (!MaterialList::createFile(path, &error)) {
+				QET::QetMessageBox::critical(
+					this,
+					tr("Material list"),
+					tr("Cannot create the material list file:\n%1\n%2").arg(path, error));
+				return;
+			}
+		}
+		MaterialSelectionDialog dialog(path, this);
+		dialog.setManageMode(true);
+		dialog.exec();
+	});
+	// Devices not drawn the way their device type says
+	m_part_types = new QAction(tr("Parts without a device type..."), this);
+	m_part_types->setObjectName(QStringLiteral("partTypes"));
+	m_part_types->setStatusTip(tr("Lists the parts of your material list which do not say their device type"));
+	ShortcutManager::instance().registerAction(m_part_types, "diagrameditor.part_types", tr("Diagram editors"), QKeySequence());
+	connect(m_part_types, &QAction::triggered, this, [this]() {
+		QString path = MaterialList::configuredPath();
+		if (path.isEmpty()) path = MaterialList::defaultPath();
+		PartTypesDialog dialog(currentProject(), path, this);
+		dialog.exec();
+	});
+	// A channel of a PLC card, where it is used (IEC 61082-1, 7.4.7)
+	m_place_plc_channel = new QAction(tr("Place a PLC channel..."), this);
+	m_place_plc_channel->setObjectName(QStringLiteral("placePlcChannel"));
+	m_place_plc_channel->setStatusTip(tr("Places the channel symbol of a free entry of a PLC card on this folio, linked to the entry", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_place_plc_channel, "diagrameditor.place_plc_channel", tr("Diagram editors"), QKeySequence());
+	connect(m_place_plc_channel, &QAction::triggered, this, [this]() {
+		ProjectView *project_view = currentProjectView();
+		DiagramView *view = project_view ? project_view->currentDiagram() : nullptr;
+		if (!view || !view->diagram()) return;
+		if (view->diagram()->isReadOnly()) {
+			statusBar()->showMessage(tr("This folio is read-only: no channel can be placed on it."), 5000);
+			return;
+		}
+		PlcChannelDialog dialog(project_view->project(), this);
+		if (dialog.exec() != QDialog::Accepted || !dialog.card()) return;
+		const QPointF pos = view->mapToScene(view->viewport()->rect().center());
+		auto *sequence = new PlcChannelSequence(dialog.card(), dialog.entry(),
+												dialog.symbols(), view->diagram(),
+												pos, dialog.goOn(), this);
+		connect(sequence, &PlcChannelSequence::finished, this,
+				[this](int placed, int skipped) {
+				//Given up before the first drop: nothing to report
+			if (!placed && !skipped) return;
+			statusBar()->showMessage(skipped > 0
+				? tr("%n PLC channel(s) placed; the other free entries of the card "
+					 "have no symbol for their type: place them from Project > "
+					 "Place a PLC channel...", "", placed)
+				: tr("%n PLC channel(s) placed.", "", placed), 8000);
+		});
+		if (!sequence->start()) {
+			delete sequence;
+			statusBar()->showMessage(tr("This channel cannot be placed."), 5000);
+			return;
+		}
+		view->setFocus();
+	});
+	m_check_device_types = new QAction(tr("Check device types..."), this);
+	m_check_device_types->setObjectName(QStringLiteral("checkDeviceTypes"));
+	m_check_device_types->setStatusTip(tr("Lists the parts of each device's type which are not drawn, and the symbols beyond it", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_check_device_types, "diagrameditor.check_device_types", tr("Diagram editors"), QKeySequence());
+	connect(m_check_device_types, &QAction::triggered, this, [this]() {
+		if (ProjectView *view = currentProjectView()) {
+			auto *dialog = new DeviceTypeCheckDialog(view->project(), this);
+			dialog->setAttribute(Qt::WA_DeleteOnClose);
+			dialog->show();
+		}
+	});
+	// Every check at once, in the Check panel
+	m_check_project = new QAction(tr("Check project"), this);
+	m_check_project->setObjectName(QStringLiteral("checkProject"));
+	m_check_project->setStatusTip(tr("Runs every check on the project and lists the findings in the Check panel", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_check_project, "diagrameditor.check_project", tr("Diagram editors"), QKeySequence());
+	connect(m_check_project, &QAction::triggered, this, [this]() {
+		if (!currentProject() || !m_check_panel_dock) return;
+		m_check_panel_dock->show();
+		m_check_panel_dock->raise();
+		m_check_panel_dock->setProject(currentProject());
+		m_check_panel_dock->run();
+	});
+	// Wires that lead nowhere (#1878 B2)
+	m_check_open_wire_ends = new QAction(tr("Check open wire ends..."), this);
+	m_check_open_wire_ends->setObjectName(QStringLiteral("checkOpenWireEnds"));
+	m_check_open_wire_ends->setStatusTip(tr("Lists the wires that run to an unlinked folio report, into a junction on one side only, or reach one symbol terminal", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_check_open_wire_ends, "diagrameditor.check_open_wire_ends", tr("Diagram editors"), QKeySequence());
+	connect(m_check_open_wire_ends, &QAction::triggered, this, [this]() {
+		if (ProjectView *view = currentProjectView()) {
+			auto *dialog = new OpenWireEndsDialog(view->project(), this);
+			dialog->setAttribute(Qt::WA_DeleteOnClose);
+			dialog->show();
+		}
+	});
+	// Mixed potential types on one potential
+	m_check_potentials = new QAction(tr("Check potential types..."), this);
+	m_check_potentials->setObjectName(QStringLiteral("checkPotentialTypes"));
+	ShortcutManager::instance().registerAction(m_check_potentials, "diagrameditor.check_potential_types", tr("Diagram editors"), QKeySequence());
+	connect(m_check_potentials, &QAction::triggered, this, [this]() {
+		if (ProjectView *view = currentProjectView()) {
+			auto *dialog = new PotentialCheckDialog(view->project(), this);
+			dialog->setAttribute(Qt::WA_DeleteOnClose);
+			dialog->show();
+		}
+	});
 		//The texts of the project in other languages
 	m_project_languages = new QAction(tr("Project languages..."), this);
 	m_project_languages->setStatusTip(tr("Show the texts of the project in another language"));
@@ -1218,6 +1604,44 @@ void QETDiagramEditor::setUpActions()
 	ShortcutManager::instance().registerAction(m_project_terminalBloc, "diagrameditor.terminal_strip_plugin", tr("Diagram editors"), QKeySequence());
 	connect(m_project_terminalBloc, &QAction::triggered, this, &QETDiagramEditor::generateTerminalBlock);
 
+		//Add a table of the project's revision history (#1295 rule 2)
+	m_add_revision_table = new QAction(QET::Icons::TableOfContent, tr("Add a revision table"), this);
+	connect(m_add_revision_table, &QAction::triggered, this, [this]() {
+		if (this->currentDiagramView()) {
+			QetGraphicsTableFactory::createAndAddRevisionTable(this->currentDiagramView()->diagram());
+		}
+	});
+
+		//Add a table of the devices (#1878 B9)
+	m_add_device_list = new QAction(QET::Icons::TableOfContent, tr("Add a device list"), this);
+	connect(m_add_device_list, &QAction::triggered, this, [this]() {
+		if (this->currentDiagramView()) {
+			QetGraphicsTableFactory::createAndAddListTable(this->currentDiagramView()->diagram(), ListQueryWidget::Device);
+		}
+	});
+
+		//Add a table of the wires (#1878 B10)
+	m_add_wiring_table = new QAction(QET::Icons::TableOfContent, tr("Add a wiring table"), this);
+	connect(m_add_wiring_table, &QAction::triggered, this, [this]() {
+		if (this->currentDiagramView()) {
+			QetGraphicsTableFactory::createAndAddListTable(this->currentDiagramView()->diagram(), ListQueryWidget::Wiring);
+		}
+	});
+
+		//Add a table of the PLC I/O and of the signals (#1878 B11)
+	m_add_plc_list = new QAction(QET::Icons::TableOfContent, tr("Add a PLC list"), this);
+	connect(m_add_plc_list, &QAction::triggered, this, [this]() {
+		if (this->currentDiagramView()) {
+			QetGraphicsTableFactory::createAndAddListTable(this->currentDiagramView()->diagram(), ListQueryWidget::Plc);
+		}
+	});
+	m_add_signal_list = new QAction(QET::Icons::TableOfContent, tr("Add a signal list"), this);
+	connect(m_add_signal_list, &QAction::triggered, this, [this]() {
+		if (this->currentDiagramView()) {
+			QetGraphicsTableFactory::createAndAddListTable(this->currentDiagramView()->diagram(), ListQueryWidget::Signal);
+		}
+	});
+
 		//Add a cable list
 	m_add_cable_list = new QAction(QET::Icons::TableOfContent, tr("Add a cable list"), this);
 	connect(m_add_cable_list, &QAction::triggered, this, [this]() {
@@ -1239,6 +1663,27 @@ void QETDiagramEditor::setUpActions()
 		dialog.exec();
 	});
 
+		//Add a terminal list
+	m_add_terminal_list = new QAction(QET::Icons::TableOfContent, tr("Add a terminal list"), this);
+	connect(m_add_terminal_list, &QAction::triggered, this, [this]() {
+		if (this->currentDiagramView()) {
+			QetGraphicsTableFactory::createAndAddTerminalList(this->currentDiagramView()->diagram());
+		}
+	});
+
+		//Export the whole terminal list to CSV: the columns the export
+		//is asked for, a preview of them and the file, the same flow the
+		//cable list export runs
+	m_export_terminal_list = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export the terminal list to CSV format"), this);
+	connect(m_export_terminal_list, &QAction::triggered, [this]() {
+		QETProject *project = this->currentProject();
+		if (!project) {
+			return;
+		}
+		TerminalExportDialog dialog(project, this);
+		dialog.exec();
+	});
+
 	//Export conductor num to csv
 	m_project_export_conductor_num = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export the list of names of wires"), this);
 	ShortcutManager::instance().registerAction(m_project_export_conductor_num, "diagrameditor.export_conductor_names", tr("Diagram editors"), QKeySequence());
@@ -1248,6 +1693,18 @@ void QETDiagramEditor::setUpActions()
 		{
 			ConductorNumExport wne(project, this);
 			wne.toCsv();
+		}
+	});
+		//Device tags, terminal markers, cable and wire numbers, one per
+		//line, for label printer software (#1878 A7)
+	m_project_export_label_lists = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export labels for printing..."), this);
+	ShortcutManager::instance().registerAction(m_project_export_label_lists, "diagrameditor.export_label_lists", tr("Diagram editors"), QKeySequence());
+	connect(m_project_export_label_lists, &QAction::triggered, [this]() {
+		QETProject *project = this->currentProject();
+		if (project)
+		{
+			LabelListExportDialog dialog(project, this);
+			dialog.exec();
 		}
 	});
 	// Export wiring list to CSV
@@ -1294,6 +1751,19 @@ void QETDiagramEditor::setUpActions()
 		tr("Redraws each placed element from its current definition, without "
 		   "having to close and reopen the project (action cannot be undone)"));
 	connect(m_reload_element_drawings, &QAction::triggered, this, &QETDiagramEditor::slot_reloadElementDrawings);
+
+	// Replace embedded elements by their newer version from the collections
+	m_update_elements_from_collections = new QAction(QET::Icons::ViewRefresh, tr("Update elements from the collections"), this);
+	ShortcutManager::instance().registerAction(m_update_elements_from_collections, "diagrameditor.update_elements_from_collections", tr("Diagram editors"), QKeySequence());
+	m_update_elements_from_collections->setStatusTip(
+		tr("Replaces each element of the project that changed in its collection "
+		   "since it was placed, and redraws it (action cannot be undone)"));
+	connect(m_update_elements_from_collections, &QAction::triggered, this, &QETDiagramEditor::slot_updateElementsFromCollections);
+	m_reset_symbol_texts = new QAction(QET::Icons::ViewRefresh, tr("Lay out the symbol texts as in the symbol"), this);
+	ShortcutManager::instance().registerAction(m_reset_symbol_texts, "diagrameditor.reset_symbol_texts", tr("Diagram editors"), QKeySequence());
+	m_reset_symbol_texts->setStatusTip(
+		tr("Puts the texts of the selected symbols, or of every symbol of the project, where their symbol places them: a placed symbol keeps its own copy of the texts otherwise"));
+	connect(m_reset_symbol_texts, &QAction::triggered, this, &QETDiagramEditor::slot_resetSymbolTexts);
 
 #ifdef QET_HAS_SCRIPTING
 	// Run a JavaScript macro against the current project (bugtracker #162).
@@ -1440,6 +1910,7 @@ void QETDiagramEditor::setUpActions()
 		//Files action
 	QAction *new_file  = m_file_actions_group.addAction(QET::Icons::ProjectNew,     tr("&New"));
 	QAction *new_auto_file = m_file_actions_group.addAction(QET::Icons::ProjectNew, tr("New project with automatic connections"));
+	QAction *new_template_file = m_file_actions_group.addAction(QET::Icons::ProjectNew, tr("New from template..."));
 	QAction *open_file = m_file_actions_group.addAction(QET::Icons::DocumentOpen,   tr("&Open"));
 	m_save_file        = m_file_actions_group.addAction(QET::Icons::DocumentSave,   tr("&Save"));
 	m_save_file_as     = m_file_actions_group.addAction(QET::Icons::DocumentSaveAs, tr("Save as"));
@@ -1449,6 +1920,7 @@ void QETDiagramEditor::setUpActions()
 
 	ShortcutManager::instance().registerAction(new_file, "diagrameditor.new_file", tr("Diagram editors"), QKeySequence::New);
 	ShortcutManager::instance().registerAction(new_auto_file, "diagrameditor.new_auto_connect_file", tr("Diagram editors"), QKeySequence());
+	ShortcutManager::instance().registerAction(new_template_file, "diagrameditor.new_from_template", tr("Diagram editors"), QKeySequence());
 	ShortcutManager::instance().registerAction(open_file, "diagrameditor.open_file", tr("Diagram editors"), QKeySequence::Open);
 	ShortcutManager::instance().registerAction(m_close_file, "diagrameditor.close_file", tr("Diagram editors"), QKeySequence::Close);
 	ShortcutManager::instance().registerAction(m_save_file, "diagrameditor.save_file", tr("Diagram editors"), QKeySequence::Save);
@@ -1457,6 +1929,8 @@ void QETDiagramEditor::setUpActions()
 	new_file     ->setStatusTip( tr("Creates a new project", "status bar tip") );
 	new_auto_file->setStatusTip( tr("Creates a new project in which terminals in line connect by themselves; "
 									"a project is of one kind or the other for good", "status bar tip") );
+	new_template_file->setStatusTip( tr("Creates a new project from a template: its folios, title block, numbering and properties",
+										"status bar tip") );
 	open_file    ->setStatusTip( tr("Opens an existing project", "status bar tip") );
 	m_close_file ->setStatusTip( tr("Closes the current project", "status bar tip") );
 	m_save_file    ->setStatusTip( tr("Saves the current project and all its sheets", "status bar tip") );
@@ -1479,6 +1953,7 @@ void QETDiagramEditor::setUpActions()
 	connect(m_save_file,    &QAction::triggered, this, &QETDiagramEditor::save);
 	connect(new_file,       &QAction::triggered, this, &QETDiagramEditor::newProject);
 	connect(new_auto_file,  &QAction::triggered, this, &QETDiagramEditor::newAutoConnectProject);
+	connect(new_template_file, &QAction::triggered, this, [this]() { newProjectFromTemplate(); });
 	connect(open_file,      &QAction::triggered, this, &QETDiagramEditor::openProject);
 	connect(m_close_file,   &QAction::triggered, [this]() {
 		if (ProjectView *project_view = currentProjectView()) {
@@ -1523,6 +1998,8 @@ void QETDiagramEditor::setUpActions()
 	m_group_selected_texts = m_selection_actions_group.addAction( QET::Icons::textGroup,         tr("Group selected texts"));
 	m_group_selection      = m_selection_actions_group.addAction( tr("Group", "fr: Grouper") );
 	m_ungroup_selection    = m_selection_actions_group.addAction( tr("Ungroup") );
+	m_scale_group          = m_selection_actions_group.addAction( tr("Scale the group...") );
+	m_symbol_to_picture    = m_selection_actions_group.addAction( tr("Convert to picture") );
 
 	ShortcutManager::instance().registerAction(m_delete_selection, "diagrameditor.delete_selection", tr("Diagram editors"), Qt::Key_Delete);
 	ShortcutManager::instance().registerAction(m_rotate_selection, "diagrameditor.rotate_selection", tr("Diagram editors"), Qt::Key_Space);
@@ -1676,12 +2153,18 @@ void QETDiagramEditor::setUpActions()
 	m_group_selected_texts->setData("group_selected_texts");
 	m_group_selection     ->setData("group_selection");
 	m_ungroup_selection   ->setData("ungroup_selection");
+	m_scale_group         ->setData("scale_group");
+	m_scale_group         ->setVisible(ScaleGroupCommand::enabledInSettings());
+	m_symbol_to_picture   ->setData("symbol_to_picture");
+	m_symbol_to_picture   ->setVisible(ScaleGroupCommand::enabledInSettings());
 
 		//No default key: Ctrl+G is "jump to element". A user can bind one.
 	ShortcutManager::instance().registerAction(m_group_selection, "diagrameditor.group_selection", tr("Diagram editors"), QKeySequence());
 	ShortcutManager::instance().registerAction(m_ungroup_selection, "diagrameditor.ungroup_selection", tr("Diagram editors"), QKeySequence());
 	m_group_selection  ->setStatusTip(tr("Groups the selected elements, texts, shapes and images: they are selected, moved and copied together", "status bar tip"));
 	m_ungroup_selection->setStatusTip(tr("Breaks up the selected groups", "status bar tip"));
+	m_scale_group->setStatusTip(tr("Scales the selected group: pictures, shapes, free texts and symbols without terminals grow or shrink, other symbols keep their size and only move", "status bar tip"));
+	m_symbol_to_picture->setStatusTip(tr("Replaces the selected symbols without terminals, such as panel layouts, by pictures of themselves: they look the same in earlier versions, but are no longer parts in the lists", "status bar tip"));
 
 	connect(&m_selection_actions_group, &QActionGroup::triggered, this, &QETDiagramEditor::selectionGroupTriggered);
 
@@ -1721,6 +2204,7 @@ void QETDiagramEditor::setUpActions()
 	QAction *select_invert  = m_select_actions_group.addAction( QET::Icons::EditSelectInvert,   tr("Invert selection") );
 	QAction *select_all_conductors  = m_select_actions_group.addAction( QET::Icons::Conductor,      tr("Select all conductors") );
 	QAction *select_all_text_fields = m_select_actions_group.addAction( QET::Icons::PartTextField,  tr("Select all text fields") );
+	m_select_same_symbols = m_select_actions_group.addAction( QET::Icons::Element, tr("Select the same symbols") );
 
 	ShortcutManager::instance().registerAction(select_all, "diagrameditor.select_all", tr("Diagram editors"), QKeySequence::SelectAll);
 	ShortcutManager::instance().registerAction(select_nothing, "diagrameditor.select_nothing", tr("Diagram editors"), QKeySequence::Deselect);
@@ -1729,18 +2213,21 @@ void QETDiagramEditor::setUpActions()
 		//point of registering them is so a user can bind one if they want.
 	ShortcutManager::instance().registerAction(select_all_conductors, "diagrameditor.select_all_conductors", tr("Diagram editors"), QKeySequence());
 	ShortcutManager::instance().registerAction(select_all_text_fields, "diagrameditor.select_all_text_fields", tr("Diagram editors"), QKeySequence());
+	ShortcutManager::instance().registerAction(m_select_same_symbols, "diagrameditor.select_same_symbols", tr("Diagram editors"), QKeySequence());
 
 	select_all    ->setStatusTip( tr("Selects all elements on the sheet", "status bar tip") );
 	select_nothing->setStatusTip( tr("Deselect all elements on the sheet", "status bar tip") );
 	select_invert ->setStatusTip( tr("Inverts selection of elements", "status bar tip") );
 	select_all_conductors ->setStatusTip( tr("Selects all conductors on the sheet, deselects the rest", "status bar tip") );
 	select_all_text_fields->setStatusTip( tr("Selects all text fields on the sheet, deselects the rest", "status bar tip") );
+	m_select_same_symbols ->setStatusTip( tr("Selects every symbol on the sheet of the same kind as a selected one, deselects the rest", "status bar tip") );
 
 	select_all    ->setData("select_all");
 	select_nothing->setData("deselect");
 	select_invert ->setData("invert_selection");
 	select_all_conductors ->setData("select_all_conductors");
 	select_all_text_fields->setData("select_all_text_fields");
+	m_select_same_symbols ->setData("select_same_symbols");
 
 	connect(&m_select_actions_group, &QActionGroup::triggered, this, &QETDiagramEditor::selectGroupTriggered);
 
@@ -1831,6 +2318,10 @@ void QETDiagramEditor::setUpActions()
 	m_add_dimension_linear->setStatusTip(tr("Adds a linear dimension to the current sheet"));
 	m_add_dimension_chain ->setStatusTip(tr("Adds a chain dimension to the current sheet"));
 	m_add_bridge    ->setStatusTip(tr("Draws a bridge over terminals: every terminal crossed becomes one of its connections"));
+		//A frame with its own =plant +location: the symbols drawn inside it
+		//take them (see StructureBoxItem)
+	QAction *add_structure_box = m_add_item_actions_group.addAction(QET::Icons::PartRectangle, tr("Add a structure box"));
+	add_structure_box->setStatusTip(tr("Adds a structure box (plant, location, prefix) to the current sheet: the symbols inside it take its plant and location"));
 
 	add_text     ->setData(QStringLiteral("text"));
 	add_image    ->setData(QStringLiteral("image"));
@@ -1850,6 +2341,7 @@ void QETDiagramEditor::setUpActions()
 	m_add_dimension_linear->setData(QStringLiteral("dimension_linear"));
 	m_add_dimension_chain ->setData(QStringLiteral("dimension_chain"));
 	m_add_bridge    ->setData(QStringLiteral("bridge"));
+	add_structure_box->setData(QStringLiteral("structure_box"));
 
 	add_text->setCheckable(true);
 	add_line->setCheckable(true);
@@ -1863,6 +2355,7 @@ void QETDiagramEditor::setUpActions()
 	add_fillet->setCheckable(true);
 	m_add_dimension_linear->setCheckable(true);
 	m_add_dimension_chain->setCheckable(true);
+	add_structure_box->setCheckable(true);
 
 	connect(&m_add_item_actions_group, &QActionGroup::triggered, this, &QETDiagramEditor::addItemGroupTriggered);
 		//No default key, but an id: they can then be found by the command
@@ -2052,6 +2545,39 @@ void QETDiagramEditor::setUpMenu()
 	insertMenu(settings_menu_, menu_affichage);
 	insertMenu(help_menu_, windows_menu);
 
+	// Part import: manufacturer data in EPLAN formats as elements of a collection
+	QMenu *menu_part_import = new QMenu(tr("Part import"), this);
+	menu_part_import->setObjectName(QStringLiteral("part_import_menu"));
+	insertMenu(settings_menu_, menu_part_import);
+	// one entry for every file kind: the dialog tells it by the file
+	QAction *import_part = menu_part_import->addAction(tr("Import part…"));
+	import_part->setObjectName(QStringLiteral("import_part"));
+	import_part->setStatusTip(tr("Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz), a DWG or an Asset Administration Shell (.aasx)"));
+	connect(import_part, &QAction::triggered, this, [this]() {
+		EplanImportDialog dialog(this);
+		// the file dialog over the import dialog: cancelled, the import
+		// dialog still offers a folder or a dropped file
+		QTimer::singleShot(0, &dialog, [&dialog]() { dialog.chooseSource(); });
+		if (dialog.exec() == QDialog::Accepted && m_element_collection_widget)
+			m_element_collection_widget->reload();
+	});
+	// all macros of a manufacturer in one download
+	QAction *import_macro_package = menu_part_import->addAction(tr("From a manufacturer macro package (ZIP)…"));
+	import_macro_package->setObjectName(QStringLiteral("import_macro_package"));
+	connect(import_macro_package, &QAction::triggered, this, [this]() {
+		MacroPackageDialog dialog(this);
+		dialog.exec();
+		if (!m_element_collection_widget) return;
+			// a package chosen now: its tab appears in the elements panel
+		m_element_collection_widget->updatePackageTab();
+		if (!dialog.writtenPaths().isEmpty())
+			m_element_collection_widget->reload();
+	});
+
+	// Cabinet layout: mounting surfaces, DIN rails, ducts and devices drawn
+	// to scale, and their drilling patterns as DXF
+	insertMenu(settings_menu_, new PanelMenu(this));
+
 	// File menu
 		// Add the RecentFiles menu itself, not a copy of the actions it
 		// happened to hold at construction time. RecentFiles::buildMenu()
@@ -2070,7 +2596,85 @@ void QETDiagramEditor::setUpMenu()
 	connect(QETApp::projectsRecentFiles(), &RecentFiles::fileOpeningRequested, this, &QETDiagramEditor::openRecentFile);
 	menu_fichier -> addActions(m_file_actions_group.actions());
 	menu_fichier -> addSeparator();
+		//An sPlan 8 schematic (.spl8, Abacom) drawn anew as a project
+	QAction *import_splan = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import sPlan schematic (.spl8)…"));
+	import_splan->setObjectName(QStringLiteral("import_splan"));
+	import_splan->setStatusTip(tr("Reads an sPlan 8 schematic and draws it "
+				      "anew as a QElectroTech project"));
+	connect(import_splan, &QAction::triggered, this, [this]() {
+		if (!ImportConsent::confirm(this, ImportConsent::Source::Splan))
+			return;
+		SplanImportDialog dialog(this);
+		QTimer::singleShot(0, &dialog, [&dialog]() {
+			dialog.chooseSource();
+		});
+		if (dialog.exec() != QDialog::Accepted
+			|| dialog.resultPath().isEmpty())
+			return;
+			// with its box ticked, the import keeps its device boxes in
+			// the user collection
+		if (m_element_collection_widget)
+			m_element_collection_widget->reload();
+		openAndAddProject(dialog.resultPath());
+	});
+		//A WSCAD project (a folder with Database/WSCAD6.db and the
+		//.wsELD pages) as an editable project; the dialog of the sPlan
+		//import in its WSCAD kind
+	QAction *import_wscad = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import WSCAD project…"));
+	import_wscad->setObjectName(QStringLiteral("import_wscad"));
+	import_wscad->setStatusTip(tr("Reads a WSCAD project (schematic pages, "
+				      "symbols, wires, cross references) as an "
+				      "editable QElectroTech project"));
+	connect(import_wscad, &QAction::triggered, this, [this]() {
+		if (!ImportConsent::confirm(this, ImportConsent::Source::Wscad))
+			return;
+		SplanImportDialog dialog(this, SplanImportDialog::Kind::Wscad);
+		QTimer::singleShot(0, &dialog, [&dialog]() {
+			dialog.chooseSource();
+		});
+		if (dialog.exec() != QDialog::Accepted
+			|| dialog.resultPath().isEmpty())
+			return;
+			// with its box ticked, the import keeps the WSCAD symbols
+			// in the user collection
+		if (m_element_collection_widget)
+			m_element_collection_widget->reload();
+		openAndAddProject(dialog.resultPath());
+	});
+	menu_fichier -> addSeparator();
 	//menu_fichier -> addAction(import_diagram);
+		//An EPLAN project archive (.zw1) or export archive (.epdz) as a new
+		//QElectroTech project
+	QAction *import_eplan_project = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import EPLAN project (.zw1, .epdz)…"));
+	import_eplan_project->setObjectName(QStringLiteral("import_eplan_project"));
+	import_eplan_project->setStatusTip(tr("Reads an EPLAN project archive or export archive and opens it as a QElectroTech project"));
+	connect(import_eplan_project, &QAction::triggered, this, [this]() {
+		if (!ImportConsent::confirm(this, ImportConsent::Source::EplanProject)) return;
+		EplanProjectImportDialog dialog(this);
+			// the file dialog over the import dialog: cancelled, the import
+			// dialog still takes a dropped file
+		QTimer::singleShot(0, &dialog, [&dialog]() { dialog.chooseArchive(); });
+		if (dialog.exec() != QDialog::Accepted || dialog.resultPath().isEmpty()) return;
+			// the import may have kept parts in the user collection
+		if (m_element_collection_widget) m_element_collection_widget->reload();
+		openAndAddProject(dialog.resultPath());
+	});
+#ifdef QET_HAS_SCRIPTING
+		//FluidSIM 6 circuits (.circ) as a new project, drawn with own graphics;
+		//the import program writes it through scripting, so only with it
+	QAction *import_fluidsim = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import FluidSIM circuit (.circ)…"));
+	import_fluidsim->setObjectName(QStringLiteral("import_fluidsim"));
+	import_fluidsim->setStatusTip(tr("Reads FluidSIM circuits with their parts, wires, links, values and GRAFCET and opens them as a QElectroTech project"));
+	connect(import_fluidsim, &QAction::triggered, this, [this]() {
+		const QString result = FluidSimImport::run(this);
+		if (!result.isEmpty()) openAndAddProject(result);
+	});
+#endif
+	menu_fichier -> addSeparator();
 	menu_fichier -> addAction(m_export_to_images);
 	menu_fichier -> addAction(m_export_to_pdf);
 	menu_fichier -> addAction(m_export_delivery);
@@ -2085,13 +2689,12 @@ void QETDiagramEditor::setUpMenu()
 	menu_edition -> addAction(m_cut);
 	menu_edition -> addAction(m_copy);
 	menu_edition -> addAction(m_paste);
-	menu_edition -> addAction(m_copy_text_format);
-	menu_edition -> addAction(m_apply_text_format);
-	menu_edition -> addAction(m_place_texts);
-	menu_edition -> addAction(m_text_destination);
-	menu_edition -> addAction(m_text_clearance);
-	menu_edition -> addAction(m_paste_origin);
-	menu_edition -> addAction(m_paste_element_info);
+		//Kept short (see #1336): the less used kinds of the same command
+		//sit one level down, next to the command they belong to. Every
+		//action and its shortcut is unchanged.
+	QMenu *paste_menu = menu_edition -> addMenu(QET::Icons::EditPaste, tr("Paste special"));
+	paste_menu -> addAction(m_paste_origin);
+	paste_menu -> addAction(m_paste_element_info);
 	menu_edition -> addAction(m_duplicate);
 	menu_edition -> addAction(m_configure_duplicate);
 	menu_edition -> addSeparator();
@@ -2102,10 +2705,14 @@ void QETDiagramEditor::setUpMenu()
 		//toolbar button has no key, so text fields, images and every drawing
 		//shape simply could not be added. m_depth_action_group below has
 		//always been in both places; this brings these into line with it.
-	m_add_item_menu = menu_edition -> addMenu(tr("&Add"));
+		//Tool menus: no radio button in front of each tool (see ToolMenu)
+	m_add_item_menu = new ToolMenu(tr("&Add"), menu_edition);
+	menu_edition -> addMenu(m_add_item_menu);
 	m_add_item_menu -> setIcon(QET::Icons::Add);
 	m_add_item_menu -> addActions(m_add_item_actions_group.actions());
-	QMenu *tape_menu = menu_edition -> addMenu(QET::Icons::DimensionLinear, tr("Tape measure"));
+	QMenu *tape_menu = new ToolMenu(tr("Tape measure"), menu_edition);
+	tape_menu -> setIcon(QET::Icons::DimensionLinear);
+	menu_edition -> addMenu(tape_menu);
 	tape_menu -> addAction(m_add_dimension_linear);
 	tape_menu -> addAction(m_add_dimension_chain);
 	menu_edition -> addSeparator();
@@ -2115,19 +2722,35 @@ void QETDiagramEditor::setUpMenu()
 		//is unchanged.
 	QMenu *select_menu = menu_edition -> addMenu(QET::Icons::EditSelectAll, tr("Selection"));
 	select_menu -> addActions(m_select_actions_group.actions());
+	select_menu -> addSeparator();
+	select_menu -> addMenu(m_selection_filter_menu);
 	menu_edition -> addSeparator();
-	menu_edition -> addAction(m_delete_selection);
-	menu_edition -> addAction(m_rotate_selection);
-	menu_edition -> addAction(m_rotate_group_selection);
-	menu_edition -> addAction(m_rotate_texts);
-	menu_edition -> addAction(m_mirror_horizontal);
-	menu_edition -> addAction(m_mirror_vertical);
-	menu_edition -> addAction(m_find_element);
-	menu_edition -> addAction(m_contact_display);
 	menu_edition -> addAction(m_edit_selection);
+	menu_edition -> addAction(m_delete_selection);
+	QMenu *turn_menu = menu_edition -> addMenu(QET::Icons::TransformRotate, tr("Rotate and mirror"));
+	turn_menu -> addAction(m_rotate_selection);
+	turn_menu -> addAction(m_rotate_group_selection);
+	turn_menu -> addSeparator();
+	turn_menu -> addAction(m_mirror_horizontal);
+	turn_menu -> addAction(m_mirror_vertical);
+	QMenu *texts_menu = menu_edition -> addMenu(QET::Icons::PartText, tr("Texts"));
+	texts_menu -> addAction(m_rotate_texts);
+	texts_menu -> addAction(m_place_texts);
+	texts_menu -> addAction(m_text_destination);
+	texts_menu -> addAction(m_text_clearance);
+	texts_menu -> addSeparator();
+	texts_menu -> addAction(m_copy_text_format);
+	texts_menu -> addAction(m_apply_text_format);
+	QMenu *symbols_menu = menu_edition -> addMenu(QET::Icons::Element, tr("Symbols"));
+	symbols_menu -> addAction(m_replace_symbols);
+	symbols_menu -> addAction(m_show_as_dot);
+	symbols_menu -> addAction(m_find_element);
+	symbols_menu -> addAction(m_contact_display);
 	QMenu *group_menu = menu_edition -> addMenu(QET::Icons::textGroup, tr("Group", "fr: Grouper"));
 	group_menu -> addAction(m_group_selection);
 	group_menu -> addAction(m_ungroup_selection);
+	group_menu -> addAction(m_scale_group);
+	group_menu -> addAction(m_symbol_to_picture);
 	group_menu -> addSeparator();
 	group_menu -> addAction(m_group_selected_texts);
 	m_align_menu = menu_edition -> addMenu(tr("Align"));
@@ -2160,6 +2783,7 @@ void QETDiagramEditor::setUpMenu()
 	// menu Projet
 	menu_project -> addAction(m_project_edit_properties);
 	menu_project -> addAction(m_project_history);
+	WireNumberPatternDialog::addMenu(this, menu_project);
 	menu_project -> addAction(m_auto_conductor);
 		//Sits beside m_auto_conductor, the setting it pairs with. It was
 		//toolbar-only and so had no keyboard route at all.
@@ -2168,19 +2792,39 @@ void QETDiagramEditor::setUpMenu()
 	menu_project -> addAction(m_connect_aligned);
 	menu_project -> addAction(m_terminal_strip_labels);
 	menu_project -> addAction(m_terminal_strip_bridges);
+	menu_project -> addAction(m_bridges_join_potential);
 	menu_project -> addSeparator();
 	menu_project -> addAction(m_project_add_diagram);
 	menu_project -> addAction(m_remove_diagram_from_project);
 	menu_project -> addAction(m_clean_project);
 	menu_project->addAction(m_find_duplicate_labels);
+	menu_project->addAction(m_check_potentials);
+	menu_project->addAction(m_check_open_wire_ends);
+	menu_project->addAction(m_device_types);
+	menu_project->addAction(m_check_device_types);
+	menu_project->addAction(m_manage_material_list);
+	menu_project->addAction(m_part_types);
+	menu_project->addAction(m_place_plc_channel);
+		//Every check above at once, in the Check panel
+	menu_project->addAction(m_check_project);
 	menu_project->addAction(m_project_languages);
 	menu_project -> addSeparator();
 	menu_project -> addAction(m_csv_export);
 	menu_project -> addAction(m_export_cable_list);
+		//The terminal list export sits with the other CSV exports
+		//too: a person looking for it looks where the cable list
+		//export is, not in the menu which makes the table
+	menu_project -> addAction(m_export_terminal_list);
 	menu_project -> addAction(m_project_export_conductor_num);
+	menu_project -> addAction(m_project_export_label_lists);
 	menu_project -> addAction(m_project_export_wiring_list);
 	menu_project -> addAction(m_project_wiring_list_view);
+	menu_project -> addAction(m_layers);
+	menu_project -> addAction(m_reports);
+	menu_project -> addAction(m_plants_locations);
 	menu_project -> addAction(m_reload_element_drawings);
+	menu_project -> addAction(m_update_elements_from_collections);
+	menu_project -> addAction(m_reset_symbol_texts);
 #ifdef QET_HAS_SCRIPTING
 	m_scripts_menu = menu_project -> addMenu(tr("Scripts"));
 	rebuildScriptActions();
@@ -2203,22 +2847,37 @@ void QETDiagramEditor::setUpMenu()
 	// menu Listes
 		//Everything which drops a table or a list onto the sheets has
 		//come out of the project menu and sits here together: the
-		//summary, the material list, the terminal strip tools and the
-		//cable list. The CSV exports stay with the other exports in the
-		//project menu, the cable list's among them.
+		//summary, the material list, the SPS list, the terminal strip
+		//tools and the cable list. The CSV exports stay with the other
+		//exports in the project menu, the cable list's among them; the
+		//terminal list export is there too, and keeps its own entry
+		//here as well, beside the entry which makes such a list
 	menu_lists -> addAction(m_add_summary);
 	menu_lists -> addAction(m_add_nomenclature);
+	menu_lists -> addAction(m_add_plc_list);
 	menu_lists -> addSeparator();
 	menu_lists -> addAction(m_terminal_strip_dialog);
 	menu_lists -> addAction(m_project_terminalBloc);
 	menu_lists -> addSeparator();
 	menu_lists -> addAction(m_add_cable_list);
+	menu_lists -> addAction(m_add_revision_table);
+	menu_lists -> addAction(m_add_device_list);
+	menu_lists -> addAction(m_add_wiring_table);
+	menu_lists -> addAction(m_add_signal_list);
+	menu_lists -> addAction(m_add_terminal_list);
+	menu_lists -> addAction(m_export_terminal_list);
 
 	main_tool_bar         -> toggleViewAction() -> setStatusTip(tr("Display or hide the main toolbar"));
 	view_tool_bar         -> toggleViewAction() -> setStatusTip(tr("Display or hide the Display toolbar"));
 	diagram_tool_bar      -> toggleViewAction() -> setStatusTip(tr("Display or hide the Diagram toolbar"));
 	qdw_pa           -> toggleViewAction() -> setStatusTip(tr("Show or hide the elements panel"));
 	qdw_undo         -> toggleViewAction() -> setStatusTip(tr("Display or hide the undo list"));
+	if (m_device_navigator_dock) {
+		m_device_navigator_dock->toggleViewAction()->setStatusTip(tr("Show or hide the device navigator"));
+	}
+	if (m_check_panel_dock) {
+		m_check_panel_dock->toggleViewAction()->setStatusTip(tr("Show or hide the Check panel"));
+	}
 
 
 	// menu Affichage
@@ -2239,9 +2898,16 @@ void QETDiagramEditor::setUpMenu()
 	menu_affichage -> addAction(m_draw_guides);
 	menu_affichage -> addAction(m_cell_rulers);
 	menu_affichage -> addAction(m_cell_lines);
+	menu_affichage -> addAction(m_revision_changes);
 	menu_affichage -> addMenu(m_shown_kinds_menu);
 	menu_affichage -> addMenu(m_background_color_button->menu());
 	menu_affichage -> addAction(m_background_color_button->darkModeAction());
+	if (m_device_navigator_dock) {
+		menu_affichage -> addAction(m_device_navigator_dock->toggleViewAction());
+	}
+	if (m_check_panel_dock) {
+		menu_affichage -> addAction(m_check_panel_dock->toggleViewAction());
+	}
 	menu_affichage -> addSeparator();
 	menu_affichage -> addActions(m_zoom_actions_group.actions());
 
@@ -2260,9 +2926,16 @@ void QETDiagramEditor::closeEvent(QCloseEvent *qce)
 		//nothing, and File > Quit records those of every window itself
 		//(QETApp::closeEveryEditor())
 	QStringList open_here;
-	for (ProjectView *project_view : openedProjects())
-		if (!project_view->project()->filePath().isEmpty())
-			open_here << project_view->project()->filePath();
+		//and the folio each one shows, to show it again
+	QVariantMap folio_at_quit = QSettings().value(QStringLiteral("projects/folio_at_quit")).toMap();
+	for (ProjectView *project_view : openedProjects()) {
+		const QString file = project_view->project()->filePath();
+		if (file.isEmpty())
+			continue;
+		open_here << file;
+		if (DiagramView *view = project_view->currentDiagram())
+			folio_at_quit.insert(file, project_view->project()->folioIndex(view->diagram()));
+	}
 
 	// quitte directement s'il n'y a aucun projet ouvert
 	bool can_quit = true;
@@ -2284,6 +2957,7 @@ void QETDiagramEditor::closeEvent(QCloseEvent *qce)
 	if (can_quit) {
 		if (QETApp::diagramEditors().size() <= 1)
 			QSettings().setValue(QStringLiteral("projects/open_at_quit"), open_here);
+		QSettings().setValue(QStringLiteral("projects/folio_at_quit"), folio_at_quit);
 		writeSettings();
 		setAttribute(Qt::WA_DeleteOnClose);
 		qce -> accept();
@@ -2303,6 +2977,15 @@ bool QETDiagramEditor::event(QEvent *e)
 	{
 		m_first_show = false;
 		QTimer::singleShot(250, m_element_collection_widget, &ElementsCollectionWidget::reload);
+	}
+	if (e->type() == QEvent::ApplicationPaletteChange || e->type() == QEvent::PaletteChange)
+	{
+		for (ConnectionSymbols::Kind kind : ConnectionSymbols::kinds())
+			updateConnectionAction(kind);
+		if (m_grid_snap)
+			m_grid_snap->setIcon(gridSnapIcon());
+		if (m_snap_status_button)
+			m_snap_status_button->setIcon(magnetIcon());
 	}
 	return(QETMainWindow::event(e));
 }
@@ -2365,10 +3048,75 @@ void QETDiagramEditor::saveAs()
 bool QETDiagramEditor::newProject()
 {
 	auto new_project = new QETProject(this);
+	if (DrawingLayers::autoAddStandardLayersToNewProjects()) {
+		DrawingLayers::Set layers = new_project->drawingLayers();
+		DrawingLayers::loadStandardPresets(layers);
+		new_project->setDrawingLayers(layers);
+	}
 
 	// add new diagram
 	new_project -> addNewDiagram();
 
+	return addProject(new_project);
+}
+
+/**
+	@brief QETDiagramEditor::newProjectFromTemplate
+	Ask which project template to start from, and open a new project made
+	from it (#852).
+	@return true if a project was opened
+*/
+bool QETDiagramEditor::newProjectFromTemplate()
+{
+	const QList<ProjectTemplates::Entry> templates = ProjectTemplates::list(QETApp::projectTemplateFolders());
+	if (templates.isEmpty()) {
+		QMessageBox::information(
+					this,
+					tr("New from template"),
+					tr("There is no project template yet. A template is a project saved as a .qet file in the folder %1")
+					.arg(QDir::toNativeSeparators(QETApp::customProjectTemplatesDir())));
+		return false;
+	}
+
+	QStringList names;
+	for (const ProjectTemplates::Entry &entry : templates)
+		names << tr("%1 (%2)").arg(entry.name, entry.origin);
+	bool accepted = false;
+	const QString chosen = QInputDialog::getItem(this, tr("New from template"),
+												 tr("Start the new project from:"),
+												 names, 0, false, &accepted);
+	if (!accepted)
+		return false;
+	return newProjectFromTemplateFile(templates.at(names.indexOf(chosen)).path);
+}
+
+/**
+	@brief QETDiagramEditor::newProjectFromTemplateFile
+	Open a new project made from the template @p path: an untitled copy, with
+	a uuid of its own, that Save asks a file name for. A template without a
+	folio gets an empty one, as a new project does.
+	@return true if a project was opened
+*/
+bool QETDiagramEditor::newProjectFromTemplateFile(const QString &path)
+{
+	QTemporaryDir dir;
+	QString error;
+	const QString copy = dir.filePath(QStringLiteral("template.qet"));
+	if (!dir.isValid() || !ProjectTemplates::prepareCopy(path, copy, &error)) {
+		QMessageBox::warning(this, tr("New from template"),
+							 error.isEmpty() ? tr("Cannot make a copy of the template.") : error);
+		return false;
+	}
+
+	auto new_project = new QETProject(copy, QString(), this);
+	if (new_project->state() != QETProject::Ok) {
+		delete new_project;
+		QMessageBox::warning(this, tr("New from template"),
+							 tr("Cannot open the template %1.").arg(QFileInfo(path).fileName()));
+		return false;
+	}
+	if (new_project->diagrams().isEmpty())
+		new_project->addNewDiagram();
 	return addProject(new_project);
 }
 
@@ -2788,6 +3536,10 @@ bool QETDiagramEditor::openAndAddProject(
 	}
 
 	//Create the project
+		//A project opened while another is read (its progress dialog lets
+		//events through) shares that one's dialog and leaves it up:
+		//closing it crashed the other reading (#1978)
+	const bool own_waiting = !DialogWaiting::hasInstance();
 	DialogWaiting::instance(this);
 
 		//Per-project window for the font counters reported below; the folios
@@ -2825,7 +3577,7 @@ bool QETDiagramEditor::openAndAddProject(
 				&& offerToRecover(filepath, project->openError()))
 		{
 			delete project;
-			DialogWaiting::dropInstance();
+			if (own_waiting) DialogWaiting::dropInstance();
 			return(true);
 		}
 		if (interactive && project -> state() != QETProject::FileOpenDiscard
@@ -2844,7 +3596,7 @@ bool QETDiagramEditor::openAndAddProject(
 			);
 		}
 		delete project;
-		DialogWaiting::dropInstance();
+		if (own_waiting) DialogWaiting::dropInstance();
 		return(false);
 	}
 
@@ -2861,7 +3613,7 @@ bool QETDiagramEditor::openAndAddProject(
 
 	QETApp::projectsRecentFiles() -> fileWasOpened(filepath);
 	addProject(project);
-	DialogWaiting::dropInstance();
+	if (own_waiting) DialogWaiting::dropInstance();
 	tellRepair(interactive ? project : nullptr);
 	if (!interactive) {
 		const QetDbFile::Repair repaired = project->qetdbRepair();
@@ -3008,6 +3760,12 @@ bool QETDiagramEditor::addProject(QETProject *project, bool update_panel)
 		pa -> elementsPanel().projectWasOpened(project);
 		if (currentDiagramView() != nullptr)
 		m_autonumbering_dock->setProject(project, project_view);
+		if (m_device_navigator_dock && m_device_navigator_dock->isVisible()) {
+			m_device_navigator_dock->setProject(project);
+		}
+		if (m_check_panel_dock && m_check_panel_dock->isVisible()) {
+			m_check_panel_dock->setProject(project);
+		}
 	}
 
 	return(true);
@@ -3200,9 +3958,9 @@ void QETDiagramEditor::zoomGroupTriggered(QAction *action)
 	if (!dv || value.isEmpty()) return;
 
 	if (value == "zoom_in")
-		dv->zoom(1.15);
+		dv->zoomBy(1);
 	else if (value == "zoom_out")
-		dv->zoom(0.85);
+		dv->zoomBy(-1);
 	else if (value == "zoom_content")
 		dv->zoomContent();
 	else if (value == "zoom_fit")
@@ -3239,6 +3997,8 @@ void QETDiagramEditor::selectGroupTriggered(QAction *action)
 		diagram->selectAllConductors();
 	else if (value == "select_all_text_fields")
 		diagram->selectAllTextFields();
+	else if (value == "select_same_symbols")
+		diagram->selectSameSymbols();
 }
 
 /**
@@ -3371,6 +4131,8 @@ void QETDiagramEditor::addItemGroupTriggered(QAction *action)
 		diagram_event = new DiagramEventAddShape (d, QetShapeItem::Ellipse);
 	else if (value == "arc")
 		diagram_event = new DiagramEventAddShape (d, QetShapeItem::Ellipse, true);
+	else if (value == "structure_box")
+		diagram_event = new DiagramEventAddStructureBox (d);
 	else if (value == "polyline")
 		diagram_event = new DiagramEventAddShape (d, QetShapeItem::Polygon);
 	else if (value == "path")
@@ -3491,14 +4253,81 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 
         if (value == "delete_selection")
         {
-            if (DeleteQGraphicsItemCommand::hasNonDeletableTerminal(dc)) {
-                QET::QetMessageBox::information(this,
-                                                tr("Unable to delete the terminal"),
-                                                tr("The deletion cannot be performed because the selection contains one or more terminals "
-												   "that are bridged and/or belong to a multi-level terminal.\n"
-												   "Unbridge and/or remove the levels from the affected terminals so that they can be "
-												   "deleted"));
-            } else {
+				//A terminal held back by a bridge goes when the reader
+				//says so: the message is the one it always was, with
+				//the question added, and the bridges lose the terminal
+				//(DeleteQGraphicsItemCommand). A terminal held back by
+				//a level of a multi-level one asks as well -- and the
+				//reader may take the whole terminal with its other
+				//levels, which may stand on other folios
+            bool delete_ = !DeleteQGraphicsItemCommand::hasNonDeletableTerminal(dc);
+            bool whole_ = false;
+            if (!delete_ && DeleteQGraphicsItemCommand::hasMultiLevelTerminal(dc)) {
+                QMessageBox box(QMessageBox::Question,
+                                tr("Unable to delete the terminal"),
+                                tr("The deletion cannot be performed because the selection contains one or more terminals "
+                                   "that are bridged and/or belong to a multi-level terminal.\n"
+                                   "Unbridge and/or remove the levels from the affected terminals so that they can be "
+                                   "deleted") + QStringLiteral("\n\n") + tr("Delete them?"),
+                                QMessageBox::Cancel, this);
+                auto *only_ = box.addButton(tr("Delete only the selected terminals"),
+                                            QMessageBox::AcceptRole);
+                auto *all_ = box.addButton(tr("Delete the whole multi-level terminals"),
+                                           QMessageBox::YesRole);
+                box.setDefaultButton(QMessageBox::Cancel);
+                box.exec();
+                if (box.clickedButton() == only_) {
+                    delete_ = true;
+                } else if (box.clickedButton() == all_) {
+                    delete_ = true;
+                    whole_ = true;
+                }
+            } else if (!delete_) {
+                delete_ = QET::QetMessageBox::question(
+                              this,
+                              tr("Unable to delete the terminal"),
+                              tr("The deletion cannot be performed because the selection contains one or more terminals "
+								 "that are bridged and/or belong to a multi-level terminal.\n"
+								 "Unbridge and/or remove the levels from the affected terminals so that they can be "
+								 "deleted") + QStringLiteral("\n\n") + tr("Delete the selection anyway?"),
+                              QMessageBox::Yes | QMessageBox::No,
+                              QMessageBox::No) == QMessageBox::Yes;
+            }
+            if (delete_) {
+				//The other levels of the multi-level terminals: their
+				//symbols go with them, wherever they stand. On this
+				//folio they join the selection, on the other folios
+				//they need a delete command of their own
+				QHash<Diagram *, QList<Element *>> others_;
+				if (whole_) {
+					for (const auto &terminal : dc.m_terminal_elements) {
+						if (terminal.isNull() || !terminal->parentTerminalStrip()
+							|| !terminal->realTerminal()) {
+							continue;
+						}
+						const auto physical_ = terminal->realTerminal()->physicalTerminal();
+						if (!physical_ || physical_->realTerminalCount() < 2) {
+							continue;
+						}
+						for (const auto &level_ : physical_->realTerminals()) {
+							Element *symbol_ = level_ ? level_->element() : nullptr;
+							if (!symbol_ || dc.m_elements.contains(symbol_)) {
+								continue;
+							}
+							others_[symbol_->diagram()] << symbol_;
+						}
+					}
+					const auto here_ = others_.take(diagram);
+					for (Element *symbol_ : here_) {
+						symbol_->setSelected(true);
+					}
+					if (!here_.isEmpty()) {
+						dc += DiagramContent(diagram, true);
+					}
+					if (!others_.isEmpty()) {
+						diagram->undoStack().beginMacro(tr("Delete the terminals"));
+					}
+				}
 					//A cable line is not held by DiagramContent: it is
 					//removed by its own command, which also lets the cable
 					//it belongs to go when no line of it is left anywhere.
@@ -3547,6 +4376,19 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 					} else {
 						diagram->undoStack().push(new BatchCommand(steps, tr("Delete")));
 					}
+				}
+					//The other levels on the other folios: a delete
+					//command each, in the same undo step as everything
+					//else here
+				if (whole_ && !others_.isEmpty()) {
+					for (auto it = others_.constBegin() ; it != others_.constEnd() ; ++it) {
+						for (Element *symbol_ : it.value()) {
+							symbol_->setSelected(true);
+						}
+						DiagramContent other_(it.key(), true);
+						it.key()->undoStack().push(new DeleteQGraphicsItemCommand(it.key(), other_));
+					}
+					diagram->undoStack().endMacro();
 				}
                 dv->adjustSceneRect();
             }
@@ -3629,6 +4471,42 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 		findElementInPanel(currentElement()->location());
 	else if (value == "edit_selected_element")
 		dv->editSelection();
+	else if (value == "scale_group")
+	{
+		if (ScaleGroupCommand::canScale(diagram))
+		{
+			bool ok = false;
+			const int percent = QInputDialog::getInt(
+					this, tr("Scale the group"),
+					tr("Size in percent of the current one:\n"
+					   "pictures, shapes, free texts and symbols without "
+					   "terminals take it,\nsymbols with terminals keep "
+					   "their size and only move."),
+					100, 10, 1000, 5, &ok);
+			if (ok && percent != 100)
+			{
+				auto *command = new ScaleGroupCommand(
+						diagram->selectedItems(), percent / 100.0, diagram);
+				if (command->isValid())
+					diagram->undoStack().push(command);
+				else
+					delete command;
+			}
+		}
+	}
+	else if (value == "symbol_to_picture")
+	{
+		if (SymbolToPictureCommand::canConvert(diagram))
+		{
+			auto *command = new SymbolToPictureCommand(
+					SymbolToPictureCommand::convertible(diagram->selectedItems()),
+					diagram);
+			if (command->isValid())
+				diagram->undoStack().push(command);
+			else
+				delete command;
+		}
+	}
 	else if (value == "group_selection" || value == "ungroup_selection")
 	{
 		GroupItemsCommand *command = value == "group_selection"
@@ -3771,10 +4649,22 @@ void QETDiagramEditor::slot_updateActions()
 	m_draw_guides->                 setEnabled(opened_diagram);
 	m_cell_rulers->                 setEnabled(opened_diagram);
 	m_cell_lines->                  setEnabled(opened_diagram);
+	m_revision_changes->            setEnabled(opened_diagram);
 
 		//Project menu
 	m_project_edit_properties     -> setEnabled(opened_project);
 	m_find_duplicate_labels->setEnabled(opened_project);
+	m_check_potentials->setEnabled(opened_project);
+	m_check_project->setEnabled(opened_project);
+	m_check_open_wire_ends->setEnabled(opened_project);
+	m_device_types->setEnabled(opened_project);
+	m_check_device_types->setEnabled(opened_project);
+	m_layers->setEnabled(opened_project);
+	if (m_layers_status_button) m_layers_status_button->setEnabled(opened_project);
+	m_part_types->setEnabled(opened_project);
+	m_place_plc_channel->setEnabled(opened_project && editable_project);
+	m_reports->setEnabled(opened_project);
+	m_plants_locations->setEnabled(opened_project);
 	m_project_languages->setEnabled(opened_project);
 	m_project_history             -> setEnabled(opened_project);
 	m_export_delivery             -> setEnabled(opened_project);
@@ -3783,16 +4673,26 @@ void QETDiagramEditor::slot_updateActions()
 	m_clean_project               -> setEnabled(editable_project);
 	m_add_summary                 -> setEnabled(editable_project);
 	m_add_nomenclature            -> setEnabled(editable_project);
+	m_add_plc_list                -> setEnabled(editable_project);
 	m_csv_export                  -> setEnabled(editable_project);
 	m_project_export_conductor_num-> setEnabled(opened_project);
+	m_project_export_label_lists  -> setEnabled(opened_project);
 	m_terminal_strip_dialog       -> setEnabled(editable_project);
 	m_project_export_wiring_list  -> setEnabled(opened_project);
 	m_project_wiring_list_view    -> setEnabled(opened_project);
 	m_terminal_numbering          -> setEnabled(editable_project);
 	m_cable_numbering             -> setEnabled(editable_project);
 	m_add_cable_list              -> setEnabled(editable_project);
+	m_add_terminal_list            -> setEnabled(editable_project);
+	m_add_revision_table          -> setEnabled(editable_project);
+	m_add_device_list             -> setEnabled(editable_project);
+	m_add_wiring_table            -> setEnabled(editable_project);
+	m_add_signal_list             -> setEnabled(editable_project);
 	m_export_cable_list           -> setEnabled(editable_project);
+	m_export_terminal_list        -> setEnabled(editable_project);
 	m_reload_element_drawings     -> setEnabled(opened_project);
+	m_update_elements_from_collections -> setEnabled(editable_project);
+	m_reset_symbol_texts -> setEnabled(editable_project);
 #ifdef QET_HAS_SCRIPTING
 	m_run_script                  -> setEnabled(opened_project);
 #endif
@@ -3830,7 +4730,15 @@ void QETDiagramEditor::slot_updateAutoNumDock()
 void QETDiagramEditor::slot_updateUndoStack()
 {
 	if(currentProjectView())
-		undo_group.setActiveStack(currentProjectView()->project()->undoStack());
+	{
+		QETProject *project = currentProjectView()->project();
+			//A closed revision is what it was closed with: Undo and Redo
+			//would change it, and the open revision would not see it
+			//(#2069)
+		undo_group.setActiveStack(project->isRevisionLocked()
+								  ? nullptr
+								  : project->undoStack());
+	}
 }
 
 namespace {
@@ -3877,7 +4785,12 @@ void QETDiagramEditor::slot_updateComplexActions()
 			    << m_edit_selection
 			    << m_group_selected_texts
 			    << m_group_selection
-			    << m_ungroup_selection;
+			    << m_ungroup_selection
+			    << m_scale_group
+			    << m_symbol_to_picture
+			    << m_select_same_symbols
+			    << m_show_as_dot
+			    << m_replace_symbols;
 		for(QAction *action : action_list)
 			action->setEnabled(false);
 		m_align_actions_group.setEnabled(false);
@@ -3897,12 +4810,44 @@ void QETDiagramEditor::slot_updateComplexActions()
 	// number of selected elements and dimensions
 	int selected_elements_count = dc.count(DiagramContent::Elements);
 	int selected_dimensions_count = dc.count(DiagramContent::Dimensions);
+	int selected_shapes_count = dc.count(DiagramContent::Shapes);
+	int selected_texts_count = dc.count(DiagramContent::TextFields)
+	                         + dc.count(DiagramContent::ElementTextFields);
+	int selected_cables = 0;
+	int selected_bridge_parts = 0;
+	for (QGraphicsItem *item : diagram_->selectedItems()) {
+		if (!item) continue;
+		if (item->type() == CablePart::Type) {
+			selected_cables++;
+		} else if (item->type() == BridgePart::Type) {
+			selected_bridge_parts++;
+		}
+	}
 	m_find_element->setEnabled(selected_elements_count == 1);
 	m_contact_display->setEnabled(!ro && selectedContactMaster(diagram_));
-	m_copy_text_format->setEnabled(selected_elements_count >= 1 || selected_dimensions_count >= 1);
-	m_apply_text_format->setEnabled(!ro && ((selected_elements_count >= 1 && ElementTextFormatPattern::hasPattern()) ||
-	                                        (selected_dimensions_count >= 1 && DimensionFormatPattern::hasPattern())));
+	m_copy_text_format->setEnabled(selected_elements_count >= 1
+	                               || selected_dimensions_count >= 1
+	                               || selected_shapes_count >= 1
+	                               || selected_texts_count >= 1
+	                               || selected_cables >= 1);
+	m_apply_text_format->setEnabled(!ro && ((selected_elements_count >= 1 && ElementTextFormatPattern::hasPattern())
+	                                        || (selected_dimensions_count >= 1 && DimensionFormatPattern::hasPattern())
+	                                        || (selected_shapes_count >= 1 && ShapeFormatPattern::hasPattern())
+	                                        || (selected_texts_count >= 1 && TextFormatPattern::hasPattern())
+	                                        || (selected_cables >= 1 && CableFormatPattern::hasPattern())));
 	m_place_texts->setEnabled(!ro && selected_elements_count >= 1);
+	m_replace_symbols->setEnabled(!ro && selected_elements_count >= 1);
+	m_select_same_symbols->setEnabled(selected_elements_count >= 1);
+	{
+		bool any = false, all = true;
+		for (Element *element : dc.m_elements)
+			if (element->dotPoint()) {
+				any = true;
+				all &= element->isShownAsDot();
+			}
+		m_show_as_dot->setEnabled(!ro && any);
+		m_show_as_dot->setChecked(any && all);
+	}
 	m_text_destination->setEnabled(!ro);
 	m_text_clearance->setEnabled(!ro);
 	m_mirror_horizontal->setEnabled(!ro && selected_elements_count);
@@ -3912,16 +4857,6 @@ void QETDiagramEditor::slot_updateComplexActions()
 		//A cable line is drawn on the folio but held by the cable, not
 		//by DiagramContent: it counts on its own for deleting and editing.
 		//A bridge line the same way: deleting it takes its whole bridge.
-	int selected_cables = 0;
-	int selected_bridge_parts = 0;
-	for (QGraphicsItem *item : diagram_->selectedItems()) {
-		if (item && item->type() == CablePart::Type) {
-			selected_cables++;
-		}
-		if (item && item->type() == BridgePart::Type) {
-			selected_bridge_parts++;
-		}
-	}
 
 		//A drawn cable line is copyable, cuttable and duplicatable on
 		//its own, although it belongs to its cable rather than to the
@@ -3976,6 +4911,10 @@ void QETDiagramEditor::slot_updateComplexActions()
 
 	m_group_selection  ->setEnabled(GroupItemsCommand::canGroup(diagram_));
 	m_ungroup_selection->setEnabled(GroupItemsCommand::canUngroup(diagram_));
+	m_scale_group->setVisible(ScaleGroupCommand::enabledInSettings());
+	m_scale_group->setEnabled(ScaleGroupCommand::canScale(diagram_));
+	m_symbol_to_picture->setVisible(ScaleGroupCommand::enabledInSettings());
+	m_symbol_to_picture->setEnabled(SymbolToPictureCommand::canConvert(diagram_));
 
 	// actions need only one editable item
 	int selected_image = dc.count(DiagramContent::Images);
@@ -4105,12 +5044,15 @@ void QETDiagramEditor::slot_updateModeActions()
 		m_terminal_strip_labels -> setChecked (pv -> project() -> terminalStripLabelsShown());
 		m_terminal_strip_bridges -> setEnabled (true);
 		m_terminal_strip_bridges -> setChecked (pv -> project() -> terminalStripBridgesShown());
+		m_bridges_join_potential -> setEnabled (true);
+		m_bridges_join_potential -> setChecked (pv -> project() -> bridgesJoinPotential());
 	}
 	else
 	{
 		m_auto_conductor -> setDisabled(true);
 		m_terminal_strip_labels -> setDisabled(true);
 		m_terminal_strip_bridges -> setDisabled(true);
+		m_bridges_join_potential -> setDisabled(true);
 		m_auto_break_conductor -> setDisabled(true);
 		m_live_auto_connect -> setChecked(false);
 		m_connect_aligned -> setDisabled(true);
@@ -4248,7 +5190,10 @@ void QETDiagramEditor::addProjectView(ProjectView *project_view)
 	connect(project_view, qOverload<DiagramView*>(&ProjectView::diagramAdded), this, &QETDiagramEditor::diagramWasAdded);
 
 	if (QETProject *project = project_view -> project())
+	{
 		connect(project, &QETProject::readOnlyChanged, this, &QETDiagramEditor::slot_updateActions);
+		connect(project, &QETProject::readOnlyChanged, this, &QETDiagramEditor::slot_updateUndoStack);
+	}
 
 	//Manage request for edit or find element and titleblock
 	connect (project_view, &ProjectView::findElementRequired,
@@ -4364,6 +5309,7 @@ void QETDiagramEditor::openBackupFiles(QList<KAutoSaveFile *> backup_files)
 	for (KAutoSaveFile *file : backup_files)
 	{
 			//Create the project
+		const bool own_waiting = !DialogWaiting::hasInstance();
 		DialogWaiting::instance(this);
 
 			//QETProject takes ownership of file and deletes it, whether or not it opens
@@ -4381,11 +5327,11 @@ void QETDiagramEditor::openBackupFiles(QList<KAutoSaveFile *> backup_files)
 						"message box content")).arg(file_name));
 			}
 			delete project;
-			DialogWaiting::dropInstance();
+			if (own_waiting) DialogWaiting::dropInstance();
 			continue;
 		}
 		addProject(project);
-		DialogWaiting::dropInstance();
+		if (own_waiting) DialogWaiting::dropInstance();
 	}
 }
 /**
@@ -4400,6 +5346,7 @@ void QETDiagramEditor::openWorkingCopies(const QList<WorkingCopyRecovery::LeftWo
 {
 	for (const auto &copy : copies)
 	{
+		const bool own_waiting = !DialogWaiting::hasInstance();
 		DialogWaiting::instance(this);
 		QETProject *project = nullptr;
 		QTemporaryDir dir;
@@ -4417,7 +5364,7 @@ void QETDiagramEditor::openWorkingCopies(const QList<WorkingCopyRecovery::LeftWo
 			qWarning() << "Working copy" << copy.path << "not recovered:" << error;
 		}
 		WorkingCopyRecovery::remove(copy.path);
-		DialogWaiting::dropInstance();
+		if (own_waiting) DialogWaiting::dropInstance();
 		if (!project)
 		{
 			QET::QetMessageBox::warning(
@@ -4994,6 +5941,12 @@ void QETDiagramEditor::subWindowActivated(QMdiSubWindow *subWindows)
 	emit syncElementsPanel();
 	updateUsageTrackersActiveState();
 	updateWindowModifiedState();
+	if (m_device_navigator_dock && m_device_navigator_dock->isVisible()) {
+		m_device_navigator_dock->setProject(currentProject());
+	}
+	if (m_check_panel_dock && m_check_panel_dock->isVisible()) {
+		m_check_panel_dock->setProject(currentProject());
+	}
 }
 
 /**
@@ -5112,7 +6065,21 @@ void QETDiagramEditor::updateConnectionAction(int kind)
 	const auto k = static_cast<ConnectionSymbols::Kind>(kind);
 	const ElementsLocation location = ConnectionSymbols::location(k);
 	const bool chosen = location.exist();
-	action->setIcon(chosen ? location.icon() : QET::Icons::ElementNew);
+	QIcon icon = chosen ? location.icon() : QET::Icons::ElementNew;
+	if (chosen && !icon.isNull() && QET::Palette::isDark(palette()))
+	{
+		QIcon adapted;
+		const QList<QSize> sizes = icon.availableSizes();
+		if (!sizes.isEmpty()) {
+			for (const QSize &sz : sizes)
+				adapted.addPixmap(QET::Palette::forPalette(icon.pixmap(sz), palette()));
+		} else {
+			adapted.addPixmap(QET::Palette::forPalette(icon.pixmap(32, 32), palette()));
+		}
+		if (!adapted.isNull())
+			icon = adapted;
+	}
+	action->setIcon(icon);
 	const QString tip = chosen
 		? tr("%1: place \"%2\". The arrow beside it chooses the symbol.").arg(ConnectionSymbols::title(k), location.name())
 		: tr("%1: no symbol chosen yet. The arrow beside it chooses one.").arg(ConnectionSymbols::title(k));
@@ -5402,14 +6369,130 @@ void QETDiagramEditor::slot_cableNumbering() {
 
 	Purely visual and not undoable, the way pressing a "refresh" button
 	would be: nothing is pushed on the undo stack and the project is not
-	marked as modified. Elements whose size, hotspot or terminals changed
-	are skipped and listed: they must be removed and re-inserted, which
-	deletes the conductors already connected to them.
+	marked as modified. A new size or hotspot is taken over -- the element
+	editor recomputes both on every save -- but elements whose terminals
+	changed are skipped and listed: they must be removed and re-inserted,
+	which deletes the conductors already connected to them.
 */
 void QETDiagramEditor::slot_reloadElementDrawings() {
 	QETProject *project = currentProject();
 	if (!project) return;
 
+	reloadElementDrawings(project, true, tr("Reload element drawings"), QString());
+}
+
+/**
+	@brief QETDiagramEditor::slot_resetSymbolTexts
+	Lay the texts of the selected symbols, or with none selected of every
+	symbol of the project, out as their symbol does (ResetSymbolTextsCommand).
+	One undo step.
+*/
+void QETDiagramEditor::slot_resetSymbolTexts() {
+	QETProject *project = currentProject();
+	if (!project) return;
+
+	QList<Element *> elements;
+	if (DiagramView *dv = currentDiagramView())
+		for (QGraphicsItem *item : dv->diagram()->selectedItems())
+			if (item->type() == Element::Type)
+				elements << static_cast<Element *>(item);
+	const bool whole_project = elements.isEmpty();
+	if (whole_project)
+		for (Diagram *diagram : project->diagrams())
+			elements << diagram->elements();
+
+	auto *command = new ResetSymbolTextsCommand(elements);
+	const QString title = tr("Lay out the symbol texts as in the symbol");
+	if (!command->count()) {
+		delete command;
+		QET::QetMessageBox::information(this, title,
+			tr("Every symbol text already lies where its symbol places it."));
+		return;
+	}
+	if (whole_project && QET::QetMessageBox::question(this, title,
+			tr("%n texts of the project's symbols lie elsewhere than their symbol places them. Lay them out as in the symbol?", "", command->count()),
+			QMessageBox::Yes | QMessageBox::Cancel) != QMessageBox::Yes) {
+		delete command;
+		return;
+	}
+	project->undoStack()->push(command);
+}
+
+/**
+	@brief QETDiagramEditor::slot_updateElementsFromCollections
+	Replace each embedded element of the current project by the element it
+	was taken from, when that one changed in its collection since: placing
+	an element again from the collection reuses the embedded copy as long as
+	both carry the same uuid, so an edited symbol never reaches a project.
+
+	The changed elements are listed and replaced only once the user agrees.
+	Placed elements are then redrawn, taking over a new size or hotspot;
+	those whose terminals changed keep their old drawing and are listed.
+	Not undoable, like importing a newer element over an embedded one.
+*/
+void QETDiagramEditor::slot_updateElementsFromCollections() {
+	QETProject *project = currentProject();
+	if (!project) return;
+
+	const QString title = tr("Update elements from the collections");
+	const QList<QETProject::OutdatedElement> outdated = project->outdatedElements();
+	if (outdated.isEmpty())
+	{
+		QET::QetMessageBox::information(
+			this, title,
+			tr("Every element of the project matches the collection it was taken from."));
+		return;
+	}
+
+	QStringList names;
+	for (const QETProject::OutdatedElement &element : outdated)
+		names << element.source.toString();
+
+	QMessageBox question(QMessageBox::Question, title,
+						 tr("%n elements of the project differ from the collection "
+							"they were taken from. Replace them with the version "
+							"of the collection?", "", outdated.size())
+						 % QStringLiteral("\n\n")
+						 % (Element::updateFollowsMovedOrigin()
+							? tr("Placed elements are redrawn and keep their conductors, "
+								 "as long as their terminals have not moved or moved "
+								 "all together with the insertion point: such an element "
+								 "is moved back so its terminals stay where they are. "
+								 "This action cannot be undone.")
+							: tr("Placed elements are redrawn and keep their conductors, "
+								 "as long as their terminals have not moved. This "
+								 "action cannot be undone.")),
+						 QMessageBox::Yes | QMessageBox::Cancel, this);
+	question.setDetailedText(names.join(QLatin1Char('\n')));
+	if (question.exec() != QMessageBox::Yes) return;
+
+	const bool follow = Element::updateFollowsMovedOrigin();
+	for (const QETProject::OutdatedElement &element : outdated)
+		project->updateElement(element, follow);
+	project->setModified(true);
+
+	reloadElementDrawings(project, true, title,
+						  tr("%n elements updated.", "", outdated.size()), follow);
+}
+
+/**
+	@brief QETDiagramEditor::reloadElementDrawings
+	Redraw every placed element of @p project from its current definition
+	and report the result.
+	@param project : the project to redraw
+	@param adopt_frame : take over a changed size and hotspot
+	(see Element::reloadPicture())
+	@param title : title of the report
+	@param intro : first line of the report, may be empty
+	@param follow_moved_origin : move an element whose terminals all moved
+	with its insertion point, so they stay where they are, and redraw it
+	(see Element::followMovedOrigin())
+*/
+void QETDiagramEditor::reloadElementDrawings(QETProject *project,
+											 bool adopt_frame,
+											 const QString &title,
+											 const QString &intro,
+											 bool follow_moved_origin) {
 	QList<Element *> elements;
 	QSet<QString> dropped_locations;
 	for (Diagram *diagram : project->diagrams())
@@ -5429,10 +6512,19 @@ void QETDiagramEditor::slot_reloadElementDrawings() {
 
 	int reloaded = 0;
 	int unavailable = 0;
+	int moved = 0;
 	QStringList geometry_changed;
 	for (Element *elmt : elements)
 	{
-		switch (elmt->reloadPicture())
+		Element::ReloadPictureResult result = elmt->reloadPicture(adopt_frame);
+		if (result == Element::ReloadPictureResult::GeometryChanged
+			&& follow_moved_origin && elmt->followMovedOrigin())
+		{
+			result = elmt->reloadPicture(adopt_frame);
+			if (result == Element::ReloadPictureResult::Reloaded)
+				++moved;
+		}
+		switch (result)
 		{
 			case Element::ReloadPictureResult::Reloaded:
 				++reloaded;
@@ -5453,6 +6545,12 @@ void QETDiagramEditor::slot_reloadElementDrawings() {
 	}
 
 	QString message = tr("%n elements redrawn.", "", reloaded);
+	if (moved)
+		message += QStringLiteral(" ")
+				% tr("%n of them moved with their insertion point: their terminals "
+					 "and conductors stayed where they were.", "", moved);
+	if (!intro.isEmpty())
+		message = intro % QStringLiteral("\n") % message;
 
 	if (unavailable) {
 		message += QStringLiteral("\n\n")
@@ -5462,15 +6560,18 @@ void QETDiagramEditor::slot_reloadElementDrawings() {
 
 	if (geometry_changed.isEmpty())
 	{
-		QET::QetMessageBox::information(
-			this, tr("Reload element drawings"), message);
+		QET::QetMessageBox::information(this, title, message);
 		return;
 	}
 
 	message += QStringLiteral("\n\n")
-			% tr("%n elements not redrawn: their size, grip point or terminals have "
-				  "changed (a terminal was added, removed or moved).",
-				  "", geometry_changed.size())
+			% (adopt_frame
+			   ? tr("%n elements not redrawn: their terminals have changed (a "
+					"terminal was added, removed or moved).",
+					"", geometry_changed.size())
+			   : tr("%n elements not redrawn: their size, grip point or terminals have "
+					"changed (a terminal was added, removed or moved).",
+					"", geometry_changed.size()))
 			% QStringLiteral("\n\n")
 			% tr("To update them, they must be deleted then reinserted. Warning: "
 				  "this operation removes the conductors already connected to these "
@@ -5479,7 +6580,7 @@ void QETDiagramEditor::slot_reloadElementDrawings() {
 		//The full list goes in the expandable, scrollable details area
 		//so the dialog stays readable on large projects.
 	QMessageBox box(QMessageBox::Warning,
-					tr("Reload element drawings"),
+					title,
 					message,
 					QMessageBox::Ok,
 					this);
@@ -5506,10 +6607,11 @@ void QETDiagramEditor::slot_runScript() {
 	const QString script_path = QFileDialog::getOpenFileName(
 		this,
 		tr("Run a script"),
-		QString(),
+		QETApp::lastFileDir(QString()),
 		tr("JavaScript scripts (*.js);;All files (*)")
 	);
 	if (script_path.isEmpty()) return;
+	QETApp::rememberFileDir(script_path);
 
 	QetScripting::runOnProject(script_path, project, currentDiagramView());
 }
@@ -5850,6 +6952,105 @@ void QETDiagramEditor::updateGridStepButton()
 }
 
 /**
+	@brief QETDiagramEditor::updateSelectionFilterButton
+	Check the selection filter in use in its menu, and name it on the
+	status bar button.
+*/
+void QETDiagramEditor::updateSelectionFilterButton()
+{
+	const int filter = int(Diagram::selectionFilter());
+	QString name;
+	for (QAction *action : m_selection_filter_menu->actions()) {
+		action->setChecked(action->data().toInt() == filter);
+		if (action->isChecked()) {
+			name = action->text().section(QLatin1Char(':'), 0, 0);
+		}
+	}
+	m_selection_filter_button->setText(tr("Select: %1").arg(name));
+}
+
+/**
+	@brief QETDiagramEditor::populateLayersStatusMenu
+	Rebuild the status-bar Layers popup with live visibility checkboxes
+	for every layer of the active project and a button to open LayersDialog.
+*/
+void QETDiagramEditor::populateLayersStatusMenu()
+{
+	if (!m_layers_status_menu) return;
+	m_layers_status_menu->clear();
+
+	ProjectView *view = currentProjectView();
+	QETProject *project = view ? view->project() : nullptr;
+	if (!project) return;
+
+	const DrawingLayers::Set &layers_set = project->drawingLayers();
+
+	auto *list_widget = new QWidget(m_layers_status_menu);
+	auto *list_layout = new QVBoxLayout(list_widget);
+	list_layout->setContentsMargins(6, 4, 6, 4);
+	list_layout->setSpacing(2);
+
+	QPointer<QETProject> proj_ptr(project);
+	for (const DrawingLayers::Layer &l : layers_set.layers) {
+		auto *row_widget = new QWidget(list_widget);
+		auto *row_layout = new QHBoxLayout(row_widget);
+		row_layout->setContentsMargins(2, 1, 2, 1);
+		row_layout->setSpacing(6);
+
+		auto *swatch = new QLabel(row_widget);
+		swatch->setFixedSize(12, 12);
+		const QColor c = l.color.isValid() ? l.color : QColor(Qt::black);
+		swatch->setStyleSheet(
+			QStringLiteral("background-color: %1; border: 1px solid #666666; border-radius: 2px;")
+				.arg(c.name()));
+		row_layout->addWidget(swatch);
+
+		const QString label = l.description.isEmpty()
+			? l.name
+			: QStringLiteral("%1 - %2").arg(l.name, l.description);
+		auto *cb = new QCheckBox(label, row_widget);
+		cb->setChecked(l.visible);
+		const QString layer_name = l.name;
+		connect(cb, &QCheckBox::toggled, this, [proj_ptr, layer_name](bool checked) {
+			if (!proj_ptr) return;
+			DrawingLayers::Set set = proj_ptr->drawingLayers();
+			for (auto &layer : set.layers) {
+				if (layer.name == layer_name) {
+					layer.visible = checked;
+					break;
+				}
+			}
+			if (set != proj_ptr->drawingLayers()) {
+				proj_ptr->undoStack()->push(new DrawingLayersCommand(proj_ptr, set));
+			}
+		});
+		row_layout->addWidget(cb, 1);
+		list_layout->addWidget(row_widget);
+	}
+
+	auto *widget_action = new QWidgetAction(m_layers_status_menu);
+	if (layers_set.layers.size() > 12) {
+		auto *scroll = new QScrollArea(m_layers_status_menu);
+		scroll->setFrameShape(QFrame::NoFrame);
+		scroll->setWidgetResizable(true);
+		scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+		scroll->setWidget(list_widget);
+		scroll->setFixedHeight(300);
+		scroll->setMinimumWidth(list_widget->sizeHint().width() + 24);
+		widget_action->setDefaultWidget(scroll);
+	} else {
+		widget_action->setDefaultWidget(list_widget);
+	}
+	m_layers_status_menu->addAction(widget_action);
+
+	m_layers_status_menu->addSeparator();
+	QAction *settings_action = m_layers_status_menu->addAction(tr("Layer settings..."));
+	connect(settings_action, &QAction::triggered, this, [this]() {
+		if (m_layers) m_layers->trigger();
+	});
+}
+
+/**
 	@brief QETDiagramEditor::updateTextGridButton
 	Show the current text grid on its toolbar button and check it in its menu.
 */
@@ -5858,7 +7059,8 @@ void QETDiagramEditor::updateTextGridButton()
 	const qreal divisor = QSettings().value(TextGrid::settings_key, 1).toReal();
 	for (QAction *action : m_text_grid_menu->actions())
 	{
-		if (qFuzzyCompare(action->data().toReal() + 1, divisor + 1))
+			//The divisors only, not the middle switch below them
+		if (action->actionGroup() && qFuzzyCompare(action->data().toReal() + 1, divisor + 1))
 		{
 			action->setChecked(true);
 			m_text_grid_button->setText(tr("Texts %1").arg(action->text()));
@@ -5879,36 +7081,140 @@ void QETDiagramEditor::copyTextFormat()
 
 	DimensionItem *sourceDim = nullptr;
 	Element *sourceElmt = nullptr;
+	QetShapeItem *sourceShape = nullptr;
+	CablePart *sourceCable = nullptr;
+	DiagramTextItem *sourceText = nullptr;
 
 	for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
 		if (DimensionItem *dim = qgraphicsitem_cast<DimensionItem *>(item)) {
 			sourceDim = dim;
 		} else if (Element *elmt = qgraphicsitem_cast<Element *>(item)) {
 			sourceElmt = elmt;
+		} else if (QetShapeItem *shape = dynamic_cast<QetShapeItem *>(item)) {
+			sourceShape = shape;
+		} else if (CablePart *cable = qgraphicsitem_cast<CablePart *>(item)) {
+			sourceCable = cable;
+		} else if (auto *iti = qgraphicsitem_cast<IndependentTextItem *>(item)) {
+			sourceText = iti;
+		} else if (auto *deti = qgraphicsitem_cast<DynamicElementTextItem *>(item)) {
+			sourceText = deti;
 		}
 	}
 
+	auto clearAllPatterns = []() {
+		DimensionFormatPattern::clearPattern();
+		ElementTextFormatPattern::clearPattern();
+		ShapeFormatPattern::clearPattern();
+		CableFormatPattern::clearPattern();
+		TextFormatPattern::clearPattern();
+	};
+
 	if (sourceDim) {
+		clearAllPatterns();
 		DimensionFormatPattern::setCurrentPattern(sourceDim->properties());
 		slot_updateComplexActions();
 		statusBar()->showMessage(tr("Dimension format copied"), 3000);
 		return;
 	}
 
-	if (!sourceElmt) return;
-
-	ElementTextFormatPattern pattern = ElementTextFormatPattern::fromElement(sourceElmt);
-	if (pattern.isValid()) {
-		ElementTextFormatPattern::setCurrentPattern(pattern);
-		slot_updateComplexActions();
-		statusBar()->showMessage(tr("Text format of \"%1\" copied").arg(sourceElmt->name()), 3000);
+	if (sourceElmt) {
+		ElementTextFormatPattern pattern = ElementTextFormatPattern::fromElement(sourceElmt);
+		if (pattern.isValid()) {
+			clearAllPatterns();
+			ElementTextFormatPattern::setCurrentPattern(pattern);
+			slot_updateComplexActions();
+			statusBar()->showMessage(tr("Text format of \"%1\" copied").arg(sourceElmt->name()), 3000);
+		}
+		return;
 	}
+
+	if (sourceCable && sourceCable->cable()) {
+		clearAllPatterns();
+		CableFormatPattern::setCurrentPattern(CableFormatPattern::fromCable(sourceCable->cable()));
+		slot_updateComplexActions();
+		statusBar()->showMessage(tr("Cable format copied"), 3000);
+		return;
+	}
+
+	if (sourceShape) {
+		clearAllPatterns();
+		ShapeFormatPattern::setCurrentPattern(ShapeFormatPattern::fromShape(sourceShape));
+		slot_updateComplexActions();
+		statusBar()->showMessage(tr("Shape format copied"), 3000);
+		return;
+	}
+
+	if (sourceText) {
+		clearAllPatterns();
+		TextFormatPattern::setCurrentPattern(TextFormatPattern::fromText(sourceText));
+		slot_updateComplexActions();
+		statusBar()->showMessage(tr("Text format copied"), 3000);
+	}
+}
+
+/**
+	@brief QETDiagramEditor::showSelectedAsDot
+	Draw the selected T-junctions as a dot, or as their own drawing
+	again, in one undo step.
+*/
+void QETDiagramEditor::showSelectedAsDot(bool dot)
+{
+	DiagramView *dv = currentDiagramView();
+	if (!dv || dv->diagram()->isReadOnly())
+		return;
+	auto *command = new QUndoCommand(dot ? tr("Show as a dot") : tr("Show the T-junction symbol"));
+	for (Element *element : DiagramContent(dv->diagram()).m_elements)
+		if (element->dotPoint() && element->isShownAsDot() != dot)
+			new QPropertyUndoCommand(element, "shownAsDot", element->isShownAsDot(), dot, command);
+	if (command->childCount())
+		dv->diagram()->undoStack().push(command);
+	else
+		delete command;
 }
 
 /**
  * @brief QETDiagramEditor::applyTextFormat
  * Applies the stored text formatting template to all selected elements in the active diagram.
  */
+/**
+	@brief QETDiagramEditor::replaceSelectedSymbols
+	Ask for a symbol in the collections and put it in place of each
+	selected symbol, in one undo step (see ReplaceSymbols). Wires that
+	find no terminal on the new symbol are removed, and the user is told.
+*/
+void QETDiagramEditor::replaceSelectedSymbols()
+{
+	DiagramView *dv = currentDiagramView();
+	if (!dv || !dv->diagram() || dv->diagram()->isReadOnly())
+		return;
+	Diagram *diagram = dv->diagram();
+	const QList<Element *> elements = DiagramContent(diagram).m_elements;
+	if (elements.isEmpty())
+		return;
+		//What fits: the kind they share, if they share one
+	ElementDialog::Fit fit;
+	fit.link_type = elements.first()->elementData().typeToString();
+	for (Element *element : elements)
+		if (element->elementData().typeToString() != fit.link_type)
+			fit.link_type.clear();
+	const ElementsLocation location = ElementDialog::getReplacementLocation(fit, this);
+	if (!location.isElement())
+		return;
+
+	const ReplaceSymbols::Result result = ReplaceSymbols::build(diagram, elements, location);
+	if (!result.command) {
+		if (!result.problem.isEmpty())
+			QET::QetMessageBox::information(this, tr("Replace the symbols"), result.problem);
+		return;
+	}
+	diagram->clearSelection();
+	diagram->undoStack().push(result.command);
+	if (result.lost_wires)
+		QET::QetMessageBox::information(this, tr("Replace the symbols"),
+			tr("%n wire(s) found no terminal on the new symbol and were removed. "
+			   "Undo brings them back.", "", result.lost_wires));
+}
+
 /**
 	@brief QETDiagramEditor::placeSymbolTexts
 	Place the texts of the selected symbols as one block at @a where,
@@ -5964,6 +7270,61 @@ void QETDiagramEditor::applyTextFormat()
 			dv->diagram()->undoStack().push(new ApplyElementTextFormatCommand(targetElements, pattern));
 			if (!applied) {
 				statusBar()->showMessage(tr("Text format applied to %n element(s)", "", targetElements.size()), 3000);
+			}
+			applied = true;
+		}
+	}
+
+	if (ShapeFormatPattern::hasPattern()) {
+		QList<QetShapeItem *> targetShapes;
+		for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
+			if (QetShapeItem *shape = dynamic_cast<QetShapeItem *>(item)) {
+				targetShapes.append(shape);
+			}
+		}
+		if (!targetShapes.isEmpty()) {
+			const ShapeFormatPattern &pattern = ShapeFormatPattern::currentPattern();
+			dv->diagram()->undoStack().push(new ApplyShapeFormatCommand(targetShapes, pattern));
+			if (!applied) {
+				statusBar()->showMessage(tr("Shape format applied to %n shape(s)", "", targetShapes.size()), 3000);
+			}
+			applied = true;
+		}
+	}
+
+	if (TextFormatPattern::hasPattern()) {
+		QList<DiagramTextItem *> targetTexts;
+		for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
+			if (auto *iti = qgraphicsitem_cast<IndependentTextItem *>(item)) {
+				targetTexts.append(iti);
+			} else if (auto *deti = qgraphicsitem_cast<DynamicElementTextItem *>(item)) {
+				targetTexts.append(deti);
+			}
+		}
+		if (!targetTexts.isEmpty()) {
+			const TextFormatPattern &pattern = TextFormatPattern::currentPattern();
+			dv->diagram()->undoStack().push(new ApplyTextFormatCommand(targetTexts, pattern));
+			if (!applied) {
+				statusBar()->showMessage(tr("Text format applied to %n text(s)", "", targetTexts.size()), 3000);
+			}
+			applied = true;
+		}
+	}
+
+	if (CableFormatPattern::hasPattern()) {
+		QList<Cable *> targetCables;
+		for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
+			if (CablePart *part = qgraphicsitem_cast<CablePart *>(item)) {
+				if (part->cable() && !targetCables.contains(part->cable())) {
+					targetCables.append(part->cable());
+				}
+			}
+		}
+		if (!targetCables.isEmpty()) {
+			const CableFormatPattern &pattern = CableFormatPattern::currentPattern();
+			dv->diagram()->undoStack().push(new ApplyCableFormatCommand(targetCables, pattern));
+			if (!applied) {
+				statusBar()->showMessage(tr("Cable format applied to %n cable(s)", "", targetCables.size()), 3000);
 			}
 			applied = true;
 		}

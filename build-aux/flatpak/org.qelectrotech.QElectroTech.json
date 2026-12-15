@@ -51,6 +51,33 @@
       ]
     },
     {
+      "//note": "Open CASCADE reads the STEP models of the 3D cabinet layout (PR #2077). Not in the KDE runtime. QET detects it by itself (find_package), there is no QET option. Same version as build-aux/macos and linux/appimage (OCCT_VERSION in their config.sh).",
+      "name": "opencascade",
+      "buildsystem": "cmake-ninja",
+      "config-opts": [
+        "-DCMAKE_INSTALL_PREFIX=/app",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_LIBRARY_TYPE=Shared",
+        "-DINSTALL_DIR_LAYOUT=Unix",
+        "-DBUILD_MODULE_Draw=OFF",
+        "-DBUILD_DOC_Overview=OFF",
+        "-DBUILD_SAMPLES_QT=OFF",
+        "-DUSE_FREETYPE=OFF",
+        "-DUSE_TK=OFF",
+        "-DUSE_TBB=OFF",
+        "-DUSE_VTK=OFF",
+        "-DUSE_FREEIMAGE=OFF",
+        "-DUSE_RAPIDJSON=OFF"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://github.com/Open-Cascade-SAS/OCCT.git",
+          "tag": "V7_9_0"
+        }
+      ]
+    },
+    {
       "name": "qelectrotech",
       "buildsystem": "cmake",
       "config-opts": [

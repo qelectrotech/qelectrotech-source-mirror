@@ -17,12 +17,15 @@
 */
 #include "palettegraphicsview.h"
 
+#include <QSettings>
+
 #include "qetpalette.h"
 #include "darkimagerendering.h"
 
 #include <QApplication>
 #include <QEvent>
 #include <QGraphicsItem>
+#include <QHash>
 #include <QPaintEvent>
 #include <QSet>
 #include <QStyleHintReturnMask>
@@ -31,6 +34,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <numeric>
 #include <optional>
 #include <vector>
 
@@ -51,6 +55,87 @@ namespace {
 		                                           const QStyleOptionGraphicsItem[], QWidget *);
 		static DrawItems drawItemsPointer() { return &SceneAccess::drawItems; }
 	};
+
+	/**
+		Put \a items and \a options in stacking order when they are all
+		the items of \a scene; leave \a sorted_items empty when they are
+		not, or are in order already.
+
+		With IndirectPainting set, QGraphicsView::paintEvent() takes the
+		items of a fully exposed scene from QGraphicsScene::items(). Under
+		NoIndex that list ignores the sort order: it is the order the
+		items were added in or, after a removal, their address order
+		(#2121). Any other repaint gets its items from an area query,
+		which Qt sorts by z, then by the order the items were added in.
+		Ranking the items with such a query gives the full repaint the
+		same order.
+	*/
+	void ensureStackingOrder(const QGraphicsScene *scene, int count,
+	                         QGraphicsItem *items[],
+	                         const QStyleOptionGraphicsItem options[],
+	                         std::vector<QGraphicsItem *> &sorted_items,
+	                         std::vector<QStyleOptionGraphicsItem> &sorted_options)
+	{
+		if (count <= 1 || count != scene->items().size())
+			return;
+
+		const QList<QGraphicsItem *> stacked = scene->items(
+			scene->itemsBoundingRect().united(scene->sceneRect()),
+			Qt::IntersectsItemBoundingRect, Qt::AscendingOrder);
+		QHash<const QGraphicsItem *, int> rank;
+		QHash<const QGraphicsItem *, int> first_of_top_level;
+		rank.reserve(stacked.size());
+		for (int i = 0 ; i < stacked.size() ; ++i) {
+			rank.insert(stacked.at(i), i);
+			if (!first_of_top_level.contains(stacked.at(i)->topLevelItem()))
+				first_of_top_level.insert(stacked.at(i)->topLevelItem(), i);
+		}
+
+			// The query leaves out items that paint nothing, such as
+			// the hidden number of a wire, or a transparent parent of a
+			// child that shows. drawTinted() and Qt draw a whole
+			// top-level item where its first item comes in the list:
+			// put an item the query left out just after its nearest
+			// ancestor the query found, else just before the first
+			// item of its top-level item the query found, else first.
+		std::vector<int> key(count);
+		for (int i = 0 ; i < count ; ++i) {
+			const auto self = rank.constFind(items[i]);
+			if (self != rank.cend()) {
+				key[i] = 2 * (self.value() + 1);
+				continue;
+			}
+			key[i] = 0;
+			const QGraphicsItem *ancestor = items[i]->parentItem();
+			for ( ; ancestor ; ancestor = ancestor->parentItem()) {
+				const auto it = rank.constFind(ancestor);
+				if (it != rank.cend()) {
+					key[i] = 2 * (it.value() + 1) + 1;
+					break;
+				}
+			}
+			if (!ancestor) {
+				const auto first = first_of_top_level.constFind(
+					items[i]->topLevelItem());
+				if (first != first_of_top_level.cend())
+					key[i] = 2 * (first.value() + 1) - 1;
+			}
+		}
+		std::vector<int> order(count);
+		std::iota(order.begin(), order.end(), 0);
+		std::stable_sort(order.begin(), order.end(), [&](int a, int b) {
+			return key[a] < key[b];
+		});
+		if (std::is_sorted(order.begin(), order.end()))
+			return;
+
+		sorted_items.resize(count);
+		sorted_options.resize(count);
+		for (int i = 0; i < count; ++i) {
+			sorted_items[i] = items[order[i]];
+			sorted_options[i] = options[order[i]];
+		}
+	}
 }
 
 PaletteGraphicsView::PaletteGraphicsView(QWidget *parent) :
@@ -181,12 +266,16 @@ void PaletteGraphicsView::paintInverted(QPaintEvent *event)
 		rasterScope.emplace(&context);
 
 	m_inverting = true;
+	m_selection_frames.clear();
+	m_dark_sheet = !customBackgroundColor() || !m_ink.isNull();
+	s_deferring = this;
 	paintingInverted(!customBackgroundColor());
 	const OptimizationFlags flags = optimizationFlags();
 	setOptimizationFlag(QGraphicsView::IndirectPainting, true);
 	QGraphicsView::paintEvent(event);
 	setOptimizationFlags(flags);
 	paintingInverted(false);
+	s_deferring = nullptr;
 	m_inverting = false;
 	m_ink = QET::Palette::SheetInk();
 
@@ -260,10 +349,19 @@ void PaletteGraphicsView::drawBackground(QPainter *painter, const QRectF &rect)
 void PaletteGraphicsView::drawItems(QPainter *painter, int count, QGraphicsItem *items[],
                                     const QStyleOptionGraphicsItem options[])
 {
-	if (m_inverting && scene() && !m_ink.isNull())
-		drawTinted(count, items, options);
-	else if (m_inverting && scene())
-		(scene()->*SceneAccess::drawItemsPointer())(&m_buffer_painter, count, items, options, viewport());
+	if (m_inverting && scene())
+	{
+		std::vector<QGraphicsItem *> sorted_items;
+		std::vector<QStyleOptionGraphicsItem> sorted_options;
+		ensureStackingOrder(scene(), count, items, options, sorted_items,
+		                    sorted_options);
+		QGraphicsItem **draw_items = sorted_items.empty() ? items : sorted_items.data();
+		const QStyleOptionGraphicsItem *draw_options = sorted_options.empty() ? options : sorted_options.data();
+		if (!m_ink.isNull())
+			drawTinted(count, draw_items, draw_options);
+		else
+			(scene()->*SceneAccess::drawItemsPointer())(&m_buffer_painter, count, draw_items, draw_options, viewport());
+	}
 	else
 		QGraphicsView::drawItems(painter, count, items, options);
 }
@@ -417,7 +515,66 @@ void PaletteGraphicsView::blitInverted(const QRect &area)
 
 	QPainter painter(viewport());
 	painter.drawImage(QPointF(pixels.topLeft()) / ratio, part);
+	painter.setClipRect(area);
+	drawSelectionFrames(painter);
+	painter.setClipping(false);
 	drawRubberBand(painter);
+}
+
+void PaletteGraphicsView::drawSelectionFrame(QPainter *painter, const QRectF &rect, bool strong, bool dark_sheet, int radius)
+{
+	painter->save();
+	if (strong)
+	{
+		QColor colour = QApplication::palette().color(QPalette::Highlight);
+			//A dark highlight would hardly show on a dark sheet
+		if (dark_sheet && colour.lightness() < 170)
+			colour = QColor::fromHsl(colour.hslHue(), colour.hslSaturation(), 170);
+		QPen pen(colour, 2);
+		pen.setCosmetic(true);
+		colour.setAlpha(40);
+		painter->setPen(pen);
+		painter->setBrush(colour);
+		painter->drawRoundedRect(rect, radius, radius);
+		painter->restore();
+		return;
+	}
+	QPen t;
+	t.setColor(dark_sheet ? QColor(200, 200, 200) : QColor(Qt::gray));
+	t.setStyle(Qt::DashDotLine);
+	t.setCosmetic(true);
+
+	painter->setPen(t);
+	painter->setBrush(Qt::NoBrush);
+	painter->drawRoundedRect(rect, radius, radius);
+	painter->restore();
+}
+
+bool PaletteGraphicsView::deferSelectionFrame(QPainter *painter, const QRectF &rect, bool strong, int radius)
+{
+		//The off-screen image, or the layer a kind of item is tinted on
+	if (!s_deferring || (painter->device() != &s_deferring->m_buffer
+	                     && painter->device() != &s_deferring->m_tint_layer))
+		return false;
+	s_deferring->m_selection_frames.push_back({painter->worldTransform(), rect, strong, radius});
+	return true;
+}
+
+/**
+	@brief PaletteGraphicsView::drawSelectionFrames
+	Draw the selection frames the items left for after the inversion
+	(see deferSelectionFrame()), in colors that stand out on the sheet.
+	@param painter a painter on the viewport
+*/
+void PaletteGraphicsView::drawSelectionFrames(QPainter &painter)
+{
+	for (const SelectionFrame &frame : m_selection_frames) {
+		painter.save();
+		painter.setWorldTransform(frame.transform);
+		drawSelectionFrame(&painter, frame.rect, frame.strong, m_dark_sheet, frame.radius);
+		painter.restore();
+	}
+	m_selection_frames.clear();
 }
 
 /**

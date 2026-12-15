@@ -23,6 +23,8 @@
 #include "TerminalStrip/ui/terminalstripeditor.h"
 #include "TerminalStrip/ui/terminalstripmodel.h"
 #include "cable/cable.h"
+#include "cable/cablepart.h"
+#include "cable/editcablecommand.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
@@ -35,6 +37,7 @@
 #include <QPlainTextEdit>
 #include <QSignalSpy>
 #include <QTableView>
+#include <QTemporaryDir>
 #include <QTextCursor>
 
 /**
@@ -155,6 +158,87 @@ class tst_terminalcableauto : public QObject
 	}
 
 private slots:
+	void deletedShieldCable_data()
+	{
+		QTest::addColumn<QString>("manual");
+		QTest::newRow("selected cable only") << QString();
+		QTest::newRow("previously typed cable") << QStringLiteral("W1");
+	}
+
+	void deletedShieldCable()
+	{
+		QFETCH(QString, manual);
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		QVERIFY(!project.terminalStrip().isEmpty());
+		auto *strip = project.terminalStrip().first();
+		const auto terminals = strip->realTerminals();
+		QCOMPARE(terminals.size(), 2);
+		const auto screen = terminals.at(1);
+		auto *wire = outgoingConductor(terminals.first());
+		QVERIFY(wire);
+		auto *target = wire->terminal1->parentElement();
+		if (target == terminals.first()->element())
+			target = wire->terminal2->parentElement();
+		auto data = target->elementData();
+		data.m_informations.addValue(QETInformation::ELMT_LABEL, "Remote");
+		target->setElementData(data);
+		wireCable(project, terminals.first(), 0, "W1", wire);
+
+		auto *linked = project.newCable();
+		linked->setDesignation(QStringLiteral("W2"));
+		auto *diagram = screen->element()->diagram();
+		CablePartData part{QUuid::createUuid(), diagram->uuid(),
+				QPointF(0, 0), QPointF(20, 0)};
+		linked->addPart(part);
+		auto *line = new CablePart(part);
+		line->setCable(linked);
+		diagram->addItem(line);
+
+		TerminalStripEditor editor(&project);
+		editor.setCurrentStrip(strip);
+		auto *table = editor.findChild<QTableView *>("m_table_widget");
+		QVERIFY(table);
+		auto *model = table->model();
+		auto cell = [model](int column) { return model->index(1, column); };
+		QVERIFY(model->setData(cell(TerminalStripModel::Shield),
+				Qt::Checked, Qt::CheckStateRole));
+		if (!manual.isEmpty())
+			QVERIFY(model->setData(cell(TerminalStripModel::Cable), manual));
+		editor.apply();
+		const auto targetText = cell(TerminalStripModel::CableTarget).data();
+		QCOMPARE(targetText.toString().contains("Remote"), !manual.isEmpty());
+		QVERIFY(model->setData(cell(TerminalStripModel::Cable),
+				linked->uuid(), TerminalStripModel::ShieldCableRole));
+		editor.apply();
+		QCOMPARE(screen->shieldCable(), linked);
+
+		project.undoStack()->push(new RemoveCableCommand(diagram, {line}));
+		QCOMPARE(cell(TerminalStripModel::Cable).data().toString(), manual);
+		QCOMPARE(cell(TerminalStripModel::CableTarget).data(), targetText);
+		QVERIFY(cell(TerminalStripModel::Cable)
+				.data(TerminalStripModel::ShieldCableRole).toUuid().isNull());
+		project.undoStack()->undo();
+		QCOMPARE(screen->shieldCable(), linked);
+		QCOMPARE(cell(TerminalStripModel::Cable).data().toString(),
+				linked->designation());
+		project.undoStack()->redo();
+
+		QTemporaryDir directory;
+		QFile file(directory.filePath("removed.qet"));
+		QVERIFY(file.open(QIODevice::WriteOnly));
+		QVERIFY(file.write(project.toXml().toByteArray()) > 0);
+		file.close();
+		QETProject reopened(file.fileName());
+		QCOMPARE(reopened.state(), QETProject::Ok);
+		TerminalStripModel restored(reopened.terminalStrip().first());
+		auto cable = restored.index(1, TerminalStripModel::Cable);
+		QCOMPARE(cable.data().toString(), manual);
+		QVERIFY(cable.data(TerminalStripModel::ShieldCableRole).toUuid().isNull());
+		QCOMPARE(restored.index(1, TerminalStripModel::CableTarget).data(),
+				targetText);
+	}
+
 	void wiredCableIsWorkedOutAndReadsOnly()
 	{
 		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");

@@ -54,6 +54,8 @@ class ElementsCollectionWidget;
 class ElementPickerPopup;
 class CommandSearchPopup;
 class AutoNumberingDockWidget;
+class DeviceNavigatorDockWidget;
+class CheckPanelDockWidget;
 class TerminalNumberingDialog;
 
 class KAutoSaveFile;
@@ -68,6 +70,7 @@ class QETDiagramEditor : public QETMainWindow
         friend class TerminalStripEditorWindow;
         friend class LiveServer;
         friend class MacroRecorder;
+        friend class PanelMenu;
 	
 	public:
 			/// Warn about what lies outside the sheet (Settings > General)
@@ -104,6 +107,9 @@ class QETDiagramEditor : public QETMainWindow
 		void tellRepair(QETProject *project);
 		bool openAsRecovered(const QString &source, const QString &original);
 		static QString recoveredPath(const QString &filepath, const QString &suffix);
+		void reloadElementDrawings(QETProject *project, bool adopt_frame,
+								   const QString &title, const QString &intro,
+								   bool follow_moved_origin = false);
 		// Declared first so it is initialised before any member whose
 		// constructor may dispatch a Qt event calling event() (e.g. the
 		// QActionGroup members below trigger QObject::setParent events).
@@ -115,6 +121,8 @@ class QETDiagramEditor : public QETMainWindow
 		void setUpUndoStack     ();
 		void setUpSelectionPropertiesEditor();
 		void setUpAutonumberingWidget();
+		void setUpDeviceNavigatorDock();
+		void setUpCheckPanelDock();
 		void setUpActions       ();
 		void setUpToolBar       ();
 		void setUpMenu          ();
@@ -151,6 +159,8 @@ class QETDiagramEditor : public QETMainWindow
 		void saveAs();
 		bool newProject();
 		bool newAutoConnectProject();
+		bool newProjectFromTemplate();
+		bool newProjectFromTemplateFile(const QString &path);
 		bool openProject();
 		bool openRecentFile(const QString &);
 		bool closeProject(ProjectView *);
@@ -167,6 +177,7 @@ class QETDiagramEditor : public QETMainWindow
 		void slot_updateUndoStack();
 		void slot_updateModeActions();
 		void slot_updateComplexActions();
+		void showSelectedAsDot(bool dot);
 		void slot_updatePasteAction();
 		void pasteElementInformations();
 		void updatePasteElementInfoAction();
@@ -199,6 +210,8 @@ class QETDiagramEditor : public QETMainWindow
 		void slot_terminalNumbering();
 		void slot_cableNumbering();
 		void slot_reloadElementDrawings();
+		void slot_updateElementsFromCollections();
+		void slot_resetSymbolTexts();
 #ifdef QET_HAS_SCRIPTING
 		void slot_runScript();
 		void rebuildScriptActions();
@@ -232,10 +245,13 @@ class QETDiagramEditor : public QETMainWindow
 		void copyTextFormat();
 		void applyTextFormat();
 		void placeSymbolTexts(Qt::Alignment where);
+		void replaceSelectedSymbols();
 
 	private slots:
 		void updateTextGridButton();
 		void updateGridStepButton();
+		void updateSelectionFilterButton();
+		void populateLayersStatusMenu();
 		void updateShownKinds();
 		void selectionChanged();
 
@@ -251,7 +267,10 @@ class QETDiagramEditor : public QETMainWindow
 		*m_apply_text_format = nullptr, ///< Apply label/text formatting template
 		*m_place_texts = nullptr,	///< Place the texts of the selected symbols at one of nine points
 		*m_text_destination = nullptr,	///< Choose the folio a selected free text leads to
-		*m_text_clearance = nullptr;	///< Move texts off the wires they sit on
+		*m_text_clearance = nullptr,	///< Move texts off the wires they sit on
+		*m_show_as_dot = nullptr,	///< Draw the selected T-junctions as a dot
+		*m_replace_symbols = nullptr,	///< Replace the selected symbols by one from a collection
+		*m_select_same_symbols = nullptr;	///< Select the symbols of the same kind as a selected one
 		
 		QActionGroup
 		m_row_column_actions_group, /// Action related to add/remove rows/column in diagram
@@ -274,6 +293,18 @@ class QETDiagramEditor : public QETMainWindow
 		m_file_actions_group;     ///Actions related to file (open, close, save...)
 		
 		QAction* m_find_duplicate_labels = nullptr;
+		QAction* m_check_potentials = nullptr;
+		QAction *m_check_project = nullptr;
+		QAction* m_check_open_wire_ends = nullptr;
+		QAction *m_check_device_types = nullptr;
+		QAction *m_device_types = nullptr;
+		QAction *m_layers = nullptr;
+		QAction *m_manage_material_list = nullptr;
+		QAction *m_part_types = nullptr;
+			/// Place a channel of a PLC card (IEC 61082-1, 7.4.7)
+		QAction *m_place_plc_channel = nullptr;
+		QAction *m_reports = nullptr;
+		QAction *m_plants_locations = nullptr;
 		QAction* m_project_languages = nullptr;
 
 		QAction
@@ -289,12 +320,15 @@ class QETDiagramEditor : public QETMainWindow
 		*redo,				///< Redo the latest cancelled operation
 		*m_paste,			///< Paste clipboard content on the current diagram
 		*m_paste_origin,		///< Same, at the copied position, cursor warped to the origin (Ctrl+Shift+V)
+		*m_paste_lock_x = nullptr,	///< Lock X axis while placing a paste
+		*m_paste_lock_y = nullptr,	///< Lock Y axis while placing a paste
 		*m_duplicate,			///< Copy selection, offset by the configured step (#991)
 		*m_configure_duplicate,		///< Reopen the duplicate offset/direction dialog (#991)
 		*m_auto_conductor,		///< Enable/Disable the use of auto conductor
 		*m_auto_break_conductor,	///< Enable/Disable the use of auto break conductor
 		*m_terminal_strip_labels = nullptr,	///< Show each strip's label at its first terminal
 		*m_terminal_strip_bridges = nullptr,	///< Draw the strips' bridges between their terminals
+		*m_bridges_join_potential = nullptr,	///< Bridged terminals are one potential (#2048)
 		*m_crosshair,			///< Show the folio-wide crosshair
 		*m_live_auto_connect,		///< Keep automatic wires up to date (AutoConnect)
 		*m_connect_aligned,		///< Connect the aligned free terminals of the folio
@@ -306,6 +340,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_draw_guides = nullptr,	///< Switch the custom guides display or not
 		*m_cell_rulers = nullptr,	///< Keep the folio column/row headers in sight or not
 		*m_cell_lines = nullptr,	///< Draw the folio column/row limits across the drawing or not
+		*m_revision_changes = nullptr,	///< Mark the items edited in the open revision (#2069)
 		*m_project_edit_properties,	///< Edit the properties of the current project.
 		*m_project_history,	///< The saves the current project's .qetdb keeps
 		*m_export_delivery,	///< A copy of the current .qetdb without its history
@@ -318,13 +353,23 @@ class QETDiagramEditor : public QETMainWindow
 		*m_terminal_strip_dialog = nullptr, ///<Launch terminal strip dialog
 		*m_project_terminalBloc,	///< generate terminal block
 		*m_project_export_conductor_num,///<Export the wire num to csv
+		*m_project_export_label_lists,///<Export device, terminal, cable or wire labels for a printer
 		*m_project_export_wiring_list, ///< Action to export the wiring list
 		*m_project_wiring_list_view,   ///< Action to show the wiring list read from the project database
 		*m_terminal_numbering,         ///< Action to launch terminal numbering
 		*m_cable_numbering,            ///< Action to open the cable numbering window (rule + numbering of every cable)
 		*m_add_cable_list,             ///< Add a cable list graphics item
+		*m_add_revision_table,         ///< Add a table of the project's revision history
+		*m_add_device_list,            ///< Add a table of the project's devices
+		*m_add_wiring_table,           ///< Add a table of the project's wires
+		*m_add_plc_list,               ///< Add a table of the PLC I/O
+		*m_add_signal_list,            ///< Add a table of the signals (potentials)
+		*m_add_terminal_list,          ///< Add a terminal list graphics item
 		*m_export_cable_list,          ///< Export the cable list of the project to CSV
+		*m_export_terminal_list,        ///< Export the terminal list of the project to CSV
 		*m_reload_element_drawings,    ///< Action to redraw every placed element from its current definition
+		*m_update_elements_from_collections, ///< Action to replace embedded elements changed in their collection
+		*m_reset_symbol_texts, ///< Action to lay the symbol texts out as their symbol does
 #ifdef QET_HAS_SCRIPTING
 		*m_run_script,                 ///< Action to run a JavaScript macro against the current project
 		*m_open_scripts_folder,        ///< Action to open the folder stored scripts are read from
@@ -348,6 +393,8 @@ class QETDiagramEditor : public QETMainWindow
 		*m_group_selected_texts = nullptr,
 		*m_group_selection = nullptr,   ///< Group the selected items (#1070)
 		*m_ungroup_selection = nullptr, ///< Ungroup the selected groups
+		*m_scale_group = nullptr,       ///< Scale the selected group (setting, off by default)
+		*m_symbol_to_picture = nullptr, ///< Symbols without terminals to pictures (same setting)
 		*m_close_file,			///< Close current project file
 		*m_save_file,			///< Save current project
 		*m_save_file_as,		///< Save current project as a specific file
@@ -363,6 +410,10 @@ class QETDiagramEditor : public QETMainWindow
 		QAction *m_grid_snap = nullptr;			///< Snap to the grid, on or off
 		QMenu *m_grid_step_menu = nullptr;		///< Fine, medium or coarse grid
 		QToolButton *m_grid_step_button = nullptr;
+		QMenu *m_layers_status_menu = nullptr;		///< Status bar: quick layer visibility toggles and settings
+		QToolButton *m_layers_status_button = nullptr;	///< Status bar: Layers button beside the selection filter
+		QMenu *m_selection_filter_menu = nullptr;	///< What a click, a selection rectangle and Select All pick
+		QToolButton *m_selection_filter_button = nullptr;	///< Status bar: the selection filter, with the same menu
 		QToolButton *m_grid_status_button = nullptr;	///< Status bar: the grid step, with the same menu
 		QToolButton *m_snap_status_button = nullptr;	///< Status bar: snapping on or off, a magnet
 		QToolButton *m_text_grid_button = nullptr;
@@ -431,6 +482,8 @@ class QETDiagramEditor : public QETMainWindow
 		
 		QUndoGroup undo_group;
 		AutoNumberingDockWidget *m_autonumbering_dock;
+		DeviceNavigatorDockWidget *m_device_navigator_dock = nullptr;
+		CheckPanelDockWidget *m_check_panel_dock = nullptr;
 		int activeSubWindowIndex;
 		SearchAndReplaceWidget m_search_and_replace_widget;
 };

@@ -18,7 +18,7 @@
 #ifndef PROPERTIESEDITORDIALOG_H
 #define PROPERTIESEDITORDIALOG_H
 
-#include "../qet.h"
+#include <qet.h>
 
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -45,20 +45,17 @@ class PropertiesEditorDialog : public QDialog
 		Q_OBJECT
 	public:
 		template<typename T>
-		PropertiesEditorDialog(T editor, QWidget *parent = nullptr) :
+		PropertiesEditorDialog(T editor, QWidget *parent = nullptr,
+							   const QString &geometry_key = QString()) :
 		QDialog (parent)
 		{
-			// Without this, a QWidget-modal QDialog with a parent falls
-			// back to macOS's automatic sheet presentation, which some
-			// Qt/Cocoa versions render stuck centered on screen and
-			// non-draggable rather than as a proper attached sheet
-			// (bugtracker #275). Other dialogs in this codebase already
-			// opt in explicitly (see ElementDialog, DiagramPropertiesDialog)
-			// -- this one was missing it.
-			setWindowModality(Qt::WindowModal);
-#ifdef Q_OS_MACOS
-			setWindowFlags(Qt::Sheet);
-#endif
+			// Application modal, so that the dialog can be moved off the
+			// drawing it edits. On macOS, Qt shows a window modal dialog
+			// that has a parent as a sheet, fixed over its window
+			// (QCocoaWindow::setVisible()), and a sheet cannot be moved
+			// (bugtracker #275). Call exec(), not open(): open() makes the
+			// dialog window modal, and so a sheet again.
+			setWindowModality(Qt::ApplicationModal);
 
 			//Set dialog title
 			setWindowTitle(editor->title());
@@ -81,8 +78,12 @@ class PropertiesEditorDialog : public QDialog
 				// template is the same PropertiesEditorDialog class,
 				// so using its class name here would have every kind
 				// of wrapped editor (conductor properties, element
-				// properties, ...) fight over one saved size.
-			QET::trackDialogGeometry(this, editor->metaObject()->className());
+				// properties, ...) fight over one saved size. A caller
+				// whose editor opens at a size of its own passes its own
+				// key, so that size is not the one the others reopen at.
+			QET::trackDialogGeometry(this, geometry_key.isEmpty()
+				? QString::fromLatin1(editor->metaObject()->className())
+				: geometry_key);
 
 			//Setup connection between button box and the editor
 			connect(button_box,

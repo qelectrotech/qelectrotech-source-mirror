@@ -18,15 +18,15 @@
 
 #include "potentialselectordialog.h"
 
-#include "../QPropertyUndoCommand/qpropertyundocommand.h"
-#include "../qet.h"
-#include "../autoNum/assignvariables.h"
-#include "../diagram.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetgraphicsitem/reportelement.h"
-#include "../qetgraphicsitem/terminal.h"
-#include "../ui_potentialselectordialog.h"
+#include <QPropertyUndoCommand/qpropertyundocommand.h>
+#include <qet.h>
+#include <autoNum/assignvariables.h>
+#include <diagram.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/reportelement.h>
+#include <qetgraphicsitem/terminal.h>
+#include <ui_potentialselectordialog.h>
 #include "formulaassistantdialog.h"
 
 #include <QHash>
@@ -96,13 +96,17 @@ class NewConductorPotentialSelector : public AbstractPotentialSelector
 			if (!terminal->conductors().isEmpty())
 				conductor_in_potential = terminal->conductors().first();
 
-				//Terminal haven't got a conductor, but if parent element is a folio report or a terminal element, we search a potential
-				//through the report or in another terminal of the terminal element.
-			else if (terminal->parentElement()->linkType() & (Element::Terminale | Element::AllReport))
+				//Terminal haven't got a conductor, but if parent element is a folio report,
+				//a terminal element or a junction, we search a potential through the
+				//report, or in another terminal of that element: a junction passes a
+				//potential through its own terminals, the same as a terminal does (#1500)
+			else if (terminal->parentElement()->linkType()
+					 & (Element::Terminale | Element::Junction | Element::AllReport))
 			{
 				Element *elmt_ = terminal->parentElement();
 
-				if ((elmt_->linkType() & Element::Terminale) && !elmt_->terminals().isEmpty())
+				if ((elmt_->linkType() & (Element::Terminale | Element::Junction))
+					&& !elmt_->terminals().isEmpty())
 				{
 					foreach(Terminal *t, elmt_->terminals())
 					{
@@ -357,18 +361,14 @@ void PotentialSelectorDialog::buildWidget()
 	QRadioButton *rb1 = new QRadioButton(text1, this);
 	QRadioButton *rb2 = new QRadioButton(text2, this);
 
+#if TODO_LIST
+#pragma message("@TODO Add Kabel and Bus to qet")
 	QRadioButton *rbk = new QRadioButton(
 				tr("Add to cable: %1")
 				.arg("wouldn't this be nice?"), this);
 	QRadioButton *rbb = new QRadioButton(
 				tr("Add to bus: %1")
 				.arg("wouldn't this be nice?"), this);
-
-#if TODO_LIST
-#pragma message("@TODO Add Kabel and Bus to qet")
-#else
-	rbk->setDisabled(true);
-	rbb->setDisabled(true);
 #endif
 	connect(rb1, &QRadioButton::toggled, [this](bool t)
 	{
@@ -415,8 +415,11 @@ void PotentialSelectorDialog::buildWidget()
 		rb2->setChecked(true);
 	}
 
+		//Two choices that do nothing yet are not offered
+#if TODO_LIST
 	ui->verticalLayout->insertWidget(3, rbk);
 	ui->verticalLayout->insertWidget(4, rbb);
+#endif
 }
 
 /**

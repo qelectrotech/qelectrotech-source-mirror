@@ -19,7 +19,10 @@
 #define PDF_LINKS_H
 
 #include <QDateTime>
+#include <QList>
 #include <QMap>
+#include <QPair>
+#include <QPageLayout>
 #include <QPointF>
 #include <QRectF>
 #include <QString>
@@ -29,6 +32,7 @@
 
 class QPdfEngine;
 class Diagram;
+class QETProject;
 
 /**
 	Shared helper that turns a project's cross-references and folio reports
@@ -53,28 +57,92 @@ namespace PdfLinks {
 		QRectF pageBounds;
 		/// device pixels -> PDF points (replicates the engine's page matrix)
 		std::function<QPointF(const QPointF &)> devToPdf;
+		/// optional: a diagram (a link's target) -> device pixels to PDF
+		/// points on the page that diagram is on, when its page is not
+		/// the size of this one. Not set = every diagram is on a page
+		/// like this one, and \a devToPdf serves.
+		std::function<std::function<QPointF(const QPointF &)>(Diagram *)> devToPdfOf;
 		/// a diagram -> its source rectangle in scene pixels (for /FitR framing)
 		std::function<QRectF(Diagram *)> sourceRectOf;
+		/// optional: where a diagram (a link's target) is on its page, as
+		/// scene -> device pixels; false = it cannot be framed. Not set =
+		/// every diagram is fitted to \a target.
+		std::function<bool(Diagram *, QTransform *)> sceneToDeviceOf;
 	};
+
+	/**
+		Device pixels -> PDF points on a page of @p layout written at
+		@p resolution dpi, as the PDF engine's page matrix does: the scale
+		of 72 / resolution, the flip of Y on the page's height and, unless
+		the layout is in full page mode, the margins. For the page of a
+		link's target, when it is not the size of the page of the link
+		(PageGeometry::devToPdfOf).
+	*/
+	std::function<QPointF(const QPointF &)> devToPdfOnPage(
+			const QPageLayout &layout, int resolution);
+
+	/**
+		The transform of a folio of @p source scene pixels onto @p target
+		device pixels at one scale for both directions, anchored at the top
+		left of @p target: what QetPrint::render() does with
+		Qt::KeepAspectRatio.
+	*/
+	QTransform fitToPage(const QRectF &source, const QRectF &target);
 
 	/**
 		Inject clickable cross-reference / folio-report hyperlinks for @p diagram
 		into the current page of @p engine.  Each link is emitted as a URI
 		annotation encoding the target page and a /FitR rectangle;
 		convertUriToGoTo() then rewrites those into native internal GoTo actions.
+
+		With @p linkReportArrows, a linked folio report's arrow itself is a
+		link to the other end as well, not only its label, as a double click
+		does in the editor. Off by default: the PDF has the links it had
+		before.
 	*/
 	void injectCrossRefLinks(QPdfEngine *engine, Diagram *diagram,
 							 const PageGeometry &geom,
 							 const QMap<Diagram *, int> &pageMap,
-							 const QString &outputFileName);
+							 const QString &outputFileName,
+							 bool linkReportArrows = false);
 
 	/**
 		Post-process a Qt-generated PDF file: rewrite every "/S /URI" link
 		annotation into a native internal "/S /GoTo" action (page + /FitR or
 		/Fit destination) and rebuild the xref table.  No-op if the file has no
 		such annotations.
+
+		With @p markTargets, a link whose fragment carries "mark=L_B_R_T"
+		also marks its target after the jump: a red frame around it, which
+		blinks and goes away after 5 s. Each target gets a hidden read-only
+		button "qetmarkN", the frame, and each link an invisible push button
+		"qetjumpN" over it with the actions GoTo -> /Next [hide all frames,
+		show this one (by field name), JavaScript that lets it blink], run
+		when the mouse button goes down (/AA /D); the link carries the same
+		chain. This works in Acrobat and in the viewer of Chrome and Edge
+		(PDFium), which runs only the GoTo of a link but every action of a
+		button. A PDF/A file (pdfaid:part in its XMP) gets no frames, since
+		PDF/A allows no JavaScript.
 	*/
-	void convertUriToGoTo(const QString &pdfPath);
+	void convertUriToGoTo(const QString &pdfPath, bool markTargets = false);
+
+	/**
+		Post-process a Qt-generated PDF file: give it bookmarks (an
+		/Outlines tree), one per entry of @p entries -- a 0-based page and
+		its title, see outlineTitle() -- and open it with the bookmarks
+		shown (/PageMode /UseOutlines). The xref table is written anew as
+		Qt writes it, so embedFile() can still follow. Call it after
+		convertUriToGoTo() and before setDocumentDate(). No-op when the
+		file has bookmarks already or is not laid out as Qt writes it.
+	*/
+	void addOutline(const QString &pdfPath,
+					const QList<QPair<int, QString>> &entries);
+
+	/**
+		The bookmark title of @p diagram: its folio number as the title
+		block shows it and its title, e.g. "3 Motors".
+	*/
+	QString outlineTitle(Diagram *diagram);
 
 	/**
 		Post-process a Qt-generated PDF file: blank out the PDF/X namespace
@@ -107,6 +175,29 @@ namespace PdfLinks {
 		the placeholder is absent.
 	*/
 	void setDocumentIdFromContent(const QString &pdfPath);
+
+	/**
+		Post-process a Qt-generated PDF file: attach @p data to it as an
+		embedded file named @p fileName, which PDF viewers list as an
+		attachment. It is appended as an incremental update (the file
+		object, its file specification and a new catalog naming it in
+		/EmbeddedFiles and /AF), so the bytes Qt wrote stay where they are.
+		Call it after setDocumentDate(), which only shifts the last xref
+		table, and before setDocumentIdFromContent(), so the id covers the
+		attachment. Leaves the file alone and returns false when it is not
+		laid out as Qt writes it or already has embedded files.
+	*/
+	bool embedFile(const QString &pdfPath, const QString &fileName,
+				   const QByteArray &data, const QByteArray &mimeType,
+				   const QString &description);
+
+	/**
+		Attach @p project to the PDF at @p pdfPath as a .qet file, the same
+		file "Save a copy for older versions" writes, so that QElectroTech
+		or an import can read the project back from the PDF exactly.
+		@see embedFile()
+	*/
+	bool embedProject(const QString &pdfPath, QETProject *project);
 
 	struct ComponentInfo {
 		QString contents;

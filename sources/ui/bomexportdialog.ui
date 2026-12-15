@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Dialog</string>
+   <string>Export the bill of materials as CSV</string>
   </property>
   <layout class="QVBoxLayout" name="m_main_layout">
    <item>
@@ -47,6 +47,22 @@
         </property>
         <property name="text">
          <string>Group identical parts and add up the quantities</string>
+        </property>
+        <property name="checked">
+         <bool>false</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="m_costing">
+        <property name="enabled">
+         <bool>false</bool>
+        </property>
+        <property name="toolTip">
+         <string>Adds the unit price and labour time of each part, their totals for the quantity used, and a last line with the totals for the project. Parts with no price or labour time count as nothing.</string>
+        </property>
+        <property name="text">
+         <string>Add prices and labour time, with project totals</string>
         </property>
         <property name="checked">
          <bool>false</bool>

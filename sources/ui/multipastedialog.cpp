@@ -17,17 +17,17 @@
 */
 
 #include "multipastedialog.h"
-#include "../autoNum/elementautonumschemecommand.h"
-#include "../qetproject.h"
-#include "../conductorautonumerotation.h"
-#include "../diagram.h"
-#include "../diagramcommands.h"
-#include "../undocommand/addgraphicsobjectcommand.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../ui_multipastedialog.h"
+#include <autoNum/elementautonumschemecommand.h>
+#include <qetproject.h>
+#include <conductorautonumerotation.h>
+#include <diagram.h>
+#include <diagramcommands.h>
+#include <undocommand/addgraphicsobjectcommand.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/conductor.h>
+#include <ui_multipastedialog.h>
 
-#include "../qet.h"
+#include <qet.h>
 #include <QHash>
 #include <QSettings>
 
@@ -143,6 +143,12 @@ void MultiPasteDialog::on_m_button_box_accepted()
 
 						Conductor *conductor = new Conductor(pair.first, pair.second);
 						m_diagram->undoStack().push(new AddGraphicsObjectCommand(conductor, m_diagram, QPointF()));
+
+							//An empty side of a function separated terminal
+							//element takes what the separation lets through
+							//from its other side (@see Conductor::
+							//applySeparatedNodePropertiesIfEmpty)
+						conductor->applySeparatedNodePropertiesIfEmpty();
 
 						//Autonum the new conductor, the undo command associated for this, have for parent undo_object
 						ConductorAutoNumerotation can  (conductor, m_diagram);

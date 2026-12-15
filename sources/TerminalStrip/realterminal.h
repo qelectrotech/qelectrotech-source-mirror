@@ -21,14 +21,20 @@
 #include <QSharedPointer>
 #include <QColor>
 #include <QDomElement>
+#include <QPair>
+#include <QStringList>
+#include <QVector>
 #include <QUuid>
-#include "../properties/elementdata.h"
+#include <properties/elementdata.h>
 
 class TerminalStrip;
+class Cable;
 class Element;
+class Terminal;
 class TerminalElement;
 class PhysicalTerminal;
 class TerminalStripBridge;
+namespace TerminalStripDrawer { struct CableConnection; }
 
 /**
  * @brief The RealTerminal class
@@ -58,7 +64,11 @@ class RealTerminal
 			///Where the wires of a cable land, worked out from the project:
 			///empty when no cable lands on a piece worth naming (cableTarget()
 			///then falls back on the text typed in by hand).
-		QVector<QString> automaticCableTarget() const;
+		QVector<QString> automaticCableTarget(QUuid cable_uuid = {}) const;
+			///The piece the wires of the cable land on, worked out from
+			///the project the way automaticCableTarget() does it; nullptr
+			///when no cable lands on a piece worth naming
+		Element *automaticTargetElement(QUuid cable_uuid = {}) const;
 
 	public:
 		~RealTerminal();
@@ -74,16 +84,49 @@ class RealTerminal
 		QDomElement toXml(QDomDocument &parent_document) const;
 
 		int level() const;
+			///The stage of the terminal within its block: 0 is the one at
+			///the foot of the block (the PE of a multi-level one), the ones
+			///above count up. -1 when none was chosen: the number is then
+			///the position of the terminal in its block (@sa level())
+		int stage() const;
+			///True when a stage was chosen for this terminal, false when
+			///the number of its position is all there is
+		bool hasStage() const;
+		void setStage(int stage);
 		QString label() const;
 		QString Xref() const;
 		QString cable() const;
 		QString cableWire() const;
+		QStringList cableCoreTargets(const QString &cable_name,
+									 const QUuid &cable_uuid = {},
+									 int slot = -1) const;
+		QVector<TerminalStripDrawer::CableConnection> cableConnections() const;
 		bool cableIsAutomatic() const;
 		bool isShield() const;
-		QVector<QString> cableTarget() const;
+		QUuid shieldCableUuid() const;
+		Cable *shieldCable() const;
+		QVector<QString> cableTarget(const QUuid &cable_uuid = {}) const;
+			///The same target as cableTarget(), but field by field rather
+			///than line by line: the plant (installation) first, the
+			///location second, the label (BMK) third, each empty when the
+			///target has nothing for it -- which cableTarget() cannot say,
+			///since it leaves the empty fields out of its lines. Three
+			///entries always, so every field has a place of its own.
+		QStringList cableTargetFields(const QUuid &cable_uuid = {}) const;
 			///True when cableTarget() is worked out from the project (read only),
 			///false when it is the text typed in by hand (which may be edited)
 		bool cableTargetIsAutomatic() const;
+			///One entry per wire of this terminal which is no core of a
+			///cable: (what the other end is called -- "12K1:A1" --, what
+			///the wire is made of in the order type, colour and section
+			///with the empty ones left out). A terminal with a twin
+			///sleeve carries two wires and gets two entries.
+		QVector<QPair<QString, QStringList>> wires() const;
+			///The same for one terminal @p pin of any symbol: the wires
+			///of a pin of a connector drawn as a head with its pins
+		static QVector<QPair<QString, QStringList>> wiresOfPin(Terminal *pin);
+			///Whether this terminal has a wire of its own at all
+		bool hasWire() const;
 		QColor color() const;
 		QColor stripeColor() const;
 		qreal section() const;
@@ -96,9 +139,17 @@ class RealTerminal
 		static QString cableWireInfoKey() { return QStringLiteral("terminal_cable_wire"); }
 			//Target typed in by hand, only read when the cables give none
 		static QString cableTargetInfoKey() { return QStringLiteral("terminal_cable_target"); }
+		static QString shieldCableInfoKey() { return QStringLiteral("terminal_cable_uuid"); }
 		static QString shieldInfoKey()    { return QStringLiteral("terminal_shield"); }
 		//Keys used to store the color and the section (mm2) of the terminal
 		static QString colorInfoKey()     { return QStringLiteral("terminal_color"); }
+
+			/// The plant (first) and location (second) of @p element as
+			/// the terminal strips see it: the place its labels show, so
+			/// the one of its structure box or folio when its project
+			/// says so (QETProject::plantAndLocationInherited()), else its
+			/// own values only, as before.
+		static QPair<QString, QString> placeOf(const Element *element);
 		static QString sectionInfoKey()   { return QStringLiteral("terminal_section"); }
 		//Key used to store the width (mm) of the terminal, drawn in the terminal strip
 		static QString widthInfoKey()     { return QStringLiteral("terminal_width"); }
@@ -113,6 +164,7 @@ class RealTerminal
 
 		ElementData::TerminalType type() const;
 		ElementData::TerminalFunction function() const;
+		ElementData::TerminalForm form() const;
 
 		bool isLed() const;
 		bool isElement() const;
@@ -133,6 +185,7 @@ class RealTerminal
 		bool m_spare = false;
 		QUuid m_spare_uuid;
 		ElementData m_spare_data;
+		int m_stage = -1;
 		QWeakPointer<RealTerminal> m_this_weak;
 		QSharedPointer<PhysicalTerminal> m_physical_terminal;
 };

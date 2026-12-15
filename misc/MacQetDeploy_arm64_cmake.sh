@@ -337,7 +337,7 @@ chmod -R u+w "$BUNDLE"
 mkdir -p "$BUNDLE/Contents/Resources"
 cp -f "${current_dir}/misc/Info.plist" "$BUNDLE/Contents/Info.plist" \
     || { echo "ERROR: cannot install Info.plist"; exit 1; }
-cp -f "${current_dir}"/ico/mac_icon/*.icns "$BUNDLE/Contents/Resources/" \
+cp -f "${current_dir}"/ico/app/mac/*.icns "$BUNDLE/Contents/Resources/" \
     || { echo "ERROR: cannot install the .icns icons"; exit 1; }
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION r$HEAD" "$BUNDLE/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion 14.0.0" "$BUNDLE/Contents/Info.plist"
@@ -457,6 +457,36 @@ fi
 if [ -d "${QET_LICENSES_DIR}" ]; then
     cp -R -L ${QET_LICENSES_DIR} $BUNDLE/Contents/Resources/licenses
 fi
+
+# The MCP server (misc/qet-mcp), as the Linux and Windows packages install it:
+# from Contents/Resources/mcp it finds Contents/MacOS/qelectrotech and
+# Contents/Resources/elements by itself.
+mkdir -p $BUNDLE/Contents/Resources/mcp
+cp "${current_dir}/misc/qet-mcp/qet_mcp.py" "${current_dir}/misc/qet-mcp/README.md" \
+    $BUNDLE/Contents/Resources/mcp/ \
+    || { echo "ERROR: cannot copy the MCP server"; exit 1; }
+
+# The import tools (EPLAN .epdz, FluidSIM, sPlan, WSCAD), as the Linux and
+# Windows packages install them: <data>/eplan_import, <data>/fluidsim_import
+# and <data>/import/{qet_sheet,splan_import,wscad_import}. Here <data> is
+# Contents/Resources, like for mcp/. They are plain files (Python scripts,
+# README, .elmt): copied before the signing, so they are sealed with the bundle.
+copy_tool() {
+    # $1 = folder in tools/, $2 = destination under Contents/Resources
+    if [ ! -d "${current_dir}/tools/$1" ] ; then
+        echo "ERROR: tools/$1 not found (import tools)"
+        exit 1
+    fi
+    mkdir -p "$BUNDLE/Contents/Resources/$(dirname "$2")"
+    cp -R "${current_dir}/tools/$1" "$BUNDLE/Contents/Resources/$2" \
+        || { echo "ERROR: cannot copy tools/$1"; exit 1; }
+}
+copy_tool eplan_import   eplan_import
+copy_tool fluidsim_import fluidsim_import
+copy_tool qet_sheet      import/qet_sheet
+copy_tool splan_import   import/splan_import
+copy_tool wscad_import   import/wscad_import
+find "$BUNDLE/Contents/Resources" -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null
 
 ### Sign the bundle #################################################
 # Sign in correct order: all dylibs first (including flat libs copied

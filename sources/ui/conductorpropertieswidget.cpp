@@ -17,11 +17,24 @@
 */
 #include "conductorpropertieswidget.h"
 
-#include "../conductorproperties.h"
-#include "../qetapp.h"
-#include "../qtextorientationspinboxwidget.h"
+#include <conductorproperties.h>
+#include <conductorcolorcodes.h>
+#include <qetapp.h>
+#include <qetproject.h>
+#include <qetunits.h>
+#include <qtextorientationspinboxwidget.h>
+#include <utils/linewidthbox.h>
+#include <utils/textsizebox.h>
+#include "definitionmarkstyleeditor.h"
 #include "ui_conductorpropertieswidget.h"
 
+#include <QCoreApplication>
+#include <QCompleter>
+#include <QComboBox>
+#include <QGridLayout>
+#include <QHBoxLayout>
+#include <QIcon>
+#include <QMenu>
 #include <QPainter>
 #include <QPixmap>
 
@@ -84,7 +97,7 @@ void ConductorPropertiesWidget::setProperties(
 	if (index != -1) ui -> m_line_style_cb -> setCurrentIndex(index);
 
 	ui->m_color_2_gb            -> setChecked  (m_properties.m_bicolor);
-	ui->m_dash_size_sb          -> setValue    (m_properties.m_dash_size);
+	showDashSize(m_properties.m_dash_size);
 	ui->m_custom_dash_gb        -> setChecked  (m_properties.m_dash_pattern.enabled);
 	ui->m_pattern_dash_sb       -> setValue    (m_properties.m_dash_pattern.dash);
 	ui->m_pattern_gap_sb        -> setValue    (m_properties.m_dash_pattern.gap);
@@ -93,17 +106,20 @@ void ConductorPropertiesWidget::setProperties(
 	ui->m_formula_le            -> setText    (m_properties.m_formula);
 	ui->m_text_le               -> setText    (m_properties.text);
 	ui->m_function_le           -> setText    (m_properties.m_function);
+	selectPotentialType(m_properties.m_potential_type);
 	ui->m_cable_le              -> setText    (m_properties.m_cable);
 	ui->m_bus_le                -> setText    (m_properties.m_bus);
 	ui->m_tension_protocol_le   -> setText    (m_properties.m_tension_protocol);
 	ui->m_wire_color_le         -> setText    (m_properties.m_wire_color);
 	ui->m_wire_section_le       -> setText    (m_properties.m_wire_section);
-	ui->m_text_size_sb          -> setValue   (m_properties.text_size);
-	ui->m_cond_size_sb          -> setValue   (m_properties.cond_size);
+	ui->m_conductor_type_le     -> setText    (m_properties.m_conductor_type);
+	showTextSize();
+	showCondSize(m_properties.cond_size);
 	ui->m_show_text_cb          -> setChecked (m_properties.m_show_text);
 	ui->m_one_text_per_folio_cb -> setChecked (m_properties.m_one_text_per_folio);
 	ui->m_definition_mark_cb    -> setChecked (m_properties.m_definition_mark);
 	ui->m_definition_mark_hides_text_cb -> setChecked (m_properties.m_definition_mark_hides_text);
+	ui->m_end_labels_cb->setChecked(m_properties.m_end_labels);
 	ui->m_definition_mark_at_sb -> setValue  (m_properties.m_definition_mark_at < 0
 						   ? -1 : qRound(m_properties.m_definition_mark_at * 100));
 	ui->m_earth_cb              -> setChecked (m_properties.singleLineProperties.hasGround);
@@ -123,6 +139,61 @@ void ConductorPropertiesWidget::setProperties(
 	setConductorType(m_properties.type);
 	updatePreview(false);
 	updateDashPatternPreview();
+
+		//A core of a cable says what its section, colour and type are:
+		//those three fields are locked here, so an edit made on one
+		//side of a terminal cannot write over what the cable says.
+		//The small sign beside each says why when the mouse rests on it
+	const bool from_cable = !m_properties.m_cable_uuid.isNull();
+	ui->m_wire_color_le->setDisabled(from_cable);
+	ui->m_wire_color_codes_tb->setDisabled(from_cable);
+	ui->m_wire_section_le->setDisabled(from_cable);
+	ui->m_conductor_type_le->setDisabled(from_cable);
+	ui->m_wire_color_locked_info->setVisible(from_cable);
+	ui->m_wire_section_locked_info->setVisible(from_cable);
+	ui->m_conductor_type_locked_info->setVisible(from_cable);
+		//The locked colour field shows, greyed, the colour the cable
+		//gives the core: shown only, never read back into the wire
+	const QString core_color = from_cable
+			? ConductorColorCodes::coreColor(m_properties) : QString();
+	ui->m_wire_color_le->setPlaceholderText(core_color);
+		//and, before it, the swatch of that colour when it is a known one
+	delete m_core_swatch;
+	m_core_swatch = nullptr;
+	if (const auto *code = ConductorColorCodes::findCoreColor(core_color)) {
+			//The field is locked, which would grey the swatch out: the
+			//locked look keeps the colour, or there is nothing to show
+		QIcon swatch = ConductorColorCodes::swatch(*code);
+		for (const int size : {16, 32})
+			swatch.addPixmap(swatch.pixmap(size, size), QIcon::Disabled);
+		m_core_swatch = ui->m_wire_color_le->addAction(
+			swatch, QLineEdit::LeadingPosition);
+		m_core_swatch->setObjectName(QStringLiteral("core_color_swatch"));
+		m_core_swatch->setToolTip(ConductorColorCodes::displayName(*code));
+	}
+	const QString why = from_cable
+			? (m_properties.m_cable.isEmpty()
+			   ? tr("This wire is a core of a cable: section, colour and type come from the cable.")
+			   : tr("This wire is core of cable %1: section, colour and type come from the cable.")
+					 .arg(m_properties.m_cable))
+			: QString();
+	ui->m_wire_color_locked_info->setToolTip(why);
+	ui->m_wire_section_locked_info->setToolTip(why);
+	ui->m_conductor_type_locked_info->setToolTip(why);
+}
+
+/**
+	@brief ConductorPropertiesWidget::followDrawingStandard
+	Put the text on the side the drawing standard chosen asks for, where
+	it is still on the side of the other one
+	(@sa ConductorProperties::followDrawingStandard)
+	@param iec : true for IEC, false for any other standard
+*/
+void ConductorPropertiesWidget::followDrawingStandard(bool iec)
+{
+	ConductorProperties followed = properties();
+	if (followed.followDrawingStandard(iec))
+		setProperties(followed);
 }
 
 /**
@@ -138,7 +209,7 @@ ConductorProperties ConductorPropertiesWidget::properties() const
 	properties_.color                   = ui -> m_color_kpb->color();
 	properties_.m_bicolor               = ui->m_color_2_gb->isChecked();
 	properties_.m_color_2               = ui->m_color_2_kpb->color();
-	properties_.m_dash_size             = ui->m_dash_size_sb->value();
+	properties_.m_dash_size             = dashSizePx();
 	properties_.m_dash_pattern.enabled  = ui->m_custom_dash_gb->isChecked();
 	properties_.m_dash_pattern.dash     = ui->m_pattern_dash_sb->value();
 	properties_.m_dash_pattern.gap      = ui->m_pattern_gap_sb->value();
@@ -146,26 +217,38 @@ ConductorProperties ConductorPropertiesWidget::properties() const
 	properties_.m_dash_pattern.dot_gap  = ui->m_pattern_dot_gap_sb->value();
 		//The box starts at 2, so the default size 1 shows as 2: keep the
 		//stored size unless the box shows something else.
-	if (properties_.m_dash_size == qBound(ui->m_dash_size_sb->minimum(),
+	if (properties_.m_dash_size == qBound(dashSizeMinimumPx(),
 										  m_properties.m_dash_size,
-										  ui->m_dash_size_sb->maximum()))
+										  int(dashSizeMaximumPx())))
 		properties_.m_dash_size = m_properties.m_dash_size;
 	properties_.style                   = ui -> m_line_style_cb->itemData(ui->m_line_style_cb->currentIndex()).value<QPen>().style();
 	properties_.m_formula               = ui->m_formula_le->text();
 	properties_.text                    = ui -> m_text_le -> text();
 	properties_.text_color              = ui -> m_text_color_kpb->color();
 	properties_.m_function              = ui -> m_function_le->text();
+		//Hidden when the project does not draw from potential types: the
+		//conductor keeps the type it has
+	properties_.m_potential_type        = ui->m_potential_type_cb->isHidden()
+			? m_properties.m_potential_type
+			: ui->m_potential_type_cb->currentData().toString();
 	properties_.m_cable                 = ui -> m_cable_le->text();
 	properties_.m_bus                   = ui -> m_bus_le->text();
 	properties_.m_tension_protocol      = ui -> m_tension_protocol_le->text();
 	properties_.m_wire_color            = ui -> m_wire_color_le->text();
 	properties_.m_wire_section          = ui -> m_wire_section_le->text();
-	properties_.text_size               = ui -> m_text_size_sb -> value();
-	properties_.cond_size               = ui -> m_cond_size_sb -> value();
+	properties_.m_conductor_type        = ui -> m_conductor_type_le->text();
+		//In millimetres the box can only show the stored size to 0.01 mm:
+		//keep it unless the box shows something else
+	if (m_text_size_px_per_mm > 0 && TextSizeBox::isUnchanged(ui->m_text_size_sb, m_text_size_px_per_mm, m_properties.text_size, QETApp::diagramTextsFont()))
+		properties_.text_size = m_properties.text_size;
+	else
+		properties_.text_size = qRound(TextSizeBox::points(ui->m_text_size_sb, m_text_size_px_per_mm, QETApp::diagramTextsFont()));
+	properties_.cond_size               = condSizePx();
 	properties_.m_show_text             = ui -> m_show_text_cb -> isChecked();
 	properties_.m_one_text_per_folio    = ui -> m_one_text_per_folio_cb -> isChecked();
 	properties_.m_definition_mark       = ui -> m_definition_mark_cb -> isChecked();
 	properties_.m_definition_mark_hides_text = ui -> m_definition_mark_hides_text_cb -> isChecked();
+	properties_.m_end_labels = ui->m_end_labels_cb->isChecked();
 	const int at_percent = ui->m_definition_mark_at_sb->value();
 	properties_.m_definition_mark_at   = at_percent < 0 ? -1 : at_percent / 100.0;
 		//The box shows whole percents: keep the stored place unless it
@@ -216,6 +299,216 @@ void ConductorPropertiesWidget::addAutonumWidget(QWidget *widget) {
 }
 
 /**
+	@brief ConductorPropertiesWidget::setPotentialTypes
+	Offer the potential types of a project that draws from them. Without
+	this call the choice stays hidden, which is what a project that has not
+	turned the feature on, and the application defaults page, show.
+	@param types
+*/
+void ConductorPropertiesWidget::setPotentialTypes(const PotentialTypes &types)
+{
+	m_potential_types = types;
+	const bool shown = types.isEnabled();
+	ui->m_potential_type_cb->clear();
+	ui->m_potential_type_cb->addItem(tr("None"), QString());
+	for (const PotentialType &type : types.types()) {
+		QPixmap swatch(24, 12);
+		swatch.fill(type.color);
+		ui->m_potential_type_cb->addItem(QIcon(swatch), type.name, type.name);
+	}
+	selectPotentialType(m_properties.m_potential_type);
+	ui->m_potential_type_cb->setVisible(shown);
+	ui->m_potential_type_label->setVisible(shown);
+}
+
+/**
+	@brief ConductorPropertiesWidget::selectPotentialType
+	Show \p name in the potential type choice. A name the project no
+	longer lists is added to it, so opening and closing the dialog does not
+	lose it.
+	@param name
+*/
+void ConductorPropertiesWidget::selectPotentialType(const QString &name)
+{
+	QComboBox *cb = ui->m_potential_type_cb;
+	int index = cb->findData(name);
+	if (index == -1) {
+		cb->addItem(name, name);
+		index = cb->count() - 1;
+	}
+	cb->setCurrentIndex(index);
+}
+
+/**
+	@brief ConductorPropertiesWidget::potentialTypeChosen
+	The user picked a type in the potential type choice: the conductor is
+	given the core definition of that type -- the wire colour, the
+	section and the kind of wire -- when the project keeps those
+	(@see PotentialTypes::showCores()). "None", and a name the project
+	does not list, leave the three fields as they are.
+
+	The three fields are filled whatever conductor this widget shows: an
+	edit reaches every conductor of the selection and of its potential,
+	and one of them being a core of a cable must not keep the others from
+	being given the definition. A core keeps the three its cable gives
+	it (@see ConductorProperties::applyChanges).
+	@param index : the chosen item of the potential type choice
+*/
+void ConductorPropertiesWidget::potentialTypeChosen(int index)
+{
+	if (!m_potential_types.showCores()) {
+		return;
+	}
+	PotentialType type;
+	if (!m_potential_types.find(
+				ui->m_potential_type_cb->itemData(index).toString(), &type)) {
+		return;
+	}
+	ui->m_wire_color_le->setText(type.wire_color);
+	ui->m_wire_section_le->setText(type.wire_section);
+	ui->m_conductor_type_le->setText(type.conductor_type);
+}
+
+/**
+	@brief ConductorPropertiesWidget::setProject
+	Offer the "Customize..." button of the stroke with colour and
+	section, which edits the way \p project draws it. Without this call
+	the button stays hidden, which is what the application defaults page,
+	having no project to edit, shows.
+	@param project
+*/
+void ConductorPropertiesWidget::setProject(QETProject *project)
+{
+	m_project = project;
+	ui->m_definition_mark_customize_pb->setVisible(project != nullptr);
+	m_text_size_px_per_mm = TextSizeBox::pxPerMm(project);
+	showTextSize();
+	setSizeInMm(m_text_size_px_per_mm);
+}
+
+/**
+	@brief ConductorPropertiesWidget::setSizeInMm
+	In a project drawn to scale the width of the conductor is shown and
+	typed in mm, with the ISO 128-20 series as presets; what is stored
+	stays px (10 / M px per mm). Elsewhere, and in the application
+	defaults, it is px as it always was.
+	@param px_per_mm : QETProject::pxPerMm(), 0 for px
+*/
+void ConductorPropertiesWidget::setSizeInMm(qreal px_per_mm)
+{
+	const bool mm = px_per_mm > 0;
+	if (mm == m_size_in_mm && qFuzzyCompare(1 + px_per_mm, 1 + m_px_per_mm))
+		return;
+	const qreal px = condSizePx();
+	const int dash_px = dashSizePx();
+	m_size_in_mm = mm;
+	m_px_per_mm = px_per_mm;
+	LineWidthBox::configure(ui->m_cond_size_sb, m_cond_size_presets,
+							px_per_mm, 0.4, 20, 2);
+	const QSignalBlocker blocker(ui->m_cond_size_sb);
+	showCondSize(px);
+
+		//The line size of the secondary color follows: whole px stored,
+		//so a quarter of a mm is the step
+	QDoubleSpinBox *dash = ui->m_dash_size_sb;
+	const QSignalBlocker dash_blocker(dash);
+	if (mm)
+	{
+		dash->setRange(QetUnits::pxToMm(dashSizeMinimumPx(), px_per_mm), QetUnits::pxToMm(dashSizeMaximumPx(), px_per_mm));
+		dash->setDecimals(2);
+		dash->setSingleStep(QetUnits::pxToMm(1, px_per_mm));
+		dash->setSuffix(tr(" mm", "suffix of a width in millimetres"));
+	}
+	else
+	{
+		dash->setRange(dashSizeMinimumPx(), dashSizeMaximumPx());
+		dash->setDecimals(0);
+		dash->setSingleStep(1);
+			//The text and context of the .ui, so that its translations match
+		dash->setSuffix(QCoreApplication::translate("ConductorPropertiesWidget", "px"));
+	}
+	showDashSize(dash_px);
+	updateDashPatternPreview();
+}
+
+/**
+	@brief ConductorPropertiesWidget::showCondSize
+	@param px : the width of the conductor, stored in px
+*/
+void ConductorPropertiesWidget::showCondSize(qreal px)
+{
+	LineWidthBox::setPx(ui->m_cond_size_sb, m_size_in_mm ? m_px_per_mm : 0, px);
+}
+
+/**
+	@brief ConductorPropertiesWidget::condSizePx
+	@return the width of the conductor in px. The box shows mm with two
+	decimals, so a width stored in px that does not fit them (1.3 px is
+	0.325 mm) is kept as it is until the user types another.
+*/
+qreal ConductorPropertiesWidget::condSizePx() const
+{
+	return LineWidthBox::px(ui->m_cond_size_sb, m_size_in_mm ? m_px_per_mm : 0,
+							m_properties.cond_size);
+}
+
+/**
+	@brief ConductorPropertiesWidget::showDashSize
+	@param px : the line size of the secondary color, stored in whole px
+*/
+void ConductorPropertiesWidget::showDashSize(int px)
+{
+	ui->m_dash_size_sb->setValue(m_size_in_mm ? QetUnits::pxToMm(px, m_px_per_mm) : px);
+}
+
+/**
+	@brief ConductorPropertiesWidget::dashSizePx
+	@return the line size of the secondary color in px
+*/
+int ConductorPropertiesWidget::dashSizePx() const
+{
+	const qreal value = ui->m_dash_size_sb->value();
+	return m_size_in_mm ? qRound(QetUnits::mmToPx(value, m_px_per_mm)) : qRound(value);
+}
+
+	/// The smallest line size of the secondary color, px
+int ConductorPropertiesWidget::dashSizeMinimumPx()
+{
+	return 2;
+}
+
+	/// The largest line size of the secondary color, px
+int ConductorPropertiesWidget::dashSizeMaximumPx()
+{
+	return 99;
+}
+
+/**
+	@brief ConductorPropertiesWidget::showTextSize
+	Show the text size of the properties: points, or in a project drawn
+	to scale the capital height in mm. The conductor keeps whole points.
+*/
+void ConductorPropertiesWidget::showTextSize()
+{
+	const QFont font = QETApp::diagramTextsFont();
+	TextSizeBox::configure(ui->m_text_size_sb, m_text_size_px_per_mm, 3, 99, font);
+	TextSizeBox::setPoints(ui->m_text_size_sb, m_text_size_px_per_mm, m_properties.text_size, font);
+}
+
+/**
+	@brief ConductorPropertiesWidget::on_m_definition_mark_customize_pb_clicked
+	Edit how the project draws the stroke with colour and section
+*/
+void ConductorPropertiesWidget::on_m_definition_mark_customize_pb_clicked()
+{
+	if (!m_project) {
+		return;
+	}
+	DefinitionMarkStyleEditor editor(m_project, this);
+	editor.exec();
+}
+
+/**
 	@brief ConductorPropertiesWidget::setHiddenOneTextPerFolio
 	@param hide
 */
@@ -240,7 +533,8 @@ void ConductorPropertiesWidget::setMixedTextFields(
 		{TensionProtocol, ui->m_tension_protocol_le},
 		{WireColor,       ui->m_wire_color_le},
 		{WireSection,     ui->m_wire_section_le},
-		{Cable,           ui->m_cable_le},
+		{WireType,        ui->m_conductor_type_le},
+		{ConductorMultiEdit::Cable,           ui->m_cable_le},
 		{Bus,             ui->m_bus_le}};
 
 	for (const auto &edit : edits)
@@ -306,6 +600,12 @@ QPushButton *ConductorPropertiesWidget::editAutonumPushButton() const
 */
 void ConductorPropertiesWidget::initWidget()
 {
+		//Shown by setPotentialTypes(), for a project that draws from them
+	ui->m_potential_type_cb->hide();
+	ui->m_potential_type_label->hide();
+		//Shown by setProject(), which knows the project whose drawing
+		//the button edits
+	ui->m_definition_mark_customize_pb->hide();
 	m_verti_select = QETApp::createTextOrientationSpinBoxWidget();
 	ui -> m_text_angle_gl -> addWidget(m_verti_select, 2, 0, Qt::AlignHCenter);
 	m_horiz_select = QETApp::createTextOrientationSpinBoxWidget();
@@ -316,6 +616,9 @@ void ConductorPropertiesWidget::initWidget()
 	ui -> m_line_style_cb -> addItem(tr("Dots and dashes", "conductor style: dashed and dotted line"), QPen(Qt::DashDotLine));
 
 	ui -> m_update_preview_pb -> setHidden(true);
+
+		//ISO 128-20 line widths, offered when the width is in mm
+	m_cond_size_presets = LineWidthBox::addPresets(ui->m_cond_size_sb, this);
 
 	for (QDoubleSpinBox *sb : {ui->m_pattern_dash_sb, ui->m_pattern_gap_sb,
 				   ui->m_pattern_dot_sb, ui->m_pattern_dot_gap_sb, ui->m_cond_size_sb})
@@ -328,6 +631,28 @@ void ConductorPropertiesWidget::initWidget()
 	connect(ui->m_color_kpb, &KColorButton::changed,
 		this, &ConductorPropertiesWidget::updateDashPatternPreview);
 
+		//Choosing a potential type gives the conductor the core
+		//definition of that type, in the same go as the edit it is part of
+	connect(ui->m_potential_type_cb, QOverload<int>::of(&QComboBox::activated),
+			this, &ConductorPropertiesWidget::potentialTypeChosen);
+
+		//The IEC 60757 colour codes: picked from the list, a code sets
+		//the drawn colour too; typed, it stays text like any other
+	auto *codes_menu = new QMenu(ui->m_wire_color_codes_tb);
+	QStringList code_list;
+	for (const auto &code : ConductorColorCodes::all())
+	{
+		code_list << code.code;
+		const QString text = code.code;
+		QAction *a = codes_menu->addAction(ConductorColorCodes::swatch(code),
+						   ConductorColorCodes::displayName(code));
+		connect(a, &QAction::triggered, this, [this, text]() { pickColorCode(text); });
+	}
+	ui->m_wire_color_codes_tb->setMenu(codes_menu);
+	auto *completer = new QCompleter(code_list, ui->m_wire_color_le);
+	completer->setCaseSensitivity(Qt::CaseInsensitive);
+	ui->m_wire_color_le->setCompleter(completer);
+
 	connect(ui->m_multiwires_gb, &QGroupBox::toggled, [this](bool toggle) {this->ui->m_singlewire_gb->setChecked(!toggle);});
 	connect(ui->m_singlewire_gb, &QGroupBox::toggled, [this](bool toggle) {this->ui->m_multiwires_gb->setChecked(!toggle);});
 	connect(ui->m_formula_le, &QLineEdit::textChanged, [this](QString text) {this->ui->m_text_le->setEnabled(!m_text_locked && text.isEmpty());});
@@ -339,6 +664,39 @@ void ConductorPropertiesWidget::initWidget()
 	ui->m_cable_le->setDisabled(true);
 	ui->m_bus_le->setDisabled(true);
 #endif
+}
+
+/**
+	@brief ConductorPropertiesWidget::pickColorCode
+	Show the IEC 60757 colour code \p text in the wire colour field, and
+	draw the wire in its colours: striped for green-yellow, plain
+	otherwise. Emits colorCodePicked() once, so a live editor makes one
+	change of it.
+	@param text
+*/
+void ConductorPropertiesWidget::pickColorCode(const QString &text)
+{
+	const ConductorColorCodes::Code *code = ConductorColorCodes::find(text);
+	if (!code) {
+		return;
+	}
+
+	ConductorProperties shown = properties();
+	ConductorColorCodes::apply(*code, shown);
+
+	const QSignalBlocker b1(ui->m_color_kpb);
+	const QSignalBlocker b2(ui->m_color_2_gb);
+	const QSignalBlocker b3(ui->m_color_2_kpb);
+	const QSignalBlocker b4(ui->m_dash_size_sb);
+	ui->m_wire_color_le->setText(code->code);
+	ui->m_color_kpb->setColor(shown.color);
+	ui->m_color_2_gb->setChecked(shown.m_bicolor);
+	ui->m_color_2_kpb->setColor(shown.m_color_2);
+	if (shown.m_bicolor) {
+		showDashSize(shown.m_dash_size);
+	}
+	updateDashPatternPreview();
+	emit colorCodePicked();
 }
 
 /**

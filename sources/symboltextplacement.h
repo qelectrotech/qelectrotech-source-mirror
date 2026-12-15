@@ -55,6 +55,14 @@ namespace SymbolTextPlacement
 	QUndoCommand *place(const QList<Element *> &elements, Qt::Alignment where);
 
 	/**
+		The same as place(), into an undo step of the caller's: the
+		commands that place the texts become children of @a parent.
+		@return whether any symbol had a text to place
+	*/
+	bool placeInto(const QList<Element *> &elements, Qt::Alignment where,
+				   QUndoCommand *parent);
+
+	/**
 		@return a picture of @a where: a grey square for the symbol, and
 		two bars for the lines of text where they will go, lined up as
 		they will be (left of the symbol, aligned right)

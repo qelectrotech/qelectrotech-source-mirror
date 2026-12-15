@@ -21,6 +21,7 @@
 #include <QMargins>
 #include <QWeakPointer>
 
+class QComboBox;
 class QGraphicsItem;
 
 /**
@@ -34,6 +35,7 @@ namespace QETUtils
     void pixelSizedFont (QFont &font);
     QString fontToString (const QFont &font);
     bool fontFromString (QFont &font, const QString &description);
+	void fitLongComboList(QComboBox *combo);
 
 	/**
 		RAII counting window for the font descriptions fontFromString()

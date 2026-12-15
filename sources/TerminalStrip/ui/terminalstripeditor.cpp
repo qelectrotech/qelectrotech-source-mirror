@@ -1,4 +1,4 @@
-﻿/*
+/*
 	Copyright 2006-2026 The QElectroTech Team
 	This file is part of QElectroTech.
 
@@ -17,39 +17,54 @@
 */
 #include "terminalstripeditor.h"
 #include "ui_terminalstripeditor.h"
-#include "../UndoCommand/addterminaltostripcommand.h"
-#include "../../qetproject.h"
-#include "../terminalstrip.h"
-#include "../UndoCommand/changeterminalstripdata.h"
-#include "../undocommand/changeelementdatacommand.h"
+#include <TerminalStrip/UndoCommand/addterminaltostripcommand.h>
+#include <qetproject.h>
+#include <TerminalStrip/terminalstrip.h>
+#include <TerminalStrip/UndoCommand/changeterminalstripdata.h>
+#include <undocommand/changeelementdatacommand.h>
 #include "terminalstripmodel.h"
-#include "../diagram.h"
-#include "../UndoCommand/sortterminalstripcommand.h"
-#include "../UndoCommand/groupterminalscommand.h"
-#include "../UndoCommand/changeterminallevel.h"
-#include "../UndoCommand/bridgeterminalscommand.h"
-#include "../UndoCommand/changeterminalstripcolor.h"
-#include "../physicalterminal.h"
-#include "../terminalstripbridge.h"
-#include "../terminalcolor.h"
-#include "../terminalcatalog.h"
-#include "../realterminal.h"
-#include "../../qetinformation.h"
-#include "../../cable/cable.h"
+#include <diagram.h>
+#include <TerminalStrip/UndoCommand/setstripbridgescommand.h>
+#include <TerminalStrip/UndoCommand/sortterminalstripcommand.h>
+#include <TerminalStrip/UndoCommand/groupterminalscommand.h>
+#include <TerminalStrip/UndoCommand/changeterminallevel.h>
+#include <TerminalStrip/UndoCommand/bridgeterminalscommand.h>
+#include <TerminalStrip/UndoCommand/changeterminalstripcolor.h>
+#include <TerminalStrip/physicalterminal.h>
+#include <TerminalStrip/terminalstripbridge.h>
+#include <TerminalStrip/terminalcolor.h>
+#include <TerminalStrip/terminalcatalog.h>
+#include <TerminalStrip/realterminal.h>
+#include <TerminalStrip/GraphicsItem/terminalstripdrawer.h>
+#include <qetinformation.h>
+#include <cable/cable.h>
+#include <ui/devicetypechooser.h>
 
 #include <QApplication>
 #include <QCheckBox>
 #include <QClipboard>
+#include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFormLayout>
+#include <QHBoxLayout>
 #include <QKeyEvent>
+#include <QLabel>
 #include <QLineEdit>
 #include <QRegularExpression>
+#include <QPushButton>
 #include <QSpinBox>
+#include <QScrollArea>
+#include <QMap>
+#include <QVBoxLayout>
 
 #include <algorithm>
 #include <limits>
+#include <bridge/bridgemanager.h>
+#include <bridge/bridgepart.h>
+#include <QListWidget>
+#include <QPainter>
+#include <QSignalBlocker>
 
 /**
  * @brief TerminalStripEditor::TerminalStripEditor
@@ -62,9 +77,37 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 	m_project{project}
 {
 	ui->setupUi(this);
+	ui->m_cable_sides_pb->setEnabled(false);
 
 	auto delegate_ = new TerminalStripModelDelegate{this};
 	ui->m_table_widget->setItemDelegate(delegate_);
+
+		//What the strip is: a terminal strip, or one side of a connector
+	ui->m_kind_cb->addItem(tr("Terminal strip"), static_cast<int>(TerminalStripData::Kind::Terminals));
+	ui->m_kind_cb->addItem(tr("Plug"), static_cast<int>(TerminalStripData::Kind::Plug));
+	ui->m_kind_cb->setItemData(1, tr("A plug: the male side of a connector"), Qt::ToolTipRole);
+	ui->m_kind_cb->addItem(tr("Socket"), static_cast<int>(TerminalStripData::Kind::Socket));
+	ui->m_kind_cb->setItemData(2, tr("A socket: the female side of a connector"), Qt::ToolTipRole);
+
+		//The device type of a connector : its pins. Only a connector has one
+	ui->m_device_type_choose_pb->setToolTip(tr("The device type says the pins of this connector: "
+											   "the check of the device types reports a pin it does not have, "
+											   "a pin drawn twice and the pins not drawn."));
+	connect(ui->m_kind_cb, &QComboBox::currentIndexChanged, this, &TerminalStripEditor::updateDeviceTypeRow);
+	connect(ui->m_device_type_choose_pb, &QPushButton::clicked, this, [this]()
+	{
+		if (!m_project) return;
+		DeviceTypeChooser chooser(m_project, ui->m_name_le->text(), this, ui->m_device_type_le->text());
+		if (chooser.exec() == QDialog::Accepted && !chooser.chosen().isEmpty()) {
+			ui->m_device_type_le->setText(chooser.chosen());
+			DeviceTypeChooser::remember(chooser.chosen());
+		}
+	});
+	connect(ui->m_device_type_clear_pb, &QPushButton::clicked, this, [this]()
+	{
+		ui->m_device_type_le->clear();
+	});
+	updateDeviceTypeRow();
 
 		//Manufacturer of the terminals proposed in the Width column
 	ui->m_manufacturer_cb->addItem(tr("All manufacturers"), QString());
@@ -79,15 +122,22 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 		//Copy, paste and delete of the cells with the keyboard
 	ui->m_table_widget->installEventFilter(this);
 
+		//Filter bar above the table
+	setUpFilterBar();
+
 		//Setup the bridge color
 	ui->m_bridge_color_cb->setColors(TerminalStripBridge::bridgeColor().toList());
 
 		//What the button really does is more than its label says: it
 		//brings the bridges of the drawing in with the sorting
 	ui->m_auto_ordering_pb->setToolTip(tr(
-		"Sort the terminals the way the drawing is laid out, and bring "
-		"the bridges drawn there in with them. What the drawing brought "
-		"is read-only here: it is changed in the drawing or not at all."));
+		"Sort the terminals the way the drawing is laid out, or by label "
+		"when the general settings ask for it."));
+	ui->m_set_bridges_pb->setToolTip(tr(
+		"Bring the bridges drawn on the folios into the terminal blocks: "
+		"what happens to the bridges the blocks hold, and which blocks "
+		"it reaches, is asked. What the drawing brought is read-only "
+		"here: it is changed in the drawing or not at all."));
 
 		//Call for update the state of child widgets
 	selectionChanged();
@@ -208,6 +258,8 @@ void TerminalStripEditor::reloadOnCableChange()
  */
 void TerminalStripEditor::setCurrentStrip(TerminalStrip *strip_)
 {
+	ui->m_cable_sides_pb->setEnabled(strip_ && m_project &&
+									!m_project->isReadOnly());
 	if (strip_ == m_current_strip) {
 		return;
 	}
@@ -229,6 +281,8 @@ void TerminalStripEditor::setCurrentStrip(TerminalStrip *strip_)
 		ui->m_name_le         ->setText(strip_->name());
 		ui->m_comment_le      ->setText(strip_->comment());
 		ui->m_description_te  ->setPlainText(strip_->description());
+		setKindCombo(strip_->kind());
+		ui->m_device_type_le  ->setText(strip_->deviceType());
 		setManufacturerFilter(strip_->manufacturer());
 		ui->m_move_to_cb->addItem(tr("Independent terminals"), QUuid());
 
@@ -270,9 +324,12 @@ void TerminalStripEditor::setCurrentStrip(TerminalStrip *strip_)
 			v_header_->setSectionResizeMode(QHeaderView::ResizeToContents);
 			m_model->buildBridgePixmap(setUpBridgeCellWidth());
 			connect(ui->m_table_widget->selectionModel(), &QItemSelectionModel::selectionChanged, this, &TerminalStripEditor::selectionChanged);
+			connect(ui->m_table_widget->selectionModel(), &QItemSelectionModel::selectionChanged, this, &TerminalStripEditor::dropHiddenRowsFromSelection);
+			fillFilterColumns();
 		}
 
 		spanMultiLevelTerminals();
+		applyRowFilter();
 		selectionChanged();	//Used to update child widgets
 
 		connect(m_current_strip, &TerminalStrip::orderChanged, this, &TerminalStripEditor::reload);
@@ -295,11 +352,14 @@ void TerminalStripEditor::reload()
 		ui->m_name_le         ->setText(m_current_strip->name());
 		ui->m_comment_le      ->setText(m_current_strip->comment());
 		ui->m_description_te  ->setPlainText(m_current_strip->description());
+		setKindCombo(m_current_strip->kind());
+		ui->m_device_type_le  ->setText(m_current_strip->deviceType());
 	}
 	if (m_model)
 	{
 		m_model->reload();
 		spanMultiLevelTerminals();
+		applyRowFilter();
 	}
 }
 
@@ -321,7 +381,18 @@ void TerminalStripEditor::apply()
 		data.m_name         = ui->m_name_le->text();
 		data.m_comment      = ui->m_comment_le->text();
 		data.m_description  = ui->m_description_te->toPlainText();
+		data.m_kind         = static_cast<TerminalStripData::Kind>(ui->m_kind_cb->currentData().toInt());
 		data.m_manufacturer = ui->m_manufacturer_cb->currentData().toString();
+			//Only a connector has a device type
+		data.m_device_type  = data.m_kind == TerminalStripData::Kind::Terminals
+				? QString() : ui->m_device_type_le->text();
+		if (data.m_device_type != m_current_strip->deviceType()) {
+				//A type of the user's library becomes a type of the project
+			auto *copy = new QUndoCommand(tr("Add a device type"));
+			DeviceTypeChooser::copyToProject(m_project, data.m_device_type, copy);
+			if (copy->childCount()) m_project->undoStack()->push(copy);
+			else delete copy;
+		}
 
 		m_project->undoStack()->push(new ChangeTerminalStripData(m_current_strip, data, nullptr));
 
@@ -340,6 +411,7 @@ void TerminalStripEditor::apply()
 				auto current_data = old_data;
 				current_data.setTerminalType(data_.type_);
 				current_data.setTerminalFunction(data_.function_);
+				current_data.setTerminalForm(data_.form_);
 				current_data.setTerminalLED(data_.led_);
 				current_data.m_informations.addValue(QStringLiteral("label"), data_.label_);
 				//The cable data are only stored when they are used
@@ -361,6 +433,8 @@ void TerminalStripEditor::apply()
 				if (!data_.cable_target_auto_) {
 					set_info(RealTerminal::cableTargetInfoKey(), data_.cable_target_);
 				}
+				set_info(RealTerminal::shieldCableInfoKey(), data_.shield_cable_uuid_.isNull()
+						? QString() : data_.shield_cable_uuid_.toString());
 				set_info(RealTerminal::shieldInfoKey(), data_.shield_ ? QStringLiteral("true") : QString());
 				//The color and the section are stored with the dot as decimal separator, whatever the locale
 				set_info(RealTerminal::colorInfoKey(), TerminalColor::toSpec(data_.color_, data_.stripe_color_));
@@ -380,7 +454,7 @@ void TerminalStripEditor::apply()
 						m_project->undoStack()->push(new ChangeSpareTerminalDataCommand(real_t, current_data));
 					}
 				}
-				if (data_.level_ != real_t->level())
+				if (data_.level_ != real_t->stage())
 					m_project->undoStack()->push(new ChangeTerminalLevel(m_current_strip, data_.real_terminal, data_.level_));
 			}
 		}
@@ -398,6 +472,8 @@ void TerminalStripEditor::clear()
     ui->m_name_le         ->clear();
     ui->m_comment_le      ->clear();
     ui->m_description_te  ->clear();
+    setKindCombo(TerminalStripData::Kind::Terminals);
+    ui->m_device_type_le  ->clear();
     m_current_strip.clear();
 
     ui->m_table_widget->setModel(nullptr);
@@ -406,6 +482,32 @@ void TerminalStripEditor::clear()
         m_model = nullptr;
     }
     setManufacturerFilter(QString());
+    applyRowFilter();	//Only clears the count of the filter bar
+}
+
+/**
+ * @brief TerminalStripEditor::setKindCombo
+ * Select \p kind in the kind combo box
+ * @param kind
+ */
+void TerminalStripEditor::setKindCombo(TerminalStripData::Kind kind)
+{
+	const auto index_ = ui->m_kind_cb->findData(static_cast<int>(kind));
+	ui->m_kind_cb->setCurrentIndex(index_ > 0 ? index_ : 0);
+}
+
+/**
+ * @brief TerminalStripEditor::updateDeviceTypeRow
+ * The device type is a connector's : hidden for a terminal strip
+ */
+void TerminalStripEditor::updateDeviceTypeRow()
+{
+	const bool connector = static_cast<TerminalStripData::Kind>(
+				ui->m_kind_cb->currentData().toInt()) != TerminalStripData::Kind::Terminals;
+	ui->m_device_type_label->setVisible(connector);
+	ui->m_device_type_le->setVisible(connector);
+	ui->m_device_type_choose_pb->setVisible(connector);
+	ui->m_device_type_clear_pb->setVisible(connector);
 }
 
 /**
@@ -457,12 +559,15 @@ void TerminalStripEditor::selectionChanged()
 		ui->m_level_sb          ->setDisabled(true);
 		ui->m_type_cb           ->setDisabled(true);
 		ui->m_function_cb       ->setDisabled(true);
+		ui->m_form_cb           ->setDisabled(true);
 		ui->m_led_cb            ->setDisabled(true);
 		ui->m_cable_le          ->setDisabled(true);
 		ui->m_cable_apply_pb    ->setDisabled(true);
 
 		ui->m_bridge_terminals_pb  ->setDisabled(true);
 		ui->m_unbridge_terminals_pb->setDisabled(true);
+		ui->m_edit_bridge_pb->setDisabled(true);
+		ui->m_create_bridge_pb->setDisabled(true);
 		ui->m_bridge_color_cb      ->setDisabled(true);
 		ui->m_add_spare_pb         ->setDisabled(true);
 		return;
@@ -476,12 +581,14 @@ void TerminalStripEditor::selectionChanged()
 	if (index_list.isEmpty()) {
 		ui->m_type_cb     ->setDisabled(true);
 		ui->m_function_cb ->setDisabled(true);
+		ui->m_form_cb     ->setDisabled(true);
 		ui->m_led_cb      ->setDisabled(true);
 		ui->m_cable_le      ->setDisabled(true);
 		ui->m_cable_apply_pb->setDisabled(true);
 	} else {
 		ui->m_type_cb     ->setEnabled(true);
 		ui->m_function_cb ->setEnabled(true);
+		ui->m_form_cb     ->setEnabled(true);
 		ui->m_led_cb      ->setEnabled(true);
 		ui->m_cable_le      ->setEnabled(true);
 		ui->m_cable_apply_pb->setEnabled(true);
@@ -489,6 +596,11 @@ void TerminalStripEditor::selectionChanged()
 
 	const auto model_physical_terminal_vector = m_model->modelPhysicalTerminalDataForIndex(index_list);
 	const auto model_real_terminal_vector = m_model->modelRealTerminalDataForIndex(index_list);
+	ui->m_create_bridge_pb->setEnabled(m_current_strip && m_project && !m_project->isReadOnly()
+			&& model_real_terminal_vector.size() == 1
+			&& !model_real_terminal_vector.first().real_terminal.isNull());
+	ui->m_edit_bridge_pb->setEnabled(m_current_strip && model_real_terminal_vector.size() == 1
+		&& !m_current_strip->bridgesOf(model_real_terminal_vector.first().real_terminal.toStrongRef()).isEmpty());
 
 		//Enable/disable group button
 	ui->m_group_terminals_pb->setEnabled(model_physical_terminal_vector.size() > 1 ? true : false);
@@ -579,6 +691,302 @@ QSize TerminalStripEditor::setUpBridgeCellWidth()
 }
 
 /**
+ * @brief TerminalStripEditor::setUpFilterBar
+ * Put a filter bar above the table : the terminals whose text matches
+ * (for example every terminal of the potential 24V) can be shown alone
+ * and selected in one go, to apply a type, a function, a cable or a
+ * bridge to all of them.
+ */
+void TerminalStripEditor::setUpFilterBar()
+{
+	auto table_ = ui->m_table_widget;
+	auto container_ = new QWidget(ui->m_layout_tab);
+	auto v_layout_ = new QVBoxLayout(container_);
+	v_layout_->setContentsMargins(0, 0, 0, 0);
+
+	auto bar_ = new QHBoxLayout;
+
+	m_filter_column_cb = new QComboBox(container_);
+	m_filter_column_cb->setToolTip(tr("Column searched by the filter"));
+
+	m_filter_le = new QLineEdit(container_);
+	m_filter_le->setClearButtonEnabled(true);
+	m_filter_le->setPlaceholderText(tr("Filter, for example 24V or K1*"));
+	m_filter_le->setToolTip(tr(
+		"Text searched in the column, whatever the case and the spaces: "
+		"\"24 v\" finds 24V. * stands for any text and ? for one character. "
+		"Return selects the terminals found."));
+
+	m_filter_hide_cb = new QCheckBox(tr("Hide the others"), container_);
+	m_filter_hide_cb->setChecked(true);
+	m_filter_hide_cb->setToolTip(tr(
+		"Show only the terminals found. A terminal of several levels "
+		"stays whole when one of its levels is found."));
+
+	m_filter_target_cb = new QComboBox(container_);
+	m_filter_target_cb->addItem(tr("Whole rows"), -1);
+	for (int level_ = 0 ; level_ < 4 ; ++level_) {
+		m_filter_target_cb->addItem(tr("Bridge, level %1").arg(level_),
+									TerminalStripModel::Level0 + level_);
+	}
+	m_filter_target_cb->setToolTip(tr(
+		"What is selected: whole rows for the type, the function, the LED, "
+		"the cable or the move, or the cells of one level to bridge them."));
+
+	auto select_pb_ = new QPushButton(tr("Select"), container_);
+	select_pb_->setToolTip(tr("Select the terminals found"));
+
+	m_filter_count_label = new QLabel(container_);
+
+	bar_->addWidget(m_filter_column_cb);
+	bar_->addWidget(m_filter_le, 1);
+	bar_->addWidget(m_filter_hide_cb);
+	bar_->addWidget(m_filter_target_cb);
+	bar_->addWidget(select_pb_);
+	bar_->addWidget(m_filter_count_label);
+
+	const int index_ = ui->horizontalLayout_2->indexOf(table_);
+	ui->horizontalLayout_2->removeWidget(table_);
+	v_layout_->addLayout(bar_);
+	v_layout_->addWidget(table_);
+	ui->horizontalLayout_2->insertWidget(index_, container_);
+
+	fillFilterColumns();
+
+	connect(m_filter_le, &QLineEdit::textChanged, this, &TerminalStripEditor::applyRowFilter);
+	connect(m_filter_le, &QLineEdit::returnPressed, this, &TerminalStripEditor::selectFilteredRows);
+	connect(m_filter_hide_cb, &QCheckBox::toggled, this, &TerminalStripEditor::applyRowFilter);
+	connect(m_filter_column_cb, QOverload<int>::of(&QComboBox::currentIndexChanged),
+			this, &TerminalStripEditor::applyRowFilter);
+	connect(select_pb_, &QPushButton::clicked, this, &TerminalStripEditor::selectFilteredRows);
+}
+
+/**
+ * @brief TerminalStripEditor::fillFilterColumns
+ * Fill the column combo box of the filter bar with the titles
+ * of the columns of the model, so that they read as in the table.
+ */
+void TerminalStripEditor::fillFilterColumns()
+{
+	if (!m_filter_column_cb) {
+		return;
+	}
+
+	const auto current_ = m_filter_column_cb->currentData();
+	m_filter_column_cb->blockSignals(true);
+	m_filter_column_cb->clear();
+	m_filter_column_cb->addItem(tr("All columns"), -1);
+	if (m_model)
+	{
+		const QVector<TerminalStripModel::Column> columns_ {
+			TerminalStripModel::Label,
+			TerminalStripModel::Conductor,
+			TerminalStripModel::XRef,
+			TerminalStripModel::Cable,
+			TerminalStripModel::CableWire,
+			TerminalStripModel::CableTarget,
+			TerminalStripModel::Type,
+			TerminalStripModel::Function,
+			TerminalStripModel::Led,
+			TerminalStripModel::Color,
+			TerminalStripModel::Section,
+			TerminalStripModel::Width};
+		for (const auto column_ : columns_)
+		{
+			const auto title_ = m_model->headerData(column_, Qt::Horizontal).toString();
+			m_filter_column_cb->addItem(title_.isEmpty() ? QString::number(column_) : title_,
+										static_cast<int>(column_));
+		}
+	}
+	const auto index_ = m_filter_column_cb->findData(current_);
+	m_filter_column_cb->setCurrentIndex(index_ > 0 ? index_ : 0);
+	m_filter_column_cb->blockSignals(false);
+}
+
+/**
+ * @brief TerminalStripEditor::filterExpression
+ * @return the expression of the text of the filter bar, or an invalid
+ * expression when the filter is empty. The spaces are left out, the
+ * case is ignored, * stands for any text and ? for one character.
+ */
+QRegularExpression TerminalStripEditor::filterExpression() const
+{
+	QString text_ = m_filter_le ? m_filter_le->text() : QString();
+	text_.remove(QRegularExpression(QStringLiteral("\\s")));
+	if (text_.isEmpty()) {
+		return QRegularExpression(QStringLiteral("("));	//invalid on purpose
+	}
+
+	QString pattern_;
+	for (const auto &char_ : text_)
+	{
+		if (char_ == QLatin1Char('*')) {
+			pattern_ += QStringLiteral(".*");
+		} else if (char_ == QLatin1Char('?')) {
+			pattern_ += QLatin1Char('.');
+		} else {
+			pattern_ += QRegularExpression::escape(QString(char_));
+		}
+	}
+	return QRegularExpression(pattern_, QRegularExpression::CaseInsensitiveOption);
+}
+
+/**
+ * @brief TerminalStripEditor::rowMatchesFilter
+ * @param row
+ * @param expression
+ * @return true if the text of @a row, in the column chosen in the
+ * filter bar (or in any column), matches @a expression
+ */
+bool TerminalStripEditor::rowMatchesFilter(int row, const QRegularExpression &expression) const
+{
+	if (!m_model) {
+		return false;
+	}
+
+	QVector<int> columns_;
+	const int chosen_ = m_filter_column_cb ? m_filter_column_cb->currentData().toInt() : -1;
+	if (chosen_ >= 0) {
+		columns_.append(chosen_);
+	} else {
+		for (int i = 1 ; i < m_filter_column_cb->count() ; ++i) {
+			columns_.append(m_filter_column_cb->itemData(i).toInt());
+		}
+	}
+
+	static const QRegularExpression spaces_(QStringLiteral("\\s"));
+	for (const auto column_ : columns_)
+	{
+		auto text_ = m_model->data(m_model->index(row, column_), Qt::DisplayRole).toString();
+		text_.remove(spaces_);
+		if (!text_.isEmpty() && expression.match(text_).hasMatch()) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * @brief TerminalStripEditor::applyRowFilter
+ * Show only the terminals found by the filter bar when "Hide the others"
+ * is checked, and tell how many were found. A physical terminal of
+ * several levels is shown or hidden whole, so that its spanned
+ * position cell is never cut.
+ */
+void TerminalStripEditor::applyRowFilter()
+{
+	if (!m_model || !m_current_strip)
+	{
+		if (m_filter_count_label) {
+			m_filter_count_label->clear();
+		}
+		return;
+	}
+
+	const auto expression_ = filterExpression();
+	const bool filtering_ = expression_.isValid();
+	const bool hide_ = filtering_ && m_filter_hide_cb && m_filter_hide_cb->isChecked();
+
+	int found_ = 0;
+	int row_ = 0;
+	for (int i = 0 ; i < m_current_strip->physicalTerminalCount() ; ++i)
+	{
+		const int level_count_ = qMax(1, m_current_strip->physicalTerminal(i)->realTerminalCount());
+		bool physical_found_ = false;
+		for (int level_ = 0 ; level_ < level_count_ ; ++level_)
+		{
+			if (filtering_ && rowMatchesFilter(row_ + level_, expression_)) {
+				physical_found_ = true;
+				++found_;
+			}
+		}
+		for (int level_ = 0 ; level_ < level_count_ ; ++level_) {
+			ui->m_table_widget->setRowHidden(row_ + level_, hide_ && !physical_found_);
+		}
+		row_ += level_count_;
+	}
+		//Rows the strip does not know, if any, are never hidden
+	for ( ; row_ < m_model->rowCount() ; ++row_) {
+		ui->m_table_widget->setRowHidden(row_, false);
+	}
+
+	if (m_filter_count_label) {
+		m_filter_count_label->setText(filtering_ ? tr("%n found", "", found_) : QString());
+	}
+
+	dropHiddenRowsFromSelection();
+}
+
+/**
+ * @brief TerminalStripEditor::selectFilteredRows
+ * Select the terminals found by the filter bar: their whole rows, or
+ * their cell of the bridge level chosen in the filter bar.
+ */
+void TerminalStripEditor::selectFilteredRows()
+{
+	if (!m_model || !ui->m_table_widget->selectionModel()) {
+		return;
+	}
+
+	const auto expression_ = filterExpression();
+	if (!expression_.isValid()) {
+		return;
+	}
+
+	const int target_ = m_filter_target_cb ? m_filter_target_cb->currentData().toInt() : -1;
+	const int first_column_ = target_ >= 0 ? target_ : 0;
+	const int last_column_  = target_ >= 0 ? target_ : m_model->columnCount() - 1;
+
+	QItemSelection selection_;
+	int first_row_ = -1;
+	for (int row_ = 0 ; row_ < m_model->rowCount() ; ++row_)
+	{
+		if (ui->m_table_widget->isRowHidden(row_) ||
+			!rowMatchesFilter(row_, expression_)) {
+			continue;
+		}
+		selection_.select(m_model->index(row_, first_column_),
+						  m_model->index(row_, last_column_));
+		if (first_row_ < 0) {
+			first_row_ = row_;
+		}
+	}
+
+	ui->m_table_widget->selectionModel()->select(selection_, QItemSelectionModel::ClearAndSelect);
+	if (first_row_ >= 0) {
+		ui->m_table_widget->scrollTo(m_model->index(first_row_, first_column_));
+	}
+	ui->m_table_widget->setFocus();
+}
+
+/**
+ * @brief TerminalStripEditor::dropHiddenRowsFromSelection
+ * A hidden row must never be changed by the buttons of the editor:
+ * remove the hidden rows from the selection (Ctrl+A selects them too).
+ */
+void TerminalStripEditor::dropHiddenRowsFromSelection()
+{
+	if (m_dropping_hidden_rows || !m_model || !ui->m_table_widget->selectionModel()) {
+		return;
+	}
+
+	QItemSelection hidden_;
+	for (const auto &index_ : ui->m_table_widget->selectionModel()->selectedIndexes())
+	{
+		if (ui->m_table_widget->isRowHidden(index_.row())) {
+			hidden_.select(index_, index_);
+		}
+	}
+	if (hidden_.isEmpty()) {
+		return;
+	}
+
+	m_dropping_hidden_rows = true;
+	ui->m_table_widget->selectionModel()->select(hidden_, QItemSelectionModel::Deselect);
+	m_dropping_hidden_rows = false;
+}
+
+/**
  * @brief TerminalStripEditor::isSingleColumnSelected
  * If all current QModelIndex are in the same column
  * return the column type
@@ -634,11 +1042,62 @@ QPair<TerminalStripModel::Column, QVector<modelRealTerminalData> > TerminalStrip
 /**
  * @brief TerminalStripEditor::on_m_auto_pos_pb_clicked
  */
+		//The sorting orders the terminals of its block; the bridges of
+		//the drawing are brought in by the button of their own
 void TerminalStripEditor::on_m_auto_ordering_pb_clicked()
 {
 	if (m_project && m_current_strip) {
 		m_project->undoStack()->push(new SortTerminalStripCommand(m_current_strip));
 	}
+}
+
+/**
+ * @brief TerminalStripEditor::on_m_set_bridges_pb_clicked
+ * Bring the bridges drawn on the folios into the terminal blocks. What
+ * happens to the bridges the blocks hold, and which blocks it reaches,
+ * is asked first.
+ */
+void TerminalStripEditor::on_m_set_bridges_pb_clicked()
+{
+	if (!m_project || !m_current_strip) {
+		return;
+	}
+
+		//First what happens to the bridges the block holds: they may be
+		//deleted once and rebuilt from the drawing, the ones set here by
+		//hand among them
+	bool delete_ = false;
+	if (m_current_strip->hasBridges()) {
+		delete_ = QMessageBox::question(
+					  this,
+					  tr("Delete the existing bridges?"),
+					  tr("The bridges drawn on the folios are brought into the terminal blocks.\n\n"
+						 "Delete the bridges the blocks hold now and rebuild them from the drawing? "
+						 "The bridges set here by hand are deleted with them."),
+					  QMessageBox::Yes | QMessageBox::No,
+					  QMessageBox::No) == QMessageBox::Yes;
+	}
+
+		//Then which blocks the drawing's bridges are set in
+	QMessageBox box(QMessageBox::Question,
+					tr("Set the bridges"),
+					tr("Set the bridges drawn on the folios in every terminal block of the "
+					   "project, or only in this one?"),
+					QMessageBox::Cancel, this);
+	auto *only_ = box.addButton(tr("Only this terminal block"), QMessageBox::AcceptRole);
+	auto *all_ = box.addButton(tr("Every terminal block"), QMessageBox::YesRole);
+	box.setDefaultButton(only_);
+	box.exec();
+	SetStripBridgesCommand::Scope scope_;
+	if (box.clickedButton() == all_) {
+		scope_ = SetStripBridgesCommand::EveryBlock;
+	} else if (box.clickedButton() == only_) {
+		scope_ = SetStripBridgesCommand::OneBlock;
+	} else {
+		return;
+	}
+
+	m_project->undoStack()->push(new SetStripBridgesCommand(m_current_strip, scope_, delete_));
 }
 
 /**
@@ -793,6 +1252,24 @@ void TerminalStripEditor::on_m_function_cb_activated(int index)
 	}
 }
 
+
+void TerminalStripEditor::on_m_form_cb_activated(int index)
+{
+	if (m_model)
+	{
+		const auto index_list = ui->m_table_widget->selectionModel()->selectedIndexes();
+
+		for (auto model_index : index_list)
+		{
+			auto form_index = m_model->index(model_index.row(), TerminalStripModel::Form, model_index.parent());
+			if (form_index.isValid())
+			{
+					//The combo lists the forms in the order of the enum
+				m_model->setData(form_index, static_cast<ElementData::TerminalForm>(index));
+			}
+		}
+	}
+}
 
 void TerminalStripEditor::on_m_led_cb_activated(int index)
 {
@@ -1018,6 +1495,67 @@ void TerminalStripEditor::clearSelectedTexts()
 	}
 }
 
+void TerminalStripEditor::on_m_cable_sides_pb_clicked()
+{
+	if (!m_current_strip || !m_project || m_project->isReadOnly()) return;
+	const auto strip = m_current_strip;
+	QMap<QString, QString> names;
+	for (const auto &terminal : strip->realTerminals()) {
+		for (const auto &cable : terminal->cableConnections()) {
+			names.insert(cable.key(), cable.name);
+		}
+	}
+
+	QDialog dialog(this);
+	dialog.setWindowTitle(tr("Cable sides"));
+	auto *layout = new QVBoxLayout(&dialog);
+	QMap<QString, QComboBox *> choices;
+	if (names.isEmpty()) {
+		layout->addWidget(new QLabel(tr("This strip has no cables."), &dialog));
+	} else {
+		auto *scroll = new QScrollArea(&dialog);
+		auto *form_widget = new QWidget(scroll);
+		auto *form = new QFormLayout(form_widget);
+		for (auto it = names.cbegin(); it != names.cend(); ++it) {
+			auto *side = new QComboBox(form_widget);
+			side->addItem(tr("Below"), false);
+			side->addItem(tr("Above"), true);
+			side->setCurrentIndex(strip->cableAbove(it.key()) ? 1 : 0);
+			auto *label = new QLabel(it.value(), form_widget);
+			label->setTextFormat(Qt::PlainText);
+			label->setBuddy(side);
+			form->addRow(label, side);
+			choices.insert(it.key(), side);
+		}
+		scroll->setWidget(form_widget);
+		scroll->setWidgetResizable(true);
+		layout->addWidget(scroll);
+		dialog.resize(360, qMin(420, form_widget->sizeHint().height() + 85));
+	}
+	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok |
+									   QDialogButtonBox::Cancel, &dialog);
+	connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+	layout->addWidget(buttons);
+	if (dialog.exec() != QDialog::Accepted || !strip || !m_project ||
+		strip != m_current_strip || m_project->isReadOnly()) return;
+
+	auto data = strip->data();
+	bool changed = false;
+	for (auto it = choices.cbegin(); it != choices.cend(); ++it) {
+		const bool above = it.value()->currentData().toBool();
+		if (above != data.cableAbove(it.key())) {
+			data.setCableAbove(it.key(), above);
+			changed = true;
+		}
+	}
+	if (changed) {
+		auto *command = new ChangeTerminalStripData(strip, data, nullptr);
+		command->setText(tr("Change the sides of terminal strip cables"));
+		m_project->undoStack()->push(command);
+	}
+}
+
 /**
  * @brief TerminalStripEditor::on_m_cable_apply_pb_clicked
  * Set the cable name written in the line edit
@@ -1082,7 +1620,21 @@ void TerminalStripEditor::on_m_bridge_terminals_pb_clicked()
 				if (answer != QMessageBox::Yes) {
 					return;
 				}
-				m_project->undoStack()->push(new BridgeTerminalsCommand(m_current_strip, match_vector));
+					//Bridges joining the circuit (#2048): the wires of the
+					//terminals bridged here may carry different numbers,
+					//asked about and given in the same undo step
+				QList<Element *> blocks;
+				for (const auto &real_t : std::as_const(match_vector)) {
+					if (real_t && real_t->element()) blocks << real_t->element();
+				}
+				BridgeManager::JoinedNumber number;
+				if (!BridgeManager::chooseJoinedNumber(m_project, blocks, &number, this)) {
+					return;
+				}
+				auto *command = new QUndoCommand(tr("Bridging terminals together"));
+				new BridgeTerminalsCommand(m_current_strip, match_vector, command);
+				BridgeManager::giveJoinedNumber(number, command);
+				m_project->undoStack()->push(command);
 			}
 		}
 	}
@@ -1119,6 +1671,254 @@ void TerminalStripEditor::on_m_unbridge_terminals_pb_clicked()
 	}
 }
 
+
+namespace {
+using Members = QVector<QSharedPointer<RealTerminal>>;
+
+QString terminalLabel(const QSharedPointer<RealTerminal> &terminal)
+{
+	const QString label = terminal->label();
+	return label.isEmpty() ? QObject::tr("Position %1").arg(terminal->physicalTerminal()->pos() + 1) : label;
+}
+
+QString memberLabels(const Members &members)
+{
+	QStringList labels;
+	for (const auto &terminal : members) labels << terminalLabel(terminal);
+	return labels.join(QStringLiteral(", "));
+}
+
+void updateBridgePreview(QListWidget *list, const QColor &color)
+{
+	// In the preview a dot is a contact. A line alone crosses the row.
+	const QSignalBlocker blocker(list);
+	int first = list->count(), last = -1;
+	for (int i = 0; i < list->count(); ++i) {
+		if (list->item(i)->checkState() == Qt::Checked) {
+			first = qMin(first, i);
+			last = i;
+		}
+	}
+	for (int i = 0; i < list->count(); ++i) {
+		QPixmap icon(16, 16);
+		icon.fill(Qt::transparent);
+		QPainter painter(&icon);
+		painter.setPen(QPen(color, 3));
+		if (i >= first && i <= last) {
+			painter.drawLine(8, i == first ? 8 : 0, 8, i == last ? 8 : 16);
+			if (list->item(i)->checkState() == Qt::Checked) {
+				painter.setBrush(color);
+				painter.drawEllipse(QPoint(8, 8), 3, 3);
+			}
+		}
+		painter.end();
+		list->item(i)->setIcon(QIcon(icon));
+	}
+}
+
+}
+
+void TerminalStripEditor::on_m_edit_bridge_pb_clicked()
+{
+	manageBridge(false);
+}
+
+void TerminalStripEditor::on_m_create_bridge_pb_clicked()
+{
+	manageBridge(true);
+}
+
+void TerminalStripEditor::manageBridge(bool create)
+{
+	if (!m_model || !m_current_strip || !m_project) return;
+	const auto selected = m_model->modelRealTerminalDataForIndex(
+			ui->m_table_widget->selectionModel()->selectedIndexes());
+	if (selected.size() != 1) return;
+	const auto terminal = selected.first().real_terminal.toStrongRef();
+	auto bars = m_current_strip->bridgesOf(terminal);
+	if (!terminal || (!create && bars.isEmpty()) || (create && m_project->isReadOnly())) return;
+	// Applying a bridge reloads the strip, including its property fields.
+	if (!m_model->modifiedmodelRealTerminalData().isEmpty()
+			|| m_current_strip->name() != ui->m_name_le->text()
+			|| m_current_strip->installation() != ui->m_installation_le->text()
+			|| m_current_strip->location() != ui->m_location_le->text()
+			|| m_current_strip->comment() != ui->m_comment_le->text()
+			|| m_current_strip->description() != ui->m_description_te->toPlainText()
+			|| int(m_current_strip->kind()) != ui->m_kind_cb->currentData().toInt()
+			|| m_current_strip->deviceType() != ui->m_device_type_le->text()) {
+		QMessageBox::information(this, tr("Unapplied edits"),
+				tr("Apply your terminal strip edits before editing a bridge."));
+		return;
+	}
+
+	QDialog dialog(this);
+	dialog.setWindowTitle((create ? tr("Create a bridge at %1") : tr("Bridges of %1")).arg(terminalLabel(terminal)));
+	auto *layout = new QVBoxLayout(&dialog);
+	auto *choice = new QComboBox;
+	choice->setAccessibleName(create ? tr("Track") : tr("Bridge"));
+	auto *list = new QListWidget;
+	list->setAccessibleName(tr("Connected terminals"));
+	layout->addWidget(list);
+	Members candidates;
+	for (const auto &member : m_current_strip->realTerminals()) {
+		if (member->stage() == terminal->stage()) {
+			candidates << member;
+			new QListWidgetItem(terminalLabel(member), list);
+		}
+	}
+	auto *preview = new QLabel;
+	preview->setTextFormat(Qt::PlainText);
+	preview->setWordWrap(true);
+	layout->addWidget(preview);
+	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+	layout->addWidget(buttons);
+	auto checked = [&]() {
+		Members result;
+		for (int i = 0; i < list->count(); ++i)
+			if (list->item(i)->checkState() == Qt::Checked) result << candidates.at(i);
+		return result;
+	};
+	connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+	if (create) {
+		auto *color = new KColorCombo(&dialog);
+		color->setObjectName("bridgeColor");
+		choice->setObjectName("bridgeTrack");
+		auto colors = TerminalStripBridge::bridgeColor();
+		colors.append(QColor(255, 165, 0));
+		color->setColors(colors);
+		color->setColor(Qt::darkGray);
+		auto *form = new QFormLayout;
+		form->addRow(tr("Track"), choice);
+		form->addRow(tr("Color"), color);
+		layout->insertLayout(0, form);
+		for (int i = 0; i < candidates.size(); ++i) {
+			auto *row = list->item(i);
+			const bool anchor = candidates.at(i) == terminal;
+			row->setCheckState(anchor ? Qt::Checked : Qt::Unchecked);
+			if (anchor) row->setFlags(row->flags() & ~Qt::ItemIsUserCheckable);
+		}
+		auto refreshCreation = [&]() {
+			const auto members = checked();
+			const int previous = choice->currentData().toInt();
+			const auto tracks = m_current_strip->availableBridgeTracks(members);
+			choice->clear();
+			for (int track : tracks)
+				choice->addItem(QString::number(track), track);
+			if (tracks.contains(previous)) choice->setCurrentIndex(choice->findData(previous));
+			updateBridgePreview(list, color->color());
+			buttons->button(QDialogButtonBox::Ok)->setEnabled(members.size() >= 2 && !tracks.isEmpty());
+			if (tracks.isEmpty())
+				preview->setText(tr("All four tracks are occupied across these terminals."));
+			else if (members.size() < 2)
+				preview->setText(tr("Select at least two terminals."));
+			else
+				preview->setText(tr("Connected: %1").arg(memberLabels(members)));
+		};
+		connect(list, &QListWidget::itemChanged, &dialog, refreshCreation);
+		connect(color, &QComboBox::currentIndexChanged, &dialog, refreshCreation);
+		refreshCreation();
+		if (dialog.exec() != QDialog::Accepted || !m_project || m_project->isReadOnly() || !m_current_strip)
+			return;
+		const auto members = checked();
+		const int track = choice->currentData().toInt();
+		if (members.size() < 2 || !m_current_strip->availableBridgeTracks(members).contains(track))
+			return;
+		QList<Element *> blocks;
+		for (const auto &t : members)
+			if (t->element()) blocks << t->element();
+		BridgeManager::JoinedNumber number;
+		if (!BridgeManager::chooseJoinedNumber(m_project, blocks, &number, this)) return;
+		auto *command = new QUndoCommand(tr("Create terminal strip bridge"));
+		new CreateStripBridgeCommand(m_current_strip, members, track, color->color(), command);
+		BridgeManager::giveJoinedNumber(number, command);
+		m_project->undoStack()->push(command);
+		return;
+	}
+	std::stable_sort(bars.begin(), bars.end(), [](const auto &a, const auto &b) {
+		return a->track() < b->track();
+	});
+	layout->insertWidget(0, choice);
+	for (const auto &bar : bars) {
+		QPixmap swatch(16, 16);
+		swatch.fill(bar->color());
+		choice->addItem(QIcon(swatch), tr("Track %1: %2")
+				.arg(bar->track()).arg(memberLabels(bar->realTerminals())));
+	}
+	auto *go = buttons->addButton(tr("Go to drawing"), QDialogButtonBox::ActionRole);
+	auto refresh = [&]() {
+		const auto bar = bars.at(choice->currentIndex());
+		const auto members = checked();
+		const auto before = bar->realTerminals();
+		updateBridgePreview(list, bar->color());
+		const auto kept = std::count_if(before.cbegin(), before.cend(),
+				[&](const auto &t) { return members.contains(t); });
+		const bool changed = kept != before.size() || kept != members.size();
+		// Choose the common wire number against the actual remaining circuit.
+		const bool splitFirst = m_project && m_project->bridgesJoinPotential()
+				&& kept < before.size() && kept < members.size();
+		const bool valid = m_current_strip && m_current_strip->canSetBridgeMembers(bar, members);
+		buttons->button(QDialogButtonBox::Ok)->setEnabled(changed && valid && !splitFirst
+				&& m_project && !m_project->isReadOnly());
+		choice->setEnabled(!changed);
+		go->setVisible(bar->automatic());
+		if (bar->automatic())
+			preview->setText(tr("This bridge is edited in the drawing."));
+		else if (splitFirst)
+			preview->setText(tr("Apply removals before adding terminals when bridges join potentials."));
+		else if (members.size() < 2)
+			preview->setText(tr("Select at least two terminals."));
+		else if (!valid)
+			preview->setText(tr("Another bridge occupies this track."));
+		else
+			preview->setText(tr("Connected: %1").arg(memberLabels(members)));
+	};
+	auto showBar = [&]() {
+		const auto bar = bars.at(choice->currentIndex());
+		const QSignalBlocker blocker(list);
+		list->setEnabled(!bar->automatic() && m_project && !m_project->isReadOnly());
+		for (int i = 0; i < candidates.size(); ++i)
+			list->item(i)->setCheckState(bar->realTerminals().contains(candidates.at(i))
+					? Qt::Checked : Qt::Unchecked);
+		refresh();
+	};
+	connect(choice, &QComboBox::currentIndexChanged, &dialog, showBar);
+	connect(list, &QListWidget::itemChanged, &dialog, refresh);
+	connect(go, &QPushButton::clicked, &dialog, [&]() {
+		auto *drawn = BridgeManager::bridgeByUuid(m_project, bars.at(choice->currentIndex())->source());
+		if (!drawn || drawn->parts().isEmpty()) return;
+		if (auto *folio = m_project->diagramByUuid(drawn->parts().first().diagram)) folio->ensureLoaded();
+		for (auto *part : BridgePart::allParts()) {
+			if (part->bridge() == drawn) {
+				dialog.reject();
+				QetGraphicsItem::showItem(part);
+				break;
+			}
+		}
+	});
+	showBar();
+	if (dialog.exec() != QDialog::Accepted || !m_project || m_project->isReadOnly()) return;
+	const auto bar = bars.at(choice->currentIndex());
+	const auto selectedMembers = checked();
+	auto members = bar->realTerminals();
+	members.removeIf([&](const auto &t) { return !selectedMembers.contains(t); });
+	const auto kept = members.size();
+	for (const auto &t : selectedMembers)
+		if (!members.contains(t)) members << t;
+	if (!m_current_strip || !m_current_strip->canSetBridgeMembers(bar, members)) return;
+	BridgeManager::JoinedNumber number;
+	if (members.size() > kept) {
+		QList<Element *> blocks;
+		for (const auto &t : members)
+			if (t->element()) blocks << t->element();
+		if (!BridgeManager::chooseJoinedNumber(m_project, blocks, &number, this))
+			return;
+	}
+	auto *command = new QUndoCommand(tr("Edit terminal strip bridge"));
+	new EditBridgeMembersCommand(m_current_strip, bar, members, command);
+	BridgeManager::giveJoinedNumber(number, command);
+	m_project->undoStack()->push(command);
+}
 
 void TerminalStripEditor::on_m_bridge_color_cb_activated(const QColor &col)
 {
@@ -1332,6 +2132,7 @@ void TerminalStripEditor::on_m_add_spare_pb_clicked()
 		const auto reference_data_ = reference_real_->terminalData();
 		model_.setTerminalType(reference_data_.terminalType());
 		model_.setTerminalFunction(reference_data_.terminalFunction());
+		model_.setTerminalForm(reference_data_.terminalForm());
 		model_.setTerminalLED(reference_data_.terminalLed());
 			//What makes the part, not what belongs to this terminal (label, cable...)
 		for (const auto &key_ : {RealTerminal::sectionInfoKey(), RealTerminal::widthInfoKey(),

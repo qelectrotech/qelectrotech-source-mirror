@@ -49,10 +49,128 @@ namespace QetSettings
 	bool liveAskFirst();
 	void setLiveAskFirst(bool ask);
 
+		// Whether symbols with one label in one place are one device for the
+		// duplicate check (off by default).
+	bool duplicateLabelsByDesignation();
+	void setDuplicateLabelsByDesignation(bool by_designation);
+
 		// Whether labels differing only in letter case (K1, k1) are distinct
 		// for the duplicate check.
 	bool duplicateLabelsCaseSensitive();
 	void setDuplicateLabelsCaseSensitive(bool sensitive);
+		// Whether a wire number need only be unique within its folio's
+		// plant (=) for the duplicate check. Off by default.
+	bool duplicateLabelsSignalsByPlant();
+	void setDuplicateLabelsSignalsByPlant(bool by_plant);
+
+		// What the Check panel's "symbols with no wire" leaves out, besides
+		// folio reports: folios with no wire at all (layouts, terminal
+		// plans; on by default), strip terminals (on by default) and
+		// auxiliary contacts (off by default).
+	bool unwiredSymbolsSkipWirelessFolios();
+	void setUnwiredSymbolsSkipWirelessFolios(bool skip);
+	bool unwiredSymbolsSkipStripTerminals();
+	void setUnwiredSymbolsSkipStripTerminals(bool skip);
+	bool unwiredSymbolsSkipContacts();
+	void setUnwiredSymbolsSkipContacts(bool skip);
+
+		// Whether a new folio takes the group and sub-group of the folio
+		// before it. Off by default.
+	bool newFolioTakesPreviousGroup();
+	void setNewFolioTakesPreviousGroup(bool takes);
+	bool foliosListedByGroup();
+	void setFoliosListedByGroup(bool listed);
+		// Whether placing a macro asks for its device labels, proposing the
+		// next free ones. Off by default. A macro with a '?' always asks.
+	bool askLabelsPlacingMacro();
+	void setAskLabelsPlacingMacro(bool ask);
+		// Whether placing a master, simple or terminal symbol asks its
+		// label and its part number. Off by default.
+	bool askLabelAndPartPlacingSymbol();
+	void setAskLabelAndPartPlacingSymbol(bool ask);
+
+	/**
+		What the two sides of a numbered wire are called once a symbol
+		that parts its potential (a fuse, a contact) is put on it. By
+		default both keep the number, as before this setting existed.
+	*/
+	enum class SplitWireNumbers {
+		Keep,		///< Both sides keep the number
+		Ask,		///< Ask each time
+		FirstKeeps,	///< Only the top or left side keeps it
+		SecondKeeps,	///< Only the bottom or right side keeps it
+		BothNew		///< Both sides get a new one
+	};
+	SplitWireNumbers splitWireNumbers();
+	void setSplitWireNumbers(SplitWireNumbers numbers);
+
+		// Whether the cell of a position (cross references, a cell typed in
+		// "Navigate to an element") counts from the drawn row and column
+		// headers when one of them is hidden. Off by default, so existing
+		// projects keep their positions.
+	bool cellFromDrawnHeaders();
+	void setCellFromDrawnHeaders(bool drawn);
+
+	/**
+		Which remembered folder a dialog that asks for a file starts in.
+		Pictures and PDFs keep a folder each, every other file and folder
+		dialog shares the third, so that a picture picked for a sheet
+		does not send the script dialog to a picture folder.
+	*/
+	enum class FileDialog { Picture, Pdf, File };
+
+	/**
+		Whether a dialog that asks for a file or a folder starts in the
+		folder the last one was picked from instead of the pictures or
+		the documents folder. Off by default: the dialogs then start
+		where they always did. Turning it off forgets the folders, so
+		that nothing of the user's disk stays in the settings file.
+	*/
+	bool rememberLastDir();
+	void setRememberLastDir(bool remember);
+
+	/**
+		@brief Folder the last file of @p which was picked from, empty
+		when none was picked yet or rememberLastDir() is off.
+		Recorded only while the setting is on: a user who never turned
+		it on gets no path of theirs stored.
+		@sa setLastDir
+	*/
+	QString lastDir(FileDialog which);
+	void setLastDir(FileDialog which, const QString &dir);
+
+	/**
+		Whether a terminal strip draws the wires which end at it: one
+		stub per terminal which has a wire of its own, going up from the
+		strip like its cables go down, naming where the wire lands and
+		saying what it is made of. Off by default, so that the projects
+		drawn before it existed look the same.
+	*/
+	bool stripWiresShown();
+	void setStripWiresShown(bool shown);
+	bool stripCableCoreTargetsShown();
+	void setStripCableCoreTargetsShown(bool shown);
+
+	/**
+		Whether a terminal strip is sorted by the label of its terminals
+		("X1:2" before "X1:10") instead of the way the plan is drawn
+		(folio by folio, then left to right). Used when a strip is made
+		by the automatic assignment and by "Automatic position". Off by
+		default: the plan order, which keeps N and PE where they are
+		drawn.
+	*/
+	bool stripSortedByLabel();
+	void setStripSortedByLabel(bool by_label);
+
+	/**
+		Whether a terminal list is ordered the way the plan is drawn
+		(folio by folio, then left to right) within each terminal strip,
+		instead of by label. What the checkbox of the dialog which makes
+		or edits such a list was left at, so that the next list starts
+		the way the last one was made. Off by default: by label.
+	*/
+	bool terminalListSortByPlan();
+	void setTerminalListSortByPlan(bool by_plan);
 
 	/**
 		@brief Free-text drawing conventions for this installation (grid,

@@ -250,14 +250,21 @@ QUndoCommand *SymbolTextPlacement::place(const QList<Element *> &elements, Qt::A
 {
 	auto *undo = new QUndoCommand(
 				QCoreApplication::translate("SymbolTextPlacement", "Place symbol texts"));
-	bool any = false;
-	for (Element *element : elements)
-		any |= placeOne(element, where, undo);
+	const bool any = placeInto(elements, where, undo);
 	if (!any || !undo->childCount()) {
 		delete undo;
 		return nullptr;
 	}
 	return undo;
+}
+
+bool SymbolTextPlacement::placeInto(const QList<Element *> &elements,
+									Qt::Alignment where, QUndoCommand *parent)
+{
+	bool any = false;
+	for (Element *element : elements)
+		any |= placeOne(element, where, parent);
+	return any;
 }
 
 QIcon SymbolTextPlacement::icon(Qt::Alignment where)

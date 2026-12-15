@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition height="80" hotspot_x="20" hotspot_y="45" orientation="dnny" type="element" version="0.3" width="60">
+                            <names>
+                                <name lang="ar">ملف</name>
+                                <name lang="de">Spule</name>
+                                <name lang="ru">Обмотка</name>
+                                <name lang="en">Coil</name>
+                                <name lang="it">Bobina</name>
+                                <name lang="fr">Bobine</name>
+                                <name lang="pl">Cewka</name>
+                                <name lang="es">Bobina</name>
+                                <name lang="cs">Cívka</name>
+                            </names>
+                            <informations />
+                            <description>
+                                <input rotate="true" size="6" tagg="label" text="_" x="4" y="20" />
+                                <input rotate="true" size="6" text="_" x="4" y="-22" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="-21" y2="-8" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="9" y2="21" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="14" x2="14" y1="8" y2="-8" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-14" x2="14" y1="8" y2="8" />
+                                <input size="9" text="_" x="20" y="2.6666" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="14" x2="-14" y1="-8" y2="-8" />
+                                <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-14" x2="-14" y1="-8" y2="8" />
+                                <terminal orientation="n" x="0" y="-20" />
+                                <terminal orientation="s" x="0" y="21" />
+                            </description>
+                        </definition>

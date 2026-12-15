@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition version="0.90" type="element" width="40" link_type="simple" hotspot_y="25" hotspot_x="30" height="50">
+                    <uuid uuid="{bdf89040-8d67-4b79-b487-5fca74eb2ca4}" />
+                    <names>
+                        <name lang="de">Blitzschutz</name>
+                        <name lang="es">Protección contra descargas</name>
+                        <name lang="cs">Bleskojistka, ochrana proti přepětí</name>
+                        <name lang="it">Scaricatore</name>
+                        <name lang="nl">Overspanning beveiliging</name>
+                        <name lang="en">Surge protector</name>
+                        <name lang="pl">Ogranicznik przepięć</name>
+                        <name lang="fr">Parafoudre</name>
+                        <name lang="hu">Túlfeszültség védő</name>
+                    </names>
+                    <elementInformations>
+                        <elementInformation show="1" name="unity" />
+                        <elementInformation show="1" name="supplier" />
+                        <elementInformation show="1" name="manufacturer_reference" />
+                        <elementInformation show="1" name="quantity" />
+                        <elementInformation show="1" name="designation" />
+                        <elementInformation show="1" name="description" />
+                        <elementInformation show="1" name="plant" />
+                        <elementInformation show="1" name="comment" />
+                        <elementInformation show="1" name="manufacturer" />
+                        <elementInformation show="1" name="machine_manufacturer_reference" />
+                        <elementInformation show="1" name="label" />
+                    </elementInformations>
+                    <informations>EN 60617: 07-22-03</informations>
+                    <description>
+                        <line x2="0" length1="1.5" length2="1.5" y1="-8" x1="0" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-20" />
+                        <line x2="-20" length1="1.5" length2="1.5" y1="-8" x1="-20" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-20" />
+                        <polygon x2="-2" x4="0" y1="-8" y3="-8" y4="-2" x1="-2" x3="2" x5="-2" style="line-style:normal;line-weight:thin;filling:black;color:black" antialias="true" y2="-8" y5="-8" />
+                        <polygon x2="-22" x4="-20" y1="-8" y3="-8" y4="-2" x1="-22" x3="-18" x5="-22" style="line-style:normal;line-weight:thin;filling:black;color:black" antialias="true" y2="-8" y5="-8" />
+                        <dynamic_text Halignment="AlignLeft" uuid="{11a32e77-08cb-463c-9e17-0ac6633307ae}" Valignment="AlignTop" text_from="ElementInfo" z="4" font="Sans Serif,9,-1,5,50,0,0,0,0,0" x="7" rotation="0" frame="false" y="-7.3334" keep_visual_rotation="true" text_width="-1">
+                            <text />
+                            <info_name>label</info_name>
+                        </dynamic_text>
+                        <line x2="0" length1="1.5" length2="1.5" y1="10" x1="0" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="15" />
+                        <line x2="-20" length1="1.5" length2="1.5" y1="10" x1="-20" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="15" />
+                        <line x2="4" length1="1.5" length2="1.5" y1="10" x1="4" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-10" />
+                        <line x2="-16" length1="1.5" length2="1.5" y1="10" x1="-16" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-10" />
+                        <line x2="4" length1="1.5" length2="1.5" y1="10" x1="-4" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="10" />
+                        <line x2="-16" length1="1.5" length2="1.5" y1="10" x1="-24" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="10" />
+                        <line x2="-4" length1="1.5" length2="1.5" y1="-10" x1="4" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-10" />
+                        <line x2="-24" length1="1.5" length2="1.5" y1="-10" x1="-16" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-10" />
+                        <line x2="-24" length1="1.5" length2="1.5" y1="-10" x1="-24" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="10" />
+                        <line x2="-4" length1="1.5" length2="1.5" y1="-10" x1="-4" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="10" />
+                        <line x2="-20" length1="1.5" length2="1.5" y1="15" x1="0" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="15" />
+                        <terminal uuid="{3d6889ac-a61b-4e4b-af84-a84d1ddb628e}" orientation="n" type="Generic" x="-20" y="-21" name="" />
+                        <terminal uuid="{aa83f39e-9e6d-4e8f-99b2-a6559e69b098}" orientation="s" type="Generic" x="-10" y="20" name="" />
+                        <terminal uuid="{0a48e95e-1d1e-4797-b1fa-659428a8fc90}" orientation="n" type="Generic" x="0" y="-21" name="" />
+                    </description>
+                </definition>

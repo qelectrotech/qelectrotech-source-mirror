@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition height="60" hotspot_x="16" hotspot_y="32" orientation="dnny" type="element" version="0.3" width="60">
+                    <names>
+                        <name lang="ar">مُؤشّر وميضي</name>
+                        <name lang="en">Flashing light</name>
+                        <name lang="it">Luce intermittente</name>
+                        <name lang="fr">Voyant flash</name>
+                        <name lang="pl">Wskaźnik optyczny o świetle migowym</name>
+                        <name lang="cs">Blikající světlo</name>
+                    </names>
+                    <informations />
+                    <description>
+                        <input rotate="true" size="6" tagg="label" text="_" x="3" y="17" />
+                        <polygon antialias="false" style="line-style:normal;line-weight:normal;filling:black;color:black" x1="0" x2="-7" x3="-10" x4="-7" x5="0" y1="0" y2="7" y3="0" y4="-7" y5="0" />
+                        <polygon antialias="false" style="line-style:normal;line-weight:normal;filling:black;color:black" x1="0" x2="7" x3="10" x4="7" x5="0" x6="0" x7="0" y1="0" y2="-7" y3="0" y4="7" y5="0" y6="0" y7="0" />
+                        <circle antialias="true" diameter="20" style="line-style:normal;line-weight:normal;filling:none;color:black" x="-10" y="-10" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="7.03" x2="-7.03" y1="-7.03" y2="7.03" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-7.03" x2="7.03" y1="-7.03" y2="7.03" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="-20" y2="-10" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="10" y2="20" />
+                        <input rotate="true" size="9" text="H_" x="14" y="-1.5" />
+                        <input rotate="true" size="6" text="_" x="3" y="-20" />
+                        <terminal orientation="n" x="0" y="-21" />
+                        <terminal orientation="s" x="0" y="21" />
+                    </description>
+                </definition>

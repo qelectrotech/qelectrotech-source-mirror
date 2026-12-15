@@ -18,26 +18,28 @@
 #include "bridgemanager.h"
 #include "bridgeundocommands.h"
 
-#include "../QPropertyUndoCommand/qpropertyundocommand.h"
-#include "../TerminalStrip/physicalterminal.h"
-#include "../TerminalStrip/realterminal.h"
-#include "../TerminalStrip/terminalstrip.h"
-#include "../diagram.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../qetgraphicsitem/dynamicelementtextitem.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetgraphicsitem/terminalelement.h"
-#include "../qetgraphicsitem/terminal.h"
-#include "../autoNum/assignvariables.h"
-#include "../qetinformation.h"
-#include "../undocommand/linkelementcommand.h"
-#include "../qetproject.h"
-#include "../conductorproperties.h"
-#include "../properties/elementdata.h"
+#include <QPropertyUndoCommand/qpropertyundocommand.h>
+#include <TerminalStrip/physicalterminal.h>
+#include <TerminalStrip/realterminal.h>
+#include <TerminalStrip/terminalstrip.h>
+#include <diagram.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/dynamicelementtextitem.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/terminalelement.h>
+#include <qetgraphicsitem/terminal.h>
+#include <autoNum/assignvariables.h>
+#include <qetinformation.h>
+#include <undocommand/linkelementcommand.h>
+#include <qetproject.h>
+#include <conductorproperties.h>
+#include <properties/elementdata.h>
 #include "bridgepart.h"
-#include "../qetxml.h"
+#include <qetxml.h>
+#include <ui/potentialselectordialog.h>
 
 #include <QPainterPath>
+#include <QCoreApplication>
 #include <algorithm>
 
 namespace {
@@ -191,6 +193,45 @@ QList<BridgeCrossing> BridgeManager::crossedTerminals(Diagram *diagram, const QL
 }
 
 /**
+	@brief BridgeManager::stageProblem
+	@param crossings the terminals a drawn line crosses
+	@return why those terminals cannot be joined by a bridge, or an
+	empty string when they can: a bridge lies at one stage only, so a
+	line crossing terminals of different stages cannot be built --
+	a comb cannot sit at two heights of the cabinet at once.
+*/
+QString BridgeManager::stageProblem(const QList<BridgeCrossing> &crossings)
+{
+	QSet<int> stages;
+	for (const BridgeCrossing &crossing : crossings)
+	{
+		if (crossing.reference || !crossing.element) {
+			continue;
+		}
+		const auto terminal = qobject_cast<TerminalElement *>(crossing.element);
+		if (!terminal || !terminal->realTerminal() || !terminal->parentTerminalStrip()) {
+			continue;	//Not a terminal of a strip: no stage to compare
+		}
+		stages.insert(terminal->realTerminal()->stage());
+	}
+
+	if (stages.size() < 2) {
+		return QString();
+	}
+
+	QList<int> sorted = stages.values();
+	std::sort(sorted.begin(), sorted.end());
+	QStringList names;
+	for (const int stage : std::as_const(sorted)) {
+		names << QString::number(stage);
+	}
+	return QCoreApplication::translate("BridgeManager",
+		"The line crosses terminals of different stages (%1). "
+		"A bridge lies at one stage only: draw it along one stage.")
+		.arg(names.join(QLatin1String(", ")));
+}
+
+/**
 	@brief BridgeManager::occupiedTerminals
 	@param project
 	@param terminals the terminals a bridge would land on
@@ -273,6 +314,20 @@ int BridgeManager::freeColumn(QETProject *project, const QList<BridgeTerminal> &
 		if (occupiedTerminals(project, bridge->terminals()).intersects(needed)) {
 			taken[column] = true;
 		}
+	}
+
+	// Strip-only bars also occupy a groove, even at terminals they skip.
+	for (auto *strip : project->terminalStrip()) {
+		int first = strip->physicalTerminalCount(), last = -1;
+		for (const auto &t : strip->realTerminals()) {
+			if (!needed.contains(t->elementUuid())) continue;
+			const int pos = t->physicalTerminal()->pos();
+			first = qMin(first, pos);
+			last = qMax(last, pos);
+		}
+		if (last < first) continue;
+		for (int column : strip->reservedBridgeTracks(first, last))
+			taken[column] = true;
 	}
 
 	for (int column = 1 ; column <= Bridge::max_columns ; ++column) {
@@ -1548,3 +1603,118 @@ QString BridgeManager::tensionOf(QETProject *project, Bridge *bridge)
 	return bridge ? bridge->tensionText() : QString();
 }
 
+
+/**
+	@brief BridgeManager::chooseJoinedNumber
+	@see bridgemanager.h. Only numbers are compared: two potentials of
+	which at most one carries a number are joined as they are, and the
+	numbering gives the rest one number when it is next run. A terminal
+	block whose function separation is ticked is never joined
+	(relatedPotentialTerminal()) and brings no wire here either.
+*/
+bool BridgeManager::chooseJoinedNumber(QETProject *project,
+									   const QList<Element *> &blocks,
+									   JoinedNumber *answer,
+									   QWidget *widget)
+{
+	if (!project || !project->bridgesJoinPotential() || !answer) {
+		return true;
+	}
+
+		//The potentials the bridge would join, each found as it stands
+		//now -- the ones bridged together already are one -- with the
+		//rule a rename follows: a project that chains folio reports by
+		//wire function names each folio's part of a potential on its own
+	const bool stop_at_report_links = project->chainsByWireFunction();
+	QHash<Conductor *, int> potential_of;
+	QList<QList<Conductor *>> potentials;
+	for (Element *block : blocks) {
+		if (!block || QET::infoFlagIsTrue(block->elementInformations()
+				.value(QStringLiteral("potential_isolating")).toString())) {
+			continue;
+		}
+		for (Terminal *pin : block->terminals()) {
+			for (Conductor *wire : pin->conductors()) {
+				if (!wire || potential_of.contains(wire)) continue;
+				QList<Conductor *> potential {wire};
+				const auto others = wire->relatedPotentialConductors(
+							true, nullptr, false, stop_at_report_links);
+				for (Conductor *other : others)
+					if (!potential_of.contains(other)) potential << other;
+				for (Conductor *member : std::as_const(potential))
+					potential_of.insert(member, static_cast<int>(potentials.size()));
+				potentials << potential;
+			}
+		}
+	}
+
+		//The number each potential carries -- the first in order when it
+		//carries several already -- and one wire holding it. Two
+		//potentials of one number, or a number against none, ask nothing
+	QMap<QString, Conductor *> holder_of;
+	for (const QList<Conductor *> &potential : std::as_const(potentials)) {
+		QMap<QString, Conductor *> own;
+		for (Conductor *wire : potential)
+			if (!wire->properties().text.isEmpty())
+				own.insert(wire->properties().text, wire);
+		if (!own.isEmpty() && !holder_of.contains(own.firstKey()))
+			holder_of.insert(own.firstKey(), own.first());
+	}
+	if (holder_of.size() < 2) {
+		return true;
+	}
+
+		//The number is all that is given, so the number is all that is
+		//shown to choose from
+	QList<ConductorProperties> choices;
+	for (Conductor *wire : std::as_const(holder_of)) {
+		ConductorProperties number;
+		number.text = wire->properties().text;
+		number.m_formula = wire->properties().m_formula;
+		choices << number;
+	}
+	bool cancelled = false;
+	const ConductorProperties chosen =
+			PotentialSelectorDialog::chosenProperties(choices, widget, &cancelled);
+	if (cancelled) {
+		return false;
+	}
+	const Conductor *source = holder_of.value(chosen.text);
+	if (!source) {
+		return true;
+	}
+	answer->wires = potential_of.keys();
+	answer->chosen = chosen;
+	answer->sequence = source->sequenceNum();
+	return true;
+}
+
+/**
+	@brief BridgeManager::giveJoinedNumber
+	@see bridgemanager.h. The number only -- text, formula, sequence: the
+	colour, section, function... of each wire stay its own until the user
+	edits them for the whole potential.
+*/
+void BridgeManager::giveJoinedNumber(const JoinedNumber &answer, QUndoCommand *parent)
+{
+	if (answer.isEmpty() || !parent) {
+		return;
+	}
+	QVariant new_sequence;
+	new_sequence.setValue(answer.sequence);
+	for (Conductor *wire : answer.wires) {
+		if (!wire) continue;
+		ConductorProperties properties = wire->properties();
+		properties.text = answer.chosen.text;
+		properties.m_formula = answer.chosen.m_formula;
+		if (properties == wire->properties() && wire->sequenceNum() == answer.sequence) {
+			continue;
+		}
+		QVariant old_value, new_value, old_sequence;
+		old_value.setValue(wire->properties());
+		new_value.setValue(properties);
+		old_sequence.setValue(wire->sequenceNum());
+		new QPropertyUndoCommand(wire, "sequenceNum", old_sequence, new_sequence, parent);
+		new QPropertyUndoCommand(wire, "properties", old_value, new_value, parent);
+	}
+}

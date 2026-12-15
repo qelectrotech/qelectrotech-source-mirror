@@ -45,9 +45,10 @@ it the `.qetz` itself, and write one when the output path ends in `.qetz`.
 | `qet_edit` | **change a project** — place, move, rotate, label, wire, number, cross-reference, add text, shapes and images, restyle a symbol's text fields, delete; then diff the result |
 | `qet_element_build` | **author a `.elmt`** — draw a new symbol, with terminals to wire it by |
 | `qet_project_new` | **start from nothing** — an empty project with a title and folios |
+| `qet_fluidsim_import` | **take over a FluidSIM 6 circuit** (`.circ`, or a folder of them) as a new project, every part drawn anew after ISO 1219-1 / IEC 60617, with its wires, links, labels, values and GRAFCET; runs `fluidsim_import/fluidsim_import.py` next to QElectroTech |
 | `qet_element_search` | **find a symbol** in a collection by name (any language), type or terminal count |
 | `qet_check` | **design-rule checks** — duplicate labels, unlabelled masters, unnumbered conductors, empty folios, terminals with more than four wires, folio reports with several wires |
-| `qet_layout_check` | **does the drawing read well?** — a 0–100 score; wires that jog because two symbols are a few pixels out of line, symbols off the grid, wires through symbols, overlaps, crossings, labels over wires, 4-way junction dots, side branches out of line; and the moves that fix them, ready for `qet_edit` |
+| `qet_layout_check` | **does the drawing read well?** — a 0–100 score; wires that jog because two symbols are a few pixels out of line, symbols off the grid, wires through symbols, overlaps, crossings, labels over wires, 4-way junction dots, side branches out of line, two of the same symbol side by side but out of line, symbol texts far from their symbol or on another side than its label; and the moves that fix them, ready for `qet_edit` |
 | `qet_query` | **ask the project database** — read-only SQL over the views and tables |
 | `qet_about` | **start here** — where QElectroTech keeps things, what is switched on, the stored scripts, the calls a script can make (from `qet-assistant.json`), the installation's standard symbols if it has any, and your house style |
 | `qet_script_api` | **what a script can call** — every `qet.*` call of this build, and the header that makes a script a button |
@@ -105,6 +106,7 @@ there it finds that QElectroTech and its element collection by itself:
 |---|---|---|
 | `make install`, Linux distributions | `<prefix>/share/qelectrotech/mcp/qet_mcp.py` | `<prefix>/bin/qelectrotech`, `<prefix>/share/qelectrotech/elements` |
 | Windows installer, MSI, portable folder | `<folder>\mcp\qet_mcp.py` (the "AI assistant (MCP)" component) | `<folder>\bin\QElectroTech.exe`, `<folder>\elements` |
+| macOS application bundle | `QElectroTech.app/Contents/Resources/mcp/qet_mcp.py` | `Contents/MacOS/qelectrotech`, `Contents/Resources/elements` |
 
 So a client configuration needs only the path to the server and the
 workspace. On Windows, the installer also offers **Python for the AI
@@ -196,7 +198,7 @@ clicked, and stop working until it is turned on:
 
 | | |
 |---|---|
-| need `QET_ENABLE_SCRIPTING=1` | `qet_query`, `qet_continuity`, `qet_check`, `qet_layout_check`, `qet_project_new`, `qet_edit`, `qet_script_api`, `qet_script_test`, `qet_script_install`, `qet_script_remove` |
+| need `QET_ENABLE_SCRIPTING=1` | `qet_query`, `qet_continuity`, `qet_check`, `qet_layout_check`, `qet_project_new`, `qet_edit`, `qet_fluidsim_import`, `qet_script_api`, `qet_script_test`, `qet_script_install`, `qet_script_remove` |
 | unaffected | everything else — they read the `.qet` directly, or, in `qet_export`'s case, use a plain CLI flag |
 
 The variable goes in the environment this server is started in, which for an
@@ -311,6 +313,28 @@ The folder is chosen by the server, never by a call, and a script's id
 becomes its file name only if it is `a-z`, `0-9`, `-` and `_`. Storing or
 removing a script needs `QET_ENABLE_SCRIPTING=1` like an edit does: a
 stored script runs with the user's rights when they click it.
+
+### Terminal strip drawings and table queries in scripts
+
+`qet.stripBridges(strip)` lists the bars of a strip with each bar's UUID,
+member element UUIDs, colour, track and automatic flag.
+`qet.addStripPlanBridge(strip, indices, color, track)` creates an independent
+bar through the same command as the terminal strip manager and returns its
+UUID. The terminal indices start at zero. The tracks run from 1 to 4, as in
+the manager. Bars on different tracks can share a terminal. The track must be
+free across the entire span. A rejected selection returns an empty string.
+
+`qet.terminalStripLayoutProperties()` reads the default terminal drawing's
+font size and first-level width. Use
+`qet.setTerminalStripLayoutProperty(property, value)` to set
+`font_pixel_size` (1–99 whole pixels) or `terminal_width` (positive drawing
+units up to 1000). A width change sets all levels to the specified width.
+Undo restores each level's previous width.
+
+`qet.tableQuery(folio, table)` returns the query of a database-backed table.
+`qet.setTableQuery(folio, table, query)` validates a read-only query, then
+changes the data source in one undo step. The table keeps its existing
+placement and format.
 
 ## Macro recordings: from something done by hand to a button
 
@@ -666,6 +690,20 @@ Python, plus the hang guard on `addConductor` and the database refresh in
   them, are joined by a straight line however close they are. A
   terminal pointing straight into another symbol has no route, rather
   than one through that symbol.
+- **A wire can be given the path of a source drawing.** `set_conductor_path`
+  takes the conductor joining two terminals (`from`, `from_terminal`, `to`,
+  `to_terminal`, as `add_conductor`) and the corners it runs through,
+  `"corners": "x,y;x,y"` in scene coordinates from the `from` end, as an
+  importer has them. A corner within one unit of the previous point's x or
+  y is put exactly on it. Corners that do not make horizontal and vertical
+  segments leave the path as it was and the op's `note` says so; it is not
+  a failure. Needs `qet.setConductorPathBetween()` in the build.
+- **The collections of a run can be given.** `QET_CUSTOM_ELEMENTS_DIR` and
+  `QET_COMPANY_ELEMENTS_DIR` in the server's environment name the user and
+  company collection the launched QElectroTech uses, before the ones
+  `qet-assistant.json` names: a program that writes the parts it places
+  (the EPLAN import in `tools/eplan_import`) or a test keeps them in a
+  folder of its own.
 - **A terminal can be named by its uuid**: `terminal`, `from_terminal` and
   `to_terminal` take the terminal's uuid (as `qet_element_info` lists it)
   in place of its index, on the op's own element (for `add_conductor`, on
@@ -808,3 +846,33 @@ Python, plus the hang guard on `addConductor` and the database refresh in
   changes that limit for the QElectroTech it is set for.
 - **`qet_edit` never writes the input.** It saves to a separate file and
   diffs the two, so the original is always the thing the diff is against.
+
+### Cable properties and sections in scripts
+
+`qet.addCable(folio, designation, type, coreColors, length, x1, y1, x2, y2, conductorUuids)`
+takes an optional final list of conductor UUIDs. An omitted or empty list
+assigns all crossed conductors as before. A nonempty list selects the wires
+that receive cores, in crossing order. An unknown, repeated or already
+assigned wire in that list causes the operation to fail before any edit.
+
+`qet.cableProperties(uuid)` returns the cable fields. Call
+`qet.setCableProperty(uuid, property, value)` to change one with undo.
+
+| Property | Value |
+| --- | --- |
+| `designation`, `type`, `manufacturer`, `manufacturer_reference`, `comment`, `installation`, `location`, `length` | Text. Editing `type` changes the description and keeps the existing cores. |
+| `show_designation`, `show_type`, `show_installation`, `show_location`, `show_length` | `"true"` or `"false"` |
+| `text_offset_x`, `text_offset_y`, `core_offset_x`, `core_offset_y` | Finite scene coordinates |
+| `font.NAME` | A QET font description, or an empty string to follow preferences. Use `designation`, `type`, `installation`, `location`, `length` or `cores` for `NAME`. |
+| `alignment.NAME` | `left`, `center`, `right` or `default` for each of the five label fields |
+
+`qet.cableParts(uuid)` lists each section's UUID, folio UUID and endpoints.
+`qet.addCablePart(folio, uuid, coreIndices, x1, y1, x2, y2, conductorUuids)`
+adds a section to that cable. The optional final list selects conductors by
+UUID. Supply one free, zero-based core index per selected conductor, in
+crossing order along the line. For example, if the line crosses two wires,
+`qet.addCablePart(0, cableUuid, [1], 140, 150, 240, 150, [rightWireUuid])`
+assigns the second core to the right wire and leaves the left wire unchanged.
+An omitted or empty conductor list includes all crossed conductors. With
+both lists empty, the section is an unassigned continuation. Undo removes
+the new section and releases its cores.

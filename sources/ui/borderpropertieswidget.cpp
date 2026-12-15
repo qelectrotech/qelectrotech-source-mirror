@@ -17,14 +17,17 @@
 */
 #include "borderpropertieswidget.h"
 
-#include "../diagram.h"
-#include "../qetapp.h"
-#include "../titleblocktemplate.h"
+#include <diagram.h>
+#include <qetapp.h>
+#include <qetunits.h>
+#include <titleblocktemplate.h>
 #include "ui_borderpropertieswidget.h"
 
 #include <QGridLayout>
 #include <QLabel>
+#include <QSettings>
 
+#include <cmath>
 #include <iterator>
 #include <tuple>
 
@@ -41,11 +44,24 @@ namespace {
 	};
 
 	/// The PDF export draws one scene unit as one pixel at 96 dpi
-	int mmToPx(int mm) { return qRound(mm * 96.0 / 25.4); }
+	const qreal default_px_per_mm = 96.0 / 25.4;
 
 	/// The PDF export rounds a page within 3 pt of a paper size to that
-	/// size, and 4 px left over already rounds to 3.0 pt and misses
-	const int exact_fit = 3;
+	/// size. At 96 dpi, 3 px left over are 2.25 pt, and 4 px already
+	/// round to 3.0 pt and miss.
+	const int exact_fit_96dpi = 3;
+
+	/// What a folio may leave of its paper, in pixels, with @p px_per_mm
+	/// pixels to the millimetre: 2.5 pt, under the 3 pt of the rounding.
+	/// 3 px at 96 dpi, as ever, for the pixels of a project not drawn to
+	/// scale and for no project.
+	int exactFit(qreal px_per_mm)
+	{
+		if (qFuzzyCompare(px_per_mm, default_px_per_mm))
+			return exact_fit_96dpi;
+		constexpr qreal margin_pt = 2.5;
+		return qMax(0, int(std::floor(margin_pt / 72.0 * 25.4 * px_per_mm)));
+	}
 
 	/// Smallest column width or row height a paper size may give
 	const int min_cell = 10;
@@ -54,15 +70,19 @@ namespace {
 	/// any lower count to 3 (MIN_COLUMN_COUNT, MIN_ROW_COUNT)
 	const int min_count = 3;
 
+	/// Setting: a paper size keeps the number of columns and rows
+	const char keep_cells_key[] = "diagrameditor/paper_keeps_cell_count";
+
 	/**
 		@brief fitCells
 		Split @p available pixels into cells close to @p current pixels.
 		First choice: cells within 15 %, then 30 %, of the current size
-		that leave at most exact_fit pixels, the closest to the current
+		that leave at most @p exact_fit pixels, the closest to the current
 		size. Failing that, cells within 15 % that leave the fewest pixels.
 		@return the number of cells and their size
 	*/
-	QPair<int, int> fitCells(int available, int current, int min_size, int max_count)
+	QPair<int, int> fitCells(int available, int current, int min_size, int max_count,
+							 int exact_fit)
 	{
 		current = qMax(current, min_size);
 		auto size_for = [&](int count, double spread) {
@@ -130,6 +150,16 @@ BorderPropertiesWidget::BorderPropertiesWidget(const BorderProperties &bp, QWidg
 	if (TitleBlockTemplate *tbt = QETApp::defaultTitleBlockTemplate())
 		m_titleblock_height = tbt->height();
 
+	ui->m_keep_cells_cb->setChecked(
+				QSettings().value(QLatin1String(keep_cells_key), false).toBool());
+	connect(ui->m_keep_cells_cb, &QCheckBox::toggled, this, [this](bool keep) {
+		QSettings().setValue(QLatin1String(keep_cells_key), keep);
+		if (m_paper_picked)
+			applyPaperSize();
+		else
+			showMatchingPaperSize();
+	});
+
 		//activated() is only emitted for a choice the user makes
 	auto paper_picked = [this]() {
 		m_paper_picked = ui->m_paper_cb->currentIndex() > 0;
@@ -146,6 +176,8 @@ BorderPropertiesWidget::BorderPropertiesWidget(const BorderProperties &bp, QWidg
 					if (!m_updating) {
 						m_wanted_column_width = ui->m_columns_width_sp->value();
 						m_wanted_row_height = ui->m_rows_height_sp->value();
+						m_wanted_column_count = ui->m_colums_count_sp->value();
+						m_wanted_row_count = ui->m_rows_count_sp->value();
 					}
 					showMatchingPaperSize();
 				});
@@ -176,6 +208,11 @@ void BorderPropertiesWidget::setProperties(const BorderProperties &bp)
 	ui -> m_rows_count_sp      ->setValue   (m_properties.rows_count);
 	ui -> m_rows_height_sp     ->setValue   (m_properties.rows_height);
 	ui -> m_display_rows_cb    ->setChecked (m_properties.display_rows);
+		//A spin box already showing the value says nothing
+	m_wanted_column_width = ui->m_columns_width_sp->value();
+	m_wanted_row_height   = ui->m_rows_height_sp->value();
+	m_wanted_column_count = ui->m_colums_count_sp->value();
+	m_wanted_row_count    = ui->m_rows_count_sp->value();
 	showMatchingPaperSize();
 }
 
@@ -212,11 +249,13 @@ void BorderPropertiesWidget::setReadOnly(const bool &ro)
 	otherwise they are left alone.
 	@param height : height of the title block template
 	@param edge : edge of the folio the title block sits on
+	@param align : align of the folio the title block sits on
 */
-void BorderPropertiesWidget::setTitleBlockSize(int height, Qt::Edge edge)
+void BorderPropertiesWidget::setTitleBlockSize(int height, Qt::Edge edge, Qt::Alignment align)
 {
 	m_titleblock_height = height;
 	m_titleblock_edge = edge;
+	m_titleblock_align = align;
 	if (m_paper_picked)
 		applyPaperSize();
 	else
@@ -224,10 +263,53 @@ void BorderPropertiesWidget::setTitleBlockSize(int height, Qt::Edge edge)
 }
 
 /**
+	@brief BorderPropertiesWidget::setPxPerMm
+	Set how many pixels a millimetre of paper is, which the paper sizes
+	are converted with. A project drawn to scale uses QETProject::pxPerMm();
+	without it the paper is 96 dpi, as the PDF export draws it. Folios
+	that exist are not resized: only a paper size picked afterwards
+	changes the columns and rows.
+	@param px_per_mm : pixels per millimetre, or 0 for 96 dpi
+*/
+void BorderPropertiesWidget::setPxPerMm(qreal px_per_mm)
+{
+	m_px_per_mm = px_per_mm > 0 ? px_per_mm : default_px_per_mm;
+	if (m_paper_picked)
+		applyPaperSize();
+	else
+		showMatchingPaperSize();
+}
+
+/**
+	@brief BorderPropertiesWidget::mmToPx
+	@param mm : paper length in millimetres
+	@return the length in pixels, with the current pixels per millimetre
+*/
+int BorderPropertiesWidget::mmToPx(int mm) const
+{
+	return qRound(mm * m_px_per_mm);
+}
+
+/**
+	@brief BorderPropertiesWidget::sheetMarginMm
+	@return what a paper size leaves free on each edge of the sheet:
+	QetUnits::sheetMarginMm in a project drawn to scale, which is printed
+	centred on its sheet, and nothing in pixels, where the folio is the
+	page of the PDF export as ever.
+*/
+int BorderPropertiesWidget::sheetMarginMm() const
+{
+	return qFuzzyCompare(m_px_per_mm, default_px_per_mm) ? 0
+							     : QetUnits::sheetMarginMm;
+}
+
+/**
 	@brief BorderPropertiesWidget::applyPaperSize
 	Set the columns and rows so the folio, title block included, has the
-	size of the chosen paper. The column width and row height stay close
-	to the current ones.
+	size of the chosen paper, less its margins in a project drawn to scale
+	(fitPaperSize()). The column width and row height stay close to the
+	current ones, or the number of columns and rows stays the same if
+	"Keep the number of columns and rows" is ticked.
 */
 void BorderPropertiesWidget::applyPaperSize()
 {
@@ -250,12 +332,17 @@ void BorderPropertiesWidget::applyPaperSize()
 	ui->m_rows_count_sp->setValue(rows);
 	ui->m_rows_height_sp->setValue(row_height);
 	m_updating = false;
+		//The spin boxes said nothing while they were set
+	showFolioSize();
 }
 
 /**
 	@brief BorderPropertiesWidget::fitPaperSize
 	Compute the columns and rows that give the folio, title block
-	included, the size of a paper, with cells close to the current ones.
+	included, the size of a paper, with cells close to the current ones,
+	or with the current number of cells if "Keep the number of columns
+	and rows" is ticked. In a project drawn to scale the folio is the paper less
+	sheetMarginMm() on each edge.
 	@param index : index of the paper in paper_sizes
 	@param landscape : true for landscape, false for portrait
 	@return false if the paper is too small for the title block
@@ -265,27 +352,43 @@ bool BorderPropertiesWidget::fitPaperSize(int index, bool landscape,
 										  int &rows, int &row_height) const
 {
 	const PaperSize &paper = paper_sizes[index];
-	const int page_width  = mmToPx(landscape ? paper.width_mm  : paper.height_mm);
-	const int page_height = mmToPx(landscape ? paper.height_mm : paper.width_mm);
+	const int margins = 2 * sheetMarginMm();
+	const int page_width  = mmToPx((landscape ? paper.width_mm  : paper.height_mm) - margins);
+	const int page_height = mmToPx((landscape ? paper.height_mm : paper.width_mm) - margins);
 
 		//The page is one pixel larger than the border, for its line
 	int width  = page_width  - 1 - qRound(m_properties.rows_header_width);
 	int height = page_height - 1 - qRound(m_properties.columns_header_height);
-	if (m_titleblock_edge == Qt::BottomEdge)
+	if (m_titleblock_edge == Qt::BottomEdge && m_titleblock_align.testFlag(Qt::AlignTop))
 		height -= m_titleblock_height;
-	else
+	else if (m_titleblock_edge == Qt::RightEdge && m_titleblock_align.testFlag(Qt::AlignTop))
 		width -= m_titleblock_height;
 	if (width < min_cell * min_count || height < min_cell * min_count)
 		return false;
 
+	if (ui->m_keep_cells_cb->isChecked())
+	{
+			//The cells take what the paper gives, whole pixels: the folio
+			//may end up to a pixel per cell short of the paper
+		columns = qBound(min_count, m_wanted_column_count,
+						 ui->m_colums_count_sp->maximum());
+		rows = qBound(min_count, m_wanted_row_count,
+					  ui->m_rows_count_sp->maximum());
+		column_width = width / columns;
+		row_height = height / rows;
+		return column_width >= min_cell && row_height >= min_cell;
+	}
+
 	const QPair<int, int> c = fitCells(width,
 									   m_wanted_column_width,
 									   min_cell,
-									   ui->m_colums_count_sp->maximum());
+									   ui->m_colums_count_sp->maximum(),
+									   exactFit(m_px_per_mm));
 	const QPair<int, int> r = fitCells(height,
 									   m_wanted_row_height,
 									   min_cell,
-									   ui->m_rows_count_sp->maximum());
+									   ui->m_rows_count_sp->maximum(),
+									   exactFit(m_px_per_mm));
 	columns = c.first;
 	column_width = c.second;
 	rows = r.first;
@@ -344,10 +447,12 @@ void BorderPropertiesWidget::showFolioSize()
 		height += m_titleblock_height;
 	else
 		width += m_titleblock_height;
-	const auto mm = [](int px) { return qRound(px * 25.4 / 96.0); };
+	const auto mm = [this](int px) { return qRound(px / m_px_per_mm); };
 
 	QString text = tr("Folio size: %1 × %2 mm").arg(mm(width)).arg(mm(height));
-	if (ui->m_paper_cb->currentIndex() == 0)
+	if (ui->m_paper_cb->currentIndex() > 0 && sheetMarginMm() > 0)
+		text += tr(", %1 mm in from each edge of the sheet").arg(sheetMarginMm());
+	else if (ui->m_paper_cb->currentIndex() == 0)
 	{
 		const PaperSize *best = nullptr;
 		bool best_landscape = true;

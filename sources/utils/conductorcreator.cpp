@@ -17,16 +17,16 @@
 */
 #include "conductorcreator.h"
 
-#include "../conductorautonumerotation.h"
-#include "../dataBase/projectdatabase.h"
-#include "../diagram.h"
-#include "../qetproject.h"
-#include "../undocommand/addgraphicsobjectcommand.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetgraphicsitem/terminal.h"
-#include "../ui/potentialselectordialog.h"
-#include "../wiringrules.h"
+#include <conductorautonumerotation.h>
+#include <dataBase/projectdatabase.h>
+#include <diagram.h>
+#include <qetproject.h>
+#include <undocommand/addgraphicsobjectcommand.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/terminal.h>
+#include <ui/potentialselectordialog.h>
+#include <wiringrules.h>
 #include "qgraphicsitem.h"
 
 #include <QPolygonF>
@@ -63,6 +63,17 @@ ConductorCreator::ConductorCreator(Diagram *d, QList<Terminal *> terminals_list)
 		}
 		Conductor *cond = new Conductor(pair.first, pair.second);
 		cond->setProperties(m_properties);
+			//No potential was found for these terminals: a function
+			//separated terminal element they are on keeps its own side's
+			//properties to that side, and what the separation lets through
+			//comes from the other side of it -- the voltage / protocol and
+			//the drawing, as if the terminal had no function separation
+			//(@see Conductor::applySeparatedNodeProperties)
+		if (!m_properties_from_potential) {
+			ConductorProperties properties = cond->properties();
+			cond->applySeparatedNodeProperties(properties);
+			cond->setProperties(properties);
+		}
 		cond->setSequenceNum(m_sequential_number);
 		d->undoStack().push(new AddGraphicsObjectCommand(cond, d));
 		
@@ -143,7 +154,9 @@ bool ConductorCreator::needsPotentialChoice(const QList<Terminal *> &terminals_l
 */
 ConductorProperties ConductorCreator::inheritedProperties(const Conductor *conductor)
 {
-	ConductorProperties properties = conductor->properties();
+		//A new wire is never born blocking: the block marks one wire
+		//of the potential and does not travel to another one
+	ConductorProperties properties = conductor->properties().withoutBlock();
 	if (!properties.m_cable_uuid.isNull())
 	{
 		if (properties.text == properties.m_cable)
@@ -189,6 +202,7 @@ bool ConductorCreator::setUpPropertieToUse()
 		//we get one of them
 	if (!potentials.isEmpty())
 	{
+		m_properties_from_potential = true;
 		const QList<ConductorProperties> cp_list = distinctProperties(potentials);
 		if (cp_list.size() >= 2)
 		{

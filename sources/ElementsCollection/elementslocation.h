@@ -18,8 +18,8 @@
 #ifndef ELEMENTS_LOCATION_H
 #define ELEMENTS_LOCATION_H
 
-#include "../NameList/nameslist.h"
-#include "../diagramcontext.h"
+#include <NameList/nameslist.h>
+#include <diagramcontext.h>
 #include "pugixml.hpp"
 
 #include <QIcon>
@@ -94,6 +94,10 @@ class ElementsLocation
 		QString name() const;
 		QString fileName() const;
 		DiagramContext elementInformations() const;
+		ElementsLocation collectionSource() const;
+		ElementsLocation forFindAndEdit() const;
+		static bool findsAndEditsCollectionSource();
+		static void setFindsAndEditsCollectionSource(bool source);
 	
 	private:
 		QString m_collection_path;

@@ -16,24 +16,28 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "realterminal.h"
+#include "GraphicsItem/terminalstripdrawer.h"
 #include "terminalstrip.h"
-#include "../qetgraphicsitem/terminalelement.h"
+#include <qetgraphicsitem/terminalelement.h>
 #include "physicalterminal.h"
 #include "terminalstriplabels.h"
-#include "../diagram.h"
+#include <diagram.h>
 #include "terminalcolor.h"
 #include "terminalcatalog.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetgraphicsitem/terminal.h"
-#include "../qetinformation.h"
-#include "../diagram.h"
-#include "../cable/cable.h"
-#include "../cable/cablemanager.h"
-#include "../qetproject.h"
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/terminal.h>
+#include <qetinformation.h>
+#include <diagram.h>
+#include <cable/cable.h>
+#include <cable/cablemanager.h>
+#include <connectionsymbols.h>
+#include <qetproject.h>
+#include <qetgraphicsitem/structureboxitem.h>
 
 #include <QHash>
 #include <QSet>
+#include <algorithm>
 
 namespace
 {
@@ -45,9 +49,9 @@ namespace
 		 * the conductors of the element is enough.
 		 * Each pair is (cable designation, core colour or number).
 		 */
-	QList<QPair<QString, QString>> wiredCores(Element *element)
+	QVector<TerminalStripDrawer::CableConnection> wiredCores(Element *element)
 	{
-		QList<QPair<QString, QString>> cores;
+		QVector<TerminalStripDrawer::CableConnection> cores;
 		if (!element || !element->diagram()) {
 			return cores;
 		}
@@ -65,13 +69,330 @@ namespace
 				if (wire.isEmpty() && properties.m_cable_slot >= 0) {
 					wire = QString::number(properties.m_cable_slot + 1);
 				}
-				const QPair<QString, QString> core(cable->designation(), wire);
-				if (!cores.contains(core)) {
-					cores.append(core);
+				const auto duplicate = std::any_of(cores.cbegin(), cores.cend(),
+					[cable, &properties](const auto &core) {
+						return core.uuid == cable->uuid()
+							&& core.slot == properties.m_cable_slot;
+					});
+				if (!duplicate) {
+					cores.append({cable->uuid(), cable->designation(), wire,
+								  properties.m_cable_slot});
 				}
 			}
 		}
 		return cores;
+	}
+
+		/**
+		 * The name of the device @p element belongs to, as the folio
+		 * shows it: its own label, or for a contact linked to a coil,
+		 * which has no label of its own, the label of that coil -- the
+		 * very name its text shows on the folio (#2063).
+		 *
+		 * A coil on a folio not built yet (lazy folios) is not linked to
+		 * the contact until its folio is built: its label is then read
+		 * from the project database, without building it.
+		 */
+	QString deviceLabel(const Element *element)
+	{
+		if (!element) {
+			return QString();
+		}
+		const QString own = element->actualLabel();
+		if (!own.isEmpty() || element->linkType() != Element::Slave) {
+			return own;
+		}
+
+		const auto masters = element->linkedElements();
+		if (!masters.isEmpty()) {
+			return masters.first()->actualLabel();
+		}
+
+			//Only a coil which is not built: one which is, and is not
+			//linked, was unlinked, and the link rows may not say so yet
+		Diagram *diagram = element->diagram();
+		QETProject *project = diagram ? diagram->project() : nullptr;
+		if (!project || !project->unloadedFolioCount()) {
+			return own;
+		}
+		projectDataBase *data_base = project->dataBase();
+		const auto saved = data_base->linkedSymbols(element->uuid());
+		if (saved.isEmpty() || !data_base->unbuiltSymbols().contains(saved.first())) {
+			return own;
+		}
+		return data_base->elementLabel(saved.first());
+	}
+
+		/**
+		 * The pins a wire ending at @p terminal reaches past the folio
+		 * reports (cross-references) it runs through: where it really
+		 * goes. A dead-end report is left out -- a name of one's own is
+		 * no destination, and the way on is looked for at the other
+		 * wires of the point. @p visited holds the pins already walked,
+		 * so a chain of reports leading back where it came from ends
+		 * rather than runs in a circle.
+		 */
+	void destinationPins(Terminal *terminal, QSet<Terminal *> &visited, QList<Terminal *> &found)
+	{
+		visited.insert(terminal);
+		for (Terminal *pin : relatedPotentialTerminal(terminal, true, false))
+		{
+			if (!pin || visited.contains(pin)) {
+				continue;
+			}
+			visited.insert(pin);
+			for (const Conductor *wire : pin->conductors())
+			{
+				if (!wire || !wire->terminal1 || !wire->terminal2) {
+					continue;
+				}
+				Terminal *far = wire->terminal1 == pin ? wire->terminal2 : wire->terminal1;
+				if (!far || !far->parentElement()) {
+					continue;
+				}
+				if (far->parentElement()->linkType() & Element::AllReport) {
+						//The wire runs on into a second report: follow
+						//it the same way, to where it really goes
+					destinationPins(far, visited, found);
+					continue;
+				}
+				found << far;
+			}
+		}
+	}
+
+		/**
+		 * What the far end of a wire standing at @p terminal is called:
+		 * a terminal of a strip by its strip and its position on it
+		 * ("X1:7"), anything else by its element and its terminal
+		 * ("K1:A1").
+		 *
+		 * A wire ending on a junction is named by what the junction leads
+		 * to instead: the junction is a connection point on the wire, so it
+		 * is never where the wire is going (#1500). The same holds for a
+		 * folio report (cross-reference): the wire is named by what it
+		 * reaches at the far side of the linked report, the first device
+		 * in the drawing there. @p visited holds the pins already named
+		 * from, so a chain of reports leading back where it came from ends
+		 * rather than runs in a circle.
+		 */
+	QString endDesignation(Terminal *terminal, QSet<Terminal *> &visited)
+	{
+		if (!terminal) {
+			return QString();
+		}
+		Element *element = terminal->parentElement();
+		if (!element) {
+			return QString();
+		}
+
+		if (element->linkType() & Element::AllReport) {
+			QList<Terminal *> found;
+			destinationPins(terminal, visited, found);
+			if (!found.isEmpty()) {
+					//One device names the wire, and the first one in the
+					//drawing -- the topmost, then the leftmost -- rather
+					//than the first one in the file: the name stays the
+					//same when the file is written again
+				std::stable_sort(found.begin(), found.end(),
+								 [](const Terminal *a, const Terminal *b) {
+					const QPointF pa{a->scenePos()}, pb{b->scenePos()};
+					return pa.y() != pb.y() ? pa.y() < pb.y() : pa.x() < pb.x();
+				});
+				return endDesignation(found.first(), visited);
+			}
+				//Nothing at the far side -- not linked, or linked to a
+				//symbol which carries no wire of its own: the report is
+				//named by what it is, as it always was
+		}
+
+		if (element->linkType() & Element::Junction) {
+			const auto reached = endsPastJunctions(terminal);
+				//Where the chain says the wire goes on to, and on through
+				//a second junction in the way: every wire on that one
+				//connection is the same node, so the first of them names
+				//it. Nothing comes back when the chain does not say -- a
+				//junction with more than one way on and no source set --
+				//and then the junction is named by what it is rather than
+				//by a guess (#1500)
+			if (!reached.isEmpty()) {
+				return endDesignation(reached.first(), visited);
+			}
+		}
+
+		auto *terminal_element = qobject_cast<TerminalElement *>(element);
+		if (terminal_element)
+		{
+				//A terminal says it in its own label -- the very number
+				//the strip draws on it ("X3:29"). The position it stands
+				//at is a different numbering, which runs out of step with
+				//the labels as soon as one of them is reordered, so it is
+				//only used for a terminal which has no label at all.
+				//Taken as it stands: it is the very thing the strip
+				//writes in the box of this terminal, so the two can
+				//never disagree about which terminal is meant
+			const QString own = element->actualLabel();
+			if (!own.isEmpty()) {
+				return own;
+			}
+
+			if (TerminalStrip *strip = terminal_element->parentTerminalStrip())
+			{
+				const auto real = terminal_element->realTerminal();
+				const auto physical = real ? real->physicalTerminal() : nullptr;
+				const QString number = physical
+					? QString::number(physical->pos() + 1) : QString();
+				if (!strip->name().isEmpty() && !number.isEmpty()) {
+					return strip->name() + QLatin1Char(':') + number;
+				}
+				if (!number.isEmpty()) {
+					return number;
+				}
+			}
+		}
+
+		const QString name = terminal->name();
+		QString label = deviceLabel(element);
+		if (label.isEmpty()) {
+			return name;
+		}
+		if (name.isEmpty()) {
+			return label;
+		}
+		return label + QLatin1Char(':') + name;
+	}
+
+	QString endDesignation(Terminal *terminal)
+	{
+		QSet<Terminal *> visited;
+		return endDesignation(terminal, visited);
+	}
+
+	// Follow a core past reports and wire junctions, stopping at devices.
+	// A report shared by several cores must keep its cable and slot.
+	QStringList coreDestinations(Terminal *start, const Conductor *first,
+								 const TerminalStrip *strip)
+	{
+		const auto reference = first->ownProperties();
+		struct Step {
+			Terminal *pin;
+			bool through_report;
+		};
+		QList<Step> pending;
+		QSet<Terminal *> visited{start};
+		QSet<const Conductor *> walked;
+		QStringList destinations;
+		const auto cross = [&](const Conductor *wire, Terminal *pin) {
+			if (walked.contains(wire)) return;
+			walked.insert(wire);
+			auto *other = wire->terminal1 == pin ? wire->terminal2
+												: wire->terminal1;
+			if (other) pending.append({other, false});
+		};
+		cross(first, start);
+		while (!pending.isEmpty()) {
+			const auto step = pending.takeLast();
+			auto *pin = step.pin;
+			auto *element = pin->parentElement();
+			if (!element || visited.contains(pin)) continue;
+			visited.insert(pin);
+
+			const bool report = element->linkType() & Element::AllReport;
+			if (report && !step.through_report) {
+				for (auto *other : relatedPotentialTerminal(pin, true, false)) {
+					pending.append({other, true});
+				}
+				continue;
+			}
+			if (!report && !element->isCorner() && !element->isShownAsDot()
+				&& !ConnectionSymbols::isJunction(element->location())) {
+				const auto *terminal = qobject_cast<TerminalElement *>(element);
+				// Do not follow a core back into the strip's own wiring.
+				if (terminal && terminal->parentTerminalStrip() == strip) {
+					continue;
+				}
+				const QString target = endDesignation(pin);
+				if (!target.isEmpty() && !destinations.contains(target)) {
+					destinations.append(target);
+				}
+				continue;
+			}
+
+			const auto exits = report ? QList<Terminal *>{pin}
+									  : element->terminals();
+			for (auto *exit : exits) {
+				for (auto *wire : exit->conductors()) {
+					const auto properties = wire->ownProperties();
+					const bool same_core = !reference.m_cable_uuid.isNull()
+						&& properties.m_cable_uuid == reference.m_cable_uuid
+						&& reference.m_cable_slot >= 0
+						&& properties.m_cable_slot == reference.m_cable_slot;
+					const bool ordinary_wire = properties.m_cable_uuid.isNull()
+						&& properties.m_cable.isEmpty();
+					if (same_core || (!report && ordinary_wire)) {
+						cross(wire, exit);
+					}
+				}
+			}
+		}
+		destinations.sort();
+		return destinations;
+	}
+
+		/**
+		 * Whether @p properties says the conductor is a core of a cable:
+		 * the reference the cable gave it, or -- in the projects saved
+		 * before that reference existed -- the text of the cable field,
+		 * which is generated from the cable and never typed in.
+		 */
+	bool isCableCore(const ConductorProperties &properties)
+	{
+		return !properties.m_cable_uuid.isNull()
+			|| !properties.m_cable.isEmpty();
+	}
+
+		/**
+		 * The wires of @p element which are no core of a cable: a cable
+		 * says where its cores go and what they are made of itself, and
+		 * is drawn under the strip with the rest of the cable. Every
+		 * terminal of the element may carry one, so a terminal with a
+		 * twin sleeve comes back with two of them.
+		 */
+	QList<Conductor *> ownWiresOf(Element *element)
+	{
+		QList<Conductor *> wires;
+		if (!element) {
+			return wires;
+		}
+		for (const auto terminal : element->terminals())
+		{
+			for (const auto conductor : terminal->conductors())
+			{
+				if (!isCableCore(conductor->ownProperties())) {
+					wires << conductor;
+				}
+			}
+		}
+		return wires;
+	}
+
+		/**
+		 * What @p conductor is made of, in the order type, colour and
+		 * section, the empty ones left out.
+		 */
+	QStringList definitionOf(const Conductor *conductor)
+	{
+		const ConductorProperties properties = conductor->ownProperties();
+		QStringList definition;
+		for (const QString &value : {properties.m_conductor_type,
+					     properties.m_wire_color,
+					     properties.m_wire_section})
+		{
+			if (!value.isEmpty()) {
+				definition << value;
+			}
+		}
+		return definition;
 	}
 }
 
@@ -262,6 +583,12 @@ QDomElement RealTerminal::toXml(QDomDocument &parent_document) const
 		root_elmt.setAttribute(QStringLiteral("element_uuid"), m_element->uuid().toString());
 	}
 
+		//The stage chosen by hand, when there is one: terminals written
+		//before it existed keep the number of their position
+	if (m_stage >= 0) {
+		root_elmt.setAttribute(QStringLiteral("stage"), QString::number(m_stage));
+	}
+
 	return root_elmt;
 }
 
@@ -276,6 +603,8 @@ void RealTerminal::setPhysicalTerminal(const QSharedPointer<PhysicalTerminal> &p
 		//head, or no longer head, a strip on its folio
 	if (m_element && m_element->diagram())
 		TerminalStripLabels::schedule(m_element->diagram());
+	if (auto *terminal = qobject_cast<TerminalElement *>(m_element.data()))
+		terminal->terminalStripChanged();
 }
 
 /**
@@ -311,6 +640,35 @@ int RealTerminal::level() const
 	}
 
 	return -1;
+}
+
+/**
+ * @brief RealTerminal::stage
+ * @return the stage of the terminal within its block, or its position
+ * in the block when no stage was chosen yet
+ */
+int RealTerminal::stage() const
+{
+	return m_stage >= 0 ? m_stage : level();
+}
+
+/**
+ * @brief RealTerminal::setStage
+ * Give the terminal its \p stage within its block
+ * @param stage : -1 takes the stage away, the position is the number again
+ */
+void RealTerminal::setStage(int stage)
+{
+	m_stage = stage;
+}
+
+/**
+ * @brief RealTerminal::hasStage
+ * @return true when a stage was chosen for this terminal
+ */
+bool RealTerminal::hasStage() const
+{
+	return m_stage >= 0;
 }
 
 /**
@@ -353,13 +711,14 @@ QString RealTerminal::cable() const
 	{
 		QStringList cables;
 		for (const auto &core : cores) {
-			if (!cables.contains(core.first)) {
-				cables.append(core.first);
+			if (!cables.contains(core.name)) {
+				cables.append(core.name);
 			}
 		}
 		return cables.join(QStringLiteral(", "));
 	}
 
+	if (const auto *screen = shieldCable()) return screen->designation();
 	if (hasData()) {
 		return terminalData().m_informations.value(cableInfoKey()).toString();
 	}
@@ -387,15 +746,80 @@ QString RealTerminal::cableWire() const
 	{
 		QStringList wires;
 		for (const auto &core : cores) {
-			wires.append(core.second);
+			wires.append(core.wire);
 		}
 		return wires.join(QStringLiteral(", "));
 	}
 
+	if (shieldCable()) return {};
 	if (hasData()) {
 		return terminalData().m_informations.value(cableWireInfoKey()).toString();
 	}
 	return QString();
+}
+
+QStringList RealTerminal::cableCoreTargets(const QString &cable_name,
+										  const QUuid &cable_uuid,
+										  int slot) const
+{
+	QStringList lines;
+	auto *strip = parentStrip();
+	if (!m_element || !strip || !strip->project()) return lines;
+	for (auto *pin : m_element->terminals()) {
+		for (auto *wire : pin->conductors()) {
+			const auto properties = wire->ownProperties();
+			const auto *cable = CableManager::cableByUuid(
+				strip->project(), properties.m_cable_uuid);
+			if (!cable || (cable_uuid.isNull()
+				? cable->designation() != cable_name
+				: cable->uuid() != cable_uuid)
+				|| (slot >= 0 && properties.m_cable_slot != slot)) continue;
+
+			QString core = cable->colorOfCore(properties.m_cable_slot);
+			if (core.isEmpty() && properties.m_cable_slot >= 0) {
+				core = QString::number(properties.m_cable_slot + 1);
+			}
+			if (core.isEmpty()) continue;
+			for (const auto &target : coreDestinations(pin, wire, strip)) {
+				const QString line = QStringLiteral("%1 \u2192 %2").arg(core, target);
+				if (!lines.contains(line)) lines.append(line);
+			}
+		}
+	}
+	return lines;
+}
+
+QVector<TerminalStripDrawer::CableConnection> RealTerminal::cableConnections() const
+{
+	auto cores = wiredCores(m_element.data());
+	if (cores.isEmpty() && hasData()) {
+		if (const auto *screen = shieldCable())
+			return {{screen->uuid(), screen->designation(), {}, -1}};
+		const auto info = terminalData().m_informations;
+		const auto name = info.value(cableInfoKey()).toString();
+		if (!name.isEmpty()) {
+			cores.append({QUuid(), name, info.value(cableWireInfoKey()).toString()});
+		}
+	}
+	return cores;
+}
+
+QUuid RealTerminal::shieldCableUuid() const
+{
+	const auto *cable = shieldCable();
+	return cable ? cable->uuid() : QUuid();
+}
+
+Cable *RealTerminal::shieldCable() const
+{
+	if (!isShield()) return nullptr;
+	const QUuid id = terminalData().m_informations
+			.value(shieldCableInfoKey()).toUuid();
+	if (id.isNull()) return nullptr;
+	auto *strip = parentStrip();
+	auto *project = strip ? strip->project() : nullptr;
+	if (!project && m_element && m_element->diagram()) project = m_element->diagram()->project();
+	return CableManager::cableByUuid(project, id);
 }
 
 /**
@@ -425,9 +849,9 @@ bool RealTerminal::isShield() const {
  * field and never breaks anything.
  * @return the lines to write in the box under the cable
  */
-QVector<QString> RealTerminal::cableTarget() const
+QVector<QString> RealTerminal::cableTarget(const QUuid &cable_uuid) const
 {
-	const auto automatic_{automaticCableTarget()};
+	const auto automatic_{automaticCableTarget(cable_uuid)};
 	if (!automatic_.isEmpty()) {
 		return automatic_;
 	}
@@ -455,6 +879,158 @@ QVector<QString> RealTerminal::cableTarget() const
 	return QVector<QString>();
 }
 
+namespace {
+	/**
+	 * What to write beside the stub of @a at, whose wire ends on a
+	 * junction: the connections of the chain the junction's definition
+	 * gives, in the order the wiring list writes them -- what it comes
+	 * from first, then where it goes on to. A connection with a wire on
+	 * both sides of the chain comes back with two entries, and the stub
+	 * writes one line each, the same way a terminal with two wires of its
+	 * own already does.
+	 *
+	 * A junction whose definition says nothing gives nothing: the stub is
+	 * left unnamed rather than named by a guess (#1500).
+	 *
+	 * @return one entry per way the wire continues from @a at, empty when
+	 * there is none to name
+	 */
+	static QStringList junctionChainLabels(Terminal *at)
+	{
+			//The chain, read by the reader the cable list and the target
+			//cell use too, so the three can never disagree about which way
+			//a wire runs (#1500)
+		const auto neighbours = junctionChainNeighbours(at);
+		if (!neighbours.first && !neighbours.second) {
+				//Not a junction, no role in the chain, or no source set
+			return QStringList();
+		}
+
+			//What the wire is called at the far end of @a connection
+		const auto labelAt = [](Terminal *connection) {
+			if (!connection) {
+				return QString();
+			}
+			for (const Conductor *conductor : connection->conductors())
+			{
+				if (!conductor || !conductor->terminal1 || !conductor->terminal2) {
+					continue;
+				}
+				Terminal *far = conductor->terminal1 == connection
+						? conductor->terminal2 : conductor->terminal1;
+				if (far) {
+					return endDesignation(far);
+				}
+			}
+			return QString();
+		};
+
+			//What it comes from first, where it goes on to next
+		QStringList labels;
+		const QString from = labelAt(neighbours.first);
+		if (!from.isEmpty()) {
+			labels << from;
+		}
+		const QString to = labelAt(neighbours.second);
+		if (!to.isEmpty()) {
+			labels << to;
+		}
+		return labels;
+	}
+}
+
+/**
+ * @brief RealTerminal::wires
+ * @return one entry per wire of this terminal which is no core of a
+ * cable: (what the other end is called, what the wire is made of).
+ * A terminal with a twin sleeve carries two wires and comes back with
+ * two entries; empty when there is none.
+ */
+QVector<QPair<QString, QStringList>> RealTerminal::wires() const
+{
+	QVector<QPair<QString, QStringList>> result;
+	if (m_spare || m_element.isNull()) {
+		return result;
+	}
+	for (const Conductor *conductor : ownWiresOf(m_element.data()))
+	{
+		if (!conductor->terminal1 || !conductor->terminal2) {
+			continue;
+		}
+			//The end which does not hang on this element is the
+			//far end the wire is named by
+		Terminal *attached = conductor->terminal1->parentElement() == m_element
+			? conductor->terminal1 : conductor->terminal2;
+		Terminal *far_end = attached == conductor->terminal1
+			? conductor->terminal2 : conductor->terminal1;
+
+			//A wire ending on a junction goes on through it and is named
+			//by the chain it runs in: one stub per way it continues, the
+			//way a terminal with two wires of its own writes one stub each
+			//(#1500). No source set leaves the stub unnamed rather than
+			//named by a guess.
+		if (far_end && far_end->parentElement()
+			&& (far_end->parentElement()->linkType() & Element::Junction))
+		{
+				//The junction end, not this terminal's own: the chain is
+				//read from the junction the wire ends on
+			const QStringList chain = junctionChainLabels(far_end);
+			if (chain.isEmpty())
+			{
+				result.append({QString(), definitionOf(conductor)});
+			}
+			else
+			{
+					//Every stub of the chain carries the same wire, so
+					//every one of them says what that wire is made of --
+					//the way the two stubs of a terminal with two wires of
+					//its own each do
+				const QStringList definition = definitionOf(conductor);
+				for (const QString &connection : chain)
+				{
+					result.append({connection, definition});
+				}
+			}
+			continue;
+		}
+		result.append({endDesignation(far_end), definitionOf(conductor)});
+	}
+	return result;
+}
+
+/**
+ * @brief RealTerminal::wiresOfPin
+ * @param pin : a terminal of a symbol
+ * @return one entry per wire of @p pin which is no core of a cable, as
+ * wires() gives them: (what the far end is called, what the wire is made of)
+ */
+QVector<QPair<QString, QStringList>> RealTerminal::wiresOfPin(Terminal *pin)
+{
+	QVector<QPair<QString, QStringList>> result;
+	if (!pin) {
+		return result;
+	}
+	for (const Conductor *conductor : pin->conductors())
+	{
+		if (isCableCore(conductor->ownProperties()) || !conductor->terminal1 || !conductor->terminal2) {
+			continue;
+		}
+		Terminal *far_end = conductor->terminal1 == pin ? conductor->terminal2 : conductor->terminal1;
+		result.append({endDesignation(far_end), definitionOf(conductor)});
+	}
+	return result;
+}
+
+/**
+ * @brief RealTerminal::hasWire
+ * @return true when this terminal has a wire of its own which is no core
+ * of a cable -- a cable is drawn under the strip with the rest of itself
+ */
+bool RealTerminal::hasWire() const
+{
+	return !ownWiresOf(m_element.data()).isEmpty();
+}
+
 /**
  * @brief RealTerminal::cableTargetIsAutomatic
  * @return true when the target of this terminal is worked out from the
@@ -467,56 +1043,65 @@ bool RealTerminal::cableTargetIsAutomatic() const
 }
 
 /**
- * @brief RealTerminal::automaticCableTarget
- * Where the cable of this terminal goes at its far end: the
- * Installation, Location and Label (BMK) of the first piece the
- * wires of the cable land on, past the strip's own terminals, in
- * plan order -- the same three fields the cable list shows for a
- * target, in the same order. An empty field is left out; a terminal
- * with no cable, or a cable which lands on nothing else, gives no
- * lines at all.
+ * @brief RealTerminal::automaticTargetElement
+ * The piece the wires of the cable land on, worked out from the
+ * project: past the strip's own terminals, in plan order, never a
+ * report and never a junction the cable only runs through -- the
+ * first piece of automaticCableTarget(), on its own so that a caller
+ * can read the fields of the target apart (cableTargetFields()).
  *
  * The cable is the one the wires drawn to this terminal carry; a
  * cable name typed by hand, with no wire behind it, is looked up by
  * its name among the cables of the project.
- * @return the lines to write in the box under the cable
+ * @return the piece the cable lands on, nullptr when it lands on
+ * nothing worth naming
  */
-QVector<QString> RealTerminal::automaticCableTarget() const
+Element *RealTerminal::automaticTargetElement(QUuid cable_uuid_) const
 {
 	if (m_spare || m_element.isNull()) {
-		return QVector<QString>();
+		return nullptr;
 	}
+		//The project the wires belong to: the strip's when this terminal
+		//sits in one, the folio's own when it stands alone -- a terminal
+		//on no strip says where its cable lands the same way (the
+		//terminal list reads it there)
 	TerminalStrip *strip_ = parentStrip();
-	if (!strip_ || !strip_->project()) {
-		return QVector<QString>();
+	QETProject *project_ = strip_ ? strip_->project() : nullptr;
+	if (!project_ && m_element->diagram()) {
+		project_ = m_element->diagram()->project();
 	}
-	QETProject *project_{strip_->project()};
+	if (!project_) {
+		return nullptr;
+	}
 
 		//The cable the wires drawn to this terminal are part of
-	QUuid cable_uuid_;
-	for (Terminal *terminal_ : m_element->terminals())
+	if (cable_uuid_.isNull())
 	{
-		if (!terminal_) {
-			continue;
-		}
-		for (Conductor *conductor_ : terminal_->conductors())
+		for (Terminal *terminal_ : m_element->terminals())
 		{
-			if (conductor_ && !conductor_->properties().m_cable_uuid.isNull()) {
-				cable_uuid_ = conductor_->properties().m_cable_uuid;
+			if (!terminal_) {
+				continue;
+			}
+			for (Conductor *conductor_ : terminal_->conductors())
+			{
+				if (conductor_ && !conductor_->properties().m_cable_uuid.isNull()) {
+					cable_uuid_ = conductor_->properties().m_cable_uuid;
+					break;
+				}
+			}
+			if (!cable_uuid_.isNull()) {
 				break;
 			}
 		}
-		if (!cable_uuid_.isNull()) {
-			break;
-		}
 	}
+	if (cable_uuid_.isNull()) cable_uuid_ = shieldCableUuid();
 	if (cable_uuid_.isNull())
 	{
 			//A cable name typed by hand, no wire behind it: the first
 			//cable of the project drawn under that name
 		const auto name_{cable()};
 		if (name_.isEmpty()) {
-			return QVector<QString>();
+			return nullptr;
 		}
 		for (Cable *cable_ : project_->cables())
 		{
@@ -526,22 +1111,29 @@ QVector<QString> RealTerminal::automaticCableTarget() const
 			}
 		}
 		if (cable_uuid_.isNull()) {
-			return QVector<QString>();
+			return nullptr;
 		}
 	}
 
-		//The own side: this strip's terminals never are the target
+		//The own side: never the target. Every terminal of the strip is
+		//out of it, and a terminal on no strip takes itself out alone
 	QSet<QUuid> own_;
-	for (const auto &physical_ : strip_->physicalTerminal())
+	if (strip_)
 	{
-		if (!physical_) {
-			continue;
-		}
-		for (const auto &real_ : physical_->realTerminals()) {
-			if (real_ && real_->element()) {
-				own_.insert(real_->element()->uuid());
+		for (const auto &physical_ : strip_->physicalTerminal())
+		{
+			if (!physical_) {
+				continue;
+			}
+			for (const auto &real_ : physical_->realTerminals()) {
+				if (real_ && real_->element()) {
+					own_.insert(real_->element()->uuid());
+				}
 			}
 		}
+	}
+	else if (m_element) {
+		own_.insert(m_element->uuid());
 	}
 
 		//Where the wires of the cable land: one piece whatever the
@@ -569,12 +1161,60 @@ QVector<QString> RealTerminal::automaticCableTarget() const
 				if (own_.contains(element_->uuid())) {
 					continue;
 				}
+				//A junction the cable runs through is not where it
+				//lands: it is a connection point on the wire rather
+				//than a piece of its own. endsPastJunctions() says where
+				//the chain leads -- through another junction in the way,
+				//when the run goes on through two of them -- the same
+				//rule the cable list applies, so the strip and the list
+				//can never disagree (#1500)
+				if (element_->linkType() & Element::Junction) {
+					for (Terminal *reached : endsPastJunctions(terminal_)) {
+						if (!reached || !reached->parentElement()) {
+							continue;
+						}
+						Element *reached_element = reached->parentElement();
+						if ((reached_element->linkType() & Element::AllReport)
+							|| own_.contains(reached_element->uuid())) {
+							continue;
+						}
+						landed_.insert(reached_element->uuid(), reached_element);
+					}
+					continue;
+				}
 				landed_.insert(element_->uuid(), element_);
 			}
 		}
 	}
+	if (!strip_ && m_element)
+	{
+			//A terminal on no strip has no strip to keep its own
+			//terminals out of the target: the terminals of the same
+			//terminal strip -- the part of the label before the last
+			//colon, the very piece the list orders and breaks pages
+			//by -- stand on the same side and are no target either.
+			//Without this the other terminals of the same cable would
+			//be taken for where it lands, and the nearest of them,
+			//which is the start rather than the other side
+		const QString own_label = m_element->actualLabel();
+		const int own_colon = own_label.lastIndexOf(QLatin1Char(':'));
+		const QString own_strip = own_colon > 0
+				? own_label.left(own_colon) : own_label;
+		for (auto it = landed_.begin(); it != landed_.end(); )
+		{
+			Element *landed = it.value();
+			const QString label = landed ? landed->actualLabel() : QString();
+			const int colon = label.lastIndexOf(QLatin1Char(':'));
+			const QString strip = colon > 0 ? label.left(colon) : label;
+			if (!own_strip.isEmpty() && strip == own_strip) {
+				it = landed_.erase(it);
+			} else {
+				++it;
+			}
+		}
+	}
 	if (landed_.isEmpty()) {
-		return QVector<QString>();
+		return nullptr;
 	}
 
 		//The first piece in plan order is the target, as the cable
@@ -585,11 +1225,35 @@ QVector<QString> RealTerminal::automaticCableTarget() const
 			target_ = element_;
 		}
 	}
+	return target_;
+}
+
+/**
+ * @brief RealTerminal::automaticCableTarget
+ * Where the cable of this terminal goes at its far end: the
+ * Installation, Location and Label (BMK) of the first piece the
+ * wires of the cable land on, past the strip's own terminals, in
+ * plan order -- the same three fields the cable list shows for a
+ * target, in the same order. An empty field is left out; a terminal
+ * with no cable, or a cable which lands on nothing else, gives no
+ * lines at all.
+ * @return the lines to write in the box under the cable
+ */
+QVector<QString> RealTerminal::automaticCableTarget(QUuid cable_uuid_) const
+{
+	Element *target_ = automaticTargetElement(cable_uuid_);
+	if (!target_) {
+		return QVector<QString>();
+	}
 
 	const DiagramContext informations_{target_->elementInformations()};
-	const auto installation_{informations_.value(QETInformation::ELMT_PLANT).toString()};
-	const auto location_{informations_.value(QETInformation::ELMT_LOCATION).toString()};
-	const auto label_{informations_.value(QETInformation::ELMT_LABEL).toString()};
+	const auto place_{placeOf(target_)};
+	const auto installation_{place_.first};
+	const auto location_{place_.second};
+	auto label_{informations_.value(QETInformation::ELMT_LABEL).toString()};
+	if (label_.isEmpty()) {
+		label_ = deviceLabel(target_);
+	}
 
 	QVector<QString> lines_;
 	if (!installation_.isEmpty()) {
@@ -602,6 +1266,66 @@ QVector<QString> RealTerminal::automaticCableTarget() const
 		lines_ << label_;
 	}
 	return lines_;
+}
+
+/**
+ * @brief RealTerminal::cableTargetFields
+ * The same target cableTarget() gives, but field by field instead of
+ * line by line: the plant (installation) first, the location second,
+ * the label (BMK) third, each empty when the target has nothing for
+ * it. cableTarget() leaves the empty fields out of its lines, so its
+ * lines alone cannot say which field is which -- which is what a list
+ * with a column per field needs.
+ *
+ * Read from the project when a cable lands on a piece worth naming,
+ * else from the text typed in by hand, where one line is one field in
+ * the same order (the tooltip of the cell in the terminal strip
+ * manager says so).
+ * @param cable_uuid the cable to follow, the terminal's own when none
+ * is given
+ * @return the three fields, in that order, empty strings where the
+ * target has none
+ */
+QStringList RealTerminal::cableTargetFields(const QUuid &cable_uuid) const
+{
+	if (Element *target_ = automaticTargetElement(cable_uuid))
+	{
+		const auto place_{placeOf(target_)};
+		const auto label_{target_->elementInformations()
+						   .value(QETInformation::ELMT_LABEL).toString()};
+			//A target which names nothing is no target at all: the
+			//text typed in by hand is read then, as cableTarget()
+			//does it
+		if (!place_.first.isEmpty() || !place_.second.isEmpty()
+			|| !label_.isEmpty()) {
+			return QStringList{place_.first, place_.second, label_};
+		}
+	}
+
+	if (hasData())
+	{
+		QString text_{terminalData().m_informations
+					  .value(cableTargetInfoKey()).toString()};
+		if (!text_.isEmpty())
+		{
+			text_.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
+			text_.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+
+				//One line by field, in the order Installation,
+				//Location, Label (BMK). Every line is taken, the
+				//empty ones among them: a field left out must keep
+				//its place, or the fields after it would be read
+				//into the wrong column
+			const QStringList lines_{text_.split(QLatin1Char('\n'))};
+			QStringList fields_;
+			for (int index_ = 0; index_ < 3; ++index_) {
+				fields_ << (index_ < lines_.size()
+							? lines_.at(index_) : QString());
+			}
+			return fields_;
+		}
+	}
+	return QStringList{QString(), QString(), QString()};
 }
 
 /**
@@ -791,6 +1515,19 @@ ElementData::TerminalFunction RealTerminal::function() const {
 }
 
 /**
+ * @brief RealTerminal::form
+ * @return what the terminal is built as (feed-through, multi-level...)
+ * or TFormNone when there is no data behind it
+ */
+ElementData::TerminalForm RealTerminal::form() const {
+	if (hasData()) {
+		return terminalData().terminalForm();
+	} else {
+		return ElementData::TFormNone;
+	}
+}
+
+/**
  * @brief RealTerminal::isLed
  * @return
  */
@@ -869,4 +1606,32 @@ QUuid RealTerminal::elementUuid() const {
  */
 QString RealTerminal::RealTerminal::xmlTagName() {
 	return QStringLiteral("real_terminal");
+}
+
+/**
+ * @brief RealTerminal::placeOf
+ * The plant and location of @p element as the terminal strips see it :
+ * what its labels show (%{plant}, %{location}). With the project's
+ * "inherited" setting that is the place it takes from its structure box
+ * or folio when it has none of its own (StructureBoxItem::placeOf()),
+ * without it its own values only, so a project saved before looks as it
+ * always did.
+ * @param element
+ * @return the plant first, the location second
+ */
+QPair<QString, QString> RealTerminal::placeOf(const Element *element)
+{
+	if (!element) {
+		return {};
+	}
+	const auto diagram_{element->diagram()};
+	if (diagram_ && diagram_->project()
+		&& diagram_->project()->plantAndLocationInherited())
+	{
+		const auto place_{StructureBoxItem::placeOf(element)};
+		return {place_.plant.trimmed(), place_.location.trimmed()};
+	}
+	const auto &informations_{element->elementData().m_informations};
+	return {informations_.value(QETInformation::ELMT_PLANT).toString().trimmed(),
+			informations_.value(QETInformation::ELMT_LOCATION).toString().trimmed()};
 }

@@ -17,20 +17,21 @@
 */
 #include "ui_terminalstripeditorwindow.h"
 
-#include "../UndoCommand/addterminalstripcommand.h"
+#include <TerminalStrip/UndoCommand/addterminalstripcommand.h>
 #include "freeterminaleditor.h"
-#include "../../qetapp.h"
-#include "../../qetdiagrameditor.h"
-#include "../../qetproject.h"
-#include "../realterminal.h"
-#include "../terminalstrip.h"
-#include "../terminalstripautoimport.h"
+#include <qetapp.h>
+#include <qetdiagrameditor.h>
+#include <qetproject.h>
+#include <TerminalStrip/realterminal.h>
+#include <TerminalStrip/terminalstrip.h>
+#include <TerminalStrip/terminalstripautoimport.h>
 #include "terminalstripcreatordialog.h"
 #include "terminalstripeditor.h"
 #include "terminalstripeditorwindow.h"
 #include "terminalstriptreedockwidget.h"
 
 #include <QApplication>
+#include <QDialogButtonBox>
 #include <QElapsedTimer>
 #include <QMessageBox>
 #include <QProgressDialog>
@@ -144,6 +145,9 @@ TerminalStripEditorWindow::TerminalStripEditorWindow(QETProject *project, QWidge
 	ui->m_remove_terminal->setDisabled(true);
 	addTreeDockWidget();
 
+		//OK applies and closes, Apply applies and keeps the window open
+	ui->m_button_box->addButton(QDialogButtonBox::Ok);
+
 	m_free_terminal_editor = new FreeTerminalEditor(m_project, this);
 	m_terminal_strip_editor = new TerminalStripEditor{m_project, this};
 
@@ -207,21 +211,22 @@ void TerminalStripEditorWindow::importFreeTerminals(bool move_placed)
 
 	const auto title_ = move_placed ? tr("Re-group all terminals")
 									: tr("Assign free terminals");
-	const auto text_ = move_placed
+	const auto stages_ = tr("\n\nTerminals whose stages continue one "
+						   "another are joined into one block.");
+	const auto text_ = (move_placed
 		? tr("Free terminals will be added to the terminal strips named "
 			 "after their labels, and every terminal whose label prefix "
 			 "or plant and location no longer match its strip will be "
 			 "moved to the right strip.\n\n"
 			 "Terminals you placed by hand in a strip whose name does "
 			 "not match their label will be moved too. Existing strips "
-			 "are never re-sorted.\n\n"
-			 "This action can be undone with a single Undo.")
+			 "are never re-sorted.")
 		: tr("Every free terminal will be added to the terminal strip "
 			 "named after its label (\"X1:2\" goes to the strip \"X1\"), "
 			 "creating the strips when needed.\n\n"
 			 "Terminals that already belong to a strip are not touched "
-			 "and no strip is re-sorted.\n\n"
-			 "This action can be undone with a single Undo.");
+			 "and no strip is re-sorted.")
+		) + stages_ + tr("\n\nThis action can be undone with a single Undo.");
 
 	if (QMessageBox::question(this, title_, text_,
 							  QMessageBox::Yes | QMessageBox::No,
@@ -297,6 +302,10 @@ void TerminalStripEditorWindow::updateUi()
 			ui->m_stacked_widget->setCurrentIndex(FREE_TERMINAL_PAGE);
 			m_free_terminal_editor->reload();
 		}
+	} else if (m_tree_dock->currentIsFreeTerminals()) {
+			//The independent terminals themselves: all of them in the table
+		ui->m_stacked_widget->setCurrentIndex(FREE_TERMINAL_PAGE);
+		m_free_terminal_editor->reload();
 	} else if (auto strip_ = m_tree_dock->currentStrip()) {
 		ui->m_stacked_widget->setCurrentIndex(TERMINAL_STRIP_PAGE);
 		m_terminal_strip_editor->setCurrentStrip(strip_);
@@ -358,7 +367,7 @@ void TerminalStripEditorWindow::on_m_button_box_clicked(QAbstractButton *button)
 {
 	auto role_{ui->m_button_box->buttonRole(button)};
 
-	if (role_ == QDialogButtonBox::ApplyRole)
+	if (role_ == QDialogButtonBox::ApplyRole || role_ == QDialogButtonBox::AcceptRole)
 	{
 		switch (ui->m_stacked_widget->currentIndex()) {
 			case FREE_TERMINAL_PAGE:
@@ -371,7 +380,11 @@ void TerminalStripEditorWindow::on_m_button_box_clicked(QAbstractButton *button)
 				break;
 		}
 	}
-	else if (role_ == QDialogButtonBox::ResetRole)
+	if (role_ == QDialogButtonBox::AcceptRole) {
+		close();
+		return;
+	}
+	if (role_ == QDialogButtonBox::ResetRole)
 	{
 		m_terminal_strip_editor->reload();
 		m_free_terminal_editor->reload();

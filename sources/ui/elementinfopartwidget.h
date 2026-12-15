@@ -49,6 +49,7 @@ class ElementInfoPartWidget : public QWidget
 		bool hasAcceptableInput() const;
 		void setText (const QString &);
 		void setPlaceHolderText (const QString &text);
+		QStringList suggestions () const;
 		void setSuggestions (const QStringList &suggestions);
 		void setFocusTolineEdit();
 		void setEnabled(bool e);
@@ -57,15 +58,19 @@ class ElementInfoPartWidget : public QWidget
 		void setEraseTextChecked (bool check);
 		Qt::CheckState EraseTextCheckState ()const;
 		void setMaterialButtonVisible (bool visible);
+		bool eventFilter(QObject *watched, QEvent *event) override;
 
 	signals:
 		void textEdited  (const QString & text);
 		void textChanged (const QString & text);
+		void editingFinished();
+		void suggestionActivated(const QString &text);
 		void materialButtonClicked();
 
 		//ATTRIBUTES
 	private slots:
 		void on_m_erase_text_clicked();
+		void editOnSeveralLines();
 		
 	private:
 		Ui::ElementInfoPartWidget *ui;

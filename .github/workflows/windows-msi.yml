@@ -13,6 +13,13 @@ on:
         description: "Run ID of 'Windows Build' (leave empty for automatic)"
         required: false
         default: ""
+      signing_policy:
+        description: "SignPath signing policy (release-signing uses the release certificate)"
+        type: choice
+        options:
+          - test-signing
+          - release-signing
+        default: release-signing
 
 # Rolling Qt6 nightly release, updated on every build. Replaces the old
 # "nightly" tag, which became immutable while the "Release immutability"
@@ -323,24 +330,27 @@ jobs:
       # check: forks never have the SignPath secrets, and a fork-originated
       # PR/run must never attempt a signing request.
       # (cf. DieterMayerOSS:fix/msi-signing-fork-guard, d3f60c88)
-      # continue-on-error: SignPath's certificate is still pending validation
-      # (Sept 2026) — the signing request currently fails with a 500 on the
-      # SignPath side. Kept non-blocking so the nightly MSI still ships
-      # (unsigned) while the certificate is pending. Remove
-      # continue-on-error once the certificate is confirmed active.
+      # Signing policy: the nightly (workflow_run) uses test-signing. A manual
+      # run can pick release-signing, which signs with the SignPath Foundation
+      # release certificate (granted Dec. 2026). A release-signing failure
+      # fails the job (an unsigned release MSI must not ship by accident);
+      # a test-signing failure stays non-blocking so the nightly MSI still
+      # ships (unsigned). The policy list is in CODE_SIGNING_POLICY.md.
       - name: Sign MSI via SignPath
         id: sign
         if: github.repository == 'qelectrotech/qelectrotech-source-mirror' && env.SIGNPATH_API_TOKEN != ''
-        continue-on-error: true
+        continue-on-error: ${{ github.event.inputs.signing_policy != 'release-signing' }}
         uses: signpath/github-action-submit-signing-request@v2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
           project-slug: 'qelectrotech-source-mirror'
-          signing-policy-slug: 'test-signing'
+          signing-policy-slug: ${{ github.event.inputs.signing_policy || 'release-signing' }}
           artifact-configuration-slug: 'MSI'
           github-artifact-id: ${{ steps.upload_unsigned.outputs.artifact-id }}
           wait-for-completion: true
+          # release-signing may wait for an approver: allow up to 1 hour.
+          wait-for-completion-timeout-in-seconds: 3600
           output-artifact-directory: 'dist\'
 
       # If signing succeeded, SignPath already overwrote dist\*.msi with the
@@ -354,7 +364,7 @@ jobs:
           if ("${{ steps.sign.outcome }}" -eq "success") {
             Write-Host "MSI signed successfully via SignPath."
           } else {
-            Write-Warning "MSI signing skipped or failed (outcome: ${{ steps.sign.outcome }}) — shipping UNSIGNED MSI. Likely cause: SignPath certificate still pending validation."
+            Write-Warning "MSI signing skipped or failed (outcome: ${{ steps.sign.outcome }}) — shipping UNSIGNED MSI. Check the SignPath signing request (policy: ${{ github.event.inputs.signing_policy || 'release-signing' }})."
           }
 
       - name: Upload signed MSI artifact
@@ -443,13 +453,32 @@ jobs:
       contents: write
 
   # ---------------------------------------------------------------------------
+  # macOS DMG (universal, not signed), built in parallel with the MSI, only
+  # when the Windows CI/CD runs (same condition as build-msi). See
+  # macos-dmg.yml and build-aux/macos/homebrew/homebrew.readme.
+  # `with:` cannot read the env context: nightly_tag repeats NIGHTLY_TAG.
+  # ---------------------------------------------------------------------------
+  build-dmg:
+    name: macOS DMG
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+    uses: ./.github/workflows/macos-dmg.yml
+    with:
+      ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      nightly_tag: nightly-qt6
+    permissions:
+      contents: write
+
+  # ---------------------------------------------------------------------------
   # Job 2 : Génère et déploie la page GitHub Pages une fois le MSI publié,
   # pour que toutes les URLs soient connues.
-  # It also waits for the AppImage, so the page lists it; an AppImage failure
-  # does not block the page (the condition below only looks at build-msi).
+  # It also waits for the AppImage and the DMG, so the page lists them; an
+  # AppImage or DMG failure does not block the page (the condition below
+  # only looks at build-msi).
   # ---------------------------------------------------------------------------
   deploy-pages:
-    needs: [build-msi, build-appimage]
+    needs: [build-msi, build-appimage, build-dmg]
     runs-on: ubuntu-latest
     # Regenerate the page whenever the MSI job actually ran (success OR
     # packaging/signing failure) — not only on full success.
@@ -494,6 +523,8 @@ jobs:
           MSI_NAME=$(echo "$ASSETS" | grep 'qt6' | grep '\.msi$' | head -1 || echo "")
           # The Linux AppImage name carries no "qt6": only Qt6 builds publish one.
           APPIMAGE_NAME=$(echo "$ASSETS" | grep '\.AppImage$' | head -1 || echo "")
+          # Same for the macOS DMG (universal, Qt6 only).
+          DMG_NAME=$(echo "$ASSETS" | grep '\.dmg$' | head -1 || echo "")
 
           if [ -z "$EXE_NAME" ] || [ -z "$ZIP_NAME" ]; then
             echo "::error::No Qt6 .exe/.zip found on release '$NIGHTLY_TAG' — refusing to publish a page with dead links."
@@ -507,6 +538,8 @@ jobs:
           [ -n "$MSI_NAME" ] && MSI_URL="$BASE/$MSI_NAME"
           APPIMAGE_URL=""
           [ -n "$APPIMAGE_NAME" ] && APPIMAGE_URL="$BASE/$APPIMAGE_NAME"
+          DMG_URL=""
+          [ -n "$DMG_NAME" ] && DMG_URL="$BASE/$DMG_NAME"
 
           SHA="${{ github.event.workflow_run.head_sha || github.sha }}"
           SHORT="${SHA:0:7}"
@@ -517,6 +550,7 @@ jobs:
           export DATE SHORT REPO SHA RUN_URL RUN_NUMBER
           export INSTALLER_URL PORTABLE_URL MSI_URL
           export APPIMAGE_URL APPIMAGE_NAME
+          export DMG_URL DMG_NAME
           export NIGHTLY_TAG
 
           python3 source/build-aux/generate-page.py

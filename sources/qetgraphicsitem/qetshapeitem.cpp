@@ -16,22 +16,26 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetshapeitem.h"
-#include "../shownkinds.h"
+#include "../drawinglayers/drawinglayers.h"
+#include <qetproject.h>
+#include <shownkinds.h>
 
-#include "../PropertiesEditor/propertieseditordialog.h"
-#include "../QPropertyUndoCommand/qpropertyundocommand.h"
-#include "../QetGraphicsItemModeler/qetgraphicshandlerutility.h"
-#include "../createdxf.h"
-#include "../diagram.h"
-#include "../diagramview.h"
-#include "../qet.h"
-#include "../qeticons.h"
-#include "../qetapp.h"
-#include "../qetdiagrameditor.h"
-#include "../qetxml.h"
-#include "../ui/shapegraphicsitempropertieswidget.h"
-#include "../utils/qetutils.h"
-#include "../undocommand/promoteshapecommand.h"
+#include <PropertiesEditor/propertieseditordialog.h>
+#include <QPropertyUndoCommand/qpropertyundocommand.h>
+#include <QetGraphicsItemModeler/qetgraphicshandlerutility.h>
+#include <createdxf.h>
+#include <diagram.h>
+#include <diagramview.h>
+#include <qet.h>
+#include <qeticons.h>
+#include <qetapp.h>
+#include <qetdiagrameditor.h>
+#include <qetxml.h>
+#include <ui/shapegraphicsitempropertieswidget.h>
+#include <panel/panelshapewidget.h>
+#include <utils/qetutils.h>
+#include <undocommand/promoteshapecommand.h>
+#include <qetgraphicsitem/structureboxitem.h>
 
 #include <QActionGroup>
 #include <algorithm>
@@ -59,6 +63,7 @@ QetShapeItem::QetShapeItem(QPointF p1, QPointF p2, ShapeType type, QGraphicsItem
 	m_hovered(false)
 {
 	ShownKinds::tag(this, ShownKinds::Shapes);
+	setLayer(QStringLiteral("50"));
 	if (type == Polygon) m_polygon << m_P1 << m_P2;
 	setFlags(QGraphicsItem::ItemIsMovable | QGraphicsItem::ItemIsSelectable | QGraphicsItem::ItemSendsGeometryChanges);
 	setAcceptHoverEvents(true);
@@ -145,6 +150,21 @@ void QetShapeItem::setP2(const QPointF &P2)
 	if (!m_pivotIsCustom)
 		resetPivotToBoundingRectCenter();
 	emit geometryChanged();
+}
+
+QString QetShapeItem::layer() const
+{
+	return DrawingLayers::layerOf(this);
+}
+
+void QetShapeItem::setLayer(const QString &l)
+{
+	if (DrawingLayers::layerOf(this) == l) return;
+	DrawingLayers::setLayerOf(this, l);
+	if (diagram() && diagram()->project()) {
+		DrawingLayers::apply(this, diagram()->project()->drawingLayers());
+	}
+	emit layerChanged();
 }
 
 /**
@@ -647,7 +667,8 @@ void QetShapeItem::setPos(const QPointF &p)
 {
 	const auto selection = scene() ? scene()->selectedItems() : QList<QGraphicsItem *>();
 	const bool shapes_only = std::all_of(selection.cbegin(), selection.cend(),
-		[](const QGraphicsItem *item) { return item->type() == QetShapeItem::Type; });
+		[](const QGraphicsItem *item) {
+			return item->type() == QetShapeItem::Type || item->type() == StructureBoxItem::Type; });
 	if (!shapes_only || !isMovable()) {
 		QetGraphicsItem::setPos(p);
 		return;
@@ -668,7 +689,13 @@ QPainterPath QetShapeItem::shape() const
 	QPainterPathStroker pps;
 	pps.setWidth(m_hovered? m_pen.widthF()+10 : m_pen.widthF());
 	pps.setJoinStyle(Qt::RoundJoin);
-	return pps.createStroke(outline());
+	QPainterPath path = pps.createStroke(outline());
+		//A rail, duct, cut-out or keep-out area of a cabinet layout is
+		//picked over its whole area; a mounting surface only at its edge,
+		//so what lies on it stays reachable
+	if (!m_panel.isNull() && m_panel.role != PanelData::Surface)
+		path = path.united(outline());
+	return path;
 }
 
 /**
@@ -689,7 +716,20 @@ void QetShapeItem::paint(
 	painter->save();
 	painter->setRenderHint(QPainter::Antialiasing, true);
 	painter->setPen(m_pen);
-	painter->setBrush(m_brush);
+		//A part of a cabinet layout without a fill of its own gets the
+		//colour of its kind
+	QBrush brush = m_brush;
+	if (brush.style() == Qt::NoBrush) {
+		switch (m_panel.role) {
+			case PanelData::Surface: brush = QColor(228, 228, 228); break;
+			case PanelData::Duct:    brush = QColor(72, 160, 160); break;
+			case PanelData::DinRail: brush = QColor(240, 140, 50); break;
+			case PanelData::Cutout:  brush = QColor(255, 255, 255); break;
+			case PanelData::Keepout: brush = QBrush(QColor(200, 0, 0), Qt::BDiagPattern); break;
+			default: break;
+		}
+	}
+	painter->setBrush(brush);
 
 		//Draw hovered shadow
 	if (m_hovered)
@@ -704,6 +744,24 @@ void QetShapeItem::paint(
 	}
 
 	painter->drawPath(outline());
+
+		//Rails and ducts show their designation along their length
+	if (m_panel.isLengthPart() && !m_panel.designation.isEmpty() && m_shapeType == Rectangle)
+	{
+		const QRectF r = rect().normalized();
+		const bool vertical = r.height() > r.width();
+		painter->save();
+		painter->translate(r.center());
+		if (vertical) painter->rotate(-90);
+		QFont font = painter->font();
+		font.setPixelSize(qBound(4, int((vertical ? r.width() : r.height()) * 0.55), 12));
+		painter->setFont(font);
+		painter->setPen(QColor(20, 40, 140));
+		const double len = vertical ? r.height() : r.width();
+		const double wid = vertical ? r.width() : r.height();
+		painter->drawText(QRectF(-len / 2, -wid / 2, len, wid), Qt::AlignCenter, m_panel.designation);
+		painter->restore();
+	}
 
 	// Segment midpoint markers: a small, distinct diamond at the middle
 	// of every segment -- straight or already curved -- shown only in
@@ -1857,11 +1915,16 @@ void QetShapeItem::removePoint()
 	toXml() into a private, throwaway document -- used only to hand a
 	self-contained QDomElement to PromoteShapeCommand, which deep-clones
 	it again into its own document anyway (see promoteshapecommand.cpp).
+	Unlike a file, the snapshot always keeps the geometry local and pos()
+	in posX/posY: restoring it must give back the same pos(), or a move
+	still on the undo stack would put the shape back in the wrong place.
 */
 QDomElement QetShapeItem::snapshotXml() const
 {
 	QDomDocument doc;
+	m_snapshotting = true;
 	QDomElement e = toXml(doc);
+	m_snapshotting = false;
 	doc.appendChild(e);
 	return e;
 }
@@ -3045,6 +3108,7 @@ void QetShapeItem::handlerMouseReleaseEvent(int handlerIndex)
 bool QetShapeItem::fromXml(const QDomElement &e)
 {
 	if (e.tagName() != "shape") return (false);
+	DrawingLayers::readAttribute(this, e);
 
 		//Absent in files written before shapes carried a uuid: keep the
 		//one this item already has, Diagram::fromXml() settles it.
@@ -3061,6 +3125,7 @@ bool QetShapeItem::fromXml(const QDomElement &e)
 
 	is_movable_ = (e.attribute("is_movable").toInt());
 	m_closed = e.attribute("closed", "0").toInt();
+	m_panel = PanelData::fromXml(e.firstChildElement(QStringLiteral("panel")));
 	m_pen = QETXML::penFromXml(e.firstChildElement("pen"));
 	m_brush = QETXML::brushFromXml(e.firstChildElement("brush"));
 
@@ -3146,11 +3211,12 @@ bool QetShapeItem::fromXml(const QDomElement &e)
 		m_arcClosure = (closure == "chord") ? Chord : (closure == "pie") ? Pie : NoClosure;
 	}
 
-	if (e.hasAttribute("posX") || e.hasAttribute("posY"))
-	{
-		QGraphicsItem::setPos(e.attribute("posX", "0").toDouble(),
-		                      e.attribute("posY", "0").toDouble());
-	}
+	// Always set, even when posX/posY are absent: a shape without a
+	// transform keeps its folio position in the geometry itself (see
+	// toXml()), and fromXml() also restores an already-placed item
+	// (PromoteShapeCommand), whose old pos() must not be added on top.
+	QGraphicsItem::setPos(e.attribute("posX", "0").toDouble(),
+	                      e.attribute("posY", "0").toDouble());
 
 	setZValue(e.attribute("z", QString::number(this->zValue())).toDouble());
 
@@ -3181,17 +3247,30 @@ QDomElement QetShapeItem::toXml(QDomDocument &document) const
 		//write some attribute
 	QMetaEnum me = metaObject()->enumerator(metaObject()->indexOfEnumerator("ShapeType"));
 	result.setAttribute("type", me.valueToKey(m_shapeType));
-	result.appendChild(QETXML::penToXml(document, m_pen));
+	QPen saved_pen = m_pen;
+	saved_pen.setColor(DrawingLayers::ownColorOf(this, m_pen.color()));
+	result.appendChild(QETXML::penToXml(document, saved_pen));
 	result.appendChild(QETXML::brushToXml(document, m_brush));
 	result.setAttribute("is_movable", bool(is_movable_));
 	result.setAttribute("closed", bool(m_closed));
+	DrawingLayers::writeAttribute(this, result);
+
+	// Without a transform the shape is written as QElectroTech 0.100
+	// wrote it: pos() added into the geometry, so x1..y2 and the points
+	// are folio positions and no posX/posY is needed. Older versions
+	// and other programs reading the file then place it correctly
+	// (issue #1997). Only a rotated or skewed shape, which needs the
+	// <transform> element anyway, keeps the geometry local and writes
+	// posX/posY -- and so does snapshotXml(), for undo.
+	const bool positionInGeometry = !m_snapshotting && m_transform.isIdentity() && !m_pivotIsCustom;
+	const QPointF offset = positionInGeometry ? pos() : QPointF();
 
 	if (m_shapeType != Polygon && m_shapeType != Path)
 	{
-		result.setAttribute("x1", QString::number(m_P1.x()));
-		result.setAttribute("y1", QString::number(m_P1.y()));
-		result.setAttribute("x2", QString::number(m_P2.x()));
-		result.setAttribute("y2", QString::number(m_P2.y()));
+		result.setAttribute("x1", QString::number(m_P1.x() + offset.x()));
+		result.setAttribute("y1", QString::number(m_P1.y() + offset.y()));
+		result.setAttribute("x2", QString::number(m_P2.x() + offset.x()));
+		result.setAttribute("y2", QString::number(m_P2.y() + offset.y()));
 
 		if (m_shapeType == Rectangle)
 		{
@@ -3205,8 +3284,8 @@ QDomElement QetShapeItem::toXml(QDomDocument &document) const
 		for (QPointF p : m_polygon)
 		{
 			QDomElement point = document.createElement("point");
-			point.setAttribute("x", QString::number(p.x()));
-			point.setAttribute("y", QString::number(p.y()));
+			point.setAttribute("x", QString::number(p.x() + offset.x()));
+			point.setAttribute("y", QString::number(p.y() + offset.y()));
 			points.appendChild(point);
 		}
 		result.appendChild(points);
@@ -3217,8 +3296,8 @@ QDomElement QetShapeItem::toXml(QDomDocument &document) const
 		for (const PathNode &n : m_nodes)
 		{
 			QDomElement node = document.createElement("node");
-			node.setAttribute("x", QString::number(n.anchor.x()));
-			node.setAttribute("y", QString::number(n.anchor.y()));
+			node.setAttribute("x", QString::number(n.anchor.x() + offset.x()));
+			node.setAttribute("y", QString::number(n.anchor.y() + offset.y()));
 			if (n.kind != NodeKind::Corner)
 				node.setAttribute("kind", n.kind == NodeKind::Smooth ? "smooth" : "symmetric");
 			if (n.inHandle)
@@ -3273,7 +3352,7 @@ QDomElement QetShapeItem::toXml(QDomDocument &document) const
 	// (0,0), which is exactly the "position shifts slightly on reload"
 	// bug -- geometry and transform round-tripped correctly, but the
 	// placement component of the two together did not.
-	if (!pos().isNull())
+	if (!positionInGeometry && !pos().isNull())
 	{
 		result.setAttribute("posX", QString::number(pos().x()));
 		result.setAttribute("posY", QString::number(pos().y()));
@@ -3281,7 +3360,21 @@ QDomElement QetShapeItem::toXml(QDomDocument &document) const
 
 	result.setAttribute("z", QString::number(this->zValue()));
 
+	if (!m_panel.isNull())
+		result.appendChild(m_panel.toXml(document));
+
 	return(result);
+}
+
+/**
+	@brief QetShapeItem::setPanelData
+	Give this shape its meaning in a cabinet layout and redraw it.
+*/
+void QetShapeItem::setPanelData(const PanelData &data)
+{
+	m_panel = data;
+	prepareGeometryChange();
+	update();
 }
 
 /**
@@ -3371,6 +3464,11 @@ void QetShapeItem::editProperty()
 {
 	if (diagram() -> isReadOnly()) return;
 
+	if (isPanelPart()) {
+		PropertiesEditorDialog ped(new PanelShapePropertiesWidget(this), diagram()->views().at(0));
+		ped.exec();
+		return;
+	}
 	PropertiesEditorDialog ped(new ShapeGraphicsItemPropertiesWidget(this), diagram()->views().at(0));
 	ped.exec();
 }

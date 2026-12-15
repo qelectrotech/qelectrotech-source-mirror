@@ -17,8 +17,8 @@
 */
 #include "autonumschemecommand.h"
 
-#include "../diagram.h"
-#include "../qetproject.h"
+#include <diagram.h>
+#include <qetproject.h>
 
 #include <algorithm>
 
@@ -246,6 +246,7 @@ void AutoNumSchemeCommand::rename(const QString &from, const QString &to)
 			}
 		}
 		m_project->dataBase()->renameFolioCounterScheme(QStringLiteral("conductor"), from, to);
+		m_project->renameConductorPlantCounters(from, to);
 	} else {
 		m_project->removeFolioAutoNum(from);
 		m_project->addFolioAutoNum(to, context);

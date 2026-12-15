@@ -29,6 +29,11 @@ namespace Ui {
 class QETProject;
 class Cable;
 class TerminalStrip;
+class QCheckBox;
+class QComboBox;
+class QLabel;
+class QLineEdit;
+class QRegularExpression;
 
 /**
  * @brief The TerminalStripEditor class
@@ -54,28 +59,43 @@ class TerminalStripEditor : public QWidget
 		void copySelectionToClipboard();
 		void pasteFromClipboard();
 		void clearSelectedTexts();
+		void manageBridge(bool create);
         void clear();
 		void setManufacturerFilter(const QString &manufacturer);
+		void setKindCombo(TerminalStripData::Kind kind);
+		void updateDeviceTypeRow();
 		void spanMultiLevelTerminals();
 		void selectionChanged();
 		QSize setUpBridgeCellWidth();
 		void watchCableChanges();
 		void watchCable(Cable *cable);
 		void reloadOnCableChange();
+		void setUpFilterBar();
+		void fillFilterColumns();
+		QRegularExpression filterExpression() const;
+		bool rowMatchesFilter(int row, const QRegularExpression &expression) const;
+		void applyRowFilter();
+		void selectFilteredRows();
+		void dropHiddenRowsFromSelection();
 		TerminalStripModel::Column isSingleColumnSelected() const;
 		QPair<TerminalStripModel::Column, QVector<modelRealTerminalData>> singleColumnData() const;
 
 	private slots:
 		void on_m_auto_ordering_pb_clicked();
+		void on_m_set_bridges_pb_clicked();
 		void on_m_group_terminals_pb_clicked();
 		void on_m_ungroup_pb_clicked();
 		void on_m_level_sb_valueChanged(int arg1);
 		void on_m_type_cb_activated(int index);
 		void on_m_function_cb_activated(int index);
+		void on_m_form_cb_activated(int index);
 		void on_m_led_cb_activated(int index);
 		void on_m_cable_apply_pb_clicked();
+		void on_m_cable_sides_pb_clicked();
 		void on_m_bridge_terminals_pb_clicked();
 		void on_m_unbridge_terminals_pb_clicked();
+		void on_m_edit_bridge_pb_clicked();
+		void on_m_create_bridge_pb_clicked();
 		void on_m_bridge_color_cb_activated(const QColor &col);
 		void on_m_move_to_pb_clicked();
 		void on_m_add_spare_pb_clicked();
@@ -88,6 +108,15 @@ class TerminalStripEditor : public QWidget
 		QPointer<QETProject> m_watched_project;
         QPointer<TerminalStrip> m_current_strip;
         TerminalStripModel *m_model {nullptr};
+
+			//Filter bar above the table: find the terminals whose text
+			//matches, show only them and select them in one go
+		QLineEdit *m_filter_le {nullptr};
+		QComboBox *m_filter_column_cb {nullptr};
+		QComboBox *m_filter_target_cb {nullptr};
+		QCheckBox *m_filter_hide_cb {nullptr};
+		QLabel *m_filter_count_label {nullptr};
+		bool m_dropping_hidden_rows {false};
 };
 
 #endif // TERMINALSTRIPEDITOR_H

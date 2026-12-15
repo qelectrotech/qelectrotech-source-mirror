@@ -17,32 +17,37 @@
 */
 #include "propertieseditorfactory.h"
 
-#include "../PropertiesEditor/propertieseditorwidget.h"
-#include "../cable/cablepart.h"
-#include "../cable/cablepropertieseditorwidget.h"
-#include "../cablelist/cablelistmodel.h"
-#include "../cablelist/cablelistmodelpropertieswidget.h"
-#include "../qetgraphicsitem/ViewItem/projectdbmodel.h"
-#include "../qetgraphicsitem/ViewItem/qetgraphicstableitem.h"
-#include "../qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.h"
-#include "../qetgraphicsitem/ViewItem/ui/projectdbmodelpropertieswidget.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../qetgraphicsitem/conductortextitem.h"
-#include "../qetgraphicsitem/diagramimageitem.h"
-#include "../qetgraphicsitem/dynamicelementtextitem.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetgraphicsitem/elementtextitemgroup.h"
-#include "../qetgraphicsitem/independenttextitem.h"
-#include "../qetgraphicsitem/qetshapeitem.h"
-#include "../qetgraphicsitem/dimensionitem.h"
-#include "../ui/dimensionpropertieswidget.h"
-#include "../ui/dynamicelementtextitemeditor.h"
-#include "../ui/elementpropertieswidget.h"
-#include "../ui/conductorpropertieseditorwidget.h"
-#include "../ui/imagepropertieswidget.h"
-#include "../ui/inditextpropertieswidget.h"
-#include "../ui/multielementinfowidget.h"
-#include "../ui/shapegraphicsitempropertieswidget.h"
+#include <PropertiesEditor/propertieseditorwidget.h>
+#include <cable/cablepart.h>
+#include <cable/cablepropertieseditorwidget.h>
+#include <cablelist/cablelistmodel.h>
+#include <cablelist/cablelistmodelpropertieswidget.h>
+#include <terminallist/terminallistmodel.h>
+#include <terminallist/terminallistmodelpropertieswidget.h>
+#include <qetgraphicsitem/ViewItem/projectdbmodel.h>
+#include <qetgraphicsitem/ViewItem/qetgraphicstableitem.h>
+#include <qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.h>
+#include <qetgraphicsitem/ViewItem/ui/projectdbmodelpropertieswidget.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/conductortextitem.h>
+#include <qetgraphicsitem/diagramimageitem.h>
+#include <qetgraphicsitem/dynamicelementtextitem.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/elementtextitemgroup.h>
+#include <qetgraphicsitem/independenttextitem.h>
+#include <qetgraphicsitem/qetshapeitem.h>
+#include <qetgraphicsitem/dimensionitem.h>
+#include <ui/dimensionpropertieswidget.h>
+#include <qetgraphicsitem/structureboxitem.h>
+#include <ui/dynamicelementtextitemeditor.h>
+#include <ui/elementpropertieswidget.h>
+#include <ui/conductorpropertieseditorwidget.h>
+#include <ui/imagepropertieswidget.h>
+#include <ui/inditextpropertieswidget.h>
+#include <ui/multielementinfowidget.h>
+#include <ui/shapegraphicsitempropertieswidget.h>
+#include <panel/panelshapewidget.h>
+#include <ui/structureboxpropertieswidget.h>
 
 #include <QGraphicsItem>
 #include <QSet>
@@ -83,6 +88,17 @@ PropertiesEditorWidget *PropertiesEditorFactory::propertiesEditor(
 			return editor;
 		}
 		return new CableListModelPropertiesWidget(m, parent);
+	}
+	if (auto m = dynamic_cast<TerminalListModel *>(model))
+	{
+		if (editor &&
+			editor->metaObject()->className()
+				== TerminalListModelPropertiesWidget::staticMetaObject.className())
+		{
+			static_cast<TerminalListModelPropertiesWidget *>(editor)->setModel(m);
+			return editor;
+		}
+		return new TerminalListModelPropertiesWidget(m, parent);
 	}
 	return nullptr;
 }
@@ -223,6 +239,17 @@ PropertiesEditorWidget *PropertiesEditorFactory::propertiesEditor(
 				shapes_list.append(static_cast<QetShapeItem*>(qgi));
 			}
 
+				//A single part of a cabinet layout: its own properties
+			if (shapes_list.size() == 1 && shapes_list.first()->isPanelPart())
+			{
+				if (class_name == PanelShapePropertiesWidget::staticMetaObject.className())
+				{
+					static_cast<PanelShapePropertiesWidget*>(editor)->setItem(shapes_list.first());
+					return editor;
+				}
+				return new PanelShapePropertiesWidget(shapes_list.first(), parent);
+			}
+
 			if (class_name == ShapeGraphicsItemPropertiesWidget::staticMetaObject.className())
 			{
 				static_cast<ShapeGraphicsItemPropertiesWidget*>(editor)->setItems(shapes_list);
@@ -245,6 +272,17 @@ PropertiesEditorWidget *PropertiesEditorFactory::propertiesEditor(
 			}
 
 			return new DimensionPropertiesWidget(dim_list, parent);
+		}
+		case StructureBoxItem::Type: //1015
+		{
+				//A structure box is a QetShapeItem subclass, but the useful
+				//thing to edit is its plant/location/prefix identity rather
+				//than its pen and brush -- so it gets its own editor instead
+				//of falling into the shape case above.
+			if (count_ > 1) {
+				return nullptr;
+			}
+			return new StructureBoxPropertiesWidget(static_cast<StructureBoxItem *>(item), parent);
 		}
 		case DynamicElementTextItem::Type: //1010
 		{

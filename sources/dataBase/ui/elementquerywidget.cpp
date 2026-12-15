@@ -17,12 +17,12 @@
 */
 #include "elementquerywidget.h"
 
-#include "../../properties/elementdata.h"
-#include "../../qetapp.h"
-#include "../../qetinformation.h"
-#include "../legacyelementtypes.h"
-#include "../projectdatabase.h"
-#include "../../ui/formulabuilderdialog.h"
+#include <properties/elementdata.h>
+#include <qetapp.h>
+#include <qetinformation.h>
+#include <dataBase/legacyelementtypes.h>
+#include <dataBase/projectdatabase.h>
+#include <ui/formulabuilderdialog.h>
 #include "ui_elementquerywidget.h"
 
 #include <QFile>
@@ -890,10 +890,11 @@ void ElementQueryWidget::on_m_export_reports_pb_clicked()
 void ElementQueryWidget::on_m_import_reports_pb_clicked()
 {
 	const QString file_path = QFileDialog::getOpenFileName(
-			this, tr("Import reports"), QString(), tr("JSON files (*.json)"));
+			this, tr("Import reports"), QETApp::lastFileDir(QString()), tr("JSON files (*.json)"));
 	if (file_path.isEmpty()) {
 		return;
 	}
+	QETApp::rememberFileDir(file_path);
 
 	QFile source(file_path);
 	if (!source.open(QFile::ReadOnly)) {

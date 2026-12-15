@@ -177,7 +177,8 @@ class ToolRegistry(unittest.TestCase):
         self.assertEqual({t["name"] for t in m.TOOLS}, {
             "qet_project_info", "qet_elements", "qet_conductors", "qet_diff",
             "qet_scan", "qet_element_info", "qet_export", "qet_edit", "qet_query",
-            "qet_project_new", "qet_element_search", "qet_check", "qet_element_build",
+            "qet_project_new", "qet_fluidsim_import", "qet_element_search", "qet_check",
+            "qet_element_build",
             "qet_continuity", "qet_items", "qet_script_api", "qet_script_test",
         "qet_script_install", "qet_script_list", "qet_script_read",
         "qet_script_remove", "qet_live_status", "qet_live_run_script",
@@ -188,6 +189,29 @@ class ToolRegistry(unittest.TestCase):
         "qet_live_open_project", "qet_live_switch_project", "qet_live_save_project",
         "qet_live_close_project", "qet_live_print", "qet_live_changes",
         "qet_live_layout_check"})
+
+
+class FluidSimImportValidation(unittest.TestCase):
+    """qet_fluidsim_import refuses before it starts the import program."""
+
+    def test_refusals(self):
+        with tempfile.TemporaryDirectory() as d:
+            circuit = Path(d) / "a.circ"
+            circuit.write_bytes(b"")
+            with mock.patch.dict(os.environ, {"QET_ENABLE_SCRIPTING": "1"}):
+                with self.assertRaisesRegex(ValueError, "no such circuit"):
+                    m.tool_fluidsim_import("/no/qet", str(Path(d) / "missing.circ"), str(Path(d) / "o.qet"))
+                with self.assertRaisesRegex(ValueError, "must end in .qet"):
+                    m.tool_fluidsim_import("/no/qet", str(circuit), str(Path(d) / "o.txt"))
+            with mock.patch.dict(os.environ, {"QET_ENABLE_SCRIPTING": "0"}):
+                with self.assertRaisesRegex(ValueError, "QET_ENABLE_SCRIPTING=1"):
+                    m.tool_fluidsim_import("/no/qet", str(circuit), str(Path(d) / "o.qet"))
+
+    def test_the_program_is_found_in_the_source_tree(self):
+        with mock.patch.dict(os.environ, {"QET_FLUIDSIM_IMPORT": ""}):
+            program = m._fluidsim_program()
+        self.assertIsNotNone(program)
+        self.assertEqual(program.name, "fluidsim_import.py")
 
 
 class EditValidation(unittest.TestCase):
@@ -327,6 +351,39 @@ class EditValidation(unittest.TestCase):
             self.build([{"op": "add_conductor", "folio": 0, "from": E, "from_terminal": 1,
                          "to": F, "to_terminal": 0, "route": "around"}])
 
+    def test_set_conductor_path_op(self):
+        """set_conductor_path hands the corners to setConductorPathBetween,
+        requires it only in an edit that uses it, and makes a path the
+        conductor cannot take a note, not a failure."""
+        E, F = "{11111111-2222-4333-8444-555555555555}", "{21111111-2222-4333-8444-555555555555}"
+        s = self.build([{"op": "set_conductor_path", "folio": 0, "from": E, "from_terminal": 1,
+                         "to": F, "to_terminal": 0, "corners": "120,40;120,90"}])
+        self.assertIn(f'qet.setConductorPathBetween(0, "{E}", 1, "{F}", 0, "120,40;120,90")', s)
+        self.assertIn('"setConductorPathBetween"', s)
+        self.assertIn("if (v0 === 'kept')", s)
+        plain = self.build([{"op": "add_conductor", "folio": 0, "from": E, "from_terminal": 1,
+                             "to": F, "to_terminal": 0}])
+        self.assertNotIn("setConductorPathBetween", plain)
+        with self.assertRaisesRegex(ValueError, "missing 'corners'"):
+            self.build([{"op": "set_conductor_path", "folio": 0, "from": E, "from_terminal": 1,
+                         "to": F, "to_terminal": 0}])
+
+    def test_collections_from_environment(self):
+        """QET_CUSTOM_ELEMENTS_DIR and QET_COMPANY_ELEMENTS_DIR point a run
+        at collections of the caller's own, before qet-assistant.json."""
+        with tempfile.TemporaryDirectory() as tmp:
+            custom, company = Path(tmp) / "custom", Path(tmp) / "company"
+            custom.mkdir()
+            company.mkdir()
+            env = {"QET_MCP_INFO_FILE": str(Path(tmp) / "none.json"),
+                   "QET_CUSTOM_ELEMENTS_DIR": str(custom),
+                   "QET_COMPANY_ELEMENTS_DIR": str(company)}
+            with mock.patch.dict(os.environ, env):
+                self.assertEqual(m._user_collections(), {"custom": custom, "company": company})
+            env["QET_CUSTOM_ELEMENTS_DIR"] = str(Path(tmp) / "missing")
+            with mock.patch.dict(os.environ, env):
+                self.assertEqual(m._user_collections(), {"company": company})
+
     def test_terminal_by_uuid(self):
         """A terminal named by uuid is turned into its index at run time, on
         the element it belongs to: the op's element, or each add_conductor
@@ -392,6 +449,9 @@ class EditValidation(unittest.TestCase):
                                              "dx": 10, "dy": 0}],
             "route_conductor": el + [{"op": "route_conductor", "folio": "$f", "element": "$e",
                                       "terminal": 0}],
+            "set_conductor_path": two + [{"op": "set_conductor_path", "folio": "$f", "from": "$e",
+                                          "from_terminal": 0, "to": "$e2", "to_terminal": 1,
+                                          "corners": "100,40;100,80"}],
             "delete_conductor": el + [{"op": "delete_conductor", "folio": "$f", "element": "$e", "terminal": 0}],
             "link_elements": two + [{"op": "link_elements", "folio": "$f", "element": "$e",
                                      "to_folio": "$f", "to": "$e2"}],
@@ -451,6 +511,10 @@ class EditValidation(unittest.TestCase):
             "add_autonum": [{"op": "add_autonum", "kind": "conductor", "name": "W", "parts": ["string:W"]}],
             "remove_autonum": [{"op": "remove_autonum", "kind": "conductor", "name": "W"}],
             "rename_autonum": [{"op": "rename_autonum", "kind": "element", "name": "EL", "new_name": "EL2"}],
+            "rename_plant": [{"op": "rename_plant", "plant": "A", "new_name": "B",
+                              "merge": False, "counters": "higher"}],
+            "rename_location": [{"op": "rename_location", "plant": "A", "location": "L1",
+                                 "new_name": "L2", "merge": False}],
             "use_conductor_autonum": [f, {"op": "use_conductor_autonum", "folio": "$f", "name": "W"}],
             "use_element_autonum": [{"op": "use_element_autonum", "name": "EL"}],
             "insert_folio": [{"op": "insert_folio", "id": "i", "position": 0}],
@@ -1348,6 +1412,58 @@ def _vjog(uuid, a, b, xa, xb, y0=120, y1=160):
     mid = (y0 + y1) / 2
     return _wire(uuid, a, b, [(xa, y0), (xa, y0 + 10), (xa, mid), (xb, mid),
                               (xb, y1 - 10), (xb, y1)])
+
+
+class ScriptApiAnswers(unittest.TestCase):
+    """qet_script_api turns the one line QElectroTech logs into its answer.
+    With _run_qet replaced by a stub, each branch is checked without
+    QElectroTech: the integration test only runs where a binary is found,
+    and only looks at the signatures branch."""
+
+    def stub(self, stdout, stderr=""):
+        return mock.patch.object(m, "_run_qet",
+                                 lambda *a, **k: {"ok": True, "stdout": stdout, "stderr": stderr})
+
+    def line(self, rec):
+        return m._MARKER + json.dumps(rec)
+
+    def test_signatures_are_the_calls(self):
+        sigs = ["addText(folio, x, y, text)", "folioCount()"]
+        out = "noise\n" + self.line({"kind": "api", "signatures": sigs, "names": ["x"]})
+        with self.stub(out):
+            r = m.tool_script_api("qet")
+        self.assertEqual(r, {"ok": True, "header_format": m.SCRIPT_HEADER_HELP,
+                             "calls": sigs, "call_count": 2})
+
+    def test_older_build_gives_sorted_names_without_signals(self):
+        """An older QElectroTech has no qet.apiSignatures(): the answer falls
+        back to the function names, sorted, without Qt's *Changed signals
+        and deleteLater, and says so in a note."""
+        names = ["save", "addText", "titleChanged", "deleteLater", "folioCount"]
+        with self.stub(self.line({"kind": "api", "signatures": None, "names": names})):
+            r = m.tool_script_api("qet")
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["calls"], ["addText", "folioCount", "save"])
+        self.assertEqual(r["call_count"], 3)
+        self.assertIn("apiSignatures", r["note"])
+
+    def test_line_found_on_stderr(self):
+        out = self.line({"kind": "api", "signatures": ["folioCount()"]})
+        with self.stub("", stderr="qt warning\n" + out):
+            r = m.tool_script_api("qet")
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(r["calls"], ["folioCount()"])
+
+    def test_no_answer_is_not_ok_and_keeps_a_short_tail(self):
+        """Without a readable line the answer is ok: False, never an empty
+        list of calls, and the streams are cut to their last 4000 characters."""
+        out = "x" * 10_000 + "\n" + m._MARKER + "{not json"
+        with self.stub(out, stderr="e" * 9_000):
+            r = m.tool_script_api("qet")
+        self.assertFalse(r["ok"])
+        self.assertNotIn("calls", r)
+        self.assertEqual(len(r["stdout"]), 4000)
+        self.assertEqual(len(r["stderr"]), 4000)
 
 
 class LayoutRules(unittest.TestCase):
@@ -3008,6 +3124,24 @@ class BinaryPolicy(unittest.TestCase):
         os.environ["QET_MCP_ELEMENTS"] = str(coll)
         self.call(elements_dir=str(coll / "10_electric"))
 
+    def test_symbol_search_may_read_a_listed_collection(self):
+        """qet_element_search reads a collection, as elements_dir names one:
+        the collections listed in QET_MCP_ELEMENTS are open to it as well
+        as the workspace, for reading only."""
+        coll = Path(self.tmp.name) / "collection"
+        coll.mkdir()
+        with self.assertRaisesRegex(ValueError, "outside the workspace"):
+            m.enforce_path_policy("qet_element_search", {"directory": str(coll)})
+        os.environ["QET_MCP_ELEMENTS"] = str(coll)
+        m.enforce_path_policy("qet_element_search", {"directory": str(coll)})
+        other = Path(self.tmp.name) / "not-listed"
+        other.mkdir()
+        with self.assertRaisesRegex(ValueError, "outside the workspace"):
+            m.enforce_path_policy("qet_element_search", {"directory": str(other)})
+        with self.assertRaisesRegex(ValueError, "outside the workspace"):
+            m.enforce_path_policy("qet_project_info",
+                                  {"path": str(coll / "x.qet")})
+
     def test_an_install_finds_its_own_qet_and_collection(self):
         """Installed as <prefix>/share/qelectrotech/mcp/qet_mcp.py, the
         server needs no configuration at all."""
@@ -3067,6 +3201,28 @@ class BinaryPolicy(unittest.TestCase):
         inst = self.installed_at(Path(self.tmp.name) / "x", Path(self.tmp.name) / "x" / "mcp")
         self.assertIsNone(inst._installation())
 
+    def test_the_macos_bundle_layout_is_found_too(self):
+        """In a macOS bundle the server sits in Contents/Resources/mcp, the
+        program in Contents/MacOS and the collection in
+        Contents/Resources/elements."""
+        contents = Path(self.tmp.name) / "QElectroTech.app" / "Contents"
+        (contents / "Resources" / "elements").mkdir(parents=True)
+        exe = fake_qet(contents / "MacOS")
+        inst = self.installed_at(contents, contents / "Resources" / "mcp")
+        del os.environ["QET_BINARY"]
+        args = {"project": str(self.root / "ok.qet")}
+        inst.enforce_path_policy("qet_query", args)
+        self.assertTrue(Path(args["binary"]).samefile(exe), args["binary"])
+        self.assertEqual(args["elements_dir"],
+                         str((contents / "Resources" / "elements").resolve()))
+
+    def test_a_resources_folder_without_macos_is_not_an_install(self):
+        """Contents/Resources/mcp with no Contents/MacOS beside it is not a
+        bundle."""
+        contents = Path(self.tmp.name) / "y" / "Contents"
+        inst = self.installed_at(contents, contents / "Resources" / "mcp")
+        self.assertIsNone(inst._installation())
+
 
 class LaunchExecutable(unittest.TestCase):
     """Windows cannot run a lone copy of QElectroTech (F065): its DLLs sit
@@ -3093,6 +3249,38 @@ class LaunchExecutable(unittest.TestCase):
         self.assertFalse(m._copies_executable("win32"))
         self.assertFalse(m._copies_executable("darwin"))
         self.assertTrue(m._copies_executable("linux"))
+
+    def test_appimage_runs_the_original(self):
+        """A copy out of the AppImage has lost its Qt (#2038)."""
+        appdir = str(self.src.parent.parent)
+        self.assertFalse(m._copies_executable("linux", self.src, appdir))
+        self.assertTrue(m._copies_executable("linux", self.src, str(self.sandbox)))
+        self.assertTrue(m._copies_executable("linux", self.src, None))
+
+    def test_appimage_folder_runs_the_original_without_appdir(self):
+        """An unpacked AppImage named from outside has no APPDIR (#2037):
+        its AppRun marks it, whether QET_BINARY is AppRun or the program."""
+        root = Path(self.tmp.name) / "squashfs-root"
+        prog = root / "usr" / "bin" / "qelectrotech"
+        prog.parent.mkdir(parents=True)
+        prog.write_text("")
+        apprun = root / "AppRun"
+        apprun.write_text("")
+        self.assertEqual(m._appimage_root(prog), root.resolve())
+        self.assertEqual(m._appimage_root(apprun), root.resolve())
+        self.assertFalse(m._copies_executable("linux", prog, None))
+        self.assertFalse(m._copies_executable("linux", apprun, None))
+        self.assertIsNone(m._appimage_root(self.src))
+        self.assertTrue(m._copies_executable("linux", self.src, None))
+
+    def test_a_failed_start_says_why(self):
+        """A missing library used to surface as a tool's guess (#2037)."""
+        for line in ("x: error while loading shared libraries: libQt6PrintSupport.so.6: "
+                     "cannot open shared object file",
+                     "x: /usr/lib/libQt6Core.so.6: version `Qt_6.11' not found (required by x)",
+                     "AppRun: line 45: /t/usr/bin/qelectrotech: No such file or directory"):
+            self.assertIsNotNone(m._START_FAILURE.search(line), line)
+        self.assertIsNone(m._START_FAILURE.search("QET_ENABLE_SCRIPTING is off"))
 
     def test_windows_keeps_its_own_qt_platform(self):
         """The Windows packages have no offscreen plugin; asking for it
@@ -3767,6 +3955,213 @@ class HouseStyleLayoutRules(unittest.TestCase):
         wires[1] = self.wire("2", "coil", "lamp", [(500, 560), (580, 560)])
         self.assertEqual(len(wires), 3)
         self.assertEqual(self.rules({"elements": els, "conductors": wires}), [])
+
+
+class NeighbourAndTextLayoutRules(unittest.TestCase):
+    """neighbours_out_of_line, text_far_from_symbol, text_apart_from_label
+    (discussion #2037), on made-up geometry."""
+
+    RULES = ("neighbours_out_of_line", "text_far_from_symbol", "text_apart_from_label")
+
+    def folio(self, elements, conductors=()):
+        return m._layout_folio({"folio": 0, "elements": elements,
+                                "conductors": list(conductors)}, 40)
+
+    def findings(self, elements, conductors=()):
+        return [f for f in self.folio(elements, conductors)["findings"]
+                if f["rule"] in self.RULES]
+
+    def move(self, element, dx=0.0, dy=0.0):
+        return {"op": "move_element", "folio": 0, "element": element, "dx": dx, "dy": dy}
+
+    def test_two_terminals_side_by_side_a_few_units_out(self):
+        r = self.folio([_sym("A", 100, 100, name="X"), _sym("B", 120, 104, name="X")])
+        [f] = [f for f in r["findings"] if f["rule"] in self.RULES]
+        self.assertEqual((f["rule"], f["axis"], f["offset"]), ("neighbours_out_of_line", "y", 4.0))
+        # B, the one off the grid, moves onto A's line; the move is in "fixes".
+        self.assertEqual(f["fix"], self.move("B", dy=-4.0))
+        self.assertEqual(r["fixes"], [self.move("B", dy=-4.0)])
+        [f] = self.findings([_sym("A", 100, 103, name="X"), _sym("B", 120, 100, name="X")])
+        self.assertEqual(f["fix"], self.move("A", dy=-3.0))
+        # borne_2 is 30 px wide: two of them 20 px apart share 10 px of box.
+        [f] = self.findings([_sym("A", 100, 100, w=30, name="X"),
+                             _sym("B", 120, 104, w=30, name="X")])
+        self.assertEqual(f["offset"], 4.0)
+
+    def test_in_line_far_apart_or_different_symbols_pass(self):
+        self.assertEqual(self.findings([_sym("A", 100, 100, name="X"),
+                                        _sym("B", 120, 100, name="X")]), [])
+        self.assertEqual(self.findings([_sym("A", 100, 100, name="X"),
+                                        _sym("B", 300, 104, name="X")]), [])
+        self.assertEqual(self.findings([_sym("A", 100, 100, name="X"),
+                                        _sym("B", 120, 104, name="Y")]), [])
+        # Half a symbol or more out of line is a staggered layout, on purpose.
+        self.assertEqual(self.findings([_sym("A", 100, 100, name="X"),
+                                        _sym("B", 120, 125, name="X")]), [])
+
+    def test_boxes_in_line_pass_whatever_the_origins(self):
+        # Same name and size, different definitions: origins 5 px apart,
+        # boxes in line. What shows is the box.
+        b = _sym("B", 120, 105, name="X")
+        for k in ("top", "bottom"):
+            b["g"][k] -= 5
+        self.assertEqual(self.findings([_sym("A", 100, 100, name="X"), b]), [])
+
+    def test_one_above_the_other_and_next_door_pairs_only(self):
+        [f] = self.findings([_sym("A", 100, 100, name="X"), _sym("B", 103, 160, name="X")])
+        self.assertEqual((f["axis"], f["offset"], f["fix"]), ("x", 3.0, self.move("B", dx=-3.0)))
+        # A row of three with the last one out: only its next-door pair.
+        found = self.findings([_sym("A", 100, 100, name="X"), _sym("B", 120, 100, name="X"),
+                               _sym("C", 140, 104, name="X")])
+        self.assertEqual([f["elements"] for f in found], [["B", "C"]])
+
+    def test_a_symbol_held_by_a_straight_wire_is_not_the_one_moved(self):
+        # A (off the grid at y 103) is held by a straight wire to D, which
+        # sits on the grid, so neither snaps. A cannot move, and B moving
+        # to 103 would leave the grid: reported, no move.
+        els = [_sym("A", 100, 103, name="X"), _sym("B", 120, 100, name="X"),
+               _sym("D", 30, 100, name="Z")]
+        r = self.folio(els, [_wire("V", "A", "D", [(90, 103), (40, 103)])])
+        [f] = [f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"]
+        self.assertEqual((f["offset"], f["conflict"], f["fix"]), (3.0, True, None))
+        self.assertEqual(r["fixes"], [])
+
+    def test_no_move_off_the_grid(self):
+        # Same name and size, hotspots 3 px apart: both origins on the grid,
+        # box middles at 100 and 103. Lining B up would put its origin at
+        # 97, off the grid; A is held by a straight wire: reported, no move.
+        b = _sym("B", 120, 100, name="X")
+        b["g"]["top"] += 3
+        b["g"]["bottom"] += 3
+        r = self.folio([_sym("A", 100, 100, name="X"), b, _sym("D", 30, 100, name="Z")],
+                       [_wire("V", "A", "D", [(90, 100), (40, 100)])])
+        [f] = [f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"]
+        self.assertEqual((f["offset"], f["conflict"]), (3.0, True))
+        self.assertEqual(r["fixes"], [])
+
+    def test_a_grid_step_or_more_is_a_staggered_layout(self):
+        for y in (110, 120):
+            self.assertEqual(self.findings([_sym("A", 100, 100, name="X"),
+                                            _sym("B", 120, y, name="X")]), [], y)
+
+    def test_a_snap_that_would_split_a_straight_row_is_undone(self):
+        # A and B are in line at y 104. A alone would snap to 100; B is held
+        # by a straight wire to C, which is on the grid, so B cannot. The
+        # snap is dropped so the row stays straight, and nothing is reported
+        # for the pair.
+        els = [_sym("A", 100, 104, name="X"), _sym("B", 120, 104, name="X"),
+               _sym("C", 200, 100, name="Y")]
+        r = self.folio(els, [_wire("W", "B", "C", [(130, 104), (190, 104)])])
+        self.assertEqual([f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"],
+                         [])
+        self.assertEqual(r["fixes"], [])
+        [grid] = [f for f in r["findings"] if f["rule"] == "off_grid" and f["element"] == "A"]
+        self.assertEqual((grid["fix"], grid["conflict"]), (None, True))
+
+    def test_a_pair_joined_by_its_own_wire_is_avoidable_bends(self):
+        r = self.folio([_sym("A", 100, 100, name="X"), _sym("B", 103, 180, name="X")],
+                       [_vjog("W", "A", "B", 100, 103)])
+        self.assertEqual([f["rule"] for f in r["findings"]], ["avoidable_bend"])
+        # Also when the wire between them cannot be read.
+        self.assertEqual(self.findings(
+            [_sym("A", 100, 100, name="X"), _sym("B", 103, 160, name="X")],
+            [{"uuid": "U", "ends": ["A terminal 1", "B terminal 0"],
+              "path": None, "segs": None}]), [])
+
+    def test_a_pair_the_grid_snap_lines_up_points_at_that_move(self):
+        # B and C, held together by a straight wire at y 104, snap to the
+        # grid as one: that move already puts B on A's line.
+        els = [_sym("A", 100, 100, name="X"), _sym("B", 120, 104, name="X"),
+               _sym("C", 200, 104, name="Y")]
+        r = self.folio(els, [_wire("W", "B", "C", [(130, 104), (190, 104)])])
+        [f] = [f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"]
+        self.assertEqual(f["fix"], self.move("B", dy=-4.0))
+        self.assertIn(self.move("C", dy=-4.0), r["fixes"])
+
+    def test_a_wired_group_snaps_whole_never_one_member(self):
+        # B and C, held by a straight wire at y 106, snap together to 110.
+        # B's neighbour A (6 px out) is the one moved; B never moves alone,
+        # so the wire B-C stays straight.
+        els = [_sym("A", 100, 100, name="X"), _sym("B", 120, 106, name="X"),
+               _sym("C", 200, 106, name="Y")]
+        r = self.folio(els, [_wire("W", "B", "C", [(130, 106), (190, 106)])])
+        [f] = [f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"]
+        self.assertEqual(f["fix"], self.move("A", dy=10.0))
+        self.assertIn(self.move("B", dy=4.0), r["fixes"])
+        self.assertIn(self.move("C", dy=4.0), r["fixes"])
+
+    def test_a_split_the_plan_cannot_mend_is_reported(self):
+        # A and B are in line at y 104, each held by a straight wire. A's
+        # group (A, D) snaps to 100; B's (B, C) cannot, C is on the grid.
+        # Neither can follow, so applying "fixes" would split the row:
+        # said, with no move, and not scored (the drawing is in line).
+        els = [_sym("A", 100, 104, name="X"), _sym("B", 120, 104, name="X"),
+               _sym("C", 200, 100, name="Y"), _sym("D", 30, 104, name="Z")]
+        wires = [_wire("W", "B", "C", [(130, 104), (190, 104)]),
+                 _wire("V", "A", "D", [(90, 104), (40, 104)])]
+        r = self.folio(els, wires)
+        [f] = [f for f in r["findings"] if f["rule"] == "neighbours_out_of_line"]
+        self.assertEqual((f["offset"], f["after_fixes"], f["conflict"], f["fix"]),
+                         (4.0, True, True, None))
+        self.assertIn(self.move("A", dy=-4.0), r["fixes"])
+        self.assertNotIn("B", r["dirty_symbols"])     # on the grid, in line
+
+    def test_rotation_compares_whole_turns(self):
+        b = _sym("B", 120, 104, name="X")
+        for turn in (360, -0.0000001, 359.9999999):
+            b["g"]["rotation"] = turn
+            [f] = self.findings([_sym("A", 100, 100, name="X"), b])
+            self.assertEqual(f["offset"], 4.0, turn)
+
+    def symbol_with_texts(self, *texts):
+        el = _sym("K", 100, 100, label="-K1")       # box 90..110 x 80..120
+        el["texts"] = [{"index": i, "source": src, "info": info,
+                        "box": dict(zip(("left", "top", "right", "bottom"), box))}
+                       for i, (src, info, box) in enumerate(texts)]
+        return el
+
+    LABEL_LEFT = ("info", "label", (60, 90, 85, 100))
+
+    def test_texts_together_on_the_label_side_pass(self):
+        el = self.symbol_with_texts(self.LABEL_LEFT,
+                                    ("info", "manufacturer_reference", (50, 100, 85, 110)))
+        self.assertEqual(self.findings([el]), [])
+        # A build without elementTextGeometry() sends no texts at all.
+        self.assertEqual(self.findings([_sym("K", 100, 100)]), [])
+
+    def test_a_text_on_the_other_side_of_the_label(self):
+        el = self.symbol_with_texts(self.LABEL_LEFT,
+                                    ("info", "manufacturer_reference", (115, 95, 150, 105)))
+        [f] = self.findings([el])
+        self.assertEqual((f["rule"], f["text"], f["side"], f["label_side"]),
+                         ("text_apart_from_label", 1, "e", "w"))
+
+    def test_two_texts_at_one_corner_are_together(self):
+        # The label is past the west side only; the text above it is past
+        # the west a little and the north more: one block at the top left.
+        el = self.symbol_with_texts(("info", "label", (40, 85, 88, 95)),
+                                    ("info", "comment", (80, 60, 88, 70)))
+        self.assertEqual(self.findings([el]), [])
+
+    def test_a_far_label_or_a_label_holder_says_nothing_about_sides(self):
+        el = self.symbol_with_texts(("info", "label", (180, 95, 200, 105)),
+                                    ("info", "comment", (60, 95, 85, 105)))
+        self.assertEqual([f["rule"] for f in self.findings([el])], ["text_far_from_symbol"])
+        holder = self.symbol_with_texts(("text", "", (300, 95, 340, 105)))
+        holder["terminals"] = 0
+        self.assertEqual(self.findings([holder]), [])
+
+    def test_a_text_far_from_its_symbol(self):
+        el = self.symbol_with_texts(self.LABEL_LEFT, ("composite", "", (10, 95, 40, 105)))
+        r = self.folio([el])
+        [f] = [f for f in r["findings"] if f["rule"] in self.RULES]
+        self.assertEqual((f["rule"], f["text"], f["gap"], f["source"]),
+                         ("text_far_from_symbol", 1, 50.0, "composite"))
+        self.assertNotIn("info", f)
+        # Reported, but a text placed far on purpose does not lower the score.
+        self.assertEqual(r["dirty_symbols"], set())
+        a = m._layout_answer([r], "auto", 50)
+        self.assertEqual(a["summary"]["texts_far_from_symbols"], 1)
 
 
 class StandardSymbols(unittest.TestCase):
@@ -6202,6 +6597,60 @@ class LayoutOpsIntegration(unittest.TestCase):
         self.need_positions(r)
         self.assertTrue(r["ok"], r.get("hint"))
         self.assertIn((100.0, 200.0), self.xy(r["output"]).values())
+
+
+@needs_binary
+class PlaceRenameIntegration(unittest.TestCase):
+    """rename_plant and rename_location through the real binary: the new
+    name is in the saved file, and a name that exists is refused unless the
+    op says merge."""
+
+    def setUp(self):
+        self.sb = Sandbox()
+
+    def tearDown(self):
+        self.sb.close()
+
+    def edit(self, ops):
+        return m.tool_edit(BINARY, self.sb.new(), ops, self.sb.p("out.qet"))
+
+    @staticmethod
+    def places():
+        return [{"op": "add_folio", "id": "a"}, {"op": "add_folio", "id": "b"},
+                {"op": "set_folio", "folio": "$a", "property": "plant", "value": "FACTORY"},
+                {"op": "set_folio", "folio": "$a", "property": "locmach", "value": "CP1"},
+                {"op": "set_folio", "folio": "$b", "property": "plant", "value": "WORKS"},
+                {"op": "set_folio", "folio": "$b", "property": "locmach", "value": "CP1"}]
+
+    def test_a_plant_is_renamed_in_the_saved_file(self):
+        r = self.edit(self.places() + [
+            {"op": "rename_plant", "plant": "FACTORY", "new_name": "DEPOT",
+             "merge": False, "counters": "higher"}])
+        self.assertTrue(r["ok"], json.dumps(r.get("operations"), default=str)[:600])
+        xml = Path(r["output"]).read_text(encoding="utf-8")
+        self.assertIn('plant="DEPOT"', xml)
+        self.assertNotIn('plant="FACTORY"', xml)
+        self.assertIn('plant="WORKS"', xml)
+
+    def test_a_location_is_renamed_within_its_plant(self):
+        r = self.edit(self.places() + [
+            {"op": "rename_location", "plant": "FACTORY", "location": "CP1",
+             "new_name": "CP2", "merge": False}])
+        self.assertTrue(r["ok"], json.dumps(r.get("operations"), default=str)[:600])
+        xml = Path(r["output"]).read_text(encoding="utf-8")
+        self.assertEqual(xml.count('locmach="CP2"'), 1)
+        self.assertEqual(xml.count('locmach="CP1"'), 1)
+
+    def test_an_existing_name_is_refused_unless_merge_is_true(self):
+        refused = self.edit(self.places() + [
+            {"op": "rename_plant", "plant": "FACTORY", "new_name": "WORKS",
+             "merge": False, "counters": "higher"}])
+        self.assertFalse(refused["ok"])
+        merged = self.edit(self.places() + [
+            {"op": "rename_plant", "plant": "FACTORY", "new_name": "WORKS",
+             "merge": True, "counters": "higher"}])
+        self.assertTrue(merged["ok"], json.dumps(merged.get("operations"), default=str)[:600])
+        self.assertNotIn('plant="FACTORY"', Path(merged["output"]).read_text(encoding="utf-8"))
 
 
 @needs_binary

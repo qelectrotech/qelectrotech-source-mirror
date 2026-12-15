@@ -15,20 +15,26 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
-#include "../qetgraphicsitem/terminal.h"
-#include "../ElementsCollection/terminaluuids.h"
-#include "../qet.h"
-#include "../qetproject.h"
-#include "../dataBase/projectdatabase.h"
-#include "../conductorautonumerotation.h"
-#include "../diagram.h"
-#include "../diagramview.h"
-#include "../undocommand/addgraphicsobjectcommand.h"
-#include "../properties/terminaldata.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../qetgraphicsitem/element.h"
+#include <qetgraphicsitem/terminal.h>
+#include <ElementsCollection/terminaluuids.h>
+#include <qet.h>
+#include <qetproject.h>
+#include <dataBase/projectdatabase.h>
+#include <conductorautonumerotation.h>
+#include <diagram.h>
+#include <diagramview.h>
+#include <undocommand/addgraphicsobjectcommand.h>
+#include <properties/terminaldata.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/element.h>
 #include "conductortextitem.h"
-#include "../wiringrules.h"
+#include <wiringrules.h>
+#include <autoconnect.h>
+#include <qetgraphicsitem/terminalelement.h>
+#include <TerminalStrip/terminalstrip.h>
+#include <TerminalStrip/terminalstripbridge.h>
+#include <TerminalStrip/realterminal.h>
+#include <bridge/bridge.h>
 
 #include <QSettings>
 #include <QToolTip>
@@ -118,6 +124,7 @@ Terminal::Terminal(TerminalData* data, Element* e) :
 	parent_element_(e)
 {
 	d->setParent(this);
+	m_definition_label = TerminalLabel::fromData(*d);
 	init();
 }
 
@@ -256,7 +263,7 @@ void Terminal::paint(
 	// draw the terminal in red
 	if (!diagram() || diagram()->drawTerminals()) {
 		t.setColor(takesConductorColor() && !m_conductors_list.isEmpty()
-				   ? m_conductors_list.first()->properties().color
+				   ? m_conductors_list.first()->drawnColor()
 				   : QColor(Qt::red));
 		painter -> setPen(t);
 		painter -> drawLine(c, e);
@@ -303,7 +310,17 @@ void Terminal::paint(
 			m_help_line -> setLine(line);
 		}
 
-		//Draw the help line perpendicular to the terminal
+		//Draw the help line perpendicular to the terminal. Not with the
+		//crosshair: it already crosses the folio through the terminal
+		//nearest the mouse, and lines through the other terminals beside
+		//it only blur where the symbol lands
+		if (DiagramView::crosshairShown())
+		{
+			delete m_help_line_a;
+			m_help_line_a = nullptr;
+		}
+		else
+		{
 		if (!m_help_line_a)
 		{
 			m_help_line_a = new QGraphicsLineItem(this);
@@ -330,6 +347,7 @@ void Terminal::paint(
 		line.setP1(m_help_line_a -> mapFromScene(line.p1()));
 		line.setP2(m_help_line_a -> mapFromScene(line.p2()));
 		m_help_line_a -> setLine(line);
+		}
 	}
 
 	// Draw label if show_name is enabled and terminal names are allowed
@@ -488,10 +506,34 @@ QRectF Terminal::boundingRect() const {
 	else if (d->m_label_valignment & Qt::AlignVCenter) dy = -text_size.height() / 2.0;
 	else if (d->m_label_valignment & Qt::AlignBottom) dy = -text_size.height();
 
-	QRectF label_rect(label_pos + QPointF(dx, dy), text_size);
+		// A turned name is drawn turned about label_pos (see paint()),
+		// so its box must be turned the same way to cover it
+	QRectF label_rect;
+	if (!qFuzzyIsNull(d->m_label_rotation)) {
+		const QTransform t = QTransform::fromTranslate(label_pos.x(), label_pos.y())
+							 .rotate(d->m_label_rotation);
+		label_rect = t.mapRect(QRectF(QPointF(dx, dy), text_size));
+	} else {
+		label_rect = QRectF(label_pos + QPointF(dx, dy), text_size);
+	}
 	label_rect = label_rect.adjusted(-2, -2, 2, 2);
 
 	return m_br.united(label_rect);
+}
+
+/**
+	@brief Terminal::shape
+	Only the terminal itself takes the mouse, not its name: the name's
+	box reaches over the terminals beside it, and the one on top took
+	their clicks, so a terminal close to a named one could not be
+	reached (bugtracker #349).
+	@return the shape of the terminal, without its name
+*/
+QPainterPath Terminal::shape() const
+{
+	QPainterPath path;
+	path.addRect(m_br);
+	return path;
 }
 
 /**
@@ -582,6 +624,16 @@ void Terminal::hoverLeaveEvent(QGraphicsSceneHoverEvent *)
 	update();
 }
 
+namespace {
+		//With live automatic connections, AutoConnect lays the wires: the
+		//user steers them with the symbols, a corner, a T-junction or an
+		//interruption point, and draws none of their own
+	bool wiredAutomatically(const Terminal *terminal)
+	{
+		return AutoConnect::isOn(terminal->diagram());
+	}
+}
+
 /**
 	@brief Terminal::mousePressEvent
 	Gere le fait qu'on enfonce un bouton de la souris sur la Borne.
@@ -589,11 +641,32 @@ void Terminal::hoverLeaveEvent(QGraphicsSceneHoverEvent *)
 */
 void Terminal::mousePressEvent(QGraphicsSceneMouseEvent *e)
 {
+	if (wiredAutomatically(this)) {
+		e->ignore();
+		return;
+	}
 	if (Diagram *diag = diagram()) {
 		diag -> setConductorStart(mapToScene(QPointF(d->m_pos)));
 		diag -> setConductorStop(e -> scenePos());
 		diag -> setConductor(true);
 		//setCursor(Qt::CrossCursor);
+	}
+}
+
+namespace {
+	/**
+		@return the topmost terminal at @p pos of @p diagram, or nullptr.
+		A wire ending on a terminal is drawn over it, so the topmost item
+		there is often that wire, not the terminal.
+	*/
+	Terminal *terminalUnder(Diagram *diagram, const QPointF &pos)
+	{
+		const QList<QGraphicsItem *> items = diagram->items(pos);
+		for (QGraphicsItem *item : items) {
+			if (auto *terminal = qgraphicsitem_cast<Terminal *>(item))
+				return terminal;
+		}
+		return nullptr;
 	}
 }
 
@@ -634,15 +707,14 @@ void Terminal::mouseMoveEvent(QGraphicsSceneMouseEvent *e)
 	// s'il n'y rien d'autre que le poseur de conducteur dans la liste, on arrete la
 	if (qgis.size() <= 1) return;
 
-	// sinon on prend le deuxieme element de la liste et on verifie s'il s'agit d'une borne
-	QGraphicsItem *qgi = qgis.at(1);
-	// si le qgi est une borne...
-	Terminal *other_terminal = qgraphicsitem_cast<Terminal *>(qgi);
+		//The first terminal under the pointer, even under the end of a
+		//wire already on it: the wire is drawn over the terminal
+	Terminal *other_terminal = terminalUnder(diag, e->scenePos());
 	if (!other_terminal) return;
 	m_previous_terminal = other_terminal;
 
 	// s'il s'agit d'une borne, on lui applique l'effet hover approprie
-	if (!canBeLinkedTo(other_terminal)) {
+	if (!canBeLinkedTo(other_terminal) || wiredAutomatically(other_terminal)) {
 		other_terminal -> m_hovered_color = forbiddenColor;
 	} else if (other_terminal -> conductorsCount()) {
 		other_terminal -> m_hovered_color = warningColor;
@@ -669,16 +741,16 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 	//Stop conductor preview
 	diagram() -> setConductor(false);
 
-	//Get item under cursor
-	QGraphicsItem *qgi = diagram() -> itemAt(e -> scenePos(), QTransform());
-	if (!qgi) return;
-
-	//Element must be a terminal
-	Terminal *other_terminal = qgraphicsitem_cast<Terminal *>(qgi);
+		//The terminal under the cursor, even when the end of a wire
+		//already on it is drawn over it
+	Terminal *other_terminal = terminalUnder(diagram(), e->scenePos());
 	if (!other_terminal) return;
 
 	other_terminal -> m_hovered_color = neutralColor;
 	other_terminal -> m_hovered       = false;
+
+	if (wiredAutomatically(other_terminal))
+		return;
 
 	//We stop her if we can't link this terminal with other terminal
 	if (!canBeLinkedTo(other_terminal))
@@ -713,7 +785,10 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 		use_properties = true;
 		others_properties = (*conductors_list.begin())->properties();
 		foreach (Conductor *conductor, conductors_list) {
-			if (conductor->properties() != others_properties)
+				//The block of a global overwrite marks one wire and
+				//never travels: it may not keep this comparison from
+				//seeing that the wires hold the same properties
+			if (!conductor->properties().sameValuesAs(others_properties))
 				use_properties = false;
 		}
 	}
@@ -727,10 +802,16 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 	{
 		Conductor *other = conductors_list.values().first();
 		new_conductor->replaceSequenceNum(other->sequenceNum());
-		new_conductor->setProperties(others_properties);
+			//A new conductor is never born blocking
+		new_conductor->setProperties(others_properties.withoutBlock());
 	}
 	else
 	{
+			//This side of a function separated terminal element holds no
+			//wire to take anything from: what the separation lets through
+			//comes from the other side of it (@see
+			//Conductor::applySeparatedNodePropertiesIfEmpty)
+		new_conductor->applySeparatedNodePropertiesIfEmpty();
 		//Autonum it
 		ConductorAutoNumerotation can (new_conductor, diagram(), undo);
 		can.numerate();
@@ -740,7 +821,7 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 	if (use_properties)
 	{
 		Conductor *other = conductors_list.values().first();
-		new_conductor->setProperties(other->properties());
+		new_conductor->setProperties(other->properties().withoutBlock());
 	}
 }
 
@@ -786,6 +867,12 @@ bool Terminal::isLinkedTo(Terminal *other_terminal) {
 bool Terminal::canBeLinkedTo(Terminal *other_terminal)
 {
 	if (other_terminal == this || isLinkedTo(other_terminal))
+		return false;
+
+		//A pair cross-reference is a drawing only: its contact is wired
+		//where it really stands (@sa Element::pairOf())
+	if ((parentElement() && parentElement()->isPairRepresentation())
+		|| (other_terminal->parentElement() && other_terminal->parentElement()->isPairRepresentation()))
 		return false;
 
 	if (!hasRoomForWire() || !other_terminal->hasRoomForWire())
@@ -1073,12 +1160,65 @@ QString Terminal::name() const
 
 /**
 	@brief Terminal::baseName
-	Return the original terminal name (T1, T2...) without master label override.
-	Used for sorting when linking.
+	Return the terminal name the definition of this symbol gives (T1,
+	T2...), neither the master label a link gives the terminal nor the
+	name this one placed symbol was given.
+
+	Used wherever a terminal is told apart by its name rather than shown
+	with it: the pins of a device type, the pin plan of a terminal strip,
+	the terminals matched when a symbol is replaced.
 */
 QString Terminal::baseName() const
 {
-	return d->m_name;
+	return m_definition_label.m_name;
+}
+
+/**
+	@brief Terminal::label
+	@return the name of this terminal and how it is drawn, as this placed
+	symbol gives them; the definition keeps its own values
+	(@see Element::terminalLabels())
+*/
+TerminalLabel Terminal::label() const
+{
+	return TerminalLabel::fromData(*d);
+}
+
+/**
+	@brief Terminal::definitionLabel
+	@return the name of this terminal and how it is drawn, as the
+	definition of this symbol gives them, whatever this placed symbol was
+	given afterwards
+*/
+TerminalLabel Terminal::definitionLabel() const
+{
+	return m_definition_label;
+}
+
+/**
+	@brief Terminal::labelIsOverridden
+	@return true when this placed symbol gives this terminal a name or a
+	drawing the definition does not
+*/
+bool Terminal::labelIsOverridden() const
+{
+	return label() != m_definition_label;
+}
+
+/**
+	@brief Terminal::setLabel
+	Give this terminal the name and the drawing of @p label.
+	The terminal measures itself again -- its name is part of the box it
+	takes in the scene -- and repaints.
+	@param label what the terminal shows from now on
+*/
+void Terminal::setLabel(const TerminalLabel &label)
+{
+	if (label == TerminalLabel::fromData(*d))
+		return;
+	prepareGeometryChange();
+	label.applyTo(*d);
+	update();
 }
 
 /**
@@ -1124,12 +1264,121 @@ void Terminal::setMasterLabelIndex(int index)
 	update();
 }
 
+namespace {
+		/// True when @p element is a terminal block whose function
+		/// separation is ticked: its terminals are kept apart on purpose
+	bool isolatesItsTerminals(const Element *element)
+	{
+		return element && (element->linkType() & Element::Terminale)
+			&& QET::infoFlagIsTrue(element->elementInformations()
+				.value(QStringLiteral("potential_isolating")).toString());
+	}
+
+		/**
+			The terminal blocks a bridge joins to @p element, when its
+			project says bridges join the circuit (#2048): the bridges of
+			the terminal strip editor it sits in, and the bridges drawn
+			over it on the folios. A block whose function separation is
+			ticked is never joined -- nothing tells which of its sides
+			the bridge sits on, and a separation made on purpose stays.
+		*/
+	QList<Element *> directlyBridgedBlocks(Element *element, QETProject *project,
+										   bool all_diagram)
+	{
+		QList<Element *> blocks;
+		Diagram *diagram_of = element->diagram();
+
+			//The bridges of the terminal strip editor, the ones the drawing
+			//brought into the strip included
+		if (auto *block = qobject_cast<TerminalElement *>(element)) {
+			const auto real = block->realTerminal();
+			TerminalStrip *strip = block->parentTerminalStrip();
+			if (real && strip) {
+				for (const auto &bridge : strip->bridgesOf(real)) {
+					for (const auto &other : bridge->realTerminals()) {
+						Element *other_element = other ? other->element() : nullptr;
+						if (other_element && other_element != element
+							&& (all_diagram || other_element->diagram() == diagram_of))
+							blocks << other_element;
+					}
+				}
+			}
+		}
+
+			//The bridges drawn over terminals: a bridge holds them by uuid,
+			//on the folios its lines are drawn on
+		const QUuid uuid = element->uuid();
+		for (Bridge *bridge : project->bridges()) {
+			if (!bridge) continue;
+			const auto terminals = bridge->terminals();
+			QSet<QUuid> wanted;
+			bool lands_here = false;
+			for (const BridgeTerminal &terminal : terminals) {
+				if (terminal.element == uuid) lands_here = true;
+				else wanted.insert(terminal.element);
+			}
+			if (!lands_here || wanted.isEmpty()) continue;
+			for (const BridgePartData &part : bridge->parts()) {
+				Diagram *folio = project->diagramByUuid(part.diagram);
+				if (!folio) continue;
+					//Asked for one folio: the blocks on it only, and no
+					//other folio is built (the rule a folio report follows)
+				if (!all_diagram && folio != diagram_of) continue;
+					//A folio not built yet is built, the way the partner of
+					//a folio report is, so that a potential is followed as
+					//far as when every folio is
+				if (!folio->isLoaded()
+					&& project->state() != QETProject::ProjectParsingRunning) {
+					project->buildFolios({folio});
+				}
+				for (Element *other : folio->elements()) {
+					if (other && wanted.remove(other->uuid()))
+						blocks << other;
+				}
+				if (wanted.isEmpty()) break;
+			}
+		}
+
+		return blocks;
+	}
+
+		/**
+			As directlyBridgedBlocks(), and on over the blocks reached
+			(@p all_diagram false: on the element's own folio only):
+			two bridges meeting at a block with no wire of its own still
+			make one potential, though no wire leads the walk on from it.
+		*/
+	QList<Element *> bridgedBlocks(Element *element, bool all_diagram)
+	{
+		QList<Element *> joined;
+		Diagram *diagram = element ? element->diagram() : nullptr;
+		QETProject *project = diagram ? diagram->project() : nullptr;
+		if (!project || !project->bridgesJoinPotential()
+			|| isolatesItsTerminals(element)) {
+			return joined;
+		}
+		QList<Element *> pending {element};
+		QSet<Element *> seen {element};
+		while (!pending.isEmpty()) {
+			for (Element *block : directlyBridgedBlocks(pending.takeLast(), project, all_diagram)) {
+				if (seen.contains(block) || isolatesItsTerminals(block)) continue;
+				seen.insert(block);
+				joined << block;
+				pending << block;
+			}
+		}
+		return joined;
+	}
+}
+
 /**
 	@brief Conductor::relatedPotentialTerminal
 	Return terminal at the same potential from the same
 	parent element of terminal.
 	For folio report, return the terminal of linked other report.
 	For Terminal element, return the other terminal of terminal element.
+	For junction, the same: its terminals share one potential, so a wire
+	passes through it with its voltage, colour and section.
 	@param terminal : to start search
 	@param all_diagram :if true return all related terminal,
 	false return only terminal in the same diagram of t
@@ -1138,18 +1387,30 @@ void Terminal::setMasterLabelIndex(int index)
 	enabled does not keep its terminals apart: they all count as one
 	potential, the way they do when the option is disabled. Only the
 	callers that need the conductors a separation hides -- so that the
-	one property still allowed to cross it, the voltage / protocol, can
-	be applied there (@see Conductor::functionSeparatedConductors) --
+	few properties still allowed to cross it, the voltage / protocol and
+	the drawing of the wire, can be applied there
+	(@see Conductor::functionSeparatedConductors) --
 	pass true; every other caller keeps the default.
+	@param stop_at_report_links : if true, a folio report does not join
+	its two wires: a name written over a potential stays on the folio it
+	is written on, and the chaining makes the links again afterwards
+	(QETProject::reportKeySourceChanged)
 	@return the list of terminal at the same potential
 */
 QList<Terminal *> relatedPotentialTerminal (
 		const Terminal *terminal, const bool all_diagram,
-		const bool ignore_function_separation)
+		const bool ignore_function_separation,
+		const bool stop_at_report_links)
 {
 	// If terminal parent element is a folio report.
 	if (all_diagram && terminal -> parentElement() -> linkType() & Element::AllReport)
 	{
+			//The wires a report joins are one wire, but they need not
+			//carry the same name: the name written over the potential
+			//stays on its folio
+		if (stop_at_report_links) {
+			return {};
+		}
 			//The report's partner on a folio not built yet (lazy folios)
 			//is built, so that a potential is followed as far as when every
 			//folio is; not while folios are being read or built, which
@@ -1177,14 +1438,21 @@ QList<Terminal *> relatedPotentialTerminal (
 			return (elmt_list.first()->terminals());
 		}
 	}
-	// If terminal parent element is a Terminal element.
-	else if (terminal -> parentElement() -> linkType() & Element::Terminale)
+	// If terminal parent element is a Terminal element, or a junction:
+	// both pass a potential through their own terminals, which is the whole
+	// point of a junction being more than a drawing (#1500).
+	else if (terminal -> parentElement() -> linkType()
+			 & (Element::Terminale | Element::Junction))
 	{
 		// English: Check if the user activated the function separation
 		// checkbox for this terminal (the checkbox that used to be called
 		// potential separation -- the stored flag is still
 		// "potential_isolating" so existing elements keep their setting).
+		// Read for a terminal only: a junction has no separation to ask
+		// for, its terminals are one node whatever its definition says, so
+		// a flag left in it from before it was retyped stops nothing (#1500).
 		if (!ignore_function_separation
+			&& (terminal -> parentElement()->linkType() & Element::Terminale)
 			&& QET::infoFlagIsTrue(terminal->parentElement()->elementInformations().value(QStringLiteral("potential_isolating")).toString())) {
 			// English: The terminals are function separated -- but terminals
 			// sharing this terminal's own, non-empty potential-group
@@ -1206,9 +1474,337 @@ QList<Terminal *> relatedPotentialTerminal (
 
 		QList <Terminal *> terminals = terminal->parentElement()->terminals();
 		terminals.removeAll(const_cast<Terminal *>(terminal));
+			//A bridge joins the circuit when the project says so (#2048):
+			//the blocks it lies across are one potential with this one
+		for (Element *block : bridgedBlocks(terminal->parentElement(), all_diagram))
+			terminals += block->terminals();
 		return terminals;
 	}
 
 	return QList<Terminal *>();
 }
 
+	//The walk itself, kept out of the way: the junctions already passed on
+	//this path are carried along it, so a drawing which runs back to one
+	//stops instead of walking around for ever -- and two wires reaching the
+	//same junction by different paths are each followed, the way the lists
+	//follow them (#1500)
+static QList<Terminal *> walkPastJunctions(Terminal *end, QSet<QUuid> passed)
+{
+	if (!end || !end->parentElement()) {
+		return QList<Terminal *>();
+	}
+	Element *element = end->parentElement();
+	if (!(element->linkType() & Element::Junction)) {
+			//Not a junction: this is where the wire ends, and it names
+			//the end as it stands
+		return QList<Terminal *>() << end;
+	}
+	if (passed.contains(element->uuid())) {
+			//A loop: two junctions wired to each other, say
+		return QList<Terminal *>();
+	}
+	passed.insert(element->uuid());
+
+		//The chain says which way the wire runs on from here: the
+		//connection it comes from, or the first one it goes on to when
+		//this is the source. A junction nothing was ever set on, or a
+		//connection with no role in the chain, leads nowhere -- it is
+		//left unnamed rather than named by a guess (#1500)
+	const auto neighbours = junctionChainNeighbours(end);
+	const Terminal *next = neighbours.first ? neighbours.first
+					     : neighbours.second;
+	if (!next) {
+		return QList<Terminal *>();
+	}
+
+	QList<Terminal *> reached;
+	for (const Conductor *conductor : next->conductors())
+	{
+		if (!conductor || !conductor->terminal1 || !conductor->terminal2) {
+			continue;
+		}
+		Terminal *far = conductor->terminal1 == next
+				? conductor->terminal2 : conductor->terminal1;
+			//A junction reached that way is passed in turn: it is
+			//a connection point on the wire rather than a piece of
+			//it, so a run through two of them in a row -- a T
+			//followed by a corner -- is followed all the way to
+			//where it really ends (#1500)
+		reached += walkPastJunctions(far, passed);
+	}
+	return reached;
+}
+
+QList<Terminal *> endsPastJunctions(Terminal *end)
+{
+	QSet<QUuid> passed;
+	return walkPastJunctions(end, passed);
+}
+
+JunctionRoles junctionRolesOf(const QDomElement &definition)
+{
+	JunctionRoles roles;
+	if (definition.isNull()) {
+		return roles;
+	}
+
+		//The roles are kind information, where they were introduced with
+		//the junction type itself. Symbols written before that move keep
+		//them among their element information instead -- the ones in the
+		//wild do, including the junction symbols uploaded to the forum --
+		//so that block is read too, and the kind one wins when it has
+		//anything to say (#1500)
+	const auto readBlock = [&definition](const QString &block_name,
+					   const QString &entry_name) {
+		JunctionRoles read;
+		QString targets[3];
+		const QStringList target_keys = junctionTargetKeys();
+		const QDomElement block = definition.firstChildElement(block_name);
+		for (QDomElement entry = block.firstChildElement(entry_name) ;
+		     !entry.isNull() ; entry = entry.nextSiblingElement(entry_name))
+		{
+			const QString name = entry.attribute(QStringLiteral("name"));
+			const QString value = entry.text().trimmed();
+			const int index = target_keys.indexOf(name);
+			if (name == junctionSourceKey()) {
+				read.source = value;
+			} else if (index >= 0 && index < 3) {
+				targets[index] = value;
+			}
+		}
+			//The targets are read by their number rather than by the
+			//order the file holds them in: the chain follows them
+			//1, 2, 3 either way
+		for (const QString &target : targets) {
+			if (!target.isEmpty()) {
+				read.targets << target;
+			}
+		}
+		return read;
+	};
+
+	const JunctionRoles from_kind = readBlock(QStringLiteral("kindInformations"),
+						   QStringLiteral("kindInformation"));
+	if (!from_kind.source.isEmpty() || !from_kind.targets.isEmpty()) {
+		return from_kind;
+	}
+	return readBlock(QStringLiteral("elementInformations"),
+			 QStringLiteral("elementInformation"));
+}
+
+JunctionRoles junctionRolesOf(const Element *junction)
+{
+	JunctionRoles roles;
+	if (!junction) {
+		return roles;
+	}
+		//Read from the symbol as it stands rather than out of its
+		//definition once more: kindInfoFromXml() has already put every
+		//name it does not know into the element's data, and this is
+		//looked up once per junction connection per wire in the strip,
+		//the cable list and the wiring lists (#1500)
+	const ElementData data = junction->elementData();
+	QString targets[3];
+	const QStringList target_keys = junctionTargetKeys();
+	for (const auto &entry : data.m_other_kind_informations)
+	{
+		const int index = target_keys.indexOf(entry.first);
+		if (entry.first == junctionSourceKey()) {
+			roles.source = entry.second;
+		} else if (index >= 0 && index < 3) {
+			targets[index] = entry.second;
+		}
+	}
+		//The targets are read by their number rather than by the order
+		//the file holds them in: the chain follows them 1, 2, 3 either way
+	for (const QString &target : targets) {
+		if (!target.isEmpty()) {
+			roles.targets << target;
+		}
+	}
+	if (!roles.source.isEmpty() || !roles.targets.isEmpty()) {
+		return roles;
+	}
+		//Nothing among the kind informations: a symbol written before
+		//the roles moved keeps them among its element information, so
+		//the definition is read for those -- only for those, which is
+		//the rare case rather than every lookup (#1500)
+	return junctionRolesOf(junction->location().xml());
+}
+
+QString junctionSourceKey()
+{
+	return QStringLiteral("junction_source");
+}
+
+QStringList junctionTargetKeys()
+{
+	return {QStringLiteral("junction_target_1"),
+		QStringLiteral("junction_target_2"),
+		QStringLiteral("junction_target_3")};
+}
+
+QStringList junctionRoleKeys()
+{
+	return QStringList{junctionSourceKey()} << junctionTargetKeys();
+}
+
+namespace {
+
+/**
+	@brief sameUuid
+	Two uuids the same, whichever way the file wrote them: with the braces
+	or without. An empty one is never the same as anything, not even as
+	another empty one, so a terminal which has no uuid cannot be matched
+	by accident.
+	@param a first uuid
+	@param b second uuid
+	@return true when both name the same thing
+*/
+bool sameUuid(const QString &a, const QString &b)
+{
+	if (a.isEmpty() || b.isEmpty()) {
+		return false;
+	}
+	if (a == b) {
+		return true;
+	}
+	const QUuid ua(a);
+	const QUuid ub(b);
+	return !ua.isNull() && ua == ub;
+}
+
+} // namespace
+
+/**
+	@brief junctionPassThrough
+	@return the one other connection of a junction to go on to when there is
+	exactly one, and nothing when there are none or several: a junction with
+	a single way out of it has nothing to tell apart (#1500).
+	@param wired the other connections of that junction which carry a wire
+*/
+QString junctionPassThrough(const QStringList &wired)
+{
+	return wired.size() == 1 ? wired.first() : QString();
+}
+
+/**
+	@brief junctionChainRoles
+	@return the two connections of a chain around @a at: the one the wire
+	comes from, and the one it goes on to, either of them empty when there
+	is none.
+
+	The chain itself -- source, then target 1, then target 2, then target 3
+	-- read as plain uuids rather than as elements, so the drawing and the
+	lists, which hold their rows as uuids, follow one rule (#1500).
+
+	@param source the connection the wire comes in at, empty when the
+	junction has none set
+	@param targets where it goes on to, in the order the lists follow them
+	@param at the connection to read the chain at, empty for none
+	@return {the connection before, the connection after}, in chain order
+*/
+QPair<QString, QString> junctionChainRoles(const QString &source, const QStringList &targets,
+					   const QString &at)
+{
+	const QPair<QString, QString> nowhere;
+	if (source.isEmpty() || at.isEmpty()) {
+			//No source set: there is no chain to read (#1500)
+		return nowhere;
+	}
+	if (sameUuid(at, source)) {
+			//The source comes from nowhere and leads on to the first
+			//target
+		return qMakePair(QString(), targets.isEmpty() ? QString()
+							     : targets.first());
+	}
+	int index = -1;
+	for (int i = 0 ; i < targets.size() ; ++i)
+	{
+		if (sameUuid(at, targets.at(i))) {
+			index = i;
+			break;
+		}
+	}
+	if (index < 0) {
+			//A connection the definition gives no role
+		return nowhere;
+	}
+		//What leads to it, and what it leads on to: a target in the
+		//middle of the chain has both, the first one only what leads
+		//to it, the last one only what it leads on to
+	const QString before = index == 0 ? source : targets.at(index - 1);
+	const QString after = index + 1 < targets.size() ? targets.at(index + 1)
+							: QString();
+	return qMakePair(before, after);
+}
+
+QPair<Terminal *, Terminal *> junctionChainNeighbours(Terminal *at)
+{
+	const QPair<Terminal *, Terminal *> nowhere(nullptr, nullptr);
+	if (!at || !at->parentElement()) {
+		return nowhere;
+	}
+	Element *junction = at->parentElement();
+	if (!(junction->linkType() & Element::Junction)) {
+		return nowhere;
+	}
+	const JunctionRoles roles = junctionRolesOf(junction);
+
+		//The connection of this junction a uuid names
+	const auto connection = [&junction](const QString &terminal_uuid) {
+		for (Terminal *candidate : junction->terminals())
+		{
+			if (sameUuid(candidate->uuid().toString(), terminal_uuid)) {
+				return candidate;
+			}
+		}
+		return static_cast<Terminal *>(nullptr);
+	};
+
+	//The chain as uuids, read by the one rule the lists read it by
+	const auto chain = junctionChainRoles(roles.source, roles.targets,
+					      at->uuid().toString());
+	Terminal *before = chain.first.isEmpty() ? nullptr : connection(chain.first);
+	Terminal *after = chain.second.isEmpty() ? nullptr : connection(chain.second);
+	if (!before && !after) {
+			//The chain does not say, or names a connection this
+			//symbol does not have -- which is how a corner whose
+			//source points at a terminal it was never drawn with
+			//still passes a wire on (#1500). A junction with one way
+			//out of it has nothing to tell apart, so the wire goes
+			//that way without needing a source set on it.
+		QStringList wired;
+		for (Terminal *other : junction->terminals())
+		{
+			if (other != at && !other->conductors().isEmpty()) {
+				wired << other->uuid().toString();
+			}
+		}
+		const QString way_on = junctionPassThrough(wired);
+		if (way_on.isEmpty()) {
+				//More than one way on, or none at all: nothing
+				//to follow, and nothing to guess (#1500)
+			return nowhere;
+		}
+		return qMakePair(static_cast<Terminal *>(nullptr), connection(way_on));
+	}
+	return qMakePair(before, after);
+}
+
+
+/**
+	@brief Terminal::shiftInSymbol
+	Move the terminal by @p offset in the coordinates of its symbol, as its
+	definition moved it: the symbol's insertion point moved (see
+	Element::followMovedOrigin()). The attached conductors are not told:
+	the symbol moves back by the same offset right after.
+*/
+void Terminal::shiftInSymbol(const QPointF &offset)
+{
+	prepareGeometryChange();
+	d->m_pos += offset;
+	init();
+	update();
+}

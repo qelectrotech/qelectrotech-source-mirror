@@ -62,6 +62,7 @@ class PhysicalTerminal
 {
 		friend class TerminalStrip;
 		friend class RealTerminal;
+		friend class DeleteQGraphicsItemCommand;
 
 	private:
 		PhysicalTerminal(TerminalStrip *parent_strip, QVector<QSharedPointer<RealTerminal>> terminals);
@@ -75,6 +76,7 @@ class PhysicalTerminal
 		bool removeTerminal(const QSharedPointer<RealTerminal> &terminal);
 
 		bool setLevelOf(const QSharedPointer<RealTerminal> &terminal, int level);
+		void sortByStage();
 
 		void setParentStrip(TerminalStrip *strip);
 

@@ -39,10 +39,24 @@ namespace QETInformation
 {
 	/** Default information related to element **/
 	static QString ELMT_LABEL                        = "label";
+	inline const QString REPORT_REMOTE_ENDPOINT = QStringLiteral("remote_endpoint");
+	inline const QString REPORT_REMOTE_ENDPOINT_VAR = QStringLiteral("%{")
+		+ REPORT_REMOTE_ENDPOINT + QLatin1Char('}');
 		//The part of the label behind its last colon ("1" in "X1:1"),
 		//shown in a text field of its own when the terminal labelling
 		//is drawn split (@sa QETProject::terminalLabelSplit)
 	static QString ELMT_TERMINAL_NUMBER              = "terminal_number";
+		//Not stored: read from the wires on a terminal symbol when drawn,
+		//like COND_COLOR and COND_SECTION; each of the three can also be
+		//followed by _N for the wires of the Nth connection point only
+		//(@sa terminalConductorInfoKeys)
+	static QString ELMT_CONDUCTOR_TEXT               = "conductor_text";
+		//Not stored: read from the terminal strip a terminal symbol is
+		//assigned to in the terminal strip editor (issue #2046)
+		//(@sa terminalStripInfoKeys)
+	static QString ELMT_TERMINAL_STRIP               = "terminal_strip";
+	static QString ELMT_TERMINAL_STRIP_INSTALLATION  = "terminal_strip_installation";
+	static QString ELMT_TERMINAL_STRIP_LOCATION      = "terminal_strip_location";
 	static QString ELMT_FORMULA                      = "formula";
 	/**
 		Uuid of the project's element numbering scheme the element's
@@ -51,6 +65,13 @@ namespace QETInformation
 		non-empty ELMT_FORMULA (see Element::setElementInformations()).
 	*/
 	static QString ELMT_FORMULA_ID                   = "formula_id";
+	/**
+		"true" when the symbol is drawn inside a structure box but does
+		not belong to it (IEC 61082-1, 7.1.6.5): it takes nothing from the
+		boxes around it, and its designation is drawn with ">" in front.
+		Written only when ticked. @sa Element::outsideBox()
+	*/
+	static QString ELMT_OUTSIDE_BOX                  = "outside_box";
 	static QString ELMT_COMMENT                      = "comment";
 	static QString ELMT_FUNCTION                     = "function";
 	static QString ELMT_DESCRIPTION                  = "description";
@@ -61,6 +82,7 @@ namespace QETInformation
 	static QString ELMT_SUPPLIER                     = "supplier";
 	static QString ELMT_QUANTITY                     = "quantity";
 	static QString ELMT_MODEL                        = "model";
+	static QString ELMT_DEVICE_TYPE                  = "device_type";
 	static QString ELMT_CATEGORY                     = "category";
 	static QString ELMT_VOLTAGE_RATING               = "voltage_rating";
 	static QString ELMT_CURRENT_RATING               = "current_rating";
@@ -69,8 +91,14 @@ namespace QETInformation
 	static QString ELMT_WIDTH						 = "width";
 	static QString ELMT_HEIGHT                       = "height";
 	static QString ELMT_DEPTH                        = "depth";
+	static QString ELMT_UNIT_PRICE                   = "unit_price";
+	static QString ELMT_LABOUR_TIME                  = "labour_time";
 	static QString ELMT_PLANT                        = "plant";
 	static QString ELMT_LOCATION                     = "location";
+		/// The IEC 81346 levels above them (== and ++): over the
+		/// symbol's structure box's and folio's (#1878 C7)
+	static QString ELMT_HIGHER_PLANT                 = "higher_plant";
+	static QString ELMT_HIGHER_LOCATION              = "higher_location";
 	static QString ELMT_AUX1                         = "auxiliary1";
 	static QString ELMT_DESCRIPTION_AUX1                 = "description_auxiliary1";
 	static QString ELMT_DESIGNATION_AUX1                  = "designation_auxiliary1";
@@ -115,6 +143,7 @@ namespace QETInformation
 	static QString COND_TENSION_PROTOCOL     = "tension_protocol";
 	static QString COND_COLOR                = "conductor_color";
 	static QString COND_SECTION              = "conductor_section";
+	static QString COND_TYPE                 = "conductor_type";
 	static QString COND_FORMULA              = "formula";
 	static QString COND_TEXT                 = "text";
 
@@ -127,6 +156,8 @@ namespace QETInformation
 	static QString DIA_INDEX_REV          = "indexrev";
 	static QString DIA_LOCMACH            = "locmach";
 	static QString DIA_PLANT              = "plant";
+	static QString DIA_FOLIO_GROUP        = "folio_group";
+	static QString DIA_FOLIO_SUBGROUP     = "folio_subgroup";
 	static QString DIA_POS                = "pos";
 	static QString DIA_TITLE              = "title";
 	static QString DIA_FOLIO_ID           = "folio-id";
@@ -178,13 +209,23 @@ namespace QETInformation
 
 	QStringList elementInfoKeys();
 	QStringList elementEditorElementInfoKeys();
+	QStringList elementCustomInfoKeys(const QStringList &keys);
+	QString toInfoKey(const QString &name);
+	QStringList terminalConductorInfoKeys(int connection_count);
+	bool isTerminalConductorInfo(const QString &info,
+								 QString *property = nullptr,
+								 int *connection = nullptr);
+	bool usesTerminalConductorInfo(const QString &composite_text);
+	QStringList terminalStripInfoKeys();
+	bool usesTerminalStripInfo(const QString &composite_text);
 	QString elementInfoToVar(const QString &info);
 
-	QRegularExpression numericInfoPattern();
+	bool isNumericInfoKey(const QString &key);
+	QRegularExpression numericInfoPattern(const QString &key = QString());
 	class NumericInfoValidator : public QRegularExpressionValidator
 	{
 	public:
-		explicit NumericInfoValidator(QObject *parent = nullptr);
+		explicit NumericInfoValidator(const QString &key, QObject *parent = nullptr);
 		State validate(QString &input, int &pos) const override;
 	};
 

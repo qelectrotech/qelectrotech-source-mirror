@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition width="190" hotspot_y="35" height="300" type="element" hotspot_x="25" version="0.3">
+                        <names>
+                            <name lang="fr">cable plat LCD Arduino</name>
+                        </names>
+                        <informations>ezza</informations>
+                        <description>
+                            <rect width="166" y="-30" x="-18" style="line-style:dashed;line-weight:normal;filling:none;color:black" height="292" antialias="false" />
+                            <line end2="none" x1="125" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="125" y2="135" length2="1.5" y1="118" antialias="false" length1="1.5" />
+                            <text rotation="270" y="123" x="28" size="6" text="10K" />
+                            <rect width="10" y="128" x="125" style="line-style:normal;line-weight:thin;filling:none;color:black" height="2" antialias="false" />
+                            <text rotation="270" y="249" x="158" size="7" text="ARDUINO" />
+                            <line end2="none" x1="135" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="135" y2="135" length2="1.5" y1="118" antialias="false" length1="1.5" />
+                            <text rotation="270" y="167" x="157" size="6" text="Cable Plat et Connecteur IDE" />
+                            <rect width="10" y="133" x="125" style="line-style:normal;line-weight:thin;filling:none;color:black" height="2" antialias="false" />
+                            <line end2="none" x1="120" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="120" y2="46" length2="1.5" y1="232" antialias="false" length1="1.5" />
+                            <rect width="10" y="120" x="125" style="line-style:normal;line-weight:thin;filling:none;color:black" height="2" antialias="false" />
+                            <circle y="169.25" x="-10.75" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="1.5" antialias="true" />
+                            <line end2="none" x1="127" style="line-style:normal;line-weight:thin;filling:none;color:black" end1="none" x2="133" y2="136" length2="1.5" y1="136" antialias="false" length1="1.5" />
+                            <line end2="none" x1="110" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="110" y2="45" length2="1.5" y1="231" antialias="false" length1="1.5" />
+                            <line end2="none" x1="127" style="line-style:dashed;line-weight:thin;filling:none;color:black" end1="none" x2="133" y2="129" length2="1.5" y1="129" antialias="false" length1="1.5" />
+                            <polygon y7="254" x1="0.1" y5="232" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="232" closed="false" x2="0.1" y2="254" y3="250" x4="-3.9" x7="0.1" x5="4.1" x6="4.1" x3="-3.9" y1="260" antialias="false" y6="250" />
+                            <line end2="none" x1="127" style="line-style:dashed;line-weight:thin;filling:none;color:black" end1="none" x2="133" y2="121" length2="1.5" y1="121" antialias="false" length1="1.5" />
+                            <line end2="none" x1="100" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="100" y2="44" length2="1.5" y1="232" antialias="false" length1="1.5" />
+                            <text rotation="270" y="250" x="3" size="6" text="+5V" />
+                            <line end2="none" x1="127" style="line-style:dashed;line-weight:thin;filling:none;color:black" end1="none" x2="133" y2="134" length2="1.5" y1="134" antialias="false" length1="1.5" />
+                            <arc width="10" y="137" start="0" x="125" style="line-style:normal;line-weight:normal;filling:none;color:black" height="3" angle="-180" antialias="true" />
+                            <line end2="none" x1="90" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="90" y2="231" length2="1.5" y1="46" antialias="false" length1="1.5" />
+                            <line end2="none" x1="130" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="130" y2="231" length2="1.5" y1="139" antialias="false" length1="1.5" />
+                            <arc width="10" y="114" start="-180" x="125" style="line-style:normal;line-weight:normal;filling:none;color:black" height="3" angle="-180" antialias="true" />
+                            <polygon x1="125" y5="136" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="138" closed="false" x2="124" y2="136" y3="138" x4="136" x5="136" x6="135" x3="124" y1="136" antialias="false" y6="136" />
+                            <circle y="169.25" x="59.25" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="1.5" antialias="true" />
+                            <polygon x1="125" y5="118" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="116" closed="false" x2="124" y2="118" y3="116" x4="136" x5="136" x6="135" x3="124" y1="118" antialias="false" y6="118" />
+                            <circle y="169.25" x="29.25" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="1.5" antialias="true" />
+                            <line end2="none" x1="127" style="line-style:normal;line-weight:thin;filling:none;color:black" end1="none" x2="133" y2="118" length2="1.5" y1="118" antialias="false" length1="1.5" />
+                            <rect width="10" y="124" x="125" style="line-style:normal;line-weight:thin;filling:none;color:black" height="2" antialias="false" />
+                            <circle y="169.25" x="69.25" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="1.5" antialias="true" />
+                            <polygon y7="254" x1="140" y5="232" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="232" closed="false" x2="140" y2="254" y3="250" x4="136" x7="140" x5="144" x6="144" x3="136" y1="260" antialias="false" y6="250" />
+                            <line end2="none" x1="127" style="line-style:dashed;line-weight:thin;filling:none;color:black" end1="none" x2="133" y2="125" length2="1.5" y1="125" antialias="false" length1="1.5" />
+                            <line end2="none" x1="130" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="130" y2="113" length2="1.5" y1="112" antialias="false" length1="1.5" />
+                            <circle y="169.25" x="79.25" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="1.5" antialias="true" />
+                            <polygon y7="254" x1="20.3" y5="232" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="232" closed="false" x2="20.3" y2="254" y3="250" x4="16.3" x7="20.3" x5="24.3" x6="24.3" x3="16.3" y1="260" antialias="false" y6="250" />
+                            <polygon y7="254" x1="110" y5="232" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="232" closed="false" x2="110" y2="254" y3="250" x4="106" x7="110" x5="114" x6="114" x3="106" y1="260" antialias="false" y6="250" />
+                            <polygon y7="254" x1="130.1" y5="232" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="232" closed="false" x2="130.1" y2="254" y3="250" x4="126.1" x7="130.1" x5="134.1" x6="134.1" x3="126.1" y1="260" antialias="false" y6="250" />
+                            <polygon y7="254" x1="-10" y5="232" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="232" closed="false" x2="-10" y2="254" y3="250" x4="-14" x7="-10" x5="-6" x6="-6" x3="-14" y1="260" antialias="false" y6="250" />
+                            <polygon y7="254" x1="40" y5="232" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="232" closed="false" x2="40" y2="254" y3="250" x4="36" x7="40" x5="44" x6="44" x3="36" y1="260" antialias="false" y6="250" />
+                            <text rotation="270" y="251" x="23.5" size="6" text="DI12" />
+                            <text rotation="270" y="251" x="142.8" size="6" text="GND" />
+                            <text rotation="270" y="251" x="42.7" size="6" text="DI11" />
+                            <text rotation="270" y="251" x="-7.2" size="6" text="GND" />
+                            <text rotation="270" y="250" x="133" size="6" text="+5V" />
+                            <text rotation="270" y="157" x="137" size="6" text="12R" />
+                            <polygon y7="254" x1="100" y5="232" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="232" closed="false" x2="100" y2="254" y3="250" x4="96" x7="100" x5="104" x6="104" x3="96" y1="260" antialias="false" y6="250" />
+                            <polygon y7="254" x1="120" y5="232" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="232" closed="false" x2="120" y2="254" y3="250" x4="116" x7="120" x5="124" x6="124" x3="116" y1="260" antialias="false" y6="250" />
+                            <text rotation="270" y="247" x="113" size="6" text="D6" />
+                            <text rotation="270" y="247" x="103" size="6" text="D5" />
+                            <text rotation="270" y="247" x="123" size="6" text="D7" />
+                            <rect width="6" y="-3" x="-13" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-3" x="7" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-3" x="17" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-3" x="-3" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-3" x="27" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-3" x="137" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <polygon x8="133" x2="5" x4="48" x9="146" y7="46" y5="52" style="line-style:normal;line-weight:normal;filling:none;color:black" x6="96" x7="116" y1="60" antialias="true" closed="false" x5="76" y3="57" x3="25" y6="43" y2="53" y4="49" x1="-15" y9="43" y8="42" />
+                            <rect width="6" y="-3" x="37" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <circle y="109.586" x="14.5858" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="2.82843" antialias="true" />
+                            <circle y="109.586" x="3.5858" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="2.82843" antialias="true" />
+                            <circle y="98.25" x="-0.75" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="1.5" antialias="true" />
+                            <arc width="12" y="109" start="40" x="4.5" style="line-style:normal;line-weight:normal;filling:none;color:black" height="12" angle="-260" antialias="true" />
+                            <circle y="104.25" x="-10.75" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="1.5" antialias="true" />
+                            <rect width="6" y="-3" x="127" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-3" x="47" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-3" x="57" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-3" x="117" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-3" x="67" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-3" x="77" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-3" x="107" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-3" x="87" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-3" x="97" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="6" antialias="false" />
+                            <text rotation="270" y="-19" x="53" size="7" text="7" />
+                            <text rotation="270" y="-19" x="63" size="7" text="8" />
+                            <text rotation="270" y="-17" x="143" size="7" text="16" />
+                            <text rotation="270" y="-19" x="73" size="7" text="9" />
+                            <text rotation="270" y="-17" x="123" size="7" text="14" />
+                            <text rotation="270" y="-17" x="133" size="7" text="15" />
+                            <text rotation="270" y="-17" x="112" size="7" text="13" />
+                            <text rotation="270" y="-19" x="43" size="7" text="6" />
+                            <text rotation="270" y="-19" x="32" size="7" text="5" />
+                            <text rotation="270" y="-19" x="3" size="7" text="2" />
+                            <text rotation="270" y="-19" x="13" size="7" text="3" />
+                            <text rotation="270" y="-19" x="-7" size="7" text="1" />
+                            <text rotation="270" y="-19" x="22" size="7" text="4" />
+                            <rect width="6" y="-13" x="37" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-13" x="117" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-13" x="47" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-13" x="127" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-13" x="27" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-13" x="107" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <text rotation="270" y="-17" x="103" size="7" text="12" />
+                            <rect width="6" y="-13" x="137" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-13" x="57" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <text rotation="270" y="-16" x="83" size="7" text="10" />
+                            <rect width="6" y="-13" x="77" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-13" x="87" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-13" x="67" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-13" x="97" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <text rotation="270" y="-17" x="92" size="7" text="11" />
+                            <rect width="6" y="-13" x="-3" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-13" x="7" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-13" x="-13" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-13" x="17" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="160" y="-15" x="-15" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="20" antialias="false" />
+                            <polygon x8="132" x2="4" x4="47" x9="145" y7="33" y5="39" style="line-style:normal;line-weight:normal;filling:none;color:black" x6="95" x7="115" y1="47" antialias="true" closed="false" x5="75" y3="44" x3="24" y6="30" y2="40" y4="36" x1="-16" y9="30" y8="29" />
+                            <circle y="109.586" x="8.58579" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="2.82843" antialias="true" />
+                            <arc width="11" y="109.5" start="40" x="5" style="line-style:normal;line-weight:normal;filling:none;color:black" height="11" angle="-260" antialias="true" />
+                            <polygon x1="10" y5="119" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="117" closed="false" x2="10" y2="116" y3="119" x4="13" x5="11" x6="13" x3="13" y1="113" antialias="false" y6="119" />
+                            <rect width="15" y="110" x="3" style="line-style:normal;line-weight:thin;filling:none;color:black" height="13" antialias="false" />
+                            <line end2="none" x1="10" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="10" y2="109" length2="1.5" y1="54" antialias="false" length1="1.5" />
+                            <polygon x1="5" style="line-style:normal;line-weight:normal;filling:none;color:black" closed="false" x2="5" y2="105" y3="105" x3="2" y1="110" antialias="false" />
+                            <polygon x1="16" style="line-style:normal;line-weight:normal;filling:none;color:black" closed="false" x2="16" y2="99" y3="99" x3="12" y1="110" antialias="false" />
+                            <line end2="none" x1="8" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="0" y2="99" length2="1.5" y1="99" antialias="false" length1="1.5" />
+                            <line end2="none" x1="-2" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="-10" y2="105" length2="1.5" y1="105" antialias="false" length1="1.5" />
+                            <circle y="169.25" x="49.25" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="1.5" antialias="true" />
+                            <line end2="none" x1="10" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="10" y2="-6" length2="1.5" y1="41" antialias="false" length1="1.5" />
+                            <polygon y7="254" x1="90" y5="232" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="232" closed="false" x2="90" y2="254" y3="250" x4="86" x7="90" x5="94" x6="94" x3="86" y1="260" antialias="false" y6="250" />
+                            <line end2="none" x1="90" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="90" y2="231" length2="1.5" y1="202" antialias="false" length1="1.5" />
+                            <text rotation="270" y="247" x="93" size="6" text="D4" />
+                            <line end2="none" x1="-10" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="-2" y2="170" length2="1.5" y1="170" antialias="false" length1="1.5" />
+                            <line end2="none" x1="2" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="18" y2="170" length2="1.5" y1="170" antialias="false" length1="1.5" />
+                            <line end2="none" x1="22" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="31" y2="170" length2="1.5" y1="170" antialias="false" length1="1.5" />
+                            <line end2="none" x1="130" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="130" y2="43" length2="1.5" y1="114" antialias="false" length1="1.5" />
+                            <line end2="none" x1="30" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="38" y2="170" length2="1.5" y1="170" antialias="false" length1="1.5" />
+                            <line end2="none" x1="42" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="80" y2="170" length2="1.5" y1="170" antialias="false" length1="1.5" />
+                            <line end2="none" x1="80" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="80" y2="169" length2="1.5" y1="50" antialias="false" length1="1.5" />
+                            <line end2="none" x1="70" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="70" y2="169" length2="1.5" y1="52" antialias="false" length1="1.5" />
+                            <line end2="none" x1="60" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="60" y2="170" length2="1.5" y1="51" antialias="false" length1="1.5" />
+                            <line end2="none" x1="50" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="50" y2="170" length2="1.5" y1="50" antialias="false" length1="1.5" />
+                            <line end2="none" x1="50" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="50" y2="-7" length2="1.5" y1="36" antialias="false" length1="1.5" />
+                            <line end2="none" x1="60" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="60" y2="-7" length2="1.5" y1="37" antialias="false" length1="1.5" />
+                            <line end2="none" x1="70" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="70" y2="-7" length2="1.5" y1="38" antialias="false" length1="1.5" />
+                            <line end2="none" x1="80" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="80" y2="-6" length2="1.5" y1="37" antialias="false" length1="1.5" />
+                            <line end2="none" x1="140" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="140" y2="43" length2="1.5" y1="232" antialias="false" length1="1.5" />
+                            <line end2="none" x1="90" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="90" y2="-7" length2="1.5" y1="32" antialias="false" length1="1.5" />
+                            <line end2="none" x1="100" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="100" y2="-6" length2="1.5" y1="30" antialias="false" length1="1.5" />
+                            <line end2="none" x1="110" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="110" y2="-6" length2="1.5" y1="32" antialias="false" length1="1.5" />
+                            <line end2="none" x1="120" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="120" y2="-6" length2="1.5" y1="31" antialias="false" length1="1.5" />
+                            <line end2="none" x1="130" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="130" y2="-7" length2="1.5" y1="29" antialias="false" length1="1.5" />
+                            <line end2="none" x1="140" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="140" y2="-7" length2="1.5" y1="29" antialias="false" length1="1.5" />
+                            <line end2="none" x1="40" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="40" y2="-6" length2="1.5" y1="38" antialias="false" length1="1.5" />
+                            <line end2="none" x1="30" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="30" y2="-6" length2="1.5" y1="41" antialias="false" length1="1.5" />
+                            <line end2="none" x1="20" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="20" y2="-6" length2="1.5" y1="43" antialias="false" length1="1.5" />
+                            <line end2="none" x1="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="0" y2="-6" length2="1.5" y1="41" antialias="false" length1="1.5" />
+                            <line end2="none" x1="-10" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="-10" y2="-7" length2="1.5" y1="45" antialias="false" length1="1.5" />
+                            <line end2="none" x1="-10" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="-10" y2="59" length2="1.5" y1="232" antialias="false" length1="1.5" />
+                            <line end2="none" x1="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="0" y2="56" length2="1.5" y1="232" antialias="false" length1="1.5" />
+                            <line end2="none" x1="20" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="20" y2="57" length2="1.5" y1="232" antialias="false" length1="1.5" />
+                            <line end2="none" x1="40" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="40" y2="52" length2="1.5" y1="232" antialias="false" length1="1.5" />
+                            <text rotation="270" y="12" x="158" size="7" text="LCD" />
+                            <line end2="none" x1="30" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="30" y2="56" length2="1.5" y1="170" antialias="false" length1="1.5" />
+                            <terminal y="-10" x="-10" orientation="n" />
+                            <terminal y="-10" x="0" orientation="n" />
+                            <terminal y="-10" x="10" orientation="n" />
+                            <terminal y="-10" x="20" orientation="n" />
+                            <terminal y="-10" x="30" orientation="n" />
+                            <terminal y="-10" x="40" orientation="n" />
+                            <terminal y="-10" x="50" orientation="n" />
+                            <terminal y="-10" x="60" orientation="n" />
+                            <terminal y="-10" x="70" orientation="n" />
+                            <terminal y="-10" x="80" orientation="n" />
+                            <terminal y="-10" x="90" orientation="n" />
+                            <terminal y="-10" x="100" orientation="n" />
+                            <terminal y="-10" x="110" orientation="n" />
+                            <terminal y="-10" x="120" orientation="n" />
+                            <terminal y="-10" x="130" orientation="n" />
+                            <terminal y="-10" x="140" orientation="n" />
+                            <terminal y="260" x="-10" orientation="s" />
+                            <terminal y="260" x="0" orientation="s" />
+                            <terminal y="260" x="40" orientation="s" />
+                            <terminal y="260" x="20" orientation="s" />
+                            <terminal y="260" x="100" orientation="s" />
+                            <terminal y="260" x="90" orientation="s" />
+                            <terminal y="260" x="120" orientation="s" />
+                            <terminal y="260" x="110" orientation="s" />
+                            <terminal y="260" x="140" orientation="s" />
+                            <terminal y="260" x="130" orientation="s" />
+                        </description>
+                    </definition>

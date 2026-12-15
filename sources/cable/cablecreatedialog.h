@@ -18,7 +18,7 @@
 #ifndef CABLECREATEDIALOG_H
 #define CABLECREATEDIALOG_H
 
-#include "../cablelist/cabletypelist.h"
+#include <cablelist/cabletypelist.h>
 #include "cable.h"
 #include "cablemanager.h"
 
@@ -38,6 +38,7 @@ class QTableView;
 class QTabWidget;
 class QWidget;
 class QPushButton;
+class QToolButton;
 
 /**
 	@brief Filter keeping the rows the user is looking for.
@@ -103,7 +104,18 @@ class CableTypeEntryDialog : public QDialog
 
 		void accept() override;
 
+			/**
+				@p colors with @p code added as the next core, after
+				a comma; separators left at the end are dropped first
+			*/
+		static QString withCoreColor(const QString &colors,
+									 const QString &code);
+			///@p colors without its last core color
+		static QString withoutLastCoreColor(const QString &colors);
+
 	private:
+		QToolButton *coreColorButton(QLineEdit *edit);
+
 		QStringList m_columns;
 			///One field per column, in file order, for the tab key
 		QList<QWidget *> m_fields;
@@ -155,6 +167,9 @@ class CableCreateDialog : public QDialog
 		QList<CableCoreTaken> takenCores() const {return m_taken;}
 
 		void accept() override;
+			///Keep the size of this window and the widths of the
+			///columns of the type list, for the next time it opens
+		void done(int result) override;
 
 	private:
 		void build();

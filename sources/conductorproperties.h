@@ -98,7 +98,15 @@ class ConductorProperties
 		m_wire_section,
 		m_formula,
 		m_bus,
-		m_cable;
+		m_cable,
+			/// Name of the project potential type (L, N, PE...) this
+			/// conductor's potential has, empty when it has none. Drawn
+			/// from the project's PotentialTypes when that is turned on.
+		m_potential_type;
+
+			/// The kind of wire this conductor is made of (H05V-K,
+			/// H07V-K ...), free text, empty when none is set
+		QString m_conductor_type;
 
 			/// The cable of the project this conductor is a core of, null
 			/// when it belongs to no cable. The text shown in m_cable is
@@ -132,6 +140,19 @@ class ConductorProperties
 		qreal m_definition_mark_at = -1;
 			/// The stroke stands in for the conductor's own text
 		bool m_definition_mark_hides_text = false;
+			/// The conductor's text is also written at each end, along
+			/// the wire (ConductorEndLabels)
+		bool m_end_labels = false;
+
+			/// True when an edit made on the whole potential must leave
+			/// this conductor alone (@see ConductorPropertiesDialog).
+			/// It is a property of this conductor only and no edit copies
+			/// it over: applyChanges(), applyNodePropertiesChange() and
+			/// applyTensionProtocolChange() all leave it as it is, so
+			/// the block never spreads to the other conductors of the
+			/// potential. False for every conductor not marked so, which
+			/// is how a project made before this existed reads back.
+		bool m_block_global_overwrite = false;
 
 		Qt::Alignment
 		m_horizontal_alignment = Qt::AlignBottom,
@@ -151,10 +172,35 @@ class ConductorProperties
 		void fromSettings(QSettings &, const QString & = QString());
 		static QString typeToString(ConductorType);
 		void applyForEqualAttributes(QList<ConductorProperties> list);
+		bool followDrawingStandard(bool iec);
 		void applyChanges(const ConductorProperties &before,
 				  const ConductorProperties &after);
 		void applyTensionProtocolChange(const ConductorProperties &before,
 					      const ConductorProperties &after);
+		void applyNodePropertiesChange(const ConductorProperties &before,
+					      const ConductorProperties &after);
+		void applyAgreedNodeProperties(const QList<ConductorProperties> &list);
+
+			/**
+				@brief sameValuesAs
+				Whether @p other holds every field this does, the block
+				of a global overwrite excepted. The comparisons that ask
+				whether the wires of a potential all hold the same
+				properties must not be answered by that block, which
+				marks one wire and never travels
+				(@see m_block_global_overwrite).
+				@param other : the properties to compare with
+			*/
+		bool sameValuesAs(const ConductorProperties &other) const;
+
+			/**
+				@brief withoutBlock
+				@return these properties without the block of a global
+				overwrite: what a conductor being created takes from an
+				existing potential, so the new conductor is never born
+				blocking (@see m_block_global_overwrite)
+			*/
+		ConductorProperties withoutBlock() const;
 
 		static ConductorProperties defaultProperties();
 

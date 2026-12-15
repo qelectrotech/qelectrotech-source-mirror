@@ -18,7 +18,7 @@
 #ifndef QETELEMENTEDITOR_H
 #define QETELEMENTEDITOR_H
 
-#include "../../ElementsCollection/elementslocation.h"
+#include <ElementsCollection/elementslocation.h>
 
 #include <QCloseEvent>
 #include <QMainWindow>
@@ -30,6 +30,8 @@ class ElementView;
 class QListWidget;
 class QStackedWidget;
 class QLabel;
+class QDockWidget;
+class ElementsCollectionWidget;
 
 namespace Ui {
 	class QETElementEditor;
@@ -62,6 +64,7 @@ class QETElementEditor : public QMainWindow
 		ElementScene *elementScene() const;
 		ElementView *elementView() const;
 		static QPointF pasteOffset();
+		static void redrawPlacedElements(const ElementsLocation &saved);
 		static QString getOpenElementFileName(QWidget *parent = nullptr, const QString &dir = QString());
 		void updateTitle();
 		void fillPartsList();
@@ -115,6 +118,7 @@ class QETElementEditor : public QMainWindow
 		void scaleElement();
 
 	private:
+		QDomDocument definitionForSave() const;
 		bool canClose();
 		void readSettings();
 		void readSettingsState();
@@ -125,6 +129,8 @@ class QETElementEditor : public QMainWindow
 		void initGui();
 		QWidget *clearToolsDock();
 		void copyAndPasteXml(const QDomDocument &xml_document);
+		void setUpCollectionDock();
+		void pasteElement(const ElementsLocation &location);
 
 	private:
 		Ui::QETElementEditor *ui;
@@ -154,6 +160,7 @@ class QETElementEditor : public QMainWindow
 		QHash<QString, ElementItemEditor *> m_editors;
 
 		ElementsLocation m_location;
+		QDomElement m_article_source;
 
 		QString
 			m_file_name,
@@ -168,6 +175,11 @@ class QETElementEditor : public QMainWindow
 		QLabel *m_default_informations = nullptr;
 
 		QLabel *m_position_label = nullptr;
+
+			/// The collections, to start a new element from the parts of others
+		QDockWidget *m_collection_dock = nullptr;
+		ElementsCollectionWidget *m_collection_widget = nullptr;
+		bool m_collection_loaded = false;
 
 };
 

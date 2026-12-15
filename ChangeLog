@@ -19,6 +19,7 @@ Since 0.100, development has centered on a new headless command-line workflow, t
 - Wiring list and wire-number list can now be exported to CSV, both from the GUI and the CLI.
 - **Diagram duplication**
 - Diagrams/folios can now be duplicated along with all their metadata and embedded elements.
+- A page copied with a numbering that starts again on every page is numbered from its own page (1, 2, 3), not from wherever the project's counter had got to.
 - **BOM / Nomenclature**
 - Specific elements can now be excluded from the Bill of Materials (Nomenclature).
 - **Terminal & cross-reference (Xref) work**
@@ -29,6 +30,9 @@ Since 0.100, development has centered on a new headless command-line workflow, t
 - MSI nightlies now inject the Git revision count into the MSI version's Build field, fixing the long-standing regression where `MajorUpgrade` never triggered because the version string never changed — nightlies had to be uninstalled by hand before.
 - The old `Lancer QET.bat` wrapper was removed in favor of handling launch natively in `QElectroTech.wxs`.
 - NSIS installer updated to the 3.x line, with a bundled Fonts directory and corrected language tables.
+- **Conductor stroke with colour and section, drawn your way**
+- A conductor can show its colour and section at a slanted stroke across the wire. The drawing of that stroke is now the project's own: shapes (line, circle, rectangle) and texts around it, laid out in a "Customize..." editor with a live preview, saved with the project so it looks the same wherever the project is opened.
+- The stroke's texts are formulas with the wire's variables, including the new `%wt` (conductor type) and `%wb` (cable), also available in conductor auto-numbering formulas. Where the conductor runs up and down, the drawing turns 90, 180 or 270 degrees as chosen in the editor.
 
 ## Detailed Changes
 
@@ -48,6 +52,7 @@ Since 0.100, development has centered on a new headless command-line workflow, t
 - Fixed a crash when destroying a `QETProject` before its asynchronous backup had finished.
 - Fixed regional system locale sometimes loading the wrong translation.
 - Fixed dynamic element text shifting/jumping when duplicating diagrams, and a wiring-list filter/timing issue.
+- Putting an element numbering counter back in the Auto numbering dock now writes it into the page it is put back on, so that page reads the value set instead of an older high one the next time it is opened.
 - Various smaller fixes: a first-click spurious element move right after selecting a tool, an -Wreorder compiler warning, and several translation corrections (German, French, Chinese).
 
 ### macOS
@@ -75,6 +80,7 @@ Since 0.100, development has centered on a new headless command-line workflow, t
 ## Upgrade / Migration Notes
 
 - No project file format changes are expected to break compatibility with 0.100 projects.
+- The new `<definition_mark_style>` element carries a customized drawing of a conductor's stroke with colour and section. Older QET versions ignore it: a project re-saved with one loses its customized drawing (it is drawn the standard way again). Projects that customized nothing save exactly as before.
 - Users relying on Windows nightlies should note that upgrades will now uninstall the previous nightly automatically, instead of requiring a manual uninstall first.
 
 ## How to get help / report bugs

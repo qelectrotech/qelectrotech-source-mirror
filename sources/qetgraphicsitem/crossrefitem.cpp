@@ -16,21 +16,21 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "crossrefitem.h"
-#include "../shownkinds.h"
+#include <shownkinds.h>
 
 #include <QTimer>
-#include "../qetproject.h"
-#include "../autoNum/assignvariables.h"
-#include "../diagram.h"
-#include "../diagramposition.h"
-#include "../qetapp.h"
+#include <qetproject.h>
+#include <autoNum/assignvariables.h>
+#include <diagram.h>
+#include <diagramposition.h>
+#include <qetapp.h>
 #include "dynamicelementtextitem.h"
 #include "element.h"
 #include "elementtextitemgroup.h"
 #include "qgraphicsitemutility.h"
 #include "terminal.h"
-#include "../properties/elementdata.h"
-#include "../undocommand/changeelementdatacommand.h"
+#include <properties/elementdata.h>
+#include <undocommand/changeelementdatacommand.h>
 
 #include <algorithm>
 
@@ -143,12 +143,18 @@ void CrossRefItem::setUpConnection()
 		m_update_connection << connect(project,
 					       &QETProject::diagramRemoved,
 					       this, &CrossRefItem::updateLabel);
+			//A folio put back by undo() brings the contacts back
+			//with it, and the comb has to draw them again
+		m_update_connection << connect(project,
+					       &QETProject::diagramAdded,
+					       this, &CrossRefItem::updateLabel);
 		m_update_connection << connect(m_element,
 					       &Element::linkedElementChanged,
 					       this, &CrossRefItem::linkedChanged);
 
 		auto diagram_ = dynamic_cast<Diagram *>(this->scene());
-		auto formula_ = m_properties.masterLabel();
+		auto formula_ = autonum::AssignVariables::withPlainFolio(
+				m_properties.masterLabel());
 		if (diagram_ &&
 			formula_.contains("%F"))
 		{
@@ -192,7 +198,7 @@ QString CrossRefItem::elementPositionText(
 	QString txt = autonum::AssignVariables::formulaToLabel(
 				m_properties.masterLabel(),
 				seq, elmt->diagram(),
-				elmt);
+				elmt, nullptr, m_element->diagram());
 
 	if (add_prefix)
 	{
@@ -942,9 +948,29 @@ void CrossRefItem::setUpCrossBoundingRect(QPainter &painter)
 
 	//Minor adjustement for better visual
 	default_bounding.adjust(0, 0, 4, 0);
-	m_shape_path.addRect(default_bounding);
-	prepareGeometryChange();
-	m_bounding_rect = default_bounding;
+	setGeometryRect(default_bounding);
+}
+
+/**
+	@brief CrossRefItem::setGeometryRect
+	Store @p rect as the bounding rect of this item.
+	The geometry is built in updateLabel() (m_update_map == true):
+	only there the shape is extended and the scene told the geometry
+	changes. paint() replays the same draw functions with
+	m_update_map == false and gets the very same rect: calling
+	prepareGeometryChange() from paint() would mark the item dirty
+	again and schedule a new paint, endlessly (100% of a CPU core,
+	issue #1903), and m_shape_path would grow at every paint.
+	@param rect : the new bounding rect
+*/
+void CrossRefItem::setGeometryRect(const QRectF &rect)
+{
+	if (m_update_map)
+	{
+		prepareGeometryChange();
+		m_shape_path.addRect(rect);
+	}
+	m_bounding_rect = rect;
 }
 
 /**
@@ -1115,9 +1141,7 @@ void CrossRefItem::drawAsContacts(QPainter &painter)
 	}
 
 	bounding_rect.adjust(-list_margin_left, -4, list_margin_right, 4);
-	prepareGeometryChange();
-	m_bounding_rect = bounding_rect;
-	m_shape_path.addRect(bounding_rect);
+	setGeometryRect(bounding_rect);
 }
 
 /**
@@ -1725,8 +1749,10 @@ void CrossRefItem::AddExtraInfo(QPainter &painter, const QString& type)
 
 		text_bounding.adjust(-1,0,1,0); //adjust only for better visual
 
-		m_shape_path.addRect(text_bounding);
-		prepareGeometryChange();
+		if (m_update_map) {
+			m_shape_path.addRect(text_bounding);
+			prepareGeometryChange();
+		}
 		m_bounding_rect = m_bounding_rect.united(text_bounding);
 		if (type == "comment") painter.drawRoundedRect(text_bounding,
 							       2,
@@ -1969,14 +1995,11 @@ void CrossRefItem::drawAsPlcTable(QPainter &painter)
 			qreal ry = header_h + row * row_h;
 			cx = block_x;
 
-			// Get linked slave element for this IO (via group index)
+			// Get linked slave element for this IO (via group index),
+			// the same one Element::drawPlcTable draws in the cell
 			QString cross_ref_text = io.crossRef;
-			for (Element *slave : m_element->linkedElements()) {
-				if (m_element->groupIndexForElement(slave) == io_idx) {
-					cross_ref_text = elementPositionText(slave);
-					break;
-				}
-			}
+			if (Element *slave = m_element->linkedSlaveForIo(io_idx))
+				cross_ref_text = elementPositionText(slave);
 
 			for (int col : visible_cols) {
 				QRectF cell_rect(cx, ry, col_widths[col], row_h);
@@ -2018,12 +2041,8 @@ void CrossRefItem::drawAsPlcTable(QPainter &painter)
 
 				// Store hover map for cross-reference cells
 				if (col == COL_CROSSREF && m_update_map && !cross_ref_text.isEmpty()) {
-					for (Element *slave : m_element->linkedElements()) {
-						if (m_element->groupIndexForElement(slave) == io_idx) {
-							m_hovered_contacts_map.insert(slave, cell_rect);
-							break;
-						}
-					}
+					if (Element *slave = m_element->linkedSlaveForIo(io_idx))
+						m_hovered_contacts_map.insert(slave, cell_rect);
 				}
 
 				cx += col_widths[col];
@@ -2031,7 +2050,5 @@ void CrossRefItem::drawAsPlcTable(QPainter &painter)
 		}
 	}
 
-	prepareGeometryChange();
-	m_bounding_rect = bg_rect;
-	m_shape_path.addRect(bg_rect);
+	setGeometryRect(bg_rect);
 }

@@ -59,6 +59,8 @@ struct ElementSearchHit
 	QIcon icon;
 };
 
+class MacroPackageTree;
+
 class ElementsCollectionWidget : public QWidget
 {
 	Q_OBJECT
@@ -97,6 +99,7 @@ class ElementsCollectionWidget : public QWidget
 		void showThisDir();
 		void resetShowThisDir();
 		void dirProperties();
+		void exportList();
 		void search();
 		void hideCollection(bool hide = true);
 		void hideItem(bool hide, const QModelIndex &index = QModelIndex(), bool recursive = true);
@@ -105,6 +108,8 @@ class ElementsCollectionWidget : public QWidget
 
 	public slots:
 		void reload();
+		void updatePackageTab();
+		void showCollectionFolder(const QString &folder);
 		void loadingFinished();
 		void insertCurrentElement();
 		void editLocation(const ElementsLocation &location);
@@ -137,6 +142,9 @@ class ElementsCollectionWidget : public QWidget
 		ElementsTreeView *m_tree_view;
 		ElementsTreeView *m_macros_tree_view = nullptr;
 		QTabWidget *m_tab_widget = nullptr;
+		MacroPackageTree *m_package_tree = nullptr;
+			/// folder to show once the collection is read again
+		QString m_folder_after_loading;
 			/// Flat ranked results, shown in place of the tree while searching
 		QListView *m_search_results = nullptr;
 		QStandardItemModel *m_search_model = nullptr;
@@ -157,7 +165,8 @@ class ElementsCollectionWidget : public QWidget
 				*m_import_edz,
 				*m_show_this_dir,
 				*m_show_all_dir,
-				*m_dir_propertie;
+				*m_dir_propertie,
+				*m_export_list = nullptr;
 
 		bool m_first_show = true;
 		QList<QETProject *> m_waiting_project;

@@ -20,7 +20,9 @@
 
 
 #include "element.h"
-#include "../TerminalStrip/terminalstrip.h"
+#include <TerminalStrip/terminalstrip.h>
+
+#include <QPointer>
 
 class QETProject;
 class QGraphicsLineItem;
@@ -41,6 +43,9 @@ class TerminalElement : public Element
 		QSharedPointer<RealTerminal> realTerminal() const;
 		void setParentTerminalStrip(TerminalStrip *strip);
 		TerminalStrip *parentTerminalStrip() const;
+			/// Its texts that show its strip (%{terminal_strip}...) follow
+			/// it: called when this terminal joins or leaves a strip
+		void terminalStripChanged();
 
 			/// The label of its terminal strip, shown beside this terminal
 			/// when it is the strip's first on its folio (TerminalStripLabels);
@@ -54,6 +59,9 @@ class TerminalElement : public Element
 			/// behind it (TerminalStripLabels); a null line takes it away
 		void setBridgeLine(const QLineF &line);
 		QLineF bridgeLine() const;
+			/// The row of a terminal strip runs through this height of the
+			/// symbol: its kind information "row_y", else its origin
+		qreal rowY() const;
 
 	protected:
 		QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;
@@ -64,6 +72,11 @@ class TerminalElement : public Element
 		QSharedPointer<RealTerminal> m_real_terminal;
 		QGraphicsSimpleTextItem *m_strip_label = nullptr;
 		QGraphicsLineItem *m_bridge_line = nullptr;
+		QPointer<TerminalStrip> m_watched_strip;
+		QMetaObject::Connection m_watched_strip_connection;
+			/// Name, installation and location of the strip as the texts
+			/// show them now
+		QStringList m_shown_strip_values{QString(), QString(), QString()};
 };
 
 #endif // TERMINALELEMENT_H

@@ -17,18 +17,22 @@
 */
 #include "multielementinfowidget.h"
 
-#include "../dataBase/projectdatabase.h"
-#include "../diagram.h"
-#include "../qet.h"
-#include "../qeticons.h"
-#include "../qetgraphicsitem/dynamicelementtextitem.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetgraphicsitem/elementtextitemgroup.h"
-#include "../qetinformation.h"
-#include "../qetproject.h"
-#include "../undocommand/changeelementinformationcommand.h"
+#include <dataBase/projectdatabase.h>
+#include <placesuggestions.h>
+#include <diagram.h>
+#include <drawinglayers/drawinglayers.h>
+#include <qet.h>
+#include <qeticons.h>
+#include <qetgraphicsitem/dynamicelementtextitem.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/elementtextitemgroup.h>
+#include <qetinformation.h>
+#include <qetproject.h>
+#include <undocommand/changeelementinformationcommand.h>
+#include <undocommand/drawinglayerscommand.h>
 
 #include <QCheckBox>
+#include <QComboBox>
 #include <QCompleter>
 #include <QGridLayout>
 #include <QLabel>
@@ -79,6 +83,8 @@ const QString POTENTIAL_ISOLATING = QStringLiteral("potential_isolating");
 	//Element::labelShown): an element which never got the box unticked
 	//has no information for it, and counts as "shown".
 const QString LABEL_SHOWN         = QStringLiteral("label_shown");
+	//Written only when ticked (@sa Element::outsideBox)
+const QString OUTSIDE_BOX         = QETInformation::ELMT_OUTSIDE_BOX;
 
 bool flagDefaultIsOn(const QString &key)
 {
@@ -286,8 +292,6 @@ QUndoCommand *MultiElementInfoWidget::associatedUndo() const
 						continue;
 					}
 					txt = row->edit->text();
-					txt.remove(QStringLiteral("\r"));
-					txt.remove(QStringLiteral("\n"));
 					if (txt.isEmpty()) {
 						new_info.remove(row->key);
 					} else {
@@ -323,6 +327,8 @@ QUndoCommand *MultiElementInfoWidget::associatedUndo() const
 				} else {
 					new_info.remove(flag->key);
 				}
+			} else if (flag->key == OUTSIDE_BOX && !flag->check->isChecked()) {
+				new_info.remove(flag->key);
 			} else {
 				new_info.addValue(flag->key, flagText(flag->check->isChecked()));
 			}
@@ -367,6 +373,7 @@ void MultiElementInfoWidget::updateUi()
 	takeSnapshot();
 	fillRows();
 	updateHeader();
+	updateLayerCombo();
 	updateSuggestions();
 }
 
@@ -455,11 +462,51 @@ void MultiElementInfoWidget::buildInterface()
 	auto flags_layout = new QVBoxLayout();
 	main_layout->addLayout(flags_layout);
 
+	auto layer_row = new QHBoxLayout();
+	layer_row->setContentsMargins(5, 2, 5, 2);
+	auto layer_label = new QLabel(tr("Layer:"), this);
+	m_layer_cb = new QComboBox(this);
+	m_layer_cb->setObjectName(QStringLiteral("m_multi_layer_cb"));
+	layer_row->addWidget(layer_label);
+	layer_row->addWidget(m_layer_cb, 1);
+	main_layout->addLayout(layer_row);
+
+	connect(m_layer_cb, QOverload<int>::of(&QComboBox::activated), this, [this](int index) {
+		if (m_updating || !m_layer_cb) return;
+		const QVariant data = m_layer_cb->itemData(index);
+		if (!data.isValid()) return; // "Multiple values" sentinel
+		const auto el_list = elements();
+		if (el_list.isEmpty() || !el_list.first()->diagram() || !el_list.first()->diagram()->project())
+			return;
+		Diagram *diagram = el_list.first()->diagram();
+		QETProject *project = diagram->project();
+		const QString new_layer = data.toString();
+
+		QHash<QGraphicsObject *, QString> targets;
+		const auto selected = withoutOwnTexts(diagram->selectedItems());
+		for (QGraphicsItem *it : selected) {
+			if (DrawingLayers::canBeOnLayer(it) && it->toGraphicsObject()) {
+				targets.insert(it->toGraphicsObject(), new_layer);
+			}
+		}
+		if (targets.isEmpty()) {
+			for (Element *el : el_list) {
+				targets.insert(el, new_layer);
+			}
+		}
+		if (!targets.isEmpty()) {
+			project->undoStack()->push(
+				new DrawingLayersCommand(project, project->drawingLayers(), targets));
+			updateLayerCombo();
+		}
+	});
+
 	const QList<QPair<QString, QString>> flags {
 		{EXCLUDE_FROM_BOM,    tr("Exclude from the bill of materials")},
 		{POTENTIAL_ISOLATING, tr("Function separation")},
 		{AUTO_NUM_LOCKED,     tr("Exclude from automatic numbering")},
-		{LABEL_SHOWN,         tr("Show name")}
+		{LABEL_SHOWN,         tr("Show name")},
+		{OUTSIDE_BOX,         tr("Not part of the box around it")}
 	};
 	for (const auto &pair : flags)
 	{
@@ -515,10 +562,8 @@ void MultiElementInfoWidget::buildInterface()
 		row->restore->setAutoRaise(true);
 		row->restore->setToolTip(tr("Restore the values the elements had"));
 
-		if (key == QETInformation::ELMT_WIDTH
-				|| key == QETInformation::ELMT_HEIGHT
-				|| key == QETInformation::ELMT_DEPTH) {
-			row->edit->setValidator(new QETInformation::NumericInfoValidator(row->edit));
+		if (QETInformation::isNumericInfoKey(key)) {
+			row->edit->setValidator(new QETInformation::NumericInfoValidator(key, row->edit));
 			row->edit->setToolTip(tr("Decimal number with a dot as separator (e.g. 80.5)"));
 		}
 
@@ -604,7 +649,8 @@ void MultiElementInfoWidget::fillRows()
 		//"Show name" means something for a terminal only, so it is
 		//shown for terminals only - the same rule as the two flags
 		//before it.
-		flag->check->setVisible(flag->key == EXCLUDE_FROM_BOM || all_terminals);
+		flag->check->setVisible(flag->key == EXCLUDE_FROM_BOM
+								|| flag->key == OUTSIDE_BOX || all_terminals);
 		flag->restore->setVisible(flag->check->isVisible());
 
 		int on = 0;
@@ -632,6 +678,76 @@ void MultiElementInfoWidget::fillRows()
 	Say how many elements are edited, and that the rest of the selection
 	is not.
 */
+void MultiElementInfoWidget::updateLayerCombo()
+{
+	if (!m_layer_cb) return;
+	const bool was_updating = m_updating;
+	m_updating = true;
+	m_layer_cb->clear();
+
+	const auto el_list = elements();
+	Diagram *diagram = (!el_list.isEmpty() && el_list.first()) ? el_list.first()->diagram() : nullptr;
+	QETProject *project = diagram ? diagram->project() : nullptr;
+	if (!project) {
+		m_layer_cb->setEnabled(false);
+		m_updating = was_updating;
+		return;
+	}
+	m_layer_cb->setEnabled(!diagram->isReadOnly());
+
+	QList<QGraphicsItem *> layer_items;
+	for (QGraphicsItem *it : withoutOwnTexts(diagram->selectedItems())) {
+		if (DrawingLayers::canBeOnLayer(it)) layer_items << it;
+	}
+	if (layer_items.isEmpty()) {
+		for (Element *el : el_list) layer_items << el;
+	}
+
+	bool first = true;
+	bool mixed = false;
+	QString common_layer;
+	for (QGraphicsItem *it : layer_items) {
+		const QString l = DrawingLayers::layerOf(it);
+		if (first) {
+			common_layer = l;
+			first = false;
+		} else if (l != common_layer) {
+			mixed = true;
+			break;
+		}
+	}
+
+	if (mixed) {
+		m_layer_cb->addItem(tr("Multiple values"), QVariant());
+	}
+	m_layer_cb->addItem(tr("Default (none)"), QString());
+	for (const auto &choice : DrawingLayers::availableLayerChoices(project->drawingLayers())) {
+		const DrawingLayers::FixedKind fk = DrawingLayers::fixedKindOf(choice.first);
+		if (fk == DrawingLayers::FixedKind::FrameAndTitleBlock ||
+			fk == DrawingLayers::FixedKind::WireNumbers ||
+			fk == DrawingLayers::FixedKind::SymbolTexts ||
+			fk == DrawingLayers::FixedKind::CrossReferences) {
+			continue;
+		}
+		const QString label = choice.second.isEmpty()
+			? choice.first
+			: QStringLiteral("%1 - %2").arg(choice.first, choice.second);
+		m_layer_cb->addItem(label, choice.first);
+	}
+
+	if (mixed) {
+		m_layer_cb->setCurrentIndex(0);
+	} else {
+		int idx = m_layer_cb->findData(common_layer);
+		if (idx < 0 && !common_layer.isEmpty()) {
+			m_layer_cb->addItem(common_layer, common_layer);
+			idx = m_layer_cb->count() - 1;
+		}
+		m_layer_cb->setCurrentIndex(qMax(0, idx));
+	}
+	m_updating = was_updating;
+}
+
 void MultiElementInfoWidget::updateHeader()
 {
 	QString text = tr("Elements edited: %1").arg(elements().size());
@@ -659,6 +775,8 @@ void MultiElementInfoWidget::updateSuggestions()
 		//Only a column of element_info can be queried; the key becomes
 		//part of the SQL text, so it is checked against that list.
 	const QStringList columns = QETInformation::elementInfoKeys();
+		//Read once for the plant and the location rows together
+	const auto places = PlaceSuggestions::places(project, QString());
 	for (Row *row : std::as_const(m_rows))
 	{
 		if (row->key == QETInformation::ELMT_LABEL || !columns.contains(row->key)) {
@@ -676,6 +794,11 @@ void MultiElementInfoWidget::updateSuggestions()
 		while (query.next()) {
 			values << query.value(0).toString();
 		}
+			//Places that only a folio or a structure box holds
+		if (row->key == QETInformation::ELMT_PLANT)
+			values = PlaceSuggestions::merged(values, PlaceSuggestions::plants(places));
+		else if (row->key == QETInformation::ELMT_LOCATION)
+			values = PlaceSuggestions::merged(values, PlaceSuggestions::locations(places, QString()));
 
 		if (values.isEmpty()) {
 			row->edit->setCompleter(nullptr);

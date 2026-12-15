@@ -141,6 +141,7 @@ class Diagram : public QGraphicsScene
 
 		QString m_conductors_autonum_name;
 		DiagramEventInterface *m_event_interface;
+		bool m_press_went_to_tool = false;   ///< the last press went to a tool
 
 		bool m_freeze_new_elements;
 		bool m_freeze_new_conductors_;
@@ -170,6 +171,18 @@ class Diagram : public QGraphicsScene
 		static QUuid derivedUuid(const QString &reason, const QString &project_title,
 								 int index, const QString &title,
 								 const std::function<bool(const QUuid &)> &used);
+
+			//A wire this folio could not load and holds to save it back
+			//(F127, F128). Public so that a command removing such a wire can
+			//keep it and put it back (ProjectView::cleanProject())
+		struct KeptWire {
+			QDomElement xml;
+			QPointer<Terminal> end[2]; ///< an end found, null if not
+			bool found[2] = {false, false};
+			QUuid element[2];          ///< an end not found: its symbol
+			QUuid terminal[2];         ///< and its terminal
+			bool as_read = false;      ///< no end can be read: written unchanged
+		};
 	private:
 
 			//Wires of the loaded file whose ends could not be found
@@ -180,14 +193,6 @@ class Diagram : public QGraphicsScene
 			//What the folio could not load, written back as it was read
 			//(F127, F128): symbols whose definition is missing, and wires
 			//to a terminal not found
-		struct KeptWire {
-			QDomElement xml;
-			QPointer<Terminal> end[2]; ///< an end found, null if not
-			bool found[2] = {false, false};
-			QUuid element[2];          ///< an end not found: its symbol
-			QUuid terminal[2];         ///< and its terminal
-			bool as_read = false;      ///< no end can be read: written unchanged
-		};
 		QDomDocument m_kept_document;
 		QList<QDomElement> m_kept_symbols;
 		QList<KeptWire> m_kept_wires;
@@ -214,6 +219,7 @@ class Diagram : public QGraphicsScene
 
 	private:
 		void selectNextItem(bool forward);
+		void selectOnly(const std::function<bool(QGraphicsItem *)> &wanted);
 
 	public:
 		void correctTextPos(Element* elmt);
@@ -223,6 +229,15 @@ class Diagram : public QGraphicsScene
 		QStringList itemsOutsideSheet() const;
 		QStringList symbolsNotLoaded() const;
 		QSet<QUuid> keptSymbolUuids() const;
+			//How many wires this folio keeps because it could not load them
+			//(F127, F128): wires whose ends cannot be read carry no uuid, so
+			//this counts them rather than naming them
+		int keptWireCount() const;
+			//Drop every wire this folio keeps from what gets saved back,
+			//handing them over to the caller to hold until it puts them back
+		QList<KeptWire> takeKeptWires();
+			//Put back what takeKeptWires() gave
+		void restoreKeptWires(const QList<KeptWire> &wires);
 		void setEventInterface (DiagramEventInterface *event_interface);
 		void clearEventInterface();
 
@@ -246,6 +261,9 @@ class Diagram : public QGraphicsScene
 	
 		// methods related to XML import/export
 		QDomDocument toXml(bool wholeContent = true, bool is_copy_command = false);
+			/// The selection as a copy would write it, cable lines
+			/// included, for a duplicate placed with the mouse
+		QString selectionFragment();
 		void writeHeader(QDomDocument &document, QDomElement &dom_root);
 		void appendValuesXml(QDomDocument &document, QDomElement &dom_root) const;
 			/// What this folio saves that no other table of the project
@@ -324,6 +342,7 @@ class Diagram : public QGraphicsScene
 		virtual void addItem    (QGraphicsItem *item);
 		virtual void removeItem (QGraphicsItem *item);
 		bool eventInterfaceIsRunning() const;
+		bool toolTookLastPress() const;
 		bool cableToolIsRunning() const;
 		bool dimensionToolIsRunning() const;
 		DiagramEventInterface *eventInterface() const { return m_event_interface; }
@@ -348,7 +367,29 @@ class Diagram : public QGraphicsScene
 			/// settings.
 		static bool gridSnap();
 		static void setGridSnap(bool snap);
-		static QPointF snapToTextGrid(const QPointF &p);
+		static QPointF snapToTextGrid(const QPointF &p, const QGraphicsItem *text = nullptr);
+			/// What a click, a selection rectangle and Select All pick
+			/// (the status bar's selection filter); All: everything, as
+			/// always before
+		enum class SelectionFilter {
+			All = 0,
+			Automatic,	///< all but the texts of symbols, which belong to their symbol
+			Symbols,
+			Conductors,
+			FreeTexts,
+			SymbolTexts
+		};
+		static SelectionFilter selectionFilter();
+		static void setSelectionFilter(SelectionFilter filter);
+			/// How the selection filter treats an item
+		enum class FilterPick {
+			Item,	///< picked
+			Owner,	///< a text of a symbol, which stands for its symbol
+			None	///< left out: a click goes to what lies under it
+		};
+		static FilterPick filterPick(const QGraphicsItem *item);
+		void filterSelection();
+		QGraphicsItem *pickAt(const QPointF &pos, const QTransform &view_transform) const;
 	
 		bool drawTerminals() const;
 		void setDrawTerminals(bool);
@@ -372,6 +413,11 @@ class Diagram : public QGraphicsScene
 	
 		QList<Element *> elements() const;
 		QList<Conductor *> conductors() const;
+			///Tell every terminal strip drawn on this folio to report
+			///its size again: what is drawn above it changed with the
+			///wires which end at it. Does nothing while the setting for
+			///those wires is off.
+		void refreshTerminalStrips();
 		QSet<Conductor *> selectedConductors() const;
 		DiagramContent content() const;
 		bool canRotateSelection() const;
@@ -408,6 +454,15 @@ class Diagram : public QGraphicsScene
 		void loadFolioSeqHash (QHash<QString, QStringList> *hash,
 				       const QString& title, const QString& seq,
 				       NumerotationContext *nc);
+			/// The folio's own counters of @p owner ("element" or
+			/// "conductor"), @p level ("unitfolio", "tenfolio" or
+			/// "hundredfolio") and @p title are @p values now: in the
+			/// hash this folio numbers from, and in the rows the
+			/// project saves them in.
+		void setFolioSeqValues(const QString &owner,
+				       const QString &level,
+				       const QString &title,
+				       const QStringList &values);
 		void changeZValue(QET::DepthOption option);
 		void setItemGroup(QGraphicsItem *item, const QUuid &group);
 
@@ -427,6 +482,7 @@ class Diagram : public QGraphicsScene
 		void invertSelection();
 		void selectAllConductors();
 		void selectAllTextFields();
+		void selectSameSymbols();
 		void completeGroupSelection();
 
 	signals:
@@ -444,6 +500,17 @@ class Diagram : public QGraphicsScene
 			/// Emitted by setItemGroup(): an item joined or left a group
 			/// without the selection changing (#1144)
 		void itemGroupChanged();
+
+			/// Emitted when an element joins this folio: placed by
+			/// hand, pasted, read in with the folio, or brought back
+			/// by an undo. A list which reads the terminal symbols
+			/// themselves has to hear about one placed after the list
+			/// was made
+		void elementAdded(Element *);
+			/// Emitted when an element leaves this folio: deleted,
+			/// cut, or taken away by an undo -- the other half of
+			/// elementAdded()
+		void elementRemoved(Element *);
 };
 Q_DECLARE_METATYPE(Diagram *)
 

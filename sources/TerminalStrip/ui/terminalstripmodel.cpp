@@ -1,4 +1,4 @@
-﻿/*
+/*
 	Copyright 2006-2026 The QElectroTech Team
 	This file is part of QElectroTech.
 
@@ -16,13 +16,17 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "terminalstripmodel.h"
-#include "../terminalcatalog.h"
-#include "../terminalstrip.h"
-#include "../../qetgraphicsitem/element.h"
-#include "../physicalterminal.h"
-#include "../realterminal.h"
-#include "../terminalcolor.h"
-#include "../terminalstripbridge.h"
+#include <TerminalStrip/terminalcatalog.h>
+#include <TerminalStrip/terminalstrip.h>
+#include <qetgraphicsitem/element.h>
+#include <TerminalStrip/physicalterminal.h>
+#include <TerminalStrip/realterminal.h>
+#include <TerminalStrip/terminalcolor.h>
+#include <TerminalStrip/terminalstripbridge.h>
+#include <cable/cable.h>
+#include <cable/cablemanager.h>
+#include <qetproject.h>
+#include <QLineEdit>
 #include <QColor>
 #include <QCoreApplication>
 #include <QDebug>
@@ -54,14 +58,15 @@ const int CABLE_WIRE_CELL = 10;
 const int CABLE_TARGET_CELL = 11;
 const int TYPE_CELL = 12;
 const int FUNCTION_CELL = 13;
-const int LED_CELL = 14;
-const int SHIELD_CELL = 15;
-const int COLOR_CELL = 16;
-const int SECTION_CELL = 17;
-const int WIDTH_CELL = 18;
-const int SEPARATOR_CELL = 19;
+const int FORM_CELL = 14;
+const int LED_CELL = 15;
+const int SHIELD_CELL = 16;
+const int COLOR_CELL = 17;
+const int SECTION_CELL = 18;
+const int WIDTH_CELL = 19;
+const int SEPARATOR_CELL = 20;
 
-const int COLUMN_COUNT = 20;
+const int COLUMN_COUNT = 21;
 
 static QVector<bool> UNMODIFIED_CELL_VECTOR(COLUMN_COUNT, false);
 
@@ -205,6 +210,11 @@ QVariant TerminalStripModel::data(const QModelIndex &index, int role) const
 	const auto mrtd = dataAtRow(index.row());
 
 
+	if (role == ShieldCableRole && index.column() == CABLE_CELL) return mrtd.shield_cable_uuid_;
+	if (mrtd.shield_cable_name_.has_value() && (role == Qt::DisplayRole || role == Qt::EditRole)) {
+		if (index.column() == CABLE_CELL) return *mrtd.shield_cable_name_;
+		if (index.column() == CABLE_WIRE_CELL) return QString();
+	}
 	if (role == Qt::DisplayRole)
 	{
 		switch (index.column()) {
@@ -218,6 +228,7 @@ QVariant TerminalStripModel::data(const QModelIndex &index, int role) const
 			case CABLE_TARGET_CELL : return mrtd.cable_target_;
 			case TYPE_CELL :       return ElementData::translatedTerminalType(mrtd.type_);
 			case FUNCTION_CELL :   return ElementData::translatedTerminalFunction(mrtd.function_);
+			case FORM_CELL :       return ElementData::translatedTerminalForm(mrtd.form_);
 			case COLOR_CELL :      return TerminalColor::displayName(mrtd.color_, mrtd.stripe_color_);
 			case SECTION_CELL :    return mrtd.section_ > 0 ? QLocale().toString(mrtd.section_, 'g', 6) : QString();
 			case WIDTH_CELL :
@@ -313,7 +324,7 @@ bool TerminalStripModel::setData(const QModelIndex &index, const QVariant &value
 		//the element never holds that value, so writing one in would only
 		//show something the next reload takes away again
 	if ((column_ == CABLE_CELL || column_ == CABLE_WIRE_CELL)
-		&& mrtd.cable_auto_) {
+		&& (mrtd.cable_auto_ || (column_ == CABLE_WIRE_CELL && mrtd.shield_cable_name_.has_value()))) {
 		return false;
 	}
 	if (column_ == CABLE_TARGET_CELL
@@ -348,6 +359,13 @@ bool TerminalStripModel::setData(const QModelIndex &index, const QVariant &value
 		modified_ = true;
 		modified_cell = FUNCTION_CELL;
 	}
+	else if (column_ == FORM_CELL &&
+			 role == Qt::EditRole)
+	{
+		mrtd.form_ = value.value<ElementData::TerminalForm>();
+		modified_ = true;
+		modified_cell = FORM_CELL;
+	}
 	else if (column_ == LABEL_CELL &&
 			 role == Qt::EditRole &&
 			 mrtd.label_ != value.toString())
@@ -356,10 +374,26 @@ bool TerminalStripModel::setData(const QModelIndex &index, const QVariant &value
 		modified_ = true;
 		modified_cell = LABEL_CELL;
 	}
+	else if (column_ == CABLE_CELL && role == ShieldCableRole)
+	{
+		const auto id = value.toUuid();
+		if (!mrtd.shield_ || !m_terminal_strip || !m_terminal_strip->project()
+			|| m_terminal_strip->project()->isReadOnly() || mrtd.shield_cable_uuid_ == id)
+			return false;
+		const auto *cable = CableManager::cableByUuid(m_terminal_strip->project(), id);
+		if (!cable)
+			return false;
+		mrtd.shield_cable_uuid_ = id;
+		mrtd.shield_cable_name_ = cable->designation();
+		modified_ = true;
+		modified_cell = CABLE_CELL;
+	}
 	else if (column_ == CABLE_CELL &&
 			 role == Qt::EditRole &&
-			 mrtd.cable_ != value.toString())
+			 (mrtd.cable_ != value.toString() || !mrtd.shield_cable_uuid_.isNull()))
 	{
+		mrtd.shield_cable_uuid_ = QUuid();
+		mrtd.shield_cable_name_.reset();
 		mrtd.cable_ = value.toString();
 		modified_ = true;
 		modified_cell = CABLE_CELL;
@@ -380,9 +414,13 @@ bool TerminalStripModel::setData(const QModelIndex &index, const QVariant &value
 		modified_ = true;
 		modified_cell = CABLE_TARGET_CELL;
 	}
-	else if (column_ == SHIELD_CELL)
+	else if (column_ == SHIELD_CELL && (role == Qt::CheckStateRole || role == Qt::EditRole))
 	{
 		mrtd.shield_ = value.toBool();
+		if (!mrtd.shield_) {
+			mrtd.shield_cable_uuid_ = QUuid();
+			mrtd.shield_cable_name_.reset();
+		}
 		modified_ = true;
 		modified_cell = SHIELD_CELL;
 	}
@@ -478,7 +516,9 @@ bool TerminalStripModel::setData(const QModelIndex &index, const QVariant &value
 			vector_.replace(modified_cell, true);
 			m_modified_cell.insert(key_, vector_);
 		}
-		emit dataChanged(index, index);
+		emit dataChanged(index, modified_cell == CABLE_CELL ? index.siblingAtColumn(CABLE_WIRE_CELL) : index);
+		if (modified_cell == SHIELD_CELL)
+			emit dataChanged(index.siblingAtColumn(CABLE_CELL), index.siblingAtColumn(CABLE_WIRE_CELL));
 		return true;
 	}
 
@@ -494,10 +534,10 @@ QVariant TerminalStripModel::headerData(int section, Qt::Orientation orientation
 			switch (section) {
 				case POS_CELL:        return tr("Position");
 				case LEVEL_CELL:      return tr("Stage");
-				case LEVEL_0_CELL:    return QStringLiteral("0");
-				case LEVEL_1_CELL:    return QStringLiteral("1");
-				case LEVEL_2_CELL:    return QStringLiteral("2");
-				case LEVEL_3_CELL:    return QStringLiteral("3");
+				case LEVEL_0_CELL:
+				case LEVEL_1_CELL:
+				case LEVEL_2_CELL:
+				case LEVEL_3_CELL:    return QString::number(section - LEVEL_0_CELL + 1);
 				case LABEL_CELL:      return tr("Label");
 				case CONDUCTOR_CELL:  return tr("Number wire");
 				case XREF_CELL:       return tr("Cross-reference");
@@ -506,6 +546,7 @@ QVariant TerminalStripModel::headerData(int section, Qt::Orientation orientation
 				case CABLE_TARGET_CELL: return tr("Target");
 				case TYPE_CELL:       return tr("Type");
 				case FUNCTION_CELL :  return tr("Function");
+				case FORM_CELL :      return tr("Form");
 				case LED_CELL:        return tr("led");
 				case SHIELD_CELL:     return tr("Shield");
 				case COLOR_CELL:      return tr("Color");
@@ -536,7 +577,8 @@ Qt::ItemFlags TerminalStripModel::flags(const QModelIndex &index) const
 		//The cable cells are only edited by hand when no cable
 		//of the project is wired to the terminal
 	if ((c == CABLE_CELL || c == CABLE_WIRE_CELL)
-		&& !dataAtRow(index.row()).cable_auto_)
+		&& !dataAtRow(index.row()).cable_auto_
+		&& (c == CABLE_CELL || !dataAtRow(index.row()).shield_cable_name_.has_value()))
 		flags = flags | Qt::ItemIsEditable;
 		//The target the project works out is read only: only the drawing
 		//decides it. No target to show, or one typed in by hand, may be
@@ -545,6 +587,7 @@ Qt::ItemFlags TerminalStripModel::flags(const QModelIndex &index) const
 		&& !dataAtRow(index.row()).cable_target_auto_)
 		flags = flags | Qt::ItemIsEditable;
 	if (c == LABEL_CELL || c == TYPE_CELL || c == FUNCTION_CELL
+		|| c == FORM_CELL
 		|| c == COLOR_CELL || c == SECTION_CELL || c == WIDTH_CELL)
 		flags = flags | Qt::ItemIsEditable;
 	if (c == LED_CELL || c == SHIELD_CELL || c == SEPARATOR_CELL) {
@@ -665,67 +708,75 @@ modelRealTerminalData TerminalStripModel::modelRealTerminalDataForIndex(const QM
  */
 void TerminalStripModel::buildBridgePixmap(const QSize &pixmap_size)
 {
+	m_bridge_pixmap_size = pixmap_size;
 	m_bridges_pixmaps.clear();
-	for (auto color_ : TerminalStripBridge::bridgeColor())
-	{
-		QPen pen;
-		pen.setColor(color_);
-		pen.setWidth(1);
+}
 
-		QBrush brush;
-		brush.setColor(color_);
-		brush.setStyle(Qt::SolidPattern);
+// Draw the actual colour of the bar, including custom colours from a folio.
+TerminalStripModel::BridgePixmap TerminalStripModel::pixmapsForColor(const QColor &color_) const
+{
+	const auto found = m_bridges_pixmaps.constFind(color_);
+	if (found != m_bridges_pixmaps.cend()) return found.value();
+	if (m_bridge_pixmap_size.isEmpty()) return {};
+	const auto pixmap_size = m_bridge_pixmap_size;
+	QPen pen;
+	pen.setColor(color_);
+	pen.setWidth(1);
 
-		QPixmap top_(pixmap_size);
-		top_.fill(Qt::lightGray);
-		QPainter top_p(&top_);
-		top_p.setPen(pen);
-		top_p.setBrush(brush);
+	QBrush brush;
+	brush.setColor(color_);
+	brush.setStyle(Qt::SolidPattern);
 
-		QPixmap middle_(pixmap_size);
-		middle_.fill(Qt::lightGray);
-		QPainter middle_p(&middle_);
-		middle_p.setPen(pen);
-		middle_p.setBrush(brush);
+	QPixmap top_(pixmap_size);
+	top_.fill(Qt::lightGray);
+	QPainter top_p(&top_);
+	top_p.setPen(pen);
+	top_p.setBrush(brush);
 
-		QPixmap bottom_(pixmap_size);
-		bottom_.fill(Qt::lightGray);
-		QPainter bottom_p(&bottom_);
-		bottom_p.setPen(pen);
-		bottom_p.setBrush(brush);
+	QPixmap middle_(pixmap_size);
+	middle_.fill(Qt::lightGray);
+	QPainter middle_p(&middle_);
+	middle_p.setPen(pen);
+	middle_p.setBrush(brush);
 
-		QPixmap none_(pixmap_size);
-		none_.fill(Qt::lightGray);
-		QPainter none_p(&none_);
-		none_p.setPen(pen);
-		none_p.setBrush(brush);
+	QPixmap bottom_(pixmap_size);
+	bottom_.fill(Qt::lightGray);
+	QPainter bottom_p(&bottom_);
+	bottom_p.setPen(pen);
+	bottom_p.setBrush(brush);
+
+	QPixmap none_(pixmap_size);
+	none_.fill(Qt::lightGray);
+	QPainter none_p(&none_);
+	none_p.setPen(pen);
+	none_p.setBrush(brush);
 
 
-		auto w_ = pixmap_size.width();
-		auto h_ = pixmap_size.height();
+	auto w_ = pixmap_size.width();
+	auto h_ = pixmap_size.height();
 
-			//Draw circle
-		top_p.drawEllipse(QPoint(w_/2, h_/2), w_/4, h_/4);
-		middle_p.drawEllipse(QPoint(w_/2, h_/2), w_/4, h_/4);
-		bottom_p.drawEllipse(QPoint(w_/2, h_/2), w_/4, h_/4);
+		//Draw circle
+	top_p.drawEllipse(QPoint(w_/2, h_/2), w_/4, h_/4);
+	middle_p.drawEllipse(QPoint(w_/2, h_/2), w_/4, h_/4);
+	bottom_p.drawEllipse(QPoint(w_/2, h_/2), w_/4, h_/4);
 
-			//Draw top line
-		middle_p.drawRect((w_/2)-(w_/8), 0, w_/4, h_/2);
-		bottom_p.drawRect((w_/2)-(w_/8), 0, w_/4, h_/2);
-		none_p.drawRect((w_/2)-(w_/8), 0, w_/4, h_/2);
+		//Draw top line
+	middle_p.drawRect((w_/2)-(w_/8), 0, w_/4, h_/2);
+	bottom_p.drawRect((w_/2)-(w_/8), 0, w_/4, h_/2);
+	none_p.drawRect((w_/2)-(w_/8), 0, w_/4, h_/2);
 
-			//Draw bottom line
-		top_p.drawRect((w_/2)-(w_/8), h_/2, w_/4, h_/2);
-		middle_p.drawRect((w_/2)-(w_/8), h_/2, w_/4, h_/2);
-		none_p.drawRect((w_/2)-(w_/8), h_/2, w_/4, h_/2);
+		//Draw bottom line
+	top_p.drawRect((w_/2)-(w_/8), h_/2, w_/4, h_/2);
+	middle_p.drawRect((w_/2)-(w_/8), h_/2, w_/4, h_/2);
+	none_p.drawRect((w_/2)-(w_/8), h_/2, w_/4, h_/2);
 
-		BridgePixmap bpxm;
-		bpxm.top_ = top_;
-		bpxm.middle_ = middle_;
-		bpxm.bottom_ = bottom_;
-		bpxm.none_ = none_;
-		m_bridges_pixmaps.insert(color_, bpxm);
-	}
+	BridgePixmap bpxm;
+	bpxm.top_ = top_;
+	bpxm.middle_ = middle_;
+	bpxm.bottom_ = bottom_;
+	bpxm.none_ = none_;
+	m_bridges_pixmaps.insert(color_, bpxm);
+	return bpxm;
 }
 
 /**
@@ -856,7 +907,7 @@ static modelRealTerminalData bridgeWalkStep(const QSharedPointer<RealTerminal> &
 	modelRealTerminalData mrtd;
 	if (!real_t.isNull())
 	{
-		mrtd.level_ = real_t->level();
+		mrtd.level_ = real_t->stage();
 		mrtd.bridged_ = real_t->isBridged();
 		mrtd.real_terminal = real_t.toWeakRef();
 	}
@@ -935,7 +986,7 @@ QPixmap TerminalStripModel::bridgePixmapFor(const QModelIndex &index) const
 	{
 		const bool runs_up = (previous_bridge == bridge_here);
 		const bool runs_down = (next_bridge == bridge_here);
-		const auto pixmap_ = m_bridges_pixmaps.value(bridge_here->color());
+		const auto pixmap_ = pixmapsForColor(bridge_here->color());
 		if (runs_up && runs_down) {
 			return pixmap_.middle_;
 		} else if (runs_up) {
@@ -950,7 +1001,7 @@ QPixmap TerminalStripModel::bridgePixmapFor(const QModelIndex &index) const
 
 		//A bar running across a terminal it is not plugged into
 	if (previous_bridge && previous_bridge == next_bridge) {
-		return m_bridges_pixmaps.value(previous_bridge->color()).none_;
+		return pixmapsForColor(previous_bridge->color()).none_;
 	}
 
 	return QPixmap();
@@ -982,8 +1033,42 @@ void TerminalStripModelDelegate::setManufacturer(const QString &manufacturer) {
 	m_manufacturer = manufacturer;
 }
 
+QVector<::Cable *> TerminalStripModel::projectCables() const
+{
+	return m_terminal_strip && m_terminal_strip->project()
+		? m_terminal_strip->project()->cables() : QVector<::Cable *>();
+}
+
 QWidget *TerminalStripModelDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
+	if (index.column() == CABLE_CELL && index.flags().testFlag(Qt::ItemIsEditable)
+		&& index.siblingAtColumn(SHIELD_CELL).data(Qt::CheckStateRole) == Qt::Checked) {
+		const auto *model = qobject_cast<const TerminalStripModel *>(index.model());
+		if (!model)
+			return QStyledItemDelegate::createEditor(parent, option, index);
+		const auto cables = model->projectCables();
+		const auto link = index.data(TerminalStripModel::ShieldCableRole).toUuid();
+		if (!cables.isEmpty() || !link.isNull()) {
+			auto *combo = new QComboBox(parent);
+			combo->setEditable(true);
+			combo->setInsertPolicy(QComboBox::NoInsert);
+			combo->setCompleter(nullptr);
+			// The first entry keeps free text, even if a cable has the same name.
+			combo->addItem(QString());
+			QHash<QString, int> names;
+			if (link.isNull())
+				++names[index.data(Qt::EditRole).toString()];
+			for (const auto *cable : cables)
+				++names[cable->designation()];
+			for (const auto *cable : cables) {
+				auto name = cable->designation();
+				if (name.isEmpty() || names.value(name) > 1)
+					name += QStringLiteral(" [%1]").arg(cable->uuid().toString(QUuid::WithoutBraces));
+				combo->addItem(name, cable->uuid());
+			}
+			return combo;
+		}
+	}
 	if (index.column() == TYPE_CELL) {
 		auto qcb = new QComboBox(parent);
 		qcb->setObjectName(QStringLiteral("terminal_type"));
@@ -1124,6 +1209,14 @@ bool TerminalStripModelDelegate::eventFilter(QObject *object, QEvent *event)
 
 void TerminalStripModelDelegate::setEditorData(QWidget *editor, const QModelIndex &index) const
 {
+	if (index.column() == CABLE_CELL) {
+		if (auto *combo = qobject_cast<QComboBox *>(editor)) {
+			const auto linked = combo->findData(index.data(TerminalStripModel::ShieldCableRole));
+			combo->setItemText(0, linked < 1 ? index.data(Qt::EditRole).toString() : QString());
+			combo->setCurrentIndex(qMax(0, linked));
+			return;
+		}
+	}
 	if (index.isValid() &&
 		editor->objectName() == QLatin1String("terminal_color"))
 	{
@@ -1220,6 +1313,17 @@ void TerminalStripModelDelegate::setEditorData(QWidget *editor, const QModelInde
 
 void TerminalStripModelDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
 {
+	if (index.column() == CABLE_CELL) {
+		if (auto *combo = qobject_cast<QComboBox *>(editor)) {
+			const auto row = combo->currentIndex();
+			const auto text = combo->currentText();
+			if (row > 0 && text == combo->itemText(row) && !combo->lineEdit()->isModified())
+				model->setData(index, combo->currentData(), TerminalStripModel::ShieldCableRole);
+			else if (combo->lineEdit()->isModified() || text != index.data(Qt::EditRole).toString())
+				model->setData(index, text, Qt::EditRole);
+			return;
+		}
+	}
 	if (index.isValid())
 	{
 		if (editor->objectName() == QLatin1String("terminal_type"))

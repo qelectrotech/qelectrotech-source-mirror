@@ -92,6 +92,8 @@ set(QET_RES_FILES
   ${QET_DIR}/sources/TerminalStrip/ui/terminalstriplayouteditor.ui
   ${QET_DIR}/sources/TerminalStrip/ui/terminalstriptreedockwidget.ui
   ${QET_DIR}/sources/ui/aboutqetdialog.ui
+  ${QET_DIR}/sources/ui/devicenavigatordockwidget.ui
+  ${QET_DIR}/sources/ui/devicenavigatorfilterdialog.ui
   ${QET_DIR}/sources/ui/alignmenttextdialog.ui
   ${QET_DIR}/sources/ui/bomexportdialog.ui
   ${QET_DIR}/sources/ui/borderpropertieswidget.ui
@@ -99,6 +101,7 @@ set(QET_RES_FILES
   ${QET_DIR}/sources/ui/conductorpropertiesdialog.ui
   ${QET_DIR}/sources/ui/conductorpropertieswidget.ui
   ${QET_DIR}/sources/ui/configsaveloaderwidget.ui
+  ${QET_DIR}/sources/ui/definitionmarkstyleeditor.ui
   ${QET_DIR}/sources/ui/diagramcontextwidget.ui
   ${QET_DIR}/sources/ui/diagrameditorhandlersizewidget.ui
   ${QET_DIR}/sources/ui/dialogwaiting.ui
@@ -106,6 +109,7 @@ set(QET_RES_FILES
   ${QET_DIR}/sources/ui/elementinfopartwidget.ui
   ${QET_DIR}/sources/ui/elementinfowidget.ui
   ${QET_DIR}/sources/ui/terminalnumberingdialog.ui
+  ${QET_DIR}/sources/ui/terminallabeldialog.ui
   ${QET_DIR}/sources/ui/formulaassistantdialog.ui
   ${QET_DIR}/sources/ui/imagepropertieswidget.ui
   ${QET_DIR}/sources/ui/importelementdialog.ui
@@ -113,6 +117,7 @@ set(QET_RES_FILES
   ${QET_DIR}/sources/ui/linksingleelementwidget.ui
   ${QET_DIR}/sources/ui/marginseditdialog.ui
   ${QET_DIR}/sources/ui/masterpropertieswidget.ui
+  ${QET_DIR}/sources/ui/terminalpropertieswidget.ui
   ${QET_DIR}/sources/ui/multipastedialog.ui
   ${QET_DIR}/sources/ui/potentialselectordialog.ui
   ${QET_DIR}/sources/ui/reportpropertiewidget.ui
@@ -137,6 +142,36 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/logging/qetlogger.h
   ${QET_DIR}/sources/logging/ui/diagnosticsreportdialog.cpp
   ${QET_DIR}/sources/logging/ui/diagnosticsreportdialog.h
+  ${QET_DIR}/sources/panel/panel3d.cpp
+  ${QET_DIR}/sources/panel/panel3d.h
+  ${QET_DIR}/sources/panel/panel3dview.cpp
+  ${QET_DIR}/sources/panel/panel3dview.h
+  ${QET_DIR}/sources/panel/panelassistant.cpp
+  ${QET_DIR}/sources/panel/panelassistant.h
+  ${QET_DIR}/sources/panel/panelbuilder.cpp
+  ${QET_DIR}/sources/panel/panelbuilder.h
+  ${QET_DIR}/sources/panel/panelfootprint.cpp
+  ${QET_DIR}/sources/panel/panelfootprint.h
+  ${QET_DIR}/sources/panel/panelcheck.cpp
+  ${QET_DIR}/sources/panel/panelcheck.h
+  ${QET_DIR}/sources/panel/panelclimate.cpp
+  ${QET_DIR}/sources/panel/panelclimate.h
+  ${QET_DIR}/sources/panel/panelcommands.cpp
+  ${QET_DIR}/sources/panel/panelcommands.h
+  ${QET_DIR}/sources/panel/paneldata.cpp
+  ${QET_DIR}/sources/panel/paneldata.h
+  ${QET_DIR}/sources/panel/paneldxf.cpp
+  ${QET_DIR}/sources/panel/paneldxf.h
+  ${QET_DIR}/sources/panel/panellayout.cpp
+  ${QET_DIR}/sources/panel/panellayout.h
+  ${QET_DIR}/sources/panel/panelmenu.cpp
+  ${QET_DIR}/sources/panel/panelmenu.h
+  ${QET_DIR}/sources/panel/panelshapewidget.cpp
+  ${QET_DIR}/sources/panel/panelshapewidget.h
+  ${QET_DIR}/sources/panel/panelstep.cpp
+  ${QET_DIR}/sources/panel/panelstep.h
+  ${QET_DIR}/sources/panel/panelwiring.cpp
+  ${QET_DIR}/sources/panel/panelwiring.h
   ${QET_DIR}/sources/pdf_links.cpp
   ${QET_DIR}/sources/pdf_links.h
   ${QET_DIR}/sources/import/edz/edzarchive.cpp
@@ -146,9 +181,59 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/import/edz/edzelementbuilder.cpp
   ${QET_DIR}/sources/import/edz/edzelementbuilder.h
   ${QET_DIR}/sources/import/edz/edzimporter.cpp
+  ${QET_DIR}/sources/import/edz/edzpackage.cpp
+  ${QET_DIR}/sources/import/edz/edzimportdialog.cpp
   ${QET_DIR}/sources/import/edz/edzimporter.h
+  ${QET_DIR}/sources/import/edz/edzpackage.h
+  ${QET_DIR}/sources/import/edz/edzimportdialog.h
   ${QET_DIR}/sources/import/edz/edzsevenzip.cpp
   ${QET_DIR}/sources/import/edz/edzsevenzip.h
+  ${QET_DIR}/sources/import/eplanproject/epdzimport.cpp
+  ${QET_DIR}/sources/import/eplanproject/epdzimport.h
+  ${QET_DIR}/sources/import/eplanproject/epdzmanifest.cpp
+  ${QET_DIR}/sources/import/eplanproject/epdzmanifest.h
+  ${QET_DIR}/sources/import/eplanproject/eplanprojectimport.cpp
+  ${QET_DIR}/sources/import/eplanproject/eplanprojectimport.h
+  ${QET_DIR}/sources/import/eplanproject/eplanprojectimportdialog.cpp
+  ${QET_DIR}/sources/import/eplanproject/eplanprojectimportdialog.h
+  ${QET_DIR}/sources/import/importconsent.cpp
+  ${QET_DIR}/sources/import/importconsent.h
+  ${QET_DIR}/sources/import/fluidsim/fluidsimimport.cpp
+  ${QET_DIR}/sources/import/fluidsim/fluidsimimport.h
+  ${QET_DIR}/sources/import/aasx/aasxpackage.cpp
+  ${QET_DIR}/sources/import/aasx/aasxpackage.h
+  ${QET_DIR}/sources/import/elementfingerprint.cpp
+  ${QET_DIR}/sources/import/elementfingerprint.h
+  ${QET_DIR}/sources/import/eplandxf/dwgreader.cpp
+  ${QET_DIR}/sources/import/eplandxf/dwgreader.h
+  ${QET_DIR}/sources/import/eplandxf/eplandxfreader.cpp
+  ${QET_DIR}/sources/import/eplandxf/eplandxfreader.h
+  ${QET_DIR}/sources/import/eplandxf/eplanelementbuilder.cpp
+  ${QET_DIR}/sources/import/eplandxf/eplanelementbuilder.h
+  ${QET_DIR}/sources/import/eplandxf/eplanimportdialog.cpp
+  ${QET_DIR}/sources/import/eplandxf/eplanimportdialog.h
+  ${QET_DIR}/sources/import/eplandxf/eplanmacroreader.cpp
+  ${QET_DIR}/sources/import/eplandxf/eplanmacroreader.h
+  ${QET_DIR}/sources/import/eplandxf/eplanpartimporter.cpp
+  ${QET_DIR}/sources/import/eplandxf/eplanpartimporter.h
+  ${QET_DIR}/sources/import/macropackage/macropackage.cpp
+  ${QET_DIR}/sources/import/macropackage/macropackage.h
+  ${QET_DIR}/sources/import/macropackage/macropackagedialog.cpp
+  ${QET_DIR}/sources/import/macropackage/macropackagedialog.h
+  ${QET_DIR}/sources/import/macropackage/macropackagetree.cpp
+  ${QET_DIR}/sources/import/macropackage/macropackagetree.h
+  ${QET_DIR}/sources/import/plcchannels.cpp
+  ${QET_DIR}/sources/import/plcchannels.h
+  ${QET_DIR}/sources/import/splan/splanimportdialog.cpp
+  ${QET_DIR}/sources/import/splan/splanimportdialog.h
+  ${QET_DIR}/sources/diagramevent/macrolabels.cpp
+  ${QET_DIR}/sources/diagramevent/macrolabels.h
+  ${QET_DIR}/sources/ui/macrolabelsdialog.cpp
+  ${QET_DIR}/sources/ui/macrolabelsdialog.h
+  ${QET_DIR}/sources/drawinglayers/drawinglayers.cpp
+  ${QET_DIR}/sources/drawinglayers/drawinglayers.h
+  ${QET_DIR}/sources/undocommand/drawinglayerscommand.cpp
+  ${QET_DIR}/sources/undocommand/drawinglayerscommand.h
   ${QET_DIR}/sources/import/edz/lzma/7zAlloc.c
   ${QET_DIR}/sources/import/edz/lzma/7zArcIn.c
   ${QET_DIR}/sources/import/edz/lzma/7zBuf.c
@@ -190,11 +275,48 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/conductorautonumerotation.h
   ${QET_DIR}/sources/duplicatelabels.h
   ${QET_DIR}/sources/duplicatelabels.cpp
+  ${QET_DIR}/sources/projectcheck.h
+  ${QET_DIR}/sources/projectcheck.cpp
+  ${QET_DIR}/sources/ui/checkpaneldockwidget.h
+  ${QET_DIR}/sources/ui/checkpaneldockwidget.cpp
   ${QET_DIR}/sources/ui/duplicatelabelsdialog.h
   ${QET_DIR}/sources/ui/duplicatelabelsdialog.cpp
+  ${QET_DIR}/sources/ui/layersdialog.cpp
+  ${QET_DIR}/sources/ui/layersdialog.h
+  ${QET_DIR}/sources/ui/reportsdialog.h
+  ${QET_DIR}/sources/ui/reportsdialog.cpp
+  ${QET_DIR}/sources/ui/plantslocationsdialog.h
+  ${QET_DIR}/sources/ui/plantslocationsdialog.cpp
+  ${QET_DIR}/sources/reports/projectreports.h
+  ${QET_DIR}/sources/reports/projectreports.cpp
+  ${QET_DIR}/sources/placesuggestions.h
+  ${QET_DIR}/sources/placesuggestions.cpp
+  ${QET_DIR}/sources/placecopy.h
+  ${QET_DIR}/sources/placecopy.cpp
+  ${QET_DIR}/sources/placerename.h
+  ${QET_DIR}/sources/placerename.cpp
+  ${QET_DIR}/sources/ui/devicetypecheckdialog.h
+  ${QET_DIR}/sources/ui/devicetypeeditor.h
+  ${QET_DIR}/sources/ui/devicetypeeditor.cpp
+  ${QET_DIR}/sources/ui/devicetypesdialog.h
+  ${QET_DIR}/sources/ui/devicetypesdialog.cpp
+  ${QET_DIR}/sources/ui/devicetypechooser.h
+  ${QET_DIR}/sources/ui/devicetypechooser.cpp
+  ${QET_DIR}/sources/ui/placelabelpartdialog.h
+  ${QET_DIR}/sources/ui/placelabelpartdialog.cpp
+  ${QET_DIR}/sources/ui/devicetypechangedialog.h
+  ${QET_DIR}/sources/ui/devicetypechangedialog.cpp
+  ${QET_DIR}/sources/ui/parttypesdialog.h
+  ${QET_DIR}/sources/ui/parttypesdialog.cpp
+  ${QET_DIR}/sources/materiallist/parttypes.h
+  ${QET_DIR}/sources/materiallist/parttypes.cpp
+  ${QET_DIR}/sources/ui/devicetypecheckdialog.cpp
   ${QET_DIR}/sources/conductornumexport.cpp
+  ${QET_DIR}/sources/labellistexport.cpp
   ${QET_DIR}/sources/wiringlistexport.h
   ${QET_DIR}/sources/wiringlistexport.cpp
+  ${QET_DIR}/sources/wiringlistdb.h
+  ${QET_DIR}/sources/wiringlistdb.cpp
   ${QET_DIR}/sources/wirehops.h
   ${QET_DIR}/sources/wirehops.cpp
   ${QET_DIR}/sources/wiringrules.h
@@ -202,8 +324,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/conductorrouter.h
   ${QET_DIR}/sources/conductorrouter.cpp
   ${QET_DIR}/sources/ui/wiringlistdialog.h
+  ${QET_DIR}/sources/ui/toolmenu.h
   ${QET_DIR}/sources/ui/wiringlistdialog.cpp
   ${QET_DIR}/sources/conductornumexport.h
+  ${QET_DIR}/sources/labellistexport.h
   ${QET_DIR}/sources/bomexport.cpp
   ${QET_DIR}/sources/bomexport.h
   ${QET_DIR}/sources/conductordashpattern.cpp
@@ -256,6 +380,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/elementspanelwidget.h
   ${QET_DIR}/sources/elementtextpattern.cpp
   ${QET_DIR}/sources/elementtextpattern.h
+  ${QET_DIR}/sources/formatpainter.cpp
+  ${QET_DIR}/sources/formatpainter.h
   ${QET_DIR}/sources/elementtextsmover.cpp
   ${QET_DIR}/sources/elementtextsmover.h
   ${QET_DIR}/sources/exportdialog.cpp
@@ -274,6 +400,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/itemgroups.h
   ${QET_DIR}/sources/shownkinds.cpp
   ${QET_DIR}/sources/shownkinds.h
+  ${QET_DIR}/sources/conductorcolorcodes.cpp
+  ${QET_DIR}/sources/conductorcolorcodes.h
   ${QET_DIR}/sources/lastusedstyle.cpp
   ${QET_DIR}/sources/lastusedstyle.h
   ${QET_DIR}/sources/machine_info.cpp
@@ -316,6 +444,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/qetxml.cpp
   ${QET_DIR}/sources/qetxml.h
   ${QET_DIR}/sources/qetversion.cpp
+  ${QET_DIR}/sources/qetunits.cpp
+  ${QET_DIR}/sources/qetunits.h
   ${QET_DIR}/sources/qetversion.h
   ${QET_DIR}/sources/qfilenameedit.cpp
   ${QET_DIR}/sources/qfilenameedit.h
@@ -362,6 +492,24 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/autoNum/numerotationcontextcommands.h
   ${QET_DIR}/sources/autoNum/numerotationcontext.cpp
   ${QET_DIR}/sources/autoNum/numerotationcontext.h
+  ${QET_DIR}/sources/devicetype/devicetype.cpp
+  ${QET_DIR}/sources/devicetype/devicetype.h
+  ${QET_DIR}/sources/devicetype/devicetypeassign.cpp
+  ${QET_DIR}/sources/devicetype/devicetypelink.h
+  ${QET_DIR}/sources/devicetype/devicetypelink.cpp
+  ${QET_DIR}/sources/devicetype/devicetypechange.h
+  ${QET_DIR}/sources/devicetype/devicetypechange.cpp
+  ${QET_DIR}/sources/devicetype/devicetypelist.h
+  ${QET_DIR}/sources/devicetype/devicetypelist.cpp
+  ${QET_DIR}/sources/devicetype/devicetypeassign.h
+  ${QET_DIR}/sources/devicetype/devicetypecheck.cpp
+  ${QET_DIR}/sources/devicetype/devicetypecheck.h
+  ${QET_DIR}/sources/devicetype/devicetypeplacement.cpp
+  ${QET_DIR}/sources/devicetype/devicetypeplacement.h
+  ${QET_DIR}/sources/autoNum/renumberconductorscommand.cpp
+  ${QET_DIR}/sources/autoNum/renumberconductorscommand.h
+  ${QET_DIR}/sources/autoNum/wirenumberpattern.cpp
+  ${QET_DIR}/sources/autoNum/wirenumberpattern.h
   ${QET_DIR}/sources/autoNum/renumberelementscommand.cpp
   ${QET_DIR}/sources/autoNum/renumberelementscommand.h
   ${QET_DIR}/sources/autoNum/autonumschemecommand.cpp
@@ -376,6 +524,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/autoNum/ui/renumberpreviewdialog.h
   ${QET_DIR}/sources/undocommand/freezeelementlabelcommand.cpp
   ${QET_DIR}/sources/undocommand/freezeelementlabelcommand.h
+  ${QET_DIR}/sources/undocommand/setdevicetypecommand.cpp
+  ${QET_DIR}/sources/undocommand/setdevicetypecommand.h
   ${QET_DIR}/sources/autoNum/ui/autonumberingdockwidget.cpp
   ${QET_DIR}/sources/autoNum/ui/autonumberingdockwidget.h
   ${QET_DIR}/sources/autoNum/ui/autonumberingmanagementw.cpp
@@ -410,11 +560,15 @@ set(QET_SRC_FILES
 
   ${QET_DIR}/sources/dataBase/ui/elementquerywidget.cpp
   ${QET_DIR}/sources/dataBase/ui/elementquerywidget.h
+  ${QET_DIR}/sources/dataBase/ui/plcquerywidget.cpp
+  ${QET_DIR}/sources/dataBase/ui/plcquerywidget.h
   ${QET_DIR}/sources/dataBase/ui/summaryquerywidget.cpp
   ${QET_DIR}/sources/dataBase/ui/summaryquerywidget.h
 
   ${QET_DIR}/sources/autobreakconductor.cpp
   ${QET_DIR}/sources/autobreakconductor.h
+  ${QET_DIR}/sources/replacesymbols.cpp
+  ${QET_DIR}/sources/replacesymbols.h
   ${QET_DIR}/sources/symboltextplacement.cpp
   ${QET_DIR}/sources/symboltextplacement.h
   ${QET_DIR}/sources/formulabuilder.cpp
@@ -446,6 +600,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/diagramevent/diagrameventaddcable.h
   ${QET_DIR}/sources/diagramevent/diagrameventaddbridge.cpp
   ${QET_DIR}/sources/diagramevent/diagrameventaddbridge.h
+  ${QET_DIR}/sources/diagramevent/diagrameventaddstructurebox.cpp
+  ${QET_DIR}/sources/diagramevent/diagrameventaddstructurebox.h
   ${QET_DIR}/sources/diagramevent/diagrameventaddtext.cpp
   ${QET_DIR}/sources/diagramevent/diagrameventaddtext.h
   ${QET_DIR}/sources/diagramevent/diagrameventinterface.cpp
@@ -486,6 +642,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/editor/esevent/eseventadddynamictextfield.h
   ${QET_DIR}/sources/editor/esevent/eseventaddellipse.cpp
   ${QET_DIR}/sources/editor/esevent/eseventaddellipse.h
+  ${QET_DIR}/sources/editor/esevent/eseventaddimage.cpp
+  ${QET_DIR}/sources/editor/esevent/eseventaddimage.h
   ${QET_DIR}/sources/editor/esevent/eseventaddline.cpp
   ${QET_DIR}/sources/editor/esevent/eseventaddline.h
   ${QET_DIR}/sources/editor/esevent/eseventaddpolygon.cpp
@@ -494,6 +652,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/editor/esevent/eseventaddrect.h
   ${QET_DIR}/sources/editor/esevent/eseventaddterminal.cpp
   ${QET_DIR}/sources/editor/esevent/eseventaddterminal.h
+  ${QET_DIR}/sources/editor/esevent/eseventsetorigin.cpp
+  ${QET_DIR}/sources/editor/esevent/eseventsetorigin.h
   ${QET_DIR}/sources/editor/esevent/eseventaddtext.cpp
   ${QET_DIR}/sources/editor/esevent/eseventaddtext.h
   ${QET_DIR}/sources/editor/esevent/eseventinterface.cpp
@@ -515,6 +675,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/editor/graphicspart/partdynamictextfield.h
   ${QET_DIR}/sources/editor/graphicspart/partellipse.cpp
   ${QET_DIR}/sources/editor/graphicspart/partellipse.h
+  ${QET_DIR}/sources/editor/graphicspart/elementimage.cpp
+  ${QET_DIR}/sources/editor/graphicspart/elementimage.h
+  ${QET_DIR}/sources/editor/graphicspart/partimage.cpp
+  ${QET_DIR}/sources/editor/graphicspart/partimage.h
   ${QET_DIR}/sources/editor/graphicspart/partline.cpp
   ${QET_DIR}/sources/editor/graphicspart/partline.h
   ${QET_DIR}/sources/editor/graphicspart/partpolygon.cpp
@@ -537,6 +701,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/editor/ui/lineeditor.h
   ${QET_DIR}/sources/editor/ui/polygoneditor.cpp
   ${QET_DIR}/sources/editor/ui/polygoneditor.h
+  ${QET_DIR}/sources/editor/ui/imageeditor.cpp
+  ${QET_DIR}/sources/editor/ui/imageeditor.h
   ${QET_DIR}/sources/editor/ui/rectangleeditor.cpp
   ${QET_DIR}/sources/editor/ui/rectangleeditor.h
   ${QET_DIR}/sources/editor/ui/scaleelementdialog.cpp
@@ -575,6 +741,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ElementsCollection/elementstreeview.h
   ${QET_DIR}/sources/ElementsCollection/fileelementcollectionitem.cpp
   ${QET_DIR}/sources/ElementsCollection/fileelementcollectionitem.h
+  ${QET_DIR}/sources/ElementsCollection/librarylisting.cpp
+  ${QET_DIR}/sources/ElementsCollection/librarylisting.h
   ${QET_DIR}/sources/ElementsCollection/qetlabelsfile.cpp
   ${QET_DIR}/sources/ElementsCollection/qetlabelsfile.h
   ${QET_DIR}/sources/ElementsCollection/terminaluuids.cpp
@@ -598,6 +766,8 @@ set(QET_SRC_FILES
 
   ${QET_DIR}/sources/factory/ui/addtabledialog.cpp
   ${QET_DIR}/sources/factory/ui/addtabledialog.h
+  ${QET_DIR}/sources/factory/ui/revisionquerywidget.h
+  ${QET_DIR}/sources/factory/ui/listquerywidget.h
 
   ${QET_DIR}/sources/NameList/nameslist.cpp
   ${QET_DIR}/sources/NameList/nameslist.h
@@ -607,26 +777,37 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/NameList/ui/namelistwidget.cpp
   ${QET_DIR}/sources/NameList/ui/namelistwidget.h
 
+  ${QET_DIR}/sources/print/pdfpagesetupdialog.cpp
+  ${QET_DIR}/sources/print/pdfpagesetupdialog.h
   ${QET_DIR}/sources/print/projectprintwindow.cpp
   ${QET_DIR}/sources/print/projectprintwindow.h
+  ${QET_DIR}/sources/print/printdrawing.h
 
   ${QET_DIR}/sources/project/projectpropertieshandler.cpp
   ${QET_DIR}/sources/project/projectpropertieshandler.h
   ${QET_DIR}/sources/project/projectusagetracker.cpp
   ${QET_DIR}/sources/project/projectusagetracker.h
 
+  ${QET_DIR}/sources/properties/definitionmarkstyle.cpp
+  ${QET_DIR}/sources/properties/definitionmarkstyle.h
   ${QET_DIR}/sources/properties/deviceinformation.cpp
   ${QET_DIR}/sources/properties/deviceinformation.h
   ${QET_DIR}/sources/properties/elementdata.cpp
   ${QET_DIR}/sources/properties/elementdata.h
   ${QET_DIR}/sources/properties/projectlanguages.cpp
   ${QET_DIR}/sources/properties/projectlanguages.h
+  ${QET_DIR}/sources/properties/potentialtypes.cpp
+  ${QET_DIR}/sources/properties/potentialtypes.h
+  ${QET_DIR}/sources/properties/revisionlist.cpp
+  ${QET_DIR}/sources/properties/revisionlist.h
   ${QET_DIR}/sources/properties/propertiesinterface.cpp
   ${QET_DIR}/sources/properties/propertiesinterface.h
   ${QET_DIR}/sources/properties/reportproperties.cpp
   ${QET_DIR}/sources/properties/reportproperties.h
   ${QET_DIR}/sources/properties/terminaldata.cpp
   ${QET_DIR}/sources/properties/terminaldata.h
+  ${QET_DIR}/sources/properties/terminallabel.cpp
+  ${QET_DIR}/sources/properties/terminallabel.h
   ${QET_DIR}/sources/properties/xrefproperties.cpp
   ${QET_DIR}/sources/properties/xrefproperties.h
   ${QET_DIR}/sources/properties/userproperties.cpp
@@ -642,6 +823,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/qetgraphicsitem/conductor.h
   ${QET_DIR}/sources/qetgraphicsitem/conductordefinitionmark.cpp
   ${QET_DIR}/sources/qetgraphicsitem/conductordefinitionmark.h
+  ${QET_DIR}/sources/qetgraphicsitem/conductorendlabels.cpp
+  ${QET_DIR}/sources/qetgraphicsitem/conductorendlabels.h
   ${QET_DIR}/sources/qetgraphicsitem/conductortextitem.cpp
   ${QET_DIR}/sources/qetgraphicsitem/conductortextitem.h
   ${QET_DIR}/sources/qetgraphicsitem/crossrefitem.cpp
@@ -669,8 +852,12 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/qetgraphicsitem/dimensionitem.h
   ${QET_DIR}/sources/qetgraphicsitem/shapetransform.cpp
   ${QET_DIR}/sources/qetgraphicsitem/shapetransform.h
+  ${QET_DIR}/sources/qetgraphicsitem/structureboxitem.cpp
+  ${QET_DIR}/sources/qetgraphicsitem/structureboxitem.h
   ${QET_DIR}/sources/qetgraphicsitem/qgraphicsitemutility.cpp
   ${QET_DIR}/sources/qetgraphicsitem/qgraphicsitemutility.h
+  ${QET_DIR}/sources/qetgraphicsitem/junctionelement.cpp
+  ${QET_DIR}/sources/qetgraphicsitem/junctionelement.h
   ${QET_DIR}/sources/qetgraphicsitem/reportelement.cpp
   ${QET_DIR}/sources/qetgraphicsitem/reportelement.h
   ${QET_DIR}/sources/qetgraphicsitem/simpleelement.cpp
@@ -775,6 +962,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/TerminalStrip/terminalstripbridge.h
   ${QET_DIR}/sources/TerminalStrip/terminalstrip.cpp
   ${QET_DIR}/sources/TerminalStrip/terminalstrip.h
+  ${QET_DIR}/sources/TerminalStrip/connectorpinplan.cpp
+  ${QET_DIR}/sources/TerminalStrip/connectorpinplan.h
   ${QET_DIR}/sources/TerminalStrip/terminalstriplabels.cpp
   ${QET_DIR}/sources/TerminalStrip/terminalstriplabels.h
   ${QET_DIR}/sources/TerminalStrip/terminalstripautoimport.cpp
@@ -815,6 +1004,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/changeterminalstripdata.h
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/groupterminalscommand.cpp
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/groupterminalscommand.h
+  ${QET_DIR}/sources/TerminalStrip/UndoCommand/setstripbridgescommand.cpp
+  ${QET_DIR}/sources/TerminalStrip/UndoCommand/setstripbridgescommand.h
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/sortterminalstripcommand.cpp
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/sortterminalstripcommand.h
   ${QET_DIR}/sources/TerminalStrip/GraphicsItem/demoterminalstrip.cpp
@@ -838,6 +1029,10 @@ set(QET_SRC_FILES
 
   ${QET_DIR}/sources/ui/aboutqetdialog.cpp
   ${QET_DIR}/sources/ui/aboutqetdialog.h
+  ${QET_DIR}/sources/ui/devicenavigatordockwidget.cpp
+  ${QET_DIR}/sources/ui/devicenavigatordockwidget.h
+  ${QET_DIR}/sources/ui/devicenavigatorfilterdialog.cpp
+  ${QET_DIR}/sources/ui/devicenavigatorfilterdialog.h
   ${QET_DIR}/sources/ui/aiassistantdialog.cpp
   ${QET_DIR}/sources/ui/aiassistantdialog.h
   ${QET_DIR}/sources/ui/aiassistantsetup.cpp
@@ -870,6 +1065,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/conductorpropertieswidget.h
   ${QET_DIR}/sources/ui/configsaveloaderwidget.cpp
   ${QET_DIR}/sources/ui/configsaveloaderwidget.h
+  ${QET_DIR}/sources/ui/definitionmarkstyleeditor.cpp
+  ${QET_DIR}/sources/ui/definitionmarkstyleeditor.h
   ${QET_DIR}/sources/ui/diagramcontextwidget.cpp
   ${QET_DIR}/sources/ui/diagramcontextwidget.h
   ${QET_DIR}/sources/ui/diagrameditorhandlersizewidget.cpp
@@ -894,12 +1091,18 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/customelementinfopartwidget.h
   ${QET_DIR}/sources/ui/elementinfopartwidget.cpp
   ${QET_DIR}/sources/ui/elementinfopartwidget.h
+  ${QET_DIR}/sources/ui/elementarticleswidget.cpp
+  ${QET_DIR}/sources/ui/elementarticleswidget.h
   ${QET_DIR}/sources/ui/elementinfowidget.cpp
   ${QET_DIR}/sources/ui/elementinfowidget.h
+  ${QET_DIR}/sources/ui/elementterminalswidget.cpp
+  ${QET_DIR}/sources/ui/elementterminalswidget.h
   ${QET_DIR}/sources/ui/multielementinfowidget.cpp
   ${QET_DIR}/sources/ui/multielementinfowidget.h
   ${QET_DIR}/sources/ui/terminalnumberingdialog.cpp
   ${QET_DIR}/sources/ui/terminalnumberingdialog.h
+  ${QET_DIR}/sources/ui/terminallabeldialog.cpp
+  ${QET_DIR}/sources/ui/terminallabeldialog.h
   ${QET_DIR}/sources/ui/cablenumberingdialog.cpp
   ${QET_DIR}/sources/ui/cablenumberingdialog.h
   ${QET_DIR}/sources/ui/elementpropertieswidget.cpp
@@ -928,6 +1131,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/marginseditdialog.h
   ${QET_DIR}/sources/ui/masterpropertieswidget.cpp
   ${QET_DIR}/sources/ui/masterpropertieswidget.h
+  ${QET_DIR}/sources/ui/terminalpropertieswidget.cpp
+  ${QET_DIR}/sources/ui/terminalpropertieswidget.h
   ${QET_DIR}/sources/ui/plclinkwidget.cpp
   ${QET_DIR}/sources/ui/plclinkwidget.h
   ${QET_DIR}/sources/ui/multipastedialog.cpp
@@ -938,6 +1143,34 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/prefixconfigurationdialog.h
   ${QET_DIR}/sources/ui/projectlanguagesdialog.cpp
   ${QET_DIR}/sources/ui/projectlanguagesdialog.h
+  ${QET_DIR}/sources/ui/potentialcheckdialog.cpp
+  ${QET_DIR}/sources/ui/potentialcheckdialog.h
+  ${QET_DIR}/sources/ui/openwireendsdialog.cpp
+  ${QET_DIR}/sources/ui/openwireendsdialog.h
+  ${QET_DIR}/sources/projectcheck/checksettings.cpp
+  ${QET_DIR}/sources/projectcheck/checksettings.h
+  ${QET_DIR}/sources/projectcheck/checkfixes.cpp
+  ${QET_DIR}/sources/projectcheck/checkfixes.h
+  ${QET_DIR}/sources/projectcheck/circuitcheck.cpp
+  ${QET_DIR}/sources/projectcheck/circuitcheck.h
+  ${QET_DIR}/sources/projectcheck/clearancecheck.cpp
+  ${QET_DIR}/sources/projectcheck/clearancecheck.h
+  ${QET_DIR}/sources/projectcheck/contactdirection.cpp
+  ${QET_DIR}/sources/projectcheck/contactdirection.h
+  ${QET_DIR}/sources/plc/plcchannelplacement.cpp
+  ${QET_DIR}/sources/plc/plcchannelplacement.h
+  ${QET_DIR}/sources/ui/plcchanneldialog.cpp
+  ${QET_DIR}/sources/ui/plcchanneldialog.h
+  ${QET_DIR}/sources/projectcheck/designationside.cpp
+  ${QET_DIR}/sources/projectcheck/designationside.h
+  ${QET_DIR}/sources/projectcheck/openwireends.cpp
+  ${QET_DIR}/sources/projectcheck/openwireends.h
+  ${QET_DIR}/sources/projectcheck/terminalbranches.cpp
+  ${QET_DIR}/sources/projectcheck/terminalbranches.h
+  ${QET_DIR}/sources/ui/potentialsourceswidget.cpp
+  ${QET_DIR}/sources/ui/potentialsourceswidget.h
+  ${QET_DIR}/sources/ui/potentialtypeswidget.cpp
+  ${QET_DIR}/sources/ui/potentialtypeswidget.h
   ${QET_DIR}/sources/ui/projectpropertiesdialog.cpp
   ${QET_DIR}/sources/ui/projectpropertiesdialog.h
   ${QET_DIR}/sources/ui/reportpropertiewidget.cpp
@@ -948,10 +1181,16 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/dimensionpropertiesdialog.h
   ${QET_DIR}/sources/ui/dimensionpropertieswidget.cpp
   ${QET_DIR}/sources/ui/dimensionpropertieswidget.h
+  ${QET_DIR}/sources/ui/structureboxpropertieswidget.cpp
+  ${QET_DIR}/sources/ui/structureboxpropertieswidget.h
   ${QET_DIR}/sources/ui/thirdpartybinaryinstalldialog.cpp
   ${QET_DIR}/sources/ui/thirdpartybinaryinstalldialog.h
   ${QET_DIR}/sources/ui/titleblockpropertieswidget.cpp
   ${QET_DIR}/sources/ui/titleblockpropertieswidget.h
+  ${QET_DIR}/sources/ui/splitwirenumbersdialog.cpp
+  ${QET_DIR}/sources/ui/splitwirenumbersdialog.h
+  ${QET_DIR}/sources/ui/wirenumberpatterndialog.cpp
+  ${QET_DIR}/sources/ui/wirenumberpatterndialog.h
   ${QET_DIR}/sources/ui/xrefdisplaydialog.cpp
   ${QET_DIR}/sources/ui/xrefdisplaydialog.h
   ${QET_DIR}/sources/ui/xrefpropertieswidget.cpp
@@ -963,6 +1202,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/configpage/generalconfigurationpage.h
   ${QET_DIR}/sources/ui/configpage/projectconfigpages.cpp
   ${QET_DIR}/sources/ui/configpage/projectconfigpages.h
+  ${QET_DIR}/sources/ui/configpage/revisionsconfigpage.cpp
+  ${QET_DIR}/sources/ui/configpage/revisionsconfigpage.h
   ${QET_DIR}/sources/ui/configpage/guidespropertieswidget.cpp
   ${QET_DIR}/sources/ui/configpage/guidespropertieswidget.h
   ${QET_DIR}/sources/ui/configpage/shortcutsconfigpage.cpp
@@ -992,24 +1233,42 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/changetitleblockcommand.h
   ${QET_DIR}/sources/undocommand/deleteqgraphicsitemcommand.cpp
   ${QET_DIR}/sources/undocommand/deleteqgraphicsitemcommand.h
+  ${QET_DIR}/sources/undocommand/dissolvereportlinkscommand.cpp
+  ${QET_DIR}/sources/undocommand/dissolvereportlinkscommand.h
   ${QET_DIR}/sources/undocommand/itemmodelcommand.cpp
   ${QET_DIR}/sources/undocommand/itemmodelcommand.h
   ${QET_DIR}/sources/undocommand/linkelementcommand.cpp
   ${QET_DIR}/sources/undocommand/linkelementcommand.h
+  ${QET_DIR}/sources/undocommand/reportstarcommand.cpp
+  ${QET_DIR}/sources/undocommand/reportstarcommand.h
+  ${QET_DIR}/sources/undocommand/pairrepresentation.cpp
+  ${QET_DIR}/sources/undocommand/pairrepresentation.h
   ${QET_DIR}/sources/undocommand/movediagramcommand.cpp
   ${QET_DIR}/sources/undocommand/movediagramcommand.h
   ${QET_DIR}/sources/undocommand/removediagramcommand.cpp
   ${QET_DIR}/sources/undocommand/removediagramcommand.h
+  ${QET_DIR}/sources/undocommand/removeunreconnectedwirescommand.cpp
+  ${QET_DIR}/sources/undocommand/removeunreconnectedwirescommand.h
+  ${QET_DIR}/sources/undocommand/reportlinkkeycommand.cpp
+  ${QET_DIR}/sources/undocommand/reportlinkkeycommand.h
   ${QET_DIR}/sources/undocommand/setautonumcontextcommand.cpp
   ${QET_DIR}/sources/undocommand/setautonumcontextcommand.h
+  ${QET_DIR}/sources/undocommand/setterminallabelcommand.cpp
+  ${QET_DIR}/sources/undocommand/setterminallabelcommand.h
   ${QET_DIR}/sources/undocommand/groupitemscommand.cpp
   ${QET_DIR}/sources/undocommand/groupitemscommand.h
   ${QET_DIR}/sources/undocommand/alignselectioncommand.cpp
   ${QET_DIR}/sources/undocommand/alignselectioncommand.h
   ${QET_DIR}/sources/undocommand/mirrorselectioncommand.cpp
   ${QET_DIR}/sources/undocommand/mirrorselectioncommand.h
+  ${QET_DIR}/sources/undocommand/resetsymboltextscommand.cpp
+  ${QET_DIR}/sources/undocommand/resetsymboltextscommand.h
   ${QET_DIR}/sources/undocommand/rotateselectioncommand.cpp
   ${QET_DIR}/sources/undocommand/rotateselectioncommand.h
+  ${QET_DIR}/sources/undocommand/scalegroupcommand.cpp
+  ${QET_DIR}/sources/undocommand/scalegroupcommand.h
+  ${QET_DIR}/sources/undocommand/symboltopicturecommand.cpp
+  ${QET_DIR}/sources/undocommand/symboltopicturecommand.h
   ${QET_DIR}/sources/undocommand/promoteshapecommand.cpp
   ${QET_DIR}/sources/undocommand/promoteshapecommand.h
   ${QET_DIR}/sources/undocommand/rotatetextscommand.cpp
@@ -1021,18 +1280,32 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/utils/conductorcreator.h
   ${QET_DIR}/sources/utils/colordialogdoubleclick.cpp
   ${QET_DIR}/sources/utils/colordialogdoubleclick.h
+  ${QET_DIR}/sources/utils/dialogplacement.cpp
+  ${QET_DIR}/sources/utils/dialogplacement.h
   ${QET_DIR}/sources/utils/macosxopenevent.cpp
   ${QET_DIR}/sources/utils/macosxopenevent.h
   ${QET_DIR}/sources/utils/qetsettings.cpp
   ${QET_DIR}/sources/utils/qetsettings.h
   ${QET_DIR}/sources/utils/qetutils.cpp
+  ${QET_DIR}/sources/utils/linewidthbox.cpp
+  ${QET_DIR}/sources/utils/linewidthbox.h
+  ${QET_DIR}/sources/utils/textsizebox.cpp
+  ${QET_DIR}/sources/utils/textsizebox.h
   ${QET_DIR}/sources/utils/previousversions.cpp
   ${QET_DIR}/sources/utils/previousversions.h
+  ${QET_DIR}/sources/utils/projecttemplates.cpp
+  ${QET_DIR}/sources/utils/projecttemplates.h
   ${QET_DIR}/sources/utils/qetutils.h
   ${QET_DIR}/sources/utils/syncfolder.h
 
   ${QET_DIR}/sources/materiallist/materialentrydialog.cpp
   ${QET_DIR}/sources/materiallist/materialentrydialog.h
+  ${QET_DIR}/sources/materiallist/findpartdialog.cpp
+  ${QET_DIR}/sources/materiallist/findpartdialog.h
+  ${QET_DIR}/sources/materiallist/partcategory.cpp
+  ${QET_DIR}/sources/materiallist/partcategory.h
+  ${QET_DIR}/sources/materiallist/partsearch.cpp
+  ${QET_DIR}/sources/materiallist/partsearch.h
   ${QET_DIR}/sources/materiallist/materiallist.cpp
   ${QET_DIR}/sources/materiallist/materiallist.h
   ${QET_DIR}/sources/materiallist/materialselectiondialog.cpp
@@ -1050,6 +1323,17 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/cablelist/cablelistrows.h
   ${QET_DIR}/sources/cablelist/cablequerywidget.cpp
   ${QET_DIR}/sources/cablelist/cablequerywidget.h
+
+  ${QET_DIR}/sources/terminallist/terminalexportdialog.cpp
+  ${QET_DIR}/sources/terminallist/terminalexportdialog.h
+  ${QET_DIR}/sources/terminallist/terminallistmodel.cpp
+  ${QET_DIR}/sources/terminallist/terminallistmodel.h
+  ${QET_DIR}/sources/terminallist/terminallistmodelpropertieswidget.cpp
+  ${QET_DIR}/sources/terminallist/terminallistmodelpropertieswidget.h
+  ${QET_DIR}/sources/terminallist/terminallistrows.cpp
+  ${QET_DIR}/sources/terminallist/terminallistrows.h
+  ${QET_DIR}/sources/terminallist/terminalquerywidget.cpp
+  ${QET_DIR}/sources/terminallist/terminalquerywidget.h
 
   ${QET_DIR}/sources/bridge/addbridgecommand.cpp
   ${QET_DIR}/sources/bridge/addbridgecommand.h

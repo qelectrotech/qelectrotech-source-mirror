@@ -44,6 +44,11 @@ namespace TerminalStripDrawer
 	{
 		QRectF boundingRect(const AbstractTerminalStripInterface *strip,
 							const TerminalStripLayoutPattern &pattern);
+			/// The strip itself -- end stops, group marker and the
+			/// terminals -- without the room around it for the wires
+			/// and the cables
+		QRectF bodyRect(const AbstractTerminalStripInterface *strip,
+						const TerminalStripLayoutPattern &pattern);
 		void paint(QPainter *painter,
 				   const AbstractTerminalStripInterface &strip,
 				   const TerminalStripLayoutPattern &pattern,

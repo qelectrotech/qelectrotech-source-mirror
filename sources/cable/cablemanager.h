@@ -78,10 +78,25 @@ class CableManager
 		//Keeping the drawing in step with the cables
 		static void refreshLabels(QETProject *project);
 		static void claimConductor(QETProject *project, Conductor *conductor, Cable *new_owner);
+		static void rebindOrphanCores(QETProject *project);
 
 		//Lookup
 		static Cable *cableByUuid(QETProject *project, const QUuid &uuid);
 		static Conductor *conductorByUuid(QETProject *project, const QUuid &uuid);
+		/**
+			Which wire a line runs across at the very place a colour
+			label stands, so the entry of a wire follows the label
+			rather than the label being sent off to find a wire.
+			Drawing a line, dragging one and wiring a copy all ask
+			this one function, so they can never disagree about it.
+			@param crossings every place the line runs across a wire
+			@param wanted the uuid the label already names, if any
+			@param at where the label stands, in scene coordinates
+			@return the wire to give the label, or nullptr
+		*/
+		static Conductor *wireFor(const QList<CableCrossing> &crossings,
+					   const QUuid &wanted,
+					   const QPointF &at);
 		static QString nextDesignation(QETProject *project, Diagram *diagram);
 			/**
 				Work the number of a next cable out of a rule which is

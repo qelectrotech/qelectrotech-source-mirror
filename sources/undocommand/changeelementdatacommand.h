@@ -18,7 +18,7 @@
 #ifndef CHANGEELEMENTDATACOMMAND_H
 #define CHANGEELEMENTDATACOMMAND_H
 
-#include <../properties/elementdata.h>
+#include <properties/elementdata.h>
 #include <QUndoCommand>
 
 class Element;
@@ -33,6 +33,7 @@ class ChangeElementDataCommand : public QUndoCommand
 	private:
 		QPointer<Element> m_element;
 		ElementData m_old_data, m_new_data;
+		bool m_first_redo = true;
 };
 
 #endif // CHANGEELEMENTDATACOMMAND_H

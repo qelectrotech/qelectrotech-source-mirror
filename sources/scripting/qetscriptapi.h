@@ -26,7 +26,8 @@
 
 #include <optional>
 
-#include "../diagramcontext.h"
+#include <diagramcontext.h>
+#include <placerename.h>
 
 class QETProject;
 class Diagram;
@@ -40,6 +41,7 @@ class QetShapeItem;
 class DiagramImageItem;
 class DynamicElementTextItem;
 class QetGraphicsTableItem;
+class TerminalStripItem;
 
 /**
 	@brief The QetScriptApi class
@@ -214,11 +216,10 @@ class QetGraphicsTableItem;
 	  comma-joined column keys instead and accepts an empty query, which
 	  means its default columns.
 
-	  Neither creating nor deleting a table is undoable:
-	  QetGraphicsTableFactory::newTable(), which create() calls, calls
-	  Diagram::addItem() directly, with no undo command of its own, in the
-	  stock "add table" action as much as here -- a pre-existing gap in the
-	  application, not something introduced by this API. Tables are
+	  Creating a table is undoable: QetGraphicsTableFactory::newTable(),
+	  which create() calls, puts it on the sheet through an
+	  AddGraphicsObjectCommand, as the stock "add table" action does.
+	  Deleting one through this API is not. Tables are
 	  addressed by index in a position-sorted listing, like texts, shapes
 	  and images.
 	- @b Auto-numbering: define a named numbering context of kind
@@ -398,6 +399,7 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE bool exportBom(const QString &output, bool noSlaves = false,
 								   bool noJunctions = false);
 		Q_INVOKABLE bool exportCableList(const QString &output);
+		Q_INVOKABLE bool exportTerminalList(const QString &output);
 		Q_INVOKABLE bool exportWiring(const QString &output);
 		Q_INVOKABLE bool exportNets(const QString &output);
 		Q_INVOKABLE bool exportLinks(const QString &output);
@@ -460,9 +462,18 @@ class QetScriptApi : public QObject
 											  double dx, double dy);
 		Q_INVOKABLE QString routeConductor(int folioIndex, const QString &elementUuid,
 										   int terminalIndex);
+			// The same three, the wire named by its uuid (conductorUuids())
+		Q_INVOKABLE QStringList conductorSegmentsByUuid(int folioIndex, const QString &conductorUuid) const;
+		Q_INVOKABLE bool moveConductorSegmentByUuid(int folioIndex, const QString &conductorUuid,
+													int segmentIndex, double dx, double dy);
+		Q_INVOKABLE QString routeConductorByUuid(int folioIndex, const QString &conductorUuid);
 		Q_INVOKABLE QString routeConductorBetween(int folioIndex,
 												  const QString &elementUuidA, int terminalIndexA,
 												  const QString &elementUuidB, int terminalIndexB);
+		Q_INVOKABLE QString setConductorPathBetween(int folioIndex,
+													const QString &elementUuidA, int terminalIndexA,
+													const QString &elementUuidB, int terminalIndexB,
+													const QString &corners);
 
 		// -- cross-references: master/slave and report links --
 		Q_INVOKABLE QString elementLinkType(int folioIndex, const QString &elementUuid) const;
@@ -498,8 +509,18 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE QString addCable(int folioIndex, const QString &designation,
 									 const QString &type, const QStringList &coreColors,
 									 const QString &length,
-									 double x1, double y1, double x2, double y2);
+									 double x1, double y1, double x2, double y2,
+									 const QStringList &conductorUuids = QStringList());
 		Q_INVOKABLE QStringList cables() const;
+		Q_INVOKABLE QVariantMap cableProperties(const QString &cableUuid) const;
+		Q_INVOKABLE bool setCableProperty(const QString &cableUuid,
+				const QString &property, const QString &value);
+		Q_INVOKABLE QVariantList cableParts(const QString &cableUuid) const;
+		Q_INVOKABLE QString addCablePart(int folioIndex,
+				const QString &cableUuid, const QVariantList &coreIndices,
+				double x1, double y1, double x2, double y2,
+				const QStringList &conductorUuids = QStringList());
+
 
 		Q_INVOKABLE QStringList shapes(int folioIndex) const;
 		Q_INVOKABLE int shapeIndex(int folioIndex, const QString &uuid) const;
@@ -519,10 +540,28 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE bool setShapePathNodes(int folioIndex, int shapeIndex, const QVariantList &nodes);
 		Q_INVOKABLE bool setShapeClosed(int folioIndex, int shapeIndex, bool closed);
 
+		// -- cabinet layout: a shape's meaning (<panel role=...>, see
+		// PanelData), the parts drawn to scale and the drilling patterns --
+		Q_INVOKABLE bool setShapePanel(int folioIndex, int shapeIndex, const QString &panelXml);
+		Q_INVOKABLE QString shapePanel(int folioIndex, int shapeIndex) const;
+		Q_INVOKABLE int addPanelSurface(int folioIndex, double widthMm, double heightMm,
+										const QString &designation = QString(), double mmPerUnit = 0);
+		Q_INVOKABLE int addPanelGrid(int folioIndex, int rows = 2, double ductMm = 40);
+		Q_INVOKABLE int placePanelDevices(int folioIndex);
+		Q_INVOKABLE bool placePanelTerminalStrip(int folioIndex, const QString &name, double heightMm = 50);
+		Q_INVOKABLE QString panelReport(int folioIndex) const;
+		Q_INVOKABLE QStringList exportPanelDxf(int folioIndex, const QString &outDir, bool labels = false);
+		Q_INVOKABLE QString panelCheck(int folioIndex, double fillLimitPercent = 70) const;
+		Q_INVOKABLE QString panelWiring(int folioIndex) const;
+		Q_INVOKABLE bool exportPanelWireList(int folioIndex, const QString &path, double reserveMm = 0);
+		Q_INVOKABLE bool exportPanel3D(int folioIndex, const QString &path);
+
 		// -- query the project database --
 		Q_INVOKABLE QStringList tables() const;
 		Q_INVOKABLE QVariantList query(const QString &sql);
 		Q_INVOKABLE QString queryError() const;
+		Q_INVOKABLE bool exportQuery(const QString &sql,
+									 const QString &output);
 
 		// -- removing a conductor or a folio; folio properties beyond the title --
 		Q_INVOKABLE bool deleteConductor(int folioIndex, const QString &elementUuid, int terminalIndex);
@@ -530,17 +569,41 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE bool setFolioProperty(int folioIndex, const QString &property, const QString &value);
 		Q_INVOKABLE QString folioProperty(int folioIndex, const QString &property) const;
 
+		// -- plants and locations: renamed in the whole project --
+		Q_INVOKABLE bool renamePlant(const QString &plant, const QString &newName,
+									 bool merge, const QString &counters);
+		Q_INVOKABLE bool renameLocation(const QString &plant, const QString &location,
+										const QString &newName, bool merge);
+
 		// -- terminal strips (borniers) --
 		Q_INVOKABLE QStringList terminalStrips() const;
 		Q_INVOKABLE int addTerminalStrip(const QString &installation, const QString &location,
 										 const QString &name);
 		Q_INVOKABLE bool removeTerminalStrip(int stripIndex);
+		Q_INVOKABLE QString terminalStripProperty(int stripIndex, const QString &property) const;
+		Q_INVOKABLE bool setTerminalStripProperty(int stripIndex, const QString &property,
+												  const QString &value);
 		Q_INVOKABLE bool addTerminalToStrip(int stripIndex, int folioIndex,
 											const QString &elementUuid);
+		Q_INVOKABLE bool removeTerminalFromStrip(int stripIndex, int realTerminalIndex);
 		Q_INVOKABLE QStringList stripRealTerminals(int stripIndex) const;
+		Q_INVOKABLE QVariantList stripTerminals(int stripIndex) const;
+		Q_INVOKABLE bool setStripTerminalProperty(int stripIndex, int realTerminalIndex,
+												  const QString &property, const QString &value);
 		Q_INVOKABLE bool groupTerminals(int stripIndex, const QVariantList &realTerminalIndices);
+		Q_INVOKABLE bool ungroupTerminals(int stripIndex, const QVariantList &realTerminalIndices);
+		Q_INVOKABLE QVariantList stripBridges(int stripIndex) const;
+		Q_INVOKABLE QString addStripPlanBridge(int stripIndex, const QVariantList &realTerminalIndices, const QString &color, int track);
 		Q_INVOKABLE bool bridgeTerminals(int stripIndex, const QVariantList &realTerminalIndices);
+		Q_INVOKABLE bool unbridgeTerminals(int stripIndex, const QVariantList &realTerminalIndices);
 		Q_INVOKABLE bool sortTerminalStrip(int stripIndex);
+		Q_INVOKABLE QVariantMap terminalStripLayoutProperties() const;
+		Q_INVOKABLE bool setTerminalStripLayoutProperty(const QString &property, const QString &value);
+		Q_INVOKABLE bool addTerminalStripDrawing(int folioIndex, int stripIndex, double x, double y,
+												 const QString &style = QString());
+		Q_INVOKABLE QStringList terminalStripDrawings(int folioIndex) const;
+		Q_INVOKABLE bool setTerminalStripDrawingStyle(int folioIndex, int drawingIndex,
+													  const QString &style);
 
 		// -- a BOM/nomenclature or summary table placed on a folio --
 		Q_INVOKABLE QStringList tables(int folioIndex) const;
@@ -548,6 +611,8 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE int addTable(int folioIndex, const QString &kind, const QString &name,
 								 const QString &query);
 		Q_INVOKABLE bool deleteTable(int folioIndex, int tableIndex);
+		Q_INVOKABLE QString tableQuery(int folioIndex, int tableIndex) const;
+		Q_INVOKABLE bool setTableQuery(int folioIndex, int tableIndex, const QString &query);
 		Q_INVOKABLE bool setTablePosition(int folioIndex, int tableIndex, double x, double y);
 
 		// -- texts that sit on a wire --
@@ -668,6 +733,8 @@ class QetScriptApi : public QObject
 		void setLive(QStringList *log);
 
 	private:
+		bool rename(const QString &name, const PlaceRename::Request &request,
+					bool merge, PlaceRename::CounterPolicy policy);
 		bool runFlag(const QString &flag, const QStringList &args);
 		Diagram *built(Diagram *folio) const;
 		Conductor *findConductorByUuid(int folioIndex, const QString &conductorUuid, const QString &caller);
@@ -679,11 +746,15 @@ class QetScriptApi : public QObject
 		Terminal *findTerminal(int folioIndex, const QString &elementUuid, int terminalIndex,
 							   const QString &caller);
 		QString applyRoute(Conductor *conductor, const QString &caller);
+		bool moveSegmentOf(Conductor *conductor, int segmentIndex, double dx, double dy,
+						   const QString &caller);
 		Conductor *findConductor(int folioIndex, const QString &elementUuid, int terminalIndex,
 								 const QString &caller);
 		QList<IndependentTextItem *> sortedTexts(int folioIndex) const;
 		QList<QetShapeItem *> sortedShapes(int folioIndex) const;
+		QetShapeItem *panelSurface(int folioIndex, const QString &caller);
 		QList<QetGraphicsTableItem *> sortedTables(int folioIndex) const;
+		QList<TerminalStripItem *> sortedTerminalStripDrawings(int folioIndex) const;
 		QList<DiagramImageItem *> sortedImages(int folioIndex) const;
 		DynamicElementTextItem *findElementText(int folioIndex, const QString &elementUuid,
 												int textIndex, const QString &caller) const;

@@ -17,12 +17,20 @@
 */
 #include "reportpropertiewidget.h"
 #include "ui_reportpropertiewidget.h"
+#include "../properties/reportproperties.h"
+
+#include <QStringBuilder>
 
 ReportPropertieWidget::ReportPropertieWidget(const QString& value, QWidget *parent) :
 	QWidget(parent),
 	ui(new Ui::ReportPropertieWidget)
 {
 	ui->setupUi(this);
+		//Added to the list of the .ui rather than written in it, so the
+		//list keeps the translations it has
+	ui->label_->setText(ui->label_->text() % QLatin1Char('\n')
+			% tr("%sf, %sF: as %f, %F, left out on the same sheet",
+				 "cross reference variables"));
 	ui->line_edit->setText(value);
 }
 
@@ -42,4 +50,16 @@ void ReportPropertieWidget::setReportProperties(const QString& label) {
 QString ReportPropertieWidget::ReportProperties() const
 {
 	return ui->line_edit->text();
+}
+
+/**
+	@brief ReportPropertieWidget::followDrawingStandard
+	Show the label of the drawing standard chosen, where the label is
+	still the one of the other (@sa ReportProperties::followDrawingStandard)
+	@param iec : true for IEC, false for any other standard
+*/
+void ReportPropertieWidget::followDrawingStandard(bool iec)
+{
+	ui->line_edit->setText(ReportProperties::followDrawingStandard(
+				ui->line_edit->text(), iec));
 }

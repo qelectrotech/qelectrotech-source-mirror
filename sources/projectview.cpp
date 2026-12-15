@@ -27,6 +27,7 @@
 #include "qetapp.h"
 #include "qeticons.h"
 #include "qetmessagebox.h"
+#include "qetversion.h"
 #include "qetproject.h"
 #include "titleblock/qettemplateeditor.h"
 #include "ui/borderpropertieswidget.h"
@@ -36,6 +37,7 @@
 #include "ui/titleblockpropertieswidget.h"
 #include "undocommand/movediagramcommand.h"
 #include "undocommand/removediagramcommand.h"
+#include "undocommand/removeunreconnectedwirescommand.h"
 
 /**
 	Constructeur
@@ -762,6 +764,25 @@ void ProjectView::exportProject()
 */
 QETResult ProjectView::save()
 {
+		//A project a newer QElectroTech saved: saving it over its file here
+		//may lose what that version added (#1267). Asked once a session;
+		//Save as, or a copy for an older version, leaves the file as it is.
+	if (m_project && !m_project->filePath().isEmpty()
+			&& m_project->savedByNewerVersion() && !m_project->newerVersionSaveAccepted()) {
+		const auto answer = QET::QetMessageBox::warning(
+				this,
+				tr("Save over a newer project?", "message box title"),
+				tr("This project was saved by QElectroTech %1, which is newer than "
+				   "this one (%2).\n\nSaving it here may lose what that version added "
+				   "and this one does not know.\n\nTo keep the newer file as it is, "
+				   "cancel and use File > Save as.", "message box content")
+						.arg(m_project->declaredQElectroTechVersion().toString(),
+							 QetVersion::currentVersion().toString()),
+				QMessageBox::Save | QMessageBox::Cancel,
+				QMessageBox::Cancel);
+		if (answer != QMessageBox::Save) return(QETResult());
+		m_project->acceptNewerVersionSave();
+	}
 	return(doSave());
 }
 
@@ -905,11 +926,14 @@ int ProjectView::cleanProject()
 	QCheckBox *clean_tbt		= new QCheckBox(tr("delete unused templates in the project"));
 	QCheckBox *clean_elements   = new QCheckBox(tr("Delete unused elements in  the project"));
 	QCheckBox *clean_categories = new QCheckBox(tr("Delete empty categories"));
+	QCheckBox *clean_wires      = new QCheckBox(tr("Delete conductors that could not be reconnected"));
 	QDialogButtonBox *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
 
 	clean_tbt		-> setChecked(true);
 	clean_elements   -> setChecked(true);
 	clean_categories -> setChecked(true);
+		//Off by default: a dialog nobody set up cleans as it always did
+	clean_wires      -> setChecked(false);
 
 	QDialog clean_dialog(parentWidget());
 #ifdef Q_OS_MACOS
@@ -921,6 +945,7 @@ int ProjectView::cleanProject()
 	clean_dialog_layout -> addWidget(clean_tbt);
 	clean_dialog_layout -> addWidget(clean_elements);
 	clean_dialog_layout -> addWidget(clean_categories);
+	clean_dialog_layout -> addWidget(clean_wires);
 	clean_dialog_layout -> addWidget(buttons);
 	clean_dialog.setLayout(clean_dialog_layout);
 
@@ -938,6 +963,21 @@ int ProjectView::cleanProject()
 		}
 		if (clean_categories->isChecked()) {
 			m_project->embeddedElementCollection()->cleanUnusedDirectory();
+		}
+		if (clean_wires->isChecked()) {
+			//A folio not built keeps its wires in the file as it was and
+			//cannot give them up (lazy folios): building them lets each
+			//folio hand over the wires it could not join to a terminal
+			bool any = false;
+			for (Diagram *folio : m_project->diagrams()) {
+				if (folio->keptWireCount()) {
+					any = true;
+					break;
+				}
+			}
+			if (any) {
+				m_project->undoStack()->push(new RemoveUnreconnectedWiresCommand(m_project));
+			}
 		}
 	}
 	
@@ -1091,7 +1131,10 @@ void ProjectView::loadDiagrams()
 		//(tabChanged()), not here: a tab needs only the folio's own data
 	setDisplayFallbackWidget(m_project -> folios().isEmpty());
 
-	auto dialog = DialogWaiting::instance();
+		//Only the dialog of a project being read: asking for one here made
+		//a dialog nobody closed, for every new project
+	auto dialog = DialogWaiting::hasInstance() ? DialogWaiting::instance()
+											   : nullptr;
 	if(dialog)
 	{
 		dialog->setTitle( tr("<p align=\"center\"><b>Opening the project "

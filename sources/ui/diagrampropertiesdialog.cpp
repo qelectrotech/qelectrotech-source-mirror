@@ -17,15 +17,22 @@
 */
 #include "diagrampropertiesdialog.h"
 
-#include "../diagram.h"
-#include "../diagramcommands.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../qetgraphicsitem/conductortextitem.h"
-#include "../undocommand/changetitleblockcommand.h"
+#include <diagram.h>
+#include <diagramcommands.h>
+#include <qetproject.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/conductortextitem.h>
+#include <undocommand/changetitleblockcommand.h>
 #include "borderpropertieswidget.h"
 #include "conductorpropertieswidget.h"
 #include "projectpropertiesdialog.h"
 #include "titleblockpropertieswidget.h"
+
+#include <QGroupBox>
+#include <QGuiApplication>
+#include <QListWidget>
+#include <QScreen>
+#include <QScrollArea>
 
 /**
 	@brief DiagramPropertiesDialog::DiagramPropertiesDialog
@@ -54,6 +61,10 @@ DiagramPropertiesDialog::DiagramPropertiesDialog(Diagram *diagram, QWidget *pare
 	//Border widget
 	BorderPropertiesWidget *border_infos = new BorderPropertiesWidget(border, this);
 	border_infos -> setReadOnly(diagram_is_read_only);
+	const qreal px_per_mm = diagram -> project()
+		? diagram -> project() -> paperPxPerMm() : 0;
+	if (px_per_mm > 0)
+		border_infos -> setPxPerMm(px_per_mm);
 
 	//Title block widget
 	TitleBlockPropertiesWidget  *titleblock_infos;
@@ -66,7 +77,8 @@ DiagramPropertiesDialog::DiagramPropertiesDialog(Diagram *diagram, QWidget *pare
 	titleblock_infos -> setReadOnly(diagram_is_read_only);
 	connect(titleblock_infos, &TitleBlockPropertiesWidget::openAutoNumFolioEditor, this, &DiagramPropertiesDialog::editAutoFolioNum);
 	border_infos -> setTitleBlockSize(titleblock_infos -> currentTitleBlockHeight(),
-									  titleblock_infos -> currentTitleBlockEdge());
+									  titleblock_infos -> currentTitleBlockEdge(),
+									  titleblock_infos -> currentTitleBlockAlign());
 	connect(titleblock_infos, &TitleBlockPropertiesWidget::titleBlockSizeChanged,
 			border_infos, &BorderPropertiesWidget::setTitleBlockSize);
 	//titleblock_infos->setMinimumSize(590,480); //Minimum Size needed for correct display
@@ -74,6 +86,7 @@ DiagramPropertiesDialog::DiagramPropertiesDialog(Diagram *diagram, QWidget *pare
 		//Conductor widget
 	m_cpw = new ConductorPropertiesWidget(conductors, this);
 	m_cpw -> setReadOnly(diagram_is_read_only);
+	m_cpw -> setProject(diagram->project());
 
 	QComboBox *autonum_combobox = m_cpw->autonumComboBox();
 	autonum_combobox->addItems(diagram->project()->conductorAutoNum().keys());
@@ -86,16 +99,81 @@ DiagramPropertiesDialog::DiagramPropertiesDialog(Diagram *diagram, QWidget *pare
 	connect(&boutons, &QDialogButtonBox::accepted, this, &DiagramPropertiesDialog::accept);
 	connect(&boutons, &QDialogButtonBox::rejected, this, &DiagramPropertiesDialog::reject);
 
+		//The revisions that changed this folio (#2069): the same ticks
+		//as the Folios column of Project properties > Revisions
+	QETProject *project = diagram -> project();
+	const QString folio_uuid = diagram -> uuid().toString();
+	const RevisionList revisions = project ? project -> revisions() : RevisionList();
+	QListWidget *revision_list = nullptr;
+	QGroupBox *revision_box = nullptr;
+	if (!revisions.isEmpty())
+	{
+		revision_box = new QGroupBox(tr("Revisions that changed this sheet"), this);
+		auto *box_layout = new QVBoxLayout(revision_box);
+		revision_list = new QListWidget(revision_box);
+		revision_list -> setObjectName(QStringLiteral("folioRevisions"));
+		const QList<Revision> list = revisions.revisions();
+		for (const Revision &r : list)
+		{
+			QString text = r.revision.isEmpty() ? QStringLiteral("-") : r.revision;
+			if (!r.date.isEmpty())
+				text += QStringLiteral("  ") + r.date;
+			if (!r.description.isEmpty())
+				text += QStringLiteral("  ") + r.description;
+			auto *item = new QListWidgetItem(text, revision_list);
+			item -> setFlags(diagram_is_read_only ? (item -> flags() & ~Qt::ItemIsUserCheckable & ~Qt::ItemIsEnabled)
+												  : (item -> flags() | Qt::ItemIsUserCheckable));
+			item -> setCheckState(r.changed(folio_uuid) ? Qt::Checked : Qt::Unchecked);
+		}
+		box_layout -> addWidget(revision_list);
+	}
+
 	QGridLayout *glayout = new QGridLayout;
 	glayout->addWidget(border_infos,0,0);
 	glayout->addWidget(titleblock_infos, 1, 0);
-	glayout->addWidget(m_cpw, 0, 1, 0, 1);
+	if (revision_box)
+	{
+		auto *right = new QVBoxLayout;
+		right -> addWidget(m_cpw);
+		right -> addWidget(revision_box);
+		glayout -> addLayout(right, 0, 1, 2, 1);
+	}
+	else
+		glayout->addWidget(m_cpw, 0, 1, 0, 1);
+
+		//The content goes in a scroll area: with the revisions box and
+		//the paper size options it can be taller than a laptop screen
+		//(900 px, or 1080 px at 125 % scaling), and without it the OK
+		//button ends up off screen and the dialog cannot be shrunk.
+	QWidget *content = new QWidget;
+	content -> setLayout(glayout);
+	QScrollArea *scroll_area = new QScrollArea(this);
+	scroll_area -> setWidget(content);
+	scroll_area -> setWidgetResizable(true);
+	scroll_area -> setFrameShape(QFrame::NoFrame);
 
 	QVBoxLayout vlayout(this);
-	vlayout.addLayout(glayout);
+	vlayout.addWidget(scroll_area);
 	vlayout.addWidget(&boutons);
 
+		//A scroll area proposes a small size of its own: start from the
+		//size the content wants, never more than the screen offers
+	const QScreen *screen = parentWidget() && parentWidget() -> screen()
+		? parentWidget() -> screen() : QGuiApplication::primaryScreen();
+	const QSize available = screen
+		? screen -> availableGeometry().size() * 0.9 : QSize(1024, 640);
+	const QSize wanted = content -> sizeHint()
+		+ QSize(2 * scroll_area -> frameWidth(), 2 * scroll_area -> frameWidth())
+		+ QSize(0, boutons.sizeHint().height() + vlayout.spacing())
+		+ QSize(vlayout.contentsMargins().left() + vlayout.contentsMargins().right(),
+				vlayout.contentsMargins().top() + vlayout.contentsMargins().bottom());
+	resize(wanted.boundedTo(available));
+
 	QET::trackDialogGeometry(this);
+
+		//A geometry saved on a bigger screen, or before the dialog was
+		//scrollable, must not push the buttons out of this screen
+	resize(size().boundedTo(available));
 
 	// if dialog is accepted
 	if (this -> exec() == QDialog::Accepted && !diagram_is_read_only)
@@ -135,6 +213,32 @@ DiagramPropertiesDialog::DiagramPropertiesDialog(Diagram *diagram, QWidget *pare
 			}
 		}
 
+			// The revisions that changed this folio: only the ticks the
+			// user changed, on the list as it is now -- an edit made
+			// above may have ticked this folio on the open revision
+		if (revision_list)
+		{
+			const QList<Revision> shown = revisions.revisions();
+			QList<Revision> list = project -> revisions().revisions();
+			bool changed = false;
+			for (int i = 0 ; i < list.size() && i < shown.size()
+				 && i < revision_list -> count() ; ++i)
+			{
+				const bool ticked = revision_list -> item(i) -> checkState() == Qt::Checked;
+				if (ticked != shown.at(i).changed(folio_uuid)
+					&& ticked != list.at(i).changed(folio_uuid))
+				{
+					list[i].setChanged(folio_uuid, ticked);
+					changed = true;
+				}
+			}
+			if (changed)
+			{
+				RevisionList new_revisions;
+				new_revisions.setRevisions(list);
+				project -> setRevisions(new_revisions);
+			}
+		}
 			// Conductor autonum name
 		if (autonum_combobox->currentText() != diagram->conductorsAutonumName())
 		{

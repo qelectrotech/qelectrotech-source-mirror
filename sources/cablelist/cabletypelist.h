@@ -85,13 +85,20 @@ class CableTypeList
 
 			//Geometry of the selection window, remembered from one opening
 			//to the next, the same way MaterialList remembers its own.
-		static QByteArray savedHeaderState();
-		static void saveHeaderState(const QByteArray &state);
+			//The column layout is kept together with how many columns
+			//it was laid out for : a layout of five columns says nothing
+			//about where the columns of a ten column file stand, so a
+			//layout saved for another number of columns is not given
+			//back.
+		static QByteArray savedHeaderState(int columns);
+		static void saveHeaderState(const QByteArray &state, int columns);
 		static QSize savedDialogSize();
 		static void saveDialogSize(const QSize &size);
 
 		//Columns
 		static QStringList defaultColumns();
+		static QStringList withManufacturerColumns(QStringList columns,
+				const CableTypeRecord *filled = nullptr);
 		static QString translatedColumn(const QString &column);
 		static QStringList translatedHeader(const QStringList &columns);
 
@@ -99,6 +106,8 @@ class CableTypeList
 		static QString designation(const CableTypeRecord &record);
 		static int coreCount(const CableTypeRecord &record);
 		static QStringList coreColors(const CableTypeRecord &record);
+		static QString manufacturer(const CableTypeRecord &record);
+		static QString manufacturerReference(const CableTypeRecord &record);
 
 		//File io
 		static bool load(const QString &path, CableTypeListData *data, QString *error = nullptr);

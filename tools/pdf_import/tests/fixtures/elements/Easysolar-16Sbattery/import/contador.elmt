@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition version="0.90" type="element" width="60" link_type="simple" hotspot_y="35" hotspot_x="29" height="70">
+                    <uuid uuid="{bb0d6dbd-5b9e-48b2-935f-f8edde659718}" />
+                    <names>
+                        <name lang="de">Wattstundenzähler, der die Energie in beiden
+Energieflußrichtungen zählt (zur und von der
+Sammelschiene</name>
+                        <name lang="cs">Watthodinový měřič pro energii v obou směrech</name>
+                        <name lang="en">Watt-hour meter, counting in both energy flow directions</name>
+                        <name lang="fr">Compteur d'énergie échangée (en liaison avec
+le jeu de barres)</name>
+                    </names>
+                    <elementInformations />
+                    <informations>Author: The QElectroTech team
+License: see http://qelectrotech.org/wiki/doc/elements_license</informations>
+                    <description>
+                        <line x2="-20" length1="1.5" length2="1.5" y1="20" x1="-25" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="20" />
+                        <line x2="25" length1="1.5" length2="1.5" y1="0" x1="20" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="0" />
+                        <line x2="25" length1="1.5" length2="1.5" y1="20" x1="20" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="20" />
+                        <rect width="40" x="-20" ry="0" y="-10" rx="0" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false" height="40" />
+                        <text color="#000000" font="Sans Serif,9,-1,5,50,0,0,0,0,0" x="-8" rotation="0" y="14" text="Wh" />
+                        <rect width="40" x="-20" ry="0" y="-30" rx="0" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false" height="20" />
+                        <line x2="15" length1="1.5" length2="1.5" y1="-20" x1="-15" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-20" />
+                        <line x2="-16" length1="1.5" length2="1.5" y1="-22" x1="-16" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="-18" />
+                        <polygon x2="-4" x4="-4" y1="-18" y3="-20" y4="-18" x1="-4" x3="-12" style="line-style:normal;line-weight:normal;filling:black;color:black" antialias="false" y2="-22" />
+                        <polygon x2="4" x4="4" y1="-18" y3="-20" y4="-18" x1="4" x3="12" style="line-style:normal;line-weight:normal;filling:black;color:black" antialias="false" y2="-22" />
+                        <line x2="-20" length1="1.5" length2="1.5" y1="0" x1="-25" end1="none" style="line-style:normal;line-weight:normal;filling:none;color:black" end2="none" antialias="false" y2="0" />
+                        <terminal uuid="{01431ac7-6a39-4632-877d-5c0772a964bc}" orientation="w" type="Generic" x="-25" y="20" name="" />
+                        <terminal uuid="{ddc841ea-8d80-430a-bcd3-8f646475375d}" orientation="w" type="Generic" x="-25" y="0" name="" />
+                        <terminal uuid="{4ee92a9c-3306-4da3-8fc2-e42e14031782}" orientation="e" type="Generic" x="25" y="0" name="" />
+                        <terminal uuid="{39415c6d-be32-4d0e-9716-d9bc0e22384d}" orientation="e" type="Generic" x="25" y="20" name="" />
+                    </description>
+                </definition>

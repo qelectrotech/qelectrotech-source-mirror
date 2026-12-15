@@ -17,9 +17,9 @@
 */
 #include "xmlelementcollection.h"
 
-#include "../NameList/nameslist.h"
-#include "../qetproject.h"
-#include "../qetxml.h"
+#include <NameList/nameslist.h>
+#include <qetproject.h>
+#include <qetxml.h>
 #include "elementslocation.h"
 #include "terminaluuids.h"
 
@@ -105,6 +105,7 @@ XmlElementCollection::XmlElementCollection(QETProject *project) :
 	names.addName("ro",    "Elemente importate");
 	names.addName("ru",    QString(russian_data, 24));
 	//names.addName("ru",    "Импортированные элементы");
+	names.addName("sk",    "Importované prvky");
 	names.addName("sl",    "Uvoženi elementi");
 	names.addName("sv",    "Importerade element");
 	names.addName("tr",    QString(turkish_data, 12));
@@ -554,6 +555,18 @@ bool XmlElementCollection::addElementDefinition(
 
 	emit elementAdded(dir_path % "/" % name);
 
+	return true;
+}
+
+bool XmlElementCollection::replaceElementDefinition(
+		const QString &path, const QDomElement &definition)
+{
+	auto entry = element(path);
+	auto previous = entry.firstChildElement("definition");
+	if (previous.isNull() || definition.tagName() != QLatin1String("definition"))
+		return false;
+	entry.replaceChild(m_dom_document.importNode(definition, true), previous);
+	emit elementChanged(path);
 	return true;
 }
 

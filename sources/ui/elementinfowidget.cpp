@@ -16,7 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "elementinfowidget.h"
-#include "../qet.h"
+#include <qet.h>
 #include "dockfit.h"
 #include <QCheckBox>
 #include <QComboBox>
@@ -24,22 +24,23 @@
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
-#include "../autoNum/elementautonumschemecommand.h"
-#include "../undocommand/freezeelementlabelcommand.h"
-#include "../diagram.h"
-#include "../materiallist/materiallist.h"
-#include "../materiallist/materialselectiondialog.h"
-#include "../qetapp.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetmessagebox.h"
-#include "../dataBase/projectdatabase.h"
-#include "../qetinformation.h"
-#include "../qetproject.h"
-#include "../ui/projectpropertiesdialog.h"
-#include "../ui_elementinfowidget.h"
-#include "../undocommand/changeelementinformationcommand.h"
+#include <autoNum/elementautonumschemecommand.h>
+#include <undocommand/freezeelementlabelcommand.h>
+#include <diagram.h>
+#include "elementarticleswidget.h"
+#include <qetapp.h>
+#include <qetgraphicsitem/element.h>
+#include <qetmessagebox.h>
+#include <dataBase/projectdatabase.h>
+#include <qetinformation.h>
+#include <qetproject.h>
+#include <ui/projectpropertiesdialog.h>
+#include <ui_elementinfowidget.h>
+#include <undocommand/changeelementinformationcommand.h>
+#include <devicetype/devicetype.h>
 #include "customelementinfopartwidget.h"
 #include "elementinfopartwidget.h"
+#include "placesuggestions.h"
 
 /**
 	@brief ElementInfoWidget::ElementInfoWidget
@@ -84,6 +85,13 @@ void ElementInfoWidget::setElement(Element *element)
 
 	m_element = element;
 	updateUi();
+
+		//A drawing aid has no label nor information of its own
+	const bool aid = m_element && m_element->isDrawingAid();
+	setDisabled(aid);
+	setToolTip(aid ? tr("A drawing aid (an interruption point) has no label: "
+						"it is not printed, and is left out of every list.")
+				   : QString());
 
 	const auto formula_info_widget = infoPartWidgetForKey(QETInformation::ELMT_FORMULA);
 	const auto label_info_widget = infoPartWidgetForKey(QETInformation::ELMT_LABEL);
@@ -263,6 +271,9 @@ void ElementInfoWidget::enableLiveEdit()
 	if (m_exclude_from_bom_cb) {
 		connect(m_exclude_from_bom_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
 	}
+	if (m_outside_box_cb) {
+		connect(m_outside_box_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
+	}
 	if (m_freeze_cb) {
 		connect(m_freeze_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
 	}
@@ -299,6 +310,9 @@ void ElementInfoWidget::disableLiveEdit()
 	if (m_exclude_from_bom_cb) {
 		disconnect(m_exclude_from_bom_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
 	}
+	if (m_outside_box_cb) {
+		disconnect(m_outside_box_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
+	}
 }
 
 /**
@@ -324,6 +338,28 @@ void ElementInfoWidget::buildInterface()
 		//stays a text variable (%{terminal_number}) of the element editor.
 	keys.removeAll(QETInformation::ELMT_TERMINAL_NUMBER);
 
+		//Article-related fields (main article + auxiliary blocks 1..4) live in the
+		//dedicated Articles tab so they are not duplicated in Information.
+	for (const QString &article_key : ElementArticlesWidget::managedKeys()) {
+		keys.removeAll(article_key);
+	}
+
+		//Rows the symbol and the link write themselves: the PLC ones are
+		//taken from the symbol's own I/O definition when it is read, the
+		//cross reference from the link it belongs to. An edit here was
+		//overwritten by the next load, and they belong to a PLC module
+		//rather than to an overview of the element. Taking them out of
+		//the list keeps their values: currentInfo() starts from what the
+		//element already holds and only writes back the rows it shows.
+	for (const QString &key : {QETInformation::ELMT_PLC_TYPE,
+							   QETInformation::ELMT_PLC_ADDRESS,
+							   QETInformation::ELMT_PLC_FUNCTION,
+							   QETInformation::ELMT_PLC_COMMENT,
+							   QETInformation::ELMT_PLC_CROSSREF,
+							   QETInformation::ELMT_XREF}) {
+		keys.removeAll(key);
+	}
+
 	for (auto str : keys)
 	{
 		ElementInfoPartWidget *eipw = new ElementInfoPartWidget(str, QETInformation::translatedInfoKey(str), this);
@@ -331,7 +367,6 @@ void ElementInfoWidget::buildInterface()
 		m_eipw_list << eipw;
 	}
 
-	setupMaterialButtons();
 	setupSchemeRow();
 	setupNumberRow();
 	setupFreezeRow();
@@ -352,11 +387,24 @@ void ElementInfoWidget::buildInterface()
 	m_exclude_from_bom_cb = new QCheckBox(tr("Exclude from the bill of materials"), this);
 	m_exclude_from_bom_cb->setStyleSheet(QStringLiteral("margin: 5px; font-weight: bold;"));
 
+		//IEC 61082-1, 7.1.6.5: drawn inside a structure box without
+		//belonging to it. Any symbol may be, so it is always shown.
+	m_outside_box_cb = new QCheckBox(tr("Not part of the box around it"), this);
+	m_outside_box_cb->setObjectName(QStringLiteral("m_outside_box_cb"));
+	m_outside_box_cb->setStyleSheet(QStringLiteral("margin: 5px; font-weight: bold;"));
+	m_outside_box_cb->setToolTip(tr("For a symbol drawn inside a structure box that it does not "
+									"belong to (IEC 61082-1, 7.1.6.5). It takes no plant, location "
+									"or prefix from the box, and its name is drawn with \">\" in front."));
+
 	if (QVBoxLayout *mainLayout = qobject_cast<QVBoxLayout*>(this->layout())) {
 		mainLayout->insertWidget(1, m_potential_isolating_cb);
 		// English: Insert the new checkbox into the main vertical layout
 		mainLayout->insertWidget(2, m_exclude_from_bom_cb);
+		mainLayout->insertWidget(3, m_outside_box_cb);
 	}
+		//A folio report's name says where its other end is, not what it
+		//is: no box takes part in it
+	m_outside_box_cb->setVisible(!(m_element->linkType() & Element::AllReport));
 
 	// English: BOM exclusion applies to all elements, so it's always visible
 	m_exclude_from_bom_cb->setVisible(true);
@@ -371,27 +419,6 @@ void ElementInfoWidget::buildInterface()
 	}
 }
 /**
-	@brief ElementInfoWidget::predefinedKeys
-	@return every key this widget already exposes a dedicated row for,
-	whether through ElementInfoPartWidget (the ~40 ELMT_* keys) or one
-	of the standalone checkboxes. Anything present in the element's
-	informations but absent from this list is a user-defined custom
-	property.
-*/
-QStringList ElementInfoWidget::predefinedKeys() const
-{
-	QStringList keys = QETInformation::elementInfoKeys();
-
-	keys << QETInformation::ELMT_FORMULA_ID
-		 << QStringLiteral("auto_num_locked")
-		 << QStringLiteral("potential_isolating")
-		 << QStringLiteral("exclude_from_bom")
-		 << QStringLiteral("label_shown");
-
-	return keys;
-}
-
-/**
 	@brief ElementInfoWidget::addCustomProperty
 	Append a new user-defined key/value row to the widget.
 	@param key initial key, left empty for a freshly added row
@@ -400,6 +427,9 @@ QStringList ElementInfoWidget::predefinedKeys() const
 void ElementInfoWidget::addCustomProperty(const QString &key, const QString &value)
 {
 	auto *widget = new CustomElementInfoPartWidget(key, value, this);
+	if (m_element && m_element->elementData().m_custom_info_keys.contains(key)) {
+		widget->setDefinedBySymbol(true);
+	}
 
 	const int insert_index = ui->scroll_vlayout->indexOf(m_add_custom_property_btn);
 	ui->scroll_vlayout->insertWidget(insert_index >= 0 ? insert_index : ui->scroll_vlayout->count(), widget);
@@ -449,186 +479,14 @@ ElementInfoPartWidget *ElementInfoWidget::infoPartWidgetForKey(const QString &ke
 }
 
 /**
-	@brief ElementInfoWidget::setupMaterialButtons
-	Show the "..." button opening the material file on the description row
-	of each block: one for the main article, one per auxiliary article
-	which really has a description row.
-
-	Only that row carries the button: the same window fills the whole
-	block, so repeating it on every field of the block would just offer
-	five ways to do the same thing.
+	@brief ElementInfoWidget::populateSuggestions
+	Offer, for each information widget in @p widgets, the values already used by
+	other elements of @p element's project.
 */
-void ElementInfoWidget::setupMaterialButtons()
+void ElementInfoWidget::populateSuggestions(Element *element,
+											const QList<ElementInfoPartWidget *> &widgets)
 {
-	auto register_button = [this](ElementInfoPartWidget *eipw, int block)
-	{
-		eipw->setMaterialButtonVisible(true);
-		connect(eipw, &ElementInfoPartWidget::materialButtonClicked, this,
-				[this, block]() { materialFromFile(block); });
-	};
-
-		//Main article. A terminal has no description row: its article
-		//number is the one which identifies it, so the button sits there.
-	if (ElementInfoPartWidget *eipw = infoPartWidgetForKey(QETInformation::ELMT_DESCRIPTION)) {
-		register_button(eipw, 0);
-	} else if (ElementInfoPartWidget *eipw = infoPartWidgetForKey(QETInformation::ELMT_DESIGNATION)) {
-		register_button(eipw, 0);
-	}
-
-		//Auxiliary articles 1 to 4.
-	const QStringList auxiliary_keys = {
-		QETInformation::ELMT_DESCRIPTION_AUX1,
-		QETInformation::ELMT_DESCRIPTION_AUX2,
-		QETInformation::ELMT_DESCRIPTION_AUX3,
-		QETInformation::ELMT_DESCRIPTION_AUX4
-	};
-
-	for (int block = 1; block <= 4 && block <= auxiliary_keys.size(); ++block)
-	{
-		if (ElementInfoPartWidget *eipw = infoPartWidgetForKey(auxiliary_keys.at(block - 1))) {
-			register_button(eipw, block);
-		}
-	}
-}
-
-/**
-	@brief ElementInfoWidget::materialFromFile
-	Open the material file, let the user pick an article, and write it
-	into the block the button belongs to.
-	@param block 0 for the main article, 1 to 4 for an auxiliary article
-*/
-void ElementInfoWidget::materialFromFile(int block)
-{
-		//Nothing configured yet: the standard location is used, the same
-		//one the preferences offer to create, so that the catalogue can be
-		//reached from here without asking for a file to be saved first.
-	QString path = MaterialList::configuredPath();
-	if (path.isEmpty())
-	{
-		path = MaterialList::defaultPath();
-		MaterialList::setConfiguredPath(path);
-	}
-
-		//A missing or empty file has no entry to pick: offer to write the
-		//header line instead of opening an empty window.
-	if (MaterialList::isEmptyFile(path))
-	{
-		const auto answer = QET::QetMessageBox::question(
-			this,
-			tr("No materials list"),
-			tr("There is no materials list file at this location:\n"
-			   "%1\n"
-			   "\n"
-			   "Create it?", "message asking to create the material file").arg(path),
-			QMessageBox::Yes | QMessageBox::No,
-			QMessageBox::Yes);
-
-		if (answer != QMessageBox::Yes) {
-			return;
-		}
-
-		QString error;
-		if (!MaterialList::createFile(path, &error))
-		{
-			QET::QetMessageBox::critical(this,
-										 tr("Cannot create"),
-										 tr("Cannot create the file:\n%1\n%2")
-											.arg(path, error));
-			return;
-		}
-	}
-
-		//The catalogue opens on the whole list : the search field starts
-		//empty, whatever the block already holds.
-	MaterialSelectionDialog dialog(path, this);
-	if (dialog.exec() == QDialog::Accepted) {
-		applyMaterialRecord(dialog.selectedRecord(), block);
-	}
-}
-
-/**
-	@brief ElementInfoWidget::applyMaterialRecord
-	Write a catalogue entry into the fields of one block.
-
-	Only the fields of that block are touched: applied to an auxiliary
-	article, the entry never reaches the main article.
-
-	An empty cell of a column describing the article (MaterialList::
-	isArticleBound) clears the field: keeping the manufacturer of the
-	article picked before would describe a part which does not exist.
-	An empty cell of any other column, and any column the file does not
-	hold at all, leaves the field alone, so picking an entry describing
-	only the order reference never wipes a comment.
-	@param record the entry taken from the material file
-	@param block 0 for the main article, 1 to 4 for an auxiliary article
-*/
-void ElementInfoWidget::applyMaterialRecord(const MaterialRecord &record, int block)
-{
-	if (record.values.isEmpty()) {
-		return;
-	}
-
-		//Fill the fields without letting the live edit push one undo
-		//command per line edit: the whole entry must be undoable at once.
-	const bool live_edit = m_live_edit;
-	if (live_edit) {
-		disableLiveEdit();
-	}
-
-	for (const QString &column : MaterialList::columnsForBlock(block))
-	{
-			//A column the file does not hold says nothing about the
-			//article: the field of the element stays as it is.
-		if (!record.values.contains(column)) {
-			continue;
-		}
-
-		const QString value = record.value(column);
-
-			//An empty cell only matters for the columns describing the
-			//article itself, where the previous value belongs to another
-			//part. For the others (function, comment, quantity...) an
-			//empty cell means the file has nothing to say about them.
-		if (value.isEmpty() && !MaterialList::isArticleBound(column)) {
-			continue;
-		}
-
-		const QString key = MaterialList::elementInfoKey(column, block);
-		if (key.isEmpty() || !QETInformation::elementInfoKeys().contains(key)) {
-			continue;
-		}
-
-		if (ElementInfoPartWidget *eipw = infoPartWidgetForKey(key)) {
-			eipw->setText(value);
-		}
-	}
-
-	if (live_edit) {
-		enableLiveEdit();
-	}
-
-		//Outside of the live edit the fields only carry the article: it
-		//is the properties window which applies them when the user presses
-		//"Apply" (ElementPropertiesWidget::apply() takes the undo command
-		//from these very fields). Applying right away would push the change
-		//on the undo stack before he has decided anything, and "Cancel"
-		//would give the fields back but never the element.
-	if (live_edit) {
-		apply();
-	}
-}
-
-/**
-	@brief ElementInfoWidget::updateSuggestions
-	Offer, for each information, the values already used by the other
-	elements of the project (supplier, manufacturer...), so they can be
-	picked instead of typed again.
-	The values come from the project database rather than from the
-	diagrams, which already holds them in the element_info table.
-*/
-void ElementInfoWidget::updateSuggestions()
-{
-	Diagram *diagram = m_element ? m_element->diagram() : nullptr;
+	Diagram *diagram = element ? element->diagram() : nullptr;
 	QETProject *project = diagram ? diagram->project() : nullptr;
 	if (!project || !project->dataBase()) {
 		return;
@@ -638,9 +496,11 @@ void ElementInfoWidget::updateSuggestions()
 		//against that list rather than trusted, because it becomes part of
 		//the SQL text.
 	const QStringList columns = QETInformation::elementInfoKeys();
-	const QString uuid = m_element->uuid().toString();
+	const QString uuid = element->uuid().toString();
+		//Read once for the plant and the location fields together
+	const auto places = PlaceSuggestions::places(project, uuid);
 
-	for (ElementInfoPartWidget *eipw : m_eipw_list)
+	for (ElementInfoPartWidget *eipw : widgets)
 	{
 		const QString key = eipw->key();
 			//A label identifies one element, suggesting the others is noise
@@ -663,8 +523,33 @@ void ElementInfoWidget::updateSuggestions()
 		while (query.next()) {
 			values << query.value(0).toString();
 		}
+			//The device types of the project and the user's library
+		if (key == QETInformation::ELMT_DEVICE_TYPE) {
+			QStringList types;
+			for (const DeviceType &type : project->deviceTypes())
+				types << type.name;
+			types << DeviceTypeLibrary::names();
+			for (const QString &type : std::as_const(types))
+				if (!values.contains(type, Qt::CaseInsensitive))
+					values << type;
+			values.sort(Qt::CaseInsensitive);
+		}
+			//The places of the project too: a plant that only a folio or a
+			//structure box holds is not in any symbol's own information
+		if (key == QETInformation::ELMT_PLANT)
+			values = PlaceSuggestions::merged(values, PlaceSuggestions::plants(places));
+		else if (key == QETInformation::ELMT_LOCATION)
+			values = PlaceSuggestions::merged(values, PlaceSuggestions::locations(places, QString()));
 		eipw->setSuggestions(values);
 	}
+}
+
+/**
+	@brief ElementInfoWidget::updateSuggestions
+*/
+void ElementInfoWidget::updateSuggestions()
+{
+	populateSuggestions(m_element, m_eipw_list);
 }
 
 /**
@@ -704,11 +589,8 @@ void ElementInfoWidget::updateUi()
 		ui->scroll_vlayout->removeWidget(w);
 		delete w;
 	}
-	const auto known_keys = predefinedKeys();
-	for (const QString &key : element_info.keys()) {
-		if (!known_keys.contains(key)) {
-			addCustomProperty(key, element_info[key].toString());
-		}
+	for (const QString &key : QETInformation::elementCustomInfoKeys(element_info.keys())) {
+		addCustomProperty(key, element_info[key].toString());
 	}
 
 	// Load the lock status for auto numbering
@@ -727,6 +609,9 @@ void ElementInfoWidget::updateUi()
 		QString exclude_bom_value = element_info.value(QStringLiteral("exclude_from_bom")).toString();
 		m_exclude_from_bom_cb->setChecked(QET::infoFlagIsTrue(exclude_bom_value));
 	}
+	if (m_outside_box_cb) {
+		m_outside_box_cb->setChecked(m_element->outsideBox());
+	}
 
 	if (m_live_edit) {
 		enableLiveEdit();
@@ -739,37 +624,46 @@ void ElementInfoWidget::updateUi()
 */
 DiagramContext ElementInfoWidget::currentInfo() const
 {
-	DiagramContext info_;
+	// Start from the element's current information so keys managed in other tabs
+	// (e.g. ElementArticlesWidget) are preserved untouched.
+	DiagramContext info_ = m_element ? m_element->elementInformations() : DiagramContext();
+
+	for (const QString &key : QETInformation::elementCustomInfoKeys(info_.keys())) {
+		info_.remove(key);
+	}
 
 	for (const auto &eipw : std::as_const(m_eipw_list))
 	{
 		if (!eipw->hasAcceptableInput())
 			continue;
 
+		info_.remove(eipw->key());
 		//add value only if they're something to store
 		if (!eipw->text().isEmpty())
 		{
-			QString txt{eipw->text()};
-			//remove line feed and carriage return
-			txt.remove(QStringLiteral("\r"));
-			txt.remove(QStringLiteral("\n"));
-			info_.addValue(eipw->key(), txt);
+				//Kept as it is, line breaks included: every field
+				//is written back when any one is edited, so taking
+				//them out here lost them from fields nobody touched
+				//(bugtracker #348).
+			info_.addValue(eipw->key(), eipw->text());
 		}
 	}
 
+	const QStringList declared = m_element ? m_element->elementData().m_custom_info_keys
+										   : QStringList();
 	for (const auto &custom : std::as_const(m_custom_eipw_list))
 	{
-		if (custom->hasValidKey() && !custom->value().isEmpty())
+			//A property the symbol defines is kept empty: the element
+			//shows it empty too, so an untouched row is no change
+		if (custom->hasValidKey()
+			&& (!custom->value().isEmpty() || declared.contains(custom->key())))
 		{
-			QString txt{custom->value()};
-			txt.remove(QStringLiteral("\r"));
-			txt.remove(QStringLiteral("\n"));
-			info_.addValue(custom->key(), txt);
+			info_.addValue(custom->key(), custom->value());
 		}
 	}
 
 	// Save the auto numbering lock status
-	if (m_element->elementData().m_type == ElementData::Terminal) {
+	if (m_element && m_element->elementData().m_type == ElementData::Terminal) {
 		info_.addValue(QStringLiteral("auto_num_locked"), ui->m_auto_num_locked_cb->isChecked() ? QStringLiteral("true") : QStringLiteral("false"));
 
 		if (m_potential_isolating_cb) {
@@ -781,11 +675,25 @@ DiagramContext ElementInfoWidget::currentInfo() const
 		info_.addValue(QStringLiteral("exclude_from_bom"), m_exclude_from_bom_cb->isChecked() ? QStringLiteral("true") : QStringLiteral("false"));
 	}
 
+	// Only a ticked box is written, so symbols that never had it ticked
+	// keep their files exactly as they are.
+	if (m_outside_box_cb) {
+		if (m_outside_box_cb->isChecked()) {
+			info_.addValue(QETInformation::ELMT_OUTSIDE_BOX, QStringLiteral("true"));
+		} else {
+			info_.remove(QETInformation::ELMT_OUTSIDE_BOX);
+		}
+	}
+
 	// The name is drawn unless the element says otherwise: only a name
 	// which is not drawn needs an information, so that elements which
 	// draw it keep their files exactly as they are.
-	if (m_label_shown_cb && !m_label_shown_cb->isChecked()) {
-		info_.addValue(QStringLiteral("label_shown"), QStringLiteral("false"));
+	if (m_label_shown_cb) {
+		if (m_label_shown_cb->isChecked()) {
+			info_.remove(QStringLiteral("label_shown"));
+		} else {
+			info_.addValue(QStringLiteral("label_shown"), QStringLiteral("false"));
+		}
 	}
 
 		//The element keeps following its numbering scheme as long as its
@@ -796,6 +704,8 @@ DiagramContext ElementInfoWidget::currentInfo() const
 			&& info_.value(QETInformation::ELMT_FORMULA) == elmt_info.value(QETInformation::ELMT_FORMULA)) {
 		info_.addValue(QETInformation::ELMT_FORMULA_ID,
 					   elmt_info.value(QETInformation::ELMT_FORMULA_ID), false);
+	} else {
+		info_.remove(QETInformation::ELMT_FORMULA_ID);
 	}
 	return info_;
 }
@@ -810,6 +720,15 @@ void ElementInfoWidget::setupSchemeRow()
 {
 	ElementInfoPartWidget *formula = infoPartWidgetForKey(QETInformation::ELMT_FORMULA);
 	if (!formula || !m_element || !m_element->diagram()) {
+		return;
+	}
+
+		//A junction is never numbered: no numbering to choose, no formula to
+		//show, and no number to freeze -- it carries no label, because a label
+		//on it would name nothing (#1500). setupNumberRow() follows this row,
+		//so it stays away too.
+	if (m_element->linkType() == Element::Junction) {
+		formula->setDisabled(true);
 		return;
 	}
 
@@ -850,6 +769,10 @@ void ElementInfoWidget::setupFreezeRow()
 {
 	ElementInfoPartWidget *label = infoPartWidgetForKey(QETInformation::ELMT_LABEL);
 	if (!label || !m_element) {
+		return;
+	}
+		//Nothing to freeze: a junction carries no label (#1500)
+	if (m_element->linkType() == Element::Junction) {
 		return;
 	}
 	m_freeze_cb = new QCheckBox(tr("Freeze name"), this);
@@ -1184,7 +1107,9 @@ void ElementInfoWidget::openSchemePage()
 */
 void ElementInfoWidget::firstActivated()
 {
-	m_eipw_list.first() -> setFocusTolineEdit();
+	if (!m_eipw_list.isEmpty()) {
+		m_eipw_list.first()->setFocusTolineEdit();
+	}
 }
 
 /**

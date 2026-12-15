@@ -21,16 +21,24 @@
 
 #include "bordertitleblock.h"
 #include "conductornumexport.h"
+#include "labellistexport.h"
 #include "conductorproperties.h"
 #include "dataBase/projectdatabase.h"
 #include "dataBase/qetdbfile.h"
 #include "dataBase/sqlreadonly.h"
 #include "diagram.h"
 #include "diagramcontext.h"
+#include "devicetype/devicetypecheck.h"
+#include "devicetype/devicetypelist.h"
+#include "editor/symbolgridcheck.h"
 #include "editor/terminalnamecheck.h"
 #include "dxfexport.h"
+#include "ElementsCollection/librarylisting.h"
+#include "import/eplandxf/eplanpartimporter.h"
+#include "import/macropackage/macropackage.h"
 #include "exportproperties.h"
 #include "pdf_links.h"
+#include "print/printdrawing.h"
 #include "container/qetcontainer.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/diagramimageitem.h"
@@ -38,6 +46,7 @@
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "titleblockproperties.h"
+#include "wiringlistdb.h"
 #include "wiringlistexport.h"
 
 // Private Qt PDF engine for drawHyperlink() — see pdf_links / projectprintwindow.
@@ -85,12 +94,18 @@ const QHash<QString, QString> &exportFlags()
 		{"--export-dxf", "dxf"},
 		{"--export-cables", "cables"},
 		{"--export-wires", "wires"},
+		{"--export-labels", "labels"},
 		{"--export-bom", "bom"},
 		{"--export-wiring", "wiring"},
 		{"--export-nets", "nets"},
 		{"--export-links", "links"},
+		{"--check-device-types", "devicetypes"},
+		{"--export-device-types", "devicetypelist"},
+		{"--export-device-types-brief", "devicetypebrief"},
 		{"--info", "info"},
 		{"--check-elements", "check"},
+		{"--export-library", "library"},
+		{"--import-eplan", "importeplan"},
 		{"--resave", "resave"},
 		{"--recover", "recover"},
 		{"--history", "history"},
@@ -186,7 +201,9 @@ QDateTime sourceDateEpoch()
 }
 
 int exportPdf(QETProject &project, const QString &output,
-			 bool showTerminals = false)
+			 bool showTerminals = false, bool embedProject = false,
+			 bool markJumpTargets = false, bool bookmarks = false,
+			 bool linkReportArrows = false)
 {
 	const QList<Diagram *> diagrams = project.diagrams();
 	if (diagrams.isEmpty()) {
@@ -210,7 +227,8 @@ int exportPdf(QETProject &project, const QString &output,
 	// for the dates, and the content is not known yet, so both are
 	// rewritten once the file is written; Qt writes a fixed id until then.
 	// The id does not come from the project file, whose uuids are new each
-	// time a project is generated again from the same data. Before Qt 6.8
+	// time a project is generated again from the same data; with
+	// --embed-project the file is in the PDF, so it does. Before Qt 6.8
 	// there is no document id to set: it is only written for PDF/A.
 	const QDateTime sourceDate = sourceDateEpoch();
 #if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
@@ -228,13 +246,13 @@ int exportPdf(QETProject &project, const QString &output,
 		// folio is matched upright and turned: otherwise an A3 landscape
 		// folio became a 1190 x 841 pt page while an A3 portrait one was
 		// 842 x 1191, the sheet.
-		QSizeF points(r.width() * 72.0 / 96.0, r.height() * 72.0 / 96.0);
-		const bool wide = points.width() > points.height();
-		if (wide) points.transpose();
-		writer.setPageLayout(QPageLayout(QPageSize(points, QPageSize::Point),
-										 wide ? QPageLayout::Landscape
-											  : QPageLayout::Portrait,
-										 QMarginsF(0, 0, 0, 0)));
+		// A project drawn in millimetres has the page in mm instead: 1 px =
+		// M / 10 mm (QETProject::pxPerMm()), and the page is the smallest
+		// A sheet that holds the folio, which is centred on it, as the
+		// print window does by default.
+		const qreal px_per_mm = project.paperPxPerMm();
+		writer.setPageLayout(QetPrint::folioPageLayout(
+			r.size(), px_per_mm, true));
 
 		if (first) {
 			if (!painter.begin(&writer)) {
@@ -245,8 +263,10 @@ int exportPdf(QETProject &project, const QString &output,
 		} else {
 			writer.newPage();
 		}
-		const QRectF target(0, 0,
-							writer.width(), writer.height());
+		const QRectF target = px_per_mm > 0
+			? QetPrint::folioRectOnPage(r.size(), writer.pageLayout(),
+						    writer.resolution(), px_per_mm)
+			: QRectF(0, 0, writer.width(), writer.height());
 		renderDiagram(diagram, painter, target, showTerminals);
 
 		// Inject clickable cross-reference / folio-report hyperlinks for this
@@ -274,7 +294,7 @@ int exportPdf(QETProject &project, const QString &output,
 			PdfLinks::PageGeometry geom;
 			geom.sceneToDevice = fit;
 			geom.target        = target;
-			geom.pageBounds    = QRectF(0, 0, target.width(), target.height());
+			geom.pageBounds    = QRectF(0, 0, writer.width(), writer.height());
 			geom.devToPdf = [=](const QPointF &d) -> QPointF {
 				qreal dx = d.x(), dy = d.y();
 				if (!fullPageMode) { dx += paintPx.left(); dy += paintPx.top(); }
@@ -283,18 +303,57 @@ int exportPdf(QETProject &project, const QString &output,
 			geom.sourceRectOf = [](Diagram *dg) {
 				return QRectF(diagramRect(dg));
 			};
-			PdfLinks::injectCrossRefLinks(engine, diagram, geom, pageMap, output);
+			// In millimetres each folio has a sheet of its own size, so a
+			// link's target is on a page that is not like this one: its
+			// own page matrix, and the folio fitted to its own page. Pages
+			// of pixels are all asked of this page, as ever.
+			if (project.scale() == QETProject::Scale::Mm) {
+				const int resolution = writer.resolution();
+				const QPageLayout::Mode mode = writer.pageLayout().mode();
+				auto layoutOf = [px_per_mm, mode](Diagram *dg) {
+					QPageLayout layout = QetPrint::folioPageLayout(
+						diagramRect(dg).size(), px_per_mm, true);
+					layout.setMode(mode);
+					return layout;
+				};
+				geom.devToPdfOf = [=](Diagram *dg) {
+					return PdfLinks::devToPdfOnPage(layoutOf(dg), resolution);
+				};
+				geom.sceneToDeviceOf = [=](Diagram *dg, QTransform *out) {
+					const QRectF src(diagramRect(dg));
+					if (src.width() <= 0.0 || src.height() <= 0.0)
+						return false;
+					*out = PdfLinks::fitToPage(src, QetPrint::folioRectOnPage(
+						src.size(), layoutOf(dg), resolution, px_per_mm));
+					return true;
+				};
+			}
+			PdfLinks::injectCrossRefLinks(engine, diagram, geom, pageMap, output,
+										 linkReportArrows);
 		}
 	}
 	painter.end();
 
 	// Rewrite the URI link annotations into native internal GoTo actions, so
 	// the cross-references jump inside the document in any PDF viewer.
-	PdfLinks::convertUriToGoTo(output);
+	PdfLinks::convertUriToGoTo(output, markJumpTargets);
 	PdfLinks::removeUnusedPdfxNamespace(output);
-	if (sourceDate.isValid()) {
+	if (bookmarks) {
+		QList<QPair<int, QString>> outline;
+		for (int i = 0; i < diagrams.size(); ++i)
+			outline << qMakePair(i, PdfLinks::outlineTitle(diagrams.at(i)));
+		PdfLinks::addOutline(output, outline);
+	}
+	if (sourceDate.isValid())
 		PdfLinks::setDocumentDate(output, sourceDate);
+	// --embed-project: the project inside the PDF, before the document id
+	// is made from the content, so the id covers it too.
+	const bool embedded = !embedProject || PdfLinks::embedProject(output, &project);
+	if (sourceDate.isValid())
 		PdfLinks::setDocumentIdFromContent(output);
+	if (!embedded) {
+		err << "Could not put the project into " << output << ".\n";
+		return 1;
 	}
 
 	out << "Exported " << diagrams.size() << " page(s) -> " << output << "\n";
@@ -403,6 +462,26 @@ int exportDxf(QETProject &project, const QString &out_dir, bool showTerminals,
 		err << "Note: DXF has no pictures in this format; "
 			   "each picture is exported as an outline box.\n";
 	out << "Exported " << diagrams.size() << " diagram(s) -> " << out_dir << "\n";
+	return 0;
+}
+
+/// --export-labels: one label per line for a label printer (#1878 A7)
+int exportLabels(QETProject &project, const QString &output, LabelListExport::Kind kind,
+				 bool full_designation)
+{
+	const QString kind_name = LabelListExport::kindName(kind);
+	const QStringList labels = LabelListExport::labels(&project, kind, full_designation);
+	// An empty list is a valid answer, so scripts exporting every kind do not
+	// fail; the file is still written (empty) so a stale list from an earlier
+	// run is never left behind to be printed.
+	if (labels.isEmpty())
+		err << "Nothing to export (no " << kind_name << " with a label).\n";
+	QString error;
+	if (!LabelListExport::write(labels, output, &error)) {
+		err << "Cannot write '" << output << "': " << error << "\n";
+		return 1;
+	}
+	out << "Exported " << labels.size() << " " << kind_name << " label(s) -> " << output << "\n";
 	return 0;
 }
 
@@ -544,7 +623,7 @@ int exportInfo(QETProject &project, const QString &output)
 
 /// Validate one .elmt file against QET's element schema.
 /// @return 0 = OK, 1 = warning (loads but suspicious), 2 = failure.
-int checkOneElement(const QString &path)
+int checkOneElement(const QString &path, bool grid)
 {
 	QFile file(path);
 	if (!file.open(QIODevice::ReadOnly)) {
@@ -637,12 +716,30 @@ int checkOneElement(const QString &path)
 		return 1;
 	}
 
+	// --grid: the insertion point on a connection point, the frame and the
+	// connection points on the grid (SymbolGridCheck)
+	if (grid && type != "thumbnail") {
+		QList<QPointF> points;
+		for (int i = 0; i < terminals; ++i) {
+			const QDomElement t = terminal_nodes.at(i).toElement();
+			points << QPointF(t.attribute("x").toDouble(), t.attribute("y").toDouble());
+		}
+		const QStringList problems = SymbolGridCheck::problems(
+				root.attribute("hotspot_x").toInt(), root.attribute("hotspot_y").toInt(),
+				int(w), int(h), points);
+		if (!problems.isEmpty()) {
+			out << "WARN  " << path << "  (grid: " << problems.join("; ") << ")\n";
+			return 1;
+		}
+	}
+
 	out << "OK    " << path << "  (" << terminals << " terminals)\n";
 	return 0;
 }
 
-/// Validate a single .elmt file or every .elmt under a directory.
-int checkElements(const QString &path)
+/// Validate a single .elmt file or every .elmt under a directory; with
+/// @p grid, also check that each symbol lines up with the folio grid.
+int checkElements(const QString &path, bool grid)
 {
 	QStringList files;
 	const QFileInfo info(path);
@@ -666,7 +763,7 @@ int checkElements(const QString &path)
 
 	int warnings = 0, failures = 0;
 	for (const QString &f : files) {
-		const int r = checkOneElement(f);
+		const int r = checkOneElement(f, grid);
 		if (r == 1) ++warnings;
 		else if (r == 2) ++failures;
 	}
@@ -706,38 +803,24 @@ QHash<Element *, int> folioIndex(QETProject &project)
 /// GUI.
 int exportWiring(QETProject &project, const QString &output)
 {
-	// The project database is built lazily; force a (re)build before querying.
-	project.dataBase()->updateDB();
-
-	static const QStringList columns {
-		"wire_number", "from_element_label", "from_terminal",
-		"to_element_label", "to_terminal", "diagram_position", "conductor_uuid",
-		"from_terminal_index", "from_terminal_uuid", "to_terminal_index", "to_terminal_uuid"
-	};
-
-	QSqlQuery query = project.dataBase()->newQuery(
-		"SELECT " % columns.join(", ") %
-		" FROM wiring_list_view"
-		//Wire numbers are text, so a plain sort puts "10" before "9".
-		//Numeric ones first, ordered by value; anything non-numeric after,
-		//ordered as text. The trailing wire_number keeps ties stable.
-		" ORDER BY diagram_position,"
-		" CASE WHEN wire_number GLOB '[0-9]*' THEN 0 ELSE 1 END,"
-		" CAST(wire_number AS INTEGER),"
-		" wire_number");
-	if (!query.exec()) {
-		err << "Wiring list query failed: " << query.lastError().text() << "\n";
+	// Read from the project database, with every end which is a junction
+	// already resolved to where the junction's chain leads: the one rule
+	// this export and the CSV one share, so the two lists agree (#1500).
+	int unassigned_junctions = 0;
+	QString error;
+	const QVector<WiringListRow> rows =
+		wiringListRows(&project, &unassigned_junctions, &error);
+	if (!error.isEmpty()) {
+		err << "Wiring list query failed: " << error << "\n";
 		return 1;
 	}
 
-	QString csv = columns.join(";") % "\n";
-	int rows = 0;
-	while (query.next()) {
+	QString csv = WiringListRow::columns().join(";") % "\n";
+	for (const WiringListRow &row : rows) {
 		QStringList values;
-		for (int i = 0; i < columns.size(); ++i)
-			values << csvField(query.value(i).toString());
+		for (const QString &value : row.values())
+			values << csvField(value);
 		csv += values.join(";") % "\n";
-		++rows;
 	}
 
 		//Written through QSaveFile so a failure part-way leaves the previous
@@ -757,7 +840,13 @@ int exportWiring(QETProject &project, const QString &output)
 		err << "Cannot write '" << output << "': " << file.errorString() << "\n";
 		return 1;
 	}
-	out << "Exported " << rows << " conductor(s) -> " << output << "\n";
+	out << "Exported " << rows.size() << " conductor(s) -> " << output << "\n";
+		//Said rather than left out: those rows end at the junction, which
+		//is what the export would otherwise not tell anyone about
+	if (unassigned_junctions > 0)
+		out << unassigned_junctions << " junction(s) have rows that still "
+			   "end at a junction: no source connection set, or no way on "
+			   "to follow.\n";
 	return 0;
 }
 
@@ -884,6 +973,85 @@ int exportLinks(QETProject &project, const QString &output)
 	file.close();
 	out << "Exported " << linkable << " linkable element(s), "
 		<< unresolved << " unresolved -> " << output << "\n";
+	return 0;
+}
+
+/// Each device with a device type: is it drawn the way its type says?
+/// One row per device (DeviceTypeCheck::check()): its type, how many parts
+/// the type has, how many symbols it is drawn with, the parts not drawn
+/// (listed) and the symbols beyond the type. status: complete, incomplete,
+/// or unknown when the project has no type of that name.
+int exportDeviceTypeCheck(QETProject &project, const QString &output)
+{
+	const QHash<Element *, int> folio = folioIndex(project);
+	QList<Element *> unlinked;
+	const auto devices = DeviceTypeCheck::check(&project, &unlinked);
+
+	QString csv("device;device_type;status;parts;symbols;not_drawn;beyond;missing;folio;extra\n");
+	int complete = 0, incomplete = 0, unknown = 0;
+	for (const auto &device : devices) {
+		QString status;
+		QStringList missing;
+		if (!device.known()) {
+			status = "unknown";
+			++unknown;
+		} else {
+			status = device.complete() ? "complete" : "incomplete";
+			++(device.complete() ? complete : incomplete);
+			for (int part : device.missing)
+				missing << DeviceTypeCheck::partText(device.type.parts.at(part));
+		}
+		Element *head = device.symbols.isEmpty() ? nullptr : device.symbols.first().data();
+		csv += csvField(device.designation) % ";"
+			 % csvField(device.typeName) % ";"
+			 % status % ";"
+			 % (device.known() ? QString::number(device.type.parts.size()) : QString()) % ";"
+			 % QString::number(device.symbols.size()) % ";"
+			 % (device.known() ? QString::number(device.missing.size()) : QString()) % ";"
+			 % (device.known() ? QString::number(device.beyond()) : QString()) % ";"
+			 % csvField(missing.join(", ")) % ";"
+			 % QString::number(folio.value(head, 0)) % ";"
+			 % QString::number(DeviceTypeCheck::extraContacts(device)) % "\n";
+	}
+		//A contact linked to no master: a row of its own, status unlinked
+	for (Element *contact : unlinked) {
+		csv += csvField(elementLabel(contact)) % ";"
+			 % csvField(DeviceTypeCheck::typeNameOf(contact->elementInformations()))
+			 % ";unlinked;;1;;;;"
+			 % QString::number(folio.value(contact, 0)) % ";\n";
+	}
+
+	QFile file(output);
+	if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+		err << "Cannot open '" << output << "' for writing.\n";
+		return 1;
+	}
+	QTextStream fout(&file);
+	fout << csv;
+	file.close();
+	out << "Checked " << devices.size() << " device(s) with a device type: "
+		<< complete << " complete, " << incomplete << " incomplete, "
+		<< unknown << " of an unknown type, " << unlinked.size()
+		<< " contact(s) linked to no master -> " << output << "\n";
+	return 0;
+}
+
+/// The project's device types as a list (DeviceTypeList): --export-device-types
+/// gives every part of each type and its symbols' terminals,
+/// --export-device-types-brief one row per type with the symbols using it.
+int exportDeviceTypeList(QETProject &project, const QString &output, bool brief)
+{
+	const QHash<QString, int> used = DeviceTypeList::usedBy(&project);
+	const QList<DeviceType> types = project.deviceTypes();
+	const QString csv = DeviceTypeList::csv(types, brief ? DeviceTypeList::Kind::Brief
+														 : DeviceTypeList::Kind::Full,
+											brief ? &used : nullptr);
+	QString error;
+	if (!DeviceTypeList::write(output, csv, &error)) {
+		err << "Cannot write '" << output << "': " << error << "\n";
+		return 1;
+	}
+	out << "Listed " << types.size() << " device type(s) -> " << output << "\n";
 	return 0;
 }
 
@@ -1104,6 +1272,13 @@ int queryDatabaseFile(const QString &file, const QString &sql, Print print, QStr
 					}
 				}
 			}
+				//The potential check's TEMP table and views, made on this
+				//connection when the query names one
+			static const QRegularExpression potential_objects(
+					QStringLiteral("\\b(wire_potential_view|potential_view|potential_member|potential_mismatch)\\b"),
+					QRegularExpression::CaseInsensitiveOption);
+			if (error->isEmpty() && potential_objects.match(sql).hasMatch())
+				projectDataBase::potentialTypeMismatchesOf(db);
 			if (error->isEmpty() && projectDataBase::isReadOnlySelect(sql, error)) {
 				QSqlQuery query = QETSql::execReadOnly(db, sql, error);
 				if (error->isEmpty() && query.lastError().isValid())
@@ -1230,6 +1405,10 @@ int run(const QStringList &args)
 	// collected below.
 	QStringList filtered = args;
 	const bool showTerminals = filtered.removeAll("--show-terminals") > 0;
+	const bool embedProject = filtered.removeAll("--embed-project") > 0;
+	const bool markJumpTargets = filtered.removeAll("--mark-jump-targets") > 0;
+	const bool bookmarks = filtered.removeAll("--bookmarks") > 0;
+	const bool linkReportArrows = filtered.removeAll("--link-report-arrows") > 0;
 	const bool dxfBlocks = filtered.removeAll("--dxf-blocks") > 0;
 	const bool dxfAttributes = filtered.removeAll("--dxf-attributes") > 0;
 	const bool svgSmallPictures = filtered.removeAll("--svg-small-pictures") > 0;
@@ -1238,6 +1417,8 @@ int run(const QStringList &args)
 	const bool includeJunctions = filtered.removeAll("--no-junctions") == 0;
 	const bool ignoreLock = filtered.removeAll("--ignore-lock") > 0;
 	const bool json = filtered.removeAll("--json") > 0;
+	const bool grid = filtered.removeAll("--grid") > 0;
+	const bool fullDesignation = filtered.removeAll("--full-designation") > 0;
 
 	QString flag;
 	QStringList rest;
@@ -1250,15 +1431,219 @@ int run(const QStringList &args)
 		}
 	}
 	const QString format = exportFlags().value(flag);
+	if (fullDesignation && format != "labels") {
+		err << "--full-designation only applies to --export-labels.\n";
+		return 2;
+	}
 
 	// --check-elements operates on an element file/directory, not a project.
 	if (format == "check") {
 		if (rest.isEmpty()) {
 			err << "Usage: qelectrotech --check-elements "
-				   "<element.elmt | directory>\n";
+				   "<element.elmt | directory> [--grid]\n";
 			return 2;
 		}
-		return checkElements(rest.at(0));
+		return checkElements(rest.at(0), grid);
+	}
+
+	// --export-library lists the symbols and macros of a folder, not a project
+	if (format == "library") {
+		if (rest.size() < 2 || !QFileInfo(rest.at(0)).isDir()) {
+			err << "Usage: qelectrotech --export-library <folder>"
+				   " <output.csv>\n";
+			return 2;
+		}
+		const QList<LibraryListing::Row> rows =
+				LibraryListing().scan(rest.at(0));
+		QString error;
+		if (!LibraryListing::write(rows, rest.at(1), &error)) {
+			err << "Cannot write '" << rest.at(1) << "': " << error << "\n";
+			return 1;
+		}
+		out << "Listed " << rows.size() << " symbol(s) and macro(s) -> "
+			<< rest.at(1) << "\n";
+		return 0;
+	}
+
+	// --import-eplan turns manufacturer data in EPLAN formats into elements
+	// of a collection folder, as Part import > Import part... does: by
+	// default the technical data with a generic symbol, the manufacturer's
+	// own drawing only with --manufacturer-graphics.
+	if (format == "importeplan") {
+		QStringList positional;
+		QHash<QString, QString> opts;
+		bool force = false;
+		QStringList types;   // --type may be given several times (macro package)
+		AasxImportOptions aasx_options;
+		EdzImportOptions edz_options;
+		bool graphics = false;
+		for (int i = 0; i < rest.size(); ++i) {
+			const QString &a = rest.at(i);
+			if (a == "--force") {
+				force = true;
+			} else if (a == "--all") {
+				opts.insert("all", "1");
+			} else if (a == "--aasx-element") {
+				aasx_options.build_element = true;
+			} else if (a == "--aasx-files") {
+				aasx_options.copy_files = true;
+			} else if (a == "--manufacturer-graphics") {
+				graphics = true;
+			} else if (a == "--overview") {
+				edz_options.overview = true;
+			} else if (a == "--single-line") {
+				edz_options.single_line = true;
+			} else if (a == "--no-panel-layout") {
+				edz_options.panel_layout = false;
+			} else if (a == "--product-picture") {
+				edz_options.product_picture = true;
+			} else if (a == "--merge-split") {
+				edz_options.merge_split = true;
+			} else if (a == "--part" && i + 1 < rest.size()) {
+				edz_options.parts << rest.at(++i);
+			} else if (a.startsWith("--") && i + 1 < rest.size()) {
+				if (a == "--type") types << rest.at(i + 1);
+				opts.insert(a.mid(2), rest.at(++i));
+			} else {
+				positional << a;
+			}
+		}
+		// articles out of a manufacturer's macro package: the package is an
+		// option, the collection folder the only positional argument
+		if (opts.contains("macro-package")) {
+			const bool all = opts.contains("all");
+			if (positional.size() != 1 || (types.isEmpty() && !all)) {
+				err << "Usage: qelectrotech --import-eplan <collection_dir> --macro-package <zip | folder> "
+				       "(--type T [--type T2 ...] | --all) [--category C] [--manufacturer-graphics]\n";
+				return 2;
+			}
+			MacroPackage package;
+			if (!package.open(opts.value("macro-package"))) {
+				err << package.errorString() << "\n";
+				return 1;
+			}
+			if (all) {
+				types.clear();
+				for (const MacroPackageArticle &a : package.articles()) types << a.type();
+			}
+			EplanPartImporter importer;
+			// the macro drawings as the other sources: generic symbols
+			// unless --manufacturer-graphics
+			importer.setManufacturerGraphics(graphics);
+			if (graphics)
+				err << "Warning: --manufacturer-graphics reproduces the manufacturer's own "
+				       "drawings. They are protected by the rights of their owner: you are "
+				       "responsible for the terms of use of the source, and the elements must "
+				       "not be redistributed or published unless the source allows it.\n";
+			const bool ok = importer.importMacroPackage(
+				package, types, opts.value("category"), positional.at(0),
+				[all](int done, int total, const QString &type) {
+					if (all && done % 100 == 0) {
+						err << done << " / " << total << "  " << type << "\n";
+						err.flush();
+					}
+					return true;
+				});
+			err << types.size() << " articles: " << importer.importedCount() << " imported ("
+			    << importer.writtenPaths().size() << " elements), " << importer.skippedCount()
+			    << " left as they were (type folder exists), " << importer.failed().size() << " failed\n";
+			for (const QString &f : importer.failed())
+				err << "  failed: " << f << "\n";
+			for (const QString &m : importer.messages())
+				out << m << "\n";
+			for (const QString &p : importer.writtenPaths())
+				out << "-> " << QDir::toNativeSeparators(p) << "\n";
+			out.flush();
+			if (!ok) {
+				err << opts.value("macro-package") << ": " << importer.errorString() << "\n";
+				return 1;
+			}
+			return 0;
+		}
+		if (positional.size() < 2) {
+			err << "Usage: qelectrotech --import-eplan <package.zip | folder | file.dxf | file.edz | file.dwg | file.aasx> "
+			       "<collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] "
+			       "[--wspak part.wspak] [--manufacturer-graphics] [--aasx-element] [--aasx-files] [--force]\n"
+			       "       [.edz: --overview] [--single-line] [--no-panel-layout] [--product-picture]\n"
+			       "       [--merge-split] [--part KEY ...]\n"
+			       "       qelectrotech --import-eplan <collection_dir> --macro-package <zip | folder> "
+			       "(--type T [--type T2 ...] | --all) [--category C] [--manufacturer-graphics]\n"
+			       "  --manufacturer-graphics  also reproduce the manufacturer's drawing "
+			       "(DXF, DWG, macro); off: generic symbols from the technical data\n"
+			       "  --force         also overwrite elements edited since their import\n"
+			       "  --overview, --single-line  .edz: also these variants of its macros\n"
+			       "  --product-picture  .edz: also an element with the product picture;\n"
+			       "                  the same terms as --manufacturer-graphics apply\n"
+			       "  --merge-split   .edz: also one element with all parts of a split device\n"
+			       "  --part KEY      .edz: only this part (e.g. INO.GE20-4DI); repeatable\n"
+			       "  --aasx-element  .aasx: also build the element from its EDZ/DXF/DWG\n"
+			       "  --aasx-files    .aasx: also copy its documents and STEP model; you are\n"
+			       "                  responsible for the manufacturer's terms of use and must\n"
+			       "                  not republish them unless the source allows it\n";
+			return 2;
+		}
+		EplanPartImporter importer;
+		// elements edited since their import are kept unless forced
+		importer.setForce(force);
+		importer.setManufacturerGraphics(graphics);
+		if (graphics)
+			err << "Warning: --manufacturer-graphics reproduces the manufacturer's own "
+			       "drawings. They are protected by the rights of their owner: you are "
+			       "responsible for the terms of use of the source, and the elements must "
+			       "not be redistributed or published unless the source allows it.\n";
+		if (edz_options.product_picture)
+			err << "Warning: --product-picture takes over the manufacturer's picture of "
+			       "the part. It is protected by the rights of its owner: you are "
+			       "responsible for the terms of use of the source, and the elements must "
+			       "not be redistributed or published unless the source allows it.\n";
+		const QString source = positional.at(0);
+		const QString suffix = QFileInfo(source).suffix();
+		const bool single_dxf = suffix.compare("dxf", Qt::CaseInsensitive) == 0;
+		const bool edz = suffix.compare("edz", Qt::CaseInsensitive) == 0;
+		const bool dwg = suffix.compare("dwg", Qt::CaseInsensitive) == 0;
+		const bool aasx = suffix.compare("aasx", Qt::CaseInsensitive) == 0;
+		bool ok;
+		if (aasx) {
+			// the Digital Nameplate of the package names manufacturer and type;
+			// element, documents and 3D model only on request
+			ok = importer.importAasx(source, opts.value("category", "General"), positional.at(1),
+						 aasx_options);
+			if (aasx_options.copy_files)
+				out << "The copied documents and 3D model are the manufacturer's: you are "
+				       "responsible for their terms of use; do not republish them unless the "
+				       "source allows it.\n";
+		} else if (dwg) {
+			// manufacturer and type may come from the WSCAD Universe package instead
+			ok = importer.importDwg(source, opts.value("wspak"), opts.value("manufacturer"),
+						opts.value("category", "General"), opts.value("type"),
+						positional.at(1));
+		} else if (edz || single_dxf) {
+			if (opts.value("manufacturer").isEmpty() || opts.value("type").isEmpty()) {
+				err << "--import-eplan: " << (edz ? "an .edz part" : "a single DXF")
+				    << " needs --manufacturer and --type\n";
+				return 2;
+			}
+			ok = edz ? importer.importEdz(source, opts.value("manufacturer"),
+						      opts.value("category", "General"), opts.value("type"),
+						      positional.at(1), edz_options)
+				 : importer.importDxf(source, opts.value("edz"), opts.value("manufacturer"),
+						      opts.value("category", "General"), opts.value("type"),
+						      positional.at(1));
+		} else {
+			ok = importer.importPackage(source, opts.value("category"), positional.at(1));
+		}
+		for (const QString &m : importer.messages())
+			out << m << "\n";
+		for (const QString &p : importer.writtenPaths())
+			out << "-> " << QDir::toNativeSeparators(p) << "\n";
+		if (!importer.keptPaths().isEmpty())
+			out << importer.keptPaths().size() << " element(s) kept as they are; --force overwrites them\n";
+		out.flush();
+		if (!ok) {
+			err << source << ": " << importer.errorString() << "\n";
+			return 1;
+		}
+		return 0;
 	}
 
 	// --recover reads what it can of a damaged .qetz, which a project
@@ -1438,6 +1823,14 @@ int run(const QStringList &args)
 		return queryProjects(rest.at(0), rest.mid(1), json);
 	}
 
+		//The list asked for, before the project is opened
+	LabelListExport::Kind label_kind = LabelListExport::Devices;
+	if (format == "labels" && !LabelListExport::kindFromString(rest.value(2), &label_kind)) {
+		err << "Usage: qelectrotech --export-labels <project.qet> <output.csv> "
+			   "devices|terminals|cables|wires [--full-designation]\n";
+		return 2;
+	}
+
 	const QString input = rest.value(0);
 	if (input.isEmpty()) {
 		err << "Usage: qelectrotech " << flag << " <project.qet> <output>\n";
@@ -1466,11 +1859,22 @@ int run(const QStringList &args)
 		return 2;
 	}
 	if (format == "pdf")
-		return exportPdf(project, output, showTerminals);
+		return exportPdf(project, output, showTerminals, embedProject,
+						 markJumpTargets, bookmarks, linkReportArrows);
+	if (embedProject)
+		err << "--embed-project applies to --export-pdf only; ignored.\n";
+	if (markJumpTargets)
+		err << "--mark-jump-targets applies to --export-pdf only; ignored.\n";
+	if (bookmarks)
+		err << "--bookmarks applies to --export-pdf only; ignored.\n";
+	if (linkReportArrows)
+		err << "--link-report-arrows applies to --export-pdf only; ignored.\n";
 	if (format == "dxf")
 		return exportDxf(project, output, showTerminals, dxfBlocks, dxfAttributes);
 	if (format == "cables" || format == "wires")
 		return exportCsv(project, format, output);
+	if (format == "labels")
+		return exportLabels(project, output, label_kind, fullDesignation);
 	if (format == "bom")
 		return exportBom(project, output, includeSlaves, includeJunctions);
 	if (format == "wiring")
@@ -1479,6 +1883,10 @@ int run(const QStringList &args)
 		return exportNets(project, output);
 	if (format == "links")
 		return exportLinks(project, output);
+	if (format == "devicetypes")
+		return exportDeviceTypeCheck(project, output);
+	if (format == "devicetypelist" || format == "devicetypebrief")
+		return exportDeviceTypeList(project, output, format == "devicetypebrief");
 		//The verbs that write a project file leave alone one that someone
 		//has open (their lock beside it), unless told to: the read-only
 		//verbs above never look at locks

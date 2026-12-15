@@ -25,7 +25,7 @@
 #include <QHash>
 #include <QColor>
 
-#include "../terminalstrip.h"
+#include <TerminalStrip/terminalstrip.h>
 #include "modelTerminalData.h"
 
 //Code to use QColor as key for QHash
@@ -61,12 +61,13 @@ class TerminalStripModel : public QAbstractTableModel
 			CableTarget = 11,
 			Type = 12,
 			Function = 13,
-			Led = 14,
-			Shield = 15,
-			Color = 16,
-			Section = 17,
-			Width = 18,
-			Separator = 19,
+			Form = 14,
+			Led = 15,
+			Shield = 16,
+			Color = 17,
+			Section = 18,
+			Width = 19,
+			Separator = 20,
 			Invalid = 99
 		};
 
@@ -76,11 +77,14 @@ class TerminalStripModel : public QAbstractTableModel
 			///Role of the Width column : the label of the terminal chosen in the catalog.
 			///setData() with this role takes a QVariantMap {"mm": width, "entry": label}
 		static constexpr int CatalogEntryRole = Qt::UserRole + 1;
+		///The UUID of the cable supplying this terminal's shield.
+		static constexpr int ShieldCableRole = Qt::UserRole + 2;
 
 		Q_OBJECT
 	public:
 		TerminalStripModel(TerminalStrip *terminal_strip, QObject *parent = nullptr);
 		void setTerminalStrip(TerminalStrip *terminal_strip);
+		QVector<::Cable *> projectCables() const;
 
 		virtual int rowCount    (const QModelIndex &parent = QModelIndex()) const override;
 		virtual int columnCount (const QModelIndex &parent = QModelIndex()) const override;
@@ -133,7 +137,9 @@ class TerminalStripModel : public QAbstractTableModel
 						none_;
 		};
 
-		QHash<QColor, BridgePixmap> m_bridges_pixmaps;
+		BridgePixmap pixmapsForColor(const QColor &color) const;
+		QSize m_bridge_pixmap_size;
+		mutable QHash<QColor, BridgePixmap> m_bridges_pixmaps;
 
 };
 

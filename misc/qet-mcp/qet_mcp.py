@@ -59,6 +59,7 @@ from __future__ import annotations
 import atexit
 import datetime
 import json
+import math
 import re
 import os
 import shutil
@@ -981,10 +982,41 @@ def tool_element_info(path: str) -> dict:
     }
 
 
-def _copies_executable(platform: str = sys.platform) -> bool:
-    """Whether _run_qet() runs a private copy of QElectroTech on @p platform:
-    not on Windows or macOS (see _launch_executable())."""
-    return platform not in ("win32", "darwin")
+def _copies_executable(platform: str = sys.platform, src: Path | None = None,
+                       appdir: str | None = None) -> bool:
+    """Whether _run_qet() runs a private copy of QElectroTech @p src on
+    @p platform: not on Windows or macOS, nor when @p src lies inside
+    @p appdir, the mounted AppImage QElectroTech runs from, nor inside any
+    AppImage folder (see _appimage_root() and _launch_executable())."""
+    if platform in ("win32", "darwin"):
+        return False
+    if src is not None and appdir:
+        try:
+            Path(src).resolve().relative_to(Path(appdir).resolve())
+            return False
+        except ValueError:
+            pass
+    if src is not None and _appimage_root(Path(src)) is not None:
+        return False
+    return True
+
+
+def _appimage_root(src: Path) -> Path | None:
+    """The AppImage folder @p src belongs to, or None.
+
+    An AppImage unpacked with --appimage-extract, or mounted, is a folder
+    with AppRun at its top and the program in usr/bin. APPDIR names that
+    folder only inside a process AppRun started, so a QET_BINARY pointing
+    into an unpacked folder from outside arrives without it: @p src is
+    AppRun itself, or a program two levels under a folder that has one
+    (#2037)."""
+    path = src.resolve()
+    if path.name == "AppRun":
+        return path.parent
+    for parent in list(path.parents)[:3]:
+        if (parent / "AppRun").is_file():
+            return parent
+    return None
 
 
 def _launch_executable(src: Path, sandbox: Path, copy: bool) -> Path:
@@ -992,13 +1024,19 @@ def _launch_executable(src: Path, sandbox: Path, copy: bool) -> Path:
     otherwise the original.
 
     The copy gives each run its own SingleApplication key, which is derived
-    from the executable's path. Two systems cannot run a copy:
+    from the executable's path. Three kinds of install cannot run a copy:
 
     - Windows: a program loads its DLLs from its own folder, so a copy on
       its own dies before main() (0xC0000135, DLL not found).
     - macOS: a copy taken out of the signed .app bundle is killed at launch
       (exit 137) and has lost the path to the bundle's Qt frameworks
       (qelectrotech-source-mirror#1178).
+    - Linux AppImage: the program finds its Qt through RUNPATH
+      $ORIGIN/../lib, which points at nothing once copied out, so the copy
+      loads the system's Qt or none (qelectrotech-source-mirror#2038). The
+      EPLAN and FluidSIM importers start this server with QET_BINARY inside
+      the mounted AppImage; an AppImage file named as QET_BINARY is still
+      copied, whole.
 
     There, run the original instead: every flag this server passes is a CLI
     export flag or --run, and QElectroTech handles both and returns before
@@ -1067,6 +1105,12 @@ def _user_collections() -> dict:
     found = {}
     for scheme in ("custom", "company"):
         named = folders.get(f"elements_{scheme}")
+        # QET_CUSTOM_ELEMENTS_DIR / QET_COMPANY_ELEMENTS_DIR name the folder
+        # for this process instead: a program that writes the parts it
+        # places (the EPLAN import) or a test with a collection of its own
+        override = os.environ.get(f"QET_{scheme.upper()}_ELEMENTS_DIR", "").strip()
+        if override:
+            named = override
         if isinstance(named, str) and named and Path(named).is_dir():
             found[scheme] = Path(named)
     return found
@@ -1087,6 +1131,14 @@ def _keep_tail(text: str, tail: int) -> str:
         return rest
     kept = set(rest.splitlines())
     return "\n".join([ln for ln in marked if ln not in kept] + [rest])
+
+
+# How a failed start reads on stderr: the loader missing a library or a
+# version of one, or AppRun not finding the program beside it.
+_START_FAILURE = re.compile(
+    r"error while loading shared libraries:[^\n]*"
+    r"|version `[^']+' not found[^\n]*"
+    r"|usr/bin/qelectrotech: No such file or directory")
 
 
 def _run_qet(binary: str, args: list[str], timeout: int = 180,
@@ -1137,7 +1189,8 @@ def _run_qet(binary: str, args: list[str], timeout: int = 180,
         raise ValueError(f"not an executable: {src}")
     with tempfile.TemporaryDirectory(prefix="qet-mcp-") as tmp:
         sandbox = Path(tmp)
-        exe = _launch_executable(src, sandbox, _copies_executable())
+        exe = _launch_executable(src, sandbox, _copies_executable(
+            src=src, appdir=os.environ.get("APPDIR")))
         home = sandbox / "home"
         (home / ".config").mkdir(parents=True)
         (home / ".local" / "share").mkdir(parents=True)
@@ -1168,6 +1221,15 @@ def _run_qet(binary: str, args: list[str], timeout: int = 180,
                             "run; check the project's format version"}
         result = {"ok": p.returncode == 0, "exit_code": p.returncode,
                   "stdout": _keep_tail(p.stdout, tail), "stderr": _keep_tail(p.stderr, tail)}
+        # A program that cannot load its libraries never reaches main(), so
+        # a tool reading its output finds nothing and guesses at why. Say
+        # what the loader said instead (#2037).
+        if not result["ok"] and _START_FAILURE.search(p.stderr):
+            result["hint"] = (
+                "QElectroTech did not start: "
+                + _START_FAILURE.search(p.stderr).group(0).strip()
+                + ". Point QET_BINARY at an installed QElectroTech, or at "
+                "AppRun or usr/bin/qelectrotech inside an AppImage folder.")
         # QElectroTech refuses --run when scripting is switched off, which
         # it is by default. Its own message is clear but French, and it
         # names a settings dialog that nobody driving this server is
@@ -1575,6 +1637,14 @@ OPS = {
     # "routed", or "no-route" when there is none, the path then unchanged.
     "route_conductor":  ("routeConductor",      [("folio", "folio"), ("element", "elmt"),
                                                  ("terminal", "term")]),
+    # The path a drawing gave the wire, through its corners ("x,y;x,y",
+    # scene coordinates, from "from"): an importer keeps the source's
+    # routing. "set", or "kept" when the corners do not make horizontal
+    # and vertical segments, the path then unchanged.
+    "set_conductor_path": ("setConductorPathBetween", [("folio", "folio"),
+                                                 ("from", "elmt"), ("from_terminal", "term"),
+                                                 ("to", "elmt"), ("to_terminal", "term"),
+                                                 ("corners", "str")]),
     "link_elements":    ("linkElements",        [("folio", "folio"), ("element", "elmt"),
                                                  ("to_folio", "folio"), ("to", "elmt")]),
     "link_plc_io":      ("linkElements",        [("folio", "folio"), ("element", "elmt"),
@@ -1618,6 +1688,13 @@ OPS = {
     "remove_autonum":   ("removeAutoNum",       [("kind", "str"), ("name", "str")]),
     "rename_autonum":   ("renameAutoNum",       [("kind", "str"), ("name", "str"),
                                                  ("new_name", "str")]),
+    # A plant or a location renamed in the whole project, in one undo step.
+    # Every key is required: the caller says whether the new name may be an
+    # existing one (merge) and which wire counters win (higher, new, old).
+    "rename_plant":     ("renamePlant",         [("plant", "str"), ("new_name", "str"),
+                                                 ("merge", "bool"), ("counters", "str")]),
+    "rename_location":  ("renameLocation",      [("plant", "str"), ("location", "str"),
+                                                 ("new_name", "str"), ("merge", "bool")]),
     "use_conductor_autonum": ("useConductorAutoNum", [("folio", "folio"), ("name", "str")]),
     "use_element_autonum": ("useElementAutoNum", [("name", "str")]),
     "number_element":   ("numberElement",       [("folio", "folio"), ("element", "elmt")]),
@@ -1780,7 +1857,7 @@ ROUTE_MODES = ["default", "avoid"]
 
 # Routing arrived after the other drawing verbs, so it is required only by
 # an edit that routes: every other edit still runs on a build without it.
-_ROUTE_METHODS = {"routeConductor", "routeConductorBetween"}
+_ROUTE_METHODS = {"routeConductor", "routeConductorBetween", "setConductorPathBetween"}
 
 # Accepted by set_conductor. The names are the project file's own, so what
 # a script sets is what qet_conductors reports back.
@@ -2138,6 +2215,8 @@ def _build_script(operations: list, output: str) -> str:
                              f"expected one of {', '.join(ROUTE_MODES)}")
         if name == "route_conductor":
             uuid_methods.add("routeConductor")
+        if name == "set_conductor_path":
+            uuid_methods.add("setConductorPathBetween")
         if route == "avoid":
             uuid_methods.add("routeConductorBetween")
         if name == "set_folio" and op.get("property") not in FOLIO_PROPERTIES:
@@ -2286,6 +2365,11 @@ def _build_script(operations: list, output: str) -> str:
                          f"JSON.stringify({{kind: 'op_note', index: {i}, note: 'no route "
                          f"around the symbols was found; the conductor keeps the default "
                          f"path'}})); }}")
+        if name == "set_conductor_path":
+            lines.append(f"  if (v{i} === 'kept') qet.log({_js(_MARKER)} + "
+                         f"JSON.stringify({{kind: 'op_note', index: {i}, note: 'the corners do "
+                         f"not make horizontal and vertical segments; the conductor keeps its "
+                         f"path'}}));")
         if name == "route_conductor":
             lines.append(f"  if (v{i} === 'no-route') qet.log({_js(_MARKER)} + "
                          f"JSON.stringify({{kind: 'op_note', index: {i}, note: 'no route "
@@ -3068,7 +3152,41 @@ LAYOUT_RULES = {
         "note": "Two wires cross. Counted so two drafts can be compared; some "
                 "crossings cannot be avoided, so they do not lower the score.",
     },
+    "neighbours_out_of_line": {
+        "severity": "warning",
+        "note": "Two of the same symbol, side by side (or one above the other), are "
+                "out of line by less than one grid step, so the row (or column) "
+                "looks crooked; a step or more is taken as a staggered layout. "
+                "No wire has to join them for this to show. \"offset\" is how far "
+                "out they are along \"axis\"; \"fix\" is the moving symbol's move "
+                "from \"fixes\". \"conflict\": no move is offered, because a "
+                "straight wire holds each of them on that axis, or moving either "
+                "would put it off the grid, on another symbol or across a wire. "
+                "\"after_fixes\": in line as drawn, but the moves in \"fixes\" "
+                "(each needed for a straight wire) would put them \"offset\" "
+                "apart and neither can follow; not scored.",
+    },
+    "text_far_from_symbol": {
+        "severity": "info",
+        "note": "A text of the symbol is drawn more than 40 px (four grid steps) "
+                "from the symbol, so it reads as belonging to something else. "
+                "Some drawings put a text such as the description in a header "
+                "band on purpose, so this does not lower the score. "
+                "\"gap\" is the distance from the text to the symbol's box. Move "
+                "the text (setElementTextProperty x/y), not the symbol. Texts in a "
+                "text group are not checked. Needs a QElectroTech with "
+                "elementTextGeometry(); older builds skip this rule.",
+    },
+    "text_apart_from_label": {
+        "severity": "info",
+        "note": "A text of the symbol is on a different side of it than the "
+                "symbol's label, so the two do not read as one block. House style: "
+                "a symbol's texts sit together on the label's side. \"side\" and "
+                "\"label_side\" are n, e, s or w. Texts in a text group are not "
+                "checked.",
+    },
 }
+LAYOUT_TEXT_GAP = 40.0       # text_far_from_symbol: four grid steps
 
 _LAYOUT_SEG = re.compile(r"^\s*\d+:\s*\(([^,]+),([^)]+)\)-\(([^,]+),([^)]+)\)")
 
@@ -3079,25 +3197,36 @@ _LAYOUT_SEG = re.compile(r"^\s*\d+:\s*\(([^,]+),([^)]+)\)-\(([^,]+),([^)]+)\)")
 _LAYOUT_JS = r"""
 var only = @FOLIO@;
 var byUuid = typeof qet.conductorPath === 'function';
-function labelBox(f, u) {
+// Every text field of a symbol that shows something, where it is drawn.
+// Texts inside a text group are not text fields of the symbol to the
+// scripting API, so they are not here.
+function textBoxes(f, u) {
   if (typeof qet.elementTextGeometry !== 'function') return null;
-  var t = qet.elementTexts(f, u);
-  for (var i = 0; i < t.length; i++)
-    if (qet.elementTextProperty(f, u, i, 'source') === 'info'
-        && qet.elementTextProperty(f, u, i, 'info') === 'label') {
-      var g = qet.elementTextGeometry(f, u, i);
-      return (g && g.right > g.left && qet.elementTextProperty(f, u, i, 'shows')) ? g : null;
-    }
+  var t = qet.elementTexts(f, u), out = [];
+  for (var i = 0; i < t.length; i++) {
+    if (!qet.elementTextProperty(f, u, i, 'shows')) continue;
+    var g = qet.elementTextGeometry(f, u, i);
+    if (!g || !(g.right > g.left)) continue;
+    var src = qet.elementTextProperty(f, u, i, 'source');
+    out.push({index: i, source: src, box: g,
+              info: src === 'info' ? qet.elementTextProperty(f, u, i, 'info') : ''});
+  }
+  return out;
+}
+function labelBox(texts) {
+  for (var i = 0; texts && i < texts.length; i++)
+    if (texts[i].source === 'info' && texts[i].info === 'label') return texts[i].box;
   return null;
 }
 for (var f = 0; f < qet.folioCount(); f++) {
   if (only >= 0 && f !== only) continue;
   var els = qet.elementUuids(f), E = [];
   for (var i = 0; i < els.length; i++) {
+    var texts = textBoxes(f, els[i]);
     E.push({uuid: els[i], name: qet.elementName(f, els[i]),
             label: qet.elementLabel(f, els[i]), g: qet.elementGeometry(f, els[i]),
             terminals: qet.elementTerminals(f, els[i]).length,
-            labelbox: labelBox(f, els[i])});
+            labelbox: labelBox(texts), texts: texts});
   }
   var cu = qet.conductorUuids(f), lines = qet.conductors(f), C = [];
   for (var j = 0; j < cu.length; j++) {
@@ -3258,13 +3387,18 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
                                "annotation": int(el.get("terminals", 1) or 0) == 0,
                                "x": float(g.get("x", 0)), "y": float(g.get("y", 0)),
                                "xy": (float(g.get("x", 0)), float(g.get("y", 0))),
+                               "rotation": float(g.get("rotation", 0) or 0),
                                "box": box, "docks": [],
                                "labelbox": _box(el.get("labelbox") or {})
-                               if el.get("labelbox") else None}
+                               if el.get("labelbox") else None,
+                               "texts": _text_boxes(el.get("texts"))}
     wire_count = {}
     wires, unread = [], []
+    joined = set()          # pairs of symbols with a wire between them
     for w in data.get("conductors") or []:
         ends = [_end_element(e) for e in (w.get("ends") or [])]
+        if len(ends) == 2 and all(ends):
+            joined.add(frozenset(ends))
         for e in ends:
             if e:
                 wire_count[e] = wire_count.get(e, 0) + 1
@@ -3463,7 +3597,7 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
             snapped.append(s)
 
     def move_op(uuid):
-        if uuid not in move:
+        if uuid not in move or not any(abs(v) > 1e-6 for v in move[uuid]):
             return None
         dx, dy = move[uuid]
         return {"op": "move_element", "folio": folio, "element": uuid,
@@ -3524,12 +3658,29 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
                     note=LAYOUT_RULES["crossing"]["note"])
 
     _house_style_rules(symbols, wires, add, dirty_symbols)
+    # Pairs another rule already speaks for: joined by a wire of their own
+    # (avoidable_bend), or stacked in a side branch (misaligned_branch).
+    reported = (joined | {frozenset(f["elements"]) for f in findings
+                          if f["rule"] == "misaligned_branch"})
+    _neighbour_rules(solid, folio, add, dirty_symbols, reported, move, locked, blocked,
+                     wire_count)
+    _text_rules(symbols, add)
+
+    # The neighbour pass can add to a planned move or undo one, so each
+    # finding's fix is read again from the final plan: a finding's fix is
+    # always its symbol's move from "fixes".
+    for f in findings:
+        fix = f.get("fix")
+        if fix and fix.get("op") == "move_element":
+            f["fix"] = move_op(fix["element"])
+            if f["fix"] is None:
+                f["conflict"] = True
 
     return {"folio": folio, "symbols": len(symbols), "wires": len(wires),
             "unread": unread, "findings": findings, "dirty_wires": dirty_wires,
             "dirty_symbols": dirty_symbols, "length": length, "crossings": crossings,
             "straight": sum(1 for w in wires if w.get("bends") == 0),
-            "fixes": [move_op(u) for u in move]}
+            "fixes": [op for op in map(move_op, move) if op]}
 
 
 def _house_style_rules(symbols: dict, wires: list, add, dirty_symbols: set) -> None:
@@ -3612,6 +3763,172 @@ def _house_style_rules(symbols: dict, wires: list, add, dirty_symbols: set) -> N
                     dx=round(dx, 1), note=LAYOUT_RULES["misaligned_branch"]["note"])
 
 
+def _text_boxes(texts) -> list:
+    """The dump's text fields as (index, source, info, box), skipping any
+    whose box cannot be read."""
+    out = []
+    for t in texts or []:
+        box = _box(t.get("box") or {}) if isinstance(t, dict) else None
+        if box is not None:
+            out.append((t.get("index"), t.get("source", ""), t.get("info", ""), box))
+    return out
+
+
+def _box_gap(a: tuple, b: tuple) -> float:
+    """The shortest distance between two boxes; 0 if they touch or overlap."""
+    dx = max(a[0] - b[2], b[0] - a[2], 0.0)
+    dy = max(a[1] - b[3], b[1] - a[3], 0.0)
+    return math.hypot(dx, dy)
+
+
+def _sides_of(box: tuple, of: tuple) -> frozenset:
+    """Which sides of box `of` the centre of `box` is past: n, e, s, w; two
+    of them near a corner, none if the centre is inside `of`."""
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    past = {"w": of[0] - cx, "e": cx - of[2], "n": of[1] - cy, "s": cy - of[3]}
+    return frozenset(k for k, v in past.items() if v > 1e-6)
+
+
+def _neighbour_rules(solid: list, folio: int, add, dirty_symbols: set, reported: set,
+                     move: dict, locked: set, blocked, wire_count: dict) -> None:
+    """neighbours_out_of_line: two of the same symbol, turned the same way,
+    next door to each other along one axis and out of line on the other by
+    less than one grid step, as drawn. A step or more is a layout choice (a
+    staggered row). Measured on the middle of their boxes, which is what
+    shows. Only next-door pairs: a third of the same symbol between them is
+    the one to compare with.
+
+    When the moves already planned line them up, the finding points at
+    that move. Otherwise the move that does joins the plan: made by the
+    symbol not held on that axis by a straight wire, preferring the one off
+    the grid, then the one with fewer wires, and never off the grid, onto
+    another symbol or across a wire.
+
+    A pair in line as drawn that the planned moves would split (one snaps
+    to the grid, the other is held) gets no finding when the plan can be
+    mended; when it cannot (both held by straight wires), the finding says
+    "after_fixes", so applying "fixes" never makes a crooked row unsaid."""
+    def size(s):
+        b = s["box"]
+        return b[2] - b[0], b[3] - b[1]
+
+    def mid(s, planned=False):
+        b = s["box"]
+        d = move.get(s["uuid"], [0.0, 0.0]) if planned else (0.0, 0.0)
+        return ((b[0] + b[2]) / 2 + d[0], (b[1] + b[3]) / 2 + d[1])
+
+    def move_op(s):
+        dx, dy = move[s["uuid"]]
+        return {"op": "move_element", "folio": folio, "element": s["uuid"],
+                "dx": round(dx, 3) + 0.0, "dy": round(dy, 3) + 0.0}
+
+    for n, s in enumerate(solid):
+        for t in solid[n + 1:]:
+            turn = (s["rotation"] - t["rotation"]) % 360
+            if (s["name"] != t["name"] or min(turn, 360 - turn) > 1e-6
+                    or frozenset((s["uuid"], t["uuid"])) in reported):
+                continue
+            (w, h), (tw, th) = size(s), size(t)
+            if abs(w - tw) > 0.5 or abs(h - th) > 0.5:
+                continue
+            sb, tb = s["box"], t["box"]
+            reach = max(w, h)
+            # Boxes may share up to one grid step, as overlapping_symbols
+            # allows: a 30 px terminal placed 20 px from the next one does.
+            gap_x = max(sb[0], tb[0]) - min(sb[2], tb[2])
+            gap_y = max(sb[1], tb[1]) - min(sb[3], tb[3])
+            if -LAYOUT_GRID <= gap_x <= reach and abs(mid(t)[1] - mid(s)[1]) < LAYOUT_GRID:
+                axis, i, half = "y", 1, h / 2
+            elif -LAYOUT_GRID <= gap_y <= reach and abs(mid(t)[0] - mid(s)[0]) < LAYOUT_GRID:
+                axis, i, half = "x", 0, w / 2
+            else:
+                continue
+            offset = abs(mid(t)[i] - mid(s)[i])
+            split = abs(mid(t, True)[i] - mid(s, True)[i]) >= 0.5
+            if offset <= 0.5 and not split:
+                continue
+            lo, hi = sorted((mid(s)[1 - i], mid(t)[1 - i]))
+            if any(u is not s and u is not t and u["name"] == s["name"]
+                   and lo < mid(u)[1 - i] < hi and abs(mid(u)[i] - mid(s)[i]) <= half
+                   for u in solid):
+                continue
+            fields, mover = {"axis": axis, "offset": round(offset, 1)}, None
+            if not split:
+                # Lined up by a move already planned (a grid snap, a jog).
+                mover = next((u for u in (t, s)
+                              if abs(move.get(u["uuid"], [0.0, 0.0])[i]) > 1e-6), None)
+            else:
+                for cand, anchor in sorted(((s, t), (t, s)), key=lambda p: (
+                        abs(_grid_offset(p[0]["xy"][i] + move.get(p[0]["uuid"], [0, 0])[i]))
+                        < 1e-6, wire_count.get(p[0]["uuid"], 0), p[0] is s)):
+                    if (cand["uuid"], axis) in locked:
+                        continue
+                    before = list(move.get(cand["uuid"], [0.0, 0.0]))
+                    total = list(before)
+                    total[i] += mid(anchor, True)[i] - mid(cand, True)[i]
+                    # Never off the grid for this, which trades one finding
+                    # for another -- except back to where it is drawn,
+                    # undoing a planned snap that would split the pair.
+                    if (abs(_grid_offset(cand["xy"][i] + before[i])) < 1e-6
+                            and abs(_grid_offset(cand["xy"][i] + total[i])) >= 1e-6
+                            and abs(total[i]) > 1e-6):
+                        continue
+                    if blocked(cand["uuid"], total):
+                        continue
+                    mover = cand
+                    move[cand["uuid"]] = total
+                    # Both now hold this line: a later pair must not undo it.
+                    locked.update(((cand["uuid"], axis), (anchor["uuid"], axis)))
+                    break
+            if offset <= 0.5:
+                if mover is not None:
+                    continue    # in line as drawn, and the plan is mended
+                # In line as drawn; only the plan splits them, so not scored.
+                fields.update(offset=round(abs(mid(t, True)[i] - mid(s, True)[i]), 1),
+                              after_fixes=True)
+            if mover is None:
+                fields["conflict"] = True
+            add("neighbours_out_of_line", elements=[s["uuid"], t["uuid"]],
+                labels=[s["label"], t["label"]], name=s["name"], **fields,
+                note=LAYOUT_RULES["neighbours_out_of_line"]["note"],
+                fix=move_op(mover) if mover else None)
+            if not fields.get("after_fixes"):
+                dirty_symbols.add((mover or t)["uuid"])
+
+
+def _text_rules(symbols: dict, add) -> None:
+    """text_far_from_symbol and text_apart_from_label, from where each of a
+    symbol's text fields is drawn. Neither lowers the score. Symbols with
+    no terminals (label holders, frames) are left out: their texts are
+    placed freely on purpose."""
+    for s in symbols.values():
+        if s["annotation"]:
+            continue
+        texts = s.get("texts") or []
+        # A label that is itself far off says nothing about where the
+        # other texts belong.
+        label_sides = next((_sides_of(box, s["box"]) for _, src, info, box in texts
+                            if src == "info" and info == "label"
+                            and _box_gap(box, s["box"]) <= LAYOUT_TEXT_GAP), None)
+        for index, src, info, box in texts:
+            what = {"element": s["uuid"], "label": s["label"], "name": s["name"],
+                    "text": index, "source": src}
+            if info:
+                what["info"] = info
+            gap = _box_gap(box, s["box"])
+            if gap > LAYOUT_TEXT_GAP:
+                add("text_far_from_symbol", gap=round(gap, 1),
+                    note=LAYOUT_RULES["text_far_from_symbol"]["note"], **what)
+                continue
+            sides = _sides_of(box, s["box"])
+            # Near a corner a text is past two sides; sharing either is
+            # enough to be in one block with the label.
+            if label_sides and sides and not sides & label_sides:
+                add("text_apart_from_label", side="".join(sorted(sides)),
+                    label_side="".join(sorted(label_sides)),
+                    note=LAYOUT_RULES["text_apart_from_label"]["note"], **what)
+
+
 def _layout_answer(folios: list, style: str, limit: int) -> dict:
     """Combine per-folio results into the tool's answer."""
     symbols = sum(f["symbols"] for f in folios)
@@ -3647,6 +3964,9 @@ def _layout_answer(folios: list, style: str, limit: int) -> dict:
             "labels_on_wires": count["label_on_wire"],
             "four_way_junctions": count["four_way_junction"],
             "misaligned_branches": count["misaligned_branch"],
+            "neighbours_out_of_line": count["neighbours_out_of_line"],
+            "texts_far_from_symbols": count["text_far_from_symbol"],
+            "texts_apart_from_labels": count["text_apart_from_label"],
             "flow": {"vertical": round(vertical / total, 3) if total else 0.0,
                      "horizontal": round(horizontal / total, 3) if total else 0.0},
         },
@@ -3934,6 +4254,73 @@ def tool_edit(binary: str, project: str, operations: list, output: str,
     if not result.get("ok"):
         result["script"] = script
     return result
+
+
+# --------------------------------------------------------------------------
+# qet_fluidsim_import: FluidSIM 6 circuits as a new project
+# --------------------------------------------------------------------------
+
+def _fluidsim_program() -> Path | None:
+    """fluidsim_import.py: next to an installed QElectroTech (<data>/fluidsim_import,
+    beside this server's mcp folder) or in the source tree (tools/fluidsim_import)."""
+    here = Path(__file__).resolve().parent
+    env = os.environ.get("QET_FLUIDSIM_IMPORT", "").strip()
+    candidates = [Path(env)] if env else []
+    candidates += [here.parent / "fluidsim_import" / "fluidsim_import.py",
+                   here.parents[1] / "tools" / "fluidsim_import" / "fluidsim_import.py"]
+    return next((c for c in candidates if c.is_file()), None)
+
+
+def tool_fluidsim_import(binary: str, circuit: str, output: str,
+                         timeout: int = 600) -> dict:
+    """Import FluidSIM 6 circuits (.circ, or a folder of them, one folio
+    each) as a QElectroTech project, through the import program that comes
+    with QElectroTech. The parts are drawn anew with the import's own
+    symbols, so it takes no element collection."""
+    src = Path(circuit).expanduser()
+    if not (src.is_file() or src.is_dir()):
+        raise ValueError(f"no such circuit or folder: {src}")
+    out = Path(output).expanduser()
+    if out.suffix.lower() != ".qet":
+        raise ValueError("output must end in .qet")
+    if os.environ.get("QET_ENABLE_SCRIPTING") != "1":
+        raise ValueError(
+            "the import writes the project through QElectroTech's scripting, so it "
+            "needs the same consent as editing a project: QET_ENABLE_SCRIPTING=1 in "
+            "the environment this server is started in.")
+    program = _fluidsim_program()
+    if program is None:
+        raise ValueError("the FluidSIM import program (fluidsim_import/fluidsim_import.py) "
+                         "is not installed next to this server; set QET_FLUIDSIM_IMPORT "
+                         "to its path")
+    with tempfile.TemporaryDirectory(prefix="qet-fluidsim-") as tmp:
+        report = Path(tmp) / "report.json"
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+        try:
+            r = subprocess.run([sys.executable, str(program), str(src), str(out),
+                                "--qet", str(binary), "--report", str(report)],
+                               capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=timeout, env=env)
+        except subprocess.TimeoutExpired:
+            return {"ok": False, "timed_out": True}
+        result = {"ok": r.returncode == 0 and report.is_file(), "output": str(out)}
+        if report.is_file():
+            data = json.loads(report.read_text(encoding="utf-8"))
+            result.update({
+                "parts": data.get("parts"), "wires": data.get("wires"),
+                "links": data.get("links"), "labels_added": data.get("labels_added"),
+                "grafcet": {"steps": data.get("steps"),
+                            "transitions": data.get("transitions"),
+                            "actions": data.get("actions")},
+                "push_buttons": data.get("push_buttons", []),
+                "manual_valves": data.get("manual_valves", []),
+                "not_imported": data.get("not_imported", []),
+                "failed_operations": data.get("failures", []),
+            })
+        if not result["ok"]:
+            result["exit_code"] = r.returncode
+            result["stderr"] = _keep_tail(r.stderr or r.stdout, 4000)
+        return result
 
 
 # --------------------------------------------------------------------------
@@ -5151,7 +5538,12 @@ TOOLS = [
                         "QElectroTech's default two or three straight segments; "
                         "route_conductor does the same to an existing conductor "
                         "(addressed like move_conductor_segment, or by \"conductor\") "
-                        "and returns \"routed\" or \"no-route\". Where no route "
+                        "and returns \"routed\" or \"no-route\". set_conductor_path "
+                        "gives the conductor joining two terminals (\"from\", "
+                        "\"from_terminal\", \"to\", \"to_terminal\") the path through "
+                        "\"corners\" (\"x,y;x,y\", scene coordinates, from \"from\"); "
+                        "corners that do not make horizontal and vertical segments "
+                        "leave the path as it was, with a note. Where no route "
                         "exists the wire keeps its path and the op's note says so -- "
                         "not a failure. Route after placing everything: moving a "
                         "symbol later stretches the routed path, it does not reroute it. "
@@ -5175,6 +5567,13 @@ TOOLS = [
                         "assign_element_autonum makes one element follow a named element context "
                         "(refused when it holds a formula, frozen label or follows "
                         "another one, unless overwrite is true); "
+                        "rename_plant and rename_location rename a plant, or a location "
+                        "of a plant, in the whole project (folio title blocks, structure boxes, "
+                        "symbols, the defaults for new folios, wire counters) as one undo step; "
+                        "merge must say whether the new name may already exist (the two then "
+                        "become one), counters (rename_plant) which wire counters win when both "
+                        "plants have some: higher, new or old; read the places with qet_query "
+                        "on qet_locations. "
                         "rename_autonum renames a context of any kind, what follows it (elements, or "
                         "the folios of a conductor or folio context) keeps following it; "
                         "remove_autonum refuses a context which elements (element kind) or "
@@ -5358,6 +5757,29 @@ TOOLS = [
                                        a.get("timeout", 180)),
     },
     {
+        "name": "qet_fluidsim_import",
+        "description": "Import FluidSIM 6 circuits (.circ; a folder gives one folio per "
+                       "circuit) as a new QElectroTech project. Every part is drawn anew "
+                       "with its own graphics after ISO 1219-1 / IEC 60617 (never the "
+                       "FluidSIM symbols), with the wires, the valve solenoid and relay "
+                       "contact links, the labels, the values FluidSIM shows and the "
+                       "GRAFCET charts. Returns the counts and what was not imported. "
+                       "Needs QET_ENABLE_SCRIPTING=1.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "binary": {"type": "string", "description": "the qelectrotech executable; leave it out to use the one this server is configured with. Any other is refused unless its configuration allows it"},
+                "circuit": {"type": "string", "description": "a FluidSIM circuit (.circ) or a folder of them"},
+                "output": {"type": "string", "description": "the project to write (.qet)"},
+                "overwrite": {"type": "boolean", "default": False},
+                "timeout": {"type": "integer", "default": 600},
+            },
+            "required": ["circuit", "output"],
+        },
+        "handler": lambda a: tool_fluidsim_import(a["binary"], a["circuit"], a["output"],
+                                                  a.get("timeout", 600)),
+    },
+    {
         "name": "qet_query",
         "description": "Run a read-only SQL SELECT against the project's SQLite "
                        "database and get rows back. Prefer the views "
@@ -5519,9 +5941,12 @@ TOOLS = [
                        "wires that jog because two symbols are a few pixels out of line "
                        "(avoidable_bend), wires with more bends than needed, wires "
                        "running through a symbol, overlapping symbols, symbols off the "
-                       "10 px grid, and crossings. \"fixes\" is the list of "
-                       "move_element operations that removes the jogs and off-grid "
-                       "symbols, one move per symbol, planned together: pass the whole "
+                       "10 px grid, crossings, two of the same symbol side by side "
+                       "but a few pixels out of line, "
+                       "and symbol texts far from their symbol or on another side "
+                       "than its label. \"fixes\" is the list of "
+                       "move_element operations that removes the jogs, off-grid "
+                       "symbols and crooked rows, one move per symbol, planned together: pass the whole "
                        "list to one qet_edit call (folio counted from 0, as qet_edit "
                        "counts; findings report \"folio\" counted from 1). Run it "
                        "after drawing, apply \"fixes\", run it again. "
@@ -5901,7 +6326,9 @@ TOOLS = [
                        "as on screen (unsaved changes included), without saving it: "
                        "straight wires, symbols in line and on the grid, overlaps, "
                        "and the house-style rules -- labels over wires, 4-way junction "
-                       "dots, side branches out of line. Run it before saying a "
+                       "dots, side branches out of line -- and the same symbols side "
+                       "by side out of line, texts far from their symbol or apart "
+                       "from its label. Run it before saying a "
                        "drawing is finished. 'folio': \"current\" (default), \"all\" or "
                        "a number from 1. Apply \"fixes\" with qet_live_run_script "
                        "(qet.moveElement), not qet_edit. Changes nothing.",
@@ -6061,6 +6488,7 @@ _DATA_PATHS = {
     "qet_check":          {"read": ("project",)},
     "qet_layout_check":   {"read": ("project",)},
     "qet_project_new":    {"write": ("output",)},
+    "qet_fluidsim_import": {"read": ("circuit",), "write": ("output",)},
     # QElectroTech writes this file, but where is the client's choice:
     # held to the same workspace as every other file a tool writes.
     "qet_live_new_project": {"write": ("path",)},
@@ -6083,7 +6511,8 @@ _DATA_PATHS = {
 # Tools that launch QElectroTech, and so take "binary" and "elements_dir".
 _LAUNCHES_QET = {"qet_export", "qet_edit", "qet_query", "qet_continuity",
                  "qet_check", "qet_layout_check", "qet_project_new", "qet_script_api",
-                 "qet_script_test", "qet_recording_check", "qet_live_layout_check"}
+                 "qet_script_test", "qet_recording_check", "qet_live_layout_check",
+                 "qet_fluidsim_import"}
 
 # Tools that launch QElectroTech only when given this argument.
 _LAUNCHES_QET_WITH = {"qet_script_install": "test_project"}
@@ -6154,6 +6583,8 @@ def _installation() -> tuple | None:
                                            (make install: Linux, snap, flatpak, macOS)
       <root>/mcp/                       -> <root>/bin, <root>/elements
                                            (the Windows installers and portable folder)
+      <app>/Contents/Resources/mcp/     -> <app>/Contents/MacOS, <app>/Contents/Resources/elements
+                                           (the macOS application bundle)
     """
     here = Path(__file__).resolve().parent
     if here.name != "mcp":
@@ -6161,6 +6592,9 @@ def _installation() -> tuple | None:
     if here.parent.name == "qelectrotech" and here.parent.parent.name == "share":
         prefix = here.parent.parent.parent
         return prefix / "bin", here.parent / "elements"
+    if (here.parent.name == "Resources" and here.parent.parent.name == "Contents"
+            and (here.parent.parent / "MacOS").is_dir()):
+        return here.parent.parent / "MacOS", here.parent / "elements"
     if (here.parent / "bin").is_dir():
         return here.parent / "bin", here.parent / "elements"
     return None
@@ -6223,6 +6657,21 @@ def _check_binary(arguments: dict) -> None:
     arguments["binary"] = str(given)
 
 
+def _collection_roots() -> list:
+    """The element collections a call may read outside the workspace:
+    those listed in QET_MCP_ELEMENTS and the one of the install."""
+    extra = _env_paths("QET_MCP_ELEMENTS")
+    default = default_elements_dir()
+    if default is not None:
+        extra.append(default)
+    return extra
+
+
+# Data paths that name an element collection, not a project: read-only, and
+# allowed in the collections elements_dir may name as well as the workspace.
+_COLLECTION_READS = {("qet_element_search", "directory")}
+
+
 def _check_elements_dir(arguments: dict, roots: list) -> None:
     """Fill in "elements_dir" from the install, or confine a given one."""
     raw = arguments.get("elements_dir")
@@ -6234,10 +6683,7 @@ def _check_elements_dir(arguments: dict, roots: list) -> None:
     if not isinstance(raw, str):
         raise ValueError("'elements_dir' must be a path")
     given = Path(raw).expanduser().resolve()
-    extra = _env_paths("QET_MCP_ELEMENTS")
-    default = default_elements_dir()
-    if default is not None:
-        extra.append(default)
+    extra = _collection_roots()
     if roots and not _within_workspace(given, roots + extra):
         raise ValueError(
             f"'elements_dir' is outside the workspace: {given}. Leave it out "
@@ -6284,7 +6730,10 @@ def enforce_path_policy(tool_name: str, arguments: dict) -> None:
 
     for arg in spec.get("read", ()):
         if arg in arguments:
-            _check_path(arguments[arg], arg, "read", roots)
+            allowed = roots
+            if roots and (tool_name, arg) in _COLLECTION_READS:
+                allowed = roots + _collection_roots()
+            _check_path(arguments[arg], arg, "read", allowed)
 
     for arg in spec.get("write", ()):
         if arg not in arguments:

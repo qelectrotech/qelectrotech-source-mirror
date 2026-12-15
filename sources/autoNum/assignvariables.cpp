@@ -15,24 +15,41 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
-#include "../bordercelllabels.h"
+#include <bordercelllabels.h>
 #include "assignvariables.h"
 
 #include <QRegularExpression>
 
-#include "../diagram.h"
-#include "../diagramposition.h"
-#include "../qetapp.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetxml.h"
-#include "../qetproject.h"
-#include "../ElementsCollection/qetlabelsfile.h"
+#include <diagram.h>
+#include <diagramposition.h>
+#include <qetapp.h>
+#include <qetinformation.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/structureboxitem.h>
+#include <qetxml.h>
+#include <qetproject.h>
+#include <ElementsCollection/qetlabelsfile.h>
 #include <QDir>
 #include <QDomDocument>
 #include <QStringList>
 #include <QVariant>
+#include <algorithm>
 #include <utility>
+
+namespace {
+	/**
+		@return @p value with the IEC 81346 sign @p sign in front of it,
+		unless it already starts with that sign: a label typed as "-K1"
+		stays "-K1", not "--K1".
+	*/
+	QString withSign(QChar sign, const QString &value)
+	{
+		if (value.startsWith(sign))
+			return value;
+		return sign + value;
+	}
+}
 
 namespace autonum
 {
@@ -217,19 +234,25 @@ namespace autonum
 		and modified by this static method)
 		@param diagram - the diagram where occure the formula.
 		@param elmt - parent element (if any) of the formula
+		@param cndr - parent conductor (if any) of the formula
+		@param seen_from - the folio the text is drawn on, when that is
+		not @p diagram: a cross reference or a report pointing at
+		@p elmt. %sf and %sF are left out when it is @p diagram itself.
 		@return the string with variable assigned.
 	*/
 	QString AssignVariables::formulaToLabel(QString formula,
 						sequentialNumbers &seqStruct,
 						Diagram *diagram,
 						const Element *elmt,
-						const Conductor *cndr)
+						const Conductor *cndr,
+						const Diagram *seen_from)
 	{
 		if (!diagram) {
 			return formula;
 		}
 
 		FormulaContext context;
+		context.same_folio = seen_from && seen_from == diagram;
 		const BorderTitleBlock &border = diagram->border_and_titleblock;
 		context.folio = border.folio();
 		context.folio_title = border.title();
@@ -252,6 +275,8 @@ namespace autonum
 			context.wire_tension_protocol = cndr->properties().m_tension_protocol;
 			context.wire_color = cndr->properties().m_wire_color;
 			context.wire_section = cndr->properties().m_wire_section;
+			context.wire_type = cndr->properties().m_conductor_type;
+			context.wire_cable = cndr->properties().m_cable;
 		}
 		return formulaToLabel(std::move(formula), seqStruct, context);
 	}
@@ -282,17 +307,120 @@ namespace autonum
 	/**
 		@brief AssignVariables::replaceVariable
 		Replace the variables in formula in form %{my-var}
-		to the corresponding value stored in dc
+		to the corresponding value stored in dc.
+		%{plant} and %{location} are replaced by the element's own
+		value only, so existing projects look as they always did; when
+		its project says so (QETProject::plantAndLocationInherited()),
+		by the place the element takes instead, as in
+		%{structure_id_full} below.
+		%{structure_id_full} composes =plant+location-label (IEC 81346);
+		there an empty plant or location is taken from the smallest
+		StructureBoxItem the element is visually inside that gives one,
+		then the next box around it, else from the containing diagram's
+		title block installation (=) / location (+) fields (discussion
+		#649). An empty part is left out.
+		%{structure_id} is the same, reduced by dropping the =plant
+		or +location part that equals that reference point (IEC 81346's
+		allowance for a designation implied by context).
 		@param formula
 		@param dc
+		@param elmt the element the formula belongs to, if any;
+		used for the box/folio fallback of %{structure_id} and
+		%{structure_id_full} and for the %{prefix} token. May be null.
 		@return
 	*/
 	QString AssignVariables::replaceVariable(const QString &formula,
-						 const DiagramContext &dc)
+						 const DiagramContext &dc,
+						 const Element *elmt)
 	{
 		QString str = formula;
-		str.replace("%{label}", dc.value("label").toString());
-		str.replace("%{plant}", dc.value("plant").toString());
+
+		Diagram *diagram = elmt ? elmt->diagram() : nullptr;
+
+		const QString own_plant = dc.value("plant").toString();
+		const QString own_location = dc.value("location").toString();
+
+			//The reference point: the box the element is inside, else its
+			//folio. Only the structure_id tokens use it.
+			//Field by field: an empty plant or location of a box is the one
+			//of the next box around it, then of the folio. A box that only
+			//says +FIELD keeps the =plant of its folio.
+		QString reference_plant, reference_location, product_value;
+			//The == and ++ levels above them: the folio's alone
+		QString higher_plant, higher_location;
+		if (elmt && elmt->diagram()) {
+			const StructureBoxItem::Place reference = StructureBoxItem::referencePlace(elmt);
+			reference_plant = reference.plant;
+			reference_location = reference.location;
+				//The levels above the label are the boxes' alone: a symbol
+				//has no product level of its own to override them
+			product_value = reference.product;
+			higher_plant = reference.higher_plant;
+			higher_location = reference.higher_location;
+		} else if (diagram) {
+			reference_plant = diagram->border_and_titleblock.plant();
+			reference_location = diagram->border_and_titleblock.locmach();
+			higher_plant = diagram->border_and_titleblock.higherPlant();
+			higher_location = diagram->border_and_titleblock.higherLocation();
+		}
+
+		QString plant_value = own_plant;
+		if (plant_value.isEmpty())
+			plant_value = reference_plant;
+
+		QString location_value = own_location;
+		if (location_value.isEmpty())
+			location_value = reference_location;
+
+			//The symbol's own == and ++ over its boxes' and its folio's
+		const QString reference_higher_plant = higher_plant;
+		const QString reference_higher_location = higher_location;
+		if (!dc.value("higher_plant").toString().trimmed().isEmpty())
+			higher_plant = dc.value("higher_plant").toString();
+		if (!dc.value("higher_location").toString().trimmed().isEmpty())
+			higher_location = dc.value("higher_location").toString();
+		const QString plant_part = withHigherLevel(QLatin1Char('='), higher_plant, plant_value);
+		const QString location_part = withHigherLevel(QLatin1Char('+'), higher_location, location_value);
+
+		QString prefix_value = elmt ? elmt->getPrefix() : QString();
+		QString label_value = dc.value("label").toString();
+			//A symbol inside a box it does not belong to (IEC 61082-1,
+			//7.1.6.5) gets ">" in front of its designation below; one
+			//typed in front of its label is that mark, not part of it
+		const bool outside = elmt && elmt->outsideBox();
+		const QString id_label = outside ? withoutOutsideBoxMark(label_value) : label_value;
+
+			//Full IEC 81346 reference designation (=plant+location-label),
+			//each segment omitted when its underlying value is empty.
+		QString structure_id_full = buildStructureId(
+			plant_part, location_part, product_value, id_label);
+
+			//Reduced form relative to the reference point (IEC 81346's own
+			//allowance for dropping higher-level parts already implied by
+			//context): the =/+ segments are also omitted when they match it,
+			//since an empty value already resolves to it.
+			//An own plant or location other than the folio's shows with the
+			//folio's == or ++ in front, so it says which one it is under.
+		QString structure_id = buildStructureId(
+			plant_part != withHigherLevel(QLatin1Char('='), reference_higher_plant, reference_plant)
+				? plant_part : QString(),
+			location_part != withHigherLevel(QLatin1Char('+'), reference_higher_location, reference_location)
+				? location_part : QString(),
+				//The symbol is in the boxes that give it its levels, so
+				//the reference point already has all of them
+			QString(),
+			id_label);
+
+		str.replace("%{label}", label_value);
+			//The place the element takes, as %{structure_id_full} gives it,
+			//when its project says so; else its own values only
+		const bool inherited = diagram && diagram->project()
+				&& diagram->project()->plantAndLocationInherited();
+		str.replace("%{plant}", inherited ? plant_value : own_plant);
+		str.replace("%{location}", inherited ? location_value : own_location);
+		str.replace("%{prefix}", prefix_value);
+		str.replace("%{structure_id_full}", outsideBoxMark(structure_id_full, outside));
+		str.replace("%{structure_id}", outsideBoxMark(structure_id, outside));
 		str.replace("%{comment}", dc.value("comment").toString());
 		str.replace("%{description}", dc.value("description").toString());
 		str.replace("%{designation}", dc.value("designation").toString());
@@ -348,11 +476,24 @@ namespace autonum
 		
 		str.replace("%{machine_manufacturer_reference}", dc.value("machine_manufacturer_reference").toString());
 
-		str.replace("%{location}", dc.value("location").toString());
 		str.replace("%{function}", dc.value("function").toString());
 		str.replace("%{tension_protocol}", dc.value("tension_protocol").toString());
 		str.replace("%{conductor_section}", dc.value("conductor_section").toString());
 		str.replace("%{conductor_color}", dc.value("conductor_color").toString());
+		str.replace("%{conductor_text}", dc.value("conductor_text").toString());
+			//The wires of one connection point of a terminal symbol
+			//(@sa QETInformation::terminalConductorInfoKeys)
+		if (str.contains(QLatin1String("%{conductor_"))) {
+			static const QRegularExpression rx(
+						QStringLiteral("%\\{(conductor_(?:text|color|section)_[1-9]\\d*)\\}"));
+			QRegularExpressionMatch match;
+			int from = 0;
+			while ((match = rx.match(str, from)).hasMatch()) {
+				const QString value = dc.value(match.captured(1)).toString();
+				str.replace(match.capturedStart(), match.capturedLength(), value);
+				from = match.capturedStart() + value.size();
+			}
+		}
 
 		str.replace("%{void}", QString());
 
@@ -366,6 +507,13 @@ namespace autonum
 		str.replace("%{plc_t2}", dc.value("plc_t2").toString());
 		str.replace("%{plc_t3}", dc.value("plc_t3").toString());
 		str.replace("%{plc_t4}", dc.value("plc_t4").toString());
+
+			//A user-defined custom property, %{address_a}
+		if (str.contains(QLatin1String("%{"))) {
+			for (const QString &key : QETInformation::elementCustomInfoKeys(dc.keys())) {
+				str.replace("%{" + key + "}", dc.value(key).toString());
+			}
+		}
 
 		return str;
 	}
@@ -398,6 +546,20 @@ namespace autonum
 	}
 	
 	
+	/**
+		@brief AssignVariables::withPlainFolio
+		@param formula a formula
+		@return @p formula with %sf and %sF written as %f and %F: what
+		code looking for the variables a formula uses, to know which
+		changes to follow, has to see
+	*/
+	QString AssignVariables::withPlainFolio(QString formula)
+	{
+		formula.replace(QLatin1String("%sf"), QLatin1String("%f"));
+		formula.replace(QLatin1String("%sF"), QLatin1String("%F"));
+		return formula;
+	}
+
 	AssignVariables::AssignVariables(const QString& formula,
 					 const sequentialNumbers& seqStruct,
 					 const FormulaContext &context):
@@ -406,6 +568,14 @@ namespace autonum
 	m_assigned_label(formula),
 	m_seq_struct(seqStruct)
 	{
+			//%sf and %sF are %f and %F, left out when the place they name
+			//is on the folio the text is read on: "/%sf.%l%c" gives
+			//"/3.B2", or "/.B2" on the same sheet (IEC 61082-1, 5.8).
+			//Neither is a part of %f or %F, so the order does not matter.
+		m_assigned_label.replace("%sf", m_context.same_folio
+					 ? QString() : QString::number(m_context.folio_index+1));
+		m_assigned_label.replace("%sF", m_context.same_folio
+					 ? QString() : m_context.folio);
 		m_assigned_label.replace("%F", m_context.folio);
 		m_assigned_label.replace("%f",
 					 QString::number(m_context.folio_index+1));
@@ -434,6 +604,8 @@ namespace autonum
 			m_assigned_label.replace("%wv", m_context.wire_tension_protocol);
 			m_assigned_label.replace("%wc", m_context.wire_color);
 			m_assigned_label.replace("%ws", m_context.wire_section);
+			m_assigned_label.replace("%wt", m_context.wire_type);
+			m_assigned_label.replace("%wb", m_context.wire_cable);
 		}
 
 		assignTitleBlockVar();
@@ -445,6 +617,96 @@ namespace autonum
 			//replaced. %T on its own only, not the start of a longer word.
 		static const QRegularExpression folio_title(QStringLiteral("%T(?![A-Za-z0-9_])"));
 		m_assigned_label.replace(folio_title, m_context.folio_title);
+	}
+
+	/**
+		@brief AssignVariables::buildStructureId
+		Assemble an IEC 81346 reference designation from its three aspects,
+		omitting any segment whose value is empty.
+		@param plant the "=" installation aspect
+		@param location the "+" location aspect
+		@param suffix the "-" product/component aspect
+		@return the assembled designation, e.g. "=E1+A2-K3"
+	*/
+	QString AssignVariables::buildStructureId(const QString &plant, const QString &location, const QString &suffix)
+	{
+		QString id;
+		if (!plant.isEmpty())
+			id += withSign(QLatin1Char('='), plant);
+		if (!location.isEmpty())
+			id += withSign(QLatin1Char('+'), location);
+		if (!suffix.isEmpty())
+			id += withSign(QLatin1Char('-'), suffix);
+		return id;
+	}
+
+	/**
+		@brief AssignVariables::buildStructureId
+		@sa the declaration
+	*/
+	QString AssignVariables::buildStructureId(const QString &plant, const QString &location,
+											  const QString &product, const QString &label)
+	{
+		QString id = buildStructureId(plant, location, QString());
+		if (label.isEmpty())
+			return id;
+		const QString signed_label = withSign(QLatin1Char('-'), label);
+			//Typed in full already: "-A1-K1", or "-A1" itself, inside A1.
+			//Not "-A10" inside A1: the level ends at the next sign.
+		const bool has_levels = !product.isEmpty()
+				&& signed_label.startsWith(product)
+				&& (signed_label.size() == product.size()
+					|| signed_label.at(product.size()) == QLatin1Char('-'));
+		return id + (has_levels ? QString() : product) + signed_label;
+	}
+
+	/**
+		@brief AssignVariables::addProductLevel
+		@sa the declaration
+	*/
+	QString AssignVariables::addProductLevel(const QString &chain, const QString &prefix)
+	{
+		const QString level = prefix.trimmed();
+		return level.isEmpty() ? chain : chain + withSign(QLatin1Char('-'), level);
+	}
+
+	/**
+		@brief AssignVariables::outsideBoxMark
+		@sa the declaration
+	*/
+	QString AssignVariables::outsideBoxMark(const QString &designation, bool outside)
+	{
+		if (!outside || designation.isEmpty()
+				|| designation.startsWith(QLatin1Char('>'))) {
+			return designation;
+		}
+		return QLatin1Char('>') + designation;
+	}
+
+	/**
+		@brief AssignVariables::withoutOutsideBoxMark
+		@sa the declaration
+	*/
+	QString AssignVariables::withoutOutsideBoxMark(const QString &label)
+	{
+		return label.startsWith(QLatin1Char('>')) ? label.mid(1) : label;
+	}
+
+	/**
+		@brief AssignVariables::withHigherLevel
+		@sa the declaration
+	*/
+	QString AssignVariables::withHigherLevel(QChar sign, const QString &higher, const QString &value)
+	{
+		QString level = higher.trimmed();
+		if (level.isEmpty())
+			return value;
+		const QString doubled = QString(2, sign);
+		while (level.startsWith(sign))
+			level.remove(0, 1);
+		if (level.isEmpty())
+			return value;
+		return doubled + level + (value.isEmpty() ? QString() : withSign(sign, value));
 	}
 
 	void AssignVariables::assignTitleBlockVar()
@@ -538,7 +800,11 @@ namespace autonum
 	{
 		for (int i = 0; i < context.size(); i++)
 		{
-			if (context.itemAt(i).at(0) == type)
+				//A plant counter is numbered like a unit, under the
+				//same %sequ_ placeholders, in the order of the parts
+			if (context.itemAt(i).at(0) == type
+					|| (type == QLatin1String("unit")
+						&& context.itemAt(i).at(0) == QLatin1String("unitplant")))
 			{
 				const QStringList item = context.itemAt(i);
 					//A zero-padding mask, spreadsheet style: its length is the
@@ -599,6 +865,43 @@ namespace autonum
 					hash.insert(autoNumName,max);
 				}
 			}
+		}
+	}
+
+	/**
+		@brief storeFolioSequential
+		The numbers @p seq has just given on @p diagram under the name
+		@p key are what that folio's own counter reads now.
+
+		setFolioSequentialToHash() only ever raises the counter, which
+		is right while numbers only go up and wrong as soon as a folio
+		is numbered over from the start or its counter is put back by
+		hand: the old high value would be read again the next time the
+		folio is opened, and the numbering would go on from there.
+		Both the hash and the saved rows are written, the way
+		insertFolioSeqHash() writes them.
+	*/
+	void storeFolioSequential(Diagram *diagram, const QString &key,
+				  const sequentialNumbers &seq)
+	{
+		if (!diagram) {
+			return;
+		}
+		const struct {
+			const QString level;
+			const QStringList *values;
+		} levels[] = {
+			{QStringLiteral("unitfolio"),   &seq.unit_folio},
+			{QStringLiteral("tenfolio"),    &seq.ten_folio},
+			{QStringLiteral("hundredfolio"), &seq.hundred_folio},
+		};
+		for (const auto &level : levels)
+		{
+			if (level.values->isEmpty()) {
+				continue;
+			}
+			diagram->setFolioSeqValues(QStringLiteral("element"),
+						  level.level, key, *level.values);
 		}
 	}
 
@@ -693,6 +996,185 @@ namespace autonum
 	}
 
 	/**
+		@brief folioCounters
+		@param nc the rule to read, its counters as they are
+		@param diagram the folio which is being numbered
+		@param key the numbering's name in the folio's own counters
+		@return @p nc with its folio-bound counters set to where
+		@p diagram has got to under @p key -- the numbers it has handed
+		out, plus one step -- or to where the rule says a folio starts
+		when it has handed out none yet. The parts which count over the
+		whole project are left exactly as they are.
+	*/
+	NumerotationContext folioCounters(const NumerotationContext &nc,
+					  Diagram *diagram,
+					  const QString &key)
+	{
+		NumerotationContext out = nc;
+		if (!diagram) {
+			return out;
+		}
+		const QStringList unit = diagram->m_elmt_unitfolio_max.value(key);
+		const QStringList ten = diagram->m_elmt_tenfolio_max.value(key);
+		const QStringList hundred = diagram->m_elmt_hundredfolio_max.value(key);
+		int i_unit = 0;
+		int i_ten = 0;
+		int i_hundred = 0;
+
+		for (int i = 0 ; i < out.size() ; ++i)
+		{
+			const QStringList parts = out.itemAt(i);
+			if (parts.isEmpty()) {
+				continue;
+			}
+			const QString &type = parts.at(0);
+			const QStringList *given = nullptr;
+			int *index = nullptr;
+			if (type == QLatin1String("unitfolio")) {
+				given = &unit;
+				index = &i_unit;
+			} else if (type == QLatin1String("tenfolio")) {
+				given = &ten;
+				index = &i_ten;
+			} else if (type == QLatin1String("hundredfolio")) {
+				given = &hundred;
+				index = &i_hundred;
+			} else {
+				continue;
+			}
+
+				//The beginning a folio is numbered from is the one
+				//written into the rule, never a hard 1: a counter
+				//starting at 5 starts every folio at 5.
+			const bool has_start = parts.size() > 3
+					&& !parts.at(3).isEmpty();
+			const int start = has_start ? parts.at(3).toInt() : 1;
+			const int increase = parts.size() > 2
+					&& !parts.at(2).isEmpty()
+					? std::max(1, parts.at(2).toInt()) : 1;
+
+			const int value = *index < given->size()
+					? given->at(*index).toInt() + increase
+					: start;
+			++(*index);
+			out.replaceValue(i, QString::number(value));
+		}
+		return out;
+	}
+
+	/**
+		@brief plantCounters
+		@param nc the conductor numbering rule, its counters as they are
+		@param project the project which keeps the plant counters
+		@param plant the plant (=) of the folio being numbered
+		@param scheme the numbering's name
+		@return @p nc with its plant counters ("unitplant" parts) set to
+		where @p plant has got to under @p scheme -- the numbers it has
+		been given, plus one step -- or to where the rule starts when it
+		has been given none yet. Other parts are left as they are: a plant
+		counter numbers each plant on its own, as projects numbered per
+		installation do, while a unit counts over the whole project.
+	*/
+	NumerotationContext plantCounters(const NumerotationContext &nc,
+					  QETProject *project,
+					  const QString &plant,
+					  const QString &scheme)
+	{
+		if (!project) {
+			return nc;
+		}
+		return plantCounters(nc, project->conductorPlantCounter(scheme, plant));
+	}
+
+	/**
+		@brief plantCounters
+		@return @p nc with its plant counters set to follow @p given, the
+		values they last gave (none: the rule's start)
+	*/
+	NumerotationContext plantCounters(const NumerotationContext &nc,
+					  const QStringList &given)
+	{
+		NumerotationContext out = nc;
+		int index = 0;
+		for (int i = 0 ; i < out.size() ; ++i)
+		{
+			const QStringList parts = out.itemAt(i);
+			if (parts.isEmpty() || parts.at(0) != QLatin1String("unitplant")) {
+				continue;
+			}
+			const bool has_start = parts.size() > 3
+					&& !parts.at(3).isEmpty();
+			const int start = has_start ? parts.at(3).toInt() : 1;
+			const int increase = parts.size() > 2
+					&& !parts.at(2).isEmpty()
+					? std::max(1, parts.at(2).toInt()) : 1;
+			const int value = index < given.size()
+					? given.at(index).toInt() + increase
+					: start;
+			++index;
+			out.replaceValue(i, QString::number(value));
+		}
+		return out;
+	}
+
+	/**
+		@brief storePlantCounters
+		Keep the values the plant counters of @p given (the rule a conductor
+		was just numbered with) gave in @p plant, for the next conductor
+		there. Nothing is kept for a rule without plant counters.
+	*/
+	void storePlantCounters(QETProject *project, const QString &plant,
+				const QString &scheme,
+				const NumerotationContext &given)
+	{
+		if (!project) {
+			return;
+		}
+		const QStringList values = plantCounterValues(given);
+		if (!values.isEmpty()) {
+			project->setConductorPlantCounter(scheme, plant, values);
+		}
+	}
+
+	/**
+		@brief plantCounterValues
+		@return the values of the plant counters of @p nc, in order
+	*/
+	QStringList plantCounterValues(const NumerotationContext &nc)
+	{
+		QStringList values;
+		for (int i = 0 ; i < nc.size() ; ++i)
+		{
+			const QStringList parts = nc.itemAt(i);
+			if (!parts.isEmpty() && parts.at(0) == QLatin1String("unitplant")) {
+				values << parts.at(1);
+			}
+		}
+		return values;
+	}
+
+	/**
+		@brief sequenceOf
+		@return the sequential numbers a label numbered with @p nc carries,
+		every kind of counter, as setSequential() fills them -- without
+		touching any folio's counters
+	*/
+	sequentialNumbers sequenceOf(const NumerotationContext &nc)
+	{
+		sequentialNumbers seq;
+		NumerotationContext context = nc;
+		setSequentialToList(seq.unit, context, QStringLiteral("unit"));
+		setSequentialToList(seq.wrap, context, QStringLiteral("wrap"));
+		setSequentialToList(seq.unit_folio, context, QStringLiteral("unitfolio"));
+		setSequentialToList(seq.ten, context, QStringLiteral("ten"));
+		setSequentialToList(seq.ten_folio, context, QStringLiteral("tenfolio"));
+		setSequentialToList(seq.hundred, context, QStringLiteral("hundred"));
+		setSequentialToList(seq.hundred_folio, context, QStringLiteral("hundredfolio"));
+		setSequentialToList(seq.alpha, context, QStringLiteral("alpha"));
+		return seq;
+	}
+
+	/**
 		@brief resetContextCounters
 		@param nc the rule to read
 		@return the same rule, with every part which counts set back to
@@ -777,7 +1259,7 @@ namespace autonum
 			else if (type == "string") {
 				formula.append(value);
 			}
-			else if (type == "unit") {
+			else if (type == "unit" || type == "unitplant") {
 				count_unit++;
 				formula.append("%sequ_" + QString::number(count_unit));
 			}
@@ -849,12 +1331,24 @@ namespace autonum
 			path << current_location.fileName();
 			current_location = current_location.parent();
 		}
+		return elementPrefixForTree(path, current_location.fileName());
+	}
+
+	/**
+		@brief elementPrefixForTree
+		The prefix of elementPrefixForLocation(), from where the element
+		is in its collection
+		@param path : the element's file name, then its folders up to (not
+		including) the top-level tree of the collection, outermost last
+		@param collection_root : the name of that top-level tree, e.g.
+		"10_electric" -- or, for a custom/company collection not organised
+		that way, whatever its top-level folder happens to be called
+		@return the prefix, possibly null
+	*/
+	QString elementPrefixForTree(const QStringList &path,
+								 const QString &collection_root)
+	{
 		const int dirLevel = path.size() - 1;
-			//Name of the top-level tree the element's path was found
-			//under, e.g. "10_electric" -- or, for a custom/company
-			//collection not organised that way, whatever its top-level
-			//folder happens to be called.
-		const QString collection_root = current_location.fileName();
 
 			//Every top-level common-collection tree (10_electric,
 			//20_logic, 30_hydraulic, ...) may carry its own

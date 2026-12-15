@@ -19,16 +19,25 @@
 
 #include "elementviewgrid.h"
 
-#include "../qetapp.h"
+#include <qetapp.h>
+#include <diagram.h>
+#include <editor/graphicspart/partterminal.h>
+#include <editor/elementprimitivedecorator.h>
+#include <diagramview.h>
 #include "UndoCommand/pastepartscommand.h"
 #include "ui/qetelementeditor.h"
+#include "../ElementsCollection/elementslocation.h"
+
+#include <QMimeData>
+#include <QSettings>
+#include <QtMath>
 /**
 	Constructeur
 	@param scene ElementScene visualisee par cette ElementView
 	@param parent QWidget parent de cette ElementView
 */
 ElementView::ElementView(ElementScene *scene, QWidget *parent) :
-	QGraphicsView(scene, parent),
+	PaletteGraphicsView(scene, parent),
 	m_scene(scene),
 	offset_paste_count_(0)
 {
@@ -132,21 +141,56 @@ void ElementView::zoom(qreal zoom_factor)
 }
 
 /**
-	Agrandit le schema (+33% = inverse des -25 % de zoomMoins())
+	@brief ElementView::zoomBy
+	Zoom in (@p steps > 0) or out (< 0) by @p steps steps of the zoom step
+	setting (Settings > Mouse and input, DiagramView::zoomStep()): each one
+	zooms by that many percent of the zoom shown, so a step feels the same
+	at 50 % and at 400 %. The result is rounded to whole fives (whole
+	percents below 20 %), the zoom shown stays a round number. With the
+	setting off, by a factor of 1.15 in and 0.85 out, as on the folio.
+	@param steps
 */
-void ElementView::zoomIn()
+void ElementView::zoomBy(int steps)
 {
-	adjustSceneRect();
-	scaleClamped(4.0/3.0);
+	if (!steps)
+		return;
+	const int step = DiagramView::zoomStep();
+	if (!step) {
+		for (int i = 0; i < qAbs(steps); ++i)
+			zoom(steps > 0 ? 1.15 : 0.85);
+		return;
+	}
+	const qreal percent = transform().m11() * 100;
+	qreal target = percent * qPow(1 + step / 100.0, steps);
+	const qreal grid = target < 20 ? 1 : 5;
+	target = qRound(target / grid) * grid;
+		//Always a move, however small the step: a little leeway, as 100 %
+		//may be 99.9999 % after a few scalings
+	if (steps > 0 && target <= percent + 1e-6)
+		target = (qFloor(percent / grid + 1e-6) + 1) * grid;
+	else if (steps < 0 && target >= percent - 1e-6)
+		target = (qCeil(percent / grid - 1e-6) - 1) * grid;
+	if (target <= 0)
+		return;
+	zoom(target / percent);
 }
 
 /**
-	Retrecit le schema (-25% = inverse des +33 % de zoomPlus())
+	Agrandit le schema d'un cran de l'option "Zoom step"
+	Zoom in by one step of the zoom step setting
+*/
+void ElementView::zoomIn()
+{
+	zoomBy(1);
+}
+
+/**
+	Retrecit le schema d'un cran de l'option "Zoom step"
+	Zoom out by one step of the zoom step setting
 */
 void ElementView::zoomOut()
 {
-	adjustSceneRect();
-	scaleClamped(0.75);
+	zoomBy(-1);
 }
 
 /**
@@ -232,6 +276,45 @@ void ElementView::copy()
 }
 
 /**
+	@brief ElementView::pasteInArea
+	Paste @p xml_document, leaving the clipboard alone: the user chooses
+	where, as for the clipboard.
+	@param xml_document : the parts to paste, such as an element definition
+*/
+void ElementView::pasteInArea(const QDomDocument &xml_document)
+{
+	QRectF pasted_content_bounding_rect = m_scene -> boundingRectFromXml(xml_document);
+	if (pasted_content_bounding_rect.isEmpty()) return;
+
+	to_paste_in_area_ = xml_document.toString(4);
+	getPasteArea(pasted_content_bounding_rect);
+}
+
+/**
+	@brief ElementView::pasteCentered
+	Paste @p xml_document with the middle of its parts as near @p center
+	as whole steps of 10 allow, the grid of a folio: terminals that were
+	on it in their element stay on it, whatever grid the zoom shows here.
+	@param xml_document : the parts to paste
+	@param center : where the middle goes, in scene coordinates
+	@return the parts pasted
+*/
+ElementContent ElementView::pasteCentered(const QDomDocument &xml_document, const QPointF &center)
+{
+		//Pasted where they are drawn in their element, around its hotspot...
+	ElementContent content = paste(xml_document, QPointF());
+	if (content.isEmpty()) return(content);
+
+		//...then moved by whole steps of 10
+	QRectF rect;
+	for (QGraphicsItem *part : content) rect |= part -> sceneBoundingRect();
+	const QPointF wanted = center - rect.center();
+	const QPointF offset(qRound(wanted.x() / 10) * 10, qRound(wanted.y() / 10) * 10);
+	for (QGraphicsItem *part : content) part -> setPos(part -> pos() + offset);
+	return(content);
+}
+
+/**
 	Gere le fait de coller le contenu du presse-papier = l'importer dans
 	l'element. Cette methode examine le contenu du presse-papier. Si celui-ci
 	semble avoir ete copie depuis cet element, il est colle a cote de sa zone
@@ -298,6 +381,55 @@ ElementContent ElementView::paste(const QPointF &position) {
 
 	// objet pour recuperer le contenu ajoute au schema par le coller
 	return(paste(document_xml, position));
+}
+
+/**
+	@brief ElementView::dragEnterEvent
+	An element dragged from a collection is accepted: dropped, its parts
+	are pasted (see dropEvent()).
+*/
+void ElementView::dragEnterEvent(QDragEnterEvent *event)
+{
+	if (isInteractive() && event -> mimeData() -> hasFormat(QStringLiteral("application/x-qet-element-uri"))) {
+		event -> acceptProposedAction();
+	} else {
+		QGraphicsView::dragEnterEvent(event);
+	}
+}
+
+void ElementView::dragMoveEvent(QDragMoveEvent *event)
+{
+	if (isInteractive() && event -> mimeData() -> hasFormat(QStringLiteral("application/x-qet-element-uri"))) {
+		event -> acceptProposedAction();
+	} else {
+		QGraphicsView::dragMoveEvent(event);
+	}
+}
+
+/**
+	@brief ElementView::dropEvent
+	Paste the parts of the element dropped from a collection, their middle
+	where it is dropped: a new element can start from an existing one.
+*/
+void ElementView::dropEvent(QDropEvent *event)
+{
+	const QMimeData *mime = event -> mimeData();
+	if (!isInteractive() || !mime -> hasFormat(QStringLiteral("application/x-qet-element-uri"))) {
+		QGraphicsView::dropEvent(event);
+		return;
+	}
+
+	ElementsLocation location(QString::fromLatin1(mime -> data(QStringLiteral("application/x-qet-element-uri"))));
+		//isElement() also holds for a macro, which has no parts to paste
+	if (!location.collectionPath().endsWith(QLatin1String(".elmt")) || !location.exist()) {
+		event -> ignore();
+		return;
+	}
+
+	QDomDocument xml_document;
+	xml_document.appendChild(xml_document.importNode(location.xml(), true));
+	pasteCentered(xml_document, mapToScene(event -> position().toPoint()));
+	event -> acceptProposedAction();
 }
 
 /**
@@ -407,9 +539,13 @@ void ElementView::mousePressEvent(QMouseEvent* e)
 	{
 		setCursor( (Qt::ClosedHandCursor));
 		reference_view_ = e->pos();
+		m_panning = true;
 	}
-	else
+	else {
+		if (e->button() == Qt::LeftButton)
+			m_band_origin = e->pos();
 		QGraphicsView::mousePressEvent(e);
+	}
 }
 
 /**
@@ -426,9 +562,25 @@ void ElementView::mouseMoveEvent(QMouseEvent* e)
 		reference_view_ = e -> pos();
 		h -> setValue(h -> value() + pos.x());
 		v -> setValue(v -> value() + pos.y());
+		adjustSceneRect();
 	}
-	else
+	else {
+			//The selection rectangle as on the folio (Settings > General):
+			//touched, enclosed, or by the direction it is drawn in
+		if ((e->buttons() & Qt::LeftButton) && dragMode() == QGraphicsView::RubberBandDrag) {
+			switch (DiagramView::selectionRectangle()) {
+				case DiagramView::SelectionRectangle::Touched:
+					setRubberBandSelectionMode(Qt::IntersectsItemShape); break;
+				case DiagramView::SelectionRectangle::Enclosed:
+					setRubberBandSelectionMode(Qt::ContainsItemShape); break;
+				case DiagramView::SelectionRectangle::ByDirection:
+					setRubberBandSelectionMode(e->pos().x() >= m_band_origin.x()
+								   ? Qt::ContainsItemShape : Qt::IntersectsItemShape);
+					break;
+			}
+		}
 		QGraphicsView::mouseMoveEvent(e);
+	}
 }
 
 /**
@@ -440,6 +592,7 @@ void ElementView::mouseReleaseEvent(QMouseEvent* e)
 	if (e->button() == Qt::MiddleButton)
 	{
 		setCursor(Qt::ArrowCursor);
+		m_panning = false;
 		adjustSceneRect();
 		return;
 	}
@@ -459,18 +612,48 @@ bool ElementView::gestures() const
 
 /**
 	@brief ElementView::wheelEvent
+	Zoom in proportion to the wheel delta, as on the folio: one notch
+	(120) is a factor of 1 + 120/1000, and the small turns of a smooth
+	wheel add up to nearly that, instead of each being a whole step of
+	a third. With a zoom step set (Settings > Mouse and input), one notch
+	zooms by that step and the small turns add up to it; with Alt, four
+	steps at a time. A wheel event without a vertical delta is scrolled,
+	not zoomed out.
 	@param e
 */
 void ElementView::wheelEvent(QWheelEvent *e) {
+		//Some drivers turn the middle-button pan into wheel events:
+		//they must not zoom the view being panned
+	if (m_panning) {
+		e -> accept();
+		return;
+	}
+
 	//Zoom and scrolling
+	const QPoint angle = e -> angleDelta();
+	const int step = DiagramView::zoomStep();
 	if ( gestures() ) {
 		if (e -> modifiers() & Qt::ControlModifier)
-			e -> angleDelta().y() > 0 ? zoomInSlowly() : zoomOutSlowly();
+			zoom(1 + angle.y() / 1000.0);
 		else
 			QGraphicsView::wheelEvent(e);
-	} else {
-		e -> angleDelta().y() > 0 ? zoomIn(): zoomOut();
+		return;
 	}
+	if (step) {
+			//One step per notch (120); a smooth wheel's small turns add
+			//up to one. With Alt, four steps per notch: some platforms
+			//turn the wheel sideways then
+		const bool coarse = e -> modifiers() == Qt::AltModifier;
+		m_wheel_rest += coarse && !angle.y() ? angle.x() : angle.y();
+		const int notches = m_wheel_rest / 120;
+		m_wheel_rest -= notches * 120;
+		zoomBy(coarse ? notches * 4 : notches);
+		return;
+	}
+	if (angle.y())
+		zoom(1 + angle.y() / 1000.0);
+	else
+		QGraphicsView::wheelEvent(e);
 }
 
 /**
@@ -517,7 +700,48 @@ bool ElementView::gestureEvent(QGestureEvent *event){
 	@param p Le QPainter a utiliser pour dessiner
 	@param r Le rectangle de la zone a dessiner
 */
-void ElementView::drawBackground(QPainter *p, const QRectF &r) {
+/**
+	@brief ElementView::paintEvent
+	Like the folio (ElementScene::likeFolio()), through PaletteGraphicsView:
+	inverted on a dark palette, tinted on a dark sheet. Otherwise black on
+	white, as the symbol editor always drew.
+*/
+void ElementView::paintEvent(QPaintEvent *event)
+{
+	if (ElementScene::likeFolio())
+		PaletteGraphicsView::paintEvent(event);
+	else
+		QGraphicsView::paintEvent(event);
+}
+
+/**
+	@brief ElementView::sheetInk
+	The folio's ink on a custom sheet colour, when drawing like the folio
+*/
+QET::Palette::SheetInk ElementView::sheetInk() const
+{
+	if (!ElementScene::likeFolio() || !customBackgroundColor())
+		return {};
+	return QET::Palette::sheetInk(Diagram::background_color, coloredInk());
+}
+
+/**
+	@brief ElementView::inkKind
+	The parts take the symbols' ink, as the placed symbol does; terminals
+	and the selection handles keep their own colours.
+*/
+PaletteGraphicsView::InkKind ElementView::inkKind(const QGraphicsItem *item) const
+{
+	const QGraphicsItem *top = item->topLevelItem();
+	if (top->type() == PartTerminal::Type || top->type() == ElementPrimitiveDecorator::Type)
+		return InkKind::Untouched;
+	return InkKind::Symbols;
+}
+
+void ElementView::drawBackground(QPainter *painter, const QRectF &r) {
+		//Into the off-screen image while painting like the folio
+	QPainter *p = scenePainter(painter);
+	const bool like_folio = ElementScene::likeFolio();
 	p -> save();
 
 	// desactive tout antialiasing, sauf pour le texte
@@ -528,7 +752,7 @@ void ElementView::drawBackground(QPainter *p, const QRectF &r) {
 	// dessine un fond blanc
 	// draw a white background
 	p -> setPen(Qt::NoPen);
-	p -> setBrush(Qt::white);
+	p -> setBrush(like_folio ? Diagram::background_color : QColor(Qt::white));
 	p -> drawRect(r);
 
 	// determine le zoom en cours
@@ -537,16 +761,29 @@ void ElementView::drawBackground(QPainter *p, const QRectF &r) {
 
 	// choisit la granularite de la grille en fonction du zoom en cours
 	// selects the grid granularity according to the current zoom level
-	const ElementViewGrid grid = ElementViewGrid::forZoom(zoom_factor);
+	ElementViewGrid grid = ElementViewGrid::forZoom(zoom_factor);
+		//A step of its own at every zoom: dots while they are 4 pixels
+		//apart at least, the 10 grid marked by crosses when finer
+	if (const int fixed = gridStep()) {
+		grid.step = fixed;
+		grid.draw_grid = fixed * zoom_factor >= 4.0;
+		grid.draw_cross = fixed < 10;
+	}
 	const int grid_step = grid.step;
 	const bool draw_grid = grid.draw_grid;
 	const bool draw_cross = grid.draw_cross;
+	if (grid_step != m_current_step || !qFuzzyCompare(zoom_factor, m_current_zoom)) {
+		m_current_step = grid_step;
+		m_current_zoom = zoom_factor;
+		QMetaObject::invokeMethod(this, &ElementView::viewStateChanged, Qt::QueuedConnection);
+	}
 
 	m_scene->setGrid(grid_step, grid_step);
 
 	if (draw_grid) {
 		// draw the dots of the grid
-		QPen pen(Qt::black);
+		QPen pen(like_folio ? QET::Palette::gridDotColor(Diagram::background_color, invertsLightness())
+				    : QColor(Qt::black));
 		pen.setCosmetic(true);
 		QSettings settings;
 		int minWidthPen = settings.value(QStringLiteral("elementeditor/grid_pointsize_min"), 1).toInt();
@@ -625,4 +862,22 @@ QRectF ElementView::applyMovement(const QRectF &start, const QPointF &offset) {
 	// applies the calculated offset
 	// applique le decalage ainsi calcule
 	return(start.translated(final_offset));
+}
+
+int ElementView::gridStep()
+{
+	const int step = QSettings().value(QStringLiteral("elementeditor/grid_step"), 0).toInt();
+	return (step == 1 || step == 2 || step == 5 || step == 10) ? step : 0;
+}
+
+void ElementView::setGridStep(int step)
+{
+	QSettings().setValue(QStringLiteral("elementeditor/grid_step"), step);
+}
+
+int ElementView::currentGridStep() const
+{
+	if (const int fixed = gridStep())
+		return fixed;
+	return ElementViewGrid::forZoom(transform().m11()).step;
 }

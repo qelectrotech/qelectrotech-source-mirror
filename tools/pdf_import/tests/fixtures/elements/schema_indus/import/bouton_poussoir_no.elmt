@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition height="60" hotspot_x="16" hotspot_y="30" orientation="dnny" type="element" version="0.3" width="40">
+                    <names>
+                        <name lang="ar">زرّ ضاغط</name>
+                        <name lang="de">Druck-Taster</name>
+                        <name lang="ru">Кнопка (НР)</name>
+                        <name lang="pt">Botão de pressão (NA)</name>
+                        <name lang="en">Push-button</name>
+                        <name lang="it">Pulsante (NA)</name>
+                        <name lang="fr">Bouton poussoir</name>
+                        <name lang="pl">Łącznik przyciskowy z powrotem samoczynnym</name>
+                        <name lang="es">Pulsador</name>
+                        <name lang="cs">Tlačítko</name>
+                    </names>
+                    <informations>Author: The QElectroTech team
+License: see http://qelectrotech.org/wiki/doc/elements_license</informations>
+                    <description>
+                        <input rotate="true" size="6" tagg="label" text="_" x="0" y="18" />
+                        <polygon antialias="true" closed="false" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-5" x2="0" x3="0" y1="-10" y2="10" y3="20" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="-20" y2="-10" />
+                        <input size="9" text="_" x="2.75" y="3" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:dashed;line-weight:normal;filling:none;color:black" x1="-10" x2="-10" y1="-5" y2="5" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:dashed;line-weight:normal;filling:none;color:black" x1="-10" x2="-3" y1="0" y2="0" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:dashed;line-weight:normal;filling:none;color:black" x1="-10" x2="-7" y1="-5" y2="-5" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:dashed;line-weight:normal;filling:none;color:black" x1="-10" x2="-7" y1="5" y2="5" />
+                        <input rotate="true" size="6" text="_" x="0" y="-16.5" />
+                        <terminal orientation="n" x="0" y="-21" />
+                        <terminal orientation="s" x="0" y="21" />
+                    </description>
+                </definition>

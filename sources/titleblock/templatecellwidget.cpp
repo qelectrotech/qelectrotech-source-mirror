@@ -17,13 +17,13 @@
 */
 #include "templatecellwidget.h"
 
-#include "../NameList/nameslist.h"
-#include "../NameList/ui/namelistdialog.h"
-#include "../NameList/ui/namelistwidget.h"
-#include "../qeticons.h"
-#include "../qetinformation.h"
-#include "../titleblockcell.h"
-#include "../titleblocktemplate.h"
+#include <NameList/nameslist.h>
+#include <NameList/ui/namelistdialog.h>
+#include <NameList/ui/namelistwidget.h>
+#include <qeticons.h>
+#include <qetinformation.h>
+#include <titleblockcell.h>
+#include <titleblocktemplate.h>
 #include "templatecommands.h"
 
 /**
@@ -445,18 +445,18 @@ QString TitleBlockTemplateCellWidget::defaultVariablesString() const
 	QString def_var_string = tr(
 		"By default, the following variables are available: <ul><li>%{author}: author of "
 		"the sheet</li><li>%{date}: sheet date</li><li>%{title}: sheet "
-		"title</li><li>%{filename}: filename of file</li> <li>%{plant}: name of the "
+		"title</li><li>%{filename}: filename of file</li><li>%{plant}: name of the "
 		"installation (=) in which the sheet is located</li><li>%{locmach}: name of the "
 		"location (+) where the sheet is located</li><li>%{indexrev}: sheet revision "
 		"index</li><li>%{version}: version number</li><li>%{folio}: sheet "
 		"number</li><li>%{folio-id}: position of sheet in the "
-		"project</li><li>%{folio-total }: total number of sheets in the "
+		"project</li><li>%{folio-total}: total number of sheets in the "
 		"project</li><li>%{previous-folio-num}: number of the previous "
-		"sheet</li><li>%{next-folio-num}: number of the next sheet< / "
+		"sheet</li><li>%{next-folio-num}: number of the next sheet</"
 		"li><li>%{projecttitle}: title of the project</li><li>%{projectpath}: path of the "
-		"project</li><li>%{projectfilename}: filename of the projectfile</li><li "
+		"project</li><li>%{projectfilename}: filename of the projectfile</li><li"
 		">%{saveddate}: date of saving the file in local format</li><li>%{saveddate-eu}: "
-		"date of saving the file in format DD-MM-YYYY</li> <li>%{ saveddate-us}: date of "
+		"date of saving the file in format DD-MM-YYYY</li><li>%{saveddate-us}: date of "
 		"saving the file in format YYYY-MM-DD</li><li>%{savedtime}: time of saving the "
 		"file</li><li>%{savedfilename}: name of the file saved</li><li>%{savedfilepath}: "
 		"path of the saved file</li></ul>"

@@ -18,8 +18,9 @@
 #ifndef QETSHAPEITEM_H
 #define QETSHAPEITEM_H
 
-#include "../QetGraphicsItemModeler/qetgraphicshandleritem.h"
+#include <QetGraphicsItemModeler/qetgraphicshandleritem.h>
 #include "qetgraphicsitem.h"
+#include "../panel/paneldata.h"
 #include "shapetransform.h"
 
 #include <QPen>
@@ -69,10 +70,12 @@ class QetShapeItem : public QetGraphicsItem
 
 	Q_PROPERTY(qreal startAngle READ startAngle WRITE setStartAngle NOTIFY arcChanged)
 	Q_PROPERTY(qreal endAngle READ endAngle WRITE setEndAngle NOTIFY arcChanged)
+	Q_PROPERTY(QString layer READ layer WRITE setLayer NOTIFY layerChanged)
 
 	signals:
 		void penChanged();
 		void brushChanged();
+		void layerChanged();
 		void closeChanged();
 		void XRadiusChanged();
 		void YRadiusChanged();
@@ -169,6 +172,14 @@ class QetShapeItem : public QetGraphicsItem
 		void editProperty() override;
 		QString name() const override;
 
+			//Cabinet layout: what the shape stands for (mounting surface,
+			//DIN rail, duct, cut-out, keep-out area), none by default
+		PanelData panelData() const {return m_panel;}
+		void setPanelData(const PanelData &data);
+		bool isPanelPart() const {return !m_panel.isNull();}
+		QString layer() const;
+		void setLayer(const QString &l);
+
 		void setP2      (const QPointF &P2);
 		QLineF line() const{return QLineF(m_P1, m_P2);}
 		bool setLine    (const QLineF &line);
@@ -201,6 +212,7 @@ class QetShapeItem : public QetGraphicsItem
 		bool pivotIsCustom() const {return m_pivotIsCustom;}
 		void setPivotIsCustom(bool custom) {m_pivotIsCustom = custom;}
 		void setPivot(const QPointF &pivot); // moves the pivot handle: compensates pos() so the shape does not jump
+		QDomElement snapshotXml() const;   // the state for PromoteShapeCommand: toXml() into a throwaway document, geometry kept local
 		void resetPivotToBoundingRectCenter();
 		void enableNodeEditMode();   // Path only: switches to NodeEdit mode, so every node's control handles become visible
 
@@ -299,7 +311,6 @@ class QetShapeItem : public QetGraphicsItem
 		std::pair<int, qreal> nearestPathSegment(const QPointF &localPos) const;   // {segmentIndex, t}, -1 if fewer than 2 nodes
 		void insertPathPoint(int segmentIndex, qreal t);   // De Casteljau split -- see .cpp for why
 		void removePathPoint(int nodeIndex);
-		QDomElement snapshotXml() const;   // helper for PromoteShapeCommand: toXml() into a throwaway document
 
 		QRectF localRect() const;
 		QPainterPath outline() const;   // raw, unstroked path for the current type; shared by shape() and paint()
@@ -325,6 +336,7 @@ class QetShapeItem : public QetGraphicsItem
 				 m_old_P2,
 				 m_context_menu_pos;
 		QPolygonF	 m_polygon, m_old_polygon;
+		PanelData	 m_panel;
 		bool		 m_hovered;
 		int		 m_vector_index;
 		bool		 m_closed = false,
@@ -352,6 +364,7 @@ class QetShapeItem : public QetGraphicsItem
 		ArcClosure       m_arcClosure = NoClosure;
 		bool             m_pivotIsCustom = false;   // false: pivot auto-follows the bounding-rect center on every geometry edit
 		bool             m_deferHandleReposition = false;   // true while setPivot() is applying its two related updates together
+		mutable bool     m_snapshotting = false;   // true inside snapshotXml(): toXml() keeps the geometry local, see there
 
 		QVector<PathNode> m_nodes;
 		QVector<PathNode> m_old_nodes;              // saved at handle press, for undo

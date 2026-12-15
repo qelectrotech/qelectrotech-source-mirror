@@ -15,19 +15,22 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../drawinglayers/drawinglayers.h"
 #include "projectprintwindow.h"
-#include "../qetdiagrameditor.h"
+#include "pdfpagesetupdialog.h"
+#include "printdrawing.h"
+#include <qetdiagrameditor.h>
 
-#include "../diagram.h"
-#include "../pdf_links.h"
-#include "../qeticons.h"
-#include "../qetinformation.h"
-#include "../qetproject.h"
-#include "../qetversion.h"
-#include "../qetgraphicsitem/crossrefitem.h"
-#include "../qetgraphicsitem/dynamicelementtextitem.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetgraphicsitem/elementtextitemgroup.h"
+#include <diagram.h>
+#include <pdf_links.h>
+#include <qeticons.h>
+#include <qetinformation.h>
+#include <qetproject.h>
+#include <qetversion.h>
+#include <qetgraphicsitem/crossrefitem.h>
+#include <qetgraphicsitem/dynamicelementtextitem.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/elementtextitemgroup.h>
 
 #include "ui_projectprintwindow.h"
 
@@ -39,11 +42,16 @@
 #include <QPageSetupDialog>
 #include <QPainter>
 #include <QPrintDialog>
+#include <QCloseEvent>
+#include <QComboBox>
+#include <QHeaderView>
+#include <QTableWidget>
 #include <QPrintPreviewWidget>
-#include <QScreen>
+#include <QTabWidget>
 #include <QFile>
 #include <QRegularExpression>
 #include <QMap>
+#include <QMessageBox>
 #include <QTimer>
 #include <QVector>
 
@@ -56,7 +64,7 @@
  */
 void ProjectPrintWindow::launchDialog(QETProject *project, QPrinter::OutputFormat format, QWidget *parent)
 {
-	auto printer_ = new QPrinter();
+	auto printer_ = new QPrinter(QPrinter::HighResolution);
 	printer_->setDocName(ProjectPrintWindow::docName(project));
 	printer_->setPageOrientation(QPageLayout::Landscape);
 
@@ -86,6 +94,7 @@ void ProjectPrintWindow::launchDialog(QETProject *project, QPrinter::OutputForma
 	}
 
 	auto w = new ProjectPrintWindow(project, printer_, parent);
+	w->setAttribute(Qt::WA_DeleteOnClose);
 	w->showMaximized();
 }
 
@@ -127,21 +136,47 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 	connect(m_preview, &QPrintPreviewWidget::paintRequested, this, &ProjectPrintWindow::requestPaint);
 	ui->m_vertical_layout->addWidget(m_preview);
 
+	m_preview_timer = new QTimer(this);
+	m_preview_timer->setSingleShot(true);
+	m_preview_timer->setInterval(250);
+	connect(m_preview_timer, &QTimer::timeout, m_preview, &QPrintPreviewWidget::updatePreview);
+
 	setUpDiagramList();
+	setUpLayersTab();
 
 	if (m_printer->outputFormat() == QPrinter::NativeFormat) //Print to physical printer
 	{
+		setWindowTitle(tr("Print preview", "window title"));
 		auto print_button = new QPushButton(QET::Icons::DocumentPrint, tr("Print"));
 		ui->m_button_box->addButton(print_button, QDialogButtonBox::ActionRole);
 		connect(print_button, &QPushButton::clicked, this, &ProjectPrintWindow::print);
 	}
 	else	//export to pdf
 	{
+		setWindowTitle(tr("Export to PDF", "window title"));
 		auto pdf_button = new QPushButton(QET::Icons::PDF, tr("Export in pdf"));
 		ui->m_button_box->addButton(pdf_button, QDialogButtonBox::ActionRole);
 		connect(pdf_button, &QPushButton::clicked, this, &ProjectPrintWindow::exportToPDF);
 	}
 	ui->m_component_info_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
+	ui->m_embed_project_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
+	ui->m_mark_jump_targets_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
+	ui->m_bookmarks_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
+	ui->m_link_report_arrows_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
+	setUpLayerGroups();
+	if (m_project) {
+		const DrawingLayers::Set print_set = m_project->drawingLayers().forPrinting();
+		m_active_print_layers = print_set;
+		if (print_set != m_project->drawingLayers()) {
+			m_project->loadFolios();
+			++m_layer_revision;
+			for (Diagram *folio : m_project->folios()) {
+				DrawingLayers::applyTo(folio, print_set);
+				m_folio_layer_revision.insert(folio, m_layer_revision);
+			}
+			m_layers_changed = true;
+		}
+	}
 
 	auto exp = ExportProperties::defaultPrintProperties();
 	ui->m_draw_border_cb->setChecked(exp.draw_border);
@@ -152,24 +187,30 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 
 	QSettings settings;
 	ui->m_component_info_cb->setChecked(settings.value("print/default/componentinfo", false).toBool());
+	ui->m_mark_jump_targets_cb->setChecked(settings.value("print/default/markjumptargets", false).toBool());
+	ui->m_bookmarks_cb->setChecked(settings.value("print/default/bookmarks", false).toBool());
+	ui->m_link_report_arrows_cb->setChecked(settings.value("print/default/linkreportarrows", false).toBool());
 	ui->m_fit_in_page_cb->setChecked(settings.value("print/default/fitinpage", true).toBool());
 	ui->m_use_full_page_cb->setChecked(settings.value("print/default/fullpage", false).toBool());
+		//To scale is only for a project drawn in millimetres, where it is
+		//the default.
+	const bool mm_project = m_project->scale() == QETProject::Scale::Mm;
+	ui->m_to_scale_cb->setVisible(mm_project);
+	ui->m_to_scale_label->setVisible(mm_project);
+		//The module M of the project is in the texts
+	const QString module_mm = QString::number(m_project->moduleMm(), 'f', 1);
+	ui->m_to_scale_cb->setText(ui->m_to_scale_cb->text().arg(module_mm));
+	ui->m_to_scale_label->setText(ui->m_to_scale_label->text().arg(10).arg(module_mm));
+	ui->m_to_scale_cb->setChecked(
+		mm_project && settings.value("print/default/toscale", true).toBool());
+	ui->m_centre_cb->setVisible(mm_project);
+	ui->m_centre_label->setVisible(mm_project);
+	ui->m_centre_cb->setChecked(settings.value("print/default/centre", true).toBool());
+	updateScaleOptions();
 
 	ui->m_date_cb->blockSignals(true);
 	ui->m_date_cb->setDate(QDate::currentDate());
 	ui->m_date_cb->blockSignals(false);
-
-#ifdef Q_OS_WINDOWS
-	/*
-	 * On windows, the QPageSetupDialog use the native dialog.
-	 * This dialog can only manage physical printer ("native printer")
-	 */
-	if (m_printer->outputFormat() == QPrinter::PdfFormat)
-	{
-		ui->m_page_setup->setDisabled(true);
-		ui->m_page_setup->setText(tr("Layout (not available on Windows for PDF export)"));
-	}
-#endif
 
 	m_backup_diagram_background_color = Diagram::background_color;
 	Diagram::background_color = Qt::white;
@@ -180,9 +221,280 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
  */
 ProjectPrintWindow::~ProjectPrintWindow()
 {
+	restoreProjectLayers();
 	delete ui;
 	delete m_printer;
 	Diagram::background_color = m_backup_diagram_background_color;
+}
+
+void ProjectPrintWindow::closeEvent(QCloseEvent *event)
+{
+	restoreProjectLayers();
+	Diagram::background_color = m_backup_diagram_background_color;
+	QMainWindow::closeEvent(event);
+}
+
+void ProjectPrintWindow::restoreProjectLayers()
+{
+	if (m_preview_timer) {
+		m_preview_timer->stop();
+	}
+	// Restore the folios' layer visibility to the project's actual settings
+	if (m_layers_changed && m_project) {
+		const DrawingLayers::Set &project_layers = m_project->drawingLayers();
+		for (Diagram *folio : m_project->folios()) {
+			if (folio && m_folio_layer_revision.contains(folio)) {
+				DrawingLayers::applyTo(folio, project_layers);
+			}
+		}
+		m_folio_layer_revision.clear();
+		m_layers_changed = false;
+	}
+}
+
+void ProjectPrintWindow::setUpLayersTab()
+{
+	if (!m_project) return;
+
+	// Move the existing left sidebar ("Sheets to print") into Tab 0 of a QTabWidget
+	QLayoutItem *left_item = ui->m_vertical_layout->takeAt(0);
+	auto *tabs = new QTabWidget(this);
+	tabs->setObjectName(QStringLiteral("m_print_sidebar_tabs"));
+	tabs->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Expanding);
+
+	auto *pages_tab = new QWidget(tabs);
+	if (left_item && left_item->layout()) {
+		QLayout *pages_layout = left_item->layout();
+		pages_layout->setContentsMargins(4, 4, 4, 4);
+		pages_tab->setLayout(pages_layout);
+	}
+	ui->label_3->setVisible(false);
+	tabs->addTab(pages_tab, tr("Sheets to print"));
+
+	// Tab 1: Layers (shows every layer with Show and Print checkmarks)
+	auto *layers_tab = new QWidget(tabs);
+	auto *layers_layout = new QVBoxLayout(layers_tab);
+	layers_layout->setContentsMargins(4, 4, 4, 4);
+
+	m_print_layers_table = new QTableWidget(0, 3, layers_tab);
+	m_print_layers_table->setObjectName(QStringLiteral("m_print_layers_table"));
+	m_print_layers_table->setHorizontalHeaderLabels({tr("Layer"), tr("Show"), tr("Print")});
+	m_print_layers_table->verticalHeader()->setVisible(false);
+	m_print_layers_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
+	m_print_layers_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+	m_print_layers_table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+	m_print_layers_table->setSelectionBehavior(QAbstractItemView::SelectRows);
+	m_print_layers_table->setSelectionMode(QAbstractItemView::SingleSelection);
+	m_print_layers_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+	m_print_layers_table->setAlternatingRowColors(true);
+	layers_layout->addWidget(m_print_layers_table, 1);
+
+	auto *check_all_layers = new QPushButton(tr("Check all"), layers_tab);
+	auto *uncheck_all_layers = new QPushButton(tr("Uncheck all"), layers_tab);
+	layers_layout->addWidget(check_all_layers);
+	layers_layout->addWidget(uncheck_all_layers);
+
+	tabs->addTab(layers_tab, tr("Layers"));
+	ui->m_vertical_layout->insertWidget(0, tabs);
+
+	syncLayersTab(m_project->drawingLayers());
+
+	connect(m_print_layers_table, &QTableWidget::itemChanged, this, [this](QTableWidgetItem *item) {
+		if (!m_syncing_layers_tab && item && (item->column() == 1 || item->column() == 2)) {
+			applySelectedPrintLayers();
+		}
+	});
+	connect(check_all_layers, &QPushButton::clicked, this, [this]() {
+		if (!m_print_layers_table) return;
+		m_syncing_layers_tab = true;
+		for (int r = 0; r < m_print_layers_table->rowCount(); ++r) {
+			if (auto *show_it = m_print_layers_table->item(r, 1)) show_it->setCheckState(Qt::Checked);
+			if (auto *print_it = m_print_layers_table->item(r, 2)) print_it->setCheckState(Qt::Checked);
+		}
+		m_syncing_layers_tab = false;
+		applySelectedPrintLayers();
+	});
+	connect(uncheck_all_layers, &QPushButton::clicked, this, [this]() {
+		if (!m_print_layers_table) return;
+		m_syncing_layers_tab = true;
+		for (int r = 0; r < m_print_layers_table->rowCount(); ++r) {
+			if (auto *print_it = m_print_layers_table->item(r, 2)) print_it->setCheckState(Qt::Unchecked);
+		}
+		m_syncing_layers_tab = false;
+		applySelectedPrintLayers();
+	});
+}
+
+void ProjectPrintWindow::syncLayersTab(const DrawingLayers::Set &set)
+{
+	if (!m_print_layers_table) return;
+	m_syncing_layers_tab = true;
+	m_print_layers_table->setRowCount(0);
+	for (const DrawingLayers::Layer &l : set.layers) {
+		const int row = m_print_layers_table->rowCount();
+		m_print_layers_table->insertRow(row);
+
+		const QString label = l.description.isEmpty()
+			? l.name
+			: QStringLiteral("%1 - %2").arg(l.name, l.description);
+		auto *name_item = new QTableWidgetItem(label);
+		name_item->setData(Qt::UserRole, l.name);
+		name_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+		if (l.color.isValid()) {
+			QPixmap pm(12, 12);
+			pm.fill(l.color);
+			name_item->setIcon(QIcon(pm));
+		}
+		m_print_layers_table->setItem(row, 0, name_item);
+
+		auto *show_item = new QTableWidgetItem();
+		show_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable);
+		show_item->setCheckState(l.visible ? Qt::Checked : Qt::Unchecked);
+		m_print_layers_table->setItem(row, 1, show_item);
+
+		auto *print_item = new QTableWidgetItem();
+		print_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable);
+		print_item->setCheckState(l.printable ? Qt::Checked : Qt::Unchecked);
+		m_print_layers_table->setItem(row, 2, print_item);
+	}
+	m_syncing_layers_tab = false;
+}
+
+void ProjectPrintWindow::applySelectedPrintLayers()
+{
+	if (!m_project || !m_print_layers_table) return;
+	DrawingLayers::Set set = m_project->drawingLayers();
+	for (int r = 0; r < m_print_layers_table->rowCount(); ++r) {
+		QTableWidgetItem *name_item = m_print_layers_table->item(r, 0);
+		QTableWidgetItem *show_item = m_print_layers_table->item(r, 1);
+		QTableWidgetItem *print_item = m_print_layers_table->item(r, 2);
+		if (!name_item || !show_item || !print_item) continue;
+		const QString name = name_item->data(Qt::UserRole).toString();
+		const bool shown = (show_item->checkState() == Qt::Checked);
+		const bool printable = (print_item->checkState() == Qt::Checked);
+		for (DrawingLayers::Layer &l : set.layers) {
+			if (l.name == name) {
+				l.visible = shown;
+				l.printable = printable;
+				break;
+			}
+		}
+	}
+	m_active_print_layers = set.forPrinting();
+	++m_layer_revision;
+	m_layers_changed = true;
+	schedulePreviewUpdate();
+}
+
+void ProjectPrintWindow::applyPendingPrintLayers(const QList<Diagram *> &diagrams)
+{
+	if (!m_layers_changed || m_layer_revision == 0) return;
+	for (Diagram *folio : diagrams) {
+		if (!folio) continue;
+		if (m_folio_layer_revision.value(folio, 0) != m_layer_revision) {
+			DrawingLayers::applyTo(folio, m_active_print_layers);
+			m_folio_layer_revision.insert(folio, m_layer_revision);
+		}
+	}
+}
+
+void ProjectPrintWindow::schedulePreviewUpdate()
+{
+	if (m_preview_timer) {
+		m_preview_timer->start();
+	} else if (m_preview) {
+		m_preview->updatePreview();
+	}
+}
+
+void ProjectPrintWindow::flushPendingPreviewChanges()
+{
+	if (m_preview_timer && m_preview_timer->isActive()) {
+		m_preview_timer->stop();
+	}
+	applyPendingPrintLayers(selectedDiagram());
+}
+
+/**
+ * @brief ProjectPrintWindow::setUpLayerGroups
+ * The layer groups of the project to choose from, for this print only;
+ * shown when the project has some.
+ */
+void ProjectPrintWindow::setUpLayerGroups()
+{
+	const auto &groups = m_project->drawingLayers().groups;
+	if (groups.isEmpty()) return;
+	m_layer_group_cb = new QComboBox(this);
+	m_layer_group_cb->setObjectName(QStringLiteral("m_layer_group_cb"));
+	m_layer_group_cb->addItem(tr("Layers as shown"));
+	for (const auto &group : groups) m_layer_group_cb->addItem(group.name);
+	ui->verticalLayout->addWidget(m_layer_group_cb);
+	connect(m_layer_group_cb, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
+		m_project->loadFolios();
+		DrawingLayers::Set set = m_project->drawingLayers();
+		if (index > 0) set = set.showing(set.groups.at(index - 1));
+		syncLayersTab(set);
+		const DrawingLayers::Set print_set = set.forPrinting();
+		m_active_print_layers = print_set;
+		++m_layer_revision;
+		for (Diagram *folio : m_project->folios()) {
+			DrawingLayers::applyTo(folio, print_set);
+			m_folio_layer_revision.insert(folio, m_layer_revision);
+		}
+		m_layers_changed = true;
+		schedulePreviewUpdate();
+	});
+}
+
+/**
+ * @brief ProjectPrintWindow::printToScale
+ * @return true if the sheets are printed to scale (10 px = M): only
+ * for a project drawn in millimetres, and when the option is checked.
+ */
+bool ProjectPrintWindow::printToScale() const
+{
+	return m_project->scale() == QETProject::Scale::Mm
+		&& ui->m_to_scale_cb->isChecked();
+}
+
+/**
+ * @brief ProjectPrintWindow::printToScalePxPerMm
+ * @return the project's pixels per millimetre (QETProject::pxPerMm())
+ * when the sheets are printed to scale, else 0
+ */
+qreal ProjectPrintWindow::printToScalePxPerMm() const
+{
+	return printToScale() ? m_project->paperPxPerMm() : 0;
+}
+
+/**
+ * @brief ProjectPrintWindow::fitInPage
+ * @return true if each sheet is fitted to one page. To scale takes over
+ * from it.
+ */
+bool ProjectPrintWindow::fitInPage() const
+{
+	return !printToScale() && ui->m_fit_in_page_cb->isChecked();
+}
+
+/**
+ * @brief ProjectPrintWindow::centreOnSheet
+ * @return true if a sheet printed to scale is centred on its page, and a
+ * PDF written to scale has pages of A sizes (QetPrint::folioPageLayout())
+ */
+bool ProjectPrintWindow::centreOnSheet() const
+{
+	return printToScale() && ui->m_centre_cb->isChecked();
+}
+
+/**
+ * @brief ProjectPrintWindow::updateScaleOptions
+ * Fit to page does not apply while printing to scale, centring only then.
+ */
+void ProjectPrintWindow::updateScaleOptions()
+{
+	ui->m_fit_in_page_cb->setEnabled(!printToScale());
+	ui->m_centre_cb->setEnabled(printToScale());
 }
 
 /**
@@ -191,23 +503,9 @@ ProjectPrintWindow::~ProjectPrintWindow()
  */
 void ProjectPrintWindow::requestPaint()
 {
-		#ifdef Q_OS_WIN
-			#ifdef QT_DEBUG
-			qDebug() << "--";
-			qDebug() << "DiagramPrintDialog::print  printer_->resolution() before " << m_printer->resolution();
-			qDebug() << "DiagramPrintDialog::print  screen " << screen()->name();
-			#endif
-
-			QScreen *srn = screen();
-			qreal dotsPerInch = (qreal)srn->logicalDotsPerInch();
-			m_printer->setResolution(dotsPerInch);
-
-			#ifdef QT_DEBUG
-				qDebug() << "DiagramPrintDialog::print  dotsPerInch " << dotsPerInch;
-				qDebug() << "DiagramPrintDialog::print  printer_->resolution() after" << m_printer->resolution();
-			qDebug() << "--";
-			#endif
-		#endif
+		//The printer keeps its own resolution: QetPrint::render() keeps the
+		//texts in proportion, and a lower one made Windows round every
+		//line to a screen pixel (#1596).
 
 	if (!m_project->folios().count()) {
 		return;
@@ -216,12 +514,14 @@ void ProjectPrintWindow::requestPaint()
 	// Build diagram -> first physical PDF page number map (1-based)
 	// Must be done before the print loop since page numbers depend on order
 	QMap<Diagram*, int> diagramPageMap;
+	m_outline.clear();
 	{
 		int pageNum = 1;
 		for (auto diagram : selectedDiagram()) {
 			diagramPageMap.insert(diagram, pageNum);
+			m_outline << qMakePair(pageNum - 1, PdfLinks::outlineTitle(diagram));
 			// Each diagram may span multiple pages if not fit_page
-			if (!ui->m_fit_in_page_cb->isChecked()) {
+			if (!fitInPage()) {
 				auto option = exportProperties();
 				bool full_page = m_printer->fullPage();
 				int h = horizontalPagesCount(diagram, option, full_page);
@@ -240,11 +540,18 @@ void ProjectPrintWindow::requestPaint()
 	// accepts a new page layout once printing has started.
 	const bool per_folio_orientation = m_printing
 		&& m_printer->outputFormat() == QPrinter::PdfFormat
-		&& ui->m_fit_in_page_cb->isChecked();
+		&& fitInPage();
 	const auto chosen_orientation = m_printer->pageLayout().orientation();
+		//A PDF written to scale has a page the size of each folio
+	const bool per_folio_page = pagePerFolio();
+	const QPageLayout chosen_layout = m_printer->pageLayout();
 	const auto diagrams = selectedDiagram();
+	applyPendingPrintLayers(diagrams);
 	if (per_folio_orientation && !diagrams.isEmpty()) {
 		setOrientationForDiagram(diagrams.first());
+	}
+	if (per_folio_page && !diagrams.isEmpty()) {
+		setPageForFolio(diagrams.first());
 	}
 
 	bool first = true;
@@ -268,13 +575,19 @@ void ProjectPrintWindow::requestPaint()
 			if (per_folio_orientation) {
 				setOrientationForDiagram(diagram);
 			}
+			if (per_folio_page) {
+				setPageForFolio(diagram);
+			}
 			m_printer->newPage();
 		}
-		printDiagram(diagram, ui->m_fit_in_page_cb->isChecked(), &painter, m_printer, diagramPageMap, annotIndex);
+		printDiagram(diagram, fitInPage(), &painter, m_printer, diagramPageMap, annotIndex);
 	}
 
 	if (per_folio_orientation) {
 		m_printer->setPageOrientation(chosen_orientation);
+	}
+	if (per_folio_page) {
+		m_printer->setPageLayout(chosen_layout);
 	}
 
 	// Note: do NOT call painter.end() or pdfConvertUriToGoTo() here.
@@ -283,6 +596,78 @@ void ProjectPrintWindow::requestPaint()
 	// closing the QPainter manually inside this slot leaves the backing
 	// store in an undefined state, producing a black screen after export.
 	// pdfConvertUriToGoTo() is deferred to print() via QTimer::singleShot(0).
+}
+
+/**
+ * @brief ProjectPrintWindow::pagePerFolio
+ * @return true while a PDF file is written to scale: each page is then the
+ * size of its folio, drawn 1:1, instead of tiles of the paper chosen. A
+ * physical printer has paper of its own and keeps tiling.
+ */
+bool ProjectPrintWindow::pagePerFolio() const
+{
+	return m_printing
+		&& m_printer->outputFormat() == QPrinter::PdfFormat
+		&& printToScale();
+}
+
+/**
+ * @brief ProjectPrintWindow::pageLayoutForFolio
+ * @param diagram
+ * @return the page @diagram is printed on when a PDF is written to scale:
+ * as large as the folio on paper, at the pixels per millimetre of the
+ * project, without margins. As the command line export does, a folio wider
+ * than high is a landscape page.
+ */
+QPageLayout ProjectPrintWindow::pageLayoutForFolio(Diagram *diagram) const
+{
+	return QetPrint::folioPageLayout(
+		diagramRect(diagram, exportProperties()).size(),
+		printToScalePxPerMm(), centreOnSheet());
+}
+
+/**
+ * @brief ProjectPrintWindow::pageLayoutOf
+ * @param diagram
+ * @return the page @diagram is printed on: a page of its own in a PDF
+ * written to scale, else the paper of the printer
+ */
+QPageLayout ProjectPrintWindow::pageLayoutOf(Diagram *diagram) const
+{
+	if (!pagePerFolio())
+		return m_printer->pageLayout();
+	QPageLayout layout = pageLayoutForFolio(diagram);
+	layout.setMode(m_printer->pageLayout().mode());
+	return layout;
+}
+
+/**
+ * @brief ProjectPrintWindow::folioRectOnPage
+ * @param diagram : a folio printed to scale on one page
+ * @return where @diagram is drawn on its page, in the device pixels of the
+ * printer: centred (QetPrint::folioRectOnPage()) if centreOnSheet(), else
+ * at the top left
+ */
+QRectF ProjectPrintWindow::folioRectOnPage(Diagram *diagram) const
+{
+	const QSizeF folio = QRectF(diagramRect(diagram, exportProperties())).size();
+	const qreal px_per_mm = printToScalePxPerMm();
+	const int resolution = m_printer->resolution();
+	if (!centreOnSheet())
+		return QRectF(QPointF(),
+			      folio * QetPrint::pixelsPerUnit(resolution, px_per_mm));
+	return QetPrint::folioRectOnPage(folio, pageLayoutOf(diagram),
+					 resolution, px_per_mm);
+}
+
+/**
+ * @brief ProjectPrintWindow::setPageForFolio
+ * Make the next page as large as @diagram on paper, see pageLayoutForFolio().
+ * @param diagram
+ */
+void ProjectPrintWindow::setPageForFolio(Diagram *diagram)
+{
+	m_printer->setPageLayout(pageLayoutForFolio(diagram));
 }
 
 /**
@@ -329,65 +714,63 @@ void ProjectPrintWindow::printDiagram(Diagram *diagram, bool fit_page, QPainter 
 
 
 	auto full_page = printer->fullPage();
+	const qreal px_per_mm = printToScalePxPerMm();
 	auto diagram_rect = QRectF(diagramRect(diagram, option));
 	if (fit_page) {
-		diagram->render(painter, QRectF(), diagram_rect, Qt::KeepAspectRatio);
+		QetPrint::render(diagram, painter,
+				 QRectF(0, 0, painter->device()->width(),
+					painter->device()->height()),
+				 diagram_rect);
 	} else {
-		// Print on one or several pages
+			//Print on one or several pages, tiled in folio coordinates
+			//like the page count: device pixels grow with the printer's
+			//resolution, the folio and its printed size do not.
+		QSizeF page_size = QetPrint::pageSizeInDrawingUnits(
+					     printer->pageLayout(), full_page, px_per_mm);
+			//The page of a PDF written to scale is the folio itself, to
+			//the rounding of the page size: draw all of it
+		if (pagePerFolio())
+			page_size = diagram_rect.size();
+		const int h_pages_count = horizontalPagesCount(diagram, option, full_page);
+		const int v_pages_count = verticalPagesCount(diagram, option, full_page);
+		const qreal pixels_per_unit = QetPrint::pixelsPerUnit(
+					printer->resolution(), px_per_mm);
 
-	auto printed_rect = full_page ? printer->paperRect(QPrinter::Millimeter) :
-									printer->pageRect(QPrinter::Millimeter);
-
-		auto used_width  = printed_rect.width();
-		auto used_height = printed_rect.height();
-		auto h_pages_count = horizontalPagesCount(diagram, option, full_page);
-		auto v_pages_count = verticalPagesCount(diagram, option, full_page);
-
-		QVector<QVector<QRectF>> page_grid;
-		// The diagram is printed on a matrix of sheet
-		// scrolls through the rows of the matrix
-		auto y_offset = 0;
-		for (auto i = 0; i < v_pages_count; ++i)
-		{
-			page_grid << QVector<QRectF>();
-			// scrolls through the lines of sheet
-			auto x_offset = 0;
-			for (auto j=0 ; j<h_pages_count ; ++j)
-			{
-				page_grid.last() << QRectF(
-					QPoint(x_offset, y_offset),
-					QSize(
-						qMin(used_width, diagram_rect.width() - x_offset),
-						qMin(used_height, diagram_rect.height() - y_offset)));
-
-				x_offset += used_width;
-			}
-			y_offset += used_height;
-		}
-
-		// Retains only the pages to be printed
-		QVector<QRectF> page_to_print;
-		for (auto i=0 ; i < v_pages_count ; ++i) {
-			for (int j=0 ; j < h_pages_count ; ++j) {
-				page_to_print << page_grid.at(i).at(j);
-			}
-		}
-
-		// Scrolls through the page for print
+			//To scale on one page: where on it, centred or at the top left
+		const bool one_page = px_per_mm > 0
+			&& h_pages_count == 1 && v_pages_count == 1;
 		bool first_ = true;
-		for (auto& page : page_to_print)
-		{
-			first_ ? first_ = false : m_printer->newPage();
-			diagram->render(
-				painter,
-				QRectF(QPoint(0, 0), page.size()),
-				page.translated(diagram_rect.topLeft()),
-				Qt::KeepAspectRatio);
+		for (int i = 0 ; i < v_pages_count ; ++i) {
+			for (int j = 0 ; j < h_pages_count ; ++j) {
+				first_ ? first_ = false : printer->newPage();
+				const QPointF offset(j * page_size.width(), i * page_size.height());
+				const QSizeF size(
+					qMin(page_size.width(),  diagram_rect.width()  - offset.x()),
+					qMin(page_size.height(), diagram_rect.height() - offset.y()));
+				const QRectF target = one_page
+					? folioRectOnPage(diagram)
+					: QRectF(QPointF(), size * pixels_per_unit);
+				QetPrint::render(diagram, painter, target,
+						 QRectF(diagram_rect.topLeft() + offset, size));
+			}
 		}
 	}
 
 	////Inject PDF cross-reference links////
-	if (printer->outputFormat() == QPrinter::PdfFormat && fit_page) {
+		//Printed to scale, a folio that needs no more than one page is drawn
+		//at one fixed scale, at the top left or centred, so its links can
+		//be placed like those of a folio fitted to its page. A folio tiled
+		//over several pages gets none: a link rectangle cannot be split
+		//over the pages, nor can the frame a link zooms to.
+	const auto tiledPages = [&](Diagram *dg) {
+		return horizontalPagesCount(dg, exportProperties(), full_page)
+			* verticalPagesCount(dg, exportProperties(), full_page);
+	};
+		//Only to scale: a pixel project printed without fitting keeps no
+		//links, exactly as before
+	const bool links_wanted = fit_page
+		|| (px_per_mm > 0 && tiledPages(diagram) == 1);
+	if (printer->outputFormat() == QPrinter::PdfFormat && links_wanted) {
 		auto *pdfEngine = dynamic_cast<QPdfEngine*>(painter->paintEngine());
 		if (pdfEngine) {
 
@@ -406,13 +789,11 @@ void ProjectPrintWindow::printDiagram(Diagram *diagram, bool fit_page, QPainter 
 			// render() ANCRE en haut-gauche (pas de centrage) :
 			//   translate(target.topLeft) . scale(s,s) . translate(-source.topLeft)
 			// On reproduit EXACTEMENT ca — surtout PAS de (target-source*s)/2.
-			const qreal s = qMin(target.width()  / source.width(),
-			                     target.height() / source.height());
-
-			QTransform fit;
-			fit.translate(target.x(), target.y());
-			fit.scale(s, s);
-			fit.translate(-source.x(), -source.y());   // scene -> pixels device
+			// To scale, the folio at the fixed scale of the printed unit,
+			// where it was drawn on its page: at the top left or centred.
+			const QTransform fit = fit_page                // scene -> pixels device
+				? PdfLinks::fitToPage(source, target)
+				: PdfLinks::fitToPage(source, folioRectOnPage(diagram));
 
 			// IMPORTANT : QPdfEngine::drawHyperlink() applique lui-meme
 			// pageMatrix() (echelle 72/resolution + inversion de Y + marges).
@@ -433,18 +814,46 @@ void ProjectPrintWindow::printDiagram(Diagram *diagram, bool fit_page, QPainter 
 				if (!fullPageMode) { dx += paintPx.left(); dy += paintPx.top(); }
 				return QPointF(pt_scale * dx, fullH_pt - pt_scale * dy);
 			};
+				//With one page per folio, a link's target is on a page of
+				//its own, as high as its folio: the Y flip and the margins
+				//are those of that page, not of the one the link is on
+			const bool own_pages = pagePerFolio();
+			const QPageLayout::Mode page_mode = printer->pageLayout().mode();
+			const int resolution = printer->resolution();
+			auto devToPdfOf = [=](Diagram *dg) -> std::function<QPointF(const QPointF &)> {
+				QPageLayout layout = pageLayoutForFolio(dg);
+				layout.setMode(page_mode);
+				return PdfLinks::devToPdfOnPage(layout, resolution);
+			};
 
 			PdfLinks::PageGeometry geom;
 			geom.sceneToDevice = fit;
 			geom.target        = target;
 			geom.pageBounds    = pageBounds;
 			geom.devToPdf      = devToPdf;
+			if (own_pages)
+				geom.devToPdfOf = devToPdfOf;
 			geom.sourceRectOf  = [this](Diagram *dg) {
 				return QRectF(diagramRect(dg, exportProperties()));
 			};
+				//Where another folio, the target of a link, sits on its
+				//page: not framed when it is tiled over several pages
+			geom.sceneToDeviceOf = [this, fit_page, target, tiledPages](Diagram *dg, QTransform *out) {
+				const QRectF src = QRectF(diagramRect(dg, exportProperties()));
+				if (src.width() <= 0.0 || src.height() <= 0.0) return false;
+				if (fit_page) {
+					*out = PdfLinks::fitToPage(src, target);
+					return true;
+				}
+				if (tiledPages(dg) != 1)
+					return false;
+				*out = PdfLinks::fitToPage(src, folioRectOnPage(dg));
+				return true;
+			};
 			PdfLinks::injectCrossRefLinks(
 				pdfEngine, diagram, geom, diagramPageMap,
-				printer->outputFileName());
+				printer->outputFileName(),
+				ui->m_link_report_arrows_cb->isChecked());
 
 			////Collect component info for popup annotations////
 			if (ui->m_component_info_cb->isChecked()) {
@@ -540,16 +949,16 @@ QRect ProjectPrintWindow::diagramRect(Diagram *diagram, const ExportProperties &
 int ProjectPrintWindow::horizontalPagesCount(
 		Diagram *diagram, const ExportProperties &option, bool full_page) const
 {
-	QRect printable_area;
+	if (pagePerFolio())
+		return 1;
+	const QSizeF printable_area = QetPrint::pageSizeInDrawingUnits(
+					      m_printer->pageLayout(), full_page,
+					      printToScalePxPerMm());
+	const QRect diagram_rect = diagramRect(diagram, option);
+	if (printable_area.width() <= 0)
+		return(1);
 
-	printable_area =
-		full_page ?
-			m_printer->pageLayout().fullRectPixels(m_printer->resolution()) :
-			m_printer->pageLayout().paintRectPixels(m_printer->resolution());
-
-	QRect diagram_rect = diagramRect(diagram, option);
-
-	int h_pages_count = int(ceil(qreal(diagram_rect.width()) / qreal(printable_area.width())));
+	int h_pages_count = qMax(1, int(ceil(qreal(diagram_rect.width()) / printable_area.width())));
 	return(h_pages_count);
 }
 
@@ -564,16 +973,16 @@ int ProjectPrintWindow::horizontalPagesCount(
 int ProjectPrintWindow::verticalPagesCount(
 		Diagram *diagram, const ExportProperties &option, bool full_page) const
 {
-	QRect printable_area;
+	if (pagePerFolio())
+		return 1;
+	const QSizeF printable_area = QetPrint::pageSizeInDrawingUnits(
+					      m_printer->pageLayout(), full_page,
+					      printToScalePxPerMm());
+	const QRect diagram_rect = diagramRect(diagram, option);
+	if (printable_area.height() <= 0)
+		return(1);
 
-	printable_area =
-		full_page ?
-			m_printer->pageLayout().fullRectPixels(m_printer->resolution()) :
-			m_printer->pageLayout().paintRectPixels(m_printer->resolution());
-
-	QRect diagram_rect = diagramRect(diagram, option);
-
-	int v_pages_count = int(ceil(qreal(diagram_rect.height()) / qreal(printable_area.height())));
+	int v_pages_count = qMax(1, int(ceil(qreal(diagram_rect.height()) / printable_area.height())));
 	return(v_pages_count);
 }
 
@@ -612,7 +1021,7 @@ void ProjectPrintWindow::setUpDiagramList()
 		checkbox->setSizePolicy(QSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum));
 		checkbox->setChecked(true);
 		layout->addWidget(checkbox, 0, Qt::AlignLeft | Qt::AlignTop);
-		connect(checkbox, &QCheckBox::clicked, m_preview, &QPrintPreviewWidget::updatePreview);
+		connect(checkbox, &QCheckBox::clicked, this, &ProjectPrintWindow::schedulePreviewUpdate);
 		m_diagram_list_hash.insert(diagram, checkbox);
 	}
 	layout->addStretch();
@@ -709,7 +1118,14 @@ void ProjectPrintWindow::savePrintProperties()
 	QSettings settings;
 	exportProperties().toSettings(settings, "print/default");
 	settings.setValue("print/default/componentinfo", ui->m_component_info_cb->isChecked());
+	settings.setValue("print/default/markjumptargets", ui->m_mark_jump_targets_cb->isChecked());
+	settings.setValue("print/default/bookmarks", ui->m_bookmarks_cb->isChecked());
+	settings.setValue("print/default/linkreportarrows", ui->m_link_report_arrows_cb->isChecked());
 	settings.setValue("print/default/fitinpage", ui->m_fit_in_page_cb->isChecked());
+	if (m_project->scale() == QETProject::Scale::Mm) {
+		settings.setValue("print/default/toscale", ui->m_to_scale_cb->isChecked());
+		settings.setValue("print/default/centre", ui->m_centre_cb->isChecked());
+	}
 	settings.setValue("print/default/fullpage", ui->m_use_full_page_cb->isChecked());
 	settings.sync();
 }
@@ -797,17 +1213,23 @@ void ProjectPrintWindow::exportToPDF()
 	print();
 }
 
-void ProjectPrintWindow::on_m_draw_border_cb_clicked()          { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_draw_titleblock_cb_clicked()      { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_keep_conductor_color_cb_clicked() { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_draw_terminal_cb_clicked()        { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_draw_terminal_names_cb_clicked()  { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_component_info_cb_clicked()       { m_preview->updatePreview(); }
-void ProjectPrintWindow::on_m_fit_in_page_cb_clicked()          { m_preview->updatePreview(); }
+void ProjectPrintWindow::on_m_draw_border_cb_clicked()          { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_draw_titleblock_cb_clicked()      { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_keep_conductor_color_cb_clicked() { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_draw_terminal_cb_clicked()        { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_draw_terminal_names_cb_clicked()  { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_component_info_cb_clicked()       { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_fit_in_page_cb_clicked()          { schedulePreviewUpdate(); }
+void ProjectPrintWindow::on_m_to_scale_cb_clicked()
+{
+	updateScaleOptions();
+	schedulePreviewUpdate();
+}
+void ProjectPrintWindow::on_m_centre_cb_clicked()             { schedulePreviewUpdate(); }
 void ProjectPrintWindow::on_m_use_full_page_cb_clicked()
 {
 	m_printer->setFullPage(ui->m_use_full_page_cb->isChecked());
-	m_preview->updatePreview();
+	schedulePreviewUpdate();
 }
 
 void ProjectPrintWindow::on_m_zoom_out_action_triggered() {
@@ -868,6 +1290,19 @@ void ProjectPrintWindow::on_m_display_all_page_action_triggered() {
 
 void ProjectPrintWindow::on_m_page_setup_triggered()
 {
+#if defined(Q_OS_WINDOWS) || defined(Q_OS_MACOS)
+		//There QPageSetupDialog is the system's dialog, which only
+		//works with a physical printer: for a PDF it shows nothing.
+	if (m_printer->outputFormat() == QPrinter::PdfFormat)
+	{
+		PdfPageSetupDialog d(m_printer->pageLayout(), this);
+		if (d.exec() == QDialog::Accepted) {
+			m_printer->setPageLayout(d.pageLayout());
+			m_preview->updatePreview();
+		}
+		return;
+	}
+#endif
 	QPageSetupDialog d(m_printer, this);
 	if (d.exec() == QDialog::Accepted) {
 		m_preview->updatePreview();
@@ -879,7 +1314,7 @@ void ProjectPrintWindow::on_m_check_all_pb_clicked()
 	for (auto cb : m_diagram_list_hash.values()) {
 		cb->setChecked(true);
 	}
-	m_preview->updatePreview();
+	schedulePreviewUpdate();
 }
 
 void ProjectPrintWindow::on_m_uncheck_all_clicked()
@@ -887,11 +1322,12 @@ void ProjectPrintWindow::on_m_uncheck_all_clicked()
 	for (auto cb : m_diagram_list_hash.values()) {
 		cb->setChecked(false);
 	}
-	m_preview->updatePreview();
+	schedulePreviewUpdate();
 }
 
 void ProjectPrintWindow::print()
 {
+	flushPendingPreviewChanges();
 		//What lies outside the sheet of the folios chosen here
 	if (!QETDiagramEditor::confirmOutsideSheet(this, selectedDiagram()))
 		return;
@@ -912,7 +1348,8 @@ void ProjectPrintWindow::print()
 		// compositing the backing store before the window is destroyed,
 		// which prevents the black screen observed on Apple Silicon under
 		// macOS Sequoia (QPrintPreviewWidget + CALayer timing issue).
-		QTimer::singleShot(0, this, [this, pdfFile]() {
+		const QList<QPair<int, QString>> outline = m_outline;
+		QTimer::singleShot(0, this, [this, pdfFile, outline]() {
 			// Convert component-info link annotations into invisible text annotations
 			if (ui->m_component_info_cb->isChecked() && !m_componentInfoList.isEmpty()) {
 				PdfLinks::convertComponentInfoAnnotations(pdfFile, m_componentInfoList);
@@ -921,8 +1358,17 @@ void ProjectPrintWindow::print()
 
 			// Convert URI link annotations into native internal GoTo/FitR
 			// actions so cross-references jump inside the document.
-			PdfLinks::convertUriToGoTo(pdfFile);
+			PdfLinks::convertUriToGoTo(pdfFile,
+									   ui->m_mark_jump_targets_cb->isChecked());
 			PdfLinks::removeUnusedPdfxNamespace(pdfFile);
+			if (ui->m_bookmarks_cb->isChecked())
+				PdfLinks::addOutline(pdfFile, outline);
+
+			// The project file as an attachment of the PDF
+			if (ui->m_embed_project_cb->isChecked()
+				&& !PdfLinks::embedProject(pdfFile, m_project))
+				QMessageBox::warning(this, tr("Export to PDF"),
+					tr("The PDF was written, but the project file could not be put into it."));
 
 			this->close();
 		});
@@ -950,7 +1396,7 @@ void ProjectPrintWindow::on_m_date_cb_userDateChanged(const QDate &date)
 			m_diagram_list_hash.value(diagram)->setChecked(true);
 	}
 
-	m_preview->updatePreview();
+	schedulePreviewUpdate();
 }
 
 void ProjectPrintWindow::on_m_date_from_cb_currentIndexChanged(int index)

@@ -15,25 +15,27 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../drawinglayers/drawinglayers.h"
+#include "../qetproject.h"
 #include "diagramimageitem.h"
-#include "../palettegraphicsview.h"
-#include "../darkimagerendering.h"
+#include <palettegraphicsview.h>
+#include <darkimagerendering.h>
 #include "cropgeometry.h"
-#include "../shownkinds.h"
+#include <shownkinds.h>
 
-#include "../PropertiesEditor/propertieseditordialog.h"
-#include "../QPropertyUndoCommand/qpropertyundocommand.h"
-#include "../diagram.h"
-#include "../diagramview.h"
-#include "../qet.h"
-#include "../qetapp.h"
-#include "../qetdiagrameditor.h"
-#include "../qeticons.h"
-#include "../ui/imagepropertieswidget.h"
-#include "../ui/imagecropdialog.h"
-#include "../ui/imagetransparentcolordialog.h"
-#include "../utils/qetutils.h"
-#include "../QetGraphicsItemModeler/qetgraphicshandleritem.h"
+#include <PropertiesEditor/propertieseditordialog.h>
+#include <QPropertyUndoCommand/qpropertyundocommand.h>
+#include <diagram.h>
+#include <diagramview.h>
+#include <qet.h>
+#include <qetapp.h>
+#include <qetdiagrameditor.h>
+#include <qeticons.h>
+#include <ui/imagepropertieswidget.h>
+#include <ui/imagecropdialog.h>
+#include <ui/imagetransparentcolordialog.h>
+#include <utils/qetutils.h>
+#include <QetGraphicsItemModeler/qetgraphicshandleritem.h>
 
 #include <QKeyEvent>
 #include <QAction>
@@ -58,6 +60,7 @@
 DiagramImageItem::DiagramImageItem(QetGraphicsItem *parent_item):
 	QetGraphicsItem(parent_item)
 {
+	DrawingLayers::setLayerOf(this, QStringLiteral("60"));
 	ShownKinds::tag(this, ShownKinds::Pictures);
 	setFlags(QGraphicsItem::ItemIsSelectable|QGraphicsItem::ItemIsMovable|QGraphicsItem::ItemSendsGeometryChanges);
 	setAcceptHoverEvents(true);
@@ -75,6 +78,7 @@ DiagramImageItem::DiagramImageItem(const QPixmap &pixmap, QetGraphicsItem *paren
 	m_base_pixmap(pixmap),
 	m_crop_rect(pixmap.rect())
 {
+	DrawingLayers::setLayerOf(this, QStringLiteral("60"));
 	ShownKinds::tag(this, ShownKinds::Pictures);
 	// m_transform.toMatrix(), not QGraphicsItem::setRotation()/setScale():
 	// those are a single uniform scale() float, which is exactly why an
@@ -258,6 +262,22 @@ void DiagramImageItem::setAdaptToDarkTheme(bool adapt)
 	m_adapt_to_dark_theme = adapt;
 	update();
 	emit adaptToDarkThemeChanged();
+}
+
+QString DiagramImageItem::layer() const
+{
+	return DrawingLayers::layerOf(this);
+}
+
+void DiagramImageItem::setLayer(const QString &l)
+{
+	if (DrawingLayers::layerOf(this) == l) return;
+	DrawingLayers::setLayerOf(this, l);
+	if (diagram() && diagram()->project())
+	{
+		DrawingLayers::apply(this, diagram()->project()->drawingLayers());
+	}
+	emit layerChanged();
 }
 
 /**
@@ -655,6 +675,11 @@ void DiagramImageItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 */
 void DiagramImageItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
 {
+	if (DrawingLayers::isLocked(this))
+	{
+		event->ignore();
+		return;
+	}
 	if (event->button() != Qt::LeftButton)
 	{
 		QetGraphicsItem::mouseDoubleClickEvent(event);
@@ -1884,6 +1909,7 @@ bool DiagramImageItem::fromXml(const QDomElement &e, Picture picture)
 		return (false);
 	}
 	setAdaptToDarkTheme(e.attribute("adapt_to_dark_theme", "false") == "true");
+	DrawingLayers::readAttribute(this, e);
 
 	const QUuid uuid(e.attribute(QStringLiteral("uuid")));
 	if (!uuid.isNull() && uuid != m_uuid) setUuid(uuid);
@@ -2035,6 +2061,7 @@ QDomElement DiagramImageItem::toXml(QDomDocument &document) const
 	QDomElement result = document.createElement("image");
 	result.setAttribute("uuid", m_uuid.toString());
 	if (m_adapt_to_dark_theme) result.setAttribute("adapt_to_dark_theme", "true");
+	DrawingLayers::writeAttribute(this, result);
 	//write some attribute
 	result.setAttribute("x", QString::number(pos().x()));
 	result.setAttribute("y", QString::number(pos().y()));
@@ -2240,9 +2267,10 @@ void DiagramImageItem::replaceImage()
 	QWidget *parentWidget = diagram()->views().isEmpty() ? nullptr : diagram()->views().first();
 	const QString fileName = QFileDialog::getOpenFileName(
 			parentWidget, tr("Select an image ..."),
-			QETApp::pictureDir(), tr("Image Files (*.png *.jpg *.jpeg *.bmp *.svg)"));
+			QETApp::lastPictureDir(), tr("Image Files (*.png *.jpg *.jpeg *.bmp *.svg)"));
 	if (fileName.isEmpty())
 		return;
+	QETApp::rememberPictureDir(fileName);
 
 	QImage image(fileName);
 	if (image.isNull())

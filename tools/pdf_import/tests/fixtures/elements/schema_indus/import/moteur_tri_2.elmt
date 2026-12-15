@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition height="70" hotspot_x="53" hotspot_y="28" type="element" version="0.3" width="90">
+                    <names>
+                        <name lang="ar">محرّك ثلاثي الأوجه</name>
+                        <name lang="de">Drehstrom Motor</name>
+                        <name lang="ru">Трёхфазный эл. мотор</name>
+                        <name lang="pt">Motor trifásico</name>
+                        <name lang="en">Three-phase engine</name>
+                        <name lang="it">Motore trifase</name>
+                        <name lang="fr">Moteur triphasé</name>
+                        <name lang="pl">Silnik trójfazowy</name>
+                        <name lang="es">Motor trifásico</name>
+                        <name lang="cs">Trojfázový motor</name>
+                    </names>
+                    <informations>Author: The QElectroTech team
+License: see http://qelectrotech.org/wiki/doc/elements_license</informations>
+                    <description>
+                        <text size="6" text="W1" x="22" y="-12" />
+                        <text size="6" text="V1" x="2" y="-12" />
+                        <text size="6" text="PE" x="23" y="30" />
+                        <arc angle="180" antialias="true" height="8" start="180" style="line-style:normal;line-weight:normal;filling:none;color:black" width="9" x="0" y="21" />
+                        <arc angle="180" antialias="true" height="8" start="0" style="line-style:normal;line-weight:normal;filling:none;color:black" width="9" x="-9" y="21" />
+                        <text size="18" text="M" x="-10.25" y="18" />
+                        <ellipse antialias="true" height="42" style="line-style:normal;line-weight:normal;filling:none;color:black" width="46" x="-23" y="-5" />
+                        <input size="9" tagg="label" text="M_" x="-51" y="15.5" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="-20" y2="-5" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="20" x2="20" y1="-19.6172" y2="5.08526" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-20" x2="-20" y1="-19.6" y2="5.06667" />
+                        <text size="9" text="3" x="-17" y="27" />
+                        <text size="6" text="U1" x="-18" y="-12" />
+                        <terminal orientation="n" x="-20" y="-21" />
+                        <terminal orientation="n" x="20" y="-21" />
+                        <terminal orientation="n" x="0" y="-21" />
+                        <terminal orientation="e" x="27" y="20" />
+                    </description>
+                </definition>

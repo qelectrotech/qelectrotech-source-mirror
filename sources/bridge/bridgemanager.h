@@ -20,7 +20,7 @@
 
 #include "bridge.h"
 
-#include "../TerminalStrip/terminalstrip.h"
+#include <TerminalStrip/terminalstrip.h>
 
 #include <QLineF>
 #include <QList>
@@ -29,11 +29,15 @@
 #include <QString>
 #include <QUuid>
 
+#include <conductorproperties.h>
+#include <autoNum/assignvariables.h>
+
 class Conductor;
 class Diagram;
 class Element;
 class QETProject;
 class QUndoCommand;
+class QWidget;
 
 /**
 	@brief One place where a drawn bridge line crosses a terminal.
@@ -66,6 +70,10 @@ class BridgeManager
 	public:
 			//Drawing
 		static QList<BridgeCrossing> crossedTerminals(Diagram *diagram, const QLineF &line);
+
+			//Why what a drawn line crosses cannot become a bridge, or an
+			//empty string when it can: a bridge lies at one stage only
+		static QString stageProblem(const QList<BridgeCrossing> &crossings);
 
 			//Where a bridge runs at the terminals it crosses
 		static int freeColumn(QETProject *project, const QList<BridgeTerminal> &terminals);
@@ -278,6 +286,35 @@ class BridgeManager
 				already says it is left alone; the rest goes with whatever
 				was being done (@p parent), so it is one undo step.
 			*/
+		/**
+				The number a bridge gives the potential it makes (#2048):
+				the wires of that potential and the number they all take.
+				Empty when there is nothing to give.
+			*/
+		struct JoinedNumber
+		{
+			QList<Conductor *> wires;
+			ConductorProperties chosen;
+			autonum::sequentialNumbers sequence;
+			bool isEmpty() const { return wires.isEmpty(); }
+		};
+			/**
+				When the project says bridges join the circuit (#2048) and
+				bridging @p blocks would make one potential of wires
+				carrying different numbers, ask which number it takes --
+				the question a new wire joining two potentials asks -- and
+				say it in @p answer, for giveJoinedNumber().
+				@return false when the user cancelled: then nothing is to
+				be built at all
+			*/
+		static bool chooseJoinedNumber(QETProject *project,
+									   const QList<Element *> &blocks,
+									   JoinedNumber *answer,
+									   QWidget *widget = nullptr);
+			///Give every wire of @p answer its number, as children of
+			///@p parent: the bridge and the numbers are one undo step
+		static void giveJoinedNumber(const JoinedNumber &answer, QUndoCommand *parent);
+
 		static void writeInformation(QETProject *project,
 									 const QList<BridgeTerminal> &terminals,
 									 const BridgeInformation &information,

@@ -19,15 +19,19 @@
 #define DIAGRAMEVENTADDPASTE_H
 
 #include "diagrameventinterface.h"
-#include "../diagramcontent.h"
-#include "../autoNum/elementautonumschemecommand.h"
+#include <diagramcontent.h>
+#include <autoNum/elementautonumschemecommand.h>
+#include <bridge/bridgemanager.h>
 
 #include <QHash>
 #include <QPointer>
 #include <QSet>
 
+#include <optional>
+
 class Bridge;
 class CablePart;
+class QGraphicsLineItem;
 class QStatusBar;
 
 /**
@@ -70,24 +74,44 @@ class DiagramEventAddPaste : public DiagramEventInterface
 				///the OS cursor to the group's origin so the baseline
 				///matches what is on screen: Ctrl+Shift+V, "paste at the
 				///origin point".
-			AtOrigin
+			AtOrigin,
+				///Leave the group at its original XML position and move it
+				///by the cursor's step from \a start_pos: a copy dragged
+				///off the original with Ctrl held.
+			InPlace
 		};
 
 		DiagramEventAddPaste(Diagram *diagram, const QPointF &start_pos,
-				     PastePlacement placement = UnderCursor);
+				     PastePlacement placement = UnderCursor,
+				     const QString &fragment = QString());
 		~DiagramEventAddPaste() override;
 
 		void mouseMoveEvent    (QGraphicsSceneMouseEvent *event) override;
 		void mousePressEvent   (QGraphicsSceneMouseEvent *event) override;
 		void mouseReleaseEvent (QGraphicsSceneMouseEvent *event) override;
 		void keyPressEvent     (QKeyEvent *event) override;
+		bool handlesShortcutOverride(QKeyEvent *event) const override;
 		void init() override;
 
 			///@return true if the clipboard holds something this can paste.
 		static bool clipboardHasDiagram();
+			///Settings > General: a symbol dragged with Ctrl held leaves a
+			///copy of the selection to put down, instead of toggling it;
+			///off by default
+		static bool ctrlDragCopies();
+		static void setCtrlDragCopies(bool copies);
+			///Settings > General: Duplicate (Ctrl+D) hangs the copy on the
+			///mouse until a click, instead of stamping it at the
+			///configured spacing; off by default
+		static bool duplicateFollowsMouse();
+		static void setDuplicateFollowsMouse(bool follows);
 
 	private:
 		void moveTo(const QPointF &scene_pos);
+		void updateEffectivePosition();
+		void updateHelpLines();
+		void removeHelpLines();
+		bool matchesShortcut(const QKeyEvent *event, const QString &action_id) const;
 		void commit();
 		void cancel();
 		void showHint();
@@ -121,6 +145,11 @@ class DiagramEventAddPaste : public DiagramEventInterface
 	QPointF m_step_delta;
 		/// The numberings the pasted copy carries
 	QList<ElementAutoNumSchemeCommand::Scheme> m_copied_schemes;
+		///The information of each pasted symbol as it was copied, while
+		///its label is shown erased (issue #2122): handed back to it just
+		///before PasteDiagramCommand erases it for good, which needs the
+		///formula to find the numbering the copy follows.
+	QList<QPair<QPointer<Element>, DiagramContext>> m_copied_information;
 		///Each movable item's position relative to the group's top left,
 		///taken once so repeated moves cannot accumulate rounding drift.
 	QHash<QGraphicsItem *, QPointF> m_relative_pos;
@@ -140,7 +169,25 @@ class DiagramEventAddPaste : public DiagramEventInterface
 		///than testing m_initial_cursor.isNull(), which cannot tell "not
 		///set yet" from a baseline that is legitimately scene (0,0).
 	bool m_baseline_captured{false};
+		///Whether the X or Y movement axis is currently locked.
+	bool m_lock_x{false};
+	bool m_lock_y{false};
+		///The latest cursor position received from mouseMoveEvent.
+	QPointF m_current_pos;
+		///The original source folio position (grid-snapped top-left) of the copied items.
+	QPointF m_original_pos;
+		///Guide lines indicating remaining movement axes during paste placement.
+	QGraphicsLineItem *m_help_line_x{nullptr};
+	QGraphicsLineItem *m_help_line_y{nullptr};
 	QPointer<QStatusBar> m_status_bar;
+		///Taken once there is a copy to place, and held until this
+		///placement is over: a copy answers to the symbol it was made
+		///of until the undo step gives it an identity of its own, so
+		///no end of a bridge may follow it while it is carried about.
+		///Empty when there was nothing to place -- a tool left
+		///standing on the folio must not stop every symbol from
+		///taking its ends along (BridgeManager::ReadingGuard)
+	std::optional<BridgeManager::ReadingGuard> m_reading;
 	bool m_finished{false};
 };
 

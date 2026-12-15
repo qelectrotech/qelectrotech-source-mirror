@@ -24,6 +24,7 @@
 #include "elementscollectioncache.h"
 #include "factory/elementfactory.h"
 #include "factory/elementpicturefactory.h"
+#include "diagramview.h"
 #include "projectview.h"
 #include "qetdiagrameditor.h"
 #include "qeticons.h"
@@ -82,8 +83,10 @@
 #	include <KAutoSaveFile>
 #endif
 #include "ui/backuprestoredialog.h"
+#include "ui/dialogwaiting.h"
 
 #include <algorithm>
+#include <utility>
 
 #ifdef QET_ALLOW_OVERRIDE_CED_OPTION
 QString QETApp::m_overrided_common_elements_dir = QString();
@@ -128,9 +131,6 @@ QString QETApp::m_user_custom_tbt_dir = QString();
 QString QETApp::m_user_macros_dir = QString();
 
 QETApp *QETApp::m_qetapp = nullptr;
-
-bool lang_is_set = false;
-QString system_language = QString();
 
 
 /**
@@ -218,9 +218,10 @@ QETApp::QETApp() :
 /**
 	@brief QETApp::reopenLastProjects
 	When the setting is on, open again the projects that were open when
-	QElectroTech was last left (@see QETDiagramEditor::closeEvent). A
-	project already open, from a recovery file for instance, is not
-	opened twice; one that no longer exists is skipped without a word.
+	QElectroTech was last left (@see QETDiagramEditor::closeEvent), each
+	on the folio it showed then. A project already open, from a recovery
+	file for instance, is not opened twice; one that no longer exists is
+	skipped without a word.
 */
 void QETApp::reopenLastProjects()
 {
@@ -235,8 +236,22 @@ void QETApp::reopenLastProjects()
 		return;
 	QETDiagramEditor *editor = diagramEditors().isEmpty() ? new QETDiagramEditor()
 							      : diagramEditors().first();
-	for (const QString &file : std::as_const(files))
-		editor->openAndAddProject(file, false);
+	const QVariantMap folio_at_quit = settings.value(QStringLiteral("projects/folio_at_quit")).toMap();
+	for (const QString &file : std::as_const(files)) {
+		if (!editor->openAndAddProject(file, false))
+			continue;
+			//Show again the folio it showed when it was left
+		ProjectView *project_view = nullptr;
+		for (ProjectView *view : editor->openedProjects())
+			if (view->project()->filePath() == file)
+				project_view = view;
+		if (!project_view || !folio_at_quit.contains(file))
+			continue;
+		const QList<Diagram *> folios = project_view->project()->folios();
+		const int index = folio_at_quit.value(file).toInt();
+		if (index >= 0 && index < folios.size())
+			project_view->showDiagram(folios.at(index));
+	}
 }
 
 /**
@@ -366,19 +381,22 @@ void QETApp::setLanguage(const QString &desired_language) {
 */
 QString QETApp::langFromSetting()
 {
-	if (!lang_is_set)
+		//Read once, as before. The elements collection asks for it from its
+		//loading threads (NamesList::name()), which may make the first call
+		//all at once: a static is filled by one thread, the others wait.
+	static const QString system_language = []()
 	{
 		QSettings settings;
-		system_language = settings.value("lang", "system").toString();
-		if ((system_language == "system") || (system_language == QString())) {
+		QString language = settings.value("lang", "system").toString();
+		if ((language == "system") || (language == QString())) {
 			// Keep the full locale (e.g. "pt_BR"), not just the base language
 			// ("pt"): QET ships regional translations (pt_BR, nl_BE, nl_NL) and
 			// truncating here loaded the wrong one. setLanguage() falls back to
 			// the base language when no regional translation exists.
-			system_language = QLocale::system().name();
+			language = QLocale::system().name();
 		}
-		lang_is_set = true;
-	}
+		return language;
+	}();
 
 	return system_language;
 }
@@ -989,6 +1007,43 @@ QString QETApp::customTitleBlockTemplatesDir()
 }
 
 /**
+	@brief QETApp::commonProjectTemplatesDir
+	@return the folder of the project templates QElectroTech ships, beside
+	the title block templates (empty if the packaging does not ship any)
+*/
+QString QETApp::commonProjectTemplatesDir()
+{
+	return QDir::cleanPath(commonTitleBlockTemplatesDir() + QStringLiteral("/../templates"));
+}
+
+/**
+	@brief QETApp::customProjectTemplatesDir
+	@return the folder of the user's own project templates
+*/
+QString QETApp::customProjectTemplatesDir()
+{
+	return dataDir() + QStringLiteral("/templates");
+}
+
+/**
+	@brief QETApp::projectTemplateFolders
+	@return the folders project templates are looked for in: those
+	QElectroTech ships, the user's own, and the shared folder set by the
+	"project-templates/shared-path" setting, for templates a team keeps on
+	a shared drive (#852)
+*/
+QList<ProjectTemplates::Folder> QETApp::projectTemplateFolders()
+{
+	QList<ProjectTemplates::Folder> folders;
+	folders << ProjectTemplates::Folder{tr("QElectroTech"), commonProjectTemplatesDir()};
+	folders << ProjectTemplates::Folder{tr("My templates"), customProjectTemplatesDir()};
+	const QString shared = QSettings().value(QStringLiteral("project-templates/shared-path")).toString();
+	if (!shared.isEmpty())
+		folders << ProjectTemplates::Folder{tr("Shared"), shared};
+	return folders;
+}
+
+/**
  * @brief QETApp::userMacrosDir
  * @return the path of the directory containing the user macros collection.
  */
@@ -1118,6 +1173,111 @@ QString QETApp::pictureDir()
 		picturedir.remove(picturedir.length()-1, 1);
 	}
 	return picturedir;
+}
+
+namespace {
+	/**
+		Where the dialog of @p which kind starts: the folder its last
+		file was picked from while the "remember the last folder" setting
+		is on and that folder still exists, @p fallback otherwise.
+		\~ @return The path of the directory to start the dialog in
+	*/
+	QString lastDirFor(QetSettings::FileDialog which, const QString &fallback)
+	{
+		const QString stored = QetSettings::lastDir(which);
+		if (!stored.isEmpty() && QDir(stored).exists()) {
+			return stored;
+		}
+		return fallback;
+	}
+
+	/**
+		Record the folder @p path was picked from, so the next dialog of
+		@p which kind starts there. Nothing is recorded while the
+		"remember the last folder" setting is off, so a user who never
+		turned it on has no path of theirs in the settings file.
+		@param path File or folder the user picked
+	*/
+	void rememberDirFor(QetSettings::FileDialog which, const QString &path)
+	{
+		const QFileInfo info(path);
+		QetSettings::setLastDir(which, info.isDir() ? QDir(path).absolutePath() : info.absolutePath());
+	}
+}
+
+/**
+	@brief QETApp::lastPictureDir
+	Where the dialog that asks for a picture starts: the folder the last
+	picture was picked from while the "remember the last folder" setting
+	is on, the pictures folder otherwise.
+	\~ @return The path of the directory to start the picture dialog in
+*/
+QString QETApp::lastPictureDir()
+{
+	return lastDirFor(QetSettings::FileDialog::Picture, pictureDir());
+}
+
+/**
+	@brief QETApp::lastPdfDir
+	Where the dialog that asks for a PDF starts: the folder the last PDF
+	was picked from while the "remember the last folder" setting is on,
+	the documents folder otherwise.
+	\~ @return The path of the directory to start the PDF dialog in
+*/
+QString QETApp::lastPdfDir()
+{
+	return lastDirFor(QetSettings::FileDialog::Pdf, documentDir());
+}
+
+/**
+	@brief QETApp::lastFileDir
+	Where a dialog that asks for any other file starts: the folder the
+	last such file was picked from while the "remember the last folder"
+	setting is on, @p fallback otherwise -- the folder the caller
+	started in before, so that turning the setting off leaves every
+	dialog exactly where it was.
+	@param fallback Directory to start in when nothing was picked yet
+	\~ @return The path of the directory to start the dialog in
+*/
+QString QETApp::lastFileDir(const QString &fallback)
+{
+	return lastDirFor(QetSettings::FileDialog::File, fallback);
+}
+
+/**
+	@brief QETApp::rememberPictureDir
+	Record the folder a picture was picked from, so the next picture
+	dialog starts there. Nothing is recorded while the "remember the
+	last folder" setting is off.
+	@param file_path Path of the file the user picked
+*/
+void QETApp::rememberPictureDir(const QString &file_path)
+{
+	rememberDirFor(QetSettings::FileDialog::Picture, file_path);
+}
+
+/**
+	@brief QETApp::rememberPdfDir
+	Record the folder a PDF was picked from, so the next PDF dialog
+	starts there. Nothing is recorded while the "remember the last
+	folder" setting is off.
+	@param file_path Path of the file the user picked
+*/
+void QETApp::rememberPdfDir(const QString &file_path)
+{
+	rememberDirFor(QetSettings::FileDialog::Pdf, file_path);
+}
+
+/**
+	@brief QETApp::rememberFileDir
+	Record the folder a file or a folder was picked from, so the next
+	dialog asking for one starts there. Nothing is recorded while the
+	"remember the last folder" setting is off.
+	@param path File or folder the user picked
+*/
+void QETApp::rememberFileDir(const QString &path)
+{
+	rememberDirFor(QetSettings::FileDialog::File, path);
 }
 
 /**
@@ -1445,13 +1605,19 @@ QString QETApp::languagesPath()
 bool QETApp::closeEveryEditor()
 {
 		//The projects open in every window, for the next start
-		//(reopenLastProjects()), written once they all closed
+		//(reopenLastProjects()), written once they all closed, and the
+		//folio each one shows
 	QStringList open_at_quit;
+	QVariantMap folio_at_quit = QSettings().value(QStringLiteral("projects/folio_at_quit")).toMap();
 	for (QETDiagramEditor *editor : diagramEditors())
-		for (ProjectView *project_view : editor->openedProjects())
-			if (!project_view->project()->filePath().isEmpty()
-			    && !open_at_quit.contains(project_view->project()->filePath()))
-				open_at_quit << project_view->project()->filePath();
+		for (ProjectView *project_view : editor->openedProjects()) {
+			const QString file = project_view->project()->filePath();
+			if (file.isEmpty() || open_at_quit.contains(file))
+				continue;
+			open_at_quit << file;
+			if (DiagramView *view = project_view->currentDiagram())
+				folio_at_quit.insert(file, project_view->project()->folioIndex(view->diagram()));
+		}
 	// make sure all windows are visible before leaving
 	// s'assure que toutes les fenetres soient visibles avant de quitter
 	restoreEveryEditor();
@@ -1465,8 +1631,11 @@ bool QETApp::closeEveryEditor()
 	foreach(QETElementEditor *e, elementEditors()) {
 		every_window_closed = every_window_closed && e -> close();
 	}
-	if (every_window_closed)
-		QSettings().setValue(QStringLiteral("projects/open_at_quit"), open_at_quit);
+	if (every_window_closed) {
+		QSettings settings;
+		settings.setValue(QStringLiteral("projects/open_at_quit"), open_at_quit);
+		settings.setValue(QStringLiteral("projects/folio_at_quit"), folio_at_quit);
+	}
 	return(every_window_closed);
 }
 
@@ -1589,13 +1758,17 @@ QFont QETApp::indiTextsItemFont(qreal size)
 	@brief QETApp::cableTextsFont
 	@return the font the texts of a cable (designation, type,
 	installation, location, length) are written with when the cable
-	itself has been given no font of its own.
+	itself has been given no font of its own and the very text has no
+	default of its own either.
 
-	That is what the preferences offer on the "Textes" page, and -- when
-	nothing has been chosen there yet -- the font the drawing writes its
-	own texts with, a shade smaller: the way every cable has always been
-	drawn, so that opening the preferences changes nothing until he
-	picks something.
+	That is what the preferences offer on the "Textes" page for all of
+	them at once -- which is what an installation which picked one
+	before they were set apart still holds, and what every text which
+	has no default of its own falls back to -- and, when nothing has
+	been chosen there at all, the font the drawing writes its own texts
+	with, a shade smaller: the way every cable has always been drawn,
+	so that opening the preferences changes nothing until he picks
+	something.
 */
 QFont QETApp::cableTextsFont()
 {
@@ -1615,26 +1788,137 @@ QFont QETApp::cableTextsFont()
 }
 
 /**
+	@brief The settings key holding the default font of one named text
+	of a cable, an empty string when @p key names no text the
+	preferences may set apart from the others.
+
+	The names are spelled the very same way here as in the cables
+	themselves (see CablePart::fontOf), so that one name reads the
+	setting and asks the drawing for the font in one go.
+	@param key the name of a text of a cable
+	@return the key, or nothing when there is none to hold a font
+*/
+static QString cableTextFontKey(const QString &key)
+{
+	if (key == QLatin1String("cores")) {
+		return QStringLiteral("cable-management/cable-core-font");
+	}
+	if (key == QLatin1String("designation")
+		|| key == QLatin1String("type")
+		|| key == QLatin1String("installation")
+		|| key == QLatin1String("location")
+		|| key == QLatin1String("length"))
+	{
+		return QStringLiteral("cable-management/cable-text-font-") + key;
+	}
+	return QString();
+}
+
+/**
+	@brief QETApp::cableTextsFont
+	@param key the name of one text of a cable: "designation", "type",
+	"installation", "location", "length" or "cores"
+	@return the font that text is written with when neither the cable
+	itself nor the preferences give it a font of its own.
+
+	Each of the five has a default of its own since they were set
+	apart, so that a length may be written smaller than the designation
+	above it, and the colours of the cores have one of theirs as well
+	-- all of them drawn in one row beside the line, so never set
+	apart from each other. What he has left alone follows the font all
+	five share, which is what the preferences offered for them together
+	before -- so that an installation which had picked one keeps it --
+	and, when nothing has been picked at all, the font the drawing
+	writes its own texts with, a shade smaller.
+
+	Any other name than those six answers with the font they all
+	share: the reference to another folio has a default of its own set
+	under Cross-references rather than here.
+*/
+QFont QETApp::cableTextsFont(const QString &key)
+{
+	const QString setting = cableTextFontKey(key);
+	if (!setting.isEmpty())
+	{
+		const QSettings settings;
+		if (settings.contains(setting))
+		{
+			QFont font;
+			if (QETUtils::fontFromString(font, settings.value(setting).toString())) {
+				return font;
+			}
+		}
+	}
+	return cableTextsFont();
+}
+
+/**
+	@brief QETApp::hasCableTextFont
+	@param key the name of one text of a cable: "designation", "type",
+	"installation", "location", "length" or "cores"
+	@return true when the preferences hold a font of their own for
+	that very text, false when it follows the one all five share --
+	which is what the reset beside its font button has to know.
+*/
+bool QETApp::hasCableTextFont(const QString &key)
+{
+	const QString setting = cableTextFontKey(key);
+	if (setting.isEmpty()) return false;
+
+	const QSettings settings;
+	return settings.contains(setting);
+}
+
+/**
+	@brief QETApp::setCableTextFont
+	Keep what the preferences chose as the way one named text of a
+	cable is written, for the cables which say nothing about it
+	themselves.
+	@param key the name of that text: "designation", "type",
+	"installation", "location", "length" or "cores"; any other name is
+	ignored, since the preferences offer no default of its own for it
+	@param font what that text is to be written with from now on
+*/
+void QETApp::setCableTextFont(const QString &key, const QFont &font)
+{
+	const QString setting = cableTextFontKey(key);
+	if (setting.isEmpty()) return;
+
+	QSettings settings;
+	settings.setValue(setting, QETUtils::fontToString(font));
+}
+
+/**
+	@brief QETApp::clearCableTextFont
+	Take the default font of one named text of a cable away again, so
+	that it goes back to following the font all five share -- or, for
+	the colours of the cores, the very same one.
+	@param key the name of that text; any other name is ignored
+*/
+void QETApp::clearCableTextFont(const QString &key)
+{
+	const QString setting = cableTextFontKey(key);
+	if (setting.isEmpty()) return;
+
+	QSettings settings;
+	settings.remove(setting);
+}
+
+/**
 	@brief QETApp::cableCoreFont
 	@return the font the colour labels of the cores are written with
 	when the cable itself has been given no font of its own.
 
-	That is what the preferences offer on the "Textes" page; until he
-	picks something there, the colours follow the texts of the cable,
-	so one setting alone already resizes the whole label of a cable.
+	That is what the preferences offer on the "Textes" page, where the
+	row of colours has a button of its own beside the five texts; until
+	he picks something there, the colours follow the texts of the
+	cable, so one setting alone already resizes the whole label of a
+	cable. All the colours of one cable are read as one row, which is
+	why they are never set apart from each other.
 */
 QFont QETApp::cableCoreFont()
 {
-	QSettings settings;
-	if (settings.contains("cable-management/cable-core-font"))
-	{
-		QFont font;
-		if (QETUtils::fontFromString(
-				font, settings.value("cable-management/cable-core-font").toString())) {
-			return font;
-		}
-	}
-	return cableTextsFont();
+	return cableTextsFont(QStringLiteral("cores"));
 }
 
 /**
@@ -2147,9 +2431,33 @@ void QETApp::checkRemainingWindows()
 	\~ @see openProjectFiles openElementFiles
 */
 void QETApp::openFiles(const QETArguments &args) {
-	openProjectFiles(args.projectFiles());
+	QStringList projects = args.projectFiles();
+		//A project is being read while its progress dialog is up, and the
+		//dialog lets events through. A project handed over now (by the
+		//system or by another instance) would be read inside that one,
+		//which then resumes with the dialog the second one has closed, and
+		//crashes (#1978). It is opened once the dialog is gone
+	if (!projects.isEmpty() && DialogWaiting::hasInstance()) {
+		for (const QString &project : std::as_const(projects))
+			if (!m_waiting_projects.contains(project))
+				m_waiting_projects << project;
+		projects.clear();
+		connect(DialogWaiting::instance(), &QObject::destroyed,
+			this, &QETApp::openWaitingProjects,
+			Qt::ConnectionType(Qt::QueuedConnection | Qt::UniqueConnection));
+	}
+	openProjectFiles(projects);
 	openElementFiles(args.elementFiles());
 	openTitleBlockTemplateFiles(args.titleBlockTemplateFiles());
+}
+
+/**
+	@brief QETApp::openWaitingProjects
+	Open the projects given to openFiles() while a project was read
+*/
+void QETApp::openWaitingProjects()
+{
+	openFiles(QETArguments(std::exchange(m_waiting_projects, {})));
 }
 
 /**
@@ -2375,6 +2683,21 @@ void QETApp::openTitleBlockTemplateFiles(const QStringList &files_list) {
 */
 void QETApp::configureQET()
 {
+	openConfigDialog(false);
+}
+
+/**
+	@brief QETApp::configureQETMaterialsList
+	Open the QElectroTech configuration dialog directly on the materials
+	list settings tab.
+*/
+void QETApp::configureQETMaterialsList()
+{
+	openConfigDialog(true);
+}
+
+void QETApp::openConfigDialog(bool focus_materials_list)
+{
 	// determine the parent widget to use for the dialog
 	// determine le widget parent a utiliser pour le dialogue
 	QWidget *parent_widget = qApp->activeWindow();
@@ -2387,18 +2710,20 @@ void QETApp::configureQET()
 	// holds raw pointers derived from the current project list.  Same class of
 	// bug as ProjectPropertiesDialog — see issue #527.
 	cd.setWindowModality(Qt::ApplicationModal);
-	cd.addPage(new GeneralConfigurationPage());
+	auto *general_page = new GeneralConfigurationPage();
+	cd.addPage(general_page);
 	cd.addPage(new NewDiagramPage());
 	cd.addPage(new ExportConfigPage());
 	cd.addPage(new PrintConfigPage());
-	cd.addPage(new ShortcutsConfigPage());
-	cd.addPage(new ShortcutBarConfigPage());
-	cd.addPage(new GesturesConfigPage());
-	cd.addPage(new ToolbarsConfigPage());
-	cd.addPage(new ToolbarCommandsConfigPage());
+		//The toolbar, shortcut bar, keyboard and gesture pages are in the
+		//Customise window (customizeQET()), not here as well (#1319)
 #ifdef QET_SPACEMOUSE_SUPPORT
 	cd.addPage(new SpaceMouseConfigPage());
 #endif
+
+	if (focus_materials_list) {
+		general_page->focusMaterialsListSettings();
+	}
 
 	// associates the dialog with a possible parent widget
 	// associe le dialogue a un eventuel widget parent
@@ -2600,11 +2925,12 @@ void QETApp::importConfiguration()
 	const QString path = QFileDialog::getOpenFileName(
 				parent_widget,
 				tr("Load settings...", "dialog title"),
-				QString(),
+				lastFileDir(QString()),
 				tr("QElectroTech settings (*.conf)", "file dialog filter"));
 	if (path.isEmpty()) {
 		return;
 	}
+	rememberFileDir(path);
 
 	QSettings file_settings(path, QSettings::IniFormat);
 	const QList<ConfigProfile::Part> parts = ConfigProfile::partsOf(file_settings);
@@ -2826,7 +3152,7 @@ void QETApp::parseArguments()
 void QETApp::initSplashScreen()
 {
 	if (non_interactive_execution_) return;
-	m_splash_screen = new QSplashScreen(QPixmap(":/ico/splash.png"));
+	m_splash_screen = new QSplashScreen(QPixmap(":/ico/app/splash.png"));
 	m_splash_screen -> show();
 	setSplashScreenStep(tr("Loading...", "splash screen caption"));
 }
@@ -3280,15 +3606,8 @@ void QETApp::checkBackupFiles()
 	{
 		for (QETProject *project : registeredProjects().values())
 		{
-			/* We must adjust with the flag
-			 * QUrl::StripTrailingSlash to compare a path formatted
-			 * like the path returned by KAutoSaveFile
-			 */
-			const QString path = QUrl::fromLocalFile(
-						project->filePath()).adjusted(
-						QUrl::RemoveScheme
-						| QUrl::StripTrailingSlash).path();
-			if (kasf->managedFile() == path) {
+			if (QET::autosaveManagedFilePath(kasf->managedFile())
+				== project->filePath()) {
 				stale_files.removeOne(kasf);
 			}
 		}
@@ -3697,3 +4016,22 @@ int QETApp::projectId(const QETProject *project) {
 }
 
 QString QETApp::m_interface_language;
+
+/**
+	@brief QETApp::userName
+	@return the User name setting (General > Projects), else the login
+	name: written on the revisions this user starts and edits (#2069)
+*/
+QString QETApp::userName()
+{
+	const QString name = QSettings().value(QStringLiteral("general/user_name")).toString().trimmed();
+	return name.isEmpty() ? systemUserName() : name;
+}
+
+QString QETApp::systemUserName()
+{
+	QString name = qEnvironmentVariable("USER");
+	if (name.isEmpty())
+		name = qEnvironmentVariable("USERNAME");
+	return name.trimmed();
+}

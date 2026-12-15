@@ -24,16 +24,22 @@
 #include <QUuid>
 
 #include "terminalstripdrawer.h"
-#include "../../qetgraphicsitem/qetgraphicsitem.h"
+#include <qetgraphicsitem/qetgraphicsitem.h>
 
 class Diagram;
+class Element;
+class QETProject;
 class TerminalStrip;
+class PhysicalTerminal;
+namespace TerminalStripDrawer {class DevicePinPlanStrip;}
 
 class TerminalStripItem : public QetGraphicsItem
 {
 		friend class TerminalStripItemXml;
 
 		Q_OBJECT
+			///The drawing style as an int, for QPropertyUndoCommand
+		Q_PROPERTY(int drawStyleIndex READ drawStyleIndex WRITE setDrawStyleIndex)
 
 	public:
 		TerminalStripItem(QPointer<TerminalStrip> strip, QGraphicsItem *parent = nullptr);
@@ -41,6 +47,29 @@ class TerminalStripItem : public QetGraphicsItem
 
 		void setTerminalStrip(TerminalStrip *strip);
 		QPointer<TerminalStrip> terminalStrip() const;
+			/// The drawing of the strip itself -- the header and the
+			/// terminals -- without the room around it for the wires
+			/// and the cables: what the placement of a plan on a folio
+			/// counts
+		QRectF planRect() const;
+			/// Draw only one part of the terminals of the strip: the
+			/// ones from @p first on, @p count of them, the way a strip
+			/// too long for one drawing is broken at placement. A
+			/// @p count of -1 means all of them, which is what an item
+			/// placed without a break draws.
+		void setSection(int first, int count);
+		int sectionFirst() const;
+		int sectionCount() const;
+			/// True when this item draws only one part of a strip
+			/// broken at placement
+		bool isSection() const;
+			///Draw the pin plan of a connector drawn as a device (a head
+			///symbol with its pins) instead of a terminal strip
+		void setDevice(Element *head);
+		QPointer<Element> device() const;
+			///The uuid of the device of the plan, even when it is not on a
+			///folio loaded yet; null for the plan of a terminal strip
+		QUuid deviceUuid() const;
 
 		enum {Type = UserType + 1011};
 		int type() const override {return Type;}
@@ -56,6 +85,8 @@ class TerminalStripItem : public QetGraphicsItem
         void setLayout(QSharedPointer<TerminalStripLayoutPattern> layout);
 		void setDrawStyle(TerminalStripLayoutPattern::DrawStyle style);
 		TerminalStripLayoutPattern::DrawStyle drawStyle() const;
+		int drawStyleIndex() const;
+		void setDrawStyleIndex(int index);
 
 		/**
 		 * @brief The PdfRef struct
@@ -73,17 +104,40 @@ class TerminalStripItem : public QetGraphicsItem
 		};
 		QList<PdfRef> pdfRefs() const;
 
+	public:
+			///The size of the drawing may have changed -- the strip got
+			///another terminal, or what is drawn above it changed with
+			///the wires -- so the item reports its size again and draws
+			///itself anew.
+		void refreshGeometry();
+
 	private:
 		void setDefaultLayout();
+		void connectDevice(Element *head);
+		QETProject *project() const;
 		QString xrefToolTip(const TerminalStripDrawer::hoverTerminal &terminal) const;
 		void connectStrip(TerminalStrip *strip);
 		void stripChanged();
+			/// The physical terminal the drawer reports @p drawer_index
+			/// for: the drawer reads only the terminals of the section,
+			/// so the first one of it stands ahead of the answer
+		QSharedPointer<PhysicalTerminal> terminalAt(int drawer_index) const;
+			/// Hand the strip -- the whole one, or only the terminals of
+			/// the section -- over to the drawer
+		void updateDrawerStrip();
 
 	private:
 		QPointer<TerminalStrip> m_strip;
+		QPointer<Element> m_device;
+		QSharedPointer<TerminalStripDrawer::DevicePinPlanStrip> m_device_plan;
+		QUuid m_pending_device_uuid;
 		QList<QMetaObject::Connection> m_strip_connections;
         TerminalStripDrawer::TerminalStripDrawer m_drawer;
         QUuid m_pending_strip_uuid;
+			//The terminals drawn by this item, when it draws only a
+			//part of a strip broken at placement
+		int m_section_first{0};
+		int m_section_count{-1};
 };
 
 #endif // TERMINALSTRIPITEM_H

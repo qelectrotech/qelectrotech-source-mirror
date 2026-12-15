@@ -33,7 +33,7 @@
           <property name="topMargin">
            <number>0</number>
           </property>
-          <item row="8" column="1" colspan="2">
+          <item row="10" column="1" colspan="2">
            <widget class="QComboBox" name="m_led_cb">
             <item>
              <property name="text">
@@ -67,10 +67,10 @@
             </property>
            </widget>
           </item>
-          <item row="14" column="1" colspan="2">
+          <item row="18" column="1" colspan="2">
            <widget class="KColorCombo" name="m_bridge_color_cb"/>
           </item>
-          <item row="5" column="0">
+          <item row="6" column="0">
            <widget class="QLabel" name="label_6">
             <property name="text">
              <string>Stage :</string>
@@ -80,7 +80,7 @@
             </property>
            </widget>
           </item>
-          <item row="6" column="0">
+          <item row="7" column="0">
            <widget class="QLabel" name="label_7">
             <property name="text">
              <string>Type:</string>
@@ -90,7 +90,7 @@
             </property>
            </widget>
           </item>
-          <item row="14" column="0">
+          <item row="18" column="0">
            <widget class="QLabel" name="label_10">
             <property name="text">
              <string>Bridge color :</string>
@@ -100,7 +100,7 @@
             </property>
            </widget>
           </item>
-          <item row="6" column="1" colspan="2">
+          <item row="7" column="1" colspan="2">
            <widget class="QComboBox" name="m_type_cb">
             <item>
              <property name="text">
@@ -154,7 +154,68 @@
             </item>
            </widget>
           </item>
-          <item row="8" column="0">
+          <item row="9" column="0">
+           <widget class="QLabel" name="label_terminal_form">
+            <property name="text">
+             <string>Form</string>
+            </property>
+           </widget>
+          </item>
+          <item row="9" column="1" colspan="2">
+           <widget class="QComboBox" name="m_form_cb">
+            <item>
+             <property name="text">
+              <string>Not specified</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>2-conductor feed-through terminal</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>3-conductor feed-through terminal</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>4-conductor feed-through terminal</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Multi-level terminal</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Sectionable terminal</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Fuse terminal</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Terminal block</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Sensor/actuator terminal</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Pluggable terminal</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="10" column="0">
            <widget class="QLabel" name="label_9">
             <property name="text">
              <string>LED :</string>
@@ -164,7 +225,7 @@
             </property>
            </widget>
           </item>
-          <item row="9" column="0">
+          <item row="11" column="0">
            <widget class="QLabel" name="label_cable">
             <property name="text">
              <string>Cable :</string>
@@ -174,14 +235,14 @@
             </property>
            </widget>
           </item>
-          <item row="9" column="1" colspan="2">
+          <item row="11" column="1" colspan="2">
            <widget class="QLineEdit" name="m_cable_le">
             <property name="toolTip">
              <string>Name of the cable of the selected terminals</string>
             </property>
            </widget>
           </item>
-          <item row="10" column="1" colspan="2">
+          <item row="12" column="1" colspan="2">
            <widget class="QPushButton" name="m_cable_apply_pb">
             <property name="toolTip">
              <string>Set the cable name to all the selected terminals</string>
@@ -191,28 +252,28 @@
             </property>
            </widget>
           </item>
-          <item row="11" column="0" colspan="3">
+          <item row="13" column="0" colspan="3">
            <widget class="Line" name="line_2">
             <property name="orientation">
              <enum>Qt::Horizontal</enum>
             </property>
            </widget>
           </item>
-          <item row="15" column="0">
+          <item row="19" column="0">
            <widget class="QLabel" name="m_manufacturer_label">
             <property name="text">
              <string>Manufacturer :</string>
             </property>
            </widget>
           </item>
-          <item row="15" column="1" colspan="2">
+          <item row="19" column="1" colspan="2">
            <widget class="QComboBox" name="m_manufacturer_cb">
             <property name="toolTip">
              <string>Manufacturer of the terminals proposed in the Width column</string>
             </property>
            </widget>
           </item>
-          <item row="16" column="1" colspan="2">
+          <item row="20" column="1" colspan="2">
            <widget class="QPushButton" name="m_add_spare_pb">
             <property name="toolTip">
              <string>Add spare terminals, on no folio, after the selected terminal</string>
@@ -222,7 +283,14 @@
             </property>
            </widget>
           </item>
-          <item row="17" column="0">
+          <item row="21" column="1" colspan="2">
+           <widget class="QPushButton" name="m_cable_sides_pb">
+            <property name="text">
+             <string>Cable sides...</string>
+            </property>
+           </widget>
+          </item>
+          <item row="21" column="0">
            <spacer name="verticalSpacer">
             <property name="orientation">
              <enum>Qt::Vertical</enum>
@@ -235,7 +303,7 @@
             </property>
            </spacer>
           </item>
-          <item row="7" column="0">
+          <item row="8" column="0">
            <widget class="QLabel" name="label_8">
             <property name="text">
              <string>Function :</string>
@@ -255,7 +323,7 @@
             </property>
            </widget>
           </item>
-          <item row="7" column="1" colspan="2">
+          <item row="8" column="1" colspan="2">
            <widget class="QComboBox" name="m_function_cb">
             <item>
              <property name="text">
@@ -281,7 +349,7 @@
             </property>
            </widget>
           </item>
-          <item row="5" column="1" colspan="2">
+          <item row="6" column="1" colspan="2">
            <widget class="QSpinBox" name="m_level_sb">
             <property name="maximum">
              <number>3</number>
@@ -296,27 +364,54 @@
            </widget>
           </item>
           <item row="3" column="1" colspan="2">
+           <widget class="QPushButton" name="m_set_bridges_pb">
+            <property name="text">
+             <string>Set the bridges</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="1" colspan="2">
            <widget class="QPushButton" name="m_group_terminals_pb">
             <property name="text">
              <string>Group the terminals</string>
             </property>
            </widget>
           </item>
-          <item row="4" column="1" colspan="2">
+          <item row="5" column="1" colspan="2">
            <widget class="QPushButton" name="m_ungroup_pb">
             <property name="text">
              <string>Ungroup the terminals</string>
             </property>
            </widget>
           </item>
-          <item row="12" column="1" colspan="2">
+          <item row="17" column="1" colspan="2">
+           <widget class="QPushButton" name="m_create_bridge_pb">
+            <property name="text">
+             <string>Create a bridge...</string>
+            </property>
+            <property name="toolTip">
+             <string>Create a separate bar on a free track of the selected terminal.</string>
+            </property>
+           </widget>
+          </item>
+          <item row="16" column="1" colspan="2">
+           <widget class="QPushButton" name="m_edit_bridge_pb">
+            <property name="text">
+             <string>Edit a bridge...</string>
+            </property>
+            <property name="toolTip">
+             <string>Choose a bridge of the selected terminal by track and edit its connections.</string>
+            </property>
+           </widget>
+          </item>
+          <item row="14" column="1" colspan="2">
            <widget class="QPushButton" name="m_bridge_terminals_pb">
             <property name="text">
              <string>Bridging the terminals</string>
             </property>
            </widget>
           </item>
-          <item row="13" column="1" colspan="2">
+          <item row="15" column="1" colspan="2">
            <widget class="QPushButton" name="m_unbridge_terminals_pb">
             <property name="text">
              <string>Unbridge the terminals</string>
@@ -341,6 +436,48 @@
         </widget>
        </item>
        <item row="3" column="0">
+        <widget class="QLabel" name="m_kind_label">
+         <property name="text">
+          <string>Kind:</string>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="1">
+        <widget class="QComboBox" name="m_kind_cb"/>
+       </item>
+       <item row="4" column="0">
+        <widget class="QLabel" name="m_device_type_label">
+         <property name="text">
+          <string>Device type:</string>
+         </property>
+        </widget>
+       </item>
+       <item row="4" column="1">
+        <layout class="QHBoxLayout" name="m_device_type_layout">
+         <item>
+          <widget class="QLineEdit" name="m_device_type_le">
+           <property name="readOnly">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="m_device_type_choose_pb">
+           <property name="text">
+            <string>Choose...</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="m_device_type_clear_pb">
+           <property name="text">
+            <string>None</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item row="5" column="0">
         <widget class="QLabel" name="label_4">
          <property name="text">
           <string>Comment :</string>
@@ -360,7 +497,7 @@
        <item row="0" column="1">
         <widget class="QLineEdit" name="m_installation_le"/>
        </item>
-       <item row="3" column="1">
+       <item row="5" column="1">
         <widget class="QLineEdit" name="m_comment_le"/>
        </item>
        <item row="1" column="0">
@@ -370,14 +507,14 @@
          </property>
         </widget>
        </item>
-       <item row="4" column="0">
+       <item row="6" column="0">
         <widget class="QLabel" name="label_5">
          <property name="text">
           <string>Description</string>
          </property>
         </widget>
        </item>
-       <item row="4" column="1">
+       <item row="6" column="1">
         <widget class="Line" name="line">
          <property name="orientation">
           <enum>Qt::Horizontal</enum>
@@ -387,7 +524,7 @@
        <item row="2" column="1">
         <widget class="QLineEdit" name="m_name_le"/>
        </item>
-       <item row="5" column="0" colspan="2">
+       <item row="7" column="0" colspan="2">
         <widget class="QPlainTextEdit" name="m_description_te"/>
        </item>
       </layout>

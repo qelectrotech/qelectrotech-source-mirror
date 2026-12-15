@@ -64,21 +64,31 @@ namespace ConductorMultiEdit
 		@param apply_all : true to add every conductor of their potentials
 		@param function_separated : set to the conductors that share the
 		potential of an edited one only by crossing a function separated
-		terminal element -- conductors undo() then gives the voltage /
-		protocol only, and no other property. nullptr, the default, leaves
+		terminal element -- conductors undo() then gives only what that
+		separation lets through, the voltage / protocol and the drawing
+		of the wire, and no other property. nullptr, the default, leaves
 		those conductors out of the returned list entirely.
+		@param stop_at_report_links : true when the edit renames the wires
+		in a project chaining its folio reports by the wire function: a
+		folio report does not join its two wires then, so a name written
+		over a potential stays on its folio
 
 		A conductor the user picked themselves is never part of it: the
 		selection is the edit reaching that conductor, so it takes the
 		full edit however remote it is from the other selected ones --
 		picking a wire on each side of a separation and editing them is
 		exactly that. Nor is a conductor that belongs to a potential, on
-		any path, however far that potential is reached.
+		any path, however far that potential is reached. A conductor
+		blocking a global overwrite
+		(ConductorProperties::m_block_global_overwrite) is left out the
+		same way, unless the user picked it themselves: the block only
+		stops an edit reaching it from elsewhere.
 		@return each conductor an edit reaches, once
 	*/
 	template <typename T>
 	QList<T *> targets(const QList<T *> &selected, bool apply_all,
-			   QSet<T *> *function_separated = nullptr)
+			   QSet<T *> *function_separated = nullptr,
+			   bool stop_at_report_links = false)
 	{
 		QList<T *> list;
 		QSet<T *> seen;
@@ -110,7 +120,8 @@ namespace ConductorMultiEdit
 			}
 			if (!apply_all || (!fresh && !chosen.contains(conductor)))
 				continue;
-			const QSet<T *> potential = conductor->relatedPotentialConductors();
+			const QSet<T *> potential = conductor->relatedPotentialConductors(
+						true, nullptr, false, stop_at_report_links);
 			for (T *other : potential)
 			{
 				potential_reached.insert(other);
@@ -134,8 +145,19 @@ namespace ConductorMultiEdit
 				}
 			}
 		}
+		//A conductor blocking a global overwrite is edited only when the
+		//user picked it themselves: what a potential or a separation
+		//reached on the way leaves it alone, however far that reaches.
+		QSet<T *> blocked;
+		for (T *conductor : list)
+			if (!chosen.contains(conductor)
+				&& conductor->properties().m_block_global_overwrite)
+				blocked.insert(conductor);
+		for (T *conductor : blocked)
+			list.removeAll(conductor);
+
 		if (function_separated)
-			*function_separated = separated_reached - potential_reached - chosen;
+			*function_separated = separated_reached - potential_reached - chosen - blocked;
 		return list;
 	}
 
@@ -146,8 +168,24 @@ namespace ConductorMultiEdit
 		@param edited : the properties after the user's edit
 		@param function_separated : the targets of targets() that only a
 		function separated terminal element links to the edited
-		conductors: they get the voltage / protocol and nothing else
+		conductors: they get what the separation lets through -- the
+		voltage / protocol and the drawing of the wire -- and nothing
+		else (@see ConductorProperties::applyNodePropertiesChange)
+		@param bridge_reached : the targets that only a bridge links to
+		the edited conductors: they get the voltage / protocol and
+		nothing else, since only it crosses a bridge
 		(@see ConductorProperties::applyTensionProtocolChange)
+		@param picked : the conductors the user picked themselves. Only
+		those take the block of a global overwrite from @p edited
+		(ConductorProperties::m_block_global_overwrite), and only when
+		the edit changed that block: it marks the wires it is set on and
+		no other, so an edit of any other field leaves each picked
+		wire's own block alone, and a wire the potential reached keeps
+		the block it has, or the lack of one
+		@param parent : the undo step to make, its children, instead of
+		a new one -- a caller with something of its own to undo with the
+		edit (DissolveReportLinksCommand) makes the step first and gives
+		it here
 		@return one undo step giving each target the fields that differ
 		between shown and edited, or nullptr if no conductor changes
 	*/
@@ -155,21 +193,37 @@ namespace ConductorMultiEdit
 	QUndoCommand *undo(const QList<T *> &targets,
 			   const ConductorProperties &shown,
 			   const ConductorProperties &edited,
-			   const QSet<T *> &function_separated = QSet<T *>())
+			   const QSet<T *> &function_separated = QSet<T *>(),
+			   QUndoCommand *parent = nullptr,
+			   const QSet<T *> &bridge_reached = QSet<T *>(),
+			   const QSet<T *> &picked = QSet<T *>())
 	{
 		if (edited == shown)
 			return nullptr;
 
-		auto *undo = new QUndoCommand();
+		auto *undo = parent ? parent : new QUndoCommand();
 		int changed = 0;
 		for (T *conductor : targets)
 		{
 			const ConductorProperties old_properties = conductor->properties();
 			ConductorProperties properties = old_properties;
 			if (function_separated.contains(conductor))
+				properties.applyNodePropertiesChange(shown, edited);
+			else if (bridge_reached.contains(conductor))
 				properties.applyTensionProtocolChange(shown, edited);
 			else
 				properties.applyChanges(shown, edited);
+				//The block belongs to the picked wires alone, and
+				//only an edit of the checkbox itself writes it: an
+				//edit of any other field must leave each picked
+				//wire's own block alone, or a selection holding a
+				//blocked and an unblocked wire would give the first
+				//one's block to both
+			if (picked.contains(conductor)
+				&& edited.m_block_global_overwrite
+					!= shown.m_block_global_overwrite)
+				properties.m_block_global_overwrite =
+					edited.m_block_global_overwrite;
 			if (properties == old_properties)
 				continue;
 
@@ -197,13 +251,13 @@ namespace ConductorMultiEdit
 		/// agree on one, the panel shows it blank.
 	enum TextField {
 		Text, Formula, Function, TensionProtocol,
-		WireColor, WireSection, Cable, Bus
+		WireColor, WireSection, WireType, Cable, Bus
 	};
 
 	inline QList<TextField> textFields()
 	{
 		return {Text, Formula, Function, TensionProtocol,
-			WireColor, WireSection, Cable, Bus};
+			WireColor, WireSection, WireType, Cable, Bus};
 	}
 
 	inline QString &textField(ConductorProperties &p, TextField field)
@@ -216,6 +270,7 @@ namespace ConductorMultiEdit
 			case TensionProtocol: return p.m_tension_protocol;
 			case WireColor:       return p.m_wire_color;
 			case WireSection:     return p.m_wire_section;
+			case WireType:        return p.m_conductor_type;
 			case Cable:           return p.m_cable;
 			case Bus:             break;
 		}

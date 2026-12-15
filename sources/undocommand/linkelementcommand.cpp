@@ -17,22 +17,20 @@
 */
 #include "linkelementcommand.h"
 
-#include "../bridge/bridgemanager.h"
+#include <bridge/bridgemanager.h>
 
-#include "../cable/cablemanager.h"
-#include "../conductorautonumerotation.h"
-#include "../diagram.h"
-#include "../diagramposition.h"
-#include "../qetproject.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetgraphicsitem/terminal.h"
-#include "../ui/potentialselectordialog.h"
-#include "../qetinformation.h"
-#include "../properties/elementdata.h"
-#include "../properties/xrefproperties.h"
-#include "../autoNum/assignvariables.h"
-#include "../autoNum/numerotationcontextcommands.h"
+#include <cable/cablemanager.h>
+#include <conductorautonumerotation.h>
+#include <diagram.h>
+#include <diagramposition.h>
+#include <qetproject.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/terminal.h>
+#include <ui/potentialselectordialog.h>
+#include <qetinformation.h>
+#include <properties/elementdata.h>
+#include <autoNum/numerotationcontextcommands.h>
 
 #include <algorithm>
 #include <QCollator>
@@ -43,24 +41,6 @@ static const QString plcTerminalKeys[] = {
 	QETInformation::ELMT_PLC_T3,
 	QETInformation::ELMT_PLC_T4
 };
-
-/**
-	@brief Get the cross-ref text for a slave element using XRefProperties formula
-	@param master the PLC master element
-	@param slave the slave element
-	@return formatted cross-ref string (e.g. "(1-C4)")
-*/
-static QString plcCrossRefText(Element *master, Element *slave)
-{
-	if (!master || !slave || !master->diagram()
-		|| !master->diagram()->project())
-		return QString();
-	XRefProperties xrp = master->diagram()->project()
-		->defaultXRefProperties("plc");
-	autonum::sequentialNumbers seq;
-	return autonum::AssignVariables::formulaToLabel(
-		xrp.slaveLabel(), seq, master->diagram(), master);
-}
 
 /**
 	@brief refreshCableLabelsForReport
@@ -90,7 +70,15 @@ LinkElementCommand::LinkElementCommand(Element *element_, QUndoCommand *parent):
 	m_element(element_),
 	m_first_redo (true)
 {
-	m_linked_before = m_linked_after = m_element->linkedElements();
+		//undo() has to put back what was really there.
+		//linkedElements() leaves out the partners whose folio left the
+		//project, so a snapshot of it is empty while the element still
+		//keeps one -- and makeLink() with an empty list unlinks
+		//everything. m_linked_after is what redo() puts in place: it is
+		//rebuilt by setLink() and cut down by unlink(), so it stays the
+		//list the element shows.
+	m_linked_before = m_element->allLinkedElements();
+	m_linked_after = m_element->linkedElements();
 	setText(QObject::tr("Edit the cross reference", "edite the cross reference"));
 }
 
@@ -122,6 +110,14 @@ bool LinkElementCommand::mergeWith(const QUndoCommand *other)
 */
 bool LinkElementCommand::isLinkable(Element *element_a, Element *element_b, bool already_linked)
 {
+		//A star report (@sa Element::isReportStar()) and a report of the
+		//other kind it may take: one that is free, or already its own
+	const auto starTakes = [already_linked](Element *star, Element *other) {
+		if (!star->isReportStar()) return false;
+		if (other->isFree()) return true;
+		return already_linked && star->linkedElements().contains(other);
+	};
+
 	switch(element_a->linkType())
 	{
 		case Element::Simple: return false;
@@ -134,6 +130,8 @@ bool LinkElementCommand::isLinkable(Element *element_a, Element *element_b, bool
 			if (element_a->isFree() && element_b->isFree()) return true;
 				//Reports aren't free but are already linked between them and and already_linked is true
 			if (element_a->linkedElements().contains(element_b) && already_linked) return true;
+				//A star takes every free report of the other kind
+			if (starTakes(element_a, element_b) || starTakes(element_b, element_a)) return true;
 
 			return false;
 		}
@@ -146,6 +144,8 @@ bool LinkElementCommand::isLinkable(Element *element_a, Element *element_b, bool
 		if (element_a->isFree() && element_b->isFree()) return true;
 			//Reports aren't free but are already linked between them and and already_linked is true
 		if (element_a->linkedElements().contains(element_b) && already_linked) return true;
+			//A star takes every free report of the other kind
+		if (starTakes(element_a, element_b) || starTakes(element_b, element_a)) return true;
 
 		return false;
 		}
@@ -439,7 +439,8 @@ void LinkElementCommand::setUpNewLink(
 {
 	//m_element is a master we can connect several element to it
 	//if m_element isn't master (may be a report or slave) we can connect only one element
-	if (m_element->linkType() == Element::Master || element_list.size() == 1)
+	if (m_element->linkType() == Element::Master || m_element->isReportStar()
+		|| element_list.size() == 1)
 	{
 		foreach(Element *elmt, element_list)
 			if (isLinkable(m_element, elmt, already_link))
@@ -471,6 +472,15 @@ void LinkElementCommand::makeLink(const QList<Element *> &element_list)
 	{
 		m_element->unlinkAllElements();
 		return;
+	}
+
+		//A star report lets go of the reports the list leaves out: it keeps
+		//every link it is given, so linking alone would not take one back
+	if (m_element->isReportStar()) {
+		const QList<Element *> linked = m_element->linkedElements();
+		for (Element *elmt : linked)
+			if (!element_list.contains(elmt))
+				m_element->unlinkElement(elmt);
 	}
 
 		//We link all element from element_list
@@ -511,7 +521,7 @@ void LinkElementCommand::makeLink(const QList<Element *> &element_list)
 							ctx.addValue(QETInformation::ELMT_PLC_FUNCTION, io.functionText);
 							ctx.addValue(QETInformation::ELMT_PLC_COMMENT, io.comment);
 							ctx.addValue(QETInformation::ELMT_PLC_CROSSREF,
-								plcCrossRefText(elmt, m_element));
+								elmt->plcCrossRefText(m_element->diagram()));
 							ctx.addValue(QETInformation::ELMT_LABEL,
 								elmt->actualLabel());
 							ctx.addValue(QETInformation::ELMT_PLC_TC,
@@ -560,7 +570,7 @@ void LinkElementCommand::makeLink(const QList<Element *> &element_list)
 						ctx.addValue(QETInformation::ELMT_PLC_FUNCTION, io.functionText);
 						ctx.addValue(QETInformation::ELMT_PLC_COMMENT, io.comment);
 						ctx.addValue(QETInformation::ELMT_PLC_CROSSREF,
-							plcCrossRefText(m_element, slave));
+							m_element->plcCrossRefText(slave->diagram()));
 						ctx.addValue(QETInformation::ELMT_LABEL,
 							m_element->actualLabel());
 						ctx.addValue(QETInformation::ELMT_PLC_TC,

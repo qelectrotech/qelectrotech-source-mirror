@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include <QtTest>
+#include <memory>
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
@@ -92,6 +93,8 @@ class tst_qetpalette : public QObject
 		void paletteViewErasesMovedChildren();
 		void paletteViewErasesChildrenMovedWhilePainting_data();
 		void paletteViewErasesChildrenMovedWhilePainting();
+		void paletteViewKeepsStackingOrder_data();
+		void paletteViewKeepsStackingOrder();
 		void styleSheetWidgetsFollowPaletteChange();
 
 	private:
@@ -946,6 +949,205 @@ void tst_qetpalette::paletteViewErasesChildrenMovedWhilePainting()
 	         qPrintable(QString("the line left a trail: %1").arg(after.pixelColor(120, 60).name())));
 	QVERIFY2(after.pixelColor(120, 30) == sheet,
 	         qPrintable(QString("the first line was never erased: %1").arg(after.pixelColor(120, 30).name())));
+}
+
+namespace {
+	/// A view that tints its items, as DiagramView does on a dark sheet
+	class TintingView : public PaletteGraphicsView
+	{
+		public:
+			using PaletteGraphicsView::PaletteGraphicsView;
+		protected:
+			QET::Palette::SheetInk sheetInk() const override
+			{
+				return {Qt::black, Qt::white, Qt::white, Qt::white, Qt::white, Qt::white};
+			}
+	};
+
+	enum class Stacking {
+		TopLevel, Child, ChildOfTransparentParent, HiddenChild, StacksBehindParent,
+		EqualZAfterRemoval
+	};
+
+	QGraphicsRectItem *filledRect(const QRectF &rect, const QColor &color,
+	                              QGraphicsItem *parent = nullptr)
+	{
+		QGraphicsRectItem *item = new QGraphicsRectItem(rect, parent);
+		item->setPen(Qt::NoPen);
+		item->setBrush(color);
+		return item;
+	}
+
+	/// 'g' or 'b' for a green or blue pixel, '-' for anything else
+	char hueAt(const QImage &image, const QPoint &at)
+	{
+		const QColor c = image.pixelColor(at);
+		if (c.green() > c.red() + 40 && c.green() > c.blue() + 40) return 'g';
+		if (c.blue() > c.red() + 40 && c.blue() > c.green() + 40) return 'b';
+		return '-';
+	}
+
+	void showSquare(QGraphicsView &view)
+	{
+		view.setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+		view.setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+		view.resize(300, 300);
+		view.show();
+	}
+
+	/// Shows \a at in \a view, with the whole scene or zoomed in on it
+	void frame(QGraphicsView &view, const QPointF &at, bool whole_scene)
+	{
+		if (whole_scene)
+			view.fitInView(view.scene()->sceneRect().adjusted(-20, -20, 20, 20),
+			               Qt::KeepAspectRatio);
+		else {
+			view.resetTransform();
+			view.scale(2, 2);
+			view.centerOn(at);
+		}
+	}
+}
+
+/**
+	The dark view shows the same item on top as Qt does (#2121). Items
+	overlap with the lower one painted last when the list is taken in
+	the order the scene keeps it in, which under NoIndex is the order
+	the items were added in or, after a removal, their address order.
+	With the whole scene in view, QGraphicsView hands drawItems() that
+	list unsorted; zoomed in, sorted. Both are checked, on the plain
+	inverted path and on the tinted one DiagramView takes, against a
+	QGraphicsView showing the same scene.
+*/
+void tst_qetpalette::paletteViewKeepsStackingOrder_data()
+{
+	QTest::addColumn<int>("stacking");
+	QTest::addColumn<char>("on_top");
+	QTest::addColumn<bool>("whole_scene");
+	QTest::addColumn<bool>("tinted");
+
+	const struct { const char *name; Stacking stacking; char on_top; } cases[] = {
+		{"higher z added first",        Stacking::TopLevel,           'b'},
+		{"child of higher z",           Stacking::Child,              'b'},
+		{"child of a transparent parent", Stacking::ChildOfTransparentParent, 'b'},
+		{"higher z with a hidden child", Stacking::HiddenChild,       'b'},
+		{"child stacks behind parent",  Stacking::StacksBehindParent, 'g'},
+		{"equal z after a removal",     Stacking::EqualZAfterRemoval, 'g'},
+	};
+	for (const auto &c : cases)
+		for (bool whole_scene : {true, false})
+			for (bool tinted : {false, true})
+				QTest::addRow("%s, %s, %s", c.name,
+				              whole_scene ? "whole scene" : "zoomed in",
+				              tinted ? "tinted" : "inverted")
+					<< int(c.stacking) << c.on_top << whole_scene << tinted;
+}
+
+void tst_qetpalette::paletteViewKeepsStackingOrder()
+{
+	QFETCH(int, stacking);
+	QFETCH(char, on_top);
+	QFETCH(bool, whole_scene);
+	QFETCH(bool, tinted);
+	QApplication::setStyle(QStyleFactory::create("Fusion"));
+	QApplication::setPalette(QET::Palette::fusionDark());
+
+	const QColor blue(0, 0, 255), green(0, 200, 0);
+	QGraphicsScene scene(0, 0, 400, 400);
+	scene.setItemIndexMethod(QGraphicsScene::NoIndex);
+	QList<QPointF> probes;
+	switch (Stacking(stacking)) {
+		case Stacking::TopLevel:
+		case Stacking::Child:
+		case Stacking::ChildOfTransparentParent:
+		case Stacking::HiddenChild: {
+			// Blue is added first with the higher z, the green sheet
+			// after it with the lower z. A hidden child, such as the
+			// number of a wire that does not show it, must not move
+			// its parent.
+			QGraphicsItem *front;
+			if (Stacking(stacking) == Stacking::Child
+			    || Stacking(stacking) == Stacking::ChildOfTransparentParent) {
+				front = filledRect(QRectF(0, 0, 1, 1), Qt::transparent);
+				QGraphicsItem *child = filledRect(QRectF(150, 150, 100, 100), blue, front);
+					// Left out of Qt's area query, unlike its child
+				if (Stacking(stacking) == Stacking::ChildOfTransparentParent) {
+					front->setOpacity(0);
+					child->setFlag(QGraphicsItem::ItemIgnoresParentOpacity);
+				}
+			} else {
+				front = filledRect(QRectF(150, 150, 100, 100), blue);
+			}
+			if (Stacking(stacking) == Stacking::HiddenChild)
+				filledRect(QRectF(160, 160, 10, 10), blue, front)
+					->setVisible(false);
+			front->setZValue(10);
+			scene.addItem(front);
+			QGraphicsRectItem *back = filledRect(QRectF(20, 20, 360, 360), green);
+			back->setZValue(-4);
+			scene.addItem(back);
+			probes << QPointF(200, 200);
+			break;
+		}
+		case Stacking::StacksBehindParent: {
+			// The scene lists the green parent before its blue child,
+			// which stacks behind it.
+			QGraphicsRectItem *parent = filledRect(QRectF(20, 20, 360, 360), green);
+			filledRect(QRectF(150, 150, 100, 100), blue, parent)
+				->setFlag(QGraphicsItem::ItemStacksBehindParent);
+			scene.addItem(parent);
+			probes << QPointF(200, 200);
+			break;
+		}
+		case Stacking::EqualZAfterRemoval: {
+			// With equal z the item added last is on top: each green
+			// covers its blue. The removal makes the scene sort its
+			// list by address, and each green is allocated before its
+			// blue, so it usually comes first there.
+			QList<QGraphicsRectItem *> greens, blues;
+			for (int i = 0; i < 8; ++i) {
+				const QRectF cell(20 + (i % 4) * 90, 20 + (i / 4) * 180, 80, 160);
+				greens << filledRect(cell, green);
+				blues << filledRect(cell.adjusted(10, 10, -10, -10), blue);
+				probes << cell.center();
+			}
+			for (int i = 0; i < 8; ++i) {
+				scene.addItem(blues.at(i));
+				scene.addItem(greens.at(i));
+			}
+			delete scene.addRect(0, 0, 1, 1);
+				// The case shows the bug only if the list now has a
+				// green before its blue: it depends on the allocator
+			const QList<QGraphicsItem *> listed = scene.items();
+			bool out_of_order = false;
+			for (int i = 0; i < 8; ++i)
+				out_of_order |= listed.indexOf(greens.at(i))
+				                < listed.indexOf(blues.at(i));
+			if (whole_scene && !out_of_order)
+				QSKIP("The allocator left the scene's list in order");
+			break;
+		}
+	}
+
+	QGraphicsView reference(&scene);
+	std::unique_ptr<PaletteGraphicsView> view(
+		tinted ? new TintingView(&scene) : new PaletteGraphicsView(&scene));
+	showSquare(reference);
+	showSquare(*view);
+	QVERIFY(QTest::qWaitForWindowExposed(&reference));
+	QVERIFY(QTest::qWaitForWindowExposed(view.get()));
+	QVERIFY(view->invertsLightness());
+
+	for (const QPointF &at : probes) {
+		frame(reference, at, whole_scene);
+		frame(*view, at, whole_scene);
+		const QPoint pixel = view->mapFromScene(at);
+		const char in_reference = hueAt(reference.viewport()->grab().toImage(),
+		                                pixel);
+		const char shown = hueAt(view->viewport()->grab().toImage(), pixel);
+		QCOMPARE(in_reference, on_top);
+		QCOMPARE(shown, in_reference);
+	}
 }
 
 /**

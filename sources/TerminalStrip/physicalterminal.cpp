@@ -16,8 +16,11 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "physicalterminal.h"
+
+#include <algorithm>
 #include "terminalstriplabels.h"
-#include "../qetgraphicsitem/element.h"
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/terminalelement.h>
 #include "realterminal.h"
 #include "terminalstrip.h"
 
@@ -142,10 +145,15 @@ void PhysicalTerminal::setParentStrip(TerminalStrip *strip)
 {
 	m_parent_terminal_strip = strip;
 		//Its terminals now head, or no longer head, a strip on their folio
-	for (const auto &real_t : std::as_const(m_real_terminal))
+	for (const auto &real_t : std::as_const(m_real_terminal)) {
 		if (real_t && real_t->element())
 			if (auto *diagram = real_t->element()->diagram())
 				TerminalStripLabels::schedule(diagram);
+			//...and their texts that show the strip follow it
+		if (real_t)
+			if (auto *terminal = qobject_cast<TerminalElement *>(real_t->element()))
+				terminal->terminalStripChanged();
+	}
 }
 
 PhysicalTerminal::~PhysicalTerminal()
@@ -171,6 +179,21 @@ TerminalStrip *PhysicalTerminal::terminalStrip() const {
  */
 int PhysicalTerminal::levelCount() const {
 	return m_real_terminal.size();
+}
+
+/**
+ * @brief PhysicalTerminal::sortByStage
+ * Order the terminals of the block by their stage, foot first
+ */
+void PhysicalTerminal::sortByStage()
+{
+	if (m_real_terminal.size() > 1) {
+		std::stable_sort(m_real_terminal.begin(), m_real_terminal.end(),
+						 [](const QSharedPointer<RealTerminal> &a, const QSharedPointer<RealTerminal> &b)
+						 {
+							 return a->stage() < b->stage();
+						 });
+	}
 }
 
 /**

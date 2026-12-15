@@ -18,12 +18,14 @@
 #ifndef CONFIG_PAGES_H
 #define CONFIG_PAGES_H
 #include "configpage.h"
-#include "../projectpropertiesdialog.h"
-#include "../titleblockpropertieswidget.h"
-#include "../autoNum/numerotationcontext.h"
+#include <ui/projectpropertiesdialog.h>
+#include <ui/titleblockpropertieswidget.h>
+#include <autoNum/numerotationcontext.h>
 
 #include <QDialog>
 #include <QtWidgets>
+
+#include <optional>
 class BorderPropertiesWidget;
 class ConductorPropertiesWidget;
 class TitleBlockPropertiesWidget;
@@ -31,6 +33,7 @@ class ExportPropertiesWidget;
 class ReportPropertieWidget;
 class XRefPropertiesWidget;
 class GuidesPropertiesWidget;
+class PotentialTypesWidget;
 class QETProject;
 class TitleBlockProperties;
 class SelectAutonumW;
@@ -54,6 +57,8 @@ class NewDiagramPage : public ConfigPage {
 public slots:
 	void changeToAutoFolioTab();
 	void setFolioAutonum(QString);
+	void setPaperPxPerMm(qreal px_per_mm);
+	void setDrawingStandard(const QString &name);
 	void saveCurrentTbp();
 	void loadSavedTbp();
 
@@ -71,8 +76,12 @@ public slots:
 	BorderPropertiesWidget     *bpw;       ///< Widget to edit default diagram dimensions
 	TitleBlockPropertiesWidget *ipw;       ///< Widget to edit default title block properties
 	ConductorPropertiesWidget  *m_cpw;     ///< Widget to edit default conductor properties
+		/// The drawing standard picked in the dialog, if one was: IEC
+		/// (true) or another (false), for the folios' own defaults
+	std::optional<bool> m_standard_picked;
 	ReportPropertieWidget      *rpw;       ///< Widget to edit default report label
 	XRefPropertiesWidget       *xrefpw;    ///< Widget to edit default xref properties
+	PotentialTypesWidget       *m_ptw = nullptr; ///< Widget to edit the potential types
 	GuidesPropertiesWidget     *m_gpw;     ///< Widget to edit guides
 		//How a new project's terminals draw their label, the application's
 		//default (Configure QElectroTech > New project). Per project it is

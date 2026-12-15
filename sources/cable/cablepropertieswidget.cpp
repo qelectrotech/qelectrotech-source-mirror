@@ -18,9 +18,9 @@
 #include "cablepropertieswidget.h"
 
 #include "cabletextformatdialog.h"
-#include "../qetapp.h"
-#include "../qeticons.h"
-#include "../utils/qetutils.h"
+#include <qetapp.h>
+#include <qeticons.h>
+#include <utils/qetutils.h>
 
 #include <QApplication>
 #include <QCheckBox>
@@ -83,6 +83,18 @@ CablePropertiesWidget::CablePropertiesWidget(QWidget *parent) :
 			 tr("Location (+)"), &m_location, &m_show_location);
 	addField(grid, row++, QStringLiteral("length"),
 			 tr("Length"), &m_length, &m_show_length);
+
+		//What the cable is bought as. It is not written on the drawing,
+		//so these rows have no tick and no font: the parts list is where
+		//they are read.
+	m_manufacturer = addPlainField(grid, row++, tr("Manufacturer"));
+	m_manufacturer_reference = addPlainField(grid, row++, tr("Part number"));
+	m_manufacturer_reference->setToolTip(
+		tr("The number this cable is ordered by. The parts list counts "
+		   "the cable under it, like the part number of an element."));
+		//A note of the user's own, not drawn either: the cable list
+		//can show it as a column.
+	m_comment = addPlainField(grid, row++, tr("Comment"));
 
 		//The colours of the cores: one setting for every one of them at
 		//once, since they are written in one row along the line and are
@@ -156,6 +168,31 @@ void CablePropertiesWidget::addField(QGridLayout *grid,
 
 	*edit = field;
 	*tick = check;
+}
+
+/**
+	@brief CablePropertiesWidget::addPlainField
+	Build one row of the form for a field which is not drawn: a name
+	and a line edit, with neither the tick nor the font button.
+	@param grid the form being built
+	@param row where to put it
+	@param name what the field holds
+	@return the line edit
+*/
+QLineEdit *CablePropertiesWidget::addPlainField(QGridLayout *grid,
+												 int row,
+												 const QString &name)
+{
+	auto *label = new QLabel(name, this);
+	auto *field = new QLineEdit(this);
+	field->setClearButtonEnabled(true);
+	connect(field, &QLineEdit::editingFinished,
+			this, &CablePropertiesWidget::propertiesEdited);
+	connect(field, &QLineEdit::textChanged,
+			this, &CablePropertiesWidget::propertiesTyped);
+	grid->addWidget(label, row, 0, Qt::AlignRight | Qt::AlignVCenter);
+	grid->addWidget(field, row, 2);
+	return field;
 }
 
 /**
@@ -255,7 +292,7 @@ void CablePropertiesWidget::addOffsetRow(QGridLayout *grid,
 */
 void CablePropertiesWidget::editFormat(const QString &key)
 {
-	CableTextFormatDialog dialog(m_formats.value(key), coresKey(key), this);
+	CableTextFormatDialog dialog(m_formats.value(key), key, this);
 	if (dialog.exec() != QDialog::Accepted) return;
 
 	const CableTextFormat answer = dialog.format();
@@ -298,7 +335,8 @@ void CablePropertiesWidget::refreshFormatButton(const QString &key)
 	@param key the name of a text of the form
 	@return the font that text really is written with on the drawing:
 	the one this cable asks for, or -- when it asks for none -- the one
-	the preferences offer
+	the preferences offer for that very text, each of the five having
+	a default of its own since they were set apart
 */
 QFont CablePropertiesWidget::effectiveFont(const QString &key) const
 {
@@ -310,7 +348,7 @@ QFont CablePropertiesWidget::effectiveFont(const QString &key) const
 			return font;
 		}
 	}
-	return coresKey(key) ? QETApp::cableCoreFont() : QETApp::cableTextsFont();
+	return coresKey(key) ? QETApp::cableCoreFont() : QETApp::cableTextsFont(key);
 }
 
 /**
@@ -332,6 +370,9 @@ CableProperties CablePropertiesWidget::properties() const
 	properties.installation = m_installation->text().trimmed();
 	properties.location = m_location->text().trimmed();
 	properties.length = m_length->text().trimmed();
+	properties.manufacturer = m_manufacturer->text().trimmed();
+	properties.manufacturer_reference = m_manufacturer_reference->text().trimmed();
+	properties.comment = m_comment->text().trimmed();
 	properties.show_designation = m_show_designation->isChecked();
 	properties.show_type = m_show_type->isChecked();
 	properties.show_installation = m_show_installation->isChecked();
@@ -363,6 +404,9 @@ void CablePropertiesWidget::setProperties(const CableProperties &properties)
 	m_installation->setText(properties.installation);
 	m_location->setText(properties.location);
 	m_length->setText(properties.length);
+	m_manufacturer->setText(properties.manufacturer);
+	m_manufacturer_reference->setText(properties.manufacturer_reference);
+	m_comment->setText(properties.comment);
 	m_show_designation->setChecked(properties.show_designation);
 	m_show_type->setChecked(properties.show_type);
 	m_show_installation->setChecked(properties.show_installation);

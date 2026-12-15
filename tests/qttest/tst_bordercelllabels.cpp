@@ -48,6 +48,67 @@ private slots:
 		QCOMPARE(BorderCellLabels::rowLabel(703), QStringLiteral("AAA"));
 	}
 
+	// IEC 61082-1 5.7.3.4 (#1971): rows lettered without I and O, which
+	// read like 1 and 0
+	void rowLabelSamplesWithoutIAndO()
+	{
+		QCOMPARE(BorderCellLabels::rowLabel(8, true), QStringLiteral("H"));
+		QCOMPARE(BorderCellLabels::rowLabel(9, true), QStringLiteral("J"));
+		QCOMPARE(BorderCellLabels::rowLabel(13, true), QStringLiteral("N"));
+		QCOMPARE(BorderCellLabels::rowLabel(14, true), QStringLiteral("P"));
+		QCOMPARE(BorderCellLabels::rowLabel(24, true), QStringLiteral("Z"));
+		QCOMPARE(BorderCellLabels::rowLabel(25, true), QStringLiteral("AA"));
+		QCOMPARE(BorderCellLabels::rowLabel(32, true), QStringLiteral("AH"));
+		QCOMPARE(BorderCellLabels::rowLabel(33, true), QStringLiteral("AJ"));
+		QCOMPARE(BorderCellLabels::rowLabel(49, true), QStringLiteral("BA"));
+		QCOMPARE(BorderCellLabels::rowLabel(600, true), QStringLiteral("ZZ"));
+		QCOMPARE(BorderCellLabels::rowLabel(601, true), QStringLiteral("AAA"));
+	}
+
+	// A folio has 8 rows by default: A..H either way
+	void firstEightRowsAreTheSame()
+	{
+		for (int row = 1; row <= 8; ++row)
+			QCOMPARE(BorderCellLabels::rowLabel(row, true),
+				 BorderCellLabels::rowLabel(row, false));
+	}
+
+	void noIOrOWhenSkipped()
+	{
+		QSet<QString> seen;
+		for (int row = 1; row <= 2000; ++row) {
+			const QString label = BorderCellLabels::rowLabel(row, true);
+			QVERIFY2(!label.contains(QLatin1Char('I')) && !label.contains(QLatin1Char('O')),
+				 qPrintable(label));
+			QVERIFY2(!seen.contains(label), qPrintable(label));
+			seen.insert(label);
+		}
+	}
+
+	void rowNumberIsTheReverse()
+	{
+		for (const bool skip : {false, true})
+			for (int row = 1; row <= 2000; ++row) {
+				const QString label = BorderCellLabels::rowLabel(row, skip);
+				QCOMPARE(BorderCellLabels::rowNumber(label, skip), row);
+				QCOMPARE(BorderCellLabels::rowNumber(label.toLower(), skip), row);
+			}
+	}
+
+	void rowNumberRefuses()
+	{
+		QCOMPARE(BorderCellLabels::rowNumber(QString(), false), 0);
+		QCOMPARE(BorderCellLabels::rowNumber(QStringLiteral("A1"), false), 0);
+		QCOMPARE(BorderCellLabels::rowNumber(QStringLiteral("I"), false), 9);
+		QCOMPARE(BorderCellLabels::rowNumber(QStringLiteral("I"), true), 0);
+		QCOMPARE(BorderCellLabels::rowNumber(QStringLiteral("o"), true), 0);
+		QCOMPARE(BorderCellLabels::rowNumber(QStringLiteral("AO"), true), 0);
+			// past the last row
+		QCOMPARE(BorderCellLabels::rowNumber(QStringLiteral("H"), false, 8), 8);
+		QCOMPARE(BorderCellLabels::rowNumber(QStringLiteral("J"), true, 8), 0);
+		QCOMPARE(BorderCellLabels::rowNumber(QStringLiteral("ZZZZZZZZZZ"), false), 0);
+	}
+
 	void columnLabels()
 	{
 		QCOMPARE(BorderCellLabels::columnLabel(1, true), QStringLiteral("0"));

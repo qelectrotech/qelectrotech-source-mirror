@@ -1,4 +1,4 @@
-﻿/*
+/*
 	Copyright 2006-2026 The QElectroTech Team
 	This file is part of QElectroTech.
 
@@ -17,12 +17,19 @@
 */
 
 #include "shapegraphicsitempropertieswidget.h"
+#include "../drawinglayers/drawinglayers.h"
+#include "../qetproject.h"
+#include "../qetunits.h"
+#include "../utils/linewidthbox.h"
+#include <QComboBox>
+#include <QGroupBox>
+#include <QHBoxLayout>
 
-#include "../QPropertyUndoCommand/qpropertyundocommand.h"
-#include "../diagram.h"
-#include "../lastusedstyle.h"
-#include "../qetgraphicsitem/qetshapeitem.h"
-#include "../ui_shapegraphicsitempropertieswidget.h"
+#include <QPropertyUndoCommand/qpropertyundocommand.h>
+#include <diagram.h>
+#include <lastusedstyle.h>
+#include <qetgraphicsitem/qetshapeitem.h>
+#include <ui_shapegraphicsitempropertieswidget.h>
 
 #include <QHash>
 
@@ -38,6 +45,13 @@ ShapeGraphicsItemPropertiesWidget::ShapeGraphicsItemPropertiesWidget(QetShapeIte
 	m_shape(nullptr)
 {
 	ui->setupUi(this);
+	auto* layer_box	   = new QGroupBox(tr("Layer"), this);
+	auto* layer_layout = new QHBoxLayout(layer_box);
+	m_layer_cb		   = new QComboBox(layer_box);
+	m_layer_cb->setObjectName(QStringLiteral("shapeLayerComboBox"));
+	layer_layout->addWidget(m_layer_cb);
+	ui->verticalLayout->addWidget(layer_box);
+	m_width_presets = LineWidthBox::addPresets(ui->m_size_dsb, this);
 	setItem(item);
 }
 
@@ -46,6 +60,13 @@ ShapeGraphicsItemPropertiesWidget::ShapeGraphicsItemPropertiesWidget(QList<QetSh
 	ui(new Ui::ShapeGraphicsItemPropertiesWidget)
 {
 	ui->setupUi(this);
+	auto* layer_box	   = new QGroupBox(tr("Layer"), this);
+	auto* layer_layout = new QHBoxLayout(layer_box);
+	m_layer_cb		   = new QComboBox(layer_box);
+	m_layer_cb->setObjectName(QStringLiteral("shapeLayerComboBox"));
+	layer_layout->addWidget(m_layer_cb);
+	ui->verticalLayout->addWidget(layer_box);
+	m_width_presets = LineWidthBox::addPresets(ui->m_size_dsb, this);
 	setItems(items_list);
 }
 
@@ -125,6 +146,8 @@ void ShapeGraphicsItemPropertiesWidget::apply()
 	{
 		for (QPointer<QetShapeItem> qsi : m_shapes_list)
 		{
+			if (!qsi)
+				continue;
 			if (qsi->diagram()) {
 				d = qsi->diagram();
 				break;
@@ -221,7 +244,7 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 			QPen new_pen = old_pen;
 
 			new_pen.setStyle(Qt::PenStyle(ui->m_style_cb->currentIndex() + 1));
-			new_pen.setWidthF(ui->m_size_dsb->value());
+			new_pen.setWidthF(widthPx());
 
 			if (ui->m_style_cb->currentIndex() ==5) {
 				new_pen.setDashPattern( QVector<qreal>() << 10 << 10 );
@@ -265,12 +288,43 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 				}
 			}
 
+			if (m_layer_cb && m_shape)
+			{
+				const QString new_layer = m_layer_cb->currentData().toString();
+				if (new_layer != m_shape->layer())
+				{
+					if (m_shape->diagram() && m_shape->diagram()->project()
+						&& ! new_layer.isEmpty())
+					{
+						m_shape->diagram()->project()->ensureDrawingLayer(
+							new_layer);
+					}
+					if (undo)
+						new QPropertyUndoCommand(
+							m_shape,
+							"layer",
+							QVariant(m_shape->layer()),
+							QVariant(new_layer),
+							undo);
+					else
+					{
+						undo = new QPropertyUndoCommand(
+							m_shape,
+							"layer",
+							QVariant(m_shape->layer()),
+							QVariant(new_layer));
+						undo->setText(tr("Change the layer of a shape"));
+					}
+				}
+			}
 			return undo;
 		}
 		else if (!m_shapes_list.isEmpty()) //seberal shapes are edited
 		{
 			QUndoCommand *parent_undo = nullptr;
-			QetShapeItem *shape_ = m_shapes_list.first().data();
+			QetShapeItem *shape_ = firstShape();
+			if (!shape_)
+				return nullptr;
 
 				//Pen
 			QHash <QetShapeItem *, QPen> pen_H;
@@ -280,6 +334,8 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 			{
 				for (QPointer<QetShapeItem> qsi : m_shapes_list)
 				{
+					if (!qsi)
+						continue;
 					QPen pen = qsi->pen();
 
 					if (ui->m_style_cb->currentIndex() ==5) {
@@ -293,12 +349,14 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 			}
 
 			if (ui->m_size_dsb->value() > 0 &&
-				ui->m_size_dsb->value() != shape_->pen().widthF())
+				widthPx() != shape_->pen().widthF())
 			{
 				for (QPointer<QetShapeItem> qsi : m_shapes_list)
 				{
+					if (!qsi)
+						continue;
 					QPen pen = pen_H.contains(qsi) ? pen_H.value(qsi) : qsi->pen();
-					pen.setWidthF(ui->m_size_dsb->value());
+					pen.setWidthF(widthPx());
 					pen_H.insert(qsi, pen);
 				}
 			}
@@ -308,6 +366,8 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 			{
 				for (QPointer<QetShapeItem> qsi : m_shapes_list)
 				{
+					if (!qsi)
+						continue;
 					QPen pen = pen_H.contains(qsi) ? pen_H.value(qsi) : qsi->pen();
 					pen.setColor(c);
 					pen_H.insert(qsi, pen);
@@ -329,6 +389,8 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 			{
 				for (QPointer<QetShapeItem> qsi : m_shapes_list)
 				{
+					if (!qsi)
+						continue;
 					QBrush brush = qsi->brush();
 					brush.setStyle(Qt::BrushStyle(ui->m_brush_style_cb->currentIndex()));
 					brush_H.insert(qsi, brush);
@@ -340,6 +402,8 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 			{
 				for (QPointer<QetShapeItem> qsi : m_shapes_list)
 				{
+					if (!qsi)
+						continue;
 					QBrush brush = brush_H.contains(qsi) ? brush_H.value(qsi) : qsi->brush();
 					brush.setColor(c);
 					brush_H.insert(qsi, brush);
@@ -355,6 +419,38 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 				new QPropertyUndoCommand(qsi, "brush", qsi->brush(), brush_H.value(qsi), parent_undo);
 			}
 
+			if (m_layer_cb)
+			{
+				const QString new_layer = m_layer_cb->currentData().toString();
+				Diagram*	  d			= nullptr;
+				for (QPointer<QetShapeItem> qsi : m_shapes_list)
+				{
+					if (qsi && qsi->diagram())
+					{
+						d = qsi->diagram();
+						break;
+					}
+				}
+				if (d && d->project() && ! new_layer.isEmpty())
+				{
+					d->project()->ensureDrawingLayer(new_layer);
+				}
+				for (QPointer<QetShapeItem> qsi : m_shapes_list)
+				{
+					if (qsi && qsi->layer() != new_layer)
+					{
+						if (! parent_undo)
+							parent_undo = new QUndoCommand(
+								tr("Change the layer of multiple shapes"));
+						new QPropertyUndoCommand(
+							qsi.data(),
+							"layer",
+							QVariant(qsi->layer()),
+							QVariant(new_layer),
+							parent_undo);
+					}
+				}
+			}
 			return parent_undo;
 		}
 	}
@@ -366,7 +462,7 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 		QPen new_pen = old_pen;
 
 		new_pen.setStyle(Qt::PenStyle(ui->m_style_cb->currentIndex() + 1));
-		new_pen.setWidthF(ui->m_size_dsb->value());
+		new_pen.setWidthF(widthPx());
 
 		if (ui->m_style_cb->currentIndex() ==5) {
 			new_pen.setDashPattern( QVector<qreal>() << 10 << 10 );
@@ -394,6 +490,25 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 			QPropertyUndoCommand(m_shape, "close", m_shape->isClosed(), ui->m_close_polygon->isChecked(), undo);
 		}
 
+		if (m_layer_cb && m_shape)
+		{
+			const QString new_layer = m_layer_cb->currentData().toString();
+			if (new_layer != m_shape->layer())
+			{
+				if (m_shape->diagram() && m_shape->diagram()->project()
+					&& ! new_layer.isEmpty())
+				{
+					m_shape->diagram()->project()->ensureDrawingLayer(
+						new_layer);
+				}
+				new QPropertyUndoCommand(
+					m_shape,
+					"layer",
+					QVariant(m_shape->layer()),
+					QVariant(new_layer),
+					undo);
+			}
+		}
 		if (undo->childCount()) {
 			return undo;
 		} else {
@@ -402,6 +517,69 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 		}
 	}
 	return nullptr;
+}
+
+/**
+	@return the shape being edited, the first one of a selection
+*/
+QetShapeItem *ShapeGraphicsItemPropertiesWidget::firstShape() const
+{
+	if (m_shape)
+		return m_shape;
+	for (const QPointer<QetShapeItem> &qsi : m_shapes_list) {
+		if (qsi)
+			return qsi;
+	}
+	return nullptr;
+}
+
+/**
+	@return the pixels per millimetre of the project of the shape(s) being
+	edited when it is drawn to scale (the first shape of a selection), 0 for
+	a pixel project or a shape that is not on a folio
+*/
+qreal ShapeGraphicsItemPropertiesWidget::pxPerMm() const
+{
+	const QetShapeItem *shape = firstShape();
+	if (!shape || !shape->diagram() || !shape->diagram()->project())
+		return 0;
+	return shape->diagram()->project()->paperPxPerMm();
+}
+
+/**
+	@brief ShapeGraphicsItemPropertiesWidget::setWidthInMm
+	In a project drawn to scale the width of the line is shown and typed
+	in mm, with the ISO 128-20 series as presets; what is stored stays px
+	(10 / M px per mm). Elsewhere it is px as it always was.
+	@param px_per_mm : QETProject::paperPxPerMm(), 0 for px
+*/
+void ShapeGraphicsItemPropertiesWidget::setWidthInMm(qreal px_per_mm)
+{
+	if (qFuzzyCompare(1 + px_per_mm, 1 + m_px_per_mm))
+		return;
+	m_px_per_mm = px_per_mm;
+	LineWidthBox::configure(ui->m_size_dsb, m_width_presets, px_per_mm, 0.2, 50, 1);
+}
+
+/**
+	@brief ShapeGraphicsItemPropertiesWidget::showWidth
+	@param px : the width of the pen, stored in px
+*/
+void ShapeGraphicsItemPropertiesWidget::showWidth(qreal px)
+{
+	LineWidthBox::setPx(ui->m_size_dsb, m_px_per_mm, px);
+}
+
+/**
+	@return the width typed, in px. The box shows mm with two decimals, so a
+	width stored in px that does not fit them (1 px at M = 3 is 0.33 mm) is
+	kept as it is until the user types another.
+*/
+qreal ShapeGraphicsItemPropertiesWidget::widthPx() const
+{
+	const QetShapeItem *shape = firstShape();
+	return LineWidthBox::px(ui->m_size_dsb, m_px_per_mm,
+							shape ? shape->pen().widthF() : 0);
 }
 
 /**
@@ -416,6 +594,7 @@ void ShapeGraphicsItemPropertiesWidget::updateUi()
 		//Disconnect every connections of editor widgets
 		//to avoid an unwanted edition (QSpinBox emit valueChanged no matter if changer by user or by program)
 	clearEditConnection();
+	setWidthInMm(pxPerMm());
 
 	if (m_shape)
 	{
@@ -450,7 +629,7 @@ void ShapeGraphicsItemPropertiesWidget::updateUi()
 
 		//Pen
 		ui->m_style_cb->setCurrentIndex(static_cast<int>(m_shape->pen().style()) - 1);
-		ui->m_size_dsb ->setValue(m_shape->pen().widthF());
+		showWidth(m_shape->pen().widthF());
 		ui->m_color_kpb->setColor(m_shape->pen().color());
 		ui->m_color_kpb->setColor(m_shape->pen().color());
 
@@ -487,7 +666,10 @@ void ShapeGraphicsItemPropertiesWidget::updateUi()
 				break;
 			}
 		}
-		ui->m_size_dsb->setValue(same ? pw : 0);
+		if (same)
+			showWidth(pw);
+		else
+			LineWidthBox::setMixed(ui->m_size_dsb, m_px_per_mm);
 
 		same = true;
 		QColor pc = m_shapes_list.first()->pen().color();
@@ -526,6 +708,37 @@ void ShapeGraphicsItemPropertiesWidget::updateUi()
 		ui->m_close_polygon->setChecked(false);
 	}
 
+	if (m_layer_cb)
+	{
+		m_layer_cb->blockSignals(true);
+		m_layer_cb->clear();
+		m_layer_cb->addItem(tr("<None>"), QString());
+		Diagram*		   d = m_shape ?
+								   m_shape->diagram() :
+								   (! m_shapes_list.isEmpty() && m_shapes_list.first() ?
+										m_shapes_list.first()->diagram() :
+										nullptr);
+		DrawingLayers::Set dlayers;
+		if (d && d->project()) { dlayers = d->project()->drawingLayers(); }
+		for (const auto& pair : DrawingLayers::availableLayerChoices(dlayers))
+		{
+			const QString label =
+				pair.second.isEmpty() ?
+					pair.first :
+					QStringLiteral("%1 - %2").arg(pair.first, pair.second);
+			m_layer_cb->addItem(label, pair.first);
+		}
+		const QString cur_layer =
+			m_shape ? m_shape->layer() :
+					  (! m_shapes_list.isEmpty() && m_shapes_list.first() ?
+						   m_shapes_list.first()->layer() :
+						   QString());
+		const int idx = m_layer_cb->findData(cur_layer);
+		if (idx >= 0) m_layer_cb->setCurrentIndex(idx);
+		else
+			m_layer_cb->setCurrentIndex(0);
+		m_layer_cb->blockSignals(false);
+	}
 	setUpEditConnection();
 }
 
@@ -586,6 +799,14 @@ void ShapeGraphicsItemPropertiesWidget::setUpEditConnection()
 
 		m_edit_connection << connect (ui->m_close_polygon, &QCheckBox::clicked,
 									  this, &ShapeGraphicsItemPropertiesWidget::apply);
+		if (m_layer_cb)
+		{
+			m_edit_connection << connect(
+				m_layer_cb,
+				QOverload<int>::of(&QComboBox::currentIndexChanged),
+				this,
+				&ShapeGraphicsItemPropertiesWidget::apply);
+		}
 
 		if (m_shape)
 		{

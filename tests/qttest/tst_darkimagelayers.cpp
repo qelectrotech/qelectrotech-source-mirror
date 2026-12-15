@@ -124,6 +124,36 @@ private slots:
 		QCOMPARE(results[0],results[1]);
 		QCOMPARE(results[0].pixelColor(15,15),QColor(197,81,33));
 	}
+	// Regression test: QGraphicsScene::NoIndex + IndirectPainting in dark mode
+	// when zoomed all the way out (all scene items exposed). A lower-Z opaque
+	// background item added after a higher-Z foreground item must never paint
+	// over the foreground item.
+	void zoomedOutNoIndexRespectsZOrder() {
+		QApplication::setPalette(QET::Palette::fusionDark());
+		PaletteGraphicsView::setCustomBackgroundColor(true);
+		QGraphicsScene scene(0, 0, 200, 200);
+		scene.setItemIndexMethod(QGraphicsScene::NoIndex);
+		scene.setBackgroundBrush(QColor(248, 248, 240));
+
+		// Add higher-Z foreground item BEFORE lower-Z opaque background item,
+		// matching how folio XML can list elements with z=10 before z=-4.
+		auto *fg = scene.addRect(40, 40, 40, 40, QPen(Qt::NoPen), QBrush(QColor(0, 0, 255)));
+		fg->setZValue(10);
+		auto *bg = scene.addRect(10, 10, 180, 180, QPen(Qt::NoPen), QBrush(Qt::white));
+		bg->setZValue(-4);
+
+		PaletteGraphicsView view(&scene);
+		setup(view);
+		view.fitInView(scene.sceneRect(), Qt::KeepAspectRatio);
+		QVERIFY(QTest::qWaitForWindowExposed(&view));
+		QApplication::processEvents();
+
+		const QImage shown = view.viewport()->grab().toImage();
+		// Foreground blue rect (z=10) must be visible on top of white bg (z=-4)
+		QCOMPARE(sample(shown, view, QPointF(60, 60)), QColor(0, 0, 255));
+		// Outside fg, inside bg: white background is visible
+		QCOMPARE(sample(shown, view, QPointF(150, 150)), QColor(Qt::white));
+	}
 };
 QTEST_MAIN(tst_darkimagelayers)
 #include "tst_darkimagelayers.moc"

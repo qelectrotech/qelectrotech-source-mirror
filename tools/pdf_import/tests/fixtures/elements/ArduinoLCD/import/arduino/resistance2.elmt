@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition width="30" hotspot_y="35" height="70" type="element" hotspot_x="15" version="0.3">
+                        <names>
+                            <name lang="fr">Resistance 1w</name>
+                        </names>
+                        <informations>ezza</informations>
+                        <description>
+                            <rect width="14" y="-13" x="-7" style="line-style:normal;line-weight:normal;filling:none;color:black" height="2" antialias="false" />
+                            <rect width="14" y="-6" x="-7" style="line-style:normal;line-weight:normal;filling:none;color:black" height="2" antialias="false" />
+                            <rect width="14" y="-21" x="-7" style="line-style:normal;line-weight:normal;filling:none;color:black" height="2" antialias="false" />
+                            <line end2="none" x1="-6" style="line-style:normal;line-weight:thin;filling:none;color:black" end1="none" x2="6" y2="4" length2="1.5" y1="4" antialias="false" length1="1.5" />
+                            <line end2="none" x1="-5" style="line-style:dotted;line-weight:thin;filling:none;color:black" end1="none" x2="2" y2="-5" length2="1.5" y1="-5" antialias="false" length1="1.5" />
+                            <line end2="none" x1="-5" style="line-style:dotted;line-weight:thin;filling:none;color:black" end1="none" x2="2" y2="-20" length2="1.5" y1="-20" antialias="false" length1="1.5" />
+                            <line end2="none" x1="-5" style="line-style:dotted;line-weight:thin;filling:none;color:black" end1="none" x2="2" y2="-12" length2="1.5" y1="-12" antialias="false" length1="1.5" />
+                            <arc width="14" y="5.5" start="0" x="-7" style="line-style:normal;line-weight:normal;filling:none;color:black" height="4" angle="-180" antialias="true" />
+                            <arc width="14" y="-29.5" start="-180" x="-7" style="line-style:normal;line-weight:normal;filling:none;color:black" height="4" angle="-180" antialias="true" />
+                            <input y="23" x="-14" tagg="label" size="7" text="12" rotate="true" />
+                            <polygon x1="-7" y5="4" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="7" closed="false" x2="-8" y2="4" y3="7" x4="8" x5="8" x6="7" x3="-8" y1="4" antialias="false" y6="4" />
+                            <polygon y7="-24" x1="7" y5="-24" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="-27" closed="false" x2="8" y2="-24" y3="-27" x4="-8" x7="-7" x5="-8" x6="-7" x3="8" y1="-24" antialias="false" y6="-24" />
+                            <rect width="14" y="-17" x="-7" style="line-style:normal;line-weight:normal;filling:none;color:black" height="2" antialias="false" />
+                            <line end2="none" x1="-5" style="line-style:dotted;line-weight:thin;filling:none;color:black" end1="none" x2="2" y2="-16" length2="1.5" y1="-16" antialias="false" length1="1.5" />
+                            <arc width="7.6" y="17.05" start="-130" x="4.7" style="line-style:normal;line-weight:normal;filling:none;color:black" height="7.9" angle="-280" antialias="true" />
+                            <polygon x1="6" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="26" closed="false" x2="7" y2="25" y3="26" x4="5" x3="7" y1="24" antialias="true" />
+                            <polygon x1="11" style="line-style:normal;line-weight:normal;filling:none;color:black" y4="26" closed="false" x2="10" y2="25" y3="26" x4="12" x3="10" y1="24" antialias="true" />
+                            <line end2="none" x1="-7" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="-7" y2="3" length2="1.5" y1="-24" antialias="false" length1="1.5" />
+                            <line end2="none" x1="7" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" x2="7" y2="4" length2="1.5" y1="-24" antialias="false" length1="1.5" />
+                            <line end2="none" x1="-6" style="line-style:normal;line-weight:thin;filling:none;color:black" end1="none" x2="6" y2="-24" length2="1.5" y1="-24" antialias="false" length1="1.5" />
+                            <terminal y="10" x="0" orientation="s" />
+                            <terminal y="-30" x="0" orientation="n" />
+                        </description>
+                    </definition>

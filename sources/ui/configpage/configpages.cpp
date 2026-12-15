@@ -18,25 +18,60 @@
 
 #include "configpages.h"
 
-#include "../../NameList/nameslist.h"
-#include "../../bordertitleblock.h"
-#include "../../exportpropertieswidget.h"
-#include "../../properties/reportproperties.h"
-#include "../../qetapp.h"
-#include "../../qeticons.h"
-#include "../../qetproject.h"
-#include "../borderpropertieswidget.h"
-#include "../conductorpropertieswidget.h"
-#include "../reportpropertiewidget.h"
-#include "../titleblockpropertieswidget.h"
-#include "../xrefpropertieswidget.h"
+#include <NameList/nameslist.h>
+#include <bordertitleblock.h>
+#include <diagram.h>
+#include <exportpropertieswidget.h>
+#include <properties/potentialtypes.h>
+#include <properties/reportproperties.h>
+#include <qetapp.h>
+#include <qeticons.h>
+#include <qetproject.h>
+#include <ui/borderpropertieswidget.h>
+#include <ui/conductorpropertieswidget.h>
+#include <ui/potentialtypeswidget.h>
+#include <ui/reportpropertiewidget.h>
+#include <ui/titleblockpropertieswidget.h>
+#include <ui/xrefpropertieswidget.h>
 #include "guidespropertieswidget.h"
-#include "../autoNum/numerotationcontext.h"
-#include "../autoNum/ui/selectautonumw.h"
+#include <autoNum/numerotationcontext.h>
+#include <autoNum/ui/selectautonumw.h>
 #include <QFont>
 #include <QFontDialog>
 #include <QSizePolicy>
 #include <utility>
+
+/**
+	@brief NewDiagramPage::setPaperPxPerMm
+	The paper sizes of the new folios follow the drawing scale and the
+	module M picked in the dialog, not the ones of the project as it was
+	when the dialog opened.
+	@param px_per_mm : pixels per millimetre, 0 for 96 dpi
+*/
+void NewDiagramPage::setPaperPxPerMm(qreal px_per_mm)
+{
+	bpw->setPxPerMm(px_per_mm);
+}
+
+/**
+	@brief NewDiagramPage::setDrawingStandard
+	The cross references, folio reports and the text of new conductors
+	follow the drawing standard picked in the dialog: IEC writes cross
+	references as /3.B2 (IEC 61082-1, 5.8) and puts a conductor's text
+	above it or to its left (7.1.3.5).
+	A label of the user's own is kept, and picking another standard
+	gives back the labels IEC replaced.
+	@param name : the stored name of the standard, empty for As before
+*/
+void NewDiagramPage::setDrawingStandard(const QString &name)
+{
+	const bool iec = QETProject::drawingStandardFromName(name)
+			== QETProject::DrawingStandard::Iec;
+	xrefpw->followDrawingStandard(iec);
+	rpw->followDrawingStandard(iec);
+	m_cpw->followDrawingStandard(iec);
+	m_standard_picked = iec;
+}
 
 /**
 	@brief NewDiagramPage::NewDiagramPage
@@ -56,6 +91,9 @@ NewDiagramPage::NewDiagramPage(QETProject *project,
 
 	// dimensions by default for diagram
 	bpw = new BorderPropertiesWidget(BorderProperties::defaultProperties());
+	const qreal px_per_mm = m_project ? m_project->paperPxPerMm() : 0;
+	if (px_per_mm > 0)
+		bpw->setPxPerMm(px_per_mm);
 	// default titleblock properties
 	QList <TitleBlockTemplatesCollection *> c;
 	c << QETApp::commonTitleBlockTemplatesCollection()
@@ -181,10 +219,19 @@ NewDiagramPage::NewDiagramPage(QETProject *project,
 		rpw -> setReportProperties (m_project -> defaultReportProperties());
 		xrefpw -> setProperties (m_project -> defaultXRefProperties());
 	}
+		//The potential types: a project's own, or the ones every new
+		//project starts with (Configure QElectroTech > New project).
+		//Same widget, same words, in both places.
+	m_ptw = new PotentialTypesWidget(this);
+	m_ptw -> setPotentialTypes(m_project
+			? m_project -> potentialTypes()
+			: PotentialTypes::fromSettings(
+				settings, PotentialTypes::settingsKey()));
 
 	connect(ipw, &TitleBlockPropertiesWidget::openAutoNumFolioEditor, this, &NewDiagramPage::changeToAutoFolioTab);
 	bpw -> setTitleBlockSize(ipw -> currentTitleBlockHeight(),
-							 ipw -> currentTitleBlockEdge());
+							 ipw -> currentTitleBlockEdge(),
+							 ipw -> currentTitleBlockAlign());
 	connect(ipw, &TitleBlockPropertiesWidget::titleBlockSizeChanged,
 			bpw, &BorderPropertiesWidget::setTitleBlockSize);
 
@@ -223,6 +270,7 @@ NewDiagramPage::NewDiagramPage(QETProject *project,
 	tab_widget -> addTab (rpw,            tr("Sheet references"));
 	tab_widget -> addTab (xrefpw,         tr("Cross-references"));
 	tab_widget -> addTab (m_gpw,          tr("Guides"));
+	tab_widget -> addTab (m_ptw,          tr("Potential types"));
 
 	// add auto-numbering tab only for global settings (not per project)
 	if (!m_project) {
@@ -281,6 +329,16 @@ void NewDiagramPage::applyConf()
 			m_project -> setDefaultConductorProperties(m_cpw -> properties());
 			modified_project = true;
 		}
+			//A new wire takes the defaults of its own folio: with a
+			//standard picked, they follow it too, where they are still
+			//on the side of the other one
+		if (m_standard_picked) {
+			for (Diagram *diagram : m_project -> diagrams()) {
+				if (diagram -> defaultConductorProperties
+						.followDrawingStandard(*m_standard_picked))
+					modified_project = true;
+			}
+		}
 
 		QString new_report_prop = rpw -> ReportProperties();
 		if (m_project -> defaultReportProperties() != new_report_prop) {
@@ -305,6 +363,11 @@ void NewDiagramPage::applyConf()
 		if (m_project->defaultGuides() != proj_guides) {
 			m_project->setDefaultGuides(proj_guides);
 			modified_project = true;
+		}
+
+			//setPotentialTypes() marks the project modified itself
+		if (m_ptw) {
+			m_project -> setPotentialTypes(m_ptw -> potentialTypes());
 		}
 
 		if (modified_project) {
@@ -350,6 +413,19 @@ void NewDiagramPage::applyConf()
 		// configuration profile, see ConfigProfile::partOf())
 		settings.setValue(QStringLiteral("diagrameditor/defaultterminallabelling"),
 						  m_terminal_label_split_rb -> isChecked());
+
+		// The potential types every new project starts with, kept as the
+		// project keeps them, one key holding the whole XML. Written only
+		// when they differ from the defaults of a new project: confirming
+		// this page untouched must not freeze today's list into the
+		// settings, where a QET with more default types could never
+		// reach a new project again.
+		const PotentialTypes new_project_types = m_ptw -> potentialTypes();
+		if (new_project_types.isDefault())
+			settings.remove(PotentialTypes::settingsKey());
+		else
+			new_project_types.toSettings(settings,
+				PotentialTypes::settingsKey());
 
 		// save global auto-numbering defaults
 		//

@@ -16,16 +16,16 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "searchandreplaceworker.h"
-#include "../qetproject.h"
-#include "../QPropertyUndoCommand/qpropertyundocommand.h"
-#include "../diagram.h"
-#include "../diagramcommands.h"
-#include "../qetapp.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetgraphicsitem/independenttextitem.h"
-#include "../qetinformation.h"
-#include "../undocommand/changeelementinformationcommand.h"
-#include "../undocommand/changetitleblockcommand.h"
+#include <qetproject.h>
+#include <QPropertyUndoCommand/qpropertyundocommand.h>
+#include <diagram.h>
+#include <diagramcommands.h>
+#include <qetapp.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/independenttextitem.h>
+#include <qetinformation.h>
+#include <undocommand/changeelementinformationcommand.h>
+#include <undocommand/changetitleblockcommand.h>
 
 SearchAndReplaceWorker::SearchAndReplaceWorker()
 {
@@ -239,21 +239,29 @@ void SearchAndReplaceWorker::replaceConductor(QList<Conductor *> list)
 			{
 				QVariant old_value, new_value;
 				old_value.setValue(cc->properties());
-				new_value.setValue(cp);
+					//The block of a global overwrite is each wire's
+					//own: a replacement reaching it from elsewhere
+					//gives it the values, never the mark and never
+					//takes its own one away
+				ConductorProperties spread = cp;
+				spread.m_block_global_overwrite =
+					cc->properties().m_block_global_overwrite;
+				new_value.setValue(spread);
 				project_->undoStack()->push(new QPropertyUndoCommand(cc, "properties", old_value, new_value));
 			}
 
 				//The other side of a function separated terminal element
-				//only receives the voltage / protocol, and only when this
-				//replacement really changed it: the comparison is this
-				//replacement's own before / after (@a old_properties vs
-				//@a cp), never the far wire's own value, which would make
-				//every replacement overwrite it (@see
-				//Conductor::functionSeparatedConductors).
+				//only receives what the separation lets through -- the
+				//voltage / protocol and the drawing of the wire -- and only
+				//when this replacement really changed one of them: the
+				//comparison is this replacement's own before / after
+				//(@a old_properties vs @a cp), never the far wire's own
+				//value, which would make every replacement overwrite it
+				//(@see Conductor::functionSeparatedConductors).
 			for (Conductor *cc : c->functionSeparatedConductors(true))
 			{
 				ConductorProperties separated_cp = cc->properties();
-				separated_cp.applyTensionProtocolChange(old_properties, cp);
+				separated_cp.applyNodePropertiesChange(old_properties, cp);
 				if (separated_cp == cc->properties())
 					continue;
 
@@ -371,20 +379,26 @@ void SearchAndReplaceWorker::replaceAdvanced(
 				{
 					QVariant old_value, new_value;
 					old_value.setValue(c->properties());
-					new_value.setValue(new_properties);
+						//The block of a global overwrite is each
+						//wire's own, kept by an edit made elsewhere
+					ConductorProperties spread = new_properties;
+					spread.m_block_global_overwrite =
+						c->properties().m_block_global_overwrite;
+					new_value.setValue(spread);
 					project_->undoStack()->push(new QPropertyUndoCommand(c, "properties", old_value, new_value));
 				}
 
 					//The other side of a function separated terminal element
-					//only receives the voltage / protocol, and only when
-					//this replacement really changed it: the comparison is
-					//this replacement's own before / after, never the far
-					//wire's own value (@see
+					//only receives what the separation lets through -- the
+					//voltage / protocol and the drawing of the wire -- and
+					//only when this replacement really changed one of them:
+					//the comparison is this replacement's own before /
+					//after, never the far wire's own value (@see
 					//Conductor::functionSeparatedConductors).
 				for (Conductor *c : conductor->functionSeparatedConductors(true))
 				{
 					ConductorProperties separated_properties = c->properties();
-					separated_properties.applyTensionProtocolChange(old_properties, new_properties);
+					separated_properties.applyNodePropertiesChange(old_properties, new_properties);
 					if (separated_properties == c->properties())
 						continue;
 

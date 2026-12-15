@@ -28,6 +28,16 @@ class Conductor;
 class QUndoCommand;
 
 /**
+	@brief The BrokenConductor struct
+	A wire cut in two by a symbol: one of the new wires of each side.
+*/
+struct BrokenConductor
+{
+	Conductor *side_1 = nullptr;
+	Conductor *side_2 = nullptr;
+};
+
+/**
 	@brief autoBreakConductors
 	For each terminal of @a element, check if its dock point lies on an
 	existing conductor. If so, break the conductor and reconnect through the
@@ -44,6 +54,8 @@ class QUndoCommand;
 	                          broken in one pass)
 	@param used_terminals     shared set of terminals already used as
 	                          connect_to or other_terminal in the same batch
+	@param broken             if given, the wires cut in two are added to
+	                          it, for numberBrokenConductors()
 	@return set of terminals that were connected to a broken conductor's
 	        far-end (useful for preventing duplicate auto-connect)
 */
@@ -52,6 +64,27 @@ QSet<Terminal *> autoBreakConductors(
 	Element *element,
 	QUndoCommand *parent,
 	QList<Conductor *> &conductors_handled,
-	QSet<Terminal *> &used_terminals);
+	QSet<Terminal *> &used_terminals,
+	QList<BrokenConductor> *broken = nullptr);
+
+/**
+	@brief numberBrokenConductors
+	Number the two sides of the wires autoBreakConductors() has just cut.
+	Both have taken the number of the old wire. Where the symbol parts the
+	potential (a fuse or a contact, not a terminal block), the user
+	setting QetSettings::splitWireNumbers() says whether they keep it.
+	Does nothing when no numbering is active, or on a wire without number.
+	@param diagram            the diagram containing the conductors
+	@param symbol             name of the symbol, to ask about it
+	@param broken             the wires cut, all of one step
+	@param conductors_handled the old wires, which go with the step
+	@param parent             undo command of the step
+*/
+void numberBrokenConductors(
+	Diagram *diagram,
+	const QString &symbol,
+	const QList<BrokenConductor> &broken,
+	const QList<Conductor *> &conductors_handled,
+	QUndoCommand *parent);
 
 #endif // AUTOBREAKCONDUCTOR_H

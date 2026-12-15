@@ -28,12 +28,18 @@
 #include "properties/elementdata.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/terminal.h"
 #include "qetinformation.h"
 #include "qetproject.h"
+#include "utils/qetsettings.h"
+#include "qetresult.h"
+#include "TerminalStrip/UndoCommand/changeterminalstripdata.h"
 
 #include <QImage>
 #include <QPainter>
 #include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QUndoStack>
 
 /**
 	The terminal strip graphic names where a cable goes: Installation,
@@ -184,6 +190,11 @@ private slots:
 	void typedTargetIsDrawnInItsOwnLines();
 	void boxesOfTwoCablesAreSetApart();
 	void realisticStyleDrawsTheCable();
+	void coreDestinationsFollowTheirOwnPins();
+	void coreDestinationsFollowFolioReports();
+	void coreDestinationsFollowBranches();
+	void cableSideFollowsUndoAndReload();
+	void cablesCanDrawOnBothSides();
 };
 
 void tst_cabletarget::init()
@@ -726,6 +737,234 @@ void tst_cabletarget::boxesOfTwoCablesAreSetApart()
 			 "the strip reserves no room for the box it sets lower");
 	QVERIFY2(two_bounds.bottom() - one_bounds.bottom() > 0.5 * box_height,
 			 "the room reserved for the lower box is too small");
+}
+
+void tst_cabletarget::coreDestinationsFollowTheirOwnPins()
+{
+	const auto a = terminalInStrip(
+		QStringLiteral("{891b70f2-2822-41c3-9f94-28efb448b5c4}"));
+	const auto b = terminalInStrip(
+		QStringLiteral("{4861e268-d344-413e-a86f-034ea5ada16c}"));
+	auto *coil = element(
+		QStringLiteral("{844f41db-a9b6-4abe-a6bf-a99debe64791}"));
+	QVERIFY(a && b && coil);
+	auto info = coil->elementInformations();
+	info.remove(QStringLiteral("formula"));
+	info.addValue(QStringLiteral("label"), QStringLiteral("K1"));
+	coil->setElementInformations(info);
+	QCOMPARE(coil->terminals().size(), 2);
+	auto *wire_a = new Conductor(a->element()->terminals().first(),
+								 coil->terminals().first());
+	auto *wire_b = new Conductor(b->element()->terminals().first(),
+								 coil->terminals().last());
+	coil->diagram()->addItem(wire_a);
+	coil->diagram()->addItem(wire_b);
+	auto *cable = m_project->newCable();
+	cable->setDesignation(QStringLiteral("W1"));
+	cable->setCoreCount(2);
+	wire_a->setCableReference(QStringLiteral("W1:1"), cable->uuid(), 0);
+	wire_b->setCableReference(QStringLiteral("W1:2"), cable->uuid(), 1);
+	QCOMPARE(a->cableCoreTargets(cable->designation()),
+			 QStringList{QStringLiteral("1 → K1:A1")});
+	QCOMPARE(b->cableCoreTargets(cable->designation()),
+			 QStringList{QStringLiteral("2 → K1:A2")});
+
+	const auto strip = QSharedPointer<TerminalStripDrawer::TrueTerminalStrip>
+		::create(m_project->terminalStrip().first());
+	const auto pattern = QSharedPointer<TerminalStripLayoutPattern>::create();
+	pattern->m_cable_end_length = 18;
+	TerminalStripDrawer::TerminalStripDrawer drawer(strip, pattern);
+	QVERIFY(!QetSettings::stripCableCoreTargetsShown());
+	const auto before = drawer.boundingRect();
+	QetSettings::setStripCableCoreTargetsShown(true);
+	const auto after = drawer.boundingRect();
+	QetSettings::setStripCableCoreTargetsShown(false);
+	QVERIFY(after.height() > before.height());
+}
+
+void tst_cabletarget::coreDestinationsFollowFolioReports()
+{
+	auto *wire = conductor(
+		QStringLiteral("{7888da9a-5f78-47df-a41a-b5a9e47cf3dc}"));
+	const auto local = terminalInStrip(
+		QStringLiteral("{4861e268-d344-413e-a86f-034ea5ada16c}"));
+	auto *incoming = element(
+		QStringLiteral("{89e05b60-d7c2-4c24-996d-fabf598763a6}"));
+	auto *coil = element(
+		QStringLiteral("{770e931a-9c1c-4ca9-9017-10a7e9c7ee1b}"));
+	QVERIFY(wire && local && incoming && coil);
+	auto info = coil->elementInformations();
+	info.remove(QStringLiteral("formula"));
+	info.addValue(QStringLiteral("label"), QStringLiteral("K2"));
+	coil->setElementInformations(info);
+	auto *continued = new Conductor(incoming->terminals().first(),
+									coil->terminals().last());
+	incoming->diagram()->addItem(continued);
+	auto *cable = m_project->newCable();
+	cable->setDesignation(QStringLiteral("W2"));
+	cable->setCoreCount(2);
+	wire->setCableReference(QStringLiteral("W2:1"), cable->uuid(), 0);
+	continued->setCableReference(QStringLiteral("W2:2"), cable->uuid(), 1);
+	QVERIFY(local->cableCoreTargets(cable->designation()).isEmpty());
+	continued->setCableReference(QStringLiteral("W2:1"), cable->uuid(), 0);
+	QCOMPARE(local->cableCoreTargets(cable->designation()),
+			 QStringList{QStringLiteral("1 → K2:A2")});
+}
+
+void tst_cabletarget::coreDestinationsFollowBranches()
+{
+	const auto local = terminalInStrip(
+		QStringLiteral("{891b70f2-2822-41c3-9f94-28efb448b5c4}"));
+	auto *wire = conductor(
+		QStringLiteral("{8bd16d7a-18c4-4fa0-9495-8dab65fd6408}"));
+	auto *junction = element(
+		QStringLiteral("{fc9cc920-5822-421a-916e-a17100acdcf6}"));
+	auto *coil = element(
+		QStringLiteral("{844f41db-a9b6-4abe-a6bf-a99debe64791}"));
+	QVERIFY(local && wire && junction && coil);
+	junction->setShownAsDot(true);
+	auto info = coil->elementInformations();
+	info.remove(QStringLiteral("formula"));
+	info.addValue(QStringLiteral("label"), QStringLiteral("K1"));
+	coil->setElementInformations(info);
+		//A1 is wired to the junction already, so a branch to A2 only: a
+		//second wire between two terminals is refused, and the folio
+		//would delete it after the terminals it names
+	auto *branch = new Conductor(junction->terminals().first(),
+								 coil->terminals().last());
+	QVERIFY(branch->isValid());
+	coil->diagram()->addItem(branch);
+	auto *cable = m_project->newCable();
+	cable->setDesignation(QStringLiteral("W1"));
+	cable->setCoreCount(1);
+	wire->setCableReference(QStringLiteral("W1:1"), cable->uuid(), 0);
+	const QStringList expected{QStringLiteral("1 → K1:A1"),
+							   QStringLiteral("1 → K1:A2")};
+	QCOMPARE(local->cableCoreTargets(cable->designation()), expected);
+}
+
+void tst_cabletarget::cableSideFollowsUndoAndReload()
+{
+	QVERIFY(wireCableToTheContact());
+	auto *strip = m_project->terminalStrip().first();
+	auto *cable = m_project->cables().last();
+	cable->setCoreCount(1);
+	CableCore core;
+	core.core = 0;
+	core.conductor = QUuid(QStringLiteral("{8bd16d7a-18c4-4fa0-9495-8dab65fd6408}"));
+	cable->setCore(core);
+	cable->setDesignation(QStringLiteral("W100"));
+	const QString key = cable->uuid().toString();
+	const auto terminal = terminalInStrip(
+		QStringLiteral("{891b70f2-2822-41c3-9f94-28efb448b5c4}"));
+	QVERIFY(terminal);
+	QVERIFY(!terminal->cableConnections().isEmpty());
+	QCOMPARE(terminal->cableConnections().first().key(), key);
+	QVERIFY(!strip->cableAbove(key));
+
+	auto data = strip->data();
+	data.setKind(TerminalStripData::Kind::Socket);
+	data.setDeviceType(QStringLiteral("Test connector"));
+	data.setCableAbove(key, true);
+	m_project->undoStack()->push(new ChangeTerminalStripData(strip, data, nullptr));
+	QVERIFY(strip->cableAbove(key));
+	QCOMPARE(strip->data().kind(), TerminalStripData::Kind::Socket);
+	QCOMPARE(strip->data().deviceType(), QStringLiteral("Test connector"));
+	m_project->undoStack()->undo();
+	QVERIFY(!strip->cableAbove(key));
+	QCOMPARE(strip->data().kind(), TerminalStripData::Kind::Terminals);
+	QVERIFY(strip->data().deviceType().isEmpty());
+	m_project->undoStack()->redo();
+	QVERIFY(strip->cableAbove(key));
+	cable->setDesignation(QStringLiteral("W101"));
+	QVERIFY(!terminal->cableConnections().isEmpty());
+	QCOMPARE(terminal->cableConnections().first().key(), key);
+	QVERIFY(strip->cableAbove(key));
+
+	QTemporaryDir folder;
+	QVERIFY(folder.isValid());
+	for (const auto &suffix : {QStringLiteral(".qet"), QStringLiteral(".qetz"),
+							   QStringLiteral(".qetdb")}) {
+		const QString path = folder.filePath(QStringLiteral("sides") + suffix);
+		m_project->setFilePath(path);
+		QVERIFY(m_project->write().isOk());
+		QETProject reopened(path);
+		QCOMPARE(reopened.state(), QETProject::Ok);
+		QVERIFY(!reopened.terminalStrip().isEmpty());
+		QVERIFY2(reopened.terminalStrip().first()->cableAbove(key),
+				 qPrintable(suffix));
+		const auto saved_data = reopened.terminalStrip().first()->data();
+		QCOMPARE(saved_data.kind(), TerminalStripData::Kind::Socket);
+		QCOMPARE(saved_data.deviceType(), QStringLiteral("Test connector"));
+	}
+
+	// When all cables use the default side, nothing new is serialized.
+	data.setCableAbove(key, false);
+	data.setCableAbove(QStringLiteral("name:W1"), false);
+	strip->setData(data);
+	QDomDocument document;
+	const auto xml = strip->toXml(document);
+	QVERIFY(xml.elementsByTagName(QStringLiteral("cable_above")).isEmpty());
+}
+
+void tst_cabletarget::cablesCanDrawOnBothSides()
+{
+	QVERIFY(wireCableToTheContact());
+	auto *strip = m_project->terminalStrip().first();
+	const auto other = terminalInStrip(
+		QStringLiteral("{4861e268-d344-413e-a86f-034ea5ada16c}"));
+	QVERIFY(other && other->element());
+	auto other_data = other->element()->elementData();
+	other_data.m_informations.addValue(RealTerminal::cableInfoKey(),
+									   QStringLiteral("W200"));
+	other->element()->setElementData(other_data);
+
+	const auto adapter = QSharedPointer<TerminalStripDrawer::TrueTerminalStrip>
+		::create(strip);
+	const auto pattern = QSharedPointer<TerminalStripLayoutPattern>::create();
+	TerminalStripDrawer::TerminalStripDrawer drawer(adapter, pattern);
+	using Style = TerminalStripLayoutPattern::DrawStyle;
+	for (auto style : {Style::Schematic, Style::RealisticPushIn,
+					   Style::RealisticScrew}) {
+		drawer.setDrawStyle(style);
+		auto data = strip->data();
+		data.setCableAbove(QStringLiteral("name:X99"), false);
+		strip->setData(data);
+		const QRectF before = drawer.boundingRect();
+		data.setCableAbove(QStringLiteral("name:X99"), true);
+		strip->setData(data);
+		const QRectF after = drawer.boundingRect();
+		QVERIFY(after.top() < before.top());
+		QVERIFY(after.bottom() <= before.bottom() + 1);
+
+		QImage image(after.size().toSize() + QSize(8, 8),
+					 QImage::Format_ARGB32_Premultiplied);
+		image.fill(Qt::transparent);
+		QPainter painter(&image);
+		painter.translate(-after.topLeft() + QPointF(4, 4));
+		drawer.paint(&painter);
+		painter.end();
+		const auto pixelsInRow = [&image](int row) {
+			for (int x = 0; x < image.width(); ++x) {
+				if (qAlpha(image.pixel(x, row))) return true;
+			}
+			return false;
+		};
+		bool above = false;
+		for (int row = 4; row < qFloor(before.top() - after.top()); ++row) {
+			above |= pixelsInRow(row);
+		}
+		bool below = false;
+		const qreal body_bottom = style == Style::Schematic
+			? pattern->m_terminal_rect.last().bottom()
+			: pattern->m_realistic_length_mm * pattern->m_realistic_px_per_mm;
+		for (int row = qCeil(body_bottom - after.top()) + 20;
+			 row < image.height() - 4; ++row) {
+			below |= pixelsInRow(row);
+		}
+		QVERIFY(above);
+		QVERIFY(below);
+	}
 }
 
 int main(int argc, char **argv)

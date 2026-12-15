@@ -58,6 +58,7 @@ class XmlElementCollection : public QObject
 		bool addElementDefinition (const QString &dir_path,
 					   const QString &elmt_name,
 					   const QDomElement &xml_definition);
+		bool replaceElementDefinition(const QString &path, const QDomElement &definition);
 		bool removeElement(const QString& path);
 		ElementsLocation copy (ElementsLocation &source,
 				       ElementsLocation &destination,

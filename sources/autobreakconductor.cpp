@@ -23,9 +23,12 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetgraphicsitem/conductor.h"
+#include "ui/splitwirenumbersdialog.h"
 #include "undocommand/addgraphicsobjectcommand.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
+#include "utils/qetsettings.h"
 
+#include <QGraphicsView>
 #include <QPainterPath>
 #include <QMap>
 #include <limits>
@@ -58,6 +61,193 @@ qreal distanceToSegment(const QPointF &point, const QLineF &segment)
 	return QLineF(point, a + t * ab).length();
 }
 
+/**
+	@brief The WiresOff class
+	Takes wires off their terminals while it lives. The old wires of a
+	step go only when it is pushed: until then they join the two sides
+	of each cut.
+*/
+class WiresOff
+{
+	public:
+		explicit WiresOff(const QList<Conductor *> &wires) :
+			m_wires(wires)
+		{
+			for (Conductor *wire : m_wires) {
+				wire->terminal1->removeConductor(wire);
+				wire->terminal2->removeConductor(wire);
+			}
+		}
+		~WiresOff()
+		{
+			for (Conductor *wire : m_wires) {
+				wire->terminal1->addConductor(wire);
+				wire->terminal2->addConductor(wire);
+			}
+		}
+		Q_DISABLE_COPY(WiresOff)
+
+	private:
+		const QList<Conductor *> m_wires;
+};
+
+/**
+	@brief splitNumber
+	@return the number both sides of @a cut carry, empty if there is none
+	or if they are one potential. The old wires must be off.
+*/
+QString splitNumber(const BrokenConductor &cut)
+{
+	const ConductorProperties properties = cut.side_1->properties();
+	const QString text = properties.text;
+	if (properties.type != ConductorProperties::Multi
+	    || text.isEmpty() || text == QLatin1String("_")
+	    || text != cut.side_2->properties().text
+	    || cut.side_1->relatedPotentialConductors().contains(cut.side_2))
+		return QString();
+	return text;
+}
+
+/**
+	@brief The CutSides class
+	The two sides of a cut as the user sees them: the first is the top
+	one, or the left one of a horizontal wire. The old wires must be off.
+*/
+struct CutSides
+{
+	struct Side {
+		Conductor *wire = nullptr;
+			/// Joined to wires that were there before the step
+		bool joined = false;
+			/// One of them has its number frozen
+		bool frozen = false;
+	};
+	Side first, second;
+	bool horizontal = false;
+
+	explicit CutSides(const BrokenConductor &cut) :
+		first(side(cut.side_1)),
+		second(side(cut.side_2))
+	{
+			//The end of the old wire is terminal1 of both
+		const QPointF across = cut.side_2->terminal1->dockConductor()
+				- cut.side_1->terminal1->dockConductor();
+		horizontal = qAbs(across.x()) > qAbs(across.y());
+		if ((horizontal ? across.x() : across.y()) < 0)
+			qSwap(first, second);
+	}
+
+	static Side side(Conductor *wire)
+	{
+		Side s;
+		s.wire = wire;
+			//The wires of the step are not on the folio yet
+		for (Conductor *c : wire->relatedPotentialConductors()) {
+			if (!c->diagram())
+				continue;
+			s.joined = true;
+			s.frozen = s.frozen || c->isFreezeLabel();
+		}
+		return s;
+	}
+
+	/**
+		@return the sides that get a new number by @a numbers, the first
+		one first. A side with a frozen number keeps it whatever
+		@a numbers says, and the other then gets the new one.
+	*/
+	QList<Conductor *> toNumber(QetSettings::SplitWireNumbers numbers) const
+	{
+		using Numbers = QetSettings::SplitWireNumbers;
+		bool keep_first = first.frozen;
+		bool keep_second = second.frozen;
+		if (!keep_first && !keep_second) {
+			keep_first = numbers == Numbers::FirstKeeps;
+			keep_second = numbers == Numbers::SecondKeeps;
+		}
+		QList<Conductor *> sides;
+		if (!keep_first)
+			sides << first.wire;
+		if (!keep_second)
+			sides << second.wire;
+		return sides;
+	}
+
+		/// @return true if what @a numbers says can be done here
+	bool allows(QetSettings::SplitWireNumbers numbers) const
+	{
+		using Numbers = QetSettings::SplitWireNumbers;
+		return !(first.frozen && numbers != Numbers::FirstKeeps)
+			&& !(second.frozen && numbers != Numbers::SecondKeeps);
+	}
+};
+
+/**
+	@brief askSplitNumbers
+	Ask which numbers the sides of the wires of @a broken take: one
+	question for the step, showing one of its wires, if it can be one
+	without a frozen number. The old wires must not be off.
+	@return the answer; SplitWireNumbers::Keep when cancelled or when
+	there is nothing to ask
+*/
+QetSettings::SplitWireNumbers askSplitNumbers(
+	Diagram *diagram,
+	const QString &symbol,
+	const QList<BrokenConductor> &broken,
+	const QList<Conductor *> &step,
+	const QList<Conductor *> &conductors_handled)
+{
+	using Numbers = QetSettings::SplitWireNumbers;
+
+	SplitWireNumbersDialog::Example example;
+	example.symbol = symbol;
+	{
+		const WiresOff off(conductors_handled);
+		const BrokenConductor *shown = nullptr;
+		bool shown_frozen = false;
+		for (const BrokenConductor &cut : broken)
+		{
+			if (splitNumber(cut).isEmpty())
+				continue;
+			const CutSides sides(cut);
+			if (sides.first.frozen && sides.second.frozen)
+				continue;
+			++example.wires;
+			const bool frozen = sides.first.frozen || sides.second.frozen;
+			if (!shown || (shown_frozen && !frozen)) {
+				shown = &cut;
+				shown_frozen = frozen;
+			}
+		}
+		if (!shown)
+			return Numbers::Keep;
+
+		const CutSides sides(*shown);
+		example.number = splitNumber(*shown);
+		example.horizontal = sides.horizontal;
+			//The side still joined to other wires is proposed to keep
+			//the number, the first one if both or neither are
+		example.proposed = sides.second.joined && !sides.first.joined
+				? Numbers::SecondKeeps : Numbers::FirstKeeps;
+		for (Numbers numbers : {Numbers::FirstKeeps, Numbers::SecondKeeps,
+					Numbers::BothNew})
+		{
+			const QList<Conductor *> wires = sides.toNumber(numbers);
+			const QStringList next = ConductorAutoNumerotation::nextTexts(
+				diagram, wires, step, conductors_handled);
+			SplitWireNumbersDialog::Answer answer;
+			answer.numbers = numbers;
+			answer.possible = sides.allows(numbers);
+			answer.first = next.value(wires.indexOf(sides.first.wire),
+						  example.number);
+			answer.second = next.value(wires.indexOf(sides.second.wire),
+						   example.number);
+			example.answers << answer;
+		}
+	}
+	return SplitWireNumbersDialog::ask(example, diagram->views().value(0));
+}
+
 } // anonymous namespace
 
 /**
@@ -73,7 +263,8 @@ QSet<Terminal *> autoBreakConductors(
 	Element *element,
 	QUndoCommand *parent,
 	QList<Conductor *> &conductors_handled,
-	QSet<Terminal *> &used_terminals)
+	QSet<Terminal *> &used_terminals,
+	QList<BrokenConductor> *broken)
 {
 	QSet<Terminal *> broken_endpoints;
 
@@ -183,13 +374,17 @@ QSet<Terminal *> autoBreakConductors(
 		}
 		new DeleteQGraphicsItemCommand(diagram, content, parent);
 
+		Conductor *first_side = nullptr;
 		for (const auto &m : matches) {
 			Conductor *new_c = new Conductor(m.connect_to, t);
 			new AddGraphicsObjectCommand(new_c, diagram, QPointF(), parent);
+			new_c->applySeparatedNodePropertiesIfEmpty();
 			ConductorAutoNumerotation can(new_c, diagram, parent);
 			can.numerate();
 			if (diagram->freezeNewConductors() || diagram->project()->isFreezeNewConductors())
 				new_c->setFreezeLabel(true);
+			if (!first_side)
+				first_side = new_c;
 
 			broken_endpoints.insert(m.connect_to);
 		}
@@ -223,10 +418,13 @@ QSet<Terminal *> autoBreakConductors(
 		if (other_terminal) {
 			Conductor *new_c2 = new Conductor(best_other, other_terminal);
 			new AddGraphicsObjectCommand(new_c2, diagram, QPointF(), parent);
+			new_c2->applySeparatedNodePropertiesIfEmpty();
 			ConductorAutoNumerotation can2(new_c2, diagram, parent);
 			can2.numerate();
 			if (diagram->freezeNewConductors() || diagram->project()->isFreezeNewConductors())
 				new_c2->setFreezeLabel(true);
+			if (broken)
+				broken->append(BrokenConductor {first_side, new_c2});
 
 			broken_endpoints.insert(best_other);
 			used_terminals.insert(other_terminal);
@@ -234,4 +432,42 @@ QSet<Terminal *> autoBreakConductors(
 	}
 
 	return broken_endpoints;
+}
+
+void numberBrokenConductors(
+	Diagram *diagram,
+	const QString &symbol,
+	const QList<BrokenConductor> &broken,
+	const QList<Conductor *> &conductors_handled,
+	QUndoCommand *parent)
+{
+	using Numbers = QetSettings::SplitWireNumbers;
+
+	Numbers numbers = QetSettings::splitWireNumbers();
+	if (numbers == Numbers::Keep || broken.isEmpty()
+	    || !ConductorAutoNumerotation::isActive(diagram))
+		return;
+
+		//The wires of the step: their numbers are taken too
+	QList<Conductor *> step;
+	for (const BrokenConductor &cut : broken)
+		step << cut.side_1 << cut.side_2;
+
+	if (numbers == Numbers::Ask)
+		numbers = askSplitNumbers(diagram, symbol, broken, step,
+					  conductors_handled);
+	if (numbers == Numbers::Keep)
+		return;
+
+	const WiresOff off(conductors_handled);
+	for (const BrokenConductor &cut : broken)
+	{
+			//The sides of an earlier cut may be these sides too
+		if (splitNumber(cut).isEmpty())
+			continue;
+		const QList<Conductor *> sides = CutSides(cut).toNumber(numbers);
+		for (Conductor *side : sides)
+			ConductorAutoNumerotation(side, diagram, parent)
+				.numerateAnew(step, conductors_handled);
+	}
 }

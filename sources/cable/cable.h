@@ -86,9 +86,11 @@ struct CablePartData
 
 	Both fields may say nothing at all, and that is the normal case:
 	the cable then writes that text the way the preferences offer it
-	(QETApp::cableTextsFont() and QETApp::cableCoreFont()), so picking
-	another default in the preferences reaches every cable which has
-	not been given a font of its own.
+	for that very text (QETApp::cableTextsFont(key) and
+	QETApp::cableCoreFont()), so picking another default in the
+	preferences reaches every cable which has not been given a font
+	of its own -- and the five texts may be given defaults apart from
+	each other, since they were set apart on that page.
 
 	The texts of a cable are kept in one hash rather than one pair of
 	members each, so that a new text can be added without dragging a
@@ -148,6 +150,20 @@ struct CableProperties
 	QString location;
 		///Length, typed in by hand
 	QString length;
+		/**
+			Who makes the cable and the number it is ordered by -- the
+			same two fields an element has, under the same names, so the
+			parts list counts a cable like any other part. Neither is
+			drawn: they are what is bought, not what is read on the sheet.
+		*/
+	QString manufacturer;
+	QString manufacturer_reference;
+		/**
+			A note of the user's own about this cable -- how it is laid,
+			what it is for -- the same free text an element has under
+			the same name. Not drawn: the cable list is where it is read.
+		*/
+	QString comment;
 
 		///What of that is written next to the trunk line of the drawing
 	bool show_designation = true;
@@ -183,6 +199,9 @@ struct CableProperties
 				&& installation == other.installation
 				&& location == other.location
 				&& length == other.length
+				&& manufacturer == other.manufacturer
+				&& manufacturer_reference == other.manufacturer_reference
+				&& comment == other.comment
 				&& show_designation == other.show_designation
 				&& show_type == other.show_type
 				&& show_installation == other.show_installation
@@ -271,6 +290,14 @@ class Cable : public QObject
 		void setLocation(const QString &location);
 		QString length() const;
 		void setLength(const QString &length);
+		QString manufacturer() const;
+		void setManufacturer(const QString &manufacturer);
+			///The part number the cable is ordered by
+		QString manufacturerReference() const;
+		void setManufacturerReference(const QString &reference);
+
+		QString comment() const;
+		void setComment(const QString &comment);
 
 			///Every field of the cable, and what of it is drawn on the sheet
 		CableProperties properties() const;
@@ -334,6 +361,9 @@ class Cable : public QObject
 		QString m_installation;
 		QString m_location;
 		QString m_length;
+		QString m_manufacturer;
+		QString m_manufacturer_reference;
+		QString m_comment;
 		QString m_type;
 		int m_core_count = 0;
 		QStringList m_core_colors;

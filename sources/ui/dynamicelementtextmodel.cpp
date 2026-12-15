@@ -16,28 +16,74 @@
 	along with QElectroTech. If not, see <http://www.gnu.org/licenses/>.
 */
 #include "dynamicelementtextmodel.h"
+#include "../drawinglayers/drawinglayers.h"
+#include "../qetproject.h"
 
-#include "../QPropertyUndoCommand/qpropertyundocommand.h"
-#include "../diagram.h"
-#include "../qetapp.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../qetgraphicsitem/dynamicelementtextitem.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetgraphicsitem/elementtextitemgroup.h"
-#include "../qetgraphicsitem/terminal.h"
-#include "../qeticons.h"
-#include "../qetinformation.h"
-#include "../undocommand/addelementtextcommand.h"
+#include <QPropertyUndoCommand/qpropertyundocommand.h>
+#include <diagram.h>
+#include <qetapp.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/dynamicelementtextitem.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/elementtextitemgroup.h>
+#include <qetgraphicsitem/terminal.h>
+#include <qeticons.h>
+#include <qetunits.h>
+#include <qetinformation.h>
+#include <undocommand/addelementtextcommand.h>
+#include <utils/dialogplacement.h>
+#include <utils/qetutils.h>
+#include <utils/textsizebox.h>
 #include "alignmenttextdialog.h"
 #include "compositetexteditdialog.h"
 
 #include <QColorDialog>
 #include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QLocale>
 #include <QHash>
+#include <QKeyEvent>
 #include <QModelIndex>
 #include <QStandardItem>
 #include <QTimer>
 #include <QUndoCommand>
+
+namespace {
+	/**
+		@return the name an information is shown with: its translation,
+		or the key itself for a user-defined custom property, which
+		has none.
+	*/
+	QString infoDisplayName(const QString &key)
+	{
+		const QString name = QETInformation::translatedInfoKey(key);
+		return name.isEmpty() ? key : name;
+	}
+}
+
+static QString
+layerDisplayString(DynamicElementTextItem* deti, const QString& layer_name)
+{
+	if (layer_name.isEmpty()
+		|| layer_name
+			   == DrawingLayers::fixedKindName(
+				   DrawingLayers::FixedKind::SymbolTexts))
+	{
+		return QStringLiteral("30 - ")
+			   + DrawingLayers::fixedKindDisplayName(
+				   DrawingLayers::FixedKind::SymbolTexts);
+	}
+	if (deti && deti->diagram() && deti->diagram()->project())
+	{
+		const QString desc =
+			deti->diagram()->project()->drawingLayers().description(layer_name);
+		if (! desc.isEmpty())
+		{
+			return QStringLiteral("%1 - %2").arg(layer_name, desc);
+		}
+	}
+	return layer_name;
+}
 
 static int src_txt_row   = 0;
 static int usr_txt_row   = 1;
@@ -56,6 +102,7 @@ static int y_txt_row     = 13;
 static int rot_txt_row   = 14;
 static int keep_rot_row  = 15;
 static int align_txt_row = 16;
+static int layer_txt_row = 17;
 
 static int align_grp_row          = 0;
 static int x_grp_row              = 1;
@@ -69,6 +116,11 @@ DynamicElementTextModel::DynamicElementTextModel(Element *element, QObject *pare
 	QStandardItemModel(parent),
 	m_element(element)
 {
+		//The unit the size cells are filled in, kept for as long as the
+		//cells live: a later change of the project's scale must not make
+		//the number of a cell be read in another unit
+	m_size_px_per_mm = m_element && m_element->diagram()
+		? TextSizeBox::pxPerMm(m_element->diagram()->project()) : 0;
 	setColumnCount(2);
 	setHeaderData(0, Qt::Horizontal, tr("Property"), Qt::DisplayRole);
 	setHeaderData(1, Qt::Horizontal, tr("Value"), Qt::DisplayRole);
@@ -87,6 +139,29 @@ DynamicElementTextModel::DynamicElementTextModel(Element *element, QObject *pare
 	
 	for (DynamicElementTextItem *deti : m_element.data()->dynamicTextItems())
 		this->appendRow(itemsForText(deti));
+}
+
+/**
+	@brief DynamicElementTextModel::sizePxPerMm
+	@return the pixels per millimetre the size cells were filled with if
+	they hold a capital height in mm (the element was on a folio of a
+	project drawn to scale when the model was built), else 0
+*/
+qreal DynamicElementTextModel::sizePxPerMm() const
+{
+	return m_size_px_per_mm;
+}
+
+/**
+	@brief DynamicElementTextModel::sizeCellValue
+	@param font : the font of a text
+	@return what the size cell holds for \p font: whole points, or in mm
+	the capital height with two decimals
+*/
+QVariant DynamicElementTextModel::sizeCellValue(const QFont &font) const
+{
+	return sizePxPerMm() ? QVariant(TextSizeBox::shown(sizePxPerMm(), font.pointSizeF(), font))
+					  : QVariant(font.pointSize());
 }
 
 DynamicElementTextModel::~DynamicElementTextModel()
@@ -216,7 +291,7 @@ QList<QStandardItem *> DynamicElementTextModel::itemsForText(
 
 	QStandardItem *infoa =
 			new QStandardItem(
-				QETInformation::translatedInfoKey(
+				infoDisplayName(
 					deti->infoName()));
 	infoa->setFlags(Qt::ItemIsSelectable
 			| Qt::ItemIsEnabled
@@ -240,7 +315,7 @@ QList<QStandardItem *> DynamicElementTextModel::itemsForText(
 	QStandardItem *compositea = new QStandardItem(deti->compositeText().isEmpty()
 						      ? tr("My composite text")
 						      : autonum::AssignVariables::replaceVariable(
-								deti->compositeText(), dc));
+								deti->compositeText(), dc, deti->elementUseForInfo()));
 	compositea->setFlags(Qt::ItemIsSelectable
 			     | Qt::ItemIsEnabled
 			     | Qt::ItemIsEditable);
@@ -259,7 +334,7 @@ QList<QStandardItem *> DynamicElementTextModel::itemsForText(
 	size->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
 
 	QStandardItem *siza = new QStandardItem();
-	siza->setData(deti->font().pointSize(), Qt::EditRole);
+	siza->setData(sizeCellValue(deti->font()), Qt::EditRole);
 	siza->setData(DynamicElementTextModel::size, Qt::UserRole+1);
 	siza->setFlags(Qt::ItemIsSelectable
 		       | Qt::ItemIsEnabled
@@ -436,6 +511,21 @@ QList<QStandardItem *> DynamicElementTextModel::itemsForText(
 		qsi_list << alignment << alignmenta;
 		qsi->appendRow(qsi_list);
 	}
+	// Layer
+	QStandardItem* layer_item = new QStandardItem(tr("Layer"));
+	layer_item->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
+
+	QStandardItem* layer_item_val = new QStandardItem;
+	const QString  current_layer  = DrawingLayers::layerOf(deti);
+	layer_item_val->setText(layerDisplayString(deti, current_layer));
+	layer_item_val->setData(current_layer, Qt::UserRole + 2);
+	layer_item_val->setData(DynamicElementTextModel::layer, Qt::UserRole + 1);
+	layer_item_val->setFlags(
+		Qt::ItemIsSelectable | Qt::ItemIsEnabled | Qt::ItemIsEditable);
+
+	qsi_list.clear();
+	qsi_list << layer_item << layer_item_val;
+	qsi->appendRow(qsi_list);
 	
 	
 	qsi_list.clear();
@@ -618,16 +708,41 @@ QUndoCommand *DynamicElementTextModel::undoForEditedText(
 			new QPropertyUndoCommand(deti, "compositeText", QVariant(deti->compositeText()), QVariant(composite_text), undo);
 	}
 	
-	int fs = text_qsi->child(size_txt_row,1)->data(Qt::EditRole).toInt();
-	if (fs != deti->font().pointSize())
+	const qreal mm = sizePxPerMm();
+	const QFont pending_font = text_qsi->child(font_txt_row, 1)->data(Qt::UserRole+2).value<QFont>();
+		//In mm the size cell is the cap height of the font it was shown
+		//with: while a new font is pending, that font brings its own size,
+		//and a height typed with it is given to it
+	const bool font_pending = mm && pending_font != deti->font();
+	const qreal cell = text_qsi->child(size_txt_row,1)->data(Qt::EditRole).toDouble();
+	const bool size_changed = mm
+		? qAbs(cell - sizeCellValue(deti->font()).toDouble()) > 0.001
+		: int(cell) != deti->font().pointSize();
+		//The points that give a font the cap height of the cell
+	const auto cellPoints = [cell, mm](const QFont &f) {
+		return qMax(qreal(1),
+			qRound(QetUnits::textMmToPoints(cell, f, mm) * 10.0) / 10.0);
+	};
+	if (size_changed && !font_pending)
 	{
 		QFont font = deti->font();
-		font.setPointSize(fs);
-		QPropertyUndoCommand *quc = new QPropertyUndoCommand(deti, "font", QVariant(deti->font()), QVariant(font), undo);
-		quc->setText(tr("Change the size of an element text"));
+		if (mm)
+			font.setPointSizeF(cellPoints(font));
+		else
+			font.setPointSize(int(cell));
+			//The cell is rounded to 0.01 mm: it may stand for the size
+			//the font has, which is no change to undo
+		if (font != deti->font())
+		{
+			QPropertyUndoCommand *quc = new QPropertyUndoCommand(deti, "font", QVariant(deti->font()), QVariant(font), undo);
+			quc->setText(tr("Change the size of an element text"));
+		}
 	}
 
-	QFont font = text_qsi->child(font_txt_row, 1)->data(Qt::UserRole+2).value<QFont>();
+	QFont font = pending_font;
+		//A height typed with a new font is a height of the new font
+	if (size_changed && font_pending)
+		font.setPointSizeF(cellPoints(font));
 	if (font != deti->font())
 	{
 		QPropertyUndoCommand *quc = new QPropertyUndoCommand(deti, "font", QVariant(deti->font()), QVariant(font), undo);
@@ -710,7 +825,34 @@ QUndoCommand *DynamicElementTextModel::undoForEditedText(
 			quc->setText(tr("Modify the alignment of an element text"));
 		}
 	}
-	
+
+
+	for (int r = 0; r < text_qsi->rowCount(); ++r)
+	{
+		QStandardItem* item = text_qsi->child(r, 1);
+		if (item
+			&& item->data(Qt::UserRole + 1).toInt()
+				   == DynamicElementTextModel::layer)
+		{
+			const QString new_layer = item->data(Qt::UserRole + 2).toString();
+			if (new_layer != deti->layer())
+			{
+				if (deti->diagram() && deti->diagram()->project()
+					&& ! new_layer.isEmpty())
+				{
+					deti->diagram()->project()->ensureDrawingLayer(new_layer);
+				}
+				auto* quc = new QPropertyUndoCommand(
+					deti,
+					"layer",
+					QVariant(deti->layer()),
+					QVariant(new_layer),
+					undo);
+				quc->setText(tr("Change the layer of an element text"));
+			}
+			break;
+		}
+	}
 	return undo;
 }
 
@@ -1400,7 +1542,7 @@ void DynamicElementTextModel::itemDataChanged(QStandardItem *qsi)
 			{
 				enableSourceText(deti, DynamicElementTextItem::CompositeText);
 				QString compo = text_qsi->child(compo_txt_row,1)->data(Qt::UserRole+2).toString();
-				text_qsi->setData(autonum::AssignVariables::replaceVariable(compo, dc), Qt::DisplayRole);
+				text_qsi->setData(autonum::AssignVariables::replaceVariable(compo, dc, deti->elementUseForInfo()), Qt::DisplayRole);
 			}
 			
 			
@@ -1430,7 +1572,7 @@ void DynamicElementTextModel::itemDataChanged(QStandardItem *qsi)
 		else if (qsi->data().toInt() == compositeText && deti->elementUseForInfo())
 		{
 			QString compo = qsi->data(Qt::UserRole+2).toString();
-			text_qsi->setData(autonum::AssignVariables::replaceVariable(compo, dc), Qt::DisplayRole);
+			text_qsi->setData(autonum::AssignVariables::replaceVariable(compo, dc, deti->elementUseForInfo()), Qt::DisplayRole);
 		}
 	}
 	
@@ -1472,6 +1614,15 @@ void DynamicElementTextModel::setConnection(DynamicElementTextItem *deti, bool s
 		connection_list << connect(deti, &DynamicElementTextItem::textWidthChanged,[deti,this](){this->updateDataFromText(deti, textWidth);});
 		connection_list << connect(deti, &DynamicElementTextItem::textHeightChanged,[deti,this](){this->updateDataFromText(deti, textHeight);});
 		connection_list << connect(deti, &DynamicElementTextItem::compositeTextChanged, [deti, this]() {this->updateDataFromText(deti, compositeText);});
+		connection_list << connect(
+					deti, &DynamicElementTextItem::alignmentChanged,
+					[deti, this]() {
+						this->updateDataFromText(deti, txtAlignment);
+					});
+		connection_list << connect(
+			deti,
+			&DynamicElementTextItem::layerChanged,
+			[deti, this]() { this->updateDataFromText(deti, layer); });
 		m_hash_text_connect.insert(deti, connection_list);
 	}
 	else
@@ -1560,7 +1711,7 @@ void DynamicElementTextModel::updateDataFromText(DynamicElementTextItem *deti,
 			qsi->setData(deti->toPlainText(), Qt::DisplayRole);
 			QString info_name = deti->infoName();
 			qsi->child(info_txt_row,1)->setData(info_name, Qt::UserRole+2);
-			qsi->child(info_txt_row,1)->setData(QETInformation::translatedInfoKey(info_name), Qt::DisplayRole);
+			qsi->child(info_txt_row,1)->setData(infoDisplayName(info_name), Qt::DisplayRole);
 			break;
 		}
 		case compositeText:
@@ -1579,7 +1730,7 @@ void DynamicElementTextModel::updateDataFromText(DynamicElementTextItem *deti,
 			QFont f(deti->font());
 			qsi->child(font_txt_row,1)->setData(f.family(), Qt::EditRole);
 			qsi->child(font_txt_row,1)->setData(f, Qt::UserRole+2);
-			qsi->child(size_txt_row,1)->setData(f.pointSize(), Qt::EditRole);
+			qsi->child(size_txt_row,1)->setData(sizeCellValue(f), Qt::EditRole);
 			break;
 		}
 		case color:
@@ -1611,6 +1762,32 @@ void DynamicElementTextModel::updateDataFromText(DynamicElementTextItem *deti,
 		case textHeight:
 		{
 			setSizeItems(qsi, deti);
+			break;
+		}
+	case layer:
+	{
+		for (int r = 0; r < qsi->rowCount(); ++r)
+		{
+			QStandardItem* item = qsi->child(r, 1);
+			if (item
+				&& item->data(Qt::UserRole + 1).toInt()
+					   == DynamicElementTextModel::layer)
+			{
+				const QString l = deti->layer();
+				item->setText(layerDisplayString(deti, l));
+				item->setData(l, Qt::UserRole + 2);
+				break;
+			}
+		}
+		break;
+	}
+		case txtAlignment:
+		{
+				//A text in a group has no alignment row
+			if (qsi->child(align_txt_row, 1))
+				qsi->child(align_txt_row, 1)->setData(
+							QVariant::fromValue(deti->alignment()),
+							Qt::UserRole+2);
 			break;
 		}
 	default:break;
@@ -1729,10 +1906,11 @@ QWidget *DynamicTextItemDelegate::createEditor(
 				
 			QComboBox *qcb = new QComboBox(parent);
 			qcb->setObjectName("info_text");
+			QETUtils::fitLongComboList(qcb); //#2061
 
 			QStringList strl = availableInfo(deti);
 			for (int i=0; i<strl.size();++i) {
-				qcb -> addItem(QETInformation::translatedInfoKey(strl[i]), strl[i]);
+				qcb -> addItem(infoDisplayName(strl[i]), strl[i]);
 			}
 			return qcb;
 		}
@@ -1750,6 +1928,9 @@ QWidget *DynamicTextItemDelegate::createEditor(
 			
 			CompositeTextEditDialog *cted = new CompositeTextEditDialog(deti, parent);
 			cted->setObjectName("composite_text");
+				//Modal, as the alignment dialog: a click elsewhere in the
+				//view would close it, and only OK saves the text
+			cted->setModal(true);
 			return cted;
 		}
 		case DynamicElementTextModel::txtAlignment:
@@ -1764,12 +1945,78 @@ QWidget *DynamicTextItemDelegate::createEditor(
 			if(!deti)
 				break;
 			
-			AlignmentTextDialog *atd = new AlignmentTextDialog(deti->alignment(), parent);
+				//On the point of the cell, which may be waiting for Apply
+			AlignmentTextDialog *atd = new AlignmentTextDialog(
+						index.data(Qt::UserRole+2).value<Qt::Alignment>(),
+						parent);
 			atd->setObjectName("alignment_text");
+				//Save each point when it is picked, as the spin boxes
+				//of this view do: the dialog stays open to try another
+			auto *self = const_cast<DynamicTextItemDelegate *>(this);
+			connect(atd, &AlignmentTextDialog::alignmentChanged, self,
+					[self, atd]() { emit self->commitData(atd); });
 			return atd;
 		}
+		case DynamicElementTextModel::layer:
+	{
+		const DynamicElementTextModel* detm =
+			static_cast<const DynamicElementTextModel*>(index.model());
+		DynamicElementTextItem* deti =
+			detm ? detm->textFromIndex(index) : nullptr;
+		QComboBox* qcb = new QComboBox(parent);
+		qcb->setObjectName("layer_combo");
+		const QString symbol_texts_label =
+			QStringLiteral("30 - ")
+			+ DrawingLayers::fixedKindDisplayName(
+				DrawingLayers::FixedKind::SymbolTexts);
+		qcb->addItem(symbol_texts_label, QString());
+		if (deti && deti->diagram() && deti->diagram()->project())
+		{
+			const auto& dlayers = deti->diagram()->project()->drawingLayers();
+			for (const auto& pair :
+				 DrawingLayers::availableLayerChoices(dlayers))
+			{
+				if (pair.first == QStringLiteral("30")) continue;
+				const QString label =
+					pair.second.isEmpty() ?
+						pair.first :
+						QStringLiteral("%1 - %2").arg(pair.first, pair.second);
+				qcb->addItem(label, pair.first);
+			}
+		}
+		const QString current_layer = index.data(Qt::UserRole + 2).toString();
+		int			  idx			= qcb->findData(current_layer);
+		if (idx < 0
+			&& (current_layer.isEmpty()
+				|| current_layer == QStringLiteral("30")))
+		{
+			idx = 0;
+		}
+		if (idx >= 0) qcb->setCurrentIndex(idx);
+		else
+			qcb->setCurrentIndex(0);
+		connect(
+			qcb,
+			&QComboBox::currentIndexChanged,
+			this,
+			[this, qcb]() { commitAndCloseDeferred(qcb); });
+		return qcb;
+	}
 		case DynamicElementTextModel::size:
 		{
+			const auto *dtm = qobject_cast<const DynamicElementTextModel *>(index.model());
+			if (dtm && dtm->sizePxPerMm())
+			{
+					//A height in mm, which has decimals
+				QDoubleSpinBox *dsb = new QDoubleSpinBox(parent);
+				dsb->setObjectName("font_size");
+				dsb->setFrame(false);
+				const DynamicElementTextItem *deti = dtm->textFromIndex(index);
+					//The range of the spin box of the pixels, 0 to 99 pt, but
+				//from the smallest size a font can have: 0 mm is no font
+				TextSizeBox::configure(dsb, dtm->sizePxPerMm(), 1, 99, deti ? deti->font() : QFont());
+				return dsb;
+			}
 			QSpinBox *sb = new QSpinBox(parent);
 			sb->setObjectName("font_size");
 			sb->setFrame(false);
@@ -1898,6 +2145,23 @@ QWidget *DynamicTextItemDelegate::createEditor(
 	return QStyledItemDelegate::createEditor(parent, option, index);
 }
 
+/**
+	@brief DynamicTextItemDelegate::initStyleOption
+	The size of a text in a project drawn to scale is a height in mm
+*/
+void DynamicTextItemDelegate::initStyleOption(
+		QStyleOptionViewItem *option,
+		const QModelIndex &index) const
+{
+	QStyledItemDelegate::initStyleOption(option, index);
+	if (index.data(Qt::UserRole+1).toInt() == DynamicElementTextModel::size
+		&& index.data(Qt::EditRole).metaType().id() == QMetaType::Double)
+	{
+		option->text = tr("%1 mm").arg(QLocale().toString(
+			index.data(Qt::EditRole).toDouble(), 'f', 2));
+	}
+}
+
 void DynamicTextItemDelegate::setModelData(
 		QWidget *editor,
 		QAbstractItemModel *model,
@@ -1951,6 +2215,30 @@ void DynamicTextItemDelegate::setModelData(
 				
 			}
 		}
+		else if (editor->objectName() == "layer_combo")
+		{
+			if (QStandardItemModel* qsim =
+					dynamic_cast<QStandardItemModel*>(model))
+			{
+				if (QStandardItem* qsi = qsim->itemFromIndex(index))
+				{
+					QComboBox*	  cb		 = static_cast<QComboBox*>(editor);
+					const QString layer_name = cb->currentData().toString();
+					const QString display_text =
+						cb->currentIndex() >= 0 ?
+							cb->currentText() :
+							(layer_name.isEmpty() ?
+								 QStringLiteral("30 - ")
+									 + DrawingLayers::fixedKindDisplayName(
+										 DrawingLayers::FixedKind::
+											 SymbolTexts) :
+								 layer_name);
+					qsi->setData(display_text, Qt::DisplayRole);
+					qsi->setData(layer_name, Qt::UserRole + 2);
+					return;
+				}
+			}
+		}
 		else if (editor->objectName() == "composite_text")
 		{
 			if (QStandardItemModel *qsim = dynamic_cast<QStandardItemModel *>(model))
@@ -1959,6 +2247,10 @@ void DynamicTextItemDelegate::setModelData(
 				{
 					
 					CompositeTextEditDialog *cted = static_cast<CompositeTextEditDialog *>(editor);
+						//The view also saves this dialog when Cancel or the
+						//close button hides it: only OK changes the text
+					if (cted->result() != QDialog::Accepted)
+						return;
 					
 					QString edited_text = cted->plainText();
 					QString assigned_text;
@@ -1970,7 +2262,7 @@ void DynamicTextItemDelegate::setModelData(
 						DiagramContext dc;
 						if(deti->elementUseForInfo())
 							dc = deti->elementUseForInfo()->elementInformations();
-						assigned_text = autonum::AssignVariables::replaceVariable(edited_text, dc);
+						assigned_text = autonum::AssignVariables::replaceVariable(edited_text, dc, deti->elementUseForInfo());
 					}
 					
 					qsi->setData(assigned_text, Qt::DisplayRole);
@@ -1992,6 +2284,13 @@ void DynamicTextItemDelegate::setModelData(
 				}
 			}
 		}
+		else if (editor->objectName() == "font_size")
+		{
+				//A size in mm left as it was shown is not an edit
+			const auto *dsb = qobject_cast<QDoubleSpinBox *>(editor);
+			if (dsb && qAbs(dsb->value() - index.data(Qt::EditRole).toDouble()) < 0.001)
+				return;
+		}
 		else if (editor->objectName() == "group_alignment")
 		{
 			if(QStandardItemModel *qsim = dynamic_cast<QStandardItemModel *>(model))
@@ -2008,6 +2307,26 @@ void DynamicTextItemDelegate::setModelData(
 	QStyledItemDelegate::setModelData(editor, model, index);
 }
 
+/**
+	@brief DynamicTextItemDelegate::updateEditorGeometry
+	The alignment and composite text editors are dialogs, windows of their
+	own: the default geometry, the cell's position inside the table,
+	would put them near the corner of the screen. They open under their
+	cell instead.
+*/
+void DynamicTextItemDelegate::updateEditorGeometry(
+		QWidget *editor,
+		const QStyleOptionViewItem &option,
+		const QModelIndex &index) const
+{
+	if (editor->isWindow()) {
+		DialogPlacement::placeBelow(editor, editor->parentWidget(),
+									option.rect);
+		return;
+	}
+	QStyledItemDelegate::updateEditorGeometry(editor, option, index);
+}
+
 bool DynamicTextItemDelegate::eventFilter(QObject *object, QEvent *event)
 {
 	
@@ -2022,7 +2341,7 @@ bool DynamicTextItemDelegate::eventFilter(QObject *object, QEvent *event)
 	{
 		object->event(event);
 		
-		QSpinBox *sb = static_cast<QSpinBox *>(object);
+		QWidget *sb = static_cast<QWidget *>(object);
 		switch (event->type()) {
 			case QEvent::KeyPress:
 				emit commitData(sb); break;
@@ -2046,7 +2365,25 @@ bool DynamicTextItemDelegate::eventFilter(QObject *object, QEvent *event)
 		QComboBox *qcb = static_cast<QComboBox *>(object);
 		connect(qcb, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), [this,qcb](){emit commitData(qcb);});
 	}
-	
+
+	//The view closes an editor at Return or Tab, which the text box of
+	//the composite text dialog leaves to it with Ctrl. Only OK saves that
+	//dialog, so the typed text would be lost: keep the dialog open.
+	if (object->objectName() == "composite_text"
+		&& event->type() == QEvent::KeyPress)
+	{
+		switch (static_cast<QKeyEvent *>(event)->key())
+		{
+			case Qt::Key_Return:
+			case Qt::Key_Enter:
+			case Qt::Key_Tab:
+			case Qt::Key_Backtab:
+				return false;
+			default:
+				break;
+		}
+	}
+
 	return QStyledItemDelegate::eventFilter(object, event);
 }
 
@@ -2079,6 +2416,16 @@ QStringList DynamicTextItemDelegate::availableInfo(
 		{
 			if(dc.contains(info))
 				qstrl << info;
+		}
+		qstrl << QETInformation::elementCustomInfoKeys(dc.keys());
+
+			//Read from the wires, never stored (#1585)
+		if (elmt->elementData().m_type == ElementData::Terminal)
+		{
+			qstrl << QETInformation::terminalConductorInfoKeys(elmt->terminals().size())
+				  << QETInformation::terminalStripInfoKeys(); //#2046
+				//A symbol storing a custom "terminal_strip" lists it once
+			qstrl.removeDuplicates();
 		}
 	}
 	return qstrl;

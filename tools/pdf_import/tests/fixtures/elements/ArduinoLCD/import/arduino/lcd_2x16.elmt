@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition width="260" hotspot_y="30" height="120" type="element" hotspot_x="25" version="0.3">
+                        <names>
+                            <name lang="fr">Afficheur LCD 2X16</name>
+                        </names>
+                        <informations>ezza</informations>
+                        <description>
+                            <rect width="6" y="-23" x="97" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="127" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="107" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="117" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="137" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <text y="53" x="82" size="14" text="LCD" />
+                            <circle y="78" x="223" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="6" antialias="true" />
+                            <circle y="79" x="-18" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="6" antialias="true" />
+                            <circle y="-24" x="223" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="6" antialias="true" />
+                            <rect width="6" y="-23" x="147" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="37" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="27" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <circle y="25.5858" x="224.586" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="2.82843" antialias="true" />
+                            <rect width="6" y="-23" x="17" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="87" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="77" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="67" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="57" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="47" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="-3" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="6" y="-23" x="7" style="line-style:normal;line-weight:normal;filling:none;color:black" height="6" antialias="false" />
+                            <rect width="161" y="-25" x="-6" style="line-style:normal;line-weight:normal;filling:none;color:black" height="10" antialias="false" />
+                            <rect width="253" y="-27" x="-21" style="line-style:normal;line-weight:normal;filling:none;color:black" height="114" antialias="false" />
+                            <rect width="230" y="-9" x="-10" style="line-style:normal;line-weight:normal;filling:none;color:black" height="82" antialias="false" />
+                            <line end2="none" x1="-6" style="line-style:dashed;line-weight:thin;filling:none;color:black" end1="none" x2="214" y2="-4" length2="1.5" y1="-4" antialias="false" length1="1.5" />
+                            <line end2="none" x1="-5" style="line-style:dashed;line-weight:thin;filling:none;color:black" end1="none" x2="214" y2="70" length2="1.5" y1="70" antialias="false" length1="1.5" />
+                            <rect width="215" y="3" x="-3" style="line-style:normal;line-weight:normal;filling:none;color:black" height="62" antialias="false" />
+                            <text y="27" x="46" size="14" text="QElectroTech" />
+                            <circle y="-24" x="-19" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="6" antialias="true" />
+                            <rect width="8" y="22" x="222" style="line-style:dotted;line-weight:thin;filling:none;color:black" height="18" antialias="false" />
+                            <circle y="34.5858" x="224.586" style="line-style:normal;line-weight:normal;filling:none;color:black" diameter="2.82843" antialias="true" />
+                            <terminal y="-20" x="10" orientation="n" />
+                            <terminal y="-20" x="20" orientation="n" />
+                            <terminal y="-20" x="30" orientation="n" />
+                            <terminal y="-20" x="40" orientation="n" />
+                            <terminal y="-20" x="50" orientation="n" />
+                            <terminal y="-20" x="60" orientation="n" />
+                            <terminal y="-20" x="70" orientation="n" />
+                            <terminal y="-20" x="80" orientation="n" />
+                            <terminal y="-20" x="90" orientation="n" />
+                            <terminal y="-20" x="100" orientation="n" />
+                            <terminal y="-20" x="110" orientation="n" />
+                            <terminal y="-20" x="120" orientation="n" />
+                            <terminal y="-20" x="130" orientation="n" />
+                            <terminal y="-20" x="140" orientation="n" />
+                            <terminal y="-20" x="150" orientation="n" />
+                            <terminal y="-20" x="0" orientation="n" />
+                        </description>
+                    </definition>

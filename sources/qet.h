@@ -24,7 +24,9 @@
 #include <QObject>
 
 class QActionGroup;
+class QGraphicsItem;
 class QDialog;
+class QUrl;
 /**
 	This file provides useful functions and enums that may be used from
 	anywhere else within the QElectroTech application.
@@ -106,7 +108,8 @@ namespace QET {
 		TitleBlockTemplatesCollectionItem =   24,
 		Diagram                           =   32,
 		Project                           =   64,
-		All                               =  127
+		All                               =  127,
+		FolioGroup                        =  128 ///< a folio group or sub-group row in the project panel; not in All, which no panel item type is tested against
 	};
 	
 	/**
@@ -200,6 +203,7 @@ namespace QET {
 	qreal round(qreal, qreal);
 	qreal correctAngle(const qreal &, const bool &positive = false);
 	bool compareCanonicalFilePaths(const QString &, const QString &);
+	QString autosaveManagedFilePath(const QUrl &managed_file);
 	bool writeXmlFile(QDomDocument &xml_doc, const QString &filepath, QString * error_message= nullptr);
 	bool writeToFile (QDomDocument &xml_doc, QFile *file, QString *error_message = nullptr);
 	bool writeXmlText(const QString &text, const QString &filepath, QString *error_message = nullptr);
@@ -220,6 +224,14 @@ namespace QET {
 			its own remembered size instead of fighting over one entry.
 		*/
 	void trackDialogGeometry(QDialog *dialog, const QString &key = QString());
+
+		/**
+			@return the change of pos() that moves @a item by @a step on
+			the folio: @a step itself without a parent, else @a step in
+			the coordinates of the parent, which may be turned (the text
+			of a turned symbol moves along the folio, not along the symbol)
+		*/
+	QPointF sceneStepInParent(const QGraphicsItem *item, const QPointF &step);
 }
 
 Q_DECLARE_METATYPE(QET::DepthOption)

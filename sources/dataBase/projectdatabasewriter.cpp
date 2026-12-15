@@ -18,14 +18,14 @@
 */
 #include "projectdatabase.h"
 
-#include "../autoNum/assignvariables.h"
-#include "../borderproperties.h"
-#include "../itemgroups.h"
-#include "../qetproject.h"
-#include "../qetversion.h"
-#include "../titleblockproperties.h"
+#include <autoNum/assignvariables.h>
+#include <borderproperties.h>
+#include <itemgroups.h>
+#include <qetproject.h>
+#include <qetversion.h>
+#include <titleblockproperties.h>
 
-#include "../qet.h"
+#include <qet.h>
 
 #include <QSqlError>
 #include <QElapsedTimer>
@@ -205,6 +205,11 @@ TitleBlockProperties titleBlockOf(const QSqlDatabase &db, const QString &folio)
 		else if (name == QLatin1String("filename")) properties.filename = value;
 		else if (name == QLatin1String("plant")) properties.plant = value;
 		else if (name == QLatin1String("locmach")) properties.locmach = value;
+		else if (name == QLatin1String("folio_group")) properties.folio_group = value;
+		else if (name == QLatin1String("folio_subgroup")) properties.folio_subgroup = value;
+		else if (name == QLatin1String("higher_plant")) properties.higher_plant = value;
+		else if (name == QLatin1String("higher_location")) properties.higher_location = value;
+		else if (name == QLatin1String("document_kind")) properties.document_kind = value;
 		else if (name == QLatin1String("indexrev")) properties.indexrev = value;
 		else if (name == QLatin1String("version")) properties.version = value;
 		else if (name == QLatin1String("folio")) properties.folio = value;

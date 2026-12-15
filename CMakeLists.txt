@@ -102,6 +102,32 @@ else()
     message(STATUS "Qt Qml module not available: JavaScript scripting (--run) disabled")
 endif()
 
+# The 3D view of the cabinet layout can show a STEP model the user assigned
+# to a device. Reading STEP needs Open CASCADE (LGPL 2.1 with an exception),
+# which is optional: without it the 3D view and the glTF export work the
+# same, every device is a box of its size. Not fatal when missing or older
+# than 7.6 - see the QET_WITH_OCCT guard in sources/panel/panelstep.cpp.
+# -DCMAKE_DISABLE_FIND_PACKAGE_OpenCASCADE=ON builds without it even when
+# it is installed.
+set(QET_WITH_OCCT FALSE)
+find_package(OpenCASCADE CONFIG QUIET)
+if(OpenCASCADE_FOUND AND NOT OpenCASCADE_VERSION VERSION_LESS 7.6)
+    set(QET_WITH_OCCT TRUE)
+    # STEP is in TKDESTEP since 7.8, in TKSTEP before
+    if(TARGET TKDESTEP)
+        list(APPEND QET_PRIVATE_LIBRARIES TKDESTEP)
+    else()
+        list(APPEND QET_PRIVATE_LIBRARIES TKSTEP)
+    endif()
+    list(APPEND QET_PRIVATE_LIBRARIES TKXSBase TKMesh TKPrim TKTopAlgo
+        TKBRep TKGeomBase TKG3d TKG2d TKMath TKernel)
+    include_directories(${OpenCASCADE_INCLUDE_DIR})
+    add_compile_definitions(QET_WITH_OCCT)
+    message(STATUS "Cabinet layout STEP models: Open CASCADE ${OpenCASCADE_VERSION}")
+else()
+    message(STATUS "Open CASCADE (>= 7.6) not found: the cabinet layout 3D view shows boxes only, no STEP models")
+endif()
+
 # The zip container of a .qetz project is read and written with the bundled
 # miniz (sources/container/miniz): in memory only, and without timestamps so
 # that saving the same project twice gives the same bytes. The names must not
@@ -240,7 +266,7 @@ if(QET_SPACEMOUSE_BACKEND_SPNAV_ENABLED)
     list(APPEND QET_SPACEMOUSE_LIBRARIES PkgConfig::SPNAV)
 endif()
 if(QET_SPACEMOUSE_BACKEND_HID_ENABLED)
-    list(APPEND QET_SPACEMOUSE_LIBRARIES PkgConfig::HIDAPI)
+    list(APPEND QET_SPACEMOUSE_LIBRARIES ${QET_HIDAPI_TARGET})
 endif()
 
 if(APPLE)
@@ -365,39 +391,7 @@ target_link_libraries(
 target_include_directories(
     ${PROJECT_NAME}_objects
     PUBLIC
-    ${QET_DIR}/sources/titleblock
-    ${QET_DIR}/sources/ui
-    ${QET_DIR}/sources/qetgraphicsitem
-    ${QET_DIR}/sources/qetgraphicsitem/ViewItem
-    ${QET_DIR}/sources/qetgraphicsitem/ViewItem/ui
-    ${QET_DIR}/sources/richtext
-    ${QET_DIR}/sources/factory
-    ${QET_DIR}/sources/properties
-    ${QET_DIR}/sources/dvevent
-    ${QET_DIR}/sources/editor
-    ${QET_DIR}/sources/editor/esevent
-    ${QET_DIR}/sources/editor/graphicspart
-    ${QET_DIR}/sources/editor/ui
-    ${QET_DIR}/sources/editor/UndoCommand
-    ${QET_DIR}/sources/undocommand
-    ${QET_DIR}/sources/diagramevent
-    ${QET_DIR}/sources/ElementsCollection
-    ${QET_DIR}/sources/ElementsCollection/ui
-    ${QET_DIR}/sources/autoNum
-    ${QET_DIR}/sources/autoNum/ui
-    ${QET_DIR}/sources/ui/configpage
-    ${QET_DIR}/sources/SearchAndReplace
-    ${QET_DIR}/sources/SearchAndReplace/ui
-    ${QET_DIR}/sources/NameList
-    ${QET_DIR}/sources/NameList/ui
-    ${QET_DIR}/sources/utils
-    ${QET_DIR}/sources/dataBase
-    ${QET_DIR}/sources/dataBase/ui
-    ${QET_DIR}/sources/factory/ui
-    ${QET_DIR}/sources/print
-    ${QET_DIR}/sources/svg
-    ${QET_DIR}/sources/materiallist
-    ${QET_DIR}/sources/cablelist
+    ${QET_DIR}/sources
 )
 
 if(NOT BUILD_WITH_KF)
@@ -425,6 +419,15 @@ if(WIN32)
         "SQLite's DLL, installed beside QElectroTech (Windows)")
     if(SQLite3_DLL)
         install(FILES ${SQLite3_DLL} DESTINATION ${QET_BINARY_PATH})
+    endif()
+    # hidapi's DLL, for the 3D mouse, when hidapi's CMake package found it
+    # (cmake/find_spacemouse.cmake): Qt's deploy script copies only Qt.
+    if(QET_HIDAPI_TARGET STREQUAL "hidapi::hidapi" AND TARGET hidapi::winapi)
+        get_target_property(qet_hidapi_type hidapi::winapi TYPE)
+        if(qet_hidapi_type STREQUAL "SHARED_LIBRARY")
+            install(FILES $<TARGET_FILE:hidapi::winapi>
+                DESTINATION ${QET_BINARY_PATH})
+        endif()
     endif()
 endif()
 
@@ -464,26 +467,61 @@ if(QET_DEPLOY_QT)
     install(SCRIPT ${qet_deploy_script})
 endif()
 
-install(DIRECTORY ico/breeze-icons/16x16   DESTINATION ${QET_ICONS_PATH})
-install(DIRECTORY ico/breeze-icons/22x22   DESTINATION ${QET_ICONS_PATH})
-install(DIRECTORY ico/breeze-icons/32x32   DESTINATION ${QET_ICONS_PATH})
-install(DIRECTORY ico/breeze-icons/48x48   DESTINATION ${QET_ICONS_PATH})
-install(DIRECTORY ico/breeze-icons/64x64   DESTINATION ${QET_ICONS_PATH})
-install(DIRECTORY ico/breeze-icons/128x128 DESTINATION ${QET_ICONS_PATH})
-install(DIRECTORY ico/breeze-icons/256x256 DESTINATION ${QET_ICONS_PATH})
+install(DIRECTORY ico/app/hicolor/16x16   DESTINATION ${QET_ICONS_PATH})
+install(DIRECTORY ico/app/hicolor/22x22   DESTINATION ${QET_ICONS_PATH})
+install(DIRECTORY ico/app/hicolor/32x32   DESTINATION ${QET_ICONS_PATH})
+install(DIRECTORY ico/app/hicolor/48x48   DESTINATION ${QET_ICONS_PATH})
+install(DIRECTORY ico/app/hicolor/64x64   DESTINATION ${QET_ICONS_PATH})
+install(DIRECTORY ico/app/hicolor/128x128 DESTINATION ${QET_ICONS_PATH})
+install(DIRECTORY ico/app/hicolor/256x256 DESTINATION ${QET_ICONS_PATH})
 install(DIRECTORY elements    DESTINATION ${QET_DATA_PATH})
 install(DIRECTORY examples    DESTINATION ${QET_DATA_PATH})
 install(DIRECTORY titleblocks DESTINATION ${QET_DATA_PATH})
+install(DIRECTORY templates   DESTINATION ${QET_DATA_PATH})
 # The MCP server (misc/qet-mcp) finds this QElectroTech and its elements
 # from here: <prefix>/share/qelectrotech/mcp -> <prefix>/bin, or on Windows
 # <prefix>/mcp -> <prefix>/bin.
 install(PROGRAMS misc/qet-mcp/qet_mcp.py DESTINATION ${QET_DATA_PATH}mcp)
 install(FILES misc/qet-mcp/README.md DESTINATION ${QET_DATA_PATH}mcp)
+# The EPLAN import program (File > Import EPLAN project), run with Python 3:
+# the dialog finds it in <data>/eplan_import/eplan_zw1, and it finds the MCP
+# module beside it in <data>/mcp.
+install(DIRECTORY tools/eplan_import DESTINATION ${QET_DATA_PATH}
+        PATTERN "tests" EXCLUDE
+        PATTERN "__pycache__" EXCLUDE)
+# The FluidSIM import (File > Import FluidSIM circuit) is a Python 3 program
+# that writes the project through this QElectroTech and the MCP server above;
+# it finds both from <data>/fluidsim_import.
+install(FILES
+  tools/fluidsim_import/fluidsim_import.py
+  tools/fluidsim_import/fluidsim_elements.py
+  tools/fluidsim_import/fluidsim_grafcet.py
+  tools/fluidsim_import/own_graphics.py
+  DESTINATION ${QET_DATA_PATH}fluidsim_import)
+install(DIRECTORY tools/fluidsim_import/grafcet DESTINATION ${QET_DATA_PATH}fluidsim_import
+  FILES_MATCHING PATTERN "*.elmt")
+# The importers of File > Import (sources/import/splan) are Python programs
+# run beside QElectroTech; they draw through the MCP server above.
+install(DIRECTORY tools/qet_sheet tools/splan_import tools/wscad_import
+    DESTINATION ${QET_DATA_PATH}import
+    FILES_MATCHING PATTERN "*.py" PATTERN "*.md"
+    PATTERN "test_*.py" EXCLUDE
+    PATTERN "__pycache__" EXCLUDE)
 install(FILES LICENSE ELEMENTS.LICENSE CREDIT README ChangeLog DESTINATION ${QET_LICENSE_PATH})
 if(UNIX AND NOT APPLE)
     install(FILES misc/org.qelectrotech.qelectrotech.desktop DESTINATION ${QET_DESKTOP_PATH})
     install(FILES misc/qelectrotech.xml    DESTINATION ${QET_MIME_PACKAGE_PATH})
     install(FILES misc/qelectrotech.appdata.xml DESTINATION ${QET_APPDATA_PATH})
+endif()
+if(WIN32)
+    # The icons of the file types that the MSI links to QElectroTech
+    # (cpack/wix-patch.xml): those of the official installers, in ico/ as
+    # there.
+    install(FILES
+        build-aux/windows/nsis_base/files/ico/application-x-qet-element.ico
+        build-aux/windows/nsis_base/files/ico/application-x-qet-project.ico
+        build-aux/windows/nsis_base/files/ico/application-x-qet-titleblock.ico
+        DESTINATION ${QET_DATA_PATH}ico)
 endif()
 install(FILES ${QM_FILES} DESTINATION ${QET_LANG_PATH})
 

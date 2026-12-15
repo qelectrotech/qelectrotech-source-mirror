@@ -16,37 +16,39 @@
 		along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "projectdatabase.h"
-#include "../qetversion.h"
+#include <qetversion.h>
 #include "sqlreadonly.h"
 
-#include "../autoNum/assignvariables.h"
-#include "../borderproperties.h"
-#include "../bordertitleblock.h"
-#include "../diagram.h"
-#include "../container/qetcontainer.h"
-#include "../diagramposition.h"
-#include "../elementprovider.h"
-#include "../itemgroups.h"
-#include "../qetapp.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../qetgraphicsitem/diagramimageitem.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetgraphicsitem/independenttextitem.h"
-#include "../qetgraphicsitem/qetshapeitem.h"
-#include "../qetgraphicsitem/ViewItem/qetgraphicstableitem.h"
-#include "../qetgraphicsitem/terminal.h"
-#include "../qetinformation.h"
-#include "../qetproject.h"
-#include "../qet.h"
-#include "../titleblockproperties.h"
-#include "../ElementsCollection/xmlelementcollection.h"
-#include "../titleblock/templatescollection.h"
-#include "../properties/elementdata.h"
-#include "../TerminalStrip/terminalstrip.h"
-#include "../TerminalStrip/physicalterminal.h"
-#include "../TerminalStrip/realterminal.h"
-#include "../cable/cable.h"
-#include "../bridge/bridge.h"
+#include <autoNum/assignvariables.h>
+#include <bordercelllabels.h>
+#include <borderproperties.h>
+#include <bordertitleblock.h>
+#include <diagram.h>
+#include <container/qetcontainer.h>
+#include <diagramposition.h>
+#include <elementprovider.h>
+#include <itemgroups.h>
+#include <qetapp.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/diagramimageitem.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/independenttextitem.h>
+#include <qetgraphicsitem/qetshapeitem.h>
+#include <qetgraphicsitem/structureboxitem.h>
+#include <qetgraphicsitem/ViewItem/qetgraphicstableitem.h>
+#include <qetgraphicsitem/terminal.h>
+#include <qetinformation.h>
+#include <qetproject.h>
+#include <qet.h>
+#include <titleblockproperties.h>
+#include <ElementsCollection/xmlelementcollection.h>
+#include <titleblock/templatescollection.h>
+#include <properties/elementdata.h>
+#include <TerminalStrip/terminalstrip.h>
+#include <TerminalStrip/physicalterminal.h>
+#include <TerminalStrip/realterminal.h>
+#include <cable/cable.h>
+#include <bridge/bridge.h>
 
 #include <QDir>
 #include <QLocale>
@@ -66,7 +68,9 @@
 #include <QSqlDriver>
 #include <QSqlError>
 #include <QSqlRecord>
+#include <QTransform>
 #include <optional>
+
 
 
 
@@ -233,7 +237,7 @@ void projectDataBase::workingCopyOpened()
 	m_working_copy_poll = new QTimer(this);
 	m_working_copy_poll->setInterval(1000);
 	connect(m_working_copy_poll, &QTimer::timeout, this, [this]() {
-		if (m_update_blocked || (m_project && m_project->isReadOnly())) {
+		if (m_update_blocked || (m_project && m_project->isFileReadOnly())) {
 			return;
 		}
 			//The second writes the queues the first leaves after a rebuild
@@ -255,7 +259,7 @@ void projectDataBase::workingCopyOpened()
 */
 void projectDataBase::commitWorkingCopy()
 {
-	if (!m_working_copy_ready || m_update_blocked || !m_project || m_project->isReadOnly()) {
+	if (!m_working_copy_ready || m_update_blocked || !m_project || m_project->isFileReadOnly()) {
 		return;
 	}
 		//The second writes the queues the first leaves after a rebuild
@@ -337,6 +341,81 @@ void projectDataBase::updateDB()
 		//Emitted even when nothing changed: callers and models rely on it
 		//to refresh, and what they read back is unchanged either way.
 	emit dataBaseUpdated();
+}
+
+/**
+	@brief projectDataBase::updateForceDB
+	Force an update of all database content.
+*/
+void projectDataBase::updateDBForce()
+{
+	m_content_changed = true;
+	m_rebuild_all	  = true;
+	updateDB();
+}
+
+/**
+	@brief projectDataBase::relabelRows
+	The rows of the folios changed letters, with or without I and O
+	(BorderTitleBlock::rowLabel()), from @p skipped_i_and_o to
+	@p skip_i_and_o: rename the cells of the elements of the folios not
+	built (lazy folios), which keep the rows the document gave them
+	(keepUnbuiltFolioRows()). Only the letters change, not the row each
+	names, so no folio is built for it. A built folio's rows come from its
+	symbols, whose cells follow the change by themselves.
+*/
+void projectDataBase::relabelRows(bool skipped_i_and_o, bool skip_i_and_o)
+{
+	if (skipped_i_and_o == skip_i_and_o) {
+		return;
+	}
+	static const QRegularExpression cell_re(QStringLiteral("^([A-Za-z]+)(\\d+)$"));
+	QSqlQuery select(m_data_base);
+	select.prepare(QStringLiteral("SELECT uuid, pos FROM element WHERE diagram_uuid = :folio"));
+	QSqlQuery update(m_data_base);
+	update.prepare(QStringLiteral("UPDATE element SET pos = :pos WHERE uuid = :uuid"));
+	bool changed = false;
+	for (Diagram *folio : m_project->folios())
+	{
+		if (folio->isLoaded()) {
+			continue;
+		}
+		select.bindValue(QStringLiteral(":folio"), folio->uuid().toString());
+		if (!select.exec()) {
+			qDebug() << "projectDataBase::relabelRows error : " << select.lastError();
+			continue;
+		}
+		QList<std::pair<QString, QString>> renamed;
+		while (select.next())
+		{
+			const QString pos = select.value(1).toString();
+			const QRegularExpressionMatch match = cell_re.match(pos);
+			if (!match.hasMatch()) {
+				continue;
+			}
+			const int row = BorderCellLabels::rowNumber(match.captured(1), skipped_i_and_o);
+			if (row < 1) {
+				continue;
+			}
+			const QString relabelled = BorderCellLabels::rowLabel(row, skip_i_and_o)
+					+ match.captured(2);
+			if (relabelled != pos) {
+				renamed.append({select.value(0).toString(), relabelled});
+			}
+		}
+		for (const auto &[uuid, pos] : std::as_const(renamed))
+		{
+			update.bindValue(QStringLiteral(":pos"), pos);
+			update.bindValue(QStringLiteral(":uuid"), uuid);
+			if (!update.exec()) {
+				qDebug() << "projectDataBase::relabelRows error : " << update.lastError();
+			}
+			changed = true;
+		}
+	}
+	if (changed) {
+		emit dataBaseUpdated();
+	}
 }
 
 /**
@@ -1241,8 +1320,12 @@ bool projectDataBase::populateFromDocument(const QDomDocument &document, QString
 		//(the project's own may not be read yet): the cells it names must
 		//be the ones the built folios name.
 	reader.setOrigin(ProjectOrigin::fromString(
-		document.documentElement().firstChildElement(QStringLiteral("style"))
-			.attribute(QStringLiteral("origin"))));
+		document.documentElement().firstChildElement(QStringLiteral("cell_origin"))
+			.attribute(QStringLiteral("corner"))));
+		//Its row letters follow the project's drawing standard, a project
+		//property like those read above
+	reader.setRowLettersSkipIAndO(
+		m_project->drawingStandard() == QETProject::DrawingStandard::Iec);
 	QList<DiagramContext> diagram_infos;
 	QList<QDate> diagram_dates;
 	QList<QUuid> diagram_uuids;
@@ -1408,6 +1491,16 @@ bool projectDataBase::populateFromDocument(const QDomDocument &document, QString
 			element.type = known->type;
 			element.sub_type = known->sub_type;
 			element.terminals = known->terminals;
+				//The name this placed symbol gave a terminal: the
+				//definition it shares with every other copy of the symbol
+				//does not have it, so it is read from the element
+			for (const QDomElement &label : QET::findInDomElement(
+					 element_xml, QStringLiteral("terminalLabels"), QStringLiteral("terminalLabel"))) {
+				const QUuid terminal(label.attribute(QStringLiteral("terminal")));
+				auto found = element.terminals.find(terminal);
+				if (!terminal.isNull() && found != element.terminals.end())
+					found->name = label.attribute(QStringLiteral("name"));
+			}
 			element.location = element_xml.attribute(QStringLiteral("type"));
 			element.sequence = elementSequence(element_xml);
 			const QUuid group = ItemGroups::read(element_xml);
@@ -1738,6 +1831,49 @@ QList<projectDataBase::FolioSymbol> projectDataBase::symbolsOnFolios(const QList
 }
 
 /**
+	@brief projectDataBase::linkRows
+	@return what a list of symbols to link shows of each symbol of
+	@p elements, read from qet_devices and qet_wires, so that a symbol on
+	a folio not built yet (lazy folios) is listed without building it. A
+	symbol with no wire has empty wire fields; one the database does not
+	know has no entry.
+*/
+QHash<QUuid, projectDataBase::LinkRow> projectDataBase::linkRows(const QList<QUuid> &elements) const
+{
+	QHash<QUuid, LinkRow> rows;
+	QSqlQuery device(m_data_base);
+	device.prepare(QStringLiteral("SELECT label, comment, sub_kind, position FROM qet_devices "
+								  "WHERE device_uuid = :uuid"));
+		//The first wire on it, as Element::conductors().first() finds
+		//the first one on a built folio report
+	QSqlQuery wire(m_data_base);
+	wire.prepare(QStringLiteral("SELECT wire_number, function, voltage, colour, section "
+								"FROM qet_wires WHERE from_device_uuid = :uuid "
+								"OR to_device_uuid = :uuid LIMIT 1"));
+	for (const QUuid &element : elements) {
+		device.bindValue(QStringLiteral(":uuid"), element.toString());
+		if (!device.exec() || !device.next()) {
+			continue;
+		}
+		LinkRow row;
+		row.label = device.value(0).toString();
+		row.comment = device.value(1).toString();
+		row.sub_kind = device.value(2).toString();
+		row.position = device.value(3).toString();
+		wire.bindValue(QStringLiteral(":uuid"), element.toString());
+		if (wire.exec() && wire.next()) {
+			row.wire_number = wire.value(0).toString();
+			row.wire_function = wire.value(1).toString();
+			row.wire_voltage = wire.value(2).toString();
+			row.wire_colour = wire.value(3).toString();
+			row.wire_section = wire.value(4).toString();
+		}
+		rows.insert(element, row);
+	}
+	return rows;
+}
+
+/**
 	@brief projectDataBase::wiresOnFolios
 	@return the wires on the folios @p folios, folio by folio in that order,
 	read from the conductor table as it is (see elementTypesOnFolios())
@@ -1804,62 +1940,630 @@ QString projectDataBase::terminalName(const QUuid &terminal, const QUuid &elemen
 */
 std::optional<QSet<QUuid>> projectDataBase::potentialWires(const QUuid &wire) const
 {
+		//One rule set for one wire and for all of them: potentialGroupsOf()
+	const PotentialGroups groups = potentialGroupsOf(m_data_base);
+	const auto group = groups.group_of.constFind(wire);
+	if (group == groups.group_of.constEnd() || groups.unknown.contains(group.value())) {
+		return std::nullopt;
+	}
+	QSet<QUuid> wires;
+	for (auto it = groups.group_of.constBegin() ; it != groups.group_of.constEnd() ; ++it)
+		if (it.value() == group.value())
+			wires.insert(it.key());
+	return wires;
+}
+
+/**
+	@brief projectDataBase::potentialGroups
+	@return the potentials of the whole project, found in one pass over the
+	conductor, element and link tables, by the rules potentialWires() follows
+	for one wire: through a wire's ends, from a folio report to the terminals
+	of the first symbol it is linked to, and from a terminal block's terminal
+	to its others. A group is unknown when a terminal block in it isolates its
+	terminals (their groups are in its definition, not in the database): a
+	check must not call that a mismatch. Wires without a row are not listed.
+	Costs one read of each table, however many wires there are, where asking
+	potentialWires() for each wire reads them all again every time.
+*/
+projectDataBase::PotentialGroups projectDataBase::potentialGroupsOf(const QSqlDatabase &db)
+{
 	using Node = std::pair<QString, QString>;   //element uuid, terminal uuid
-	QHash<QString, std::pair<Node, Node>> ends;
-	QHash<Node, QStringList> wires_at;
-	QHash<QString, QList<Node>> nodes_of;
+	QHash<Node, int> index;
+	QList<int> parent;
+	QHash<QString, QList<int>> nodes_of;
+	QList<std::pair<QString, int>> wires;
+	const auto node_id = [&](const Node &n) {
+		const auto known = index.constFind(n);
+		if (known != index.constEnd()) return known.value();
+		const int id = static_cast<int>(parent.size());
+		index.insert(n, id);
+		parent << id;
+		nodes_of[n.first] << id;
+		return id;
+	};
+	const auto find = [&](int x) {
+		while (parent[x] != x) {
+			parent[x] = parent[parent[x]];
+			x = parent[x];
+		}
+		return x;
+	};
+	const auto join = [&](int a, int b) {
+		a = find(a);
+		b = find(b);
+		if (a != b) parent[b] = a;
+	};
+
 	{
-		QSqlQuery query(m_data_base);
+		QSqlQuery query(db);
 		query.exec(QStringLiteral("SELECT uuid, terminal1_element_uuid, terminal1_uuid, "
 								  "terminal2_element_uuid, terminal2_uuid FROM conductor"));
 		while (query.next()) {
-			const Node a{query.value(1).toString(), query.value(2).toString()};
-			const Node b{query.value(3).toString(), query.value(4).toString()};
-			const QString uuid = query.value(0).toString();
-			ends.insert(uuid, {a, b});
-			for (const Node &n : {a, b}) {
-				wires_at[n] << uuid;
-				if (!nodes_of.value(n.first).contains(n)) nodes_of[n.first] << n;
+			const int a = node_id({query.value(1).toString(), query.value(2).toString()});
+			const int b = node_id({query.value(3).toString(), query.value(4).toString()});
+			join(a, b);
+			wires.append({query.value(0).toString(), a});
+		}
+	}
+
+		//The first symbol each symbol is linked to, in one read
+	QHash<QString, QString> first_partner;
+	{
+		QSqlQuery query(db);
+		query.exec(QStringLiteral("SELECT element_uuid, linked_uuid FROM link ORDER BY element_uuid, ord, rowid"));
+		while (query.next()) {
+			const QString element = query.value(0).toString();
+			if (!first_partner.contains(element))
+				first_partner.insert(element, query.value(1).toString());
+		}
+	}
+
+		//The terminal blocks that isolate their terminals, from the table
+		//the symbols write their information through, so a .qetdb read
+		//by itself gives the same answer as the project opened from it
+	QSet<QString> isolating;
+	{
+		QSqlQuery query(db);
+		query.exec(QStringLiteral("SELECT element_uuid, value FROM element_information "
+								  "WHERE name = 'potential_isolating'"));
+		while (query.next())
+			if (QET::infoFlagIsTrue(query.value(1).toString()))
+				isolating.insert(query.value(0).toString());
+	}
+
+	QList<int> isolated;
+	{
+		QSqlQuery query(db);
+		query.exec(QStringLiteral("SELECT uuid, type FROM element"));
+		while (query.next()) {
+			const QString element = query.value(0).toString();
+			const auto own = nodes_of.constFind(element);
+			if (own == nodes_of.constEnd()) continue;
+			const ElementData::Type kind = ElementData::typeFromString(query.value(1).toString());
+			if (kind & ElementData::AllReport) {
+				const auto partner = nodes_of.constFind(first_partner.value(element));
+				if (partner == nodes_of.constEnd()) continue;
+				for (int a : *own)
+					for (int b : *partner)
+						join(a, b);
+			} else if (kind & ElementData::Terminal) {
+				for (int a : *own)
+					join(own->first(), a);
+				if (isolating.contains(element))
+					isolated << own->first();
+			} else if (kind & ElementData::Junction) {
+				//A junction joins its own terminals into one potential -- the
+				//pass-through a wire is drawn for -- but it isolates nothing:
+				//its terminals are one node, so there is no separation to keep
+				for (int a : *own)
+					join(own->first(), a);
 			}
 		}
 	}
-	const auto start = ends.constFind(wire.toString());
-	if (start == ends.constEnd()) {
-		return std::nullopt;
+
+		//Bridges, when the project says they join the circuit (#2048): the
+		//terminal blocks one lies across are one potential, as
+		//relatedPotentialTerminal() follows them. A block whose function
+		//separation is ticked is never joined
+	if (bridgesJoinPotentialOf(db)) {
+		QList<QStringList> bridges;
+		{
+				//Bridges of the terminal strip editor: one per strip and
+				//section, the bridge's own [n] in the section when a strip
+				//holds several
+			QSqlQuery query(db);
+			query.exec(QStringLiteral("SELECT strip_uuid, section, value FROM terminal_strip_value "
+									  "WHERE section LIKE 'terminal_strip/terminal_strip_bridge%/real_terminals/real_terminal' "
+									  "AND name = 'uuid' ORDER BY strip_uuid, section, ord"));
+			QHash<QString, int> bridge_of;
+			while (query.next()) {
+				const QString key = query.value(0).toString() + QLatin1Char('|') + query.value(1).toString();
+				auto known = bridge_of.find(key);
+				if (known == bridge_of.end()) {
+					known = bridge_of.insert(key, static_cast<int>(bridges.size()));
+					bridges.append(QStringList());
+				}
+				bridges[known.value()] << query.value(2).toString();
+			}
+		}
+		{
+				//Bridges drawn on the folios, sheet references left out:
+				//they carry the bridge to the next folio, they are no block
+			QSqlQuery query(db);
+			query.exec(QStringLiteral("SELECT bridge_uuid, ord, name, value FROM bridge_value "
+									  "WHERE section = 'bridge/terminals/terminal' "
+									  "AND name IN ('element', 'reference') ORDER BY bridge_uuid, ord"));
+			QHash<std::pair<QString, int>, std::pair<QString, bool>> landing;
+			while (query.next()) {
+				const std::pair<QString, int> key {query.value(0).toString(), query.value(1).toInt()};
+				auto &value = landing[key];
+				if (query.value(2).toString() == QLatin1String("element"))
+					value.first = query.value(3).toString();
+				else
+					value.second = query.value(3).toString() == QLatin1String("1");
+			}
+			QHash<QString, int> bridge_of;
+			for (auto it = landing.cbegin() ; it != landing.cend() ; ++it) {
+				if (it.value().second || it.value().first.isEmpty()) continue;
+				auto known = bridge_of.find(it.key().first);
+				if (known == bridge_of.end()) {
+					known = bridge_of.insert(it.key().first, static_cast<int>(bridges.size()));
+					bridges.append(QStringList());
+				}
+				bridges[known.value()] << it.value().first;
+			}
+		}
+		for (const QStringList &blocks : std::as_const(bridges)) {
+			int first = -1;
+			for (const QString &block : blocks) {
+				if (isolating.contains(block)) continue;
+				const auto own = nodes_of.constFind(block);
+				if (own == nodes_of.constEnd()) continue;
+				if (first < 0) first = own->first();
+				for (int a : *own)
+					join(first, a);
+			}
+		}
 	}
-	QHash<QString, ElementData::Type> kinds;
+
+	PotentialGroups groups;
+	QHash<int, int> number_of;
+	for (const auto &wire : std::as_const(wires)) {
+		const int root = find(wire.second);
+		auto number = number_of.find(root);
+		if (number == number_of.end())
+			number = number_of.insert(root, groups.count++);
+		groups.group_of.insert(QUuid(wire.first), number.value());
+	}
+	for (int node : std::as_const(isolated)) {
+		const auto number = number_of.constFind(find(node));
+		if (number != number_of.constEnd())
+			groups.unknown.insert(number.value());
+	}
+	return groups;
+}
+
+projectDataBase::PotentialGroups projectDataBase::potentialGroups() const
+{
+	return potentialGroupsOf(m_data_base);
+}
+
+/**
+	@brief projectDataBase::refreshPotentialMembers
+	Rebuild the TEMP table potential_member (wire_uuid, potential_id,
+	is_unknown) from potentialGroups(), and make the TEMP view
+	wire_potential_view over it: one row per wire with its potential, its
+	effective potential type and where that type comes from ('wire' for the
+	wire's own stored potential_type; a source-derived type will be 'source'),
+	and the TEMP view potential_view: one row per potential, with its wires,
+	terminals, folios, wire numbers, whether it carries several, and its
+	names (the labels of its folio reports).
+	All are TEMP on purpose: a .qetdb that holds a view outside the fixed
+	list is refused as damaged by every QET that does not know it
+	(QetDbFile), so nothing here is ever saved, and the file carries no
+	data that could disagree with the drawing. Run on request only, never on
+	a load, an edit or a paint.
+*/
+bool projectDataBase::refreshPotentialMembersOf(QSqlDatabase db, QHash<int, QStringList> *conflicts)
+{
+	const PotentialGroups groups = potentialGroupsOf(db);
+		//Types from the source terminals count only in the mode that
+		//draws from them: in the others they are kept, never applied
+	DerivedPotentialTypes derived;
+	if (potentialModeOf(db) == PotentialTypes::Mode::AtSource)
+		derived = derivedPotentialTypesOf(db, groups);
+	if (conflicts)
+		*conflicts = derived.conflicts;
+
+	QSqlQuery query(db);
+	bool ok = true;
+	const auto run = [&](const QString &sql) {
+		if (!query.exec(sql)) {
+			qDebug() << "projectDataBase::refreshPotentialMembersOf" << query.lastError();
+			ok = false;
+		}
+	};
+	run(QStringLiteral("CREATE TEMP TABLE IF NOT EXISTS potential_member ("
+					   "wire_uuid VARCHAR(50) PRIMARY KEY NOT NULL, "
+					   "potential_id INTEGER NOT NULL, "
+					   "is_unknown INTEGER NOT NULL, "
+					   "derived_type TEXT)"));
+		//Made again each time, so an old definition never outlives a change
+	run(QStringLiteral("DROP VIEW IF EXISTS temp.wire_potential_view"));
+	run(QStringLiteral(
+		"CREATE TEMP VIEW wire_potential_view AS SELECT "
+		"c.uuid AS wire_uuid, m.potential_id AS potential_id, "
+		"COALESCE(m.is_unknown, 0) AS is_unknown, "
+			//A wire's own type wins over the one it takes from a source
+		"COALESCE(NULLIF(p.value, ''), m.derived_type) AS potential_type, "
+		"CASE WHEN NULLIF(p.value, '') IS NOT NULL THEN 'wire' "
+		"WHEN m.derived_type IS NOT NULL THEN 'source' END AS source "
+		"FROM main.conductor c "
+		"LEFT JOIN temp.potential_member m ON m.wire_uuid = c.uuid "
+		"LEFT JOIN main.conductor_properties p ON p.conductor_uuid = c.uuid AND p.name = 'potential_type'"));
+		//One row per potential, over the same members: its wires, the
+		//terminals they end on, its folios, and its wire numbers. A
+		//potential is one number in QElectroTech's own numbering;
+		//several_numbers marks one that carries more (RSWire draws a
+		//busbar's stubs with a number each). names are the labels of the
+		//folio reports on it. potential_key, the potential's
+		//smallest wire uuid, names it from one refresh to the next while that
+		//wire is there; potential_id is only this refresh's number.
+	run(QStringLiteral("DROP VIEW IF EXISTS temp.potential_view"));
+	run(QStringLiteral(
+		"CREATE TEMP VIEW potential_view AS SELECT "
+		"MIN(c.uuid) AS potential_key, m.potential_id AS potential_id, "
+		"COUNT(*) AS wires, "
+		"(SELECT COUNT(*) FROM ("
+			"SELECT c2.terminal1_element_uuid, c2.terminal1_uuid FROM main.conductor c2 "
+			"JOIN temp.potential_member m2 ON m2.wire_uuid = c2.uuid WHERE m2.potential_id = m.potential_id "
+			"UNION SELECT c2.terminal2_element_uuid, c2.terminal2_uuid FROM main.conductor c2 "
+			"JOIN temp.potential_member m2 ON m2.wire_uuid = c2.uuid WHERE m2.potential_id = m.potential_id"
+		")) AS terminals, "
+		"COUNT(DISTINCT c.diagram_uuid) AS folios, MIN(d.pos) AS first_folio_number, "
+		"(SELECT group_concat(n, ', ') FROM ("
+			"SELECT DISTINCT NULLIF(c3.text, '') AS n FROM main.conductor c3 "
+			"JOIN temp.potential_member m3 ON m3.wire_uuid = c3.uuid "
+			"WHERE m3.potential_id = m.potential_id AND NULLIF(c3.text, '') IS NOT NULL ORDER BY n"
+		")) AS wire_numbers, "
+		"CASE WHEN COUNT(DISTINCT NULLIF(c.text, '')) > 1 THEN 1 ELSE 0 END AS several_numbers, "
+			//The names of the potential: the labels of the folio reports on
+			//it, which name the signal across the folios (and which chained
+			//reports link by)
+		"(SELECT group_concat(n, ', ') FROM ("
+			"SELECT DISTINCT NULLIF(ei.label, '') AS n FROM main.conductor c4 "
+			"JOIN temp.potential_member m4 ON m4.wire_uuid = c4.uuid "
+			"JOIN main.element e ON e.uuid IN (c4.terminal1_element_uuid, c4.terminal2_element_uuid) "
+			"JOIN main.element_info ei ON ei.element_uuid = e.uuid "
+			"WHERE m4.potential_id = m.potential_id "
+			"AND e.type IN ('next_report', 'previous_report') "
+			"AND NULLIF(ei.label, '') IS NOT NULL ORDER BY n"
+		")) AS names, "
+			//Its type when its wires agree on one; none when they do not
+			//(potential_mismatch lists those)
+		"CASE WHEN COUNT(DISTINCT v.potential_type) = 1 THEN MIN(v.potential_type) END AS potential_type, "
+		"MAX(m.is_unknown) AS is_unknown "
+		"FROM main.conductor c "
+		"JOIN temp.potential_member m ON m.wire_uuid = c.uuid "
+		"LEFT JOIN main.diagram d ON d.uuid = c.diagram_uuid "
+		"LEFT JOIN temp.wire_potential_view v ON v.wire_uuid = c.uuid "
+		"GROUP BY m.potential_id"));
+	const bool own_transaction = db.transaction();
+	run(QStringLiteral("DELETE FROM temp.potential_member"));
+	query.prepare(QStringLiteral("INSERT INTO temp.potential_member (wire_uuid, potential_id, is_unknown, derived_type) "
+								 "VALUES (:wire, :potential, :unknown, :derived)"));
+	for (auto it = groups.group_of.constBegin() ; it != groups.group_of.constEnd() ; ++it) {
+		query.bindValue(QStringLiteral(":wire"), it.key().toString());
+		query.bindValue(QStringLiteral(":potential"), it.value());
+		query.bindValue(QStringLiteral(":unknown"), groups.unknown.contains(it.value()) ? 1 : 0);
+		const auto type = derived.type_of.constFind(it.key());
+		query.bindValue(QStringLiteral(":derived"), type == derived.type_of.constEnd()
+						? QVariant(QMetaType(QMetaType::QString)) : QVariant(type.value()));
+		if (!query.exec()) {
+			qDebug() << "projectDataBase::refreshPotentialMembersOf insert" << query.lastError();
+			ok = false;
+		}
+	}
+	if (own_transaction && !db.commit()) {
+		qDebug() << "projectDataBase::refreshPotentialMembersOf commit" << db.lastError();
+		ok = false;
+	}
+	return ok;
+}
+
+void projectDataBase::refreshPotentialMembers()
+{
+		//newQuery() writes the pending wire properties first
+	flushConductorProperties();
+	refreshPotentialMembersOf(m_data_base);
+}
+
+/**
+	@brief projectDataBase::bridgesJoinPotentialOf
+	@return true when the project whose project_setting rows @p db holds
+	says that bridges join the circuit (<bridge_potential join="true"/> in
+	its defaults for new folios, #2048). False when there is none.
+*/
+bool projectDataBase::bridgesJoinPotentialOf(const QSqlDatabase &db)
+{
+	QSqlQuery query(db);
+	query.exec(QStringLiteral("SELECT value FROM project_setting "
+							  "WHERE section = 'newdiagrams/bridge_potential' AND name = 'join'"));
+	return query.next() && query.value(0).toString() == QLatin1String("true");
+}
+
+/**
+	@brief projectDataBase::potentialModeOf
+	@return the mode of the project whose project_setting rows @p db holds:
+	the <potentialtypes> element's mode, or, for a file saved before the
+	modes, its enabled flag (the per-wire mode). Off when there is none.
+*/
+PotentialTypes::Mode projectDataBase::potentialModeOf(const QSqlDatabase &db)
+{
+	QSqlQuery query(db);
+	query.exec(QStringLiteral("SELECT name, value FROM project_setting "
+							  "WHERE section = 'potentialtypes' AND name IN ('mode', 'enabled')"));
+	QString mode, enabled;
+	while (query.next())
+		(query.value(0).toString() == QLatin1String("mode") ? mode : enabled) = query.value(1).toString();
+	if (!mode.isNull())
+		return PotentialTypes::modeFromName(mode);
+	return enabled.toInt() != 0 ? PotentialTypes::Mode::PerWire : PotentialTypes::Mode::Off;
+}
+
+/**
+	@brief projectDataBase::derivedPotentialTypesOf
+	The types wires take from the source terminals declared on placed
+	symbols (the element_value rows of section potentialSources/source, as
+	Element::appendDataXml() writes them), spread over each potential of
+	@p groups. A potential whose sources all name one type gives it to each
+	of its wires; one whose sources name more is a conflict and gives none.
+	A potential whose extent is unknown gives none either: a terminal block
+	that isolates its terminals may split it, so a type there would be a
+	guess. Reads @p db only, so a .qetdb gives the project's answer.
+*/
+projectDataBase::DerivedPotentialTypes projectDataBase::derivedPotentialTypesOf(
+		const QSqlDatabase &db, const PotentialGroups &groups)
+{
+	DerivedPotentialTypes derived;
+
+		//element uuid, ord -> terminal, type
+	QHash<std::pair<QUuid, int>, std::pair<QUuid, QString>> sources;
 	{
-		QSqlQuery query(m_data_base);
-		query.exec(QStringLiteral("SELECT uuid, type FROM element"));
-		while (query.next())
-			kinds.insert(query.value(0).toString(), ElementData::typeFromString(query.value(1).toString()));
-	}
-	QSet<QUuid> wires;
-	QSet<Node> seen;
-	QList<Node> todo{start->first, start->second};
-	while (!todo.isEmpty()) {
-		const Node node = todo.takeLast();
-		if (seen.contains(node)) continue;
-		seen.insert(node);
-		for (const QString &w : wires_at.value(node)) {
-			if (wires.contains(QUuid(w))) continue;
-			wires.insert(QUuid(w));
-			const auto e = ends.value(w);
-			todo << e.first << e.second;
-		}
-		const ElementData::Type kind = kinds.value(node.first, ElementData::Simple);
-		if (kind & ElementData::AllReport) {
-			const QList<QUuid> partners = linkedSymbols(QUuid(node.first));
-			if (!partners.isEmpty())
-				todo << nodes_of.value(partners.first().toString());
-		} else if (kind & ElementData::Terminal) {
-			if (QET::infoFlagIsTrue(m_element_information.value(QUuid(node.first))
-									.value(QStringLiteral("potential_isolating")).toString()))
-				return std::nullopt;
-			todo << nodes_of.value(node.first);
+		QSqlQuery query(db);
+		query.setForwardOnly(true);
+		query.exec(QStringLiteral("SELECT element_uuid, ord, name, value FROM element_value "
+								  "WHERE section = 'potentialSources/source'"));
+		while (query.next()) {
+			auto &source = sources[{QUuid(query.value(0).toString()), query.value(1).toInt()}];
+			if (query.value(2).toString() == QLatin1String("terminal"))
+				source.first = QUuid(query.value(3).toString());
+			else if (query.value(2).toString() == QLatin1String("type"))
+				source.second = query.value(3).toString();
 		}
 	}
-	return wires;
+	if (sources.isEmpty())
+		return derived;
+
+		//The potential at each declared terminal: that of a wire ending there
+	QHash<std::pair<QUuid, QUuid>, int> potential_at;
+	for (auto it = sources.constBegin() ; it != sources.constEnd() ; ++it)
+		potential_at.insert({it.key().first, it.value().first}, -1);
+	{
+		QSqlQuery query(db);
+		query.setForwardOnly(true);
+		query.exec(QStringLiteral("SELECT uuid, terminal1_element_uuid, terminal1_uuid, "
+								  "terminal2_element_uuid, terminal2_uuid FROM conductor"));
+		while (query.next()) {
+			const int potential = groups.group_of.value(QUuid(query.value(0).toString()), -1);
+			if (potential < 0) continue;
+			for (int end : {1, 3}) {
+				const auto at = potential_at.find({QUuid(query.value(end).toString()),
+												   QUuid(query.value(end + 1).toString())});
+				if (at != potential_at.end()) at.value() = potential;
+			}
+		}
+	}
+
+	QHash<int, QStringList> types_of;
+	for (auto it = sources.constBegin() ; it != sources.constEnd() ; ++it) {
+		if (it.value().first.isNull() || it.value().second.isEmpty()) continue;
+		const int potential = potential_at.value({it.key().first, it.value().first}, -1);
+		if (potential < 0 || groups.unknown.contains(potential)) continue;
+		QStringList &types = types_of[potential];
+		if (!types.contains(it.value().second)) types << it.value().second;
+	}
+	for (auto it = types_of.begin() ; it != types_of.end() ; ++it)
+		if (it.value().size() > 1) {
+			std::sort(it.value().begin(), it.value().end());
+			derived.conflicts.insert(it.key(), it.value());
+		}
+	for (auto it = groups.group_of.constBegin() ; it != groups.group_of.constEnd() ; ++it) {
+		const auto types = types_of.constFind(it.value());
+		if (types != types_of.constEnd() && types.value().size() == 1)
+			derived.type_of.insert(it.key(), types.value().first());
+	}
+	return derived;
+}
+
+/**
+	@brief projectDataBase::derivedPotentialTypes
+	derivedPotentialTypesOf() on this project's tables, with what the
+	project still holds back written first. Whatever the mode: the caller
+	decides whether the types apply.
+*/
+projectDataBase::DerivedPotentialTypes projectDataBase::derivedPotentialTypes()
+{
+	flushLinks();
+	flushElementTexts();
+	return derivedPotentialTypesOf(m_data_base, potentialGroupsOf(m_data_base));
+}
+
+/**
+	@brief projectDataBase::potentialTypeMismatches
+	The potentials that reach more than one potential type, read from
+	wire_potential_view after refreshPotentialMembers(). A potential whose
+	extent is unknown (a terminal block that isolates its terminals) is left
+	out: that is not a mismatch.
+	@return one entry per mismatching potential, in potential order
+*/
+QList<projectDataBase::PotentialMismatch> projectDataBase::potentialTypeMismatchesOf(QSqlDatabase db, bool *ok)
+{
+	QList<PotentialMismatch> mismatches;
+	QHash<int, QStringList> conflicts;
+	const bool refreshed = refreshPotentialMembersOf(db, &conflicts);
+	if (ok) *ok = refreshed;
+	if (!refreshed)
+		return mismatches;
+
+	QSqlQuery read(db);
+	read.exec(QStringLiteral(
+		"SELECT v.potential_id, v.potential_type, v.wire_uuid FROM temp.wire_potential_view v "
+		"WHERE v.is_unknown = 0 AND v.potential_type IS NOT NULL "
+		"AND v.potential_id IN (SELECT potential_id FROM temp.wire_potential_view "
+		"WHERE is_unknown = 0 AND potential_type IS NOT NULL "
+		"GROUP BY potential_id HAVING COUNT(DISTINCT potential_type) > 1) "
+		"ORDER BY v.potential_id, v.potential_type, v.wire_uuid"));
+	while (read.next()) {
+		const int potential = read.value(0).toInt();
+		if (mismatches.isEmpty() || mismatches.last().potential != potential) {
+			PotentialMismatch mismatch;
+			mismatch.potential = potential;
+			mismatches << mismatch;
+		}
+		const QString type = read.value(1).toString();
+		if (!mismatches.last().types.contains(type))
+			mismatches.last().types << type;
+		mismatches.last().wires << QUuid(read.value(2).toString());
+	}
+
+		//Sources of different types on one potential: none of them is
+		//drawn, so the potential is reported with all of its wires
+	if (!conflicts.isEmpty()) {
+		QHash<int, QList<QUuid>> wires_of;
+		QSqlQuery members(db);
+		members.exec(QStringLiteral("SELECT potential_id, wire_uuid FROM temp.potential_member "
+									"ORDER BY potential_id, wire_uuid"));
+		while (members.next())
+			if (conflicts.contains(members.value(0).toInt()))
+				wires_of[members.value(0).toInt()] << QUuid(members.value(1).toString());
+		for (auto it = conflicts.constBegin() ; it != conflicts.constEnd() ; ++it) {
+			auto found = std::find_if(mismatches.begin(), mismatches.end(),
+									  [&it](const PotentialMismatch &m) {return m.potential == it.key();});
+			if (found == mismatches.end()) {
+				PotentialMismatch mismatch;
+				mismatch.potential = it.key();
+				found = mismatches.insert(mismatches.end(), mismatch);
+			}
+			for (const QString &type : it.value())
+				if (!found->types.contains(type)) found->types << type;
+			std::sort(found->types.begin(), found->types.end());
+			found->wires = wires_of.value(it.key());
+		}
+		std::sort(mismatches.begin(), mismatches.end(),
+				  [](const PotentialMismatch &a, const PotentialMismatch &b) {return a.potential < b.potential;});
+	}
+
+		//A potential whose types are all joined on purpose, pair by pair
+		//(0V and PE at a control supply), is meant: not a mismatch
+	const QList<PotentialBond> bonds = potentialBondsOf(db);
+	if (!bonds.isEmpty()) {
+		const auto meant = [&bonds](const QStringList &types) {
+			for (int i = 0 ; i < types.size() ; ++i)
+				for (int j = i + 1 ; j < types.size() ; ++j) {
+					bool joined = false;
+					for (const PotentialBond &bond : bonds)
+						if (bond.joins(types.at(i), types.at(j))) joined = true;
+					if (!joined) return false;
+				}
+			return true;
+		};
+		for (int i = mismatches.size() - 1 ; i >= 0 ; --i)
+			if (meant(mismatches.at(i).types))
+				mismatches.removeAt(i);
+	}
+
+		//What was found, as rows a query reads: one per typed wire of each
+		//mismatching potential. TEMP, like the table and view it is made from.
+	QSqlQuery write(db);
+	write.exec(QStringLiteral("CREATE TEMP TABLE IF NOT EXISTS potential_mismatch ("
+							  "potential_id INTEGER NOT NULL, types TEXT NOT NULL, "
+							  "wire_uuid VARCHAR(50) NOT NULL, potential_type TEXT NOT NULL)"));
+	write.exec(QStringLiteral("DELETE FROM temp.potential_mismatch"));
+	if (!mismatches.isEmpty()) {
+		const bool own_transaction = db.transaction();
+		QHash<QUuid, QString> type_of;
+		QSqlQuery types(db);
+		types.exec(QStringLiteral("SELECT wire_uuid, potential_type FROM temp.wire_potential_view "
+								  "WHERE potential_type IS NOT NULL"));
+		while (types.next())
+			type_of.insert(QUuid(types.value(0).toString()), types.value(1).toString());
+		write.prepare(QStringLiteral("INSERT INTO temp.potential_mismatch "
+									 "(potential_id, types, wire_uuid, potential_type) "
+									 "VALUES (:potential, :types, :wire, :type)"));
+		for (const PotentialMismatch &mismatch : std::as_const(mismatches))
+			for (const QUuid &wire : mismatch.wires) {
+				write.bindValue(QStringLiteral(":potential"), mismatch.potential);
+				write.bindValue(QStringLiteral(":types"), mismatch.types.join(QLatin1Char('+')));
+				write.bindValue(QStringLiteral(":wire"), wire.toString());
+				write.bindValue(QStringLiteral(":type"), type_of.value(wire));
+				if (!write.exec()) {
+					qDebug() << "projectDataBase::potentialTypeMismatchesOf" << write.lastError();
+					if (ok) *ok = false;
+				}
+			}
+		if (own_transaction)
+			db.commit();
+	}
+	return mismatches;
+}
+
+/**
+	@return the pairs of potential types the project says are joined on
+	purpose, read from the project_setting rows of @p db alone
+*/
+QList<PotentialBond> projectDataBase::potentialBondsOf(const QSqlDatabase &db)
+{
+	QHash<int, PotentialBond> rows;
+	QSqlQuery query(db);
+	query.exec(QStringLiteral("SELECT ord, name, value FROM project_setting "
+							  "WHERE section = 'potentialtypes/bond' AND name IN ('a', 'b')"));
+	while (query.next()) {
+		PotentialBond &bond = rows[query.value(0).toInt()];
+		(query.value(1).toString() == QLatin1String("a") ? bond.a : bond.b) = query.value(2).toString();
+	}
+	QList<int> order = rows.keys();
+	std::sort(order.begin(), order.end());
+	QList<PotentialBond> bonds;
+	for (int ord : std::as_const(order))
+		if (!rows.value(ord).a.isEmpty() && !rows.value(ord).b.isEmpty())
+			bonds << rows.value(ord);
+	return bonds;
+}
+
+QList<projectDataBase::PotentialMismatch> projectDataBase::potentialTypeMismatches()
+{
+	flushLinks();
+	flushElementTexts();
+	flushConductorProperties();
+	return potentialTypeMismatchesOf(m_data_base);
+}
+
+QList<OpenWireEnds::Finding> projectDataBase::openWireEnds()
+{
+	flushLinks();
+	flushElementTexts();
+	flushElementPositions();
+	return OpenWireEnds::check(m_data_base);
+}
+
+QList<TerminalBranches::Finding> projectDataBase::terminalBranches()
+{
+	flushLinks();
+	flushElementTexts();
+	flushElementPositions();
+	flushCollections();
+	return TerminalBranches::check(m_data_base);
 }
 
 /**
@@ -2278,7 +2982,11 @@ bool projectDataBase::isReadOnlySelect(const QString &query, QString *error)
 		return false;
 	}
 
-	const int first_space = trimmed.indexOf(QRegularExpression(QStringLiteral("\\s")));
+		//One pattern, compiled once: a QRegularExpression made here would
+		//have PCRE2 compile and JIT it again for every query that reaches
+		//newQuery()
+	static const QRegularExpression space(QStringLiteral("\\s"));
+	const int first_space = trimmed.indexOf(space);
 	const QString first_word = (first_space == -1 ? trimmed : trimmed.left(first_space)).toUpper();
 	if (first_word != QLatin1String("SELECT") && first_word != QLatin1String("WITH")) {
 		if (error) {
@@ -2313,9 +3021,12 @@ QSqlQuery projectDataBase::newQuery(const QString &query, QString *error) {
 		//laid-out size, a picture's pixels): with folios not built yet
 		//(lazy folios) a read of them builds those first, and so does a
 		//read of the view made of them. Every other table was filled from
-		//the document.
+		//the document. The one value that does not count is 'shape' in
+		//quotes: the structure boxes' subquery (structurePlacesSql()) reads
+		//drawing_item rows of section 'shape', filled from the document.
+		//A quoted 'image' or 'independent_text' still needs the folios.
 	static const QRegularExpression drawing_tables(
-			QStringLiteral("\\b(shape|independent_text|image|drawing_item_view)\\b"),
+			QStringLiteral("\\b(independent_text|image|drawing_item_view)\\b|(?<!')\\bshape\\b(?!')"),
 			QRegularExpression::CaseInsensitiveOption);
 	if (m_project && m_project->unloadedFolioCount() && drawing_tables.match(query).hasMatch()) {
 		m_project->loadFolios();
@@ -2335,6 +3046,15 @@ QSqlQuery projectDataBase::newQuery(const QString &query, QString *error) {
 	flushCables();
 	flushBridges();
 	flushConductorProperties();
+		//The potential check's TEMP table and views are made when asked for
+		//(POTENTIAL-TYPES-PLAN.md): a query that names one brings them up
+		//to date first, as for the tables above
+	static const QRegularExpression potential_objects(
+			QStringLiteral("\\b(wire_potential_view|potential_view|potential_member|potential_mismatch)\\b"),
+			QRegularExpression::CaseInsensitiveOption);
+	if (potential_objects.match(query).hasMatch()) {
+		potentialTypeMismatchesOf(m_data_base);
+	}
 
 	// First gate: which kind of statement is acceptable here at all. A
 	// textual check is the right tool for that and the wrong tool for
@@ -2425,6 +3145,7 @@ void projectDataBase::addElement(Element *element)
 	}
 
 	elementFoliosChanged(element);
+	noteEditedItem(element);
 	placeElement(element);
 	connect(element, &Element::linkedElementChanged,
 			this, &projectDataBase::linksChanged, Qt::UniqueConnection);
@@ -2465,6 +3186,7 @@ void projectDataBase::removeElement(Element *element)
 */
 void projectDataBase::elementInfoChanged(Element *element)
 {
+	noteEditedItem(element);
 	elementFoliosChanged(element);
 	auto hash = elementInfoToString(element);
 	for (auto str : QETInformation::elementInfoKeys()) {
@@ -2702,6 +3424,7 @@ void projectDataBase::elementMoved()
 	if (element && !m_moved_elements.contains(element)) {
 		m_moved_elements << element;
 	}
+	noteEditedItem(element);
 }
 
 /**
@@ -3121,6 +3844,7 @@ void projectDataBase::diagramOrderChanged()
 void projectDataBase::addConductor(Conductor *conductor)
 {
 	folioChanged(conductor ? conductor->diagram() : nullptr);
+	noteEditedItem(conductor);
 	if (!conductor || !conductor->diagram()) {
 		qDebug() << "projectDataBase::addConductor: null conductor or diagram";
 		return;
@@ -3282,6 +4006,7 @@ void projectDataBase::conductorPropertiesChanged()
 {
 	auto *conductor = qobject_cast<Conductor *>(sender());
 	folioChanged(conductor ? conductor->diagram() : nullptr);
+	noteEditedItem(conductor);
 	if (conductor) {
 		updateConductor(conductor);
 	}
@@ -3382,6 +4107,9 @@ void projectDataBase::addDrawingItem(QGraphicsItem *item)
 		connect(shape, &QetShapeItem::transformChanged, this, &projectDataBase::drawingItemChanged, unique);
 		connect(shape, &QetShapeItem::penChanged,       this, &projectDataBase::drawingItemChanged, unique);
 		connect(shape, &QetShapeItem::brushChanged,     this, &projectDataBase::drawingItemChanged, unique);
+			//A structure box is a shape whose row also holds its =plant +location
+		if (auto box = qobject_cast<StructureBoxItem *>(object))
+			connect(box, &StructureBoxItem::identityChanged, this, &projectDataBase::drawingItemChanged, unique);
 	}
 	else if (auto text = qobject_cast<IndependentTextItem *>(object)) {
 		connect(text, &IndependentTextItem::uuidChanged, this, &projectDataBase::drawingItemChanged, unique);
@@ -3490,7 +4218,81 @@ void projectDataBase::drawingItemChanged()
 	}
 	if (object) {
 		m_dirty_drawing_items.insert(object);
+		noteEditedItem(object);
 	}
+}
+
+void projectDataBase::drawingItemTouched(QObject *object)
+{
+	if (object && isDrawingItem(object)) {
+		m_dirty_drawing_items.insert(object);
+		noteEditedItem(object);
+	}
+}
+
+/**
+	@brief projectDataBase::noteEditedItem
+	The folio of @p object, an element or a drawn item, was edited: an
+	open revision ticks it (#2069). Not while the project is read or a
+	folio built, which change no folio, nor for what only shows other
+	folios (a table).
+*/
+void projectDataBase::noteEditedItem(QObject *object)
+{
+	if (m_update_blocked || isBuildingFolio()) {
+		return;
+	}
+		//A table shows what the database reads, so it changes whenever
+		//anything else does: never an edit of its own folio. Nor are an
+		//element's texts (queueElementTexts()): a cross-reference or a
+		//folio report shows what changed on another folio.
+	if (qobject_cast<QetGraphicsTableItem *>(object)) {
+		return;
+	}
+	auto *item = qobject_cast<QGraphicsObject *>(object);
+	if (auto *folio = item ? qobject_cast<Diagram *>(item->scene()) : nullptr) {
+		m_edited_folios.insert(folio->uuid());
+		const QString uuid = editedItemUuid(object);
+		if (!uuid.isEmpty()) {
+			m_edited_items.insert(uuid);
+		}
+	}
+}
+
+QString projectDataBase::editedItemUuid(QObject *object)
+{
+	if (auto *element = qobject_cast<Element *>(object)) {
+		return element->uuid().toString();
+	}
+	if (auto *conductor = qobject_cast<Conductor *>(object)) {
+		return conductor->uuid().toString();
+	}
+	const QUuid uuid = drawingItemUuid(object);
+	return uuid.isNull() ? QString() : uuid.toString();
+}
+
+QSet<QString> projectDataBase::takeEditedItems()
+{
+	QSet<QString> items;
+	items.swap(m_edited_items);
+	return items;
+}
+
+/**
+	@brief projectDataBase::takeEditedFolios
+	@return the folios noteEditedItem() was told of since the last call
+*/
+QSet<QUuid> projectDataBase::takeEditedFolios()
+{
+	QSet<QUuid> folios;
+	folios.swap(m_edited_folios);
+	return folios;
+}
+
+void projectDataBase::forgetEditedItems()
+{
+	m_edited_folios.clear();
+	m_edited_items.clear();
 }
 
 /**
@@ -3860,7 +4662,10 @@ bool projectDataBase::createDataBase()
 	}
 		//Create the element_placement table: where each placed symbol comes
 		//from and sits, as it saves them (storeElementPlacement()).
-		//rotation is the orientation, 0 to 3 quarter turns.
+		//rotation is the orientation, 0 to 3 quarter turns. centre_x,
+		//centre_y: the symbol's centre on its folio, where it is tested
+		//against the structure boxes (structurePlacesSql()); NULL in a
+		//file saved before them, which then takes x, y.
 	if (!query_.exec(QStringLiteral(
 			"CREATE TABLE element_placement ("
 			"element_uuid VARCHAR(50) PRIMARY KEY NOT NULL, "
@@ -3870,7 +4675,9 @@ bool projectDataBase::createDataBase()
 			"rotation REAL NOT NULL, "
 			"horizontal_mirror INTEGER NOT NULL, "
 			"vertical_mirror INTEGER NOT NULL, "
-			"z REAL NOT NULL)"))) {
+			"z REAL NOT NULL, "
+			"centre_x REAL, "
+			"centre_y REAL)"))) {
 		qDebug() << " element_placement_table query : " << query_.lastError();
 	}
 		//Create the sequential_number table: the sequential numbers of
@@ -4282,6 +5089,8 @@ bool projectDataBase::createDataBase()
 	createWiringListView();
 	createDrawingItemView();
 	createPublicViews();
+		//After them: it reads qet_devices and qet_folios
+	createPlcListView();
 	prepareQuery();
 
 		//The working copy's one row, for recovering it at the next start:
@@ -4304,6 +5113,257 @@ bool projectDataBase::createDataBase()
 }
 
 /**
+	@brief folioGroupSql
+	The SQL of a folio's group or sub-group: its own, from the title block
+	properties the folio stores (folio_titleblock, written only when set),
+	else its plant or location. The same rule as %{folio_group} /
+	%{folio_subgroup} in its title block
+	(TitleBlockProperties::resolvedFolioGroup()), so the summary and the
+	public views say what the folio shows, built or not.
+	@param name : folio_group or folio_subgroup
+	@param folio_uuid : the folio's uuid column, e.g. d.uuid
+	@param fallback : the folio's plant or location column, e.g. di.plant
+*/
+static QString folioGroupSql(const QString &name, const QString &folio_uuid,
+							 const QString &fallback)
+{
+	return QStringLiteral(
+		"COALESCE(NULLIF((SELECT ft.value FROM folio_titleblock ft "
+		"WHERE ft.diagram_uuid = %2 AND ft.name = '%1'), ''), %3)")
+			.arg(name, folio_uuid, fallback);
+}
+
+/**
+	@brief effectiveStructureSql
+	The SQL of an element's plant (=) or location (+): its own value, else
+	the smallest structure box it is in that has one, else its folio's
+	title block. This is the rule of the full designation
+	(AssignVariables::replaceVariable()); %{plant} / %{location} in the
+	element's texts show the element's own value only. Written once here
+	for every view, so the parts list and the public views never
+	disagree. In SQL, not on the live elements, so that a folio not
+	built (lazy folios) answers the same.
+	@param own : the element's own column, e.g. ei.plant
+	@param box : the boxes' column, e.g. es.plant (structurePlacesSql())
+	@param folio : the folio's column, e.g. di.plant
+*/
+static QString effectiveStructureSql(const QString &own, const QString &box,
+									const QString &folio)
+{
+	return QStringLiteral("COALESCE(NULLIF(%1, ''), %2, %3)").arg(own, box, folio);
+}
+
+/**
+	@brief effectiveStructureSql
+	The same for what no structure box holds (a cable): its own value, else
+	its folio's.
+*/
+static QString effectiveStructureSql(const QString &own, const QString &folio)
+{
+	return QStringLiteral("COALESCE(NULLIF(%1, ''), %2)").arg(own, folio);
+}
+
+/**
+	@brief projectDataBase::structurePlacesSql
+	A subquery: for each element inside one or more structure
+	boxes (StructureBoxItem), the plant and the location the boxes give it,
+	field by field from the smallest box that has one, as
+	AssignVariables::replaceVariable() resolves it in the element's texts.
+	A box is a shape row of drawing_item with structure_box = true; it
+	contains an element when its rectangle (x1..x2 + posX, y1..y2 + posY)
+	contains the centre of the element (element_placement centre_x,
+	centre_y; x, y in a file saved before them), as
+	StructureBoxItem::enclosing() tests it.
+	product is the prefixes of all the boxes around it, the largest first,
+	each with its sign ("-B2-A1"), as StructureBoxItem::placeIn() builds it.
+	A symbol ticked as not part of the boxes around it (outside_box,
+	Element::outsideBox()) has no row, as enclosing() gives it no box.
+	NULL where no box gives a value: the views then take the folio's.
+	Written into each view that reads it, not a view of its own: a .qetdb
+	then holds no view an older QElectroTech does not know.
+*/
+QString projectDataBase::structurePlacesSql()
+{
+	const auto pivot = [](const char *name, bool real) {
+		return QStringLiteral("MAX(CASE WHEN name = '%1' THEN %2 END)")
+				.arg(QLatin1String(name),
+					 real ? QStringLiteral("CAST(value AS REAL)") : QStringLiteral("value"));
+	};
+	return QStringLiteral(
+		"(WITH box_rows AS (SELECT folio_uuid, %1 AS plant, %2 AS location, %10 AS prefix, "
+			"%11 AS higher_plant, %12 AS higher_location, "
+			"%3 AS x1, %4 AS x2, %5 AS y1, %6 AS y2, "
+			"COALESCE(%7, 0) AS px, COALESCE(%8, 0) AS py "
+			"FROM drawing_item WHERE section = 'shape' GROUP BY item_uuid, folio_uuid "
+			"HAVING %9 = 'true'), "
+		"boxes AS (SELECT folio_uuid, plant, location, prefix, higher_plant, higher_location, "
+			"MIN(x1, x2) + px AS x_min, MAX(x1, x2) + px AS x_max, "
+			"MIN(y1, y2) + py AS y_min, MAX(y1, y2) + py AS y_max, "
+			"ABS(x2 - x1) * ABS(y2 - y1) AS area FROM box_rows), "
+		"hits AS (SELECT e.uuid AS element_uuid, b.plant, b.location, b.prefix, "
+			"b.higher_plant, b.higher_location, b.area "
+			"FROM element e JOIN element_placement p ON p.element_uuid = e.uuid "
+			"JOIN boxes b ON b.folio_uuid = e.diagram_uuid "
+			"AND COALESCE(p.centre_x, p.x) BETWEEN b.x_min AND b.x_max "
+			"AND COALESCE(p.centre_y, p.y) BETWEEN b.y_min AND b.y_max "
+				//A symbol ticked as not part of the boxes around it
+				//(Element::outsideBox()) lies in none
+			"WHERE NOT EXISTS (SELECT 1 FROM element_information oi "
+				"WHERE oi.element_uuid = e.uuid AND oi.name = 'outside_box' "
+				"AND LOWER(TRIM(oi.value, ' ' || char(9) || char(10) || char(11) || char(12) || char(13))) "
+				"IN ('true', '1', 'yes', 'on'))) "
+		"SELECT DISTINCT element_uuid, "
+			"FIRST_VALUE(NULLIF(plant, '')) OVER (PARTITION BY element_uuid "
+				"ORDER BY COALESCE(plant, '') = '', area) AS plant, "
+			"FIRST_VALUE(NULLIF(location, '')) OVER (PARTITION BY element_uuid "
+				"ORDER BY COALESCE(location, '') = '', area) AS location, "
+				//The == and ++ of the smallest box that has one, field by
+				//field as the plant and the location
+			"FIRST_VALUE(NULLIF(TRIM(higher_plant), '')) OVER (PARTITION BY element_uuid "
+				"ORDER BY COALESCE(TRIM(higher_plant), '') = '', area) AS higher_plant, "
+			"FIRST_VALUE(NULLIF(TRIM(higher_location), '')) OVER (PARTITION BY element_uuid "
+				"ORDER BY COALESCE(TRIM(higher_location), '') = '', area) AS higher_location, "
+				//The prefixes of every box around it, the largest first, each
+				//with its sign: the product levels above its label
+			"GROUP_CONCAT(CASE WHEN COALESCE(TRIM(prefix), '') = '' THEN NULL "
+				"WHEN substr(TRIM(prefix), 1, 1) = '-' THEN TRIM(prefix) "
+				"ELSE '-' || TRIM(prefix) END, '') OVER (PARTITION BY element_uuid "
+				"ORDER BY area DESC, prefix ROWS BETWEEN UNBOUNDED PRECEDING "
+				"AND UNBOUNDED FOLLOWING) AS product "
+		"FROM hits)")
+			.arg(pivot("plant", false), pivot("location", false),
+				 pivot("x1", true), pivot("x2", true), pivot("y1", true), pivot("y2", true),
+				 pivot("posX", true), pivot("posY", true), pivot("structure_box", false))
+			.arg(pivot("prefix", false), pivot("higher_plant", false), pivot("higher_location", false));
+}
+
+/**
+	@brief structureIdSql
+	The SQL of the full designation: =plant+location-label, every part left out
+	when it is empty, as AssignVariables::replaceVariable() composes it.
+*/
+/**
+	@brief folioHigherLevelSql
+	The SQL of a folio's == or ++ level, from the title block properties
+	the folio stores (folio_titleblock, written only when set); NULL when
+	it has none.
+	@param name : higher_plant or higher_location
+	@param folio_uuid : the folio's uuid column, e.g. e.diagram_uuid
+*/
+static QString folioHigherLevelSql(const QString &name, const QString &folio_uuid)
+{
+	return QStringLiteral("(SELECT ft.value FROM folio_titleblock ft "
+						  "WHERE ft.diagram_uuid = %2 AND ft.name = '%1')")
+			.arg(name, folio_uuid);
+}
+
+/**
+	@brief withHigherLevelSql
+	The SQL of AssignVariables::withHigherLevel(): @p value with the level
+	@p higher above it in front ("==A1=P1"), @p value as it is when
+	@p higher is empty.
+*/
+static QString withHigherLevelSql(const QString &sign, const QString &higher,
+								  const QString &value)
+{
+	const QString level = QStringLiteral("LTRIM(TRIM(%1), '%2')").arg(higher, sign);
+	return QStringLiteral("(CASE WHEN COALESCE(%1, '') = '' THEN %2 "
+						  "ELSE '%3%3' || %1 || CASE WHEN COALESCE(%2, '') = '' THEN '' "
+						  "WHEN substr(%2, 1, 1) = '%3' THEN %2 ELSE '%3' || %2 END END)")
+			.arg(level, value, sign);
+}
+
+/**
+	@brief structureIdSql
+	The same, with the == and ++ levels given as SQL values rather than
+	read from a folio; an empty @p higher_plant / @p higher_location
+	string means none.
+*/
+static QString levelsStructureIdSql(const QString &plant, const QString &location,
+									const QString &label, const QString &product,
+									const QString &higher_plant, const QString &higher_location);
+
+/**
+	@brief elementHigherLevelSql
+	The SQL of a symbol's == or ++: its own, else the smallest structure
+	box around it that has one, else its folio's; NULL when none has one.
+	@param name : higher_plant or higher_location
+	@param own : the symbol's information's alias, e.g. ei
+	@param box : the boxes' alias, e.g. es (structurePlacesSql())
+	@param folio_uuid : the folio's uuid column, e.g. e.diagram_uuid
+*/
+static QString elementHigherLevelSql(const QString &name, const QString &own,
+									 const QString &box, const QString &folio_uuid)
+{
+	return QStringLiteral("COALESCE(NULLIF(TRIM(%4.%1), ''), %2.%1, %3)")
+			.arg(name, box, folioHigherLevelSql(name, folio_uuid), own);
+}
+
+/**
+	@brief elementStructureIdSql
+	structureIdSql() of a symbol, whose == and ++ are its boxes', else
+	its folio's (elementHigherLevelSql())
+*/
+static QString elementStructureIdSql(const QString &plant, const QString &location,
+									 const QString &label, const QString &own,
+									 const QString &box, const QString &folio_uuid);
+
+static QString structureIdSql(const QString &plant, const QString &location,
+							  const QString &label, const QString &product = QString(),
+							  const QString &folio_uuid = QString())
+{
+	return levelsStructureIdSql(plant, location, label, product,
+		folio_uuid.isEmpty() ? QString()
+			: folioHigherLevelSql(QStringLiteral("higher_plant"), folio_uuid),
+		folio_uuid.isEmpty() ? QString()
+			: folioHigherLevelSql(QStringLiteral("higher_location"), folio_uuid));
+}
+
+static QString elementStructureIdSql(const QString &plant, const QString &location,
+									 const QString &label, const QString &own,
+									 const QString &box, const QString &folio_uuid)
+{
+	return levelsStructureIdSql(plant, location, label, box + QStringLiteral(".product"),
+		elementHigherLevelSql(QStringLiteral("higher_plant"), own, box, folio_uuid),
+		elementHigherLevelSql(QStringLiteral("higher_location"), own, box, folio_uuid));
+}
+
+static QString levelsStructureIdSql(const QString &plant, const QString &location,
+									const QString &label, const QString &product,
+									const QString &higher_plant, const QString &higher_location)
+{
+	const auto part = [](const QString &sign, const QString &value) {
+			//A value typed with its sign ("-K1") keeps one sign, as
+			//AssignVariables::replaceVariable() does
+		return QStringLiteral("CASE WHEN COALESCE(%2, '') = '' THEN '' "
+							  "WHEN substr(%2, 1, 1) = '%1' THEN %2 "
+							  "ELSE '%1' || %2 END")
+				.arg(sign, value);
+	};
+		//The label with the product levels above it (the prefixes of the
+		//structure boxes, "-B2-A1"), as AssignVariables::buildStructureId()
+		//does: not doubled when the label starts with them, and none
+		//without a label
+	const QString signed_label = QStringLiteral(
+			"CASE WHEN substr(%1, 1, 1) = '-' THEN %1 ELSE '-' || %1 END").arg(label);
+	const QString label_part = product.isEmpty() ? part(QStringLiteral("-"), label)
+		: QStringLiteral("CASE WHEN COALESCE(%1, '') = '' THEN '' "
+						 "WHEN COALESCE(%2, '') <> '' AND (%3 = %2 "
+						 "OR substr(%3, 1, length(%2) + 1) = %2 || '-') THEN %3 "
+						 "ELSE COALESCE(%2, '') || %3 END")
+			.arg(label, product, signed_label);
+		//The folio's == and ++ levels above the plant and the location
+	const QString plant_part = higher_plant.isEmpty() ? plant
+		: withHigherLevelSql(QStringLiteral("="), higher_plant, plant);
+	const QString location_part = higher_location.isEmpty() ? location
+		: withHigherLevelSql(QStringLiteral("+"), higher_location, location);
+	return QStringLiteral("(%1 || %2 || %3)")
+			.arg(part(QStringLiteral("="), plant_part),
+				 part(QStringLiteral("+"), location_part),
+				 label_part);
+}
+
+/**
 	@brief projectDataBase::createElementNomenclatureView
 */
 void projectDataBase::createElementNomenclatureView()
@@ -4313,10 +5373,21 @@ void projectDataBase::createElementNomenclatureView()
 		//%M / %LM of the folio), as EPLAN builds the device tag from the
 		//page structure: an element drawn on a +UV1 folio is in +UV1
 		//without the information being typed into every element.
-	QString create_view ("CREATE VIEW element_nomenclature_view AS SELECT "
-						 "ei.label AS label,"
-						 "COALESCE(NULLIF(ei.plant, ''), di.plant) AS plant,"
-						 "COALESCE(NULLIF(ei.location, ''), di.locmach) AS location,"
+	const QString higher_plant_sql = elementHigherLevelSql(
+				QStringLiteral("higher_plant"), QStringLiteral("ei"), QStringLiteral("es"), QStringLiteral("e.diagram_uuid"));
+	const QString higher_location_sql = elementHigherLevelSql(
+				QStringLiteral("higher_location"), QStringLiteral("ei"), QStringLiteral("es"), QStringLiteral("e.diagram_uuid"));
+	QString create_view (QStringLiteral("CREATE VIEW element_nomenclature_view AS SELECT "
+						 "ei.label AS label,")
+						 + effectiveStructureSql(QStringLiteral("ei.plant"), QStringLiteral("es.plant"), QStringLiteral("di.plant"))
+						 + QStringLiteral(" AS plant,")
+						 + effectiveStructureSql(QStringLiteral("ei.location"), QStringLiteral("es.location"), QStringLiteral("di.locmach"))
+						 + QStringLiteral(" AS location,")
+							//The == and ++ the symbol takes: its own, else its
+							//box's, else its folio's, as plant and location
+						 + QStringLiteral("LTRIM(TRIM(") + higher_plant_sql
+						 + QStringLiteral("), '=') AS higher_plant, LTRIM(TRIM(") + higher_location_sql
+						 + QStringLiteral("), '+') AS higher_location,"
 						 "ei.comment AS comment,"
 						 "ei.function AS function,"
 						 "ei.description AS description,"
@@ -4378,6 +5449,18 @@ void projectDataBase::createElementNomenclatureView()
 					 "ei.plc_function AS plc_function,"
 					 "ei.plc_comment AS plc_comment,"
 					 "ei.plc_crossref AS plc_crossref,"
+					 "ei.xref AS xref,"
+						//What the part is physically and what it costs: the
+						//parts list export offers these fields, so they have
+						//to be columns of this view
+					 "ei.width AS width,"
+					 "ei.height AS height,"
+					 "ei.depth AS depth,"
+					 "ei.unit_price AS unit_price,"
+					 "ei.labour_time AS labour_time,"
+						//The device type: the field of #1884, which the
+						//parts list export offers too
+					 "ei.device_type AS device_type,"
 					
 					 "d.pos AS diagram_position,"
 						 "e.type AS element_type,"
@@ -4385,7 +5468,8 @@ void projectDataBase::createElementNomenclatureView()
 						 "di.title AS title,"
 						 "di.folio AS folio,"
 						 "e.pos AS position "
-						 " FROM element_info ei, diagram_info di, element e, diagram d"
+						 " FROM element_info ei, diagram_info di, element e"
+						 " LEFT JOIN ") + structurePlacesSql() + QStringLiteral(" es ON es.element_uuid = e.uuid, diagram d"
 						 " WHERE ei.element_uuid = e.uuid AND e.diagram_uuid = d.uuid AND di.diagram_uuid = d.uuid"
 						 " AND COALESCE(LOWER(TRIM(ei.exclude_from_bom)), '') NOT IN ('true', '1', 'yes', 'on')"
 							//The element table holds every element of the project; which
@@ -4400,7 +5484,7 @@ void projectDataBase::createElementNomenclatureView()
 							 //own auxiliary contact, say -- is kept out by
 							 //exclude_from_bom above, not by its base type.
 							 //See discussion #847.
-						 " AND e.type IN ('simple', 'terminal', 'master', 'slave', 'thumbnail')");
+						 " AND e.type IN ('simple', 'terminal', 'master', 'slave', 'thumbnail')"));
 
 		//The spare terminals of the terminal strips (on no folio) are lines of
 		//the nomenclature too : the same columns, read in the spare_terminal
@@ -4411,6 +5495,13 @@ void projectDataBase::createElementNomenclatureView()
 		const auto begin_ = create_view.indexOf(select_) + select_.size();
 		const auto end_ = create_view.indexOf(QStringLiteral(" FROM element_info ei"));
 		QString columns_ = create_view.mid(begin_, end_ - begin_);
+		columns_.replace(effectiveStructureSql(QStringLiteral("ei.plant"), QStringLiteral("es.plant"), QStringLiteral("di.plant")),
+						 QStringLiteral("COALESCE(NULLIF(st.plant, ''), '')"));
+		columns_.replace(effectiveStructureSql(QStringLiteral("ei.location"), QStringLiteral("es.location"), QStringLiteral("di.locmach")),
+						 QStringLiteral("COALESCE(NULLIF(st.location, ''), '')"));
+			//Its own == and ++ only: no box, no folio
+		columns_.replace(higher_plant_sql, QStringLiteral("COALESCE(ei.higher_plant, '')"));
+		columns_.replace(higher_location_sql, QStringLiteral("COALESCE(ei.higher_location, '')"));
 		columns_.replace(QStringLiteral("ei."), QStringLiteral("st."));
 		columns_.replace(QStringLiteral("d.pos AS diagram_position"), QStringLiteral("st.diagram_position AS diagram_position"));
 		columns_.replace(QStringLiteral("e.type AS element_type"), QStringLiteral("'terminal' AS element_type"));
@@ -4442,16 +5533,109 @@ void projectDataBase::createElementNomenclatureView()
 }
 
 /**
+	@brief projectDataBase::createPlcListView
+	One row per entry of each PLC master's I/O table, the rows the SPS
+	list of a folio shows: the master's own data (its BMK, its place and
+	what is ordered for it) repeated on each of its channels, the
+	channel's number, type, address, function and comment read from the
+	master's table, and -- where a symbol is drawn for the channel --
+	its cross-references and where it stands. An entry no symbol is
+	drawn for is a row too, with those columns empty: qet_plc_io lists
+	them the same way, and a list of the channels of a card is not
+	complete without them.
+
+	Ordered by master, then by the order of the channels in the card,
+	which is the order the card shows them in; the folio table of the
+	SPS list keeps it and starts a new page at a master's first channel.
+*/
+void projectDataBase::createPlcListView()
+{
+	const QString create_view = QStringLiteral(
+		"CREATE VIEW qet_plc_list AS "
+		"WITH io AS (SELECT element_uuid, ord, "
+			"MAX(CASE WHEN name = 'address' THEN value END) AS address, "
+			"MAX(CASE WHEN name = 'type' THEN value END) AS io_type, "
+			"MAX(CASE WHEN name = 'functionText' THEN value END) AS function_text, "
+			"MAX(CASE WHEN name = 'comment' THEN value END) AS comment "
+			"FROM element_value WHERE section = 'plcMasterData/plcIOs/plcIO' "
+			"GROUP BY element_uuid, ord) "
+		"SELECT m.structure_id AS structure_id, m.device_uuid AS plc_uuid, "
+			//The BMK the drawing shows: the master's, the copy the slave
+			//keeps when it was linked, used only if the master has none
+		"COALESCE(NULLIF(m.label, ''), NULLIF(s.label, '')) AS label, "
+			//Where the channel is drawn, else where the card is
+		"COALESCE(NULLIF(s.plant, ''), m.plant) AS plant, "
+		"COALESCE(NULLIF(s.location, ''), m.location) AS location, "
+			//The card itself: what is ordered is the master. A slave
+			//keeps no part data of its own (an auxiliary contact block
+			//that is hardware of its own is a simple symbol, not a PLC
+			//point), so these are the master's on every row
+		"m.manufacturer AS manufacturer, m.article AS manufacturer_reference, "
+		"m.designation AS designation, m.model AS model, "
+		"m.description AS description, m.supplier AS supplier, "
+		"io.ord + 1 AS entry, "
+		"CASE io.io_type WHEN 'entree_digitale' THEN 'DI' WHEN 'sortie_digitale' THEN 'DO' "
+			"WHEN 'entree_analogique' THEN 'AI' WHEN 'sortie_analogique' THEN 'AO' "
+			"WHEN 'entree_universelle' THEN 'UI' WHEN 'sortie_universelle' THEN 'UO' "
+			"ELSE io.io_type END AS plc_type, "
+			//The type written out, as the symbol drawing the channel
+			//keeps it when it is linked -- what the drawing shows too.
+			//The card's own table holds the key (entree_digitale), not
+			//the words, and SQL cannot translate it, so an entry no
+			//symbol is drawn for has nothing to show here
+		"si.plc_type AS plc_type_full, "
+		"io.address AS plc_address, io.function_text AS plc_function, "
+		"io.comment AS plc_comment, "
+			//The cross-reference of the symbol drawn for the channel,
+			//worked out the way the project's own ones are (%F.%c): its
+			//own sheet and its own cell, so that the rows of a card
+			//differ -- the stored one the drawing keeps is made on the
+			//master and reads the same on every row of it. The cells
+			//count from 1, which is what the drawing does unless its
+			//"border-columns_0" setting says otherwise; that setting is
+			//the person's, not the project's, so SQL cannot read it.
+		"CASE WHEN COALESCE(s.folio, s.folio_number, '') = '' THEN '' "
+			"ELSE COALESCE(s.folio, CAST(s.folio_number AS TEXT)) || '.' || "
+			"CASE WHEN COALESCE(s.position, '') GLOB '[A-Za-z][A-Za-z][0-9]*' "
+				"THEN substr(s.position, 3) "
+			"WHEN COALESCE(s.position, '') GLOB '[A-Za-z][0-9]*' "
+				"THEN substr(s.position, 2) "
+			"ELSE COALESCE(s.position, '') END "
+		"END AS plc_crossref, "
+			//The cross-reference the drawing keeps, which points at the
+			//master, and where the symbol stands: empty for an entry no
+			//symbol is drawn for
+		"si.xref AS xref, "
+		"s.position AS position, s.folio_number AS diagram_position, s.folio AS folio, "
+		"s.device_uuid AS slave_uuid "
+		"FROM io JOIN qet_devices m ON m.device_uuid = io.element_uuid "
+		"LEFT JOIN link l ON l.element_uuid = io.element_uuid AND l.group_index = io.ord "
+		"LEFT JOIN qet_devices s ON s.device_uuid = l.linked_uuid "
+		"LEFT JOIN element_info si ON si.element_uuid = s.device_uuid "
+		"ORDER BY m.structure_id, m.device_uuid, io.ord");
+
+	QSqlQuery query(m_data_base);
+	if (!query.exec(create_view)) {
+		qDebug() << query.lastError();
+	}
+}
+
+/**
 	@brief projectDataBase::createSummaryView
 */
 void projectDataBase::createSummaryView()
 {
-	QString create_view ("CREATE VIEW project_summary_view AS SELECT "
+	QString create_view = QStringLiteral(
+						 "CREATE VIEW project_summary_view AS SELECT "
 						 "di.title AS title,"
 						 "di.author AS author,"
 						 "di.folio AS folio,"
 						 "di.plant AS plant,"
-						 "di.locmach AS locmach,"
+						 "di.locmach AS locmach,")
+			+ folioGroupSql(QStringLiteral("folio_group"), QStringLiteral("d.uuid"), QStringLiteral("di.plant"))
+			+ QStringLiteral(" AS folio_group,")
+			+ folioGroupSql(QStringLiteral("folio_subgroup"), QStringLiteral("d.uuid"), QStringLiteral("di.locmach"))
+			+ QStringLiteral(" AS folio_subgroup,"
 						 "di.indexrev AS indexrev,"
 						 "di.date AS date,"
 						 "d.pos AS pos"
@@ -4499,14 +5683,25 @@ void projectDataBase::createSummaryView()
 */
 void projectDataBase::createWiringListView()
 {
-	QString create_view ("CREATE VIEW wiring_list_view AS SELECT "
+		//A contact linked to a coil has no label of its own: the folio
+		//shows the coil's, and so does the list (#2070)
+	const auto label = [](const QString &info, const QString &end) {
+		return QStringLiteral("COALESCE(NULLIF(%1.label, ''), "
+			"(SELECT mi.label FROM link l JOIN element m ON m.uuid = l.linked_uuid "
+			"JOIN element_info mi ON mi.element_uuid = m.uuid "
+			"WHERE l.element_uuid = %2 AND m.type = 'master' AND COALESCE(mi.label, '') <> '' LIMIT 1), "
+			"%1.label)").arg(info, end);
+	};
+	QString create_view (QStringLiteral("CREATE VIEW wiring_list_view AS SELECT "
 						 "c.uuid AS conductor_uuid,"
 						 "c.text AS wire_number,"
-						 "t1.element_uuid AS from_element_uuid,"
-						 "ei1.label AS from_element_label,"
+						 "t1.element_uuid AS from_element_uuid,")
+						 + label(QStringLiteral("ei1"), QStringLiteral("t1.element_uuid"))
+						 + QStringLiteral(" AS from_element_label,"
 						 "t1.name AS from_terminal,"
-						 "t2.element_uuid AS to_element_uuid,"
-						 "ei2.label AS to_element_label,"
+						 "t2.element_uuid AS to_element_uuid,")
+						 + label(QStringLiteral("ei2"), QStringLiteral("t2.element_uuid"))
+						 + QStringLiteral(" AS to_element_label,"
 						 "t2.name AS to_terminal,"
 						 "d.pos AS diagram_position,"
 						 "t1.uuid AS from_terminal_uuid,"
@@ -4518,7 +5713,7 @@ void projectDataBase::createWiringListView()
 						 " JOIN terminal t2 ON c.terminal2_uuid = t2.uuid AND c.terminal2_element_uuid = t2.element_uuid"
 						 " LEFT JOIN element_info ei1 ON t1.element_uuid = ei1.element_uuid"
 						 " LEFT JOIN element_info ei2 ON t2.element_uuid = ei2.element_uuid"
-						 " LEFT JOIN diagram d ON c.diagram_uuid = d.uuid");
+						 " LEFT JOIN diagram d ON c.diagram_uuid = d.uuid"));
 
 	QSqlQuery query(m_data_base);
 	if (!query.exec(create_view)) {
@@ -4559,7 +5754,14 @@ void projectDataBase::createDrawingItemView()
 QStringList projectDataBase::publicViews()
 {
 	return {QStringLiteral("qet_folios"), QStringLiteral("qet_devices"),
-			QStringLiteral("qet_wires"), QStringLiteral("qet_links")};
+			QStringLiteral("qet_wires"), QStringLiteral("qet_links"),
+			QStringLiteral("qet_device_list"),
+			QStringLiteral("qet_terminals"),
+			QStringLiteral("qet_cables"),
+			QStringLiteral("qet_plc_io"),
+			QStringLiteral("qet_cable_cores"),
+			QStringLiteral("qet_locations"),
+			QStringLiteral("qet_revisions")};
 }
 
 /**
@@ -4572,13 +5774,70 @@ QStringList projectDataBase::publicViews()
 	Every column comes from a table filled when the project is opened, so
 	a folio not built gives the same rows. folio_number is the folio's
 	place in the project from 1, folio its label as its title block shows
-	it. A device's plant and location are its own, or else its folio's,
-	as in the parts list. The links are kept once each: coil to contact,
+	it, and document_kind (added last) the kind of document it is, an
+	IEC 61355 code such as FS, '' for none. folio_designation, after it,
+	is the sheet's full name: =plant+location&kind/folio_number, every
+	part but the number left out when empty, as %{folio_designation}. A device's plant and location are its own, else the ones of the
+	smallest structure box it is in, else its folio's, as in the parts list
+	and in its texts (StructureBoxItem::placeOf()), and structure_id composes them with its label
+	(=plant+location-label) as %{structure_id} does in its texts; each
+	end of a wire has its own (from_structure_id, to_structure_id). An end
+	on a contact linked to a coil, with no label of its own, is the coil's
+	label and structure_id, as the folio names it (#2070). The
+	IEC 81346 levels above the plant (==) and the location (++) are the
+	symbol's own, else the smallest structure box's that has one, else
+	the folio's; structure_id
+	puts them in front (==A1=plant++S1+location-label), and qet_devices
+	gives them last, as higher_plant and higher_location, without their
+	signs ('' for none).
+	The links are kept once each: coil to contact,
 	going arrow to coming arrow.
 
-	No view of terminals: the terminal table lists only the terminals a
-	wire ends on, so one would leave out every free terminal without
-	saying so. qet_wires names the terminal at each end.
+	qet_device_list is the project's devices, one row each: a device is
+	what one reference designation (=plant+location-label, IEC 81346)
+	names, so every symbol with the same structure_id is part of it, and
+	a contact is part of its coil's whatever it shows. Derived, never kept
+	by hand: symbols, folios showing it, part numbers (articles) of its
+	symbols, and where it is drawn -- its coil, else its first symbol by
+	folio and position (head_uuid). Folio reports are left out, and so
+	are symbols without a label. model is the head symbol's (qet_devices
+	has each symbol's); it was added last to both.
+	qet_cables is the project's cables, one row each, read from the cables
+	themselves (cable_value, what Cable::toXml() writes): designation, type,
+	the number of cores its type has, the cores drawn and the ones of them
+	wired to a conductor, its length, the folios it is drawn on and the
+	first of them, then its manufacturer and part number (article, as in
+	qet_devices) and the user's comment after cable_uuid. Its plant and
+	location are its own, else the ones of that first folio, and
+	structure_id composes them with the designation
+	(=plant+location-designation) like a device's.
+
+	qet_terminals is the terminals of each terminal strip, one row per
+	terminal, read from the strips themselves (terminal_strip_value, what
+	TerminalStrip::toXml() writes): the strip (=plant+location-name, its own
+	plant and location), the position of the terminal in it and its level,
+	both counted from 0 as the terminal strip editor shows them, and the
+	symbol drawing it -- its label, its own structure_id and folio -- or
+	spare = 1 for a terminal drawn nowhere. A terminal symbol in no strip
+	is not in it: qet_devices lists every symbol, those of kind 'terminal'
+	included. strip_kind is what the strip is: 'terminals' for a terminal
+	strip, 'plug' or 'socket' for the male or female side of a connector
+	(its terminals are then its pins). strip_device_type is the device type
+	of a connector (its name, empty for none), and the last column.
+	qet_locations is the project's structure as a query, never kept by hand:
+	each (plant, location) a symbol or a folio's title block has, with the
+	symbols in it (folio reports left out), the folios showing it and the
+	first of them. Empty plant and location are '' (the row of what has
+	neither), and structure_id is =plant+location. The same place under
+	another == or ++ is another row: higher_plant and higher_location,
+	added last, are the symbols' (qet_devices) or the folio's, and
+	structure_id puts them in front (==A1=plant++S1+location). A folio counts under
+	every place it shows, so the folios of different rows are not to be
+	added up.
+	qet_revisions is the project's revision history (#1295), one row per
+	revision in the order of the list, position counted from 1: revision,
+	date, description, author and approver, as typed; '' for an empty one.
+
 */
 void projectDataBase::createPublicViews()
 {
@@ -4607,32 +5866,75 @@ QStringList projectDataBase::publicViewStatements()
 							  " WHERE p.conductor_uuid = c.uuid AND p.name = '%1') AS %2")
 				.arg(name, column);
 	};
+		//A contact linked to a coil, with no label of its own, is named by
+		//the coil as the folio names it (#2070): its column @p column in
+		//qet_devices, NULL for any other end
+	const auto coil = [](const QString &info, const QString &end, const QString &column) {
+		return QStringLiteral("CASE WHEN COALESCE(%1.label, '') = '' THEN "
+			"(SELECT m.%3 FROM link l JOIN qet_devices m ON m.device_uuid = l.linked_uuid "
+			"WHERE l.element_uuid = %2 AND m.kind = 'master' AND COALESCE(m.label, '') <> '' LIMIT 1) END")
+				.arg(info, end, column);
+	};
+	const QString coil1_label = coil(QStringLiteral("ei1"), QStringLiteral("c.terminal1_element_uuid"), QStringLiteral("label"));
+	const QString coil2_label = coil(QStringLiteral("ei2"), QStringLiteral("c.terminal2_element_uuid"), QStringLiteral("label"));
 	const QStringList views {
 		QStringLiteral(
 			"CREATE VIEW qet_folios AS SELECT "
 			"d.pos AS folio_number, di.folio AS folio, di.title AS title, "
 			"di.author AS author, di.plant AS plant, di.locmach AS location, "
 			"di.indexrev AS revision, di.date AS date, di.filename AS filename, "
-			"d.uuid AS folio_uuid "
+			"d.uuid AS folio_uuid, ")
+			+ folioGroupSql(QStringLiteral("folio_group"), QStringLiteral("d.uuid"), QStringLiteral("di.plant"))
+			+ QStringLiteral(" AS folio_group, ")
+			+ folioGroupSql(QStringLiteral("folio_subgroup"), QStringLiteral("d.uuid"), QStringLiteral("di.locmach"))
+			+ QStringLiteral(" AS folio_subgroup, "
+				//The kind of document (IEC 61355), '' for none: added last
+			"COALESCE((SELECT ft.value FROM folio_titleblock ft WHERE ft.diagram_uuid = d.uuid "
+				"AND ft.name = 'document_kind'), '') AS document_kind, "
+				//The sheet's full name, =plant+location&kind/number, as
+				//%{folio_designation} in its title block: added last
+			"CASE WHEN COALESCE(TRIM(di.plant), '') = '' THEN '' "
+				"WHEN substr(TRIM(di.plant), 1, 1) = '=' THEN TRIM(di.plant) ELSE '=' || TRIM(di.plant) END "
+			"|| CASE WHEN COALESCE(TRIM(di.locmach), '') = '' THEN '' "
+				"WHEN substr(TRIM(di.locmach), 1, 1) = '+' THEN TRIM(di.locmach) ELSE '+' || TRIM(di.locmach) END "
+			"|| COALESCE((SELECT CASE WHEN TRIM(ft.value) = '' THEN '' "
+				"WHEN substr(TRIM(ft.value), 1, 1) = '&' THEN TRIM(ft.value) ELSE '&' || TRIM(ft.value) END "
+				"FROM folio_titleblock ft WHERE ft.diagram_uuid = d.uuid AND ft.name = 'document_kind'), '') "
+			"|| '/' || d.pos AS folio_designation "
 			"FROM diagram d LEFT JOIN diagram_info di ON di.diagram_uuid = d.uuid"),
 		QStringLiteral(
 			"CREATE VIEW qet_devices AS SELECT "
 			"d.pos AS folio_number, di.folio AS folio, e.pos AS position, "
-			"ei.label AS label, "
-			"COALESCE(NULLIF(ei.plant, ''), di.plant) AS plant, "
-			"COALESCE(NULLIF(ei.location, ''), di.locmach) AS location, "
+			"ei.label AS label, ")
+			+ effectiveStructureSql(QStringLiteral("ei.plant"), QStringLiteral("es.plant"), QStringLiteral("di.plant"))
+			+ QStringLiteral(" AS plant, ")
+			+ effectiveStructureSql(QStringLiteral("ei.location"), QStringLiteral("es.location"), QStringLiteral("di.locmach"))
+			+ QStringLiteral(" AS location, "
 			"e.type AS kind, e.sub_type AS sub_kind, ei.function AS function, "
 			"ei.description AS description, ei.designation AS designation, "
 			"ei.manufacturer AS manufacturer, ei.manufacturer_reference AS article, "
 			"ei.supplier AS supplier, ei.quantity AS quantity, ei.comment AS comment, "
-			"e.definition AS symbol, e.uuid AS device_uuid, e.diagram_uuid AS folio_uuid "
-			"FROM element e LEFT JOIN element_info ei ON ei.element_uuid = e.uuid")
+			"e.definition AS symbol, e.uuid AS device_uuid, e.diagram_uuid AS folio_uuid, ")
+			+ elementStructureIdSql(effectiveStructureSql(QStringLiteral("ei.plant"), QStringLiteral("es.plant"), QStringLiteral("di.plant")),
+							 effectiveStructureSql(QStringLiteral("ei.location"), QStringLiteral("es.location"), QStringLiteral("di.locmach")),
+							 QStringLiteral("ei.label"), QStringLiteral("ei"), QStringLiteral("es"),
+							 QStringLiteral("e.diagram_uuid"))
+			+ QStringLiteral(" AS structure_id, ei.model AS model, ")
+				//Its == and ++, its own, its boxes' else its folio's: as structure_id
+				//has them, for the lists that group by place
+				//without their signs, so ==A1 and A1 are one level
+			+ QStringLiteral("COALESCE(LTRIM(TRIM(") + elementHigherLevelSql(QStringLiteral("higher_plant"), QStringLiteral("ei"), QStringLiteral("es"), QStringLiteral("e.diagram_uuid"))
+			+ QStringLiteral("), '='), '') AS higher_plant, COALESCE(LTRIM(TRIM(")
+			+ elementHigherLevelSql(QStringLiteral("higher_location"), QStringLiteral("ei"), QStringLiteral("es"), QStringLiteral("e.diagram_uuid"))
+			+ QStringLiteral("), '+'), '') AS higher_location "
+			"FROM element e LEFT JOIN element_info ei ON ei.element_uuid = e.uuid "
+			"LEFT JOIN ") + structurePlacesSql() + QStringLiteral(" es ON es.element_uuid = e.uuid")
 			+ folio_of.arg(QStringLiteral("e.diagram_uuid")),
 		QStringLiteral(
 			"CREATE VIEW qet_wires AS SELECT "
 			"d.pos AS folio_number, di.folio AS folio, c.text AS wire_number, "
-			"ei1.label AS from_device, t1.name AS from_terminal, "
-			"ei2.label AS to_device, t2.name AS to_terminal, ")
+			"COALESCE(") + coil1_label + QStringLiteral(", ei1.label) AS from_device, t1.name AS from_terminal, "
+			"COALESCE(") + coil2_label + QStringLiteral(", ei2.label) AS to_device, t2.name AS to_terminal, ")
 			+ property(QStringLiteral("conductor_color"), QStringLiteral("colour")) + QStringLiteral(", ")
 			+ property(QStringLiteral("conductor_section"), QStringLiteral("section")) + QStringLiteral(", ")
 			+ property(QStringLiteral("cable"), QStringLiteral("cable")) + QStringLiteral(", ")
@@ -4640,12 +5942,28 @@ QStringList projectDataBase::publicViewStatements()
 			+ property(QStringLiteral("function"), QStringLiteral("function")) + QStringLiteral(", ")
 			+ property(QStringLiteral("tension_protocol"), QStringLiteral("voltage")) + QStringLiteral(
 			", c.uuid AS wire_uuid, t1.element_uuid AS from_device_uuid, "
-			"t2.element_uuid AS to_device_uuid "
+			"t2.element_uuid AS to_device_uuid, COALESCE(")
+			+ coil(QStringLiteral("ei1"), QStringLiteral("c.terminal1_element_uuid"), QStringLiteral("structure_id"))
+			+ QStringLiteral(", ")
+			+ elementStructureIdSql(effectiveStructureSql(QStringLiteral("ei1.plant"), QStringLiteral("es1.plant"), QStringLiteral("di.plant")),
+							 effectiveStructureSql(QStringLiteral("ei1.location"), QStringLiteral("es1.location"), QStringLiteral("di.locmach")),
+							 QStringLiteral("ei1.label"), QStringLiteral("ei1"), QStringLiteral("es1"),
+							 QStringLiteral("c.diagram_uuid"))
+			+ QStringLiteral(") AS from_structure_id, COALESCE(")
+			+ coil(QStringLiteral("ei2"), QStringLiteral("c.terminal2_element_uuid"), QStringLiteral("structure_id"))
+			+ QStringLiteral(", ")
+			+ elementStructureIdSql(effectiveStructureSql(QStringLiteral("ei2.plant"), QStringLiteral("es2.plant"), QStringLiteral("di.plant")),
+							 effectiveStructureSql(QStringLiteral("ei2.location"), QStringLiteral("es2.location"), QStringLiteral("di.locmach")),
+							 QStringLiteral("ei2.label"), QStringLiteral("ei2"), QStringLiteral("es2"),
+							 QStringLiteral("c.diagram_uuid"))
+			+ QStringLiteral(") AS to_structure_id "
 			"FROM conductor c "
 			"LEFT JOIN terminal t1 ON t1.uuid = c.terminal1_uuid AND t1.element_uuid = c.terminal1_element_uuid "
 			"LEFT JOIN terminal t2 ON t2.uuid = c.terminal2_uuid AND t2.element_uuid = c.terminal2_element_uuid "
 			"LEFT JOIN element_info ei1 ON ei1.element_uuid = c.terminal1_element_uuid "
-			"LEFT JOIN element_info ei2 ON ei2.element_uuid = c.terminal2_element_uuid")
+			"LEFT JOIN element_info ei2 ON ei2.element_uuid = c.terminal2_element_uuid "
+			"LEFT JOIN ") + structurePlacesSql() + QStringLiteral(" es1 ON es1.element_uuid = c.terminal1_element_uuid "
+			"LEFT JOIN ") + structurePlacesSql() + QStringLiteral(" es2 ON es2.element_uuid = c.terminal2_element_uuid")
 			+ folio_of.arg(QStringLiteral("c.diagram_uuid")),
 		QStringLiteral(
 			"CREATE VIEW qet_links AS SELECT "
@@ -4661,7 +5979,213 @@ QStringList projectDataBase::publicViewStatements()
 			"LEFT JOIN diagram_info di1 ON di1.diagram_uuid = e1.diagram_uuid "
 			"LEFT JOIN diagram d2 ON d2.uuid = e2.diagram_uuid "
 			"LEFT JOIN diagram_info di2 ON di2.diagram_uuid = e2.diagram_uuid "
-			"WHERE e1.type IN ('master', 'next_report')")
+			"WHERE e1.type IN ('master', 'next_report')"),
+			//After qet_devices, which it reads
+		QStringLiteral(
+			"CREATE VIEW qet_device_list AS "
+			"WITH symbol AS (SELECT d.*, "
+				"(SELECT l.linked_uuid FROM link l JOIN element m ON m.uuid = l.linked_uuid "
+				"WHERE l.element_uuid = d.device_uuid AND m.type = 'master' LIMIT 1) AS master_uuid "
+				"FROM qet_devices d "
+				"WHERE COALESCE(d.kind, '') NOT IN ('next_report', 'previous_report')), "
+			"member AS (SELECT s.*, COALESCE(m.structure_id, s.structure_id) AS device, "
+				"CASE WHEN s.kind = 'master' THEN 0 WHEN s.master_uuid IS NULL THEN 1 ELSE 2 END AS rank "
+				"FROM symbol s LEFT JOIN qet_devices m ON m.device_uuid = s.master_uuid "
+				"WHERE COALESCE(NULLIF(m.label, ''), s.label, '') <> ''), "
+			"totals AS (SELECT device, COUNT(*) AS symbols, COUNT(DISTINCT folio_uuid) AS folios, "
+				"GROUP_CONCAT(DISTINCT NULLIF(article, '')) AS articles FROM member GROUP BY device), "
+			"head AS (SELECT device, plant, location, label, folio_number, folio, position, "
+				"designation, description, model, device_uuid, ROW_NUMBER() OVER (PARTITION BY device "
+				"ORDER BY rank, folio_number, position, device_uuid) AS n FROM member) "
+			"SELECT h.device AS structure_id, h.plant, h.location, h.label, t.symbols, t.folios, "
+			"h.folio_number, h.folio, h.position, t.articles, h.designation, h.description, "
+			"h.device_uuid AS head_uuid, h.model AS model "
+			"FROM head h JOIN totals t ON t.device = h.device WHERE h.n = 1 ORDER BY h.device"),
+			//After qet_devices, which it reads
+		QStringLiteral(
+			"CREATE VIEW qet_terminals AS "
+			"WITH info AS (SELECT n.strip_uuid, n.value AS name, t.value AS value "
+				"FROM terminal_strip_value n JOIN terminal_strip_value t "
+				"ON t.strip_uuid = n.strip_uuid AND t.section = n.section AND t.ord = n.ord "
+				"AND t.name = '#text' "
+				"WHERE n.section = 'terminal_strip/terminal_strip_data/informations/information' "
+				"AND n.name = 'name'), "
+			"strip AS (SELECT s.strip_uuid, "
+				"MAX(CASE WHEN i.name = 'installation' THEN i.value END) AS plant, "
+				"MAX(CASE WHEN i.name = 'location' THEN i.value END) AS location, "
+				"MAX(CASE WHEN i.name = 'name' THEN i.value END) AS name, "
+				"MAX(CASE WHEN i.name = 'kind' THEN i.value END) AS kind, "
+				"MAX(CASE WHEN i.name = 'device_type' THEN i.value END) AS device_type "
+				"FROM (SELECT DISTINCT strip_uuid FROM terminal_strip_value) s "
+				"LEFT JOIN info i ON i.strip_uuid = s.strip_uuid GROUP BY s.strip_uuid), "
+				//A strip of one physical terminal writes it without [0]
+			"terminal AS (SELECT strip_uuid, "
+				"CASE WHEN section = 'terminal_strip/layout/physical_terminal/real_terminal' THEN 0 "
+				"ELSE CAST(SUBSTR(section, INSTR(section, '[') + 1, "
+				"INSTR(section, ']') - INSTR(section, '[') - 1) AS INTEGER) END AS position, "
+				"ord AS level, "
+				"MAX(CASE WHEN name = 'element_uuid' THEN value END) AS element_uuid, "
+				"MAX(CASE WHEN name = 'spare_uuid' THEN 1 ELSE 0 END) AS spare "
+				"FROM terminal_strip_value "
+				"WHERE section LIKE 'terminal_strip/layout/physical_terminal%/real_terminal' "
+				"GROUP BY strip_uuid, section, ord), "
+				//What is on each terminal: its wires' numbers and what they reach
+			"ends AS (SELECT from_device_uuid AS element, wire_number AS number, "
+				"to_structure_id || CASE WHEN COALESCE(to_terminal, '') = '' "
+				"OR substr(to_structure_id, -length(to_terminal) - 1) = ':' || to_terminal "
+				"THEN '' ELSE ':' || to_terminal END AS other FROM qet_wires "
+				"UNION ALL SELECT to_device_uuid, wire_number, "
+				"from_structure_id || CASE WHEN COALESCE(from_terminal, '') = '' "
+				"OR substr(from_structure_id, -length(from_terminal) - 1) = ':' || from_terminal "
+				"THEN '' ELSE ':' || from_terminal END FROM qet_wires), "
+			"numbers AS (SELECT element, group_concat(number, ', ') AS wires FROM "
+				"(SELECT DISTINCT element, number FROM ends WHERE COALESCE(number, '') <> '') "
+				"GROUP BY element), "
+			"reached AS (SELECT element, group_concat(other, ', ') AS connected_to FROM "
+				"(SELECT DISTINCT element, other FROM ends WHERE other IS NOT NULL) "
+				"GROUP BY element), "
+				//The folio a strip is first drawn on, whose == and ++ go
+				//above its plant and location, as a cable's do
+			"first_folio AS (SELECT t.strip_uuid, d.folio_uuid, ROW_NUMBER() OVER "
+				"(PARTITION BY t.strip_uuid ORDER BY d.folio_number, t.position, t.level) AS n "
+				"FROM terminal t JOIN qet_devices d ON d.device_uuid = t.element_uuid) "
+			"SELECT ")
+			+ structureIdSql(QStringLiteral("s.plant"), QStringLiteral("s.location"), QStringLiteral("s.name"),
+							 QString(), QStringLiteral("ff.folio_uuid"))
+			+ QStringLiteral(" AS strip_id, COALESCE(s.plant, '') AS plant, "
+			"COALESCE(s.location, '') AS location, s.name AS strip, t.position, t.level, "
+			"d.label, d.structure_id AS terminal_id, t.spare, d.folio_number, d.folio, "
+			"t.element_uuid, t.strip_uuid, n.wires, r.connected_to, "
+			"COALESCE(s.kind, 'terminals') AS strip_kind, "
+			"COALESCE(s.device_type, '') AS strip_device_type "
+			"FROM terminal t JOIN strip s ON s.strip_uuid = t.strip_uuid "
+			"LEFT JOIN first_folio ff ON ff.strip_uuid = s.strip_uuid AND ff.n = 1 "
+			"LEFT JOIN qet_devices d ON d.device_uuid = t.element_uuid "
+			"LEFT JOIN numbers n ON n.element = t.element_uuid "
+			"LEFT JOIN reached r ON r.element = t.element_uuid "
+			"ORDER BY strip_id, t.strip_uuid, t.position, t.level"),
+			//After qet_folios, which it reads
+		QStringLiteral(
+			"CREATE VIEW qet_cables AS "
+			"WITH cable AS (SELECT cable_uuid, "
+				"MAX(CASE WHEN name = 'designation' THEN value END) AS designation, "
+				"MAX(CASE WHEN name = 'installation' THEN value END) AS plant, "
+				"MAX(CASE WHEN name = 'location' THEN value END) AS location, "
+				"MAX(CASE WHEN name = 'type' THEN value END) AS type, "
+				"MAX(CASE WHEN name = 'cores' THEN CAST(value AS INTEGER) END) AS cores, "
+				"MAX(CASE WHEN name = 'length' THEN value END) AS length, "
+				"MAX(CASE WHEN name = 'manufacturer' THEN value END) AS manufacturer, "
+				"MAX(CASE WHEN name = 'manufacturer_reference' THEN value END) AS article, "
+				"MAX(CASE WHEN name = 'comment' THEN value END) AS comment "
+				"FROM cable_value WHERE section = 'cable' GROUP BY cable_uuid), "
+			"core AS (SELECT cable_uuid, COUNT(DISTINCT ord) AS drawn_cores, "
+				"COUNT(DISTINCT CASE WHEN name = 'conductor' AND value <> '' THEN ord END) AS wired_cores "
+				"FROM cable_value WHERE section = 'cable/core' GROUP BY cable_uuid), "
+			"drawn AS (SELECT v.cable_uuid, f.folio_uuid, f.folio_number, f.folio, f.plant, f.location, "
+				"ROW_NUMBER() OVER (PARTITION BY v.cable_uuid ORDER BY f.folio_number) AS n "
+				"FROM cable_value v JOIN qet_folios f ON f.folio_uuid = v.value "
+				"WHERE v.section = 'cable/part' AND v.name = 'diagram'), "
+			"spread AS (SELECT cable_uuid, COUNT(DISTINCT folio_uuid) AS folios "
+				"FROM drawn GROUP BY cable_uuid), "
+			"placed AS (SELECT c.*, ")
+			+ effectiveStructureSql(QStringLiteral("c.plant"), QStringLiteral("d.plant"))
+			+ QStringLiteral(" AS eff_plant, ")
+			+ effectiveStructureSql(QStringLiteral("c.location"), QStringLiteral("d.location"))
+			+ QStringLiteral(" AS eff_location, COALESCE(s.folios, 0) AS folios, "
+				"d.folio_number, d.folio, d.folio_uuid AS first_folio_uuid FROM cable c LEFT JOIN drawn d "
+				"ON d.cable_uuid = c.cable_uuid AND d.n = 1 "
+				"LEFT JOIN spread s ON s.cable_uuid = c.cable_uuid) "
+			"SELECT ")
+				//The == and ++ of the folio it is first drawn on, as its plant
+				//and location fall back to that folio's
+			+ structureIdSql(QStringLiteral("eff_plant"), QStringLiteral("eff_location"), QStringLiteral("designation"),
+							 QString(), QStringLiteral("first_folio_uuid"))
+			+ QStringLiteral(" AS structure_id, eff_plant AS plant, eff_location AS location, "
+			"designation, type, COALESCE(cores, 0) AS cores, COALESCE(k.drawn_cores, 0) AS drawn_cores, "
+			"COALESCE(k.wired_cores, 0) AS wired_cores, length, folios, folio_number, folio, "
+			"p.cable_uuid, manufacturer, article, comment FROM placed p LEFT JOIN core k ON k.cable_uuid = p.cable_uuid "
+			"ORDER BY structure_id, p.cable_uuid"),
+			//After qet_devices, which it reads: one row per entry of a PLC's
+			//I/O table, with the slave linked to it where one is drawn
+		QStringLiteral(
+			"CREATE VIEW qet_plc_io AS "
+			"WITH io AS (SELECT element_uuid, ord, "
+				"MAX(CASE WHEN name = 'address' THEN value END) AS address, "
+				"MAX(CASE WHEN name = 'type' THEN value END) AS io_type, "
+				"MAX(CASE WHEN name = 'functionText' THEN value END) AS function_text, "
+				"MAX(CASE WHEN name = 'comment' THEN value END) AS comment "
+				"FROM element_value WHERE section = 'plcMasterData/plcIOs/plcIO' "
+				"GROUP BY element_uuid, ord) "
+			"SELECT m.structure_id AS structure_id, m.plant AS plant, m.location AS location, "
+			"m.label AS plc, m.article AS article, io.ord + 1 AS entry, io.address AS address, "
+			"CASE io.io_type WHEN 'entree_digitale' THEN 'DI' WHEN 'sortie_digitale' THEN 'DO' "
+				"WHEN 'entree_analogique' THEN 'AI' WHEN 'sortie_analogique' THEN 'AO' "
+				"WHEN 'entree_universelle' THEN 'UI' WHEN 'sortie_universelle' THEN 'UO' "
+				"ELSE io.io_type END AS type, "
+			"io.function_text AS function, io.comment AS comment, "
+			"m.folio_number AS plc_folio_number, s.folio_number AS folio_number, "
+			"s.folio AS folio, s.position AS position, "
+			"m.device_uuid AS plc_uuid, s.device_uuid AS slave_uuid "
+			"FROM io JOIN qet_devices m ON m.device_uuid = io.element_uuid "
+			"LEFT JOIN link l ON l.element_uuid = io.element_uuid AND l.group_index = io.ord "
+			"LEFT JOIN qet_devices s ON s.device_uuid = l.linked_uuid "
+			"ORDER BY m.structure_id, io.ord"),
+			//After qet_cables and qet_wires, which it reads: one row per
+			//core of each cable, whether or not it is on a wire
+		QStringLiteral(
+			"CREATE VIEW qet_cable_cores AS "
+			"WITH RECURSIVE counter(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM counter WHERE i < 999), "
+			"colour AS (SELECT cable_uuid, ord AS position, value AS name FROM cable_value "
+				"WHERE section = 'cable/colors/color' AND name = '#text'), "
+			"on_wire AS (SELECT i.cable_uuid, CAST(i.value AS INTEGER) AS position, w.value AS wire_uuid "
+				"FROM cable_value i JOIN cable_value w ON w.cable_uuid = i.cable_uuid "
+				"AND w.section = i.section AND w.ord = i.ord AND w.name = 'conductor' "
+				"WHERE i.section = 'cable/core' AND i.name = 'index') "
+			"SELECT k.structure_id, k.plant, k.location, k.designation, c.i AS position, "
+			"COALESCE(o.name, CAST(c.i + 1 AS TEXT)) AS core, w.wire_number, w.section, w.colour, "
+			"w.from_structure_id, w.from_terminal, w.to_structure_id, w.to_terminal, "
+			"w.folio_number, w.folio, k.cable_uuid, w.wire_uuid "
+			"FROM qet_cables k JOIN counter c ON c.i < k.cores "
+			"LEFT JOIN colour o ON o.cable_uuid = k.cable_uuid AND o.position = c.i "
+			"LEFT JOIN on_wire d ON d.cable_uuid = k.cable_uuid AND d.position = c.i "
+			"LEFT JOIN qet_wires w ON w.wire_uuid = d.wire_uuid "
+			"ORDER BY k.structure_id, k.cable_uuid, c.i"),
+			//After qet_devices and qet_folios, which it reads
+		QStringLiteral(
+			"CREATE VIEW qet_locations AS SELECT plant, location, ")
+			+ levelsStructureIdSql(QStringLiteral("plant"), QStringLiteral("location"), QStringLiteral("NULL"),
+								   QString(), QStringLiteral("higher_plant"), QStringLiteral("higher_location"))
+			+ QStringLiteral(" AS structure_id, SUM(is_symbol) AS symbols, "
+			"COUNT(DISTINCT folio_uuid) AS folios, MIN(folio_number) AS first_folio_number, "
+			"COALESCE(higher_plant, '') AS higher_plant, "
+			"COALESCE(higher_location, '') AS higher_location "
+				//The == and ++ of the folio: a place under ==A1 and the
+				//same place under ==A2 are two rows
+				//A symbol's from qet_devices (its boxes', else its folio's)
+			"FROM (SELECT COALESCE(plant, '') AS plant, COALESCE(location, '') AS location, "
+			"folio_uuid, folio_number, 1 AS is_symbol, higher_plant, higher_location FROM qet_devices "
+			"WHERE COALESCE(kind, '') NOT IN ('next_report', 'previous_report') "
+			"UNION ALL SELECT COALESCE(f.plant, ''), COALESCE(f.location, ''), "
+			"f.folio_uuid, f.folio_number, 0, "
+			"COALESCE((SELECT LTRIM(TRIM(ft.value), '=') FROM folio_titleblock ft WHERE ft.diagram_uuid = f.folio_uuid "
+				"AND ft.name = 'higher_plant'), ''), "
+			"COALESCE((SELECT LTRIM(TRIM(ft.value), '+') FROM folio_titleblock ft WHERE ft.diagram_uuid = f.folio_uuid "
+				"AND ft.name = 'higher_location'), '') FROM qet_folios f) "
+			"GROUP BY plant, location, COALESCE(higher_plant, ''), COALESCE(higher_location, '') "
+			"ORDER BY plant, location, higher_plant, higher_location"),
+			//The project's revision history, one row each in its order
+			//(RevisionList, saved as <revisions> in the project settings)
+		QStringLiteral(
+			"CREATE VIEW qet_revisions AS SELECT ord + 1 AS position, "
+			"COALESCE(MAX(CASE WHEN name = 'revision' THEN value END), '') AS revision, "
+			"COALESCE(MAX(CASE WHEN name = 'date' THEN value END), '') AS date, "
+			"COALESCE(MAX(CASE WHEN name = 'description' THEN value END), '') AS description, "
+			"COALESCE(MAX(CASE WHEN name = 'author' THEN value END), '') AS author, "
+			"COALESCE(MAX(CASE WHEN name = 'approver' THEN value END), '') AS approver, "
+				//The folios it changed, uuids separated by a space (#2069)
+			"COALESCE(MAX(CASE WHEN name = 'folios' THEN value END), '') AS folios "
+			"FROM project_setting WHERE section = 'revisions/revision' "
+			"GROUP BY ord ORDER BY ord")
 	};
 	return views;
 }
@@ -4703,7 +6227,8 @@ static ElementData::Types allElementTypes()
 		   | ElementData::Slave
 		   | ElementData::Terminal
 		   | ElementData::Thumbnail
-		   | ElementData::ConductorDefinition;
+		   | ElementData::ConductorDefinition
+		   | ElementData::Junction;
 }
 
 /**
@@ -5036,8 +6561,8 @@ bool projectDataBase::storeElementPlacement(const QUuid &element, const ElementP
 	}
 	QSqlQuery insert(m_data_base);
 	insert.prepare(QStringLiteral(
-			"INSERT INTO element_placement (element_uuid, type, x, y, rotation, horizontal_mirror, vertical_mirror, z) "
-			"VALUES (:uuid, :type, :x, :y, :rot, :hm, :vm, :z)"));
+			"INSERT INTO element_placement (element_uuid, type, x, y, rotation, horizontal_mirror, vertical_mirror, z, "
+			"centre_x, centre_y) VALUES (:uuid, :type, :x, :y, :rot, :hm, :vm, :z, :cx, :cy)"));
 	insert.bindValue(QStringLiteral(":uuid"), uuid);
 	insert.bindValue(QStringLiteral(":type"), placement.type);
 	insert.bindValue(QStringLiteral(":x"), placement.x);
@@ -5046,6 +6571,9 @@ bool projectDataBase::storeElementPlacement(const QUuid &element, const ElementP
 	insert.bindValue(QStringLiteral(":hm"), placement.horizontal_mirror ? 1 : 0);
 	insert.bindValue(QStringLiteral(":vm"), placement.vertical_mirror ? 1 : 0);
 	insert.bindValue(QStringLiteral(":z"), placement.z);
+	const QVariant no_centre(QMetaType::fromType<double>());
+	insert.bindValue(QStringLiteral(":cx"), placement.centre ? QVariant(placement.centre->x()) : no_centre);
+	insert.bindValue(QStringLiteral(":cy"), placement.centre ? QVariant(placement.centre->y()) : no_centre);
 	if (!insert.exec()) {
 		qDebug() << "projectDataBase::storeElementPlacement insert error : " << insert.lastError();
 	}
@@ -5388,6 +6916,18 @@ void projectDataBase::storeFolioTitleBlock(const QUuid &folio, const TitleBlockP
 	row(QStringLiteral("filename"), properties.filename, true);
 	row(QStringLiteral("plant"), properties.plant, true);
 	row(QStringLiteral("locmach"), properties.locmach, true);
+		//Only when set, so a project without folio groups stores the same
+		//rows as before
+	if (!properties.folio_group.isEmpty())
+		row(QStringLiteral("folio_group"), properties.folio_group, true);
+	if (!properties.folio_subgroup.isEmpty())
+		row(QStringLiteral("folio_subgroup"), properties.folio_subgroup, true);
+	if (!properties.higher_plant.isEmpty())
+		row(QStringLiteral("higher_plant"), properties.higher_plant, true);
+	if (!properties.higher_location.isEmpty())
+		row(QStringLiteral("higher_location"), properties.higher_location, true);
+	if (!properties.document_kind.isEmpty())
+		row(QStringLiteral("document_kind"), properties.document_kind, true);
 	row(QStringLiteral("indexrev"), properties.indexrev, true);
 	row(QStringLiteral("version"), properties.version, true);
 	row(QStringLiteral("folio"), properties.folio, true);
@@ -5723,7 +7263,8 @@ void projectDataBase::forgetElementTexts(const QUuid &element)
 	@return the rows of what the saved symbol @p element holds that no
 	other table does: its frozen label, whether it moves and its prefix, as
 	Element::fromXml() reads them (a file that leaves one out gives the
-	value it is read as), then its <properties> and <plcMasterData>
+	value it is read as), whether a T-junction is shown as a dot, then its
+	<properties>, <plcMasterData>, <xrefDisplay> and <potentialSources>
 */
 QList<projectDataBase::ProjectSetting> projectDataBase::elementValueRowsOf(const QDomElement &element)
 {
@@ -5735,9 +7276,22 @@ QList<projectDataBase::ProjectSetting> projectDataBase::elementValueRowsOf(const
 				 ? QStringLiteral("false") : QStringLiteral("true")});
 	rows.append({section, 0, QStringLiteral("is_movable"),
 				 QString::number(int(bool(element.attribute(QStringLiteral("is_movable"), QStringLiteral("1")).toInt())))});
+		//Only a pair cross-reference has the row: the contact it shows
+	if (!element.attribute(QStringLiteral("pairOf")).isEmpty())
+		rows.append({section, 0, QStringLiteral("pairOf"), element.attribute(QStringLiteral("pairOf"))});
 	rows.append({section, 0, QStringLiteral("prefix"), element.attribute(QStringLiteral("prefix"))});
+		//Only a folio report linked as a star has the row
+	if (element.attribute(QStringLiteral("reportStar")) == QLatin1String("true"))
+		rows.append({section, 0, QStringLiteral("reportStar"), QStringLiteral("true")});
+		//Only a symbol drawn bigger or smaller has the row
+	if (element.hasAttribute(QStringLiteral("scale")))
+		rows.append({section, 0, QStringLiteral("scale"), element.attribute(QStringLiteral("scale"))});
+		//Only a T-junction shown as a dot has the row
+	if (element.attribute(QStringLiteral("shownAsDot")) == QLatin1String("true"))
+		rows.append({section, 0, QStringLiteral("shownAsDot"), QStringLiteral("true")});
 	for (const QString &tag : {QStringLiteral("properties"), QStringLiteral("plcMasterData"),
-							   QStringLiteral("xrefDisplay")}) {
+							   QStringLiteral("xrefDisplay"), QStringLiteral("potentialSources"),
+							   QStringLiteral("terminalLabels")}) {
 		const QDomElement child = element.firstChildElement(tag);
 		if (!child.isNull())
 			xmlRows(child, tag, 0, rows);
@@ -6581,6 +8135,36 @@ QHash<QString, QDomElement> projectDataBase::embeddedDefinitions() const
 }
 
 /**
+	@brief frameCentre
+	@return the centre on its folio of a symbol of @p definition placed as
+	@p placement, as Element::sceneBoundingRect() gives it from the
+	definition's frame: rounded and clamped as Element::setSize() and
+	setHotspot() do, mirrored, then turned (Element::applyMirrorTransform()).
+	A drawing beyond the frame is left out; building the folio then stores
+	the exact centre. Nothing without the definition's frame.
+*/
+static std::optional<QPointF> frameCentre(const QDomElement &definition,
+										  const ElementPlacement &placement)
+{
+	int w = 0, h = 0, hot_x = 0, hot_y = 0;
+	if (definition.isNull()
+			|| !QET::attributeIsAnInteger(definition, QStringLiteral("width"), &w)
+			|| !QET::attributeIsAnInteger(definition, QStringLiteral("height"), &h)
+			|| !QET::attributeIsAnInteger(definition, QStringLiteral("hotspot_x"), &hot_x)
+			|| !QET::attributeIsAnInteger(definition, QStringLiteral("hotspot_y"), &hot_y))
+		return std::nullopt;
+	while (w % 10) ++w;
+	while (h % 10) ++h;
+	const QPoint hotspot = QSize(w, h).isNull() ? QPoint(0, 0)
+												: QPoint(qMin(hot_x, w), qMin(hot_y, h));
+	QPointF centre(w / 2.0 - hotspot.x(), h / 2.0 - hotspot.y());
+	if (placement.horizontal_mirror) centre.setX(-centre.x());
+	if (placement.vertical_mirror) centre.setY(-centre.y());
+	centre = QTransform().rotate(placement.rotation * 90).map(centre);
+	return QPointF(placement.x, placement.y) + centre;
+}
+
+/**
 	@brief projectDataBase::prefillFromDocument
 	Fill the stores of symbol information, folio title blocks and wire
 	properties from @p document, the project being opened, before its
@@ -6681,6 +8265,7 @@ void projectDataBase::prefillFromDocument(const QDomDocument &document)
 			const QString mirror = element.attribute(QStringLiteral("mirror"));
 			placement.horizontal_mirror = mirror == QLatin1String("horizontal") || mirror == QLatin1String("both");
 			placement.vertical_mirror = mirror == QLatin1String("vertical") || mirror == QLatin1String("both");
+			placement.centre = frameCentre(definitions.value(type), placement);
 			placements.insert(uuid, placement);
 			sequences.insert(uuid, elementSequence(element));
 				//Element::fromXml() drops the definition's texts and reads
@@ -6873,6 +8458,11 @@ void projectDataBase::endPrefill(bool keep_unplaced)
 		if (built.filename != p.filename) differing << QStringLiteral("filename");
 		if (built.plant != p.plant) differing << QStringLiteral("plant");
 		if (built.locmach != p.locmach) differing << QStringLiteral("locmach");
+		if (built.folio_group != p.folio_group) differing << QStringLiteral("folio_group");
+		if (built.folio_subgroup != p.folio_subgroup) differing << QStringLiteral("folio_subgroup");
+		if (built.higher_plant != p.higher_plant) differing << QStringLiteral("higher_plant");
+		if (built.higher_location != p.higher_location) differing << QStringLiteral("higher_location");
+		if (built.document_kind != p.document_kind) differing << QStringLiteral("document_kind");
 		if (built.indexrev != p.indexrev) differing << QStringLiteral("indexrev");
 		if (built.version != p.version) differing << QStringLiteral("version");
 		if (built.folio != p.folio) differing << QStringLiteral("folio");
@@ -7031,7 +8621,7 @@ QStringList projectDataBase::linkRowMismatches()
 			continue;
 		}
 		QList<std::pair<QUuid, int>> expected;
-		for (Element *linked : element->linkedElements())
+		for (Element *linked : element->savedLinkPartners())
 			if (m_placed_elements.contains(linked->uuid(), linked) || builtAlone(linked))
 				expected.append({linked->uuid(), element->groupIndexForElement(linked)});
 		QList<std::pair<QUuid, int>> rows;
@@ -7607,7 +9197,7 @@ QList<std::pair<QUuid, int>> projectDataBase::rowsToWrite(Element *element, cons
 														   const QList<std::pair<QUuid, int>> &old_rows) const
 {
 	QList<Element *> built;
-	for (Element *linked : element->linkedElements())
+	for (Element *linked : element->savedLinkPartners())
 		if (m_placed_elements.contains(linked->uuid(), linked) || builtAlone(linked))
 			built << linked;
 	QList<std::pair<QUuid, int>> rows;
@@ -7847,6 +9437,34 @@ void projectDataBase::insertFolioConductorRows(Diagram *diagram)
 }
 
 /**
+	@brief projectDataBase::terminalNameChanged
+	Rewrite the name of the terminal @p terminal of @p element to
+	@p name, the name its symbol's drawing reads now
+	(@see Element::setTerminalLabel()).
+	Nothing while updates are blocked, as every other writer, and nothing
+	heard when no row holds the terminal anyway: a row written later is
+	written from the live terminal, which already reads the new name.
+	@param element uuid of the placed symbol the terminal belongs to
+	@param terminal Terminal::stableUuid() of the terminal
+	@param name the name the terminal reads now
+*/
+void projectDataBase::terminalNameChanged(const QUuid &element, const QUuid &terminal,
+										  const QString &name)
+{
+	if (m_update_blocked || terminal.isNull() || element.isNull())
+		return;
+	m_update_terminal_name_query.bindValue(QStringLiteral(":uuid"), terminal.toString());
+	m_update_terminal_name_query.bindValue(QStringLiteral(":element_uuid"), element.toString());
+	m_update_terminal_name_query.bindValue(QStringLiteral(":name"), name);
+	if (!m_update_terminal_name_query.exec()) {
+		qDebug() << "projectDataBase::terminalNameChanged update error : " << m_update_terminal_name_query.lastError();
+		return;
+	}
+	if (m_update_terminal_name_query.numRowsAffected() > 0)
+		emit dataBaseUpdated();
+}
+
+/**
 	@brief projectDataBase::insertTerminal
 	Insert (or, if already present -- e.g. a junction shared by several
 	conductors -- silently keep) @terminal in the terminal table.
@@ -8024,6 +9642,14 @@ void projectDataBase::prepareQuery()
 		//INSERT TERMINAL
 	m_insert_terminal_query = QSqlQuery(m_data_base);
 	m_insert_terminal_query.prepare("INSERT OR IGNORE INTO terminal (uuid, element_uuid, name, terminal_index) VALUES (:uuid, :element_uuid, :name, :terminal_index)");
+
+		//A terminal row is written when its wire is, and never after, so
+		//the name a placed symbol gives a terminal afterwards reaches the
+		//row where it already is. Scoped to the element: every copy of a
+		//symbol shares its terminals' uuids
+	m_update_terminal_name_query = QSqlQuery(m_data_base);
+	m_update_terminal_name_query.prepare("UPDATE terminal SET name = :name "
+										 "WHERE uuid = :uuid AND element_uuid = :element_uuid");
 
 		//INSERT CONDUCTOR
 	m_insert_conductor_query = QSqlQuery(m_data_base);
@@ -8248,11 +9874,20 @@ QStringList projectDataBase::foreignChildren(const QDomElement &parent, bool fol
 	static const QSet<QString> project_known{
 		QStringLiteral("properties"), QStringLiteral("newdiagrams"), QStringLiteral("diagram"),
 		QStringLiteral("collection"), QStringLiteral("titleblocktemplates"), QStringLiteral("usage"),
-		QStringLiteral("wire_crossings"), QStringLiteral("symbol_texts"), QStringLiteral("languages"),
+		QStringLiteral("wire_crossings"), QStringLiteral("auto_conductor"), QStringLiteral("symbol_texts"),
+		QStringLiteral("designation_side"), QStringLiteral("contact_direction"),
+		QStringLiteral("plant_location"), QStringLiteral("designation_display"),
+		QStringLiteral("languages"),
 		QStringLiteral("terminal_labelling"), QStringLiteral("wiring_rules"),
 		QStringLiteral("chained_reports"), QStringLiteral("style"),
-		QStringLiteral("terminal_strip_layout"), QStringLiteral("terminal_strips"),
-		QStringLiteral("cables"), QStringLiteral("bridges")};
+		QStringLiteral("terminal_strip_layout"), QStringLiteral("strip_break"),
+		QStringLiteral("terminal_strips"),
+		QStringLiteral("cables"), QStringLiteral("bridges"),
+			//Written only when not empty or not the default: if they were
+			//kept as foreign, deleting them would not last past a save
+		QStringLiteral("devicetype_rules"), QStringLiteral("devicetypes"),
+		QStringLiteral("conductor_plant_counters"), QStringLiteral("potentialtypes"),
+		QStringLiteral("cell_origin")};
 	static const QSet<QString> folio_known{
 		QStringLiteral("defaultconductor"), QStringLiteral("elements"), QStringLiteral("conductors"),
 		QStringLiteral("inputs"), QStringLiteral("images"), QStringLiteral("shapes"),

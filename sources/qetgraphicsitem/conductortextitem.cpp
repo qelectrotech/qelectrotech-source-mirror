@@ -16,11 +16,11 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "conductortextitem.h"
-#include "../shownkinds.h"
+#include <shownkinds.h>
 
-#include "../diagram.h"
-#include "../diagramcommands.h"
-#include "../qetgraphicsitem/conductor.h"
+#include <diagram.h>
+#include <diagramcommands.h>
+#include <qetgraphicsitem/conductor.h>
 
 /**
 	Constructeur
@@ -209,7 +209,7 @@ void ConductorTextItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
 
 		if (parent_conductor_) {
 			if (parent_conductor_->nearShape().contains(intended_pos)) {
-				event->modifiers() == Qt::ControlModifier ? setPos(intended_pos) : setPos(Diagram::snapToTextGrid(intended_pos));
+				event->modifiers() == Qt::ControlModifier ? setPos(intended_pos) : setPos(Diagram::snapToTextGrid(intended_pos, this));
 				parent_conductor_ -> setHighlighted(Conductor::Normal);
 			} else {
 				parent_conductor_ -> setHighlighted(Conductor::Alert);

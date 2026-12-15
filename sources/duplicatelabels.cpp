@@ -25,6 +25,7 @@
 #include "qet.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/structureboxitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetgraphicsitem/terminalelement.h"
 #include "qetproject.h"
@@ -109,22 +110,34 @@ namespace DuplicateLabels
 	QString place(Element* element)
 	{
 		const auto info	   = element->elementInformations();
-		Diagram*   diagram = element->diagram();
 		QString	   plant =
 			info.value(QStringLiteral("plant")).toString().trimmed();
 		QString location =
 			info.value(QStringLiteral("location")).toString().trimmed();
-		if (plant.isEmpty() && diagram)
-			plant = diagram->border_and_titleblock.plant().trimmed();
-		if (location.isEmpty() && diagram)
-			location = diagram->border_and_titleblock.locmach().trimmed();
+		// Else the structure box it is in, else its folio: the place its
+		// texts and the parts list give it (%{plant}, %{location}).
+		const StructureBoxItem::Place reference = StructureBoxItem::referencePlace(element);
+		if (plant.isEmpty()) plant = reference.plant.trimmed();
+		if (location.isEmpty()) location = reference.location.trimmed();
 		// QET stores bare names; the prefixes keep a plant apart from a
 		// location of the same name.
 		if (! plant.isEmpty() && ! plant.startsWith(QLatin1Char('=')))
 			plant.prepend(QLatin1Char('='));
 		if (! location.isEmpty() && ! location.startsWith(QLatin1Char('+')))
 			location.prepend(QLatin1Char('+'));
-		return plant + location;
+			// The product levels its boxes give it: -K1 in box -A1 and -K1
+			// in box -B2 are two devices
+			// and the folio's == and ++ levels: -K1 under ==A1 and -K1
+			// under ==A2 are two devices too
+			// A symbol's own == and ++ go over them
+		const QString own_higher_plant = info.value(QStringLiteral("higher_plant")).toString().trimmed();
+		const QString own_higher_location = info.value(QStringLiteral("higher_location")).toString().trimmed();
+		return autonum::AssignVariables::withHigherLevel(
+					QLatin1Char('='), own_higher_plant.isEmpty() ? reference.higher_plant : own_higher_plant, plant)
+				+ autonum::AssignVariables::withHigherLevel(
+					QLatin1Char('+'), own_higher_location.isEmpty() ? reference.higher_location : own_higher_location,
+					location)
+				+ reference.product;
 	}
 
 	Diagram* diagramOf(const QGraphicsObject* item)
@@ -205,10 +218,11 @@ namespace DuplicateLabels
 		}
 
 		void appendGroups(
-			QVector<Group>& result,
-			Kind			kind,
-			const Labels&	labels,
-			QETProject*		project)
+			QVector<Group>&						result,
+			Kind								kind,
+			const Labels&						labels,
+			QETProject*							project,
+			const QHash<QString, QStringList>* parts = nullptr)
 		{
 			for (auto it = labels.cbegin(); it != labels.cend(); ++it)
 			{
@@ -230,7 +244,8 @@ namespace DuplicateLabels
 					spellings.join(QStringLiteral(", ")),
 					places.join(QStringLiteral(", ")),
 					it.value(),
-					int(entities.size())};
+					int(entities.size()),
+					parts ? parts->value(it.key()) : QStringList()};
 				std::sort(
 					group.occurrences.begin(),
 					group.occurrences.end(),
@@ -251,7 +266,11 @@ namespace DuplicateLabels
 
 	} // namespace
 
-	QVector<Group> find(QETProject* project, Qt::CaseSensitivity sensitivity)
+	QVector<Group> find(
+		QETProject*			project,
+		Qt::CaseSensitivity sensitivity,
+		ComponentRule		rule,
+		SignalScope			scope)
 	{
 		QVector<Group> result;
 		if (! project) return result;
@@ -298,9 +317,17 @@ namespace DuplicateLabels
 						part,
 						properties,
 						folio_variables.value(folio)));
-					if (! label.isEmpty())
-						signal_labels[key(label, sensitivity)].append(
-							{part, label, potential});
+					if (label.isEmpty()) continue;
+						// Per plant: the number is the folio's plant's, as a
+						// symbol's place is its plant and location
+					QString plant;
+					if (scope == SignalScope::Plant) {
+						plant = folio_variables.value(folio).plant.trimmed();
+						if (! plant.isEmpty() && ! plant.startsWith(QLatin1Char('=')))
+							plant.prepend(QLatin1Char('='));
+					}
+					signal_labels[plant + QLatin1Char('\x1f') + key(label, sensitivity)]
+						.append({part, label, potential, plant});
 				}
 			}
 			for (Element* element : diagram->elements())
@@ -351,7 +378,14 @@ namespace DuplicateLabels
 							continue;
 						}
 					}
-					parts.append({part, label, device});
+					parts.append(
+						{part,
+						 label,
+						 device,
+						 QString(),
+						 info.value(QStringLiteral("manufacturer_reference"))
+							 .toString()
+							 .trimmed()});
 				}
 				for (Occurrence& occurrence : parts)
 				{
@@ -387,8 +421,36 @@ namespace DuplicateLabels
 				components[it.key()].append(symbol.occurrence);
 			}
 		}
+		// One designation, one device: the drawings nothing links agree to
+		// be one, unless two of them name different part numbers. Terminal
+		// blocks (negative entities) keep their potentials.
+		QHash<QString, QStringList> disagreeing;
+		if (rule == ComponentRule::SameDesignation)
+		{
+			for (auto it = components.begin(); it != components.end(); ++it)
+			{
+				QStringList parts;
+				int			first = 0;
+				for (const Occurrence& occurrence : it.value())
+				{
+					if (occurrence.entity < 0) continue;
+					if (! first) first = occurrence.entity;
+					if (! occurrence.part.isEmpty()
+						&& ! parts.contains(occurrence.part))
+						parts.append(occurrence.part);
+				}
+				if (parts.size() > 1)
+				{
+					std::sort(parts.begin(), parts.end());
+					disagreeing.insert(it.key(), parts);
+					continue;
+				}
+				for (Occurrence& occurrence : it.value())
+					if (occurrence.entity >= 0) occurrence.entity = first;
+			}
+		}
 		appendGroups(result, Kind::Signal, signal_labels, project);
-		appendGroups(result, Kind::Component, components, project);
+		appendGroups(result, Kind::Component, components, project, &disagreeing);
 		return result;
 	}
 

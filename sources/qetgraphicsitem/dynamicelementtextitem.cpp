@@ -15,22 +15,27 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../undocommand/pairrepresentation.h"
 #include "dynamicelementtextitem.h"
+#include "../drawinglayers/drawinglayers.h"
 
-#include "../bridge/bridgemanager.h"
+#include <bridge/bridgemanager.h>
 #include <QScopedPointer>
 #include <QTextDocument>
-#include "../QetGraphicsItemModeler/textresizehandles.h"
-#include "../shownkinds.h"
-#include "../qetproject.h"
-#include "../QPropertyUndoCommand/qpropertyundocommand.h"
-#include "../diagram.h"
-#include "../qetapp.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../qetgraphicsitem/terminal.h"
-#include "../qetinformation.h"
-#include "../utils/qetutils.h"
-#include "../QetGraphicsItemModeler/qetgraphicshandleritem.h"
+#include <QetGraphicsItemModeler/textresizehandles.h>
+#include <shownkinds.h>
+#include <qetproject.h>
+#include <dataBase/projectdatabase.h>
+#include <QSqlError>
+#include <QSqlQuery>
+#include <QPropertyUndoCommand/qpropertyundocommand.h>
+#include <diagram.h>
+#include <qetapp.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/terminal.h>
+#include <qetinformation.h>
+#include <utils/qetutils.h>
+#include <QetGraphicsItemModeler/qetgraphicshandleritem.h>
 #include "crossrefitem.h"
 #include "element.h"
 #include "elementtextitemgroup.h"
@@ -334,12 +339,14 @@ QDomElement DynamicElementTextItem::toXml(QDomDocument &dom_doc) const
 	}
 	
 		//Color
-	if(color() != QColor(Qt::black))
+	const QColor saved_color = DrawingLayers::ownColorOf(this, color());
+	if(saved_color != QColor(Qt::black))
 	{
 		QDomElement dom_color = dom_doc.createElement("color");
-		dom_color.appendChild(dom_doc.createTextNode(color().name()));
+		dom_color.appendChild(dom_doc.createTextNode(saved_color.name()));
 		root_element.appendChild(dom_color);
 	}
+	DrawingLayers::writeAttribute(this, root_element);
 	
 	return root_element;
 }
@@ -355,6 +362,7 @@ void DynamicElementTextItem::fromXml(const QDomElement &dom_elmt)
 		qDebug() << "DynamicElementTextItem::fromXml : Wrong tagg name";
 		return;
 	}
+	DrawingLayers::readAttribute(this, dom_elmt);
 	
 	QGraphicsTextItem::setRotation(dom_elmt.attribute("rotation", QString::number(0)).toDouble());
 	setKeepVisualRotation(dom_elmt.attribute("keep_visual_rotation", "true") == "true"? true : false);
@@ -436,6 +444,17 @@ void DynamicElementTextItem::fromXml(const QDomElement &dom_elmt)
 Element *DynamicElementTextItem::parentElement() const
 {
 	return m_parent_element;
+}
+
+/**
+	@brief DynamicElementTextItem::seenFrom
+	@return the folio this text is drawn on, where a cross reference or
+	a report written with %sf or %sF leaves the folio out when it points
+	at a place on that same folio
+*/
+Diagram *DynamicElementTextItem::seenFrom() const
+{
+	return m_parent_element ? m_parent_element->diagram() : nullptr;
 }
 
 /**
@@ -525,12 +544,78 @@ Element *DynamicElementTextItem::elementUseForInfo() const
 }
 
 /**
+	@brief DynamicElementTextItem::labelSource
+	@return the element whose label this text draws: the element itself,
+	except for a slave, whose label is the one of the element it is linked
+	to (a contact draws the coil's BMK), the same read elementUseForInfo()
+	gives for a contact which is not a PLC one.
+
+	A PLC slave keeps its own copy of the master's label for its %{plc_*}
+	information, but that copy is written when the master's label is
+	written, not when only the sheet numbering under it changes: the label
+	drawn has to come from the master itself to stay right (see
+	masterChanged(), which watches the master for this text).
+*/
+Element *DynamicElementTextItem::labelSource() const
+{
+	Element *elmt = parentElement();
+	if (elmt && elmt->linkType() == Element::Slave
+			&& !elmt->linkedElements().isEmpty()) {
+		return elmt->linkedElements().first();
+	}
+	return elementUseForInfo();
+}
+
+/**
+	@brief DynamicElementTextItem::drawsLabel
+	@return whether this text draws a label: a field bound to the label of
+	its element, or a composite text using %{label}. The terminal number is
+	not one: it stays the element's own, the way %{terminal_number} reads it
+	in a composite text.
+*/
+bool DynamicElementTextItem::drawsLabel() const
+{
+	return (m_text_from == ElementInfo
+			&& m_info_name == QLatin1String("label"))
+		|| (m_text_from == CompositeText && usesLabelVariables(m_composite_text));
+}
+
+/**
+	@brief DynamicElementTextItem::watchLabelSource
+	Watch the element this text draws the label from, so that a change of
+	that label redraws this text: for a PLC slave its master, whose copy of
+	the label in the slave is written when the master's label is written,
+	not when only the sheet numbering under it changes (@sa labelSource()).
+
+	The element is already watched by masterChanged() or setTextFrom() when
+	it is the one elementUseForInfo() gives, so it is connected here only
+	when the label comes from another element -- otherwise the update would
+	simply run twice.
+*/
+void DynamicElementTextItem::watchLabelSource()
+{
+	if (m_label_source_con) {
+		disconnect(m_label_source_con);
+		m_label_source_con = QMetaObject::Connection();
+	}
+	if (!drawsLabel()) {
+		return;
+	}
+	Element *label_element = labelSource();
+	if (label_element && label_element != elementUseForInfo()) {
+		m_label_source_con = connect(label_element, &Element::elementInfoChange,
+									 this, &DynamicElementTextItem::elementInfoChanged);
+	}
+}
+
+/**
 	@brief DynamicElementTextItem::refreshLabelConnection
 	Refresh the connection of this text when the source of text is label,
 	or composite text, with a variable %{label}
 */
 void DynamicElementTextItem::refreshLabelConnection()
 {
+	refreshRemoteEndpoint();
 	refreshLabelShown();
 	if ((m_text_from == ElementInfo &&
 		 (m_info_name == QLatin1String("label")
@@ -573,6 +658,21 @@ void DynamicElementTextItem::refreshLabelShown()
 	}
 	setVisible(shown);
 	refreshResizeHandlesVisibility();
+}
+
+QString DynamicElementTextItem::layer() const
+{
+	return DrawingLayers::layerOf(this);
+}
+
+void DynamicElementTextItem::setLayer(const QString &l)
+{
+	if (DrawingLayers::layerOf(this) == l) return;
+	DrawingLayers::setLayerOf(this, l);
+	if (diagram() && diagram()->project()) {
+		DrawingLayers::apply(this, diagram()->project()->drawingLayers());
+	}
+	emit layerChanged();
 }
 
 /**
@@ -631,15 +731,18 @@ void DynamicElementTextItem::setTextFrom(DynamicElementTextItem::TextFrom text_f
 				//The label and the terminal number are drawn the way the
 				//settings say, every other information as it is stored
 			DiagramContext dc = elementUseForInfo()->elementInformations();
-			dc.addValue(QETInformation::ELMT_LABEL,            elementUseForInfo()->labelForDisplay());
-			dc.addValue(QETInformation::ELMT_TERMINAL_NUMBER, elementUseForInfo()->terminalNumberForDisplay());
-			setPlainText(autonum::AssignVariables::replaceVariable(m_composite_text, dc));
+			elementUseForInfo()->addDisplayValues(dc);
+			setPlainText(autonum::AssignVariables::replaceVariable(m_composite_text, dc, elementUseForInfo()));
 		}
 		
 		if(old_text_from == UserText)
 			connect(elementUseForInfo(), &Element::elementInfoChange, this, &DynamicElementTextItem::elementInfoChanged);
 	}
-		
+		//The label this text draws may come from another element than this
+		//one -- a slave's master -- and must be followed there as well,
+		//whichever kind of text this became (@sa labelSource())
+	watchLabelSource();
+
 	if(m_parent_element.data()->linkType() == Element::Master ||
 	   m_parent_element.data()->linkType() == Element::Slave)
 		updateXref();
@@ -653,6 +756,7 @@ void DynamicElementTextItem::setTextFrom(DynamicElementTextItem::TextFrom text_f
 		parentElement()->refreshLabelFields();
 	}
 
+	refreshRemoteEndpoint();
 	emit textFromChanged(m_text_from);
 }
 
@@ -797,9 +901,9 @@ void DynamicElementTextItem::setCompositeText(const QString &text)
 		DiagramContext dc;
 		if(elementUseForInfo())
 			dc = elementUseForInfo()->elementInformations();
-		setPlainText(autonum::AssignVariables::replaceVariable(m_composite_text, dc));
+		setPlainText(autonum::AssignVariables::replaceVariable(m_composite_text, dc, elementUseForInfo()));
 	}
-	
+
 	emit compositeTextChanged(m_composite_text);
 }
 
@@ -847,9 +951,17 @@ void DynamicElementTextItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
 
 		//Shift or no parent initiates movement of dynamic text, otherwise
 		//movement of parent element -- the other way round when
-		//dragMovesTextAlone() is on
+		//dragMovesTextAlone() is on. The selection filter decides first:
+		//where the text belongs to its symbol only Shift moves it alone,
+		//where only texts of symbols are picked it always does.
 	const bool shift = event->modifiers() & Qt::ShiftModifier;
-	if(shift != dragMovesTextAlone() || !m_parent_element)
+	bool text_alone = shift != dragMovesTextAlone();
+	if (Diagram::filterPick(this) == Diagram::FilterPick::Owner) {
+		text_alone = shift;
+	} else if (Diagram::selectionFilter() == Diagram::SelectionFilter::SymbolTexts) {
+		text_alone = true;
+	}
+	if(text_alone || !m_parent_element)
 	{
 		m_move_parent = false;
 		DiagramTextItem::mousePressEvent(event);
@@ -895,7 +1007,7 @@ void DynamicElementTextItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 				//DiagramTextItem::mouseMoveEvent() for independent texts.
 				//Without it this was the only text move in the editor that
 				//ignored the grid.
-			event->modifiers() == Qt::ControlModifier ? setPos(new_pos) : setPos(Diagram::snapToTextGrid(new_pos));
+			event->modifiers() == Qt::ControlModifier ? setPos(new_pos) : setPos(Diagram::snapToTextGrid(new_pos, this));
 
 			if(diagram())
 				diagram()->elementTextsMover().continueMovement(event);
@@ -938,6 +1050,12 @@ void DynamicElementTextItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 */
 void DynamicElementTextItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
 {
+		//Belonging to its symbol (the selection filter): the symbol's
+		//properties, as a double-click on the symbol
+	if (m_parent_element && Diagram::filterPick(this) == Diagram::FilterPick::Owner) {
+		m_parent_element->mouseDoubleClickEvent(event);
+		return;
+	}
 	DiagramTextItem::mouseDoubleClickEvent(event);
 	zoomToLinkedElement();
 }
@@ -1043,7 +1161,20 @@ QVariant DynamicElementTextItem::itemChange(QGraphicsItem::GraphicsItemChange ch
 		{
 			connect(m_parent_element.data(), &Element::linkedElementChanged, this, &DynamicElementTextItem::masterChanged);
 			if(m_parent_element.data()->diagram())
+			{
 				connect(m_parent_element.data()->diagram()->project(), &QETProject::XRefPropertiesChanged, this, &DynamicElementTextItem::updateXref);
+					//undo() puts a deleted folio back, and with it
+					//the master this text draws its label of. The
+					//link itself did not change, only whether its
+					//master stands on a folio of the project again,
+					//so nothing else tells this text to look once
+					//more -- it went blank when the folio went.
+				connect(m_parent_element.data()->diagram()->project(), &QETProject::diagramAdded, this, &DynamicElementTextItem::masterChanged);
+					//The other way round: the master's folio goes
+					//away, and this text may not go on drawing a
+					//label whose link is not there any more
+				connect(m_parent_element.data()->diagram()->project(), &QETProject::diagramRemoved, this, &DynamicElementTextItem::masterChanged);
+			}
 				//The parent is already linked, wa call master changed for init the connection
 			if(!m_parent_element.data()->linkedElements().isEmpty())
 				masterChanged();
@@ -1055,11 +1186,38 @@ QVariant DynamicElementTextItem::itemChange(QGraphicsItem::GraphicsItemChange ch
 			if (m_parent_element.data()->diagram() && m_parent_element.data()->diagram()->project())
 			{
 				m_report_formula = m_parent_element.data()->diagram()->project()->defaultReportProperties();
+				QETProject *project = m_parent_element.data()->diagram()->project();
+				if (m_parent_element.data()->linkType() & Element::AllReport) {
+					connect(project->dataBase(),
+							&projectDataBase::dataBaseUpdated, this,
+							[this, project]() {
+						// Export can start as soon as loading returns.
+						const auto state = project->state();
+						const auto type = state == QETProject::ProjectParsingRunning
+								? Qt::DirectConnection : Qt::QueuedConnection;
+						QMetaObject::invokeMethod(this,
+								&DynamicElementTextItem::refreshRemoteEndpoint, type);
+					});
+					// The project forwards index changes once its stack exists.
+					connect(project, &QETProject::undoStackIndexChanged, this,
+							&DynamicElementTextItem::refreshRemoteEndpoint,
+							Qt::QueuedConnection);
+				}
 				m_report_formula_con = connect(m_parent_element.data()->diagram()->project(), &QETProject::reportPropertiesChanged, this, &DynamicElementTextItem::reportFormulaChanged);
 			}
 
 			//Add connection to keep up to date the status of the element linked to the parent folio report of this text.
 			connect(m_parent_element.data(), &Element::linkedElementChanged, this, &DynamicElementTextItem::reportChanged);
+				//The folio this report points at can come back the
+				//same way, and then the report has to look again
+			if (m_parent_element.data()->diagram())
+			{
+				connect(m_parent_element.data()->diagram()->project(), &QETProject::diagramAdded, this, &DynamicElementTextItem::reportChanged);
+					//And the partner's folio going away: this text
+					//may not go on naming a report that is not
+					//linked to it any more
+				connect(m_parent_element.data()->diagram()->project(), &QETProject::diagramRemoved, this, &DynamicElementTextItem::reportChanged);
+			}
 			//The parent is already linked, we call reportChanged for init the connection
 			if(!m_parent_element.data()->linkedElements().isEmpty())
 				reportChanged();
@@ -1077,7 +1235,12 @@ QVariant DynamicElementTextItem::itemChange(QGraphicsItem::GraphicsItemChange ch
 		{
 			connect(m_parent_element.data(), &Element::linkedElementChanged, this, &DynamicElementTextItem::updateXref);
 			if(m_parent_element.data()->diagram())
+			{
 				connect(m_parent_element.data()->diagram()->project(), &QETProject::XRefPropertiesChanged, this, &DynamicElementTextItem::updateXref);
+					//A slave's folio put back by undo() brings the
+					//contacts back, and the comb draws them again
+				connect(m_parent_element.data()->diagram()->project(), &QETProject::diagramAdded, this, &DynamicElementTextItem::updateXref);
+			}
 			//Also call updateXref for a master without any linked slave:
 			//when the contact comb must show every contact group the master
 			//defines, the cross ref is expected the moment the element lands
@@ -1368,6 +1531,11 @@ void DynamicElementTextItem::handlerMouseReleaseEvent(QetGraphicsHandlerItem *ha
 
 void DynamicElementTextItem::elementInfoChanged()
 {
+	if (m_text_from == ElementInfo
+		&& m_info_name == QETInformation::REPORT_REMOTE_ENDPOINT) {
+		refreshRemoteEndpoint();
+		return;
+	}
 		//The "Show name" box of the selection properties was possibly
 		//ticked or unticked: the field of a hidden name leaves the
 		//sheet and comes back with the box (@sa refreshLabelShown)
@@ -1388,14 +1556,26 @@ void DynamicElementTextItem::elementInfoChanged()
 
 	DiagramContext dc;
 	Element *element = elementUseForInfo();
+	//The label a slave draws is its master's, read from there; the
+	//terminal number and every other information this text shows stay the
+	//element's own (@sa labelSource())
+	Element *label_element = drawsLabel() ? labelSource() : element;
+	if (!label_element) {
+		label_element = element;
+	}
 	if(element) {
 		dc = element->elementInformations();
 			//The label and the terminal number are drawn the way the
 			//project says (@sa QETProject::terminalLabelSplit): a
 			//composite text which uses them must see the same values the
 			//fields bound to them show
-		dc.addValue(QETInformation::ELMT_LABEL,           element->labelForDisplay());
-		dc.addValue(QETInformation::ELMT_TERMINAL_NUMBER, element->terminalNumberForDisplay());
+		element->addDisplayValues(dc);
+			//A slave draws the label of its master, not the copy it keeps
+			//of it; the terminal number and the wire number above stay this
+			//element's own (@sa labelSource())
+		if (label_element != element) {
+			dc.addValue(QETInformation::ELMT_LABEL, label_element->labelForDisplay());
+		}
 	}
 	
 	QString final_text;
@@ -1411,7 +1591,7 @@ void DynamicElementTextItem::elementInfoChanged()
 			setupFormulaConnection();
 
 			if (element) {
-				final_text = element->infoForDisplay(m_info_name);
+				final_text = label_element->infoForDisplay(m_info_name, parentElement());
 			}
 		}
 		else {
@@ -1430,7 +1610,7 @@ void DynamicElementTextItem::elementInfoChanged()
 		if (m_parent_element && (m_parent_element.data()->linkType() & Element::AllReport))
 			final_text = reportReplacedCompositeText();
 		else
-			final_text = autonum::AssignVariables::replaceVariable(m_composite_text, dc);
+			final_text = autonum::AssignVariables::replaceVariable(m_composite_text, dc, element);
 	}
 	else if (m_text_from  == UserText)
 		final_text = m_text;
@@ -1462,6 +1642,11 @@ void DynamicElementTextItem::masterChanged()
 		
 		updateXref();
 	}
+
+		//The label this text draws may come from the master while this
+		//element keeps a copy of it: that element must be watched too, so
+		//a change of its label redraws this text (@sa labelSource())
+	watchLabelSource();
 		
 		//Because master changed we update this text
 	elementInfoChanged();
@@ -1474,6 +1659,7 @@ void DynamicElementTextItem::masterChanged()
 */
 void DynamicElementTextItem::reportChanged()
 {
+	QTimer::singleShot(0, this, &DynamicElementTextItem::refreshRemoteEndpoint);
 		/*
 		 * When the dynamic text are added by a drag & drop from the element panel,
 		 * the connection below are made in the constructor.
@@ -1509,7 +1695,32 @@ void DynamicElementTextItem::reportChanged()
 	if(text_have_label)
 	{
 		setConnectionForReportFormula(m_report_formula);
+		watchStarReports();
 		updateReportText();
+	}
+}
+
+/**
+	@brief DynamicElementTextItem::watchStarReports
+	A star report names every report it is linked to: the text follows
+	each of them, not only the first one setConnectionForReportFormula()
+	watches.
+*/
+void DynamicElementTextItem::watchStarReports()
+{
+	for (const QMetaObject::Connection &c : std::as_const(m_star_connections))
+		disconnect(c);
+	m_star_connections.clear();
+	if (!m_parent_element || !m_parent_element.data()->isReportStar())
+		return;
+	const QList<Element *> linked = m_parent_element.data()->linkedElements();
+	for (Element *elmt : linked) {
+		if (elmt == m_other_report.data()) continue;
+		m_star_connections << connect(elmt, &Element::xChanged, this, &DynamicElementTextItem::updateReportText);
+		m_star_connections << connect(elmt, &Element::yChanged, this, &DynamicElementTextItem::updateReportText);
+		if (Diagram *d = elmt->diagram())
+			m_star_connections << connect(&d->border_and_titleblock, &BorderTitleBlock::titleBlockFolioChanged,
+										  this, &DynamicElementTextItem::updateReportText);
 	}
 }
 
@@ -1531,7 +1742,7 @@ void DynamicElementTextItem::setConnectionForReportFormula(const QString &formul
 		return;
 	
 	Element *other_elmt = m_other_report.data();
-	QString string = formula;
+	QString string = autonum::AssignVariables::withPlainFolio(formula);
 	Diagram *other_diagram = m_other_report.data()->diagram();
 	
 		//Because the variable %F is a reference to another text which can contain variables,
@@ -1547,6 +1758,9 @@ void DynamicElementTextItem::setConnectionForReportFormula(const QString &formul
 	{
 		connect(other_diagram->project(), &QETProject::projectDiagramsOrderChanged, this, &DynamicElementTextItem::updateReportText);
 		connect(other_diagram->project(), &QETProject::diagramRemoved, this, &DynamicElementTextItem::updateReportText);
+			//A folio put back by undo() renumbers the sheets the
+			//same way taking one out does, so it is looked at too
+		connect(other_diagram->project(), &QETProject::diagramAdded, this, &DynamicElementTextItem::updateReportText);
 	}
 	if (other_diagram && string.contains("%T"))
 		connect(&other_diagram->border_and_titleblock, &BorderTitleBlock::informationChanged, this, &DynamicElementTextItem::updateReportText);
@@ -1562,7 +1776,7 @@ void DynamicElementTextItem::removeConnectionForReportFormula(const QString &for
 		return;
 	
 	Element *other_element = m_other_report.data();
-	QString string = formula;
+	QString string = autonum::AssignVariables::withPlainFolio(formula);
 	Diagram *other_diagram = m_other_report.data()->diagram();
 	
 		//Because the variable %F is a reference to another text which can contain variables,
@@ -1574,7 +1788,16 @@ void DynamicElementTextItem::removeConnectionForReportFormula(const QString &for
 	}
 	
 	if (other_diagram && (string.contains("%f") || string.contains("%id")))
+	{
+			//Every signal setConnectionForReportFormula() registers
+			//here has to come off again as well: Qt keeps every
+			//connect() it is given, so a report text set up over and
+			//over -- once per sheet change since it watches those
+			//signals -- would run this one more time each round
 		disconnect(other_diagram->project(), &QETProject::projectDiagramsOrderChanged, this, &DynamicElementTextItem::updateReportText);
+		disconnect(other_diagram->project(), &QETProject::diagramRemoved, this, &DynamicElementTextItem::updateReportText);
+		disconnect(other_diagram->project(), &QETProject::diagramAdded, this, &DynamicElementTextItem::updateReportText);
+	}
 	if (other_diagram && string.contains("%T"))
 		disconnect(&other_diagram->border_and_titleblock, &BorderTitleBlock::informationChanged, this, &DynamicElementTextItem::updateReportText);
 	if (string.contains("%l"))
@@ -1597,12 +1820,17 @@ void DynamicElementTextItem::setupFormulaConnection()
 	{
 		clearFormulaConnection();
 		
-		Element *element = elementUseForInfo();
+		//A field which draws a label takes it from the element it belongs
+		//to -- the master for a slave -- so the formula to watch and the
+		//sheet that number comes from are that element's too. The terminal
+		//number stays this element's own (@sa labelSource())
+		Element *element = drawsLabel() ? labelSource() : elementUseForInfo();
 		if (!element)
 			return;
 		
 		Diagram *diagram = element->diagram();
-		QString formula = element->elementInformations().value("formula").toString();
+		QString formula = autonum::AssignVariables::withPlainFolio(
+					element->elementInformations().value("formula").toString());
 
 			//Label is frozen, so we don't update it.
 		if (element->isFreezeLabel())
@@ -1619,6 +1847,10 @@ void DynamicElementTextItem::setupFormulaConnection()
 		{
 			m_formula_connection << connect(diagram->project(), &QETProject::projectDiagramsOrderChanged, this, &DynamicElementTextItem::updateLabel);
 			m_formula_connection << connect(diagram->project(), &QETProject::diagramRemoved, this, &DynamicElementTextItem::updateLabel);
+				//A sheet inserted before the others moves every sheet after
+				//it one number up; the order signal is not sent for an
+				//insertion, only the addition is (QETProject::addDiagram())
+			m_formula_connection << connect(diagram->project(), &QETProject::diagramAdded, this, &DynamicElementTextItem::updateLabel);
 		}
 		if (formula.contains("%l"))
 			m_formula_connection << connect(element, &Element::yChanged, this, &DynamicElementTextItem::updateLabel);
@@ -1652,6 +1884,7 @@ void DynamicElementTextItem::updateReportFormulaConnection()
 */
 void DynamicElementTextItem::updateReportText()
 {
+	if (refreshRemoteEndpoint()) return;
 	if (!m_parent_element ||
 		(!(m_parent_element.data()->linkType() & Element::AllReport) &&
 		 m_parent_element.data()->linkType() != Element::ConductorDefinition))
@@ -1668,10 +1901,7 @@ void DynamicElementTextItem::updateReportText()
 		{
 			if(m_other_report)
 			{
-				Element *elmt = m_other_report.data();
-				QString label = m_report_formula;
-				autonum::sequentialNumbers seq_copy = elmt->sequenceStruct();
-				label = autonum::AssignVariables::formulaToLabel(label, seq_copy, elmt->diagram(), elmt);
+				QString label = otherReportText();
 				setPlainText(label);
 			}
 			else
@@ -1690,20 +1920,14 @@ void DynamicElementTextItem::updateReportText()
 	{
 		if (m_info_name == "cross_ref") {
 			if (m_other_report) {
-				Element *elmt = m_other_report.data();
-				QString xref_str = m_report_formula;
-				autonum::sequentialNumbers seq_copy = elmt->sequenceStruct();
-				xref_str = autonum::AssignVariables::formulaToLabel(xref_str, seq_copy, elmt->diagram(), elmt);
+				QString xref_str = otherReportText();
 				setPlainText(xref_str);
 			} else {
 				setPlainText("");
 			}
 		} else if (m_info_name == "label") {
 			if (m_other_report) {
-				Element *elmt = m_other_report.data();
-				QString xref_str = m_report_formula;
-				autonum::sequentialNumbers seq_copy = elmt->sequenceStruct();
-				xref_str = autonum::AssignVariables::formulaToLabel(xref_str, seq_copy, elmt->diagram(), elmt);
+				QString xref_str = otherReportText();
 				QString lbl = m_parent_element ? m_parent_element.data()->actualLabel() : "";
 				if (!lbl.isEmpty() && !xref_str.isEmpty()) {
 					if (m_parent_element && m_parent_element.data()->linkType() == Element::PreviousReport) {
@@ -1735,6 +1959,11 @@ void DynamicElementTextItem::updateReportText()
 */
 void DynamicElementTextItem::updateLabel()
 {
+	if (m_text_from == CompositeText
+		&& m_composite_text.contains(QETInformation::REPORT_REMOTE_ENDPOINT_VAR)) {
+		refreshRemoteEndpoint();
+		return;
+	}
 	if ((m_text_from == ElementInfo &&
 		 (m_info_name == QLatin1String("label")
 		  || m_info_name == QETInformation::ELMT_TERMINAL_NUMBER)) ||
@@ -1742,13 +1971,21 @@ void DynamicElementTextItem::updateLabel()
 	{
 		DiagramContext dc;
 		Element *element = elementUseForInfo();
+		//The label a slave draws is its master's, read from there, so that
+		//a page number change reaches this text although nothing writes the
+		//copy the slave stores; the terminal number stays this element's
+		//own (@sa labelSource())
+		Element *label_element = drawsLabel() ? labelSource() : element;
+		if (!label_element) {
+			label_element = element;
+		}
 		if(element) {
 			dc = element->elementInformations();
 		}
 		
 
 		if(m_text_from == ElementInfo && element) {
-			QString new_label = element->infoForDisplay(m_info_name);
+			QString new_label = label_element->infoForDisplay(m_info_name, parentElement());
 			if (toPlainText() != new_label) {
 				setPlainText(new_label);
 			}
@@ -1761,10 +1998,10 @@ void DynamicElementTextItem::updateLabel()
 			// (bugtracker #345): %{label} then shows empty, as it did
 			// before actualLabel() was used here.
 			if (element) {
-				dc.addValue(QETInformation::ELMT_LABEL,           element->labelForDisplay());
+				dc.addValue(QETInformation::ELMT_LABEL,           label_element->labelForDisplay());
 				dc.addValue(QETInformation::ELMT_TERMINAL_NUMBER, element->terminalNumberForDisplay());
 			}
-			setPlainText(autonum::AssignVariables::replaceVariable(m_composite_text, dc));
+			setPlainText(autonum::AssignVariables::replaceVariable(m_composite_text, dc, element));
 		}
 	}
 }
@@ -1917,6 +2154,7 @@ void DynamicElementTextItem::setPotentialConductor()
 */
 void DynamicElementTextItem::conductorPropertiesChanged()
 {
+	if (refreshRemoteEndpoint()) return;
 	if(m_parent_element && ((m_parent_element.data()->linkType() & Element::AllReport) || (m_parent_element.data()->linkType() == Element::ConductorDefinition) ||
 		m_parent_element.data()->linkType() == Element::ConductorDefinition))
 	{
@@ -1930,6 +2168,8 @@ void DynamicElementTextItem::conductorPropertiesChanged()
 				setPlainText(m_watched_conductor? m_watched_conductor.data()->properties().m_wire_color : "");
 			else if (m_info_name == QETInformation::COND_SECTION)
 				setPlainText(m_watched_conductor? m_watched_conductor.data()->properties().m_wire_section : "");
+			else if (m_info_name == QETInformation::COND_TYPE)
+				setPlainText(m_watched_conductor? m_watched_conductor.data()->properties().m_conductor_type : "");
 		}
 		else if (m_text_from == CompositeText) {
 			setPlainText(reportReplacedCompositeText());
@@ -1938,11 +2178,167 @@ void DynamicElementTextItem::conductorPropertiesChanged()
 }
 
 /**
-	@brief DynamicElementTextItem::reportReplacedCompositeText
-	This function is only used when the parent element of this text is a report element
-	@return the composite text with the variable replaced by the real value.
-	If the parent element of this text is not a folio report, return a default QString.
+	@brief DynamicElementTextItem::remoteEndpoint
+	@return the device and pin reached across linked reports, or an empty
+	string when a path is missing, cyclic or reaches a different endpoint.
 */
+QString DynamicElementTextItem::remoteEndpoint() const
+{
+	Element *report = parentElement();
+	if (!report || !(report->linkType() & Element::AllReport)
+		|| !report->diagram() || !report->diagram()->project())
+		return {};
+
+	const QString source = report->uuid().toString();
+	// Each row is a hop from a report through its partner and along a wire.
+	// UNION visits each hop once, even if several paths share it or loop.
+	const QString sql = QStringLiteral(
+		"WITH RECURSIVE hops(report, device, pin) AS ("
+		"SELECT '', '%1', '' WHERE EXISTS (SELECT 1 FROM conductor "
+		"WHERE terminal1_element_uuid = '%1' OR terminal2_element_uuid = '%1') "
+		"UNION SELECT h.device, "
+		"CASE WHEN c.terminal1_element_uuid = p.linked_uuid "
+		"THEN c.terminal2_element_uuid ELSE c.terminal1_element_uuid END, "
+		"CASE WHEN c.terminal1_element_uuid = p.linked_uuid "
+		"THEN c.terminal2_uuid ELSE c.terminal1_uuid END "
+		"FROM hops h "
+		"JOIN element r ON r.uuid = h.device "
+		"AND r.type IN ('next_report', 'previous_report') "
+		"JOIN link p ON p.element_uuid = h.device "
+		"JOIN element other ON other.uuid = p.linked_uuid "
+		"AND other.type IN ('next_report', 'previous_report') "
+		"JOIN conductor c ON c.terminal1_element_uuid = p.linked_uuid "
+		"OR c.terminal2_element_uuid = p.linked_uuid "
+		"WHERE (SELECT count(*) FROM link WHERE element_uuid = h.device) = 1) "
+		"SELECT h.report, h.device, t.uuid, d.type, ei.label, t.name, "
+		"CASE WHEN d.type = 'slave' AND COALESCE(ei.label, '') = '' THEN ("
+		"SELECT CASE WHEN count(*) = 1 THEN max(mi.label) END FROM link l "
+		"JOIN element m ON m.uuid = l.linked_uuid AND m.type = 'master' "
+		"LEFT JOIN element_info mi ON mi.element_uuid = m.uuid "
+		"WHERE l.element_uuid = d.uuid) END "
+		"FROM hops h "
+		"LEFT JOIN element d ON d.uuid = h.device "
+		"LEFT JOIN element_info ei ON ei.element_uuid = h.device "
+		"LEFT JOIN terminal t ON t.element_uuid = h.device AND t.uuid = h.pin "
+		"WHERE h.report <> ''").arg(source);
+	QSqlQuery query = report->diagram()->project()->dataBase()->newQuery(sql);
+	QHash<QString, QStringList> following;
+	QHash<QString, qsizetype> incoming{{source, 0}};
+	QString device_uuid, pin_uuid, type, label, pin;
+	while (query.next()) {
+		auto &next = following[query.value(0).toString()];
+		const QString device = query.value(1).toString();
+		const QString terminal = query.value(2).toString();
+		const QString kind = query.value(3).toString();
+		if (device.isEmpty() || terminal.isEmpty() || kind.isEmpty()
+			|| kind == QLatin1String("conductor_definition"))
+			return {};
+		if (kind == QLatin1String("next_report")
+			|| kind == QLatin1String("previous_report")) {
+			next.append(device);
+			++incoming[device];
+			continue;
+		}
+		if (!device_uuid.isEmpty()) {
+			if (device != device_uuid || terminal != pin_uuid)
+				return {};
+			continue;
+		}
+		device_uuid = device;
+		pin_uuid = terminal;
+		type = kind;
+		label = query.value(4).toString().trimmed();
+		pin = query.value(5).toString().trimmed();
+		if (label.isEmpty())
+			label = query.value(6).toString().trimmed();
+	}
+	if (label.isEmpty() || query.lastError().isValid())
+		return {};
+
+	// Every reached report needs a continuation. Remove reports in
+	// topological order to tell a shared continuation from a cycle.
+	QStringList ready;
+	for (auto it = incoming.cbegin(); it != incoming.cend(); ++it) {
+		if (!following.contains(it.key()))
+			return {};
+		if (it.value() == 0)
+			ready.append(it.key());
+	}
+	for (qsizetype i = 0; i < ready.size(); ++i) {
+		for (const QString &next : following.value(ready.at(i))) {
+			if (--incoming[next] == 0)
+				ready.append(next);
+		}
+	}
+	if (ready.size() != incoming.size())
+		return {};
+
+	// A strip terminal can already be labelled "X1:7". Its pin name may
+	// identify the side of that terminal, so keep the strip designation.
+	const int colon = label.lastIndexOf(QLatin1Char(':'));
+	const bool has_number = colon > 0 && colon < label.size() - 1;
+	if (type == QLatin1String("terminal") && (has_number || pin.isEmpty()))
+		return label;
+	if (!pin.isEmpty())
+		return label + QLatin1Char(':') + pin;
+	if (type == QLatin1String("thumbnail") && has_number)
+		return label;
+	return {};
+}
+
+bool DynamicElementTextItem::refreshRemoteEndpoint()
+{
+	QString value;
+	if (m_text_from == ElementInfo
+		&& m_info_name == QETInformation::REPORT_REMOTE_ENDPOINT) {
+		value = remoteEndpoint();
+	} else if (m_text_from == CompositeText
+		&& m_composite_text.contains(QETInformation::REPORT_REMOTE_ENDPOINT_VAR)) {
+		value = reportReplacedCompositeText();
+	} else {
+		return false;
+	}
+	if (toPlainText() != value) {
+		setPlainText(value);
+		emit plainTextChanged();
+	}
+	return true;
+}
+
+/**
+	@brief DynamicElementTextItem::otherReportText
+	@return where the report linked to the parent report is, by the
+	project's report formula. A star (@sa Element::isReportStar()) names
+	every report it is linked to, in folio order, apart by a space.
+*/
+QString DynamicElementTextItem::otherReportText() const
+{
+	const auto one = [this](Element *elmt) {
+		autonum::sequentialNumbers seq_copy = elmt->sequenceStruct();
+		return autonum::AssignVariables::formulaToLabel(
+				m_report_formula, seq_copy, elmt->diagram(), elmt,
+				nullptr, seenFrom());
+	};
+	Element *parent = m_parent_element.data();
+	if (parent && parent->isReportStar() && parent->linkedElements().size() > 1) {
+		QList<Element *> linked = parent->linkedElements();
+		std::sort(linked.begin(), linked.end(), [](Element *a, Element *b) {
+			const int fa = a->diagram() ? a->diagram()->folioIndex() : -1;
+			const int fb = b->diagram() ? b->diagram()->folioIndex() : -1;
+			if (fa != fb) return fa < fb;
+			if (a->pos().x() != b->pos().x()) return a->pos().x() < b->pos().x();
+			return a->pos().y() < b->pos().y();
+		});
+		QStringList texts;
+		for (Element *elmt : std::as_const(linked))
+			texts << one(elmt);
+		return texts.join(QLatin1Char(' '));
+	}
+	if (!m_other_report)
+		return QString();
+	return one(m_other_report.data());
+}
+
 QString DynamicElementTextItem::reportReplacedCompositeText() const
 {
 	QString string;
@@ -1954,10 +2350,7 @@ QString DynamicElementTextItem::reportReplacedCompositeText() const
 		
 		if (string.contains("%{label}") && m_other_report)
 		{
-			Element *elmt = m_other_report.data();
-			QString label = m_report_formula;
-			autonum::sequentialNumbers seq_copy = elmt->sequenceStruct();
-			label = autonum::AssignVariables::formulaToLabel(label, seq_copy, elmt->diagram(), elmt);
+			QString label = otherReportText();
 			string.replace("%{label}", label);
 		}
 			// if element is not linked, replace an empty string
@@ -1995,7 +2388,10 @@ QString DynamicElementTextItem::reportReplacedCompositeText() const
 			//which device and terminal it leads to (%{comment}), the way
 			//EPLAN prints "-XS27:N 2 UG Raum - 1.1"
 		string = autonum::AssignVariables::replaceVariable(
-					string, m_parent_element.data()->elementInformations());
+					string, m_parent_element.data()->elementInformations(),
+					m_parent_element.data());
+		if (string.contains(QETInformation::REPORT_REMOTE_ENDPOINT_VAR))
+			string.replace(QETInformation::REPORT_REMOTE_ENDPOINT_VAR, remoteEndpoint());
 	}
 	
 	return string;
@@ -2077,6 +2473,44 @@ void DynamicElementTextItem::thisRotationChanged() {
 }
 
 /**
+	@brief DynamicElementTextItem::slaveXrefText
+	The cross-reference a contact shows: where its master is, by the
+	project's slave label. A pair cross-reference shows where the contact
+	it stands for is (@sa PairRepresentation), and that contact adds where
+	its representations are.
+*/
+QString DynamicElementTextItem::slaveXrefText(const XRefProperties &xrp, Element *master_elmt)
+{
+	Element *self = m_parent_element.data();
+	const auto one = [this, &xrp](Element *target) {
+		autonum::sequentialNumbers seq_copy = target->sequenceStruct();
+		return autonum::AssignVariables::formulaToLabel(
+				xrp.slaveLabel(), seq_copy, target->diagram(), target,
+				nullptr, seenFrom());
+	};
+	for (const QMetaObject::Connection &c : std::as_const(m_pair_connections))
+		disconnect(c);
+	m_pair_connections.clear();
+	const auto watch = [this](Element *other) {
+		m_pair_connections << connect(other, &Element::xChanged, this, &DynamicElementTextItem::updateXref);
+		m_pair_connections << connect(other, &Element::yChanged, this, &DynamicElementTextItem::updateXref);
+	};
+	if (self && self->isPairRepresentation()) {
+		if (Element *real = PairRepresentation::realOf(self)) {
+			watch(real);
+			return one(real);
+		}
+		return QStringLiteral("(?)");
+	}
+	QString text = one(master_elmt);
+	for (Element *rep : PairRepresentation::representationsOf(self)) {
+		watch(rep);
+		text += QLatin1Char(' ') + one(rep);
+	}
+	return text;
+}
+
+/**
 	@brief DynamicElementTextItem::updateXref
 	Create or delete the Xref according to the current properties of the project
 */
@@ -2117,9 +2551,7 @@ void DynamicElementTextItem::updateXref()
 				{
 					if(m_text_from == DynamicElementTextItem::ElementInfo && m_info_name == "xref")
 					{
-						QString xref_label = xrp.slaveLabel();
-						autonum::sequentialNumbers seq_copy = master_elmt->sequenceStruct();
-						xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt);
+						QString xref_label = slaveXrefText(xrp, master_elmt);
 
 						DiagramContext dc = m_parent_element->elementInformations();
 						if(dc.value("xref").toString() != xref_label)
@@ -2148,9 +2580,7 @@ void DynamicElementTextItem::updateXref()
 				   (m_text_from == DynamicElementTextItem::CompositeText && m_composite_text.contains("%{label}"))
 			   )
 				{
-					QString xref_label = xrp.slaveLabel();
-					autonum::sequentialNumbers seq_copy = master_elmt->sequenceStruct();
-					xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt);
+					QString xref_label = slaveXrefText(xrp, master_elmt);
 					
 					if(!m_slave_Xref_item)
 					{
@@ -2188,6 +2618,14 @@ void DynamicElementTextItem::updateXref()
 		m_Xref_item = nullptr;
 	}
 	
+		//Take the connections with them: this list is only
+		//bookkeeping, and emptying it leaves every one of them
+		//running -- the next time this block registers them, they
+		//are registered a second time (and a third, and so on),
+		//and the ones to a master this text no longer has keep it
+		//reacting to that master
+	for(const QMetaObject::Connection& c : m_update_slave_Xref_connection)
+		disconnect(c);
 	m_update_slave_Xref_connection.clear();
 
 	if(m_slave_Xref_item)
@@ -2205,9 +2643,7 @@ void DynamicElementTextItem::updateXref()
 				XRefProperties xrp = diagram()->project()->defaultXRefProperties(master_elmt->kindInformations()["type"].toString());
 				if(xrp.getXrefPos() == Qt::AlignHCenter)
 				{
-					QString xref_label = xrp.slaveLabel();
-					autonum::sequentialNumbers seq_copy = master_elmt->sequenceStruct();
-					xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt);
+					QString xref_label = slaveXrefText(xrp, master_elmt);
 
 					DiagramContext dc = m_parent_element->elementInformations();
 					if(dc.value("xref").toString() != xref_label)
@@ -2443,13 +2879,17 @@ void DynamicElementTextItem::setKeepVisualRotation(bool set)
 	m_keep_visual_rotation = set;
 	emit keepVisualRotationChanged(set);
 	if (set) {
-		m_visual_rotation_ref = this->rotation() + m_parent_element->rotation();
+		m_visual_rotation_ref = this->rotation() + (m_parent_element ? m_parent_element->rotation() : 0.0);
 		setTransformOriginPoint(m_rotation_point_center ? boundingRect().center() : QPointF(0,0));
-		connect(m_parent_element, &Element::rotationChanged, this, &DynamicElementTextItem::parentElementRotationChanged);
+		if (m_parent_element) {
+			connect(m_parent_element, &Element::rotationChanged, this, &DynamicElementTextItem::parentElementRotationChanged);
+		}
 		connect(this, &DynamicElementTextItem::rotationChanged, this, &DynamicElementTextItem::thisRotationChanged);
 	}
 	else {
-		disconnect(m_parent_element, &Element::rotationChanged, this, &DynamicElementTextItem::parentElementRotationChanged);
+		if (m_parent_element) {
+			disconnect(m_parent_element, &Element::rotationChanged, this, &DynamicElementTextItem::parentElementRotationChanged);
+		}
 		disconnect(this, &DynamicElementTextItem::rotationChanged, this, &DynamicElementTextItem::thisRotationChanged);
 	}
 }

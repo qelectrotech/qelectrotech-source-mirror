@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "drawinglayers/drawinglayers.h"
 #include "diagram.h"
 #include "bridge/bridgecopy.h"
 #include "bridge/bridgemanager.h"
@@ -27,6 +28,7 @@
 
 #include "ElementsCollection/elementcollectionhandler.h"
 #include "TerminalStrip/GraphicsItem/terminalstripitem.h"
+#include "utils/qetsettings.h"
 #include "cable/cablecopy.h"
 #include "cable/cablepart.h"
 #include "xml/terminalstripitemxml.h"
@@ -50,8 +52,10 @@
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "qetgraphicsitem/dimensionitem.h"
+#include "qetgraphicsitem/structureboxitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetxml.h"
+#include "ui/layersdialog.h"
 #include "undocommand/addelementtextcommand.h"
 #include "qetinformation.h"
 #include "qetproject.h"
@@ -220,6 +224,11 @@ Diagram::Diagram(QETProject *project) :
 		for (auto conductor : content().conductors()) {
 			conductor->refreshText();
 		}
+			//A symbol's reference designation leaves out the plant and
+			//location its folio already says (%{structure_id}), and its
+			//%{plant} and %{location} may be the folio's: they follow the
+			//title block, which a symbol does not watch
+		StructureBoxItem::refreshSymbolTexts(this);
 		emit diagramInformationChanged();
 	});
 
@@ -228,6 +237,8 @@ Diagram::Diagram(QETProject *project) :
 			conductor->refreshText();
 		}
 	});
+
+	border_and_titleblock.setLanguages(&m_project->languages());
 
 	connect(&border_and_titleblock,
 		&BorderTitleBlock::needTitleBlockTemplate,
@@ -281,7 +292,7 @@ Diagram::~Diagram()
 	clearSelection();
 	// clear undo stack to prevent errors,
 	// because contains pointers to this diagram and is elements.
-	undoStack().clear();
+	project()->undoStack()->clear();
 	//delete of QGIManager, every elements he knows are removed
 	delete qgi_manager_;
 	// remove of conductor setter
@@ -346,6 +357,7 @@ QStringList Diagram::itemsOutsideSheet() const
 			}
 			case IndependentTextItem::Type: names << tr("a text"); break;
 			case QetShapeItem::Type:        names << tr("a shape"); break;
+			case StructureBoxItem::Type:    names << tr("a structure box"); break;
 			case DiagramImageItem::Type:    names << tr("a picture"); break;
 			case QetGraphicsTableItem::Type: names << tr("a table"); break;
 			case TerminalStripItem::Type:   names << tr("a terminal strip"); break;
@@ -471,6 +483,50 @@ void Diagram::drawBackground(QPainter *p, const QRectF &r) {
 	p -> restore();
 }
 
+namespace {
+		/// While it lives, the items under the mouse that the selection
+		/// filter leaves out take no mouse button, so the scene gives the
+		/// press or double-click to what lies under them.
+	class FilteredOutOfClick
+	{
+		public:
+			FilteredOutOfClick(Diagram *diagram, QGraphicsSceneMouseEvent *event)
+			{
+				if (Diagram::selectionFilter() == Diagram::SelectionFilter::All) {
+					return;
+				}
+				QTransform view_transform;
+				if (event->widget()) {
+					if (auto view = qobject_cast<QGraphicsView *>(event->widget()->parentWidget())) {
+						view_transform = view->transform();
+					}
+				}
+				const QList<QGraphicsItem *> under = diagram->items(
+					event->scenePos(), Qt::IntersectsItemShape,
+					Qt::DescendingOrder, view_transform);
+				for (QGraphicsItem *item : under) {
+					QGraphicsObject *object = item->toGraphicsObject();
+					if (object && object->acceptedMouseButtons() != Qt::NoButton
+						&& Diagram::filterPick(item) == Diagram::FilterPick::None) {
+						m_items.append({object, object->acceptedMouseButtons()});
+						object->setAcceptedMouseButtons(Qt::NoButton);
+					}
+				}
+			}
+			~FilteredOutOfClick()
+			{
+				for (const auto &item : std::as_const(m_items)) {
+					if (item.first) {
+						item.first->setAcceptedMouseButtons(item.second);
+					}
+				}
+			}
+
+		private:
+			QList<QPair<QPointer<QGraphicsObject>, Qt::MouseButtons>> m_items;
+	};
+}
+
 /**
 	@brief Diagram::mouseDoubleClickEvent
 	This event is managed by diagram event interface if any.
@@ -485,8 +541,29 @@ void Diagram::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
 		if (event->isAccepted()) {
 			return;
 		}
+			//The tool has no use for a double-click. Qt sends one in place
+			//of the second press of two quick clicks on the same spot, so
+			//give the tool that press (finish a dimension, click its end
+			//again to start the next one); a right or middle double-click
+			//is not replayed, its first press already did what it does.
+			//Whatever the tool makes of it, it is not passed on to the
+			//scene: the item under the cursor would open its properties in
+			//the middle of the tool's work. The tool may have finished and
+			//been deleted by now, hence the check.
+		if (m_event_interface && event->button() == Qt::LeftButton) {
+			m_event_interface->mousePressEvent(event);
+		}
+		event->setAccepted(true);
+		return;
+	}
+		//The tool ended on the first click of this double-click (a right
+		//click leaving it, a text placed): the second is still its own.
+	if (m_press_went_to_tool) {
+		event->setAccepted(true);
+		return;
 	}
 
+	const FilteredOutOfClick filtered_out(this, event);
 	QGraphicsScene::mouseDoubleClickEvent(event);
 }
 
@@ -498,6 +575,7 @@ void Diagram::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
 void Diagram::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
 	event->setAccepted(false);
+	m_press_went_to_tool = m_event_interface != nullptr;
 
 	if (m_event_interface) {
 		m_event_interface->mousePressEvent(event);
@@ -525,6 +603,7 @@ void Diagram::mousePressEvent(QGraphicsSceneMouseEvent *event)
 			m_member_to_pick = member->toGraphicsObject();
 		}
 	}
+	const FilteredOutOfClick filtered_out(this, event);
 	QGraphicsScene::mousePressEvent(event);
 	completeGroupSelection();
 }
@@ -653,7 +732,11 @@ void Diagram::keyPressEvent(QKeyEvent *event)
 	qreal top_position = 0;
 	qreal left_position = 0;
 	DiagramContent dc(this);
-	if (dc.items(DiagramContent::All).isEmpty())
+		//A marked cable line counts too: it is not part of DiagramContent
+	bool cable_marked = false;
+	for (QGraphicsItem *item : selectedItems())
+		if (qgraphicsitem_cast<CablePart *>(item)) { cable_marked = true; break; }
+	if (dc.items(DiagramContent::All).isEmpty() && !cable_marked)
 	{
 		event->ignore();
 		QGraphicsScene::keyPressEvent(event);
@@ -675,6 +758,11 @@ void Diagram::keyPressEvent(QKeyEvent *event)
 									  Diagram::xKeyGrid).toInt();
 		int yKeyGrid = settings.value(QStringLiteral("diagrameditor/key_Ygrid"),
 									  Diagram::yKeyGrid).toInt();
+			//Or by the folio's grid step (Display > Grid step), when set so
+		if (settings.value(QStringLiteral("diagrameditor/key_follows_grid"), false).toBool()) {
+			xKeyGrid = FolioGrid::step(settings.value(FolioGrid::x_key), Diagram::xGrid);
+			yKeyGrid = FolioGrid::step(settings.value(FolioGrid::y_key), Diagram::yGrid);
+		}
 		switch(event->key())
 		{
 			case Qt::Key_Left:
@@ -1051,6 +1139,47 @@ QSet<QUuid> Diagram::keptSymbolUuids() const
 }
 
 /**
+	@brief Diagram::keptWireCount
+	@return how many wires this folio could not join to a terminal and
+	holds to save them back (F127, F128). Counted rather than named: a
+	wire whose ends cannot be read is kept as it was read, with no uuid,
+	so several of them are not told apart by one.
+*/
+int Diagram::keptWireCount() const
+{
+	return m_kept_wires.size();
+}
+
+/**
+	@brief Diagram::takeKeptWires
+	Drop every wire this folio keeps (F127, F128) from what gets saved
+	back, and hand all of them over in the return value: a command
+	deleting such wires holds them until it undoes the deletion. The xml
+	nodes stay owned by m_kept_document(), so putting them back reads the
+	same attributes.
+	@return what this folio kept, empty when it kept none
+*/
+QList<Diagram::KeptWire> Diagram::takeKeptWires()
+{
+	const QList<KeptWire> taken = std::as_const(m_kept_wires);
+	m_kept_wires.clear();
+	return taken;
+}
+
+/**
+	@brief Diagram::restoreKeptWires
+	Put back the wires takeKeptWires() gave, so that they are saved again
+	and join their two terminals on the next load, once the definition has
+	them where they were.
+*/
+void Diagram::restoreKeptWires(const QList<KeptWire> &wires)
+{
+	for (const KeptWire &wire : wires)
+		if (!wire.xml.isNull())
+			m_kept_wires.append(wire);
+}
+
+/**
 	@brief Diagram::keepWire
 	Keep @p wire, which could not be joined to its terminals, to save it
 	back (F127, F128). An end found (@p found1, @p found2) is written from
@@ -1280,6 +1409,17 @@ void Diagram::clearEventInterface()
 bool Diagram::eventInterfaceIsRunning() const
 {
 	return m_event_interface && m_event_interface->isRunning();
+}
+
+/**
+	@brief Diagram::toolTookLastPress
+	@return true if the last mouse press went to a tool (an event
+	interface), even one that has finished since: the double-click that
+	may follow belongs to that tool, not to the items under the cursor.
+*/
+bool Diagram::toolTookLastPress() const
+{
+	return m_press_went_to_tool;
 }
 
 /**
@@ -1537,8 +1677,13 @@ QDomDocument Diagram::toXml(bool whole_content, bool is_copy_command) {
 				auto elmt = static_cast<Element *>(qgi);
 				if (whole_content || elmt->isSelected()){
 					//  For a copy/paste command, the text positions must be recalculated for
-					//  correct text alignment, before it is saved to the clipboard
-					if(is_copy_command && (elmt->linkType() == Element::Slave || elmt->linkType()&Element::AllReport))
+					//  correct text alignment, before it is saved to the clipboard.
+					//  A conductor definition reads its texts from the wire it
+					//  stands on, the way a report reads them from the folio it
+					//  leads to, so it belongs in this as well.
+					if(is_copy_command && (elmt->linkType() == Element::Slave
+										   || elmt->linkType()&Element::AllReport
+										   || elmt->linkType() == Element::ConductorDefinition))
 						correctTextPos(elmt);
 					list_elements << elmt;
 				}
@@ -1574,6 +1719,12 @@ QDomDocument Diagram::toXml(bool whole_content, bool is_copy_command) {
 				auto shape = static_cast<QetShapeItem *>(qgi);
 				if (whole_content || shape->isSelected())
 					list_shapes << shape;
+				break;
+			}
+			case StructureBoxItem::Type: {
+				auto box = static_cast<StructureBoxItem *>(qgi);
+				if (whole_content || box->isSelected())
+					list_shapes << box;	//saved as a shape, see StructureBoxItem
 				break;
 			}
 			case QetGraphicsTableItem::Type: {
@@ -1638,7 +1789,9 @@ QDomDocument Diagram::toXml(bool whole_content, bool is_copy_command) {
 			ItemGroups::write(dom_element, elmt);
 			dom_elements.appendChild(dom_element);
 			// If copy is active we have to undo the changes we have made during creating(filling) 'list_elements'
-			if(is_copy_command && (elmt->linkType() == Element::Slave || elmt->linkType()&Element::AllReport))
+			if(is_copy_command && (elmt->linkType() == Element::Slave
+								   || elmt->linkType()&Element::AllReport
+								   || elmt->linkType() == Element::ConductorDefinition))
 				restoreText(elmt);
 		}
 		dom_root.appendChild(dom_elements);
@@ -2465,6 +2618,9 @@ bool Diagram::fromXml(QDomElement &document,
 		if (Element *nvel_elmt = buildElement(element_xml, table_adr_id, consider_informations)) {
 			added_elements << nvel_elmt;
 			if (consider_informations) read_symbols.append({nvel_elmt->uuid(), element_xml});
+				//A pasted pair cross-reference has no link to come with it:
+				//it is pasted as an ordinary contact (@sa Element::pairOf())
+			else nvel_elmt->setPairOf(QUuid());
 		} else if (consider_informations) {
 				//Its definition is missing: kept as read, saved back, so a
 				//save loses nothing (F127)
@@ -2564,7 +2720,9 @@ bool Diagram::fromXml(QDomElement &document,
 	for (auto shape_xml : QET::findInDomElement(root,
 												QStringLiteral("shapes"),
 												QStringLiteral("shape"))) {
-		QetShapeItem *dii = new QetShapeItem (QPointF(0,0));
+		QetShapeItem *dii = StructureBoxItem::isStructureBoxXml(shape_xml)
+				? new StructureBoxItem(QPointF(0,0))
+				: new QetShapeItem (QPointF(0,0));
 		dii -> fromXml(shape_xml);
 		settle_uuid(dii, shape_xml, QStringLiteral("shape"), added_shapes.size());
 		ItemGroups::setGroup(dii, ItemGroups::read(shape_xml));
@@ -2805,6 +2963,9 @@ bool Diagram::fromXml(QDomElement &document,
 	}
 
 	adjustSceneRect();
+		//What is on a layer switched off is not shown
+	if (project()) DrawingLayers::applyTo(this, project()->drawingLayers());
+
 	return(true);
 }
 
@@ -2913,9 +3074,32 @@ void Diagram::refreshContents()
 	Do some specific operation if item need it (for example an element)
 	@param item
 */
+void Diagram::refreshTerminalStrips()
+{
+		//With the setting off nothing is drawn above a strip, so there
+		//is nothing to report again -- and this runs for every wire
+		//which comes or goes on the folio
+	if (!QetSettings::stripWiresShown()) {
+		return;
+	}
+	for (QGraphicsItem *item : items())
+	{
+		if (item && item->type() == TerminalStripItem::Type) {
+			static_cast<TerminalStripItem *>(item)->refreshGeometry();
+		}
+	}
+}
+
 void Diagram::addItem(QGraphicsItem *item)
 {
-	if (!item || isReadOnly() || item->scene() == this) return;
+	if (!item || item->scene() == this) return;
+		//A read-only project still builds its folios when they are first
+		//needed (lazy folios: shown, exported, saved elsewhere): what they
+		//hold is read in, not an edit. Refused, a folio not built when the
+		//project was opened came out empty, and so did every copy of it.
+	const projectDataBase *db = m_project ? m_project->dataBase() : nullptr;
+	const bool reading = m_loading_deferred || (db && db->isBuildingFolio());
+	if (isReadOnly() && !reading) return;
 	QGraphicsScene::addItem(item);
 
 	switch (item->type())
@@ -2924,9 +3108,43 @@ void Diagram::addItem(QGraphicsItem *item)
 		{
 			Element *elmt = static_cast<Element *>(item);
 			m_project->dataBase()->addElement(elmt);
+			if (m_project) {
+				const QString el_layer = DrawingLayers::layerOf(elmt);
+				if (!el_layer.isEmpty()) {
+					if (!m_project->drawingLayers().contains(el_layer)) {
+						if (reading || m_project->state() == QETProject::ProjectParsingRunning) {
+							DrawingLayers::Set set = m_project->drawingLayers();
+							if (DrawingLayers::ensureLayer(set, el_layer, true)) {
+								m_project->setDrawingLayers(set);
+							}
+						} else {
+							const QString resolved = LayersDialog::resolveMissingLayer(m_project, el_layer);
+							if (resolved != el_layer) {
+								DrawingLayers::setLayerOf(elmt, resolved);
+							}
+						}
+					}
+					DrawingLayers::apply(elmt, m_project->drawingLayers());
+				}
+			}
 			if ((elmt->linkType() & Element::AllReport) && m_project->chainedReports()) {
 				m_project->scheduleAutoLink();
 			}
+				//A folio report reads its key from the wire its terminal
+				//holds, when this project chains by that wire's function
+			if (elmt->linkType() & Element::AllReport) {
+				for (Terminal *terminal : elmt->terminals()) {
+					connect(terminal, &Terminal::conductorWasAdded,
+							m_project, &QETProject::reportKeySourceChanged,
+							Qt::UniqueConnection);
+					connect(terminal, &Terminal::conductorWasRemoved,
+							m_project, &QETProject::reportKeySourceChanged,
+							Qt::UniqueConnection);
+				}
+			}
+				//A list which follows the symbols themselves hears
+				//about one placed after the list was made here
+			emit elementAdded(elmt);
 			break;
 		}
 		case Conductor::Type:
@@ -2934,11 +3152,21 @@ void Diagram::addItem(QGraphicsItem *item)
 			Conductor *conductor = static_cast<Conductor *>(item);
 			conductor->terminal1->addConductor(conductor);
 			conductor->terminal2->addConductor(conductor);
+				//The wires which end at a terminal strip are drawn by
+				//the strip itself, and only now is this one among them
+			refreshTerminalStrips();
 			conductor->calculateTextItemPosition();
 			m_project->dataBase()->addConductor(conductor);
+				//The function of this wire can be what chains the folio
+				//reports it ends on
+			connect(conductor, &Conductor::functionChanged,
+					m_project, &QETProject::reportKeySourceChanged,
+					Qt::UniqueConnection);
+			m_project->reportKeySourceChanged(conductor);
 			break;
 		}
 		case QetShapeItem::Type:
+		case StructureBoxItem::Type:
 		case DimensionItem::Type:
 		case IndependentTextItem::Type:
 		case DiagramImageItem::Type:
@@ -2961,6 +3189,22 @@ void Diagram::removeItem(QGraphicsItem *item)
 {
 	if (!item || isReadOnly()) return;
 
+	Element *removed_element = nullptr;
+	switch (item->type())
+	{
+		case Element::Type:
+		case Conductor::Type:
+		case QetShapeItem::Type:
+		case StructureBoxItem::Type:
+		case DimensionItem::Type:
+		case IndependentTextItem::Type:
+		case DiagramImageItem::Type:
+				//A deletion is an edit of the folio too (#2069): noted
+				//while the item is still on it
+			m_project->dataBase()->noteEditedItem(item->toGraphicsObject());
+			break;
+		default: {break;}
+	}
 	switch (item->type())
 	{
 		case Element::Type:
@@ -2971,6 +3215,7 @@ void Diagram::removeItem(QGraphicsItem *item)
 			if ((elmt->linkType() & Element::AllReport) && m_project->chainedReports()) {
 				m_project->scheduleAutoLink();
 			}
+			removed_element = elmt;
 			break;
 		}
 		case Conductor::Type:
@@ -2978,10 +3223,15 @@ void Diagram::removeItem(QGraphicsItem *item)
 			Conductor *conductor = static_cast<Conductor *>(item);
 			conductor->terminal1->removeConductor(conductor);
 			conductor->terminal2->removeConductor(conductor);
+				//One wire the strips above them drew may be gone
+			refreshTerminalStrips();
 			m_project->dataBase()->removeConductor(conductor);
+				//The wire a folio report read its key from may be this one
+			m_project->reportKeySourceChanged(conductor);
 			break;
 		}
 		case QetShapeItem::Type:
+		case StructureBoxItem::Type:
 		case DimensionItem::Type:
 		case IndependentTextItem::Type:
 		case DiagramImageItem::Type:
@@ -2994,6 +3244,12 @@ void Diagram::removeItem(QGraphicsItem *item)
 	}
 
 	QGraphicsScene::removeItem(item);
+
+		//Now that the folio no longer holds it: a list which reads
+		//the symbols themselves drops the row it had for this element
+	if (removed_element) {
+		emit elementRemoved(removed_element);
+	}
 }
 /**
 	@brief Diagram::titleChanged
@@ -3073,6 +3329,7 @@ void Diagram::selectAll()
 
 	blockSignals(true);
 	foreach(QGraphicsItem *qgi, items()) qgi -> setSelected(true);
+	filterSelection();
 	blockSignals(false);
 	emit(selectionChanged());
 }
@@ -3129,12 +3386,9 @@ void Diagram::selectAllConductors()
 {
 	if (items().isEmpty()) return;
 
-	blockSignals(true);
-	for (auto item : items()) {
-		item -> setSelected(dynamic_cast<Conductor *>(item) != nullptr);
-	}
-	blockSignals(false);
-	emit selectionChanged();
+	selectOnly([](QGraphicsItem *item) {
+		return dynamic_cast<Conductor *>(item) != nullptr;
+	});
 }
 
 /**
@@ -3146,9 +3400,56 @@ void Diagram::selectAllTextFields()
 {
 	if (items().isEmpty()) return;
 
+	selectOnly([](QGraphicsItem *item) {
+		return dynamic_cast<DiagramTextItem *>(item) != nullptr;
+	});
+}
+
+/**
+	@brief Diagram::selectSameSymbols
+	Select every element on this diagram drawn from the same definition
+	as a selected element, deselecting anything else. Nothing changes
+	when no element is selected.
+*/
+void Diagram::selectSameSymbols()
+{
+	QSet<QString> locations;
+	for (QGraphicsItem *item : selectedItems()) {
+		if (auto *element = qgraphicsitem_cast<Element *>(item)) {
+			locations << element -> location().toString();
+		}
+	}
+	if (locations.isEmpty()) return;
+
+	selectOnly([&locations](QGraphicsItem *item) {
+		auto *element = qgraphicsitem_cast<Element *>(item);
+		return element && locations.contains(element -> location().toString());
+	});
+}
+
+/**
+	@brief Diagram::selectOnly
+	Select the items of this diagram @p wanted accepts, and nothing else,
+	then emit selectionChanged() once.
+	Deselecting first: a selected wire or text has handles, child items
+	that are deleted when it is deselected, so a list of the items taken
+	before would still hold them (see invertSelection()). The items are
+	listed only once nothing is selected; selecting only adds handles.
+	@param wanted
+*/
+void Diagram::selectOnly(const std::function<bool(QGraphicsItem *)> &wanted)
+{
 	blockSignals(true);
-	for (auto item : items()) {
-		item -> setSelected(dynamic_cast<DiagramTextItem *>(item) != nullptr);
+	clearSelection();
+	const QList<QGraphicsItem *> all = items();
+	QList<QGraphicsItem *> chosen;
+	for (QGraphicsItem *item : all) {
+		if (wanted(item)) {
+			chosen << item;
+		}
+	}
+	for (QGraphicsItem *item : std::as_const(chosen)) {
+		item -> setSelected(true);
 	}
 	blockSignals(false);
 	emit selectionChanged();
@@ -3168,6 +3469,17 @@ void Diagram::setItemGroup(QGraphicsItem *item, const QUuid &group)
 		m_project->dataBase()->itemGroupChanged(item);
 	}
 	emit itemGroupChanged();
+}
+
+/**
+	@brief Diagram::selectionFragment
+	@return the selection as a copy writes it, cable lines included
+*/
+QString Diagram::selectionFragment()
+{
+	QDomDocument document = toXml(false, true);
+	CableCopy::write(this, document);
+	return document.toString();
 }
 
 /**
@@ -3329,6 +3641,46 @@ void Diagram::loadFolioSeqHash(QHash<QString,
 				j++;
 			}
 		}
+}
+
+/**
+	@brief Diagram::setFolioSeqValues
+	What this folio has handed out of the numbering @p title, at level
+	@p level for @p owner ("element" or "conductor"), is @p values from
+	now on -- the hash this folio numbers from, and the rows the project
+	saves them in, which writeFolioCounters() writes back into the file.
+
+	Writing both is what insertFolioSeqHash() and folioSequentialsFromXml()
+	do, and it is what keeps a counter the user put back, or one which
+	went down because the folio was numbered over from the start, from
+	being overwritten by the value saved for it.
+*/
+void Diagram::setFolioSeqValues(const QString &owner,
+				const QString &level,
+				const QString &title,
+				const QStringList &values)
+{
+	const bool element = owner == QLatin1String("element");
+	const bool conductor = owner == QLatin1String("conductor");
+	if (!element && !conductor) {
+		return;
+	}
+	QHash<QString, QStringList> *hash = nullptr;
+	if (level == QLatin1String("unitfolio")) {
+		hash = element ? &m_elmt_unitfolio_max : &m_cnd_unitfolio_max;
+	} else if (level == QLatin1String("tenfolio")) {
+		hash = element ? &m_elmt_tenfolio_max : &m_cnd_tenfolio_max;
+	} else if (level == QLatin1String("hundredfolio")) {
+		hash = element ? &m_elmt_hundredfolio_max : &m_cnd_hundredfolio_max;
+	}
+	if (!hash) {
+		return;
+	}
+	hash->insert(title, values);
+	if (project() && project()->dataBase()) {
+		project()->dataBase()->setFolioCounterValues(
+				uuid(), owner, level, title, values);
+	}
 }
 
 /**
@@ -3855,6 +4207,126 @@ QPointF Diagram::snapToGrid(const QPointF &p)
 
 namespace {
 		/// -1 until read from the settings
+	int s_selection_filter = -1;
+}
+
+/**
+	@brief Diagram::selectionFilter
+	@return what a click, a selection rectangle and Select All pick, see
+	SelectionFilter; All by default, as always before.
+*/
+Diagram::SelectionFilter Diagram::selectionFilter()
+{
+	if (s_selection_filter < 0) {
+		s_selection_filter = qBound(0, QSettings().value(
+			QStringLiteral("diagrameditor/selection_filter"), 0).toInt(), 5);
+	}
+	return static_cast<SelectionFilter>(s_selection_filter);
+}
+
+/**
+	@brief Diagram::setSelectionFilter
+	@param filter : see selectionFilter(); kept in the settings, for every
+	folio from the next click.
+*/
+void Diagram::setSelectionFilter(SelectionFilter filter)
+{
+	s_selection_filter = static_cast<int>(filter);
+	QSettings().setValue(QStringLiteral("diagrameditor/selection_filter"), s_selection_filter);
+}
+
+/**
+	@brief Diagram::filterPick
+	@param item
+	@return how the selection filter treats @a item. Only items the user
+	can select are filtered: handles, terminals and the like are left alone.
+*/
+Diagram::FilterPick Diagram::filterPick(const QGraphicsItem *item)
+{
+	const SelectionFilter filter = selectionFilter();
+	if (filter == SelectionFilter::All || !item
+		|| !(item->flags() & QGraphicsItem::ItemIsSelectable)) {
+		return FilterPick::Item;
+	}
+
+	const int type = item->type();
+	const bool symbol_text = type == DynamicElementTextItem::Type
+							 || type == ElementTextItemGroup::Type;
+	bool picked = false;
+	switch (filter) {
+		case SelectionFilter::All:
+		case SelectionFilter::Automatic:
+			if (symbol_text) return FilterPick::Owner;
+			picked = true;
+			break;
+		case SelectionFilter::Symbols:
+			if (symbol_text) return FilterPick::Owner;
+			picked = type == Element::Type;
+			break;
+		case SelectionFilter::Conductors:
+			picked = type == Conductor::Type;
+			break;
+		case SelectionFilter::FreeTexts:
+			picked = type == IndependentTextItem::Type;
+			break;
+		case SelectionFilter::SymbolTexts:
+			picked = symbol_text;
+			break;
+	}
+	return picked ? FilterPick::Item : FilterPick::None;
+}
+
+/**
+	@brief Diagram::pickAt
+	@return the topmost item at @a pos that the selection filter picks, a
+	symbol for one of its texts; the topmost item at all, as itemAt(), when
+	everything is picked.
+*/
+QGraphicsItem *Diagram::pickAt(const QPointF &pos, const QTransform &view_transform) const
+{
+	if (selectionFilter() == SelectionFilter::All) {
+		return itemAt(pos, view_transform);
+	}
+	const QList<QGraphicsItem *> under = items(pos, Qt::IntersectsItemShape,
+											   Qt::DescendingOrder, view_transform);
+	for (QGraphicsItem *item : under) {
+		switch (filterPick(item)) {
+			case FilterPick::Item:
+				return item;
+			case FilterPick::Owner:
+				if (auto text = qgraphicsitem_cast<DynamicElementTextItem *>(item)) {
+					if (text->parentElement()) return text->parentElement();
+				} else if (auto group = qgraphicsitem_cast<ElementTextItemGroup *>(item)) {
+					if (group->parentElement()) return group->parentElement();
+				}
+				return item;
+			case FilterPick::None:
+				break;
+		}
+	}
+	return nullptr;
+}
+
+/**
+	@brief Diagram::filterSelection
+	Deselect what the selection filter leaves out, the texts of symbols
+	too: a selection rectangle or Select All picks a symbol by itself, not
+	by its texts.
+*/
+void Diagram::filterSelection()
+{
+	if (selectionFilter() == SelectionFilter::All) return;
+
+	const QList<QGraphicsItem *> selected = selectedItems();
+	for (QGraphicsItem *item : selected) {
+		if (filterPick(item) != FilterPick::Item) {
+			item->setSelected(false);
+		}
+	}
+}
+
+namespace {
+		/// -1 until read from the settings
 	int s_grid_snap = -1;
 	const QString grid_snap_key = QStringLiteral("diagrameditor/grid_snap");
 }
@@ -3877,21 +4349,30 @@ void Diagram::setGridSnap(bool snap)
 	Return the nearest point of p on the text grid, see TextGrid.
 	Ctrl held, or the snap switched off, rounds to the nearest pixel
 	instead, as snapToGrid() does.
-	@param p point to find the nearest snapped point
+	@param p : the position @a text is about to take, in its parent's
+	coordinates
+	@param text : the text being moved. With the "middle" setting on, the
+	middle of what it shows goes on the grid rather than the top left
+	corner of its frame, so a short text such as a terminal number stands
+	centred on a grid line. Without @a text, @a p itself is snapped.
 	@return
 */
-QPointF Diagram::snapToTextGrid(const QPointF &p)
+QPointF Diagram::snapToTextGrid(const QPointF &p, const QGraphicsItem *text)
 {
 	QSettings settings;
 	const qreal divisor =
 		!gridSnap() || QApplication::keyboardModifiers().testFlag(Qt::ControlModifier)
 			? 0
 			: settings.value(TextGrid::settings_key, 1).toReal();
+	const QPointF middle = text && divisor > 0
+			&& settings.value(TextGrid::middle_key, false).toBool()
+		? text->mapToParent(text->boundingRect().center()) - text->pos()
+		: QPointF();
 
-	return TextGrid::snap(p,
+	return TextGrid::snap(p + middle,
 						  FolioGrid::step(settings.value(FolioGrid::x_key), Diagram::xGrid),
 						  FolioGrid::step(settings.value(FolioGrid::y_key), Diagram::yGrid),
-						  divisor);
+						  divisor) - middle;
 }
 
 
@@ -4090,8 +4571,12 @@ void Diagram::correctTextPos(Element* elmt)
 						composite_text.replace(QETInformation::infoToVar(variable),"");
 				}
 			}
-				// create compositeText() without variables for report item
-			else if(elmt->linkType()&Element::AllReport){
+				// create compositeText() without variables for a report
+				// item or a conductor definition: both fill their texts
+				// from what hangs on their wire, so their variables are
+				// the same ones
+			else if(elmt->linkType()&Element::AllReport
+					|| elmt->linkType()==Element::ConductorDefinition){
 				const QStringList variables_list = QETInformation::folioReportInfoKeys();
 				for (auto &variable : variables_list){
 					if(composite_text.contains(QETInformation::infoToVar(variable)))
@@ -4129,7 +4614,8 @@ void Diagram::correctTextPos(Element* elmt)
 							composite_text.replace(QETInformation::infoToVar(variable),"");
 					}
 				}
-				else if(elmt->linkType()&Element::AllReport){
+				else if(elmt->linkType()&Element::AllReport
+						|| elmt->linkType()==Element::ConductorDefinition){
 					QStringList variables_list = QETInformation::folioReportInfoKeys();
 					for (auto variable : variables_list){
 						if(composite_text.contains(QETInformation::infoToVar(variable)))
@@ -4202,6 +4688,9 @@ void Diagram::restoreText(Element* elmt)
 }
 
 QUndoStack &Diagram::undoStack() {
+		//Asked for to push an edit of this folio, most often: an open
+		//revision ticks it (#2069)
+	project()->folioAboutToBeEdited(this);
 	return *(project()->undoStack());
 }
 

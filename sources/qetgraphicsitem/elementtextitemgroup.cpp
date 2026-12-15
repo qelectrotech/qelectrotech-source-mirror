@@ -16,12 +16,12 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "elementtextitemgroup.h"
-#include "../shownkinds.h"
-#include "../qetproject.h"
-#include "../QPropertyUndoCommand/qpropertyundocommand.h"
-#include "../diagram.h"
-#include "../qetapp.h"
-#include "../undocommand/addelementtextcommand.h"
+#include <shownkinds.h>
+#include <qetproject.h>
+#include <QPropertyUndoCommand/qpropertyundocommand.h>
+#include <diagram.h>
+#include <qetapp.h>
+#include <undocommand/addelementtextcommand.h>
 #include "crossrefitem.h"
 #include "dynamicelementtextitem.h"
 #include "element.h"
@@ -65,6 +65,14 @@ ElementTextItemGroup::ElementTextItemGroup(const QString &name,
 		m_project_xref_connection = connect(
 			parent->diagram()->project(),
 			&QETProject::XRefPropertiesChanged,
+			this,
+			&ElementTextItemGroup::updateXref);
+		//undo() puts a deleted folio back, and with it a master or a
+		//report this group draws: nothing else tells it to look again
+	if(parent->diagram())
+		connect(
+			parent->diagram()->project(),
+			&QETProject::diagramAdded,
 			this,
 			&ElementTextItemGroup::updateXref);
 }
@@ -767,6 +775,16 @@ void ElementTextItemGroup::setPos(qreal x, qreal y)
 */
 void ElementTextItemGroup::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {	
+		//Belonging to its symbol (the selection filter): the symbol is
+		//picked and moved, unless Shift is held, as for a text of a symbol
+	m_move_parent = parentElement()
+					&& Diagram::filterPick(this) == Diagram::FilterPick::Owner
+					&& !(event->modifiers() & Qt::ShiftModifier);
+	if (m_move_parent) {
+		parentElement()->mousePressEvent(event);
+		return;
+	}
+
 	if(event->button() == Qt::LeftButton)
 	{
 		m_first_move = true;
@@ -783,6 +801,10 @@ void ElementTextItemGroup::mousePressEvent(QGraphicsSceneMouseEvent *event)
 */
 void ElementTextItemGroup::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 {
+	if (m_move_parent) {
+		parentElement()->mouseMoveEvent(event);
+		return;
+	}
 	if((event->buttons() & Qt::LeftButton) && (flags() & ItemIsMovable))
 	{
 		if(diagram() && m_first_move)
@@ -802,7 +824,7 @@ void ElementTextItemGroup::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 		button_down_parent_pos = mapToParent(mapFromScene(event->buttonDownScenePos(Qt::LeftButton)));
 		
 		QPointF new_pos = m_initial_position + current_parent_pos - button_down_parent_pos;
-		event->modifiers() == Qt::ControlModifier ? setPos(new_pos) : setPos(Diagram::snapToTextGrid(new_pos));
+		event->modifiers() == Qt::ControlModifier ? setPos(new_pos) : setPos(Diagram::snapToTextGrid(new_pos, this));
 		
 		if(diagram())
 			diagram()->elementTextsMover().continueMovement(event);
@@ -820,6 +842,10 @@ void ElementTextItemGroup::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 */
 void ElementTextItemGroup::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 {
+	if (m_move_parent) {
+		parentElement()->mouseReleaseEvent(event);
+		return;
+	}
 	if(diagram())
 	{
 		diagram()->elementTextsMover().endMovement();
@@ -834,6 +860,10 @@ void ElementTextItemGroup::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 void ElementTextItemGroup::mouseDoubleClickEvent(
 		QGraphicsSceneMouseEvent *event)
 {
+	if (parentElement() && Diagram::filterPick(this) == Diagram::FilterPick::Owner) {
+		parentElement()->mouseDoubleClickEvent(event);
+		return;
+	}
 	if(m_slave_Xref_item)
 	{
 		if(m_slave_Xref_item->boundingRect().contains(mapToItem(m_slave_Xref_item, event->pos())))
@@ -961,7 +991,7 @@ void ElementTextItemGroup::updateXref()
 					{
 						QString xref_label = xrp.slaveLabel();
 						autonum::sequentialNumbers seq_copy = master_elmt->sequenceStruct();
-						xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt);
+						xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt, nullptr, m_parent_element->diagram());
 
 						DiagramContext dc = m_parent_element->elementInformations();
 						if(dc.value("xref").toString() != xref_label)
@@ -993,7 +1023,7 @@ void ElementTextItemGroup::updateXref()
 				{
 					QString xref_label = xrp.slaveLabel();
 					autonum::sequentialNumbers seq_copy = master_elmt->sequenceStruct();
-					xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt);
+					xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt, nullptr, m_parent_element->diagram());
 					
 					if(!m_slave_Xref_item)
 					{
@@ -1026,6 +1056,12 @@ void ElementTextItemGroup::updateXref()
 		delete m_Xref_item;
 		m_Xref_item = nullptr;	
 	}
+		//Take the connections with them, the way
+		//DynamicElementTextItem::clearFormulaConnection() does:
+		//emptying this list leaves them running, and the next
+		//registration would be a second one
+	for(const QMetaObject::Connection& c : m_update_slave_Xref_connection)
+		disconnect(c);
 	m_update_slave_Xref_connection.clear();
 
 	if(m_slave_Xref_item)
@@ -1046,7 +1082,7 @@ void ElementTextItemGroup::updateXref()
 				{
 					QString xref_label = xrp.slaveLabel();
 					autonum::sequentialNumbers seq_copy = master_elmt->sequenceStruct();
-					xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt);
+					xref_label = autonum::AssignVariables::formulaToLabel(xref_label, seq_copy, master_elmt->diagram(), master_elmt, nullptr, m_parent_element->diagram());
 
 					DiagramContext dc = m_parent_element->elementInformations();
 					if(dc.value("xref").toString() != xref_label)

@@ -16,22 +16,29 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "diagrameventaddelement.h"
-#include "../qetproject.h"
-#include "../conductorautonumerotation.h"
-#include "../diagram.h"
-#include "../undocommand/addgraphicsobjectcommand.h"
-#include "../undocommand/deleteqgraphicsitemcommand.h"
-#include "../factory/elementfactory.h"
-#include "../qetapp.h"
-#include "../qetdiagrameditor.h"
-#include "../qetgraphicsitem/element.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../qetgraphicsitem/terminal.h"
-#include "../qet.h"
-#include "../autobreakconductor.h"
-#include "../connectionsymbols.h"
-#include "../diagramcontent.h"
-#include "../autoconnect.h"
+#include "../projectcheck/contactdirection.h"
+#include "../projectcheck/designationside.h"
+#include "../devicetype/devicetypeplacement.h"
+#include "../ui/devicetypechooser.h"
+#include "../ui/placelabelpartdialog.h"
+#include <qetproject.h>
+#include <conductorautonumerotation.h>
+#include <diagram.h>
+#include <undocommand/addgraphicsobjectcommand.h>
+#include <undocommand/deleteqgraphicsitemcommand.h>
+#include <factory/elementfactory.h>
+#include <qetapp.h>
+#include <qetdiagrameditor.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/terminal.h>
+#include <qet.h>
+#include <autobreakconductor.h>
+#include <connectionsymbols.h>
+#include <diagramcontent.h>
+#include <autoconnect.h>
+#include <QPointer>
+#include <QTimer>
 #include <QGraphicsLineItem>
 #include <QGraphicsPathItem>
 #include <QPainterPath>
@@ -139,7 +146,9 @@ void DiagramEventAddElement::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 void DiagramEventAddElement::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
 	m_drag_cancelled = false;
-	if (m_element && event->button() == Qt::LeftButton && AutoConnect::isOn(m_diagram)) {
+	if (m_element && event->button() == Qt::LeftButton && !m_placed
+		&& (AutoConnect::isOn(m_diagram)
+		    || (m_diagram->project()->autoConductor() && AutoConnect::dragPlacesWithAutoConductor()))) {
 		m_pressed = true;
 		m_press_pos = Diagram::snapToGrid(event->scenePos());
 	}
@@ -214,7 +223,15 @@ void DiagramEventAddElement::keyPressEvent(QKeyEvent *event)
 {
 	if (m_element && event->key() == Qt::Key_Space)
 	{
-		m_element->setRotation(m_element->rotation() + 90);
+			//IEC 61082-1 7.4.4.4, when the project asks for it: a
+			//contact goes from operating left to right on a vertical line
+			//to operating upwards on a horizontal one, and back
+		if (m_diagram->project() && m_diagram->project()->contactsIecWay()
+			&& ContactDirection::isContact(m_element))
+			m_element->setRotation(ContactDirection::nextIecRotation(
+									   m_element, m_element->rotation()));
+		else
+			m_element->setRotation(m_element->rotation() + 90);
 		if (m_dragging && m_drag_line)
 			updateDrag(m_drag_line->line().p2());
 		event->setAccepted(true);
@@ -261,7 +278,10 @@ bool DiagramEventAddElement::buildElement()
 	m_element = ElementFactory::Instance() -> createElement(loc, nullptr, &state);
 		//The creation of element failed, we delete it
 	if (state) {
+			//Nothing must point at the deleted element: the mouse moves,
+			//Space and the destructor would all use it after it is gone
 		delete m_element;
+		m_element = nullptr;
 		return(false);
 	}
 		//Everything is good
@@ -382,8 +402,12 @@ void DiagramEventAddElement::addElement()
 		//Track the endpoints of broken conductors so auto-connect doesn't create duplicates.
 	QList<Conductor *> conductors_handled;
 	QSet<Terminal *> used_terminals;
+	QList<BrokenConductor> broken;
 	QSet<Terminal *> broken_endpoints = autoBreakConductors(m_diagram, element, undo_object,
-							    conductors_handled, used_terminals);
+							    conductors_handled, used_terminals,
+							    &broken);
+	numberBrokenConductors(m_diagram, element->name(), broken,
+			       conductors_handled, undo_object);
 
 		//Auto-connect: collect all aligned pairs first, then filter and process.
 	QList<QPair<Terminal *, Terminal *>> aligned_pairs;
@@ -401,6 +425,11 @@ void DiagramEventAddElement::addElement()
 		Conductor *conductor = new Conductor(pair.first, pair.second);
 		new AddGraphicsObjectCommand(conductor, m_diagram, QPointF(), undo_object);
 
+			//An empty side of a function separated terminal element takes
+			//what the separation lets through from its other side (@see
+			//Conductor::applySeparatedNodePropertiesIfEmpty)
+		conductor->applySeparatedNodePropertiesIfEmpty();
+
 			//Autonum the new conductor, the undo command associated for this, have for parent undo_object
 		ConductorAutoNumerotation can  (conductor, m_diagram, undo_object);
 		can.numerate();
@@ -417,10 +446,53 @@ void DiagramEventAddElement::addElement()
 		//change it triggers is part of the same undo macro as the element's
 		//own placement (one Ctrl+Z reverts both, instead of silently
 		//leaving the counter advanced).
-	element->setUpFormula(true, undo_object);
+	if (m_placed)
+		m_placed(element, undo_object);
+	else
+		element->setUpFormula(true, undo_object);
+
+		//IEC 61082-1 7.1.6.1, when the project asks for it: the
+		//designation to the left of the symbol, or above it, in the same
+		//undo step as the placing
+	DesignationSide::onPlacing(element, undo_object);
 
 	m_diagram -> undoStack().push(undo_object);
 	element->freezeNewAddedElement();
+
+		//The label and the part of a symbol just placed, when the setting
+		//says so (PlaceLabelPartDialog); it goes on with the device type
+		//question when the part did not bring a type
+	if (!m_placed && PlaceLabelPartDialog::asksFor(element))
+	{
+		QPointer<Element> placed = element;
+		QWidget *view = m_diagram->views().value(0);
+		QTimer::singleShot(0, element, [placed, view]() {
+			if (placed) PlaceLabelPartDialog::askFor(placed, view);
+		});
+	}
+		//A master placed in a project following the device types: which
+		//type is it? Asked once the placing is pushed (DeviceTypeChooser).
+		//Then, when asked for, how to go on with the parts of its type
+	else if (!m_placed && m_diagram->project()
+		&& (m_diagram->project()->followDeviceTypes() || DeviceTypePlacement::askAfterHead())
+		&& (element->linkType() & Element::Master))
+	{
+		QPointer<Element> placed = element;
+		QWidget *view = m_diagram->views().value(0);
+		QTimer::singleShot(0, element, [placed, view]() {
+			if (placed) DeviceTypeChooser::askFor(placed, view);
+			if (placed) DeviceTypePlacement::offerParts(placed, view);
+		});
+	}
+
+	if (m_placed)
+	{
+		m_diagram->removeItem(m_element);
+		m_element->deleteLater();
+		m_element = nullptr;
+		m_running = false;
+		emit finish();
+	}
 }
 
 /**
@@ -554,11 +626,16 @@ void DiagramEventAddElement::addElements(const QList<QPointF> &positions)
 		//As addElement(): the element that follows the mouse is not part
 		//of the folio
 	m_diagram->removeItem(m_element);
-	AutoConnect::update(m_diagram, added, {}, undo_object);
+	if (AutoConnect::isOn(m_diagram))
+		AutoConnect::update(m_diagram, added, {}, undo_object);
+	else
+		AutoConnect::connectOnce(m_diagram, added, undo_object);
 	m_diagram->addItem(m_element);
 
-	for (Element *element : std::as_const(added))
+	for (Element *element : std::as_const(added)) {
 		element->setUpFormula(true, undo_object);
+		DesignationSide::onPlacing(element, undo_object);
+	}
 	m_diagram->undoStack().push(undo_object);
 	for (Element *element : std::as_const(added))
 		element->freezeNewAddedElement();

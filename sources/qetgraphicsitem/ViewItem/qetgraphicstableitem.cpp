@@ -16,16 +16,17 @@
 	along with QElectroTech. If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetgraphicstableitem.h"
-#include "../../shownkinds.h"
-#include "../../qetproject.h"
-#include "../../QPropertyUndoCommand/qpropertyundocommand.h"
-#include "../../cablelist/cablelistmodel.h"
-#include "../../createdxf.h"
-#include "../../diagram.h"
-#include "../../elementprovider.h"
-#include "../../qetmessagebox.h"
-#include "../../qetxml.h"
-#include "../../utils/qetutils.h"
+#include <shownkinds.h>
+#include <qetproject.h>
+#include <QPropertyUndoCommand/qpropertyundocommand.h>
+#include <cablelist/cablelistmodel.h>
+#include <terminallist/terminallistmodel.h>
+#include <createdxf.h>
+#include <diagram.h>
+#include <elementprovider.h>
+#include <qetmessagebox.h>
+#include <qetxml.h>
+#include <utils/qetutils.h>
 #include "projectdbmodel.h"
 #include "qetgraphicsheaderitem.h"
 
@@ -37,6 +38,8 @@
 
 static int no_model_height = 20;
 static int no_model_width = 40;
+
+bool QetGraphicsTableItem::s_build_in_progress = false;
 
 /**
 	@brief QetGraphicsTableItem::adjustTableToFolio
@@ -209,7 +212,24 @@ void QetGraphicsTableItem::setModel(QAbstractItemModel *model)
 	if (m_next_table) {
 		m_next_table->setModel(m_model);
 	}
+	tellModelItsFolio();
 	emit changed();
+}
+
+/**
+	@brief QetGraphicsTableItem::tellModelItsFolio
+	The head table of a chain tells its model which folio it is on, for
+	a query that reads its own folio (a revision table showing only that
+	folio's revisions, #2069). Its next tables share the model.
+*/
+void QetGraphicsTableItem::tellModelItsFolio()
+{
+	if (previousTable() || !diagram()) {
+		return;
+	}
+	if (auto *db_model = qobject_cast<ProjectDBModel *>(m_model.data())) {
+		db_model->setFolio(diagram()->uuid().toString());
+	}
 }
 
 /**
@@ -463,6 +483,9 @@ void QetGraphicsTableItem::setPreviousTable(QetGraphicsTableItem *table)
 		else if (auto *cable_model = dynamic_cast<CableListModel *>(old_model)) {
 			setModel(new CableListModel(*cable_model));
 		}
+		else if (auto *terminal_model = dynamic_cast<TerminalListModel *>(old_model)) {
+			setModel(new TerminalListModel(*terminal_model));
+		}
 	}
 	emit changed();
 
@@ -658,6 +681,9 @@ QDomElement QetGraphicsTableItem::toXml(QDomDocument &dom_document) const
 		else if (auto cable_model = dynamic_cast<CableListModel *>(m_model.data())) {
 			dom_model.appendChild(cable_model->toXml(dom_document));
 		}
+		else if (auto terminal_model = dynamic_cast<TerminalListModel *>(m_model.data())) {
+			dom_model.appendChild(terminal_model->toXml(dom_document));
+		}
 		dom_table.appendChild(dom_model);
 
 	}
@@ -716,6 +742,8 @@ void QetGraphicsTableItem::fromXml(const QDomElement &dom_element)
 					ProjectDBModel::xmlTagName());
 		auto cable_model_element = model_element.firstChildElement(
 					CableListModel::xmlTagName());
+		auto terminal_model_element = model_element.firstChildElement(
+					TerminalListModel::xmlTagName());
 
 		if (!cable_model_element.isNull())
 		{
@@ -723,6 +751,14 @@ void QetGraphicsTableItem::fromXml(const QDomElement &dom_element)
 						this->diagram()->project(),
 						this->diagram()->project());
 			model_->fromXml(cable_model_element);
+			this->setModel(model_);
+		}
+		else if (!terminal_model_element.isNull())
+		{
+			auto model_ = new TerminalListModel(
+						this->diagram()->project(),
+						this->diagram()->project());
+			model_->fromXml(terminal_model_element);
 			this->setModel(model_);
 		}
 		else
@@ -739,6 +775,11 @@ void QetGraphicsTableItem::fromXml(const QDomElement &dom_element)
 	m_header_item->fromXml(
 				dom_element.firstChildElement(
 					QetGraphicsHeaderItem::xmlTagName()));
+		//The model set above took the default header's minimum widths:
+		//take the restored header's, or the columns are sized from one and
+		//the table's width from the other, and the table grows past the
+		//width it was saved with
+	setUpColumnAndRowMinimumSize();
 	emit changed();
 }
 
@@ -820,7 +861,9 @@ bool QetGraphicsTableItem::toDXF(const QString &filepath)
 
 			Createdxf::drawTextAligned(
 						filepath,
-						m_model->index(index_row, j).data().toString(),
+						ProjectDBModel::shownText(
+							m_model,
+							m_model->index(index_row, j).data().toString()),
 						x,y,h1,0,0,0,valign,x,0,0);
 		}
 	}
@@ -904,6 +947,7 @@ QVariant QetGraphicsTableItem::itemChange(
 		if (!scene() && m_handler_item.scene()) {
 			m_handler_item.scene()->removeItem(&m_handler_item);
 		}
+		tellModelItsFolio();
 	}
 
 	return QetGraphicsItem::itemChange(change, value);
@@ -919,9 +963,36 @@ void QetGraphicsTableItem::modelReseted()
 
 	if (!previousTable()) //this is the head table
 	{
+			//While a chain of tables is being made, its rows are
+			//worked out one signal at a time and every table added
+			//would ask about a chain which is not finished yet: the
+			//check waits for the build to end and is made once there
+		if (s_build_in_progress) {
+			return;
+		}
 		checkInsufficientRowsCount(this);
 		removeUselessNextTable();
 	}
+}
+
+/**
+ * @brief QetGraphicsTableItem::setBuildInProgress
+ * Tell the tables that a chain of them is being made, so that the
+ * check for rows which do not fit waits for it to end.
+ * @param in_progress true while the chain is being made
+ */
+void QetGraphicsTableItem::setBuildInProgress(bool in_progress)
+{
+	s_build_in_progress = in_progress;
+}
+
+/**
+ * @brief QetGraphicsTableItem::buildInProgress
+ * @return true while a chain of tables is being made
+ */
+bool QetGraphicsTableItem::buildInProgress()
+{
+	return s_build_in_progress;
 }
 
 /**
@@ -938,7 +1009,13 @@ void QetGraphicsTableItem::setUpColumnAndRowMinimumSize()
 		return;
 	}
 
-	QFontMetrics metrics(m_model->data(model()->index(0,0), Qt::FontRole).value<QFont>());
+	QFont font_ = m_model->data(model()->index(0,0), Qt::FontRole).value<QFont>();
+	if (font_ != m_measured_text_font)
+	{
+		m_measured_text_font = font_;
+		m_measured_text_widths.clear();
+	}
+	QFontMetrics metrics(font_);
 	auto margin_ = QETUtils::marginsFromString(model()->index(0,0).data(Qt::UserRole+1).toString());
 		//Set the height of row;
 	m_minimum_row_height = metrics.boundingRect("HEIGHT TEST").height() + margin_.top() + margin_.bottom();
@@ -951,7 +1028,14 @@ void QetGraphicsTableItem::setUpColumnAndRowMinimumSize()
 		for(auto col= 0 ; col<m_model->columnCount() ; ++col)
 		{
 			auto index = m_model->index(row, col);
-			auto width = metrics.boundingRect(index.data().toString()).width();
+			const QString text = index.data().toString();
+			int width;
+			if (m_measured_text_widths.contains(text)) {
+				width = m_measured_text_widths.value(text);
+			} else {
+				width = metrics.boundingRect(text).width();
+				m_measured_text_widths.insert(text, width);
+			}
 			m_minimum_column_width.replace(
 						col,
 						std::max(

@@ -17,13 +17,16 @@
 */
 #include "terminalstripautoimport.h"
 
-#include "../elementprovider.h"
-#include "../qetgraphicsitem/terminalelement.h"
-#include "../qetinformation.h"
-#include "../qetproject.h"
-#include "../utils/qetutils.h"
+#include <elementprovider.h>
+#include <qetgraphicsitem/terminalelement.h>
+#include <qetinformation.h>
+#include <qetproject.h>
+#include <utils/qetutils.h>
+#include <utils/qetsettings.h>
 #include "UndoCommand/addterminalstripcommand.h"
 #include "UndoCommand/addterminaltostripcommand.h"
+#include "UndoCommand/changeterminallevel.h"
+#include "UndoCommand/groupterminalscommand.h"
 #include "UndoCommand/sortterminalstripcommand.h"
 #include "physicalterminal.h"
 #include "realterminal.h"
@@ -37,8 +40,10 @@ namespace
 {
 	/**
 	 * Terminals going to one strip : a label prefix plus the plant and
-	 * the location typed on the terminals. A plant or location set on
-	 * the terminals must match the strip exactly, an empty one accepts
+	 * the location of the terminals (RealTerminal::placeOf() : typed on
+	 * them, or their structure box's or folio's when the project says
+	 * so). A plant or location set this way must match the strip
+	 * exactly, an empty one accepts
 	 * every strip of the same name (in most projects the plant and the
 	 * location live on the strip, not on the terminals).
 	 */
@@ -48,15 +53,6 @@ namespace
 		QVector<QPair<QSharedPointer<RealTerminal>, TerminalStrip *>> placed_terminals;
 		QString name, plant, location;
 	};
-
-	QString elementInfo(const QSharedPointer<RealTerminal> &terminal, const QString &key)
-	{
-		auto element_ = terminal->element();
-		if (!element_) {
-			return QString();
-		}
-		return element_->elementData().m_informations.value(key).toString().trimmed();
-	}
 
 		//An empty plant is saved and read back as "=" and an empty
 		//location as "+" (the placeholders of the title block) : all
@@ -130,8 +126,100 @@ namespace
  * In both cases the order the user gave to a strip is never changed,
  * only a strip created by the run itself is sorted -- the way the plan
  * is drawn : folio by folio, then left to right (see
- * SortTerminalStripCommand::planOrderLessThan).
+ * SortTerminalStripCommand::planOrderLessThan), or by label when
+ * QetSettings::stripSortedByLabel() is on (see
+ * SortTerminalStripCommand::labelOrderLessThan).
  */
+/**
+ * @brief groupByStages
+ * The stages of a block are one after the other (2, 1, 0 or 0, 1, 2):
+ * the terminals of a strip whose stages continue one another and which
+ * are multi-level belong to the same block. This is the recognition the
+ * terminal page does when a stage is set, here for every strip of the
+ * project -- a terminal which an import action has just put into a
+ * strip comes out grouped with the block its stage belongs to.
+ * Pushes one command per block it joins, as one undoable step.
+ * @return the number of terminals joined to a block
+ */
+static int groupByStages(QETProject *project)
+{
+	if (!project) {
+		return 0;
+	}
+
+		//First work out the joins without touching the project: the
+		//stages of a block stay one after the other, so "inside the
+		//block" is "between its lowest and its highest stage"
+	struct Join
+	{
+		TerminalStrip *strip{nullptr};
+		QSharedPointer<PhysicalTerminal> receiver;
+		QVector<QSharedPointer<RealTerminal>> add;
+	};
+	QVector<Join> joins;
+
+	for (auto strip_ : project->terminalStrip())
+	{
+		if (!strip_) {
+			continue;
+		}
+		QSharedPointer<PhysicalTerminal> open_;
+		int min_ = 0, max_ = 0;
+
+		for (const auto &real_ : strip_->realTerminals())
+		{
+			if (!real_ || !real_->element()) {
+				open_.clear();
+				continue;
+			}
+			const bool multi_ = real_->element()->elementData().terminalForm()
+					== ElementData::TFormMultiLevel;
+			if (!multi_) {
+				open_.clear();
+				continue;
+			}
+			const int stage_ = real_->stage();
+
+			if (open_ && open_ == real_->physicalTerminal()) {
+					//Walking through a block which is one already
+				min_ = qMin(min_, stage_);
+				max_ = qMax(max_, stage_);
+				continue;
+			}
+			if (open_) {
+				const bool within_ = stage_ >= min_ && stage_ <= max_;
+				if (!within_ && (stage_ == min_ - 1 || stage_ == max_ + 1)) {
+					joins.append({strip_, open_, {real_}});
+					min_ = qMin(min_, stage_);
+					max_ = qMax(max_, stage_);
+					continue;
+				}
+			}
+				//This terminal starts the block of its own
+			open_ = real_->physicalTerminal();
+			min_ = max_ = stage_;
+		}
+	}
+
+	if (joins.isEmpty()) {
+		return 0;
+	}
+
+	auto undo_ = project->undoStack();
+	undo_->beginMacro(QCoreApplication::translate("TerminalStripAutoImport",
+												  "Group the terminals by their stages"));
+	for (const auto &join_ : std::as_const(joins)) {
+		undo_->push(new GroupTerminalsCommand(join_.strip, join_.receiver, join_.add));
+			//The stages of a block lie foot first -- the same order the
+			//terminal page gives them when it sets a stage
+		for (const auto &real_ : join_.add) {
+			undo_->push(new ChangeTerminalLevel(join_.strip, real_, real_->stage()));
+		}
+	}
+	undo_->endMacro();
+	return joins.size();
+}
+
 TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTerminals(
 	QETProject *project, bool move_placed)
 {
@@ -152,10 +240,12 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		if (name_.isEmpty()) {
 			return;
 		}
-		const auto plant_ = normalizedPlant(
-			elementInfo(real_, QETInformation::ELMT_PLANT));
-		const auto location_ = normalizedLocation(
-			elementInfo(real_, QETInformation::ELMT_LOCATION));
+			//Where the terminal is, as its label shows it : its own plant
+			//and location, or those of its structure box or folio when
+			//the project says so
+		const auto place_ = RealTerminal::placeOf(real_->element());
+		const auto plant_ = normalizedPlant(place_.first);
+		const auto location_ = normalizedLocation(place_.second);
 
 		auto &group_ = groups_[groupKey(name_, plant_, location_)];
 		group_.name = name_;
@@ -169,7 +259,7 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 	};
 
 	const ElementProvider provider(project);
-	for (auto terminal_ : provider.freeTerminal()) {
+	for (auto terminal_ : provider.freeTerminalBlocks()) {
 		if (terminal_) {
 			collect_(terminal_->realTerminal(), nullptr);
 		}
@@ -189,14 +279,17 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 
 	for (auto it_ = groups_.begin(); it_ != groups_.end(); ++it_)
 	{
-			//The plan order : folio by folio, then left to right, so the
-			//strip comes out the way the plan is drawn instead of label
-			//by label ("N" and "PE" stay where they are on the sheet).
-			//SortTerminalStripCommand, pushed below for a strip this run
-			//creates, sorts with the same rule and cannot undo it.
-		auto by_plan_ = [](const QSharedPointer<RealTerminal> &a_,
-						   const QSharedPointer<RealTerminal> &b_) {
-			return SortTerminalStripCommand::planOrderLessThan(a_, b_);
+			//The order chosen in the settings : by default the plan
+			//order, folio by folio then left to right, so the strip comes
+			//out the way the plan is drawn ("N" and "PE" stay where they
+			//are on the sheet), or label by label when the user asked
+			//for it. SortTerminalStripCommand, pushed below for a strip
+			//this run creates, sorts with the same rule and cannot undo it.
+		const bool by_label_ = QetSettings::stripSortedByLabel();
+		auto by_plan_ = [by_label_](const QSharedPointer<RealTerminal> &a_,
+									const QSharedPointer<RealTerminal> &b_) {
+			return by_label_ ? SortTerminalStripCommand::labelOrderLessThan(a_, b_)
+							 : SortTerminalStripCommand::planOrderLessThan(a_, b_);
 		};
 		std::sort(it_.value().free_terminals.begin(),
 				  it_.value().free_terminals.end(), by_plan_);
@@ -240,6 +333,9 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		}
 	}
 	if (plans.isEmpty()) {
+			//Nothing to assign: the stages may still say that some of
+			//the terminals of a strip belong to one block
+		groupByStages(project);
 		return ImportResult{};
 	}
 
@@ -291,6 +387,10 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 			undo_->push(new SortTerminalStripCommand(strip_));
 		}
 	}
+
+		//The terminals an import has just put together come out
+		//grouped when their stages say they are one block
+	groupByStages(project);
 
 	undo_->endMacro();
 	ImportResult result_;

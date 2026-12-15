@@ -17,34 +17,40 @@
 */
 #include "element.h"
 
-#include "../bridge/bridgemanager.h"
-#include "../qetapp.h"
-#include "../qetproject.h"
-#include "../dataBase/projectdatabase.h"
-#include "../ElementsCollection/terminaluuids.h"
-#include "../PropertiesEditor/propertieseditordialog.h"
-#include "../autoNum/assignvariables.h"
-#include "../autoNum/elementautonumschemecommand.h"
-#include "../autoNum/numerotationcontextcommands.h"
-#include "../diagram.h"
-#include "../diagramcommands.h"
-#include "../diagramcontext.h"
-#include "../diagramposition.h"
-#include "../elementprovider.h"
-#include "../factory/elementpicturefactory.h"
-#include "../properties/terminaldata.h"
-#include "../properties/xrefproperties.h"
-#include "../qetinformation.h"
-#include "../qetgraphicsitem/conductor.h"
-#include "../qetgraphicsitem/terminal.h"
-#include "../ui/elementpropertieswidget.h"
-#include "../undocommand/changeelementinformationcommand.h"
-#include "../undocommand/setautonumcontextcommand.h"
+#include <bridge/bridgemanager.h>
+#include <qetapp.h>
+#include <qetproject.h>
+#include <dataBase/projectdatabase.h>
+#include <ElementsCollection/terminaluuids.h>
+#include <PropertiesEditor/propertieseditordialog.h>
+#include <autoNum/assignvariables.h>
+#include <autoNum/elementautonumschemecommand.h>
+#include <autoNum/numerotationcontextcommands.h>
+#include <diagram.h>
+#include <drawinglayers/drawinglayers.h>
+#include <shownkinds.h>
+#include <diagramcommands.h>
+#include <diagramcontext.h>
+#include <diagramposition.h>
+#include <elementprovider.h>
+#include <factory/elementpicturefactory.h>
+#include <panel/panelfootprint.h>
+#include <properties/terminaldata.h>
+#include <properties/xrefproperties.h>
+#include <qetinformation.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/terminal.h>
+#include <ui/elementarticleswidget.h>
+#include <ui/elementpropertieswidget.h>
+#include <undocommand/changeelementinformationcommand.h>
+#include <undocommand/setautonumcontextcommand.h>
 #include "crossrefitem.h"
 #include "terminalelement.h"
-#include "../TerminalStrip/terminalstrip.h"
+#include "TerminalStrip/realterminal.h"
+#include <TerminalStrip/terminalstrip.h>
 #include "dynamicelementtextitem.h"
 #include "elementtextitemgroup.h"
+#include "structureboxitem.h"
 #include "iostream"
 
 #include <QAbstractTextDocumentLayout>
@@ -53,10 +59,17 @@
 #include <QGuiApplication>
 #include <QCollator>
 #include <QScreen>
+#include <QSettings>
 #include <QTextDocument>
 #include <QTimer>
 #include <QPointer>
-#include "../diagramview.h"
+#include <diagramview.h>
+
+static QTransform footprintTransform(const ElementData &data)
+{
+	return data.m_type == ElementData::Thumbnail
+			? PanelFootprint::sizeTransform(data.m_informations) : QTransform();
+}
 
 static const QString plcTerminalKeys[] = {
 	QETInformation::ELMT_PLC_T1,
@@ -64,9 +77,9 @@ static const QString plcTerminalKeys[] = {
 	QETInformation::ELMT_PLC_T3,
 	QETInformation::ELMT_PLC_T4
 };
-#include "../qetxml.h"
-#include "../positionorder.h"
-#include "../qetversion.h"
+#include <qetxml.h>
+#include <positionorder.h>
+#include <qetversion.h>
 #include "qgraphicsitemutility.h"
 #include <QDebug>
 
@@ -192,6 +205,12 @@ Element::Element(
 	connect(this, &Element::rotationChanged, this, &Element::applyMirrorTransform);
 		//Texts kept horizontal in a turned symbol depend on the turn
 	connect(this, &Element::rotationChanged, this, [this]() {updateSymbolPictures();});
+		//A text showing the symbol's place (%{structure_id}...) follows it
+		//into and out of structure boxes: inside is where its centre is
+	const auto refresh_place_texts = [this]() {StructureBoxItem::refreshTextsOf(this);};
+	connect(this, &Element::xChanged, this, refresh_place_texts);
+	connect(this, &Element::yChanged, this, refresh_place_texts);
+	connect(this, &Element::rotationChanged, this, refresh_place_texts);
 		//And its texts and their groups
 	for (DynamicElementTextItem *deti : std::as_const(m_dynamic_text_list))
 		connectTextStore(deti);
@@ -219,7 +238,29 @@ Element::~Element()
 		//would ask are gone before them. Without this the element is
 		//asked to fill texts which are already deleted, and the symbol
 		//takes the whole application with it when it is closed.
-	disconnect(nullptr, nullptr, this, nullptr);
+		//Qt has no call for "every sender": QObject::disconnect() with a
+		//null sender does nothing but warn, so each sender is cut by name.
+	const auto cut = [this](const QObject *sender) {
+		if (sender)
+			QObject::disconnect(sender, nullptr, this, nullptr);
+	};
+	QList<DynamicElementTextItem *> texts = m_dynamic_text_list;
+	for (ElementTextItemGroup *group : std::as_const(m_texts_group)) {
+		cut(group);
+		texts << group->texts();
+	}
+	for (DynamicElementTextItem *deti : std::as_const(texts)) {
+		cut(deti);
+		if (QTextDocument *document = deti->document()) {
+			cut(document);
+			cut(document->documentLayout());
+		}
+	}
+	for (Terminal *terminal : std::as_const(m_terminals)) {
+		cut(terminal);
+		for (Conductor *conductor : terminal->conductors())
+			cut(conductor);
+	}
 
 	qDeleteAll (m_dynamic_text_list);
 	m_dynamic_text_list.clear();
@@ -257,29 +298,40 @@ void Element::editProperty()
 {
 	if (diagram() && !diagram()->isReadOnly())
 	{
+		const ElementData data = elementData();
+		const bool plc = data.m_type == ElementData::Master
+				&& data.m_master_type == ElementData::PLC;
 		ElementPropertiesWidget *epw = new ElementPropertiesWidget(this);
-		PropertiesEditorDialog dialog(epw, QApplication::activeWindow());
+			// A PLC master's dialog opens wider (below): it keeps a size of
+			// its own, or every element's dialog would reopen that wide
+		PropertiesEditorDialog dialog(epw, QApplication::activeWindow(),
+									  plc ? QStringLiteral("ElementPropertiesWidgetPlc")
+										  : QString());
 		connect(epw,
 			&ElementPropertiesWidget::findEditClicked,
 			&dialog,
 			&QDialog::reject);
-		//Must be windowModal, else when user do a drag and drop
-		//with the "text" tab of ElementPropertiesWidget,
-		//the ui freeze, until user press escape key
-		dialog.setWindowModality(Qt::WindowModal);
 
 		// A PLC master carries a 6-column IO table: without an explicit
 		// size the dialog falls back to its (cramped) sizeHint, so open it
 		// at three times its natural width instead. The height stays at
 		// the natural one, and the width never exceeds the screen.
-		const ElementData data = elementData();
-		if (data.m_type == ElementData::Master
-			&& data.m_master_type == ElementData::PLC) {
+		if (plc) {
 			const QSize natural = dialog.sizeHint();
 			int width = natural.width() * 3;
 			if (QScreen *screen = QApplication::primaryScreen())
 				width = qMin(width, screen->availableGeometry().width());
 			dialog.resize(width, natural.height());
+		}
+		if (epw->findChild<ElementArticlesWidget *>()) {
+			const QRect avail = QApplication::primaryScreen()
+				? QApplication::primaryScreen()->availableGeometry()
+				: QRect(0, 0, 1024, 768);
+			const int target_w = qMin(qMax(dialog.width(), 920), avail.width());
+			const int target_h = qMin(qMax(dialog.height(), 640), avail.height());
+			if (target_w != dialog.width() || target_h != dialog.height()) {
+				dialog.resize(target_w, target_h);
+			}
 		}
 
 		dialog.exec();
@@ -332,8 +384,9 @@ void Element::showAsJumpTarget()
 /**
 	@brief Element::jumpTo
 	Go to @a target, the other end of a folio report or the master of a
-	cross reference: its folio is shown whole, as a page, without zooming
-	in on it, and the target and its texts are shaded blue for a moment,
+	cross reference: its folio is shown whole, as a page, or at the jump
+	zoom of the settings with the target in the middle
+	(DiagramView::showJumpTarget()), and the target and its texts are shaded blue for a moment,
 	so that the eye finds it on the page.
 	The mouse pointer is put on it too, except on Wayland, which does not
 	let a program move the pointer.
@@ -349,7 +402,7 @@ void Element::jumpTo(Element *target)
 	for (QGraphicsView *view : diagram->views())
 	{
 		if (auto *diagram_view = qobject_cast<DiagramView *>(view))
-			diagram_view->zoomFit();
+			diagram_view->showJumpTarget(target->sceneBoundingRect());
 		else
 			view->fitInView(diagram->sceneRect(), Qt::KeepAspectRatio);
 	}
@@ -377,14 +430,34 @@ void Element::jumpTo(Element *target)
 }
 
 /**
+	@brief Element::standsInProject
+	@return true while this element stands on a folio of its own project.
+
+	A folio taken out of the project is detached rather than destroyed
+	(RemoveDiagramCommand), so its elements stay alive for undo() and
+	keep their links. The elements which stayed may not go on counting
+	them meanwhile: they would be full of partners nobody can see, and
+	the panel would go on listing them.
+
+	folioIndex() is the cheap way to ask -- a list lookup, and unlike
+	diagrams() it does not build the folios which are still lazy.
+*/
+bool Element::standsInProject() const
+{
+	Diagram *d = diagram();
+	return d && d->project() && d->project()->folioIndex(d) >= 0;
+}
+
+/**
 	@brief Element::jumpTarget
 	@return the element a double click on this one jumps to: the other end
 	of a linked folio report, or nullptr.
 */
 Element *Element::jumpTarget() const
 {
-	if ((linkType() & AllReport) && !connected_elements.isEmpty())
-		return connected_elements.first();
+	const QList<Element *> linked = linkedElements();
+	if ((linkType() & AllReport) && !linked.isEmpty())
+		return linked.first();
 	return nullptr;
 }
 
@@ -486,6 +559,39 @@ QTransform Element::symbolTextsTransform() const
 }
 
 /**
+	@brief Element::updateThinWeight
+	Draw the thin line weight of the symbol 0.18 mm (as many pixels as the
+	module M of the project says) when the folio belongs to a project drawn
+	to scale, as it always was (0.5 px) otherwise. The other weights are
+	0.25, 0.5 and 1.0 mm when the project asks for it
+	(QETProject::symbolWeightsPxPerMm()), else 1, 2 and 5 px.
+	Called when the element enters a folio and when the project changes
+	its scale or module; does nothing when it already draws as it should.
+*/
+void Element::updateThinWeight()
+{
+	const QETProject *project = diagram() ? diagram()->project() : nullptr;
+	const qreal px_per_mm = project ? project->paperPxPerMm() : 0;
+	const qreal thin_px = px_per_mm > 0
+			? ElementPictureFactory::thinPx(px_per_mm) : 0;
+	const qreal iso_px_per_mm = project ? project->symbolWeightsPxPerMm() : 0;
+	if (qFuzzyCompare(1 + thin_px, 1 + m_thin_px)
+			&& qFuzzyCompare(1 + iso_px_per_mm, 1 + m_iso_px_per_mm))
+		return;
+	m_thin_px = thin_px;
+	m_iso_px_per_mm = iso_px_per_mm;
+	if (m_picture.isNull())
+		return; //Not drawn yet: buildFromXml() will use m_thin_px
+	m_conductor_picture_color = conductorColor();
+	ElementPictureFactory::instance()->getPictures(
+				m_location, m_picture, m_low_zoom_picture, m_thin_px,
+				m_conductor_picture_color, m_iso_px_per_mm);
+	updateSymbolPictures(true);
+	updateDrawnRect();
+	update();
+}
+
+/**
 	@brief Element::updateSymbolPictures
 	Take the drawing of the symbol whose texts read normally once this
 	element has mirrored and turned it (symbolTextsTransform()), or drop it
@@ -518,7 +624,10 @@ void Element::updateSymbolPictures(bool force)
 				m_location,
 				transform,
 				m_readable_picture,
-				m_readable_low_zoom_picture);
+				m_readable_low_zoom_picture,
+				m_thin_px,
+				m_conductor_picture_color,
+				m_iso_px_per_mm);
 	updateDrawnRect();
 	update();
 }
@@ -616,8 +725,22 @@ void Element::keepChildrenReadable() const
 void Element::paint(
 		QPainter *painter,
 		const QStyleOptionGraphicsItem *options,
-		QWidget *)
+		QWidget *widget)
 {
+		//A drawing aid is drawn on screen only, light grey: never printed
+		//nor exported (a printer, a PDF, an image or an SVG paints the
+		//folio without a view's widget)
+	const bool aid = isDrawingAid();
+	if (aid)
+	{
+		const QPaintDevice *device = painter->device();
+		const bool on_screen = widget && device
+				&& (device->devType() == QInternal::Widget
+					|| device->devType() == QInternal::Pixmap);
+		if (!on_screen)
+			return;
+	}
+
 	if (m_must_highlight || m_jump_highlight > 0) {
 		drawHighlight(painter, options);
 	}
@@ -632,10 +755,28 @@ void Element::paint(
 	QBrush brush;
 	painter->setPen(pen);
 	painter->setBrush(brush);
+	if (aid)
+		painter->setOpacity(painter->opacity() * 0.35);
+	if (const std::optional<QPointF> dot = m_shown_as_dot ? dotPoint() : std::nullopt) {
+		drawAsDot(painter, *dot);
+		painter->restore();
+		if (isSelected() || m_mouse_over)
+			QGIUtility::drawBoundingRectSelection(this, painter);
+		return;
+	}
+		//The colour of the conductors can change without anything telling
+		//this symbol (the potential types of the project, a wire linked
+		//to it): the drawing is baked with its colour, so look before
+		//drawing when this symbol takes it
+	if (m_takes_conductor_color)
+		updateConductorPicture();
+
 	const bool readable = !m_readable_transform.isIdentity();
 	const QPicture &picture = readable ? m_readable_picture : m_picture;
 	const QPicture &low_zoom_picture = readable ? m_readable_low_zoom_picture
 												: m_low_zoom_picture;
+	if (m_data.m_type == ElementData::Thumbnail)
+		painter->setWorldTransform(footprintTransform(m_data), true);
 	if (options && options->levelOfDetailFromTransform(painter->worldTransform()) < 0.5)
 	{
 		if (!low_zoom_picture.isNull())
@@ -664,8 +805,213 @@ void Element::paint(
 }
 
 /**
+	@brief Element::isDrawingAid
+	@return true when the symbol's definition marks it as a drawing aid
+	(kind information drawing_aid="true"): a symbol that only steers the
+	drawing, as an interruption point stops the automatic connections. It
+	is light grey on screen, never printed nor exported, can be hidden
+	with View > Show, and has no label of its own.
+*/
+bool Element::isDrawingAid() const
+{
+	return m_kind_informations.value(QStringLiteral("drawing_aid")).toString()
+			== QLatin1String("true");
+}
+
+/**
 	@return Le rectangle delimitant le contour de l'element
 */
+/**
+	@brief Element::dotPoint
+	@return where the lines of a T-junction meet, in the element's
+	coordinates: a symbol with three terminals, one of them facing the
+	line between the other two. Nothing for any other symbol.
+*/
+std::optional<QPointF> Element::dotPoint() const
+{
+	if (m_terminals.size() != 3)
+		return std::nullopt;
+	QList<QPointF> points;
+	for (const Terminal *terminal : m_terminals)
+		points << mapFromScene(terminal->dockConductor());
+		//The line runs between the two terminals facing away from each
+		//other, the branch from the third one meets it in between
+	int a = -1, b = -1, c = -1;
+	for (int i = 0; i < 3 && a < 0; ++i) {
+		const int j = (i + 1) % 3;
+		if (Qet::isOpposed(m_terminals.at(i)->orientation(), m_terminals.at(j)->orientation())) {
+			a = i; b = j; c = (i + 2) % 3;
+		}
+	}
+	if (a < 0)
+		return std::nullopt;
+	const QPointF along = points.at(b) - points.at(a);
+	const qreal length2 = QPointF::dotProduct(along, along);
+	if (length2 <= 0)
+		return std::nullopt;
+	const qreal t = QPointF::dotProduct(points.at(c) - points.at(a), along) / length2;
+	if (t <= 0.01 || t >= 0.99)
+		return std::nullopt;
+	const QPointF meet = points.at(a) + t * along;
+	if (QLineF(meet, points.at(c)).length() < 1)
+		return std::nullopt;
+	return meet;
+}
+
+/**
+	@brief Element::canBeScaled
+	@return true if this symbol may be drawn bigger or smaller than its
+	definition: one without terminals, as a panel layout, whose size no
+	wire and no grid depends on. Not a cabinet footprint: its size is the
+	article's, in millimetres (PanelFootprint::sizeTransform())
+*/
+bool Element::canBeScaled() const
+{
+	return m_terminals.isEmpty()
+		&& m_data.m_type != ElementData::Thumbnail;
+}
+
+/**
+	@brief Element::setSymbolScale
+	Draw this symbol @p factor times the size of its definition, about its
+	hotspot, its texts with it. Saved as the attribute scale, left out at
+	1, so a project without a scaled symbol saves exactly as before; an
+	earlier version reading it draws the symbol at its own size.
+	Kept with the project. A symbol with terminals (canBeScaled() false)
+	stays at its own size, whatever its file or a script says, so that its
+	terminals stay on the grid.
+*/
+void Element::setSymbolScale(qreal factor)
+{
+	factor = canBeScaled() ? qBound(min_symbol_scale, factor, max_symbol_scale)
+			       : 1.0;
+	if (qFuzzyCompare(factor, scale()))
+		return;
+	prepareGeometryChange();
+	setScale(factor);
+	scheduleTextsStore();
+	update();
+}
+
+/**
+	@brief Element::setShownAsDot
+	Draw this T-junction as its three lines and a dot where they meet, or
+	again as its own drawing. Kept with the project.
+*/
+void Element::setShownAsDot(bool dot)
+{
+	if (m_shown_as_dot == dot)
+		return;
+	m_shown_as_dot = dot;
+	scheduleTextsStore();
+	update();
+}
+
+/**
+	@brief Element::setPairOf
+	Make this contact the pair cross-reference of the contact @p real, or
+	(a null uuid) a contact of its own again. Kept with the project.
+*/
+void Element::setPairOf(const QUuid &real)
+{
+	if (m_pair_of == real)
+		return;
+	m_pair_of = real;
+	scheduleTextsStore();
+	emit linkedElementChanged();
+	for (Element *elmt : std::as_const(connected_elements))
+		if (elmt) emit elmt->linkedElementChanged();
+}
+
+/**
+	@brief Element::setReportStar
+	Make this folio report a star, linked to every report of the other kind
+	it is given, or again one linked to a single report (@sa ReportElement).
+	Kept with the project.
+*/
+void Element::setReportStar(bool star)
+{
+	if (m_report_star == star)
+		return;
+	m_report_star = star;
+	scheduleTextsStore();
+	emit linkedElementChanged();
+}
+
+/**
+	@brief Element::drawAsDot
+	The lines from each terminal to @a meet and a filled dot there, the
+	size of the dot a wire junction gets.
+*/
+void Element::drawAsDot(QPainter *painter, const QPointF &meet) const
+{
+		//The colour the conductors are drawn in, black as always when the
+		//symbol does not take it or none is connected yet
+	const QColor color = conductorColor();
+	const QColor ink = color.isValid() ? color : QColor(Qt::black);
+	QPen pen(ink);
+	pen.setWidthF(1);
+	painter->setPen(pen);
+	painter->setRenderHint(QPainter::Antialiasing, false);
+	for (const Terminal *terminal : m_terminals)
+		painter->drawLine(mapFromScene(terminal->dockConductor()), meet);
+	painter->setRenderHint(QPainter::Antialiasing, true);
+	painter->setBrush(ink);
+	painter->setPen(Qt::NoPen);
+	painter->drawEllipse(meet, 2.0, 2.0);
+}
+
+/**
+	@brief Element::conductorColor
+	@return the colour the conductors connected to this symbol are drawn
+	in, when this symbol takes it (takesConductorColor()) and they all
+	share it: an invalid colour otherwise, so the symbol keeps the colours
+	its definition gives it. A symbol with nothing connected yet, or with
+	wires of two colours on it, draws as it always did.
+*/
+QColor Element::conductorColor() const
+{
+	if (!m_takes_conductor_color)
+		return QColor();
+
+	QColor color;
+	bool connected = false;
+	for (const Terminal *terminal : m_terminals) {
+		for (const Conductor *conductor : terminal->conductors()) {
+			const QColor here = conductor->drawnColor();
+			if (!connected) {
+				color = here;
+				connected = true;
+			} else if (here != color) {
+				return QColor(); //Two colours: the definition's own
+			}
+		}
+	}
+	return connected ? color : QColor();
+}
+
+/**
+	@brief Element::updateConductorPicture
+	Take the drawing of the symbol again when the colour of its
+	conductors changed, and redraw it. Does nothing while the drawing
+	already shows that colour, which is what every symbol that does not
+	take its conductors' colour gets (an invalid colour throughout).
+*/
+void Element::updateConductorPicture()
+{
+	const QColor color = conductorColor();
+	if (color == m_conductor_picture_color)
+		return;
+	m_conductor_picture_color = color;
+	if (m_picture.isNull())
+		return;
+	ElementPictureFactory::instance()->getPictures(
+				m_location, m_picture, m_low_zoom_picture, m_thin_px,
+				m_conductor_picture_color, m_iso_px_per_mm);
+	updateSymbolPictures(true);
+	update();
+}
+
 /**
 	@brief Element::drawingRect
 	@return the area its drawing covers, in this symbol's coordinates:
@@ -675,7 +1021,9 @@ void Element::paint(
 QRectF Element::drawingRect() const
 {
 	const QRect drawn = m_picture.isNull() ? QRect() : m_picture.boundingRect();
-	return drawn.isEmpty() ? boundingRect() : QRectF(drawn);
+	if (drawn.isEmpty()) return boundingRect();
+	return m_data.m_type == ElementData::Thumbnail
+			? footprintTransform(m_data).mapRect(QRectF(drawn)) : QRectF(drawn);
 }
 
 /**
@@ -689,7 +1037,9 @@ QRectF Element::boundingRect() const
 {
 	const QRectF frame(QPointF(-hotspot_coord.x(), -hotspot_coord.y()),
 					   dimensions);
-	return m_drawn_rect.isNull() ? frame : frame.united(m_drawn_rect);
+	const QRectF bounds = m_drawn_rect.isNull() ? frame : frame.united(m_drawn_rect);
+	return m_data.m_type == ElementData::Thumbnail
+			? footprintTransform(m_data).mapRect(bounds) : bounds;
 }
 
 /**
@@ -707,6 +1057,8 @@ void Element::updateDrawnRect()
 	{
 		prepareGeometryChange();
 		m_drawn_rect = drawn;
+			//It moves the centre, which the store keeps
+		storePlacement();
 	}
 }
 
@@ -732,7 +1084,9 @@ void Element::setSize(int wid, int hei)
 */
 QSize Element::size() const
 {
-	return(dimensions);
+	if (m_data.m_type == ElementData::Thumbnail)
+		return footprintTransform(m_data).mapRect(QRectF(QPointF(), dimensions)).size().toSize();
+	return dimensions;
 }
 
 /**
@@ -821,9 +1175,10 @@ void Element::drawHighlight(
 	painter -> setPen(Qt::NoPen);
 	painter -> setBrush(brush);
 	// Le dessin se fait a partir du rectangle delimitant
+	const int radius = QGIUtility::selectionFrameRadius();
 	painter -> drawRoundedRect(boundingRect().adjusted(1, 1, -1, -1),
-				   10,
-				   10);
+				   radius,
+				   radius);
 	painter -> restore();
 }
 
@@ -889,6 +1244,9 @@ bool Element::buildFromXml(const QDomElement &xml_def_elmt, int *state)
 	}
 
 	m_data.fromXml(xml_def_elmt);
+	if (!m_data.m_default_layer.isEmpty() && DrawingLayers::layerOf(this).isEmpty()) {
+		DrawingLayers::setLayerOf(this, m_data.m_default_layer);
+	}
 	setToolTip(name());
 
 	QString my_type_str = xml_def_elmt.attribute(QStringLiteral("link_type"), QStringLiteral("simple"));
@@ -903,6 +1261,10 @@ bool Element::buildFromXml(const QDomElement &xml_def_elmt, int *state)
 	m_corner = m_kind_informations.value(QStringLiteral("corner")).toString() == QLatin1String("true")
 		|| QUuid(xml_def_elmt.firstChildElement(QStringLiteral("uuid")).attribute(QStringLiteral("uuid")))
 			== QUuid(QStringLiteral("{b4bba5d9-a60d-8f6c-a61d-1b18a5c9397d}")); //114_connections/corner.elmt
+	m_takes_conductor_color = m_kind_informations.value(
+		QStringLiteral("takes_conductor_color")).toString() == QLatin1String("true");
+	if (isDrawingAid())
+		ShownKinds::tag(this, ShownKinds::DrawingAids);
 		//load element information
 	m_data.m_informations.fromXml(
 				xml_def_elmt.firstChildElement(QStringLiteral("elementInformations")),
@@ -970,10 +1332,16 @@ bool Element::buildFromXml(const QDomElement &xml_def_elmt, int *state)
 		}
 	}
 
+		//The drawing is baked with the colour it is taken in: this symbol
+		//takes the colour of its conductors when its definition says so
+	m_conductor_picture_color = conductorColor();
 	ElementPictureFactory *epf = ElementPictureFactory::instance();
 	epf->getPictures(m_location,
 			 m_picture,
-			 m_low_zoom_picture);
+			 m_low_zoom_picture,
+			 m_thin_px,
+			 m_conductor_picture_color,
+			 m_iso_px_per_mm);
 	updateDrawnRect();
 
 	if(!m_picture.isNull())
@@ -1114,8 +1482,12 @@ Terminal *Element::parseTerminal(const QDomElement &dom_element)
 	new_terminal->setPlaceRank(rank);
 	m_terminals << new_terminal;
 
-	connect(new_terminal, &Terminal::conductorWasAdded,   this, &Element::updateConductorTexts);
+	connect(new_terminal, &Terminal::conductorWasAdded,   this, &Element::watchConductorText);
 	connect(new_terminal, &Terminal::conductorWasRemoved, this, &Element::updateConductorTexts);
+		//The colour this symbol draws in follows the wires on its
+		//terminals, see takesConductorColor()
+	connect(new_terminal, &Terminal::conductorWasAdded,   this, &Element::updateConductorPicture);
+	connect(new_terminal, &Terminal::conductorWasRemoved, this, &Element::updateConductorPicture);
 
 		//Sort from top to bottom and left to right
 	std::sort(m_terminals.begin(),
@@ -1435,6 +1807,9 @@ bool Element::fromXml(QDomElement &e,
 
 	QString fl = e.attribute(QStringLiteral("freezeLabel"), QStringLiteral("false"));
 	m_freeze_label = fl == QLatin1String("false") ? false : true;
+	m_shown_as_dot = e.attribute(QStringLiteral("shownAsDot")) == QLatin1String("true");
+	m_report_star = e.attribute(QStringLiteral("reportStar")) == QLatin1String("true");
+	m_pair_of = QUuid(e.attribute(QStringLiteral("pairOf")));
 
 		//Load Sequential Values
 	if (e.hasAttribute(QStringLiteral("sequ_1"))
@@ -1520,10 +1895,55 @@ bool Element::fromXml(QDomElement &e,
 						m_data.terminalFunctionFromString(
 							elmt_type.attribute(QStringLiteral("terminal_function"))));
 
+			m_data.setTerminalForm(
+						m_data.terminalFormFromString(
+							elmt_type.attribute(QStringLiteral("terminal_form"))));
+
 			m_data.setTerminalLED(
 						QETXML::boolFromString(
 							elmt_type.attribute(QStringLiteral("terminal_led")), false));
+
+				//The stage the terminal was given with its symbol, so
+				//that a copy of it comes back with the stage it had
+			bool stage_ok = false;
+			const int stage = elmt_type.attribute(QStringLiteral("stage")).toInt(&stage_ok);
+			if (stage_ok) {
+				if (auto *terminal = qobject_cast<TerminalElement *>(this)) {
+					if (auto real_terminal = terminal->realTerminal()) {
+						real_terminal->setStage(stage);
+					}
+				}
+			}
 		}
+	}
+
+		//The potential types set on its terminals (PotentialTypes::Mode::AtSource)
+	m_potential_sources.clear();
+	for (const QDomElement &source : QETXML::subChild(e, QStringLiteral("potentialSources"), QStringLiteral("source"))) {
+		const QUuid terminal(source.attribute(QStringLiteral("terminal")));
+		const QString type = source.attribute(QStringLiteral("type"));
+		if (!terminal.isNull() && !type.isEmpty())
+			m_potential_sources.insert(terminal, type);
+	}
+
+		//The names this placed symbol gave its terminals and how it draws
+		//them, keyed by Terminal::stableUuid() as toXml() writes them.
+		//The terminals are built from the definition in the constructor,
+		//so they are already there to take the values over
+	for (Terminal *terminal : std::as_const(m_terminals))
+		terminal->setLabel(terminal->definitionLabel());
+	m_terminal_labels.clear();
+	for (const QDomElement &label : QETXML::subChild(e, QStringLiteral("terminalLabels"), QStringLiteral("terminalLabel"))) {
+		const QUuid terminal(label.attribute(QStringLiteral("terminal")));
+		TerminalLabel data;
+		if (terminal.isNull() || !data.fromXml(label))
+			continue;
+		m_terminal_labels.insert(terminal, data);
+	}
+	for (Terminal *terminal : std::as_const(m_terminals)) {
+		const auto found = m_terminal_labels.constFind(terminal->stableUuid());
+		if (found != m_terminal_labels.constEnd())
+			terminal->setLabel(found.value());
 	}
 
 		//Load PLC master data override from diagram XML
@@ -1553,8 +1973,39 @@ bool Element::fromXml(QDomElement &e,
 	setMirror(mirror == QLatin1String("horizontal") || mirror == QLatin1String("both"),
 			  mirror == QLatin1String("vertical") || mirror == QLatin1String("both"));
 
+	if (e.hasAttribute(QStringLiteral("layer"))) {
+		DrawingLayers::readAttribute(this, e);
+	}
+
+		//Drawn bigger or smaller (setSymbolScale()); 1 when left out
+	bool scale_ok = false;
+	const qreal symbol_scale = e.attribute(QStringLiteral("scale")).toDouble(&scale_ok);
+	if (scale_ok && symbol_scale > 0)
+		setSymbolScale(symbol_scale);
+
 	m_state = QET::GIOK;
 	return(true);
+}
+
+QString Element::layer() const
+{
+	return DrawingLayers::layerOf(this);
+}
+
+void Element::setLayer(const QString &layer)
+{
+	const QString clean = layer.trimmed();
+	if (DrawingLayers::layerOf(this) == clean) return;
+	DrawingLayers::setLayerOf(this, clean);
+	if (diagram() && diagram()->project()) {
+		if (!clean.isEmpty() && !diagram()->project()->drawingLayers().contains(clean)) {
+			DrawingLayers::Set set = diagram()->project()->drawingLayers();
+			if (DrawingLayers::ensureLayer(set, clean, true)) {
+				diagram()->project()->setDrawingLayers(set);
+			}
+		}
+		DrawingLayers::apply(this, diagram()->project()->drawingLayers());
+	}
 }
 
 /**
@@ -1591,6 +2042,22 @@ QDomElement Element::toXml(
 
 		//frozen label
 	element.setAttribute(QStringLiteral("freezeLabel"), m_freeze_label? QStringLiteral("true") : QStringLiteral("false"));
+		//a T-junction drawn as a dot; left out otherwise
+	if (m_shown_as_dot)
+		element.setAttribute(QStringLiteral("shownAsDot"), QStringLiteral("true"));
+		//a symbol drawn bigger or smaller; left out otherwise
+	if (!qFuzzyCompare(scale(), 1.0))
+		element.setAttribute(QStringLiteral("scale"), QString::number(scale()));
+	const QString layer = DrawingLayers::layerOf(this);
+	if (!layer.isEmpty()) {
+		element.setAttribute(QStringLiteral("layer"), layer);
+	} else if (!m_data.m_default_layer.isEmpty()) {
+		element.setAttribute(QStringLiteral("layer"), QString());
+	}
+	if (m_report_star)
+		element.setAttribute(QStringLiteral("reportStar"), QStringLiteral("true"));
+	if (!m_pair_of.isNull())
+		element.setAttribute(QStringLiteral("pairOf"), m_pair_of.toString());
 
 		// sequential num
 	QDomElement seq = m_autoNum_seq.toXml(document);
@@ -1637,6 +2104,10 @@ QDomElement Element::toXml(
 	}
 	element.appendChild(xml_terminals);
 
+		//The names this placed symbol gave its terminals, and how it
+		//draws them; nothing at all when it gave them nothing
+	appendTerminalLabelsXml(document, element);
+
 	// enregistrement des champ de texte de l'appareil
 	QDomElement inputs = document.createElement(QStringLiteral("inputs"));
 	element.appendChild(inputs);
@@ -1649,7 +2120,10 @@ QDomElement Element::toXml(
 			? diagram()->project()->dataBase() : nullptr;
 	if (!database || !database->savedLinks(this, &links)) {
 		links.clear();
-		for (Element *elmt : std::as_const(connected_elements))
+			//A partner whose folio is out of the project is not written:
+			//the file would name a symbol it does not hold, and the
+			//database drops those rows when the folio goes
+		for (Element *elmt : savedLinkPartners())
 			links.append({elmt->uuid(), m_group_index_map.value(elmt, -1)});
 	}
 	if (!links.isEmpty()) {
@@ -2187,6 +2661,8 @@ QString Element::linkTypeToString() const
 			return QStringLiteral("Thumbnail");
 		case ConductorDefinition:
 			return QStringLiteral("ConductorDefinition");
+		case Junction:
+			return QStringLiteral("Junction");
 		default:
 			return QStringLiteral("Unknown");
 	}
@@ -2232,6 +2708,45 @@ void Element::setGroupIndexForElement(Element *elmt, int index)
 	} else {
 		m_group_index_map.remove(elmt);
 	}
+}
+
+/**
+	@brief Element::plcCrossRefText
+	@param seen_from the folio of the slave which shows it, for the
+	formulas that read the slave's side (%sf)
+	@return where this PLC master stands, by the project's "plc" cross
+	reference formula; empty when it stands on no folio
+*/
+QString Element::plcCrossRefText(const Diagram *seen_from) const
+{
+	if (!diagram() || !diagram()->project())
+		return QString();
+	const XRefProperties xrp =
+			diagram()->project()->defaultXRefProperties("plc");
+	autonum::sequentialNumbers seq;
+	return autonum::AssignVariables::formulaToLabel(
+		xrp.slaveLabel(), seq, diagram(), this, nullptr, seen_from);
+}
+
+/**
+ * @brief Element::linkedSlaveForIo
+ * @param io_idx index of a PLC contact group of this master
+ * @return the slave drawn in the contact group @p io_idx, or nullptr if
+ * no linked slave stands in it.
+ */
+Element *Element::linkedSlaveForIo(int io_idx) const
+{
+	if (io_idx < 0)
+		return nullptr;
+		//linkedElements() leaves out the partners whose folio left the
+		//project (standsInProject()), and with them the group index they
+		//keep in m_group_index_map: their contact group stays drawn as
+		//one no slave stands in, the way it is before it is linked
+	for (Element *slave : linkedElements()) {
+		if (m_group_index_map.value(slave, -1) == io_idx)
+			return slave;
+	}
+	return nullptr;
 }
 
 /**
@@ -2357,7 +2872,8 @@ void notifyTerminalStrip(Element *element)
 */
 void Element::storeInformation()
 {
-	if (diagram() && diagram()->project() && diagram()->project()->dataBase()
+	if (m_stores_information && diagram() && diagram()->project()
+		&& diagram()->project()->dataBase()
 		&& diagram()->project()->dataBase()->hasElementInformation(m_uuid))
 		diagram()->project()->dataBase()->elementInformationChanged(this, m_data.m_informations);
 }
@@ -2370,6 +2886,9 @@ void Element::setElementInformations(DiagramContext dc)
 	}
 
 	const auto old_info = m_data.m_informations;
+	const bool resized = m_data.m_type == ElementData::Thumbnail
+			&& footprintTransform(m_data) != PanelFootprint::sizeTransform(dc);
+	if (resized) prepareGeometryChange();
 	m_data.m_informations = dc;
 
 	const auto actual_label{actualLabel()};
@@ -2377,6 +2896,10 @@ void Element::setElementInformations(DiagramContext dc)
 		m_data.m_informations.addValue(QStringLiteral("label"), actual_label); //Update the label if there is a formula
 	}
 	storeInformation();
+	if (resized) {
+		storePlacement();
+		update();
+	}
 	emit elementInfoChange(old_info, m_data.m_informations);
 	notifyTerminalStrip(this);
 
@@ -2415,12 +2938,11 @@ void Element::setElementInformations(DiagramContext dc)
  */
 ElementData Element::elementData() const
 {
-	if (projectDataBase *store = placedStore()) {
-		ElementData data = m_data;
+	ElementData data = m_data;
+	if (projectDataBase *store = placedStore())
 		data.m_informations = store->elementInformation(m_uuid);
-		return data;
-	}
-	return m_data;
+	data.m_informations = data.withCustomInfo(data.m_informations);
+	return data;
 }
 
 /**
@@ -2432,8 +2954,8 @@ ElementData Element::elementData() const
 DiagramContext Element::elementInformations() const
 {
 	if (projectDataBase *store = placedStore())
-		return store->elementInformation(m_uuid);
-	return m_data.m_informations;
+		return m_data.withCustomInfo(store->elementInformation(m_uuid));
+	return m_data.withCustomInfo(m_data.m_informations);
 }
 
 /**
@@ -2464,6 +2986,7 @@ ElementPlacement Element::ownPlacement() const
 	placement.rotation = orientation();
 	placement.horizontal_mirror = m_horizontal_mirror;
 	placement.vertical_mirror = m_vertical_mirror;
+	placement.centre = sceneBoundingRect().center();
 	return placement;
 }
 
@@ -2554,9 +3077,58 @@ void Element::appendDataXml(QDomDocument &document, QDomElement &element) const
 								m_data.terminalFunctionToString(m_data.terminalFunction()));
 		element_type.setAttribute(QStringLiteral("terminal_led"),
 								QETXML::boolToString(m_data.terminalLed()));
+			//The stage of the terminal within its block, kept with the
+			//symbol: a copy of a symbol is on no strip, and has to come
+			//back with the stage it was given
+			//Only a stage which was chosen travels with the symbol: the
+			//number of the position is written by the layout of the strip
+			//alone, and writing it twice made a save which was not
+			//idempotent (a save which changes the file it just wrote)
+		if (const auto *terminal = qobject_cast<const TerminalElement *>(this)) {
+			if (const auto real_terminal = terminal->realTerminal()) {
+				if (real_terminal->hasStage()) {
+					element_type.setAttribute(QStringLiteral("stage"),
+											  QString::number(real_terminal->stage()));
+				}
+			}
+		}
+			//The form only when there is one: a symbol without a form
+			//saves as it always did, and a resave of an untouched project
+			//changes nothing
+		if (m_data.terminalForm() != ElementData::TFormNone) {
+			element_type.setAttribute(QStringLiteral("terminal_form"),
+									 m_data.terminalFormToString(m_data.terminalForm()));
+		}
 
 		properties.appendChild(element_type);
 		element.appendChild(properties);
+	}
+
+		//The potential types set on its terminals, in terminal order, then
+		//any whose terminal the definition no longer has, kept as read.
+		//Written only when there is one, so a symbol without saves as before
+	if (!m_potential_sources.isEmpty())
+	{
+		QDomElement sources = document.createElement(QStringLiteral("potentialSources"));
+		QHash<QUuid, QString> left = m_potential_sources;
+		const auto write = [&](const QUuid &terminal, const QString &type) {
+			QDomElement source = document.createElement(QStringLiteral("source"));
+			source.setAttribute(QStringLiteral("terminal"), terminal.toString());
+			source.setAttribute(QStringLiteral("type"), type);
+			sources.appendChild(source);
+		};
+		for (const Terminal *terminal : terminals()) {
+			const QUuid uuid = terminal->stableUuid();
+			const auto found = left.constFind(uuid);
+			if (found == left.constEnd()) continue;
+			write(uuid, found.value());
+			left.remove(uuid);
+		}
+		QList<QUuid> rest = left.keys();
+		std::sort(rest.begin(), rest.end(), [](const QUuid &a, const QUuid &b) {return a.toString() < b.toString();});
+		for (const QUuid &uuid : std::as_const(rest))
+			write(uuid, left.value(uuid));
+		element.appendChild(sources);
 	}
 
 		//Save PLC master data override for elements on diagram
@@ -2580,10 +3152,46 @@ void Element::appendDataXml(QDomDocument &document, QDomElement &element) const
 }
 
 /**
+	@brief Element::appendTerminalLabelsXml
+	Append to @p element, made in @p document, what toXml() writes of the
+	names this placed symbol gave its terminals and of how it draws them,
+	in terminal order, then any whose terminal the definition no longer
+	has, kept as read.
+	Written only when there is one, so a symbol that gave its terminals
+	nothing saves exactly as before
+*/
+void Element::appendTerminalLabelsXml(QDomDocument &document, QDomElement &element) const
+{
+	if (m_terminal_labels.isEmpty())
+		return;
+
+	QDomElement labels = document.createElement(QStringLiteral("terminalLabels"));
+	QHash<QUuid, TerminalLabel> left = m_terminal_labels;
+	const auto write = [&](const QUuid &terminal, const TerminalLabel &label) {
+		QDomElement entry = label.toXml(document);
+		entry.setAttribute(QStringLiteral("terminal"), terminal.toString());
+		labels.appendChild(entry);
+	};
+	for (const Terminal *terminal : terminals()) {
+		const QUuid uuid = terminal->stableUuid();
+		const auto found = left.constFind(uuid);
+		if (found == left.constEnd()) continue;
+		write(uuid, found.value());
+		left.remove(uuid);
+	}
+	QList<QUuid> rest = left.keys();
+	std::sort(rest.begin(), rest.end(), [](const QUuid &a, const QUuid &b) {return a.toString() < b.toString();});
+	for (const QUuid &uuid : std::as_const(rest))
+		write(uuid, left.value(uuid));
+	element.appendChild(labels);
+}
+
+/**
 	@brief Element::ownValuesXml
 	@return an <element> made in @p document holding what toXml() writes
 	of this symbol that no other table of the project database holds: its
-	prefix, frozen label, whether it can be moved, and appendDataXml()
+	prefix, frozen label, whether it can be moved, whether it is shown as a
+	dot, appendDataXml(), and the names this copy gave its terminals
 */
 QDomElement Element::ownValuesXml(QDomDocument &document) const
 {
@@ -2591,8 +3199,128 @@ QDomElement Element::ownValuesXml(QDomDocument &document) const
 	element.setAttribute(QStringLiteral("prefix"), m_prefix);
 	element.setAttribute(QStringLiteral("freezeLabel"), m_freeze_label? QStringLiteral("true") : QStringLiteral("false"));
 	element.setAttribute(QStringLiteral("is_movable"), bool(is_movable_));
+	if (m_shown_as_dot)
+		element.setAttribute(QStringLiteral("shownAsDot"), QStringLiteral("true"));
+	if (m_report_star)
+		element.setAttribute(QStringLiteral("reportStar"), QStringLiteral("true"));
+	if (!m_pair_of.isNull())
+		element.setAttribute(QStringLiteral("pairOf"), m_pair_of.toString());
+	if (!qFuzzyCompare(scale(), 1.0))
+		element.setAttribute(QStringLiteral("scale"), QString::number(scale()));
 	appendDataXml(document, element);
+	appendTerminalLabelsXml(document, element);
 	return element;
+}
+
+/**
+	@brief Element::setPotentialSources
+	Set the potential types of this symbol's terminals, keyed by
+	Terminal::stableUuid(); an empty type name is no type. The project
+	database learns it with the symbol's other values, and a project that
+	takes its types from the sources works them out again.
+*/
+void Element::setPotentialSources(const QHash<QUuid, QString> &sources)
+{
+	QHash<QUuid, QString> clean;
+	for (auto it = sources.constBegin() ; it != sources.constEnd() ; ++it)
+		if (!it.key().isNull() && !it.value().isEmpty())
+			clean.insert(it.key(), it.value());
+	if (clean == m_potential_sources)
+		return;
+	m_potential_sources = clean;
+	scheduleTextsStore();
+	if (diagram() && diagram()->project())
+		diagram()->project()->scheduleDerivedPotentialTypes();
+}
+
+QVariantMap Element::potentialSourcesMap() const
+{
+	QVariantMap map;
+	for (auto it = m_potential_sources.constBegin() ; it != m_potential_sources.constEnd() ; ++it)
+		map.insert(it.key().toString(), it.value());
+	return map;
+}
+
+void Element::setPotentialSourcesMap(const QVariantMap &sources)
+{
+	QHash<QUuid, QString> hash;
+	for (auto it = sources.constBegin() ; it != sources.constEnd() ; ++it)
+		hash.insert(QUuid(it.key()), it.value().toString());
+	setPotentialSources(hash);
+}
+
+/**
+	@brief Element::setTerminalLabel
+	Give the terminal @p terminal of this placed symbol the name and the
+	drawing of @p label: the values of this copy only, the definition
+	keeping its own, so three copies of one symbol can read differently.
+	@param terminal Terminal::stableUuid() of the terminal
+	@param label what the terminal shows from now on
+*/
+void Element::setTerminalLabel(const QUuid &terminal, const TerminalLabel &label)
+{
+	if (terminal.isNull())
+		return;
+
+	Terminal *found = nullptr;
+	for (Terminal *t : std::as_const(m_terminals)) {
+		if (t->stableUuid() == terminal) {
+			found = t;
+			break;
+		}
+	}
+	m_terminal_labels.insert(terminal, label);
+	if (found) {
+		const QString was = found->name();
+		found->setLabel(label);
+		if (was != found->name())
+			storeTerminalName(found);
+	}
+		//ownValuesXml() writes the labels, so the store follows them
+	scheduleTextsStore();
+	emit terminalLabelsChanged();
+}
+
+/**
+	@brief Element::removeTerminalLabel
+	Take back what the definition says about the terminal @p terminal of
+	this placed symbol
+	@param terminal Terminal::stableUuid() of the terminal
+*/
+void Element::removeTerminalLabel(const QUuid &terminal)
+{
+	if (m_terminal_labels.remove(terminal) == 0)
+		return;
+
+	for (Terminal *t : std::as_const(m_terminals)) {
+		if (t->stableUuid() != terminal)
+			continue;
+		const QString was = t->name();
+		t->setLabel(t->definitionLabel());
+		if (was != t->name())
+			storeTerminalName(t);
+		break;
+	}
+		//ownValuesXml() writes the labels, so the store follows them
+	scheduleTextsStore();
+	emit terminalLabelsChanged();
+}
+
+/**
+	@brief Element::storeTerminalName
+	Tell the project's database that the terminal @p terminal of this
+	symbol now reads @p terminal->name(), so the lists it builds follow
+	the rename. A row is written when the terminal's wire is and never
+	after (INSERT OR IGNORE), and a project being read has no row for it
+	yet: the row that comes later is written from the live terminal
+	anyway, which is why a database with nothing to change hears nothing
+*/
+void Element::storeTerminalName(const Terminal *terminal) const
+{
+	if (!terminal || !diagram() || !diagram()->project())
+		return;
+	diagram()->project()->dataBase()->terminalNameChanged(
+				uuid(), terminal->stableUuid(), terminal->name());
 }
 
 /**
@@ -2698,8 +3426,12 @@ projectDataBase *Element::placedStore() const
 	QETProject *project = d ? d->project() : nullptr;
 	projectDataBase *store = project ? project->dataBase() : nullptr;
 		//A uuid other placed symbols share (F100) names no single symbol's
-		//information: this one answers from its own copy.
-	return store && store->hasElementInformation(m_uuid)
+		//information: this one answers from its own copy. So does a
+		//pasted copy while it is carried (setStoresInformation()): the
+		//uuid it has is still the copied symbol's, and the copied symbol
+		//can be the only other one to have had it -- cut, or in another
+		//project -- leaving the copy alone with its row (issue #2122).
+	return m_stores_information && store && store->hasElementInformation(m_uuid)
 			&& store->placedElementCount(m_uuid) == 1 ? store : nullptr;
 }
 
@@ -2712,11 +3444,17 @@ projectDataBase *Element::placedStore() const
 void Element::setElementData(ElementData data)
 {
 	dropOrphanFormulaId(data.m_informations);
+	const bool resized = footprintTransform(m_data) != footprintTransform(data);
+	if (resized) prepareGeometryChange();
 	auto old_info = m_data.m_informations;
 	const auto old_display = m_data.m_xref_display;
 	auto old_plc = m_data.m_type == ElementData::Master && m_data.m_master_type == ElementData::PLC
 		? m_data.plcMasterData() : ElementData::PlcMasterData();
 	m_data = data;
+	if (resized) {
+		storePlacement();
+		update();
+	}
 	scheduleTextsStore();
 
 		//Every cross reference is laid out again from the project's
@@ -2761,15 +3499,7 @@ void Element::setElementData(ElementData data)
 					ctx.addValue(QETInformation::ELMT_PLC_FUNCTION, io.functionText);
 					ctx.addValue(QETInformation::ELMT_PLC_COMMENT, io.comment);
 					ctx.addValue(QETInformation::ELMT_PLC_CROSSREF,
-						[&]() -> QString {
-							if (!diagram() || !diagram()->project())
-								return QString();
-							XRefProperties xrp = diagram()->project()
-								->defaultXRefProperties("plc");
-							autonum::sequentialNumbers seq;
-							return autonum::AssignVariables::formulaToLabel(
-								xrp.slaveLabel(), seq, diagram(), this);
-						}());
+						plcCrossRefText(slave->diagram()));
 					ctx.addValue(QETInformation::ELMT_LABEL, actualLabel());
 					ctx.addValue(QETInformation::ELMT_PLC_TC,
 						QString::number(io.terminalCount));
@@ -2956,7 +3686,16 @@ QVariant Element::itemChange(GraphicsItemChange change, const QVariant &value)
 		//Whether the texts of a turned symbol stay horizontal is the
 		//project's setting, known once the element is on one of its folios
 	else if (change == QGraphicsItem::ItemSceneHasChanged)
+	{
+		if (scene())
+			updateThinWeight();
 		updateSymbolPictures();
+			//Off a folio the label field shows the bare label: the project
+			//says whether it is a reference designation (-T1). A symbol
+			//put in place before it is added (a dropped symbol) has no
+			//move to refresh it once it is on the folio (issue #2078)
+		StructureBoxItem::refreshTextsOf(this);
+	}
 	return QetGraphicsItem::itemChange(change, value);
 }
 
@@ -2992,11 +3731,16 @@ void Element::setUpFormula(bool code_letter, QUndoCommand *parent_undo)
 		const QUuid scheme_id = autonum_project->elementAutoNumId(element_currentAutoNum);
 		setFormulaSchemeId(formula.isEmpty() ? QUuid() : scheme_id);
 
+			//A rule which counts per folio counts for the folio the element
+			//is placed on: its own counter, not wherever the project's counter
+			//was left by numbering some other folio.
+		NumerotationContext given = autonum::folioCounters(
+					nc, diagram(), element_currentAutoNum);
+
 			//The number given is the first whose label no other element of
 			//the project carries: a counter set back, or an element which
 			//was given a number by hand, must not make a second element
 			//with the same label. The counter then goes on from there.
-		NumerotationContext given = nc;
 		if (!formula.isEmpty())
 		{
 			const QSet<QString> held = ElementAutoNumSchemeCommand::labelsHeldBesides(
@@ -3031,6 +3775,10 @@ void Element::setUpFormula(bool code_letter, QUndoCommand *parent_undo)
 					   diagram(),
 					   element_currentAutoNum);
 		setSequenceStruct(numbers);
+			//Where this folio's own counter has got to: the numbers it has
+			//handed out, not only the highest it ever handed out, so that a
+			//counter put back by hand stays where the user put it.
+		autonum::storeFolioSequential(diagram(), element_currentAutoNum, numbers);
 
 		NumerotationContext new_context = ncc.next();
 		QETProject *project = diagram()->project();
@@ -3265,21 +4013,224 @@ bool Element::labelShown() const
 }
 
 /**
+	@brief Element::outsideBox
+	@return true when this symbol is drawn inside a structure box but does
+	not belong to it (IEC 61082-1, 7.1.6.5): the box takes no part in its
+	designation, which is drawn with ">" in front. Off unless the
+	information QETInformation::ELMT_OUTSIDE_BOX says so.
+*/
+bool Element::outsideBox() const
+{
+	return QET::infoFlagIsTrue(
+				m_data.m_informations.value(QETInformation::ELMT_OUTSIDE_BOX).toString());
+}
+
+/**
+	@brief Element::designationForDisplay
+	@return @p label as the label field of this element shows it, by
+	QETProject::designationDisplay(): the label alone; or the IEC 81346
+	reference designation =plant+location-label of this element, the
+	plant and location being its own, else those of its structure box or
+	folio (StructureBoxItem::placeOf()), and the prefixes of its structure
+	boxes as the product levels above the label (=plant+location-B2-A1-label).
+	The short form leaves out the =plant, the +location and the product
+	levels that the place where the field is drawn already gives: its
+	structure box, else its folio. That place is the
+	one of @p drawn_on when given (a contact showing its coil's label on
+	another folio), else of this element. An empty label stays empty.
+	A symbol drawn inside a box it does not belong to (outsideBox()) shows
+	it with ">" in front; for a contact showing its coil's label, the
+	coil's tick decides, as in %{structure_id}.
+*/
+QString Element::designationForDisplay(const QString &label, const Element *drawn_on) const
+{
+		//A symbol inside a box it does not belong to says so with ">"
+		//(IEC 61082-1, 7.1.6.5). The symbol whose name it is decides: a
+		//contact showing its coil's name shows the coil's mark, as
+		//%{structure_id} in its texts does. A ">" typed in front of the
+		//label is that mark, not part of the name.
+	if (!outsideBox()) {
+		return designationOf(label, drawn_on);
+	}
+	return autonum::AssignVariables::outsideBoxMark(
+				designationOf(autonum::AssignVariables::withoutOutsideBoxMark(label), drawn_on),
+				true);
+}
+
+/**
+	@brief Element::designationOf
+	@return @p label as designationForDisplay() shows it, before the ">"
+	of a symbol outside its box
+*/
+QString Element::designationOf(const QString &label, const Element *drawn_on) const
+{
+	const Diagram *d = diagram();
+	if (label.isEmpty() || !d || !d->project()) {
+		return label;
+	}
+	const QETProject::DesignationDisplay display = d->project()->designationDisplay();
+	if (display == QETProject::DesignationDisplay::Label) {
+		return label;
+	}
+
+	const StructureBoxItem::Place place = StructureBoxItem::placeOf(this);
+	if (display == QETProject::DesignationDisplay::Full) {
+		return autonum::AssignVariables::buildStructureId(
+					place.plantPart(), place.locationPart(), place.product, label);
+	}
+
+	const Element *reference_element = drawn_on && drawn_on->diagram() ? drawn_on : this;
+	const StructureBoxItem::Place reference = StructureBoxItem::referencePlace(reference_element);
+	return autonum::AssignVariables::buildStructureId(
+				place.plantPart() != reference.plantPart() ? place.plantPart() : QString(),
+				place.locationPart() != reference.locationPart() ? place.locationPart() : QString(),
+				place.product != reference.product ? place.product : QString(),
+				label);
+}
+
+/**
 	@brief Element::infoForDisplay
 	@return what a text field bound to @p info_name must show: the label
 	and the terminal number follow how the labelling is drawn, every
 	other information is the stored one. @sa labelForDisplay
+	The label is shown as the project says, alone or as a reference
+	designation (@sa designationForDisplay). @p drawn_on is the element
+	the field is drawn on, when it is not this one: a contact drawing the
+	label of its coil.
 */
-QString Element::infoForDisplay(const QString &info_name)
+QString Element::infoForDisplay(const QString &info_name, const Element *drawn_on)
 {
 	if (info_name == QETInformation::ELMT_LABEL) {
-		return labelForDisplay();
+		return designationForDisplay(labelForDisplay(), drawn_on);
 	}
 	if (info_name == QETInformation::ELMT_TERMINAL_NUMBER) {
 		return terminalNumberForDisplay();
 	}
+	if (info_name == QETInformation::ELMT_CONDUCTOR_TEXT) {
+		return conductorTextForDisplay();
+	}
+	if (m_data.m_type == ElementData::Terminal
+		&& QETInformation::isTerminalConductorInfo(info_name)) {
+		return conductorInfoForDisplay(info_name);
+	}
+	if (showsTerminalStripInfo(info_name)) {
+		return terminalStripInfoForDisplay(info_name);
+	}
 
 	return m_data.m_informations.value(info_name).toString();
+}
+
+/**
+	@brief Element::conductorTextForDisplay
+	@return the distinct texts of the wires on the terminals of this
+	terminal symbol, in the order of its terminals and joined with a
+	space; empty for any other symbol. Display only, nothing is stored.
+*/
+QString Element::conductorTextForDisplay()
+{
+	return conductorInfoForDisplay(QETInformation::ELMT_CONDUCTOR_TEXT);
+}
+
+/**
+	@brief Element::conductorInfoForDisplay
+	@param info_name : one of QETInformation::terminalConductorInfoKeys()
+	@return the distinct values of the wire property @p info_name reads,
+	on every terminal of this terminal symbol or only on the connection
+	point it names, in the order of its terminals and joined with a
+	space; empty for any other symbol. Display only, nothing is stored.
+*/
+QString Element::conductorInfoForDisplay(const QString &info_name)
+{
+	QString property;
+	int connection = 0;
+	if (m_data.m_type != ElementData::Terminal
+		|| !QETInformation::isTerminalConductorInfo(info_name, &property, &connection)
+		|| connection > m_terminals.size()) {
+		return QString();
+	}
+
+	const QList<Terminal *> terminals = connection
+			? QList<Terminal *>{m_terminals.at(connection - 1)}
+			: m_terminals;
+
+	QStringList values;
+	for (Terminal *terminal : terminals) {
+		for (Conductor *conductor : terminal->conductors()) {
+			const ConductorProperties p = conductor->properties();
+			const QString value = property == QETInformation::COND_COLOR   ? p.m_wire_color
+								: property == QETInformation::COND_SECTION ? p.m_wire_section
+																			: p.text;
+			if (!value.isEmpty() && !values.contains(value)) {
+				values << value;
+			}
+		}
+	}
+	return values.join(QLatin1Char(' '));
+}
+
+/**
+	@brief Element::showsTerminalStripInfo
+	@return true when @p info_name is one of
+	QETInformation::terminalStripInfoKeys() and this is a terminal symbol
+	which does not store an information of that name itself: a project
+	where a symbol already has a custom property called "terminal_strip"
+	keeps showing it.
+*/
+bool Element::showsTerminalStripInfo(const QString &info_name) const
+{
+	return m_data.m_type == ElementData::Terminal
+			&& QETInformation::terminalStripInfoKeys().contains(info_name)
+			&& !m_data.m_informations.contains(info_name);
+}
+
+/**
+	@brief Element::terminalStripInfoForDisplay
+	@param info_name : one of QETInformation::terminalStripInfoKeys()
+	@return the name, installation or location of the terminal strip this
+	terminal symbol is assigned to in the terminal strip editor; empty
+	while it is in no strip, and for any other symbol. Display only,
+	nothing is stored (issue #2046).
+*/
+QString Element::terminalStripInfoForDisplay(const QString &info_name) const
+{
+	const auto *terminal = qobject_cast<const TerminalElement *>(this);
+	const TerminalStrip *strip = terminal ? terminal->parentTerminalStrip() : nullptr;
+	if (!strip) {
+		return QString();
+	}
+	if (info_name == QETInformation::ELMT_TERMINAL_STRIP) {
+		return strip->name();
+	}
+	if (info_name == QETInformation::ELMT_TERMINAL_STRIP_INSTALLATION) {
+		return strip->installation();
+	}
+	if (info_name == QETInformation::ELMT_TERMINAL_STRIP_LOCATION) {
+		return strip->location();
+	}
+	return QString();
+}
+
+/**
+	@brief Element::addDisplayValues
+	Add to @p dc the values a text shows differently from how they are stored.
+*/
+void Element::addDisplayValues(DiagramContext &dc)
+{
+	dc.addValue(QETInformation::ELMT_LABEL,            labelForDisplay());
+	dc.addValue(QETInformation::ELMT_TERMINAL_NUMBER, terminalNumberForDisplay());
+	dc.addValue(QETInformation::ELMT_CONDUCTOR_TEXT,  conductorTextForDisplay());
+
+	if (m_data.m_type == ElementData::Terminal) {
+		for (const QString &key
+			 : QETInformation::terminalConductorInfoKeys(m_terminals.size())) {
+			dc.addValue(key, conductorInfoForDisplay(key));
+		}
+	}
+	for (const QString &key : QETInformation::terminalStripInfoKeys()) {
+		if (showsTerminalStripInfo(key)) {
+			dc.addValue(key, terminalStripInfoForDisplay(key));
+		}
+	}
 }
 
 /**
@@ -3320,11 +4271,17 @@ ElementsLocation Element::location() const
 	If the definition cannot be found or read, the current drawing is kept
 	and Unavailable is returned, so the element never goes blank.
 
+	With @p adopt_frame, only the terminals have to match: a new size or
+	hotspot is taken over with the drawing. The terminals and the element
+	position stay where they are, only the frame -- the hover outline and
+	the area that catches clicks -- follows the definition.
+
 	Purely visual: nothing is pushed on the undo stack and the project is
 	not marked as modified.
+	@param adopt_frame : take over a changed size and hotspot
 	@return what happened to this element
 */
-Element::ReloadPictureResult Element::reloadPicture()
+Element::ReloadPictureResult Element::reloadPicture(bool adopt_frame)
 {
 	if (!m_location.exist()) {
 		return ReloadPictureResult::Unavailable;
@@ -3335,17 +4292,38 @@ Element::ReloadPictureResult Element::reloadPicture()
 		return ReloadPictureResult::Unavailable;
 	}
 
-	if (!definitionGeometryMatches(definition)) {
+	if (!definitionGeometryMatches(definition, !adopt_frame)) {
 		return ReloadPictureResult::GeometryChanged;
 	}
+
+		//The definition may have been edited: whether this symbol draws in
+		//the colour of its conductors is read from it, without touching the
+		//rest of m_kind_informations, which the other things this symbol
+		//is tagged with are read from (#802)
+	DiagramContext kinds;
+	kinds.fromXml(definition.firstChildElement(QStringLiteral("kindInformations")),
+				  QStringLiteral("kindInformation"));
+	m_takes_conductor_color = kinds.value(QStringLiteral("takes_conductor_color")).toString()
+			== QLatin1String("true");
+	m_conductor_picture_color = conductorColor();
 
 	QPicture picture;
 	QPicture low_zoom_picture;
 	ElementPictureFactory::instance()->getPictures(m_location,
 												   picture,
-												   low_zoom_picture);
+												   low_zoom_picture,
+												   m_thin_px,
+												   m_conductor_picture_color,
+												   m_iso_px_per_mm);
 	if (picture.isNull()) {
 		return ReloadPictureResult::Unavailable;
+	}
+
+	if (adopt_frame) {
+		setSize(definition.attribute(QStringLiteral("width")).toInt(),
+				definition.attribute(QStringLiteral("height")).toInt());
+		setHotspot(QPoint(definition.attribute(QStringLiteral("hotspot_x")).toInt(),
+						  definition.attribute(QStringLiteral("hotspot_y")).toInt()));
 	}
 
 	m_picture = picture;
@@ -3353,7 +4331,113 @@ Element::ReloadPictureResult Element::reloadPicture()
 	updateDrawnRect();
 	updateSymbolPictures(true);
 	update();
+		//A frame adopted moves the centre
+	if (adopt_frame) storePlacement();
 	return ReloadPictureResult::Reloaded;
+}
+
+bool Element::canUseFootprintDrawing(const ElementsLocation &location) const
+{
+	if (m_data.m_type != ElementData::Thumbnail || !terminals().isEmpty() || !location.isProject()
+			|| location.project() != m_location.project()) return false;
+	const auto definition = location.xml();
+	if (definition.attribute("link_type") != QLatin1String("thumbnail")
+			|| !definitionGeometryMatches(definition, false)) return false;
+	QPicture drawing, preview;
+	ElementPictureFactory::instance()->getPictures(location, drawing, preview,
+													m_thin_px, m_conductor_picture_color);
+	return !drawing.isNull();
+}
+
+// Switch only this placed footprint. Its UUID, position, rotation, text
+// fields and the definitions used by other devices remain its own.
+bool Element::setFootprintDrawing(const ElementsLocation &location)
+{
+	if (!canUseFootprintDrawing(location)) return false;
+	const auto old = m_location;
+	m_location = location;
+	if (reloadPicture(true) == ReloadPictureResult::Reloaded) return true;
+	m_location = old;
+	return false;
+}
+
+/**
+	@brief Element::followMovedOrigin
+	The definition of this symbol was moved as a whole, its insertion point
+	moved: every terminal is where the old one was, moved by one offset
+	(TerminalUuids::commonOffset()). Move the symbol back by that offset,
+	turned as the symbol is, so its terminals stay where they are on the
+	folio and its conductors keep their ends; its texts stay too. Then
+	reloadPicture() takes the drawing over.
+
+	Not undoable, like the update of the definition that calls it.
+	@return false, and nothing moved, if the terminals differ otherwise or
+	did not move
+*/
+bool Element::followMovedOrigin()
+{
+	const QDomElement definition = m_location.xml();
+	if (definition.isNull() || m_terminals.isEmpty())
+		return false;
+
+	QList<QPointF> new_terminals;
+	for (QDomElement description = definition.firstChildElement(QStringLiteral("description")) ;
+		 !description.isNull() ;
+		 description = description.nextSiblingElement(QStringLiteral("description")))
+		for (QDomElement terminal = description.firstChildElement(QStringLiteral("terminal")) ;
+			 !terminal.isNull() ;
+			 terminal = terminal.nextSiblingElement(QStringLiteral("terminal")))
+			new_terminals << QPointF(terminal.attribute(QStringLiteral("x")).toDouble(),
+									 terminal.attribute(QStringLiteral("y")).toDouble());
+	if (new_terminals.size() != m_terminals.size())
+		return false;
+
+	QList<QPointF> live;
+	for (const Terminal *terminal : std::as_const(m_terminals))
+		live << mapFromScene(terminal->dockConductor());
+
+	const auto close = [](const QPointF &a, const QPointF &b) {
+		return qAbs(a.x() - b.x()) < 0.01 && qAbs(a.y() - b.y()) < 0.01;
+	};
+		//One offset at most takes every live terminal onto a new one
+	QPointF offset;
+	bool found = false;
+	for (const QPointF &candidate : std::as_const(new_terminals))
+	{
+		const QPointF shift = candidate - live.first();
+		QList<QPointF> left = new_terminals;
+		bool all = true;
+		for (const QPointF &point : std::as_const(live))
+		{
+			int i = 0;
+			while (i < left.size() && !close(left.at(i), point + shift)) ++i;
+			if (i == left.size()) { all = false; break; }
+			left.removeAt(i);
+		}
+		if (all) { offset = shift; found = true; break; }
+	}
+	if (!found || close(offset, QPointF()))
+		return false;
+
+	for (Terminal *terminal : std::as_const(m_terminals))
+		terminal->shiftInSymbol(offset);
+	for (DynamicElementTextItem *text : std::as_const(m_dynamic_text_list))
+		text->setPos(text->pos() + offset);
+	for (ElementTextItemGroup *group : std::as_const(m_texts_group))
+		group->setPos(group->pos() + offset);
+		//The offset as it shows on the folio, turned with the symbol
+	setPos(pos() - (mapToParent(offset) - mapToParent(QPointF())));
+	return true;
+}
+
+bool Element::updateFollowsMovedOrigin()
+{
+	return QSettings().value(QStringLiteral("diagrameditor/update_follows_moved_origin"), false).toBool();
+}
+
+void Element::setUpdateFollowsMovedOrigin(bool follows)
+{
+	QSettings().setValue(QStringLiteral("diagrameditor/update_follows_moved_origin"), follows);
 }
 
 /**
@@ -3363,10 +4447,12 @@ Element::ReloadPictureResult Element::reloadPicture()
 	and the set of terminal positions (same parsing rules as
 	TerminalData::fromXml()).
 	@param definition : the <definition> root of the element
+	@param check_frame : false to compare the terminals only
 	@return true if the new drawing can be applied without desynchronizing
 	the bounding rect or the terminals
 */
-bool Element::definitionGeometryMatches(const QDomElement &definition) const
+bool Element::definitionGeometryMatches(const QDomElement &definition,
+										bool check_frame) const
 {
 	int w = 0, h = 0, hot_x = 0, hot_y = 0;
 	if (!QET::attributeIsAnInteger(definition, QStringLiteral("width"), &w)         ||
@@ -3379,7 +4465,7 @@ bool Element::definitionGeometryMatches(const QDomElement &definition) const
 		//Same rounding as setSize()
 	while (w % 10) ++w;
 	while (h % 10) ++h;
-	if (QSize(w, h) != dimensions) {
+	if (check_frame && QSize(w, h) != dimensions) {
 		return false;
 	}
 
@@ -3387,7 +4473,7 @@ bool Element::definitionGeometryMatches(const QDomElement &definition) const
 	const QPoint new_hotspot = dimensions.isNull()
 			? QPoint(0, 0)
 			: QPoint(qMin(hot_x, w), qMin(hot_y, h));
-	if (new_hotspot != hotspot_coord) {
+	if (check_frame && new_hotspot != hotspot_coord) {
 		return false;
 	}
 
@@ -3436,6 +4522,42 @@ bool Element::definitionGeometryMatches(const QDomElement &definition) const
 }
 
 /**
+ * @brief Element::watchConductorText
+ * Slot triggered when a wire is connected to a terminal of this symbol:
+ * the texts which show its number follow it when it changes.
+ */
+void Element::watchConductorText(Conductor *conductor)
+{
+	if (conductor) {
+		connect(conductor, &Conductor::propertiesChange, this, &Element::updateConductorTexts, Qt::UniqueConnection);
+		//Its colour can change too: what this symbol draws in follows it,
+		//see takesConductorColor()
+		connect(conductor, &Conductor::propertiesChange, this, &Element::updateConductorPicture, Qt::UniqueConnection);
+	}
+	updateConductorTexts();
+}
+
+/**
+	@brief Element::updateTerminalStripTexts
+	Refresh the texts of this symbol that show the terminal strip it is
+	assigned to (@sa QETInformation::terminalStripInfoKeys): called when
+	it joins or leaves a strip, and when its strip is renamed or moved.
+*/
+void Element::updateTerminalStripTexts()
+{
+		//Grouped texts too: a group takes its texts out of the list
+	QList<DynamicElementTextItem *> texts = dynamicTextItems();
+	for (ElementTextItemGroup *group : textGroups())
+		texts.append(group->texts());
+	for (DynamicElementTextItem *deti : std::as_const(texts)) {
+		if (deti && (showsTerminalStripInfo(deti->infoName())
+					 || QETInformation::usesTerminalStripInfo(deti->compositeText()))) {
+			deti->refreshConductorText();
+		}
+	}
+}
+
+/**
  * @brief Element::updateConductorTexts
  * Refresh the texts of this symbol that show the properties of the wire
  * it is on: a wire label's own, and a folio report's (its function,
@@ -3444,6 +4566,18 @@ bool Element::definitionGeometryMatches(const QDomElement &definition) const
  */
 void Element::updateConductorTexts()
 {
+	if (m_data.m_type == ElementData::Terminal)
+	{
+			//Only the texts which read the wires: the others have
+			//nothing to refresh
+		for (DynamicElementTextItem *deti : m_dynamic_text_list) {
+			if (deti && (QETInformation::isTerminalConductorInfo(deti->infoName())
+						 || QETInformation::usesTerminalConductorInfo(deti->compositeText()))) {
+				deti->refreshConductorText();
+			}
+		}
+	}
+
 	if (m_link_type == Element::ConductorDefinition)
 	{
 		for (DynamicElementTextItem *deti : m_dynamic_text_list) {
@@ -3643,25 +4777,19 @@ void Element::drawPlcTable(QPainter *painter)
 						case COL_CROSSREF:
 						{
 							cell_text = io.crossRef;
-							for (auto it = m_group_index_map.constBegin();
-								 it != m_group_index_map.constEnd(); ++it) {
-								if (it.value() == io_idx) {
-									Element *slave = it.key();
-									if (slave && slave->diagram() && diagram()
-										&& diagram()->project())
-									{
-										XRefProperties xrp = diagram()->project()
-											->defaultXRefProperties("plc");
-										autonum::sequentialNumbers seq;
-										cell_text = autonum::AssignVariables
-											::formulaToLabel(
-												xrp.masterLabel(),
-												seq,
-												slave->diagram(),
-												slave);
-									}
-									break;
-								}
+							Element *slave = linkedSlaveForIo(io_idx);
+							if (slave && slave->diagram() && diagram()
+								&& diagram()->project())
+							{
+								XRefProperties xrp = diagram()->project()
+									->defaultXRefProperties("plc");
+								autonum::sequentialNumbers seq;
+								cell_text = autonum::AssignVariables
+									::formulaToLabel(
+										xrp.masterLabel(),
+										seq,
+										slave->diagram(),
+										slave, nullptr, diagram());
 							}
 							break;
 						}

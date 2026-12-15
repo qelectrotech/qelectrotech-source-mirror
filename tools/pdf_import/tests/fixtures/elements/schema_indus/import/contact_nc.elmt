@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definition height="70" hotspot_x="5" hotspot_y="37" orientation="dnny" type="element" version="0.3" width="30">
+                    <names>
+                        <name lang="ar">مُلامس بسيط (NC)</name>
+                        <name lang="de">Kontakt Einfach (NC)</name>
+                        <name lang="ru">Проктой контакт (НЗ)</name>
+                        <name lang="pt">Contacto simples (NC)</name>
+                        <name lang="en">Simple contact (NC)</name>
+                        <name lang="it">Contatto semplice (NC)</name>
+                        <name lang="fr">Contact simple (NF)</name>
+                        <name lang="pl">Zestyk rozwierny</name>
+                        <name lang="es">Contactor simple (NC)</name>
+                        <name lang="cs">Jednoduché spojení (NC)</name>
+                    </names>
+                    <informations>Author: The QElectroTech team
+License: see http://qelectrotech.org/wiki/doc/elements_license</informations>
+                    <description>
+                        <input rotate="true" size="6" tagg="label" text="_" x="0" y="19" />
+                        <polygon antialias="true" closed="false" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="5" x2="0" x3="0" y1="-10" y2="10" y3="20" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="6" y1="-9" y2="-9" />
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="-20" y2="-9" />
+                        <input size="9" text="_" x="5.75" y="3" />
+                        <input rotate="true" size="6" text="_" x="1" y="-21.5" />
+                        <terminal orientation="n" x="0" y="-21" />
+                        <terminal orientation="s" x="0" y="21" />
+                    </description>
+                </definition>

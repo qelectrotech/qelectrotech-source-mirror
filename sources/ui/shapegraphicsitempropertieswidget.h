@@ -18,13 +18,14 @@
 #ifndef SHAPEGRAPHICSITEMPROPERTIESWIDGET_H
 #define SHAPEGRAPHICSITEMPROPERTIESWIDGET_H
 
-#include "../PropertiesEditor/propertieseditorwidget.h"
+#include <PropertiesEditor/propertieseditorwidget.h>
 
 namespace Ui {
 	class ShapeGraphicsItemPropertiesWidget;
 }
 
 class QetShapeItem;
+class QComboBox;
 
 /**
 	@brief The ShapeGraphicsItemPropertiesWidget class
@@ -54,6 +55,11 @@ class ShapeGraphicsItemPropertiesWidget : public PropertiesEditorWidget
 	private:
 		void setUpEditConnection();
 		void clearEditConnection();
+		QetShapeItem *firstShape() const;
+		void setWidthInMm(qreal px_per_mm);
+		void showWidth(qreal px);
+		qreal widthPx() const;
+		qreal pxPerMm() const;
 
 	private slots:
 		void on_m_lock_pos_cb_clicked();
@@ -64,6 +70,9 @@ class ShapeGraphicsItemPropertiesWidget : public PropertiesEditorWidget
 		QList <QPointer<QetShapeItem>> m_shapes_list;
 		QList <QMetaObject::Connection> m_connect_list,
 										m_edit_connection;
+		QComboBox *m_layer_cb = nullptr;
+		QComboBox *m_width_presets = nullptr;
+		qreal m_px_per_mm = 0;
 };
 
 #endif // SHAPEGRAPHICSITEMPROPERTIESWIDGET_H

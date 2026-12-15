@@ -17,6 +17,7 @@
 */
 #include "qetapptest.h"
 
+#include "TerminalStrip/UndoCommand/setstripbridgescommand.h"
 #include "TerminalStrip/UndoCommand/sortterminalstripcommand.h"
 #include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/realterminal.h"
@@ -25,6 +26,7 @@
 #include "properties/elementdata.h"
 #include "qetgraphicsitem/element.h"
 #include "qetproject.h"
+#include "utils/qetsettings.h"
 #include "utils/qetutils.h"
 
 #include <QStandardPaths>
@@ -109,6 +111,12 @@ private slots:
 	void spareWithoutFolioGoesLast();
 	void sortKeepsThePlanOrder();
 	void sortFollowsMovedElements();
+	void labelOrderFollowsTheLabel();
+	void sortByLabelWhenAsked();
+	void sortKeepsTheBridgesOfTheBlock();
+	void rebuildReplacesTheBridgesOfTheBlock();
+	void settingBridgesForEveryBlock();
+	void settingBridgesForOneBlockLeavesTheOthers();
 };
 
 void tst_terminalstriporder::init()
@@ -262,6 +270,137 @@ void tst_terminalstriporder::sortFollowsMovedElements()
 				 QStringLiteral("{891b70f2-2822-41c3-9f94-28efb448b5c4}"),
 			 }));
 }
+
+/**
+	labelOrderLessThan orders by label alone: 4861e268, whose label is
+	empty, comes first though it stands right of 891b70f2.
+*/
+void tst_terminalstriporder::labelOrderFollowsTheLabel()
+{
+	const auto a_ = terminalInStrip(QStringLiteral("{891b70f2-2822-41c3-9f94-28efb448b5c4}"));
+	const auto b_ = terminalInStrip(QStringLiteral("{4861e268-d344-413e-a86f-034ea5ada16c}"));
+	QVERIFY(a_);
+	QVERIFY(b_);
+
+	QVERIFY(SortTerminalStripCommand::labelOrderLessThan(b_, a_));
+	QVERIFY(!SortTerminalStripCommand::labelOrderLessThan(a_, b_));
+		//A terminal is never before itself: a strict weak ordering
+	QVERIFY(!SortTerminalStripCommand::labelOrderLessThan(a_, a_));
+}
+
+/**
+	With "Sort the terminal strips by label" on, sorting the strip puts
+	the terminals label by label, the opposite of the plan order of
+	sortKeepsThePlanOrder. The setting is put back off before the test
+	ends.
+*/
+void tst_terminalstriporder::sortByLabelWhenAsked()
+{
+	auto *strip_ = strip();
+	QVERIFY(strip_);
+
+	QetSettings::setStripSortedByLabel(true);
+	SortTerminalStripCommand command_(strip_);
+	command_.redo();
+	QetSettings::setStripSortedByLabel(false);
+
+	QCOMPARE(physicalOrder(),
+			 QStringList({
+				 QStringLiteral("{4861e268-d344-413e-a86f-034ea5ada16c}"),
+				 QStringLiteral("{891b70f2-2822-41c3-9f94-28efb448b5c4}"),
+			 }));
+}
+
+	/// Without the rebuild, the sorting leaves the bridges of the block
+	/// alone -- what the button does when the question is answered No
+void tst_terminalstriporder::sortKeepsTheBridgesOfTheBlock()
+{
+	auto *strip_ = strip();
+	QVERIFY(strip_);
+	QVERIFY(strip_->hasBridges());
+
+	m_project->undoStack()->push(new SortTerminalStripCommand(strip_));
+	QVERIFY(strip_->hasBridges());
+}
+
+	/// The rebuild: what the block has is deleted once and the bridges
+	/// of the drawing take their place -- here nothing is drawn, so the
+	/// block comes out with none at all -- and the undo brings the old
+	/// ones back whole, the ones set by hand among them
+void tst_terminalstriporder::rebuildReplacesTheBridgesOfTheBlock()
+{
+	auto *strip_ = strip();
+	QVERIFY(strip_);
+	QVERIFY(strip_->hasBridges());
+
+	m_project->undoStack()->push(
+		new SetStripBridgesCommand(strip_, SetStripBridgesCommand::OneBlock, true));
+	QVERIFY(!strip_->hasBridges());
+
+	m_project->undoStack()->undo();
+	QVERIFY(strip_->hasBridges());
+}
+
+	/// A second block of its own, with a bridge of its own
+	static TerminalStrip *secondBlock(QETProject &project)
+	{
+		auto *other_ = project.newTerminalStrip(QString(), QString(), QStringLiteral("X2"));
+		if (!other_) {
+			return nullptr;
+		}
+		QVector<QSharedPointer<RealTerminal>> over_;
+		for (int i = 0 ; i < 2 ; ++i) {
+			ElementData spare_data;
+			spare_data.m_informations.addValue(QStringLiteral("label"),
+											  QStringLiteral("X2:%1").arg(i + 1));
+			over_ << RealTerminal::createSpare(spare_data);
+		}
+		for (const auto &real_ : over_) {
+			other_->addTerminal(real_);
+		}
+		if (!other_->setBridge(over_)) {
+			return nullptr;
+		}
+		return other_;
+	}
+
+	/// Every block of the project is set when the reader asks for it
+	void tst_terminalstriporder::settingBridgesForEveryBlock()
+	{
+		auto *strip_ = strip();
+		QVERIFY(strip_);
+		QVERIFY(strip_->hasBridges());
+		auto *other_ = secondBlock(*m_project);
+		QVERIFY(other_);
+
+		m_project->undoStack()->push(
+			new SetStripBridgesCommand(strip_, SetStripBridgesCommand::EveryBlock, true));
+		QVERIFY(!strip_->hasBridges());
+		QVERIFY(!other_->hasBridges());
+
+		m_project->undoStack()->undo();
+		QVERIFY(strip_->hasBridges());
+		QVERIFY(other_->hasBridges());
+	}
+
+	/// Only the block the button was pressed in is set otherwise
+	void tst_terminalstriporder::settingBridgesForOneBlockLeavesTheOthers()
+	{
+		auto *strip_ = strip();
+		QVERIFY(strip_);
+		QVERIFY(strip_->hasBridges());
+		auto *other_ = secondBlock(*m_project);
+		QVERIFY(other_);
+
+		m_project->undoStack()->push(
+			new SetStripBridgesCommand(strip_, SetStripBridgesCommand::OneBlock, true));
+		QVERIFY(!strip_->hasBridges());
+		QVERIFY(other_->hasBridges());
+
+		m_project->undoStack()->undo();
+		QVERIFY(strip_->hasBridges());
+		QVERIFY(other_->hasBridges());
+	}
 
 int main(int argc, char **argv)
 {

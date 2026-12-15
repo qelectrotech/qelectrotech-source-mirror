@@ -19,16 +19,70 @@
 
 #include <algorithm>
 
-#include "../../dataBase/legacyelementtypes.h"
-#include "../../dataBase/projectdatabase.h"
-#include "../../qetapp.h"
-#include "../../qetinformation.h"
-#include "../../qetproject.h"
-#include "../../qetxml.h"
-#include "../../utils/qetutils.h"
+#include <dataBase/legacyelementtypes.h>
+#include <dataBase/projectdatabase.h>
+#include <qetapp.h>
+#include <qetinformation.h>
+#include <qetproject.h>
+#include <qetxml.h>
+#include <utils/qetutils.h>
 
+#include <QCoreApplication>
+#include <QRegularExpression>
 #include <QSqlError>
 #include <QSqlRecord>
+
+namespace {
+	/**
+		@brief listHeader
+		@param identifier the identifier of a list table (ListQueryWidget)
+		@param field a column of its query
+		@return the column's title, empty for a table or a column that is
+		not one of the list tables'
+	*/
+QString listHeader(const QString &identifier, const QString &field)
+{
+	static const QStringList lists{QStringLiteral("device_list"), QStringLiteral("wiring_table"),
+								   QStringLiteral("plc_list"), QStringLiteral("signal_list")};
+	if (!lists.contains(identifier)) {
+		return QString();
+	}
+	using T = QHash<QString, QString>;
+	const QHash<QString, T> titles = {
+		{QStringLiteral("device_list"), {
+			{QStringLiteral("device"), QCoreApplication::translate("ProjectDBModel", "Device")},
+			{QStringLiteral("description"), QCoreApplication::translate("ProjectDBModel", "Description")},
+			{QStringLiteral("designation"), QCoreApplication::translate("ProjectDBModel", "Designation")},
+			{QStringLiteral("articles"), QCoreApplication::translate("ProjectDBModel", "Article")},
+			{QStringLiteral("symbols"), QCoreApplication::translate("ProjectDBModel", "Symbols")},
+			{QStringLiteral("folio_number"), QCoreApplication::translate("ProjectDBModel", "Sheet")}}},
+		{QStringLiteral("wiring_table"), {
+			{QStringLiteral("wire_number"), QCoreApplication::translate("ProjectDBModel", "Wire")},
+			{QStringLiteral("from_end"), QCoreApplication::translate("ProjectDBModel", "From")},
+			{QStringLiteral("to_end"), QCoreApplication::translate("ProjectDBModel", "To")},
+			{QStringLiteral("cable"), QCoreApplication::translate("ProjectDBModel", "Cable")},
+			{QStringLiteral("core"), QCoreApplication::translate("ProjectDBModel", "Core")},
+			{QStringLiteral("folio_number"), QCoreApplication::translate("ProjectDBModel", "Sheet")}}},
+		{QStringLiteral("plc_list"), {
+			{QStringLiteral("plc"), QCoreApplication::translate("ProjectDBModel", "PLC")},
+			{QStringLiteral("address"), QCoreApplication::translate("ProjectDBModel", "Address")},
+			{QStringLiteral("io_type"), QCoreApplication::translate("ProjectDBModel", "Type")},
+			{QStringLiteral("function"), QCoreApplication::translate("ProjectDBModel", "Function")},
+			{QStringLiteral("comment"), QCoreApplication::translate("ProjectDBModel", "Comment")},
+			{QStringLiteral("device"), QCoreApplication::translate("ProjectDBModel", "Device")},
+			{QStringLiteral("folio_number"), QCoreApplication::translate("ProjectDBModel", "Sheet")}}},
+		{QStringLiteral("signal_list"), {
+			{QStringLiteral("wire_numbers"), QCoreApplication::translate("ProjectDBModel", "Wire numbers")},
+			{QStringLiteral("names"), QCoreApplication::translate("ProjectDBModel", "Names")},
+			{QStringLiteral("potential_type"), QCoreApplication::translate("ProjectDBModel", "Type")},
+			{QStringLiteral("terminals"), QCoreApplication::translate("ProjectDBModel", "Terminals")},
+			{QStringLiteral("wires"), QCoreApplication::translate("ProjectDBModel", "Wires")},
+			{QStringLiteral("folio_number"), QCoreApplication::translate("ProjectDBModel", "First sheet")},
+			{QStringLiteral("folios"), QCoreApplication::translate("ProjectDBModel", "Sheets")}}}
+	};
+	return titles.value(identifier).value(field);
+}
+}
 
 /**
 	@brief ProjectDBModel::ProjectDBModel
@@ -359,8 +413,35 @@ void ProjectDBModel::dataBaseUpdated()
 	fillValue();
 	auto new_record = m_record;
 	m_record = original_record;
-	
-	if (new_record.size() != m_record.size())
+		//A revision renamed renames its summary column (#2069); read
+		//from the revision list, so that an update which renamed none
+		//runs no query for it
+	if (m_query.contains(revisionMarksKey())
+			&& revisionHeaders() != m_revision_headers) {
+		setHeaderString();
+	}
+
+		//The database is refreshed for changes this table does not show
+		//(a symbol's information, the folios' places...): what its query
+		//reads back is then the same rows, and the tables showing this
+		//model keep the geometry they already have.
+	if (new_record == m_record) {
+		return;
+	}
+
+	const auto columns = [](const QVector<QStringList> &record) {
+		return record.isEmpty() ? 0 : record.first().size();
+	};
+	if (columns(new_record) != columns(m_record))
+	{
+			//A summary's revision columns follow the revision list: one
+			//revision more is one column more, with its own header
+		emit beginResetModel();
+		m_record = new_record;
+		setHeaderString();
+		emit endResetModel();
+	}
+	else if (new_record.size() != m_record.size())
 	{
 		emit beginResetModel();
 		m_record = new_record;
@@ -376,9 +457,20 @@ void ProjectDBModel::dataBaseUpdated()
 	}
 }
 
+QStringList ProjectDBModel::revisionHeaders() const
+{
+	QStringList headers;
+	if (m_project) {
+		for (const Revision &revision : m_project->revisions().revisions())
+			headers << revision.revision;
+	}
+	return headers;
+}
+
 void ProjectDBModel::setHeaderString()
 {
-	auto q = m_project->dataBase()->newQuery(m_query);
+	m_revision_headers = revisionHeaders();
+	auto q = m_project->dataBase()->newQuery(effectiveQuery());
 	auto record = q.record();
 	
 	for (auto i=0 ; i<record.count() ; ++i)
@@ -386,10 +478,36 @@ void ProjectDBModel::setHeaderString()
 		auto field_name = record.fieldName(i);
 		QString header_name;
 		
-		if (field_name == "position") {
+			//A revision table names its columns as the Revisions page does
+		if (m_identifier == QLatin1String("revisions")
+				&& (field_name == QLatin1String("revision") || field_name == QLatin1String("date")
+					|| field_name == QLatin1String("description") || field_name == QLatin1String("author")
+					|| field_name == QLatin1String("approver"))) {
+			header_name = field_name == QLatin1String("revision") ? tr("Revision")
+					: field_name == QLatin1String("date") ? tr("Date")
+					: field_name == QLatin1String("description") ? tr("Description")
+					: field_name == QLatin1String("author") ? tr("Author")
+					: tr("Approved by");
+		} else if (field_name.startsWith(QLatin1String("revision_"))
+				   && field_name.mid(9).toInt() > 0) {
+				//A summary's column of one revision (#2069): headed by
+				//the revision's index, A, B..., else its place in the list
+			const int n = field_name.mid(9).toInt();
+			const auto revisions = m_project->revisions().revisions();
+			header_name = n <= revisions.size() && !revisions.at(n - 1).revision.isEmpty()
+					? revisions.at(n - 1).revision : QString::number(n);
+		} else if (field_name == revisionMarksKey()) {
+			header_name = tr("Revisions");
+		} else if (const QString title = listHeader(m_identifier, field_name); !title.isEmpty()) {
+			header_name = title;
+		} else if (field_name == "position") {
 			header_name = tr("Position");
 		} else if (field_name == "diagram_position") {
 			header_name = tr("Sheet position");
+		} else if (field_name == "plc_type_full") {
+				//Only the SPS list's own column can carry this name, so
+				//no table that exists today reads any different
+			header_name = tr("Type PLC in full");
 		} else {
 			header_name = QETInformation::translatedInfoKey(field_name);
 			if (header_name.isEmpty()) {
@@ -411,7 +529,7 @@ void ProjectDBModel::fillValue()
 		return;
 	}
 	
-	auto query_ = m_project->dataBase()->newQuery(m_query);
+	auto query_ = m_project->dataBase()->newQuery(effectiveQuery());
 	if (!query_.exec()) {
 		qDebug() << "Query error : " << query_.lastError();
 	}
@@ -449,3 +567,65 @@ void ProjectDBModel::fillValue()
 	}
 }
 
+/**
+	@brief ProjectDBModel::setFolio
+	The folio of the table showing this model: a query naming
+	:this_folio reads it (a revision table showing only its own folio's
+	revisions, #2069). Read again when it changes.
+	@param folio : the folio's uuid, as QUuid::toString()
+*/
+void ProjectDBModel::setFolio(const QString &folio)
+{
+	if (folio == m_folio) {
+		return;
+	}
+	m_folio = folio;
+	if (m_project && m_query.contains(thisFolioKey())) {
+		dataBaseUpdated();
+	}
+}
+
+/**
+	@brief ProjectDBModel::effectiveQuery
+	The query as it is run: m_query, with
+	- revision_marks, in a summary's columns, replaced by one column per
+	revision of the project, revision_1, revision_2... in the order of the
+	list, holding X on the folios that revision changed (#2069). A
+	revision added is a column added, with nothing to edit;
+	- :this_folio replaced by the uuid of the table's folio, quoted.
+	The saved query (m_query) keeps the keys.
+*/
+QString ProjectDBModel::effectiveQuery() const
+{
+	QString query = m_query;
+	if (query.contains(thisFolioKey())) {
+		query.replace(thisFolioKey(), QLatin1Char('\'') + m_folio + QLatin1Char('\''));
+	}
+	static const QRegularExpression marks(QStringLiteral("\\brevision_marks\\b"));
+	if (m_project && query.contains(marks))
+	{
+		const int count = m_project->revisions().revisions().size();
+		QStringList columns;
+		for (int n = 1 ; n <= count ; ++n) {
+			columns << QStringLiteral(
+				"(SELECT CASE WHEN instr(r.folios, d.uuid) > 0 THEN 'X' ELSE '' END "
+				"FROM qet_revisions r JOIN diagram d ON d.pos = project_summary_view.pos "
+				"WHERE r.position = %1) AS revision_%1").arg(n);
+		}
+		if (columns.isEmpty()) {
+				//No revision, no column: the key goes with its comma
+			static const QRegularExpression after(QStringLiteral("\\s*,\\s*\\brevision_marks\\b"));
+			static const QRegularExpression before(QStringLiteral("\\brevision_marks\\b\\s*,\\s*"));
+			if (query.contains(after)) {
+				query.replace(after, QString());
+			} else if (query.contains(before)) {
+				query.replace(before, QString());
+			} else {
+				query.replace(marks, QStringLiteral("'' AS revision_marks"));
+			}
+		} else {
+			query.replace(marks, columns.join(QStringLiteral(", ")));
+		}
+	}
+	return query;
+}

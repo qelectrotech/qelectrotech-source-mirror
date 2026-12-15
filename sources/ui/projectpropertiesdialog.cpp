@@ -17,10 +17,12 @@
 */
 #include "projectpropertiesdialog.h"
 
-#include "../configdialog.h"
+#include <configdialog.h>
 #include "configpage/configpages.h"
 #include "configpage/projectconfigpages.h"
-#include "../TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.h"
+#include <TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.h>
+
+#include "configpage/revisionsconfigpage.h"
 
 #include <QObject>
 
@@ -34,7 +36,8 @@ ProjectPropertiesDialog::ProjectPropertiesDialog(QETProject *project, QWidget *p
 {
 	m_properties_dialog = new ConfigDialog (parent);
 	m_properties_dialog -> setWindowTitle(QObject::tr("Project properties", "window title"));
-	m_properties_dialog -> addPage(new ProjectMainConfigPage(project));
+	ProjectMainConfigPage *mainPage = new ProjectMainConfigPage(project);
+	m_properties_dialog -> addPage(mainPage);
 
 	NewDiagramPage *newDiagramPage = new NewDiagramPage(project,parent,this);
 	m_properties_dialog -> addPage(newDiagramPage);
@@ -43,7 +46,10 @@ ProjectPropertiesDialog::ProjectPropertiesDialog(QETProject *project, QWidget *p
 	m_properties_dialog -> addPage(projectAutoNumConfigPage);
 
 	m_properties_dialog->addPage(new TerminalStripProjectConfigPage { project, parent });
+	m_properties_dialog->addPage(new RevisionsConfigPage(project));
 
+	connect(mainPage, &ProjectMainConfigPage::paperPxPerMmChanged, newDiagramPage, &NewDiagramPage::setPaperPxPerMm);
+	connect(mainPage, &ProjectMainConfigPage::drawingStandardChosen, newDiagramPage, &NewDiagramPage::setDrawingStandard);
 	connect(projectAutoNumConfigPage, qOverload<QString>(&ProjectAutoNumConfigPage::setAutoNum), newDiagramPage, &NewDiagramPage::setFolioAutonum);
 	connect(projectAutoNumConfigPage, &ProjectAutoNumConfigPage::saveCurrentTbp, newDiagramPage, &NewDiagramPage::saveCurrentTbp);
 	connect(projectAutoNumConfigPage, &ProjectAutoNumConfigPage::loadSavedTbp, newDiagramPage, &NewDiagramPage::loadSavedTbp);

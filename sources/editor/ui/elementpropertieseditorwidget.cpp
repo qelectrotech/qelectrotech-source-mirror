@@ -17,15 +17,20 @@
 */
 #include "elementpropertieseditorwidget.h"
 
-#include "../../qet.h"
-#include "../../qetapp.h"
-#include "../../qetinformation.h"
-#include "../../TerminalStrip/terminalcatalog.h"
-#include "../../TerminalStrip/terminalcolor.h"
-#include "../../TerminalStrip/realterminal.h"
+#include <qet.h>
+#include <qetapp.h>
+#include <qetdiagrameditor.h>
+#include <qetinformation.h>
+#include <qetproject.h>
+#include <drawinglayers/drawinglayers.h>
+#include <TerminalStrip/terminalcatalog.h>
+#include <TerminalStrip/terminalcolor.h>
+#include "qetgraphicsitem/terminal.h"
+#include <TerminalStrip/realterminal.h>
+#include <editor/graphicspart/partterminal.h>
 #include "ui_elementpropertieseditorwidget.h"
 
-#include "../../qet.h"
+#include <qet.h>
 #include <QItemDelegate>
 #include <QComboBox>
 #include <QSpinBox>
@@ -35,6 +40,7 @@
 #include <QScrollBar>
 #include <QWheelEvent>
 #include <QTableWidget>
+#include <QGraphicsScene>
 #include <QCheckBox>
 #include <QGroupBox>
 #include <QVBoxLayout>
@@ -54,6 +60,9 @@
 #include <QShortcut>
 #include <QMenu>
 #include <QRegularExpressionValidator>
+#include <QInputDialog>
+#include <QMessageBox>
+#include <QTreeWidgetItem>
 
 QWidget* EditorDelegate::createEditor(QWidget *parent,
 		      const QStyleOptionViewItem &option,
@@ -63,10 +72,10 @@ QWidget* EditorDelegate::createEditor(QWidget *parent,
 	{
 		const QString key = index.sibling(index.row(), 0)
 								.data(Qt::UserRole).toString();
-			if (key == QETInformation::ELMT_WIDTH || key == QETInformation::ELMT_HEIGHT || key == QETInformation::ELMT_DEPTH)
+			if (QETInformation::isNumericInfoKey(key))
 		{
 			auto *line_edit = new QLineEdit(parent);
-			auto *validator = new QETInformation::NumericInfoValidator(line_edit);
+			auto *validator = new QETInformation::NumericInfoValidator(key, line_edit);
 			line_edit->setValidator(validator);
 			line_edit->setPlaceholderText(tr("e.g. 80.5"));
 			line_edit->setToolTip(tr("Decimal number with a dot as separator (e.g. 80.5)"));
@@ -239,6 +248,22 @@ ElementPropertiesEditorWidget::~ElementPropertiesEditorWidget()
 }
 
 /**
+	@brief takesConductorColor
+	@return whether @a data, the definition of a symbol, says that the
+	symbol is drawn in the color of the conductors connected to it. It is
+	kept as a kind information, which belongs to the definition rather
+	than to one copy of it, like "corner" and "drawing_aid".
+	@param data
+*/
+static bool takesConductorColor(const ElementData &data)
+{
+	for (const auto &other : std::as_const(data.m_other_kind_informations))
+		if (other.first == QLatin1String("takes_conductor_color"))
+			return other.second == QLatin1String("true");
+	return false;
+}
+
+/**
 	@brief ElementPropertiesEditorWidget::upDateInterface
 	Update the interface with the current value
 */
@@ -313,6 +338,9 @@ void ElementPropertiesEditorWidget::upDateInterface()
 		ui->m_terminal_func_cb->setCurrentIndex(
 					ui->m_terminal_func_cb->findData(
 						m_data.m_terminal_function));
+		ui->m_terminal_form_cb->setCurrentIndex(
+					ui->m_terminal_form_cb->findData(
+						m_data.m_terminal_form));
 
 		const DiagramContext &info = m_data.m_informations;
 		ui->m_auto_num_locked_cb->setChecked(
@@ -330,6 +358,13 @@ void ElementPropertiesEditorWidget::upDateInterface()
 
 	ui->m_exclude_from_bom_cb->setChecked(
 		QET::infoFlagIsTrue(m_data.m_informations.value(QStringLiteral("exclude_from_bom")).toString()));
+	ui->m_takes_conductor_color_cb->setChecked(takesConductorColor(m_data));
+	const int layer_idx = ui->m_default_layer_cb->findData(m_data.m_default_layer);
+	if (layer_idx >= 0) {
+		ui->m_default_layer_cb->setCurrentIndex(layer_idx);
+	} else {
+		ui->m_default_layer_cb->setCurrentText(m_data.m_default_layer);
+	}
 
 	on_m_base_type_cb_currentIndexChanged(ui->m_base_type_cb->currentIndex());
 }
@@ -346,8 +381,55 @@ void ElementPropertiesEditorWidget::setUpInterface()
 	ui->m_base_type_cb->addItem (tr("Next sheet reference"),   ElementData::NextReport);
 	ui->m_base_type_cb->addItem (tr("Previous sheet reference"), ElementData::PreviousReport);
 	ui->m_base_type_cb->addItem (tr("Terminal block"), ElementData::Terminal);
+	ui->m_base_type_cb->addItem (tr("Junction"), ElementData::Junction);
 	ui->m_base_type_cb->addItem (tr("Thumbnail"), ElementData::Thumbnail);
 	ui->m_base_type_cb->addItem (tr("Conductor definition"), ElementData::ConductorDefinition);
+
+		// Default layer combo box (optional, populated from open project(s) + standard layers, editable for new custom layers)
+	ui->m_default_layer_cb->setEditable(true);
+	ui->m_default_layer_cb->setInsertPolicy(QComboBox::NoInsert);
+	ui->m_default_layer_cb->addItem(QString(), QString());
+
+	QSet<QString> seen_layers;
+	auto addLayerChoice = [this, &seen_layers](const QString &name, const QString &desc) {
+		if (name.isEmpty() || seen_layers.contains(name)) return;
+		const DrawingLayers::FixedKind fk = DrawingLayers::fixedKindOf(name);
+		if (fk == DrawingLayers::FixedKind::FrameAndTitleBlock ||
+			fk == DrawingLayers::FixedKind::WireNumbers ||
+			fk == DrawingLayers::FixedKind::SymbolTexts ||
+			fk == DrawingLayers::FixedKind::CrossReferences) {
+			return;
+		}
+		seen_layers.insert(name);
+		const QString display = desc.isEmpty()
+			? name
+			: QStringLiteral("%1 - %2").arg(name, desc);
+		ui->m_default_layer_cb->addItem(display, name);
+	};
+
+	// First collect layers from the currently active project, then other open projects
+	for (QETDiagramEditor *ed : QETApp::diagramEditors()) {
+		if (QETProject *proj = ed ? ed->currentProject() : nullptr) {
+			for (const auto &choice : DrawingLayers::availableLayerChoices(proj->drawingLayers())) {
+				addLayerChoice(choice.first, choice.second);
+			}
+		}
+	}
+	for (QETProject *proj : QETApp::registeredProjects().values()) {
+		if (!proj) continue;
+		for (const auto &choice : DrawingLayers::availableLayerChoices(proj->drawingLayers())) {
+			addLayerChoice(choice.first, choice.second);
+		}
+	}
+	// Always offer standard fixed layers (50 Graphics, 60 Pictures, 70 Installation symbols, 80 Building)
+	for (const DrawingLayers::Layer &fl : DrawingLayers::defaultFixedLayers()) {
+		addLayerChoice(fl.name, fl.description);
+	}
+
+	if (auto *le = ui->m_default_layer_cb->lineEdit()) {
+		le->setPlaceholderText(tr("None (optional, e.g. 70, 80, EDV)"));
+		le->setClearButtonEnabled(true);
+	}
 
 		// Slave option
 	ui->m_state_cb->addItem(tr("Switch normally open"),       ElementData::NO);
@@ -383,6 +465,19 @@ void ElementPropertiesEditorWidget::setUpInterface()
 	ui->m_terminal_func_cb->addItem(tr("Generic"), ElementData::TFGeneric);
 	ui->m_terminal_func_cb->addItem(tr("Phase"),     ElementData::TFPhase);
 	ui->m_terminal_func_cb->addItem(tr("Neutral"),    ElementData::TFNeutral);
+
+		//The form the terminal is built as (feed-through, multi-level...),
+		//a second choice beside the function type
+	ui->m_terminal_form_cb->addItem(ElementData::translatedTerminalForm(ElementData::TFormNone),         ElementData::TFormNone);
+	ui->m_terminal_form_cb->addItem(ElementData::translatedTerminalForm(ElementData::TFormFeedThrough2), ElementData::TFormFeedThrough2);
+	ui->m_terminal_form_cb->addItem(ElementData::translatedTerminalForm(ElementData::TFormFeedThrough3), ElementData::TFormFeedThrough3);
+	ui->m_terminal_form_cb->addItem(ElementData::translatedTerminalForm(ElementData::TFormFeedThrough4), ElementData::TFormFeedThrough4);
+	ui->m_terminal_form_cb->addItem(ElementData::translatedTerminalForm(ElementData::TFormMultiLevel),   ElementData::TFormMultiLevel);
+	ui->m_terminal_form_cb->addItem(ElementData::translatedTerminalForm(ElementData::TFormSectionable),  ElementData::TFormSectionable);
+	ui->m_terminal_form_cb->addItem(ElementData::translatedTerminalForm(ElementData::TFormFuse),         ElementData::TFormFuse);
+	ui->m_terminal_form_cb->addItem(ElementData::translatedTerminalForm(ElementData::TFormBlock),        ElementData::TFormBlock);
+	ui->m_terminal_form_cb->addItem(ElementData::translatedTerminalForm(ElementData::TFormSensorActuator), ElementData::TFormSensorActuator);
+	ui->m_terminal_form_cb->addItem(ElementData::translatedTerminalForm(ElementData::TFormPluggable),    ElementData::TFormPluggable);
 
 	//Disable the edition of the first column of the information tree
 	//by this little workaround
@@ -428,7 +523,101 @@ void ElementPropertiesEditorWidget::setUpInterface()
 		}
 	});
 
+	// A click on a row of the junction roles points at the connection it is
+	// about in the drawing: the row names it in words as well, but the one
+	// marked in the symbol is the one which cannot be mistaken (#1500)
+	connect(ui->m_junction_roles, &QTableWidget::cellClicked,
+		this, [this](int row, int) { junctionConnectionChosen(row); });
+
+	setUpCustomInfo();
 	populateTree();
+}
+
+/**
+	@brief ElementPropertiesEditorWidget::setUpCustomInfo
+	The buttons under the information tree that add and remove the
+	custom properties of this symbol (discussion #561): every placed
+	copy shows them, filled in or not.
+*/
+void ElementPropertiesEditorWidget::setUpCustomInfo()
+{
+	m_custom_info_w = new QWidget(this);
+	auto *layout = new QHBoxLayout(m_custom_info_w);
+	layout->setContentsMargins(0, 0, 0, 0);
+	auto *add_pb = new QPushButton(tr("Add a custom property"), m_custom_info_w);
+	auto *remove_pb = new QPushButton(tr("Remove the custom property"), m_custom_info_w);
+	remove_pb->setEnabled(false);
+	layout->addWidget(add_pb);
+	layout->addWidget(remove_pb);
+	layout->addStretch();
+	ui->verticalLayout_4->addWidget(m_custom_info_w);
+
+	connect(add_pb, &QPushButton::clicked,
+			this, &ElementPropertiesEditorWidget::addCustomInfo);
+	connect(ui->m_tree, &QTreeWidget::currentItemChanged,
+			remove_pb, [remove_pb](QTreeWidgetItem *item) {
+		remove_pb->setEnabled(item && item->data(0, Qt::UserRole + 1).toBool());
+	});
+	connect(remove_pb, &QPushButton::clicked, this, [this]() {
+		QTreeWidgetItem *item = ui->m_tree->currentItem();
+		if (item && item->data(0, Qt::UserRole + 1).toBool())
+			delete item;
+	});
+}
+
+/**
+	@brief ElementPropertiesEditorWidget::addCustomInfoRow
+	@return a new row of the information tree for the custom property
+	@p key, its default value @p value editable
+*/
+QTreeWidgetItem *ElementPropertiesEditorWidget::addCustomInfoRow(
+		const QString &key, const QString &value)
+{
+	auto *qtwi = new QTreeWidgetItem(ui->m_tree);
+	qtwi->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsEditable);
+	qtwi->setData(0, Qt::DisplayRole, key);
+	qtwi->setData(0, Qt::UserRole, key);
+	qtwi->setData(0, Qt::UserRole + 1, true);
+	qtwi->setToolTip(0, tr("Custom property: every placed copy of this symbol has it"));
+	qtwi->setText(1, value);
+	return qtwi;
+}
+
+/**
+	@brief ElementPropertiesEditorWidget::addCustomInfo
+	Ask for the name of a new custom property and add its row. The name
+	is turned into a key every version can open: "Address A" is
+	"address_a" (@sa QETInformation::toInfoKey)
+*/
+void ElementPropertiesEditorWidget::addCustomInfo()
+{
+	bool ok = false;
+	const QString name = QInputDialog::getText(
+				this, tr("Add a custom property"),
+				tr("Name of the property:"), QLineEdit::Normal, QString(), &ok);
+	if (!ok) {
+		return;
+	}
+	const QString key = QETInformation::toInfoKey(name);
+	if (key.isEmpty()) {
+		QMessageBox::warning(this, tr("Add a custom property"),
+							 tr("Use letters, numbers, \"-\" or \"_\" in the name."));
+		return;
+	}
+
+	bool taken = QETInformation::elementCustomInfoKeys({key}).isEmpty();
+	for (int i = 0; !taken && i < ui->m_tree->topLevelItemCount(); ++i) {
+		taken = ui->m_tree->topLevelItem(i)->data(0, Qt::UserRole).toString() == key;
+	}
+	if (taken) {
+		QMessageBox::warning(this, tr("Add a custom property"),
+							 tr("This symbol already has a property \"%1\".").arg(key));
+		return;
+	}
+
+	QTreeWidgetItem *qtwi = addCustomInfoRow(key, QString());
+	ui->m_tree->setCurrentItem(qtwi);
+	ui->m_tree->editItem(qtwi, 1);
 }
 
 void ElementPropertiesEditorWidget::updateTree()
@@ -460,9 +649,15 @@ void ElementPropertiesEditorWidget::updateTree()
 		case ElementData::Terminal:
 			ui->m_tree->setEnabled(true);
 			break;
+		case ElementData::Junction:
+			ui->m_tree->setEnabled(true);
+			break;
 		default:
 			ui->m_tree->setDisabled(true);
 			break;
+	}
+	if (m_custom_info_w) {
+		m_custom_info_w->setEnabled(ui->m_tree->isEnabled());
 	}
 }
 
@@ -507,6 +702,10 @@ void ElementPropertiesEditorWidget::populateTree()
 		qtwi->setText(1, m_data.m_informations.value(key).toString());
 		// Adjust column width
 		ui->m_tree->resizeColumnToContents(0);
+	}
+
+	for (const QString &key : std::as_const(m_data.m_custom_info_keys)) {
+		addCustomInfoRow(key, m_data.m_informations.value(key).toString());
 	}
 }
 
@@ -650,12 +849,212 @@ void ElementPropertiesEditorWidget::refreshTerminalWidthCombo()
 }
 
 /**
+	@brief ElementPropertiesEditorWidget::setConnections
+	Tell the dialog which connections the symbol has, so that a junction can
+	ask which of them the wire comes in at. The dialog is modal and the symbol
+	is edited nowhere else while it is open, so the list is read once, here.
+	@param connections the symbol's connections, in any order
+*/
+void ElementPropertiesEditorWidget::setConnections(const QList<Connection> &connections)
+{
+	m_connections = connections;
+	populateJunctionRoles();
+}
+
+/**
+	@brief sortConnections
+	The rows read as the symbol was drawn: by name, so that the numbered
+	connections of a shipped symbol come out "1", "2", "3" rather than in the
+	order the file happened to store them, and by position for the ties and
+	for the connections a symbol left unnamed.
+*/
+static void sortConnections(QList<ElementPropertiesEditorWidget::Connection> &connections)
+{
+	const auto before = [](const ElementPropertiesEditorWidget::Connection &a,
+			       const ElementPropertiesEditorWidget::Connection &b) {
+		if (a.name != b.name)
+		{
+			if (a.name.isEmpty()) return false;
+			if (b.name.isEmpty()) return true;
+				//Numbered names in their number, so that "10" is not
+				//read between "1" and "2"
+			bool a_number = false, b_number = false;
+			const int a_value = a.name.toInt(&a_number);
+			const int b_value = b.name.toInt(&b_number);
+			if (a_number && b_number && a_value != b_value)
+				return a_value < b_value;
+			const int by_name = QString::localeAwareCompare(a.name, b.name);
+			if (by_name != 0) return by_name < 0;
+		}
+		if (a.pos.x() != b.pos.x()) return a.pos.x() < b.pos.x();
+		return a.pos.y() < b.pos.y();
+	};
+	std::sort(connections.begin(), connections.end(), before);
+}
+
+/**
+	@brief ElementPropertiesEditorWidget::populateJunctionRoles
+	One row per connection of the symbol, with the role the user gives it:
+	which connection the wire comes in at, and which ones it goes on to.
+	Nothing is assigned until the user chooses it, so that a junction left
+	as it is stays out of the way rather than guessing a source.
+*/
+void ElementPropertiesEditorWidget::populateJunctionRoles()
+{
+	ui->m_junction_roles->setRowCount(0);
+	if (m_connections.isEmpty()) {
+		return;
+	}
+
+	QList<Connection> connections = m_connections;
+	sortConnections(connections);
+
+		//Which connection holds which role. The role belongs to the symbol
+		//and not to this one copy of it, so it is read from the symbol's own
+		//kind information; symbols written before the roles moved there still
+		//keep them among their element information, which is read as a
+		//fallback so they open as they were saved (#1500).
+	const auto roleOf = [this](const QString &key) {
+		for (const auto &other : std::as_const(m_data.m_other_kind_informations))
+			if (other.first == key) return other.second;
+		return m_data.m_informations.value(key).toString();
+	};
+	QHash<QString, QString> role_of;
+	for (const QString &key : junctionRoleKeys()) {
+		const QString uuid = roleOf(key);
+		if (!uuid.isEmpty()) role_of.insert(uuid, key);
+	}
+
+		//A name several connections share would not tell them apart, so
+		//those rows carry their position too
+	QHash<QString, int> names;
+	for (const Connection &connection : std::as_const(connections))
+		if (!connection.name.isEmpty()) ++names[connection.name];
+
+	ui->m_junction_roles->setRowCount(connections.size());
+	int row = 0;
+	for (const Connection &connection : std::as_const(connections))
+	{
+			//The side it sits on, so a row reads as the connection in the
+			//drawing it is about even where the symbol draws no names
+		QString side;
+		if (connection.side == QLatin1String("n")) side = tr("top");
+		else if (connection.side == QLatin1String("e")) side = tr("right");
+		else if (connection.side == QLatin1String("s")) side = tr("bottom");
+		else if (connection.side == QLatin1String("w")) side = tr("left");
+
+		QString text = connection.name;
+		if (text.isEmpty()) {
+			text = QString::number(row + 1);
+		} else if (names.value(connection.name) > 1) {
+				//A name several connections share: their position tells
+				//them apart where their side may not
+			text += QStringLiteral(" (%1, %2)").arg(
+				QLocale().toString(connection.pos.x()),
+				QLocale().toString(connection.pos.y()));
+		} else if (!side.isEmpty()) {
+			text += QStringLiteral(" (%1)").arg(side);
+		}
+		auto *connection_item = new QTableWidgetItem(text);
+		connection_item->setFlags(connection_item->flags() & ~Qt::ItemIsEditable);
+		connection_item->setData(Qt::UserRole, connection.uuid.toString());
+		ui->m_junction_roles->setItem(row, 0, connection_item);
+
+		auto *role = new QComboBox(ui->m_junction_roles);
+		role->addItem(tr("Not assigned"), QString());
+		const QStringList target_keys = junctionTargetKeys();
+		role->addItem(tr("Source"), junctionSourceKey());
+		role->addItem(tr("Target 1"), target_keys.at(0));
+		role->addItem(tr("Target 2"), target_keys.at(1));
+		role->addItem(tr("Target 3"), target_keys.at(2));
+		const QString held = role_of.value(connection.uuid.toString());
+		if (!held.isEmpty()) {
+			role->setCurrentIndex(role->findData(held));
+		}
+		connect(role, QOverload<int>::of(&QComboBox::currentIndexChanged),
+			this, [this, row](int) { junctionRoleChanged(row); });
+		ui->m_junction_roles->setCellWidget(row, 1, role);
+		++row;
+	}
+	ui->m_junction_roles->resizeColumnsToContents();
+}
+
+/**
+	@brief ElementPropertiesEditorWidget::junctionConnectionChosen
+	Point at the connection the row is about, in the drawing: the dialog sits
+	over the symbol, so the row names it in words as well, but the one marked
+	in the symbol is the one which cannot be mistaken (#1500).
+	@param row the row that was clicked
+*/
+void ElementPropertiesEditorWidget::junctionConnectionChosen(int row)
+{
+	const QTableWidgetItem *connection_item = ui->m_junction_roles->item(row, 0);
+	if (!connection_item) {
+		return;
+	}
+	const QString uuid = connection_item->data(Qt::UserRole).toString();
+
+	for (const Connection &connection : std::as_const(m_connections))
+	{
+		if (connection.uuid.toString() != uuid || !connection.item) continue;
+			//One at a time: whatever was marked before belongs to nobody
+		if (QGraphicsScene *scene = connection.item->scene()) {
+			scene->clearSelection();
+		}
+		connection.item->setSelected(true);
+		return;
+	}
+}
+
+/**
+	@brief ElementPropertiesEditorWidget::junctionRoleChanged
+	A role belongs to one connection only: the row which has just taken it
+	takes it off every other row, so that the wiring list never follows two
+	sources. The other combos are set with their signals blocked, so the
+	other rows do not answer back.
+	@param row the row whose role was changed
+*/
+void ElementPropertiesEditorWidget::junctionRoleChanged(int row)
+{
+	auto *given = qobject_cast<QComboBox *>(ui->m_junction_roles->cellWidget(row, 1));
+	if (!given) {
+		return;
+	}
+	const QString key = given->currentData().toString();
+	if (key.isEmpty()) {
+		return;
+	}
+
+	for (int other_row = 0 ; other_row < ui->m_junction_roles->rowCount() ; ++other_row)
+	{
+		if (other_row == row) continue;
+		auto *other = qobject_cast<QComboBox *>(ui->m_junction_roles->cellWidget(other_row, 1));
+		if (other && other->currentData().toString() == key) {
+			const QSignalBlocker blocker(other);
+			other->setCurrentIndex(0);
+		}
+	}
+
+		//And point at the connection it was given to: whoever assigns a
+		//role sees which connection of the symbol it belongs to, so the
+		//row and the drawing cannot be read as two different things
+	junctionConnectionChosen(row);
+}
+
+/**
 	@brief ElementPropertiesEditorWidget::on_m_buttonBox_accepted
 	Action on button accepted : the new information is set
 */
 void ElementPropertiesEditorWidget::on_m_buttonBox_accepted()
 {
 	m_data.m_type = ui->m_base_type_cb->currentData().value<ElementData::Type>();
+	const QString typed_layer = ui->m_default_layer_cb->currentText().trimmed();
+	const int matched_idx = ui->m_default_layer_cb->findText(typed_layer);
+	if (matched_idx >= 0) {
+		m_data.m_default_layer = ui->m_default_layer_cb->itemData(matched_idx).toString().trimmed();
+	} else {
+		m_data.m_default_layer = typed_layer;
+	}
 
 	if (m_data.m_type == ElementData::Slave)
 	{
@@ -688,17 +1087,56 @@ void ElementPropertiesEditorWidget::on_m_buttonBox_accepted()
 	{
 		m_data.m_terminal_type = ui->m_terminal_type_cb->currentData().value<ElementData::TerminalType>();
 		m_data.m_terminal_function = ui->m_terminal_func_cb->currentData().value<ElementData::TerminalFunction>();
+		m_data.m_terminal_form = ui->m_terminal_form_cb->currentData().value<ElementData::TerminalForm>();
 	}
 
+		//A junction's roles belong to the symbol and not to this one copy of
+		//it, so they are written as kind information -- what a definition
+		//carries for every copy of it -- and taken away from the element
+		//information, where symbols written before the move kept them: an
+		//older symbol is carried over the moment it is saved again (#1500).
+		const QStringList role_keys = junctionRoleKeys();
+		for (int i = m_data.m_other_kind_informations.size() - 1 ; i >= 0 ; --i) {
+			if (role_keys.contains(m_data.m_other_kind_informations.at(i).first)) {
+				m_data.m_other_kind_informations.removeAt(i);
+			}
+		}
+		for (const QString &key : role_keys) {
+			m_data.m_informations.remove(key);
+		}
+		if (m_data.m_type == ElementData::Junction)
+		{
+			for (int row = 0 ; row < ui->m_junction_roles->rowCount() ; ++row)
+			{
+				const QTableWidgetItem *connection_item = ui->m_junction_roles->item(row, 0);
+				auto *role = qobject_cast<QComboBox *>(ui->m_junction_roles->cellWidget(row, 1));
+				if (!connection_item || !role) continue;
+				const QString key = role->currentData().toString();
+				if (key.isEmpty()) continue;
+					//The connection's own uuid, which a rename does not touch
+				m_data.m_other_kind_informations.append(qMakePair(
+					key, connection_item->data(Qt::UserRole).toString()));
+			}
+		}
+
+	const QStringList old_custom_keys = m_data.m_custom_info_keys;
+	m_data.m_custom_info_keys.clear();
 	for (QTreeWidgetItem *qtwi : ui->m_tree->invisibleRootItem()->takeChildren())
 	{
-		QString txt = qtwi->text(1);
-		//remove line feed and carriage return
-		txt.remove("\r");
-		txt.remove("\n");
-
+		if (qtwi->data(0, Qt::UserRole + 1).toBool()) {
+			m_data.m_custom_info_keys << qtwi->data(0, Qt::UserRole).toString();
+		}
+			//Kept as it is, line breaks included: every entry is
+			//written back on OK, so taking them out here lost them
+			//even when nothing was edited (bugtracker #348).
 		m_data.m_informations.addValue(qtwi->data(0, Qt::UserRole).toString(),
-									   txt);
+									   qtwi->text(1));
+	}
+		//A custom property removed from the symbol takes its default with it
+	for (const QString &key : old_custom_keys) {
+		if (!m_data.m_custom_info_keys.contains(key)) {
+			m_data.m_informations.remove(key);
+		}
 	}
 
 	if (m_data.m_type == ElementData::Terminal)
@@ -743,6 +1181,16 @@ void ElementPropertiesEditorWidget::on_m_buttonBox_accepted()
 	else
 		m_data.m_informations.remove(QStringLiteral("exclude_from_bom"));
 
+		//Written only when it is asked for: a symbol which does not take
+		//the color of its conductors keeps the kind informations it had
+	const QString color_key = QStringLiteral("takes_conductor_color");
+	for (int i = m_data.m_other_kind_informations.size() - 1 ; i >= 0 ; --i)
+		if (m_data.m_other_kind_informations.at(i).first == color_key)
+			m_data.m_other_kind_informations.removeAt(i);
+	if (ui->m_takes_conductor_color_cb->isChecked())
+		m_data.m_other_kind_informations.append(
+			qMakePair(color_key, QStringLiteral("true")));
+
 	this->close();
 }
 
@@ -765,6 +1213,7 @@ void ElementPropertiesEditorWidget::on_m_base_type_cb_currentIndexChanged(int in
 	ui->m_slave_gb->setVisible(slave);
 	ui->m_master_gb->setVisible(master);
 	ui->m_terminal_gb->setVisible(terminal);
+	ui->m_junction_gb->setVisible(type_ == ElementData::Junction);
 
 		//Every base type whose tree updateTree() enables and whose data
 		//ElementScene::toXml() writes. These three checks were never
@@ -775,6 +1224,7 @@ void ElementPropertiesEditorWidget::on_m_base_type_cb_currentIndexChanged(int in
 								  type_ == ElementData::Master ||
 								  type_ == ElementData::Slave ||
 								  type_ == ElementData::Terminal ||
+								  type_ == ElementData::Junction ||
 								  type_ == ElementData::Thumbnail));
 
 	updateTree();

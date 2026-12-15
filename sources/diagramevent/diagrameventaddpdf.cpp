@@ -20,11 +20,11 @@
 // Whole file is a no-op unless QtPdf is available (see diagrameventaddpdf.h).
 #ifdef QET_HAS_QTPDF
 
-#include "../qetapp.h"
-#include "../diagram.h"
-#include "../undocommand/addgraphicsobjectcommand.h"
-#include "../qetgraphicsitem/diagramimageitem.h"
-#include "../ui/pdfpagesdialog.h"
+#include <qetapp.h>
+#include <diagram.h>
+#include <undocommand/addgraphicsobjectcommand.h>
+#include <qetgraphicsitem/diagramimageitem.h>
+#include <ui/pdfpagesdialog.h>
 
 #include <QPdfDocument>
 #include <QFileDialog>
@@ -190,7 +190,7 @@ void DiagramEventAddPdf::openDialog()
 	if (m_diagram->isReadOnly()) return;
 
 	// Open file dialog to select a PDF file
-	QString pathPDFs = QETApp::documentDir();
+	QString pathPDFs = QETApp::lastPdfDir();
 	QString fileName = QFileDialog::getOpenFileName(
 		m_diagram->views().isEmpty() ? nullptr : m_diagram->views().first(),
 		QObject::tr("Select a PDF file..."),
@@ -199,6 +199,7 @@ void DiagramEventAddPdf::openDialog()
 	);
 
 	if (fileName.isEmpty()) return;
+	QETApp::rememberPdfDir(fileName);
 
 	// Load the PDF document
 	QPdfDocument document;

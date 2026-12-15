@@ -49,7 +49,12 @@ class TitleBlockProperties {
 	static TitleBlockProperties defaultProperties();
 	
 	QDate finalDate() const ;
-	
+		/// The date as the XML writes it: "now", "null" or "yyyyMMdd" --
+		/// the vocabulary QetScriptApi::setFolioProperty() accepts back.
+	QString exportDate() const;
+	QString resolvedFolioGroup() const;
+	QString resolvedFolioSubgroup() const;
+
 	// attributes
 	QString title;            ///< Folio title (displayed by the default template)
 	QString author;           ///< Author of the diagram/folio (displayed by the default template)
@@ -57,6 +62,11 @@ class TitleBlockProperties {
 	QString filename;         ///< Filename (displayed by the default template)
 	QString plant;          ///< Plant (displayed by the default template)
 	QString locmach;              ///< Location(displayed by the default template)
+	QString folio_group;      ///< Group the folio belongs to; empty = its plant (@see resolvedFolioGroup())
+	QString folio_subgroup;   ///< Sub-group within the group; empty = its location (@see resolvedFolioSubgroup())
+	QString higher_plant;     ///< Higher-level function (IEC 81346 "=="), above the plant; may be empty
+	QString higher_location;  ///< Higher-level location (IEC 81346 "++"), above the location; may be empty
+	QString document_kind;    ///< What kind of document the folio is (IEC 61355, e.g. FS); may be empty
 	QString indexrev;         ///< Revision Index (displayed by the default template)
 	QString version;          ///< Version (displayed by the default template)
 	QString folio;            ///< Folio information (displayed by the default template)
@@ -68,7 +78,6 @@ class TitleBlockProperties {
 	QET::QetCollection collection; ///<Specify the location of the title block
 
 	private:
-	QString exportDate() const;
 	void setDateFromString(const QString &);
 };
 #endif
