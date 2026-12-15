@@ -77,6 +77,9 @@ class ProjectDBModel : public QAbstractTableModel
 		QString folio() const {return m_folio;}
 		static QString revisionMarksKey() {return QStringLiteral("revision_marks");}
 		static QString thisFolioKey() {return QStringLiteral(":this_folio");}
+		void setGroupHeadings(bool on);
+		bool groupHeadings() const {return m_group_headings;}
+		static QString headingQuery(const QString &query);
 
 	private:
 		void dataBaseUpdated();
@@ -89,6 +92,8 @@ class ProjectDBModel : public QAbstractTableModel
 		QPointer<QETProject> m_project;
 		bool m_fill_when_built = false;
 		QString m_query;
+			///A summary: a heading row before each folio group (#730)
+		bool m_group_headings = false;
 			/// The folio of the table showing this model, as QUuid::toString()
 		QString m_folio;
 		QVector<QStringList> m_record;

@@ -20,6 +20,7 @@
 
 #include <QWidget>
 
+class QCheckBox;
 class QListWidgetItem;
 
 namespace Ui {
@@ -37,6 +38,8 @@ class SummaryQueryWidget : public QWidget
 		static QString modelIdentifier() {return "summary";}
 		QString queryStr() const;
 		void setQuery(const QString &query);
+		bool groupHeadings() const;
+		void setGroupHeadings(bool on);
 
 	private:
 		void setUpItems();
@@ -58,6 +61,8 @@ class SummaryQueryWidget : public QWidget
 
 	private:
 		Ui::SummaryQueryWidget *ui;
+			///A heading row before each folio group (#730)
+		QCheckBox *m_group_headings_cb = nullptr;
 		QList <QListWidgetItem *> m_items_list;
 		QString m_custom_query;
 };
