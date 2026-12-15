@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "ui/foliogroupdialog.h"
 #include "elementspanelwidget.h"
 #include "autoNum/elementautonumschemecommand.h"
 #include "diagram.h"
@@ -68,6 +69,8 @@ ElementsPanelWidget::ElementsPanelWidget(QWidget *parent) : QWidget(parent) {
 	prj_close                = new QAction(QET::Icons::DocumentClose,          tr("Close this project"),                    this);
 	prj_edit_prop            = new QAction(QET::Icons::DialogInformation,      tr("Project properties"),          this);
 	prj_prop_diagram         = new QAction(QET::Icons::DialogInformation,      tr("Sheet properties"),       this);
+	prj_group_prop           = new QAction(QET::Icons::DialogInformation,      tr("Group properties..."),    this);
+	prj_group_prop -> setStatusTip(tr("Set the plant, location, document kind... of every sheet of this group at once"));
 	prj_add_diagram          = new QAction(QET::Icons::DiagramAdd,              tr("Add a sheet"),                this);
 	prj_insert_diagram_above = new QAction(QET::Icons::DiagramAdd,              tr("Insert a sheet number above"),      this);
 	prj_insert_diagram_below = new QAction(QET::Icons::DiagramAdd,              tr("Insert a sheet number below"),     this);
@@ -110,6 +113,7 @@ ElementsPanelWidget::ElementsPanelWidget(QWidget *parent) : QWidget(parent) {
 	connect(prj_close, &QAction::triggered, this, &ElementsPanelWidget::closeProject);
 	connect(prj_edit_prop, &QAction::triggered, this, &ElementsPanelWidget::editProjectProperties);
 	connect(prj_prop_diagram, &QAction::triggered, this, &ElementsPanelWidget::editDiagramProperties);
+	connect(prj_group_prop, &QAction::triggered, this, &ElementsPanelWidget::editFolioGroupProperties);
 	connect(prj_add_diagram, &QAction::triggered, this, &ElementsPanelWidget::newDiagram);
 	connect(prj_insert_diagram_above, &QAction::triggered, this, &ElementsPanelWidget::insertDiagramAbove);
 	connect(prj_insert_diagram_below, &QAction::triggered, this, &ElementsPanelWidget::insertDiagramBelow);
@@ -243,6 +247,19 @@ void ElementsPanelWidget::editDiagramProperties()
 	if (Diagram *selected_diagram = elements_panel -> selectedDiagram()) {
 		emit(requestForDiagramPropertiesEdition(selected_diagram));
 	}
+}
+
+/**
+	@brief ElementsPanelWidget::editFolioGroupProperties
+	Projects panel, folio group or sub-group row: set the properties of
+	all its folios at once (issue #730)
+*/
+void ElementsPanelWidget::editFolioGroupProperties()
+{
+	QTreeWidgetItem *item = elements_panel -> currentItem();
+	if (!item || item -> type() != QET::FolioGroup) return;
+	FolioGroupDialog::edit(item -> text(0),
+			       elements_panel -> foliosUnder(item), this);
 }
 
 /**
@@ -466,6 +483,11 @@ void ElementsPanelWidget::updateButtons()
 	if (current_type == QET::Project) {
 		bool is_writable = !(elements_panel -> selectedProject() -> isReadOnly());
 		prj_add_diagram -> setEnabled(is_writable);
+	} else if (current_type == QET::FolioGroup) {
+		const QList<Diagram *> folios = elements_panel -> foliosUnder(current_item);
+		prj_group_prop -> setEnabled(!folios.isEmpty()
+					     && folios.first() -> project()
+					     && !folios.first() -> project() -> isReadOnly());
 	} else if (current_type == QET::Diagram) {
 		// Fetch ALL selected diagrams instead of just one
 		QList<Diagram *> selected_diagrams = elements_panel -> selectedDiagrams();
@@ -555,6 +577,9 @@ void ElementsPanelWidget::handleContextMenu(const QPoint &pos) {
 			context_menu -> addAction(prj_move_diagram_down);
 			context_menu -> addAction(prj_move_diagram_downx10);
 			context_menu -> addAction(prj_move_diagram_downx100);
+			break;
+		case QET::FolioGroup:
+			context_menu -> addAction(prj_group_prop);
 			break;
 		case QET::TitleBlockTemplatesCollection:
 			context_menu -> addAction(tbt_add);

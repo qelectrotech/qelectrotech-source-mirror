@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "dataBase/projectdatabase.h"
+#include "foliogroupedit.h"
 #include "diagram.h"
 #include "qetapptest.h"
 #include "qetproject.h"
@@ -30,6 +31,8 @@
 #include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <QUndoCommand>
+#include <QUndoStack>
 
 /**
 	A folio's group and sub-group: named by the user, or left empty to be
@@ -376,6 +379,89 @@ private slots:
 		QCOMPARE(rows, QStringList({
 			QStringLiteral("FACTORY|CP1"),
 			QStringLiteral("Lists|Material list")}));
+	}
+
+		//Group properties (#730): the group's value is the one most
+		//folios have; on a tie the first
+	void groupValueIsTheMostCommon()
+	{
+		using namespace FolioGroupEdit;
+		TitleBlockProperties a, b, c;
+		a.plant = QStringLiteral("P1");
+		b.plant = QStringLiteral("P2");
+		c.plant = QStringLiteral("P2");
+		State s = state({a, b, c}, Field::Plant);
+		QCOMPARE(s.value, QStringLiteral("P2"));
+		QCOMPARE(s.own, 1);
+		s = state({a, b}, Field::Plant);
+		QCOMPARE(s.value, QStringLiteral("P1"));
+		QCOMPARE(s.own, 1);
+		s = state({a, b, c}, Field::DocumentKind);
+		QCOMPARE(s.value, QString());
+		QCOMPARE(s.own, 0);
+	}
+
+		//A folio with its own value keeps it, unless asked
+	void ownValueIsKept()
+	{
+		using namespace FolioGroupEdit;
+		TitleBlockProperties a, b, c;
+		a.plant = b.plant = QStringLiteral("P1");
+		c.plant = QStringLiteral("SPECIAL");
+		const QList<Change> changes {
+			{Field::Plant, QStringLiteral("P1"), QStringLiteral("P9")},
+			{Field::HigherPlant, QString(), QStringLiteral("A1")}};
+
+		QList<TitleBlockProperties> r = apply({a, b, c}, changes, false);
+		QCOMPARE(r.at(0).plant, QStringLiteral("P9"));
+		QCOMPARE(r.at(1).plant, QStringLiteral("P9"));
+		QCOMPARE(r.at(2).plant, QStringLiteral("SPECIAL"));
+		for (const TitleBlockProperties &tb : r)
+			QCOMPARE(tb.higher_plant, QStringLiteral("A1"));
+
+		r = apply({a, b, c}, changes, true);
+		QCOMPARE(r.at(2).plant, QStringLiteral("P9"));
+	}
+
+		//One undo step for the whole group; undone, every folio is back
+	void groupEditIsOneUndoStep()
+	{
+		QETProject project;
+		Diagram *one = project.addNewDiagram();
+		Diagram *two = project.addNewDiagram();
+		Diagram *three = project.addNewDiagram();
+		setFolio(one, QStringLiteral("P1"), QStringLiteral("L1"));
+		setFolio(two, QStringLiteral("P1"), QStringLiteral("L2"));
+		setFolio(three, QStringLiteral("OWN"), QStringLiteral("L1"));
+		const TitleBlockProperties before_three =
+			three->border_and_titleblock.exportTitleBlock();
+
+		using namespace FolioGroupEdit;
+		QUndoCommand *cmd = command({one, two, three},
+			{{Field::Plant, QStringLiteral("P1"), QStringLiteral("P2")},
+			 {Field::DocumentKind, QString(), QStringLiteral("FS")}}, false);
+		QVERIFY(cmd);
+		const int before = project.undoStack()->count();
+		project.undoStack()->push(cmd);
+		QCOMPARE(project.undoStack()->count(), before + 1);
+
+		QCOMPARE(one->border_and_titleblock.plant(), QStringLiteral("P2"));
+		QCOMPARE(two->border_and_titleblock.plant(), QStringLiteral("P2"));
+		QCOMPARE(three->border_and_titleblock.plant(), QStringLiteral("OWN"));
+		QCOMPARE(three->border_and_titleblock.exportTitleBlock().document_kind,
+			 QStringLiteral("FS"));
+			// the title block shows it
+		QCOMPARE(shown(one, QStringLiteral("plant")), QStringLiteral("P2"));
+
+		project.undoStack()->undo();
+		QCOMPARE(one->border_and_titleblock.plant(), QStringLiteral("P1"));
+		QCOMPARE(two->border_and_titleblock.plant(), QStringLiteral("P1"));
+		TitleBlockProperties now_three = three->border_and_titleblock.exportTitleBlock();
+		QVERIFY(!(now_three != before_three));
+
+			// nothing to change: no undo step
+		QVERIFY(!command({one, two}, {{Field::Plant, QStringLiteral("NONE"),
+			QStringLiteral("X")}}, false));
 	}
 };
 
