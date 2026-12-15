@@ -1181,6 +1181,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/thirdpartybinaryinstalldialog.h
   ${QET_DIR}/sources/ui/titleblockpropertieswidget.cpp
   ${QET_DIR}/sources/ui/titleblockpropertieswidget.h
+  ${QET_DIR}/sources/ui/splitwirenumbersdialog.cpp
+  ${QET_DIR}/sources/ui/splitwirenumbersdialog.h
   ${QET_DIR}/sources/ui/wirenumberpatterndialog.cpp
   ${QET_DIR}/sources/ui/wirenumberpatterndialog.h
   ${QET_DIR}/sources/ui/xrefdisplaydialog.cpp

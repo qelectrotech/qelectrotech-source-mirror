@@ -939,6 +939,27 @@
          </property>
          <layout class="QVBoxLayout" name="m_terminals_gb_layout">
           <item>
+           <layout class="QHBoxLayout" name="m_split_wire_numbers_layout">
+            <item>
+             <widget class="QLabel" name="m_split_wire_numbers_label">
+              <property name="text">
+               <string>When a symbol put on a numbered wire splits it</string>
+              </property>
+              <property name="buddy">
+               <cstring>m_split_wire_numbers_cb</cstring>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="m_split_wire_numbers_cb">
+              <property name="toolTip">
+               <string>Used with "Automatic disconnection of conductor(s)" while an automatic wire numbering is active, for a symbol that parts the potential, such as a fuse or a contact. A terminal block never changes the number.</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_strip_sort_by_label">
             <property name="toolTip">
              <string>Used when the automatic assignment makes a terminal strip and by "Automatic position" in the terminal manager. Unchecked: the way the plan is drawn, folio by folio then left to right, which keeps N and PE where they are drawn. Checked: by label, X1:2 before X1:10. A strip already made keeps its order until it is sorted again.</string>
@@ -2586,6 +2607,7 @@
   <tabstop>m_folios_by_group_cb</tabstop>
   <tabstop>m_macro_ask_labels_cb</tabstop>
   <tabstop>m_symbol_ask_label_part_cb</tabstop>
+  <tabstop>m_split_wire_numbers_cb</tabstop>
   <tabstop>m_strip_sort_by_label</tabstop>
   <tabstop>m_wiring_rules_cb</tabstop>
   <tabstop>m_wiring_max_wires_sb</tabstop>

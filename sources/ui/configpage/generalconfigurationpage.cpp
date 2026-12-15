@@ -221,6 +221,18 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_folios_by_group_cb->setChecked(QetSettings::foliosListedByGroup());
 	ui->m_macro_ask_labels_cb->setChecked(QetSettings::askLabelsPlacingMacro());
 	ui->m_symbol_ask_label_part_cb->setChecked(QetSettings::askLabelAndPartPlacingSymbol());
+	{
+		using Numbers = QetSettings::SplitWireNumbers;
+		QComboBox *cb = ui->m_split_wire_numbers_cb;
+		cb->addItem(tr("Both sides keep the number"), int(Numbers::Keep));
+		cb->addItem(tr("Ask each time"), int(Numbers::Ask));
+		cb->addItem(tr("One side keeps it, the other gets a new one"),
+			    int(Numbers::OneSide));
+		cb->addItem(tr("Both sides get new numbers"),
+			    int(Numbers::BothSides));
+		cb->setCurrentIndex(
+			cb->findData(int(QetSettings::splitWireNumbers())));
+	}
 	ui->m_cell_from_drawn_headers_cb->setChecked(QetSettings::cellFromDrawnHeaders());
 	ui->m_conductor_properties_panel->setChecked(settings.value("diagrameditor/conductor_properties_panel", false).toBool());
 	ui->m_scale_groups_cb->setChecked(settings.value("diagrameditor/scale_groups", false).toBool());
@@ -551,6 +563,8 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setFoliosListedByGroup(ui->m_folios_by_group_cb->isChecked());
 	QetSettings::setAskLabelsPlacingMacro(ui->m_macro_ask_labels_cb->isChecked());
 	QetSettings::setAskLabelAndPartPlacingSymbol(ui->m_symbol_ask_label_part_cb->isChecked());
+	QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers(
+		ui->m_split_wire_numbers_cb->currentData().toInt()));
 	QetSettings::setCellFromDrawnHeaders(ui->m_cell_from_drawn_headers_cb->isChecked());
 	if (ui->m_terminal_conductor_color->isChecked() != Terminal::takesConductorColor()) {
 		Terminal::setTakesConductorColor(ui->m_terminal_conductor_color->isChecked());

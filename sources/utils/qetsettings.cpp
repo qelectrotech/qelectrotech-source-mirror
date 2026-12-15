@@ -313,6 +313,40 @@ namespace QetSettings
 		settings.setValue("diagrameditor/ask_labels_placing_macro", ask);
 	}
 
+	SplitWireNumbers splitWireNumbers()
+	{
+		QSettings settings;
+		const QString value = settings.value(
+			"diagrameditor/split_wire_numbers").toString();
+		if (value == QLatin1String("ask"))
+			return SplitWireNumbers::Ask;
+		if (value == QLatin1String("one"))
+			return SplitWireNumbers::OneSide;
+		if (value == QLatin1String("both"))
+			return SplitWireNumbers::BothSides;
+		return SplitWireNumbers::Keep;
+	}
+
+	void setSplitWireNumbers(SplitWireNumbers numbers)
+	{
+		QString value = QStringLiteral("keep");
+		switch (numbers) {
+			case SplitWireNumbers::Keep:
+				break;
+			case SplitWireNumbers::Ask:
+				value = QStringLiteral("ask");
+				break;
+			case SplitWireNumbers::OneSide:
+				value = QStringLiteral("one");
+				break;
+			case SplitWireNumbers::BothSides:
+				value = QStringLiteral("both");
+				break;
+		}
+		QSettings settings;
+		settings.setValue("diagrameditor/split_wire_numbers", value);
+	}
+
 	namespace {
 		/**
 		* @brief lastDirKey

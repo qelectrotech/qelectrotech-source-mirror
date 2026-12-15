@@ -631,6 +631,10 @@ qet_add_app_test(tst_plantcounter tst_plantcounter.cpp)
 # Wires or symbols numbered in one step (automatic connection, "insert
 # n x") each take a number; the counter goes on by as many; one undo.
 qet_add_app_test(tst_autonumonestep tst_autonumonestep.cpp)
+
+# A symbol put on a numbered wire: the numbers of the two sides, by the
+# setting; the question and its remembered answer; one undo.
+qet_add_app_test(tst_splitwirenumbers tst_splitwirenumbers.cpp)
 # Renumber conductors: one number per potential, folio then top-left order,
 # frozen and unchosen kept, plant counters, one undo step.
 qet_add_app_test(tst_renumberwires tst_renumberwires.cpp)

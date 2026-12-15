@@ -402,8 +402,12 @@ void DiagramEventAddElement::addElement()
 		//Track the endpoints of broken conductors so auto-connect doesn't create duplicates.
 	QList<Conductor *> conductors_handled;
 	QSet<Terminal *> used_terminals;
+	QList<BrokenConductor> broken;
 	QSet<Terminal *> broken_endpoints = autoBreakConductors(m_diagram, element, undo_object,
-							    conductors_handled, used_terminals);
+							    conductors_handled, used_terminals,
+							    &broken);
+	numberBrokenConductors(m_diagram, element->name(), broken,
+			       conductors_handled, undo_object);
 
 		//Auto-connect: collect all aligned pairs first, then filter and process.
 	QList<QPair<Terminal *, Terminal *>> aligned_pairs;
