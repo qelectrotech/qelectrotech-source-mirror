@@ -661,6 +661,21 @@ private slots:
 		model.setGroupHeadings(true);
 		QCOMPARE(column0(model), (QStringList{"PlantA", "    LocX", "        Circuits", "one",
 						      "        Terminals", "two", "    LocY", "three"}));
+
+			// a group after one of its own levels gets its heading again;
+			// a sub-group of no group is set in under "No group"
+		setFolio(three, QString(), QString(), QStringLiteral("PlantA"), QString());
+		Diagram *four = project.addNewDiagram();
+		setFolio(four, QString(), QString(), QString(), QStringLiteral("Loose"));
+		TitleBlockProperties tb = four->border_and_titleblock.exportTitleBlock();
+		tb.title = QStringLiteral("four");
+		four->border_and_titleblock.importTitleBlock(tb);
+		project.dataBase()->updateDB();
+		model.setGroupHeadings(false);
+		model.setGroupHeadings(true);
+		QCOMPARE(column0(model), (QStringList{"PlantA", "    LocX", "        Circuits", "one",
+						      "        Terminals", "two", "PlantA", "three",
+						      "No group", "    Loose", "four"}));
 	}
 };
 

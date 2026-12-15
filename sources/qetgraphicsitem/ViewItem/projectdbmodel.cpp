@@ -607,6 +607,12 @@ void ProjectDBModel::fillValue()
 				m_record << heading(tr("No group"));
 			}
 			if (new_group) {
+					//A group that is the one above the group before
+					//("A" after "A / B") gets its heading again: its
+					//folios are not those of the heading before
+				if (same == group_levels.size() && same > 0) {
+					-- same;
+				}
 				for (int d = same ; d < group_levels.size() ; ++ d) {
 					m_record << heading(indent(d) + group_levels.at(d));
 				}
@@ -620,7 +626,8 @@ void ProjectDBModel::fillValue()
 			}
 			if (new_group || subgroup_levels != last_subgroup) {
 				for (int d = same_sub ; d < subgroup_levels.size() ; ++ d) {
-					m_record << heading(indent(int(group_levels.size()) + d)
+						//set in under the group, or under "No group"
+					m_record << heading(indent(int(qMax<qsizetype>(1, group_levels.size())) + d)
 							    + subgroup_levels.at(d));
 				}
 			}
