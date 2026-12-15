@@ -42,7 +42,7 @@ QString labelOf(FolioGroupEdit::Field field)
 		case F::Plant:          return FolioGroupDialog::tr("Plant:");
 		case F::HigherLocation: return FolioGroupDialog::tr("Higher-level location (++):");
 		case F::Location:       return FolioGroupDialog::tr("Location:");
-		case F::DocumentKind:   return FolioGroupDialog::tr("Document kind (&):");
+		case F::DocumentKind:   return FolioGroupDialog::tr("Document kind (&&):");
 		case F::Group:          return FolioGroupDialog::tr("Folio group:");
 		case F::Subgroup:       return FolioGroupDialog::tr("Folio sub-group:");
 	}

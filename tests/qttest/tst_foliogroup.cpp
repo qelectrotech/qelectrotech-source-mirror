@@ -628,6 +628,10 @@ private slots:
 			{{Field::Plant, QStringLiteral("P1"), QStringLiteral("P2")},
 			 {Field::DocumentKind, QString(), QStringLiteral("FS")}}, false);
 		QVERIFY(cmd);
+			// no folio is shown in turn: the user stays where they are
+		QSignalSpy shown_one(one, &Diagram::showDiagram);
+		QSignalSpy shown_two(two, &Diagram::showDiagram);
+		QSignalSpy shown_three(three, &Diagram::showDiagram);
 		const int before = project.undoStack()->count();
 		project.undoStack()->push(cmd);
 		QCOMPARE(project.undoStack()->count(), before + 1);
@@ -645,6 +649,9 @@ private slots:
 		QCOMPARE(two->border_and_titleblock.plant(), QStringLiteral("P1"));
 		TitleBlockProperties now_three = three->border_and_titleblock.exportTitleBlock();
 		QVERIFY(!(now_three != before_three));
+		project.undoStack()->redo();
+		QCOMPARE(two->border_and_titleblock.plant(), QStringLiteral("P2"));
+		QCOMPARE(shown_one.count() + shown_two.count() + shown_three.count(), 0);
 
 			// nothing to change: no undo step
 		QVERIFY(!command({one, two}, {{Field::Plant, QStringLiteral("NONE"),

@@ -18,10 +18,45 @@
 #include "foliogroupedit.h"
 
 #include "diagram.h"
-#include "undocommand/changetitleblockcommand.h"
 
 #include <QCoreApplication>
 #include <QUndoCommand>
+
+namespace
+{
+	/**
+		@brief One folio's share of a group edit. Unlike
+		ChangeTitleBlockCommand it does not show the folio, so a group
+		edit, its undo and its redo leave the user on the folio they
+		were on.
+	*/
+	class GroupFolioCommand : public QUndoCommand
+	{
+		public:
+			GroupFolioCommand(Diagram *folio,
+					  const TitleBlockProperties &before,
+					  const TitleBlockProperties &after,
+					  QUndoCommand *parent) :
+				QUndoCommand(parent),
+				m_folio(folio),
+				m_before(before),
+				m_after(after)
+			{}
+			void undo() override { set(m_before); }
+			void redo() override { set(m_after); }
+
+		private:
+			void set(const TitleBlockProperties &tb)
+			{
+				m_folio -> border_and_titleblock.importTitleBlock(tb);
+				m_folio -> invalidate(
+					m_folio -> border_and_titleblock.borderAndTitleBlockRect());
+			}
+			Diagram *m_folio;
+			TitleBlockProperties m_before;
+			TitleBlockProperties m_after;
+	};
+}
 
 namespace FolioGroupEdit
 {
@@ -116,7 +151,7 @@ QUndoCommand *command(const QList<Diagram *> &folios,
 			continue;
 		if (!parent)
 			parent = new QUndoCommand();
-		new ChangeTitleBlockCommand(folios.at(i), before.at(i), after.at(i), parent);
+		new GroupFolioCommand(folios.at(i), before.at(i), after.at(i), parent);
 		++ changed;
 	}
 	if (parent)
