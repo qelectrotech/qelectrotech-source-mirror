@@ -390,6 +390,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/exportproperties.h
   ${QET_DIR}/sources/exportpropertieswidget.cpp
   ${QET_DIR}/sources/exportpropertieswidget.h
+  ${QET_DIR}/sources/foliogroupedit.cpp
+  ${QET_DIR}/sources/foliogroupedit.h
   ${QET_DIR}/sources/genericpanel.cpp
   ${QET_DIR}/sources/genericpanel.h
   ${QET_DIR}/sources/genericdevice/genericdevice.cpp
@@ -1185,6 +1187,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/structureboxpropertieswidget.h
   ${QET_DIR}/sources/ui/thirdpartybinaryinstalldialog.cpp
   ${QET_DIR}/sources/ui/thirdpartybinaryinstalldialog.h
+  ${QET_DIR}/sources/ui/foliogroupdialog.cpp
+  ${QET_DIR}/sources/ui/foliogroupdialog.h
   ${QET_DIR}/sources/ui/titleblockpropertieswidget.cpp
   ${QET_DIR}/sources/ui/titleblockpropertieswidget.h
   ${QET_DIR}/sources/ui/splitwirenumbersdialog.cpp

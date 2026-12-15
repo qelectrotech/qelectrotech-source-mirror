@@ -45,6 +45,7 @@ class ElementsPanelWidget : public QWidget {
 		*prj_close,
 		*prj_edit_prop,
 		*prj_prop_diagram,
+		*prj_group_prop,
 		*prj_add_diagram,
 		*prj_insert_diagram_above,
 		*prj_insert_diagram_below,
@@ -90,6 +91,7 @@ class ElementsPanelWidget : public QWidget {
 	void closeProject();
 	void editProjectProperties();
 	void editDiagramProperties();
+	void editFolioGroupProperties();
 	void newDiagram();
 	void insertDiagramAbove();
 	void insertDiagramBelow();
