@@ -79,7 +79,8 @@ class ProjectDBModel : public QAbstractTableModel
 		static QString thisFolioKey() {return QStringLiteral(":this_folio");}
 		void setGroupHeadings(bool on);
 		bool groupHeadings() const {return m_group_headings;}
-		static QString headingQuery(const QString &query);
+		static QString headingQuery(const QString &query,
+					    const QString &as_saved = QString());
 
 	private:
 		void dataBaseUpdated();

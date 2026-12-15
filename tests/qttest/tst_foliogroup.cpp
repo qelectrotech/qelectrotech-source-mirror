@@ -17,6 +17,7 @@
 */
 #include "dataBase/projectdatabase.h"
 #include "qetgraphicsitem/ViewItem/projectdbmodel.h"
+#include "properties/revisionlist.h"
 #include "dataBase/ui/summaryquerywidget.h"
 #include "diagram.h"
 #include "qetapptest.h"
@@ -443,6 +444,23 @@ private slots:
 		back.fromXml(on);
 		QVERIFY(back.groupHeadings());
 		QCOMPARE(model.rowCount(), back.rowCount());
+			// a copy (a split table whose first part goes) keeps them
+		ProjectDBModel copy(model);
+		QVERIFY(copy.groupHeadings());
+		QCOMPARE(column0(copy), column0(model));
+
+			// the revision columns, sub-queries the model adds, do not
+			// turn them off
+		RevisionList revisions;
+		Revision a;
+		a.revision = QStringLiteral("A");
+		revisions.setRevisions({a});
+		project.setRevisions(revisions);
+		model.setQuery(QStringLiteral("SELECT title, revision_marks FROM project_summary_view ORDER BY pos"));
+		QCOMPARE(model.columnCount(), 2);
+		QCOMPARE(column0(model).first(), QStringLiteral("PA"));
+		QCOMPARE(model.rowCount(), 9);
+
 		model.setGroupHeadings(false);
 		QVERIFY(!model.toXml(doc).hasAttribute(QStringLiteral("group_headings")));
 		QCOMPARE(model.rowCount(), 4);
