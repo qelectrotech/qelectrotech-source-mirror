@@ -396,6 +396,12 @@ private slots:
 			"SELECT title FROM element_nomenclature_view")).isEmpty());
 		QVERIFY(ProjectDBModel::headingQuery(QStringLiteral(
 			"SELECT (SELECT 1) FROM project_summary_view")).isEmpty());
+			// the two columns would change what is grouped or counted
+		for (const char *q : {"SELECT DISTINCT plant FROM project_summary_view",
+				      "SELECT plant FROM project_summary_view GROUP BY plant",
+				      "SELECT COUNT(*) FROM project_summary_view",
+				      "SELECT max (pos) FROM project_summary_view"})
+			QVERIFY2(ProjectDBModel::headingQuery(QString::fromLatin1(q)).isEmpty(), q);
 	}
 
 	static QStringList column0(const QAbstractItemModel &model)
@@ -464,6 +470,28 @@ private slots:
 		model.setGroupHeadings(false);
 		QVERIFY(!model.toXml(doc).hasAttribute(QStringLiteral("group_headings")));
 		QCOMPARE(model.rowCount(), 4);
+	}
+
+		//Folios without a group get their heading wherever they are,
+		//first in the list too
+	void firstFolioWithoutGroup()
+	{
+		QETProject project;
+		Diagram *one = project.addNewDiagram();
+		Diagram *two = project.addNewDiagram();
+		setFolio(one, QString(), QString(), QString(), QStringLiteral("S"));
+		setFolio(two, QStringLiteral("PA"), QString());
+		for (auto [d, t] : {std::pair{one, "one"}, {two, "two"}}) {
+			TitleBlockProperties tb = d->border_and_titleblock.exportTitleBlock();
+			tb.title = QString::fromLatin1(t);
+			d->border_and_titleblock.importTitleBlock(tb);
+		}
+		project.dataBase()->updateDB();
+		ProjectDBModel model(&project);
+		model.setIdentifier(QStringLiteral("summary"));
+		model.setQuery(QStringLiteral("SELECT title FROM project_summary_view ORDER BY pos"));
+		model.setGroupHeadings(true);
+		QCOMPARE(column0(model), (QStringList{"No group", "    S", "one", "PA", "two"}));
 	}
 
 		//The summary's query dialog has the tick box, off by default

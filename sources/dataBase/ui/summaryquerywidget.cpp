@@ -382,6 +382,7 @@ void SummaryQueryWidget::saveConfig()
 
 		QJsonObject object_;
 		object_.insert("query", queryStr());
+		object_.insert("group_headings", groupHeadings());
 		root_object[ui->m_config_gb->text()] = object_;
 
 		doc_.setObject(root_object);
@@ -417,4 +418,6 @@ void SummaryQueryWidget::loadConfig()
 	if (value_object.value("query").isString()) {
 		setQuery(value_object.value("query").toString());
 	}
+		//a configuration saved before the tick box: off
+	setGroupHeadings(value_object.value("group_headings").toBool());
 }
