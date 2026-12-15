@@ -109,6 +109,8 @@ ProjectDBModel::ProjectDBModel(const ProjectDBModel &other_model) :
 	m_project = other_model.m_project;
 	connect(m_project->dataBase(), &projectDataBase::dataBaseUpdated, this, &ProjectDBModel::dataBaseUpdated);
 	m_index_0_0_data = other_model.m_index_0_0_data;
+		//before the query, which fills the model
+	m_group_headings = other_model.m_group_headings;
 	setQuery(other_model.queryString());
 }
 
@@ -538,7 +540,7 @@ void ProjectDBModel::fillValue()
 		//Heading rows: the query also reads each row's folio group and
 		//sub-group, last, and they are taken off the row again
 	const QString heading_query = m_group_headings
-			? headingQuery(effectiveQuery()) : QString();
+			? headingQuery(effectiveQuery(), m_query) : QString();
 	const bool headings = !heading_query.isEmpty();
 	auto query_ = m_project->dataBase()->newQuery(
 				headings ? heading_query : effectiveQuery());
@@ -665,12 +667,14 @@ void ProjectDBModel::setGroupHeadings(bool on)
 /**
 	@brief ProjectDBModel::headingQuery
 	@param query : a summary's query as it is run
+	@param as_saved : the same query as saved, before the model added its
+	revision columns; null when it is @p query
 	@return @p query reading also each row's folio group and sub-group, as
 	its two last columns, or an empty string when @p query is not one
 	that reads project_summary_view alone (a join, a sub-query, a union,
 	or another view): no heading rows then.
 */
-QString ProjectDBModel::headingQuery(const QString &query)
+QString ProjectDBModel::headingQuery(const QString &query, const QString &as_saved)
 {
 	static const QRegularExpression from(
 		QStringLiteral("\\s+FROM\\s+project_summary_view\\b"),
@@ -688,7 +692,10 @@ QString ProjectDBModel::headingQuery(const QString &query)
 		match = it.next();
 		++count;
 	}
-	if (count != 1 || query.contains(other)) {
+		//The summary's revision columns are sub-queries the model adds
+		//itself (effectiveQuery()): what the user's query reads is told
+		//by the query as saved
+	if (count != 1 || (as_saved.isNull() ? query : as_saved).contains(other)) {
 		return QString();
 	}
 	QString result = query;

@@ -1040,8 +1040,8 @@ void ProjectPrintWindow::setUpDiagramList()
 */
 void ProjectPrintWindow::setUpGroupChoice()
 {
-	const QList<FolioGroupSelection::Choice> choices =
-		FolioGroupSelection::choices(m_project->diagrams());
+	m_folio_group_choices = FolioGroupSelection::choices(m_project->diagrams());
+	const QList<FolioGroupSelection::Choice> &choices = m_folio_group_choices;
 	if (choices.isEmpty())
 		return;
 
@@ -1094,11 +1094,11 @@ void ProjectPrintWindow::checkGroup(int index)
 {
 	if (!m_folio_group_cb || index <= 0)
 		return;
-	const QList<FolioGroupSelection::Choice> choices =
-		FolioGroupSelection::choices(m_project->diagrams());
-	if (index - 1 >= choices.size())
+		// the list the entries were made from, not the project as it is
+		// now: it may have changed while the window is open
+	if (index - 1 >= m_folio_group_choices.size())
 		return;
-	const FolioGroupSelection::Choice &choice = choices.at(index - 1);
+	const FolioGroupSelection::Choice choice = m_folio_group_choices.at(index - 1);
 	for (auto it = m_diagram_list_hash.cbegin() ; it != m_diagram_list_hash.cend() ; ++ it)
 		it.value()->setChecked(FolioGroupSelection::matches(
 			FolioGroupSelection::placeOf(it.key()), choice));

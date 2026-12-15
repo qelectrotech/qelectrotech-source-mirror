@@ -18,6 +18,8 @@
 #include "dataBase/projectdatabase.h"
 #include "foliogroupedit.h"
 #include "qetgraphicsitem/ViewItem/projectdbmodel.h"
+#include "properties/revisionlist.h"
+#include "dataBase/ui/summaryquerywidget.h"
 #include "diagram.h"
 #include "qetapptest.h"
 #include "qetproject.h"
@@ -33,6 +35,7 @@
 #include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <QCheckBox>
 #include <QUndoCommand>
 #include <QUndoStack>
 
@@ -445,6 +448,23 @@ private slots:
 		back.fromXml(on);
 		QVERIFY(back.groupHeadings());
 		QCOMPARE(model.rowCount(), back.rowCount());
+			// a copy (a split table whose first part goes) keeps them
+		ProjectDBModel copy(model);
+		QVERIFY(copy.groupHeadings());
+		QCOMPARE(column0(copy), column0(model));
+
+			// the revision columns, sub-queries the model adds, do not
+			// turn them off
+		RevisionList revisions;
+		Revision a;
+		a.revision = QStringLiteral("A");
+		revisions.setRevisions({a});
+		project.setRevisions(revisions);
+		model.setQuery(QStringLiteral("SELECT title, revision_marks FROM project_summary_view ORDER BY pos"));
+		QCOMPARE(model.columnCount(), 2);
+		QCOMPARE(column0(model).first(), QStringLiteral("PA"));
+		QCOMPARE(model.rowCount(), 9);
+
 		model.setGroupHeadings(false);
 		QVERIFY(!model.toXml(doc).hasAttribute(QStringLiteral("group_headings")));
 		QCOMPARE(model.rowCount(), 4);
@@ -676,6 +696,18 @@ private slots:
 		QCOMPARE(column0(model), (QStringList{"PlantA", "    LocX", "        Circuits", "one",
 						      "        Terminals", "two", "PlantA", "three",
 						      "No group", "    Loose", "four"}));
+	}
+
+		//The summary's query dialog has the tick box, off by default
+	void summaryDialogHasTheTickBox()
+	{
+		SummaryQueryWidget widget;
+		auto *box = widget.findChild<QCheckBox *>(QStringLiteral("m_group_headings_cb"));
+		QVERIFY(box);
+		QVERIFY(!widget.groupHeadings());
+		widget.setGroupHeadings(true);
+		QVERIFY(box->isChecked());
+		QVERIFY(widget.groupHeadings());
 	}
 };
 
