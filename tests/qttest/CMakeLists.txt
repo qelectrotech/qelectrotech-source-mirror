@@ -2843,6 +2843,19 @@ target_compile_definitions(tst_cliquery PRIVATE
   "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
   "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
 
+# --folio-group / --folio-subgroup: an export limited to one folio group
+# (issue #730). Runs the real binary.
+add_executable(
+  tst_cliexportgroup
+  tst_cliexportgroup.cpp)
+add_test(NAME tst_cliexportgroup COMMAND tst_cliexportgroup)
+add_dependencies(tst_cliexportgroup qelectrotech)
+target_link_libraries(tst_cliexportgroup PRIVATE Qt::Test)
+target_compile_definitions(tst_cliexportgroup PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+  "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
+  "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+
 # A .qetdb survives a kill during its save, a sync tool copying it during
 # its save, a full disk and a missing folder; damaged files never crash
 # QElectroTech. QET-SQL-FORMAT S5.

@@ -1094,8 +1094,8 @@ void ProjectPrintWindow::checkGroup(int index)
 {
 	if (!m_folio_group_cb || index <= 0)
 		return;
-		// the list the entries were made from, not the project as it is
-		// now: it may have changed while the window is open
+		// the entry as the list shows it (made when the window opened);
+		// the folios are matched on their group as it is now
 	if (index - 1 >= m_folio_group_choices.size())
 		return;
 	const FolioGroupSelection::Choice choice = m_folio_group_choices.at(index - 1);

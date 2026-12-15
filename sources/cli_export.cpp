@@ -155,12 +155,16 @@ QString diagramStem(Diagram *diagram, int index)
 		.arg(title);
 }
 
-/// The folio's number in the project (1 for the first): a file is named
+/// Each folio's number in the project (1 for the first): a file is named
 /// after it, so a folio has the same file name whether all folios or one
 /// group of them (--folio-group) are exported.
-int folioNumber(QETProject &project, Diagram *diagram)
+QHash<Diagram *, int> folioNumbers(QETProject &project)
 {
-	return project.diagrams().indexOf(diagram) + 1;
+	QHash<Diagram *, int> numbers;
+	const QList<Diagram *> all = project.diagrams();
+	for (int i = 0; i < all.size(); ++i)
+		numbers.insert(all.at(i), i + 1);
+	return numbers;
 }
 
 /// Render @p diagram into @p painter, fitting @p target to the page rect.
@@ -382,10 +386,11 @@ int exportImages(QETProject &project, const QList<Diagram *> &diagrams,
 	}
 	QDir().mkpath(out_dir);
 
+	const QHash<Diagram *, int> numbers = folioNumbers(project);
 	for (Diagram *diagram : diagrams) {
 		const QRect r = diagramRect(diagram);
 		const QString path = QDir(out_dir).filePath(
-			diagramStem(diagram, folioNumber(project, diagram)) + "." + format);
+			diagramStem(diagram, numbers.value(diagram)) + "." + format);
 
 		if (format == "svg") {
 			QSvgGenerator gen;
@@ -441,9 +446,10 @@ int exportDxf(QETProject &project, const QList<Diagram *> &diagrams,
 		properties.dxf_attributes = true;
 
 	bool has_images = false;
+	const QHash<Diagram *, int> numbers = folioNumbers(project);
 	for (Diagram *diagram : diagrams) {
 		const QString path = QDir(out_dir).filePath(
-			diagramStem(diagram, folioNumber(project, diagram)) + ".dxf");
+			diagramStem(diagram, numbers.value(diagram)) + ".dxf");
 
 		// Createdxf answers a file it cannot open with a message box and
 		// exit(0), which headless means no message and a success code.
@@ -1435,12 +1441,17 @@ int run(const QStringList &args)
 		const int i = filtered.indexOf(QLatin1String(name));
 		if (i < 0)
 			continue;
-		if (i + 1 >= filtered.size() || filtered.at(i + 1).isEmpty()) {
+		if (i + 1 >= filtered.size() || filtered.at(i + 1).isEmpty()
+				|| filtered.at(i + 1).startsWith(QLatin1String("--"))) {
 			err << name << " needs a name.\n";
 			return 2;
 		}
 		const QString value = filtered.at(i + 1);
 		filtered.remove(i, 2);
+		if (filtered.contains(QLatin1String(name))) {
+			err << name << " is given more than once.\n";
+			return 2;
+		}
 		if (qstrcmp(name, "--folio-group") == 0) {
 			folioChoice = FolioGroupSelection::Choice{value, {}, false, 0};
 		} else {
