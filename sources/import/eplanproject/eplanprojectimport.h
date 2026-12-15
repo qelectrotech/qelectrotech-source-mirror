@@ -23,16 +23,27 @@
 
 /**
 	@brief The parts of "File > Import EPLAN project" that need no
-	window: where the import program is, how it is called and what its
-	output means. The program, tools/eplan_import/eplan_zw1/epdz_nach_qet.py,
-	turns an EPLAN export archive (.epdz) into an editable project; it
-	prints one line "PROGRESS <percent> <step>" per step and
-	"done: <project>" at the end.
+	window: where the import programs are, how they are called and what
+	their output means. tools/eplan_import/eplan_zw1/epdz_nach_qet.py turns
+	an EPLAN export archive (.epdz) into an editable project,
+	zw1_nach_qet.py beside it an EPLAN project archive (.zw1); both print
+	one line "PROGRESS <percent> <step>" per step and "done: <project>" at
+	the end.
 */
 namespace EplanProjectImport
 {
-	/// file name of the import program
+	/// file name of the import program for export archives (.epdz)
 	QString scriptName();
+	/// file name of the import program for project archives (.zw1), which
+	/// lies beside the one for export archives
+	QString zw1ScriptName();
+	/// whether @p path names an EPLAN project archive (.zw1)
+	bool isZw1(const QString &path);
+	/// whether @p path names an archive the import reads (.epdz or .zw1)
+	bool isEplanArchive(const QString &path);
+	/// the program that imports @p archive: @p script (the program for
+	/// export archives) itself, or for a .zw1 the program beside it
+	QString scriptFor(const QString &script, const QString &archive);
 
 	/// the import program: @p chosen when it is a file, otherwise the
 	/// first of the environment variable QET_EPLAN_IMPORT, the install
@@ -46,7 +57,10 @@ namespace EplanProjectImport
 	QString defaultTarget(const QString &archive);
 
 	/// the command line for the program; @p unpacked is the folder the
-	/// archive was already unpacked into (empty: the program unpacks it)
+	/// archive was already unpacked into (empty: the program unpacks it);
+	/// without @p keep_parts the elements made from the EPLAN symbols live
+	/// only in the project (.epdz: --no-collection; .zw1: its default,
+	/// --collection keeps them)
 	QStringList arguments(const QString &script, const QString &archive,
 						  const QString &target, const QString &unpacked,
 						  bool pdf, bool keep_parts);

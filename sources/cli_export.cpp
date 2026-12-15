@@ -202,7 +202,8 @@ QDateTime sourceDateEpoch()
 
 int exportPdf(QETProject &project, const QString &output,
 			 bool showTerminals = false, bool embedProject = false,
-			 bool markJumpTargets = false, bool bookmarks = false)
+			 bool markJumpTargets = false, bool bookmarks = false,
+			 bool linkReportArrows = false)
 {
 	const QList<Diagram *> diagrams = project.diagrams();
 	if (diagrams.isEmpty()) {
@@ -327,7 +328,8 @@ int exportPdf(QETProject &project, const QString &output,
 					return true;
 				};
 			}
-			PdfLinks::injectCrossRefLinks(engine, diagram, geom, pageMap, output);
+			PdfLinks::injectCrossRefLinks(engine, diagram, geom, pageMap, output,
+										 linkReportArrows);
 		}
 	}
 	painter.end();
@@ -1406,6 +1408,7 @@ int run(const QStringList &args)
 	const bool embedProject = filtered.removeAll("--embed-project") > 0;
 	const bool markJumpTargets = filtered.removeAll("--mark-jump-targets") > 0;
 	const bool bookmarks = filtered.removeAll("--bookmarks") > 0;
+	const bool linkReportArrows = filtered.removeAll("--link-report-arrows") > 0;
 	const bool dxfBlocks = filtered.removeAll("--dxf-blocks") > 0;
 	const bool dxfAttributes = filtered.removeAll("--dxf-attributes") > 0;
 	const bool svgSmallPictures = filtered.removeAll("--svg-small-pictures") > 0;
@@ -1569,8 +1572,8 @@ int run(const QStringList &args)
 			       "(DXF, DWG, macro); off: generic symbols from the technical data\n"
 			       "  --force         also overwrite elements edited since their import\n"
 			       "  --overview, --single-line  .edz: also these variants of its macros\n"
-			       "  --product-picture  .edz: also an element with the product picture\n"
-			       "                  (with --manufacturer-graphics)\n"
+			       "  --product-picture  .edz: also an element with the product picture;\n"
+			       "                  the same terms as --manufacturer-graphics apply\n"
 			       "  --merge-split   .edz: also one element with all parts of a split device\n"
 			       "  --part KEY      .edz: only this part (e.g. INO.GE20-4DI); repeatable\n"
 			       "  --aasx-element  .aasx: also build the element from its EDZ/DXF/DWG\n"
@@ -1586,6 +1589,11 @@ int run(const QStringList &args)
 		if (graphics)
 			err << "Warning: --manufacturer-graphics reproduces the manufacturer's own "
 			       "drawings. They are protected by the rights of their owner: you are "
+			       "responsible for the terms of use of the source, and the elements must "
+			       "not be redistributed or published unless the source allows it.\n";
+		if (edz_options.product_picture)
+			err << "Warning: --product-picture takes over the manufacturer's picture of "
+			       "the part. It is protected by the rights of its owner: you are "
 			       "responsible for the terms of use of the source, and the elements must "
 			       "not be redistributed or published unless the source allows it.\n";
 		const QString source = positional.at(0);
@@ -1852,13 +1860,15 @@ int run(const QStringList &args)
 	}
 	if (format == "pdf")
 		return exportPdf(project, output, showTerminals, embedProject,
-						 markJumpTargets, bookmarks);
+						 markJumpTargets, bookmarks, linkReportArrows);
 	if (embedProject)
 		err << "--embed-project applies to --export-pdf only; ignored.\n";
 	if (markJumpTargets)
 		err << "--mark-jump-targets applies to --export-pdf only; ignored.\n";
 	if (bookmarks)
 		err << "--bookmarks applies to --export-pdf only; ignored.\n";
+	if (linkReportArrows)
+		err << "--link-report-arrows applies to --export-pdf only; ignored.\n";
 	if (format == "dxf")
 		return exportDxf(project, output, showTerminals, dxfBlocks, dxfAttributes);
 	if (format == "cables" || format == "wires")

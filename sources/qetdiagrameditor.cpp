@@ -125,6 +125,7 @@
 #include "undocommand/drawinglayerscommand.h"
 #include "ui/layersdialog.h"
 #include "materiallist/materiallist.h"
+#include "materiallist/materialselectiondialog.h"
 #include "ui/parttypesdialog.h"
 #include "ui/reportsdialog.h"
 #include "ui/plantslocationsdialog.h"
@@ -1398,6 +1399,28 @@ void QETDiagramEditor::setUpActions()
 			dialog->show();
 		}
 	});
+	// Direct access to the material list manager
+	m_manage_material_list = new QAction(QET::Icons::DocumentSpreadsheet, tr("Manage material list..."), this);
+	m_manage_material_list->setObjectName(QStringLiteral("manageMaterialList"));
+	m_manage_material_list->setStatusTip(tr("Opens the material list manager to view, edit, import or export parts"));
+	ShortcutManager::instance().registerAction(m_manage_material_list, "diagrameditor.manage_material_list", tr("Diagram editors"), QKeySequence());
+	connect(m_manage_material_list, &QAction::triggered, this, [this]() {
+		QString path = MaterialList::configuredPath();
+		if (path.isEmpty()) path = MaterialList::defaultPath();
+		if (MaterialList::isEmptyFile(path)) {
+			QString error;
+			if (!MaterialList::createFile(path, &error)) {
+				QET::QetMessageBox::critical(
+					this,
+					tr("Material list"),
+					tr("Cannot create the material list file:\n%1\n%2").arg(path, error));
+				return;
+			}
+		}
+		MaterialSelectionDialog dialog(path, this);
+		dialog.setManageMode(true);
+		dialog.exec();
+	});
 	// Devices not drawn the way their device type says
 	m_part_types = new QAction(tr("Parts without a device type..."), this);
 	m_part_types->setObjectName(QStringLiteral("partTypes"));
@@ -2620,11 +2643,12 @@ void QETDiagramEditor::setUpMenu()
 	});
 	menu_fichier -> addSeparator();
 	//menu_fichier -> addAction(import_diagram);
-		//An EPLAN export archive (.epdz) as a new QElectroTech project
+		//An EPLAN project archive (.zw1) or export archive (.epdz) as a new
+		//QElectroTech project
 	QAction *import_eplan_project = menu_fichier->addAction(
-		QET::Icons::DocumentOpen, tr("Import EPLAN project (.epdz)…"));
+		QET::Icons::DocumentOpen, tr("Import EPLAN project (.zw1, .epdz)…"));
 	import_eplan_project->setObjectName(QStringLiteral("import_eplan_project"));
-	import_eplan_project->setStatusTip(tr("Reads an EPLAN export archive and opens it as a QElectroTech project"));
+	import_eplan_project->setStatusTip(tr("Reads an EPLAN project archive or export archive and opens it as a QElectroTech project"));
 	connect(import_eplan_project, &QAction::triggered, this, [this]() {
 		if (!ImportConsent::confirm(this, ImportConsent::Source::EplanProject)) return;
 		EplanProjectImportDialog dialog(this);
@@ -2776,6 +2800,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_project->addAction(m_check_open_wire_ends);
 	menu_project->addAction(m_device_types);
 	menu_project->addAction(m_check_device_types);
+	menu_project->addAction(m_manage_material_list);
 	menu_project->addAction(m_part_types);
 	menu_project->addAction(m_place_plc_channel);
 		//Every check above at once, in the Check panel

@@ -1004,6 +1004,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/changeterminalstripdata.h
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/groupterminalscommand.cpp
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/groupterminalscommand.h
+  ${QET_DIR}/sources/TerminalStrip/UndoCommand/setstripbridgescommand.cpp
+  ${QET_DIR}/sources/TerminalStrip/UndoCommand/setstripbridgescommand.h
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/sortterminalstripcommand.cpp
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/sortterminalstripcommand.h
   ${QET_DIR}/sources/TerminalStrip/GraphicsItem/demoterminalstrip.cpp
@@ -1147,6 +1149,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/openwireendsdialog.h
   ${QET_DIR}/sources/projectcheck/checksettings.cpp
   ${QET_DIR}/sources/projectcheck/checksettings.h
+  ${QET_DIR}/sources/projectcheck/checkfixes.cpp
+  ${QET_DIR}/sources/projectcheck/checkfixes.h
+  ${QET_DIR}/sources/projectcheck/circuitcheck.cpp
+  ${QET_DIR}/sources/projectcheck/circuitcheck.h
   ${QET_DIR}/sources/projectcheck/clearancecheck.cpp
   ${QET_DIR}/sources/projectcheck/clearancecheck.h
   ${QET_DIR}/sources/projectcheck/contactdirection.cpp

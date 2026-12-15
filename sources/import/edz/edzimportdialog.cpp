@@ -20,6 +20,7 @@
 #include "../../factory/elementpicturefactory.h"
 #include "../../qetapp.h"
 #include "../../qetmessagebox.h"
+#include "../eplandxf/eplanimportdialog.h"
 #include "../eplandxf/eplanpartimporter.h"
 #include "edzarchive.h"
 #include "edzpackage.h"
@@ -167,14 +168,13 @@ EdzImportDialog::EdzImportDialog(const QString &target_dir, QWidget *parent) :
 	m_overview = check(tr("Overview"), "overview", true);
 	m_single_line = check(tr("Single-line"), "single_line", false);
 	m_panel_layout = check(tr("Panel layout"), "panel_layout", true);
-	m_picture = check(tr("Product picture (reduced to 1024 px)"), "picture", true);
 	m_merge = check(tr("A device split over several symbols also as one element"),
 			"merge_split", false);
 	m_subfolders = check(tr("Into subfolders manufacturer / category / type"),
 			     "subfolders", true);
 	auto *what_layout = new QVBoxLayout(what);
 	for (QCheckBox *box : {m_schematic, m_overview, m_single_line, m_panel_layout,
-			       m_picture, m_merge, m_subfolders})
+			       m_merge, m_subfolders})
 		what_layout->addWidget(box);
 	m_category = new QLineEdit(settings.value(QStringLiteral("edzimport/category"),
 						  QStringLiteral("General")).toString(), what);
@@ -182,25 +182,55 @@ EdzImportDialog::EdzImportDialog(const QString &target_dir, QWidget *parent) :
 	category->addRow(tr("Category:"), m_category);
 	what_layout->addLayout(category);
 
-	// the manufacturer's own drawing: what the user imports an EPLAN part
-	// for, so on unless they turned it off; the warning stays in view
-	m_graphics = new QCheckBox(tr("Reproduce the manufacturer's drawings (macros, "
-				      "pictures)"), this);
+	// the manufacturer's own drawing and picture: each off whenever the
+	// dialog opens, so that the user turns it on knowing what it does
+	m_graphics = new QCheckBox(tr("Reproduce the manufacturer's drawings (macros)"), this);
 	m_graphics->setObjectName(QStringLiteral("manufacturer_graphics"));
 	m_graphics->setToolTip(tr("Off: generic symbols from the part data only. The "
-				  "overview, the panel layout and the pictures need it."));
+				  "overview and the panel layout need it."));
 	m_graphics_warning = new QLabel(
-		tr("Warning: the manufacturer's drawings (macros, pictures) are protected "
+		tr("Warning: the manufacturer's drawings (macros) are protected "
 		   "works of their owner. Reproduce them only where the terms of use of the "
 		   "source allow it, and do not redistribute or publish the elements made "
 		   "from them."),
 		this);
 	m_graphics_warning->setWordWrap(true);
 	m_graphics_warning->setStyleSheet(QStringLiteral("color: #c0392b; font-weight: bold;"));
-	m_graphics->setChecked(settings.value(QStringLiteral("edzimport/graphics"), true).toBool());
-	m_graphics_warning->setVisible(m_graphics->isChecked());
+	m_graphics_warning->setObjectName(QStringLiteral("graphics_warning"));
+	m_graphics->setChecked(false);
+	m_graphics_warning->setVisible(false);
 	connect(m_graphics, &QCheckBox::toggled, m_graphics_warning, &QLabel::setVisible);
 	connect(m_graphics, &QCheckBox::toggled, this, &EdzImportDialog::optionsChanged);
+	m_picture = new QCheckBox(tr("Product picture (reduced to 1024 px)"), this);
+	m_picture->setObjectName(QStringLiteral("product_picture"));
+	m_picture->setToolTip(tr("Also an element showing the picture of the part"));
+	m_picture_warning = new QLabel(
+		tr("Warning: the product picture is the manufacturer's photograph or "
+		   "rendering, a protected work of its owner. Take it over only where the "
+		   "terms of use of the source allow it, and do not redistribute or "
+		   "publish the elements made from it."),
+		this);
+	m_picture_warning->setObjectName(QStringLiteral("picture_warning"));
+	m_picture_warning->setWordWrap(true);
+	m_picture_warning->setStyleSheet(QStringLiteral("color: #c0392b; font-weight: bold;"));
+	m_picture->setChecked(false);
+	m_picture_warning->setVisible(false);
+	connect(m_picture, &QCheckBox::toggled, m_picture_warning, &QLabel::setVisible);
+	connect(m_picture, &QCheckBox::toggled, this, &EdzImportDialog::optionsChanged);
+
+	// the same terms, in the same words, as Part import > Import part...
+	auto *terms_label = new QLabel(EplanImportDialog::tr(
+		"Manufacturer data (from the EPLAN Data Portal, a manufacturer's website "
+		"or any other source) is subject to the terms of use of that source. You "
+		"are responsible for complying with them. The elements imported from it "
+		"must not be redistributed or published unless the source allows it. "
+		"QElectroTech ships no manufacturer data."), this);
+	terms_label->setObjectName(QStringLiteral("import_terms_text"));
+	terms_label->setWordWrap(true);
+	m_terms = new QCheckBox(EplanImportDialog::tr(
+		"I have read this and take the responsibility."), this);
+	m_terms->setObjectName(QStringLiteral("accept_terms"));
+	connect(m_terms, &QCheckBox::toggled, this, &EdzImportDialog::updateButtons);
 	m_force = new QCheckBox(tr("Also overwrite elements edited since an earlier "
 				   "import"), this);
 
@@ -241,7 +271,11 @@ EdzImportDialog::EdzImportDialog(const QString &target_dir, QWidget *parent) :
 	left_layout->addWidget(what);
 	left_layout->addWidget(m_graphics);
 	left_layout->addWidget(m_graphics_warning);
+	left_layout->addWidget(m_picture);
+	left_layout->addWidget(m_picture_warning);
 	left_layout->addWidget(m_force);
+	left_layout->addWidget(terms_label);
+	left_layout->addWidget(m_terms);
 	auto *right = new QWidget(this);
 	auto *right_layout = new QVBoxLayout(right);
 	right_layout->setContentsMargins(0, 0, 0, 0);
@@ -401,17 +435,22 @@ void EdzImportDialog::optionsChanged()
 	// these are the manufacturer's drawing alone
 	m_overview->setEnabled(graphics);
 	m_panel_layout->setEnabled(graphics);
-	m_picture->setEnabled(graphics);
+	updateButtons();
+	m_preview->clear();
+	m_preview_dir.reset();
+}
+
+/// Import once a part is ticked and the terms are accepted
+void EdzImportDialog::updateButtons()
+{
 	bool any = false;
 	for (int i = 0; i < m_tree->topLevelItemCount() && !any; ++i) {
 		const QTreeWidgetItem *file = m_tree->topLevelItem(i);
 		for (int k = 0; k < file->childCount() && !any; ++k)
 			any = file->child(k)->checkState(Name) == Qt::Checked;
 	}
-	m_import->setEnabled(any);
+	m_import->setEnabled(any && m_terms->isChecked());
 	m_preview_button->setEnabled(any);
-	m_preview->clear();
-	m_preview_dir.reset();
 }
 
 /// what to take out of the file of @p file
@@ -423,7 +462,7 @@ EdzImportOptions EdzImportDialog::options(const QTreeWidgetItem *file) const
 	o.single_line = m_single_line->isChecked();
 	o.overview = graphics && m_overview->isChecked();
 	o.panel_layout = graphics && m_panel_layout->isChecked();
-	o.product_picture = graphics && m_picture->isChecked();
+	o.product_picture = m_picture->isChecked();
 	o.merge_split = m_merge->isChecked();
 	o.subfolders = m_subfolders->isChecked();
 	for (int k = 0; k < file->childCount(); ++k)
@@ -529,17 +568,17 @@ void EdzImportDialog::saveSettings() const
 	const QVector<QPair<const char *, QCheckBox *>> boxes {
 		{"schematic", m_schematic}, {"overview", m_overview},
 		{"single_line", m_single_line}, {"panel_layout", m_panel_layout},
-		{"picture", m_picture}, {"merge_split", m_merge},
+		{"merge_split", m_merge},
 		{"subfolders", m_subfolders}};
 	for (const auto &b : boxes)
 		settings.setValue(QStringLiteral("edzimport/%1").arg(QLatin1String(b.first)),
 				  b.second->isChecked());
 	settings.setValue(QStringLiteral("edzimport/category"), m_category->text().trimmed());
-	settings.setValue(QStringLiteral("edzimport/graphics"), m_graphics->isChecked());
 }
 
 void EdzImportDialog::runImport()
 {
+	if (!m_terms->isChecked()) return;
 	saveSettings();
 	QGuiApplication::setOverrideCursor(Qt::WaitCursor);
 	QStringList report;
@@ -554,6 +593,8 @@ void EdzImportDialog::runImport()
 	if (kept)
 		head << tr("%n element(s) edited since an earlier import kept as they are",
 			   "", kept);
+	head << tr("These elements are for your own projects: do not add them to the "
+		   "QElectroTech collection and do not redistribute them.");
 	report = head + QStringList(QString()) + report;
 
 	// the report, which the user may want to keep

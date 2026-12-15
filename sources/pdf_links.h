@@ -94,11 +94,17 @@ namespace PdfLinks {
 		into the current page of @p engine.  Each link is emitted as a URI
 		annotation encoding the target page and a /FitR rectangle;
 		convertUriToGoTo() then rewrites those into native internal GoTo actions.
+
+		With @p linkReportArrows, a linked folio report's arrow itself is a
+		link to the other end as well, not only its label, as a double click
+		does in the editor. Off by default: the PDF has the links it had
+		before.
 	*/
 	void injectCrossRefLinks(QPdfEngine *engine, Diagram *diagram,
 							 const PageGeometry &geom,
 							 const QMap<Diagram *, int> &pageMap,
-							 const QString &outputFileName);
+							 const QString &outputFileName,
+							 bool linkReportArrows = false);
 
 	/**
 		Post-process a Qt-generated PDF file: rewrite every "/S /URI" link

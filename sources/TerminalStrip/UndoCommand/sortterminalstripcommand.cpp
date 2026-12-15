@@ -17,7 +17,6 @@
 */
 #include "sortterminalstripcommand.h"
 
-#include <bridge/bridgemanager.h>
 #include <qetproject.h>
 #include <TerminalStrip/terminalstrip.h>
 #include <TerminalStrip/physicalterminal.h>
@@ -28,7 +27,7 @@
 #include <utils/qetutils.h>
 #include <utils/qetsettings.h>
 
-SortTerminalStripCommand::SortTerminalStripCommand(TerminalStrip *strip, bool rebuild_bridges, QUndoCommand *parent) :
+SortTerminalStripCommand::SortTerminalStripCommand(TerminalStrip *strip, QUndoCommand *parent) :
 	QUndoCommand(parent),
 	m_strip(strip)
 {
@@ -36,48 +35,15 @@ SortTerminalStripCommand::SortTerminalStripCommand(TerminalStrip *strip, bool re
 	m_old_order = m_strip->physicalTerminal();
 	m_new_order = m_strip->physicalTerminal();
 	sort();
-
-		//The rebuild the button was asked for: the bridges the strip
-		//has now are kept to come back on undo -- the ones set in the
-		//editor by hand among them, which the sorting never touches
-	if (rebuild_bridges) {
-		m_rebuild_bridges = true;
-		m_saved_bridges = m_strip->bridges();
-	}
-
-		//The bridges of the drawing come with the sorting -- and with
-		//every strip of the project at once: the hand pressing the
-		//button wants the plan in step everywhere, not only where it
-		//happened to stand. One undo takes all of it back.
-	if (m_strip->project()) {
-		const auto strips = m_strip->project()->terminalStrip();
-		for (TerminalStrip *strip : strips) {
-			if (!strip) {
-				continue;
-			}
-			m_bridges_before.insert(strip, strip->automaticBridges());
-			m_bridges_after.insert(strip, BridgeManager::bridgesForStrip(m_strip->project(), strip));
-		}
-	}
 }
 
+		//The sorting orders the terminals of its block and nothing
+		//else: the bridges of the drawing are brought in by the button
+		//of their own, wherever they are wanted
 void SortTerminalStripCommand::undo()
 {
 	if (m_strip) {
 		m_strip->setOrderTo(m_old_order);
-		if (m_rebuild_bridges) {
-				//The bridges the strip had come back whole: the
-				//hand-set ones the rebuild took away are among them
-			m_strip->setBridges(m_saved_bridges);
-		}
-		for (auto it = m_bridges_before.constBegin() ; it != m_bridges_before.constEnd() ; ++it) {
-			if (m_rebuild_bridges && it.key() == m_strip) {
-				continue;
-			}
-			if (it.key()) {
-				it.key()->setAutomaticBridges(it.value());
-			}
-		}
 	}
 }
 
@@ -85,16 +51,6 @@ void SortTerminalStripCommand::redo()
 {
 	if (m_strip) {
 		m_strip->setOrderTo(m_new_order);
-		if (m_rebuild_bridges) {
-				//What the strip has goes once, and the sorting brings
-				//the bridges of the drawing in their place
-			m_strip->setBridges({});
-		}
-		for (auto it = m_bridges_after.constBegin() ; it != m_bridges_after.constEnd() ; ++it) {
-			if (it.key()) {
-				it.key()->setAutomaticBridges(it.value());
-			}
-		}
 	}
 }
 
