@@ -151,10 +151,15 @@ QList<Choice> choices(const QList<Diagram *> &folios)
 bool matches(const Place &place, const Choice &choice)
 {
 	const QStringList group = levels(place.group);
+	const QStringList want = levels(choice.group);
+		//a blank name (" ", "/ ") has no levels: it picks nothing, not all
+	if (want.isEmpty())
+		return false;
 	if (!choice.has_subgroup)
-		return !group.isEmpty() && startsWith(group, levels(choice.group));
-	return group == levels(choice.group)
-		&& startsWith(levels(place.subgroup), levels(choice.subgroup));
+		return !group.isEmpty() && startsWith(group, want);
+	const QStringList want_sub = levels(choice.subgroup);
+	return !want_sub.isEmpty() && group == want
+		&& startsWith(levels(place.subgroup), want_sub);
 }
 
 QList<Diagram *> select(const QList<Diagram *> &folios, const Choice &choice)

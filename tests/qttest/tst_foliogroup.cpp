@@ -38,7 +38,6 @@
 #include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QtTest>
-#include <QCheckBox>
 #include <QUndoCommand>
 #include <QUndoStack>
 
@@ -692,6 +691,10 @@ private slots:
 		const Choice axc {QStringLiteral("A / X"), QStringLiteral("C"), true, 0};
 		QVERIFY(matches(places.at(0), axc));
 		QVERIFY(!matches(places.at(3), axc));
+			// a blank name picks nothing
+		QVERIFY(!matches(places.at(0), Choice{QStringLiteral(" "), {}, false, 0}));
+		QVERIFY(!matches(places.at(0), Choice{QStringLiteral("/ "), {}, false, 0}));
+		QVERIFY(!matches(places.at(0), Choice{QStringLiteral("A / X"), QStringLiteral(" "), true, 0}));
 	}
 
 	void summaryHeadingsWithLevels()
