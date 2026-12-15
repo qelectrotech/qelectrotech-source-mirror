@@ -1,0 +1,16 @@
+<definition version="0.100.0" type="element" link_type="simple" width="20" height="20" hotspot_x="10" hotspot_y="10">
+    <uuid uuid="{8f2b6d10-4c7e-4b1a-9e35-7a1c0d2e4f01}"/>
+    <names>
+        <name lang="de">Anschlusspunkt (ZW1-Import)</name>
+        <name lang="en">Connection point (ZW1 import)</name>
+    </names>
+    <informations>Connection point of an imported EPLAN function without symbol graphics in the archive (EPLAN project archive import).</informations>
+    <description>
+        <ellipse x="-1.5" y="-1.5" width="3" height="3" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true"/>
+        <dynamic_text x="2" y="-12" z="3" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" text_from="ElementInfo" uuid="{8f2b6d10-4c7e-4b1a-9e35-7a1c0d2e4f02}" font="Liberation Sans,6,-1,5,50,0,0,0,0,0,Regular">
+            <text></text>
+            <info_name>label</info_name>
+        </dynamic_text>
+        <terminal uuid="{8f2b6d10-4c7e-4b1a-9e35-7a1c0d2e4f03}" name="1" x="0" y="0" orientation="s" type="Generic"/>
+    </description>
+</definition>
