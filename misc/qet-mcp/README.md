@@ -48,7 +48,7 @@ it the `.qetz` itself, and write one when the output path ends in `.qetz`.
 | `qet_fluidsim_import` | **take over a FluidSIM 6 circuit** (`.circ`, or a folder of them) as a new project, every part drawn anew after ISO 1219-1 / IEC 60617, with its wires, links, labels, values and GRAFCET; runs `fluidsim_import/fluidsim_import.py` next to QElectroTech |
 | `qet_element_search` | **find a symbol** in a collection by name (any language), type or terminal count |
 | `qet_check` | **design-rule checks** — duplicate labels, unlabelled masters, unnumbered conductors, empty folios, terminals with more than four wires, folio reports with several wires |
-| `qet_layout_check` | **does the drawing read well?** — a 0–100 score; wires that jog because two symbols are a few pixels out of line, symbols off the grid, wires through symbols, overlaps, crossings, labels over wires, 4-way junction dots, side branches out of line, two of the same symbol side by side but out of line, symbol texts far from their symbol or on another side than its label; and the moves that fix them, ready for `qet_edit` |
+| `qet_layout_check` | **does the drawing read well?** — a 0–100 score; wires that jog because two symbols are a few pixels out of line, symbols off the grid, wires through symbols, overlaps, crossings (and a one-call fix for wires crossing at one symbol), labels over wires, 4-way junction dots, side branches out of line, two of the same symbol side by side but out of line, symbol texts far from their symbol or on another side than its label; and the moves that fix them, ready for `qet_edit` |
 | `qet_query` | **ask the project database** — read-only SQL over the views and tables |
 | `qet_about` | **start here** — where QElectroTech keeps things, what is switched on, the stored scripts, the calls a script can make (from `qet-assistant.json`), the installation's standard symbols if it has any, and your house style |
 | `qet_script_api` | **what a script can call** — every `qet.*` call of this build, and the header that makes a script a button |
@@ -704,7 +704,10 @@ Python, plus the hang guard on `addConductor` and the database refresh in
   path (`"no-route"`, in `note`). Planning took 0.1-0.2 s for 4 wires and
   0.4-0.6 s for 12 on the example folios. Needs
   `qet.routeConductorsByUuid()` in the build, and only an edit that uses it
-  requires it.
+  requires it. `qet_layout_check` suggests it: wires that cross each other
+  and leave the same symbol come back as one `crossing_at_symbol` finding
+  with a ready `route_conductors` fix (none above 12 wires). Three phases
+  routed one at a time in a poor order went from 2 crossings to 0 with it.
 - **A wire can be given the path of a source drawing.** `set_conductor_path`
   takes the conductor joining two terminals (`from`, `from_terminal`, `to`,
   `to_terminal`, as `add_conductor`) and the corners it runs through,
