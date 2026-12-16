@@ -178,6 +178,51 @@ namespace QetSettings
 	}
 
 	/**
+	* @brief defaultProjectFormat
+	* @return the file type the user chose for Save As to start on for a
+	* project that has no file yet: "qetz" (the default), "qet" or
+	* "qetdb". A stored value that is none of the three reads as "qetz".
+	* The stored choice is kept as it is even while .qetdb is not
+	* offered; use saveAsStartFormat() for what the dialog starts on.
+	* @sa setDefaultProjectFormat, saveAsStartFormat
+	*/
+	QString defaultProjectFormat()
+	{
+		QSettings settings;
+		const QString format = settings.value(
+			"projects/default_format", "qetz").toString();
+		return format == "qet" || format == "qetdb" ? format : "qetz";
+	}
+
+	/**
+	* @brief saveAsStartFormat
+	* @return the file type the Save As dialog starts on for a project
+	* that has no file yet: defaultProjectFormat(), except that "qetdb"
+	* becomes "qetz" while .qetdb is not offered (qetdbEnabled()).
+	* @sa defaultProjectFormat
+	*/
+	QString saveAsStartFormat()
+	{
+		const QString format = defaultProjectFormat();
+		return format == "qetdb" && !qetdbEnabled() ? QStringLiteral("qetz")
+							    : format;
+	}
+
+	/**
+	* @brief setDefaultProjectFormat
+	* Store the file type Save As starts on for a new project.
+	* @sa defaultProjectFormat
+	* @param format "qetdb", "qetz" or "qet"; anything else is stored as "qetz"
+	*/
+	void setDefaultProjectFormat(const QString &format)
+	{
+		QSettings settings;
+		settings.setValue(
+			"projects/default_format",
+			format == "qet" || format == "qetdb" ? format : "qetz");
+	}
+
+	/**
 	* @brief workingCopyRecovery
 	* @return whether the next start offers, with the recovery files, the
 	* working copy of a project that was open when QElectroTech did not
