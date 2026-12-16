@@ -246,8 +246,17 @@ namespace autonum
 		sequentialNumbers counters = use == FormulaUse::Reference
 				|| use == FormulaUse::FolioNumber
 				? sequentialNumbers() : sampleCounters();
+		QString text = formula;
+			// the title block works these out itself, not AssignVariables:
+			// the folio's own number, then the folio number field's
+		if (use == FormulaUse::FolioNumber) {
+			text.replace(QLatin1String("%autonum"), QStringLiteral("3"));
+			text.replace(QLatin1String("%id"), QStringLiteral("3"));
+			text.replace(QLatin1String("%total"), QStringLiteral("12"));
+			return text;
+		}
 		return AssignVariables::formulaToLabel(
-					formula, counters, sampleContext(use));
+					text, counters, sampleContext(use));
 	}
 
 	QStringList misplacedVariables(const QString &formula, FormulaUse use)

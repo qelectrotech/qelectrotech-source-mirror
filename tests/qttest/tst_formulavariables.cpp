@@ -148,6 +148,16 @@ private slots:
 		}
 	}
 
+	void theFolioNumberFieldPreviewIsWorkedOutByTheTitleBlockRules()
+	{
+		QCOMPARE(previewFormula(QStringLiteral("%autonum-%id/%total"),
+								FormulaUse::FolioNumber),
+				 QStringLiteral("3-3/12"));
+		QCOMPARE(misplacedVariables(QStringLiteral("%autonum%f"),
+									FormulaUse::FolioNumber),
+				 QStringList{QStringLiteral("%f")});
+	}
+
 	void aVariableInTheWrongFieldIsNamed()
 	{
 		QCOMPARE(misplacedVariables(QStringLiteral("%prefix%wc%wc-%l"),

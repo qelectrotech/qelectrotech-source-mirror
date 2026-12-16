@@ -17,6 +17,7 @@
 */
 #include "titleblockpropertieswidget.h"
 #include "placesuggestions.h"
+#include "autoNum/ui/formulavariablepicker.h"
 
 #include <qetapp.h>
 #include <qeticons.h>
@@ -414,6 +415,7 @@ void TitleBlockPropertiesWidget::initDialog(
 {
 	m_dcw = new DiagramContextWidget();
 	ui -> m_tab2_vlayout -> addWidget(m_dcw);
+	FormulaVariablePicker::attach(ui->m_folio_le, autonum::FormulaUse::FolioNumber);
 
 	setTitleBlockTemplatesVisible(false);
 	ui -> m_current_date_rb -> setVisible(current_date);
