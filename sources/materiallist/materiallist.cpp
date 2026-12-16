@@ -369,10 +369,10 @@ QString MaterialList::translatedColumn(const QString &column)
 		return QCoreApplication::translate("MaterialList", "Auxiliary block");
 	}
 	if (column == QLatin1String("cores")) {
-		return QCoreApplication::translate("MaterialList", "Cores");
+		return QCoreApplication::translate("CableTypeList", "Number of cores");
 	}
 	if (column == QLatin1String("core_colors")) {
-		return QCoreApplication::translate("MaterialList", "Core colors");
+		return QCoreApplication::translate("CableTypeList", "Core colors");
 	}
 
 	const QString translated = QETInformation::translatedInfoKey(column);
@@ -424,9 +424,9 @@ QMap<QString, QString> MaterialList::headerAliasMap()
 	map.insert(auxiliary_label, QStringLiteral("auxiliary"));
 
 	map.insert(QStringLiteral("cores"), QStringLiteral("cores"));
-	map.insert(QCoreApplication::translate("MaterialList", "Cores").toLower(), QStringLiteral("cores"));
+	map.insert(QCoreApplication::translate("CableTypeList", "Number of cores").toLower(), QStringLiteral("cores"));
 	map.insert(QStringLiteral("core_colors"), QStringLiteral("core_colors"));
-	map.insert(QCoreApplication::translate("MaterialList", "Core colors").toLower(), QStringLiteral("core_colors"));
+	map.insert(QCoreApplication::translate("CableTypeList", "Core colors").toLower(), QStringLiteral("core_colors"));
 
 	return map;
 }
