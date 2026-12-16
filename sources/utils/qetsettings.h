@@ -42,6 +42,7 @@ namespace QetSettings
 	void setQetdbEnabled(bool enabled);
 	QString defaultProjectFormat();
 	void setDefaultProjectFormat(const QString &format);
+	QString saveAsStartFormat();
 	bool workingCopyRecovery();
 	void setWorkingCopyRecovery(bool enabled);
 	bool liveAssistantEnabled();

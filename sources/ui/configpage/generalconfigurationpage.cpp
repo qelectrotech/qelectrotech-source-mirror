@@ -311,14 +311,14 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 		cb->addItem(tr("Project (.qet)"), "qet");
 		cb->setCurrentIndex(
 			cb->findData(QetSettings::defaultProjectFormat()));
-			//.qetdb can be the start only while it is offered
+			//.qetdb can be the start only while it is offered. The
+			//stored choice is not touched: Save As falls back to .qetz
+			//while it is not offered, and the choice is back when it is
 		const auto allow_qetdb = [cb](bool offered) {
 			auto *model = qobject_cast<QStandardItemModel *>(cb->model());
 			const int row = cb->findData("qetdb");
 			if (model && row >= 0 && model->item(row))
 				model->item(row)->setEnabled(offered);
-			if (!offered && cb->currentIndex() == row)
-				cb->setCurrentIndex(cb->findData("qetz"));
 		};
 		allow_qetdb(ui->m_qetdb_enabled->isChecked());
 		connect(ui->m_qetdb_enabled, &QCheckBox::toggled, cb, allow_qetdb);

@@ -23,7 +23,7 @@
 
 /**
 	The file type Save As starts on for a project with no file yet: a new
-	user gets .qetdb, and .qetdb is offered, until the settings say
+	user gets .qetz, and .qetdb is not offered, until the settings say
 	otherwise. A value nobody understands reads as the default.
 */
 class tst_defaultprojectformat : public QObject
@@ -44,11 +44,12 @@ class tst_defaultprojectformat : public QObject
 			QSettings().clear();
 		}
 
-		void aNewUserStartsOnQetdb()
+		void aNewUserKeepsTheOldStart()
 		{
 			QSettings().clear();
-			QCOMPARE(QetSettings::defaultProjectFormat(), QStringLiteral("qetdb"));
-			QVERIFY(QetSettings::qetdbEnabled());
+			QCOMPARE(QetSettings::defaultProjectFormat(), QStringLiteral("qetz"));
+			QVERIFY(!QetSettings::qetdbEnabled());
+			QCOMPARE(QetSettings::saveAsStartFormat(), QStringLiteral("qetz"));
 		}
 
 		void theChoiceIsKept_data()
@@ -58,8 +59,8 @@ class tst_defaultprojectformat : public QObject
 			QTest::newRow("qet") << "qet" << "qet";
 			QTest::newRow("qetz") << "qetz" << "qetz";
 			QTest::newRow("qetdb") << "qetdb" << "qetdb";
-			QTest::newRow("unknown") << "docx" << "qetdb";
-			QTest::newRow("empty") << "" << "qetdb";
+			QTest::newRow("unknown") << "docx" << "qetz";
+			QTest::newRow("empty") << "" << "qetz";
 		}
 
 		void theChoiceIsKept()
@@ -70,17 +71,30 @@ class tst_defaultprojectformat : public QObject
 			QetSettings::setDefaultProjectFormat(stored);
 			QCOMPARE(QetSettings::defaultProjectFormat(), expected);
 				//A value another version wrote is read the same way
-			QSettings().setValue("project/default_format", stored);
+			QSettings().setValue("projects/default_format", stored);
 			QCOMPARE(QetSettings::defaultProjectFormat(), expected);
+		}
+
+		void qetdbStartNeedsQetdbOffered()
+		{
+			QSettings().clear();
+			QetSettings::setDefaultProjectFormat("qetdb");
+				//Not offered: the dialog starts on .qetz, the choice stays
+			QCOMPARE(QetSettings::saveAsStartFormat(), QStringLiteral("qetz"));
+			QCOMPARE(QetSettings::defaultProjectFormat(), QStringLiteral("qetdb"));
+			QetSettings::setQetdbEnabled(true);
+			QCOMPARE(QetSettings::saveAsStartFormat(), QStringLiteral("qetdb"));
+			QetSettings::setDefaultProjectFormat("qet");
+			QCOMPARE(QetSettings::saveAsStartFormat(), QStringLiteral("qet"));
 		}
 
 		void qetdbCanBeTurnedOff()
 		{
 			QSettings().clear();
-			QetSettings::setQetdbEnabled(false);
-			QVERIFY(!QetSettings::qetdbEnabled());
 			QetSettings::setQetdbEnabled(true);
 			QVERIFY(QetSettings::qetdbEnabled());
+			QetSettings::setQetdbEnabled(false);
+			QVERIFY(!QetSettings::qetdbEnabled());
 		}
 };
 

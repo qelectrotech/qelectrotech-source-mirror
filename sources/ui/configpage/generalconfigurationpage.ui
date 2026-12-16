@@ -848,10 +848,10 @@
          <item>
           <widget class="QCheckBox" name="m_qetdb_enabled">
            <property name="text">
-            <string>Offer saving a project as one database file, .qetdb</string>
+            <string>Offer saving a project as one database file, .qetdb (experimental)</string>
            </property>
            <property name="toolTip">
-            <string>Save As offers .qetdb: the whole project in one SQLite file. Unticked, Save As offers .qetz and .qet only. The format may still change; keep a .qet or .qetz copy of projects that matter.</string>
+            <string>Save As then offers .qetdb: the whole project in one SQLite file. The format may still change; keep a .qet or .qetz copy of projects that matter.</string>
            </property>
           </widget>
          </item>
@@ -870,7 +870,7 @@
            <item>
             <widget class="QComboBox" name="m_default_format_cb">
              <property name="toolTip">
-              <string>The file type selected when a project that has no file yet is saved: .qetdb unless you choose another here. You can still pick another one in the dialog. A project that was opened from a file keeps its file type when it is saved.</string>
+              <string>The file type selected in Save As when a project that has no file yet is saved: .qetz unless you choose another here. You can still pick another one in the dialog. A project that was opened from a file starts on .qetz. .qetdb is used only while it is offered above.</string>
              </property>
             </widget>
            </item>

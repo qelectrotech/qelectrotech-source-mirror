@@ -356,14 +356,14 @@ QString ProjectView::askUserForFilePath(bool assign) {
 	if (QetSettings::qetdbEnabled())
 		filters += ";;" + qetdb_filter;
 		//A project with no file yet starts on the file type chosen in
-		//the settings (.qetdb unless changed); one that has a file keeps
-		//the .qetz start
+		//the settings (.qetz unless changed); one that has a file starts
+		//on .qetz
 	if (m_project -> filePath().isEmpty()) {
-		const QString preferred = QetSettings::defaultProjectFormat();
+		const QString preferred = QetSettings::saveAsStartFormat();
 		if (preferred == "qet") {
 			selected_filter = qet_filter;
 			suggested_suffix = ".qet";
-		} else if (preferred == "qetdb" && QetSettings::qetdbEnabled()) {
+		} else if (preferred == "qetdb") {
 			selected_filter = qetdb_filter;
 			suggested_suffix = ".qetdb";
 		}
