@@ -446,10 +446,39 @@ QString CableTypeList::manufacturerReference(const CableTypeRecord &record)
 	return record.value(QETInformation::ELMT_MANUFACTURER_REF).trimmed();
 }
 
+namespace {
+
+bool isCableCategoryName(const QString &category)
+{
+	const QString clean = category.trimmed().toLower();
+	if (clean.isEmpty()) {
+		return false;
+	}
+	if (clean == QCoreApplication::translate("CableTypeList", "Cables").trimmed().toLower()) {
+		return true;
+	}
+	static const QStringList known = {
+		QStringLiteral("cable"),
+		QStringLiteral("cables"),
+		QStringLiteral("kabel"),
+		QStringLiteral("kabeln"),
+		QStringLiteral("câble"),
+		QStringLiteral("câbles"),
+		QStringLiteral("cavo"),
+		QStringLiteral("cavi"),
+		QStringLiteral("kable"),
+		QStringLiteral("kabely")
+	};
+	return known.contains(clean);
+}
+
+} // namespace
+
 bool CableTypeList::isCableRecord(const CableTypeRecord &record)
 {
 	return !record.value(QStringLiteral("cores")).trimmed().isEmpty()
-		|| !record.value(QStringLiteral("core_colors")).trimmed().isEmpty();
+		|| !record.value(QStringLiteral("core_colors")).trimmed().isEmpty()
+		|| isCableCategoryName(record.value(QStringLiteral("category")));
 }
 
 /**
@@ -1009,8 +1038,18 @@ bool CableTypeList::appendRecordToMaterialList(const QString &path,
 	mrec.extra = record.extra;
 	if (mat.columns.contains(QStringLiteral("category"))
 		&& mrec.value(QStringLiteral("category")).trimmed().isEmpty()) {
-		mrec.setValue(QStringLiteral("category"),
-					  QCoreApplication::translate("CableTypeList", "Cables"));
+		QString cable_category;
+		for (const MaterialRecord &existing : std::as_const(mat.records)) {
+			const QString cat = existing.value(QStringLiteral("category")).trimmed();
+			if (isCableCategoryName(cat)) {
+				cable_category = cat;
+				break;
+			}
+		}
+		if (cable_category.isEmpty()) {
+			cable_category = QCoreApplication::translate("CableTypeList", "Cables");
+		}
+		mrec.setValue(QStringLiteral("category"), cable_category);
 	}
 	mat.records.append(mrec);
 	return MaterialList::writeFile(path, mat, error);
