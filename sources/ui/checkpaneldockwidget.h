@@ -44,6 +44,9 @@ class QTreeWidgetItem;
 	Options holds the choices of the checks which have some (what symbols
 	with no wire leaves out), kept in the settings, or in the project when
 	it has its own (CheckSettings).
+	A finding that can be put right in one step (CheckFixes) is shown in
+	bold, and its menu offers the correction, one step on the project's
+	undo stack; the checks run again after it.
 */
 class CheckPanelDockWidget : public QDockWidget
 {
@@ -67,6 +70,11 @@ class CheckPanelDockWidget : public QDockWidget
 		bool showRow(QTreeWidgetItem *row);
 		bool setAccepted(QTreeWidgetItem *row, bool accept, const QString &note = QString());
 		bool setCheckEnabled(ProjectCheck::Kind kind, bool enabled);
+			/// What the correction of the finding of @p row does, empty
+			/// when it has none (CheckFixes::label())
+		QString fixOf(QTreeWidgetItem *row) const;
+			/// Put the finding of @p row right and run the checks again
+		bool applyFix(QTreeWidgetItem *row);
 
 	private:
 		void clear(const QString &summary);
@@ -91,6 +99,8 @@ class CheckPanelDockWidget : public QDockWidget
 		QAction *m_show_accepted = nullptr;
 		QTreeWidget *m_tree = nullptr;
 		QHash<QTreeWidgetItem *, ProjectCheck::Place> m_places;
+			/// The findings of the last run, by check, for their corrections
+		QHash<int, QVector<ProjectCheck::Finding>> m_findings;
 		int m_finding_count = 0;
 };
 

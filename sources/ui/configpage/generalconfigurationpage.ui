@@ -844,14 +844,39 @@
         </widget>
        </item>
        <item row="13" column="0">
-        <widget class="QCheckBox" name="m_qetdb_enabled">
-         <property name="text">
-          <string>Offer saving a project as one database file, .qetdb (experimental)</string>
-         </property>
-         <property name="toolTip">
-          <string>Save As then offers .qetdb: the whole project in one SQLite file. The format may still change; keep a .qet or .qetz copy of projects that matter.</string>
-         </property>
-        </widget>
+        <layout class="QVBoxLayout" name="m_file_format_layout">
+         <item>
+          <widget class="QCheckBox" name="m_qetdb_enabled">
+           <property name="text">
+            <string>Offer saving a project as one database file, .qetdb (experimental)</string>
+           </property>
+           <property name="toolTip">
+            <string>Save As then offers .qetdb: the whole project in one SQLite file. The format may still change; keep a .qet or .qetz copy of projects that matter.</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="m_default_format_layout">
+           <item>
+            <widget class="QLabel" name="m_default_format_label">
+             <property name="text">
+              <string>File type Save As starts on for a new project</string>
+             </property>
+             <property name="buddy">
+              <cstring>m_default_format_cb</cstring>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QComboBox" name="m_default_format_cb">
+             <property name="toolTip">
+              <string>The file type selected in Save As when a project that has no file yet is saved: .qetz unless you choose another here. You can still pick another one in the dialog. A project that was opened from a file starts on .qetz. .qetdb is used only while it is offered above.</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
        </item>
        <item row="3" column="1">
         <spacer name="horizontalSpacer">
@@ -938,6 +963,27 @@
           <string>Terminal strips and conductors</string>
          </property>
          <layout class="QVBoxLayout" name="m_terminals_gb_layout">
+          <item>
+           <layout class="QHBoxLayout" name="m_split_wire_numbers_layout">
+            <item>
+             <widget class="QLabel" name="m_split_wire_numbers_label">
+              <property name="text">
+               <string>When a symbol put on a numbered wire splits it</string>
+              </property>
+              <property name="buddy">
+               <cstring>m_split_wire_numbers_cb</cstring>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="m_split_wire_numbers_cb">
+              <property name="toolTip">
+               <string>Used with "Automatic disconnection of conductor(s)" while an automatic wire numbering is active, for a symbol that parts the potential, such as a fuse or a contact. A terminal block never changes the number.</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
           <item>
            <widget class="QCheckBox" name="m_strip_sort_by_label">
             <property name="toolTip">
@@ -2622,11 +2668,14 @@
   <tabstop>m_previous_versions_sb</tabstop>
   <tabstop>m_reopen_projects</tabstop>
   <tabstop>m_offer_backups</tabstop>
+  <tabstop>m_qetdb_enabled</tabstop>
+  <tabstop>m_default_format_cb</tabstop>
   <tabstop>m_border_0</tabstop>
   <tabstop>m_new_folio_group_cb</tabstop>
   <tabstop>m_folios_by_group_cb</tabstop>
   <tabstop>m_macro_ask_labels_cb</tabstop>
   <tabstop>m_symbol_ask_label_part_cb</tabstop>
+  <tabstop>m_split_wire_numbers_cb</tabstop>
   <tabstop>m_strip_sort_by_label</tabstop>
   <tabstop>m_wiring_rules_cb</tabstop>
   <tabstop>m_wiring_max_wires_sb</tabstop>

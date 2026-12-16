@@ -228,6 +228,36 @@ private slots:
 		QCOMPARE(paths(folios), QStringList({"s+A", "s+B", ""}));
 	}
 
+		//A name with " / " is several levels (#730), each shown only
+		//where it splits the folios below it
+	void namesWithLevels()
+	{
+		QETProject project;
+		Diagram *a = project.addNewDiagram();
+		Diagram *b = project.addNewDiagram();
+		Diagram *c = project.addNewDiagram();
+		Diagram *d = project.addNewDiagram();
+		const QList<Diagram *> folios{a, b, c, d};
+		setFolio(a, QStringLiteral("x"), QStringLiteral("PlantA / LocX"), QStringLiteral("Circuits"));
+		setFolio(b, QStringLiteral("x"), QStringLiteral("PlantA / LocX"), QStringLiteral("Terminals"));
+		setFolio(c, QStringLiteral("x"), QStringLiteral("PlantA / LocY"), {});
+		setFolio(d, QStringLiteral("x"), QStringLiteral("Lists"), {});
+		QCOMPARE(paths(folios), QStringList({"gPlantA/gLocX/sCircuits",
+						     "gPlantA/gLocX/sTerminals",
+						     "gPlantA/gLocY", "gLists"}));
+
+			//every folio in PlantA: no PlantA row, only the level below
+		setFolio(d, QStringLiteral("x"), QStringLiteral("PlantA / LocY"), {});
+		QCOMPARE(paths(folios), QStringList({"gLocX/sCircuits", "gLocX/sTerminals",
+						     "gLocY", "gLocY"}));
+
+			//a slash with no spaces round it is part of the name
+		setFolio(a, QStringLiteral("x"), QStringLiteral("I/O lists"), {});
+		setFolio(b, QStringLiteral("x"), QStringLiteral("I/O lists"), {});
+		QCOMPARE(paths(folios), QStringList({"gI/O lists", "gI/O lists",
+						     "gPlantA", "gPlantA"}));
+	}
+
 	void panelShowsTheTree()
 	{
 		QPointer<QETProject> project = newProject(

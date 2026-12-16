@@ -34,18 +34,19 @@ class QPushButton;
 class QTemporaryDir;
 
 /**
-	@brief Dialog of "File > Import EPLAN project": turns an EPLAN export
-	archive (.epdz) into a QElectroTech project.
+	@brief Dialog of "File > Import EPLAN project": turns an EPLAN project
+	archive (.zw1) or export archive (.epdz) into a QElectroTech project.
 
 	The dialog unpacks the archive itself (bundled LZMA SDK). The
 	translation into an editable project -- parts with their terminals,
 	conductors where EPLAN drew them, linked interruption points -- is the
-	Python program tools/eplan_import/eplan_zw1/epdz_nach_qet.py, which
-	drives a headless copy of this QElectroTech through the scripting API
-	(misc/qet-mcp/qet_mcp.py); the dialog finds it and a Python that can
-	run it, starts it as a QProcess, shows its output and hands back the
-	written .qet, which the editor then opens. Without the program, a
-	Python or scripting, the pages come in as pictures (EpdzImport).
+	Python program tools/eplan_import/eplan_zw1/epdz_nach_qet.py, for a
+	.zw1 zw1_nach_qet.py beside it; both drive a headless copy of this
+	QElectroTech through the scripting API (misc/qet-mcp/qet_mcp.py). The
+	dialog finds the program and a Python that can run it, starts it as a
+	QProcess, shows its output and hands back the written .qet, which the
+	editor then opens. Without the program, a Python or scripting, the
+	pages of an export archive come in as pictures (EpdzImport).
 */
 class EplanProjectImportDialog : public QDialog
 {

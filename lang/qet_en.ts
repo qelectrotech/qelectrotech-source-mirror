@@ -11373,6 +11373,37 @@ The &quot;Incrementation&quot; field is not used.
     </message>
 </context>
 <context>
+    <name>FolioGroupDialog</name>
+    <message numerus="yes">
+        <location filename="../sources/ui/foliogroupdialog.cpp" line="68"/>
+        <source>Group %1: %n folio(s). A value set here is given to every folio of the group that has the group&apos;s value.</source>
+        <translation>
+            <numerusform>Group %1: %n folio. A value set here is given to every folio of the group that has the group&apos;s value.</numerusform>
+            <numerusform>Group %1: %n folios. A value set here is given to every folio of the group that has the group&apos;s value.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/ui/foliogroupdialog.cpp" line="86"/>
+        <source>%n folio(s) with their own value</source>
+        <translation>
+            <numerusform>%n folio with its own value</numerusform>
+            <numerusform>%n folios with their own value</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FolioGroupEdit</name>
+    <message numerus="yes">
+        <location filename="../sources/foliogroupedit.cpp" line="158"/>
+        <source>change the properties of %n folio(s)</source>
+        <comment>undo caption</comment>
+        <translation>
+            <numerusform>change the properties of %n folio</numerusform>
+            <numerusform>change the properties of %n folios</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>FormulaAssistantDialog</name>
     <message>
         <location filename="../sources/ui/formulaassistantdialog.ui" line="14"/>
@@ -23299,6 +23330,14 @@ Give them another numbering first.</numerusform>
         <location filename="../sources/print/projectprintwindow.cpp" line="1203"/>
         <source>File (*.pdf)</source>
         <translation>File (*.pdf)</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/print/projectprintwindow.cpp" line="1057"/>
+        <source>%1 (%n folio(s))</source>
+        <translation>
+            <numerusform>%1 (%n folio)</numerusform>
+            <numerusform>%1 (%n folios)</numerusform>
+        </translation>
     </message>
 </context>
 <context>

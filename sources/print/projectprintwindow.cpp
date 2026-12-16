@@ -27,6 +27,7 @@
 #include <qetinformation.h>
 #include <qetproject.h>
 #include <qetversion.h>
+#include <utils/foliogroupselection.h>
 #include <qetgraphicsitem/crossrefitem.h>
 #include <qetgraphicsitem/dynamicelementtextitem.h>
 #include <qetgraphicsitem/element.h>
@@ -54,6 +55,8 @@
 #include <QMessageBox>
 #include <QTimer>
 #include <QVector>
+
+#include <functional>
 
 /**
  * @brief ProjectPrintWindow::ProjectPrintWindow
@@ -142,6 +145,7 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 	connect(m_preview_timer, &QTimer::timeout, m_preview, &QPrintPreviewWidget::updatePreview);
 
 	setUpDiagramList();
+	setUpGroupChoice();
 	setUpLayersTab();
 
 	if (m_printer->outputFormat() == QPrinter::NativeFormat) //Print to physical printer
@@ -162,6 +166,7 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 	ui->m_embed_project_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
 	ui->m_mark_jump_targets_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
 	ui->m_bookmarks_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
+	ui->m_link_report_arrows_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
 	setUpLayerGroups();
 	if (m_project) {
 		const DrawingLayers::Set print_set = m_project->drawingLayers().forPrinting();
@@ -188,6 +193,7 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 	ui->m_component_info_cb->setChecked(settings.value("print/default/componentinfo", false).toBool());
 	ui->m_mark_jump_targets_cb->setChecked(settings.value("print/default/markjumptargets", false).toBool());
 	ui->m_bookmarks_cb->setChecked(settings.value("print/default/bookmarks", false).toBool());
+	ui->m_link_report_arrows_cb->setChecked(settings.value("print/default/linkreportarrows", false).toBool());
 	ui->m_fit_in_page_cb->setChecked(settings.value("print/default/fitinpage", true).toBool());
 	ui->m_use_full_page_cb->setChecked(settings.value("print/default/fullpage", false).toBool());
 		//To scale is only for a project drawn in millimetres, where it is
@@ -850,7 +856,8 @@ void ProjectPrintWindow::printDiagram(Diagram *diagram, bool fit_page, QPainter 
 			};
 			PdfLinks::injectCrossRefLinks(
 				pdfEngine, diagram, geom, diagramPageMap,
-				printer->outputFileName());
+				printer->outputFileName(),
+				ui->m_link_report_arrows_cb->isChecked());
 
 			////Collect component info for popup annotations////
 			if (ui->m_component_info_cb->isChecked()) {
@@ -1024,6 +1031,81 @@ void ProjectPrintWindow::setUpDiagramList()
 	layout->addStretch();
 }
 
+/**
+	@brief ProjectPrintWindow::setUpGroupChoice
+	Under "Uncheck all", a list of the project's folio groups and their
+	sub-groups: choosing one checks its folios and unchecks the others, to
+	print one part of a plant on its own (issue #730). Not shown when the
+	project has no folio groups (no group typed, no plant).
+*/
+void ProjectPrintWindow::setUpGroupChoice()
+{
+	m_folio_group_choices = FolioGroupSelection::choices(m_project->diagrams());
+	const QList<FolioGroupSelection::Choice> &choices = m_folio_group_choices;
+	if (choices.isEmpty())
+		return;
+
+	m_folio_group_cb = new QComboBox(this);
+	m_folio_group_cb->setObjectName(QStringLiteral("m_folio_group_cb"));
+	m_folio_group_cb->setToolTip(
+		tr("Check only the folios of one folio group or sub-group"));
+	m_folio_group_cb->addItem(tr("Check one group..."));
+	for (const FolioGroupSelection::Choice &choice : choices) {
+			// each level under the one above it, set in
+		const QString text = QString(4 * choice.depth, QLatin1Char(' '))
+			+ choice.name();
+		m_folio_group_cb->addItem(tr("%1 (%n folio(s))", nullptr, choice.count)
+					  .arg(text));
+		m_folio_group_cb->setItemData(m_folio_group_cb->count() - 1,
+					      choice.text(), Qt::ToolTipRole);
+	}
+
+		// the layout that holds "Uncheck all": the widget's top layout
+		// holds it only through nested layouts
+	std::function<QBoxLayout *(QLayout *)> holder = [&](QLayout *l) -> QBoxLayout * {
+		if (!l)
+			return nullptr;
+		if (l->indexOf(ui->m_uncheck_all) >= 0)
+			return qobject_cast<QBoxLayout *>(l);
+		for (int i = 0 ; i < l->count() ; ++ i)
+			if (QBoxLayout *found = holder(l->itemAt(i)->layout()))
+				return found;
+		return nullptr;
+	};
+	QBoxLayout *layout = holder(ui->m_uncheck_all->parentWidget()->layout());
+	if (!layout) {
+		delete m_folio_group_cb;
+		m_folio_group_cb = nullptr;
+		return;
+	}
+	layout->insertWidget(layout->indexOf(ui->m_uncheck_all) + 1, m_folio_group_cb);
+
+	connect(m_folio_group_cb, QOverload<int>::of(&QComboBox::activated),
+		this, &ProjectPrintWindow::checkGroup);
+}
+
+/**
+	@brief ProjectPrintWindow::checkGroup
+	Check the folios of the group at @p index of the group list, uncheck
+	the others. The list then shows its first line again, as the check
+	boxes can be changed by hand afterwards.
+*/
+void ProjectPrintWindow::checkGroup(int index)
+{
+	if (!m_folio_group_cb || index <= 0)
+		return;
+		// the entry as the list shows it (made when the window opened);
+		// the folios are matched on their group as it is now
+	if (index - 1 >= m_folio_group_choices.size())
+		return;
+	const FolioGroupSelection::Choice choice = m_folio_group_choices.at(index - 1);
+	for (auto it = m_diagram_list_hash.cbegin() ; it != m_diagram_list_hash.cend() ; ++ it)
+		it.value()->setChecked(FolioGroupSelection::matches(
+			FolioGroupSelection::placeOf(it.key()), choice));
+	m_folio_group_cb->setCurrentIndex(0);
+	schedulePreviewUpdate();
+}
+
 QString ProjectPrintWindow::settingsSectionName(const QPrinter *printer)
 {
 	QPrinter::OutputFormat printer_format = printer -> outputFormat();
@@ -1117,6 +1199,7 @@ void ProjectPrintWindow::savePrintProperties()
 	settings.setValue("print/default/componentinfo", ui->m_component_info_cb->isChecked());
 	settings.setValue("print/default/markjumptargets", ui->m_mark_jump_targets_cb->isChecked());
 	settings.setValue("print/default/bookmarks", ui->m_bookmarks_cb->isChecked());
+	settings.setValue("print/default/linkreportarrows", ui->m_link_report_arrows_cb->isChecked());
 	settings.setValue("print/default/fitinpage", ui->m_fit_in_page_cb->isChecked());
 	if (m_project->scale() == QETProject::Scale::Mm) {
 		settings.setValue("print/default/toscale", ui->m_to_scale_cb->isChecked());

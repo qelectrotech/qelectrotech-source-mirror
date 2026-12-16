@@ -15,7 +15,8 @@ What an .epdz holds (an EPLAN export for EPLAN eVIEW/eBUILD, a 7-Zip archive):
   "253/<class>/<number>/0" (17 function, 59 connection definition point, 70 interruption point);
 - one SVG per page (packages/pages/items/pagesvg). Every function is a group id="Id<class>_<number>" with
   <title> = its full device tag; its graphics lie on the page turned and placed already (mm, y up).
-  Connections are free lines outside any group; frame and title block are in the group described "Frame".
+  Connections are free open lines outside any group (a closed path is graphics); frame and title block are
+  in the group described "Frame".
 
 Translation (EPLAN property numbers as in the EPLAN help):
 - terminal = end point of the symbol graphics on which a connection line ends (EPLAN draws connections from
@@ -73,8 +74,11 @@ SV = "{http://www.w3.org/2000/svg}"
 XL = "{http://www.w3.org/1999/xlink}"
 ORDNER = "EPLAN_import/EPDZ"                  # folder of the generated parts in the collection
 TOL = 0.02                                    # mm: points closer than this are the same point
-# SVG font size (em) -> EPLAN text height: in the export 2.5 mm -> 2.2356, 1.8 mm -> 1.6146
-SCHRIFT_ZU_HOEHE = 2.5 / 2.2356
+# SVG font size (em) -> EPLAN text height. The export writes the em of the text, 1.242 x its height (the cell of
+# 1.5 x the height is ascent + descent of Tahoma, eplan_grafik.TAHOMA_EM): the font sizes of two sample archives
+# are 1.242, 1.6146, 1.863, 2.2356, 2.484, 3.105, 3.726, 4.347, 6.21 and 37.26, that is heights of 1, 1.3, 1.5,
+# 1.8, 2, 2.5, 3, 3.5, 5 and 30 mm. eplan_grafik turns the height back into the same em.
+SCHRIFT_ZU_HOEHE = 1 / G.TAHOMA_EM
 # function definition categories without master/slave role (terminals, cables, PLC, connection points, ...)
 OHNE_ROLLE = {100, 101, 300, 301, 400, 401, 8, 1302, 15}
 # EPLAN manufacturer abbreviation (part of the article number 20100) -> manufacturer
@@ -116,6 +120,15 @@ class Daten:
     """manifest.db: the properties of each package, functions by object identifier, pages, connections."""
 
     def __init__(self, db):
+        if not os.path.isfile(db):
+            raise RuntimeError("the archive holds no manifest.db: it is no EPLAN export (.epdz), or it is damaged")
+        try:
+            self._lesen(db)
+        except sqlite3.DatabaseError as e:
+            raise RuntimeError(f"the manifest.db of the archive cannot be read ({e}): the archive is damaged, "
+                               "or it is no EPLAN export (.epdz)") from e
+
+    def _lesen(self, db):
         c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
         try:
             self.props = collections.defaultdict(dict)
@@ -130,14 +143,17 @@ class Daten:
                 if o and o.count("/") >= 2:
                     k = o.split("/")
                     self.objekt[f"{k[1]}_{k[2]}"] = pid
-            # 1140 plant, 1240 location, 1540 document type, 11000 page counter, 11011 page description
+            # 1140 plant, 1240 location, 1540 document type, 11000 page counter, 11011 page description.
+            # The pages in the order of the archive, which is EPLAN's page navigator order: structure identifiers
+            # follow the order of the identifier database, not the alphabet (EPLAN help pleditorgui_k_start), and
+            # a main page comes before its sub-pages ("1" before "1.1"). A sort by the strings put "=E01" before
+            # "=GB1" and "=MA3" before "=VA1" where EPLAN's jump chains of the interruption points run
+            # =GB1 -> =E01 and =VA2 -> =MA3, and it put every sub-page behind all whole page numbers.
             self.seiten = []
-            for pid, name in c.execute("SELECT packageid, name FROM page_package"):
+            for pid, name in c.execute("SELECT packageid, name FROM page_package ORDER BY packageid"):
                 p = self.props[pid]
                 self.seiten.append({"id": pid, "name": name, "anlage": p.get(1140, ""), "ort": p.get(1240, ""),
                                     "doku": p.get(1540, ""), "nr": p.get(11000, ""), "titel": p.get(11011, "")})
-            self.seiten.sort(key=lambda s: (s["anlage"], s["ort"], s["doku"],
-                                            int(s["nr"]) if s["nr"].isdigit() else 10 ** 6, s["nr"]))
             self.verbindungen = []
             for (pid,) in c.execute("SELECT packageid FROM mergedconnection_package"):
                 p = self.props[pid]
@@ -147,6 +163,8 @@ class Daten:
                                               "potential": p.get(33003, "") or p.get(20045, ""),
                                               "laenge": p.get(31003, "")})
             self.funktionen = [pid for (pid,) in c.execute("SELECT packageid FROM function_package")]
+            # the full device tags of the functions ("-X1:3" is a terminal of the strip -X1)
+            self.bmk = {str(p[20001]).strip() for p in self.props.values() if p.get(20001)}
         finally:
             c.close()
 
@@ -175,12 +193,34 @@ def _css(root):
     return st
 
 
+def strichart(muster):
+    """SVG stroke-dasharray -> line style: False solid, "dashed", "dashdotted" or "dashdotdotted". The dash
+    lengths (every other value) tell them apart: one dash length is a dashed line, a long and a short dash a
+    dash-dot line, a long and two short ones a dash-dot-dot line. EPLAN's export draws structure and location
+    boxes with "3.192,0.399,0.25,0.399" (dash-dot), shields with "1.35,1.35" (dashed)."""
+    try:
+        werte = [float(v) for v in re.split(r"[\s,]+", (muster or "").strip()) if v]
+    except ValueError:
+        return "dashed"
+    if not werte or werte == [0.0] * len(werte):
+        return False
+    if len(werte) % 2:
+        werte = werte * 2                     # SVG repeats an odd list
+    striche = werte[0::2]
+    lang = max(striche)
+    kurz = [s for s in striche if s < lang / 2]
+    if not kurz:
+        return "dashed"
+    return "dashdotted" if len(kurz) == 1 else "dashdotdotted"
+
+
 def _linienstil(st):
     try:
         breite = float(st.get("stroke-width"))
     except (TypeError, ValueError):
         breite = None
-    return {"dashed": st.get("stroke-dasharray", "none") not in ("none", ""),
+    muster = st.get("stroke-dasharray", "none")
+    return {"dashed": strichart(muster) if muster not in ("none", "") else False,
             "filled": st.get("fill", "none") not in ("none", ""), "width": breite}
 
 
@@ -222,12 +262,26 @@ def _bogen(p0, rx, ry, phi, gross, dreh, p1):
 
 
 def pfad(d):
-    """SVG path -> [(points, closed)] (M, L, H, V, A, Z; absolute commands, as the EPLAN export writes them)."""
+    """SVG path -> [(points, closed)] (M, L, H, V, A, Z; absolute commands, as the EPLAN export writes them).
+    A broken path (cut off, or drawing before its first M) gives what was read up to the break."""
     tok = re.findall(r"[MLHVAZmlhvaz]|-?\d*\.?\d+(?:[eE][-+]?\d+)?", d)
+    try:
+        return _pfad(tok)
+    except _Kaputt as e:
+        return [(pts, zu) for pts, zu in e.args[0] if len(pts) >= 2]
+
+
+class _Kaputt(Exception):
+    """A broken path; args[0]: the strokes read so far."""
+
+
+def _pfad(tok):
     zuege, cur, cmd, i = [], None, None, 0
 
     def zahl():
         nonlocal i
+        if i >= len(tok) or tok[i].isalpha():
+            raise _Kaputt(zuege)
         v = float(tok[i])
         i += 1
         return v
@@ -243,6 +297,8 @@ def pfad(d):
                     zuege[-1] = (pts, True)
                     cur = pts[0] if pts else cur
                 continue
+        if cmd is None or (cmd != "M" and cur is None):
+            raise _Kaputt(zuege)
         if cmd == "M":
             cur = (zahl(), zahl())
             zuege.append(([cur], False))
@@ -269,9 +325,52 @@ _TRANSL = re.compile(r"translate\(\s*([-\d.eE]+)[ ,]+([-\d.eE]+)\s*\)")
 _ROT = re.compile(r"rotate\(\s*([-\d.eE]+)(?:[ ,]+([-\d.eE]+)[ ,]+([-\d.eE]+))?\s*\)")
 
 
+# SVG text-anchor -> column of EPLAN's alignment (left, centre, right); dominant-baseline -> its row (top,
+# middle, bottom, baseline: alignments 1, 4, 7, 10)
+_SPALTE = {"start": 0, "middle": 1, "end": 2}
+_ZEILE = {"text-before-edge": 1, "hanging": 1, "central": 4, "middle": 4, "text-after-edge": 7, "alphabetic": 10}
+
+
+def ausrichtung(st):
+    """Text style of the page (text-anchor, dominant-baseline) -> EPLAN alignment 1-12 (eplan_grafik). EPLAN
+    exports a text with its own alignment: right-aligned connection point names ("X13" ending at x = 168),
+    centred column numbers, texts on the baseline ("alphabetic"); without the values the anchor is the top left
+    as before."""
+    return _ZEILE.get(st.get("dominant-baseline", ""), 1) + _SPALTE.get(st.get("text-anchor", ""), 0)
+
+
+def farbe(wert):
+    """SVG colour of a text (fill: "rgb(0,0,255)" or "#0000ff") -> "#rrggbb"; black, none or unreadable -> None
+    (black, as before). EPLAN exports the colour of each text: blue device tags, green connection point
+    texts, red PLC addresses."""
+    wert = (wert or "").strip().lower()
+    m = re.fullmatch(r"rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)", wert)
+    if m:
+        wert = "#" + "".join(f"{min(255, int(v)):02x}" for v in m.groups())
+    elif re.fullmatch(r"#[0-9a-f]{3}", wert):
+        wert = "#" + "".join(c * 2 for c in wert[1:])
+    if not re.fullmatch(r"#[0-9a-f]{6}", wert) or wert == "#000000":
+        return None
+    return wert
+
+
+def schrift(st):
+    """Text style of the page -> {"bold", "italic", "underline"} (only the ones that are set), as eplan_grafik
+    reads them: font-weight bold (or 600 and more), font-style italic/oblique, text-decoration underline."""
+    aus = {}
+    gewicht = st.get("font-weight", "").strip().lower()
+    if gewicht in ("bold", "bolder") or (gewicht.isdigit() and int(gewicht) >= 600):
+        aus["bold"] = True
+    if st.get("font-style", "").strip().lower() in ("italic", "oblique"):
+        aus["italic"] = True
+    if "underline" in st.get("text-decoration", "").lower():
+        aus["underline"] = True
+    return aus
+
+
 def _textlage(tf):
     """transform of a text (rotate(a cx cy) translate(x y) scale(1,-1)) -> anchor (mm) and angle (radians,
-    counter-clockwise). The anchor is the top left (dominant-baseline text-before-edge)."""
+    counter-clockwise). Which point of the text the anchor is says ausrichtung()."""
     m = _TRANSL.search(tf or "")
     x, y = (float(m.group(1)), float(m.group(2))) if m else (0.0, 0.0)
     r = _ROT.search(tf or "")
@@ -283,6 +382,53 @@ def _textlage(tf):
         x, y = cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c
         ang = a
     return (x, y), ang
+
+
+_EINS = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)          # SVG matrix (a b c d e f): x' = a x + c y + e, y' = b x + d y + f
+
+
+def _mal(m, n):
+    """The matrix m applied after n."""
+    a, b, c, d, e, f = m
+    a2, b2, c2, d2, e2, f2 = n
+    return (a * a2 + c * b2, b * a2 + d * b2, a * c2 + c * d2, b * c2 + d * d2,
+            a * e2 + c * f2 + e, b * e2 + d * f2 + f)
+
+
+def _matrix(tf):
+    """SVG transform list (matrix, translate, scale, rotate) -> matrix; an unknown or broken part counts as
+    none."""
+    m = _EINS
+    for art, werte in re.findall(r"(matrix|translate|scale|rotate)\s*\(([^)]*)\)", tf or ""):
+        try:
+            v = [float(z) for z in re.split(r"[\s,]+", werte.strip()) if z]
+        except ValueError:
+            continue
+        if art == "matrix" and len(v) == 6:
+            n = tuple(v)
+        elif art == "translate" and v:
+            n = (1.0, 0.0, 0.0, 1.0, v[0], v[1] if len(v) > 1 else 0.0)
+        elif art == "scale" and v:
+            n = (v[0], 0.0, 0.0, v[1] if len(v) > 1 else v[0], 0.0, 0.0)
+        elif art == "rotate" and v:
+            w = math.radians(v[0])
+            c, s_ = math.cos(w), math.sin(w)
+            n = (c, s_, -s_, c, 0.0, 0.0)
+            if len(v) == 3:
+                n = _mal(_mal((1.0, 0.0, 0.0, 1.0, v[1], v[2]), n), (1.0, 0.0, 0.0, 1.0, -v[1], -v[2]))
+        else:
+            continue
+        m = _mal(m, n)
+    return m
+
+
+def _massstab(m):
+    """The length scale of the matrix m (1 without a transform)."""
+    return math.sqrt(abs(m[0] * m[3] - m[1] * m[2]))
+
+
+def _punkt(m, p):
+    return (m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5])
 
 
 class Gruppe:
@@ -312,57 +458,84 @@ def seite_lesen(datei):
     frei = {"linien": [], "kreise": [], "texte": [], "bilder": []}
     rahmen = {"linien": [], "kreise": [], "texte": [], "bilder": []}
 
-    def stil(e):
-        return _linienstil(st.get(e.get("class") or "", {}))
+    def stil(e, m=_EINS):
+        s_ = _linienstil(st.get(e.get("class") or "", {}))
+        if m != _EINS and s_["width"] is not None:
+            s_["width"] *= _massstab(m)
+        return s_
 
     def ablage(owner, im_rahmen):
         if owner is not None:
             return {"linien": owner.linien, "kreise": owner.kreise, "texte": owner.texte, "bilder": frei["bilder"]}
         return rahmen if im_rahmen else frei
 
-    def lauf(e, owner, im_rahmen):
+    # A group's transform places its contents: EPLAN writes the graphics of a block (a DXF/DWG drawing
+    # placed on the page, <desc>BlockReference</desc>) in the block's own coordinates, under
+    # transform="matrix(0 0.75 -0.75 0 319.05 131.106)". The page's outer group "transformation" only turns
+    # y up; the import works in those coordinates (mm, y up) and leaves it out.
+    def lauf(e, owner, im_rahmen, m=_EINS):
         for ch in e:
             tag = ch.tag.replace(SV, "")
             if tag == "g":
                 ident = ch.get("id") or ""
                 d = ch.find(SV + "desc")
                 rahmen_hier = im_rahmen or (d is not None and d.text == "Frame")
+                m_ = m
+                if ident != "transformation" and ch.get("transform"):
+                    m_ = _mal(m, _matrix(ch.get("transform")))
                 if re.match(r"Id\d+_\d+$", ident):
                     t = ch.find(SV + "title")
                     g = Gruppe(ident, t.text if t is not None else "", owner)
                     gruppen.append(g)
-                    lauf(ch, g, rahmen_hier)
+                    lauf(ch, g, rahmen_hier, m_)
                 else:
-                    lauf(ch, owner, rahmen_hier)
+                    lauf(ch, owner, rahmen_hier, m_)
             elif tag == "a":
                 if owner is not None:
-                    m = re.findall(r"'(Id\d+_\d+)'", ch.get(XL + "href") or "")
-                    if len(m) >= 2 and m[0] == owner.id:
-                        owner.partner = m[1]
-                lauf(ch, owner, im_rahmen)
+                    ids = re.findall(r"'(Id\d+_\d+)'", ch.get(XL + "href") or "")
+                    if len(ids) >= 2 and ids[0] == owner.id:
+                        owner.partner = ids[1]
+                lauf(ch, owner, im_rahmen, m)
             elif tag == "path":
                 for pts, zu in pfad(ch.get("d") or ""):
-                    ablage(owner, im_rahmen)["linien"].append((pts, zu, stil(ch)))
+                    if m != _EINS:
+                        pts = [_punkt(m, q) for q in pts]
+                    ablage(owner, im_rahmen)["linien"].append((pts, zu, stil(ch, m)))
             elif tag == "circle":
-                k = ((float(ch.get("cx")), float(ch.get("cy"))), float(ch.get("r")), stil(ch))
+                try:
+                    k = (_punkt(m, (float(ch.get("cx", 0)), float(ch.get("cy", 0)))),
+                         float(ch.get("r")) * _massstab(m), stil(ch, m))
+                except (TypeError, ValueError):
+                    continue                     # a circle without a readable radius or centre is left out
                 ablage(owner, im_rahmen)["kreise"].append(k)
             elif tag == "text":
                 text = "".join(ch.itertext())
                 if not text.strip():
                     continue
                 lage, ang = _textlage(ch.get("transform"))
+                if m != _EINS:
+                    lage, ang = _punkt(m, lage), ang + math.atan2(m[1], m[0])
+                st_t = st.get(ch.get("class") or "", {})
                 try:
-                    h = float(st.get(ch.get("class") or "", {}).get("font-size", "2.2356").rstrip("px"))
+                    h = float(st_t.get("font-size", "2.2356").rstrip("px"))
                 except ValueError:
                     h = 2.2356
+                h *= _massstab(m)
                 ablage(owner, im_rahmen)["texte"].append(
-                    {"text": text, "lage": lage, "winkel": ang, "hoehe": round(h * SCHRIFT_ZU_HOEHE * 20) / 20})
+                    {"text": text, "lage": lage, "winkel": ang, "hoehe": round(h * SCHRIFT_ZU_HOEHE * 20) / 20,
+                     "ausrichtung": ausrichtung(st_t), "farbe": farbe(st_t.get("fill")), "stil": schrift(st_t)})
             elif tag == "image":
-                x, y = float(ch.get("x", 0)), float(ch.get("y", 0))
-                b = (ch.get(XL + "href") or "", x, y, x + float(ch.get("width", 0)), y + float(ch.get("height", 0)))
-                (rahmen if im_rahmen else frei)["bilder"].append(b)
+                try:
+                    x, y, w, h = (float(ch.get(a_, 0)) for a_ in ("x", "y", "width", "height"))
+                except ValueError:
+                    continue
+                if abs(m[1]) > 1e-9 or abs(m[2]) > 1e-9:
+                    continue                     # an image under a turned block: QET cannot turn it, left out
+                (x0, y0), (x1, y1) = _punkt(m, (x, y)), _punkt(m, (x + w, y + h))
+                x0, x1, y0, y1 = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)
+                (rahmen if im_rahmen else frei)["bilder"].append((ch.get(XL + "href") or "", x0, y0, x1, y1))
             elif tag not in ("desc", "title", "defs", "style", "script"):
-                lauf(ch, owner, im_rahmen)
+                lauf(ch, owner, im_rahmen, m)
     lauf(root, None, False)
     return gruppen, frei, rahmen
 
@@ -383,9 +556,11 @@ def _form_kreis(c, r, st, d=(0.0, 0.0)):
 
 def _form_text(t, d=(0.0, 0.0), info=None):
     x, y = t["lage"]
+    farbe_, stil = t.get("farbe"), dict(t.get("stil") or {})
     if info:
-        return ("D", (x - d[0], y - d[1]), t["text"], t["hoehe"], t["winkel"], 1, info)
-    return ("T", (x - d[0], y - d[1]), t["text"], t["hoehe"], t["winkel"], 1, None, {})
+        return ("D", (x - d[0], y - d[1]), t["text"], t["hoehe"], t["winkel"], t.get("ausrichtung", 1), info,
+                farbe_, stil)
+    return ("T", (x - d[0], y - d[1]), t["text"], t["hoehe"], t["winkel"], t.get("ausrichtung", 1), farbe_, stil)
 
 
 def _blattgrafik(linien, kreise):
@@ -393,7 +568,8 @@ def _blattgrafik(linien, kreise):
 
 
 def _blatttexte(texte):
-    return [G.text_on_folio(t["text"], t["lage"], t["hoehe"], t["winkel"], 1) for t in texte]
+    return [G.text_on_folio(t["text"], t["lage"], t["hoehe"], t["winkel"], t.get("ausrichtung", 1),
+                            colour=t.get("farbe"), style=t.get("stil")) for t in texte]
 
 
 # --- nets --------------------------------------------------------------------------------------------------------
@@ -514,16 +690,26 @@ def ecken(pts):
     return Q[1:-1]
 
 
-def _suche(idx, ende):
+class _Index(collections.defaultdict):
+    """Connection end -> terminals; bmk: the full device tags of the functions (Daten.bmk)."""
+    bmk = frozenset()
+
+
+def _suche(idx, ende, alle=False):
     """Terminals for the connection end "TAG:terminal" or "TAG:plug:terminal". The export writes the plug
     designation only once per plug as a text; where it is missing at the terminal, "TAG:terminal" counts when
-    it is unique."""
+    it is unique, or with @p alle all of them (the caller then picks the one in the net of the other end: a
+    power supply has "-" three times, "-TB1:OutDC:-" is one of them). Not when "TAG:middle" is a function
+    itself: "-X1:9:1" is connection point 1 of terminal 9 of the strip -X1, not of a plug 9, and "-X1:1" would
+    be terminal 1, itself a function. A plug function "-A1:X1" does not stop it: "-A1:3" is no function of its
+    own but a connection point of the device -A1."""
     if ende in idx:
         return idx[ende]
     teile = ende.split(":")
-    if len(teile) >= 3:
-        kurz = teile[0] + ":" + teile[-1]
-        if len(idx.get(kurz, [])) == 1:
+    bmk = getattr(idx, "bmk", ())
+    kurz = teile[0] + ":" + teile[-1]
+    if len(teile) >= 3 and not (":".join(teile[:-1]) in bmk and kurz in bmk):
+        if len(idx.get(kurz, [])) == 1 or (alle and kurz in idx):
             return idx[kurz]
     return []
 
@@ -536,7 +722,8 @@ def _textmitte(t):
     x, y = t["lage"]
     w, h = 0.6 * t["hoehe"] * len(t["text"].strip()), t["hoehe"]
     c, s = math.cos(t["winkel"]), math.sin(t["winkel"])
-    dx, dy = w / 2, -h / 2
+    a = t.get("ausrichtung", 1)
+    dx, dy = w / 2 - w / 2 * ((a - 1) % 3), -h / 2 if a <= 3 else 0.0 if a <= 6 else h / 2
     return (x + dx * c - dy * s, y + dx * s + dy * c)
 
 
@@ -628,10 +815,15 @@ class Seite:
     def __init__(self, info, gruppen, frei, rahmen, D, stat):
         self.info, self.gruppen, self.frei, self.rahmen = info, gruppen, frei, rahmen
         self.D, self.stat = D, stat
-        self.v = netze(frei["linien"])
+        # Only open lines can be connections: EPLAN draws a connection from connection point to connection
+        # point, a closed path is graphics (a box around a PLC card or a macro). Taken as a conductor, a box
+        # whose edge runs through several terminals joined their conductors (four phase conductors in one
+        # sample archive, the box (67,119)-(101,133) through the terminals at y = 119).
+        self.leitungen = [l_ for l_ in frei["linien"] if not l_[1]]
+        self.v = netze(self.leitungen)
         self.linien_an = collections.defaultdict(list)
         netzpunkte = set()
-        for pts, _, _ in frei["linien"]:
+        for pts, _, _ in self.leitungen:
             for p in pts:
                 netzpunkte.add(_schluessel(p))
             for a, b in zip(pts, pts[1:]):
@@ -656,10 +848,18 @@ class Seite:
         self.teile = collections.defaultdict(list)
         for g in gruppen:
             self.teile[self.haupt_von[g.id].id].append(g)
+        # A point on the graphics of two groups of one part belongs to the one with connection point
+        # designations: the device connection points of a black box sit on its outline (-7S5:3 at (216,91)
+        # on the top edge of -7S5 in a sample archive), and the outline, an earlier group, took the point and
+        # lost its name.
+        def benannt(g):
+            p_ = D.funktion(g.oid)
+            return bool((p_.get(20038) or "").strip() or (p_.get(20030) or "").strip())
+        reihe = sorted(gruppen, key=lambda g: not benannt(g))
         # terminals: end points (all corners of a polyline) of the symbol graphics on a net point
         self.anschl = collections.defaultdict(list)          # main group -> [(point, oid of the subgroup)]
         gesehen = set()
-        for g in gruppen:
+        for g in reihe:
             if g.klasse not in ("17", "70"):
                 continue
             h = self.haupt_von[g.id]
@@ -671,8 +871,8 @@ class Seite:
                         self.anschl[h.id].append((p, g.oid))
         # a conductor ending on a symbol line: EPLAN draws the connection to the connection point, which may
         # lie inside a stroke of the symbol (a stroke from y 254 to 257.5, the conductor ending at 256)
-        enden = [pts[0] for pts, _, _ in frei["linien"]] + [pts[-1] for pts, _, _ in frei["linien"]]
-        for g in gruppen:
+        enden = [pts[0] for pts, _, _ in self.leitungen] + [pts[-1] for pts, _, _ in self.leitungen]
+        for g in reihe:
             if g.klasse != "17":
                 continue
             h = self.haupt_von[g.id]
@@ -734,8 +934,8 @@ class Seite:
         if hasattr(self, "graph"):
             return
         self.graph, self.koord = collections.defaultdict(dict), {}
-        enden = [p for pts, _, _ in self.frei["linien"] for p in (pts[0], pts[-1])]
-        for pts, _, _ in self.frei["linien"]:
+        enden = [p for pts, _, _ in self.leitungen for p in (pts[0], pts[-1])]
+        for pts, _, _ in self.leitungen:
             for a, b in zip(pts, pts[1:]):
                 auf = [a, b] + [p for p in enden if _auf_strecke(p, a, b)]
                 auf.sort(key=lambda p: math.dist(a, p))
@@ -773,7 +973,7 @@ class Seite:
         return [self.koord[k] for k in reversed(kette)]
 
     def grafik_linien(self):
-        return [l_ for l_ in self.frei["linien"] if self.netz(l_[0][0]) not in self.draht_netze]
+        return [l_ for l_ in self.frei["linien"] if l_[1] or self.netz(l_[0][0]) not in self.draht_netze]
 
     # terminal names -----------------------------------------------------------------------------------------------
     def namen(self, verbindungen):
@@ -782,12 +982,16 @@ class Seite:
         for h in self.haupt:
             if h.klasse != "17":
                 continue
-            frei_h = {}
+            frei_h, nummer = {}, {}
             for g in self.teile[h.id]:
                 p = D.funktion(g.oid)
                 n = [z.strip() for z in (p.get(20038) or "").split(";") if z.strip()]
                 if not n and p.get(20030):
                     n = [p[20030].strip()] * 2
+                elif len(n) > 1 and (p.get(20030) or "").strip():
+                    # a terminal shows its terminal number (20030), not the designations of its connection
+                    # points: "2" on terminal -24VDC:2 with the points "1;2" names neither of them
+                    nummer[g.oid] = p[20030].strip()
                 frei_h[g.oid] = n
             self.namen_frei[h.id] = frei_h
             # 1. the connection point text of the group next to the point
@@ -795,7 +999,7 @@ class Seite:
             texte_h = [t for g in self.teile[h.id] for t in g.texte]
             for i, (pt, o) in enumerate(self.anschl[h.id]):
                 for t in texte_h:
-                    if t["text"].strip() in frei_h.get(o, []):
+                    if t["text"].strip() in frei_h.get(o, []) and t["text"].strip() != nummer.get(o):
                         d = math.dist(pt, _textmitte(t))
                         if d <= 6.0:
                             kand.append((d, i, o, t["text"].strip()))
@@ -831,15 +1035,36 @@ class Seite:
                     self.stat["name_reihenfolge" if name else "name_leer"] += 1
         # 4. cross-check with the connection list: when the named end is not in the net of its other end but a
         # free point of the same connection point is, the name belongs there (a device connection point with a
-        # stroke inside and outside, its text nearer the inner one)
+        # stroke inside and outside, its text nearer the inner one). When that point has a name whose own
+        # connections do not fit either, the two names change places: a terminal with two connection points
+        # shows only its terminal number, halfway between them ("1" at y 129 between the points at y 128 and
+        # 132 in a sample archive), and its distance named them the wrong way round.
+        def erfuellt(h, j, idx):
+            """Whether the connections of the list ending at terminal (h, j) reach its net; None without any."""
+            ja = None
+            for c_ in verbindungen:
+                for e1, e2 in ((c_["von"], c_["nach"]), (c_["nach"], c_["von"])):
+                    if (h, j) in _suche(idx, e1):
+                        ja = bool(ja) or any(self.netz(self.anschl[h2][i2][0]) == self.netz(self.anschl[h][j][0])
+                                             for h2, i2 in _suche(idx, e2))
+            return ja
         for _ in range(500):
             idx, neu = self.index(), 0
             for c in verbindungen:
                 for von, nach in ((c["von"], c["nach"]), (c["nach"], c["von"])):
                     A, B = _suche(idx, von), _suche(idx, nach)
-                    if not A or not B:
+                    if not A:
                         continue
                     netze_a = {self.netz(self.anschl[h][i][0]) for h, i in A}
+                    if not B:
+                        # "-TB1:OutDC:-" with three points "-" of the plug: the name moves only when exactly
+                        # one of them has a free point of its connection point in the net of the other end
+                        # (-XD9:3 is wired to the outer point of the first "-", its text nearer the inner one)
+                        B = [(hb, ib) for hb, ib in _suche(idx, nach, alle=True)
+                             if any(oo == self.anschl[hb][ib][1] and not self.pins.get((hb, j))
+                                    and self.netz(q) in netze_a for j, (q, oo) in enumerate(self.anschl[hb]))]
+                        if len(B) != 1:
+                            continue
                     if any(self.netz(self.anschl[h][i][0]) in netze_a for h, i in B):
                         continue
                     for hb, ib in B:
@@ -851,6 +1076,15 @@ class Seite:
                             self.stat["name_umgesetzt"] += 1
                             neu += 1
                             break
+                        tausch = [j for j, (q, oo) in enumerate(self.anschl[hb])
+                                  if j != ib and oo == o and self.pins.get((hb, j)) and self.netz(q) in netze_a
+                                  and erfuellt(hb, j, idx) is False]
+                        if tausch:
+                            j = tausch[0]
+                            self.pins[(hb, j)], self.pins[(hb, ib)] = self.pins[(hb, ib)], self.pins[(hb, j)]
+                            self.stat["name_getauscht"] += 1
+                            neu += 1
+                            break
                     if neu:
                         break
                 if neu:
@@ -858,18 +1092,88 @@ class Seite:
             if not neu:
                 break
         # an unnamed point right beside a named terminal of the same symbol in the same net is that terminal
-        # (the conductor runs over a corner into the stroke): dropped
+        # (the conductor runs over a corner into the stroke): dropped. So is the second of two unnamed points of
+        # one connection point in one net: EPLAN draws two connections onto the inner stroke of a device
+        # connection point (to (140,141) and to (140,142) on the stroke 141-142 of -TB2:13, whose other point is
+        # the outer one at (140,136)), which made a conductor of 1 mm from the point to itself.
         self.doppelt = set()
         for h in self.haupt:
             a = self.anschl[h.id]
-            for i, (p, _) in enumerate(a):
+            for i, (p, o) in enumerate(a):
                 if self.pins.get((h.id, i)) or h.klasse != "17":
                     continue
-                if any(j != i and self.pins.get((h.id, j)) and self.netz(p) == self.netz(q)
-                       and math.dist(p, q) <= 4.0 for j, (q, _) in enumerate(a)):
+                if any(j != i and self.netz(p) == self.netz(q) and math.dist(p, q) <= 4.0
+                       and (self.pins.get((h.id, j)) or (j < i and oo == o and (h.id, j) not in self.doppelt))
+                       for j, (q, oo) in enumerate(a)):
                     self.doppelt.add((h.id, i))
                     self.stat["name_leer"] -= 1
                     self.stat["doppelt"] += 1
+        # 5. connections of a device with itself whose ends have no connection point designation
+        self.ohne_bezeichnung = self._ohne_bezeichnung(verbindungen)
+
+    def _ohne_bezeichnung(self, verbindungen):
+        """Connections "TAG:plug" -> "TAG:plug" of the list -> [(terminal, terminal, connection)] on this page.
+
+        The list names a connection end "TAG:plug" (no connection point) when its connection point has no
+        designation: a device connection point with two connection points has one designation ("+") for the
+        outer point, the inner one has none. The power supply -TB1 of the ejemplo sample joins its two inner
+        "+" and its three inner "-" points inside: the list has three connections "-TB1:OutDC" ->
+        "-TB1:OutDC", and the outer points are wired to "-TB1:OutDC:+" and "-TB1:OutDC:-". Such a connection is
+        a conductor drawn between two connection points of that device in one net (the nearest first); its
+        ends lose a name that only their text gave them and no connection of the list asks for."""
+        idx = self.index()
+        bmk = getattr(self.D, "bmk", frozenset())
+        # a connection of the list is drawn once: a device shown on several pages does not use it again
+        verbraucht = self.D.__dict__.setdefault("_ohne_bezeichnung_verbraucht", set())
+        je_tag = collections.defaultdict(list)
+        for c in verbindungen:
+            tag, _, stecker = c["von"].partition(":")
+            if id(c) in verbraucht or c["von"] != c["nach"] or not stecker or ":" in stecker or c["von"] in bmk \
+                    or _suche(idx, c["von"], alle=True):
+                continue
+            je_tag[tag].append(c)
+        paare = []
+        for tag, cs in je_tag.items():
+            pkte, bez = [], set()
+            for h in self.haupt:
+                for i, (pt, o) in enumerate(self.anschl[h.id]):
+                    p = self.D.funktion(o)
+                    namen_o = [z.strip() for z in (p.get(20038) or "").split(";") if z.strip()]
+                    if h.klasse == "17" and p.get(20006) == tag and namen_o and (h.id, i) not in self.doppelt:
+                        pkte.append(((h.id, i), pt))
+                        bez.update(namen_o)
+            if cs[0]["von"].partition(":")[2] in bez:
+                continue                          # "TAG:plug" names a connection point after all
+            # two different connection points (the two points of one are no connection of the list)
+            kand = sorted((math.dist(p, q), a, b) for j, (a, p) in enumerate(pkte) for b, q in pkte[j + 1:]
+                          if self.netz(p) == self.netz(q)
+                          and self.anschl[a[0]][a[1]][1] != self.anschl[b[0]][b[1]][1])
+            uf = Vereinigung()
+            for _, a, b in kand:
+                if not cs:
+                    break
+                if uf.finde(a) != uf.finde(b):
+                    uf.vereine(a, b)
+                    paare.append((a, b, cs.pop(0)))
+                    verbraucht.add(id(paare[-1][2]))
+        # the names of their ends: gone, unless a connection of the list ends at the point by its name
+        for a, b, _ in paare:
+            for k in (a, b):
+                if self.pins.get(k) and not self._gebraucht(k, idx, verbindungen):
+                    self.pins[k] = ""
+                    self.stat["name_leer"] += 1
+                    self.stat["name_ohne_bezeichnung"] += 1
+        return paare
+
+    def _gebraucht(self, k, idx, verbindungen):
+        """Whether a connection of the list ends at terminal k by its name and reaches k's net."""
+        netz = self.netz(self.anschl[k[0]][k[1]][0])
+        for c in verbindungen:
+            for e1, e2 in ((c["von"], c["nach"]), (c["nach"], c["von"])):
+                if k in _suche(idx, e1, alle=True) and any(
+                        self.netz(self.anschl[h][i][0]) == netz for h, i in _suche(idx, e2, alle=True) if (h, i) != k):
+                    return True
+        return False
 
     def benenne(self, ende, netz):
         """Name an unnamed terminal in the net after the connection end "TAG:terminal" (also
@@ -897,7 +1201,8 @@ class Seite:
 
     def index(self):
         """Connection end ("TAG:terminal") -> [(main group id, terminal index)]."""
-        idx = collections.defaultdict(list)
+        idx = _Index(list)
+        idx.bmk = getattr(self.D, "bmk", frozenset())
         for h in self.haupt:
             for i, (_, o) in enumerate(self.anschl[h.id]):
                 name = self.pins.get((h.id, i))
@@ -926,8 +1231,9 @@ class Seite:
                     if (h, i) not in self.doppelt}
         kanten, benutzt = [], set()
         for c in verbindungen:
-            for a_ in _suche(idx, c["von"]):
-                b_ = next((b2 for b2 in _suche(idx, c["nach"]) if b2 != a_ and netz_von.get(b2) == netz_von.get(a_)),
+            for a_ in _suche(idx, c["von"], alle=True):
+                b_ = next((b2 for b2 in _suche(idx, c["nach"], alle=True)
+                           if b2 != a_ and netz_von.get(b2) == netz_von.get(a_)),
                           None)
                 if b_ is None:
                     continue
@@ -937,6 +1243,12 @@ class Seite:
                     kanten.append((a_, b_, c))
                     self.stat["verbindungen_aus_liste"] += 1
                 break
+        for a_, b_, c in getattr(self, "ohne_bezeichnung", []):
+            paar = frozenset({a_, b_})
+            if paar not in benutzt and a_ in netz_von and b_ in netz_von:
+                benutzt.add(paar)
+                kanten.append((a_, b_, c))
+                self.stat["verbindungen_aus_liste"] += 1
         uf = Vereinigung()
         for a_, b_, _ in kanten:
             uf.vereine(a_, b_)
@@ -1095,6 +1407,23 @@ def _stop_on_eof():
     threading.Thread(target=wache, daemon=True).start()
 
 
+def seite_laden(x, svg_ordner, s, D, stat, nicht):
+    """The page @p s of the unpacked archive @p x as read, or None: no drawing, a drawing outside the archive
+    (the page name comes from manifest.db) or one that is no XML. A damaged page is left out and counted in
+    the import report (nicht["seite_nicht_lesbar"]), so that the other pages still come."""
+    datei = _im_archiv(x, svg_ordner, s["name"] + ".svg")
+    if not datei or not os.path.isfile(datei):
+        nicht["seite_nicht_lesbar" if datei is None else "seite_ohne_zeichnung"] += 1
+        return None
+    try:
+        return Seite(s, *seite_lesen(datei), D, stat)
+    except (ET.ParseError, OSError, UnicodeError, ValueError, KeyError, TypeError, IndexError,
+            AttributeError) as e:
+        print(f"page {s['name']} left out, its drawing cannot be read: {e}")
+        nicht["seite_nicht_lesbar"] += 1
+        return None
+
+
 def umsetzen(epdz, ziel_qet, arbeit=None, sammlung=True, entpackt=None):
     """Translate @p epdz into the project @p ziel_qet. sammlung: keep the parts made from the EPLAN symbols in
     the user collection (otherwise they live only in the project); entpackt: the archive already unpacked.
@@ -1121,16 +1450,16 @@ def umsetzen(epdz, ziel_qet, arbeit=None, sammlung=True, entpackt=None):
     _fortschritt(8, "pages")
     seiten = []
     for s in D.seiten:
-        datei = os.path.join(svg_ordner, s["name"] + ".svg")
-        if os.path.exists(datei):
-            seiten.append(Seite(s, *seite_lesen(datei), D, stat))
+        se = seite_laden(x, svg_ordner, s, D, stat, nicht)
+        if se:
+            seiten.append(se)
     if not seiten:
         raise RuntimeError("the archive holds no page drawing (packages/pages/items/pagesvg)")
     rolle, je_bmk = _rollen(D, {g.oid for se in seiten for g in se.gruppen})
 
     plan = Plan(os.path.splitext(os.path.basename(epdz))[0], os.path.dirname(os.path.abspath(ziel_qet)))
     artikel = _artikel_in_sammlung(wurzel) if sammlung else None
-    teil_je_oid, je_blatt, kanten_alle, pfeile = {}, {}, [], {}
+    teil_je_oid, je_blatt, kanten_alle, pfeile, blaetter = {}, {}, [], {}, []
 
     for si, se in enumerate(seiten):
         _fortschritt(15 + 65 * si / max(1, len(seiten)), "pages")
@@ -1182,6 +1511,7 @@ def umsetzen(epdz, ziel_qet, arbeit=None, sammlung=True, entpackt=None):
                 texte += _blatttexte(g.texte)
         for a_, b_, c in se.kanten(D.verbindungen):
             kanten_alle.append((b, se, teil_von, a_, b_, c))
+        blaetter.append((b, se, teil_von))
         je_blatt[b.index] = (formen, texte, bilder)
 
     # Report arrows. The jump target of an interruption point is the next one of the same name (EPLAN's jump
@@ -1287,6 +1617,30 @@ def umsetzen(epdz, ziel_qet, arbeit=None, sammlung=True, entpackt=None):
         ea, eb = (ta.folio.index, ta.ref, 0), (tb.folio.index, tb.ref, 0)
         if ea in ende_teil and eb in ende_teil:
             ueber.vereine(ea, eb)
+    # A connection of the list that no conductor carries -- its ends on two pages, or on one page in two nets
+    # joined by interruption points -- still runs through the potential that joins both ends: an interruption
+    # point carries the connection on (EPLAN help interruptionpointgui_k_start). Without it a potential of
+    # conductors that all end at interruption points got no colour, section or potential name although the
+    # list has them (-XD5:25 -> -TA1:X12:1 in the ejemplo sample, over the points "-TA1-XD12.1").
+    getragen = {id(c) for *_, c in kanten_alle if c}
+    offen = [c for c in D.verbindungen if id(c) not in getragen]
+    if offen:
+        enden_von = collections.defaultdict(list)          # connection end -> [(folio, part, terminal)]
+        for b, se, teil_von in blaetter:
+            idx = se.index()
+            for c in offen:
+                for e in (c["von"], c["nach"]):
+                    for hid, i in _suche(idx, e, alle=True):
+                        if hid in teil_von and (hid, i) not in se.doppelt:
+                            t, ein = teil_von[hid]
+                            enden_von[e].append((b.index, t.ref, _anschluss_index(t, se.anschl[hid][i][0], ein)))
+        for c in offen:
+            treffer = next((ea for ea in enden_von.get(c["von"], []) if ea in ende_teil
+                            for eb in enden_von.get(c["nach"], []) if eb != ea and eb in ende_teil
+                            and ueber.finde(ea) == ueber.finde(eb)), None)
+            if treffer is not None and treffer not in werte:
+                werte[treffer] = c
+                stat["verbindungen_ueber_abbruchstellen"] += 1
     je_netz, je_pot = collections.defaultdict(list), collections.defaultdict(set)
     for e in ende_teil:
         je_netz[potential.finde(e)].append(e)
@@ -1344,7 +1698,8 @@ def umsetzen(epdz, ziel_qet, arbeit=None, sammlung=True, entpackt=None):
                f"terminals {stat['anschluesse']} (named from a text {stat['name_text']}, from the connection list "
                f"{stat['name_liste']}, in order {stat['name_reihenfolge']}, unnamed {stat['name_leer']}), "
                f"conductors {gezeichnet} (from the connection list {stat['verbindungen_aus_liste']}, from the "
-               f"drawing {stat['verbindungen_aus_zeichnung']}, with the drawn path {stat['leiterweg']}), "
+               f"drawing {stat['verbindungen_aus_zeichnung']}, with the drawn path {stat['leiterweg']}; list values "
+               f"over interruption points {stat['verbindungen_ueber_abbruchstellen']}), "
                f"not drawn {dict(nicht)}, report arrows {stat['pfeile']}, arrows without partner {stat['pfeil_einzeln'] + len(plan.open)}, "
                f"master/slave {stat['verknuepft']}, graphics groups {stat['grafik_gruppe']}, articles without a "
                f"part in the collection {stat['artikel_ohne_bauteil']}, failed operations {len(fehl)}")

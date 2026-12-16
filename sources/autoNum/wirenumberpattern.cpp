@@ -540,10 +540,13 @@ void WireNumberPattern::setSettings(QETProject *project, const Settings &s)
 	the folios their number depends on are looked at. Empty numbers
 	the whole project: in fixed mode every potential without a number,
 	in recalculate mode every potential too.
+	@param leaving : wires still on their folio that go with the step
+	being made. They get no number, and theirs is not given again.
 */
 WireNumberPattern::Plan WireNumberPattern::plan(
 		QETProject *project, const Settings &s,
-		const QList<Conductor *> &drawn)
+		const QList<Conductor *> &drawn,
+		const QList<Conductor *> &leaving)
 {
 	Plan result;
 	if (!project || !problem(s.pattern).isEmpty())
@@ -565,7 +568,8 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 		bool keep = false;
 	};
 	QList<Potential> potentials;
-	QSet<Conductor *> seen;
+		//Not walked, they join nothing any more
+	QSet<Conductor *> seen(leaving.begin(), leaving.end());
 	for (Diagram *folio : folios) {
 		QList<Conductor *> wires = folio->conductors();
 		for (Conductor *wire : drawn)
@@ -657,6 +661,8 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 	for (const Potential &p : std::as_const(potentials))
 		if (p.keep)
 			addText(used, p.text);
+	for (const Conductor *wire : leaving)
+		addText(used, wire->properties().text);
 	if (!drawn_set.isEmpty())
 		addTextsOfOtherFolios(used, all, folios);
 

@@ -351,14 +351,28 @@ QString ProjectView::askUserForFilePath(bool assign) {
 		//A project is saved as a .qetz unless a .qet is chosen
 		//(stage D1)
 	QString selected_filter = qetz_filter;
+	QString suggested_suffix = ".qetz";
 	QString filters = qetz_filter + ";;" + qet_filter;
 	if (QetSettings::qetdbEnabled())
 		filters += ";;" + qetdb_filter;
+		//A project with no file yet starts on the file type chosen in
+		//the settings (.qetz unless changed); one that has a file starts
+		//on .qetz
+	if (m_project -> filePath().isEmpty()) {
+		const QString preferred = QetSettings::saveAsStartFormat();
+		if (preferred == "qet") {
+			selected_filter = qet_filter;
+			suggested_suffix = ".qet";
+		} else if (preferred == "qetdb") {
+			selected_filter = qetdb_filter;
+			suggested_suffix = ".qetdb";
+		}
+	}
 	QString filepath = QFileDialog::getSaveFileName(
 		this,
 		tr("Save as", "dialog title"),
 		m_project -> currentDir() + "/" + tr("untitled")
-				+ (selected_filter == qetz_filter ? ".qetz" : ".qet"),
+				+ suggested_suffix,
 		filters,
 		&selected_filter
 	);

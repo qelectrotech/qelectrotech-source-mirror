@@ -16,20 +16,30 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "dataBase/projectdatabase.h"
+#include "qetgraphicsitem/ViewItem/projectdbmodel.h"
+#include "properties/revisionlist.h"
+#include "dataBase/ui/summaryquerywidget.h"
+#include "foliogroupedit.h"
+#include "ui/foliogroupdialog.h"
 #include "diagram.h"
 #include "qetapptest.h"
 #include "qetproject.h"
 #include "qetresult.h"
 #include "titleblockproperties.h"
 #include "undocommand/changetitleblockcommand.h"
+#include "utils/foliogroupselection.h"
 #include "utils/qetsettings.h"
 
+#include <QCheckBox>
 #include <QDomDocument>
+#include <QLineEdit>
 #include <QSettings>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <QUndoCommand>
+#include <QUndoStack>
 
 /**
 	A folio's group and sub-group: named by the user, or left empty to be
@@ -376,6 +386,398 @@ private slots:
 		QCOMPARE(rows, QStringList({
 			QStringLiteral("FACTORY|CP1"),
 			QStringLiteral("Lists|Material list")}));
+	}
+
+		//Summary headings (#730): only a query that reads the folio list
+		//alone gets the group columns, added last
+	void headingQueryOnlyForTheFolioList()
+	{
+		QCOMPARE(ProjectDBModel::headingQuery(
+				 QStringLiteral("SELECT pos, title FROM project_summary_view ORDER BY pos")),
+			 QStringLiteral("SELECT pos, title, folio_group AS qet_heading_group, "
+					"folio_subgroup AS qet_heading_subgroup FROM project_summary_view ORDER BY pos"));
+		QVERIFY(ProjectDBModel::headingQuery(QStringLiteral(
+			"SELECT title FROM project_summary_view JOIN diagram ON 1")).isEmpty());
+		QVERIFY(ProjectDBModel::headingQuery(QStringLiteral(
+			"SELECT title FROM element_nomenclature_view")).isEmpty());
+		QVERIFY(ProjectDBModel::headingQuery(QStringLiteral(
+			"SELECT (SELECT 1) FROM project_summary_view")).isEmpty());
+			// the two columns would change what is grouped or counted
+		for (const char *q : {"SELECT DISTINCT plant FROM project_summary_view",
+				      "SELECT plant FROM project_summary_view GROUP BY plant",
+				      "SELECT COUNT(*) FROM project_summary_view",
+				      "SELECT max (pos) FROM project_summary_view",
+				      "SELECT plant FROM project_summary_view LIMIT 5",
+				      "SELECT plant FROM project_summary_view -- x",
+				      "SELECT plant FROM project_summary_view /* x */"})
+			QVERIFY2(ProjectDBModel::headingQuery(QString::fromLatin1(q)).isEmpty(), q);
+	}
+
+	static QStringList column0(const QAbstractItemModel &model)
+	{
+		QStringList list;
+		for (int r = 0 ; r < model.rowCount() ; ++ r)
+			list << model.index(r, 0).data().toString();
+		return list;
+	}
+
+	void summaryHeadingRows()
+	{
+		QETProject project;
+		Diagram *one = project.addNewDiagram();
+		Diagram *two = project.addNewDiagram();
+		Diagram *three = project.addNewDiagram();
+		Diagram *four = project.addNewDiagram();
+		setFolio(one, QStringLiteral("PA"), QStringLiteral("X"));
+		setFolio(two, QStringLiteral("PA"), QStringLiteral("Y"));
+		setFolio(three, QStringLiteral("PB"), QString());
+		setFolio(four, QString(), QString());
+		for (auto [d, t] : {std::pair{one, "one"}, {two, "two"}, {three, "three"}, {four, "four"}}) {
+			TitleBlockProperties tb = d->border_and_titleblock.exportTitleBlock();
+			tb.title = QString::fromLatin1(t);
+			d->border_and_titleblock.importTitleBlock(tb);
+		}
+		project.dataBase()->updateDB();
+
+		ProjectDBModel model(&project);
+		model.setIdentifier(QStringLiteral("summary"));
+		model.setQuery(QStringLiteral("SELECT title, pos FROM project_summary_view ORDER BY pos"));
+		QCOMPARE(column0(model), (QStringList{"one", "two", "three", "four"}));
+		QCOMPARE(model.columnCount(), 2);
+
+		model.setGroupHeadings(true);
+		QCOMPARE(column0(model), (QStringList{"PA", "    X", "one", "    Y", "two",
+						      "PB", "three", "No group", "four"}));
+		QCOMPARE(model.columnCount(), 2);
+		QCOMPARE(model.index(0, 1).data().toString(), QString());
+
+			// saved only when on, and read back
+		QDomDocument doc;
+		QDomElement on = model.toXml(doc);
+		QCOMPARE(on.attribute(QStringLiteral("group_headings")), QStringLiteral("true"));
+		ProjectDBModel back(&project);
+		back.fromXml(on);
+		QVERIFY(back.groupHeadings());
+		QCOMPARE(model.rowCount(), back.rowCount());
+			// a copy (a split table whose first part goes) keeps them
+		ProjectDBModel copy(model);
+		QVERIFY(copy.groupHeadings());
+		QCOMPARE(column0(copy), column0(model));
+
+			// the revision columns, sub-queries the model adds, do not
+			// turn them off
+		RevisionList revisions;
+		Revision a;
+		a.revision = QStringLiteral("A");
+		revisions.setRevisions({a});
+		project.setRevisions(revisions);
+		model.setQuery(QStringLiteral("SELECT title, revision_marks FROM project_summary_view ORDER BY pos"));
+		QCOMPARE(model.columnCount(), 2);
+		QCOMPARE(column0(model).first(), QStringLiteral("PA"));
+		QCOMPARE(model.rowCount(), 9);
+
+		model.setGroupHeadings(false);
+		QVERIFY(!model.toXml(doc).hasAttribute(QStringLiteral("group_headings")));
+		QCOMPARE(model.rowCount(), 4);
+	}
+
+		//Print or export one group (#730): the groups offered, in the
+		//order of their first folio, each followed by its sub-groups
+	void groupChoicesInFolioOrder()
+	{
+		using namespace FolioGroupSelection;
+		const QList<Place> places {
+			{QStringLiteral("A"), QStringLiteral("X")},
+			{QStringLiteral("B"), QStringLiteral("X")},
+			{QStringLiteral("A"), QStringLiteral("Y")},
+			{QString(), QString()},
+			{QStringLiteral("A"), QStringLiteral("X")},
+			{QStringLiteral("L"), QStringLiteral("M")},
+			{QStringLiteral("L"), QStringLiteral("M")},
+			{QStringLiteral("B"), QString()},
+		};
+		QStringList texts;
+		QList<int> counts;
+		for (const Choice &c : choices(places)) {
+			texts << c.text();
+			counts << c.count;
+		}
+			// B's only named sub-group does not hold all of B, so it is
+			// offered; L's one sub-group is all of L, so it is not
+		QCOMPARE(texts, (QStringList{"A", "A / X", "A / Y", "B", "B / X", "L"}));
+		QCOMPARE(counts, (QList<int>{3, 2, 1, 2, 1, 2}));
+		QVERIFY(choices(QList<Place>{{}, {}}).isEmpty());
+	}
+
+	void groupChoiceMatches()
+	{
+		using namespace FolioGroupSelection;
+		const Place ax {QStringLiteral("A"), QStringLiteral("X")};
+		QVERIFY(matches(ax, Choice{QStringLiteral("A"), {}, false, 0}));
+		QVERIFY(matches(ax, Choice{QStringLiteral("A"), QStringLiteral("X"), true, 0}));
+		QVERIFY(!matches(ax, Choice{QStringLiteral("A"), QStringLiteral("Y"), true, 0}));
+		QVERIFY(!matches(ax, Choice{QStringLiteral("B"), {}, false, 0}));
+			// exact text: no case folding, no part match
+		QVERIFY(!matches(ax, Choice{QStringLiteral("a"), {}, false, 0}));
+	}
+
+		//A folio's own group wins over its plant, as in its title block
+	void selectTakesTheResolvedGroup()
+	{
+		QETProject project;
+		Diagram *one = project.addNewDiagram();
+		Diagram *two = project.addNewDiagram();
+		Diagram *three = project.addNewDiagram();
+		setFolio(one, QStringLiteral("FACTORY"), QStringLiteral("CP1"));
+		setFolio(two, QStringLiteral("FACTORY"), QStringLiteral("CP2"),
+			 QStringLiteral("Lists"), QStringLiteral("Material list"));
+		setFolio(three, QStringLiteral("FACTORY"), QStringLiteral("CP2"));
+
+		using FolioGroupSelection::Choice;
+		QCOMPARE(FolioGroupSelection::select(project.diagrams(),
+			Choice{QStringLiteral("FACTORY"), {}, false, 0}),
+			(QList<Diagram *>{one, three}));
+		QCOMPARE(FolioGroupSelection::select(project.diagrams(),
+			Choice{QStringLiteral("FACTORY"), QStringLiteral("CP2"), true, 0}),
+			(QList<Diagram *>{three}));
+		QCOMPARE(FolioGroupSelection::select(project.diagrams(),
+			Choice{QStringLiteral("Lists"), {}, false, 0}),
+			(QList<Diagram *>{two}));
+	}
+
+		//Group properties (#730): the group's value is the one most
+		//folios have; on a tie the first
+	void groupValueIsTheMostCommon()
+	{
+		using namespace FolioGroupEdit;
+		TitleBlockProperties a, b, c;
+		a.plant = QStringLiteral("P1");
+		b.plant = QStringLiteral("P2");
+		c.plant = QStringLiteral("P2");
+		State s = state({a, b, c}, Field::Plant);
+		QCOMPARE(s.value, QStringLiteral("P2"));
+		QCOMPARE(s.own, 1);
+		s = state({a, b}, Field::Plant);
+		QCOMPARE(s.value, QStringLiteral("P1"));
+		QCOMPARE(s.own, 1);
+		s = state({a, b, c}, Field::DocumentKind);
+		QCOMPARE(s.value, QString());
+		QCOMPARE(s.own, 0);
+	}
+
+		//A folio with its own value keeps it, unless asked
+	void ownValueIsKept()
+	{
+		using namespace FolioGroupEdit;
+		TitleBlockProperties a, b, c;
+		a.plant = b.plant = QStringLiteral("P1");
+		c.plant = QStringLiteral("SPECIAL");
+		const QList<Change> changes {
+			{Field::Plant, QStringLiteral("P1"), QStringLiteral("P9")},
+			{Field::HigherPlant, QString(), QStringLiteral("A1")}};
+
+		QList<TitleBlockProperties> r = apply({a, b, c}, changes, false);
+		QCOMPARE(r.at(0).plant, QStringLiteral("P9"));
+		QCOMPARE(r.at(1).plant, QStringLiteral("P9"));
+		QCOMPARE(r.at(2).plant, QStringLiteral("SPECIAL"));
+		for (const TitleBlockProperties &tb : r)
+			QCOMPARE(tb.higher_plant, QStringLiteral("A1"));
+
+		r = apply({a, b, c}, changes, true);
+		QCOMPARE(r.at(2).plant, QStringLiteral("P9"));
+	}
+
+		//The dialog asks only for the fields edited, the box ticked or not:
+		//a field left as it is never overwrites the folios' own values
+	void dialogChangesOnlyEditedFields()
+	{
+		QETProject project;
+		Diagram *one = project.addNewDiagram();
+		Diagram *two = project.addNewDiagram();
+		Diagram *three = project.addNewDiagram();
+		setFolio(one, QStringLiteral("P1"), QStringLiteral("L1"));
+		setFolio(two, QStringLiteral("P1"), QStringLiteral("L1"));
+		setFolio(three, QStringLiteral("P1"), QStringLiteral("OWN"));
+
+		FolioGroupDialog dialog(QStringLiteral("P1"), {one, two, three});
+		const QList<QLineEdit *> edits = dialog.findChildren<QLineEdit *>();
+		const QList<FolioGroupEdit::Field> fields = FolioGroupEdit::fields();
+		QCOMPARE(edits.size(), fields.size());
+		dialog.findChild<QCheckBox *>()->setChecked(true);
+		QVERIFY(dialog.changes().isEmpty());
+
+		edits.at(fields.indexOf(FolioGroupEdit::Field::Plant))->setText(QStringLiteral("P2"));
+		const QList<FolioGroupEdit::Change> changes = dialog.changes();
+		QCOMPARE(changes.size(), 1);
+		QCOMPARE(changes.first().field, FolioGroupEdit::Field::Plant);
+		QVERIFY(dialog.changeOwn());
+	}
+
+		//One undo step for the whole group; undone, every folio is back
+	void groupEditIsOneUndoStep()
+	{
+		QETProject project;
+		Diagram *one = project.addNewDiagram();
+		Diagram *two = project.addNewDiagram();
+		Diagram *three = project.addNewDiagram();
+		setFolio(one, QStringLiteral("P1"), QStringLiteral("L1"));
+		setFolio(two, QStringLiteral("P1"), QStringLiteral("L2"));
+		setFolio(three, QStringLiteral("OWN"), QStringLiteral("L1"));
+		const TitleBlockProperties before_three =
+			three->border_and_titleblock.exportTitleBlock();
+
+		using namespace FolioGroupEdit;
+		QUndoCommand *cmd = command({one, two, three},
+			{{Field::Plant, QStringLiteral("P1"), QStringLiteral("P2")},
+			 {Field::DocumentKind, QString(), QStringLiteral("FS")}}, false);
+		QVERIFY(cmd);
+			// no folio is shown in turn: the user stays where they are
+		QSignalSpy shown_one(one, &Diagram::showDiagram);
+		QSignalSpy shown_two(two, &Diagram::showDiagram);
+		QSignalSpy shown_three(three, &Diagram::showDiagram);
+		const int before = project.undoStack()->count();
+		project.undoStack()->push(cmd);
+		QCOMPARE(project.undoStack()->count(), before + 1);
+
+		QCOMPARE(one->border_and_titleblock.plant(), QStringLiteral("P2"));
+		QCOMPARE(two->border_and_titleblock.plant(), QStringLiteral("P2"));
+		QCOMPARE(three->border_and_titleblock.plant(), QStringLiteral("OWN"));
+		QCOMPARE(three->border_and_titleblock.exportTitleBlock().document_kind,
+			 QStringLiteral("FS"));
+			// the title block shows it
+		QCOMPARE(shown(one, QStringLiteral("plant")), QStringLiteral("P2"));
+
+		project.undoStack()->undo();
+		QCOMPARE(one->border_and_titleblock.plant(), QStringLiteral("P1"));
+		QCOMPARE(two->border_and_titleblock.plant(), QStringLiteral("P1"));
+		TitleBlockProperties now_three = three->border_and_titleblock.exportTitleBlock();
+		QVERIFY(!(now_three != before_three));
+		project.undoStack()->redo();
+		QCOMPARE(two->border_and_titleblock.plant(), QStringLiteral("P2"));
+		QCOMPARE(shown_one.count() + shown_two.count() + shown_three.count(), 0);
+
+			// nothing to change: no undo step
+		QVERIFY(!command({one, two}, {{Field::Plant, QStringLiteral("NONE"),
+			QStringLiteral("X")}}, false));
+	}
+
+		//Levels (#730): " / " splits a name, a bare "/" does not
+	void groupLevels()
+	{
+		using FolioGroupSelection::levels;
+		QCOMPARE(levels(QStringLiteral("PlantA / LocX")), (QStringList{"PlantA", "LocX"}));
+		QCOMPARE(levels(QStringLiteral("I/O lists")), (QStringList{"I/O lists"}));
+		QCOMPARE(levels(QStringLiteral(" A  /  B / ")), (QStringList{"A", "B"}));
+		QVERIFY(levels(QString()).isEmpty());
+	}
+
+		//A group picks the folios of its levels below; the list is a
+		//tree, depth first
+	void groupChoicesWithLevels()
+	{
+		using namespace FolioGroupSelection;
+		const QList<Place> places {
+			{QStringLiteral("A / X"), QStringLiteral("C")},
+			{QStringLiteral("B"), QString()},
+			{QStringLiteral("A / Y"), QString()},
+			{QStringLiteral("A / X"), QStringLiteral("T")},
+		};
+		QStringList texts;
+		QList<int> depths;
+		for (const Choice &c : choices(places)) {
+			texts << c.text();
+			depths << c.depth;
+		}
+		QCOMPARE(texts, (QStringList{"A", "A / X", "A / X / C", "A / X / T", "A / Y", "B"}));
+		QCOMPARE(depths, (QList<int>{0, 1, 2, 2, 1, 0}));
+
+		const Choice a {QStringLiteral("A"), {}, false, 0};
+		QVERIFY(matches(places.at(0), a));
+		QVERIFY(matches(places.at(2), a));
+		QVERIFY(!matches(places.at(1), a));
+		QVERIFY(!matches({QStringLiteral("AB"), {}}, a));
+		const Choice ax {QStringLiteral("A / X"), {}, false, 0};
+		QVERIFY(!matches(places.at(2), ax));
+		const Choice axc {QStringLiteral("A / X"), QStringLiteral("C"), true, 0};
+		QVERIFY(matches(places.at(0), axc));
+		QVERIFY(!matches(places.at(3), axc));
+			// a blank name picks nothing
+		QVERIFY(!matches(places.at(0), Choice{QStringLiteral(" "), {}, false, 0}));
+		QVERIFY(!matches(places.at(0), Choice{QStringLiteral("/ "), {}, false, 0}));
+		QVERIFY(!matches(places.at(0), Choice{QStringLiteral("A / X"), QStringLiteral(" "), true, 0}));
+	}
+
+	void summaryHeadingsWithLevels()
+	{
+		QETProject project;
+		Diagram *one = project.addNewDiagram();
+		Diagram *two = project.addNewDiagram();
+		Diagram *three = project.addNewDiagram();
+		setFolio(one, QString(), QString(), QStringLiteral("PlantA / LocX"), QStringLiteral("Circuits"));
+		setFolio(two, QString(), QString(), QStringLiteral("PlantA / LocX"), QStringLiteral("Terminals"));
+		setFolio(three, QString(), QString(), QStringLiteral("PlantA / LocY"), QString());
+		for (auto [d, t] : {std::pair{one, "one"}, {two, "two"}, {three, "three"}}) {
+			TitleBlockProperties tb = d->border_and_titleblock.exportTitleBlock();
+			tb.title = QString::fromLatin1(t);
+			d->border_and_titleblock.importTitleBlock(tb);
+		}
+		project.dataBase()->updateDB();
+
+		ProjectDBModel model(&project);
+		model.setIdentifier(QStringLiteral("summary"));
+		model.setQuery(QStringLiteral("SELECT title FROM project_summary_view ORDER BY pos"));
+		model.setGroupHeadings(true);
+		QCOMPARE(column0(model), (QStringList{"PlantA", "    LocX", "        Circuits", "one",
+						      "        Terminals", "two", "    LocY", "three"}));
+
+			// a group after one of its own levels gets its heading again;
+			// a sub-group of no group is set in under "No group"
+		setFolio(three, QString(), QString(), QStringLiteral("PlantA"), QString());
+		Diagram *four = project.addNewDiagram();
+		setFolio(four, QString(), QString(), QString(), QStringLiteral("Loose"));
+		TitleBlockProperties tb = four->border_and_titleblock.exportTitleBlock();
+		tb.title = QStringLiteral("four");
+		four->border_and_titleblock.importTitleBlock(tb);
+		project.dataBase()->updateDB();
+		model.setGroupHeadings(false);
+		model.setGroupHeadings(true);
+		QCOMPARE(column0(model), (QStringList{"PlantA", "    LocX", "        Circuits", "one",
+						      "        Terminals", "two", "PlantA", "three",
+						      "No group", "    Loose", "four"}));
+	}
+
+		//The summary's query dialog has the tick box, off by default
+	void summaryDialogHasTheTickBox()
+	{
+		SummaryQueryWidget widget;
+		auto *box = widget.findChild<QCheckBox *>(QStringLiteral("m_group_headings_cb"));
+		QVERIFY(box);
+		QVERIFY(!widget.groupHeadings());
+		widget.setGroupHeadings(true);
+		QVERIFY(box->isChecked());
+		QVERIFY(widget.groupHeadings());
+	}
+
+		//Folios without a group get their heading wherever they are,
+		//first in the list too
+	void firstFolioWithoutGroup()
+	{
+		QETProject project;
+		Diagram *one = project.addNewDiagram();
+		Diagram *two = project.addNewDiagram();
+		setFolio(one, QString(), QString(), QString(), QStringLiteral("S"));
+		setFolio(two, QStringLiteral("PA"), QString());
+		for (auto [d, t] : {std::pair{one, "one"}, {two, "two"}}) {
+			TitleBlockProperties tb = d->border_and_titleblock.exportTitleBlock();
+			tb.title = QString::fromLatin1(t);
+			d->border_and_titleblock.importTitleBlock(tb);
+		}
+		project.dataBase()->updateDB();
+		ProjectDBModel model(&project);
+		model.setIdentifier(QStringLiteral("summary"));
+		model.setQuery(QStringLiteral("SELECT title FROM project_summary_view ORDER BY pos"));
+		model.setGroupHeadings(true);
+		QCOMPARE(column0(model), (QStringList{"No group", "    S", "one", "PA", "two"}));
 	}
 };
 

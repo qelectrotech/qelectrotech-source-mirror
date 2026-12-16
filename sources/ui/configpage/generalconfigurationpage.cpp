@@ -47,6 +47,7 @@
 #include <elementtextpattern.h>
 #include <qetgraphicsitem/structureboxitem.h>
 #include <wiringrules.h>
+#include <QStandardItemModel>
 #include <ui/wiringruleswarning.h>
 #include <editor/terminalnamecheck.h>
 #include <ElementsCollection/qetlabelsfile.h>
@@ -222,6 +223,20 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_folios_by_group_cb->setChecked(QetSettings::foliosListedByGroup());
 	ui->m_macro_ask_labels_cb->setChecked(QetSettings::askLabelsPlacingMacro());
 	ui->m_symbol_ask_label_part_cb->setChecked(QetSettings::askLabelAndPartPlacingSymbol());
+	{
+		using Numbers = QetSettings::SplitWireNumbers;
+		QComboBox *cb = ui->m_split_wire_numbers_cb;
+		cb->addItem(tr("Both sides keep the number"), int(Numbers::Keep));
+		cb->addItem(tr("Ask each time"), int(Numbers::Ask));
+		cb->addItem(tr("The top or left side keeps it"),
+			    int(Numbers::FirstKeeps));
+		cb->addItem(tr("The bottom or right side keeps it"),
+			    int(Numbers::SecondKeeps));
+		cb->addItem(tr("Both sides get new numbers"),
+			    int(Numbers::BothNew));
+		cb->setCurrentIndex(
+			cb->findData(int(QetSettings::splitWireNumbers())));
+	}
 	ui->m_cell_from_drawn_headers_cb->setChecked(QetSettings::cellFromDrawnHeaders());
 	ui->m_conductor_properties_panel->setChecked(settings.value("diagrameditor/conductor_properties_panel", false).toBool());
 	ui->m_scale_groups_cb->setChecked(settings.value("diagrameditor/scale_groups", false).toBool());
@@ -289,6 +304,25 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_offer_backups->setChecked(settings.value("projects/offer_backups", true).toBool());
 	ui->m_working_copy_recovery->setChecked(QetSettings::workingCopyRecovery());
 	ui->m_qetdb_enabled->setChecked(QetSettings::qetdbEnabled());
+	{
+		QComboBox *cb = ui->m_default_format_cb;
+		cb->addItem(tr("One database file (.qetdb)"), "qetdb");
+		cb->addItem(tr("Zipped project (.qetz)"), "qetz");
+		cb->addItem(tr("Project (.qet)"), "qet");
+		cb->setCurrentIndex(
+			cb->findData(QetSettings::defaultProjectFormat()));
+			//.qetdb can be the start only while it is offered. The
+			//stored choice is not touched: Save As falls back to .qetz
+			//while it is not offered, and the choice is back when it is
+		const auto allow_qetdb = [cb](bool offered) {
+			auto *model = qobject_cast<QStandardItemModel *>(cb->model());
+			const int row = cb->findData("qetdb");
+			if (model && row >= 0 && model->item(row))
+				model->item(row)->setEnabled(offered);
+		};
+		allow_qetdb(ui->m_qetdb_enabled->isChecked());
+		connect(ui->m_qetdb_enabled, &QCheckBox::toggled, cb, allow_qetdb);
+	}
 	ui->m_previous_versions_sb->setValue(PreviousVersions::count());
 	ui->m_auto_standard_layers_cb->setChecked(DrawingLayers::autoAddStandardLayersToNewProjects());
 	
@@ -621,6 +655,8 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setFoliosListedByGroup(ui->m_folios_by_group_cb->isChecked());
 	QetSettings::setAskLabelsPlacingMacro(ui->m_macro_ask_labels_cb->isChecked());
 	QetSettings::setAskLabelAndPartPlacingSymbol(ui->m_symbol_ask_label_part_cb->isChecked());
+	QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers(
+		ui->m_split_wire_numbers_cb->currentData().toInt()));
 	QetSettings::setCellFromDrawnHeaders(ui->m_cell_from_drawn_headers_cb->isChecked());
 	if (ui->m_terminal_conductor_color->isChecked() != Terminal::takesConductorColor()) {
 		Terminal::setTakesConductorColor(ui->m_terminal_conductor_color->isChecked());
@@ -674,6 +710,8 @@ void GeneralConfigurationPage::applyConf()
 	settings.setValue("projects/offer_backups", ui->m_offer_backups->isChecked());
 	QetSettings::setWorkingCopyRecovery(ui->m_working_copy_recovery->isChecked());
 	QetSettings::setQetdbEnabled(ui->m_qetdb_enabled->isChecked());
+	QetSettings::setDefaultProjectFormat(
+		ui->m_default_format_cb->currentData().toString());
 	PreviousVersions::setCount(ui->m_previous_versions_sb->value());
 
 	settings.setValue("diagrameditor/grid_display_startup", ui->grid_startup_cb->isChecked());

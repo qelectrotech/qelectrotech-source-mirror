@@ -64,6 +64,177 @@ void ConductorAutoNumerotation::numerate()
 }
 
 /**
+	@brief ConductorAutoNumerotation::isActive
+	@return true if a new wire drawn on @p diagram gets a number: by the
+	pattern of the project, or by the numbering chosen for the folio
+*/
+bool ConductorAutoNumerotation::isActive(Diagram *diagram)
+{
+	QETProject *project = diagram ? diagram->project() : nullptr;
+	if (!project)
+		return false;
+	if (WireNumberPattern::settings(project).active)
+		return true;
+	const QString name = diagram->conductorsAutonumName();
+	return !name.isEmpty() && !project->conductorAutoNum(name).isEmpty();
+}
+
+/**
+	@brief ConductorAutoNumerotation::nextTexts
+	@param diagram
+	@param wires : wires of different potentials
+	@param step : the other wires of the step being made, not on the
+	folio yet, whose numbers are taken
+	@param leaving : wires still on the folio that go with the step; no
+	number they have is given again
+	@return the numbers @p wires would get one after the other, each for
+	its whole potential. Nothing is changed and no counter goes on.
+*/
+QStringList ConductorAutoNumerotation::nextTexts(
+		Diagram *diagram,
+		const QList<Conductor *> &wires,
+		const QList<Conductor *> &step,
+		const QList<Conductor *> &leaving)
+{
+	QStringList texts;
+	QETProject *project = diagram->project();
+	const WireNumberPattern::Settings pattern =
+		WireNumberPattern::settings(project);
+	if (pattern.active)
+	{
+			//The pattern gives a number to the potentials without
+			//one: take theirs away for as long as it looks
+		struct Before {
+			Conductor *wire;
+			ConductorProperties properties;
+			bool frozen;
+		};
+		QList<Before> before;
+		for (Conductor *wire : wires)
+		{
+			QSet<Conductor *> potential =
+				wire->relatedPotentialConductors();
+			potential.insert(wire);
+			for (Conductor *c : std::as_const(potential))
+			{
+				before << Before {c, c->properties(),
+						  c->isFreezeLabel()};
+				ConductorProperties cp = c->properties();
+				cp.text.clear();
+				cp.m_formula.clear();
+				c->setFreezeLabel(false);
+				c->setProperties(cp);
+			}
+		}
+		QList<Conductor *> drawn = wires;
+		for (Conductor *c : step)
+			if (!drawn.contains(c))
+				drawn << c;
+		const WireNumberPattern::Plan plan =
+			WireNumberPattern::plan(project, pattern, drawn, leaving);
+		for (const Before &b : std::as_const(before))
+		{
+			b.wire->setProperties(b.properties);
+			b.wire->setFreezeLabel(b.frozen);
+		}
+		for (Conductor *wire : wires)
+		{
+			QString text;
+			for (const WireNumberPattern::Change &change : plan.changes)
+				if (change.wires.contains(wire))
+					text = change.new_text;
+			texts << text;
+		}
+		return texts;
+	}
+
+	NumerotationContext context = autonum::plantCounters(
+		project->conductorAutoNum(diagram->conductorsAutonumName()),
+		project,
+		diagram->border_and_titleblock.plant(),
+		project->conductorCurrentAutoNum());
+	const QString formula = autonum::numerotationContextToFormula(context);
+	for (int i = 0 ; i < wires.size() ; ++i)
+	{
+		autonum::sequentialNumbers numbers = autonum::sequenceOf(context);
+		texts << autonum::AssignVariables::formulaToLabel(
+				formula, numbers, diagram);
+		context = NumerotationContextCommands(context, diagram).next();
+	}
+	return texts;
+}
+
+/**
+	@brief ConductorAutoNumerotation::numerateAnew
+	Give the conductor, and every wire of its potential, the next number
+	in place of the one they have. Needs the parent undo command.
+	@param step : the other wires of the step being made
+	@param leaving : the wires that go with it (@see nextTexts)
+*/
+void ConductorAutoNumerotation::numerateAnew(
+		const QList<Conductor *> &step,
+		const QList<Conductor *> &leaving)
+{
+	if (!m_conductor || !m_parent_undo || !isActive(m_diagram)) return;
+
+	const QList<Conductor *> others = conductor_list;
+	ConductorProperties number;
+	if (WireNumberPattern::settings(m_diagram->project()).active)
+	{
+		number.text = nextTexts(m_diagram, {m_conductor},
+					step, leaving).first();
+		if (number.text.isEmpty()) return;
+		setNumber(m_conductor, number, m_conductor->sequenceNum());
+	}
+	else
+	{
+			//As a wire on no potential yet, whose number the others
+			//then take with its formula and its counters
+		conductor_list.clear();
+		m_conductor->replaceSequenceNum(autonum::sequentialNumbers());
+		numerateNewConductor();
+		conductor_list = others;
+		number = m_conductor->properties();
+	}
+	for (Conductor *other : others)
+		setNumber(other, number, m_conductor->sequenceNum());
+}
+
+/**
+	@brief ConductorAutoNumerotation::setNumber
+	Give @p wire the text and the formula of @p number and the counters
+	@p sequence, under the parent undo command and at once
+*/
+void ConductorAutoNumerotation::setNumber(
+		Conductor *wire,
+		const ConductorProperties &number,
+		const autonum::sequentialNumbers &sequence)
+{
+	const ConductorProperties old_properties = wire->properties();
+	ConductorProperties new_properties = old_properties;
+	new_properties.text = number.text;
+	new_properties.m_formula = number.m_formula;
+
+		//The text is worked out from the formula with the counters:
+		//they are set before the properties, and after them too, which
+		//is before them for the undo. A wire whose number was frozen
+		//since then does not work its text out on the counters alone
+	QVariant old_sequence, new_sequence, old_value, new_value;
+	old_sequence.setValue(wire->sequenceNum());
+	new_sequence.setValue(sequence);
+	old_value.setValue(old_properties);
+	new_value.setValue(new_properties);
+	new QPropertyUndoCommand(wire, "sequenceNum", old_sequence,
+				 new_sequence, m_parent_undo);
+	new QPropertyUndoCommand(wire, "properties", old_value,
+				 new_value, m_parent_undo);
+	new QPropertyUndoCommand(wire, "sequenceNum", old_sequence,
+				 new_sequence, m_parent_undo);
+	wire->replaceSequenceNum(sequence);
+	wire->setProperties(new_properties);
+}
+
+/**
 	@brief ConductorAutoNumerotation::applyText
 	apply the text t to conductor_
 	and all conductors at the same potential
@@ -90,6 +261,10 @@ void ConductorAutoNumerotation::applyText(const QString& t)
 					new_value,
 					m_parent_undo);
 		undo = m_parent_undo;
+			//The parent is pushed only once the whole step is made:
+			//the next wire of the same step, on this potential, takes
+			//its text from this one and must find it already there
+		m_conductor->setProperties(cp);
 	}
 	else
 	{
@@ -126,6 +301,8 @@ void ConductorAutoNumerotation::applyText(const QString& t)
 						old_value,
 						new_value,
 						undo);
+			if (m_parent_undo)
+				cond->setProperties(cp2);
 		}
 	}
 
@@ -296,6 +473,10 @@ void ConductorAutoNumerotation::numerateNewConductor()
 		if (m_parent_undo)
 		{
 			new SetAutoNumContextCommand(setter, autoNum_name, context, new_context, m_parent_undo);
+				//The parent is pushed only once the whole step is
+				//made: the next wire of the same step must find the
+				//counter already gone on, or it takes the same number
+			setter(autoNum_name, new_context);
 		}
 		else
 		{

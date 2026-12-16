@@ -52,11 +52,21 @@ class DeleteQGraphicsItemCommand : public QUndoCommand
 		// attributes
 	private:
 			/// A terminal symbol's place in its terminal block, kept to
-			/// put the terminal back there on undo
+			/// put the terminal back there on undo. A block of one level
+			/// goes with it; a level of a bigger block leaves and the
+			/// block stays
 		struct LeftTerminal {
 			QPointer<TerminalStrip> strip;
 			QSharedPointer<PhysicalTerminal> physical;
 			int position{0};
+				///Every level the block had, and the one the deletion
+				///takes -- the level numbering of a multi-level terminal
+				///is its position in this list
+			QVector<QSharedPointer<RealTerminal>> levels;
+			QSharedPointer<RealTerminal> leaving;
+				///Set by the redo: the block left the strip with its
+				///last level
+			bool left_strip{false};
 		};
 			/// A bridge the deleted terminals leave: every member it
 			/// had, to put back on undo, the ones the deletion takes

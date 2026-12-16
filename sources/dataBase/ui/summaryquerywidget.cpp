@@ -22,6 +22,8 @@
 #include "ui_summaryquerywidget.h"
 #include <qetgraphicsitem/ViewItem/projectdbmodel.h>
 
+#include <QBoxLayout>
+#include <QCheckBox>
 #include <QListWidgetItem>
 
 /**
@@ -37,8 +39,32 @@ SummaryQueryWidget::SummaryQueryWidget(QWidget *parent) :
 	setUpItems();
 	fillSavedQuery();
 
+	m_group_headings_cb = new QCheckBox(
+		tr("A heading row before each folio group and sub-group"), this);
+	m_group_headings_cb->setObjectName(QStringLiteral("m_group_headings_cb"));
+	m_group_headings_cb->setToolTip(
+		tr("The summary reads as a contents page: the name of each folio "
+		   "group, then of each sub-group, on a row of its own above its "
+		   "folios. Not for a query written by hand that reads more than "
+		   "the folio list."));
+	if (auto box = qobject_cast<QBoxLayout *>(layout())) {
+		box->insertWidget(box->count() - 1, m_group_headings_cb);
+	} else if (layout()) {
+		layout()->addWidget(m_group_headings_cb);
+	}
+
 	connect(ui->m_config_gb, &ConfigSaveLoaderWidget::saveClicked, this, &SummaryQueryWidget::saveConfig);
 	connect(ui->m_config_gb, &ConfigSaveLoaderWidget::loadClicked, this, &SummaryQueryWidget::loadConfig);
+}
+
+bool SummaryQueryWidget::groupHeadings() const
+{
+	return m_group_headings_cb->isChecked();
+}
+
+void SummaryQueryWidget::setGroupHeadings(bool on)
+{
+	m_group_headings_cb->setChecked(on);
 }
 
 /**
@@ -356,6 +382,7 @@ void SummaryQueryWidget::saveConfig()
 
 		QJsonObject object_;
 		object_.insert("query", queryStr());
+		object_.insert("group_headings", groupHeadings());
 		root_object[ui->m_config_gb->text()] = object_;
 
 		doc_.setObject(root_object);
@@ -391,4 +418,6 @@ void SummaryQueryWidget::loadConfig()
 	if (value_object.value("query").isString()) {
 		setQuery(value_object.value("query").toString());
 	}
+		//a configuration saved before the tick box: off
+	setGroupHeadings(value_object.value("group_headings").toBool());
 }

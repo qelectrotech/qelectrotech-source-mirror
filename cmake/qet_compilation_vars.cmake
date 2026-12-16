@@ -390,6 +390,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/exportproperties.h
   ${QET_DIR}/sources/exportpropertieswidget.cpp
   ${QET_DIR}/sources/exportpropertieswidget.h
+  ${QET_DIR}/sources/foliogroupedit.cpp
+  ${QET_DIR}/sources/foliogroupedit.h
   ${QET_DIR}/sources/genericpanel.cpp
   ${QET_DIR}/sources/genericpanel.h
   ${QET_DIR}/sources/genericdevice/genericdevice.cpp
@@ -1004,6 +1006,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/changeterminalstripdata.h
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/groupterminalscommand.cpp
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/groupterminalscommand.h
+  ${QET_DIR}/sources/TerminalStrip/UndoCommand/setstripbridgescommand.cpp
+  ${QET_DIR}/sources/TerminalStrip/UndoCommand/setstripbridgescommand.h
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/sortterminalstripcommand.cpp
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/sortterminalstripcommand.h
   ${QET_DIR}/sources/TerminalStrip/GraphicsItem/demoterminalstrip.cpp
@@ -1147,6 +1151,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/openwireendsdialog.h
   ${QET_DIR}/sources/projectcheck/checksettings.cpp
   ${QET_DIR}/sources/projectcheck/checksettings.h
+  ${QET_DIR}/sources/projectcheck/checkfixes.cpp
+  ${QET_DIR}/sources/projectcheck/checkfixes.h
+  ${QET_DIR}/sources/projectcheck/circuitcheck.cpp
+  ${QET_DIR}/sources/projectcheck/circuitcheck.h
   ${QET_DIR}/sources/projectcheck/clearancecheck.cpp
   ${QET_DIR}/sources/projectcheck/clearancecheck.h
   ${QET_DIR}/sources/projectcheck/contactdirection.cpp
@@ -1175,12 +1183,16 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/dimensionpropertiesdialog.h
   ${QET_DIR}/sources/ui/dimensionpropertieswidget.cpp
   ${QET_DIR}/sources/ui/dimensionpropertieswidget.h
+  ${QET_DIR}/sources/ui/foliogroupdialog.cpp
+  ${QET_DIR}/sources/ui/foliogroupdialog.h
   ${QET_DIR}/sources/ui/structureboxpropertieswidget.cpp
   ${QET_DIR}/sources/ui/structureboxpropertieswidget.h
   ${QET_DIR}/sources/ui/thirdpartybinaryinstalldialog.cpp
   ${QET_DIR}/sources/ui/thirdpartybinaryinstalldialog.h
   ${QET_DIR}/sources/ui/titleblockpropertieswidget.cpp
   ${QET_DIR}/sources/ui/titleblockpropertieswidget.h
+  ${QET_DIR}/sources/ui/splitwirenumbersdialog.cpp
+  ${QET_DIR}/sources/ui/splitwirenumbersdialog.h
   ${QET_DIR}/sources/ui/wirenumberpatterndialog.cpp
   ${QET_DIR}/sources/ui/wirenumberpatterndialog.h
   ${QET_DIR}/sources/ui/xrefdisplaydialog.cpp
@@ -1270,6 +1282,8 @@ set(QET_SRC_FILES
 
   ${QET_DIR}/sources/utils/conductorcreator.cpp
   ${QET_DIR}/sources/utils/conductorcreator.h
+  ${QET_DIR}/sources/utils/foliogroupselection.cpp
+  ${QET_DIR}/sources/utils/foliogroupselection.h
   ${QET_DIR}/sources/utils/colordialogdoubleclick.cpp
   ${QET_DIR}/sources/utils/colordialogdoubleclick.h
   ${QET_DIR}/sources/utils/dialogplacement.cpp

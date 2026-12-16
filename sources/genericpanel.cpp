@@ -22,6 +22,7 @@
 #include "qeticons.h"
 #include "qetproject.h"
 #include "bordertitleblock.h"
+#include "utils/foliogroupselection.h"
 #include "utils/qetsettings.h"
 #include "titleblock/templatelocation.h"
 #include "titleblock/templatescollection.h"
@@ -86,6 +87,22 @@ Diagram *GenericPanel::diagramForItem(QTreeWidgetItem *item) const
 		return(valueForItem<Diagram *>(item));
 	}
 	return(nullptr);
+}
+
+/**
+	@brief GenericPanel::foliosUnder
+	@param item : a folio group or sub-group row (#730)
+	@return the folios listed under @p item, at any depth, in the order
+	of the panel, which is the project's
+*/
+QList<Diagram *> GenericPanel::foliosUnder(QTreeWidgetItem *item) const
+{
+	QList<Diagram *> folios;
+	if (!item) return folios;
+	for (QTreeWidgetItem *child : childItems(item, QET::Diagram, true))
+		if (Diagram *folio = diagramForItem(child))
+			folios << folio;
+	return folios;
 }
 
 /**
@@ -297,6 +314,10 @@ QTreeWidgetItem *GenericPanel::fillProjectItem(QTreeWidgetItem *project_qtwi,
 	group or sub-group sits directly under the row above. So a project
 	that uses no groups, or puts every folio in the same place, is
 	listed flat as before.
+
+	A group or sub-group named "PlantA / LocationX" is two levels
+	(@see FolioGroupSelection::levels(), #730), each a row where it
+	splits folios apart, by the same rule.
 	@param folios : the project's folios, in project order
 	@return one path per folio, in the same order; each entry is a level
 	tag ('g' group, 's' sub-group) followed by the name
@@ -315,27 +336,49 @@ QList<QStringList> GenericPanel::folioGroupPaths(const QList<Diagram *> &folios)
 		subgroups << (subgroup.isEmpty() ? tb.locmach() : subgroup);
 	}
 
-	const bool show_groups = QSet<QString>(groups.cbegin(), groups.cend())
-				 .size() > 1;
-
-		// sub-groups are compared among the folios of one group
-	QHash<QString, QSet<QString>> subgroups_per_group;
+		//Each name is one level or more ("PlantA / LocationX", #730).
+		//At each level, a row is shown only where the folios below it
+		//differ: the rule of one level, applied level by level, the
+		//group levels first, then the sub-group levels among the folios
+		//of one group
+	QList<QStringList> group_levels, subgroup_levels;
 	for (int i = 0 ; i < folios.size() ; ++ i) {
-		const QString bucket = show_groups ? groups.at(i) : QString();
-		subgroups_per_group[bucket].insert(subgroups.at(i));
+		group_levels    << FolioGroupSelection::levels(groups.at(i));
+		subgroup_levels << FolioGroupSelection::levels(subgroups.at(i));
 	}
 
-	QList<QStringList> paths;
-	for (int i = 0 ; i < folios.size() ; ++ i) {
-		QStringList path;
-		const QString bucket = show_groups ? groups.at(i) : QString();
-		if (show_groups && !groups.at(i).isEmpty())
-			path << QStringLiteral("g") + groups.at(i);
-		if (subgroups_per_group.value(bucket).size() > 1
-			&& !subgroups.at(i).isEmpty())
-			path << QStringLiteral("s") + subgroups.at(i);
-		paths << path;
-	}
+	QList<QStringList> paths(folios.size());
+	std::function<void(const QList<int> &, int, bool)> walk =
+		[&](const QList<int> &bucket, int depth, bool sub) {
+		const QList<QStringList> &parts = sub ? subgroup_levels : group_levels;
+		QStringList keys;          // in the order of their first folio
+		QHash<QString, QList<int>> by_key;
+		for (int i : bucket) {
+			const QString key = parts.at(i).value(depth);
+			if (!by_key.contains(key))
+				keys << key;
+			by_key[key] << i;
+		}
+		const bool show = keys.size() > 1;
+		for (const QString &key : keys) {
+			const QList<int> &folios_of_key = by_key.value(key);
+			if (key.isEmpty()) {
+					// no level left here: the sub-group levels of
+					// these folios, which have the same group
+				if (!sub)
+					walk(folios_of_key, 0, true);
+				continue;
+			}
+			if (show)
+				for (int i : folios_of_key)
+					paths[i] << (sub ? QStringLiteral("s") : QStringLiteral("g")) + key;
+			walk(folios_of_key, depth + 1, sub);
+		}
+	};
+	QList<int> all;
+	for (int i = 0 ; i < folios.size() ; ++ i)
+		all << i;
+	walk(all, 0, false);
 	return paths;
 }
 

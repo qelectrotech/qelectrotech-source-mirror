@@ -16,6 +16,7 @@
 				along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "projectdbmodel.h"
+#include <utils/foliogroupselection.h>
 
 #include <algorithm>
 
@@ -108,6 +109,8 @@ ProjectDBModel::ProjectDBModel(const ProjectDBModel &other_model) :
 	m_project = other_model.m_project;
 	connect(m_project->dataBase(), &projectDataBase::dataBaseUpdated, this, &ProjectDBModel::dataBaseUpdated);
 	m_index_0_0_data = other_model.m_index_0_0_data;
+		//before the query, which fills the model
+	m_group_headings = other_model.m_group_headings;
 	setQuery(other_model.queryString());
 }
 
@@ -321,6 +324,10 @@ QDomElement ProjectDBModel::toXml(QDomDocument &document) const
 	auto dom_query_text = document.createTextNode(m_query);
 	dom_query.appendChild(dom_query_text);
 	dom_element.appendChild(dom_query);
+		//Written only when on: a table without headings saves as before
+	if (m_group_headings) {
+		dom_element.setAttribute(QStringLiteral("group_headings"), QStringLiteral("true"));
+	}
 	
 	//Add index 0,0 data
 	auto index_00 = document.createElement("index00");
@@ -363,6 +370,7 @@ void ProjectDBModel::fromXml(const QDomElement &element)
 		return;
 	
 	setIdentifier(element.firstChildElement("identifier").text());
+	m_group_headings = element.attribute(QStringLiteral("group_headings")) == QLatin1String("true");
 		//A query saved before June 2022 names element types the old way
 	setQuery(LegacyElementTypes::upgradeQuery(
 				 element.firstChildElement("query").text()));
@@ -529,10 +537,18 @@ void ProjectDBModel::fillValue()
 		return;
 	}
 	
-	auto query_ = m_project->dataBase()->newQuery(effectiveQuery());
+		//Heading rows: the query also reads each row's folio group and
+		//sub-group, last, and they are taken off the row again
+	const QString heading_query = m_group_headings
+			? headingQuery(effectiveQuery(), m_query) : QString();
+	const bool headings = !heading_query.isEmpty();
+	auto query_ = m_project->dataBase()->newQuery(
+				headings ? heading_query : effectiveQuery());
 	if (!query_.exec()) {
 		qDebug() << "Query error : " << query_.lastError();
 	}
+	QStringList last_group, last_subgroup;
+	bool first_row = true;
 	
 	while (query_.next())
 	{
@@ -563,8 +579,132 @@ void ProjectDBModel::fillValue()
 			}
 			++i;
 		}
+		if (headings && record_.size() >= 2) {
+			const QString subgroup = record_.takeLast();
+			const QString group = record_.takeLast();
+			const auto heading = [&record_](const QString &text) {
+				QStringList row(record_.size());
+				if (!row.isEmpty()) {
+					row[0] = text;
+				}
+				return row;
+			};
+				//A name may be several levels ("PlantA / LocationX"): a
+				//heading for each level that changed, each set in under
+				//the one above it
+			const QStringList group_levels = FolioGroupSelection::levels(group);
+			const QStringList subgroup_levels = FolioGroupSelection::levels(subgroup);
+			const auto indent = [](int depth) {
+				return QString(4 * depth, QLatin1Char(' '));
+			};
+			int same = 0;   // the first levels as on the row before
+			if (!first_row) {
+				while (same < group_levels.size() && same < last_group.size()
+				       && group_levels.at(same) == last_group.at(same)) {
+					++ same;
+				}
+			}
+			const bool new_group = first_row || group_levels != last_group;
+			if (new_group && group_levels.isEmpty()) {
+				m_record << heading(tr("No group"));
+			}
+			if (new_group) {
+					//A group that is the one above the group before
+					//("A" after "A / B") gets its heading again: its
+					//folios are not those of the heading before
+				if (same == group_levels.size() && same > 0) {
+					-- same;
+				}
+				for (int d = same ; d < group_levels.size() ; ++ d) {
+					m_record << heading(indent(d) + group_levels.at(d));
+				}
+			}
+			int same_sub = 0;
+			if (!new_group) {
+				while (same_sub < subgroup_levels.size() && same_sub < last_subgroup.size()
+				       && subgroup_levels.at(same_sub) == last_subgroup.at(same_sub)) {
+					++ same_sub;
+				}
+			}
+			if (new_group || subgroup_levels != last_subgroup) {
+				for (int d = same_sub ; d < subgroup_levels.size() ; ++ d) {
+						//set in under the group, or under "No group"
+					m_record << heading(indent(int(qMax<qsizetype>(1, group_levels.size())) + d)
+							    + subgroup_levels.at(d));
+				}
+			}
+			last_group = group_levels;
+			last_subgroup = subgroup_levels;
+			first_row = false;
+		}
 		m_record << record_;
 	}
+}
+
+/**
+	@brief ProjectDBModel::setGroupHeadings
+	A summary with a heading row before the folios of each folio group, and
+	of each sub-group, so that it reads as a contents page in two levels
+	(issue #730). Saved with the table only when on.
+	The groups are the ones the folios' title blocks show
+	(%{folio_group}, %{folio_subgroup}: their own, else plant and location).
+	Only a summary whose query reads project_summary_view alone can have
+	them (@see headingQuery()).
+*/
+void ProjectDBModel::setGroupHeadings(bool on)
+{
+	if (on == m_group_headings) {
+		return;
+	}
+	m_group_headings = on;
+	if (m_project) {
+		emit beginResetModel();
+		fillValue();
+		emit endResetModel();
+	}
+}
+
+/**
+	@brief ProjectDBModel::headingQuery
+	@param query : a summary's query as it is run
+	@param as_saved : the same query as saved, before the model added its
+	revision columns; null when it is @p query
+	@return @p query reading also each row's folio group and sub-group, as
+	its two last columns, or an empty string when @p query is not one
+	that reads project_summary_view alone (a join, a sub-query, a union,
+	or another view): no heading rows then.
+*/
+QString ProjectDBModel::headingQuery(const QString &query, const QString &as_saved)
+{
+	static const QRegularExpression from(
+		QStringLiteral("\\s+FROM\\s+project_summary_view\\b"),
+		QRegularExpression::CaseInsensitiveOption);
+	static const QRegularExpression other(
+		QStringLiteral("\\b(JOIN|UNION|INTERSECT|EXCEPT|DISTINCT|GROUP\\s+BY|HAVING|LIMIT)\\b"
+			       "|\\b(count|sum|avg|min|max|total|group_concat)\\s*\\("
+			       "|\\(\\s*SELECT\\b|--|/\\*"),
+		QRegularExpression::CaseInsensitiveOption);
+	if (!query.trimmed().startsWith(QLatin1String("SELECT"), Qt::CaseInsensitive)) {
+		return QString();
+	}
+	const auto matches = from.globalMatch(query);
+	QRegularExpressionMatch match;
+	int count = 0;
+	for (auto it = matches; it.hasNext(); ) {
+		match = it.next();
+		++count;
+	}
+		//The summary's revision columns are sub-queries the model adds
+		//itself (effectiveQuery()): what the user's query reads is told
+		//by the query as saved
+	if (count != 1 || (as_saved.isNull() ? query : as_saved).contains(other)) {
+		return QString();
+	}
+	QString result = query;
+	result.insert(match.capturedStart(),
+		      QStringLiteral(", folio_group AS qet_heading_group, "
+				     "folio_subgroup AS qet_heading_subgroup"));
+	return result;
 }
 
 /**

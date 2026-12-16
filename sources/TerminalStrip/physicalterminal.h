@@ -62,6 +62,7 @@ class PhysicalTerminal
 {
 		friend class TerminalStrip;
 		friend class RealTerminal;
+		friend class DeleteQGraphicsItemCommand;
 
 	private:
 		PhysicalTerminal(TerminalStrip *parent_strip, QVector<QSharedPointer<RealTerminal>> terminals);

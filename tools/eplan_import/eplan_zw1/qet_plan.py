@@ -232,13 +232,14 @@ def embed_blank_title_block(qet):
     elif "<titleblocktemplates>" in s:
         s = s.replace("<titleblocktemplates>", "<titleblocktemplates>" + template, 1)
     else:
-        s = re.sub(r"(<project\b[^>]*>)", lambda m: m.group(1) + f"\n    <titleblocktemplates>{template}"
+        s = re.sub(r'(<project\b(?:[^>"]|"[^"]*")*>)', lambda m: m.group(1) + f"\n    <titleblocktemplates>{template}"
                    "</titleblocktemplates>", s, count=1)
 
     def diagram(m):
         tag = re.sub(r'\s(titleblocktemplate|titleblocktemplateCollection)="[^"]*"', "", m.group(0))
         return tag[:-1] + (f' titleblocktemplate="{html.escape(BLANK_TITLE_BLOCK, quote=True)}"'
                            ' titleblocktemplateCollection="embedded">')
-    s = re.sub(r"<diagram\b[^>]*>", diagram, s)
+    # a folio title may hold ">" (QElectroTech does not escape it in attributes): skip quoted values
+    s = re.sub(r'<diagram\b(?:[^>"]|"[^"]*")*>', diagram, s)
     with open(qet, "w", encoding="utf-8") as f:
         f.write(s)
