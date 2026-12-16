@@ -509,10 +509,17 @@ void ElementsMover::endMovement()
 	{
 		QList<Conductor *> conductors_handled;
 		QSet<Terminal *> used_terminals;
+		QList<BrokenConductor> broken;
+		QString symbol;
 		for (Element *e : m_moved_content.m_elements) {
 			autoBreakConductors(m_diagram, e, undo_object,
-					    conductors_handled, used_terminals);
+					    conductors_handled, used_terminals,
+					    &broken);
+			if (symbol.isEmpty() && !broken.isEmpty())
+				symbol = e->name();
 		}
+		numberBrokenConductors(m_diagram, symbol, broken,
+				       conductors_handled, undo_object);
 	}
 
 		//Live AutoConnect: automatic wires the move left out of line go,

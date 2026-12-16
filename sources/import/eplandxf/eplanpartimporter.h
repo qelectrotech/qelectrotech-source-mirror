@@ -18,6 +18,7 @@
 #ifndef EPLANPARTIMPORTER_H
 #define EPLANPARTIMPORTER_H
 
+#include <QCoreApplication>
 #include <QDomDocument>
 #include <QMap>
 #include <QString>
@@ -41,6 +42,24 @@ struct AasxImportOptions
 	bool build_element = false;
 	/// copy the documents, pictures and the STEP model of the package
 	bool copy_files = false;
+};
+
+/**
+	@brief What the import of an EPLAN part (.edz) takes out of it. The
+	defaults are what the import always took: the multi-line schematics,
+	and the panel layout where manufacturer graphics are on.
+*/
+struct EdzImportOptions
+{
+	bool schematic = true;        ///< multi-line variants (MacroFuncType 1)
+	bool single_line = false;     ///< single-line variants (2)
+	bool overview = false;        ///< overview variants (4), with manufacturer graphics only
+	bool panel_layout = true;     ///< 2D panel layout (6), with manufacturer graphics only
+	bool product_picture = false; ///< an element with the product picture, with manufacturer graphics only
+	bool merge_split = false;     ///< also one element with all the parts of a split device
+	QStringList parts;            ///< keys of the parts to import; empty: all of them
+	bool subfolders = true;       ///< into <manufacturer>/<category>/<type>; off: straight into the folder
+	quint64 max_bytes = quint64(1) * 1024 * 1024 * 1024;  ///< most bytes unpacked
 };
 
 /**
@@ -77,6 +96,8 @@ struct AasxImportOptions
 */
 class EplanPartImporter
 {
+	Q_DECLARE_TR_FUNCTIONS(EplanPartImporter)
+
 	public:
 		bool importPackage(const QString &path, const QString &category,
 				   const QString &collection_dir);
@@ -87,6 +108,10 @@ class EplanPartImporter
 		bool importEdz(const QString &edz_path, const QString &manufacturer,
 			       const QString &category, const QString &type,
 			       const QString &collection_dir);
+		/// the same, with what to take out of it
+		bool importEdz(const QString &edz_path, const QString &manufacturer,
+			       const QString &category, const QString &type,
+			       const QString &collection_dir, const EdzImportOptions &options);
 		/// articles out of a manufacturer's macro package (ZIP or folder
 		/// with EPLAN macros and article data), by type or order number
 		/// An article whose type folder exists already is left as it is
@@ -141,6 +166,14 @@ class EplanPartImporter
 			On: the manufacturer's drawing is reproduced.
 		*/
 		void setManufacturerGraphics(bool on) { m_graphics = on; }
+		/**
+			importEdz() calls @p progress at each part (@a part of @a parts
+			of the file) and each macro of it (@a what); when it returns
+			false the import stops there, cancelled: what was written
+			stays, errorString() says so.
+		*/
+		using Progress = std::function<bool(int part, int parts, const QString &what)>;
+		void setProgress(const Progress &progress) { m_progress = progress; }
 		bool manufacturerGraphics() const { return m_graphics; }
 		QStringList writtenPaths() const { return m_written; }
 		/// existing elements left as they are (edited since their import)
@@ -159,9 +192,12 @@ class EplanPartImporter
 
 		bool m_force = false;
 		bool m_graphics = false;	///< reproduce the manufacturer's drawing
+		Progress m_progress;
 		QStringList m_written;
 		QStringList m_kept;
 		QStringList m_from_macro;	///< elements with the channel table of their EPLAN macro
+		/// folders of parts that are no PLC (a drive): no channel table there
+		QStringList m_not_plc;
 		QStringList m_messages;
 		QString m_error;
 		int m_imported = 0;

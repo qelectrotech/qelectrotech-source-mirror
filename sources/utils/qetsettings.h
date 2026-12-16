@@ -40,6 +40,9 @@ namespace QetSettings
 	bool scriptingForcedByEnvironment();
 	bool qetdbEnabled();
 	void setQetdbEnabled(bool enabled);
+	QString defaultProjectFormat();
+	void setDefaultProjectFormat(const QString &format);
+	QString saveAsStartFormat();
 	bool workingCopyRecovery();
 	void setWorkingCopyRecovery(bool enabled);
 	bool liveAssistantEnabled();
@@ -88,6 +91,22 @@ namespace QetSettings
 		// label and its part number. Off by default.
 	bool askLabelAndPartPlacingSymbol();
 	void setAskLabelAndPartPlacingSymbol(bool ask);
+
+	/**
+		What the two sides of a numbered wire are called once a symbol
+		that parts its potential (a fuse, a contact) is put on it. By
+		default both keep the number, as before this setting existed.
+	*/
+	enum class SplitWireNumbers {
+		Keep,		///< Both sides keep the number
+		Ask,		///< Ask each time
+		FirstKeeps,	///< Only the top or left side keeps it
+		SecondKeeps,	///< Only the bottom or right side keeps it
+		BothNew		///< Both sides get a new one
+	};
+	SplitWireNumbers splitWireNumbers();
+	void setSplitWireNumbers(SplitWireNumbers numbers);
+
 		// Whether the cell of a position (cross references, a cell typed in
 		// "Navigate to an element") counts from the drawn row and column
 		// headers when one of them is hidden. Off by default, so existing

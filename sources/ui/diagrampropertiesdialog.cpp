@@ -29,7 +29,10 @@
 #include "titleblockpropertieswidget.h"
 
 #include <QGroupBox>
+#include <QGuiApplication>
 #include <QListWidget>
+#include <QScreen>
+#include <QScrollArea>
 
 /**
 	@brief DiagramPropertiesDialog::DiagramPropertiesDialog
@@ -138,11 +141,39 @@ DiagramPropertiesDialog::DiagramPropertiesDialog(Diagram *diagram, QWidget *pare
 	else
 		glayout->addWidget(m_cpw, 0, 1, 0, 1);
 
+		//The content goes in a scroll area: with the revisions box and
+		//the paper size options it can be taller than a laptop screen
+		//(900 px, or 1080 px at 125 % scaling), and without it the OK
+		//button ends up off screen and the dialog cannot be shrunk.
+	QWidget *content = new QWidget;
+	content -> setLayout(glayout);
+	QScrollArea *scroll_area = new QScrollArea(this);
+	scroll_area -> setWidget(content);
+	scroll_area -> setWidgetResizable(true);
+	scroll_area -> setFrameShape(QFrame::NoFrame);
+
 	QVBoxLayout vlayout(this);
-	vlayout.addLayout(glayout);
+	vlayout.addWidget(scroll_area);
 	vlayout.addWidget(&boutons);
 
+		//A scroll area proposes a small size of its own: start from the
+		//size the content wants, never more than the screen offers
+	const QScreen *screen = parentWidget() && parentWidget() -> screen()
+		? parentWidget() -> screen() : QGuiApplication::primaryScreen();
+	const QSize available = screen
+		? screen -> availableGeometry().size() * 0.9 : QSize(1024, 640);
+	const QSize wanted = content -> sizeHint()
+		+ QSize(2 * scroll_area -> frameWidth(), 2 * scroll_area -> frameWidth())
+		+ QSize(0, boutons.sizeHint().height() + vlayout.spacing())
+		+ QSize(vlayout.contentsMargins().left() + vlayout.contentsMargins().right(),
+				vlayout.contentsMargins().top() + vlayout.contentsMargins().bottom());
+	resize(wanted.boundedTo(available));
+
 	QET::trackDialogGeometry(this);
+
+		//A geometry saved on a bigger screen, or before the dialog was
+		//scrollable, must not push the buttons out of this screen
+	resize(size().boundedTo(available));
 
 	// if dialog is accepted
 	if (this -> exec() == QDialog::Accepted && !diagram_is_read_only)

@@ -2942,6 +2942,33 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
     </message>
 </context>
 <context>
+    <name>CheckFixes</name>
+    <message>
+        <location filename="../sources/projectcheck/checkfixes.cpp" line="99"/>
+        <source>Link it to the report %1 on folio %2</source>
+        <extracomment>%1 is the key of the reports (a label or a wire function), %2 a folio</extracomment>
+        <translation type="unfinished">Mit dem Folienverweis %1 auf Seite %2 verknüpfen</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/checkfixes.cpp" line="129"/>
+        <source>Link it to %1 on folio %2</source>
+        <extracomment>%1 is the device&apos;s label, %2 a folio</extracomment>
+        <translation type="unfinished">Mit %1 auf Seite %2 verknüpfen</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/checkfixes.cpp" line="152"/>
+        <source>Give it number %1 of %2</source>
+        <extracomment>%1 is a number, %2 the name of an element numbering</extracomment>
+        <translation type="unfinished">Nummer %1 von %2 vergeben</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/checkfixes.cpp" line="155"/>
+        <source>Give it the label %1</source>
+        <extracomment>%1 is a label, such as &quot;-K3&quot;</extracomment>
+        <translation type="unfinished">Betriebsmittelkennzeichen %1 vergeben</translation>
+    </message>
+</context>
+<context>
     <name>CheckPanelDockWidget</name>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="52"/>
@@ -3111,6 +3138,26 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
         <translation>Nichts gefunden.</translation>
     </message>
     <message>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="421"/>
+        <source>Nothing found, but not everything could be checked: see the list.</source>
+        <translation type="unfinished">Nichts gefunden, aber nicht alles konnte geprüft werden: siehe Liste.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="375"/>
+        <source>%1: nothing found, not everything checked</source>
+        <extracomment>%1 is the check</extracomment>
+        <translation type="unfinished">%1: nichts gefunden, nicht alles geprüft</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="373"/>
+        <source>%1: nothing found, %n accepted, not everything checked</source>
+        <extracomment>%1 is the check; %n counts the findings the project accepted</extracomment>
+        <translation type="unfinished">
+            <numerusform>%1: nichts gefunden, %n akzeptiert, nicht alles geprüft</numerusform>
+            <numerusform>%1: nichts gefunden, %n akzeptiert, nicht alles geprüft</numerusform>
+        </translation>
+    </message>
+    <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="477"/>
         <source>List this finding again</source>
         <translation>Diese Erkenntnis erneut auflisten</translation>
@@ -3149,6 +3196,34 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="565"/>
         <source>This is no longer in the project. Run the checks again.</source>
         <translation>Das ist nicht mehr im Projekt enthalten. Führen Sie die Prüfungen erneut durch.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="353"/>
+        <source>%1
+Fix: %2</source>
+        <extracomment>%1 is the finding, %2 what its correction does</extracomment>
+        <translation type="unfinished">%1
+Beheben: %2</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="372"/>
+        <source>%1
+%2</source>
+        <extracomment>%1 is the check&apos;s tool tip, %2 what it could not check</extracomment>
+        <translation type="unfinished">%1
+%2</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="523"/>
+        <source>Fix: %1</source>
+        <extracomment>%1 is what the correction does, such as &quot;Link it to -K1 on folio 3&quot;</extracomment>
+        <translation type="unfinished">Beheben: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="650"/>
+        <source>Done: %1. %2</source>
+        <extracomment>%1 is what the correction did, %2 the summary of the new run</extracomment>
+        <translation type="unfinished">Erledigt: %1. %2</translation>
     </message>
 </context>
 <context>
@@ -3571,6 +3646,16 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="181"/>
         <source>❗</source>
         <translation>❗</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="224"/>
+        <source>Text at each end of the conductor</source>
+        <translation type="unfinished">Text an beiden Leiterenden</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/conductorpropertieswidget.ui" line="221"/>
+        <source>The conductor&apos;s text is also written at each end of the conductor, along its direction.</source>
+        <translation type="unfinished">Der Leitertext steht zusätzlich an beiden Enden des Leiters, in seiner Richtung.</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="238"/>
@@ -10682,13 +10767,13 @@ Geschrieben in %4</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="105"/>
-        <source>Reads an EPLAN export archive (.epdz) and writes a QElectroTech project with its pages, parts, conductors and interruption points. The import opens in QElectroTech when it is done. Without Python 3 the pages come in as pictures.</source>
-        <translation>Liest ein EPLAN-Exportarchiv (.epdz) und schreibt daraus ein QElectroTech-Projekt mit Seiten, Bauteilen, Leitern und Unterbrechungspunkten. Danach öffnet es sich in QElectroTech. Ohne Python 3 kommen die Seiten als Bilder.</translation>
+        <source>Reads an EPLAN project archive (.zw1) or an EPLAN export archive (.epdz) and writes a QElectroTech project with its pages, parts, conductors and interruption points. The import opens in QElectroTech when it is done. Without Python 3 the pages of an export archive come in as pictures.</source>
+        <translation>Liest ein EPLAN-Projektarchiv (.zw1) oder ein EPLAN-Exportarchiv (.epdz) und schreibt daraus ein QElectroTech-Projekt mit Seiten, Bauteilen, Leitern und Unterbrechungspunkten. Danach öffnet es sich in QElectroTech. Ohne Python 3 kommen die Seiten eines Exportarchivs als Bilder.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="114"/>
-        <source>EPLAN export archive (.epdz):</source>
-        <translation>EPLAN-Exportarchiv (.epdz):</translation>
+        <source>EPLAN project (.zw1, .epdz):</source>
+        <translation>EPLAN-Projekt (.zw1, .epdz):</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="115"/>
@@ -10741,9 +10826,9 @@ Geschrieben in %4</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="198"/>
-        <source>EPLAN export archives (*.epdz);;All files (*)</source>
-        <translation>EPLAN-Exportarchive (*.epdz);;Alle Dateien (*)</translation>
+        <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="194"/>
+        <source>EPLAN projects (*.zw1 *.epdz);;EPLAN project archives (*.zw1);;EPLAN export archives (*.epdz);;All files (*)</source>
+        <translation>EPLAN-Projekte (*.zw1 *.epdz);;EPLAN-Projektarchive (*.zw1);;EPLAN-Exportarchive (*.epdz);;Alle Dateien (*)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="214"/>
@@ -10776,9 +10861,9 @@ Geschrieben in %4</translation>
         <translation>Welches Python soll den Import ausführen?</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="250"/>
-        <source>Choose the EPLAN export archive (.epdz).</source>
-        <translation>Wähle das EPLAN-Exportarchiv (.epdz).</translation>
+        <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="246"/>
+        <source>Choose the EPLAN project archive (.zw1) or export archive (.epdz).</source>
+        <translation>EPLAN-Projektarchiv (.zw1) oder Exportarchiv (.epdz) wählen.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="252"/>
@@ -10786,9 +10871,9 @@ Geschrieben in %4</translation>
         <translation>Die Datei %1 gibt es nicht.</translation>
     </message>
     <message>
-        <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="254"/>
-        <source>%1 is no EPLAN export archive (.epdz).</source>
-        <translation>%1 ist kein EPLAN-Exportarchiv (.epdz).</translation>
+        <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="250"/>
+        <source>%1 is no EPLAN project archive (.zw1) or export archive (.epdz).</source>
+        <translation>%1 ist kein EPLAN-Projektarchiv (.zw1) und kein Exportarchiv (.epdz).</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="256"/>
@@ -10924,6 +11009,56 @@ Geschrieben in %4</translation>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="95"/>
         <source>Reading the pages, symbols and connections</source>
         <translation>Seiten, Symbole und Verbindungen lesen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Reading functions and articles</source>
+        <translation>Funktionen und Artikel lesen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Reading symbols and page graphics</source>
+        <translation>Symbole und Seitengrafik lesen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Device boxes and black boxes</source>
+        <translation>Gerätekästen und Black Boxes</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Placing functions</source>
+        <translation>Funktionen setzen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Placing functions (%1 of %2)</source>
+        <translation>Funktionen setzen (%1 von %2)</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Page graphics and forms</source>
+        <translation>Seitengrafik und Formulare</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Terminal diagrams, cable overview and parts list</source>
+        <translation>Klemmenpläne, Kabelübersicht und Stückliste</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimport.cpp"/>
+        <source>Checking the written project</source>
+        <translation>Geschriebenes Projekt prüfen</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp"/>
+        <source>A project archive (.zw1) needs the import program and a Python 3 that runs it; the reasons are in the output.</source>
+        <translation>Ein Projektarchiv (.zw1) braucht das Importprogramm und ein Python 3, das es ausführt; die Gründe stehen in der Ausgabe.</translation>
+    </message>
+    <message>
+        <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp"/>
+        <source>The import program unpacks it itself.</source>
+        <translation>Das Importprogramm entpackt es selbst.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="97"/>
@@ -22058,6 +22193,365 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <translation>Der Text „%1“ kreuzt %2</translation>
     </message>
     <message>
+        <location filename="../sources/projectcheck.cpp" line="146"/>
+        <source>Contacts without their device</source>
+        <translation type="unfinished">Kontakte ohne ihr Gerät</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="147"/>
+        <source>Devices without a label</source>
+        <translation type="unfinished">Geräte ohne Betriebsmittelkennzeichen</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="148"/>
+        <source>PLC channels without an address</source>
+        <translation type="unfinished">SPS-Kanäle ohne Adresse</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="149"/>
+        <source>Terminals in no terminal strip</source>
+        <translation type="unfinished">Klemmen in keiner Klemmleiste</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="150"/>
+        <source>Cables without a target</source>
+        <translation type="unfinished">Kabel ohne Ziel</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="151"/>
+        <source>Unconnected terminals</source>
+        <translation type="unfinished">Nicht angeschlossene Anschlüsse</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="152"/>
+        <source>Interlocks and self-holding</source>
+        <translation type="unfinished">Verriegelungen und Selbsthaltung</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="153"/>
+        <source>Wires too thin for their protection</source>
+        <translation type="unfinished">Leiter zu dünn für ihre Absicherung</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="154"/>
+        <source>Residual current devices</source>
+        <translation type="unfinished">Fehlerstrom-Schutzeinrichtungen</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="221"/>
+        <source>Contacts linked to no coil or main function: their cross-reference is missing. The contacts Device types already lists are left out, and PLC channels, which PLC channels lists.</source>
+        <translation type="unfinished">Kontakte, die mit keiner Spule oder Hauptfunktion verknüpft sind: Ihr Querverweis fehlt. Die Kontakte, die Gerätetypen schon aufführt, werden ausgelassen, ebenso SPS-Kanäle, die SPS-Kanäle aufführt.</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="225"/>
+        <source>Main functions (coils, protective devices, PLC cards...) with no label: no contact can point to them, and no list can name them.</source>
+        <translation type="unfinished">Hauptfunktionen (Spulen, Schutzorgane, SPS-Karten...) ohne Betriebsmittelkennzeichen: Kein Kontakt kann auf sie verweisen, und keine Liste kann sie benennen.</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="228"/>
+        <source>PLC channels linked to a card but to none of its channels, and channels of a card that are used but have no address.</source>
+        <translation type="unfinished">SPS-Kanäle, die mit einer Karte, aber mit keinem ihrer Kanäle verknüpft sind, und belegte Kanäle einer Karte ohne Adresse.</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="231"/>
+        <source>Strip terminals which are in no terminal strip: the terminal strip editor and its lists leave them out.</source>
+        <translation type="unfinished">Reihenklemmen, die in keiner Klemmleiste sind: Der Klemmleisten-Editor und seine Listen lassen sie aus.</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="234"/>
+        <source>Cables with no label, with no core on a wire, with a core on a wire that no longer exists, or with a core ending at a symbol with no label.</source>
+        <translation type="unfinished">Kabel ohne Betriebsmittelkennzeichen, ohne Ader auf einem Leiter, mit einer Ader auf einem Leiter, den es nicht mehr gibt, oder mit einer Ader, die an einem Symbol ohne Betriebsmittelkennzeichen endet.</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="238"/>
+        <source>Terminals left free on a symbol that has wires, and strip terminals wired on one side only. A spare contact is often free on purpose: off until it is switched on in Project properties.</source>
+        <translation type="unfinished">Freie Anschlüsse eines Symbols, das Leiter hat, und nur einseitig angeschlossene Reihenklemmen. Ein Reservekontakt ist oft absichtlich frei: aus, bis sie in den Projekteigenschaften eingeschaltet wird.</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="242"/>
+        <source>The control circuit read as a graph of its potentials. Contactors whose main contacts short-circuit the supply when both are closed (reversing, star-delta) must be interlocked by normally closed contacts of each other (IEC 60204-1, 9.3.4); a self-holding contact needs a contact that can switch it off; a circuit needs a stable state. The supply is found from the functions of the wires (L+, M, N...) or from the protective devices in front.</source>
+        <translation type="unfinished">Der Steuerstromkreis als Graph seiner Potentiale. Schütze, deren Hauptkontakte die Versorgung kurzschließen, wenn beide geschlossen sind (Wendeschaltung, Stern-Dreieck), müssen durch Öffner des jeweils anderen verriegelt sein (IEC 60204-1, 9.3.4); eine Selbsthaltung braucht einen Kontakt, der sie abschalten kann; ein Stromkreis braucht einen stabilen Zustand. Die Versorgung wird aus den Funktionen der Leiter (L+, M, N...) oder aus den vorgeschalteten Schutzorganen ermittelt.</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="250"/>
+        <source>Wires behind a protective device whose rated current In is above the current-carrying capacity Iz of the wire (IEC 60364-4-43, 433.1). Iz is taken for PVC insulated copper, single cores in a duct (reference method B1), three loaded conductors, 40 °C: IEC 60364-5-52 table B.52.4 times 0.87 of table B.52.14. In is the current rating of the device, else read from its designation (C16, 10 A). Off until it is switched on in Project properties: another installation method gives another Iz.</source>
+        <translation type="unfinished">Leiter hinter einem Schutzorgan, dessen Bemessungsstrom In über der Strombelastbarkeit Iz des Leiters liegt (IEC 60364-4-43, 433.1). Iz gilt für PVC-isoliertes Kupfer, Einzeladern im Kanal (Referenzverlegeart B1), drei belastete Leiter, 40 °C: IEC 60364-5-52 Tabelle B.52.4 mal 0,87 aus Tabelle B.52.14. In ist der Bemessungsstrom des Geräts, sonst aus seiner Bezeichnung gelesen (C16, 10 A). Aus, bis sie in den Projekteigenschaften eingeschaltet wird: Eine andere Verlegeart ergibt ein anderes Iz.</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="259"/>
+        <source>Residual current devices in series that are not selective (the one in front must be of type S, with at least three times the rated residual current of the other), and socket-outlets with no RCD of at most 30 mA in front (IEC 60364-4-41, 411.3.3). Read from the names and texts of the symbols. Off until it is switched on in Project properties: a machine or an installation for skilled persons may need no such protection.</source>
+        <translation type="unfinished">Fehlerstrom-Schutzeinrichtungen in Reihe, die nicht selektiv sind (die vorgeschaltete muss vom Typ S sein, mit mindestens dem dreifachen Bemessungsdifferenzstrom der anderen), und Steckdosen ohne vorgeschaltete Fehlerstrom-Schutzeinrichtung von höchstens 30 mA (IEC 60364-4-41, 411.3.3). Aus den Namen und Texten der Symbole gelesen. Aus, bis sie in den Projekteigenschaften eingeschaltet wird: Eine Maschine oder eine Anlage für Elektrofachkräfte braucht diesen Schutz unter Umständen nicht.</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1063"/>
+        <source>%1: contact linked to no coil or main function</source>
+        <extracomment>%1 is the contact&apos;s label or name</extracomment>
+        <translation type="unfinished">%1: Kontakt mit keiner Spule oder Hauptfunktion verknüpft</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1086"/>
+        <source>%1: device with no label</source>
+        <extracomment>%1 is the symbol&apos;s name, such as &quot;Coil&quot;</extracomment>
+        <translation type="unfinished">%1: Gerät ohne Betriebsmittelkennzeichen</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1118"/>
+        <source>%1: PLC channel linked to %2 but to none of its channels</source>
+        <extracomment>%1 is the channel, %2 the PLC card</extracomment>
+        <translation type="unfinished">%1: SPS-Kanal mit %2 verknüpft, aber mit keinem seiner Kanäle</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1122"/>
+        <source>%1: PLC channel with no address (channel %2 of %3)</source>
+        <extracomment>%1 is the channel, %2 its row in the card, %3 the card</extracomment>
+        <translation type="unfinished">%1: SPS-Kanal ohne Adresse (Kanal %2 von %3)</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1146"/>
+        <source>%1: channel %2 is used but has no address</source>
+        <extracomment>%1 is the PLC card, %2 the channel&apos;s row in it</extracomment>
+        <translation type="unfinished">%1: Kanal %2 ist belegt, hat aber keine Adresse</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck.cpp" line="1183"/>
+        <source>%n terminal(s) with no label in no terminal strip</source>
+        <translation type="unfinished">
+            <numerusform>%n Klemme ohne Kennzeichen in keiner Klemmleiste</numerusform>
+            <numerusform>%n Klemmen ohne Kennzeichen in keiner Klemmleiste</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck.cpp" line="1185"/>
+        <source>%1: %n terminal(s) in no terminal strip</source>
+        <extracomment>%1 is the strip&apos;s label, such as &quot;X1&quot;</extracomment>
+        <translation type="unfinished">
+            <numerusform>%1: %n Klemme in keiner Klemmleiste</numerusform>
+            <numerusform>%1: %n Klemmen in keiner Klemmleiste</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1240"/>
+        <source>%1: cable with no label</source>
+        <extracomment>%1 is the cable&apos;s type</extracomment>
+        <translation type="unfinished">%1: Kabel ohne Betriebsmittelkennzeichen</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck.cpp" line="1243"/>
+        <source>%1: none of its %n core(s) is on a wire</source>
+        <extracomment>%1 is the cable</extracomment>
+        <translation type="unfinished">
+            <numerusform>%1: seine %n Ader liegt auf keinem Leiter</numerusform>
+            <numerusform>%1: keine seiner %n Adern liegt auf einem Leiter</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1268"/>
+        <source>%1: core(s) %2 on a wire that no longer exists</source>
+        <extracomment>%1 is the cable, %2 its cores, such as &quot;1 (BK), 2 (BU)&quot;</extracomment>
+        <translation type="unfinished">%1: Ader(n) %2 auf einem Leiter, den es nicht mehr gibt</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1272"/>
+        <source>%1: core(s) %2 end at a symbol with no label</source>
+        <extracomment>%1 is the cable, %2 its cores, such as &quot;1 (BK), 2 (BU)&quot;</extracomment>
+        <translation type="unfinished">%1: Ader(n) %2 enden an einem Symbol ohne Betriebsmittelkennzeichen</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1308"/>
+        <source>%1: strip terminal wired on one side only, %2 free</source>
+        <translation type="unfinished">%1: Reihenklemme nur einseitig angeschlossen, %2 frei</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck.cpp" line="1311"/>
+        <source>%1: %n terminal(s) not connected: %2</source>
+        <extracomment>%1 is the symbol, %2 its free terminals, such as &quot;13, 14&quot;</extracomment>
+        <translation type="unfinished">
+            <numerusform>%1: %n Anschluss nicht angeschlossen: %2</numerusform>
+            <numerusform>%1: %n Anschlüsse nicht angeschlossen: %2</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="121"/>
+        <source>Wire %1</source>
+        <translation type="unfinished">Leiter %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="814"/>
+        <source>%1 on</source>
+        <translation type="unfinished">%1 an</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="814"/>
+        <source>%1 off</source>
+        <translation type="unfinished">%1 aus</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="816"/>
+        <source>%1 actuated</source>
+        <translation type="unfinished">%1 betätigt</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="817"/>
+        <source>%1 not actuated</source>
+        <translation type="unfinished">%1 nicht betätigt</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="819"/>
+        <source>the supply alone</source>
+        <translation type="unfinished">der Versorgung allein</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="963"/>
+        <source>The project has no coil with two terminals.</source>
+        <translation type="unfinished">Das Projekt hat keine Spule mit zwei Anschlüssen.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="982"/>
+        <source>The supply of the control circuit was not found (no wire with the function L+ and M, and no protective device in front): %n coil(s) not checked.</source>
+        <translation type="unfinished">
+            <numerusform>Die Versorgung des Steuerstromkreises wurde nicht gefunden (kein Leiter mit der Funktion L+ und M und kein vorgeschaltetes Schutzorgan): %n Spule nicht geprüft.</numerusform>
+            <numerusform>Die Versorgung des Steuerstromkreises wurde nicht gefunden (kein Leiter mit der Funktion L+ und M und kein vorgeschaltetes Schutzorgan): %n Spulen nicht geprüft.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="985"/>
+        <source>No coil of the project has a contact.</source>
+        <translation type="unfinished">Keine Spule des Projekts hat einen Kontakt.</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1030"/>
+        <source>%1 and %2 can pull in at the same time (with %3), but their main contacts then short-circuit the supply: each needs a normally closed contact of the other in its coil circuit (IEC 60204-1, 9.3.4)</source>
+        <extracomment>%1 and %2 are contactors, %3 a state of the inputs, such as &quot;S2 actuated, S3 actuated&quot;</extracomment>
+        <translation type="unfinished">%1 und %2 können gleichzeitig anziehen (mit %3), ihre Hauptkontakte schließen dann die Versorgung kurz: Jeder braucht einen Öffner des anderen in seinem Spulenkreis (IEC 60204-1, 9.3.4)</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1039"/>
+        <source>%1 and %2 are interlocked in one direction only: the coil circuit of %3 has no normally closed contact of %4 (IEC 60204-1, 9.3.4)</source>
+        <extracomment>%1 and %2 are contactors, %3 the one lacking the interlock, %4 the other</extracomment>
+        <translation type="unfinished">%1 und %2 sind nur in einer Richtung verriegelt: Der Spulenkreis von %3 hat keinen Öffner von %4 (IEC 60204-1, 9.3.4)</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1046"/>
+        <source>%1 and %2 are kept apart only by push-buttons or switches, not by normally closed contacts of each other: a welded contact lets both be on (IEC 60204-1, 9.3.4)</source>
+        <extracomment>%1 and %2 are contactors</extracomment>
+        <translation type="unfinished">%1 und %2 sind nur durch Taster oder Schalter getrennt, nicht durch Öffner des jeweils anderen: Ein verschweißter Kontakt lässt beide anziehen (IEC 60204-1, 9.3.4)</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1063"/>
+        <source>%1 holds itself through its own normally open contact, and nothing in that path can switch it off</source>
+        <extracomment>%1 is a contactor or relay</extracomment>
+        <translation type="unfinished">%1 hält sich über den eigenen Schließer, und nichts in diesem Pfad kann ihn abschalten</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1157"/>
+        <source>No stable state with %1: %2 switch on and off without end</source>
+        <extracomment>%1 is a state of the inputs, %2 the coils</extracomment>
+        <translation type="unfinished">Kein stabiler Zustand mit %1: %2 schalten ohne Ende ein und aus</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1167"/>
+        <source>Never supplied from the rails found, interlock not checked: %1.</source>
+        <extracomment>%1 lists pairs of contactors, such as &quot;K1 / K2&quot;</extracomment>
+        <translation type="unfinished">Von den gefundenen Schienen nie versorgt, Verriegelung nicht geprüft: %1.</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1171"/>
+        <source>Circuit too large to follow, not checked: %1.</source>
+        <extracomment>%1 lists coils</extracomment>
+        <translation type="unfinished">Stromkreis zu groß zum Verfolgen, nicht geprüft: %1.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1279"/>
+        <source>%1: protected with %2 A, but %n wire(s) behind it are too thin: %3 mm² carries %4 A (PVC, method B1, 40 °C)</source>
+        <extracomment>%1 is the protective device, %2 its rated current in A, %3 a cross-section in mm², %4 a current in A</extracomment>
+        <translation type="unfinished">
+            <numerusform>%1: mit %2 A abgesichert, aber %n Leiter dahinter ist zu dünn: %3 mm² trägt %4 A (PVC, Verlegeart B1, 40 °C)</numerusform>
+            <numerusform>%1: mit %2 A abgesichert, aber %n Leiter dahinter sind zu dünn: %3 mm² trägt %4 A (PVC, Verlegeart B1, 40 °C)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1288"/>
+        <source>%n protective device(s) with no current rating, not checked.</source>
+        <translation type="unfinished">
+            <numerusform>%n Schutzorgan ohne Bemessungsstrom, nicht geprüft.</numerusform>
+            <numerusform>%n Schutzorgane ohne Bemessungsstrom, nicht geprüft.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1291"/>
+        <source>%n wire(s) with no cross-section between 1.5 and 120 mm², not checked.</source>
+        <translation type="unfinished">
+            <numerusform>%n Leiter ohne Querschnitt zwischen 1,5 und 120 mm², nicht geprüft.</numerusform>
+            <numerusform>%n Leiter ohne Querschnitt zwischen 1,5 und 120 mm², nicht geprüft.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1401"/>
+        <source>%1 behind %2 is not selective: the one in front must be of type S, with an IΔn of at least 3 × %3 mA</source>
+        <extracomment>%1 and %2 are RCDs, %3 a rated residual current in mA</extracomment>
+        <translation type="unfinished">%1 hinter %2 ist nicht selektiv: Der vorgeschaltete muss vom Typ S sein, mit einem IΔn von mindestens 3 × %3 mA</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1440"/>
+        <source>%1: socket-outlet with no RCD in front: it needs one of at most 30 mA (IEC 60364-4-41, 411.3.3)</source>
+        <extracomment>%1 is the socket-outlet</extracomment>
+        <translation type="unfinished">%1: Steckdose ohne vorgeschaltete Fehlerstrom-Schutzeinrichtung: Sie braucht eine von höchstens 30 mA (IEC 60364-4-41, 411.3.3)</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1443"/>
+        <source>%1: socket-outlet behind an RCD of more than 30 mA: it needs one of at most 30 mA (IEC 60364-4-41, 411.3.3)</source>
+        <extracomment>%1 is the socket-outlet</extracomment>
+        <translation type="unfinished">%1: Steckdose hinter einer Fehlerstrom-Schutzeinrichtung über 30 mA: Sie braucht eine von höchstens 30 mA (IEC 60364-4-41, 411.3.3)</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1450"/>
+        <source>%n case(s) not decided: an RCD with no IΔn in its texts (such as 30 mA).</source>
+        <translation type="unfinished">
+            <numerusform>%n Fall nicht entschieden: eine Fehlerstrom-Schutzeinrichtung ohne IΔn in ihren Texten (etwa 30 mA).</numerusform>
+            <numerusform>%n Fälle nicht entschieden: eine Fehlerstrom-Schutzeinrichtung ohne IΔn in ihren Texten (etwa 30 mA).</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1453"/>
+        <source>%n socket-outlet(s) whose supply was not followed back to a protective device.</source>
+        <translation type="unfinished">
+            <numerusform>%n Steckdose, deren Zuleitung nicht bis zu einem Schutzorgan zurückverfolgt wurde.</numerusform>
+            <numerusform>%n Steckdosen, deren Zuleitung nicht bis zu einem Schutzorgan zurückverfolgt wurde.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1500"/>
+        <source>%n residual current device(s) whose supply side was not found (no source symbol and no open supply wire), not checked.</source>
+        <translation type="unfinished">
+            <numerusform>%n Fehlerstrom-Schutzeinrichtung, deren Einspeiseseite nicht gefunden wurde (kein Quellensymbol und keine offene Zuleitung), nicht geprüft.</numerusform>
+            <numerusform>%n Fehlerstrom-Schutzeinrichtungen, deren Einspeiseseite nicht gefunden wurde (kein Quellensymbol und keine offene Zuleitung), nicht geprüft.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1340"/>
+        <source>%n protective device(s) whose supply side was not found (no source symbol and no open supply wire), not checked.</source>
+        <translation type="unfinished">
+            <numerusform>%n Schutzorgan, dessen Einspeiseseite nicht gefunden wurde (kein Quellensymbol und keine offene Zuleitung), nicht geprüft.</numerusform>
+            <numerusform>%n Schutzorgane, deren Einspeiseseite nicht gefunden wurde (kein Quellensymbol und keine offene Zuleitung), nicht geprüft.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1430"/>
+        <source>%n protective device(s) not checked: supply side not found (add a source symbol at the infeed)</source>
+        <translation type="unfinished">
+            <numerusform>%n Schutzorgan nicht geprüft: Einspeiseseite nicht gefunden (Quellensymbol an der Einspeisung setzen)</numerusform>
+            <numerusform>%n Schutzorgane nicht geprüft: Einspeiseseite nicht gefunden (Quellensymbol an der Einspeisung setzen)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1572"/>
+        <source>%n residual current device(s) not checked: supply side not found (add a source symbol at the infeed)</source>
+        <translation type="unfinished">
+            <numerusform>%n Fehlerstrom-Schutzeinrichtung nicht geprüft: Einspeiseseite nicht gefunden (Quellensymbol an der Einspeisung setzen)</numerusform>
+            <numerusform>%n Fehlerstrom-Schutzeinrichtungen nicht geprüft: Einspeiseseite nicht gefunden (Quellensymbol an der Einspeisung setzen)</numerusform>
+        </translation>
+    </message>
+    <message>
         <location filename="../sources/projectcheck.cpp" line="1093"/>
         <source>Wire width %1 mm is not an ISO 128-20 width</source>
         <translation type="unfinished"></translation>
@@ -23240,6 +23734,16 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <translation>Seite einrichten</translation>
     </message>
     <message>
+        <location filename="../sources/print/projectprintwindow.ui" line="247"/>
+        <source>The arrow of a linked folio report leads to the report at the other end too, not only its label.</source>
+        <translation>Auch der Pfeil eines verknüpften Folienverweises führt zum Verweis am anderen Ende, nicht nur seine Beschriftung.</translation>
+    </message>
+    <message>
+        <location filename="../sources/print/projectprintwindow.ui" line="250"/>
+        <source>Make the folio report arrows links</source>
+        <translation>Pfeile der Folienverweise als Link</translation>
+    </message>
+    <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="77"/>
         <source>Print options</source>
         <comment>window title</comment>
@@ -24268,14 +24772,14 @@ Verfügbare Optionen:
 <context>
     <name>QETDiagramEditor</name>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2614"/>
-        <source>Import EPLAN project (.epdz)…</source>
-        <translation>EPLAN-Projekt importieren (.epdz)…</translation>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2479"/>
+        <source>Import EPLAN project (.zw1, .epdz)…</source>
+        <translation>EPLAN-Projekt importieren (.zw1, .epdz)…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2616"/>
-        <source>Reads an EPLAN export archive and opens it as a QElectroTech project</source>
-        <translation>Liest ein EPLAN-Exportarchiv und öffnet es als QElectroTech-Projekt</translation>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2481"/>
+        <source>Reads an EPLAN project archive or export archive and opens it as a QElectroTech project</source>
+        <translation>Liest ein EPLAN-Projektarchiv oder Exportarchiv und öffnet es als QElectroTech-Projekt</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2676"/>
@@ -41512,6 +42016,167 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
         <source>Toolbars</source>
         <comment>configuration page title</comment>
         <translation>Werkzeugleisten</translation>
+    </message>
+</context>
+<context>
+    <name>WireNumberPatternDialog</name>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="43"/>
+        <source>Wire numbers by pattern</source>
+        <translation type="unfinished">Leiternummern nach Muster</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="48"/>
+        <source>New wires take their number from the pattern</source>
+        <translation type="unfinished">Neue Leiter erhalten ihre Nummer aus dem Muster</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="51"/>
+        <source>{page} folio, {column} column, {row} row, {location} location (+), {plant} plant (=), {n} counter, {n:2} at least two digits, {n:A} letters A, B ... Z, AA</source>
+        <translation type="unfinished">{page} Seite, {column} Spalte, {row} Zeile, {location} Ort (+), {plant} Anlage (=), {n} Zähler, {n:2} mindestens zwei Stellen, {n:A} Buchstaben A, B ... Z, AA</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="55"/>
+        <source>Pattern:</source>
+        <translation type="unfinished">Muster:</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="57"/>
+        <source>Starts again on each folio</source>
+        <translation type="unfinished">Beginnt auf jeder Seite neu</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="58"/>
+        <source>Starts again in each location (+)</source>
+        <translation type="unfinished">Beginnt an jedem Ort (+) neu</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="59"/>
+        <source>One counter for the project</source>
+        <translation type="unfinished">Ein Zähler für das Projekt</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="60"/>
+        <source>Counter:</source>
+        <translation type="unfinished">Zähler:</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="63"/>
+        <source>Numbers left free after each folio, for wires drawn later; the next folios keep their numbers</source>
+        <translation type="unfinished">Nummern, die nach jeder Seite frei bleiben, für später gezeichnete Leiter; die folgenden Seiten behalten ihre Nummern</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="66"/>
+        <source>Reserve per folio:</source>
+        <translation type="unfinished">Reserve je Seite:</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="68"/>
+        <source>By columns (left to right)</source>
+        <translation type="unfinished">Nach Spalten (von links nach rechts)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="69"/>
+        <source>By rows (top down)</source>
+        <translation type="unfinished">Nach Zeilen (von oben nach unten)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="70"/>
+        <source>Order on the folio:</source>
+        <translation type="unfinished">Reihenfolge auf der Seite:</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="73"/>
+        <source>Fixed: numbers stay, new wires take the first free one</source>
+        <translation type="unfinished">Fest: Nummern bleiben, neue Leiter nehmen die erste freie</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="75"/>
+        <source>Recalculate: number every wire anew, in order</source>
+        <translation type="unfinished">Neu berechnen: alle Leiter der Reihe nach neu nummerieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="76"/>
+        <source>Numbers typed by hand (L1, +24V) and frozen wires stay in both</source>
+        <translation type="unfinished">Von Hand geschriebene Nummern (L1, +24V) und eingefrorene Leiter bleiben in beiden Fällen</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="79"/>
+        <source>Numbering:</source>
+        <translation type="unfinished">Nummerierung:</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="82"/>
+        <source>First number:</source>
+        <translation type="unfinished">Erste Nummer:</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="90"/>
+        <source>Now</source>
+        <translation type="unfinished">Jetzt</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="90"/>
+        <source>New</source>
+        <translation type="unfinished">Neu</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="96"/>
+        <source>Number wires now</source>
+        <translation type="unfinished">Leiter jetzt nummerieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="142"/>
+        <source>Wire numbers by pattern...</source>
+        <translation type="unfinished">Leiternummern nach Muster...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="143"/>
+        <source>Number the wires by a pattern like {page}.{n:2}: counter per folio, location or project, reserve per folio, by columns or rows</source>
+        <translation type="unfinished">Leiter nach einem Muster wie {page}.{n:2} nummerieren: Zähler je Seite, Ort oder Projekt, Reserve je Seite, nach Spalten oder Zeilen</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="149"/>
+        <source>Diagram editors</source>
+        <translation type="unfinished">Schaltplaneditoren</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="186"/>
+        <source>(none)</source>
+        <translation type="unfinished">(keine)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="192"/>
+        <source>Every wire already has its number</source>
+        <translation type="unfinished">Jeder Leiter hat schon seine Nummer</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="91"/>
+        <source>This pattern has no fixed text around the counter: names typed by hand that it could give, such as PE for {n:A}, are numbered anew. Freeze those wires to keep them.</source>
+        <translation type="unfinished">Dieses Muster hat keinen festen Text um den Zähler: von Hand eingegebene Namen, die es ergeben kann, etwa PE bei {n:A}, werden neu nummeriert. Diese Leiter einfrieren, um sie zu behalten.</translation>
+    </message>
+</context>
+<context>
+    <name>WireNumberPattern</name>
+    <message>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="245"/>
+        <source>Unknown field %1</source>
+        <translation type="unfinished">Unbekanntes Feld %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="252"/>
+        <source>The pattern needs the counter {n}</source>
+        <translation type="unfinished">Das Muster braucht den Zähler {n}</translation>
+    </message>
+    <message>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="434"/>
+        <source>%1 is too wide: %2 digits at most</source>
+        <translation type="unfinished">%1 ist zu breit: höchstens %2 Stellen</translation>
+    </message>
+    <message>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="493"/>
+        <source>Number wires by pattern</source>
+        <translation type="unfinished">Leiter nach Muster nummerieren</translation>
     </message>
 </context>
 <context>

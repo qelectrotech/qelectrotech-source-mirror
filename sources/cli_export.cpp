@@ -46,6 +46,7 @@
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "titleblockproperties.h"
+#include "utils/foliogroupselection.h"
 #include "wiringlistdb.h"
 #include "wiringlistexport.h"
 
@@ -78,6 +79,8 @@
 #include <QTimeZone>
 #include <QTransform>
 #include <QUuid>
+
+#include <optional>
 
 namespace {
 
@@ -152,6 +155,18 @@ QString diagramStem(Diagram *diagram, int index)
 		.arg(title);
 }
 
+/// Each folio's number in the project (1 for the first): a file is named
+/// after it, so a folio has the same file name whether all folios or one
+/// group of them (--folio-group) are exported.
+QHash<Diagram *, int> folioNumbers(QETProject &project)
+{
+	QHash<Diagram *, int> numbers;
+	const QList<Diagram *> all = project.diagrams();
+	for (int i = 0; i < all.size(); ++i)
+		numbers.insert(all.at(i), i + 1);
+	return numbers;
+}
+
 /// Render @p diagram into @p painter, fitting @p target to the page rect.
 /// @p showTerminals: paint terminal markers (red stroke + blue docking
 /// dot) and terminal names, as the interactive editor does. Off by
@@ -200,11 +215,12 @@ QDateTime sourceDateEpoch()
 	return QDateTime::fromSecsSinceEpoch(seconds, QTimeZone::utc());
 }
 
-int exportPdf(QETProject &project, const QString &output,
+int exportPdf(QETProject &project, const QList<Diagram *> &diagrams,
+			 const QString &output,
 			 bool showTerminals = false, bool embedProject = false,
-			 bool markJumpTargets = false, bool bookmarks = false)
+			 bool markJumpTargets = false, bool bookmarks = false,
+			 bool linkReportArrows = false)
 {
-	const QList<Diagram *> diagrams = project.diagrams();
 	if (diagrams.isEmpty()) {
 		err << "No diagrams to export.\n";
 		return 1;
@@ -327,7 +343,8 @@ int exportPdf(QETProject &project, const QString &output,
 					return true;
 				};
 			}
-			PdfLinks::injectCrossRefLinks(engine, diagram, geom, pageMap, output);
+			PdfLinks::injectCrossRefLinks(engine, diagram, geom, pageMap, output,
+										 linkReportArrows);
 		}
 	}
 	painter.end();
@@ -358,23 +375,22 @@ int exportPdf(QETProject &project, const QString &output,
 	return 0;
 }
 
-int exportImages(QETProject &project, const QString &format,
+int exportImages(QETProject &project, const QList<Diagram *> &diagrams,
+				 const QString &format,
 				 const QString &out_dir, bool showTerminals = false,
 				 bool svgSmallPictures = false)
 {
-	const QList<Diagram *> diagrams = project.diagrams();
 	if (diagrams.isEmpty()) {
 		err << "No diagrams to export.\n";
 		return 1;
 	}
 	QDir().mkpath(out_dir);
 
-	int index = 0;
+	const QHash<Diagram *, int> numbers = folioNumbers(project);
 	for (Diagram *diagram : diagrams) {
-		++index;
 		const QRect r = diagramRect(diagram);
 		const QString path = QDir(out_dir).filePath(
-			diagramStem(diagram, index) + "." + format);
+			diagramStem(diagram, numbers.value(diagram)) + "." + format);
 
 		if (format == "svg") {
 			QSvgGenerator gen;
@@ -410,10 +426,10 @@ int exportImages(QETProject &project, const QString &format,
 /// One DXF file per diagram, written by the same code as the export dialog
 /// (DxfExport) with the dialog's default options -- the export settings of
 /// the preferences -- so both give the same file.
-int exportDxf(QETProject &project, const QString &out_dir, bool showTerminals,
+int exportDxf(QETProject &project, const QList<Diagram *> &diagrams,
+			  const QString &out_dir, bool showTerminals,
 			  bool dxfBlocks, bool dxfAttributes)
 {
-	const QList<Diagram *> diagrams = project.diagrams();
 	if (diagrams.isEmpty()) {
 		err << "No diagrams to export.\n";
 		return 1;
@@ -429,12 +445,11 @@ int exportDxf(QETProject &project, const QString &out_dir, bool showTerminals,
 	if (dxfAttributes)
 		properties.dxf_attributes = true;
 
-	int index = 0;
 	bool has_images = false;
+	const QHash<Diagram *, int> numbers = folioNumbers(project);
 	for (Diagram *diagram : diagrams) {
-		++index;
 		const QString path = QDir(out_dir).filePath(
-			diagramStem(diagram, index) + ".dxf");
+			diagramStem(diagram, numbers.value(diagram)) + ".dxf");
 
 		// Createdxf answers a file it cannot open with a message box and
 		// exit(0), which headless means no message and a success code.
@@ -1406,6 +1421,7 @@ int run(const QStringList &args)
 	const bool embedProject = filtered.removeAll("--embed-project") > 0;
 	const bool markJumpTargets = filtered.removeAll("--mark-jump-targets") > 0;
 	const bool bookmarks = filtered.removeAll("--bookmarks") > 0;
+	const bool linkReportArrows = filtered.removeAll("--link-report-arrows") > 0;
 	const bool dxfBlocks = filtered.removeAll("--dxf-blocks") > 0;
 	const bool dxfAttributes = filtered.removeAll("--dxf-attributes") > 0;
 	const bool svgSmallPictures = filtered.removeAll("--svg-small-pictures") > 0;
@@ -1416,6 +1432,41 @@ int run(const QStringList &args)
 	const bool json = filtered.removeAll("--json") > 0;
 	const bool grid = filtered.removeAll("--grid") > 0;
 	const bool fullDesignation = filtered.removeAll("--full-designation") > 0;
+	// --folio-group G [--folio-subgroup S]: export only the folios of one
+	// folio group, or of one sub-group of it (issue #730)
+	std::optional<FolioGroupSelection::Choice> folioChoice;
+	QString folioSubgroup;
+	bool hasFolioSubgroup = false;
+	for (const char *name : {"--folio-group", "--folio-subgroup"}) {
+		const int i = filtered.indexOf(QLatin1String(name));
+		if (i < 0)
+			continue;
+		if (i + 1 >= filtered.size() || filtered.at(i + 1).isEmpty()
+				|| filtered.at(i + 1).startsWith(QLatin1String("--"))) {
+			err << name << " needs a name.\n";
+			return 2;
+		}
+		const QString value = filtered.at(i + 1);
+		filtered.remove(i, 2);
+		if (filtered.contains(QLatin1String(name))) {
+			err << name << " is given more than once.\n";
+			return 2;
+		}
+		if (qstrcmp(name, "--folio-group") == 0) {
+			folioChoice = FolioGroupSelection::Choice{value, {}, false, 0};
+		} else {
+			folioSubgroup = value;
+			hasFolioSubgroup = true;
+		}
+	}
+	if (hasFolioSubgroup) {
+		if (!folioChoice) {
+			err << "--folio-subgroup needs --folio-group.\n";
+			return 2;
+		}
+		folioChoice->subgroup = folioSubgroup;
+		folioChoice->has_subgroup = true;
+	}
 
 	QString flag;
 	QStringList rest;
@@ -1428,6 +1479,12 @@ int run(const QStringList &args)
 		}
 	}
 	const QString format = exportFlags().value(flag);
+	if (folioChoice && format != "pdf" && format != "png" && format != "svg"
+		&& format != "dxf") {
+		err << "--folio-group only applies to --export-pdf, --export-png, "
+			   "--export-svg and --export-dxf.\n";
+		return 2;
+	}
 	if (fullDesignation && format != "labels") {
 		err << "--full-designation only applies to --export-labels.\n";
 		return 2;
@@ -1472,6 +1529,7 @@ int run(const QStringList &args)
 		bool force = false;
 		QStringList types;   // --type may be given several times (macro package)
 		AasxImportOptions aasx_options;
+		EdzImportOptions edz_options;
 		bool graphics = false;
 		for (int i = 0; i < rest.size(); ++i) {
 			const QString &a = rest.at(i);
@@ -1485,6 +1543,18 @@ int run(const QStringList &args)
 				aasx_options.copy_files = true;
 			} else if (a == "--manufacturer-graphics") {
 				graphics = true;
+			} else if (a == "--overview") {
+				edz_options.overview = true;
+			} else if (a == "--single-line") {
+				edz_options.single_line = true;
+			} else if (a == "--no-panel-layout") {
+				edz_options.panel_layout = false;
+			} else if (a == "--product-picture") {
+				edz_options.product_picture = true;
+			} else if (a == "--merge-split") {
+				edz_options.merge_split = true;
+			} else if (a == "--part" && i + 1 < rest.size()) {
+				edz_options.parts << rest.at(++i);
 			} else if (a.startsWith("--") && i + 1 < rest.size()) {
 				if (a == "--type") types << rest.at(i + 1);
 				opts.insert(a.mid(2), rest.at(++i));
@@ -1548,11 +1618,18 @@ int run(const QStringList &args)
 			err << "Usage: qelectrotech --import-eplan <package.zip | folder | file.dxf | file.edz | file.dwg | file.aasx> "
 			       "<collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] "
 			       "[--wspak part.wspak] [--manufacturer-graphics] [--aasx-element] [--aasx-files] [--force]\n"
+			       "       [.edz: --overview] [--single-line] [--no-panel-layout] [--product-picture]\n"
+			       "       [--merge-split] [--part KEY ...]\n"
 			       "       qelectrotech --import-eplan <collection_dir> --macro-package <zip | folder> "
 			       "(--type T [--type T2 ...] | --all) [--category C] [--manufacturer-graphics]\n"
 			       "  --manufacturer-graphics  also reproduce the manufacturer's drawing "
 			       "(DXF, DWG, macro); off: generic symbols from the technical data\n"
 			       "  --force         also overwrite elements edited since their import\n"
+			       "  --overview, --single-line  .edz: also these variants of its macros\n"
+			       "  --product-picture  .edz: also an element with the product picture;\n"
+			       "                  the same terms as --manufacturer-graphics apply\n"
+			       "  --merge-split   .edz: also one element with all parts of a split device\n"
+			       "  --part KEY      .edz: only this part (e.g. INO.GE20-4DI); repeatable\n"
 			       "  --aasx-element  .aasx: also build the element from its EDZ/DXF/DWG\n"
 			       "  --aasx-files    .aasx: also copy its documents and STEP model; you are\n"
 			       "                  responsible for the manufacturer's terms of use and must\n"
@@ -1566,6 +1643,11 @@ int run(const QStringList &args)
 		if (graphics)
 			err << "Warning: --manufacturer-graphics reproduces the manufacturer's own "
 			       "drawings. They are protected by the rights of their owner: you are "
+			       "responsible for the terms of use of the source, and the elements must "
+			       "not be redistributed or published unless the source allows it.\n";
+		if (edz_options.product_picture)
+			err << "Warning: --product-picture takes over the manufacturer's picture of "
+			       "the part. It is protected by the rights of its owner: you are "
 			       "responsible for the terms of use of the source, and the elements must "
 			       "not be redistributed or published unless the source allows it.\n";
 		const QString source = positional.at(0);
@@ -1597,7 +1679,7 @@ int run(const QStringList &args)
 			}
 			ok = edz ? importer.importEdz(source, opts.value("manufacturer"),
 						      opts.value("category", "General"), opts.value("type"),
-						      positional.at(1))
+						      positional.at(1), edz_options)
 				 : importer.importDxf(source, opts.value("edz"), opts.value("manufacturer"),
 						      opts.value("category", "General"), opts.value("type"),
 						      positional.at(1));
@@ -1830,17 +1912,46 @@ int run(const QStringList &args)
 			<< " <project.qet> <output>\n";
 		return 2;
 	}
+		//Only the drawings build the folios: diagrams() builds every
+		//folio, which the other verbs leave to lazy loading
+	const bool drawing = format == "pdf" || format == "png"
+			|| format == "svg" || format == "dxf";
+	QList<Diagram *> folios;
+	if (drawing)
+		folios = project.diagrams();
+	if (drawing && folioChoice) {
+		folios = FolioGroupSelection::select(folios, *folioChoice);
+		if (folios.isEmpty()) {
+			err << "No folio in group '" << folioChoice->text() << "'.";
+			const QList<FolioGroupSelection::Choice> there =
+				FolioGroupSelection::choices(project.diagrams());
+			if (there.isEmpty()) {
+				err << " The project has no folio groups.\n";
+			} else {
+				err << " Its groups are:\n";
+				for (const FolioGroupSelection::Choice &c : there) {
+					err << "  --folio-group \"" << c.group << "\"";
+					if (c.has_subgroup)
+						err << " --folio-subgroup \"" << c.subgroup << "\"";
+					err << "  (" << c.count << " folio(s))\n";
+				}
+			}
+			return 2;
+		}
+	}
 	if (format == "pdf")
-		return exportPdf(project, output, showTerminals, embedProject,
-						 markJumpTargets, bookmarks);
+		return exportPdf(project, folios, output, showTerminals, embedProject,
+						 markJumpTargets, bookmarks, linkReportArrows);
 	if (embedProject)
 		err << "--embed-project applies to --export-pdf only; ignored.\n";
 	if (markJumpTargets)
 		err << "--mark-jump-targets applies to --export-pdf only; ignored.\n";
 	if (bookmarks)
 		err << "--bookmarks applies to --export-pdf only; ignored.\n";
+	if (linkReportArrows)
+		err << "--link-report-arrows applies to --export-pdf only; ignored.\n";
 	if (format == "dxf")
-		return exportDxf(project, output, showTerminals, dxfBlocks, dxfAttributes);
+		return exportDxf(project, folios, output, showTerminals, dxfBlocks, dxfAttributes);
 	if (format == "cables" || format == "wires")
 		return exportCsv(project, format, output);
 	if (format == "labels")
@@ -1874,7 +1985,7 @@ int run(const QStringList &args)
 		return resaveProject(project, output);
 	if (format == "settb")
 		return setTitleBlock(project, output, rest.mid(2));
-	return exportImages(project, format, output, showTerminals,
+	return exportImages(project, folios, format, output, showTerminals,
 						svgSmallPictures);
 }
 

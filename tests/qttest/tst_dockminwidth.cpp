@@ -476,10 +476,18 @@ class tst_dockminwidth : public QObject
 				return col;
 			};
 			QVERIFY(right_box->text().isEmpty());
-			QCOMPARE(column(), 0);
+				//Narrow the dock itself, and wait for the grid to follow,
+				//rather than trust that a tab next to a narrowed dock is
+				//narrow by the time a fixed wait is over
+			editor->resizeDocks({dock}, {200}, Qt::Horizontal);
+			const auto widths = [dock, group]() {
+				return QByteArray("dock ") + QByteArray::number(dock->width())
+				       + " grid needs " + QByteArray::number(
+						group->minimumSizeHint().width());
+			};
+			QTRY_VERIFY2(column() == 0, widths().constData());
 			editor->resizeDocks({dock}, {900}, Qt::Horizontal);
-			QTest::qWait(300);
-			QCOMPARE(column(), 2);
+			QTRY_VERIFY2(column() == 2, widths().constData());
 
 			editor->removeDockWidget(dock);
 			delete dock;

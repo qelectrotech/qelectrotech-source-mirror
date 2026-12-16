@@ -399,6 +399,7 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE bool exportBom(const QString &output, bool noSlaves = false,
 								   bool noJunctions = false);
 		Q_INVOKABLE bool exportCableList(const QString &output);
+		Q_INVOKABLE bool exportTerminalList(const QString &output);
 		Q_INVOKABLE bool exportWiring(const QString &output);
 		Q_INVOKABLE bool exportNets(const QString &output);
 		Q_INVOKABLE bool exportLinks(const QString &output);
@@ -461,6 +462,14 @@ class QetScriptApi : public QObject
 											  double dx, double dy);
 		Q_INVOKABLE QString routeConductor(int folioIndex, const QString &elementUuid,
 										   int terminalIndex);
+			// The same three, the wire named by its uuid (conductorUuids())
+		Q_INVOKABLE QStringList conductorSegmentsByUuid(int folioIndex, const QString &conductorUuid) const;
+		Q_INVOKABLE bool moveConductorSegmentByUuid(int folioIndex, const QString &conductorUuid,
+													int segmentIndex, double dx, double dy);
+		Q_INVOKABLE QString routeConductorByUuid(int folioIndex, const QString &conductorUuid);
+			// Several wires of one folio together, as one undo step: every
+			// order is tried and the one with the fewest crossings kept
+		Q_INVOKABLE QString routeConductorsByUuid(int folioIndex, const QStringList &conductorUuids);
 		Q_INVOKABLE QString routeConductorBetween(int folioIndex,
 												  const QString &elementUuidA, int terminalIndexA,
 												  const QString &elementUuidB, int terminalIndexB);
@@ -554,6 +563,8 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE QStringList tables() const;
 		Q_INVOKABLE QVariantList query(const QString &sql);
 		Q_INVOKABLE QString queryError() const;
+		Q_INVOKABLE bool exportQuery(const QString &sql,
+									 const QString &output);
 
 		// -- removing a conductor or a folio; folio properties beyond the title --
 		Q_INVOKABLE bool deleteConductor(int folioIndex, const QString &elementUuid, int terminalIndex);
@@ -738,6 +749,8 @@ class QetScriptApi : public QObject
 		Terminal *findTerminal(int folioIndex, const QString &elementUuid, int terminalIndex,
 							   const QString &caller);
 		QString applyRoute(Conductor *conductor, const QString &caller);
+		bool moveSegmentOf(Conductor *conductor, int segmentIndex, double dx, double dy,
+						   const QString &caller);
 		Conductor *findConductor(int folioIndex, const QString &elementUuid, int terminalIndex,
 								 const QString &caller);
 		QList<IndependentTextItem *> sortedTexts(int folioIndex) const;

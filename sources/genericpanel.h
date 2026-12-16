@@ -64,6 +64,7 @@ class GenericPanel : public QTreeWidget {
 	virtual int currentItemType();
 	virtual QETProject *projectForItem(QTreeWidgetItem *) const;
 	virtual Diagram *diagramForItem(QTreeWidgetItem *) const;
+	QList<Diagram *> foliosUnder(QTreeWidgetItem *) const;
 	virtual TitleBlockTemplateLocation templateLocationForItem(
 			QTreeWidgetItem *) const;
 	

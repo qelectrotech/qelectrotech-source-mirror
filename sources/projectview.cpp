@@ -37,6 +37,7 @@
 #include "ui/titleblockpropertieswidget.h"
 #include "undocommand/movediagramcommand.h"
 #include "undocommand/removediagramcommand.h"
+#include "undocommand/removeunreconnectedwirescommand.h"
 
 /**
 	Constructeur
@@ -350,14 +351,28 @@ QString ProjectView::askUserForFilePath(bool assign) {
 		//A project is saved as a .qetz unless a .qet is chosen
 		//(stage D1)
 	QString selected_filter = qetz_filter;
+	QString suggested_suffix = ".qetz";
 	QString filters = qetz_filter + ";;" + qet_filter;
 	if (QetSettings::qetdbEnabled())
 		filters += ";;" + qetdb_filter;
+		//A project with no file yet starts on the file type chosen in
+		//the settings (.qetz unless changed); one that has a file starts
+		//on .qetz
+	if (m_project -> filePath().isEmpty()) {
+		const QString preferred = QetSettings::saveAsStartFormat();
+		if (preferred == "qet") {
+			selected_filter = qet_filter;
+			suggested_suffix = ".qet";
+		} else if (preferred == "qetdb") {
+			selected_filter = qetdb_filter;
+			suggested_suffix = ".qetdb";
+		}
+	}
 	QString filepath = QFileDialog::getSaveFileName(
 		this,
 		tr("Save as", "dialog title"),
 		m_project -> currentDir() + "/" + tr("untitled")
-				+ (selected_filter == qetz_filter ? ".qetz" : ".qet"),
+				+ suggested_suffix,
 		filters,
 		&selected_filter
 	);
@@ -925,11 +940,14 @@ int ProjectView::cleanProject()
 	QCheckBox *clean_tbt		= new QCheckBox(tr("delete unused templates in the project"));
 	QCheckBox *clean_elements   = new QCheckBox(tr("Delete unused elements in  the project"));
 	QCheckBox *clean_categories = new QCheckBox(tr("Delete empty categories"));
+	QCheckBox *clean_wires      = new QCheckBox(tr("Delete conductors that could not be reconnected"));
 	QDialogButtonBox *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
 
 	clean_tbt		-> setChecked(true);
 	clean_elements   -> setChecked(true);
 	clean_categories -> setChecked(true);
+		//Off by default: a dialog nobody set up cleans as it always did
+	clean_wires      -> setChecked(false);
 
 	QDialog clean_dialog(parentWidget());
 #ifdef Q_OS_MACOS
@@ -941,6 +959,7 @@ int ProjectView::cleanProject()
 	clean_dialog_layout -> addWidget(clean_tbt);
 	clean_dialog_layout -> addWidget(clean_elements);
 	clean_dialog_layout -> addWidget(clean_categories);
+	clean_dialog_layout -> addWidget(clean_wires);
 	clean_dialog_layout -> addWidget(buttons);
 	clean_dialog.setLayout(clean_dialog_layout);
 
@@ -958,6 +977,21 @@ int ProjectView::cleanProject()
 		}
 		if (clean_categories->isChecked()) {
 			m_project->embeddedElementCollection()->cleanUnusedDirectory();
+		}
+		if (clean_wires->isChecked()) {
+			//A folio not built keeps its wires in the file as it was and
+			//cannot give them up (lazy folios): building them lets each
+			//folio hand over the wires it could not join to a terminal
+			bool any = false;
+			for (Diagram *folio : m_project->diagrams()) {
+				if (folio->keptWireCount()) {
+					any = true;
+					break;
+				}
+			}
+			if (any) {
+				m_project->undoStack()->push(new RemoveUnreconnectedWiresCommand(m_project));
+			}
 		}
 	}
 	

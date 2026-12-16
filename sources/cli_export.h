@@ -42,7 +42,7 @@ namespace CLIExport {
 		@return process exit code (0 on success).
 
 		Usage:
-		  qelectrotech --export-pdf     <project.qet> <output.pdf> [--show-terminals] [--embed-project] [--mark-jump-targets] [--bookmarks]
+		  qelectrotech --export-pdf     <project.qet> <output.pdf> [--show-terminals] [--embed-project] [--mark-jump-targets] [--bookmarks] [--link-report-arrows] [--folio-group G [--folio-subgroup S]]
 		  qelectrotech --export-png     <project.qet> <output_dir> [--show-terminals]
 		  qelectrotech --export-svg     <project.qet> <output_dir> [--show-terminals] [--svg-small-pictures]
 		  qelectrotech --export-dxf     <project.qet> <output_dir> [--show-terminals] [--dxf-blocks] [--dxf-attributes]
@@ -83,11 +83,22 @@ namespace CLIExport {
 		      The PDF then holds form fields and JavaScript.
 		--bookmarks: one PDF bookmark per folio, "<folio> <title>", and
 		      the PDF opens with the bookmarks shown.
+		--link-report-arrows: the arrow of a linked folio report is a link
+		      to the report at the other end too, not only its label.
 		--dxf-blocks: write each symbol as a DXF block, placed with one
 		      INSERT per use, so a CAD program selects it as one object.
 		--dxf-attributes: as --dxf-blocks, and a symbol's texts (its label,
 		      function...) are attributes of its INSERT. LibreCAD does not
 		      show attributes.
+		--folio-group G: export only the folios of folio group G (PDF,
+		      PNG, SVG, DXF); with --folio-subgroup S, only those of its
+		      sub-group S. A folio's group is the one its title block shows:
+		      its own, else its plant; its sub-group its own, else its
+		      location. A name with " / " is several levels: G picks
+		      the folios of its levels below too ("PlantA" picks those
+		      of "PlantA / LocationX"). A group with no folio is an
+		      error that lists the groups there are. File names keep the
+		      folio's number in the project.
 		--svg-small-pictures: in an SVG, each picture at most four times the
 		      size it is drawn at instead of its full resolution: a much
 		      smaller file, still sharp when printed.

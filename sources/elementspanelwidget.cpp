@@ -26,6 +26,7 @@
 #include "qetproject.h"
 #include "shortcutmanager.h"
 #include "titleblock/templatedeleter.h"
+#include "ui/foliogroupdialog.h"
 #include <QFileInfo>
 #include <QMessageBox>
 #include "qetgraphicsitem/element.h"
@@ -68,6 +69,8 @@ ElementsPanelWidget::ElementsPanelWidget(QWidget *parent) : QWidget(parent) {
 	prj_close                = new QAction(QET::Icons::DocumentClose,          tr("Close this project"),                    this);
 	prj_edit_prop            = new QAction(QET::Icons::DialogInformation,      tr("Project properties"),          this);
 	prj_prop_diagram         = new QAction(QET::Icons::DialogInformation,      tr("Sheet properties"),       this);
+	prj_group_prop           = new QAction(QET::Icons::DialogInformation,      tr("Group properties..."),    this);
+	prj_group_prop -> setStatusTip(tr("Set the plant, location, document kind... of every sheet of this group at once"));
 	prj_add_diagram          = new QAction(QET::Icons::DiagramAdd,              tr("Add a sheet"),                this);
 	prj_insert_diagram_above = new QAction(QET::Icons::DiagramAdd,              tr("Insert a sheet number above"),      this);
 	prj_insert_diagram_below = new QAction(QET::Icons::DiagramAdd,              tr("Insert a sheet number below"),     this);
@@ -110,6 +113,7 @@ ElementsPanelWidget::ElementsPanelWidget(QWidget *parent) : QWidget(parent) {
 	connect(prj_close, &QAction::triggered, this, &ElementsPanelWidget::closeProject);
 	connect(prj_edit_prop, &QAction::triggered, this, &ElementsPanelWidget::editProjectProperties);
 	connect(prj_prop_diagram, &QAction::triggered, this, &ElementsPanelWidget::editDiagramProperties);
+	connect(prj_group_prop, &QAction::triggered, this, &ElementsPanelWidget::editFolioGroupProperties);
 	connect(prj_add_diagram, &QAction::triggered, this, &ElementsPanelWidget::newDiagram);
 	connect(prj_insert_diagram_above, &QAction::triggered, this, &ElementsPanelWidget::insertDiagramAbove);
 	connect(prj_insert_diagram_below, &QAction::triggered, this, &ElementsPanelWidget::insertDiagramBelow);
@@ -243,6 +247,22 @@ void ElementsPanelWidget::editDiagramProperties()
 	if (Diagram *selected_diagram = elements_panel -> selectedDiagram()) {
 		emit(requestForDiagramPropertiesEdition(selected_diagram));
 	}
+}
+
+/**
+	@brief ElementsPanelWidget::editFolioGroupProperties
+	Projects panel, folio group or sub-group row: set the properties of
+	all its folios at once (issue #730)
+*/
+void ElementsPanelWidget::editFolioGroupProperties()
+{
+		//a folio deleted since the menu opened is left out
+	QList<Diagram *> folios;
+	for (const QPointer<Diagram> &folio : std::as_const(m_group_folios))
+		if (folio)
+			folios << folio.data();
+	m_group_folios.clear();
+	FolioGroupDialog::edit(m_group_name, folios, this);
 }
 
 /**
@@ -556,6 +576,20 @@ void ElementsPanelWidget::handleContextMenu(const QPoint &pos) {
 			context_menu -> addAction(prj_move_diagram_downx10);
 			context_menu -> addAction(prj_move_diagram_downx100);
 			break;
+		case QET::FolioGroup: {
+				//the row clicked, which a right-click does not make
+				//current: its folios, taken now
+			m_group_name = item -> text(0);
+			const QList<Diagram *> folios = elements_panel -> foliosUnder(item);
+			m_group_folios.clear();
+			for (Diagram *folio : folios)
+				m_group_folios << folio;
+			prj_group_prop -> setEnabled(!folios.isEmpty()
+						     && folios.first() -> project()
+						     && !folios.first() -> project() -> isReadOnly());
+			context_menu -> addAction(prj_group_prop);
+			break;
+		}
 		case QET::TitleBlockTemplatesCollection:
 			context_menu -> addAction(tbt_add);
 			break;

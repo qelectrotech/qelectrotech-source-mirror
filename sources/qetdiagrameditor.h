@@ -299,6 +299,7 @@ class QETDiagramEditor : public QETMainWindow
 		QAction *m_check_device_types = nullptr;
 		QAction *m_device_types = nullptr;
 		QAction *m_layers = nullptr;
+		QAction *m_manage_material_list = nullptr;
 		QAction *m_part_types = nullptr;
 			/// Place a channel of a PLC card (IEC 61082-1, 7.4.7)
 		QAction *m_place_plc_channel = nullptr;
@@ -392,6 +393,8 @@ class QETDiagramEditor : public QETMainWindow
 		*m_group_selected_texts = nullptr,
 		*m_group_selection = nullptr,   ///< Group the selected items (#1070)
 		*m_ungroup_selection = nullptr, ///< Ungroup the selected groups
+		*m_scale_group = nullptr,       ///< Scale the selected group (setting, off by default)
+		*m_symbol_to_picture = nullptr, ///< Symbols without terminals to pictures (same setting)
 		*m_close_file,			///< Close current project file
 		*m_save_file,			///< Save current project
 		*m_save_file_as,		///< Save current project as a specific file

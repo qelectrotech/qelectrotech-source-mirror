@@ -61,6 +61,7 @@
 #include "autoNum/ui/autonumberingdockwidget.h"
 #include "ui/devicenavigatordockwidget.h"
 #include "ui/checkpaneldockwidget.h"
+#include "ui/wirenumberpatterndialog.h"
 #include "ui/toolmenu.h"
 #include "conductornumexport.h"
 #include "labellistexport.h"
@@ -124,6 +125,7 @@
 #include "undocommand/drawinglayerscommand.h"
 #include "ui/layersdialog.h"
 #include "materiallist/materiallist.h"
+#include "materiallist/materialselectiondialog.h"
 #include "ui/parttypesdialog.h"
 #include "ui/reportsdialog.h"
 #include "ui/plantslocationsdialog.h"
@@ -140,6 +142,8 @@
 #include "utils/qetsettings.h"
 #include "utils/qetutils.h"
 #include "undocommand/groupitemscommand.h"
+#include "undocommand/scalegroupcommand.h"
+#include "undocommand/symboltopicturecommand.h"
 #include "undocommand/alignselectioncommand.h"
 #include "undocommand/mirrorselectioncommand.h"
 #include "undocommand/resetsymboltextscommand.h"
@@ -147,6 +151,8 @@
 #include "undocommand/rotatetextscommand.h"
 #include "diagram.h"
 #include "TerminalStrip/ui/terminalstripeditorwindow.h"
+#include "TerminalStrip/physicalterminal.h"
+#include "TerminalStrip/realterminal.h"
 #include "formatpainter.h"
 #include "ui/diagrameditorhandlersizewidget.h"
 #include "TerminalStrip/ui/addterminalstripitemdialog.h"
@@ -1395,6 +1401,28 @@ void QETDiagramEditor::setUpActions()
 			dialog->show();
 		}
 	});
+	// Direct access to the material list manager
+	m_manage_material_list = new QAction(QET::Icons::DocumentSpreadsheet, tr("Manage material list..."), this);
+	m_manage_material_list->setObjectName(QStringLiteral("manageMaterialList"));
+	m_manage_material_list->setStatusTip(tr("Opens the material list manager to view, edit, import or export parts"));
+	ShortcutManager::instance().registerAction(m_manage_material_list, "diagrameditor.manage_material_list", tr("Diagram editors"), QKeySequence());
+	connect(m_manage_material_list, &QAction::triggered, this, [this]() {
+		QString path = MaterialList::configuredPath();
+		if (path.isEmpty()) path = MaterialList::defaultPath();
+		if (MaterialList::isEmptyFile(path)) {
+			QString error;
+			if (!MaterialList::createFile(path, &error)) {
+				QET::QetMessageBox::critical(
+					this,
+					tr("Material list"),
+					tr("Cannot create the material list file:\n%1\n%2").arg(path, error));
+				return;
+			}
+		}
+		MaterialSelectionDialog dialog(path, this);
+		dialog.setManageMode(true);
+		dialog.exec();
+	});
 	// Devices not drawn the way their device type says
 	m_part_types = new QAction(tr("Parts without a device type..."), this);
 	m_part_types->setObjectName(QStringLiteral("partTypes"));
@@ -1970,6 +1998,8 @@ void QETDiagramEditor::setUpActions()
 	m_group_selected_texts = m_selection_actions_group.addAction( QET::Icons::textGroup,         tr("Group selected texts"));
 	m_group_selection      = m_selection_actions_group.addAction( tr("Group", "fr: Grouper") );
 	m_ungroup_selection    = m_selection_actions_group.addAction( tr("Ungroup") );
+	m_scale_group          = m_selection_actions_group.addAction( tr("Scale the group...") );
+	m_symbol_to_picture    = m_selection_actions_group.addAction( tr("Convert to picture") );
 
 	ShortcutManager::instance().registerAction(m_delete_selection, "diagrameditor.delete_selection", tr("Diagram editors"), Qt::Key_Delete);
 	ShortcutManager::instance().registerAction(m_rotate_selection, "diagrameditor.rotate_selection", tr("Diagram editors"), Qt::Key_Space);
@@ -2123,12 +2153,18 @@ void QETDiagramEditor::setUpActions()
 	m_group_selected_texts->setData("group_selected_texts");
 	m_group_selection     ->setData("group_selection");
 	m_ungroup_selection   ->setData("ungroup_selection");
+	m_scale_group         ->setData("scale_group");
+	m_scale_group         ->setVisible(ScaleGroupCommand::enabledInSettings());
+	m_symbol_to_picture   ->setData("symbol_to_picture");
+	m_symbol_to_picture   ->setVisible(ScaleGroupCommand::enabledInSettings());
 
 		//No default key: Ctrl+G is "jump to element". A user can bind one.
 	ShortcutManager::instance().registerAction(m_group_selection, "diagrameditor.group_selection", tr("Diagram editors"), QKeySequence());
 	ShortcutManager::instance().registerAction(m_ungroup_selection, "diagrameditor.ungroup_selection", tr("Diagram editors"), QKeySequence());
 	m_group_selection  ->setStatusTip(tr("Groups the selected elements, texts, shapes and images: they are selected, moved and copied together", "status bar tip"));
 	m_ungroup_selection->setStatusTip(tr("Breaks up the selected groups", "status bar tip"));
+	m_scale_group->setStatusTip(tr("Scales the selected group: pictures, shapes, free texts and symbols without terminals grow or shrink, other symbols keep their size and only move", "status bar tip"));
+	m_symbol_to_picture->setStatusTip(tr("Replaces the selected symbols without terminals, such as panel layouts, by pictures of themselves: they look the same in earlier versions, but are no longer parts in the lists", "status bar tip"));
 
 	connect(&m_selection_actions_group, &QActionGroup::triggered, this, &QETDiagramEditor::selectionGroupTriggered);
 
@@ -2609,11 +2645,12 @@ void QETDiagramEditor::setUpMenu()
 	});
 	menu_fichier -> addSeparator();
 	//menu_fichier -> addAction(import_diagram);
-		//An EPLAN export archive (.epdz) as a new QElectroTech project
+		//An EPLAN project archive (.zw1) or export archive (.epdz) as a new
+		//QElectroTech project
 	QAction *import_eplan_project = menu_fichier->addAction(
-		QET::Icons::DocumentOpen, tr("Import EPLAN project (.epdz)…"));
+		QET::Icons::DocumentOpen, tr("Import EPLAN project (.zw1, .epdz)…"));
 	import_eplan_project->setObjectName(QStringLiteral("import_eplan_project"));
-	import_eplan_project->setStatusTip(tr("Reads an EPLAN export archive and opens it as a QElectroTech project"));
+	import_eplan_project->setStatusTip(tr("Reads an EPLAN project archive or export archive and opens it as a QElectroTech project"));
 	connect(import_eplan_project, &QAction::triggered, this, [this]() {
 		if (!ImportConsent::confirm(this, ImportConsent::Source::EplanProject)) return;
 		EplanProjectImportDialog dialog(this);
@@ -2712,6 +2749,8 @@ void QETDiagramEditor::setUpMenu()
 	QMenu *group_menu = menu_edition -> addMenu(QET::Icons::textGroup, tr("Group", "fr: Grouper"));
 	group_menu -> addAction(m_group_selection);
 	group_menu -> addAction(m_ungroup_selection);
+	group_menu -> addAction(m_scale_group);
+	group_menu -> addAction(m_symbol_to_picture);
 	group_menu -> addSeparator();
 	group_menu -> addAction(m_group_selected_texts);
 	m_align_menu = menu_edition -> addMenu(tr("Align"));
@@ -2744,6 +2783,7 @@ void QETDiagramEditor::setUpMenu()
 	// menu Projet
 	menu_project -> addAction(m_project_edit_properties);
 	menu_project -> addAction(m_project_history);
+	WireNumberPatternDialog::addMenu(this, menu_project);
 	menu_project -> addAction(m_auto_conductor);
 		//Sits beside m_auto_conductor, the setting it pairs with. It was
 		//toolbar-only and so had no keyboard route at all.
@@ -2762,6 +2802,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_project->addAction(m_check_open_wire_ends);
 	menu_project->addAction(m_device_types);
 	menu_project->addAction(m_check_device_types);
+	menu_project->addAction(m_manage_material_list);
 	menu_project->addAction(m_part_types);
 	menu_project->addAction(m_place_plc_channel);
 		//Every check above at once, in the Check panel
@@ -3007,6 +3048,11 @@ void QETDiagramEditor::saveAs()
 bool QETDiagramEditor::newProject()
 {
 	auto new_project = new QETProject(this);
+	if (DrawingLayers::autoAddStandardLayersToNewProjects()) {
+		DrawingLayers::Set layers = new_project->drawingLayers();
+		DrawingLayers::loadStandardPresets(layers);
+		new_project->setDrawingLayers(layers);
+	}
 
 	// add new diagram
 	new_project -> addNewDiagram();
@@ -4207,14 +4253,81 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 
         if (value == "delete_selection")
         {
-            if (DeleteQGraphicsItemCommand::hasNonDeletableTerminal(dc)) {
-                QET::QetMessageBox::information(this,
-                                                tr("Unable to delete the terminal"),
-                                                tr("The deletion cannot be performed because the selection contains one or more terminals "
-												   "that are bridged and/or belong to a multi-level terminal.\n"
-												   "Unbridge and/or remove the levels from the affected terminals so that they can be "
-												   "deleted"));
-            } else {
+				//A terminal held back by a bridge goes when the reader
+				//says so: the message is the one it always was, with
+				//the question added, and the bridges lose the terminal
+				//(DeleteQGraphicsItemCommand). A terminal held back by
+				//a level of a multi-level one asks as well -- and the
+				//reader may take the whole terminal with its other
+				//levels, which may stand on other folios
+            bool delete_ = !DeleteQGraphicsItemCommand::hasNonDeletableTerminal(dc);
+            bool whole_ = false;
+            if (!delete_ && DeleteQGraphicsItemCommand::hasMultiLevelTerminal(dc)) {
+                QMessageBox box(QMessageBox::Question,
+                                tr("Unable to delete the terminal"),
+                                tr("The deletion cannot be performed because the selection contains one or more terminals "
+                                   "that are bridged and/or belong to a multi-level terminal.\n"
+                                   "Unbridge and/or remove the levels from the affected terminals so that they can be "
+                                   "deleted") + QStringLiteral("\n\n") + tr("Delete them?"),
+                                QMessageBox::Cancel, this);
+                auto *only_ = box.addButton(tr("Delete only the selected terminals"),
+                                            QMessageBox::AcceptRole);
+                auto *all_ = box.addButton(tr("Delete the whole multi-level terminals"),
+                                           QMessageBox::YesRole);
+                box.setDefaultButton(QMessageBox::Cancel);
+                box.exec();
+                if (box.clickedButton() == only_) {
+                    delete_ = true;
+                } else if (box.clickedButton() == all_) {
+                    delete_ = true;
+                    whole_ = true;
+                }
+            } else if (!delete_) {
+                delete_ = QET::QetMessageBox::question(
+                              this,
+                              tr("Unable to delete the terminal"),
+                              tr("The deletion cannot be performed because the selection contains one or more terminals "
+								 "that are bridged and/or belong to a multi-level terminal.\n"
+								 "Unbridge and/or remove the levels from the affected terminals so that they can be "
+								 "deleted") + QStringLiteral("\n\n") + tr("Delete the selection anyway?"),
+                              QMessageBox::Yes | QMessageBox::No,
+                              QMessageBox::No) == QMessageBox::Yes;
+            }
+            if (delete_) {
+				//The other levels of the multi-level terminals: their
+				//symbols go with them, wherever they stand. On this
+				//folio they join the selection, on the other folios
+				//they need a delete command of their own
+				QHash<Diagram *, QList<Element *>> others_;
+				if (whole_) {
+					for (const auto &terminal : dc.m_terminal_elements) {
+						if (terminal.isNull() || !terminal->parentTerminalStrip()
+							|| !terminal->realTerminal()) {
+							continue;
+						}
+						const auto physical_ = terminal->realTerminal()->physicalTerminal();
+						if (!physical_ || physical_->realTerminalCount() < 2) {
+							continue;
+						}
+						for (const auto &level_ : physical_->realTerminals()) {
+							Element *symbol_ = level_ ? level_->element() : nullptr;
+							if (!symbol_ || dc.m_elements.contains(symbol_)) {
+								continue;
+							}
+							others_[symbol_->diagram()] << symbol_;
+						}
+					}
+					const auto here_ = others_.take(diagram);
+					for (Element *symbol_ : here_) {
+						symbol_->setSelected(true);
+					}
+					if (!here_.isEmpty()) {
+						dc += DiagramContent(diagram, true);
+					}
+					if (!others_.isEmpty()) {
+						diagram->undoStack().beginMacro(tr("Delete the terminals"));
+					}
+				}
 					//A cable line is not held by DiagramContent: it is
 					//removed by its own command, which also lets the cable
 					//it belongs to go when no line of it is left anywhere.
@@ -4263,6 +4376,19 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 					} else {
 						diagram->undoStack().push(new BatchCommand(steps, tr("Delete")));
 					}
+				}
+					//The other levels on the other folios: a delete
+					//command each, in the same undo step as everything
+					//else here
+				if (whole_ && !others_.isEmpty()) {
+					for (auto it = others_.constBegin() ; it != others_.constEnd() ; ++it) {
+						for (Element *symbol_ : it.value()) {
+							symbol_->setSelected(true);
+						}
+						DiagramContent other_(it.key(), true);
+						it.key()->undoStack().push(new DeleteQGraphicsItemCommand(it.key(), other_));
+					}
+					diagram->undoStack().endMacro();
 				}
                 dv->adjustSceneRect();
             }
@@ -4345,6 +4471,42 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 		findElementInPanel(currentElement()->location());
 	else if (value == "edit_selected_element")
 		dv->editSelection();
+	else if (value == "scale_group")
+	{
+		if (ScaleGroupCommand::canScale(diagram))
+		{
+			bool ok = false;
+			const int percent = QInputDialog::getInt(
+					this, tr("Scale the group"),
+					tr("Size in percent of the current one:\n"
+					   "pictures, shapes, free texts and symbols without "
+					   "terminals take it,\nsymbols with terminals keep "
+					   "their size and only move."),
+					100, 10, 1000, 5, &ok);
+			if (ok && percent != 100)
+			{
+				auto *command = new ScaleGroupCommand(
+						diagram->selectedItems(), percent / 100.0, diagram);
+				if (command->isValid())
+					diagram->undoStack().push(command);
+				else
+					delete command;
+			}
+		}
+	}
+	else if (value == "symbol_to_picture")
+	{
+		if (SymbolToPictureCommand::canConvert(diagram))
+		{
+			auto *command = new SymbolToPictureCommand(
+					SymbolToPictureCommand::convertible(diagram->selectedItems()),
+					diagram);
+			if (command->isValid())
+				diagram->undoStack().push(command);
+			else
+				delete command;
+		}
+	}
 	else if (value == "group_selection" || value == "ungroup_selection")
 	{
 		GroupItemsCommand *command = value == "group_selection"
@@ -4624,6 +4786,8 @@ void QETDiagramEditor::slot_updateComplexActions()
 			    << m_group_selected_texts
 			    << m_group_selection
 			    << m_ungroup_selection
+			    << m_scale_group
+			    << m_symbol_to_picture
 			    << m_select_same_symbols
 			    << m_show_as_dot
 			    << m_replace_symbols;
@@ -4747,6 +4911,10 @@ void QETDiagramEditor::slot_updateComplexActions()
 
 	m_group_selection  ->setEnabled(GroupItemsCommand::canGroup(diagram_));
 	m_ungroup_selection->setEnabled(GroupItemsCommand::canUngroup(diagram_));
+	m_scale_group->setVisible(ScaleGroupCommand::enabledInSettings());
+	m_scale_group->setEnabled(ScaleGroupCommand::canScale(diagram_));
+	m_symbol_to_picture->setVisible(ScaleGroupCommand::enabledInSettings());
+	m_symbol_to_picture->setEnabled(SymbolToPictureCommand::canConvert(diagram_));
 
 	// actions need only one editable item
 	int selected_image = dc.count(DiagramContent::Images);
@@ -7023,7 +7191,13 @@ void QETDiagramEditor::replaceSelectedSymbols()
 	const QList<Element *> elements = DiagramContent(diagram).m_elements;
 	if (elements.isEmpty())
 		return;
-	const ElementsLocation location = ElementDialog::getOpenElementLocation(this);
+		//What fits: the kind they share, if they share one
+	ElementDialog::Fit fit;
+	fit.link_type = elements.first()->elementData().typeToString();
+	for (Element *element : elements)
+		if (element->elementData().typeToString() != fit.link_type)
+			fit.link_type.clear();
+	const ElementsLocation location = ElementDialog::getReplacementLocation(fit, this);
 	if (!location.isElement())
 		return;
 

@@ -21,8 +21,10 @@
 #include "qetunits.h"
 
 #include <QtTest>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QLabel>
+#include <QSettings>
 #include <QSpinBox>
 
 TitleBlockTemplate *QETApp::defaultTitleBlockTemplate() { return nullptr; }
@@ -37,7 +39,23 @@ class tst_borderpropertiespaper : public QObject
 {
 	Q_OBJECT
 
+	/// The setting "Keep the number of columns and rows"
+	static constexpr const char *keep_key = "diagrameditor/paper_keeps_cell_count";
+
 	private slots:
+	void initTestCase()
+	{
+			//Settings of the tests, not of the user
+		QCoreApplication::setOrganizationName(QStringLiteral("QElectroTech-tests"));
+		QCoreApplication::setApplicationName(QStringLiteral("tst_borderpropertiespaper"));
+		QSettings().remove(QLatin1String(keep_key));
+	}
+
+	void cleanupTestCase()
+	{
+		QSettings().remove(QLatin1String(keep_key));
+	}
+
 	void a4_a3_a4_gives_a4_back()
 	{
 		BorderProperties bp;
@@ -231,6 +249,75 @@ class tst_borderpropertiespaper : public QObject
 		QCOMPARE(paper->currentText(), QString("Custom"));
 		w.setPxPerMm(0);
 		QCOMPARE(paper->currentText(), QString("A3"));
+	}
+	/// Issue 2152: the folio size under the paper size follows a paper
+	/// size picked, not only a folio opened again
+	void folio_size_follows_the_paper()
+	{
+		BorderProperties bp;
+		BorderPropertiesWidget w(bp);
+		w.setTitleBlockSize(50, Qt::BottomEdge, Qt::AlignTop);
+		auto *paper = w.findChild<QComboBox *>("m_paper_cb");
+		auto *label = w.findChildren<QLabel *>().last();
+		const QString before = label->text();
+		paper->setCurrentIndex(paper->findText("A3"));
+		emit paper->activated(paper->currentIndex());
+		const QString picked = label->text();
+		QVERIFY2(picked != before, qPrintable(picked));
+		w.setProperties(w.properties());
+		QCOMPARE(label->text(), picked);
+	}
+
+	/// Issue 2152: with "Keep the number of columns and rows" a paper
+	/// size changes the size of the cells, not their number
+	void paper_keeps_the_cell_count()
+	{
+		BorderProperties bp;
+		BorderPropertiesWidget w(bp);
+		w.setTitleBlockSize(50, Qt::BottomEdge, Qt::AlignTop);
+		auto *paper = w.findChild<QComboBox *>("m_paper_cb");
+		auto *orient = w.findChild<QComboBox *>("m_orientation_cb");
+		auto *keep = w.findChild<QCheckBox *>("m_keep_cells_cb");
+		auto *cw = w.findChild<QSpinBox *>("m_columns_width_sp");
+		auto *rh = w.findChild<QSpinBox *>("m_rows_height_sp");
+		auto *cc = w.findChild<QSpinBox *>("m_colums_count_sp");
+		auto *rc = w.findChild<QSpinBox *>("m_rows_count_sp");
+		QVERIFY(paper && orient && keep && cw && rh && cc && rc);
+		QVERIFY(!keep->isChecked());	// off by default
+		keep->setChecked(true);
+		cc->setValue(10);
+		rc->setValue(4);
+		auto pick = [&](const char *name) {
+			paper->setCurrentIndex(paper->findText(name));
+			orient->setCurrentIndex(0);
+			emit paper->activated(paper->currentIndex());
+		};
+		for (const char *name : {"A3", "A4", "A2", "A4"})
+		{
+			pick(name);
+			QCOMPARE(cc->value(), 10);
+			QCOMPARE(rc->value(), 4);
+				//The folio fills the paper to a pixel per cell
+			const BorderProperties &p = w.properties();
+			const int page_w = qRound((QString(name) == "A3" ? 420 : QString(name) == "A2" ? 594 : 297)
+						  * 96.0 / 25.4);
+			const int left_w = page_w - (qRound(p.rows_header_width) + 1 + cc->value() * cw->value());
+			QVERIFY2(left_w >= 0 && left_w < 10, qPrintable(QString::number(left_w)));
+				//and the paper is found again
+			w.setProperties(w.properties());
+			QCOMPARE(paper->currentText(), QString(name));
+		}
+
+			//Off, the cells keep their size again
+		keep->setChecked(false);
+		pick("A3");
+		QVERIFY(cc->value() != 10 || rc->value() != 4);
+
+			//The choice is remembered for the next folio
+		keep->setChecked(true);
+		BorderPropertiesWidget next(bp);
+		QVERIFY(next.findChild<QCheckBox *>("m_keep_cells_cb")->isChecked());
+		keep->setChecked(false);
 	}
 };
 

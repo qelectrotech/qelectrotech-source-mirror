@@ -408,6 +408,7 @@ QetGraphicsTableItem *QetGraphicsTableFactory::newTable(Diagram *diagram, AddTab
 			auto *db_model = new ProjectDBModel(diagram->project(), diagram->project());
 			db_model->setIdentifier(query_widget->modelIdentifier());
 			db_model->setQuery(query_widget->queryStr());
+			db_model->setGroupHeadings(query_widget->groupHeadings());
 			model = db_model;
 		} else if (auto query_widget = dynamic_cast<PlcQueryWidget *>(dialog->contentWidget())) {
 			auto *db_model = new ProjectDBModel(diagram->project(), diagram->project());

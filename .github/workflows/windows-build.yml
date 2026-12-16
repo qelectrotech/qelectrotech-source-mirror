@@ -232,6 +232,22 @@ jobs:
           done
           set -e
 
+          echo "=== FFmpeg / libva in the package (antivirus false positives, #2137) ==="
+          pacman -Q mingw-w64-ucrt-x86_64-libva mingw-w64-ucrt-x86_64-ffmpeg 2>/dev/null || true
+          for f in "$BIN"/libva*.dll; do
+            [ -f "$f" ] && sha256sum "$f"
+          done
+          for f in "$BIN"/*.dll "$BIN"/*.exe; do
+            [ -f "$f" ] || continue
+            needed=$(objdump -p "$f" 2>/dev/null \
+              | awk '/DLL Name:/ {print tolower($3)}' \
+              | grep -E '^(libva|libav|libswscale|libswresample)' \
+              | tr '\n' ' ' || true)
+            if [ -n "$needed" ]; then
+              echo "  $(basename "$f") imports: $needed"
+            fi
+          done
+
           DLL_COUNT=$(find "$BIN" -name "*.dll" | wc -l)
           echo "=== $DLL_COUNT DLLs present after scan ==="
           ls -lh "$BIN/QElectroTech.exe" || { echo "ERROR: exe missing from bin/"; exit 1; }

@@ -34,6 +34,7 @@
 #include <ui/conductorpropertiesdialog.h>
 #include "conductortextitem.h"
 #include "conductordefinitionmark.h"
+#include "conductorendlabels.h"
 #include "element.h"
 #include <QetGraphicsItemModeler/qetgraphicshandleritem.h>
 #include <utils/qetutils.h>
@@ -625,6 +626,23 @@ QPointF Conductor::extendTerminal(const QPointF &terminal, Qet::Orientation term
 namespace {
 	/// See Conductor::outlinesLightWires(); -1 until read from the settings
 	int s_outlines_light_wires = -1;
+	/// See Conductor::drawsCoreColors(); -1 until read from the settings
+	int s_draws_core_colors = -1;
+	/// A two-colour core with no stripe length of its own gets this one,
+	/// the one a green-yellow wire picked from the colour menu gets
+	constexpr qreal core_dash_size = 10;
+
+	/**
+		@return the colour code of the cable core @p properties is, when
+		Conductor::drawsCoreColors() and the core's colour is a known one;
+		nullptr otherwise
+	*/
+	const ConductorColorCodes::Code *drawnCoreColor(const ConductorProperties &properties)
+	{
+		if (!Conductor::drawsCoreColors()) return nullptr;
+		return ConductorColorCodes::findCoreColor(
+			ConductorColorCodes::coreColor(properties));
+	}
 	/// A wire lighter than this (0 black, 1 white) gets the outline
 	constexpr qreal light_wire_lightness = 0.85;
 }
@@ -656,6 +674,35 @@ void Conductor::setOutlinesLightWires(bool outline)
 }
 
 /**
+	@brief Conductor::drawsCoreColors
+	@return true if a wire which is a core of a cable is drawn in the
+	colour its cable gives that core (BK, GNYE, or "sw", "gnge" of DIN
+	47100), in place of its own colour. Off by default. Nothing is
+	stored: the wire keeps its own colour, used again once it is no
+	core any more or the setting is off.
+*/
+bool Conductor::drawsCoreColors()
+{
+	if (s_draws_core_colors < 0) {
+		QSettings settings;
+		s_draws_core_colors = settings.value(
+			QStringLiteral("diagrameditor/draw_core_colors"), false).toBool();
+	}
+	return s_draws_core_colors;
+}
+
+/**
+	@brief Conductor::setDrawsCoreColors
+	@param draw : see drawsCoreColors(); kept in the settings
+*/
+void Conductor::setDrawsCoreColors(bool draw)
+{
+	s_draws_core_colors = draw;
+	QSettings settings;
+	settings.setValue(QStringLiteral("diagrameditor/draw_core_colors"), draw);
+}
+
+/**
 	Dessine le conducteur sans antialiasing.
 	@param painter Le QPainter a utiliser pour dessiner le conducteur
 	@param options Les options de style pour le conducteur
@@ -676,7 +723,11 @@ void Conductor::paint(QPainter *painter, const QStyleOptionGraphicsItem *options
 	const QET::Palette::SheetInk sheet_ink = PaletteGraphicsView::paintingInk(qw);
 	PotentialType potential_type;
 	const bool typed = potentialTypeFormat(&potential_type);
-	QColor final_conductor_color(typed ? potential_type.color : m_properties.color);
+		//A core of a cable takes the colour of its core, when asked for;
+		//a potential type, which the project draws from, still wins
+	const ConductorColorCodes::Code *core = typed ? nullptr : drawnCoreColor(m_properties);
+	QColor final_conductor_color(typed ? potential_type.color
+								 : core ? core->color : m_properties.color);
 		//False when a highlight, alert or selection colour replaces it
 	bool own_colour = false;
 	if (m_preview) {
@@ -764,12 +815,15 @@ void Conductor::paint(QPainter *painter, const QStyleOptionGraphicsItem *options
 	}
 	painter -> drawPath(painted_path);
 		//Draw the second color
-	if(m_properties.m_bicolor && !typed)
+	const bool bicolor = core ? core->isTwoColour() : m_properties.m_bicolor;
+	if (bicolor && !typed)
 	{
-		final_conductor_pen.setColor(m_properties.m_color_2);
+		final_conductor_pen.setColor(core ? core->color_2 : m_properties.m_color_2);
 		final_conductor_pen.setStyle(Qt::CustomDashLine);
+		const qreal dash_size = core && m_properties.m_dash_size < 2
+				? core_dash_size : m_properties.m_dash_size;
 		QVector<qreal> dash_pattern;
-		dash_pattern << m_properties.m_dash_size << m_properties.m_dash_size *2;
+		dash_pattern << dash_size << dash_size *2;
 		final_conductor_pen.setDashPattern(dash_pattern);
 		painter->save();
 		painter->setPen(final_conductor_pen);
@@ -1582,6 +1636,30 @@ bool Conductor::moveSegment(int index, qreal dx, qreal dy)
 }
 
 /**
+	@brief Conductor::canSetPathPoints
+	@return whether setPathPoints() would take @p scene_points: from
+	terminal1's docking point to terminal2's, every segment horizontal or
+	vertical, and at least three points. Changes nothing.
+*/
+bool Conductor::canSetPathPoints(const QList<QPointF> &scene_points) const
+{
+	if (scene_points.size() < 3 || !terminal1 || !terminal2) return false;
+	const auto isNear = [](const QPointF &a, const QPointF &b) {
+		return qAbs(a.x() - b.x()) < 0.5 && qAbs(a.y() - b.y()) < 0.5;
+	};
+	if (!isNear(scene_points.first(), terminal1->dockConductor()) ||
+		!isNear(scene_points.last(), terminal2->dockConductor()))
+		return false;
+	for (int i = 1; i < scene_points.size(); ++i) {
+		const QPointF p = scene_points.at(i);
+		if (qAbs(p.x() - scene_points.at(i - 1).x()) > 0.01
+			&& qAbs(p.y() - scene_points.at(i - 1).y()) > 0.01)
+			return false;
+	}
+	return true;
+}
+
+/**
 	@brief Conductor::setPathPoints
 	Replace this conductor's path by the one through @p scene_points, and
 	push one undo step for it -- the same ChangeConductorCommand a manual
@@ -1590,27 +1668,13 @@ bool Conductor::moveSegment(int index, qreal dx, qreal dy)
 	@param scene_points in scene coordinates, from terminal1's docking
 	point to terminal2's, every segment horizontal or vertical
 	@return false, changing nothing, if the points do not make such a path
+	(see canSetPathPoints())
 */
 bool Conductor::setPathPoints(const QList<QPointF> &scene_points)
 {
-	if (scene_points.size() < 2 || !terminal1 || !terminal2) return false;
-	const auto isNear = [](const QPointF &a, const QPointF &b) {
-		return qAbs(a.x() - b.x()) < 0.5 && qAbs(a.y() - b.y()) < 0.5;
-	};
-	if (!isNear(scene_points.first(), terminal1->dockConductor()) ||
-		!isNear(scene_points.last(), terminal2->dockConductor()))
-		return false;
+	if (!canSetPathPoints(scene_points)) return false;
 	QList<QPointF> points;
-	for (int i = 0; i < scene_points.size(); ++i) {
-		const QPointF p = scene_points.at(i);
-		if (i && qAbs(p.x() - scene_points.at(i - 1).x()) > 0.01
-			  && qAbs(p.y() - scene_points.at(i - 1).y()) > 0.01)
-			return false;
-		points << mapFromScene(p);
-	}
-		// A two-point path has nothing to segment between: let the
-		// application draw it, as for a conductor with no profile.
-	if (points.size() < 3) return false;
+	for (const QPointF &p : scene_points) points << mapFromScene(p);
 
 	before_mov_text_pos_ = m_text_item->pos();
 	pointsToSegments(points);
@@ -1801,6 +1865,7 @@ QUndoCommand *Conductor::followDrawingStandard(
 void Conductor::calculateTextItemPosition()
 {
 	updateDefinitionMark();
+	updateEndLabels();
 	if (!m_text_item || !diagram() || m_properties.type != ConductorProperties::Multi)
 		return;
 
@@ -2136,6 +2201,26 @@ void Conductor::updateDefinitionMark()
 		} else {
 			c->m_definition_mark->refresh();
 		}
+	}
+}
+
+/**
+	@brief Conductor::updateEndLabels
+	Show, refresh or remove the conductor's text at each of its ends, as
+	its properties ask.
+*/
+void Conductor::updateEndLabels()
+{
+	const bool wanted = scene() && m_text_item
+			&& m_properties.m_end_labels
+			&& m_properties.type == ConductorProperties::Multi;
+	if (!wanted) {
+		delete m_end_labels;
+		m_end_labels = nullptr;
+	} else if (!m_end_labels) {
+		m_end_labels = new ConductorEndLabels(this);
+	} else {
+		m_end_labels->refresh();
 	}
 }
 
@@ -2890,12 +2975,15 @@ bool isContained(const QPointF &a, const QPointF &b, const QPointF &c) {
 /**
 	@brief Conductor::drawnColor
 	@return the colour the conductor is drawn in: its potential type's when
-	the project draws from them, else its own
+	the project draws from them, its core's when it is a core of a cable
+	drawn in its core colour (drawsCoreColors()), else its own
 */
 QColor Conductor::drawnColor() const
 {
 	PotentialType type;
-	return potentialTypeFormat(&type) ? type.color : m_properties.color;
+	if (potentialTypeFormat(&type)) return type.color;
+	if (const auto *core = drawnCoreColor(m_properties)) return core->color;
+	return m_properties.color;
 }
 
 /**

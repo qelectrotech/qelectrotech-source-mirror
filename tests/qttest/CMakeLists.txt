@@ -568,6 +568,7 @@ qet_add_app_test(tst_folioautonumcopy tst_folioautonumcopy.cpp)
 # A folio's group and sub-group: named, or its plant and location; title
 # block variables, kept by .qet and .qetdb, absent from older files.
 qet_add_app_test(tst_foliogroup tst_foliogroup.cpp)
+qet_add_app_test(tst_groupscale tst_groupscale.cpp)
 qet_add_app_test(tst_drawingstandard tst_drawingstandard.cpp)
 target_compile_definitions(tst_drawingstandard PRIVATE
   QET_EXAMPLES_DIR="${QET_DIR}/examples")
@@ -627,9 +628,22 @@ qet_add_app_test(tst_foliotree tst_foliotree.cpp)
 # "number format 1 - Plant": a conductor numbering part counting each plant
 # (=) on its own; counts kept by .qet and .qetdb.
 qet_add_app_test(tst_plantcounter tst_plantcounter.cpp)
+# Wires or symbols numbered in one step (automatic connection, "insert
+# n x") each take a number; the counter goes on by as many; one undo.
+qet_add_app_test(tst_autonumonestep tst_autonumonestep.cpp)
+
+# A symbol put on a numbered wire: the numbers of the two sides, by the
+# setting; the question and its remembered answer; one undo.
+qet_add_app_test(tst_splitwirenumbers tst_splitwirenumbers.cpp)
 # Renumber conductors: one number per potential, folio then top-left order,
 # frozen and unchosen kept, plant counters, one undo step.
 qet_add_app_test(tst_renumberwires tst_renumberwires.cpp)
+# Wires a folio could not join to a terminal and kept (F127, F128): taken
+# out of the folio by the Clean project option, given back by undo.
+qet_add_app_test(tst_unreconnectedwires tst_unreconnectedwires.cpp)
+# The same, for wires whose ends cannot be read: kept with no uuid at all,
+# so that two of them are one uuid to the set of wire uuids.
+qet_add_app_test(tst_unreadablewires tst_unreadablewires.cpp)
 # Placing a macro: its labels and question-mark texts.
 qet_add_app_test(tst_macrolabels tst_macrolabels.cpp)
 # qet_plc_io: one row per PLC I/O entry, with the slave linked to it.
@@ -716,6 +730,12 @@ qet_add_app_test(tst_terminallist tst_terminallist.cpp)
 # way the terminal strip manager does, its pages break at the strips and
 # its CSV export writes the columns it is asked for
 qet_add_app_test(tst_terminallisttable tst_terminallisttable.cpp)
+# A script exports the terminal list as CSV: the bytes the diagram
+# editor's export action writes, BOM, header line, a bad path refused.
+qet_add_app_test(tst_exportterminallist tst_exportterminallist.cpp)
+# A script writes a query's rows as CSV: the read-only SQL qet.query()
+# takes, the format every CSV export writes, a write statement refused.
+qet_add_app_test(tst_exportquery tst_exportquery.cpp)
 # qet_cables: one row per cable, in its own place or its first folio's (tst_cablelist, above).
 # The labels file behind a symbol's prefix is read once, and again only when it changes.
 qet_add_app_test(tst_labelsfilecache tst_labelsfilecache.cpp)
@@ -790,6 +810,8 @@ qet_add_app_test(tst_collectionitemafterquit tst_collectionitemafterquit.cpp)
 qet_add_app_test(tst_collectionmodelquit tst_collectionmodelquit.cpp)
 target_compile_definitions(tst_collectionmodelquit PRIVATE
   "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+# The dialog that picks a symbol from the collections has a search field.
+qet_add_app_test(tst_elementdialogsearch tst_elementdialogsearch.cpp)
 # The first call of QETApp::langFromSetting() can come from several of the
 # collection's loading threads at once.
 qet_add_app_test(tst_langfromsettingthreads tst_langfromsettingthreads.cpp)
@@ -1055,6 +1077,11 @@ qet_add_app_test(tst_connectordeviceplan tst_connectordeviceplan.cpp)
 # dialog placing one lists the parts, says which of them are already placed
 # and can place them all at once, every part on a folio of its own.
 qet_add_app_test(tst_terminalstripbreak tst_terminalstripbreak.cpp)
+
+# Deleting the symbol of a terminal a bridge of its terminal block
+# joins: the bridge loses it and the undo brings both back. A terminal
+# held by a level of a multi-level one is left to the strip editor.
+qet_add_app_test(tst_deleteterminal tst_deleteterminal.cpp)
 
 # What a wire which is no core of a cable is named by: what it reaches
 # past the folio reports (cross-references) it runs into. The plan of a
@@ -1336,7 +1363,7 @@ target_include_directories(tst_customizedialog PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_customizedialog PRIVATE Qt::Test Qt::Widgets)
 
 # File > Import EPLAN project: the command line of the import program, its
-# output and the manifest of an EPLAN export archive (.epdz).
+# output (.epdz and .zw1) and the manifest of an EPLAN export archive (.epdz).
 add_executable(
   tst_eplanprojectimport
   tst_eplanprojectimport.cpp
@@ -1443,6 +1470,11 @@ target_compile_definitions(tst_spacemouseconnexion PRIVATE
   FAKE_CONNEXION="$<TARGET_FILE:fakeconnexion>")
 target_include_directories(tst_spacemouseconnexion PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_spacemouseconnexion PRIVATE Qt::Test Qt::Core)
+
+# tst_crashhandler and tst_crashdumps compile files that print the commit; see
+# cmake/git_last_commit_sha.cmake.
+set_property(SOURCE ${QET_GIT_COMMIT_SHA_FILES} APPEND PROPERTY
+  COMPILE_DEFINITIONS GIT_COMMIT_SHA="${GIT_COMMIT_SHA}")
 
 # CrashHandler::formatInt() -- the async-signal-safe decimal formatter the
 # signal handler uses for the "Signal: N" line of a crash dump. Compiles
@@ -1667,6 +1699,9 @@ target_compile_definitions(tst_pdflinkorder PRIVATE
 # --export-pdf --mark-jump-targets: each link's action chain GoTo -> hide
 # all frames -> show the target's frame -> JavaScript, with a push button
 # over the link carrying the same chain; none of it without the switch.
+# An output path containing "mark=" or "fitr=" keeps the frames and zoom.
+# Without --link-report-arrows the folio report arrows are no links:
+# 304 links in industrial.qet, as before.
 add_executable(
   tst_pdfjumpmark
   tst_pdfjumpmark.cpp)
@@ -1826,6 +1861,14 @@ if(QET_HAS_SCRIPTING)
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/eplan_import/eplan_zw1/tests/test_epdz_nach_qet.py)
     set_tests_properties(tst_epdzimportpython PROPERTIES
+      TIMEOUT ${qet_probe_ctest_timeout}
+      ENVIRONMENT "QET_BINARY=$<TARGET_FILE:qelectrotech>;QET_ENABLE_SCRIPTING=1;QET_LOG_DISABLE=1")
+    # The import program for EPLAN project archives (.zw1): its 7z reader on
+    # archives the test writes itself, and the refusal of unreadable ones.
+    add_test(NAME tst_zw1importpython
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/eplan_import/eplan_zw1/tests/test_zw1_nach_qet.py)
+    set_tests_properties(tst_zw1importpython PROPERTIES
       TIMEOUT ${qet_probe_ctest_timeout}
       ENVIRONMENT "QET_BINARY=$<TARGET_FILE:qelectrotech>;QET_ENABLE_SCRIPTING=1;QET_LOG_DISABLE=1")
   endif()
@@ -2805,6 +2848,19 @@ target_compile_definitions(tst_cliquery PRIVATE
   "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
   "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
 
+# --folio-group / --folio-subgroup: an export limited to one folio group
+# (issue #730). Runs the real binary.
+add_executable(
+  tst_cliexportgroup
+  tst_cliexportgroup.cpp)
+add_test(NAME tst_cliexportgroup COMMAND tst_cliexportgroup)
+add_dependencies(tst_cliexportgroup qelectrotech)
+target_link_libraries(tst_cliexportgroup PRIVATE Qt::Test)
+target_compile_definitions(tst_cliexportgroup PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+  "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
+  "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+
 # A .qetdb survives a kill during its save, a sync tool copying it during
 # its save, a full disk and a missing folder; damaged files never crash
 # QElectroTech. QET-SQL-FORMAT S5.
@@ -2854,6 +2910,10 @@ target_compile_definitions(tst_terminalstage PRIVATE
 # The Check panel (#1878 B1): every check at once, each finding shown on
 # its folio; wires over the limit and repeated terminal names are new.
 qet_add_app_test(tst_projectcheck tst_projectcheck.cpp)
+# The Check panel's own checks: the circuit read as a graph of its
+# potentials (interlocks, self-holding, wire protection, RCDs), contacts
+# with no coil, devices with no label, and their corrections (CheckFixes).
+qet_add_app_test(tst_circuitcheck tst_circuitcheck.cpp)
 # The choices of the checks kept in the project (#1878 B12), and each
 # check switched off or a finding accepted for the project (#1878 B8).
 qet_add_app_test(tst_checksettings tst_checksettings.cpp)
@@ -2895,6 +2955,11 @@ qet_add_app_test(tst_outlinelightwires tst_outlinelightwires.cpp)
 # the separation lets through from the other -- the voltage / protocol and
 # the drawing -- and a new number of its own.
 qet_add_app_test(tst_functionseparation tst_functionseparation.cpp)
+# The conductor's text at each end, along the wire.
+qet_add_app_test(tst_conductorendlabels tst_conductorendlabels.cpp)
+# Wire numbers by pattern: fields, settings kept with the project, and
+# the numbers given in fixed and in recalculate mode.
+qet_add_app_test(tst_wirenumberpattern tst_wirenumberpattern.cpp)
 
 # Settings for every test. get_property(... TESTS) only sees the tests added
 # so far, so they wait for the end of this file: a test takes them wherever
@@ -3042,6 +3107,10 @@ target_compile_definitions(tst_labellistexport PRIVATE
 # single DXF with black-box frames, the part data of an .edz, and the
 # fingerprint that keeps elements edited since their import.
 qet_add_app_test(tst_eplanpartimport tst_eplanpartimport.cpp)
+# The import of EPLAN parts (.edz) in depth: packages of several parts,
+# part data and connection points, all representation types of a macro,
+# its pictures, the product picture and the import dialog.
+qet_add_app_test(tst_edzimport tst_edzimport.cpp)
 # Cabinet layout in 2D: mounting surfaces, DIN rails, ducts, cut-outs,
 # devices and terminal strips drawn to scale, their holes, the DXF of the
 # drilling pattern, undo, the properties panel and the script API; the heat
@@ -3065,6 +3134,8 @@ target_compile_definitions(tst_splanimportdialog PRIVATE
 qet_add_app_test(tst_wscadimportdialog tst_wscadimportdialog.cpp)
 target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")
+# The file type Save As starts on for a new project: .qetdb by default.
+qet_add_app_test(tst_defaultprojectformat tst_defaultprojectformat.cpp)
 # Format painter for shapes, cables, and direct text items.
 qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)
 # Element editor: the <image> part of a symbol, drawn in its box, turned,
