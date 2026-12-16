@@ -19,6 +19,8 @@
 #include "qetgraphicsitem/ViewItem/projectdbmodel.h"
 #include "properties/revisionlist.h"
 #include "dataBase/ui/summaryquerywidget.h"
+#include "foliogroupedit.h"
+#include "ui/foliogroupdialog.h"
 #include "diagram.h"
 #include "qetapptest.h"
 #include "qetproject.h"
@@ -28,13 +30,16 @@
 #include "utils/foliogroupselection.h"
 #include "utils/qetsettings.h"
 
+#include <QCheckBox>
 #include <QDomDocument>
+#include <QLineEdit>
 #include <QSettings>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QtTest>
-#include <QCheckBox>
+#include <QUndoCommand>
+#include <QUndoStack>
 
 /**
 	A folio's group and sub-group: named by the user, or left empty to be
@@ -381,6 +386,122 @@ private slots:
 		QCOMPARE(rows, QStringList({
 			QStringLiteral("FACTORY|CP1"),
 			QStringLiteral("Lists|Material list")}));
+	}
+
+		//Group properties (#730): the group's value is the one most
+		//folios have; on a tie the first
+	void groupValueIsTheMostCommon()
+	{
+		using namespace FolioGroupEdit;
+		TitleBlockProperties a, b, c;
+		a.plant = QStringLiteral("P1");
+		b.plant = QStringLiteral("P2");
+		c.plant = QStringLiteral("P2");
+		State s = state({a, b, c}, Field::Plant);
+		QCOMPARE(s.value, QStringLiteral("P2"));
+		QCOMPARE(s.own, 1);
+		s = state({a, b}, Field::Plant);
+		QCOMPARE(s.value, QStringLiteral("P1"));
+		QCOMPARE(s.own, 1);
+		s = state({a, b, c}, Field::DocumentKind);
+		QCOMPARE(s.value, QString());
+		QCOMPARE(s.own, 0);
+	}
+
+		//A folio with its own value keeps it, unless asked
+	void ownValueIsKept()
+	{
+		using namespace FolioGroupEdit;
+		TitleBlockProperties a, b, c;
+		a.plant = b.plant = QStringLiteral("P1");
+		c.plant = QStringLiteral("SPECIAL");
+		const QList<Change> changes {
+			{Field::Plant, QStringLiteral("P1"), QStringLiteral("P9")},
+			{Field::HigherPlant, QString(), QStringLiteral("A1")}};
+
+		QList<TitleBlockProperties> r = apply({a, b, c}, changes, false);
+		QCOMPARE(r.at(0).plant, QStringLiteral("P9"));
+		QCOMPARE(r.at(1).plant, QStringLiteral("P9"));
+		QCOMPARE(r.at(2).plant, QStringLiteral("SPECIAL"));
+		for (const TitleBlockProperties &tb : r)
+			QCOMPARE(tb.higher_plant, QStringLiteral("A1"));
+
+		r = apply({a, b, c}, changes, true);
+		QCOMPARE(r.at(2).plant, QStringLiteral("P9"));
+	}
+
+		//The dialog asks only for the fields edited, the box ticked or not:
+		//a field left as it is never overwrites the folios' own values
+	void dialogChangesOnlyEditedFields()
+	{
+		QETProject project;
+		Diagram *one = project.addNewDiagram();
+		Diagram *two = project.addNewDiagram();
+		Diagram *three = project.addNewDiagram();
+		setFolio(one, QStringLiteral("P1"), QStringLiteral("L1"));
+		setFolio(two, QStringLiteral("P1"), QStringLiteral("L1"));
+		setFolio(three, QStringLiteral("P1"), QStringLiteral("OWN"));
+
+		FolioGroupDialog dialog(QStringLiteral("P1"), {one, two, three});
+		const QList<QLineEdit *> edits = dialog.findChildren<QLineEdit *>();
+		const QList<FolioGroupEdit::Field> fields = FolioGroupEdit::fields();
+		QCOMPARE(edits.size(), fields.size());
+		dialog.findChild<QCheckBox *>()->setChecked(true);
+		QVERIFY(dialog.changes().isEmpty());
+
+		edits.at(fields.indexOf(FolioGroupEdit::Field::Plant))->setText(QStringLiteral("P2"));
+		const QList<FolioGroupEdit::Change> changes = dialog.changes();
+		QCOMPARE(changes.size(), 1);
+		QCOMPARE(changes.first().field, FolioGroupEdit::Field::Plant);
+		QVERIFY(dialog.changeOwn());
+	}
+
+		//One undo step for the whole group; undone, every folio is back
+	void groupEditIsOneUndoStep()
+	{
+		QETProject project;
+		Diagram *one = project.addNewDiagram();
+		Diagram *two = project.addNewDiagram();
+		Diagram *three = project.addNewDiagram();
+		setFolio(one, QStringLiteral("P1"), QStringLiteral("L1"));
+		setFolio(two, QStringLiteral("P1"), QStringLiteral("L2"));
+		setFolio(three, QStringLiteral("OWN"), QStringLiteral("L1"));
+		const TitleBlockProperties before_three =
+			three->border_and_titleblock.exportTitleBlock();
+
+		using namespace FolioGroupEdit;
+		QUndoCommand *cmd = command({one, two, three},
+			{{Field::Plant, QStringLiteral("P1"), QStringLiteral("P2")},
+			 {Field::DocumentKind, QString(), QStringLiteral("FS")}}, false);
+		QVERIFY(cmd);
+			// no folio is shown in turn: the user stays where they are
+		QSignalSpy shown_one(one, &Diagram::showDiagram);
+		QSignalSpy shown_two(two, &Diagram::showDiagram);
+		QSignalSpy shown_three(three, &Diagram::showDiagram);
+		const int before = project.undoStack()->count();
+		project.undoStack()->push(cmd);
+		QCOMPARE(project.undoStack()->count(), before + 1);
+
+		QCOMPARE(one->border_and_titleblock.plant(), QStringLiteral("P2"));
+		QCOMPARE(two->border_and_titleblock.plant(), QStringLiteral("P2"));
+		QCOMPARE(three->border_and_titleblock.plant(), QStringLiteral("OWN"));
+		QCOMPARE(three->border_and_titleblock.exportTitleBlock().document_kind,
+			 QStringLiteral("FS"));
+			// the title block shows it
+		QCOMPARE(shown(one, QStringLiteral("plant")), QStringLiteral("P2"));
+
+		project.undoStack()->undo();
+		QCOMPARE(one->border_and_titleblock.plant(), QStringLiteral("P1"));
+		QCOMPARE(two->border_and_titleblock.plant(), QStringLiteral("P1"));
+		TitleBlockProperties now_three = three->border_and_titleblock.exportTitleBlock();
+		QVERIFY(!(now_three != before_three));
+		project.undoStack()->redo();
+		QCOMPARE(two->border_and_titleblock.plant(), QStringLiteral("P2"));
+		QCOMPARE(shown_one.count() + shown_two.count() + shown_three.count(), 0);
+
+			// nothing to change: no undo step
+		QVERIFY(!command({one, two}, {{Field::Plant, QStringLiteral("NONE"),
+			QStringLiteral("X")}}, false));
 	}
 
 		//Print or export one group (#730): the groups offered, in the
