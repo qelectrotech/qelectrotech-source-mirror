@@ -16,6 +16,9 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "dataBase/projectdatabase.h"
+#include "qetgraphicsitem/ViewItem/projectdbmodel.h"
+#include "properties/revisionlist.h"
+#include "dataBase/ui/summaryquerywidget.h"
 #include "foliogroupedit.h"
 #include "ui/foliogroupdialog.h"
 #include "diagram.h"
@@ -563,6 +566,130 @@ private slots:
 		QCOMPARE(FolioGroupSelection::select(project.diagrams(),
 			Choice{QStringLiteral("Lists"), {}, false, 0}),
 			(QList<Diagram *>{two}));
+	}
+
+		//Summary headings (#730): only a query that reads the folio list
+		//alone gets the group columns, added last
+	void headingQueryOnlyForTheFolioList()
+	{
+		QCOMPARE(ProjectDBModel::headingQuery(
+				 QStringLiteral("SELECT pos, title FROM project_summary_view ORDER BY pos")),
+			 QStringLiteral("SELECT pos, title, folio_group AS qet_heading_group, "
+					"folio_subgroup AS qet_heading_subgroup FROM project_summary_view ORDER BY pos"));
+		QVERIFY(ProjectDBModel::headingQuery(QStringLiteral(
+			"SELECT title FROM project_summary_view JOIN diagram ON 1")).isEmpty());
+		QVERIFY(ProjectDBModel::headingQuery(QStringLiteral(
+			"SELECT title FROM element_nomenclature_view")).isEmpty());
+		QVERIFY(ProjectDBModel::headingQuery(QStringLiteral(
+			"SELECT (SELECT 1) FROM project_summary_view")).isEmpty());
+			// the two columns would change what is grouped or counted
+		for (const char *q : {"SELECT DISTINCT plant FROM project_summary_view",
+				      "SELECT plant FROM project_summary_view GROUP BY plant",
+				      "SELECT COUNT(*) FROM project_summary_view",
+				      "SELECT max (pos) FROM project_summary_view"})
+			QVERIFY2(ProjectDBModel::headingQuery(QString::fromLatin1(q)).isEmpty(), q);
+	}
+
+	static QStringList column0(const QAbstractItemModel &model)
+	{
+		QStringList list;
+		for (int r = 0 ; r < model.rowCount() ; ++ r)
+			list << model.index(r, 0).data().toString();
+		return list;
+	}
+
+	void summaryHeadingRows()
+	{
+		QETProject project;
+		Diagram *one = project.addNewDiagram();
+		Diagram *two = project.addNewDiagram();
+		Diagram *three = project.addNewDiagram();
+		Diagram *four = project.addNewDiagram();
+		setFolio(one, QStringLiteral("PA"), QStringLiteral("X"));
+		setFolio(two, QStringLiteral("PA"), QStringLiteral("Y"));
+		setFolio(three, QStringLiteral("PB"), QString());
+		setFolio(four, QString(), QString());
+		for (auto [d, t] : {std::pair{one, "one"}, {two, "two"}, {three, "three"}, {four, "four"}}) {
+			TitleBlockProperties tb = d->border_and_titleblock.exportTitleBlock();
+			tb.title = QString::fromLatin1(t);
+			d->border_and_titleblock.importTitleBlock(tb);
+		}
+		project.dataBase()->updateDB();
+
+		ProjectDBModel model(&project);
+		model.setIdentifier(QStringLiteral("summary"));
+		model.setQuery(QStringLiteral("SELECT title, pos FROM project_summary_view ORDER BY pos"));
+		QCOMPARE(column0(model), (QStringList{"one", "two", "three", "four"}));
+		QCOMPARE(model.columnCount(), 2);
+
+		model.setGroupHeadings(true);
+		QCOMPARE(column0(model), (QStringList{"PA", "    X", "one", "    Y", "two",
+						      "PB", "three", "No group", "four"}));
+		QCOMPARE(model.columnCount(), 2);
+		QCOMPARE(model.index(0, 1).data().toString(), QString());
+
+			// saved only when on, and read back
+		QDomDocument doc;
+		QDomElement on = model.toXml(doc);
+		QCOMPARE(on.attribute(QStringLiteral("group_headings")), QStringLiteral("true"));
+		ProjectDBModel back(&project);
+		back.fromXml(on);
+		QVERIFY(back.groupHeadings());
+		QCOMPARE(model.rowCount(), back.rowCount());
+			// a copy (a split table whose first part goes) keeps them
+		ProjectDBModel copy(model);
+		QVERIFY(copy.groupHeadings());
+		QCOMPARE(column0(copy), column0(model));
+
+			// the revision columns, sub-queries the model adds, do not
+			// turn them off
+		RevisionList revisions;
+		Revision a;
+		a.revision = QStringLiteral("A");
+		revisions.setRevisions({a});
+		project.setRevisions(revisions);
+		model.setQuery(QStringLiteral("SELECT title, revision_marks FROM project_summary_view ORDER BY pos"));
+		QCOMPARE(model.columnCount(), 2);
+		QCOMPARE(column0(model).first(), QStringLiteral("PA"));
+		QCOMPARE(model.rowCount(), 9);
+
+		model.setGroupHeadings(false);
+		QVERIFY(!model.toXml(doc).hasAttribute(QStringLiteral("group_headings")));
+		QCOMPARE(model.rowCount(), 4);
+	}
+
+		//Folios without a group get their heading wherever they are,
+		//first in the list too
+	void firstFolioWithoutGroup()
+	{
+		QETProject project;
+		Diagram *one = project.addNewDiagram();
+		Diagram *two = project.addNewDiagram();
+		setFolio(one, QString(), QString(), QString(), QStringLiteral("S"));
+		setFolio(two, QStringLiteral("PA"), QString());
+		for (auto [d, t] : {std::pair{one, "one"}, {two, "two"}}) {
+			TitleBlockProperties tb = d->border_and_titleblock.exportTitleBlock();
+			tb.title = QString::fromLatin1(t);
+			d->border_and_titleblock.importTitleBlock(tb);
+		}
+		project.dataBase()->updateDB();
+		ProjectDBModel model(&project);
+		model.setIdentifier(QStringLiteral("summary"));
+		model.setQuery(QStringLiteral("SELECT title FROM project_summary_view ORDER BY pos"));
+		model.setGroupHeadings(true);
+		QCOMPARE(column0(model), (QStringList{"No group", "    S", "one", "PA", "two"}));
+	}
+
+		//The summary's query dialog has the tick box, off by default
+	void summaryDialogHasTheTickBox()
+	{
+		SummaryQueryWidget widget;
+		auto *box = widget.findChild<QCheckBox *>(QStringLiteral("m_group_headings_cb"));
+		QVERIFY(box);
+		QVERIFY(!widget.groupHeadings());
+		widget.setGroupHeadings(true);
+		QVERIFY(box->isChecked());
+		QVERIFY(widget.groupHeadings());
 	}
 };
 

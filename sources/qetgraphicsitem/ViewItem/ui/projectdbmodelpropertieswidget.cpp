@@ -84,6 +84,7 @@ void ProjectDBModelPropertiesWidget::on_m_edit_query_pb_clicked()
 	{
 		sum_w = new SummaryQueryWidget(&d);
 		sum_w->setQuery(m_model->queryString());
+		sum_w->setGroupHeadings(m_model->groupHeadings());
 		l->addWidget(sum_w);
 	}
 	else if (m_model->identifier() == "plc_list")
@@ -110,6 +111,7 @@ void ProjectDBModelPropertiesWidget::on_m_edit_query_pb_clicked()
 			m_model->setQuery(nom_w->queryStr());
 		} else if (sum_w) {
 			m_model->setQuery(sum_w->queryStr());
+			m_model->setGroupHeadings(sum_w->groupHeadings());
 		} else if (plc_w) {
 			m_model->setQuery(plc_w->queryStr());
 		} else if (rev_w) {
