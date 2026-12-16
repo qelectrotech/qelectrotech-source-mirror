@@ -175,6 +175,8 @@ QStringList DiagramToolbarSettings::defaultIds(const QString &name)
 			QStringLiteral("diagrameditor.copy"),
 			QStringLiteral("diagrameditor.paste"),
 			QStringLiteral("diagrameditor.duplicate"),
+			QStringLiteral("diagrameditor.copy_text_format"),
+			QStringLiteral("diagrameditor.apply_text_format"),
 			sep,
 			QStringLiteral("diagrameditor.delete_selection"),
 			QStringLiteral("diagrameditor.rotate_selection")};
