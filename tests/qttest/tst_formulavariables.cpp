@@ -168,6 +168,12 @@ private slots:
 				 (QStringList{QStringLiteral("%seqt_12"), QStringLiteral("%c")}));
 		QVERIFY(misplacedVariables(QStringLiteral("%wf-%sequf_2 %{author} %zz"),
 								   FormulaUse::WireText).isEmpty());
+			// "%T" is only the folio title when no letter follows it
+		QVERIFY(misplacedVariables(QStringLiteral("%Title"),
+								   FormulaUse::FolioNumber).isEmpty());
+		QCOMPARE(misplacedVariables(QStringLiteral("%T"),
+									FormulaUse::FolioNumber),
+				 QStringList{QStringLiteral("%T")});
 			// a counter needs its number
 		QVERIFY(misplacedVariables(QStringLiteral("%sequ_"),
 								   FormulaUse::Reference).isEmpty());

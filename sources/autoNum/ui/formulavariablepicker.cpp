@@ -172,6 +172,9 @@ FormulaVariablePicker::FormulaVariablePicker(QLineEdit *target,
 	connect(m_insert, &QPushButton::clicked,
 			this, &FormulaVariablePicker::insertSelected);
 	if (m_target) {
+			// the field can go away while the picker is open (a docked
+			// panel is rebuilt when the selection changes)
+		connect(m_target, &QObject::destroyed, this, &QWidget::close);
 		connect(m_target, &QLineEdit::textChanged,
 				this, &FormulaVariablePicker::updatePreview);
 	}

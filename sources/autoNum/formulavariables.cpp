@@ -29,14 +29,6 @@ namespace autonum
 		return numbered ? token + QString::number(number) : token;
 	}
 
-	namespace
-	{
-		QString tr(const char *text)
-		{
-			return QCoreApplication::translate("autonum::FormulaVariables", text);
-		}
-	}
-
 	/**
 		@brief formulaVariables
 		Keep this in step with AssignVariables (assignvariables.cpp) and
@@ -70,99 +62,99 @@ namespace autonum
 		};
 
 			// The folio the text is on
-		group = tr("Folio");
-		add(QStringLiteral("%f"), tr("Folio number"),
-			tr("The number of the folio: 1, 2, 3..."),
+		group = QCoreApplication::translate("autonum::FormulaVariables", "Folio");
+		add(QStringLiteral("%f"), QCoreApplication::translate("autonum::FormulaVariables", "Folio number"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The number of the folio: 1, 2, 3..."),
 			everywhere, QStringLiteral("3"));
-		add(QStringLiteral("%F"), tr("Folio name"),
-			tr("What is written in the folio field of the title block."),
+		add(QStringLiteral("%F"), QCoreApplication::translate("autonum::FormulaVariables", "Folio name"),
+			QCoreApplication::translate("autonum::FormulaVariables", "What is written in the folio field of the title block."),
 			everywhere, QStringLiteral("=A1/3"));
-		add(QStringLiteral("%sf"), tr("Folio number, other folios only"),
-			tr("The folio number, left out when the text is on that folio. "
+		add(QStringLiteral("%sf"), QCoreApplication::translate("autonum::FormulaVariables", "Folio number, other folios only"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The folio number, left out when the text is on that folio. "
 			   "For cross references: \"/3.B2\", or \"/.B2\" on the same sheet."),
 			everywhere, QStringLiteral("3"));
-		add(QStringLiteral("%sF"), tr("Folio name, other folios only"),
-			tr("The folio name, left out when the text is on that folio."),
+		add(QStringLiteral("%sF"), QCoreApplication::translate("autonum::FormulaVariables", "Folio name, other folios only"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The folio name, left out when the text is on that folio."),
 			everywhere, QStringLiteral("=A1/3"));
-		add(QStringLiteral("%id"), tr("Folio number (position)"),
-			tr("The position of the folio in the project: 1, 2, 3..."),
+		add(QStringLiteral("%id"), QCoreApplication::translate("autonum::FormulaVariables", "Folio number (position)"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The position of the folio in the project: 1, 2, 3..."),
 			everywhere | FormulaUse::FolioNumber, QStringLiteral("3"));
-		add(QStringLiteral("%total"), tr("Number of folios"),
-			tr("How many folios the project has."),
+		add(QStringLiteral("%total"), QCoreApplication::translate("autonum::FormulaVariables", "Number of folios"),
+			QCoreApplication::translate("autonum::FormulaVariables", "How many folios the project has."),
 			everywhere | FormulaUse::FolioNumber, QStringLiteral("12"));
-		add(QStringLiteral("%autonum"), tr("Automatic folio number"),
-			tr("The number the folio gets from the project's folio numbering."),
+		add(QStringLiteral("%autonum"), QCoreApplication::translate("autonum::FormulaVariables", "Automatic folio number"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The number the folio gets from the project's folio numbering."),
 			FormulaUses(FormulaUse::FolioNumber), QStringLiteral("3"));
-		add(QStringLiteral("%T"), tr("Folio title"),
-			tr("The title of the folio."),
+		add(QStringLiteral("%T"), QCoreApplication::translate("autonum::FormulaVariables", "Folio title"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The title of the folio."),
 			everywhere, QStringLiteral("Motor starter"));
-		add(QStringLiteral("%M"), tr("Installation"),
-			tr("The installation (plant) set in the folio properties."),
+		add(QStringLiteral("%M"), QCoreApplication::translate("autonum::FormulaVariables", "Installation"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The installation (plant) set in the folio properties."),
 			everywhere, QStringLiteral("A1"));
-		add(QStringLiteral("%LM"), tr("Location"),
-			tr("The location set in the folio properties."),
+		add(QStringLiteral("%LM"), QCoreApplication::translate("autonum::FormulaVariables", "Location"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The location set in the folio properties."),
 			everywhere, QStringLiteral("P2"));
 
 			// Where a symbol is on its folio
-		group = tr("Symbol");
-		add(QStringLiteral("%c"), tr("Column"),
-			tr("The column of the folio the symbol is in."),
+		group = QCoreApplication::translate("autonum::FormulaVariables", "Symbol");
+		add(QStringLiteral("%c"), QCoreApplication::translate("autonum::FormulaVariables", "Column"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The column of the folio the symbol is in."),
 			FormulaUses(FormulaUse::ElementLabel), QStringLiteral("4"));
-		add(QStringLiteral("%l"), tr("Row"),
-			tr("The row letter of the folio the symbol is in."),
+		add(QStringLiteral("%l"), QCoreApplication::translate("autonum::FormulaVariables", "Row"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The row letter of the folio the symbol is in."),
 			FormulaUses(FormulaUse::ElementLabel), QStringLiteral("B"));
-		add(QStringLiteral("%prefix"), tr("Prefix of the symbol"),
-			tr("The label prefix of the symbol, such as K or Q."),
+		add(QStringLiteral("%prefix"), QCoreApplication::translate("autonum::FormulaVariables", "Prefix of the symbol"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The label prefix of the symbol, such as K or Q."),
 			FormulaUses(FormulaUse::ElementLabel), QStringLiteral("K"));
 
 			// What a wire carries
-		group = tr("Wire");
-		add(QStringLiteral("%wf"), tr("Wire function"),
-			tr("The function set in the wire's properties."),
+		group = QCoreApplication::translate("autonum::FormulaVariables", "Wire");
+		add(QStringLiteral("%wf"), QCoreApplication::translate("autonum::FormulaVariables", "Wire function"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The function set in the wire's properties."),
 			FormulaUses(FormulaUse::WireText), QStringLiteral("Control"));
-		add(QStringLiteral("%wv"), tr("Wire voltage / protocol"),
-			tr("The voltage or protocol set in the wire's properties."),
+		add(QStringLiteral("%wv"), QCoreApplication::translate("autonum::FormulaVariables", "Wire voltage / protocol"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The voltage or protocol set in the wire's properties."),
 			FormulaUses(FormulaUse::WireText), QStringLiteral("24V"));
-		add(QStringLiteral("%wc"), tr("Wire colour"),
-			tr("The colour set in the wire's properties."),
+		add(QStringLiteral("%wc"), QCoreApplication::translate("autonum::FormulaVariables", "Wire colour"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The colour set in the wire's properties."),
 			FormulaUses(FormulaUse::WireText), QStringLiteral("BU"));
-		add(QStringLiteral("%ws"), tr("Wire section"),
-			tr("The cross-section set in the wire's properties."),
+		add(QStringLiteral("%ws"), QCoreApplication::translate("autonum::FormulaVariables", "Wire section"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The cross-section set in the wire's properties."),
 			FormulaUses(FormulaUse::WireText), QStringLiteral("1.5"));
-		add(QStringLiteral("%wt"), tr("Wire type"),
-			tr("The kind of wire, such as H07V-K."),
+		add(QStringLiteral("%wt"), QCoreApplication::translate("autonum::FormulaVariables", "Wire type"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The kind of wire, such as H07V-K."),
 			FormulaUses(FormulaUse::WireText), QStringLiteral("H07V-K"));
-		add(QStringLiteral("%wb"), tr("Cable"),
-			tr("The cable the wire is a core of."),
+		add(QStringLiteral("%wb"), QCoreApplication::translate("autonum::FormulaVariables", "Cable"),
+			QCoreApplication::translate("autonum::FormulaVariables", "The cable the wire is a core of."),
 			FormulaUses(FormulaUse::WireText), QStringLiteral("W1"));
 
 			// Counters. The number after the token picks which counter of
 			// the numbering rule is meant: the first, the second...
-		group = tr("Counters");
-		add(QStringLiteral("%sequ_"), tr("Counter"),
-			tr("A running number: 1, 2, 3... The number after it says "
+		group = QCoreApplication::translate("autonum::FormulaVariables", "Counters");
+		add(QStringLiteral("%sequ_"), QCoreApplication::translate("autonum::FormulaVariables", "Counter"),
+			QCoreApplication::translate("autonum::FormulaVariables", "A running number: 1, 2, 3... The number after it says "
 			   "which counter of the numbering rule is meant."),
 			numbering, QStringLiteral("7"), true);
-		add(QStringLiteral("%sequf_"), tr("Counter, separate for each folio"),
-			tr("A running number that each folio counts on its own."),
+		add(QStringLiteral("%sequf_"), QCoreApplication::translate("autonum::FormulaVariables", "Counter, separate for each folio"),
+			QCoreApplication::translate("autonum::FormulaVariables", "A running number that each folio counts on its own."),
 			numbering, QStringLiteral("2"), true);
-		add(QStringLiteral("%seqt_"), tr("Counter, two digits"),
-			tr("A running number written with two digits: 01, 02, 03..."),
+		add(QStringLiteral("%seqt_"), QCoreApplication::translate("autonum::FormulaVariables", "Counter, two digits"),
+			QCoreApplication::translate("autonum::FormulaVariables", "A running number written with two digits: 01, 02, 03..."),
 			numbering, QStringLiteral("03"), true);
-		add(QStringLiteral("%seqtf_"), tr("Counter, two digits, separate for each folio"),
-			tr("Two digits (01, 02...), counted on its own by each folio."),
+		add(QStringLiteral("%seqtf_"), QCoreApplication::translate("autonum::FormulaVariables", "Counter, two digits, separate for each folio"),
+			QCoreApplication::translate("autonum::FormulaVariables", "Two digits (01, 02...), counted on its own by each folio."),
 			numbering, QStringLiteral("03"), true);
-		add(QStringLiteral("%seqh_"), tr("Counter, three digits"),
-			tr("A running number written with three digits: 001, 002..."),
+		add(QStringLiteral("%seqh_"), QCoreApplication::translate("autonum::FormulaVariables", "Counter, three digits"),
+			QCoreApplication::translate("autonum::FormulaVariables", "A running number written with three digits: 001, 002..."),
 			numbering, QStringLiteral("003"), true);
-		add(QStringLiteral("%seqhf_"), tr("Counter, three digits, separate for each folio"),
-			tr("Three digits (001, 002...), counted on its own by each folio."),
+		add(QStringLiteral("%seqhf_"), QCoreApplication::translate("autonum::FormulaVariables", "Counter, three digits, separate for each folio"),
+			QCoreApplication::translate("autonum::FormulaVariables", "Three digits (001, 002...), counted on its own by each folio."),
 			numbering, QStringLiteral("003"), true);
-		add(QStringLiteral("%seqa_"), tr("Letter counter"),
-			tr("A running letter: A, B, C..."),
+		add(QStringLiteral("%seqa_"), QCoreApplication::translate("autonum::FormulaVariables", "Letter counter"),
+			QCoreApplication::translate("autonum::FormulaVariables", "A running letter: A, B, C..."),
 			numbering, QStringLiteral("C"), true);
-		add(QStringLiteral("%seqw_"), tr("Counter that starts over"),
-			tr("A running number that goes back to its start after the "
+		add(QStringLiteral("%seqw_"), QCoreApplication::translate("autonum::FormulaVariables", "Counter that starts over"),
+			QCoreApplication::translate("autonum::FormulaVariables", "A running number that goes back to its start after the "
 			   "limit set in the numbering rule."),
 			numbering, QStringLiteral("2"), true);
 		return list;
@@ -186,13 +178,13 @@ namespace autonum
 	{
 		switch (use) {
 			case FormulaUse::ElementLabel:
-				return tr("a symbol's label");
+				return QCoreApplication::translate("autonum::FormulaVariables", "a symbol's label");
 			case FormulaUse::WireText:
-				return tr("a wire's text");
+				return QCoreApplication::translate("autonum::FormulaVariables", "a wire's text");
 			case FormulaUse::Reference:
-				return tr("cross reference and folio report texts");
+				return QCoreApplication::translate("autonum::FormulaVariables", "cross reference and folio report texts");
 			case FormulaUse::FolioNumber:
-				return tr("the folio number field");
+				return QCoreApplication::translate("autonum::FormulaVariables", "the folio number field");
 		}
 		return QString();
 	}
@@ -275,6 +267,16 @@ namespace autonum
 			for (const FormulaVariable &v : all) {
 				if (!formula.mid(i).startsWith(v.token)) {
 					continue;
+				}
+					// like AssignVariables, "%T" is only the title when no
+					// letter, digit or underscore follows ("%Title" is not)
+				if (v.token == QLatin1String("%T")) {
+					const int next = i + v.token.size();
+					if (next < formula.size()
+						&& (formula.at(next).isLetterOrNumber()
+							|| formula.at(next) == QLatin1Char('_'))) {
+						continue;
+					}
 				}
 				int length = v.token.size();
 				if (v.numbered) {
