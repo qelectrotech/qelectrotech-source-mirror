@@ -634,7 +634,12 @@ QString BridgeManager::dockAt(QETProject *project,
 		for (Terminal *pin : element->terminals())
 		{
 			const qreal distance = QLineF(pin->dockConductor(), point).length();
-			if (distance <= nearest) {
+				//Closer than the tolerance, not at the very edge of it:
+				//a line drawn a whole grid step away from the pins --
+				//in the middle between two symbols, say -- does not
+				//stand on one, and an end which does not stand on its
+				//pin may never be dragged onto it when the symbol goes
+			if (distance < nearest) {
 				nearest = distance;
 					//Named after the symbol AND the pin: a copied
 					//symbol carries pins of the very same name, and an
@@ -957,11 +962,24 @@ void BridgeManager::followDocks(QETProject *project, Element *moved)
 			if (!follows) {
 				continue;
 			}
-			bridge->setPartGeometry(data.uuid, p1, p2);
+				//A line a gesture is carrying goes where the gesture
+				//takes it: its ends are not pulled onto the pins of
+				//the symbols while it travels along with them, which
+				//is what would leave the line at the lower end of the
+				//symbols it was drawn in the middle of
+			BridgePart *carried = nullptr;
 			for (BridgePart *part : BridgePart::allParts()) {
 				if (part && part->partUuid() == data.uuid) {
-					part->setLine(p1, p2);
+					carried = part;
+					break;
 				}
+			}
+			if (carried && carried->inLineGesture()) {
+				continue;
+			}
+			bridge->setPartGeometry(data.uuid, p1, p2);
+			if (carried) {
+				carried->setLine(p1, p2);
 			}
 		}
 	}
