@@ -16,13 +16,13 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "genericpanel.h"
-#include "utils/foliogroupselection.h"
 
 #include "diagram.h"
 #include "qetapp.h"
 #include "qeticons.h"
 #include "qetproject.h"
 #include "bordertitleblock.h"
+#include "utils/foliogroupselection.h"
 #include "utils/qetsettings.h"
 #include "titleblock/templatelocation.h"
 #include "titleblock/templatescollection.h"

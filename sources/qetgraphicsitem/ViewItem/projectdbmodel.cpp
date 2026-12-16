@@ -680,9 +680,9 @@ QString ProjectDBModel::headingQuery(const QString &query, const QString &as_sav
 		QStringLiteral("\\s+FROM\\s+project_summary_view\\b"),
 		QRegularExpression::CaseInsensitiveOption);
 	static const QRegularExpression other(
-		QStringLiteral("\\b(JOIN|UNION|INTERSECT|EXCEPT|DISTINCT|GROUP\\s+BY|HAVING)\\b"
+		QStringLiteral("\\b(JOIN|UNION|INTERSECT|EXCEPT|DISTINCT|GROUP\\s+BY|HAVING|LIMIT)\\b"
 			       "|\\b(count|sum|avg|min|max|total|group_concat)\\s*\\("
-			       "|\\(\\s*SELECT\\b"),
+			       "|\\(\\s*SELECT\\b|--|/\\*"),
 		QRegularExpression::CaseInsensitiveOption);
 	if (!query.trimmed().startsWith(QLatin1String("SELECT"), Qt::CaseInsensitive)) {
 		return QString();

@@ -406,7 +406,10 @@ private slots:
 		for (const char *q : {"SELECT DISTINCT plant FROM project_summary_view",
 				      "SELECT plant FROM project_summary_view GROUP BY plant",
 				      "SELECT COUNT(*) FROM project_summary_view",
-				      "SELECT max (pos) FROM project_summary_view"})
+				      "SELECT max (pos) FROM project_summary_view",
+				      "SELECT plant FROM project_summary_view LIMIT 5",
+				      "SELECT plant FROM project_summary_view -- x",
+				      "SELECT plant FROM project_summary_view /* x */"})
 			QVERIFY2(ProjectDBModel::headingQuery(QString::fromLatin1(q)).isEmpty(), q);
 	}
 

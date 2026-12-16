@@ -1183,12 +1183,12 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/dimensionpropertiesdialog.h
   ${QET_DIR}/sources/ui/dimensionpropertieswidget.cpp
   ${QET_DIR}/sources/ui/dimensionpropertieswidget.h
+  ${QET_DIR}/sources/ui/foliogroupdialog.cpp
+  ${QET_DIR}/sources/ui/foliogroupdialog.h
   ${QET_DIR}/sources/ui/structureboxpropertieswidget.cpp
   ${QET_DIR}/sources/ui/structureboxpropertieswidget.h
   ${QET_DIR}/sources/ui/thirdpartybinaryinstalldialog.cpp
   ${QET_DIR}/sources/ui/thirdpartybinaryinstalldialog.h
-  ${QET_DIR}/sources/ui/foliogroupdialog.cpp
-  ${QET_DIR}/sources/ui/foliogroupdialog.h
   ${QET_DIR}/sources/ui/titleblockpropertieswidget.cpp
   ${QET_DIR}/sources/ui/titleblockpropertieswidget.h
   ${QET_DIR}/sources/ui/splitwirenumbersdialog.cpp
@@ -1280,10 +1280,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/movegraphicsitemcommand.cpp
   ${QET_DIR}/sources/undocommand/movegraphicsitemcommand.h
 
-  ${QET_DIR}/sources/utils/foliogroupselection.cpp
-  ${QET_DIR}/sources/utils/foliogroupselection.h
   ${QET_DIR}/sources/utils/conductorcreator.cpp
   ${QET_DIR}/sources/utils/conductorcreator.h
+  ${QET_DIR}/sources/utils/foliogroupselection.cpp
+  ${QET_DIR}/sources/utils/foliogroupselection.h
   ${QET_DIR}/sources/utils/colordialogdoubleclick.cpp
   ${QET_DIR}/sources/utils/colordialogdoubleclick.h
   ${QET_DIR}/sources/utils/dialogplacement.cpp
