@@ -235,6 +235,9 @@ QString articleNumberLabel(const MaterialRecord &record)
 	if (num.isEmpty()) {
 		num = record.value(QStringLiteral("machine_manufacturer_reference")).trimmed();
 	}
+	if (num.isEmpty()) {
+		num = record.value(QStringLiteral("model")).trimmed();
+	}
 	return num;
 }
 

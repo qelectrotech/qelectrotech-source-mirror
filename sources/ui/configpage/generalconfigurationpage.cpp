@@ -462,6 +462,60 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	update_cable_path_enabled(use_mat_for_cables);
 	connect(ui->m_cable_use_material_list_cb, &QCheckBox::toggled,
 			this, update_cable_path_enabled);
+	connect(ui->m_cable_use_material_list_cb, &QCheckBox::clicked,
+			this, [this](bool checked) {
+		if (!checked) {
+			return;
+		}
+		QString cable_path = ui->m_cable_type_list_path_le->text().trimmed();
+		if (cable_path.isEmpty()) {
+			cable_path = CableTypeList::defaultPath();
+		}
+		QString material_path = ui->m_material_list_path_le->text().trimmed();
+		if (material_path.isEmpty()) {
+			material_path = MaterialList::defaultPath();
+		}
+		if (QFileInfo(cable_path).absoluteFilePath() == QFileInfo(material_path).absoluteFilePath()
+			|| CableTypeList::isEmptyFile(cable_path)) {
+			return;
+		}
+		CableTypeListData cable_data;
+		if (!CableTypeList::load(cable_path, &cable_data) || cable_data.records.isEmpty()) {
+			return;
+		}
+		const QMessageBox::StandardButton answer = QMessageBox::question(
+			this,
+			tr("Import cable types"),
+			tr("An existing cable types file was found (%1, %n entry(s)).\n"
+			   "Do you want to import its entries into the materials list?\n\n"
+			   "The original cable types file will remain unchanged.",
+			   "",
+			   cable_data.records.size())
+				.arg(cable_path),
+			QMessageBox::Yes | QMessageBox::No,
+			QMessageBox::Yes);
+		if (answer != QMessageBox::Yes) {
+			return;
+		}
+		int imported = 0;
+		int skipped = 0;
+		QString error;
+		if (!CableTypeList::importIntoMaterialList(cable_path, material_path, &imported, &skipped, &error)) {
+			QMessageBox::warning(
+				this,
+				tr("Import cable types"),
+				tr("Could not import the cable types file:\n%1").arg(error));
+			return;
+		}
+		QMessageBox::information(
+			this,
+			tr("Import cable types"),
+			skipped > 0
+				? tr("Imported %1 cable type(s) into the materials list (%2 already present).")
+					  .arg(imported)
+					  .arg(skipped)
+				: tr("Imported %1 cable type(s) into the materials list.").arg(imported));
+	});
 
 	fillLang();	
 }

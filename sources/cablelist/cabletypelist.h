@@ -103,11 +103,12 @@ class CableTypeList
 		static QStringList defaultColumns();
 		static QStringList withManufacturerColumns(QStringList columns,
 				const CableTypeRecord *filled = nullptr);
-		static QString translatedColumn(const QString &column);
-		static QStringList translatedHeader(const QStringList &columns);
+		static QString translatedColumn(const QString &column, bool unified = false);
+		static QStringList translatedHeader(const QStringList &columns, bool unified = false);
 
 		//Cable semantics
 		static QString designation(const CableTypeRecord &record);
+		static QString typeName(const CableTypeRecord &record, bool unified = false);
 		static int coreCount(const CableTypeRecord &record);
 		static QStringList coreColors(const CableTypeRecord &record);
 		static QString manufacturer(const CableTypeRecord &record);
@@ -138,6 +139,11 @@ class CableTypeList
 											   const CableTypeRecord &before,
 											   const CableTypeRecord &after,
 											   QString *error = nullptr);
+		static bool importIntoMaterialList(const QString &cable_path,
+										   const QString &material_path,
+										   int *imported_count = nullptr,
+										   int *skipped_count = nullptr,
+										   QString *error = nullptr);
 		static bool createFile(const QString &path, QString *error = nullptr);
 		static bool isEmptyFile(const QString &path);
 
