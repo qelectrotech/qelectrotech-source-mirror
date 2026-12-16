@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "formulaautonumberingw.h"
+#include "formulavariablepicker.h"
 #include "ui_formulaautonumberingw.h"
 #include <QMessageBox>
 #include <QPushButton>
@@ -25,11 +26,12 @@
 /**
 	Constructor
 */
-FormulaAutonumberingW::FormulaAutonumberingW(QWidget *parent) :
+FormulaAutonumberingW::FormulaAutonumberingW(autonum::FormulaUse use, QWidget *parent) :
 	QWidget(parent),
 	ui(new Ui::FormulaAutonumberingW)
 {
 	ui->setupUi(this);
+	FormulaVariablePicker::attach(ui->m_formula_le, use);
 	setContext(formula_);
 }
 

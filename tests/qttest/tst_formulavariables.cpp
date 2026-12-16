@@ -19,9 +19,14 @@
 #include "qetapptest.h"
 #include "autoNum/assignvariables.h"
 #include "autoNum/formulavariables.h"
+#include "autoNum/ui/formulavariablepicker.h"
 #include "bordertitleblock.h"
 
+#include <QAction>
+#include <QLabel>
+#include <QLineEdit>
 #include <QStandardPaths>
+#include <QTreeWidget>
 #include <QtTest>
 
 using namespace autonum;
@@ -122,6 +127,42 @@ private slots:
 		}
 	}
 
+		// The example a picker shows beside a variable is what the variable
+		// gives, not text written by hand that can drift.
+	void everyExampleIsWhatTheVariableGives()
+	{
+		const FormulaUse uses[] = {FormulaUse::ElementLabel,
+								   FormulaUse::WireText,
+								   FormulaUse::Reference};
+		for (const FormulaVariable &v : formulaVariables()) {
+			if (v.token == QLatin1String("%autonum")) {
+				continue;
+			}
+			for (FormulaUse use : uses) {
+				if (v.worksIn(use)) {
+					QCOMPARE(previewFormula(v.text(1), use), v.example);
+					break;
+				}
+			}
+			QVERIFY2(!v.group.isEmpty(), qPrintable(v.token));
+		}
+	}
+
+	void aVariableInTheWrongFieldIsNamed()
+	{
+		QCOMPARE(misplacedVariables(QStringLiteral("%prefix%wc%wc-%l"),
+									FormulaUse::ElementLabel),
+				 QStringList{QStringLiteral("%wc")});
+		QCOMPARE(misplacedVariables(QStringLiteral("%seqt_12%total%c"),
+									FormulaUse::Reference),
+				 (QStringList{QStringLiteral("%seqt_12"), QStringLiteral("%c")}));
+		QVERIFY(misplacedVariables(QStringLiteral("%wf-%sequf_2 %{author} %zz"),
+								   FormulaUse::WireText).isEmpty());
+			// a counter needs its number
+		QVERIFY(misplacedVariables(QStringLiteral("%sequ_"),
+								   FormulaUse::Reference).isEmpty());
+	}
+
 	void valuesAreTheOnesShownAsExamples()
 	{
 		sequentialNumbers seq = counters();
@@ -149,6 +190,68 @@ private slots:
 			}
 			QVERIFY2(found, qPrintable(token));
 		}
+	}
+
+		// The fx button opens a window that lists what works in the field,
+		// puts a double-clicked variable at the cursor and follows the field.
+	void theFxButtonOpensThePicker()
+	{
+		QLineEdit field;
+		FormulaVariablePicker::attach(&field, FormulaUse::WireText);
+		field.show();
+		QVERIFY(!field.actions().isEmpty());
+		field.actions().last()->trigger();
+
+		FormulaVariablePicker *picker = nullptr;
+		for (QWidget *w : QApplication::topLevelWidgets()) {
+			if (auto *p = qobject_cast<FormulaVariablePicker *>(w)) {
+				picker = p;
+			}
+		}
+		QVERIFY(picker);
+		QVERIFY(picker->isVisible());
+		auto *tree = picker->findChild<QTreeWidget *>();
+		QVERIFY(tree);
+
+			// only the wire variables and the shared ones are listed
+		QStringList types;
+		QTreeWidgetItem *wire_color = nullptr;
+		QTreeWidgetItem *counter = nullptr;
+		for (QTreeWidgetItemIterator it(tree); *it; ++it) {
+			types << (*it)->text(1);
+			if ((*it)->text(1) == QLatin1String("%wc")) wire_color = *it;
+			if ((*it)->text(1) == QLatin1String("%sequ_N")) counter = *it;
+		}
+		QVERIFY(types.contains(QStringLiteral("%wc")));
+		QVERIFY(!types.contains(QStringLiteral("%prefix")));
+		QVERIFY(wire_color && counter);
+
+		field.setText(QStringLiteral("W-"));
+		field.setCursorPosition(2);
+		emit tree->itemDoubleClicked(wire_color, 0);
+		QCOMPARE(field.text(), QStringLiteral("W-%wc"));
+		tree->setCurrentItem(counter);
+		emit tree->itemDoubleClicked(counter, 0);
+		QCOMPARE(field.text(), QStringLiteral("W-%wc%sequ_1"));
+
+			// the result follows the field, and a variable that does not
+			// work here is named
+		QLabel *result = nullptr;
+		QLabel *warning = nullptr;
+		for (QLabel *l : picker->findChildren<QLabel *>()) {
+			if (l->text().startsWith(QStringLiteral("Gives"))) result = l;
+			if (l->text().contains(QStringLiteral("does not work here"))) warning = l;
+		}
+		QVERIFY(result);
+		QVERIFY(result->text().endsWith(QStringLiteral("W-BU7")));
+		QVERIFY(!warning);
+		field.setText(QStringLiteral("%prefix%wc"));
+		for (QLabel *l : picker->findChildren<QLabel *>()) {
+			if (l->text().contains(QStringLiteral("does not work here"))) warning = l;
+		}
+		QVERIFY(warning);
+		QVERIFY(warning->text().startsWith(QStringLiteral("%prefix")));
+		picker->close();
 	}
 
 	void numberedVariablesTakeTheirNumber()

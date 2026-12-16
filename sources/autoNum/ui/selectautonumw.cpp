@@ -69,7 +69,7 @@ SelectAutonumW::SelectAutonumW(int type, QWidget *parent) :
 	}
 	else if (m_edited_type == 1)
 	{
-		m_fcaw = new FormulaAutonumberingW();
+		m_fcaw = new FormulaAutonumberingW(autonum::FormulaUse::WireText);
 		m_fcaw->ui->label->setHidden(true);
 		ui->m_widget->layout()->addWidget(m_fcaw);
 	}
@@ -98,7 +98,7 @@ SelectAutonumW::SelectAutonumW(const NumerotationContext &context,
 	}
 	else if (m_edited_type == 1)
 	{
-		m_fcaw = new FormulaAutonumberingW();
+		m_fcaw = new FormulaAutonumberingW(autonum::FormulaUse::WireText);
 		m_fcaw->ui->label->setHidden(true);
 		ui->m_widget->layout()->addWidget(m_fcaw);
 	}

@@ -22,6 +22,7 @@
 #include <QFlags>
 #include <QList>
 #include <QString>
+#include <QStringList>
 
 namespace autonum
 {
@@ -56,6 +57,8 @@ namespace autonum
 			/// what is typed: "%wc". For a numbered variable the part
 			/// before the number: "%sequ_"
 		QString token;
+			/// the heading a picker lists it under, translated: "Wire"
+		QString group;
 			/// a short name, translated: "Wire colour"
 		QString label;
 			/// one line on what it gives, translated
@@ -78,6 +81,26 @@ namespace autonum
 	QList<FormulaVariable> formulaVariables();
 	/// @return the variables that work in @p use
 	QList<FormulaVariable> formulaVariables(FormulaUse use);
+
+	/// @return where @p use is, as a user says it: "a wire's text"
+	QString formulaUseName(FormulaUse use);
+
+	/**
+		@brief previewFormula
+		@return @p formula worked out for @p use by AssignVariables with
+		fixed example values (the ones each variable lists as its
+		example), so a user sees what a formula gives before using it
+	*/
+	QString previewFormula(const QString &formula, FormulaUse use);
+
+	/**
+		@brief misplacedVariables
+		@return the short-form variables in @p formula that do not work
+		in @p use, in the order typed, each once: "%wc" typed in a
+		symbol's label formula is left as it is, and the user sees that
+		only when the label comes out wrong
+	*/
+	QStringList misplacedVariables(const QString &formula, FormulaUse use);
 }
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(autonum::FormulaUses)

@@ -522,6 +522,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/autoNum/elementautonumschemecommand.h
   ${QET_DIR}/sources/autoNum/ui/counterwarning.cpp
   ${QET_DIR}/sources/autoNum/ui/counterwarning.h
+  ${QET_DIR}/sources/autoNum/ui/formulavariablepicker.cpp
+  ${QET_DIR}/sources/autoNum/ui/formulavariablepicker.h
   ${QET_DIR}/sources/autoNum/ui/pastenumberingimport.cpp
   ${QET_DIR}/sources/autoNum/ui/pastenumberingimport.h
   ${QET_DIR}/sources/autoNum/ui/renumberpreviewdialog.cpp

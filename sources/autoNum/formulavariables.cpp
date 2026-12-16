@@ -17,8 +17,10 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "formulavariables.h"
+#include "assignvariables.h"
 
 #include <QCoreApplication>
+#include <algorithm>
 
 namespace autonum
 {
@@ -51,11 +53,13 @@ namespace autonum
 				FormulaUse::ElementLabel | FormulaUse::WireText;
 
 		QList<FormulaVariable> list;
-		auto add = [&list](const QString &token, const QString &label,
+		QString group;
+		auto add = [&list, &group](const QString &token, const QString &label,
 						   const QString &description, FormulaUses uses,
 						   const QString &example, bool numbered = false)
 		{
 			FormulaVariable v;
+			v.group = group;
 			v.token = token;
 			v.label = label;
 			v.description = description;
@@ -66,6 +70,7 @@ namespace autonum
 		};
 
 			// The folio the text is on
+		group = tr("Folio");
 		add(QStringLiteral("%f"), tr("Folio number"),
 			tr("The number of the folio: 1, 2, 3..."),
 			everywhere, QStringLiteral("3"));
@@ -99,6 +104,7 @@ namespace autonum
 			everywhere, QStringLiteral("P2"));
 
 			// Where a symbol is on its folio
+		group = tr("Symbol");
 		add(QStringLiteral("%c"), tr("Column"),
 			tr("The column of the folio the symbol is in."),
 			FormulaUses(FormulaUse::ElementLabel), QStringLiteral("4"));
@@ -110,6 +116,7 @@ namespace autonum
 			FormulaUses(FormulaUse::ElementLabel), QStringLiteral("K"));
 
 			// What a wire carries
+		group = tr("Wire");
 		add(QStringLiteral("%wf"), tr("Wire function"),
 			tr("The function set in the wire's properties."),
 			FormulaUses(FormulaUse::WireText), QStringLiteral("Control"));
@@ -131,6 +138,7 @@ namespace autonum
 
 			// Counters. The number after the token picks which counter of
 			// the numbering rule is meant: the first, the second...
+		group = tr("Counters");
 		add(QStringLiteral("%sequ_"), tr("Counter"),
 			tr("A running number: 1, 2, 3... The number after it says "
 			   "which counter of the numbering rule is meant."),
@@ -169,5 +177,122 @@ namespace autonum
 			}
 		}
 		return list;
+	}
+}
+
+namespace autonum
+{
+	QString formulaUseName(FormulaUse use)
+	{
+		switch (use) {
+			case FormulaUse::ElementLabel:
+				return tr("a symbol's label");
+			case FormulaUse::WireText:
+				return tr("a wire's text");
+			case FormulaUse::Reference:
+				return tr("cross reference and folio report texts");
+			case FormulaUse::FolioNumber:
+				return tr("the folio number field");
+		}
+		return QString();
+	}
+
+	namespace
+	{
+			/// the values every example in formulaVariables() is read from
+		FormulaContext sampleContext(FormulaUse use)
+		{
+			FormulaContext c;
+			c.folio = QStringLiteral("=A1/3");
+			c.folio_title = QStringLiteral("Motor starter");
+			c.folio_index = 2;
+			c.folio_total = 12;
+			c.plant = QStringLiteral("A1");
+			c.locmach = QStringLiteral("P2");
+			if (use == FormulaUse::ElementLabel) {
+				c.has_element = true;
+				c.element_position = DiagramPosition(QStringLiteral("B"), 4);
+				c.element_prefix = QStringLiteral("K");
+			}
+			if (use == FormulaUse::WireText) {
+				c.has_conductor = true;
+				c.wire_function = QStringLiteral("Control");
+				c.wire_tension_protocol = QStringLiteral("24V");
+				c.wire_color = QStringLiteral("BU");
+				c.wire_section = QStringLiteral("1.5");
+				c.wire_type = QStringLiteral("H07V-K");
+				c.wire_cable = QStringLiteral("W1");
+			}
+			return c;
+		}
+
+		sequentialNumbers sampleCounters()
+		{
+			sequentialNumbers s;
+			s.unit << QStringLiteral("7");
+			s.wrap << QStringLiteral("2");
+			s.unit_folio << QStringLiteral("2");
+			s.ten << QStringLiteral("03");
+			s.ten_folio << QStringLiteral("03");
+			s.hundred << QStringLiteral("003");
+			s.hundred_folio << QStringLiteral("003");
+			s.alpha << QStringLiteral("C");
+			return s;
+		}
+	}
+
+	QString previewFormula(const QString &formula, FormulaUse use)
+	{
+		sequentialNumbers counters = use == FormulaUse::Reference
+				|| use == FormulaUse::FolioNumber
+				? sequentialNumbers() : sampleCounters();
+		return AssignVariables::formulaToLabel(
+					formula, counters, sampleContext(use));
+	}
+
+	QStringList misplacedVariables(const QString &formula, FormulaUse use)
+	{
+			// longest first, so "%total" is not read as "%T" and "%seqt_"
+			// not as "%seq"
+		QList<FormulaVariable> all = formulaVariables();
+		std::sort(all.begin(), all.end(),
+				  [](const FormulaVariable &a, const FormulaVariable &b) {
+			return a.token.size() > b.token.size();
+		});
+		QStringList found;
+		int i = 0;
+		while ((i = formula.indexOf(QLatin1Char('%'), i)) != -1) {
+			bool matched = false;
+			for (const FormulaVariable &v : all) {
+				if (!formula.mid(i).startsWith(v.token)) {
+					continue;
+				}
+				int length = v.token.size();
+				if (v.numbered) {
+					int digits = 0;
+					while (i + length + digits < formula.size()
+						   && formula.at(i + length + digits).isDigit()) {
+						++digits;
+					}
+					if (digits == 0) {
+						continue;
+					}
+					length += digits;
+				}
+				if (!v.worksIn(use)) {
+					const QString text = formula.mid(i, length);
+					if (!found.contains(text)) {
+						found << text;
+					}
+				}
+				i += length;
+				matched = true;
+				break;
+			}
+			if (!matched) {
+				++i;
+			}
+		}
+		return found;
 	}
 }
