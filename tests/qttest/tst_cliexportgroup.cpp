@@ -139,6 +139,8 @@ private slots:
 		const QString p = QStringLiteral("--export-pdf");
 		QTest::newRow("unknown group") << QStringList{p, g, QStringLiteral("Nope")}
 					       << QStringLiteral("--folio-group \"PlantA\" --folio-subgroup \"Y\"");
+		QTest::newRow("blank name") << QStringList{p, g, QStringLiteral(" ")}
+					    << QStringLiteral("--folio-group \"PlantA\" --folio-subgroup \"Y\"");
 		QTest::newRow("no name") << QStringList{p, g}
 					 << QStringLiteral("--folio-group needs a name");
 		QTest::newRow("an option for a name") << QStringList{p, g, s, QStringLiteral("Y")}

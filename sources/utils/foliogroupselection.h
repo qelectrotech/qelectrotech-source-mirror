@@ -20,6 +20,7 @@
 
 #include <QList>
 #include <QString>
+#include <QStringList>
 
 class Diagram;
 
@@ -32,13 +33,27 @@ class Diagram;
 */
 namespace FolioGroupSelection
 {
+	/**
+		The levels of a group or sub-group name: "PlantA / LocationX" is
+		two levels, PlantA then LocationX. Levels are split at a slash
+		with spaces on both sides, so "I/O lists" stays one name. Empty
+		levels are left out.
+	*/
+	QStringList levels(const QString &name);
+
 	/// A group, or a sub-group of a group, that folios can be picked by.
+	/// A group picks the folios of its levels below too: "PlantA" picks
+	/// the folios of "PlantA / LocationX".
 	struct Choice
 	{
 		QString group;
 		QString subgroup;
 		bool has_subgroup = false;  ///< false: every folio of the group
 		int count = 0;              ///< how many folios it picks
+		int depth = 0;              ///< how many levels above it are listed
+
+		/// The last level of the name, as listed under the one above
+		QString name() const;
 
 		/// "Group" or "Group / Sub-group"
 		QString text() const;

@@ -16,6 +16,7 @@
 				along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "projectdbmodel.h"
+#include <utils/foliogroupselection.h>
 
 #include <algorithm>
 
@@ -546,7 +547,7 @@ void ProjectDBModel::fillValue()
 	if (!query_.exec()) {
 		qDebug() << "Query error : " << query_.lastError();
 	}
-	QString last_group, last_subgroup;
+	QStringList last_group, last_subgroup;
 	bool first_row = true;
 	
 	while (query_.next())
@@ -588,16 +589,52 @@ void ProjectDBModel::fillValue()
 				}
 				return row;
 			};
-			const bool new_group = first_row || group != last_group;
+				//A name may be several levels ("PlantA / LocationX"): a
+				//heading for each level that changed, each set in under
+				//the one above it
+			const QStringList group_levels = FolioGroupSelection::levels(group);
+			const QStringList subgroup_levels = FolioGroupSelection::levels(subgroup);
+			const auto indent = [](int depth) {
+				return QString(4 * depth, QLatin1Char(' '));
+			};
+			int same = 0;   // the first levels as on the row before
+			if (!first_row) {
+				while (same < group_levels.size() && same < last_group.size()
+				       && group_levels.at(same) == last_group.at(same)) {
+					++ same;
+				}
+			}
+			const bool new_group = first_row || group_levels != last_group;
+			if (new_group && group_levels.isEmpty()) {
+				m_record << heading(tr("No group"));
+			}
 			if (new_group) {
-				m_record << heading(group.isEmpty() ? tr("No group") : group);
+					//A group that is the one above the group before
+					//("A" after "A / B") gets its heading again: its
+					//folios are not those of the heading before
+				if (same == group_levels.size() && same > 0) {
+					-- same;
+				}
+				for (int d = same ; d < group_levels.size() ; ++ d) {
+					m_record << heading(indent(d) + group_levels.at(d));
+				}
 			}
-			if (!subgroup.isEmpty() && (new_group || subgroup != last_subgroup)) {
-					//A sub-group under its group, set in
-				m_record << heading(QStringLiteral("    ") + subgroup);
+			int same_sub = 0;
+			if (!new_group) {
+				while (same_sub < subgroup_levels.size() && same_sub < last_subgroup.size()
+				       && subgroup_levels.at(same_sub) == last_subgroup.at(same_sub)) {
+					++ same_sub;
+				}
 			}
-			last_group = group;
-			last_subgroup = subgroup;
+			if (new_group || subgroup_levels != last_subgroup) {
+				for (int d = same_sub ; d < subgroup_levels.size() ; ++ d) {
+						//set in under the group, or under "No group"
+					m_record << heading(indent(int(qMax<qsizetype>(1, group_levels.size())) + d)
+							    + subgroup_levels.at(d));
+				}
+			}
+			last_group = group_levels;
+			last_subgroup = subgroup_levels;
 			first_row = false;
 		}
 		m_record << record_;
@@ -643,9 +680,9 @@ QString ProjectDBModel::headingQuery(const QString &query, const QString &as_sav
 		QStringLiteral("\\s+FROM\\s+project_summary_view\\b"),
 		QRegularExpression::CaseInsensitiveOption);
 	static const QRegularExpression other(
-		QStringLiteral("\\b(JOIN|UNION|INTERSECT|EXCEPT|DISTINCT|GROUP\\s+BY|HAVING)\\b"
+		QStringLiteral("\\b(JOIN|UNION|INTERSECT|EXCEPT|DISTINCT|GROUP\\s+BY|HAVING|LIMIT)\\b"
 			       "|\\b(count|sum|avg|min|max|total|group_concat)\\s*\\("
-			       "|\\(\\s*SELECT\\b"),
+			       "|\\(\\s*SELECT\\b|--|/\\*"),
 		QRegularExpression::CaseInsensitiveOption);
 	if (!query.trimmed().startsWith(QLatin1String("SELECT"), Qt::CaseInsensitive)) {
 		return QString();
