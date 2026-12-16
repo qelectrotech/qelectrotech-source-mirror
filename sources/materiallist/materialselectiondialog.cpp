@@ -19,6 +19,7 @@
 
 #include "ui_materialselectiondialog.h"
 
+#include <cablelist/cabletypelist.h>
 #include <qetapp.h>
 #include <qeticons.h>
 #include <qetinformation.h>
@@ -60,6 +61,7 @@ namespace {
 
 constexpr int SourceRowRole = Qt::UserRole;
 constexpr int ColumnKeyRole = Qt::UserRole;
+constexpr int PlaceholderRole = Qt::UserRole + 1;
 
 /**
 	@brief Delegate attaching QETInformation::NumericInfoValidator when editing
@@ -118,6 +120,13 @@ class MaterialValueDelegate : public QStyledItemDelegate
 					line_edit->setPlaceholderText(
 						MaterialSelectionDialog::tr("e.g. 80.5"));
 				}
+				else
+				{
+					const QString placeholder = index.data(PlaceholderRole).toString();
+					if (!placeholder.isEmpty()) {
+						line_edit->setPlaceholderText(placeholder);
+					}
+				}
 			}
 			return editor;
 		}
@@ -169,6 +178,22 @@ class MaterialValueDelegate : public QStyledItemDelegate
 					initStyleOption(&opt, index);
 					opt.text.clear();
 					opt.features &= ~QStyleOptionViewItem::HasDisplay;
+					const QStyle *style = opt.widget ? opt.widget->style() : QApplication::style();
+					style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, opt.widget);
+					return;
+				}
+			}
+			if (index.data(Qt::DisplayRole).toString().isEmpty())
+			{
+				const QString placeholder = index.data(PlaceholderRole).toString();
+				if (!placeholder.isEmpty())
+				{
+					QStyleOptionViewItem opt(option);
+					initStyleOption(&opt, index);
+					opt.text = placeholder;
+					opt.features |= QStyleOptionViewItem::HasDisplay;
+					opt.palette.setColor(QPalette::Text,
+										 opt.palette.color(QPalette::PlaceholderText));
 					const QStyle *style = opt.widget ? opt.widget->style() : QApplication::style();
 					style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, opt.widget);
 					return;
@@ -606,6 +631,14 @@ void MaterialSelectionDialog::populateDetails(const MaterialRecord &record)
 		ui->m_details_table->horizontalHeader()->setStretchLastSection(true);
 	}
 
+	const bool unified_cable_entry = CableTypeList::usesMaterialList()
+		&& [&record]() {
+			CableTypeRecord crec;
+			crec.values = record.values;
+			crec.extra = record.extra;
+			return CableTypeList::isCableRecord(crec);
+		}();
+
 	for (int i = 0; i < cols.size(); ++i)
 	{
 		const QString &column = cols.at(i);
@@ -616,6 +649,14 @@ void MaterialSelectionDialog::populateDetails(const MaterialRecord &record)
 		ui->m_details_table->setItem(i, 0, field_item);
 
 		auto *value_item = new QTableWidgetItem(record.value(column));
+		if (unified_cable_entry && column == QLatin1String("model"))
+		{
+			value_item->setData(
+				PlaceholderRole,
+				tr("Cable type (defaults to article number if empty)"));
+			value_item->setToolTip(
+				tr("Cable type shown on the drawing. If left empty, the article number is used."));
+		}
 		Qt::ItemFlags flags = Qt::ItemIsEnabled | Qt::ItemIsSelectable;
 		if (editable) {
 			flags |= Qt::ItemIsEditable;

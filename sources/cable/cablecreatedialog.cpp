@@ -1399,6 +1399,12 @@ CableTypeEntryDialog::CableTypeEntryDialog(const QStringList &columns, QWidget *
 				edit->setToolTip(tr("The color of each core, separated by a "
 									"comma and in the order of the cores."));
 			}
+			else if (unified && column == QLatin1String("model"))
+			{
+				edit->setPlaceholderText(tr("Defaults to article number if empty"));
+				edit->setToolTip(tr("Cable type shown on the drawing (stored in the Model column). "
+									"If left empty, the article number is used."));
+			}
 			field = edit;
 		}
 
