@@ -1841,18 +1841,21 @@ QString QetScriptApi::routeConductorsByUuid(int folioIndex, const QStringList &c
 		return QStringLiteral("no-route");
 	}
 
+		// Every route is checked before any is applied, so a refused one
+		// cannot leave the group half done or an empty undo step behind.
+	for (int i = 0; i < conductors.size(); ++i) {
+		if (!conductors.at(i)->canSetPathPoints(planned.routes.at(i).points)) {
+			log(QStringLiteral("qet.%1: a route found was refused (it must run in horizontal "
+							   "and vertical segments from one terminal to the other); "
+							   "the wires keep their paths").arg(caller));
+			return QStringLiteral("no-route");
+		}
+	}
 	QUndoStack *stack = m_project->undoStack();
 	stack->beginMacro(QObject::tr("Route a group of conductors"));
-	bool refused = false;
 	for (int i = 0; i < conductors.size(); ++i)
-		if (!conductors.at(i)->setPathPoints(planned.routes.at(i).points)) refused = true;
+		conductors.at(i)->setPathPoints(planned.routes.at(i).points);
 	stack->endMacro();
-	if (refused) {
-		log(QStringLiteral("qet.%1: a route found was refused (it must run in horizontal "
-						   "and vertical segments from one terminal to the other); "
-						   "that wire keeps its path").arg(caller));
-		return QStringLiteral("no-route");
-	}
 	return QStringLiteral("routed");
 }
 

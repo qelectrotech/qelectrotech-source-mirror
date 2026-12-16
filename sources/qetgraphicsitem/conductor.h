@@ -142,6 +142,7 @@ class Conductor : public QGraphicsObject
 		QVector <QPointF> handlerPoints() const;
 		const QList<ConductorSegment *> segmentsList() const;
 		bool moveSegment(int index, qreal dx, qreal dy);
+		bool canSetPathPoints(const QList<QPointF> &scene_points) const;
 		bool setPathPoints(const QList<QPointF> &scene_points);
 
 		void setPropertyToPotential(
