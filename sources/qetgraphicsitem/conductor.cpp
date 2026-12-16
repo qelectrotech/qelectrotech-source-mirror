@@ -441,6 +441,30 @@ void Conductor::generateConductorPath(const QPointF &p1, Qet::Orientation o1, co
 	newp1 = extendTerminal(sp1, o1);
 	newp2 = extendTerminal(sp2, o2);
 
+	const bool vertical = o1 == Qet::North || o1 == Qet::South;
+	const bool aligned = vertical ? sp1.x() == sp2.x() : sp1.y() == sp2.y();
+	if (aligned && Qet::isOpposed(o1, o2)) {
+		const int direction = o1 == Qet::North || o1 == Qet::West ? -1 : 1;
+		const auto alongWire = [vertical, direction](const QPointF &point) {
+			return direction * (vertical ? point.y() : point.x());
+		};
+		const bool stubsCross = alongWire(newp1) > alongWire(newp2);
+		const qreal dockGap = alongWire(sp2) - alongWire(sp1);
+		const Element *firstElement = terminal1->parentElement();
+		const Element *secondElement = terminal2->parentElement();
+		const bool docksOverlapBetweenSymbols = dockGap < 0 &&
+			firstElement && secondElement &&
+			alongWire(firstElement->scenePos()) <= alongWire(p2) &&
+			alongWire(p1) <= alongWire(secondElement->scenePos());
+		if (stubsCross && (dockGap > 0 || docksOverlapBetweenSymbols)) {
+			// Keep a middle segment for the wire's editing handle.
+			const QPointF stub = (sp2 - sp1) / 3;
+			pointsToSegments({sp1, sp1 + stub, sp2 - stub, sp2});
+			segmentsToPath();
+			return;
+		}
+	}
+
 	// distingue le depart de l'arrivee : le trajet se fait toujours de gauche a droite (apres prolongation)
 	if (newp1.x() <= newp2.x()) {
 		depart      = newp1;
