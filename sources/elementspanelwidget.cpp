@@ -15,7 +15,6 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
-#include "ui/foliogroupdialog.h"
 #include "elementspanelwidget.h"
 #include "autoNum/elementautonumschemecommand.h"
 #include "diagram.h"
@@ -27,6 +26,7 @@
 #include "qetproject.h"
 #include "shortcutmanager.h"
 #include "titleblock/templatedeleter.h"
+#include "ui/foliogroupdialog.h"
 #include <QFileInfo>
 #include <QMessageBox>
 #include "qetgraphicsitem/element.h"

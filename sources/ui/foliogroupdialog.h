@@ -56,7 +56,6 @@ class FolioGroupDialog : public QDialog
 	private:
 		QMap<FolioGroupEdit::Field, QLineEdit *> m_edits;
 		QMap<FolioGroupEdit::Field, QString> m_values;
-		QMap<FolioGroupEdit::Field, int> m_own;
 		QCheckBox *m_change_own = nullptr;
 };
 
