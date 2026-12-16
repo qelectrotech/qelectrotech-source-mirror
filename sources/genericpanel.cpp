@@ -89,6 +89,22 @@ Diagram *GenericPanel::diagramForItem(QTreeWidgetItem *item) const
 }
 
 /**
+	@brief GenericPanel::foliosUnder
+	@param item : a folio group or sub-group row (#730)
+	@return the folios listed under @p item, at any depth, in the order
+	of the panel, which is the project's
+*/
+QList<Diagram *> GenericPanel::foliosUnder(QTreeWidgetItem *item) const
+{
+	QList<Diagram *> folios;
+	if (!item) return folios;
+	for (QTreeWidgetItem *child : childItems(item, QET::Diagram, true))
+		if (Diagram *folio = diagramForItem(child))
+			folios << folio;
+	return folios;
+}
+
+/**
 	@brief GenericPanel::templateLocationForItem
 	@param item
 	@return TitleBlockTemplateLocation()
