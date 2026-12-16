@@ -25,6 +25,7 @@
 #include <qtextorientationspinboxwidget.h>
 #include <utils/linewidthbox.h>
 #include <utils/textsizebox.h>
+#include "autoNum/ui/formulavariablepicker.h"
 #include "definitionmarkstyleeditor.h"
 #include "ui_conductorpropertieswidget.h"
 
@@ -656,6 +657,7 @@ void ConductorPropertiesWidget::initWidget()
 	connect(ui->m_multiwires_gb, &QGroupBox::toggled, [this](bool toggle) {this->ui->m_singlewire_gb->setChecked(!toggle);});
 	connect(ui->m_singlewire_gb, &QGroupBox::toggled, [this](bool toggle) {this->ui->m_multiwires_gb->setChecked(!toggle);});
 	connect(ui->m_formula_le, &QLineEdit::textChanged, [this](QString text) {this->ui->m_text_le->setEnabled(!m_text_locked && text.isEmpty());});
+	FormulaVariablePicker::attach(ui->m_formula_le, autonum::FormulaUse::WireText);
 	ui->m_multiwires_gb->setChecked(true);
 	ui->m_singlewire_gb->setChecked(true);
 #if TODO_LIST
