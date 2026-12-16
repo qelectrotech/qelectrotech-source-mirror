@@ -1608,6 +1608,41 @@ class LayoutRules(unittest.TestCase):
         r = self.folio([], [h, v, t])
         self.assertEqual(r["crossings"], 1)
 
+    def test_wires_crossing_at_one_symbol_get_one_group_fix(self):
+        # three phases leave A and two of them cross on the way to B
+        u = ["{00000000-0000-4000-8000-00000000000%d}" % n for n in (1, 2, 3, 4)]
+        a = _wire(u[0], "A", "B", [(0, 50), (200, 50)])
+        b = _wire(u[1], "A", "C", [(0, 70), (100, 70), (100, 0)])      # crosses a
+        c = _wire(u[2], "A", "D", [(0, 90), (300, 90)])                # crosses nothing
+        r = self.folio([], [a, b, c])
+        [f] = [f for f in r["findings"] if f["rule"] == "crossing_at_symbol"]
+        self.assertEqual(f["conductors"], sorted(u[:2]))
+        self.assertEqual(f["elements"], ["A"])
+        self.assertEqual(f["fix"], {"op": "route_conductors", "folio": 0,
+                                    "conductors": sorted(u[:2])})
+        # a crossing stays a crossing: counted, and not a reason to lose score
+        self.assertEqual(r["crossings"], 1)
+        self.assertEqual(r["dirty_wires"], set())
+        # the fix is a valid op as it stands
+        self.assertIn("routeConductorsByUuid", m._build_script([f["fix"]], "/tmp/out.qet"))
+
+    def test_crossing_wires_with_no_symbol_in_common_get_no_group_fix(self):
+        h = _wire("H", "A", "B", [(0, 50), (200, 50)])
+        v = _wire("V", "C", "D", [(100, 0), (100, 200)])
+        r = self.folio([], [h, v])
+        self.assertNotIn("crossing_at_symbol", self.rules(r))
+
+    def test_a_tangle_over_the_group_limit_is_reported_without_a_fix(self):
+        n = m.ROUTE_GROUP_MAX + 1
+        wires = [_wire("{00000000-0000-4000-8000-%012d}" % k, "A", "B%d" % k,
+                       [(0, 10 * k), (100, 10 * k)]) for k in range(n)]
+        wires.append(_wire("{00000000-0000-4000-8000-999999999999}", "A", "Z",
+                           [(50, -10), (50, 10 * n + 10)]))    # crosses them all
+        r = self.folio([], wires)
+        [f] = [f for f in r["findings"] if f["rule"] == "crossing_at_symbol"]
+        self.assertEqual(len(f["conductors"]), n + 1)
+        self.assertNotIn("fix", f)
+
     def test_extra_bends_for_an_l(self):
         w = _wire("W", "A", "B", [(100, 120), (100, 140), (120, 140), (120, 160),
                                    (150, 160)])
@@ -6542,6 +6577,59 @@ class LayoutIntegration(unittest.TestCase):
         self.assertEqual(self.check(drawn, folio=1)["summary"]["folios"], 1)
         r = m.tool_layout_check(BINARY, drawn, folio=5, elements_dir=ELEMENTS)
         self.assertFalse(r["ok"])
+
+
+@needs_elements
+class LayoutGroupIntegration(unittest.TestCase):
+    """Three phases routed one at a time in a poor order cross; the layout
+    check names them and its one route_conductors fix, applied as given,
+    leaves none."""
+
+    TRANSFORMER = ("common://10_electric/10_allpole/330_transformers_power_supplies/"
+                   "10_transformers/transformateur_triphase.elmt")
+
+    def setUp(self):
+        self.sb = Sandbox()
+
+    def tearDown(self):
+        self.sb.close()
+
+    def check(self, path):
+        r = m.tool_layout_check(BINARY, path, elements_dir=ELEMENTS)
+        self.assertTrue(r["ok"], r.get("hint"))
+        return r
+
+    def test_group_fix_removes_the_crossings_of_a_poor_order(self):
+        ops = [{"op": "add_element", "id": "a", "folio": 0, "path": self.TRANSFORMER,
+                "x": 200, "y": 100},
+               {"op": "add_element", "id": "b", "folio": 0, "path": self.TRANSFORMER,
+                "x": 120, "y": 320}]
+        for k in range(3):       # bottom terminals 3..5 of a to top terminals 0..2 of b
+            ops.append({"op": "add_conductor", "folio": 0, "from": "$a", "from_terminal": 3 + k,
+                        "to": "$b", "to_terminal": k})
+        base = self.sb.edit(self.sb.new(), ops, out="base.qet")
+        self.assertTrue(base["ok"], base.get("hint"))
+        uuids = [c["uuid"] for c in m.tool_conductors(base["output"])["conductors"]]
+        self.assertEqual(len(uuids), 3)
+        # the middle wire first: it takes the lane the outer ones then need
+        poor = self.sb.edit(base["output"], [
+            {"op": "route_conductor", "folio": 0, "conductor": uuids[k]} for k in (1, 0, 2)],
+            out="poor.qet")
+        self.assertTrue(poor["ok"], poor.get("hint"))
+        before = self.check(poor["output"])
+        self.assertEqual(before["summary"]["crossings"], 2)
+        [f] = [f for f in before["findings"] if f["rule"] == "crossing_at_symbol"]
+        # the two wires that cross, not the one that crosses nothing
+        self.assertEqual(len(f["conductors"]), 2)
+        self.assertTrue(set(f["conductors"]) <= set(uuids))
+        self.assertEqual(f["fix"]["op"], "route_conductors")
+        self.assertEqual(f["fix"]["conductors"], f["conductors"])
+        fixed = self.sb.edit(poor["output"], [f["fix"]], out="fixed.qet")
+        self.assertTrue(fixed["ok"], fixed.get("hint"))
+        self.assertEqual(fixed["operations"][-1]["result"], "routed")
+        after = self.check(fixed["output"])
+        self.assertEqual(after["summary"]["crossings"], 0)
+        self.assertEqual(after["summary"]["crossings_at_symbols"], 0)
 
 
 @needs_elements
