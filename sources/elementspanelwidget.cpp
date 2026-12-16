@@ -16,7 +16,6 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "elementspanelwidget.h"
-#include "ui/foliogroupdialog.h"
 #include "autoNum/elementautonumschemecommand.h"
 #include "diagram.h"
 #include "qetgraphicsitem/conductor.h"
@@ -27,6 +26,7 @@
 #include "qetproject.h"
 #include "shortcutmanager.h"
 #include "titleblock/templatedeleter.h"
+#include "ui/foliogroupdialog.h"
 #include <QFileInfo>
 #include <QMessageBox>
 #include "qetgraphicsitem/element.h"

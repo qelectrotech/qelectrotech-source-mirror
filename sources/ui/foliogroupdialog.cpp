@@ -76,7 +76,6 @@ FolioGroupDialog::FolioGroupDialog(const QString &name,
 	for (FolioGroupEdit::Field field : FolioGroupEdit::fields()) {
 		const FolioGroupEdit::State state = FolioGroupEdit::state(blocks, field);
 		m_values.insert(field, state.value);
-		m_own.insert(field, state.own);
 
 		auto edit = new QLineEdit(state.value, this);
 		m_edits.insert(field, edit);

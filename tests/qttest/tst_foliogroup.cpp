@@ -16,10 +16,10 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "dataBase/projectdatabase.h"
-#include "foliogroupedit.h"
 #include "qetgraphicsitem/ViewItem/projectdbmodel.h"
 #include "properties/revisionlist.h"
 #include "dataBase/ui/summaryquerywidget.h"
+#include "foliogroupedit.h"
 #include "ui/foliogroupdialog.h"
 #include "diagram.h"
 #include "qetapptest.h"
