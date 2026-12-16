@@ -278,6 +278,64 @@ private slots:
 		QVERIFY(!result.error.isEmpty());
 	}
 
+		// A terminal facing a symbol only a few pixels away has no room
+		// for the usual margin. The wire steps out into the gap and goes
+		// round, rather than keeping its default path.
+	void closeSymbolInFrontOfATerminalIsGoneAround_data()
+	{
+		QTest::addColumn<qreal>("gap");
+		QTest::newRow("8 px") << 8.0;
+		QTest::newRow("6 px") << 6.0;
+		QTest::newRow("4 px") << 4.0;
+	}
+
+	void closeSymbolInFrontOfATerminalIsGoneAround()
+	{
+		QFETCH(qreal, gap);
+		ConductorRouter::Request r;
+		r.start = {100, 120};
+		r.start_direction = Direction::South;
+		r.end = {300, 300};
+		r.end_direction = Direction::West;
+		r.start_symbol = QRectF(90, 60, 20, 60);
+		r.end_symbol = QRectF(300, 280, 40, 40);
+		const QRectF in_front(60, 120 + gap, 80, 40);
+		r.obstacles << r.start_symbol << r.end_symbol << in_front;
+		const auto result = ConductorRouter::route(r);
+		QVERIFY2(!result.points.isEmpty(), qPrintable(result.error));
+		checkShape(result.points, r);
+			// it never runs through the symbol in front
+		for (int i = 0; i + 1 < result.points.size(); ++i) {
+			const QRectF seg = QRectF(result.points.at(i), result.points.at(i + 1)).normalized();
+			const QRectF inside = in_front.intersected(seg);
+			QVERIFY2(inside.width() * inside.height() < 1e-6
+					 && (inside.width() < 1e-6 || inside.height() < 1e-6),
+					 "the route runs through the symbol in front");
+			QVERIFY(!(seg.width() < 1e-6 && seg.left() > in_front.left() + 1e-6
+					  && seg.left() < in_front.right() - 1e-6
+					  && seg.bottom() > in_front.top() + 1e-6 && seg.top() < in_front.bottom() - 1e-6));
+		}
+			// the first step is out of the terminal, into the gap
+		QCOMPARE(result.points.at(0), r.start);
+		QVERIFY(result.points.at(1).y() > r.start.y());
+		QVERIFY(result.points.at(1).y() < in_front.top());
+	}
+
+		// No free gap at all: still no route (the case above, with the
+		// symbol in front touching the terminal's own).
+	void noGapAtAllStillHasNoRoute()
+	{
+		ConductorRouter::Request r;
+		r.start = {100, 120};
+		r.start_direction = Direction::South;
+		r.end = {300, 300};
+		r.end_direction = Direction::West;
+		r.start_symbol = QRectF(90, 60, 20, 60);
+		r.end_symbol = QRectF(300, 280, 40, 40);
+		r.obstacles << r.start_symbol << r.end_symbol << QRectF(60, 122, 80, 40);
+		QVERIFY(ConductorRouter::route(r).points.isEmpty());
+	}
+
 		// A symbol drawn around others (a cabinet made as one element):
 		// the wire between two symbols inside it stays inside it, going
 		// round what lies between them.
