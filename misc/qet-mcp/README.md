@@ -689,7 +689,9 @@ Python, plus the hang guard on `addConductor` and the database refresh in
   it. Two terminals facing each other on one line, with nothing between
   them, are joined by a straight line however close they are. A
   terminal pointing straight into another symbol has no route, rather
-  than one through that symbol.
+  than one through that symbol -- unless there is a gap of 4 px or more
+  between the two symbols' boxes: with no room for the usual margin the
+  wire then steps out into the gap and goes round.
 - **A group of wires can be routed together.** Routed one at a time, the
   result depends on the order: three wires between two three-pole breakers,
   one breaker shifted sideways, can cross or run in three clean lanes

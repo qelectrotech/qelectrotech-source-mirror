@@ -42,6 +42,9 @@ constexpr qreal bend_steps   = 3.0;
 constexpr qreal along_factor = 3.0;
 	///Each crossing of another wire costs two grid steps
 constexpr qreal cross_steps  = 2.0;
+	///The least free gap a wire will step into when it has no room for the
+	///usual margin: 2 px of clearance on each side
+constexpr qreal min_tight_gap = 4.0;
 
 QPointF step(Direction d)
 {
@@ -226,10 +229,55 @@ std::vector<qreal> edgeCosts(bool horizontal,
 	return cost;
 }
 
+	///The last resort for a terminal that faces another symbol close by:
+	///a point in the free gap between its own symbol and that one, half
+	///way, so a wire can step out and turn along the gap. @p own is the
+	///terminal's own symbol, when known; @p others are the other symbols
+	///without any margin. NoSymbolAhead when nothing is in the way, then
+	///the usual exit is used; TooTight when the gap is under min_tight_gap.
+enum class Tight { NoSymbolAhead, Found, TooTight };
+
+Tight tightExit(const QPointF &dock, Direction d, const QRectF &own,
+			   const QList<QRectF> &others, QPointF &out)
+{
+	const QPointF s = step(d);
+	const bool horizontal = s.x() != 0;
+		// Where the wire is clear of its own symbol, along its way out
+	qreal lo = horizontal ? dock.x() : dock.y();
+	if (own.isValid()) {
+		const qreal edge = horizontal ? (s.x() > 0 ? own.right() : own.left())
+									  : (s.y() > 0 ? own.bottom() : own.top());
+		if ((edge - lo) * (horizontal ? s.x() : s.y()) > 0) lo = edge;
+	}
+		// The nearest other symbol the wire would run into
+	const qreal across = horizontal ? dock.y() : dock.x();
+	qreal near_face = std::numeric_limits<qreal>::infinity();
+	const qreal dir = horizontal ? s.x() : s.y();
+	for (const QRectF &o : others) {
+		const qreal a0 = horizontal ? o.top() : o.left();
+		const qreal a1 = horizontal ? o.bottom() : o.right();
+		if (!(across > a0 + eps && across < a1 - eps)) continue;
+		const qreal face = horizontal ? (dir > 0 ? o.left() : o.right())
+									  : (dir > 0 ? o.top() : o.bottom());
+		const qreal ahead = (face - lo) * dir;
+		if (ahead < -eps) continue;
+		near_face = std::min(near_face, ahead);
+	}
+	if (!(near_face < std::numeric_limits<qreal>::infinity())) return Tight::NoSymbolAhead;
+	if (near_face < min_tight_gap) return Tight::TooTight;
+	const qreal at = lo + dir * near_face / 2;
+	out = horizontal ? QPointF(at, dock.y()) : QPointF(dock.x(), at);
+	return Tight::Found;
+}
+
 } // namespace
 
-ConductorRouter::Result ConductorRouter::route(const Request &r)
+namespace
 {
+
+ConductorRouter::Result routeOnce(const ConductorRouter::Request &r, bool tight)
+{
+	using namespace ConductorRouter;
 	Result result;
 	if (r.grid <= 0) {
 		result.error = QStringLiteral("the grid step must be positive");
@@ -247,7 +295,8 @@ ConductorRouter::Result ConductorRouter::route(const Request &r)
 		if (!own && ((own1.isValid() && n.contains(own1))
 					 || (own2.isValid() && n.contains(own2))))
 			continue;
-		const QRectF padded = n.adjusted(-r.margin, -r.margin, r.margin, r.margin);
+		const qreal margin = tight ? 0 : r.margin;
+		const QRectF padded = n.adjusted(-margin, -margin, margin, margin);
 		obstacles << padded;
 		if (!own) {
 			others << padded;
@@ -301,8 +350,18 @@ ConductorRouter::Result ConductorRouter::route(const Request &r)
 	}
 
 	QPointF s1, s2;
-	if (!exitPoint(r.start, r.start_direction, r, obstacles, other_symbols, own1.isValid(), s1)
-		|| !exitPoint(r.end, r.end_direction, r, obstacles, other_symbols, own2.isValid(), s2)) {
+		// With no margin to keep, a symbol close in front of a terminal
+		// is stepped into the gap of, not the way the usual exit goes
+	auto leave = [&](const QPointF &dock, Direction d, const QRectF &own, QPointF &out) {
+		if (tight) {
+			const Tight t = tightExit(dock, d, own, other_symbols, out);
+			if (t != Tight::NoSymbolAhead) return t == Tight::Found;
+		}
+		return exitPoint(dock, d, r, obstacles, other_symbols, own.isValid(), out);
+	};
+	const bool out1 = leave(r.start, r.start_direction, own1, s1);
+	const bool out2 = leave(r.end, r.end_direction, own2, s2);
+	if (!out1 || !out2) {
 		result.error = QStringLiteral("a terminal points straight into another symbol, "
 									  "or has no way out of the symbols around it");
 		return result;
@@ -432,6 +491,19 @@ ConductorRouter::Result ConductorRouter::route(const Request &r)
 		if (result.points.last() != p) result.points << p;
 	if (result.points.last() != r.end) result.points << r.end;
 	return result;
+}
+
+} // namespace
+
+ConductorRouter::Result ConductorRouter::route(const Request &r)
+{
+	Result result = routeOnce(r, false);
+	if (!result.points.isEmpty() || r.grid <= 0) return result;
+		// No way with the usual room round the symbols: a terminal can
+		// face another symbol so close that the margin leaves it no
+		// exit. Try again with no margin and a step out into the gap.
+	const Result tight = routeOnce(r, true);
+	return tight.points.isEmpty() ? result : tight;
 }
 
 bool ConductorRouter::Score::operator<(const Score &o) const

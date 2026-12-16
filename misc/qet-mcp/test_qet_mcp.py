@@ -5176,6 +5176,27 @@ class Integration(unittest.TestCase):
         for c in ET.parse(r["output"]).getroot().iter("conductor"):
             self.assertGreaterEqual(len(list(c.iter("segment"))), 3)
 
+    def test_route_conductor_steps_out_into_a_narrow_gap(self):
+        """A symbol a few pixels in front of a terminal used to leave the
+        wire on its default path ("no-route"); it now steps out into the
+        gap. With the symbols touching there is still no route."""
+        tr = ("common://10_electric/10_allpole/330_transformers_power_supplies/"
+              "10_transformers/transformateur_triphase.elmt")
+        results = {}
+        for gap in (0, 6):          # px between the two symbols' boxes (90 high)
+            mid = 190 + gap
+            made = self.ok(self.sb.edit(self.sb.new(), [
+                {"op": "add_element", "id": "a", "folio": 0, "path": tr, "x": 200, "y": 100},
+                {"op": "add_element", "id": "m", "folio": 0, "path": tr, "x": 200, "y": mid},
+                {"op": "add_element", "id": "c", "folio": 0, "path": tr, "x": 320, "y": mid + 160},
+                {"op": "add_conductor", "folio": 0, "from": "$a", "from_terminal": 4,
+                 "to": "$c", "to_terminal": 1}], out=f"gap{gap}.qet"))
+            uuid = m.tool_conductors(made["output"])["conductors"][0]["uuid"]
+            r = self.ok(self.sb.edit(made["output"], [
+                {"op": "route_conductor", "folio": 0, "conductor": uuid}], out=f"r{gap}.qet"))
+            results[gap] = r["operations"][-1]["result"]
+        self.assertEqual(results, {0: "no-route", 6: "routed"})
+
     # ---- search and replace ----
 
     def test_search_and_replace_element_info_across_folios(self):
