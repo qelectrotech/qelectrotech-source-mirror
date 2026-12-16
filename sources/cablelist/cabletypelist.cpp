@@ -182,6 +182,32 @@ void CableTypeList::setUsesMaterialList(bool use)
 	QSettings().setValue(useMaterialListSettingsKey(), use);
 }
 
+QString CableTypeList::materialListCableCategorySettingsKey()
+{
+	return QStringLiteral("cable-management/material-list-cable-category");
+}
+
+QString CableTypeList::defaultMaterialListCableCategory()
+{
+	return QStringLiteral("Cable");
+}
+
+QString CableTypeList::materialListCableCategory()
+{
+	const QString cat = QSettings().value(
+		materialListCableCategorySettingsKey(),
+		defaultMaterialListCableCategory()).toString().trimmed();
+	return cat.isEmpty() ? defaultMaterialListCableCategory() : cat;
+}
+
+void CableTypeList::setMaterialListCableCategory(const QString &category)
+{
+	const QString clean = category.trimmed();
+	QSettings().setValue(
+		materialListCableCategorySettingsKey(),
+		clean.isEmpty() ? defaultMaterialListCableCategory() : clean);
+}
+
 QString CableTypeList::activePath()
 {
 	if (usesMaterialList()) {
@@ -492,6 +518,9 @@ bool isCableCategoryName(const QString &category)
 	const QString clean = category.trimmed().toLower();
 	if (clean.isEmpty()) {
 		return false;
+	}
+	if (clean == CableTypeList::materialListCableCategory().trimmed().toLower()) {
+		return true;
 	}
 	if (clean == QCoreApplication::translate("CableTypeList", "Cables").trimmed().toLower()) {
 		return true;
@@ -1080,18 +1109,7 @@ bool CableTypeList::appendRecordToMaterialList(const QString &path,
 	mrec.extra = record.extra;
 	if (mat.columns.contains(QStringLiteral("category"))
 		&& mrec.value(QStringLiteral("category")).trimmed().isEmpty()) {
-		QString cable_category;
-		for (const MaterialRecord &existing : std::as_const(mat.records)) {
-			const QString cat = existing.value(QStringLiteral("category")).trimmed();
-			if (isCableCategoryName(cat)) {
-				cable_category = cat;
-				break;
-			}
-		}
-		if (cable_category.isEmpty()) {
-			cable_category = QCoreApplication::translate("CableTypeList", "Cables");
-		}
-		mrec.setValue(QStringLiteral("category"), cable_category);
+		mrec.setValue(QStringLiteral("category"), materialListCableCategory());
 	}
 	mat.records.append(mrec);
 	return MaterialList::writeFile(path, mat, error);
@@ -1166,7 +1184,8 @@ bool CableTypeList::importIntoMaterialList(const QString &cable_path,
 										   const QString &material_path,
 										   int *imported_count,
 										   int *skipped_count,
-										   QString *error)
+										   QString *error,
+										   const QString &category_override)
 {
 	if (imported_count) {
 		*imported_count = 0;
@@ -1210,17 +1229,9 @@ bool CableTypeList::importIntoMaterialList(const QString &cable_path,
 		}
 	}
 
-	QString cable_category;
-	for (const MaterialRecord &existing : std::as_const(mat.records)) {
-		const QString cat = existing.value(QStringLiteral("category")).trimmed();
-		if (isCableCategoryName(cat)) {
-			cable_category = cat;
-			break;
-		}
-	}
-	if (cable_category.isEmpty()) {
-		cable_category = QCoreApplication::translate("CableTypeList", "Cables");
-	}
+	const QString cable_category = category_override.trimmed().isEmpty()
+		? materialListCableCategory()
+		: category_override.trimmed();
 
 	int imported = 0;
 	int skipped = 0;

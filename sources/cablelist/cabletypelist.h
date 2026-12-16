@@ -83,6 +83,10 @@ class CableTypeList
 		static QString useMaterialListSettingsKey();
 		static bool usesMaterialList();
 		static void setUsesMaterialList(bool use);
+		static QString materialListCableCategorySettingsKey();
+		static QString defaultMaterialListCableCategory();
+		static QString materialListCableCategory();
+		static void setMaterialListCableCategory(const QString &category);
 		static QString activePath();
 		static QString defaultPath();
 		static QString defaultFileName();
@@ -143,7 +147,8 @@ class CableTypeList
 										   const QString &material_path,
 										   int *imported_count = nullptr,
 										   int *skipped_count = nullptr,
-										   QString *error = nullptr);
+										   QString *error = nullptr,
+										   const QString &category_override = QString());
 		static bool createFile(const QString &path, QString *error = nullptr);
 		static bool isEmptyFile(const QString &path);
 

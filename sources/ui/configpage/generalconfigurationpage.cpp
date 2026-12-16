@@ -454,10 +454,13 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	}
 	const bool use_mat_for_cables = CableTypeList::usesMaterialList();
 	ui->m_cable_use_material_list_cb->setChecked(use_mat_for_cables);
+	ui->m_cable_category_le->setText(CableTypeList::materialListCableCategory());
 	const auto update_cable_path_enabled = [this](bool use_material) {
 		ui->m_cable_type_list_path_le->setEnabled(!use_material);
 		ui->m_cable_type_list_browse_pb->setEnabled(!use_material);
 		ui->m_cable_type_list_create_pb->setEnabled(!use_material);
+		ui->m_cable_category_label->setEnabled(use_material);
+		ui->m_cable_category_le->setEnabled(use_material);
 	};
 	update_cable_path_enabled(use_mat_for_cables);
 	connect(ui->m_cable_use_material_list_cb, &QCheckBox::toggled,
@@ -500,7 +503,9 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 		int imported = 0;
 		int skipped = 0;
 		QString error;
-		if (!CableTypeList::importIntoMaterialList(cable_path, material_path, &imported, &skipped, &error)) {
+		const QString cable_category = ui->m_cable_category_le->text().trimmed();
+		if (!CableTypeList::importIntoMaterialList(
+				cable_path, material_path, &imported, &skipped, &error, cable_category)) {
 			QMessageBox::warning(
 				this,
 				tr("Import cable types"),
@@ -814,6 +819,7 @@ void GeneralConfigurationPage::applyConf()
 		//chosen even when it doesn't exist yet.
 	CableTypeList::setConfiguredPath(ui->m_cable_type_list_path_le->text().trimmed());
 	CableTypeList::setUsesMaterialList(ui->m_cable_use_material_list_cb->isChecked());
+	CableTypeList::setMaterialListCableCategory(ui->m_cable_category_le->text().trimmed());
 	DrawingLayers::setAutoAddStandardLayersToNewProjects(ui->m_auto_standard_layers_cb->isChecked());
 
 		//The way a cable lines up its texts at the beginning of its

@@ -20,6 +20,7 @@
 #include "qetinformation.h"
 
 #include <QFile>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -66,6 +67,18 @@ class tst_cabletypelist : public QObject
 	}
 
 	private slots:
+		void initTestCase()
+		{
+			QCoreApplication::setOrganizationName(QStringLiteral("QElectroTechTest"));
+			QCoreApplication::setApplicationName(QStringLiteral("tst_cabletypelist"));
+			QSettings::setDefaultFormat(QSettings::IniFormat);
+			QSettings().clear();
+		}
+
+		void cleanupTestCase()
+		{
+			QSettings().clear();
+		}
 	void tenColumnCatalogueReadsBack()
 	{
 		const QString path = write(QStringLiteral("ten.csv"),
@@ -267,7 +280,9 @@ class tst_cabletypelist : public QObject
 		QCOMPARE(CableTypeList::manufacturer(cables.records.at(0)), QStringLiteral("Lapp"));
 		QCOMPARE(CableTypeList::designation(cables.records.at(1)), QStringLiteral("LAPP.1121346"));
 
-		// 2. Appending a new cable preserves all existing non-cable parts and reuses existing cable category ("Kabel")
+		// 2. Appending a new cable preserves all existing non-cable parts and uses the configured cable category
+		const QString saved_cat = CableTypeList::materialListCableCategory();
+		CableTypeList::setMaterialListCableCategory(QStringLiteral("Leitungen"));
 		CableTypeRecord added;
 		added.setValue(QStringLiteral("designation"), QStringLiteral("OLFLEX 3G1.5"));
 		added.setValue(QStringLiteral("cores"), QStringLiteral("3"));
@@ -281,7 +296,13 @@ class tst_cabletypelist : public QObject
 		QCOMPARE(mat.records.at(0).value(QStringLiteral("designation")), QStringLiteral("ETN.236029"));
 		QCOMPARE(mat.records.at(3).value(QStringLiteral("designation")), QStringLiteral("SIE.3RT2015"));
 		QCOMPARE(mat.records.at(4).value(QStringLiteral("designation")), QStringLiteral("OLFLEX 3G1.5"));
-		QCOMPARE(mat.records.at(4).value(QStringLiteral("category")), QStringLiteral("Kabel"));
+		QCOMPARE(mat.records.at(4).value(QStringLiteral("category")), QStringLiteral("Leitungen"));
+
+		// Custom configured category is also recognized by isCableRecord() even with empty cores
+		CableTypeRecord custom_cat_only;
+		custom_cat_only.setValue(QStringLiteral("category"), QStringLiteral("Leitungen"));
+		QVERIFY(CableTypeList::isCableRecord(custom_cat_only));
+		CableTypeList::setMaterialListCableCategory(saved_cat);
 
 		// 3. Updating a cable preserves its non-cable columns (unit_price, category) and other parts
 		QVERIFY2(CableTypeList::loadFromMaterialList(path, &cables, &error), qPrintable(error));
@@ -357,7 +378,8 @@ class tst_cabletypelist : public QObject
 
 		int imported = -1;
 		int skipped = -1;
-		QVERIFY2(CableTypeList::importIntoMaterialList(cable_path, material_path, &imported, &skipped, &error),
+		QVERIFY2(CableTypeList::importIntoMaterialList(
+					 cable_path, material_path, &imported, &skipped, &error, QStringLiteral("Kabel")),
 				 qPrintable(error));
 		QCOMPARE(imported, 2);
 		QCOMPARE(skipped, 0);
@@ -388,5 +410,5 @@ class tst_cabletypelist : public QObject
 	}
 };
 
-QTEST_APPLESS_MAIN(tst_cabletypelist)
+QTEST_GUILESS_MAIN(tst_cabletypelist)
 #include "tst_cabletypelist.moc"
