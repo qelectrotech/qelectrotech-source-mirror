@@ -1726,6 +1726,40 @@ ConductorRouter::Direction routerDirection(Qet::Orientation o)
 }
 } // namespace
 
+namespace {
+	///The router's request for @p conductor: its two terminals, every
+	///symbol on the folio as an obstacle, and every conductor not in
+	///@p skip as a wire to keep clear of.
+ConductorRouter::Request routeRequestFor(Conductor *conductor, const QSet<Conductor *> &skip)
+{
+	Diagram *diagram = conductor->diagram();
+	ConductorRouter::Request request;
+	request.start = conductor->terminal1->dockConductor();
+	request.start_direction = routerDirection(conductor->terminal1->orientation());
+	request.end = conductor->terminal2->dockConductor();
+	request.end_direction = routerDirection(conductor->terminal2->orientation());
+	request.grid = Diagram::xGrid;
+	request.bounds = diagram->border_and_titleblock.insideBorderRect();
+	for (Element *e : diagram->elements())
+		request.obstacles << e->mapRectToScene(e->boundingRect());
+	if (Element *e = conductor->terminal1->parentElement())
+		request.start_symbol = e->mapRectToScene(e->boundingRect());
+	if (Element *e = conductor->terminal2->parentElement())
+		request.end_symbol = e->mapRectToScene(e->boundingRect());
+	for (Conductor *other : diagram->conductors()) {
+		if (skip.contains(other)) continue;
+		QVector<QPointF> wire;
+		const QList<ConductorSegment *> segs = other->segmentsList();
+		for (ConductorSegment *seg : segs) {
+			if (wire.isEmpty()) wire << other->mapToScene(seg->firstPoint());
+			wire << other->mapToScene(seg->secondPoint());
+		}
+		request.wires << wire;
+	}
+	return request;
+}
+} // namespace
+
 /**
 	@brief QetScriptApi::applyRoute
 	Redraw @p conductor around the symbols on its folio (ConductorRouter),
@@ -1744,30 +1778,7 @@ QString QetScriptApi::applyRoute(Conductor *conductor, const QString &caller)
 	Diagram *diagram = conductor->diagram();
 	if (!diagram) return QString();
 
-	ConductorRouter::Request request;
-	request.start = conductor->terminal1->dockConductor();
-	request.start_direction = routerDirection(conductor->terminal1->orientation());
-	request.end = conductor->terminal2->dockConductor();
-	request.end_direction = routerDirection(conductor->terminal2->orientation());
-	request.grid = Diagram::xGrid;
-	request.bounds = diagram->border_and_titleblock.insideBorderRect();
-	for (Element *e : diagram->elements())
-		request.obstacles << e->mapRectToScene(e->boundingRect());
-	if (Element *e = conductor->terminal1->parentElement())
-		request.start_symbol = e->mapRectToScene(e->boundingRect());
-	if (Element *e = conductor->terminal2->parentElement())
-		request.end_symbol = e->mapRectToScene(e->boundingRect());
-	for (Conductor *other : diagram->conductors()) {
-		if (other == conductor) continue;
-		QVector<QPointF> wire;
-		const QList<ConductorSegment *> segs = other->segmentsList();
-		for (ConductorSegment *seg : segs) {
-			if (wire.isEmpty()) wire << other->mapToScene(seg->firstPoint());
-			wire << other->mapToScene(seg->secondPoint());
-		}
-		request.wires << wire;
-	}
-
+	const ConductorRouter::Request request = routeRequestFor(conductor, {conductor});
 	const ConductorRouter::Result route = ConductorRouter::route(request);
 	if (route.points.isEmpty()) {
 		log(QStringLiteral("qet.%1: %2; the conductor keeps its path")
@@ -1784,6 +1795,67 @@ QString QetScriptApi::applyRoute(Conductor *conductor, const QString &caller)
 						   "the other); the conductor keeps its path").arg(caller));
 		return QStringLiteral("no-route");
 	}
+	return QStringLiteral("routed");
+}
+
+/**
+	@brief QetScriptApi::routeConductorsByUuid
+	Route a group of wires on one folio together (ConductorRouter::routeGroup):
+	every order of the wires is tried, each seeing the ones routed before
+	it, and the best is kept -- fewest crossings, then bends, then wire. The
+	whole group is one undo step. The other conductors on the folio are
+	not part of the group: they are kept clear of, as in applyRoute().
+	@param conductorUuids the wires, as conductorUuids() gives them
+	@return "routed", or "no-route" (every wire keeps its path, the reason
+	logged) when no order of the group could be routed or the group is too
+	large; an empty string if a wire is not found, the wires are not all
+	on one folio, or the project is read-only
+*/
+QString QetScriptApi::routeConductorsByUuid(int folioIndex, const QStringList &conductorUuids)
+{
+	if (!m_project) return QString();
+	const QString caller = QStringLiteral("routeConductorsByUuid");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return QString();
+	}
+	QList<Conductor *> conductors;
+	for (const QString &uuid : conductorUuids) {
+		Conductor *c = findConductorByUuid(folioIndex, uuid, caller);
+		if (!c) return QString();
+		if (conductors.contains(c)) {
+			log(QStringLiteral("qet.%1: the wire %2 is listed twice").arg(caller, uuid));
+			return QString();
+		}
+		conductors << c;
+	}
+	if (conductors.isEmpty()) return QStringLiteral("routed");
+
+	const QSet<Conductor *> group(conductors.begin(), conductors.end());
+	QList<ConductorRouter::Request> requests;
+	for (Conductor *c : conductors) requests << routeRequestFor(c, group);
+
+	const ConductorRouter::GroupResult planned = ConductorRouter::routeGroup(requests);
+	if (planned.routes.isEmpty()) {
+		log(QStringLiteral("qet.%1: %2; the wires keep their paths").arg(caller, planned.error));
+		return QStringLiteral("no-route");
+	}
+
+		// Every route is checked before any is applied, so a refused one
+		// cannot leave the group half done or an empty undo step behind.
+	for (int i = 0; i < conductors.size(); ++i) {
+		if (!conductors.at(i)->canSetPathPoints(planned.routes.at(i).points)) {
+			log(QStringLiteral("qet.%1: a route found was refused (it must run in horizontal "
+							   "and vertical segments from one terminal to the other); "
+							   "the wires keep their paths").arg(caller));
+			return QStringLiteral("no-route");
+		}
+	}
+	QUndoStack *stack = m_project->undoStack();
+	stack->beginMacro(QObject::tr("Route a group of conductors"));
+	for (int i = 0; i < conductors.size(); ++i)
+		conductors.at(i)->setPathPoints(planned.routes.at(i).points);
+	stack->endMacro();
 	return QStringLiteral("routed");
 }
 

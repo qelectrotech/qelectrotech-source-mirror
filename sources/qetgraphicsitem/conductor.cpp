@@ -1612,6 +1612,30 @@ bool Conductor::moveSegment(int index, qreal dx, qreal dy)
 }
 
 /**
+	@brief Conductor::canSetPathPoints
+	@return whether setPathPoints() would take @p scene_points: from
+	terminal1's docking point to terminal2's, every segment horizontal or
+	vertical, and at least three points. Changes nothing.
+*/
+bool Conductor::canSetPathPoints(const QList<QPointF> &scene_points) const
+{
+	if (scene_points.size() < 3 || !terminal1 || !terminal2) return false;
+	const auto isNear = [](const QPointF &a, const QPointF &b) {
+		return qAbs(a.x() - b.x()) < 0.5 && qAbs(a.y() - b.y()) < 0.5;
+	};
+	if (!isNear(scene_points.first(), terminal1->dockConductor()) ||
+		!isNear(scene_points.last(), terminal2->dockConductor()))
+		return false;
+	for (int i = 1; i < scene_points.size(); ++i) {
+		const QPointF p = scene_points.at(i);
+		if (qAbs(p.x() - scene_points.at(i - 1).x()) > 0.01
+			&& qAbs(p.y() - scene_points.at(i - 1).y()) > 0.01)
+			return false;
+	}
+	return true;
+}
+
+/**
 	@brief Conductor::setPathPoints
 	Replace this conductor's path by the one through @p scene_points, and
 	push one undo step for it -- the same ChangeConductorCommand a manual
@@ -1620,27 +1644,13 @@ bool Conductor::moveSegment(int index, qreal dx, qreal dy)
 	@param scene_points in scene coordinates, from terminal1's docking
 	point to terminal2's, every segment horizontal or vertical
 	@return false, changing nothing, if the points do not make such a path
+	(see canSetPathPoints())
 */
 bool Conductor::setPathPoints(const QList<QPointF> &scene_points)
 {
-	if (scene_points.size() < 2 || !terminal1 || !terminal2) return false;
-	const auto isNear = [](const QPointF &a, const QPointF &b) {
-		return qAbs(a.x() - b.x()) < 0.5 && qAbs(a.y() - b.y()) < 0.5;
-	};
-	if (!isNear(scene_points.first(), terminal1->dockConductor()) ||
-		!isNear(scene_points.last(), terminal2->dockConductor()))
-		return false;
+	if (!canSetPathPoints(scene_points)) return false;
 	QList<QPointF> points;
-	for (int i = 0; i < scene_points.size(); ++i) {
-		const QPointF p = scene_points.at(i);
-		if (i && qAbs(p.x() - scene_points.at(i - 1).x()) > 0.01
-			  && qAbs(p.y() - scene_points.at(i - 1).y()) > 0.01)
-			return false;
-		points << mapFromScene(p);
-	}
-		// A two-point path has nothing to segment between: let the
-		// application draw it, as for a conductor with no profile.
-	if (points.size() < 3) return false;
+	for (const QPointF &p : scene_points) points << mapFromScene(p);
 
 	before_mov_text_pos_ = m_text_item->pos();
 	pointsToSegments(points);

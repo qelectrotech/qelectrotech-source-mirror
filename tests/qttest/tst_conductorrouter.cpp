@@ -20,6 +20,8 @@
 
 #include <QtTest>
 
+#include <algorithm>
+
 /**
 	The geometry of ConductorRouter on its own: that a route is made of
 	horizontal and vertical segments, leaves and enters each terminal in
@@ -298,6 +300,129 @@ private slots:
 		QVERIFY(!crosses(result.points, between.adjusted(-r.margin, -r.margin, r.margin, r.margin)));
 		for (const QPointF &p : result.points)
 			QVERIFY2(frame.contains(p), "the route leaves the frame");
+	}
+
+		// Three poles of one breaker to three poles of another, the
+		// second shifted sideways (L1, L2, L3 as in discussion #2182).
+	static QList<ConductorRouter::Request> threePoles(qreal shift = 60)
+	{
+		QList<ConductorRouter::Request> list;
+		const QRectF top(90, 60, 70, 40), bottom(100 + shift - 10, 300, 70, 40);
+		for (int k = 0; k < 3; ++k) {
+			ConductorRouter::Request r;
+			r.start = {100.0 + 20 * k, 100};
+			r.start_direction = Direction::South;
+			r.end = {100.0 + shift + 20 * k, 300};
+			r.end_direction = Direction::North;
+			r.start_symbol = top;
+			r.end_symbol = bottom;
+			r.obstacles << top << bottom;
+			r.bounds = QRectF(0, 0, 500, 400);
+			list << r;
+		}
+		return list;
+	}
+
+	static int crossingsWhenRoutedInOrder(const QList<int> &order)
+	{
+		const auto requests = threePoles();
+		QList<ConductorRouter::Result> routes(requests.size());
+		QVector<QVector<QPointF>> done;
+		for (int idx : order) {
+			ConductorRouter::Request r = requests.at(idx);
+			for (const auto &w : done) r.wires << w;
+			routes[idx] = ConductorRouter::route(r);
+			done << QVector<QPointF>(routes[idx].points.begin(), routes[idx].points.end());
+		}
+		int n = 0;
+		for (int i = 0; i < 3; ++i)
+			for (int j = i + 1; j < 3; ++j)
+				n += ConductorRouter::crossings(routes[i].points, routes[j].points);
+		return n;
+	}
+
+	void crossingCountSeesACrossAndIgnoresAJunction()
+	{
+		QCOMPARE(ConductorRouter::crossings({{0, 50}, {100, 50}}, {{50, 0}, {50, 100}}), 1);
+			// meeting at an end is a junction
+		QCOMPARE(ConductorRouter::crossings({{0, 50}, {50, 50}}, {{50, 0}, {50, 100}}), 0);
+			// a stretch in common
+		QCOMPARE(ConductorRouter::crossings({{0, 50}, {100, 50}}, {{50, 50}, {150, 50}}), 1);
+		QCOMPARE(ConductorRouter::crossings({{0, 50}, {100, 50}}, {{0, 60}, {100, 60}}), 0);
+	}
+
+		// The reason for a group planner: routed one at a time, the
+		// result depends on the order. Proves the check below can fail.
+	void oneAtATimeDependsOnTheOrder()
+	{
+		QSet<int> seen;
+		QList<int> order{0, 1, 2};
+		do seen << crossingsWhenRoutedInOrder(order);
+		while (std::next_permutation(order.begin(), order.end()));
+		QVERIFY2(seen.size() > 1, "the order makes no difference here");
+		QVERIFY(seen.contains(0));
+		QVERIFY(*std::max_element(seen.begin(), seen.end()) > 0);
+	}
+
+	void groupHasNoCrossingWhateverTheOrderGiven()
+	{
+		const auto requests = threePoles();
+		const auto result = ConductorRouter::routeGroup(requests);
+		QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
+		QCOMPARE(result.routes.size(), 3);
+		QCOMPARE(result.orders_tried, 6);
+		QCOMPARE(result.score.crossings, 0);
+		for (int i = 0; i < 3; ++i) checkShape(result.routes.at(i).points, requests.at(i));
+			// the same answer if the wires are listed the other way round
+		QList<ConductorRouter::Request> reversed;
+		for (int i = 2; i >= 0; --i) reversed << requests.at(i);
+		const auto other = ConductorRouter::routeGroup(reversed);
+		QCOMPARE(other.score.crossings, 0);
+		QCOMPARE(other.score.bends, result.score.bends);
+		QCOMPARE(other.score.length, result.score.length);
+	}
+
+	void groupIsAsGoodAsEveryOrder()
+	{
+		const auto result = ConductorRouter::routeGroup(threePoles());
+		QList<int> order{0, 1, 2};
+		do QVERIFY(crossingsWhenRoutedInOrder(order) >= result.score.crossings);
+		while (std::next_permutation(order.begin(), order.end()));
+	}
+
+	void groupRefusesTooManyAndHandlesOneAndNone()
+	{
+		QVERIFY(ConductorRouter::routeGroup({}).error.isEmpty());
+		const auto one = ConductorRouter::routeGroup(threePoles().mid(0, 1));
+		QCOMPARE(one.routes.size(), 1);
+		QCOMPARE(one.orders_tried, 1);
+		QList<ConductorRouter::Request> many;
+		for (int i = 0; i < 13; ++i) many << threePoles().first();
+		const auto result = ConductorRouter::routeGroup(many);
+		QVERIFY(result.routes.isEmpty());
+		QVERIFY(!result.error.isEmpty());
+	}
+
+		// More than four wires: a bounded number of orders, the same
+		// ones every time.
+	void largeGroupTriesABoundedNumberOfOrders()
+	{
+		QList<ConductorRouter::Request> list;
+		for (int k = 0; k < 6; ++k) {
+			ConductorRouter::Request r;
+			r.start = {100.0 + 20 * k, 100};
+			r.start_direction = Direction::South;
+			r.end = {160.0 + 20 * k, 300};
+			r.end_direction = Direction::North;
+			r.bounds = QRectF(0, 0, 500, 400);
+			list << r;
+		}
+		const auto a = ConductorRouter::routeGroup(list);
+		const auto b = ConductorRouter::routeGroup(list);
+		QVERIFY2(a.error.isEmpty(), qPrintable(a.error));
+		QVERIFY(a.orders_tried <= 22 && a.orders_tried > 2);
+		QCOMPARE(a.order, b.order);
+		QCOMPARE(a.score.crossings, 0);
 	}
 };
 

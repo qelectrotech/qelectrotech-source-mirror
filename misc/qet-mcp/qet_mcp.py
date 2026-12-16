@@ -1637,6 +1637,10 @@ OPS = {
     # "routed", or "no-route" when there is none, the path then unchanged.
     "route_conductor":  ("routeConductor",      [("folio", "folio"), ("element", "elmt"),
                                                  ("terminal", "term")]),
+    # Routes several wires of one folio together, e.g. L1, L2 and L3 to the
+    # same loads: every order is tried and the one with the fewest crossings
+    # kept, as one undo step. "conductors" are the wires' uuids (qet_conductors).
+    "route_conductors": ("routeConductorsByUuid", [("folio", "folio"), ("conductors", "list")]),
     # The path a drawing gave the wire, through its corners ("x,y;x,y",
     # scene coordinates, from "from"): an importer keeps the source's
     # routing. "set", or "kept" when the corners do not make horizontal
@@ -1857,7 +1861,8 @@ ROUTE_MODES = ["default", "avoid"]
 
 # Routing arrived after the other drawing verbs, so it is required only by
 # an edit that routes: every other edit still runs on a build without it.
-_ROUTE_METHODS = {"routeConductor", "routeConductorBetween", "setConductorPathBetween"}
+_ROUTE_METHODS = {"routeConductor", "routeConductorBetween", "routeConductorsByUuid",
+                 "setConductorPathBetween"}
 
 # Accepted by set_conductor. The names are the project file's own, so what
 # a script sets is what qet_conductors reports back.
@@ -2215,6 +2220,16 @@ def _build_script(operations: list, output: str) -> str:
                              f"expected one of {', '.join(ROUTE_MODES)}")
         if name == "route_conductor":
             uuid_methods.add("routeConductor")
+        if name == "route_conductors":
+            wires = op.get("conductors")
+            if (not isinstance(wires, list) or not wires
+                    or not all(isinstance(w, str) and _UUID_RE.fullmatch(w) for w in wires)):
+                raise ValueError(f"operation {i}: \"conductors\" must be a non-empty list of "
+                                 f"conductor uuids (qet_conductors), got {wires!r}")
+            if len(wires) > 12:
+                raise ValueError(f"operation {i}: route_conductors takes at most 12 wires "
+                                 f"(got {len(wires)}); route the rest in another op")
+            uuid_methods.add("routeConductorsByUuid")
         if name == "set_conductor_path":
             uuid_methods.add("setConductorPathBetween")
         if route == "avoid":
@@ -2370,6 +2385,11 @@ def _build_script(operations: list, output: str) -> str:
                          f"JSON.stringify({{kind: 'op_note', index: {i}, note: 'the corners do "
                          f"not make horizontal and vertical segments; the conductor keeps its "
                          f"path'}}));")
+        if name == "route_conductors":
+            lines.append(f"  if (v{i} === 'no-route') qet.log({_js(_MARKER)} + "
+                         f"JSON.stringify({{kind: 'op_note', index: {i}, note: 'no order of the "
+                         f"wires could be routed around the symbols; the wires keep their "
+                         f"paths'}}));")
         if name == "route_conductor":
             lines.append(f"  if (v{i} === 'no-route') qet.log({_js(_MARKER)} + "
                          f"JSON.stringify({{kind: 'op_note', index: {i}, note: 'no route "

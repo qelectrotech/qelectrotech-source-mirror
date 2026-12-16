@@ -186,6 +186,39 @@ private slots:
 		QCOMPARE(r.value(QStringLiteral("junkUuid")).toString(), QString());
 		QCOMPARE(r.value(QStringLiteral("badSegs")).toArray().size(), 0);
 	}
+
+		// Three wires routed together: one call, one undo step.
+	void routeGroup()
+	{
+		const QJsonObject r = run(QStringLiteral(
+			"var p = 'embed://import/probe/v2_fuse.elmt';\n"
+			"var top = [0, 1, 2].map(function (k) { return qet.addElement(0, p, 400 + 60 * k, 300); });\n"
+			"var low = [0, 1, 2].map(function (k) { return qet.addElement(0, p, 560 + 60 * k, 500); });\n"
+			"var had = qet.conductorUuids(0);\n"
+			"for (var k = 0; k < 3; ++k) qet.addConductor(0, top[k], 1, low[k], 0);\n"
+			"var us = qet.conductorUuids(0).filter(function (x) { return had.indexOf(x) < 0; });\n"
+			"var segs = function () { return us.map(function (u) { return qet.conductorSegmentsByUuid(0, u); }); };\n"
+			"var before = JSON.stringify(segs());\n"
+			"var out = {three: us.length};\n"
+			"out.routed = qet.routeConductorsByUuid(0, us);\n"
+			"out.changed = JSON.stringify(segs()) != before;\n"
+			"qet.undo();\n"
+			"out.oneUndo = JSON.stringify(segs()) == before;\n"
+			"out.empty = qet.routeConductorsByUuid(0, []);\n"
+			"out.bad = qet.routeConductorsByUuid(0, [us[0], '{00000000-0000-0000-0000-000000000001}']);\n"
+			"out.twice = qet.routeConductorsByUuid(0, [us[0], us[0]]);\n"
+			"out.afterBad = JSON.stringify(segs()) == before;\n"
+			"qet.log('PROBE ' + JSON.stringify(out));\n"));
+		QVERIFY2(!r.isEmpty(), "the script logged nothing");
+		QCOMPARE(r.value(QStringLiteral("three")).toInt(), 3);
+		QCOMPARE(r.value(QStringLiteral("routed")).toString(), QStringLiteral("routed"));
+		QVERIFY(r.value(QStringLiteral("changed")).toBool());
+		QVERIFY2(r.value(QStringLiteral("oneUndo")).toBool(), "one undo did not restore all three wires");
+		QCOMPARE(r.value(QStringLiteral("empty")).toString(), QStringLiteral("routed"));
+		QCOMPARE(r.value(QStringLiteral("bad")).toString(), QString());
+		QCOMPARE(r.value(QStringLiteral("twice")).toString(), QString());
+		QVERIFY(r.value(QStringLiteral("afterBad")).toBool());
+	}
 };
 
 QTEST_APPLESS_MAIN(tst_scriptconductorpath)
