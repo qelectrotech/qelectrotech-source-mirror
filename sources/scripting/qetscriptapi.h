@@ -467,6 +467,9 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE bool moveConductorSegmentByUuid(int folioIndex, const QString &conductorUuid,
 													int segmentIndex, double dx, double dy);
 		Q_INVOKABLE QString routeConductorByUuid(int folioIndex, const QString &conductorUuid);
+			// Several wires of one folio together, as one undo step: every
+			// order is tried and the one with the fewest crossings kept
+		Q_INVOKABLE QString routeConductorsByUuid(int folioIndex, const QStringList &conductorUuids);
 		Q_INVOKABLE QString routeConductorBetween(int folioIndex,
 												  const QString &elementUuidA, int terminalIndexA,
 												  const QString &elementUuidB, int terminalIndexB);

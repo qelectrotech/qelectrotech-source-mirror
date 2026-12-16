@@ -22,6 +22,8 @@
 #include <cmath>
 #include <limits>
 #include <queue>
+#include <random>
+#include <set>
 #include <vector>
 
 namespace {
@@ -429,5 +431,135 @@ ConductorRouter::Result ConductorRouter::route(const Request &r)
 	for (const QPointF &p : corners)
 		if (result.points.last() != p) result.points << p;
 	if (result.points.last() != r.end) result.points << r.end;
+	return result;
+}
+
+bool ConductorRouter::Score::operator<(const Score &o) const
+{
+	if (crossings != o.crossings) return crossings < o.crossings;
+	if (bends != o.bends) return bends < o.bends;
+	return length < o.length - eps;
+}
+
+namespace {
+
+int crossingsOfSegments(const QPointF &a1, const QPointF &a2, const QPointF &b1, const QPointF &b2)
+{
+	const bool a_vertical = std::abs(a1.x() - a2.x()) < eps;
+	const bool b_vertical = std::abs(b1.x() - b2.x()) < eps;
+	const QRectF a = QRectF(a1, a2).normalized(), b = QRectF(b1, b2).normalized();
+	if (a_vertical == b_vertical) {
+			// parallel: a shared stretch, on the same line
+		const qreal da = a_vertical ? std::abs(a1.x() - b1.x()) : std::abs(a1.y() - b1.y());
+		if (da > eps) return 0;
+		const qreal overlap = a_vertical
+			? std::min(a.bottom(), b.bottom()) - std::max(a.top(), b.top())
+			: std::min(a.right(), b.right()) - std::max(a.left(), b.left());
+		return overlap > eps ? 1 : 0;
+	}
+	const QRectF &v = a_vertical ? a : b, &h = a_vertical ? b : a;
+	return (v.left() > h.left() + eps && v.left() < h.right() - eps
+			&& h.top() > v.top() + eps && h.top() < v.bottom() - eps) ? 1 : 0;
+}
+
+ConductorRouter::Score scoreOf(const QList<ConductorRouter::Result> &routes,
+							   const QList<ConductorRouter::Request> &requests)
+{
+	ConductorRouter::Score score;
+	for (int i = 0; i < routes.size(); ++i) {
+		const QList<QPointF> &p = routes.at(i).points;
+		for (int j = i + 1; j < routes.size(); ++j)
+			score.crossings += ConductorRouter::crossings(p, routes.at(j).points);
+		for (const QVector<QPointF> &w : requests.at(i).wires)
+			score.crossings += ConductorRouter::crossings(p, QList<QPointF>(w.begin(), w.end()));
+		for (int k = 0; k + 1 < p.size(); ++k) {
+			score.length += std::abs(p.at(k + 1).x() - p.at(k).x())
+						  + std::abs(p.at(k + 1).y() - p.at(k).y());
+			if (k + 2 < p.size()) {
+				const bool v1 = std::abs(p.at(k).x() - p.at(k + 1).x()) < eps;
+				const bool v2 = std::abs(p.at(k + 1).x() - p.at(k + 2).x()) < eps;
+				if (v1 != v2) ++score.bends;
+			}
+		}
+	}
+	return score;
+}
+
+} // namespace
+
+int ConductorRouter::crossings(const QList<QPointF> &a, const QList<QPointF> &b)
+{
+	int n = 0;
+	for (int i = 0; i + 1 < a.size(); ++i)
+		for (int j = 0; j + 1 < b.size(); ++j)
+			n += crossingsOfSegments(a.at(i), a.at(i + 1), b.at(j), b.at(j + 1));
+	return n;
+}
+
+ConductorRouter::GroupResult ConductorRouter::routeGroup(const QList<Request> &requests,
+														 const GroupOptions &options)
+{
+	GroupResult result;
+	const int n = requests.size();
+	if (n == 0) return result;
+	if (n > options.max_wires) {
+		result.error = QStringLiteral("a group is limited to %1 wires").arg(options.max_wires);
+		return result;
+	}
+
+		// The orders to try
+	std::vector<std::vector<int>> orders;
+	std::vector<int> base(static_cast<size_t>(n), 0);
+	for (int i = 0; i < n; ++i) base[size_t(i)] = i;
+	if (n <= options.exhaustive_up_to) {
+		std::vector<int> p = base;
+		do orders.push_back(p); while (std::next_permutation(p.begin(), p.end()));
+	} else {
+		std::set<std::vector<int>> seen;
+		const auto add = [&](const std::vector<int> &o) {
+			if (seen.insert(o).second) orders.push_back(o);
+		};
+		add(base);
+		add(std::vector<int>(base.rbegin(), base.rend()));
+		std::mt19937 rng(1);
+		std::vector<int> p = base;
+		for (int k = 0; k < options.random_orders; ++k) {
+			std::shuffle(p.begin(), p.end(), rng);
+			add(p);
+		}
+	}
+
+	bool found = false;
+	QString first_error;
+	for (const std::vector<int> &order : orders) {
+		QList<Result> routes;
+		for (int i = 0; i < n; ++i) routes << Result();
+		QVector<QVector<QPointF>> routed;
+		bool ok = true;
+		for (int idx : order) {
+			Request r = requests.at(idx);
+			for (const QVector<QPointF> &w : routed) r.wires << w;
+			const Result one = route(r);
+			if (one.points.isEmpty()) {
+				if (first_error.isEmpty()) first_error = one.error;
+				ok = false;
+				break;
+			}
+			routes[idx] = one;
+			routed << QVector<QPointF>(one.points.begin(), one.points.end());
+		}
+		++result.orders_tried;
+		if (!ok) continue;
+		const Score score = scoreOf(routes, requests);
+		if (!found || score < result.score) {
+			found = true;
+			result.routes = routes;
+			result.score = score;
+			result.order.clear();
+			for (int idx : order) result.order << idx;
+		}
+	}
+	if (!found) result.error = first_error.isEmpty()
+		? QStringLiteral("no order of the wires could be routed") : first_error;
 	return result;
 }

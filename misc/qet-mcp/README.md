@@ -690,6 +690,21 @@ Python, plus the hang guard on `addConductor` and the database refresh in
   them, are joined by a straight line however close they are. A
   terminal pointing straight into another symbol has no route, rather
   than one through that symbol.
+- **A group of wires can be routed together.** Routed one at a time, the
+  result depends on the order: three wires between two three-pole breakers,
+  one breaker shifted sideways, can cross or run in three clean lanes
+  depending on which is routed first. `route_conductors` takes
+  `"conductors": ["{uuid}", ...]` (from `qet_conductors`, one folio, at most
+  12) and tries the orders -- every order up to 4 wires, above that the
+  given order, its reverse and 20 fixed shuffles -- with each wire seeing the
+  ones routed before it. It keeps the order with the fewest crossings, then
+  the fewest bends, then the least wire, and applies the whole group as one
+  undo step. Other wires on the folio are kept clear of as for
+  `route_conductor`, and where no order could be routed every wire keeps its
+  path (`"no-route"`, in `note`). Planning took 0.1-0.2 s for 4 wires and
+  0.4-0.6 s for 12 on the example folios. Needs
+  `qet.routeConductorsByUuid()` in the build, and only an edit that uses it
+  requires it.
 - **A wire can be given the path of a source drawing.** `set_conductor_path`
   takes the conductor joining two terminals (`from`, `from_terminal`, `to`,
   `to_terminal`, as `add_conductor`) and the corners it runs through,

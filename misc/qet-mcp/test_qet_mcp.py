@@ -351,6 +351,23 @@ class EditValidation(unittest.TestCase):
             self.build([{"op": "add_conductor", "folio": 0, "from": E, "from_terminal": 1,
                          "to": F, "to_terminal": 0, "route": "around"}])
 
+    def test_route_conductors_op(self):
+        """route_conductors hands the wires' uuids to routeConductorsByUuid,
+        requires it only in an edit that uses it, and makes a missing route
+        a note, not a failure."""
+        U = ["{31111111-2222-4333-8444-555555555555}", "{41111111-2222-4333-8444-555555555555}"]
+        plain = self.build([{"op": "route_conductor", "folio": 0, "conductor": U[0]}])
+        self.assertNotIn("routeConductorsByUuid", plain)
+        s = self.build([{"op": "route_conductors", "folio": 2, "conductors": U}])
+        self.assertIn(f"qet.routeConductorsByUuid(2, {json.dumps(U)})", s)
+        self.assertIn('"routeConductorsByUuid"', s)
+        self.assertIn("if (v0 === 'no-route')", s)
+        for bad in ([], "x", ["W1"], U + ["{51111111-2222-4333-8444-555555555555}"] * 11):
+            with self.assertRaisesRegex(ValueError, "conductors|at most 12"):
+                self.build([{"op": "route_conductors", "folio": 0, "conductors": bad}])
+        with self.assertRaisesRegex(ValueError, "non-empty list of conductor uuids"):
+            self.build([{"op": "route_conductors", "folio": 0}])
+
     def test_set_conductor_path_op(self):
         """set_conductor_path hands the corners to setConductorPathBetween,
         requires it only in an edit that uses it, and makes a path the
@@ -449,6 +466,8 @@ class EditValidation(unittest.TestCase):
                                              "dx": 10, "dy": 0}],
             "route_conductor": el + [{"op": "route_conductor", "folio": "$f", "element": "$e",
                                       "terminal": 0}],
+            "route_conductors": el + [{"op": "route_conductors", "folio": "$f",
+                                       "conductors": ["{31111111-2222-4333-8444-555555555555}"]}],
             "set_conductor_path": two + [{"op": "set_conductor_path", "folio": "$f", "from": "$e",
                                           "from_terminal": 0, "to": "$e2", "to_terminal": 1,
                                           "corners": "100,40;100,80"}],
@@ -5130,6 +5149,32 @@ class Integration(unittest.TestCase):
         xml = Path(r["output"]).read_text(encoding="utf-8")
         self.assertIn("<segment", xml)
         self.assertFalse(self._crosses_the_middle_coil(xml))
+
+    def test_route_conductors_routes_a_group_in_one_undo_step(self):
+        base = self.sb.new()
+        ops = [{"op": "add_folio", "id": "f"}]
+        for k in range(3):
+            ops.append({"op": "add_element", "id": f"a{k}", "folio": "$f", "path": COIL,
+                        "x": 200 + 60 * k, "y": 100})
+            ops.append({"op": "add_element", "id": f"b{k}", "folio": "$f", "path": COIL,
+                        "x": 360 + 60 * k, "y": 300})
+        for k in range(3):
+            ops.append({"op": "add_conductor", "folio": "$f", "from": f"$a{k}", "from_terminal": 1,
+                        "to": f"$b{k}", "to_terminal": 0})
+        made = self.ok(self.sb.edit(base, ops, out="made.qet"))
+        rows = m.tool_conductors(made["output"])["conductors"]
+        uuids = [c["uuid"] for c in rows]
+        self.assertEqual(len(uuids), 3)
+        r = self.ok(self.sb.edit(made["output"], [
+            {"op": "route_conductors", "folio": rows[0]["folio"] - 1,  # rows count from 1
+             "conductors": uuids}],
+            out="routed.qet"))
+        self.assertEqual(r["operations"][-1]["result"], "routed")
+        self.assertNotIn("note", r["operations"][-1])
+        # the arm that must differ: the unrouted file has no hand-made path
+        self.assertNotIn("<segment", Path(made["output"]).read_text(encoding="utf-8"))
+        for c in ET.parse(r["output"]).getroot().iter("conductor"):
+            self.assertGreaterEqual(len(list(c.iter("segment"))), 3)
 
     # ---- search and replace ----
 

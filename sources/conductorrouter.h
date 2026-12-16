@@ -78,6 +78,53 @@ namespace ConductorRouter
 	};
 
 	Result route(const Request &request);
+
+		///How good a set of routes is. Compared in this order: fewer
+		///crossings, then fewer bends, then less wire.
+	struct Score
+	{
+		int crossings = 0;
+		int bends = 0;
+		qreal length = 0;
+		bool operator<(const Score &o) const;
+	};
+
+		///Crossings of @p a with @p b: a place where one passes through
+		///the inside of the other, or a stretch they share. Meeting at an
+		///end is a junction and does not count.
+	int crossings(const QList<QPointF> &a, const QList<QPointF> &b);
+
+	struct GroupOptions
+	{
+			///More wires than this are refused
+		int max_wires = 12;
+			///Up to this many wires, every order is tried
+		int exhaustive_up_to = 4;
+			///Above that, the order as given, its reverse and this many
+			///shuffled ones (the same shuffles every time)
+		int random_orders = 20;
+	};
+
+	struct GroupResult
+	{
+			///One route per request, in the order the requests were given
+		QList<Result> routes;
+			///The order the wires were routed in, as indexes into the requests
+		QList<int> order;
+		Score score;
+		int orders_tried = 0;
+			///Why there is nothing, when routes is empty
+		QString error;
+	};
+
+		///Routes a group of wires together. Each request holds one wire's
+		///terminals; its @c wires are the wires already on the folio, not
+		///the other wires of the group. Every order is tried (see
+		///GroupOptions) with each wire seeing the ones routed before it,
+		///and the best order by Score is kept. An order in which any
+		///wire has no route is passed over.
+	GroupResult routeGroup(const QList<Request> &requests,
+						   const GroupOptions &options = GroupOptions());
 }
 
 #endif // CONDUCTORROUTER_H
