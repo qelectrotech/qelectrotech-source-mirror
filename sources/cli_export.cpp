@@ -46,6 +46,7 @@
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "titleblockproperties.h"
+#include "utils/foliogroupselection.h"
 #include "wiringlistdb.h"
 #include "wiringlistexport.h"
 
@@ -78,6 +79,8 @@
 #include <QTimeZone>
 #include <QTransform>
 #include <QUuid>
+
+#include <optional>
 
 namespace {
 
@@ -152,6 +155,18 @@ QString diagramStem(Diagram *diagram, int index)
 		.arg(title);
 }
 
+/// Each folio's number in the project (1 for the first): a file is named
+/// after it, so a folio has the same file name whether all folios or one
+/// group of them (--folio-group) are exported.
+QHash<Diagram *, int> folioNumbers(QETProject &project)
+{
+	QHash<Diagram *, int> numbers;
+	const QList<Diagram *> all = project.diagrams();
+	for (int i = 0; i < all.size(); ++i)
+		numbers.insert(all.at(i), i + 1);
+	return numbers;
+}
+
 /// Render @p diagram into @p painter, fitting @p target to the page rect.
 /// @p showTerminals: paint terminal markers (red stroke + blue docking
 /// dot) and terminal names, as the interactive editor does. Off by
@@ -200,12 +215,12 @@ QDateTime sourceDateEpoch()
 	return QDateTime::fromSecsSinceEpoch(seconds, QTimeZone::utc());
 }
 
-int exportPdf(QETProject &project, const QString &output,
+int exportPdf(QETProject &project, const QList<Diagram *> &diagrams,
+			 const QString &output,
 			 bool showTerminals = false, bool embedProject = false,
 			 bool markJumpTargets = false, bool bookmarks = false,
 			 bool linkReportArrows = false)
 {
-	const QList<Diagram *> diagrams = project.diagrams();
 	if (diagrams.isEmpty()) {
 		err << "No diagrams to export.\n";
 		return 1;
@@ -360,23 +375,22 @@ int exportPdf(QETProject &project, const QString &output,
 	return 0;
 }
 
-int exportImages(QETProject &project, const QString &format,
+int exportImages(QETProject &project, const QList<Diagram *> &diagrams,
+				 const QString &format,
 				 const QString &out_dir, bool showTerminals = false,
 				 bool svgSmallPictures = false)
 {
-	const QList<Diagram *> diagrams = project.diagrams();
 	if (diagrams.isEmpty()) {
 		err << "No diagrams to export.\n";
 		return 1;
 	}
 	QDir().mkpath(out_dir);
 
-	int index = 0;
+	const QHash<Diagram *, int> numbers = folioNumbers(project);
 	for (Diagram *diagram : diagrams) {
-		++index;
 		const QRect r = diagramRect(diagram);
 		const QString path = QDir(out_dir).filePath(
-			diagramStem(diagram, index) + "." + format);
+			diagramStem(diagram, numbers.value(diagram)) + "." + format);
 
 		if (format == "svg") {
 			QSvgGenerator gen;
@@ -412,10 +426,10 @@ int exportImages(QETProject &project, const QString &format,
 /// One DXF file per diagram, written by the same code as the export dialog
 /// (DxfExport) with the dialog's default options -- the export settings of
 /// the preferences -- so both give the same file.
-int exportDxf(QETProject &project, const QString &out_dir, bool showTerminals,
+int exportDxf(QETProject &project, const QList<Diagram *> &diagrams,
+			  const QString &out_dir, bool showTerminals,
 			  bool dxfBlocks, bool dxfAttributes)
 {
-	const QList<Diagram *> diagrams = project.diagrams();
 	if (diagrams.isEmpty()) {
 		err << "No diagrams to export.\n";
 		return 1;
@@ -431,12 +445,11 @@ int exportDxf(QETProject &project, const QString &out_dir, bool showTerminals,
 	if (dxfAttributes)
 		properties.dxf_attributes = true;
 
-	int index = 0;
 	bool has_images = false;
+	const QHash<Diagram *, int> numbers = folioNumbers(project);
 	for (Diagram *diagram : diagrams) {
-		++index;
 		const QString path = QDir(out_dir).filePath(
-			diagramStem(diagram, index) + ".dxf");
+			diagramStem(diagram, numbers.value(diagram)) + ".dxf");
 
 		// Createdxf answers a file it cannot open with a message box and
 		// exit(0), which headless means no message and a success code.
@@ -1419,6 +1432,41 @@ int run(const QStringList &args)
 	const bool json = filtered.removeAll("--json") > 0;
 	const bool grid = filtered.removeAll("--grid") > 0;
 	const bool fullDesignation = filtered.removeAll("--full-designation") > 0;
+	// --folio-group G [--folio-subgroup S]: export only the folios of one
+	// folio group, or of one sub-group of it (issue #730)
+	std::optional<FolioGroupSelection::Choice> folioChoice;
+	QString folioSubgroup;
+	bool hasFolioSubgroup = false;
+	for (const char *name : {"--folio-group", "--folio-subgroup"}) {
+		const int i = filtered.indexOf(QLatin1String(name));
+		if (i < 0)
+			continue;
+		if (i + 1 >= filtered.size() || filtered.at(i + 1).isEmpty()
+				|| filtered.at(i + 1).startsWith(QLatin1String("--"))) {
+			err << name << " needs a name.\n";
+			return 2;
+		}
+		const QString value = filtered.at(i + 1);
+		filtered.remove(i, 2);
+		if (filtered.contains(QLatin1String(name))) {
+			err << name << " is given more than once.\n";
+			return 2;
+		}
+		if (qstrcmp(name, "--folio-group") == 0) {
+			folioChoice = FolioGroupSelection::Choice{value, {}, false, 0};
+		} else {
+			folioSubgroup = value;
+			hasFolioSubgroup = true;
+		}
+	}
+	if (hasFolioSubgroup) {
+		if (!folioChoice) {
+			err << "--folio-subgroup needs --folio-group.\n";
+			return 2;
+		}
+		folioChoice->subgroup = folioSubgroup;
+		folioChoice->has_subgroup = true;
+	}
 
 	QString flag;
 	QStringList rest;
@@ -1431,6 +1479,12 @@ int run(const QStringList &args)
 		}
 	}
 	const QString format = exportFlags().value(flag);
+	if (folioChoice && format != "pdf" && format != "png" && format != "svg"
+		&& format != "dxf") {
+		err << "--folio-group only applies to --export-pdf, --export-png, "
+			   "--export-svg and --export-dxf.\n";
+		return 2;
+	}
 	if (fullDesignation && format != "labels") {
 		err << "--full-designation only applies to --export-labels.\n";
 		return 2;
@@ -1858,8 +1912,35 @@ int run(const QStringList &args)
 			<< " <project.qet> <output>\n";
 		return 2;
 	}
+		//Only the drawings build the folios: diagrams() builds every
+		//folio, which the other verbs leave to lazy loading
+	const bool drawing = format == "pdf" || format == "png"
+			|| format == "svg" || format == "dxf";
+	QList<Diagram *> folios;
+	if (drawing)
+		folios = project.diagrams();
+	if (drawing && folioChoice) {
+		folios = FolioGroupSelection::select(folios, *folioChoice);
+		if (folios.isEmpty()) {
+			err << "No folio in group '" << folioChoice->text() << "'.";
+			const QList<FolioGroupSelection::Choice> there =
+				FolioGroupSelection::choices(project.diagrams());
+			if (there.isEmpty()) {
+				err << " The project has no folio groups.\n";
+			} else {
+				err << " Its groups are:\n";
+				for (const FolioGroupSelection::Choice &c : there) {
+					err << "  --folio-group \"" << c.group << "\"";
+					if (c.has_subgroup)
+						err << " --folio-subgroup \"" << c.subgroup << "\"";
+					err << "  (" << c.count << " folio(s))\n";
+				}
+			}
+			return 2;
+		}
+	}
 	if (format == "pdf")
-		return exportPdf(project, output, showTerminals, embedProject,
+		return exportPdf(project, folios, output, showTerminals, embedProject,
 						 markJumpTargets, bookmarks, linkReportArrows);
 	if (embedProject)
 		err << "--embed-project applies to --export-pdf only; ignored.\n";
@@ -1870,7 +1951,7 @@ int run(const QStringList &args)
 	if (linkReportArrows)
 		err << "--link-report-arrows applies to --export-pdf only; ignored.\n";
 	if (format == "dxf")
-		return exportDxf(project, output, showTerminals, dxfBlocks, dxfAttributes);
+		return exportDxf(project, folios, output, showTerminals, dxfBlocks, dxfAttributes);
 	if (format == "cables" || format == "wires")
 		return exportCsv(project, format, output);
 	if (format == "labels")
@@ -1904,7 +1985,7 @@ int run(const QStringList &args)
 		return resaveProject(project, output);
 	if (format == "settb")
 		return setTitleBlock(project, output, rest.mid(2));
-	return exportImages(project, format, output, showTerminals,
+	return exportImages(project, folios, format, output, showTerminals,
 						svgSmallPictures);
 }
 

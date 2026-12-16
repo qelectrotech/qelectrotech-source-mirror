@@ -18,6 +18,7 @@
 #ifndef PROJECTPRINTWINDOW_H
 #define PROJECTPRINTWINDOW_H
 
+#include <utils/foliogroupselection.h>
 #include <drawinglayers/drawinglayers.h>
 #include <exportproperties.h>
 #include <pdf_links.h>
@@ -107,6 +108,8 @@ class ProjectPrintWindow : public QMainWindow
 		int verticalPagesCount(Diagram *diagram, const ExportProperties &option, bool full_page) const;
 		ExportProperties exportProperties() const;
 		void setUpDiagramList();
+		void setUpGroupChoice();
+		void checkGroup(int index);
 		void setUpLayersTab();
 		void syncLayersTab(const DrawingLayers::Set &set);
 		void applySelectedPrintLayers();
@@ -137,6 +140,9 @@ class ProjectPrintWindow : public QMainWindow
 		QTableWidget *m_print_layers_table = nullptr;
 		bool m_syncing_layers_tab = false;
 		QComboBox *m_layer_group_cb = nullptr;
+			///Checks the folios of one folio group (#730)
+		QComboBox *m_folio_group_cb = nullptr;
+		QList<FolioGroupSelection::Choice> m_folio_group_choices;
 		bool m_layers_changed = false;
 		DrawingLayers::Set m_active_print_layers;
 		quint64 m_layer_revision = 0;

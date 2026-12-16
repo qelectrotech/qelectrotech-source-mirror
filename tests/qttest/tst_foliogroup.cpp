@@ -25,6 +25,7 @@
 #include "qetresult.h"
 #include "titleblockproperties.h"
 #include "undocommand/changetitleblockcommand.h"
+#include "utils/foliogroupselection.h"
 #include "utils/qetsettings.h"
 
 #include <QDomDocument>
@@ -380,6 +381,70 @@ private slots:
 		QCOMPARE(rows, QStringList({
 			QStringLiteral("FACTORY|CP1"),
 			QStringLiteral("Lists|Material list")}));
+	}
+
+		//Print or export one group (#730): the groups offered, in the
+		//order of their first folio, each followed by its sub-groups
+	void groupChoicesInFolioOrder()
+	{
+		using namespace FolioGroupSelection;
+		const QList<Place> places {
+			{QStringLiteral("A"), QStringLiteral("X")},
+			{QStringLiteral("B"), QStringLiteral("X")},
+			{QStringLiteral("A"), QStringLiteral("Y")},
+			{QString(), QString()},
+			{QStringLiteral("A"), QStringLiteral("X")},
+			{QStringLiteral("L"), QStringLiteral("M")},
+			{QStringLiteral("L"), QStringLiteral("M")},
+			{QStringLiteral("B"), QString()},
+		};
+		QStringList texts;
+		QList<int> counts;
+		for (const Choice &c : choices(places)) {
+			texts << c.text();
+			counts << c.count;
+		}
+			// B's only named sub-group does not hold all of B, so it is
+			// offered; L's one sub-group is all of L, so it is not
+		QCOMPARE(texts, (QStringList{"A", "A / X", "A / Y", "B", "B / X", "L"}));
+		QCOMPARE(counts, (QList<int>{3, 2, 1, 2, 1, 2}));
+		QVERIFY(choices(QList<Place>{{}, {}}).isEmpty());
+	}
+
+	void groupChoiceMatches()
+	{
+		using namespace FolioGroupSelection;
+		const Place ax {QStringLiteral("A"), QStringLiteral("X")};
+		QVERIFY(matches(ax, Choice{QStringLiteral("A"), {}, false, 0}));
+		QVERIFY(matches(ax, Choice{QStringLiteral("A"), QStringLiteral("X"), true, 0}));
+		QVERIFY(!matches(ax, Choice{QStringLiteral("A"), QStringLiteral("Y"), true, 0}));
+		QVERIFY(!matches(ax, Choice{QStringLiteral("B"), {}, false, 0}));
+			// exact text: no case folding, no part match
+		QVERIFY(!matches(ax, Choice{QStringLiteral("a"), {}, false, 0}));
+	}
+
+		//A folio's own group wins over its plant, as in its title block
+	void selectTakesTheResolvedGroup()
+	{
+		QETProject project;
+		Diagram *one = project.addNewDiagram();
+		Diagram *two = project.addNewDiagram();
+		Diagram *three = project.addNewDiagram();
+		setFolio(one, QStringLiteral("FACTORY"), QStringLiteral("CP1"));
+		setFolio(two, QStringLiteral("FACTORY"), QStringLiteral("CP2"),
+			 QStringLiteral("Lists"), QStringLiteral("Material list"));
+		setFolio(three, QStringLiteral("FACTORY"), QStringLiteral("CP2"));
+
+		using FolioGroupSelection::Choice;
+		QCOMPARE(FolioGroupSelection::select(project.diagrams(),
+			Choice{QStringLiteral("FACTORY"), {}, false, 0}),
+			(QList<Diagram *>{one, three}));
+		QCOMPARE(FolioGroupSelection::select(project.diagrams(),
+			Choice{QStringLiteral("FACTORY"), QStringLiteral("CP2"), true, 0}),
+			(QList<Diagram *>{three}));
+		QCOMPARE(FolioGroupSelection::select(project.diagrams(),
+			Choice{QStringLiteral("Lists"), {}, false, 0}),
+			(QList<Diagram *>{two}));
 	}
 
 		//Summary headings (#730): only a query that reads the folio list

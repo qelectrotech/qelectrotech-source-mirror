@@ -1276,6 +1276,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/movegraphicsitemcommand.cpp
   ${QET_DIR}/sources/undocommand/movegraphicsitemcommand.h
 
+  ${QET_DIR}/sources/utils/foliogroupselection.cpp
+  ${QET_DIR}/sources/utils/foliogroupselection.h
   ${QET_DIR}/sources/utils/conductorcreator.cpp
   ${QET_DIR}/sources/utils/conductorcreator.h
   ${QET_DIR}/sources/utils/colordialogdoubleclick.cpp
