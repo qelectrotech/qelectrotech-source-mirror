@@ -137,7 +137,7 @@ FormulaVariablePicker::FormulaVariablePicker(QLineEdit *target,
 	auto *number_row = new QHBoxLayout;
 	m_number_label = new QLabel(tr("Counter number in the numbering rule:"), this);
 	m_number = new QSpinBox(this);
-	m_number->setRange(1, 9);
+	m_number->setRange(1, 99);
 	number_row->addWidget(m_number_label);
 	number_row->addWidget(m_number);
 	number_row->addStretch();
@@ -205,7 +205,7 @@ void FormulaVariablePicker::updateSelection()
 void FormulaVariablePicker::insertSelected()
 {
 	const FormulaVariable *v = selectedVariable();
-	if (!v || !m_target) {
+	if (!v || !m_target || !m_target->isEnabled()) {
 		return;
 	}
 	m_target->insert(v->text(m_number->value()));

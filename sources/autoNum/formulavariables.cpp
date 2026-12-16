@@ -99,13 +99,16 @@ namespace autonum
 		group = QCoreApplication::translate("autonum::FormulaVariables", "Symbol");
 		add(QStringLiteral("%c"), QCoreApplication::translate("autonum::FormulaVariables", "Column"),
 			QCoreApplication::translate("autonum::FormulaVariables", "The column of the folio the symbol is in."),
-			FormulaUses(FormulaUse::ElementLabel), QStringLiteral("4"));
+			FormulaUse::ElementLabel | FormulaUse::Reference,
+			QStringLiteral("4"));
 		add(QStringLiteral("%l"), QCoreApplication::translate("autonum::FormulaVariables", "Row"),
 			QCoreApplication::translate("autonum::FormulaVariables", "The row letter of the folio the symbol is in."),
-			FormulaUses(FormulaUse::ElementLabel), QStringLiteral("B"));
+			FormulaUse::ElementLabel | FormulaUse::Reference,
+			QStringLiteral("B"));
 		add(QStringLiteral("%prefix"), QCoreApplication::translate("autonum::FormulaVariables", "Prefix of the symbol"),
 			QCoreApplication::translate("autonum::FormulaVariables", "The label prefix of the symbol, such as K or Q."),
-			FormulaUses(FormulaUse::ElementLabel), QStringLiteral("K"));
+			FormulaUse::ElementLabel | FormulaUse::Reference,
+			QStringLiteral("K"));
 
 			// What a wire carries
 		group = QCoreApplication::translate("autonum::FormulaVariables", "Wire");
@@ -201,7 +204,7 @@ namespace autonum
 			c.folio_total = 12;
 			c.plant = QStringLiteral("A1");
 			c.locmach = QStringLiteral("P2");
-			if (use == FormulaUse::ElementLabel) {
+			if (use == FormulaUse::ElementLabel || use == FormulaUse::Reference) {
 				c.has_element = true;
 				c.element_position = DiagramPosition(QStringLiteral("B"), 4);
 				c.element_prefix = QStringLiteral("K");

@@ -50,7 +50,7 @@ class tst_formulavariables : public QObject
 		c.folio_total = 5;
 		c.plant = QStringLiteral("A1");
 		c.locmach = QStringLiteral("P2");
-		if (use == FormulaUse::ElementLabel) {
+		if (use == FormulaUse::ElementLabel || use == FormulaUse::Reference) {
 			c.has_element = true;
 			c.element_prefix = QStringLiteral("K");
 		}
@@ -163,9 +163,14 @@ private slots:
 		QCOMPARE(misplacedVariables(QStringLiteral("%prefix%wc%wc-%l"),
 									FormulaUse::ElementLabel),
 				 QStringList{QStringLiteral("%wc")});
-		QCOMPARE(misplacedVariables(QStringLiteral("%seqt_12%total%c"),
+		QCOMPARE(misplacedVariables(QStringLiteral("%seqt_12%total%c%wc"),
 									FormulaUse::Reference),
-				 (QStringList{QStringLiteral("%seqt_12"), QStringLiteral("%c")}));
+				 (QStringList{QStringLiteral("%seqt_12"), QStringLiteral("%wc")}));
+			// the cross reference text of IEC 61082-1: folio, row, column
+		QVERIFY(misplacedVariables(QStringLiteral("/%sf.%l%c"),
+								   FormulaUse::Reference).isEmpty());
+		QCOMPARE(previewFormula(QStringLiteral("/%sf.%l%c"), FormulaUse::Reference),
+				 QStringLiteral("/3.B4"));
 		QVERIFY(misplacedVariables(QStringLiteral("%wf-%sequf_2 %{author} %zz"),
 								   FormulaUse::WireText).isEmpty());
 			// "%T" is only the folio title when no letter follows it
