@@ -32,6 +32,8 @@
 #include <QCheckBox>
 #include <QDomDocument>
 #include <QFile>
+#include <QLabel>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QSignalSpy>
@@ -556,6 +558,50 @@ class tst_terminalstripbreak : public QObject
 		project.undoStack()->undo();
 		QVERIFY(itemsOf(project).isEmpty());
 		QCOMPARE(project.folios().size(), 1);
+	}
+
+		//The sheet title typed in the dialog: its text on every sheet
+		//a plan is placed on, with the variables named in the dialog
+		//read from the plan placed on that sheet, and one step back
+		//takes the plans and those titles together
+	void theSheetTitleIsPutOnEverySheetAPlanGoesOn()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		TitleBlockProperties title_ = folio_->border_and_titleblock.exportTitleBlock();
+		title_.title = QStringLiteral("Kept");
+		folio_->border_and_titleblock.importTitleBlock(title_);
+		project.newTerminalStrip(QStringLiteral("PLANT"), QStringLiteral("AREA"),
+								 QStringLiteral("X1"));
+		project.newTerminalStrip(QStringLiteral("PLANT"), QStringLiteral("AREA"),
+								 QStringLiteral("X2"));
+
+		AddTerminalStripItemDialog dialog(folio_);
+		auto *field_ = dialog.findChild<QLineEdit *>(QStringLiteral("m_folio_title_le"));
+		QVERIFY(field_);
+			//The dialog names its variables beside the field, and
+			//every one of them reads the plan of its own sheet
+		QVERIFY(dialog.findChild<QLabel *>(QStringLiteral("m_folio_title_variables"))
+				->text().contains(QStringLiteral("%{strip}")));
+		field_->setText(QStringLiteral("Plan %{installation} %{location} %{strip}"));
+		dialog.findChild<QCheckBox *>(QStringLiteral("m_place_all_cb"))->setChecked(true);
+		dialog.place();
+
+		QCOMPARE(project.folios().size(), 3);
+			//The sheet nothing was placed on keeps the title it had
+		QCOMPARE(project.folios().at(0)->border_and_titleblock.title(),
+				 QStringLiteral("Kept"));
+		QCOMPARE(project.folios().at(1)->border_and_titleblock.title(),
+				 QStringLiteral("Plan PLANT AREA X1"));
+		QCOMPARE(project.folios().at(2)->border_and_titleblock.title(),
+				 QStringLiteral("Plan PLANT AREA X2"));
+
+		project.undoStack()->undo();
+
+		QCOMPARE(project.folios().size(), 1);
+		QCOMPARE(project.folios().at(0)->border_and_titleblock.title(),
+				 QStringLiteral("Kept"));
+		QVERIFY(itemsOf(project).isEmpty());
 	}
 };
 

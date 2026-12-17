@@ -19,6 +19,7 @@
 #define ADDTERMINALSTRIPITEMDIALOG_H
 
 #include <QDialog>
+#include <QHash>
 #include <QPointer>
 #include <QVector>
 #include <Qt>
@@ -87,6 +88,15 @@ class AddTerminalStripItemDialog : public QDialog
 		void applyFilters();
 		void updatePlacedStates();
 		void placeRow(const PlanRow &row, Diagram *folio);
+			/// The sheet title typed in the dialog, with its variables
+			/// read from @a row -- the plan placed on that sheet.
+			/// Nothing when no title was typed, and no command at all
+			/// when the sheet already carries this very title
+		void setSheetTitle(Diagram *folio, const PlanRow &row) const;
+			/// What the variables of a sheet title read on the sheet
+			/// @a row is placed on: the strip the plan draws, its
+			/// plant and place, and the label the list shows
+		static QHash<QString, QString> titleValues(const PlanRow &row);
 		void updateButtons();
 			/// Where on @p folio the plan is placed: the point chosen
 			/// in the dialog, the drawing of the plan (@p body) aligned
