@@ -83,8 +83,9 @@ private slots:
 		QVERIFY(project.projectProperties() == before);
 	}
 
-		//Typed in the boxes: stored trimmed; an empty box is no property;
-		//the other variables are kept
+		//Typed in the boxes: stored as typed; a box emptied keeps its
+		//property, empty, so the title blocks show nothing there rather
+		//than the placeholder (#973); the other variables are kept
 	void boxesWriteTheVariables()
 	{
 		QETProject project;
@@ -96,26 +97,67 @@ private slots:
 
 		ProjectMainConfigPage page(&project);
 		box(page, "owner")->clear();
-		box(page, "code")->setText(QStringLiteral("  DOC-0042 "));
+		box(page, "code")->setText(QStringLiteral("DOC-0042"));
 		box(page, "type")->setText(QStringLiteral("Circuit diagram"));
 		box(page, "status")->setText(QStringLiteral("Released"));
 		box(page, "approval")->setText(QStringLiteral("J. Smith"));
 		page.applyProjectConf();
 
-		QVERIFY(!project.projectProperties().contains(QStringLiteral("owner")));
+		QVERIFY(project.projectProperties().contains(QStringLiteral("owner")));
+		QVERIFY(value(project, "owner").isEmpty());
 		QCOMPARE(value(project, "code"), QStringLiteral("DOC-0042"));
 		QCOMPARE(value(project, "type"), QStringLiteral("Circuit diagram"));
 		QCOMPARE(value(project, "status"), QStringLiteral("Released"));
 		QCOMPARE(value(project, "approval"), QStringLiteral("J. Smith"));
 		QCOMPARE(value(project, "customer"), QStringLiteral("Plant 4"));
 
-			//Cleared again: no property left
+			//Cleared again: every property kept, empty
 		for (const QString &key : QETProject::documentFieldKeys())
 			box(page, key)->clear();
 		page.applyProjectConf();
-		for (const QString &key : QETProject::documentFieldKeys())
-			QVERIFY2(!project.projectProperties().contains(key), qPrintable(key));
+		for (const QString &key : QETProject::documentFieldKeys()) {
+			QVERIFY2(project.projectProperties().contains(key), qPrintable(key));
+			QVERIFY2(value(project, key).isEmpty(), qPrintable(key));
+		}
 		QCOMPARE(value(project, "customer"), QStringLiteral("Plant 4"));
+	}
+
+		//A project without them: OK adds none; spaces around a value
+		//are kept as they were, so OK alone changes nothing
+	void unchangedStaysUnchanged()
+	{
+		QETProject project;
+		project.addNewDiagram();
+		{
+			ProjectMainConfigPage page(&project);
+			page.applyProjectConf();
+			for (const QString &key : QETProject::documentFieldKeys())
+				QVERIFY2(!project.projectProperties().contains(key), qPrintable(key));
+		}
+		DiagramContext properties = project.projectProperties();
+		properties.addValue(QStringLiteral("code"), QStringLiteral(" DOC-1 "));
+		project.setProjectProperties(properties);
+		const DiagramContext before = project.projectProperties();
+		ProjectMainConfigPage page(&project);
+		page.applyProjectConf();
+		QVERIFY(project.projectProperties() == before);
+		QCOMPARE(value(project, "code"), QStringLiteral(" DOC-1 "));
+	}
+
+		//A row of the same name added in the variables table, as before
+		//this page had boxes, is kept when its box is empty
+	void tableRowStillCounts()
+	{
+		QETProject project;
+		project.addNewDiagram();
+		ProjectMainConfigPage page(&project);
+		auto *variables = page.findChild<DiagramContextWidget *>();
+		QVERIFY(variables);
+		DiagramContext table = variables->context();
+		table.addValue(QStringLiteral("approval"), QStringLiteral("J. Smith"));
+		variables->setContext(table);
+		page.applyProjectConf();
+		QCOMPARE(value(project, "approval"), QStringLiteral("J. Smith"));
 	}
 
 		//A read-only project: the boxes cannot be edited

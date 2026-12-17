@@ -183,14 +183,20 @@ void ProjectMainConfigPage::applyProjectConf()
 	new_properties.remove(QETProject::drawingScaleKey());
 		//and the module M: 2.5 mm is no property at all
 	new_properties.remove(QETProject::drawingModuleKey());
-		//and the ISO 7200 document fields, which have their own boxes:
-		//an empty box is no property at all
+		//and the ISO 7200 document fields, which have their own boxes,
+		//stored as typed. An empty box takes a row of the same name added
+		//in the table; failing that it keeps the property empty if the
+		//project had it, so its title blocks still show nothing there
+		//rather than the placeholder (#973), and is no property otherwise.
 	const QStringList document_keys = QETProject::documentFieldKeys();
 	for (int i = 0 ; i < document_keys.count() ; ++i) {
-		new_properties.remove(document_keys.at(i));
-		const QString value = m_document_les.at(i) -> text().trimmed();
-		if (!value.isEmpty())
-			new_properties.addValue(document_keys.at(i), value);
+		const QString &key = document_keys.at(i);
+		QString value = m_document_les.at(i) -> text();
+		if (value.isEmpty())
+			value = new_properties.value(key).toString();
+		new_properties.remove(key);
+		if (!value.isEmpty() || m_project -> projectProperties().contains(key))
+			new_properties.addValue(key, value);
 	}
 		//and keeping wire texts off the other wires: off is no property
 	new_properties.remove(QETProject::wireTextsClearKey());
