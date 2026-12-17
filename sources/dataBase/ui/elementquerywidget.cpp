@@ -22,6 +22,7 @@
 #include <qetinformation.h>
 #include <dataBase/legacyelementtypes.h>
 #include <dataBase/projectdatabase.h>
+#include <factory/ui/tablevariables.h>
 #include <ui/formulabuilderdialog.h>
 #include "ui_elementquerywidget.h"
 
@@ -294,12 +295,33 @@ void ElementQueryWidget::setQuery(const QString &query)
 */
 QString ElementQueryWidget::queryStr() const
 {
+	return queryStr(QStringList());
+}
+
+/**
+	@brief ElementQueryWidget::queryStr
+	@param columns the columns the query reads, rather than the chosen
+	ones: every column of the list when it is empty. The order and the
+	filters stay the chosen ones, so that both queries come back with
+	the same rows in the same order -- what a folio title needs to read
+	an information the table does not show
+	@return The current query
+*/
+QString ElementQueryWidget::queryStr(const QStringList &columns) const
+{
 		//User define is own query
 	if (ui->m_edit_sql_query_cb->isChecked()) {
 		return ui->m_sql_query->text();
 	}
 		//Made a string list with the columns (keys) chosen by the user
-	QStringList keys = selectedKeys();
+	const QStringList keys = selectedKeys();
+	const QStringList read = columns.isEmpty() ? keys : columns;
+		//The order and the filters stay the chosen ones, so that both
+		//queries come back with the same rows in the same order. With
+		//nothing chosen -- the columns a title reads on a table which
+		//shows none -- they fall back on the columns read, whose query
+		//does come back where the table's own comes back with nothing
+	const QStringList ordered = keys.isEmpty() ? read : keys;
 
 	QString select ="SELECT ";
 	QString order_by = " ORDER BY ";
@@ -307,14 +329,22 @@ QString ElementQueryWidget::queryStr() const
 
 	QString column;
 	bool first = true;
-	for (auto key: keys) {
+	for (const QString &key : read) {
 		if (first) {
 			first = false;
 		} else {
 			column += ", ";
-			order_by += ", ";
 		}
 		column += key;
+	}
+
+	first = true;
+	for (auto key: ordered) {
+		if (first) {
+			first = false;
+		} else {
+			order_by += ", ";
+		}
 		order_by += key;
 
 		auto f = FilterFor(key);
@@ -548,6 +578,35 @@ QStringList ElementQueryWidget::selectedKeys() const
 }
 
 /**
+	@brief ElementQueryWidget::availableKeys
+	@return the key of every column this list can show, the chosen ones
+	as much as the others: what a folio title may name as a variable
+*/
+QStringList ElementQueryWidget::availableKeys() const
+{
+	QStringList keys;
+	for (const auto item : std::as_const(m_items_list)) {
+		keys.append(item->data(Qt::UserRole).toString());
+	}
+
+	return keys;
+}
+
+/**
+	@brief ElementQueryWidget::showTitleVariables
+	Write the variable of every information this list holds behind its
+	name, so that a person typing a sheet title knows what to write.
+	Only the "Add a table" dialog asks for it: the same list picks the
+	columns of a CSV export, where the variable means nothing.
+*/
+void ElementQueryWidget::showTitleVariables()
+{
+	for (const auto item : std::as_const(m_items_list)) {
+		TableVariables::annotate(item, item->data(Qt::UserRole).toString());
+	}
+}
+
+/**
 	@brief ElementQueryWidget::setUpItems
 */
 void ElementQueryWidget::setUpItems()
@@ -565,6 +624,9 @@ void ElementQueryWidget::setUpItems()
 
 		auto item = new QListWidgetItem(QETInformation::translatedInfoKey(key), ui->m_var_list);
 		item->setData(Qt::UserRole, key);
+			//The name as it reads before the folio title variable is
+			//written behind it: the formula builder names a column with it
+		item->setData(Qt::UserRole + 1, item->text());
 		m_items_list << item;
 	}
 
@@ -573,6 +635,9 @@ void ElementQueryWidget::setUpItems()
 	{
 		auto item = new QListWidgetItem(m_export_info.value(key), ui->m_var_list);
 		item->setData(Qt::UserRole, key);
+			//The name as it reads before the folio title variable is
+			//written behind it: the formula builder names a column with it
+		item->setData(Qt::UserRole + 1, item->text());
 		m_items_list << item;
 	}
 }
@@ -672,8 +737,13 @@ void ElementQueryWidget::on_m_down_pb_clicked()
 void ElementQueryWidget::addFormulaColumn()
 {
 	QList<FormulaBuilder::Field> fields;
-	for (const auto item : std::as_const(m_items_list))
-		fields << FormulaBuilder::Field{item->text(), item->data(Qt::UserRole).toString()};
+	for (const auto item : std::as_const(m_items_list)) {
+			//The name the entry had before the folio title variable was
+			//written behind it, not the entry as it now reads
+		const QString label = item->data(Qt::UserRole + 1).toString();
+		fields << FormulaBuilder::Field{label.isEmpty() ? item->text() : label,
+										item->data(Qt::UserRole).toString()};
+	}
 
 	FormulaBuilderDialog dialog(fields, this);
 	if (dialog.exec() != QDialog::Accepted) {

@@ -18,6 +18,8 @@
 #ifndef TERMINALQUERYWIDGET_H
 #define TERMINALQUERYWIDGET_H
 
+#include <factory/ui/tablevariables.h>
+
 #include <QWidget>
 
 class QListWidget;
@@ -37,7 +39,7 @@ class ConfigSaveLoaderWidget;
 	column chosen, in the order the rows fill them, which is the list
 	itself.
 */
-class TerminalQueryWidget : public QWidget
+class TerminalQueryWidget : public QWidget, public TitleVariablesSource
 {
 	Q_OBJECT
 
@@ -45,6 +47,10 @@ class TerminalQueryWidget : public QWidget
 		explicit TerminalQueryWidget(QWidget *parent = nullptr);
 		~TerminalQueryWidget();
 
+			/// Write the variable of every information this list
+			/// holds behind its name: what the "Add a table" dialog
+			/// shows in its Content tab, and no other dialog asks for
+		void showTitleVariables() override;
 		static QString modelIdentifier() {return QStringLiteral("terminal_list");}
 			/// The chosen columns, in order
 		QStringList selectedKeys() const;

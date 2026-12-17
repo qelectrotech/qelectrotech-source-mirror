@@ -19,6 +19,7 @@
 
 #include "cablelistrows.h"
 
+#include <factory/ui/tablevariables.h>
 #include <qetapp.h>
 #include <ui/configsaveloaderwidget.h>
 
@@ -168,6 +169,23 @@ void CableQueryWidget::setUpItems()
 	{
 		auto *item = new QListWidgetItem(column.label, m_available_list);
 		item->setData(Qt::UserRole, column.key);
+	}
+}
+
+/**
+	@brief CableQueryWidget::showTitleVariables
+	Write the variable of every column this list holds behind its name,
+	so that a person typing a sheet title knows what to write. Only the
+	"Add a table" dialog asks for it: the same list picks the columns
+	of a CSV export, where the variable means nothing.
+*/
+void CableQueryWidget::showTitleVariables()
+{
+	for (QListWidget *list : {m_available_list, m_choosen_list}) {
+		for (int row = 0 ; row < list->count() ; ++row) {
+			auto *item = list->item(row);
+			TableVariables::annotate(item, item->data(Qt::UserRole).toString());
+		}
 	}
 }
 

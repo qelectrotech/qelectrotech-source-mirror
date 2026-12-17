@@ -17,6 +17,7 @@
 */
 #include "summaryquerywidget.h"
 
+#include <factory/ui/tablevariables.h>
 #include <qetapp.h>
 #include <qetinformation.h>
 #include "ui_summaryquerywidget.h"
@@ -81,19 +82,33 @@ SummaryQueryWidget::~SummaryQueryWidget()
 */
 QString SummaryQueryWidget::queryStr() const
 {
+	return queryStr(QStringList());
+}
+
+/**
+	@brief SummaryQueryWidget::queryStr
+	@param columns the columns the query reads, rather than the chosen
+	ones: every column of the list when it is empty. The rows come back
+	ordered the way queryStr() orders them -- what a folio title needs
+	to read an information the table does not show
+	@return The current query string
+*/
+QString SummaryQueryWidget::queryStr(const QStringList &columns) const
+{
 		//User define is own query
 	if (ui->m_edit_sql_query_cb->isChecked()) {
 		return ui->m_user_query_le->text();
 	}
 
 		//Made a string list with the columns (keys) choosen by the user
-	QStringList keys = selectedKeys();
+	const QStringList keys = selectedKeys();
+	const QStringList read = columns.isEmpty() ? keys : columns;
 
 	QString select ="SELECT ";
 
 	QString column;
 	bool first = true;
-	for (auto key: keys) {
+	for (const QString &key : read) {
 		if (first) {
 			first = false;
 		} else {
@@ -248,6 +263,36 @@ QStringList SummaryQueryWidget::selectedKeys() const
 	}
 
 	return keys;
+}
+
+/**
+	@brief SummaryQueryWidget::availableKeys
+	@return the key of every column this list can show, the chosen ones
+	as much as the others: what a folio title may name as a variable
+*/
+QStringList SummaryQueryWidget::availableKeys() const
+{
+	QStringList keys;
+	for (const auto item : std::as_const(m_items_list)) {
+		keys.append(item->data(Qt::UserRole).toString());
+	}
+
+	return keys;
+}
+
+/**
+	@brief SummaryQueryWidget::showTitleVariables
+	Write the variable of every information this list holds behind its
+	name, so that a person typing a sheet title knows what to write.
+	Only the "Add a table" dialog asks for it: the same list edits the
+	query of a table already on a sheet, where the variable means
+	nothing.
+*/
+void SummaryQueryWidget::showTitleVariables()
+{
+	for (const auto item : std::as_const(m_items_list)) {
+		TableVariables::annotate(item, item->data(Qt::UserRole).toString());
+	}
 }
 
 /**

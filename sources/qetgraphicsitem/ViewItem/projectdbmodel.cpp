@@ -284,6 +284,33 @@ QString ProjectDBModel::queryString() const
 	return m_query;
 }
 
+/**
+	@brief ProjectDBModel::valueAt
+	@param row the row of the table
+	@param key the name of a column, as its query names it
+	@return the value of that column on that row, invalid when the model
+	holds no such column or no such row -- an empty value is still a
+	value. The key is matched without regard to case, the way SQL
+	matches a column name
+*/
+QVariant ProjectDBModel::valueAt(int row, const QString &key) const
+{
+	if (row < 0 || row >= m_record.size()) {
+		return QVariant();
+	}
+	qsizetype section = m_column_keys.indexOf(key);
+	if (section < 0) {
+			//The key as a person may write it in a sheet title:
+			//QStringList::indexOf takes the position before the case
+		section = m_column_keys.indexOf(key, 0, Qt::CaseInsensitive);
+	}
+	const QStringList &values = m_record.at(row);
+	if (section < 0 || section >= values.size()) {
+		return QVariant();
+	}
+	return values.at(section);
+}
+
 QETProject *ProjectDBModel::project() const
 {
 	return m_project.data();
@@ -480,10 +507,12 @@ void ProjectDBModel::setHeaderString()
 	m_revision_headers = revisionHeaders();
 	auto q = m_project->dataBase()->newQuery(effectiveQuery());
 	auto record = q.record();
+	m_column_keys.clear();
 	
 	for (auto i=0 ; i<record.count() ; ++i)
 	{
 		auto field_name = record.fieldName(i);
+		m_column_keys.append(field_name);
 		QString header_name;
 		
 			//A revision table names its columns as the Revisions page does
@@ -727,7 +756,7 @@ void ProjectDBModel::setFolio(const QString &folio)
 
 /**
 	@brief ProjectDBModel::effectiveQuery
-	The query as it is run: m_query, with
+	@return the query as it is run: m_query, with
 	- revision_marks, in a summary's columns, replaced by one column per
 	revision of the project, revision_1, revision_2... in the order of the
 	list, holding X on the folios that revision changed (#2069). A
@@ -737,7 +766,23 @@ void ProjectDBModel::setFolio(const QString &folio)
 */
 QString ProjectDBModel::effectiveQuery() const
 {
-	QString query = m_query;
+	return effectiveQuery(m_query);
+}
+
+/**
+	@brief ProjectDBModel::effectiveQuery
+	@param source the query to work out: m_query, or a query reading
+	other columns beside it -- a folio title reading an information
+	which the table does not show must come back with its rows lined up
+	with the table's, and that is what the same two replacements keep
+	@return @p source with
+	- revision_marks, in a summary's columns, replaced by one column per
+	revision of the project (#2069);
+	- :this_folio replaced by the uuid of the table's folio, quoted.
+*/
+QString ProjectDBModel::effectiveQuery(const QString &source) const
+{
+	QString query = source;
 	if (query.contains(thisFolioKey())) {
 		query.replace(thisFolioKey(), QLatin1Char('\'') + m_folio + QLatin1Char('\''));
 	}

@@ -18,6 +18,8 @@
 #ifndef PLCQUERYWIDGET_H
 #define PLCQUERYWIDGET_H
 
+#include <factory/ui/tablevariables.h>
+
 #include <QWidget>
 
 class QCheckBox;
@@ -36,7 +38,7 @@ class QListWidgetItem;
 	so the query it builds always orders by master and by channel, which
 	is the order the folio table keeps and breaks its pages at.
 */
-class PlcQueryWidget : public QWidget
+class PlcQueryWidget : public QWidget, public TitleVariablesSource
 {
 	Q_OBJECT
 
@@ -44,8 +46,20 @@ class PlcQueryWidget : public QWidget
 		explicit PlcQueryWidget(QWidget *parent = nullptr);
 		~PlcQueryWidget();
 
+			/// Write the variable of every information this list
+			/// holds behind its name: what the "Add a table" dialog
+			/// shows in its Content tab, and no other dialog asks for
+		void showTitleVariables() override;
 		static QString modelIdentifier() {return QStringLiteral("plc_list");}
 		QString queryStr() const;
+			/// @return the query reading @a columns rather than the
+			/// chosen ones: every column of the list when @a columns is
+			/// empty. The rows come back the way queryStr() returns
+			/// them -- what a folio title needs to read an information
+			/// the table does not show
+		QString queryStr(const QStringList &columns) const;
+			/// @return the key of every column this list can show
+		QStringList availableKeys() const;
 			/// The query reading the master each row belongs to, giving
 			/// one row per row of queryStr() in the same order; empty for
 			/// a query written by hand, whose rows nothing of ours can

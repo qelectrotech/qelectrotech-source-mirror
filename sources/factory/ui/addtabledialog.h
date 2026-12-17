@@ -51,6 +51,9 @@ class AddTableDialog : public QDialog
 		QString tableName() const;
 		void setTableName(const QString &name);
 
+		QString folioTitle() const;
+		void setFolioTitle(const QString &title);
+
 		QMargins headerMargins() const;
 		Qt::Alignment headerAlignment() const;
 		QFont headerFont() const;

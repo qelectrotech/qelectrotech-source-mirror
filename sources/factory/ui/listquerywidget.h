@@ -19,6 +19,8 @@
 #ifndef LISTQUERYWIDGET_H
 #define LISTQUERYWIDGET_H
 
+#include <factory/ui/tablevariables.h>
+
 #include <QCoreApplication>
 #include <QLabel>
 #include <QVBoxLayout>
@@ -33,7 +35,7 @@
 	folio goes on to further linked tables as the parts list does.
 	Saved as a database table: its identifier and its query.
 */
-class ListQueryWidget : public QWidget
+class ListQueryWidget : public QWidget, public TitleVariablesSource
 {
 	public:
 		enum Kind {
@@ -50,7 +52,22 @@ class ListQueryWidget : public QWidget
 			auto *text = new QLabel(description(kind), this);
 			text->setWordWrap(true);
 			layout->addWidget(text);
+				//This list is a text rather than a list of informations
+				//to annotate, so it names its variables in a line of
+				//its own, filled when the dialog asks for them
+			m_variables = new QLabel(this);
+			m_variables->setObjectName(QStringLiteral("m_folio_title_variables"));
+			m_variables->setWordWrap(true);
+			layout->addWidget(m_variables);
 			layout->addStretch();
+		}
+
+			/// Name every variable this list offers, in that line.
+			/// Only the "Add a table" dialog asks for it: no other
+			/// dialog has a sheet title to write them for
+		void showTitleVariables() override
+		{
+			m_variables->setText(TableVariables::line(availableKeys(m_kind)));
 		}
 
 		Kind kind() const {return m_kind;}
@@ -87,6 +104,38 @@ class ListQueryWidget : public QWidget
 					"sheets it is on. It follows the wiring.");
 			}
 			return QString();
+		}
+
+		/// @return the key of every column this list shows, as the
+		/// query below names them: what a folio title may write as a
+		/// variable. Kept in step with queryStr() by a test
+		static QStringList availableKeys(Kind kind)
+		{
+			switch (kind) {
+				case Device:
+					return {
+						QStringLiteral("device"), QStringLiteral("description"),
+						QStringLiteral("designation"), QStringLiteral("articles"),
+						QStringLiteral("symbols"), QStringLiteral("folio_number")};
+				case Wiring:
+					return {
+						QStringLiteral("wire_number"), QStringLiteral("from_end"),
+						QStringLiteral("to_end"), QStringLiteral("cable"),
+						QStringLiteral("core"), QStringLiteral("folio_number")};
+				case Plc:
+					return {
+						QStringLiteral("plc"), QStringLiteral("address"),
+						QStringLiteral("io_type"), QStringLiteral("function"),
+						QStringLiteral("comment"), QStringLiteral("device"),
+						QStringLiteral("folio_number")};
+				case Signal:
+					return {
+						QStringLiteral("wire_numbers"), QStringLiteral("names"),
+						QStringLiteral("potential_type"), QStringLiteral("terminals"),
+						QStringLiteral("wires"), QStringLiteral("folio_number"),
+						QStringLiteral("folios")};
+			}
+			return {};
 		}
 
 		static QString queryStr(Kind kind)
@@ -150,6 +199,9 @@ class ListQueryWidget : public QWidget
 				"THEN '' ELSE ':' || w.%1_terminal END").arg(side);
 		}
 
+		/// The line naming the variables this list offers, filled by
+		/// showTitleVariables()
+		QLabel *m_variables = nullptr;
 		Kind m_kind;
 };
 

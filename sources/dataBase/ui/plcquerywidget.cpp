@@ -17,6 +17,7 @@
 */
 #include "plcquerywidget.h"
 
+#include <factory/ui/tablevariables.h>
 #include <qetapp.h>
 #include <qetinformation.h>
 #include <ui/configsaveloaderwidget.h>
@@ -120,14 +121,28 @@ PlcQueryWidget::~PlcQueryWidget()
 */
 QString PlcQueryWidget::queryStr() const
 {
+	return queryStr(QStringList());
+}
+
+/**
+	@brief PlcQueryWidget::queryStr
+	@param columns the columns the query reads, rather than the chosen
+	ones: every column of the list when it is empty. The rows come back
+	in the same order either way -- what a folio title needs to read an
+	information the table does not show
+	@return The current query string
+*/
+QString PlcQueryWidget::queryStr(const QStringList &columns) const
+{
 	if (m_custom_cb->isChecked()) {
 		return m_query_line->text();
 	}
 
 	const QStringList keys = selectedKeys();
+	const QStringList read = columns.isEmpty() ? keys : columns;
 	return QStringLiteral("SELECT %1 FROM qet_plc_list "
 						  "ORDER BY structure_id, plc_uuid, entry")
-			.arg(keys.join(QStringLiteral(", ")));
+			.arg(read.join(QStringLiteral(", ")));
 }
 
 /**
@@ -252,6 +267,35 @@ QStringList PlcQueryWidget::selectedKeys() const
 		++row;
 	}
 	return keys;
+}
+
+/**
+	@brief PlcQueryWidget::availableKeys
+	@return the key of every column this list can show, the chosen ones
+	as much as the others: what a folio title may name as a variable
+*/
+QStringList PlcQueryWidget::availableKeys() const
+{
+	QStringList keys;
+	for (const auto item : std::as_const(m_items_list)) {
+		keys.append(item->data(Qt::UserRole).toString());
+	}
+	return keys;
+}
+
+/**
+	@brief PlcQueryWidget::showTitleVariables
+	Write the variable of every information this list holds behind its
+	name, so that a person typing a sheet title knows what to write.
+	Only the "Add a table" dialog asks for it: the same list edits the
+	query of a table already on a sheet, where the variable means
+	nothing.
+*/
+void PlcQueryWidget::showTitleVariables()
+{
+	for (const auto item : std::as_const(m_items_list)) {
+		TableVariables::annotate(item, item->data(Qt::UserRole).toString());
+	}
 }
 
 /**

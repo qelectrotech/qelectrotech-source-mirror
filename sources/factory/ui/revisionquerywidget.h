@@ -19,6 +19,8 @@
 #ifndef REVISIONQUERYWIDGET_H
 #define REVISIONQUERYWIDGET_H
 
+#include <factory/ui/tablevariables.h>
+
 #include <QCheckBox>
 #include <QCoreApplication>
 #include <QLabel>
@@ -32,7 +34,7 @@
 	rule 2), every revision, the latest last. Nothing to choose: the
 	table's look is set by the dialog around it.
 */
-class RevisionQueryWidget : public QWidget
+class RevisionQueryWidget : public QWidget, public TitleVariablesSource
 {
 	public:
 		explicit RevisionQueryWidget(QWidget *parent = nullptr) : QWidget(parent)
@@ -44,6 +46,13 @@ class RevisionQueryWidget : public QWidget
 				"Project properties > Revisions."), this);
 			text->setWordWrap(true);
 			layout->addWidget(text);
+				//This list is a text rather than a list of informations
+				//to annotate, so it names its variables in a line of
+				//its own, filled when the dialog asks for them
+			m_variables = new QLabel(this);
+			m_variables->setObjectName(QStringLiteral("m_folio_title_variables"));
+			m_variables->setWordWrap(true);
+			layout->addWidget(m_variables);
 			m_only_folio = new QCheckBox(QCoreApplication::translate("RevisionQueryWidget",
 				"Only this sheet's revisions"), this);
 			m_only_folio->setObjectName(QStringLiteral("onlyThisFolio"));
@@ -54,6 +63,22 @@ class RevisionQueryWidget : public QWidget
 			layout->addStretch();
 		}
 		static QString modelIdentifier() {return QStringLiteral("revisions");}
+			/// @return the key of every column this list shows, as
+			/// queryStr() names them: what a folio title may write as
+			/// a variable. Kept in step with queryStr() by a test
+		static QStringList availableKeys()
+		{
+			return {QStringLiteral("revision"), QStringLiteral("date"),
+					QStringLiteral("description"), QStringLiteral("author"),
+					QStringLiteral("approver")};
+		}
+			/// Name every variable this list offers, in that line.
+			/// Only the "Add a table" dialog asks for it: no other
+			/// dialog has a sheet title to write them for
+		void showTitleVariables() override
+		{
+			m_variables->setText(TableVariables::line(availableKeys()));
+		}
 			/// @return the query: every revision, or only those that
 			/// changed the table's own folio (:this_folio, #2069)
 		static QString queryStr(bool only_this_folio = false)
@@ -73,6 +98,9 @@ class RevisionQueryWidget : public QWidget
 
 	private:
 		QCheckBox *m_only_folio = nullptr;
+			/// The line naming the variables this list offers, filled
+			/// by showTitleVariables()
+		QLabel *m_variables = nullptr;
 };
 
 #endif // REVISIONQUERYWIDGET_H

@@ -20,6 +20,7 @@
 #include <dataBase/ui/elementquerywidget.h>
 #include <ui/marginseditdialog.h>
 #include <utils/qetutils.h>
+#include "tablevariables.h"
 #include "ui_addtabledialog.h"
 
 #include <qet.h>
@@ -42,6 +43,14 @@ AddTableDialog::AddTableDialog(QWidget *content_widget, QWidget *parent) :
 	m_content_widget = content_widget;
 	content_widget->setParent(this);
 	ui->m_tab->addTab(content_widget, tr("Content"));
+		//The Content tab says which variable of the sheet title reads
+		//which information. Only this dialog asks for that: the same
+		//content widget picks the columns of a CSV export and of the
+		//properties of a table already on a sheet, where a sheet title
+		//variable means nothing and would only be in the way
+	if (auto *source = dynamic_cast<TitleVariablesSource *>(m_content_widget)) {
+		source->showTitleVariables();
+	}
 	fillSavedQuery();
 	
 	connect(ui->m_config_gb, &ConfigSaveLoaderWidget::saveClicked, this, &AddTableDialog::saveConfig);
@@ -120,6 +129,28 @@ QString AddTableDialog::tableName() const
 void AddTableDialog::setTableName(const QString &name)
 {
 	ui->m_table_name_le->setText(name);
+}
+
+/**
+	@brief AddTableDialog::folioTitle
+	@return the sheet title as it was typed, without the spaces around
+	it: an empty string means the sheets keep the title they have
+*/
+QString AddTableDialog::folioTitle() const
+{
+	return ui->m_folio_title_le->text().trimmed();
+}
+
+/**
+	@brief AddTableDialog::setFolioTitle
+	Set the sheet title field directly, so a caller which builds this
+	dialog to read from it (the scripting API, a test) does not need a
+	title typed by a user who was never there to type one.
+	@param title
+*/
+void AddTableDialog::setFolioTitle(const QString &title)
+{
+	ui->m_folio_title_le->setText(title);
 }
 
 /**

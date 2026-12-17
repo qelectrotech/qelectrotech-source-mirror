@@ -68,6 +68,23 @@
         </widget>
        </item>
        <item>
+        <widget class="QLabel" name="m_folio_title_label">
+         <property name="text">
+          <string>Sheet title:</string>
+         </property>
+         <property name="toolTip">
+          <string>The title of every sheet this table is put on, in the sheet's properties. Leave it empty to leave the titles as they are.</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLineEdit" name="m_folio_title_le">
+         <property name="toolTip">
+          <string>The variables named in the Content tab take the value of the first row of the sheet they are read on.</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <widget class="QGroupBox" name="groupBox">
          <property name="title">
           <string>Header text</string>
@@ -241,6 +258,7 @@
   <tabstop>m_adjust_table_size_cb</tabstop>
   <tabstop>m_add_table_and_folio</tabstop>
   <tabstop>m_table_name_le</tabstop>
+  <tabstop>m_folio_title_le</tabstop>
   <tabstop>m_edit_header_margins_pb</tabstop>
   <tabstop>m_header_alignment_cb</tabstop>
   <tabstop>m_header_font_pb</tabstop>

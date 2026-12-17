@@ -270,6 +270,33 @@ QString CableListModel::queryString() const
 }
 
 /**
+	@brief CableListModel::valueAt
+	@param row the row of the table
+	@param key the name of a column of CableList, shown or not
+	@return the value of that column on that row, invalid when the list
+	has no such column or no such row -- an empty value is still a
+	value. The key is matched without regard to case, the way a person
+	may write it in a sheet title
+*/
+QVariant CableListModel::valueAt(int row, const QString &key) const
+{
+	if (row < 0 || row >= m_rows.size()) {
+		return QVariant();
+	}
+	const auto &values = m_rows.at(row);
+	const auto it = values.constFind(key);
+	if (it != values.constEnd()) {
+		return it.value();
+	}
+	for (auto other = values.constBegin(); other != values.constEnd(); ++other) {
+		if (other.key().compare(key, Qt::CaseInsensitive) == 0) {
+			return other.value();
+		}
+	}
+	return QVariant();
+}
+
+/**
 	@brief CableListModel::refresh
 	Work the rows out again, and watch everything they are worked out
 	from: a cable of the project, a folio, a piece a cable lands on

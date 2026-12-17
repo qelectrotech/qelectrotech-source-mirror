@@ -18,6 +18,8 @@
 #ifndef CABLEQUERYWIDGET_H
 #define CABLEQUERYWIDGET_H
 
+#include <factory/ui/tablevariables.h>
+
 #include <QWidget>
 
 class ConfigSaveLoaderWidget;
@@ -34,7 +36,7 @@ class QPushButton;
 	fixed set of CableList instead of out of a SQL query, so there is no
 	query line to edit.
 */
-class CableQueryWidget : public QWidget
+class CableQueryWidget : public QWidget, public TitleVariablesSource
 {
 	Q_OBJECT
 
@@ -42,6 +44,10 @@ class CableQueryWidget : public QWidget
 		explicit CableQueryWidget(QWidget *parent = nullptr);
 		~CableQueryWidget();
 
+			/// Write the variable of every information this list
+			/// holds behind its name: what the "Add a table" dialog
+			/// shows in its Content tab, and no other dialog asks for
+		void showTitleVariables() override;
 		static QString modelIdentifier() {return "cable_list";}
 			/// The chosen columns, in order
 		QStringList selectedKeys() const;
