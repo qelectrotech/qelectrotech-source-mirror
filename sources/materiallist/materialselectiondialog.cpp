@@ -309,6 +309,17 @@ bool sameEntry(const MaterialRecord &lhs, const MaterialRecord &rhs)
 	return true;
 }
 
+bool isUnifiedCableRecord(const MaterialRecord &record)
+{
+	if (!CableTypeList::usesMaterialList()) {
+		return false;
+	}
+	CableTypeRecord crec;
+	crec.values = record.values;
+	crec.extra = record.extra;
+	return CableTypeList::isCableRecord(crec);
+}
+
 QString articleNumberLabel(const MaterialRecord &record)
 {
 	QString num = record.value(QStringLiteral("designation")).trimmed();
@@ -327,9 +338,11 @@ QString articleNumberLabel(const MaterialRecord &record)
 QString treeDescriptionLabel(const MaterialRecord &record)
 {
 	const QString desc = record.value(QStringLiteral("description")).trimmed();
-	const QString model = record.value(QStringLiteral("model")).trimmed();
-	if (!model.isEmpty() && model != articleNumberLabel(record)) {
-		return desc.isEmpty() ? model : QStringLiteral("%1 — %2").arg(model, desc);
+	if (isUnifiedCableRecord(record)) {
+		const QString model = record.value(QStringLiteral("model")).trimmed();
+		if (!model.isEmpty() && model != articleNumberLabel(record)) {
+			return desc.isEmpty() ? model : QStringLiteral("%1 — %2").arg(model, desc);
+		}
 	}
 	return desc;
 }
@@ -699,13 +712,7 @@ void MaterialSelectionDialog::populateDetails(const MaterialRecord &record)
 		ui->m_details_table->horizontalHeader()->setStretchLastSection(true);
 	}
 
-	const bool unified_cable_entry = CableTypeList::usesMaterialList()
-		&& [&record]() {
-			CableTypeRecord crec;
-			crec.values = record.values;
-			crec.extra = record.extra;
-			return CableTypeList::isCableRecord(crec);
-		}();
+	const bool unified_cable_entry = isUnifiedCableRecord(record);
 
 	for (int i = 0; i < cols.size(); ++i)
 	{
