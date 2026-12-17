@@ -183,6 +183,15 @@ void ProjectMainConfigPage::applyProjectConf()
 	new_properties.remove(QETProject::drawingScaleKey());
 		//and the module M: 2.5 mm is no property at all
 	new_properties.remove(QETProject::drawingModuleKey());
+		//and the ISO 7200 document fields, which have their own boxes:
+		//an empty box is no property at all
+	const QStringList document_keys = QETProject::documentFieldKeys();
+	for (int i = 0 ; i < document_keys.count() ; ++i) {
+		new_properties.remove(document_keys.at(i));
+		const QString value = m_document_les.at(i) -> text().trimmed();
+		if (!value.isEmpty())
+			new_properties.addValue(document_keys.at(i), value);
+	}
 		//and keeping wire texts off the other wires: off is no property
 	new_properties.remove(QETProject::wireTextsClearKey());
 	if (m_wire_texts_clear_cb -> isChecked())
@@ -389,6 +398,27 @@ void ProjectMainConfigPage::initWidgets()
 	project_variables_label_ -> setWordWrap(true);
 	project_variables_ = new DiagramContextWidget();
 	project_variables_ -> setContext(DiagramContext());
+
+		//The ISO 7200 document fields: project variables with their own
+		//boxes, read by the title blocks of every folio
+	m_document_gb = new QGroupBox(tr("Document (ISO 7200)", "group box title"));
+	m_document_gb -> setToolTip(tr("Shown by a title block that uses %{owner}, %{code}, %{type}, %{status} or %{approval}, on every folio that does not set its own value.", "tooltip"));
+	const QStringList document_labels {
+		tr("Legal owner:", "ISO 7200 field"),
+		tr("Document number:", "ISO 7200 field"),
+		tr("Document type:", "ISO 7200 field"),
+		tr("Document status:", "ISO 7200 field"),
+		tr("Approved by:", "ISO 7200 field")
+	};
+	QFormLayout *document_layout = new QFormLayout(m_document_gb);
+	const QStringList document_keys = QETProject::documentFieldKeys();
+	for (int i = 0 ; i < document_keys.count() ; ++i) {
+		QLineEdit *le = new QLineEdit();
+		le -> setObjectName(QStringLiteral("document_") + document_keys.at(i));
+		le -> setToolTip(QStringLiteral("%{") + document_keys.at(i) + QStringLiteral("}"));
+		m_document_les << le;
+		document_layout -> addRow(document_labels.at(i), le);
+	}
 
 	usage_label_ = new QLabel(tr("Time spent on this project:", "label when configuring"));
 	usage_value_ = new QLabel();
@@ -760,6 +790,8 @@ void ProjectMainConfigPage::initLayout()
 	main_layout0 -> addLayout(title_layout0);
 	main_layout0 -> addWidget(title_information_);
 	main_layout0 -> addSpacing(10);
+	main_layout0 -> addWidget(m_document_gb);
+	main_layout0 -> addSpacing(10);
 	main_layout0 -> addWidget(project_variables_label_);
 	main_layout0 -> addWidget(project_variables_);
 	main_layout0 -> addSpacing(10);
@@ -921,6 +953,12 @@ void ProjectMainConfigPage::readValuesFromProject()
 	variables.remove(QETProject::wireTextsClearKey());
 	m_wire_texts_clear_cb -> setChecked(m_project -> wireTextsClear());
 	variables.remove(QETProject::symbolIsoWidthsKey());
+		//The ISO 7200 document fields have their own boxes
+	const QStringList document_keys = QETProject::documentFieldKeys();
+	for (int i = 0 ; i < document_keys.count() ; ++i) {
+		m_document_les.at(i) -> setText(variables.value(document_keys.at(i)).toString());
+		variables.remove(document_keys.at(i));
+	}
 	for (const QString &key : variables.keys())
 		if (CheckSettings::isCheckKey(key)
 		    || WireNumberPattern::isKey(key)) variables.remove(key);
@@ -1096,6 +1134,8 @@ void ProjectMainConfigPage::adjustReadOnly()
 {
 	bool is_read_only = m_project -> isReadOnly();
 	title_value_ -> setReadOnly(is_read_only);
+	for (QLineEdit *le : std::as_const(m_document_les))
+		le -> setReadOnly(is_read_only);
 	usage_enabled_cb_ -> setDisabled(is_read_only);
 	usage_reset_pb_ -> setDisabled(is_read_only);
 	wire_hops_cb_ -> setDisabled(is_read_only);
