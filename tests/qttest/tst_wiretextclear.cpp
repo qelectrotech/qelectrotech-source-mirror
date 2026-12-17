@@ -275,6 +275,45 @@ private slots:
 		QCOMPARE(textRect(wire), middle);
 	}
 
+		/// Symbols all along the wire and another wire across the text:
+		/// no place is clear of both, so the text still leaves the wire,
+		/// which it must never cross
+	void wireBeforeSymbols()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		Conductor *wire = across(project, diagram);
+		QVERIFY(wire && upright(project, diagram, 250));
+		for (int x = 130 ; x <= 390 ; x += 20)
+			QVERIFY(place(project, diagram, QPointF(x, 110)));
+		wire->calculateTextItemPosition();
+		QVERIFY(crosses(wire, 250));
+		project.setWireTextsClear(true);
+		QVERIFY(!crosses(wire, 250));
+	}
+
+		/// A new scale changes the gap: the texts are placed again
+	void newScalePlacesThemAgain()
+	{
+		QETProject project;
+		project.setWireTextsClear(true);
+		Diagram *diagram = project.addNewDiagram();
+		Conductor *wire = across(project, diagram);
+		QVERIFY(wire);
+		const QRectF middle = textRect(wire);
+			//2.5 px below the text: clear at 1.5 px, not at 0.75 mm to scale
+		DynamicElementTextItem *label = labelAt(project, diagram, QPointF(250, 200),
+			QPointF(middle.left(), middle.bottom() + 2.5));
+		QVERIFY(label);
+		wire->calculateTextItemPosition();
+		QCOMPARE(textRect(wire), middle);
+		DiagramContext properties = project.projectProperties();
+		properties.addValue(QETProject::drawingScaleKey(), QStringLiteral("mm"));
+		project.setProjectProperties(properties);
+		QVERIFY2(project.paperPxPerMm() * 0.75 > 2.5, qPrintable(QString::number(project.paperPxPerMm())));
+		QVERIFY(textRect(wire) != middle);
+	}
+
 		/// The text of a symbol over the wire text moves it too; and the
 		/// gap is 0.75 mm, 1.5 px in a project in pixels: a symbol text
 		/// 1 px from the wire text is too close, one 3 px away is not

@@ -2087,8 +2087,12 @@ void Conductor::placeTextsCrossed()
 	symbol or a symbol's text, closer than textClearance(), slide it along
 	the straight stretch of this conductor it stands beside, 5 px at a
 	time on either side, to the nearest place where it is clear of all of
-	them and stays beside the stretch. With no such place it stays where
-	it was.
+	them and stays beside the stretch. With no such place, the nearest
+	place clear of the other wires only, a text across a wire being the
+	worse fault; with none either it stays where it was.
+	A symbol moved onto the text later does not move it: only placing
+	this wire again does (a new path, a new text, the option switched on,
+	the project's scale, opening the project).
 	@param anchor : the point of the conductor the text was placed at
 	@param orientation : of the stretch the text stands beside
 */
@@ -2154,6 +2158,9 @@ void Conductor::slideTextOffOtherWires(const QPointF &anchor,
 	const qreal max_shift = high - along(written.bottomRight());
 	const qreal step = 5;
 	const int steps = qCeil(qMax(qAbs(min_shift), qAbs(max_shift)) / step);
+	std::optional<QPointF> clear_of_wires;
+	if (!textCrossesOtherWires(potential))
+		clear_of_wires = start;
 	for (int k = 1 ; k <= steps ; ++k)
 	{
 		for (const qreal shift : {k * step, -k * step})
@@ -2164,9 +2171,11 @@ void Conductor::slideTextOffOtherWires(const QPointF &anchor,
 													: QPointF(0, shift)));
 			if (!blocked())
 				return;
+			if (!clear_of_wires && !textCrossesOtherWires(potential))
+				clear_of_wires = m_text_item->pos();
 		}
 	}
-	m_text_item->setPos(start);
+	m_text_item->setPos(clear_of_wires.value_or(start));
 }
 
 /**
