@@ -65,7 +65,9 @@ bool ConductorNumExport::toCsv()
 	QFile file(filename);
 	if(!filename.isEmpty())
 	{
-		if(QFile::exists(filename))
+			//A workbook is written through QSaveFile, which keeps the old
+			//file until the new one is complete: delete only for the CSV
+		if(!XlsxExport::isXlsxPath(filename) && QFile::exists(filename))
 		{
 			// if file already exist -> delete it
 			if(!QFile::remove(filename))

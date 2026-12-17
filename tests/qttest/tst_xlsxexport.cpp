@@ -177,6 +177,44 @@ private slots:
 		QCOMPARE(XlsxExport::withSuffix("/d/list.csv", csv), QStringLiteral("/d/list.csv"));
 		QCOMPARE(XlsxExport::withSuffix("/d/list", csv), QStringLiteral("/d/list"));
 		QCOMPARE(XlsxExport::withSuffix(QString(), xlsx), QString());
+			//A native dialog that gives the filter back reworded
+		QCOMPARE(XlsxExport::withSuffix("/d/list", "*.xlsx"), QStringLiteral("/d/list.xlsx"));
+	}
+
+		/// Terminal numbers 1, 2, 10 next to 1a are all text, the same
+		/// as each other; a column of numbers only stays numbers
+	void numbersByColumn()
+	{
+		QTemporaryDir dir;
+		const QString path = dir.filePath("t.xlsx");
+		QVERIFY(XlsxExport::write(path, {{"terminal", "count"}, {"1", "3"}, {"10", "4"},
+										 {"1a", ""}, {"2", "5"}},
+								  QStringLiteral("t"), nullptr));
+		const auto sheet = cells(path);
+		for (const QString &ref : {"A2", "A3", "A4", "A5"}) {
+			QVERIFY2(sheet.value(ref).second, qPrintable(ref));
+		}
+		QCOMPARE(sheet.value("A3"), qMakePair(QStringLiteral("10"), true));
+		for (const QString &ref : {"B2", "B3", "B5"}) {
+			QVERIFY2(!sheet.value(ref).second, qPrintable(ref));
+		}
+	}
+
+		/// "History" is Excel's own sheet name
+	void reservedSheetName()
+	{
+		QTemporaryDir dir;
+		const QString path = dir.filePath("History.xlsx");
+		QVERIFY(XlsxExport::writeFromCsv(path, "a\n", nullptr));
+		QList<QetZip::Entry> entries;
+		QVERIFY(QetZip::read(path, &entries));
+		for (const auto &entry : std::as_const(entries)) {
+			if (entry.name != QLatin1String("xl/workbook.xml")) continue;
+			QDomDocument doc;
+			QVERIFY(bool(doc.setContent(entry.data)));
+			QCOMPARE(doc.elementsByTagName("sheet").at(0).toElement().attribute("name"),
+					 QStringLiteral("History_"));
+		}
 	}
 };
 

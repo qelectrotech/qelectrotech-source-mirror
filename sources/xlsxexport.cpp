@@ -85,7 +85,12 @@ QString sheetName(QString base)
 	while (base.startsWith(QLatin1Char('\''))) base.remove(0, 1);
 	while (base.endsWith(QLatin1Char('\''))) base.chop(1);
 	base = base.trimmed();
-	return base.isEmpty() ? QStringLiteral("Sheet1") : base;
+	if (base.isEmpty()) return QStringLiteral("Sheet1");
+		//Excel keeps this name for itself and calls the file damaged
+	if (base.compare(QLatin1String("History"), Qt::CaseInsensitive) == 0) {
+		return base + QLatin1Char('_');
+	}
+	return base;
 }
 
 const char xml_declaration[] =
@@ -252,6 +257,18 @@ QByteArray XlsxExport::sheetXml(const QList<QStringList> &rows)
 		}
 		xml += QLatin1String("</cols>");
 	}
+		//A column holds numbers only if every cell under its heading is
+		//one: terminal numbers 1, 2, 10 next to 1a stay text, all alike
+	QList<bool> numeric(widths.size(), true);
+	for (int r = 1; r < rows.size(); ++r) {
+		const QStringList &row = rows.at(r);
+		for (int col = 0; col < row.size(); ++col) {
+			if (!row.at(col).isEmpty() && !isPlainNumber(row.at(col))) {
+				numeric[col] = false;
+			}
+		}
+	}
+
 	xml += QLatin1String("<sheetData>");
 	for (int r = 0; r < rows.size(); ++r)
 	{
@@ -265,7 +282,7 @@ QByteArray XlsxExport::sheetXml(const QList<QStringList> &rows)
 				continue;
 			}
 			const QString ref = columnName(col) + row_number;
-			if (isPlainNumber(value)) {
+			if (numeric.at(col) && isPlainNumber(value)) {
 				xml += QLatin1String("<c r=\"") + ref + QLatin1String("\"><v>")
 						+ value + QLatin1String("</v></c>");
 			} else {
@@ -321,7 +338,10 @@ QString XlsxExport::fileFilters(const QString &csv_filter)
 
 QString XlsxExport::withSuffix(const QString &path, const QString &selected_filter)
 {
-	if (path.isEmpty() || selected_filter != fileFilter() || isXlsxPath(path)) {
+		//By its pattern, not its whole text: some native dialogs give the
+		//filter back reworded
+	if (path.isEmpty() || !selected_filter.contains(QLatin1String("*.xlsx"), Qt::CaseInsensitive)
+			|| isXlsxPath(path)) {
 		return path;
 	}
 	QString result = path;

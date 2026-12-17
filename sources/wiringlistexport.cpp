@@ -348,7 +348,7 @@ void WiringListExport::toCsv()
     dialog.setNameFilters({tr("CSV files (*.csv)"), XlsxExport::fileFilter()});
     connect(&dialog, &QFileDialog::filterSelected, &dialog,
             [&dialog](const QString &filter) {
-        dialog.setDefaultSuffix(filter == XlsxExport::fileFilter()
+        dialog.setDefaultSuffix(filter.contains(QLatin1String("*.xlsx"), Qt::CaseInsensitive)
                                 ? QStringLiteral("xlsx") : QStringLiteral("csv"));
     });
 

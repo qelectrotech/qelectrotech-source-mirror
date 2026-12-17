@@ -142,8 +142,13 @@ private slots:
 			"    if (k === 0) pts.push([+c[1], +c[2]]);\n"
 			"    pts.push([+c[3], +c[4]]); });\n"
 			"  var path = qet.conductorPath(0, uuids[i]).map(function (q) { return [q.x, q.y]; });\n"
+			// conductorSegments() writes 6 significant digits, so a
+			// corner at a third of a short jump reads 492.733 there and
+			// 492.7333... in conductorPath(): compare as numbers
 			"  compared++;\n"
-			"  if (JSON.stringify(pts) === JSON.stringify(path)) same++;\n"
+			"  if (pts.length === path.length && pts.every(function (q, k) {\n"
+			"        return Math.abs(q[0] - path[k][0]) < 0.01\n"
+			"            && Math.abs(q[1] - path[k][1]) < 0.01; })) same++;\n"
 			"}\n"
 			"qet.log('PROBE ' + JSON.stringify({same: same, compared: compared}));\n"));
 		QVERIFY(r.value(QStringLiteral("compared")).toInt() > 0);
