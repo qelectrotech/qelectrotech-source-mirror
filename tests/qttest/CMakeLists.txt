@@ -265,6 +265,15 @@ if(Python3_Interpreter_FOUND AND CMAKE_GENERATOR STREQUAL "Ninja")
       --fixture ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/unlinked_contact_label.qet)
   set_tests_properties(tst_elementtextresizeintegration PROPERTIES TIMEOUT ${qet_probe_ctest_timeout}
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+  # Branches fuse - contactor - motor are straightened, and spread evenly
+  # along a line drawn with the mouse or over the sheet, as one undo step.
+  add_test(NAME tst_spreadbranchesintegration
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/run_spread_branches_probe.py
+      --build ${CMAKE_BINARY_DIR} --binary $<TARGET_FILE:qelectrotech>
+      --source ${CMAKE_CURRENT_SOURCE_DIR}/spread_branches_probe.cpp
+      --fixture ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/motor_branches.qet)
+  set_tests_properties(tst_spreadbranchesintegration PROPERTIES TIMEOUT ${qet_probe_ctest_timeout}
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
   # The Sheet tab gives its free height to the title block widget and
   # the Template row keeps its own height -- on both pages, so a widget
   # added after it later cannot bring the empty band at the bottom back.
@@ -423,6 +432,13 @@ add_executable(tst_alignment tst_alignment.cpp)
 add_test(NAME tst_alignment COMMAND tst_alignment)
 target_include_directories(tst_alignment PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_alignment PRIVATE Qt::Test)
+
+# branchlayout.h is header-only: which symbols make up a branch, and where
+# straightening and spreading put them, tested without a scene.
+add_executable(tst_branchlayout tst_branchlayout.cpp)
+add_test(NAME tst_branchlayout COMMAND tst_branchlayout)
+target_include_directories(tst_branchlayout PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_branchlayout PRIVATE Qt::Test Qt::Gui)
 
 # terminalnamecheck.h is header-only: the terminal name rule applied by the
 # element editor on save and by --check-elements.
