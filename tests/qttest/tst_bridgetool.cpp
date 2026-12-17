@@ -35,6 +35,7 @@
 #include "bridge/bridgeundocommands.h"
 #include "diagramevent/diagrameventaddpaste.h"
 #include "diagram.h"
+#include "elementsmover.h"
 #include "properties/elementdata.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
@@ -2465,6 +2466,322 @@ private slots:
 			QVERIFY2(QLineF(held.p1, item->line().p1()).length() < 0.1,
 					 "the bridge holds the line where it is drawn");
 		}
+	}
+
+	//A gesture which takes two terminals and the bridge drawn between
+	//them takes the line along as well: it keeps its place at the pins
+	//it is docked to instead of staying behind at the ends the
+	//terminals have left
+	void aBridgeLineFollowsTheTerminalsItIsMarkedWith()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/bridge_tracks.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		const auto terminals = stripTerminals(project);
+		QVERIFY(terminals.size() >= 2);
+		Element *first_ = terminals.at(0)->element();
+		Element *second_ = terminals.at(1)->element();
+		QVERIFY(first_ && second_);
+		Diagram *folio_ = diagramOf(project, first_);
+		QVERIFY(folio_);
+		QCOMPARE(diagramOf(project, second_), folio_);
+		QVERIFY(!first_->terminals().isEmpty() && !second_->terminals().isEmpty());
+
+		const QPointF pin1_ = first_->terminals().first()->dockConductor();
+		const QPointF pin2_ = second_->terminals().first()->dockConductor();
+
+		Bridge *bridge_ = project.newBridge();
+		bridge_->addTerminal(terminalOf(terminals.at(0)));
+		bridge_->addTerminal(terminalOf(terminals.at(1)));
+		BridgePartData data;
+		data.uuid = QUuid::createUuid();
+		data.diagram = folio_->uuid();
+		data.dock1 = first_->uuid().toString() + QLatin1Char('|')
+				+ first_->terminals().first()->stableUuid().toString();
+		data.dock2 = second_->uuid().toString() + QLatin1Char('|')
+				+ second_->terminals().first()->stableUuid().toString();
+		data.p1 = pin1_;
+		data.p2 = pin2_;
+		bridge_->addPart(data);
+		auto *item_ = new BridgePart(data);
+		item_->setBridge(bridge_);
+		folio_->addItem(item_);
+
+		const QLineF was_ = item_->line();
+		folio_->clearSelection();
+		first_->setSelected(true);
+		second_->setSelected(true);
+		item_->setSelected(true);
+
+		const QPointF by_{0, -40};
+		ElementsMover &mover_ = folio_->elementsMover();
+		QVERIFY(mover_.beginMovement(folio_, nullptr) > 0);
+		mover_.continueMovement(by_);
+		mover_.endMovement();
+
+		QVERIFY2(QLineF(item_->line().p1(), was_.p1() + by_).length() < 0.1,
+				 "the line of the selection goes with the selection");
+		QVERIFY2(QLineF(item_->line().p2(), was_.p2() + by_).length() < 0.1,
+				 "and both of its docked ends with it");
+	}
+
+	//A line drawn in the middle between the two symbols, its ends
+	//within reach of the pins below, goes with the group as it was
+	//drawn: the gesture must not pull the ends down onto the pins and
+	//leave the line at the lower end of the symbols
+	void aBridgeLineInTheMiddleGoesWithTheGroup()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/bridge_tracks.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		const auto terminals = stripTerminals(project);
+		QVERIFY(terminals.size() >= 2);
+		Element *first_ = terminals.at(0)->element();
+		Element *second_ = terminals.at(1)->element();
+		QVERIFY(first_ && second_);
+		Diagram *folio_ = diagramOf(project, first_);
+		QVERIFY(folio_);
+		QCOMPARE(diagramOf(project, second_), folio_);
+		QVERIFY(!first_->terminals().isEmpty() && !second_->terminals().isEmpty());
+
+			//The line where the hand drew it: in the middle between
+			//the two symbols, on the row of their origins -- the pins
+			//stand ten pixels below it, and dockAt() takes the nearest
+			//one of them, which is the lower pin
+		auto lowerPin = [](Element *element_) -> Terminal * {
+			Terminal *lower_ = nullptr;
+			for (Terminal *pin_ : element_->terminals()) {
+				if (!lower_ || pin_->dockConductor().y() > lower_->dockConductor().y()) {
+					lower_ = pin_;
+				}
+			}
+			return lower_;
+		};
+		Terminal *pin1_ = lowerPin(first_);
+		Terminal *pin2_ = lowerPin(second_);
+		QVERIFY(pin1_ && pin2_);
+		const QPointF drawn1_ = first_->scenePos();
+		const QPointF drawn2_ = second_->scenePos();
+		QVERIFY(QLineF(pin1_->dockConductor(), drawn1_).length() <= 10.0);
+
+		Bridge *bridge_ = project.newBridge();
+		bridge_->addTerminal(terminalOf(terminals.at(0)));
+		bridge_->addTerminal(terminalOf(terminals.at(1)));
+		BridgePartData data;
+		data.uuid = QUuid::createUuid();
+		data.diagram = folio_->uuid();
+		data.dock1 = first_->uuid().toString() + QLatin1Char('|')
+				+ pin1_->stableUuid().toString();
+		data.dock2 = second_->uuid().toString() + QLatin1Char('|')
+				+ pin2_->stableUuid().toString();
+		data.p1 = drawn1_;
+		data.p2 = drawn2_;
+		bridge_->addPart(data);
+		auto *item_ = new BridgePart(data);
+		item_->setBridge(bridge_);
+		folio_->addItem(item_);
+
+		const QLineF was_ = item_->line();
+		folio_->clearSelection();
+		first_->setSelected(true);
+		second_->setSelected(true);
+		item_->setSelected(true);
+
+		const QPointF by_{0, -40};
+		ElementsMover &mover_ = folio_->elementsMover();
+		QVERIFY(mover_.beginMovement(folio_, nullptr) > 0);
+		mover_.continueMovement(by_);
+		mover_.endMovement();
+
+		QVERIFY2(QLineF(item_->line().p1(), was_.p1() + by_).length() < 0.1,
+				 "the line keeps the place the hand gave it, in the middle");
+		QVERIFY2(QLineF(item_->line().p2(), was_.p2() + by_).length() < 0.1,
+				 "and is not pulled down onto the pins of the symbols");
+
+			//One undo takes the whole gesture back: the symbols find
+			//their place again and the line finds the middle it was
+			//drawn in, rather than being pulled onto the pins while
+			//the symbols travel back
+		folio_->undoStack().undo();
+		QVERIFY2(QLineF(item_->line().p1(), was_.p1()).length() < 0.1,
+				 "one undo brings the line back to the middle it stood in");
+		QVERIFY2(QLineF(item_->line().p2(), was_.p2()).length() < 0.1,
+				 "both of its ends, and not onto the pins");
+	}
+
+	//A finger on the bridge line takes the terminals marked with it
+	//along: one gesture moves the whole selection instead of only the
+	//line under the hand
+	void aFingerOnTheBridgeLineMovesTheTerminalsToo()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/bridge_tracks.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		const auto terminals = stripTerminals(project);
+		QVERIFY(terminals.size() >= 2);
+		Element *first_ = terminals.at(0)->element();
+		Element *second_ = terminals.at(1)->element();
+		QVERIFY(first_ && second_);
+		Diagram *folio_ = diagramOf(project, first_);
+		QVERIFY(folio_);
+		QCOMPARE(diagramOf(project, second_), folio_);
+		QVERIFY(!first_->terminals().isEmpty() && !second_->terminals().isEmpty());
+
+		Bridge *bridge_ = project.newBridge();
+		bridge_->addTerminal(terminalOf(terminals.at(0)));
+		bridge_->addTerminal(terminalOf(terminals.at(1)));
+		BridgePartData data;
+		data.uuid = QUuid::createUuid();
+		data.diagram = folio_->uuid();
+			//The line in the middle between the two symbols, on the
+			//row of their origins: the place the hand gave it, which
+			//neither the gesture nor the undo may take away from it
+		auto lowerPin = [](Element *element_) -> Terminal * {
+			Terminal *lower_ = nullptr;
+			for (Terminal *pin_ : element_->terminals()) {
+				if (!lower_ || pin_->dockConductor().y() > lower_->dockConductor().y()) {
+					lower_ = pin_;
+				}
+			}
+			return lower_;
+		};
+		Terminal *lower1_ = lowerPin(first_);
+		Terminal *lower2_ = lowerPin(second_);
+		QVERIFY(lower1_ && lower2_);
+		data.dock1 = first_->uuid().toString() + QLatin1Char('|')
+				+ lower1_->stableUuid().toString();
+		data.dock2 = second_->uuid().toString() + QLatin1Char('|')
+				+ lower2_->stableUuid().toString();
+		data.p1 = first_->scenePos();
+		data.p2 = second_->scenePos();
+		bridge_->addPart(data);
+		auto *item_ = new BridgePart(data);
+		item_->setBridge(bridge_);
+		folio_->addItem(item_);
+
+		folio_->clearSelection();
+		first_->setSelected(true);
+		second_->setSelected(true);
+		item_->setSelected(true);
+
+		const QPointF was1_ = first_->pos();
+		const QPointF was2_ = second_->pos();
+		const QLineF was_line_ = item_->line();
+			//The middle of the line, away from the grips at its ends
+		const QPointF press_ = (was_line_.p1() + was_line_.p2()) / 2.0;
+		const QPointF by_{0, -40};
+
+		QGraphicsSceneMouseEvent press(QEvent::GraphicsSceneMousePress);
+		press.setButton(Qt::LeftButton);
+		press.setButtons(Qt::LeftButton);
+		press.setScenePos(press_);
+		press.setPos(item_->mapFromScene(press_));
+		item_->mousePressEvent(&press);
+
+		QGraphicsSceneMouseEvent move(QEvent::GraphicsSceneMouseMove);
+		move.setButtons(Qt::LeftButton);
+		move.setScenePos(press_ + by_);
+		move.setPos(item_->mapFromScene(press_ + by_));
+		item_->mouseMoveEvent(&move);
+
+		QGraphicsSceneMouseEvent release(QEvent::GraphicsSceneMouseRelease);
+		release.setButton(Qt::LeftButton);
+		release.setButtons(Qt::NoButton);
+		release.setScenePos(press_ + by_);
+		release.setPos(item_->mapFromScene(press_ + by_));
+		item_->mouseReleaseEvent(&release);
+
+		QVERIFY2(QLineF(first_->pos(), was1_ + by_).length() < 0.1,
+				 "the terminal under the hand has come along");
+		QVERIFY2(QLineF(second_->pos(), was2_ + by_).length() < 0.1,
+				 "and so has the other one of the selection");
+		QVERIFY2(QLineF(item_->line().p1(), was_line_.p1() + by_).length() < 0.1,
+				 "the line itself has come along as well");
+
+			//One gesture, one step: taking it back takes all of it back
+		const int undo_count_ = folio_->undoStack().count();
+		QCOMPARE(undo_count_, 1);
+		folio_->undoStack().undo();
+		QVERIFY(QLineF(first_->pos(), was1_).length() < 0.1);
+		QVERIFY(QLineF(second_->pos(), was2_).length() < 0.1);
+		QVERIFY(QLineF(item_->line().p1(), was_line_.p1()).length() < 0.1);
+		QVERIFY(QLineF(item_->line().p2(), was_line_.p2()).length() < 0.1);
+	}
+
+	//Undoing a drag of the bridge line on its own puts the line back
+	//where it stood and keeps the bridge: nothing of it is lost
+	void undoingALineDragAloneKeepsTheBridge()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/bridge_tracks.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		const auto terminals = stripTerminals(project);
+		QVERIFY(terminals.size() >= 2);
+		Element *first_ = terminals.at(0)->element();
+		Element *second_ = terminals.at(1)->element();
+		QVERIFY(first_ && second_);
+		Diagram *folio_ = diagramOf(project, first_);
+		QVERIFY(folio_);
+		QVERIFY(!first_->terminals().isEmpty() && !second_->terminals().isEmpty());
+
+		const QPointF pin1_ = first_->terminals().first()->dockConductor();
+		const QPointF pin2_ = second_->terminals().first()->dockConductor();
+
+		Bridge *bridge_ = project.newBridge();
+		bridge_->addTerminal(terminalOf(terminals.at(0)));
+		bridge_->addTerminal(terminalOf(terminals.at(1)));
+		BridgePartData data;
+		data.uuid = QUuid::createUuid();
+		data.diagram = folio_->uuid();
+		data.p1 = pin1_;
+		data.p2 = pin2_;
+		bridge_->addPart(data);
+		auto *item_ = new BridgePart(data);
+		item_->setBridge(bridge_);
+		folio_->addItem(item_);
+
+		const QLineF was_ = item_->line();
+			//Nothing but the line is marked: the sheet has nothing of
+			//its own to move, and the line settles by itself
+		folio_->clearSelection();
+		item_->setSelected(true);
+
+		const QPointF press_ = (was_.p1() + was_.p2()) / 2.0;
+		const QPointF by_{0, -40};
+
+		QGraphicsSceneMouseEvent press(QEvent::GraphicsSceneMousePress);
+		press.setButton(Qt::LeftButton);
+		press.setButtons(Qt::LeftButton);
+		press.setScenePos(press_);
+		press.setPos(item_->mapFromScene(press_));
+		item_->mousePressEvent(&press);
+
+		QGraphicsSceneMouseEvent move(QEvent::GraphicsSceneMouseMove);
+		move.setButtons(Qt::LeftButton);
+		move.setScenePos(press_ + by_);
+		move.setPos(item_->mapFromScene(press_ + by_));
+		item_->mouseMoveEvent(&move);
+
+		QGraphicsSceneMouseEvent release(QEvent::GraphicsSceneMouseRelease);
+		release.setButton(Qt::LeftButton);
+		release.setButtons(Qt::NoButton);
+		release.setScenePos(press_ + by_);
+		release.setPos(item_->mapFromScene(press_ + by_));
+		item_->mouseReleaseEvent(&release);
+
+		QVERIFY2(QLineF(item_->line().p1(), was_.p1() + by_).length() < 0.1,
+				 "the line has gone where the hand took it");
+		QCOMPARE(folio_->undoStack().count(), 1);
+
+		folio_->undoStack().undo();
+		QVERIFY2(QLineF(item_->line().p1(), was_.p1()).length() < 0.1,
+				 "one undo brings the line back where it stood");
+		QVERIFY2(QLineF(item_->line().p2(), was_.p2()).length() < 0.1,
+				 "both of its ends with it");
+		QVERIFY2(!bridge_->parts().isEmpty(),
+				 "the bridge still holds its line");
+		QVERIFY2(folio_->items().contains(item_),
+				 "and the line is still drawn on the folio");
 	}
 
 	//A copied bridge line is a bridge of its own: what it was -- its

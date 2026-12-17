@@ -23,6 +23,7 @@
 #include <QPointer>
 #include "diagramcontent.h"
 
+class BridgePart;
 class CablePart;
 class ConductorTextItem;
 class Diagram;
@@ -93,6 +94,12 @@ class ElementsMover {
 			///CablePart::beginLineGesture) -- empty whenever the finger
 			///is on a line itself, since a line then carries its own
 		QList<CablePart *> m_moved_cables;
+			///The bridge lines marked together with the elements, moved
+			///by this mover from one gesture to the next (see
+			///BridgePart::beginLineGesture) -- empty whenever the finger
+			///is on a bridge line itself, since a line then carries its
+			///own gesture
+		QList<BridgePart *> m_moved_bridges;
 			/// Automatic wires of the moved symbols, grey until the drop
 		QList<QPointer<Conductor>> m_preview_wires;
 		void endPreview();

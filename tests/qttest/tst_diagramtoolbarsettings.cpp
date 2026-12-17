@@ -123,17 +123,30 @@ private slots:
 		QVERIFY(DiagramToolbarSettings::ids(QStringLiteral("toolbar")).isEmpty());
 	}
 
-		/// The defaults are built exactly as the toolbars were hand-built
-		/// before: the main toolbar's three separators in place
+		/// The defaults are built as the toolbars were hand-built before, plus
+		/// the two text format brushes: the main toolbar's three separators in place
 	void defaultsBuildAsBefore()
 	{
 		QToolBar toolbar;
 		DiagramToolbarSettings::fill(&toolbar, DiagramToolbarSettings::defaultIds(QStringLiteral("toolbar")),
 					     [this](const QString &id) { return resolve(id); });
-		QCOMPARE(toolbar.actions().size(), 18);
+		QCOMPARE(toolbar.actions().size(), 20);
 		QCOMPARE(shape(&toolbar).mid(6, 2),
 			 (QStringList{QStringLiteral("diagrameditor.export_to_pdf"), QStringLiteral("|")}));
 		QCOMPARE(shape(&toolbar).count(QStringLiteral("|")), 3);
+	}
+
+		/// Copying a text format and applying it is a copy and paste too, so
+		/// the two brushes sit next to those on the main toolbar
+	void textFormatNextToPaste()
+	{
+		const QStringList ids = DiagramToolbarSettings::defaultIds(QStringLiteral("toolbar"));
+		const int duplicate = ids.indexOf(QStringLiteral("diagrameditor.duplicate"));
+		QVERIFY(duplicate >= 0);
+		QCOMPARE(ids.mid(duplicate + 1, 3),
+			 (QStringList{QStringLiteral("diagrameditor.copy_text_format"),
+				      QStringLiteral("diagrameditor.apply_text_format"),
+				      DiagramToolbarSettings::separatorId()}));
 	}
 
 		/// The structure box is drawn like the other shapes, so its tool

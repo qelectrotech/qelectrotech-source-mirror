@@ -36,6 +36,7 @@
 #include "conductordefinitionmark.h"
 #include "conductorendlabels.h"
 #include "element.h"
+#include "dynamicelementtextitem.h"
 #include <QetGraphicsItemModeler/qetgraphicshandleritem.h>
 #include <utils/qetutils.h>
 #include <wirehops.h>
@@ -1989,10 +1990,26 @@ namespace {
 }
 
 /**
+	@brief Conductor::textClearance
+	@return the gap, in scene units, kept between a wire text placed
+	automatically and the lines and texts around it: 0.75 mm (IEC 61082-1,
+	7.1.3.5), at the project's scale when it is drawn to scale, else at the
+	2 px/mm of a project in pixels (as DimensionItem)
+*/
+qreal Conductor::textClearance() const
+{
+	const QETProject *project = diagram() ? diagram()->project() : nullptr;
+	const qreal px_per_mm = project && project->paperPxPerMm() > 0
+			? project->paperPxPerMm() : 2;
+	return 0.75 * px_per_mm;
+}
+
+/**
 	@brief Conductor::textCrossesOtherWires
-	@return true when the written part of this conductor's text crosses or
-	touches a drawn wire of another potential on its folio. A text may lie
-	over the wires of its own potential, which have the same number.
+	@return true when the written part of this conductor's text, with
+	textClearance() around it, crosses or touches a drawn wire of another
+	potential on its folio. A text may lie over the wires of its own
+	potential, which have the same number.
 	@param potential : the conductors of this one's potential, worked out
 	on the first need and kept for the next call
 */
@@ -2001,8 +2018,9 @@ bool Conductor::textCrossesOtherWires(
 {
 	if (!diagram() || !m_text_item)
 		return false;
+	const qreal gap = textClearance();
 	const QRectF rect = m_text_item->mapRectToScene(
-				m_text_item->writtenRect()).adjusted(-1, -1, 1, 1);
+				m_text_item->writtenRect()).adjusted(-gap, -gap, gap, gap);
 		//The drawn lines, not shape(): that one is wider under the mouse
 	for (QGraphicsItem *item
 		 : diagram()->items(rect, Qt::IntersectsItemBoundingRect))
@@ -2020,6 +2038,41 @@ bool Conductor::textCrossesOtherWires(
 }
 
 /**
+	@brief Conductor::textCoversSymbols
+	@return true when the written part of this conductor's text, with
+	textClearance() around it, overlaps the drawing of a symbol or one of
+	its shown texts on its folio. The corners that join wires are not
+	symbols.
+*/
+bool Conductor::textCoversSymbols() const
+{
+	if (!diagram() || !m_text_item)
+		return false;
+	const qreal gap = textClearance();
+	const QRectF rect = m_text_item->mapRectToScene(
+				m_text_item->writtenRect()).adjusted(-gap, -gap, gap, gap);
+	for (QGraphicsItem *item
+		 : diagram()->items(rect, Qt::IntersectsItemBoundingRect))
+	{
+		if (!item->isVisible())
+			continue;
+		if (auto *element = qgraphicsitem_cast<Element *>(item))
+		{
+			if (!element->isCorner()
+				&& element->mapRectToScene(element->drawingRect()).intersects(rect))
+				return true;
+		}
+		else if (auto *text = qgraphicsitem_cast<DynamicElementTextItem *>(item))
+		{
+			if (!text->toPlainText().trimmed().isEmpty()
+				&& text->mapRectToScene(text->writtenRect()).intersects(rect))
+				return true;
+		}
+	}
+	return false;
+}
+
+/**
 	@brief Conductor::placeTextsCrossed
 	With the texts kept off other wires, place again the texts placed
 	automatically that this conductor now crosses: those of wires drawn
@@ -2029,8 +2082,9 @@ void Conductor::placeTextsCrossed()
 {
 	if (placing_crossed_texts || !diagram() || endsTouch())
 		return;
+	const qreal gap = textClearance();
 	const QRectF bounds = mapToScene(path().boundingRect()).boundingRect()
-			.adjusted(-1, -1, 1, 1);
+			.adjusted(-gap, -gap, gap, gap);
 	QList<Conductor *> crossed;
 	for (QGraphicsItem *item
 		 : diagram()->items(bounds, Qt::IntersectsItemBoundingRect))
@@ -2042,7 +2096,7 @@ void Conductor::placeTextsCrossed()
 		if (!owner || owner == this || crossed.contains(owner))
 			continue;
 		if (segmentsCross(this, text->mapRectToScene(text->writtenRect())
-						  .adjusted(-1, -1, 1, 1)))
+						  .adjusted(-gap, -gap, gap, gap)))
 			crossed << owner;
 	}
 	placing_crossed_texts = true;
@@ -2053,10 +2107,16 @@ void Conductor::placeTextsCrossed()
 
 /**
 	@brief Conductor::slideTextOffOtherWires
-	When the text placed automatically crosses another wire, slide it along
+	When the text placed automatically crosses another wire, or covers a
+	symbol or a symbol's text, closer than textClearance(), slide it along
 	the straight stretch of this conductor it stands beside, 5 px at a
-	time on either side, to the nearest place where it crosses none and
-	stays beside the stretch. With no such place it stays where it was.
+	time on either side, to the nearest place where it is clear of all of
+	them and stays beside the stretch. With no such place, the nearest
+	place clear of the other wires only, a text across a wire being the
+	worse fault; with none either it stays where it was.
+	A symbol moved onto the text later does not move it: only placing
+	this wire again does (a new path, a new text, the option switched on,
+	the project's scale, opening the project).
 	@param anchor : the point of the conductor the text was placed at
 	@param orientation : of the stretch the text stands beside
 */
@@ -2064,9 +2124,12 @@ void Conductor::slideTextOffOtherWires(const QPointF &anchor,
 									   Qt::Orientations orientation)
 {
 	std::optional<QSet<Conductor *>> potential;
+	const auto blocked = [&] {
+		return textCrossesOtherWires(potential) || textCoversSymbols();
+	};
 	if (!m_text_item->isVisible()
 		|| m_text_item->toPlainText().trimmed().isEmpty()
-		|| !textCrossesOtherWires(potential))
+		|| !blocked())
 		return;
 	const bool horizontal = orientation == Qt::Horizontal;
 	const auto along = [horizontal](const QPointF &p) {
@@ -2119,6 +2182,9 @@ void Conductor::slideTextOffOtherWires(const QPointF &anchor,
 	const qreal max_shift = high - along(written.bottomRight());
 	const qreal step = 5;
 	const int steps = qCeil(qMax(qAbs(min_shift), qAbs(max_shift)) / step);
+	std::optional<QPointF> clear_of_wires;
+	if (!textCrossesOtherWires(potential))
+		clear_of_wires = start;
 	for (int k = 1 ; k <= steps ; ++k)
 	{
 		for (const qreal shift : {k * step, -k * step})
@@ -2127,11 +2193,13 @@ void Conductor::slideTextOffOtherWires(const QPointF &anchor,
 				continue;
 			m_text_item->setPos(start + (horizontal ? QPointF(shift, 0)
 													: QPointF(0, shift)));
-			if (!textCrossesOtherWires(potential))
+			if (!blocked())
 				return;
+			if (!clear_of_wires && !textCrossesOtherWires(potential))
+				clear_of_wires = m_text_item->pos();
 		}
 	}
-	m_text_item->setPos(start);
+	m_text_item->setPos(clear_of_wires.value_or(start));
 }
 
 /**

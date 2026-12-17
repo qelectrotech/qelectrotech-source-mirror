@@ -18,6 +18,7 @@
 #include "elementinfopartwidget.h"
 
 #include <SearchAndReplace/searchandreplaceworker.h>
+#include <autoNum/ui/formulavariablepicker.h>
 #include <qeticons.h>
 #include <qetinformation.h>
 #include "ui_elementinfopartwidget.h"
@@ -75,6 +76,10 @@ ElementInfoPartWidget::ElementInfoPartWidget(
 		ui->line_edit->setValidator(validator);
 		ui->line_edit->setPlaceholderText(tr("e.g. 80.5"));
 		ui->line_edit->setToolTip(tr("Decimal number with a dot as separator (e.g. 80.5)"));
+	}
+
+	if (key_ == QETInformation::ELMT_FORMULA) {
+		FormulaVariablePicker::attach(ui->line_edit, autonum::FormulaUse::ElementLabel);
 	}
 
 	connect(ui->line_edit, &QLineEdit::textEdited,
