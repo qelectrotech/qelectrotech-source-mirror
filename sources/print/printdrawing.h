@@ -22,6 +22,13 @@
 #include <QPageLayout>
 #include <QPainter>
 #include <QPicture>
+#include <QBuffer>
+#include <QSvgGenerator>
+#include <QSvgRenderer>
+#include <QPaintEngine>
+#include <QPrinter>
+#include <QDebug>
+
 
 /**
 	@brief QetPrint
@@ -198,7 +205,81 @@ namespace QetPrint {
 		if (source.isEmpty() || target.isEmpty())
 			return;
 
-		DrawingPicture picture;
+		#ifdef Q_OS_MACOS
+        if (painter->paintEngine()
+            && (
+                painter->paintEngine()->type() == QPaintEngine::Pdf
+                ||
+                (
+                    painter->paintEngine()->type() == QPaintEngine::Picture
+                    && dynamic_cast<QPrinter *>(painter->device())
+                    && static_cast<QPrinter *>(painter->device())->outputFormat()
+                        == QPrinter::PdfFormat
+                )
+            )) {
+
+            QByteArray svgData;
+            QBuffer buffer(&svgData);
+            bool recorded = false;
+
+            if (buffer.open(QIODevice::WriteOnly)) {
+                QSvgGenerator gen;
+
+                gen.setOutputDevice(&buffer);
+                gen.setSize(source.size().toSize()
+                    .expandedTo(QSize(1, 1)));
+
+                const QRectF svgRect(
+                    QPointF(0, 0), source.size());
+
+                gen.setViewBox(svgRect);
+
+                QPainter recorder;
+
+                if (recorder.begin(&gen)) {
+                    scene->render(
+                        &recorder,
+                        svgRect,
+                        source,
+                        Qt::KeepAspectRatio);
+
+                    recorded = recorder.end();
+                }
+            }
+
+            buffer.close();
+
+            QSvgRenderer renderer(svgData);
+
+            if (recorded && renderer.isValid()) {
+                renderer.setAspectRatioMode(
+                    Qt::KeepAspectRatio);
+
+                const qreal factor = qMin(
+                    target.width() / source.width(),
+                    target.height() / source.height());
+
+                const QRectF fitted(
+                    target.topLeft(),
+                    source.size() * factor);
+
+                painter->save();
+                painter->setClipRect(
+                    target, Qt::IntersectClip);
+
+                renderer.render(painter, fitted);
+
+                painter->restore();
+
+
+                return;
+            }
+
+            qWarning() << "PDF SVG rendering failed; using original renderer";
+        }
+#endif
+
+        DrawingPicture picture;
 		{
 			QPainter recorder(&picture);
 			scene->render(&recorder, QRectF(QPointF(), source.size()),

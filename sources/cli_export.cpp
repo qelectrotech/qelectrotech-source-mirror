@@ -73,6 +73,8 @@
 #include <QSqlQuery>
 #include <QSqlRecord>
 #include <QSvgGenerator>
+#include <QSvgRenderer>
+#include <QBuffer>
 #include <QTemporaryDir>
 #include <QTextStream>
 #include <QTimeZone>
@@ -266,7 +268,72 @@ int exportPdf(QETProject &project, const QString &output,
 			? QetPrint::folioRectOnPage(r.size(), writer.pageLayout(),
 						    writer.resolution(), px_per_mm)
 			: QRectF(0, 0, writer.width(), writer.height());
-		renderDiagram(diagram, painter, target, showTerminals);
+		#ifdef Q_OS_MACOS
+        constexpr bool pdfViaSvg = true;
+#else
+        constexpr bool pdfViaSvg = false;
+#endif
+
+        if (pdfViaSvg) {
+
+            QByteArray svgData;
+            QBuffer buffer(&svgData);
+
+            if (!buffer.open(QIODevice::WriteOnly))
+                return 1;
+
+            {
+                QSvgGenerator gen;
+                gen.setOutputDevice(&buffer);
+                gen.setSize(r.size());
+                gen.setViewBox(QRect(0, 0, r.width(), r.height()));
+                gen.setTitle(diagram->title());
+
+                QPainter svgPainter;
+
+                if (!svgPainter.begin(&gen))
+                    return 1;
+
+                diagram->setSmallPictures(false);
+
+                renderDiagram(
+                    diagram,
+                    svgPainter,
+                    QRectF(QPointF(0, 0), r.size()),
+                    showTerminals
+                );
+
+                svgPainter.end();
+            }
+
+            buffer.close();
+
+            QSvgRenderer renderer(svgData);
+
+            if (!renderer.isValid()) {
+                err << "Invalid intermediate SVG.\\n";
+                return 1;
+            }
+
+            renderer.setAspectRatioMode(Qt::KeepAspectRatio);
+
+            const qreal factor = qMin(
+                target.width() / r.width(),
+                target.height() / r.height()
+            );
+
+            const QRectF fitted(
+                target.topLeft(),
+                QSizeF(r.size()) * factor
+            );
+
+            painter.save();
+            renderer.render(&painter, fitted);
+            painter.restore();
+
+        } else {
+            renderDiagram(diagram, painter, target, showTerminals);
+        }
 
 		// Inject clickable cross-reference / folio-report hyperlinks for this
 		// page.  The geometry is rebuilt from the QPdfWriter (not a QPrinter):
@@ -331,6 +398,8 @@ int exportPdf(QETProject &project, const QString &output,
 		}
 	}
 	painter.end();
+
+
 
 	// Rewrite the URI link annotations into native internal GoTo actions, so
 	// the cross-references jump inside the document in any PDF viewer.

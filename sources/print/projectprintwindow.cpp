@@ -54,6 +54,13 @@
 #include <QMessageBox>
 #include <QTimer>
 #include <QVector>
+#include <QBuffer>
+#include <QDir>
+#include <QDomDocument>
+#include <QFileDialog>
+#include <QSaveFile>
+#include <QSvgGenerator>
+#include <QTemporaryDir>
 
 /**
  * @brief ProjectPrintWindow::ProjectPrintWindow
@@ -157,6 +164,10 @@ ProjectPrintWindow::ProjectPrintWindow(QETProject *project, QPrinter *printer, Q
 		auto pdf_button = new QPushButton(QET::Icons::PDF, tr("Export in pdf"));
 		ui->m_button_box->addButton(pdf_button, QDialogButtonBox::ActionRole);
 		connect(pdf_button, &QPushButton::clicked, this, &ProjectPrintWindow::exportToPDF);
+        auto svg_button = new QPushButton(QStringLiteral("Esporta in SVG"), this);
+        svg_button->setToolTip(QStringLiteral("Esporta le pagine selezionate in SVG vettoriale"));
+        ui->m_button_box->addButton(svg_button, QDialogButtonBox::ActionRole);
+        connect(svg_button, &QPushButton::clicked, this, &ProjectPrintWindow::exportToSVG);
 	}
 	ui->m_component_info_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
 	ui->m_embed_project_cb->setVisible(m_printer->outputFormat() == QPrinter::PdfFormat);
@@ -714,11 +725,25 @@ void ProjectPrintWindow::printDiagram(Diagram *diagram, bool fit_page, QPainter 
 	auto full_page = printer->fullPage();
 	const qreal px_per_mm = printToScalePxPerMm();
 	auto diagram_rect = QRectF(diagramRect(diagram, option));
-	if (fit_page) {
-		QetPrint::render(diagram, painter,
-				 QRectF(0, 0, painter->device()->width(),
-					painter->device()->height()),
-				 diagram_rect);
+    // A null painter is used only by the SVG export. Share the same
+    // source rectangles, target rectangles and tiling as print preview.
+    const auto renderPage = [&](const QRectF &target, const QRectF &source) {
+        if (painter) {
+            QetPrint::render(diagram, painter, target, source);
+        } else if (m_svg_export_error.isEmpty()) {
+            if (!writeSvgPage(diagram, printer, target, source))
+                m_svg_export_error = QStringLiteral("Impossibile scrivere una pagina SVG.");
+        }
+    };
+    if (fit_page) {
+        const auto page = printer->pageLayout();
+        const QRect deviceRect = full_page
+            ? page.fullRectPixels(printer->resolution())
+            : page.paintRectPixels(printer->resolution());
+        const QSize deviceSize = painter
+            ? QSize(painter->device()->width(), painter->device()->height())
+            : deviceRect.size();
+        renderPage(QRectF(QPointF(), QSizeF(deviceSize)), diagram_rect);
 	} else {
 			//Print on one or several pages, tiled in folio coordinates
 			//like the page count: device pixels grow with the printer's
@@ -740,7 +765,10 @@ void ProjectPrintWindow::printDiagram(Diagram *diagram, bool fit_page, QPainter 
 		bool first_ = true;
 		for (int i = 0 ; i < v_pages_count ; ++i) {
 			for (int j = 0 ; j < h_pages_count ; ++j) {
-				first_ ? first_ = false : printer->newPage();
+				if (first_)
+                    first_ = false;
+                else if (painter)
+                    printer->newPage();
 				const QPointF offset(j * page_size.width(), i * page_size.height());
 				const QSizeF size(
 					qMin(page_size.width(),  diagram_rect.width()  - offset.x()),
@@ -748,8 +776,7 @@ void ProjectPrintWindow::printDiagram(Diagram *diagram, bool fit_page, QPainter 
 				const QRectF target = one_page
 					? folioRectOnPage(diagram)
 					: QRectF(QPointF(), size * pixels_per_unit);
-				QetPrint::render(diagram, painter, target,
-						 QRectF(diagram_rect.topLeft() + offset, size));
+				renderPage(target, QRectF(diagram_rect.topLeft() + offset, size));
 			}
 		}
 	}
@@ -768,7 +795,7 @@ void ProjectPrintWindow::printDiagram(Diagram *diagram, bool fit_page, QPainter 
 		//links, exactly as before
 	const bool links_wanted = fit_page
 		|| (px_per_mm > 0 && tiledPages(diagram) == 1);
-	if (printer->outputFormat() == QPrinter::PdfFormat && links_wanted) {
+	if (painter && printer->outputFormat() == QPrinter::PdfFormat && links_wanted) {
 		auto *pdfEngine = dynamic_cast<QPdfEngine*>(painter->paintEngine());
 		if (pdfEngine) {
 
@@ -1207,6 +1234,157 @@ void ProjectPrintWindow::exportToPDF()
 	m_printer->setOutputFileName(file_name);
 	m_printer->setOutputFormat(QPrinter::PdfFormat);
 	print();
+}
+
+
+// Export the same geometry used by print preview to standard SVG files.
+void ProjectPrintWindow::exportToSVG()
+{
+    if (!m_project || m_printing || !m_svg_export_dir.isEmpty())
+        return;
+
+    flushPendingPreviewChanges();
+    const auto diagrams = selectedDiagram();
+    if (diagrams.isEmpty()) {
+        QMessageBox::information(this, QStringLiteral("Esporta in SVG"),
+                                 QStringLiteral("Selezionare almeno un foglio."));
+        return;
+    }
+    if (!QETDiagramEditor::confirmOutsideSheet(this, diagrams))
+        return;
+
+    const QString destination = QFileDialog::getExistingDirectory(
+        this, QStringLiteral("Cartella di destinazione SVG"), m_project->currentDir());
+    if (destination.isEmpty())
+        return;
+
+    // Unique output directory: never overwrite existing SVG files.
+    QTemporaryDir output(QDir(destination).filePath(QStringLiteral("QElectroTech_SVG_XXXXXX")));
+    if (!output.isValid()) {
+        QMessageBox::warning(this, QStringLiteral("Esporta in SVG"), output.errorString());
+        return;
+    }
+
+    applyPendingPrintLayers(diagrams);
+    m_svg_export_dir = output.path();
+    m_svg_export_error.clear();
+    m_svg_page = 0;
+    const QMap<Diagram *, int> noLinks;
+    int annotationIndex = 0;
+    for (auto *diagram : diagrams) {
+        printDiagram(diagram, fitInPage(), nullptr, m_printer, noLinks, annotationIndex);
+        if (!m_svg_export_error.isEmpty())
+            break;
+    }
+
+    m_svg_export_dir.clear();
+    if (!m_svg_export_error.isEmpty() || m_svg_page == 0) {
+        QMessageBox::warning(this, QStringLiteral("Esporta in SVG"),
+            m_svg_export_error.isEmpty() ? QStringLiteral("Nessuna pagina esportata.") : m_svg_export_error);
+        return;
+    }
+    output.setAutoRemove(false);
+    QMessageBox::information(this, QStringLiteral("Esporta in SVG"),
+        QStringLiteral("%1 pagine SVG esportate in:\n%2").arg(m_svg_page).arg(output.path()));
+}
+
+bool ProjectPrintWindow::writeSvgPage(Diagram *diagram, QPrinter *printer,
+                                      const QRectF &target, const QRectF &source)
+{
+    if (source.isEmpty() || target.isEmpty())
+        return false;
+
+    const QPageLayout layout = printer->pageLayout();
+    const int dpi = printer->resolution();
+    const QRectF full(layout.fullRectPixels(dpi));
+    const QRectF paint = printer->fullPage() ? full : QRectF(layout.paintRectPixels(dpi));
+    const QSizeF paperMm = layout.fullRect(QPageLayout::Millimeter).size();
+    if (full.isEmpty() || paint.isEmpty() || paperMm.isEmpty())
+        return false;
+
+    // Record the same intermediate SVG as the working PDF/preview fix.
+    QByteArray data;
+    QBuffer buffer(&data);
+    if (!buffer.open(QIODevice::WriteOnly))
+        return false;
+    {
+        QSvgGenerator gen;
+        gen.setOutputDevice(&buffer);
+        gen.setSize(source.size().toSize().expandedTo(QSize(1, 1)));
+        const QRectF local(QPointF(), source.size());
+        gen.setViewBox(local);
+        gen.setTitle(diagram->title());
+        QPainter recorder;
+        if (!recorder.begin(&gen))
+            return false;
+        diagram->render(&recorder, local, source, Qt::KeepAspectRatio);
+        if (!recorder.end())
+            return false;
+    }
+    buffer.close();
+
+    // Embed the SVG inside a page-sized SVG viewport. Explicit SVG clipping
+    // preserves margins and tiled page boundaries in SVG-capable editors.
+    QDomDocument inner;
+    if (!inner.setContent(data, QDomDocument::ParseOption::PreserveSpacingOnlyNodes))
+        return false;
+    if (inner.documentElement().tagName() != QStringLiteral("svg"))
+        return false;
+
+    const qreal factor = qMin(target.width() / source.width(),
+                              target.height() / source.height());
+    const QRectF placed(target.topLeft() + paint.topLeft(), source.size() * factor);
+    const QRectF clip = target.translated(paint.topLeft()).intersected(paint).intersected(full);
+    if (clip.isEmpty())
+        return false;
+    const auto num = [](qreal n) { return QString::number(n, 'g', 15); };
+    const auto rectAttrs = [&](QDomElement &el, const QRectF &r) {
+        el.setAttribute(QStringLiteral("x"), num(r.x()));
+        el.setAttribute(QStringLiteral("y"), num(r.y()));
+        el.setAttribute(QStringLiteral("width"), num(r.width()));
+        el.setAttribute(QStringLiteral("height"), num(r.height()));
+    };
+    QDomDocument doc;
+    doc.appendChild(doc.createProcessingInstruction(QStringLiteral("xml"), QStringLiteral("version=\"1.0\" encoding=\"UTF-8\"")));
+    auto svg = doc.createElement(QStringLiteral("svg"));
+    svg.setAttribute(QStringLiteral("xmlns"), QStringLiteral("http://www.w3.org/2000/svg"));
+    svg.setAttribute(QStringLiteral("version"), QStringLiteral("1.1"));
+    svg.setAttribute(QStringLiteral("width"), num(paperMm.width()) + QStringLiteral("mm"));
+    svg.setAttribute(QStringLiteral("height"), num(paperMm.height()) + QStringLiteral("mm"));
+    svg.setAttribute(QStringLiteral("viewBox"), QStringLiteral("0 0 %1 %2").arg(num(full.width()), num(full.height())));
+    svg.setAttribute(QStringLiteral("preserveAspectRatio"), QStringLiteral("xMinYMin meet"));
+    doc.appendChild(svg);
+    auto defs = doc.createElement(QStringLiteral("defs"));
+    auto clipPath = doc.createElement(QStringLiteral("clipPath"));
+    clipPath.setAttribute(QStringLiteral("id"), QStringLiteral("qet_export_page_clip"));
+    clipPath.setAttribute(QStringLiteral("clipPathUnits"), QStringLiteral("userSpaceOnUse"));
+    auto rect = doc.createElement(QStringLiteral("rect"));
+    rectAttrs(rect, clip);
+    clipPath.appendChild(rect);
+    defs.appendChild(clipPath);
+    svg.appendChild(defs);
+    auto group = doc.createElement(QStringLiteral("g"));
+    group.setAttribute(QStringLiteral("clip-path"), QStringLiteral("url(#qet_export_page_clip)"));
+    svg.appendChild(group);
+    auto nested = doc.importNode(inner.documentElement(), true).toElement();
+    rectAttrs(nested, placed);
+    nested.setAttribute(QStringLiteral("preserveAspectRatio"), QStringLiteral("xMinYMin meet"));
+    nested.setAttribute(QStringLiteral("overflow"), QStringLiteral("hidden"));
+    group.appendChild(nested);
+
+    QString title = diagram->title().simplified();
+    title.replace(QRegularExpression(QStringLiteral("[^\\p{L}\\p{N} _-]")), QStringLiteral("_"));
+    title = title.left(90);
+    if (title.isEmpty())
+        title = QStringLiteral("Foglio");
+    const QString name = QStringLiteral("%1 - %2.svg")
+        .arg(m_svg_page + 1, 3, 10, QLatin1Char('0')).arg(title);
+    QSaveFile file(QDir(m_svg_export_dir).filePath(name));
+    const QByteArray bytes = doc.toByteArray(-1);
+    if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit())
+        return false;
+    ++m_svg_page;
+    return true;
 }
 
 void ProjectPrintWindow::on_m_draw_border_cb_clicked()          { schedulePreviewUpdate(); }

@@ -122,6 +122,12 @@ class ProjectPrintWindow : public QMainWindow
 		void saveReloadDiagramParameters(Diagram *diagram, const ExportProperties &options, bool save);
 		QList<Diagram *> selectedDiagram() const;
 		void exportToPDF();
+        void exportToSVG();
+        bool writeSvgPage(Diagram *diagram, QPrinter *printer,
+                          const QRectF &target, const QRectF &source);
+        QString m_svg_export_dir;
+        QString m_svg_export_error;
+        int m_svg_page = 0;
 		void setOrientationForDiagram(Diagram *diagram);
 		bool pagePerFolio() const;
 		QPageLayout pageLayoutForFolio(Diagram *diagram) const;
