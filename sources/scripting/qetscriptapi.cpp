@@ -3860,6 +3860,9 @@ bool QetScriptApi::exportQuery(const QString &sql, const QString &output)
 	QByteArray csv("\xEF\xBB\xBF");
 	csv += BomExport::csvRecord(header);
 
+		//In a workbook, a column is numbers when the query gave only
+		//numbers for it (COUNT(*), SUM()); every other cell is text
+	QList<bool> numbers(record.count(), true), any(record.count(), false);
 	int rows = 0;
 	while (q.next())
 	{
@@ -3879,12 +3882,20 @@ bool QetScriptApi::exportQuery(const QString &sql, const QString &output)
 		QStringList values;
 		for (int i = 0 ; i < record.count() ; ++i) {
 			values << (q.isNull(i) ? QString() : q.value(i).toString());
+			if (!q.isNull(i)) {
+				any[i] = true;
+				numbers[i] = numbers.at(i) && BomExport::isNumber(q.value(i));
+			}
 		}
 		csv += BomExport::csvRecord(values);
 	}
+	QSet<int> number_columns;
+	for (int i = 0 ; i < record.count() ; ++i) {
+		if (numbers.at(i) && any.at(i)) number_columns.insert(i);
+	}
 
 	QString error;
-	if (!BomExport::writeCsv(output, csv, &error)) {
+	if (!BomExport::writeCsv(output, csv, &error, number_columns)) {
 		m_query_error = error;
 		log(QStringLiteral("qet.exportQuery: %1").arg(error));
 		return false;

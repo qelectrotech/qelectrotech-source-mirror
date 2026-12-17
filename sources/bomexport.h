@@ -19,8 +19,10 @@
 #define BOMEXPORT_H
 
 #include <QByteArray>
+#include <QSet>
 #include <QString>
 #include <QStringList>
+#include <QVariant>
 
 class QSqlQuery;
 
@@ -57,12 +59,22 @@ namespace BomExport
 		/// Public so a list which is not read from the project database
 		/// (the cable list) writes the same bytes.
 	QByteArray csvRecord(const QStringList &values);
+		/// @p number_columns, when given, is set to the 0-based columns
+		/// of numbers, for writeCsv(): the quantity, number, prices and
+		/// times of the parts list, and any the database gave only
+		/// numbers for (isNumber())
 	QByteArray toCsv(QSqlQuery &query, const QStringList &headers,
-					 bool include_headers = true, int *row_count = nullptr);
+					 bool include_headers = true, int *row_count = nullptr,
+					 QSet<int> *number_columns = nullptr);
+		/// True when @p value, as a query gives it, is a number rather
+		/// than text: 2.0 computed by SQL, not '2' stored as a label
+	bool isNumber(const QVariant &value);
 		/// Writes @p csv to @p file_path; a path ending in .xlsx gets an
-		/// Excel workbook of the same rows instead (XlsxExport, #1990)
+		/// Excel workbook of the same rows instead (XlsxExport, #1990),
+		/// every cell text but in @p number_columns
 	bool writeCsv(const QString &file_path, const QByteArray &csv,
-				  QString *error = nullptr);
+				  QString *error = nullptr,
+				  const QSet<int> &number_columns = {});
 }
 
 #endif // BOMEXPORT_H

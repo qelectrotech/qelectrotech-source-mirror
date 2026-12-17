@@ -30,6 +30,9 @@ namespace {
 
 	/// Most characters Excel keeps in one cell
 constexpr int MaxCellLength = 32767;
+	/// Most rows and columns of one Excel sheet
+constexpr int MaxRows = 1048576;
+constexpr int MaxColumns = 16384;
 
 	/// Excel's column name of the 0-based column @p index: A, B, ... AA
 QString columnName(int index)
@@ -78,9 +81,13 @@ QString sheetName(QString base)
 {
 	base.remove(QRegularExpression(QStringLiteral("[\\\\/?*:\\[\\]]")));
 	base = base.left(31);
-	while (base.startsWith(QLatin1Char('\''))) base.remove(0, 1);
-	while (base.endsWith(QLatin1Char('\''))) base.chop(1);
-	base = base.trimmed();
+		//No ' at either end, even one a space was hiding (' 'a)
+	for (QString before; before != base; ) {
+		before = base;
+		base = base.trimmed();
+		while (base.startsWith(QLatin1Char('\''))) base.remove(0, 1);
+		while (base.endsWith(QLatin1Char('\''))) base.chop(1);
+	}
 	if (base.isEmpty()) return QStringLiteral("Sheet1");
 		//Excel keeps this name for itself and calls the file damaged
 	if (base.compare(QLatin1String("History"), Qt::CaseInsensitive) == 0) {
@@ -230,7 +237,8 @@ bool XlsxExport::isPlainNumber(const QString &value)
 	return value.size() <= 11;
 }
 
-QByteArray XlsxExport::sheetXml(const QList<QStringList> &rows)
+QByteArray XlsxExport::sheetXml(const QList<QStringList> &rows,
+								const QSet<int> &number_columns)
 {
 		//Each column as wide as its longest line, within reason
 	QList<int> widths;
@@ -256,18 +264,6 @@ QByteArray XlsxExport::sheetXml(const QList<QStringList> &rows)
 		}
 		xml += QLatin1String("</cols>");
 	}
-		//A column holds numbers only if every cell under its heading is
-		//one: terminal numbers 1, 2, 10 next to 1a stay text, all alike
-	QList<bool> numeric(widths.size(), true);
-	for (int r = 1; r < rows.size(); ++r) {
-		const QStringList &row = rows.at(r);
-		for (int col = 0; col < row.size(); ++col) {
-			if (!row.at(col).isEmpty() && !isPlainNumber(row.at(col))) {
-				numeric[col] = false;
-			}
-		}
-	}
-
 	xml += QLatin1String("<sheetData>");
 	for (int r = 0; r < rows.size(); ++r)
 	{
@@ -281,7 +277,8 @@ QByteArray XlsxExport::sheetXml(const QList<QStringList> &rows)
 				continue;
 			}
 			const QString ref = columnName(col) + row_number;
-			if (numeric.at(col) && isPlainNumber(value)) {
+				//The heading of a number column stays text
+			if (number_columns.contains(col) && isPlainNumber(value)) {
 				xml += QLatin1String("<c r=\"") + ref + QLatin1String("\"><v>")
 						+ value + QLatin1String("</v></c>");
 			} else {
@@ -300,10 +297,23 @@ QByteArray XlsxExport::sheetXml(const QList<QStringList> &rows)
 }
 
 bool XlsxExport::write(const QString &path, const QList<QStringList> &rows,
-					   const QString &sheet_name, QString *error)
+					   const QString &sheet_name, QString *error,
+					   const QSet<int> &number_columns)
 {
 	if (error) {
 		error->clear();
+	}
+		//Excel calls a sheet past its limits damaged: say so instead
+	int columns = 0;
+	for (const QStringList &row : rows) columns = std::max(columns, int(row.size()));
+	if (rows.size() > MaxRows || columns > MaxColumns) {
+		if (error) {
+			*error = QCoreApplication::translate(
+					"XlsxExport", "Too many rows or columns for an Excel workbook "
+								  "(%1 rows and %2 columns at most); save it as CSV instead.")
+					.arg(MaxRows).arg(MaxColumns);
+		}
+		return false;
 	}
 	const QList<QetZip::Entry> entries {
 		{QStringLiteral("[Content_Types].xml"), contentTypes()},
@@ -311,21 +321,21 @@ bool XlsxExport::write(const QString &path, const QList<QStringList> &rows,
 		{QStringLiteral("xl/workbook.xml"), workbook(sheetName(sheet_name))},
 		{QStringLiteral("xl/_rels/workbook.xml.rels"), workbookRels()},
 		{QStringLiteral("xl/styles.xml"), styles()},
-		{QStringLiteral("xl/worksheets/sheet1.xml"), sheetXml(rows)}
+		{QStringLiteral("xl/worksheets/sheet1.xml"), sheetXml(rows, number_columns)}
 	};
 	return QetZip::write(path, entries, error);
 }
 
 bool XlsxExport::writeRows(const QString &path, const QList<QStringList> &rows,
-						   QString *error)
+						   QString *error, const QSet<int> &number_columns)
 {
-	return write(path, rows, QFileInfo(path).completeBaseName(), error);
+	return write(path, rows, QFileInfo(path).completeBaseName(), error, number_columns);
 }
 
 bool XlsxExport::writeFromCsv(const QString &path, const QByteArray &csv,
-							  QString *error)
+							  QString *error, const QSet<int> &number_columns)
 {
-	return writeRows(path, parseCsv(csv), error);
+	return writeRows(path, parseCsv(csv), error, number_columns);
 }
 
 bool XlsxExport::isXlsxPath(const QString &path)

@@ -501,17 +501,13 @@ int exportLabels(QETProject &project, const QString &output, LabelListExport::Ki
 
 int exportCsv(QETProject &project, const QString &format, const QString &output)
 {
-	QString csv;
-	QList<QStringList> rows; // the same list, for a workbook
+	QList<QStringList> rows; // built once, for the CSV or a workbook
 	if (format == "cables") {
-		WiringListExport wle(&project, nullptr);
-		rows = wle.toRows();
-		csv = wle.toCsvString();
+		rows = WiringListExport(&project, nullptr).toRows();
 	} else { // wires
-		ConductorNumExport cne(&project, nullptr);
-		rows = cne.wiresRows();
-		csv = cne.wiresNum();
+		rows = ConductorNumExport(&project, nullptr).wiresRows();
 	}
+	const QString csv = WiringListExport::joinRows(rows);
 	if (csv.isEmpty()) {
 		err << "Nothing to export (empty list).\n";
 		return 1;
@@ -552,10 +548,11 @@ int exportBom(QETProject &project, const QString &output,
 		return 1;
 	}
 	int rows = 0;
+	QSet<int> number_columns;
 	const auto csv = BomExport::toCsv(
-			query, BomExport::defaultColumns(), true, &rows);
+			query, BomExport::defaultColumns(), true, &rows, &number_columns);
 	QString error;
-	if (!BomExport::writeCsv(output, csv, &error)) {
+	if (!BomExport::writeCsv(output, csv, &error, number_columns)) {
 		err << "Cannot write '" << output << "': " << error << "\n";
 		return 1;
 	}

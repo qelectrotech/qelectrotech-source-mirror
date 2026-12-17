@@ -2,6 +2,8 @@
 #include <QtTest>
 
 #include <QDomDocument>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QTemporaryDir>
 
 #include "bomexport.h"
@@ -111,7 +113,7 @@ private slots:
 		}
 		const QString path = dir.filePath("parts list.xlsx");
 		QString error;
-		QVERIFY2(BomExport::writeCsv(path, csv, &error), qPrintable(error));
+		QVERIFY2(BomExport::writeCsv(path, csv, &error, {1}), qPrintable(error));
 
 		const auto sheet = cells(path);
 		QCOMPARE(sheet.value("A1"), qMakePair(QStringLiteral("label"), true));
@@ -181,23 +183,84 @@ private slots:
 		QCOMPARE(XlsxExport::withSuffix("/d/list", "*.xlsx"), QStringLiteral("/d/list.xlsx"));
 	}
 
-		/// Terminal numbers 1, 2, 10 next to 1a are all text, the same
-		/// as each other; a column of numbers only stays numbers
-	void numbersByColumn()
+		/// A sheet name never starts or ends with ', even behind a space
+	void sheetNameQuotes()
+	{
+		QTemporaryDir dir;
+		const QString path = dir.filePath("q.xlsx");
+		QVERIFY(XlsxExport::write(path, {{"a"}}, QStringLiteral("' 'a '"), nullptr));
+		QList<QetZip::Entry> entries;
+		QVERIFY(QetZip::read(path, &entries));
+		for (const auto &entry : std::as_const(entries)) {
+			if (entry.name != QLatin1String("xl/workbook.xml")) continue;
+			QDomDocument doc;
+			QVERIFY(bool(doc.setContent(entry.data)));
+			QCOMPARE(doc.elementsByTagName("sheet").at(0).toElement().attribute("name"),
+					 QStringLiteral("a"));
+		}
+	}
+
+		/// Every cell is text unless its column is said to hold numbers:
+		/// labels 1, 1.5, 10 stay as written, with or without a heading;
+		/// in a number column, its heading and 01 stay text
+	void numbersOnlyWhereSaid()
 	{
 		QTemporaryDir dir;
 		const QString path = dir.filePath("t.xlsx");
-		QVERIFY(XlsxExport::write(path, {{"terminal", "count"}, {"1", "3"}, {"10", "4"},
-										 {"1a", ""}, {"2", "5"}},
-								  QStringLiteral("t"), nullptr));
-		const auto sheet = cells(path);
-		for (const QString &ref : {"A2", "A3", "A4", "A5"}) {
+		const QList<QStringList> rows {{"terminal", "count"}, {"1", "3"}, {"1.5", "4"},
+									   {"10", "01"}, {"2", "5"}};
+		QVERIFY(XlsxExport::write(path, rows, QStringLiteral("t"), nullptr));
+		auto sheet = cells(path);
+		for (const QString &ref : sheet.keys()) {
 			QVERIFY2(sheet.value(ref).second, qPrintable(ref));
 		}
-		QCOMPARE(sheet.value("A3"), qMakePair(QStringLiteral("10"), true));
-		for (const QString &ref : {"B2", "B3", "B5"}) {
-			QVERIFY2(!sheet.value(ref).second, qPrintable(ref));
+		QCOMPARE(sheet.value("A3"), qMakePair(QStringLiteral("1.5"), true));
+
+		QVERIFY(XlsxExport::write(path, rows, QStringLiteral("t"), nullptr, {1}));
+		sheet = cells(path);
+		QCOMPARE(sheet.value("A2"), qMakePair(QStringLiteral("1"), true));
+		QCOMPARE(sheet.value("B1"), qMakePair(QStringLiteral("count"), true));
+		QCOMPARE(sheet.value("B2"), qMakePair(QStringLiteral("3"), false));
+		QCOMPARE(sheet.value("B4"), qMakePair(QStringLiteral("01"), true));
+
+			//The wire numbers and labels have no heading: still text
+		QVERIFY(XlsxExport::writeRows(path, {{"1"}, {"2"}, {"1a"}}, nullptr));
+		sheet = cells(path);
+		QVERIFY(sheet.value("A1").second && sheet.value("A2").second);
+	}
+
+		/// The columns of numbers come from the database: what it computed
+		/// as a number, and the quantity and prices of the parts list by
+		/// name; a label stored as '1' is text
+	void numberColumnsFromQuery()
+	{
+		const QString name = QStringLiteral("tst_xlsxexport_numbers");
+		{
+			QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name);
+			db.setDatabaseName(QStringLiteral(":memory:"));
+			QVERIFY(db.open());
+			QSqlQuery query(db);
+			QVERIFY(query.exec(QStringLiteral(
+				"SELECT '1' AS label, 2.0 AS computed, '3' AS quantity, "
+				"'12.5' AS unit_price, 'K1' AS name "
+				"UNION ALL SELECT '1a', NULL, '4', NULL, 'K2'")));
+			QSet<int> columns;
+			BomExport::toCsv(query, {}, false, nullptr, &columns);
+			QCOMPARE(columns, QSet<int>({1, 2, 3}));
 		}
+		QSqlDatabase::removeDatabase(name);
+	}
+
+		/// Past Excel's columns, no file Excel would call damaged
+	void tooManyColumns()
+	{
+		QTemporaryDir dir;
+		const QString path = dir.filePath("wide.xlsx");
+		QString error;
+		QVERIFY(!XlsxExport::write(path, {QStringList(16385, QStringLiteral("x"))},
+								   QStringLiteral("w"), &error));
+		QVERIFY(!error.isEmpty());
+		QVERIFY(!QFile::exists(path));
 	}
 
 		/// Rows handed over as they are keep a ';', a quote or a line

@@ -86,8 +86,10 @@ int BOMExportDialog::exec()
 		if (!file_path.isEmpty())
 		{
 			QString error;
-			const auto csv = getBom(&error);
-			if (!error.isEmpty() || !BomExport::writeCsv(file_path, csv, &error)) {
+			QSet<int> number_columns;
+			const auto csv = getBom(&error, &number_columns);
+			if (!error.isEmpty()
+					|| !BomExport::writeCsv(file_path, csv, &error, number_columns)) {
 				QMessageBox::critical(
 						this, tr("Error"),
 						tr("Unable to save the parts list to %1.\n%2")
@@ -98,7 +100,7 @@ int BOMExportDialog::exec()
 	return r;
 }
 
-QByteArray BOMExportDialog::getBom(QString *error)
+QByteArray BOMExportDialog::getBom(QString *error, QSet<int> *number_columns)
 {
 	if (error) {
 		error->clear();
@@ -144,7 +146,8 @@ QByteArray BOMExportDialog::getBom(QString *error)
 		}
 	}
 	return BomExport::toCsv(
-			query_, header_names, ui->m_include_headers->isChecked());
+			query_, header_names, ui->m_include_headers->isChecked(),
+			nullptr, number_columns);
 }
 
 /**

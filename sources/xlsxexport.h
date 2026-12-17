@@ -21,6 +21,7 @@
 
 #include <QByteArray>
 #include <QList>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -33,12 +34,15 @@
 	-K1 or +A1-Q2 becomes a formula (shown as 0 or an error), 1-2 a date,
 	01 loses its zero and 1E3 becomes 1000. Saved again from Excel, the
 	file keeps the wrong value. In a workbook every cell says what it is,
-	so these stay text. A cell is written as a number only when Excel
-	would show it exactly as written (12, 0.5, -3; 11 characters at most,
-	so a code such as an EAN stays text), and only in a column where every
-	cell under the heading is one, so quantities and prices can still be
-	added up while terminal numbers 1, 2, 10 next to 1a all stay text.
-	Prices and totals are computed with a point (12.5) in every language.
+	so these stay text, formatted as Text, so a label typed over one in
+	Excel (01 over 1) stays text too.
+
+	Every cell is text unless the export says its column holds numbers:
+	the quantities and prices the parts list computes, which can then be
+	added up. A label that looks like a number (terminal 1, wire 1.5)
+	stays as written, in every language. Even in a number column, a cell
+	Excel would not show as written (01, 1E3, more than 11 characters)
+	stays text.
 
 	An export whose CSV quotes its fields (BomExport::csvRecord()) hands
 	over those bytes (writeFromCsv()), so the two files always hold the
@@ -61,16 +65,23 @@ namespace XlsxExport
 		/// True when Excel shows @p value as a number exactly as written
 	bool isPlainNumber(const QString &value);
 
-		/// The worksheet (xl/worksheets/sheet1.xml) holding @p rows
-	QByteArray sheetXml(const QList<QStringList> &rows);
+		/// The worksheet (xl/worksheets/sheet1.xml) holding @p rows, the
+		/// 0-based @p number_columns as numbers
+	QByteArray sheetXml(const QList<QStringList> &rows,
+						const QSet<int> &number_columns = {});
 
+		/// Fails, saying why in @p error, past Excel's 1048576 rows or
+		/// 16384 columns
 	bool write(const QString &path, const QList<QStringList> &rows,
-			   const QString &sheet_name, QString *error = nullptr);
+			   const QString &sheet_name, QString *error = nullptr,
+			   const QSet<int> &number_columns = {});
 		/// write() with the file's name as the sheet name
 	bool writeRows(const QString &path, const QList<QStringList> &rows,
-				   QString *error = nullptr);
+				   QString *error = nullptr,
+				   const QSet<int> &number_columns = {});
 	bool writeFromCsv(const QString &path, const QByteArray &csv,
-					  QString *error = nullptr);
+					  QString *error = nullptr,
+					  const QSet<int> &number_columns = {});
 
 		/// True when @p path names a workbook (ends in .xlsx)
 	bool isXlsxPath(const QString &path);

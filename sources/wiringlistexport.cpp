@@ -140,6 +140,14 @@ QDomDocument WiringListExport::projectDocument() const
     return document;
 }
 
+QString WiringListExport::joinRows(const QList<QStringList> &rows)
+{
+    QString csv;
+    for (const QStringList &row : rows)
+        csv += row.join(QLatin1Char(';')) + QLatin1Char('\n');
+    return csv;
+}
+
 /**
     @brief mergeFields
     Two places one row spans, written the way every list writes them: the
@@ -148,15 +156,6 @@ QDomDocument WiringListExport::projectDocument() const
     @param b second place
     @return both places as one string
 */
-/// @p rows as this list's CSV: fields unquoted, as it has always been written
-static QString joinRows(const QList<QStringList> &rows)
-{
-    QString csv;
-    for (const QStringList &row : rows)
-        csv += row.join(QLatin1Char(';')) + QLatin1Char('\n');
-    return csv;
-}
-
 static QString mergeFields(const QString &a, const QString &b)
 {
     QString at = a.trimmed();
