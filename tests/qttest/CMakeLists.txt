@@ -612,6 +612,8 @@ qet_add_app_test(tst_projecttemplates tst_projecttemplates.cpp)
 target_compile_definitions(tst_projecttemplates PRIVATE
   QET_TEMPLATES_DIR="${QET_DIR}/templates")
 qet_add_app_test(tst_documentkind tst_documentkind.cpp)
+# ISO 7200 document fields in Project properties (IEC-61082-GAPS-PLAN G1)
+qet_add_app_test(tst_iso7200fields tst_iso7200fields.cpp)
 qet_add_app_test(tst_revisionlist tst_revisionlist.cpp)
 qet_add_app_test(tst_revisionfolios tst_revisionfolios.cpp)
 qet_add_app_test(tst_revisionautomark tst_revisionautomark.cpp)

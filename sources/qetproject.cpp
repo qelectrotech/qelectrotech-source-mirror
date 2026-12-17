@@ -6887,6 +6887,13 @@ QString QETProject::symbolIsoWidthsKey()
 	return QStringLiteral("symbol_iso_widths");
 }
 
+QStringList QETProject::documentFieldKeys()
+{
+	return {QStringLiteral("owner"), QStringLiteral("code"),
+			QStringLiteral("type"), QStringLiteral("status"),
+			QStringLiteral("approval")};
+}
+
 /**
 	@brief QETProject::symbolIsoWidths
 	@return whether the project says it draws symbol weights at ISO widths:

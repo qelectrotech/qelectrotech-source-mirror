@@ -424,6 +424,13 @@ class QETProject : public QObject
 		bool wireTextsClear() const;
 		void setWireTextsClear(bool on);
 		static QString symbolIsoWidthsKey();
+			/// The project variables of the ISO 7200 document fields, in
+			/// the order Project properties shows them: legal owner,
+			/// document number, document type, document status and
+			/// approved by. They are the names the shipped ISO 7200 title
+			/// blocks read (%{owner}, %{code}, …), so a title block shows
+			/// them on every folio that does not set its own.
+		static QStringList documentFieldKeys();
 			/// Whether the project draws the line weights of its symbols
 			/// at the widths of ISO 128-20 (0.25, 0.5 and 1.0 mm) in a
 			/// project drawn to scale; off as before. Stored only when on.

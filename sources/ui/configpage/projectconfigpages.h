@@ -149,6 +149,10 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QLabel *title_information_;
 	QLabel *project_variables_label_;
 	DiagramContextWidget *project_variables_;
+		/// The ISO 7200 document fields, one box per key of
+		/// QETProject::documentFieldKeys(), in the same order
+	QGroupBox *m_document_gb = nullptr;
+	QVector<QLineEdit *> m_document_les;
 	QLabel *usage_label_;
 	QLabel *usage_value_;
 	QCheckBox *usage_enabled_cb_;
