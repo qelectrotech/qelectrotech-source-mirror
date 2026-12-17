@@ -64,10 +64,12 @@
 #include <diagramevent/diagrameventaddpaste.h>
 #include <ElementsCollection/elementslocation.h>
 #include <QCoreApplication>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFontDialog>
+#include <QFormLayout>
 #include <QMessageBox>
 #include <QSettings>
 #include <QTemporaryFile>
@@ -520,24 +522,55 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 		if (!CableTypeList::load(cable_path, &cable_data) || cable_data.records.isEmpty()) {
 			return;
 		}
-		const QMessageBox::StandardButton answer = QMessageBox::question(
-			this,
-			tr("Import cable types"),
+		QDialog import_dialog(this);
+		import_dialog.setWindowTitle(tr("Import cable types"));
+		auto *dlg_layout = new QVBoxLayout(&import_dialog);
+		auto *info_label = new QLabel(
 			tr("An existing cable types file was found (%1, %n entry(s)).\n"
 			   "Do you want to import its entries into the materials list?\n\n"
 			   "The original cable types file will remain unchanged.",
 			   "",
 			   cable_data.records.size())
 				.arg(cable_path),
-			QMessageBox::Yes | QMessageBox::No,
-			QMessageBox::Yes);
-		if (answer != QMessageBox::Yes) {
+			&import_dialog);
+		info_label->setWordWrap(true);
+		dlg_layout->addWidget(info_label);
+
+		auto *form_layout = new QFormLayout();
+		auto *category_edit = new QLineEdit(&import_dialog);
+		const QString initial_cat = ui->m_cable_category_le->text().trimmed();
+		category_edit->setText(initial_cat.isEmpty()
+			? CableTypeList::defaultMaterialListCableCategory()
+			: initial_cat);
+		category_edit->setPlaceholderText(CableTypeList::defaultMaterialListCableCategory());
+		category_edit->setClearButtonEnabled(true);
+		form_layout->addRow(tr("Cable category:"), category_edit);
+		dlg_layout->addLayout(form_layout);
+
+		auto *buttons = new QDialogButtonBox(
+			QDialogButtonBox::Yes | QDialogButtonBox::No, &import_dialog);
+		buttons->button(QDialogButtonBox::Yes)->setText(tr("Import"));
+		buttons->button(QDialogButtonBox::No)->setText(tr("Skip"));
+		buttons->button(QDialogButtonBox::Yes)->setDefault(true);
+		connect(buttons, &QDialogButtonBox::accepted, &import_dialog, &QDialog::accept);
+		connect(buttons, &QDialogButtonBox::rejected, &import_dialog, &QDialog::reject);
+		dlg_layout->addWidget(buttons);
+
+		category_edit->selectAll();
+		category_edit->setFocus();
+
+		if (import_dialog.exec() != QDialog::Accepted) {
 			return;
 		}
+		QString cable_category = category_edit->text().trimmed();
+		if (cable_category.isEmpty()) {
+			cable_category = CableTypeList::defaultMaterialListCableCategory();
+		}
+		ui->m_cable_category_le->setText(cable_category);
+
 		int imported = 0;
 		int skipped = 0;
 		QString error;
-		const QString cable_category = ui->m_cable_category_le->text().trimmed();
 		if (!CableTypeList::importIntoMaterialList(
 				cable_path, material_path, &imported, &skipped, &error, cable_category)) {
 			QMessageBox::warning(
