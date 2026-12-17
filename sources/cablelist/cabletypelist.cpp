@@ -348,9 +348,16 @@ QString CableTypeList::translatedColumn(const QString &column, bool unified)
 {
 	//The columns which are specific to a cable keep their own wording,
 	//the ones shared with the material file reuse the element
-	//information wording, so both catalogues read the same.
-	if (unified && column == QLatin1String("designation")) {
-		return QCoreApplication::translate("CableTypeList", "Cable type");
+	//information wording, so both catalogues read the same. In unified
+	//mode, "description" is the cable type shown in the schematic while
+	//"designation" keeps its MaterialList wording ("Article number").
+	if (unified) {
+		if (column == QLatin1String("description")) {
+			return QCoreApplication::translate("CableTypeList", "Cable type");
+		}
+		if (column == QLatin1String("designation")) {
+			return QETInformation::translatedInfoKey(column);
+		}
 	}
 
 	static const QMap<QString, QString> own = {
@@ -402,6 +409,24 @@ QStringList CableTypeList::translatedHeader(const QStringList &columns, bool uni
 QString CableTypeList::designation(const CableTypeRecord &record)
 {
 	return record.value(QStringLiteral("designation"));
+}
+
+/**
+	@brief CableTypeList::typeName
+	Return the cable type name for a record. In unified material-list
+	mode, "description" holds the cable designation/description (avoiding
+	duplication with the article number in "designation"), falling back
+	to "designation" when "description" is empty.
+*/
+QString CableTypeList::typeName(const CableTypeRecord &record, bool unified)
+{
+	if (unified) {
+		const QString desc = record.value(QStringLiteral("description")).trimmed();
+		if (!desc.isEmpty()) {
+			return desc;
+		}
+	}
+	return record.value(QStringLiteral("designation")).trimmed();
 }
 
 /**
@@ -996,21 +1021,22 @@ bool CableTypeList::loadFromMaterialList(const QString &path, CableTypeListData 
 
 	data->separator = mat.separator;
 	static const QStringList preferred_columns = {
-		QStringLiteral("designation"),
+		QStringLiteral("description"),
 		QStringLiteral("cores"),
 		QStringLiteral("core_colors"),
+		QStringLiteral("designation"),
 		QStringLiteral("manufacturer"),
 		QStringLiteral("manufacturer_reference"),
-		QStringLiteral("description"),
 		QStringLiteral("supplier"),
 		QStringLiteral("unity"),
 		QStringLiteral("unit_price"),
 		QStringLiteral("notes")
 	};
 	for (const QString &col : preferred_columns) {
-		if (col == QLatin1String("designation")
+		if (col == QLatin1String("description")
 			|| col == QLatin1String("cores")
 			|| col == QLatin1String("core_colors")
+			|| col == QLatin1String("designation")
 			|| mat.columns.contains(col)) {
 			data->columns.append(col);
 		}
@@ -1105,7 +1131,8 @@ bool CableTypeList::updateRecordInMaterialList(const QString &path,
 	if (row < 0) {
 		for (int i = 0; i < mat.records.size(); ++i) {
 			const MaterialRecord &cand = mat.records.at(i);
-			if (cand.value(QStringLiteral("designation")) == before.value(QStringLiteral("designation"))
+			if (cand.value(QStringLiteral("description")) == before.value(QStringLiteral("description"))
+				&& cand.value(QStringLiteral("designation")) == before.value(QStringLiteral("designation"))
 				&& cand.value(QStringLiteral("cores")) == before.value(QStringLiteral("cores"))
 				&& cand.value(QStringLiteral("core_colors")) == before.value(QStringLiteral("core_colors"))
 				&& cand.value(QStringLiteral("manufacturer")) == before.value(QStringLiteral("manufacturer"))
@@ -1180,7 +1207,7 @@ bool CableTypeList::importIntoMaterialList(const QString &cable_path,
 		mat.separator = QLatin1Char(';');
 	}
 
-	for (const QString &col : {QStringLiteral("designation"),
+	for (const QString &col : {QStringLiteral("description"),
 							   QStringLiteral("cores"),
 							   QStringLiteral("core_colors")}) {
 		if (!mat.columns.contains(col)) {
@@ -1195,7 +1222,13 @@ bool CableTypeList::importIntoMaterialList(const QString &cable_path,
 	int imported = 0;
 	int skipped = 0;
 	for (const CableTypeRecord &crec : std::as_const(cable_data.records)) {
-		const QString cable_type = crec.value(QStringLiteral("designation")).trimmed();
+		const QString cable_desig = crec.value(QStringLiteral("designation")).trimmed();
+		const QString cable_desc = crec.value(QStringLiteral("description")).trimmed();
+		// Move the separate cable list's Designation into MaterialList's description
+		// when no description is present yet, so the text is not duplicated in
+		// both Article number and Description.
+		const QString target_desc = cable_desc.isEmpty() ? cable_desig : cable_desc;
+		const QString target_art = cable_desc.isEmpty() ? QString() : cable_desig;
 		const QString cores = crec.value(QStringLiteral("cores")).trimmed();
 		const QString colors = crec.value(QStringLiteral("core_colors")).trimmed();
 		const QString mfr = crec.value(QStringLiteral("manufacturer")).trimmed();
@@ -1203,7 +1236,13 @@ bool CableTypeList::importIntoMaterialList(const QString &cable_path,
 
 		bool duplicate = false;
 		for (const MaterialRecord &existing : std::as_const(mat.records)) {
-			if (existing.value(QStringLiteral("designation")).trimmed().compare(cable_type, Qt::CaseInsensitive) == 0
+			const QString ex_desc = existing.value(QStringLiteral("description")).trimmed();
+			const QString ex_art = existing.value(QStringLiteral("designation")).trimmed();
+			const bool same_text = (!target_desc.isEmpty()
+									&& (ex_desc.compare(target_desc, Qt::CaseInsensitive) == 0
+										|| ex_art.compare(target_desc, Qt::CaseInsensitive) == 0))
+								   || (target_desc.isEmpty() && ex_desc.isEmpty() && ex_art.isEmpty());
+			if (same_text
 				&& existing.value(QStringLiteral("cores")).trimmed() == cores
 				&& existing.value(QStringLiteral("core_colors")).trimmed() == colors
 				&& existing.value(QStringLiteral("manufacturer")).trimmed() == mfr
@@ -1219,10 +1258,19 @@ bool CableTypeList::importIntoMaterialList(const QString &cable_path,
 
 		MaterialRecord mrec;
 		for (auto it = crec.values.cbegin(); it != crec.values.cend(); ++it) {
+			if (it.key() == QLatin1String("designation") || it.key() == QLatin1String("description")) {
+				continue;
+			}
 			if (!it.value().trimmed().isEmpty() && !mat.columns.contains(it.key())) {
 				mat.columns.append(it.key());
 			}
 			mrec.setValue(it.key(), it.value());
+		}
+		if (!target_desc.isEmpty()) {
+			mrec.setValue(QStringLiteral("description"), target_desc);
+		}
+		if (!target_art.isEmpty()) {
+			mrec.setValue(QStringLiteral("designation"), target_art);
 		}
 		mrec.extra = crec.extra;
 		if (mat.columns.contains(QStringLiteral("category"))
