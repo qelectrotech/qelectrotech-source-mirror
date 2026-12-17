@@ -324,12 +324,10 @@ class tst_cabletypelist : public QObject
 
 	void importCableTypesIntoMaterialList()
 	{
-		QCOMPARE(CableTypeList::translatedColumn(QStringLiteral("description"), true),
-				 QStringLiteral("Cable type"));
-		QCOMPARE(CableTypeList::translatedColumn(QStringLiteral("designation"), false),
+		QCOMPARE(CableTypeList::translatedColumn(QStringLiteral("description")),
+				 QETInformation::translatedInfoKey(QStringLiteral("description")));
+		QCOMPARE(CableTypeList::translatedColumn(QStringLiteral("designation")),
 				 QStringLiteral("Designation"));
-		QCOMPARE(CableTypeList::translatedColumn(QStringLiteral("designation"), true),
-				 QETInformation::translatedInfoKey(QStringLiteral("designation")));
 
 		CableTypeRecord rec;
 		rec.setValue(QStringLiteral("designation"), QStringLiteral("LAPP.1121346"));

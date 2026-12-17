@@ -344,22 +344,14 @@ QStringList CableTypeList::withManufacturerColumns(QStringList columns,
 	current language. A column QElectroTech doesn't know is returned as it
 	is, since it can only have been named by the user.
 */
-QString CableTypeList::translatedColumn(const QString &column, bool unified)
+QString CableTypeList::translatedColumn(const QString &column)
 {
 	//The columns which are specific to a cable keep their own wording,
 	//the ones shared with the material file reuse the element
-	//information wording, so both catalogues read the same. In unified
-	//mode, "description" is the cable type shown in the schematic while
-	//"designation" keeps its MaterialList wording ("Article number").
-	if (unified) {
-		if (column == QLatin1String("description")) {
-			return QCoreApplication::translate("CableTypeList", "Cable type");
-		}
-		if (column == QLatin1String("designation")) {
-			return QETInformation::translatedInfoKey(column);
-		}
-	}
-
+	//information wording, so both catalogues read the same. The type
+	//column is the exception: it is called Designation here, the way
+	//the cable form calls it, and not "Article number", which is
+	//what an element means by it.
 	static const QMap<QString, QString> own = {
 		{QStringLiteral("designation"),
 		 QCoreApplication::translate("CableTypeList", "Designation")},
@@ -387,15 +379,14 @@ QString CableTypeList::translatedColumn(const QString &column, bool unified)
 	The label line of a cable type file : the columns the way the user
 	reads them, in the current language.
 	@param columns
-	@param unified
 	@return
 */
-QStringList CableTypeList::translatedHeader(const QStringList &columns, bool unified)
+QStringList CableTypeList::translatedHeader(const QStringList &columns)
 {
 	QStringList header;
 	header.reserve(columns.size());
 	for (const QString &column : columns) {
-		header.append(translatedColumn(column, unified));
+		header.append(translatedColumn(column));
 	}
 	return header;
 }

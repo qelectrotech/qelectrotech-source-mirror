@@ -107,8 +107,8 @@ class CableTypeList
 		static QStringList defaultColumns();
 		static QStringList withManufacturerColumns(QStringList columns,
 				const CableTypeRecord *filled = nullptr);
-		static QString translatedColumn(const QString &column, bool unified = false);
-		static QStringList translatedHeader(const QStringList &columns, bool unified = false);
+		static QString translatedColumn(const QString &column);
+		static QStringList translatedHeader(const QStringList &columns);
 
 		//Cable semantics
 		static QString designation(const CableTypeRecord &record);

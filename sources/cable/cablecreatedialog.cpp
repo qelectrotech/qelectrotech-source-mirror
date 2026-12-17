@@ -517,7 +517,7 @@ void CableCreateDialog::loadTypeFile()
 		CableTypeList::load(path, &m_types);
 	}
 
-	m_new_model->setHorizontalHeaderLabels(CableTypeList::translatedHeader(m_types.columns, unified));
+	m_new_model->setHorizontalHeaderLabels(CableTypeList::translatedHeader(m_types.columns));
 
 	const int needed = neededCores();
 	int current_row = -1;
@@ -1369,13 +1369,12 @@ CableTypeEntryDialog::CableTypeEntryDialog(const QStringList &columns, QWidget *
 	m_intro = intro;
 	main_layout->addWidget(intro);
 
-	const bool unified = CableTypeList::usesMaterialList();
 	auto *grid = new QGridLayout;
 	for (int i = 0; i < m_columns.size(); ++i)
 	{
 		const QString column = m_columns.at(i);
 
-		auto *label = new QLabel(CableTypeList::translatedColumn(column, unified), this);
+		auto *label = new QLabel(CableTypeList::translatedColumn(column), this);
 		label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
 
 		QWidget *field = nullptr;
