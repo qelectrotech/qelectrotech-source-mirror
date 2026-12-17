@@ -155,9 +155,28 @@ int ElementsMover::beginMovement(Diagram *diagram, QGraphicsItem *driver_item)
 		}
 	}
 
+		//The bridge lines he marked together with the elements come
+		//along too: a selection of elements and lines is one thing to
+		//move. When the finger is on a bridge line itself, that line
+		//carries its own gesture (see BridgePart) -- so there is
+		//nothing to collect here then, the way it is with cables.
+	m_moved_bridges.clear();
+	if (!qgraphicsitem_cast<BridgePart *>(m_movement_driver))
+	{
+		for (QGraphicsItem *item : diagram->selectedItems())
+		{
+			auto *part = qgraphicsitem_cast<BridgePart *>(item);
+			if (!part) continue;
+
+			part->beginLineGesture();
+			m_moved_bridges.append(part);
+		}
+	}
+
 		//Cable lines alone are worth a movement too: the arrow keys move
 		//a cable that is marked on its own
-	if (!m_moved_content.count() && m_moved_cables.isEmpty()) return(-1);
+	if (!m_moved_content.count() && m_moved_cables.isEmpty()
+		&& m_moved_bridges.isEmpty()) return(-1);
 
 		//Live AutoConnect works the automatic wires out anew at the drop:
 		//until then they only follow, grey, so they do not pass for the
@@ -282,6 +301,15 @@ void ElementsMover::applyMovement(const QPointF &movement)
 		if (cable) cable->continueLineGesture(movement);
 	}
 
+		//The bridge lines he marked together with the elements come
+		//along by the very same step: one gesture moves the whole
+		//selection instead of the lines standing still while the
+		//elements go, or the other way round
+	for (BridgePart *part : std::as_const(m_moved_bridges))
+	{
+		if (part) part->continueLineGesture(movement);
+	}
+
 	if (m_status_bar && m_movement_driver)
 	{
 			//A line does not stand at a point of its own -- it is drawn
@@ -368,11 +396,35 @@ void ElementsMover::endMovement()
 			return;
 		}
 	}
+		//The bridge lines he marked settle next, before any of them is
+		//called done: where each of them comes to rest, asked before
+		//anything changes hands. One of them calling the gesture off
+		//calls off everything, the lines and the elements alike -- one
+		//gesture is written as a whole or not at all.
+	QList<QUndoCommand *> bridge_steps;
+	for (BridgePart *part : std::as_const(m_moved_bridges))
+	{
+		if (!part) continue;
+		if (!part->settleLineGesture(bridge_steps))
+		{
+			qDeleteAll(bridge_steps);
+			bridge_steps.clear();
+			cancelMovement();
+			return;
+		}
+	}
+
 	for (CablePart *cable : std::as_const(m_moved_cables))
 	{
 		if (cable) cable->doneLineGesture();
 	}
 	m_moved_cables.clear();
+
+	for (BridgePart *part : std::as_const(m_moved_bridges))
+	{
+		if (part) part->doneLineGesture();
+	}
+	m_moved_bridges.clear();
 
 		//empty command to be used has parent of commands below
 	QUndoCommand *undo_object{new QUndoCommand()};
@@ -606,6 +658,7 @@ void ElementsMover::endMovement()
 	QList<QUndoCommand *> steps = m_extra_commands;
 	m_extra_commands.clear();
 	steps.append(cable_steps);
+	steps.append(bridge_steps);
 
 	if (steps.isEmpty())
 	{
@@ -707,6 +760,11 @@ void ElementsMover::cancelMovement()
 		if (cable) cable->abortLineGesture();
 	}
 	m_moved_cables.clear();
+	for (BridgePart *part : std::as_const(m_moved_bridges))
+	{
+		if (part) part->abortLineGesture();
+	}
+	m_moved_bridges.clear();
 
 		//Steps handed over by a line he dragged himself go with
 		//everything else: nothing has been written, so there is nothing
