@@ -502,11 +502,14 @@ int exportLabels(QETProject &project, const QString &output, LabelListExport::Ki
 int exportCsv(QETProject &project, const QString &format, const QString &output)
 {
 	QString csv;
+	QList<QStringList> rows; // the same list, for a workbook
 	if (format == "cables") {
 		WiringListExport wle(&project, nullptr);
+		rows = wle.toRows();
 		csv = wle.toCsvString();
 	} else { // wires
 		ConductorNumExport cne(&project, nullptr);
+		rows = cne.wiresRows();
 		csv = cne.wiresNum();
 	}
 	if (csv.isEmpty()) {
@@ -516,7 +519,7 @@ int exportCsv(QETProject &project, const QString &format, const QString &output)
 
 	if (XlsxExport::isXlsxPath(output)) {
 		QString error;
-		if (!XlsxExport::writeFromCsv(output, csv.toUtf8(), &error)) {
+		if (!XlsxExport::writeRows(output, rows, &error)) {
 			err << "Cannot write '" << output << "': " << error << "\n";
 			return 1;
 		}
@@ -855,7 +858,10 @@ int exportWiring(QETProject &project, const QString &output)
 		//A .xlsx output gets a workbook of the same rows (#1990).
 	if (XlsxExport::isXlsxPath(output)) {
 		QString error;
-		if (!XlsxExport::writeFromCsv(output, csv.toUtf8(), &error)) {
+		QList<QStringList> cells {WiringListRow::columns()};
+		for (const WiringListRow &row : rows)
+			cells << row.values();
+		if (!XlsxExport::writeRows(output, cells, &error)) {
 			err << "Cannot write '" << output << "': " << error << "\n";
 			return 1;
 		}

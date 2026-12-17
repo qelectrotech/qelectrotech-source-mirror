@@ -21,12 +21,8 @@
 #include "container/qetzip.h"
 
 #include <QCoreApplication>
-#include <QDir>
 #include <QFileInfo>
 #include <QRegularExpression>
-
-#include <QFile>
-#include <QMessageBox>
 
 #include <algorithm>
 
@@ -134,9 +130,10 @@ QByteArray workbookRels()
 		"</Relationships>";
 }
 
-	/// Two cell formats: 0 the default, for numbers; 1 "Text" (format 49,
-	/// "@"), for every other cell, so that a label typed over one in
-	/// Excel (-K2) stays text too
+	/// Three cell formats: 0 the default, for numbers; 1 "Text" (format
+	/// 49, "@"), for every other cell, so that a label typed over one in
+	/// Excel (-K2) stays text too; 2 the same, wrapped, for a cell of
+	/// several lines, which Excel would otherwise show on one
 QByteArray styles()
 {
 	return QByteArray(xml_declaration) +
@@ -146,8 +143,10 @@ QByteArray styles()
 		"<fill><patternFill patternType=\"gray125\"/></fill></fills>"
 		"<borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders>"
 		"<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>"
-		"<cellXfs count=\"2\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>"
-		"<xf numFmtId=\"49\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/></cellXfs>"
+		"<cellXfs count=\"3\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>"
+		"<xf numFmtId=\"49\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/>"
+		"<xf numFmtId=\"49\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\""
+		" applyAlignment=\"1\"><alignment wrapText=\"1\"/></xf></cellXfs>"
 		"<cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles>"
 		"</styleSheet>";
 }
@@ -287,7 +286,9 @@ QByteArray XlsxExport::sheetXml(const QList<QStringList> &rows)
 						+ value + QLatin1String("</v></c>");
 			} else {
 				xml += QLatin1String("<c r=\"") + ref
-						+ QLatin1String("\" s=\"1\" t=\"inlineStr\"><is><t xml:space=\"preserve\">")
+						+ (value.contains(QLatin1Char('\n')) ? QLatin1String("\" s=\"2\"")
+																: QLatin1String("\" s=\"1\""))
+						+ QLatin1String(" t=\"inlineStr\"><is><t xml:space=\"preserve\">")
 						+ xmlText(value.left(MaxCellLength))
 						+ QLatin1String("</t></is></c>");
 			}
@@ -315,10 +316,16 @@ bool XlsxExport::write(const QString &path, const QList<QStringList> &rows,
 	return QetZip::write(path, entries, error);
 }
 
+bool XlsxExport::writeRows(const QString &path, const QList<QStringList> &rows,
+						   QString *error)
+{
+	return write(path, rows, QFileInfo(path).completeBaseName(), error);
+}
+
 bool XlsxExport::writeFromCsv(const QString &path, const QByteArray &csv,
 							  QString *error)
 {
-	return write(path, parseCsv(csv), QFileInfo(path).completeBaseName(), error);
+	return writeRows(path, parseCsv(csv), error);
 }
 
 bool XlsxExport::isXlsxPath(const QString &path)
@@ -349,20 +356,4 @@ QString XlsxExport::withSuffix(const QString &path, const QString &selected_filt
 		result.chop(4);
 	}
 	return result + QLatin1String(".xlsx");
-}
-
-QString XlsxExport::savePath(QWidget *parent, const QString &path,
-							 const QString &selected_filter)
-{
-	const QString result = withSuffix(path, selected_filter);
-		//The dialog asked about replacing the name typed, not this one
-	if (result != path && QFile::exists(result)
-			&& QMessageBox::question(
-				parent, QCoreApplication::translate("XlsxExport", "Replace file"),
-				QCoreApplication::translate("XlsxExport", "%1 already exists.\nDo you want to replace it?")
-					.arg(QDir::toNativeSeparators(result)))
-			!= QMessageBox::Yes) {
-		return QString();
-	}
-	return result;
 }

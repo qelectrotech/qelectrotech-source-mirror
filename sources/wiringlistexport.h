@@ -69,6 +69,11 @@ public:
         have no source connection set and so stayed in the list unresolved
     */
     QString toCsvString(int *unassigned_junctions = nullptr) const;
+    /**
+        The same list as rows, the headings first: what a workbook is
+        written from, so a ';' or '"' in a label stays in its cell
+    */
+    QList<QStringList> toRows(int *unassigned_junctions = nullptr) const;
 
     /**
         Write every run through a junction as the one run it is, and count

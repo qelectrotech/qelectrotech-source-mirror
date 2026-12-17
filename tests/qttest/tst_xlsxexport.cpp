@@ -200,6 +200,32 @@ private slots:
 		}
 	}
 
+		/// Rows handed over as they are keep a ';', a quote or a line
+		/// break inside one cell, which the unquoted CSV of the wiring
+		/// list could not; a cell of several lines is wrapped
+	void rowsAsTheyAre()
+	{
+		QTemporaryDir dir;
+		const QString path = dir.filePath("w.xlsx");
+		QVERIFY(XlsxExport::writeRows(path, {{"a;b", "\"x", "one\ntwo"}}, nullptr));
+		const auto sheet = cells(path);
+		QCOMPARE(sheet.value("A1").first, QStringLiteral("a;b"));
+		QCOMPARE(sheet.value("B1").first, QStringLiteral("\"x"));
+		QCOMPARE(sheet.value("C1").first, QStringLiteral("one\ntwo"));
+		QCOMPARE(sheet.size(), 3);
+
+		QList<QetZip::Entry> entries;
+		QVERIFY(QetZip::read(path, &entries));
+		for (const auto &entry : std::as_const(entries)) {
+			if (entry.name != QLatin1String("xl/worksheets/sheet1.xml")) continue;
+			QDomDocument doc;
+			QVERIFY(bool(doc.setContent(entry.data)));
+			const QDomNodeList list = doc.elementsByTagName("c");
+			QCOMPARE(list.at(0).toElement().attribute("s"), QStringLiteral("1"));
+			QCOMPARE(list.at(2).toElement().attribute("s"), QStringLiteral("2"));
+		}
+	}
+
 		/// "History" is Excel's own sheet name
 	void reservedSheetName()
 	{

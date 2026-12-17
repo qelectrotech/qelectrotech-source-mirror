@@ -24,8 +24,6 @@
 #include <QString>
 #include <QStringList>
 
-class QWidget;
-
 /**
 	@brief The XlsxExport namespace
 	Writes a list export as an Excel workbook (.xlsx) instead of a CSV
@@ -37,17 +35,27 @@ class QWidget;
 	file keeps the wrong value. In a workbook every cell says what it is,
 	so these stay text. A cell is written as a number only when Excel
 	would show it exactly as written (12, 0.5, -3; 11 characters at most,
-	so a code such as an EAN stays text), so quantities and prices can
-	still be added up.
+	so a code such as an EAN stays text), and only in a column where every
+	cell under the heading is one, so quantities and prices can still be
+	added up while terminal numbers 1, 2, 10 next to 1a all stay text.
+	Prices and totals are computed with a point (12.5) in every language.
 
-	The workbook is made from the CSV bytes the export already builds, so
-	the two files always hold the same rows.
+	An export whose CSV quotes its fields (BomExport::csvRecord()) hands
+	over those bytes (writeFromCsv()), so the two files always hold the
+	same rows. One that writes its fields unquoted (the wiring list, the
+	wire numbers) hands over its rows (writeRows()): read back, a ';' or
+	a line break inside one of its fields would split the cell.
+
+	The dialog helper savePath() is in xlsxexportdialog.h, so that this
+	writer needs no Qt Widgets.
 */
 namespace XlsxExport
 {
 		/// The CSV list exports of this program, read back into rows:
 		/// ';' between fields, quoted or not, "" inside quotes, an
-		/// optional byte order mark
+		/// optional byte order mark. An unquoted field holding ';' or a
+		/// line break cannot be told apart from two fields or two rows:
+		/// such an export uses writeRows() instead
 	QList<QStringList> parseCsv(const QByteArray &csv);
 
 		/// True when Excel shows @p value as a number exactly as written
@@ -58,6 +66,9 @@ namespace XlsxExport
 
 	bool write(const QString &path, const QList<QStringList> &rows,
 			   const QString &sheet_name, QString *error = nullptr);
+		/// write() with the file's name as the sheet name
+	bool writeRows(const QString &path, const QList<QStringList> &rows,
+				   QString *error = nullptr);
 	bool writeFromCsv(const QString &path, const QByteArray &csv,
 					  QString *error = nullptr);
 
@@ -71,11 +82,6 @@ namespace XlsxExport
 		/// @p path with the extension of the filter picked in the save
 		/// dialog, when the name typed has none or the other one
 	QString withSuffix(const QString &path, const QString &selected_filter);
-		/// withSuffix(), asking first when that changed the name to one
-		/// of a file which exists (the dialog only asked about the name
-		/// typed); empty when the user said no
-	QString savePath(QWidget *parent, const QString &path,
-					 const QString &selected_filter);
 }
 
 #endif // XLSXEXPORT_H

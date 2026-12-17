@@ -19,6 +19,7 @@
 #define ConductorNumExport_H
 
 #include <QHash>
+#include <QStringList>
 
 class QETProject;
 class QWidget;
@@ -33,6 +34,7 @@ class ConductorNumExport
 	ConductorNumExport(QETProject *project, QWidget *parent = nullptr);
 	bool toCsv();
 	QString wiresNum() const;
+	QList<QStringList> wiresRows() const;
 	
 	private:
 	void fillHash();

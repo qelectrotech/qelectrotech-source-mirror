@@ -21,6 +21,7 @@
 #include "qetapp.h"
 #include "qetproject.h"
 #include "xlsxexport.h"
+#include "xlsxexportdialog.h"
 #include "dataBase/projectdatabase.h"
 
 #include <QButtonGroup>
@@ -318,7 +319,9 @@ QByteArray LabelListExport::toCsv(const QStringList &labels)
 bool LabelListExport::write(const QStringList &labels, const QString &file_name, QString *error)
 {
 	if (XlsxExport::isXlsxPath(file_name)) {
-		return XlsxExport::writeFromCsv(file_name, toCsv(labels), error);
+		QList<QStringList> rows;
+		for (const QString &label : labels) rows << QStringList{label};
+		return XlsxExport::writeRows(file_name, rows, error);
 	}
 	QSaveFile file(file_name);
 	if (!file.open(QIODevice::WriteOnly)) {

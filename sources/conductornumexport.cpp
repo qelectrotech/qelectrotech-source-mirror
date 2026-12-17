@@ -19,6 +19,7 @@
 #include "qetproject.h"
 #include "qetapp.h"
 #include "xlsxexport.h"
+#include "xlsxexportdialog.h"
 #include "diagram.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/conductortextitem.h"
@@ -80,7 +81,7 @@ bool ConductorNumExport::toCsv()
 		}
 		if (XlsxExport::isXlsxPath(filename)) {
 			QString error;
-			if (!XlsxExport::writeFromCsv(filename, wiresNum().toUtf8(), &error)) {
+			if (!XlsxExport::writeRows(filename, wiresRows(), &error)) {
 				QMessageBox::critical(m_parent_widget, QObject::tr("Error"), error);
 				return false;
 			}
@@ -126,6 +127,24 @@ QString ConductorNumExport::wiresNum() const
 	}
 
 	return csv;
+}
+
+/**
+	@brief ConductorNumExport::wiresRows
+	@return the lines of wiresNum(), one cell each: what a workbook is
+	written from, so a ';' or '"' in a wire number stays in its cell
+*/
+QList<QStringList> ConductorNumExport::wiresRows() const
+{
+	QList<QStringList> rows;
+	QStringList list = m_hash.keys();
+	list.sort();
+	for (const QString &key : list) {
+		for (int i = 0; i < m_hash.value(key); ++i) {
+			rows << QStringList{key};
+		}
+	}
+	return rows;
 }
 
 /**

@@ -1212,7 +1212,7 @@ add_executable(
   ${QET_DIR}/sources/container/miniz/miniz.c)
 add_test(NAME tst_smart_device COMMAND tst_smart_device)
 target_include_directories(tst_smart_device PRIVATE ${QET_DIR}/sources)
-target_link_libraries(tst_smart_device PRIVATE Qt::Test Qt::Sql Qt::Widgets)
+target_link_libraries(tst_smart_device PRIVATE Qt::Test Qt::Sql)
 
 # BomExport::groupedQuery(): identical parts become one line, quantities added.
 add_executable(
@@ -1225,7 +1225,7 @@ add_executable(
   ${QET_DIR}/sources/container/miniz/miniz.c)
 add_test(NAME tst_groupedbom COMMAND tst_groupedbom)
 target_include_directories(tst_groupedbom PRIVATE ${QET_DIR}/sources)
-target_link_libraries(tst_groupedbom PRIVATE Qt::Test Qt::Sql Qt::Widgets)
+target_link_libraries(tst_groupedbom PRIVATE Qt::Test Qt::Sql)
 
 # The formulas of a table column compile to SQLite expressions.
 add_executable(
@@ -2704,7 +2704,7 @@ add_executable(
   ${QET_DIR}/sources/container/miniz/miniz.c)
 add_test(NAME tst_xlsxexport COMMAND tst_xlsxexport)
 target_include_directories(tst_xlsxexport PRIVATE ${QET_DIR}/sources)
-target_link_libraries(tst_xlsxexport PRIVATE Qt::Test Qt::Sql Qt::Xml Qt::Widgets)
+target_link_libraries(tst_xlsxexport PRIVATE Qt::Test Qt::Sql Qt::Xml)
 
 # A project split into the parts of a .qetz and joined back is the same
 # document, on every example (and QET_CONTAINER_CORPUS if set).

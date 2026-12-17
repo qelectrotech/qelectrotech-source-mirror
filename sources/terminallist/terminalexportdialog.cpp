@@ -23,6 +23,7 @@
 
 #include <bomexport.h>
 #include <xlsxexport.h>
+#include <xlsxexportdialog.h>
 #include <qet.h>
 #include <qetapp.h>
 #include <qetproject.h>

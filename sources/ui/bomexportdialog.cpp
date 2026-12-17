@@ -20,6 +20,7 @@
 #include <dataBase/ui/elementquerywidget.h>
 #include <bomexport.h>
 #include <xlsxexport.h>
+#include <xlsxexportdialog.h>
 #include <qetapp.h>
 #include <qetinformation.h>
 #include <qetproject.h>
