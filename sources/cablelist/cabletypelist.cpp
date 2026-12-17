@@ -348,28 +348,9 @@ QString CableTypeList::translatedColumn(const QString &column, bool unified)
 {
 	//The columns which are specific to a cable keep their own wording,
 	//the ones shared with the material file reuse the element
-	//information wording, so both catalogues read the same. In the
-	//separate cable type file, "designation" is called Designation;
-	//in unified material-list mode, "model" holds the cable type and
-	//"designation" keeps its MaterialList wording ("Article number").
-	if (unified) {
-		if (column == QLatin1String("model")) {
-			return QCoreApplication::translate("CableTypeList", "Cable type");
-		}
-		if (column == QLatin1String("cores")) {
-			return QCoreApplication::translate("CableTypeList", "Number of cores");
-		}
-		if (column == QLatin1String("core_colors")) {
-			return QCoreApplication::translate("CableTypeList", "Core colors");
-		}
-		if (column == QLatin1String("section")) {
-			return QCoreApplication::translate("CableTypeList", "Cable section");
-		}
-		if (column == QLatin1String("color")) {
-			return QCoreApplication::translate("CableTypeList", "Sheath color");
-		}
-		const QString translated = QETInformation::translatedInfoKey(column);
-		return translated.isEmpty() ? column : translated;
+	//information wording, so both catalogues read the same.
+	if (unified && column == QLatin1String("designation")) {
+		return QCoreApplication::translate("CableTypeList", "Cable type");
 	}
 
 	static const QMap<QString, QString> own = {
@@ -421,24 +402,6 @@ QStringList CableTypeList::translatedHeader(const QStringList &columns, bool uni
 QString CableTypeList::designation(const CableTypeRecord &record)
 {
 	return record.value(QStringLiteral("designation"));
-}
-
-/**
-	@brief CableTypeList::typeName
-	Return the cable type name for a record. In unified material-list
-	mode the "model" column holds the cable type (e.g. "NYY-J 3x1,5")
-	while "designation" keeps the article number; if "model" is empty,
-	fall back to "designation".
-*/
-QString CableTypeList::typeName(const CableTypeRecord &record, bool unified)
-{
-	if (unified) {
-		const QString model = record.value(QStringLiteral("model")).trimmed();
-		if (!model.isEmpty()) {
-			return model;
-		}
-	}
-	return record.value(QStringLiteral("designation")).trimmed();
 }
 
 /**
@@ -1033,10 +996,9 @@ bool CableTypeList::loadFromMaterialList(const QString &path, CableTypeListData 
 
 	data->separator = mat.separator;
 	static const QStringList preferred_columns = {
-		QStringLiteral("model"),
+		QStringLiteral("designation"),
 		QStringLiteral("cores"),
 		QStringLiteral("core_colors"),
-		QStringLiteral("designation"),
 		QStringLiteral("manufacturer"),
 		QStringLiteral("manufacturer_reference"),
 		QStringLiteral("description"),
@@ -1046,10 +1008,9 @@ bool CableTypeList::loadFromMaterialList(const QString &path, CableTypeListData 
 		QStringLiteral("notes")
 	};
 	for (const QString &col : preferred_columns) {
-		if (col == QLatin1String("model")
+		if (col == QLatin1String("designation")
 			|| col == QLatin1String("cores")
 			|| col == QLatin1String("core_colors")
-			|| col == QLatin1String("designation")
 			|| mat.columns.contains(col)) {
 			data->columns.append(col);
 		}
@@ -1090,8 +1051,7 @@ bool CableTypeList::appendRecordToMaterialList(const QString &path,
 		mat.separator = QLatin1Char(';');
 	}
 
-	for (const QString &col : {QStringLiteral("model"),
-							   QStringLiteral("designation"),
+	for (const QString &col : {QStringLiteral("designation"),
 							   QStringLiteral("cores"),
 							   QStringLiteral("core_colors")}) {
 		if (!mat.columns.contains(col)) {
@@ -1145,8 +1105,7 @@ bool CableTypeList::updateRecordInMaterialList(const QString &path,
 	if (row < 0) {
 		for (int i = 0; i < mat.records.size(); ++i) {
 			const MaterialRecord &cand = mat.records.at(i);
-			if (cand.value(QStringLiteral("model")) == before.value(QStringLiteral("model"))
-				&& cand.value(QStringLiteral("designation")) == before.value(QStringLiteral("designation"))
+			if (cand.value(QStringLiteral("designation")) == before.value(QStringLiteral("designation"))
 				&& cand.value(QStringLiteral("cores")) == before.value(QStringLiteral("cores"))
 				&& cand.value(QStringLiteral("core_colors")) == before.value(QStringLiteral("core_colors"))
 				&& cand.value(QStringLiteral("manufacturer")) == before.value(QStringLiteral("manufacturer"))
@@ -1165,7 +1124,7 @@ bool CableTypeList::updateRecordInMaterialList(const QString &path,
 		return false;
 	}
 
-	for (const QString &col : {QStringLiteral("model"), QStringLiteral("cores"), QStringLiteral("core_colors")}) {
+	for (const QString &col : {QStringLiteral("cores"), QStringLiteral("core_colors")}) {
 		if (!mat.columns.contains(col)) {
 			mat.columns.append(col);
 		}
@@ -1221,7 +1180,7 @@ bool CableTypeList::importIntoMaterialList(const QString &cable_path,
 		mat.separator = QLatin1Char(';');
 	}
 
-	for (const QString &col : {QStringLiteral("model"),
+	for (const QString &col : {QStringLiteral("designation"),
 							   QStringLiteral("cores"),
 							   QStringLiteral("core_colors")}) {
 		if (!mat.columns.contains(col)) {
@@ -1244,13 +1203,7 @@ bool CableTypeList::importIntoMaterialList(const QString &cable_path,
 
 		bool duplicate = false;
 		for (const MaterialRecord &existing : std::as_const(mat.records)) {
-			const QString ex_model = existing.value(QStringLiteral("model")).trimmed();
-			const QString ex_desig = existing.value(QStringLiteral("designation")).trimmed();
-			const bool same_type = (!cable_type.isEmpty()
-									&& (ex_model.compare(cable_type, Qt::CaseInsensitive) == 0
-										|| ex_desig.compare(cable_type, Qt::CaseInsensitive) == 0))
-								   || (cable_type.isEmpty() && ex_model.isEmpty() && ex_desig.isEmpty());
-			if (same_type
+			if (existing.value(QStringLiteral("designation")).trimmed().compare(cable_type, Qt::CaseInsensitive) == 0
 				&& existing.value(QStringLiteral("cores")).trimmed() == cores
 				&& existing.value(QStringLiteral("core_colors")).trimmed() == colors
 				&& existing.value(QStringLiteral("manufacturer")).trimmed() == mfr
@@ -1266,12 +1219,6 @@ bool CableTypeList::importIntoMaterialList(const QString &cable_path,
 
 		MaterialRecord mrec;
 		for (auto it = crec.values.cbegin(); it != crec.values.cend(); ++it) {
-			if (it.key() == QLatin1String("designation")) {
-				if (!it.value().trimmed().isEmpty()) {
-					mrec.setValue(QStringLiteral("model"), it.value().trimmed());
-				}
-				continue;
-			}
 			if (!it.value().trimmed().isEmpty() && !mat.columns.contains(it.key())) {
 				mat.columns.append(it.key());
 			}

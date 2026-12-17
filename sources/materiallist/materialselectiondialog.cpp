@@ -309,17 +309,6 @@ bool sameEntry(const MaterialRecord &lhs, const MaterialRecord &rhs)
 	return true;
 }
 
-bool isUnifiedCableRecord(const MaterialRecord &record)
-{
-	if (!CableTypeList::usesMaterialList()) {
-		return false;
-	}
-	CableTypeRecord crec;
-	crec.values = record.values;
-	crec.extra = record.extra;
-	return CableTypeList::isCableRecord(crec);
-}
-
 QString articleNumberLabel(const MaterialRecord &record)
 {
 	QString num = record.value(QStringLiteral("designation")).trimmed();
@@ -329,22 +318,7 @@ QString articleNumberLabel(const MaterialRecord &record)
 	if (num.isEmpty()) {
 		num = record.value(QStringLiteral("machine_manufacturer_reference")).trimmed();
 	}
-	if (num.isEmpty()) {
-		num = record.value(QStringLiteral("model")).trimmed();
-	}
 	return num;
-}
-
-QString treeDescriptionLabel(const MaterialRecord &record)
-{
-	const QString desc = record.value(QStringLiteral("description")).trimmed();
-	if (isUnifiedCableRecord(record)) {
-		const QString model = record.value(QStringLiteral("model")).trimmed();
-		if (!model.isEmpty() && model != articleNumberLabel(record)) {
-			return desc.isEmpty() ? model : QStringLiteral("%1 — %2").arg(model, desc);
-		}
-	}
-	return desc;
 }
 
 } // namespace
@@ -625,7 +599,7 @@ void MaterialSelectionDialog::rebuildTree()
 			const MaterialRecord &rec = m_data.records.at(row);
 			auto *item = new QTreeWidgetItem(ui->m_tree_widget);
 			item->setText(0, articleNumberLabel(rec));
-			item->setText(1, treeDescriptionLabel(rec));
+			item->setText(1, rec.value(QStringLiteral("description")));
 			item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
 			item->setData(0, SourceRowRole, row);
 		}
@@ -654,7 +628,7 @@ void MaterialSelectionDialog::rebuildTree()
 				const MaterialRecord &rec = m_data.records.at(row);
 				auto *child = new QTreeWidgetItem(group_item);
 				child->setText(0, articleNumberLabel(rec));
-				child->setText(1, treeDescriptionLabel(rec));
+				child->setText(1, rec.value(QStringLiteral("description")));
 				child->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
 				child->setData(0, SourceRowRole, row);
 			}
@@ -712,8 +686,6 @@ void MaterialSelectionDialog::populateDetails(const MaterialRecord &record)
 		ui->m_details_table->horizontalHeader()->setStretchLastSection(true);
 	}
 
-	const bool unified_cable_entry = isUnifiedCableRecord(record);
-
 	for (int i = 0; i < cols.size(); ++i)
 	{
 		const QString &column = cols.at(i);
@@ -724,15 +696,7 @@ void MaterialSelectionDialog::populateDetails(const MaterialRecord &record)
 		ui->m_details_table->setItem(i, 0, field_item);
 
 		auto *value_item = new QTableWidgetItem(record.value(column));
-		if (unified_cable_entry && column == QLatin1String("model"))
-		{
-			value_item->setData(
-				PlaceholderRole,
-				tr("Cable type (defaults to article number if empty)"));
-			value_item->setToolTip(
-				tr("Cable type shown on the drawing. If left empty, the article number is used."));
-		}
-		else if (column == QLatin1String("core_colors"))
+		if (column == QLatin1String("core_colors"))
 		{
 			value_item->setData(PlaceholderRole, QStringLiteral("BN,BK,GY,BU,GNYE"));
 			value_item->setToolTip(

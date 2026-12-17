@@ -112,7 +112,6 @@ class CableTypeList
 
 		//Cable semantics
 		static QString designation(const CableTypeRecord &record);
-		static QString typeName(const CableTypeRecord &record, bool unified = false);
 		static int coreCount(const CableTypeRecord &record);
 		static QStringList coreColors(const CableTypeRecord &record);
 		static QString manufacturer(const CableTypeRecord &record);

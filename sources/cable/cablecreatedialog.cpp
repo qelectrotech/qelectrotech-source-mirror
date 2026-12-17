@@ -533,7 +533,7 @@ void CableCreateDialog::loadTypeFile()
 		const bool fewer = cores > 0 && cores < needed;
 		const bool unsuitable = fewer && !changeMode();
 		if (changeMode() && !m_change->type().isEmpty()
-			&& CableTypeList::typeName(record, unified) == m_change->type()) {
+			&& CableTypeList::designation(record) == m_change->type()) {
 			current_row = m_types.records.indexOf(record);
 		}
 
@@ -983,7 +983,7 @@ void CableCreateDialog::accept()
 		const int cores = CableTypeList::coreCount(record);
 
 		m_cable = project->newCable();
-		m_cable->setType(CableTypeList::typeName(record, CableTypeList::usesMaterialList()));
+		m_cable->setType(CableTypeList::designation(record));
 			//A type saying how many cores it has keeps its own count, so
 			//"5 of 8" stays true; a type saying nothing gets the number of
 			//conductors which were recognised, since that is all we know.
@@ -1075,15 +1075,7 @@ void CableCreateDialog::addTypeRecord()
 	const bool unified = CableTypeList::usesMaterialList();
 	QStringList columns = m_types.columns;
 	if (columns.isEmpty()) {
-		columns = unified
-			? QStringList{QStringLiteral("model"),
-						  QStringLiteral("cores"),
-						  QStringLiteral("core_colors"),
-						  QStringLiteral("designation"),
-						  QStringLiteral("manufacturer"),
-						  QStringLiteral("manufacturer_reference"),
-						  QStringLiteral("description")}
-			: CableTypeList::defaultColumns();
+		columns = CableTypeList::defaultColumns();
 	}
 
 	CableTypeEntryDialog entry(columns, this);
@@ -1116,7 +1108,6 @@ void CableCreateDialog::addTypeRecord()
 		const CableTypeRecord &cand = m_types.records.at(row);
 		const bool match = (cand == written)
 			|| (unified
-				&& CableTypeList::typeName(cand, true) == CableTypeList::typeName(written, true)
 				&& CableTypeList::designation(cand) == CableTypeList::designation(written)
 				&& CableTypeList::coreCount(cand) == CableTypeList::coreCount(written)
 				&& CableTypeList::coreColors(cand) == CableTypeList::coreColors(written));
@@ -1223,7 +1214,7 @@ void CableCreateDialog::acceptTypeChange()
 
 	const CableTypeRecord record = m_types.records.at(index.row());
 
-	const QString type = CableTypeList::typeName(record, CableTypeList::usesMaterialList());
+	const QString type = CableTypeList::designation(record);
 	int count = CableTypeList::coreCount(record);
 		//A type saying how many cores it has takes that count; one
 		//saying nothing leaves this cable the size it already is.
@@ -1398,12 +1389,6 @@ CableTypeEntryDialog::CableTypeEntryDialog(const QStringList &columns, QWidget *
 				edit->setPlaceholderText(QStringLiteral("BN,BK,GY,BU,GNYE"));
 				edit->setToolTip(tr("The color of each core, separated by a "
 									"comma and in the order of the cores."));
-			}
-			else if (unified && column == QLatin1String("model"))
-			{
-				edit->setPlaceholderText(tr("Defaults to article number if empty"));
-				edit->setToolTip(tr("Cable type shown on the drawing (stored in the Model column). "
-									"If left empty, the article number is used."));
 			}
 			field = edit;
 		}
