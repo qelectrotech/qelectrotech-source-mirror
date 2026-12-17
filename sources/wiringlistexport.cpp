@@ -353,8 +353,9 @@ void WiringListExport::toCsv()
     });
 
     if (dialog.exec() != QDialog::Accepted) return;
-    QString fileName = XlsxExport::withSuffix(dialog.selectedFiles().first(),
-                                              dialog.selectedNameFilter());
+    const QString fileName = XlsxExport::savePath(m_parent, dialog.selectedFiles().first(),
+                                                  dialog.selectedNameFilter());
+    if (fileName.isEmpty()) return;
 
     if (XlsxExport::isXlsxPath(fileName)) {
         QString error;

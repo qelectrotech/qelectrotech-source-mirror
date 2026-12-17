@@ -61,7 +61,7 @@ bool ConductorNumExport::toCsv()
 	QString filename = QFileDialog::getSaveFileName(
 			m_parent_widget, QObject::tr("Save As... "), name,
 			XlsxExport::fileFilters(QObject::tr("Files csv (*.csv)")), &filter);
-	filename = XlsxExport::withSuffix(filename, filter);
+	filename = XlsxExport::savePath(m_parent_widget, filename, filter);
 	QFile file(filename);
 	if(!filename.isEmpty())
 	{

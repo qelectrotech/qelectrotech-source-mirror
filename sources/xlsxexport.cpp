@@ -21,8 +21,12 @@
 #include "container/qetzip.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QFileInfo>
 #include <QRegularExpression>
+
+#include <QFile>
+#include <QMessageBox>
 
 #include <algorithm>
 
@@ -155,7 +159,8 @@ QList<QStringList> XlsxExport::parseCsv(const QByteArray &csv)
 	QList<QStringList> rows;
 	QStringList row;
 	QString field;
-	bool quoted = false;     // inside a quoted field
+	bool quoted = false;      // inside a quoted field
+	bool field_start = true;  // nothing of this field read yet
 	bool row_started = false;
 	for (int i = 0; i < text.size(); ++i)
 	{
@@ -173,21 +178,28 @@ QList<QStringList> XlsxExport::parseCsv(const QByteArray &csv)
 			}
 			continue;
 		}
-		if (c == QLatin1Char('"')) {
+			//A quote opens a quoted field only as its first character: the
+			//wiring list and the wire numbers write their fields unquoted,
+			//and a quote inside one (a 1/2" pipe) is just a character
+		if (c == QLatin1Char('"') && field_start) {
 			quoted = true;
+			field_start = false;
 			row_started = true;
 		} else if (c == QLatin1Char(';')) {
 			row << field;
 			field.clear();
+			field_start = true;
 			row_started = true;
 		} else if (c == QLatin1Char('\n')) {
 			row << field;
 			rows << row;
 			row.clear();
 			field.clear();
+			field_start = true;
 			row_started = false;
 		} else if (c != QLatin1Char('\r')) {
 			field += c;
+			field_start = false;
 			row_started = true;
 		}
 	}
@@ -203,16 +215,15 @@ bool XlsxExport::isPlainNumber(const QString &value)
 {
 		//No leading zero (01), no '+', no exponent (1E3), no trailing
 		//zero after the point (1.50): Excel would show any of them
-		//differently from what is written. 15 digits at most, all Excel
-		//keeps of a number.
+		//differently from what is written. 11 characters at most: the
+		//General format shows a longer number as 4.01121E+12, and a
+		//digit string that long is a code (EAN, part number) anyway.
 	static const QRegularExpression number(
 			QStringLiteral("^-?(0|[1-9][0-9]*)(\\.[0-9]*[1-9])?$"));
 	if (value == QLatin1String("-0") || !number.match(value).hasMatch()) {
 		return false;
 	}
-	const auto digits = std::count_if(value.cbegin(), value.cend(),
-									  [](QChar c) { return c.isDigit(); });
-	return digits <= 15;
+	return value.size() <= 11;
 }
 
 QByteArray XlsxExport::sheetXml(const QList<QStringList> &rows)
@@ -318,4 +329,20 @@ QString XlsxExport::withSuffix(const QString &path, const QString &selected_filt
 		result.chop(4);
 	}
 	return result + QLatin1String(".xlsx");
+}
+
+QString XlsxExport::savePath(QWidget *parent, const QString &path,
+							 const QString &selected_filter)
+{
+	const QString result = withSuffix(path, selected_filter);
+		//The dialog asked about replacing the name typed, not this one
+	if (result != path && QFile::exists(result)
+			&& QMessageBox::question(
+				parent, QCoreApplication::translate("XlsxExport", "Replace file"),
+				QCoreApplication::translate("XlsxExport", "%1 already exists.\nDo you want to replace it?")
+					.arg(QDir::toNativeSeparators(result)))
+			!= QMessageBox::Yes) {
+		return QString();
+	}
+	return result;
 }

@@ -81,7 +81,7 @@ int BOMExportDialog::exec()
 		QString file_path = QFileDialog::getSaveFileName(
 				this, tr("Save As... "), file_name,
 				XlsxExport::fileFilters(tr("Files csv (*.csv)")), &filter);
-		file_path = XlsxExport::withSuffix(file_path, filter);
+		file_path = XlsxExport::savePath(this, file_path, filter);
 		if (!file_path.isEmpty())
 		{
 			QString error;

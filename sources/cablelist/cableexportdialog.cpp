@@ -109,8 +109,8 @@ int CableExportDialog::exec()
 				+ tr("cable_list_") + m_project->title()
 				+ QStringLiteral(".csv");
 		QString filter;
-		const QString file_path = XlsxExport::withSuffix(
-				QFileDialog::getSaveFileName(
+		const QString file_path = XlsxExport::savePath(
+				this, QFileDialog::getSaveFileName(
 					this, tr("Save As... "), file_name,
 					XlsxExport::fileFilters(tr("CSV files (*.csv)")),
 					&filter),

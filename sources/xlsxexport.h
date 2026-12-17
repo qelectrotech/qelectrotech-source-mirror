@@ -24,6 +24,8 @@
 #include <QString>
 #include <QStringList>
 
+class QWidget;
+
 /**
 	@brief The XlsxExport namespace
 	Writes a list export as an Excel workbook (.xlsx) instead of a CSV
@@ -34,8 +36,9 @@
 	01 loses its zero and 1E3 becomes 1000. Saved again from Excel, the
 	file keeps the wrong value. In a workbook every cell says what it is,
 	so these stay text. A cell is written as a number only when Excel
-	would show it exactly as written (12, 0.5, -3), so quantities and
-	prices can still be added up.
+	would show it exactly as written (12, 0.5, -3; 11 characters at most,
+	so a code such as an EAN stays text), so quantities and prices can
+	still be added up.
 
 	The workbook is made from the CSV bytes the export already builds, so
 	the two files always hold the same rows.
@@ -68,6 +71,11 @@ namespace XlsxExport
 		/// @p path with the extension of the filter picked in the save
 		/// dialog, when the name typed has none or the other one
 	QString withSuffix(const QString &path, const QString &selected_filter);
+		/// withSuffix(), asking first when that changed the name to one
+		/// of a file which exists (the dialog only asked about the name
+		/// typed); empty when the user said no
+	QString savePath(QWidget *parent, const QString &path,
+					 const QString &selected_filter);
 }
 
 #endif // XLSXEXPORT_H

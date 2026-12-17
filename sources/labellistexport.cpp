@@ -423,8 +423,8 @@ void LabelListExportDialog::save()
 	const QString name = dir % QLatin1Char('/') % tr("labels") % QLatin1Char('_')
 			% LabelListExport::kindName(kind()) % QLatin1Char('_') % title % QStringLiteral(".csv");
 	QString filter;
-	const QString file_name = XlsxExport::withSuffix(
-			QFileDialog::getSaveFileName(this, tr("Save As..."), name,
+	const QString file_name = XlsxExport::savePath(
+			this, QFileDialog::getSaveFileName(this, tr("Save As..."), name,
 										 XlsxExport::fileFilters(tr("CSV files (*.csv)")),
 										 &filter),
 			filter);

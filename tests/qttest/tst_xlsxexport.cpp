@@ -65,6 +65,9 @@ private slots:
 		QTest::newRow("one column")
 				<< QByteArray("=A1+B2-K1\n@X1\n")
 				<< QList<QStringList>{{"=A1+B2-K1"}, {"@X1"}};
+		QTest::newRow("quote inside an unquoted field")
+				<< QByteArray("W1;Pipe 1/2\";-K1\nW2;x;y\n")
+				<< QList<QStringList>{{"W1", "Pipe 1/2\"", "-K1"}, {"W2", "x", "y"}};
 		QTest::newRow("empty") << QByteArray() << QList<QStringList>{};
 	}
 	void parseCsv()
@@ -78,12 +81,12 @@ private slots:
 	{
 		QTest::addColumn<QString>("value");
 		QTest::addColumn<bool>("number");
-		for (const char *n : {"0", "12", "-3", "0.5", "1.25", "-0.75", "123456789012345"}) {
+		for (const char *n : {"0", "12", "-3", "0.5", "1.25", "-0.75", "12345678901", "-1234567.25"}) {
 			QTest::newRow(n) << QString::fromLatin1(n) << true;
 		}
 		for (const char *t : {"", "-K1", "+A1-Q2", "=A1+B2-K1", "@X1", "1-2", "01", "1E3",
 							  "1.50", "+5", "-0", ".5", "5.", "1 000", "1,5",
-							  "1234567890123456", "K1"}) {
+							  "123456789012", "4011209123456", "K1"}) {
 			QTest::newRow(t[0] ? t : "(empty)") << QString::fromLatin1(t) << false;
 		}
 	}
