@@ -324,6 +324,16 @@ QString articleNumberLabel(const MaterialRecord &record)
 	return num;
 }
 
+QString treeDescriptionLabel(const MaterialRecord &record)
+{
+	const QString desc = record.value(QStringLiteral("description")).trimmed();
+	const QString model = record.value(QStringLiteral("model")).trimmed();
+	if (!model.isEmpty() && model != articleNumberLabel(record)) {
+		return desc.isEmpty() ? model : QStringLiteral("%1 — %2").arg(model, desc);
+	}
+	return desc;
+}
+
 } // namespace
 
 /**
@@ -602,7 +612,7 @@ void MaterialSelectionDialog::rebuildTree()
 			const MaterialRecord &rec = m_data.records.at(row);
 			auto *item = new QTreeWidgetItem(ui->m_tree_widget);
 			item->setText(0, articleNumberLabel(rec));
-			item->setText(1, rec.value(QStringLiteral("description")));
+			item->setText(1, treeDescriptionLabel(rec));
 			item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
 			item->setData(0, SourceRowRole, row);
 		}
@@ -631,7 +641,7 @@ void MaterialSelectionDialog::rebuildTree()
 				const MaterialRecord &rec = m_data.records.at(row);
 				auto *child = new QTreeWidgetItem(group_item);
 				child->setText(0, articleNumberLabel(rec));
-				child->setText(1, rec.value(QStringLiteral("description")));
+				child->setText(1, treeDescriptionLabel(rec));
 				child->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
 				child->setData(0, SourceRowRole, row);
 			}
