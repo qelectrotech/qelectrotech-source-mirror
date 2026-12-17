@@ -59,6 +59,8 @@ namespace BomExport
 	QByteArray csvRecord(const QStringList &values);
 	QByteArray toCsv(QSqlQuery &query, const QStringList &headers,
 					 bool include_headers = true, int *row_count = nullptr);
+		/// Writes @p csv to @p file_path; a path ending in .xlsx gets an
+		/// Excel workbook of the same rows instead (XlsxExport, #1990)
 	bool writeCsv(const QString &file_path, const QByteArray &csv,
 				  QString *error = nullptr);
 }

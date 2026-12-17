@@ -22,6 +22,7 @@
 #include "terminalquerywidget.h"
 
 #include <bomexport.h>
+#include <xlsxexport.h>
 #include <qet.h>
 #include <qetapp.h>
 #include <qetproject.h>
@@ -107,9 +108,13 @@ int TerminalExportDialog::exec()
 		const QString file_name = dir + QLatin1Char('/')
 				+ tr("terminal_list_") + m_project->title()
 				+ QStringLiteral(".csv");
-		const QString file_path = QFileDialog::getSaveFileName(
-				this, tr("Save As... "), file_name,
-				tr("CSV files (*.csv)"));
+		QString filter;
+		const QString file_path = XlsxExport::withSuffix(
+				QFileDialog::getSaveFileName(
+					this, tr("Save As... "), file_name,
+					XlsxExport::fileFilters(tr("CSV files (*.csv)")),
+					&filter),
+				filter);
 		if (!file_path.isEmpty())
 		{
 			QString error;

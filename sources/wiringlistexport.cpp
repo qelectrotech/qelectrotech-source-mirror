@@ -1,5 +1,6 @@
 #include "wiringlistexport.h"
 #include "qetproject.h"
+#include "xlsxexport.h"
 #include "diagram.h"
 #include "dataBase/projectdatabase.h"
 #include "ElementsCollection/xmlelementcollection.h"
@@ -344,19 +345,35 @@ void WiringListExport::toCsv()
     dialog.setAcceptMode(QFileDialog::AcceptSave);
     dialog.setWindowTitle(tr("Export the wiring diagram"));
     dialog.setDefaultSuffix("csv");
-    dialog.setNameFilter(tr("CSV files (*.csv)"));
+    dialog.setNameFilters({tr("CSV files (*.csv)"), XlsxExport::fileFilter()});
+    connect(&dialog, &QFileDialog::filterSelected, &dialog,
+            [&dialog](const QString &filter) {
+        dialog.setDefaultSuffix(filter == XlsxExport::fileFilter()
+                                ? QStringLiteral("xlsx") : QStringLiteral("csv"));
+    });
 
     if (dialog.exec() != QDialog::Accepted) return;
-    QString fileName = dialog.selectedFiles().first();
+    QString fileName = XlsxExport::withSuffix(dialog.selectedFiles().first(),
+                                              dialog.selectedNameFilter());
 
-    QFile file(fileName);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        QMessageBox::warning(m_parent, tr("Error"), tr("Unable to open the file for writing."));
-        return;
+    if (XlsxExport::isXlsxPath(fileName)) {
+        QString error;
+        if (!XlsxExport::writeFromCsv(fileName, csv.toUtf8(), &error)) {
+            QMessageBox::warning(m_parent, tr("Error"),
+                                 tr("Unable to open the file for writing.")
+                                 + QLatin1Char('\n') + error);
+            return;
+        }
+    } else {
+        QFile file(fileName);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+            QMessageBox::warning(m_parent, tr("Error"), tr("Unable to open the file for writing."));
+            return;
+        }
+        QTextStream out(&file);
+        out << csv;
+        file.close();
     }
-    QTextStream out(&file);
-    out << csv;
-    file.close();
 
     QString message = tr("The wiring diagram has been successfully exported !");
     if (unassigned_junctions > 0) {

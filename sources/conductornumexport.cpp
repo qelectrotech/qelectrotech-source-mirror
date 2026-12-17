@@ -18,6 +18,7 @@
 #include "conductornumexport.h"
 #include "qetproject.h"
 #include "qetapp.h"
+#include "xlsxexport.h"
 #include "diagram.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/conductortextitem.h"
@@ -56,7 +57,11 @@ bool ConductorNumExport::toCsv()
 	//        name += ".csv";
 	//    }
 
-	QString filename = QFileDialog::getSaveFileName(m_parent_widget, QObject::tr("Save As... "), name, QObject::tr("Files csv (*.csv)"));
+	QString filter;
+	QString filename = QFileDialog::getSaveFileName(
+			m_parent_widget, QObject::tr("Save As... "), name,
+			XlsxExport::fileFilters(QObject::tr("Files csv (*.csv)")), &filter);
+	filename = XlsxExport::withSuffix(filename, filter);
 	QFile file(filename);
 	if(!filename.isEmpty())
 	{
@@ -71,7 +76,14 @@ bool ConductorNumExport::toCsv()
 				return false;
 			}
 		}
-		if (file.open(QIODevice::WriteOnly | QIODevice::Text))
+		if (XlsxExport::isXlsxPath(filename)) {
+			QString error;
+			if (!XlsxExport::writeFromCsv(filename, wiresNum().toUtf8(), &error)) {
+				QMessageBox::critical(m_parent_widget, QObject::tr("Error"), error);
+				return false;
+			}
+		}
+		else if (file.open(QIODevice::WriteOnly | QIODevice::Text))
 		{
 			QTextStream stream(&file);
 				//Qt6 writes UTF-8 by default; without a BOM Excel reads

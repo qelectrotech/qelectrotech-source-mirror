@@ -19,6 +19,7 @@
 
 #include <dataBase/ui/elementquerywidget.h>
 #include <bomexport.h>
+#include <xlsxexport.h>
 #include <qetapp.h>
 #include <qetinformation.h>
 #include <qetproject.h>
@@ -76,7 +77,11 @@ int BOMExportDialog::exec()
 		QString dir = m_project->currentDir();
 		if (dir.isEmpty()) dir = QETApp::documentDir();
 		QString file_name = dir % "/" % tr("parts list_") % QString(m_project ->title() % ".csv");
-		QString file_path = QFileDialog::getSaveFileName(this, tr("Save As... "), file_name, tr("Files csv (*.csv)"));
+		QString filter;
+		QString file_path = QFileDialog::getSaveFileName(
+				this, tr("Save As... "), file_name,
+				XlsxExport::fileFilters(tr("Files csv (*.csv)")), &filter);
+		file_path = XlsxExport::withSuffix(file_path, filter);
 		if (!file_path.isEmpty())
 		{
 			QString error;

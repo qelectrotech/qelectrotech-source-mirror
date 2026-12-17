@@ -17,6 +17,8 @@
 */
 #include "bomexport.h"
 
+#include "xlsxexport.h"
+
 #include <QSaveFile>
 #include <QSqlQuery>
 #include <QSqlRecord>
@@ -321,6 +323,9 @@ bool BomExport::writeCsv(const QString &file_path, const QByteArray &csv,
 {
 	if (error) {
 		error->clear();
+	}
+	if (XlsxExport::isXlsxPath(file_path)) {
+		return XlsxExport::writeFromCsv(file_path, csv, error);
 	}
 	QSaveFile file(file_path);
 	if (!file.open(QIODevice::WriteOnly) || file.write(csv) != csv.size())

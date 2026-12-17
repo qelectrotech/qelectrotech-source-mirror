@@ -18,6 +18,7 @@
 #include "cli_export.h"
 #include "projectlock.h"
 #include "bomexport.h"
+#include "xlsxexport.h"
 
 #include "bordertitleblock.h"
 #include "conductornumexport.h"
@@ -513,6 +514,16 @@ int exportCsv(QETProject &project, const QString &format, const QString &output)
 		return 1;
 	}
 
+	if (XlsxExport::isXlsxPath(output)) {
+		QString error;
+		if (!XlsxExport::writeFromCsv(output, csv.toUtf8(), &error)) {
+			err << "Cannot write '" << output << "': " << error << "\n";
+			return 1;
+		}
+		out << "Exported " << format << " list -> " << output << "\n";
+		return 0;
+	}
+
 	QFile file(output);
 	if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
 		err << "Cannot open '" << output << "' for writing.\n";
@@ -841,17 +852,26 @@ int exportWiring(QETProject &project, const QString &output)
 		//mark: without it Excel opens a .csv as the local 8-bit codepage and
 		//mangles any accented element label. Qt writes UTF-8 by default, so
 		//the bytes were already right -- the mark is what tells Excel so.
-	QSaveFile file(output);
-	if (!file.open(QIODevice::WriteOnly)) {
-		err << "Cannot open '" << output << "' for writing.\n";
-		return 1;
-	}
-	static const char utf8_bom[] = "\xEF\xBB\xBF";
-	file.write(utf8_bom, 3);
-	file.write(csv.toUtf8());
-	if (!file.commit()) {
-		err << "Cannot write '" << output << "': " << file.errorString() << "\n";
-		return 1;
+		//A .xlsx output gets a workbook of the same rows (#1990).
+	if (XlsxExport::isXlsxPath(output)) {
+		QString error;
+		if (!XlsxExport::writeFromCsv(output, csv.toUtf8(), &error)) {
+			err << "Cannot write '" << output << "': " << error << "\n";
+			return 1;
+		}
+	} else {
+		QSaveFile file(output);
+		if (!file.open(QIODevice::WriteOnly)) {
+			err << "Cannot open '" << output << "' for writing.\n";
+			return 1;
+		}
+		static const char utf8_bom[] = "\xEF\xBB\xBF";
+		file.write(utf8_bom, 3);
+		file.write(csv.toUtf8());
+		if (!file.commit()) {
+			err << "Cannot write '" << output << "': " << file.errorString() << "\n";
+			return 1;
+		}
 	}
 	out << "Exported " << rows.size() << " conductor(s) -> " << output << "\n";
 		//Said rather than left out: those rows end at the junction, which
@@ -1880,7 +1900,7 @@ int run(const QStringList &args)
 		//The list asked for, before the project is opened
 	LabelListExport::Kind label_kind = LabelListExport::Devices;
 	if (format == "labels" && !LabelListExport::kindFromString(rest.value(2), &label_kind)) {
-		err << "Usage: qelectrotech --export-labels <project.qet> <output.csv> "
+		err << "Usage: qelectrotech --export-labels <project.qet> <output.csv|.xlsx> "
 			   "devices|terminals|cables|wires [--full-designation]\n";
 		return 2;
 	}
