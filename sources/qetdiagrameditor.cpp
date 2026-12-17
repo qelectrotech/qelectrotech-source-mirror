@@ -2199,12 +2199,12 @@ void QETDiagramEditor::setUpActions()
 		action->setData(QString::fromLatin1(a.id));
 	}
 
-	QAction *straighten = m_align_actions_group.addAction(tr("Straighten branches"));
+	QAction *straighten = m_align_actions_group.addAction(QET::Icons::BranchesStraighten, tr("Straighten branches"));
 	ShortcutManager::instance().registerAction(straighten, "diagrameditor.straighten_branches", tr("Diagram editors"), QKeySequence());
 	straighten->setStatusTip(tr("Lines up the selected symbols wired one below the other, such as fuse, contactor and motor, under the highest one", "status bar tip"));
 	straighten->setData("straighten_branches");
 
-	QAction *spread = m_align_actions_group.addAction(tr("Spread branches evenly…"));
+	QAction *spread = m_align_actions_group.addAction(QET::Icons::BranchesSpread, tr("Spread branches evenly…"));
 	ShortcutManager::instance().registerAction(spread, "diagrameditor.spread_branches", tr("Diagram editors"), QKeySequence());
 	spread->setStatusTip(tr("Puts the same distance between the selected branches, over the whole sheet or along a line you draw", "status bar tip"));
 	spread->setData("spread_branches");
@@ -2435,6 +2435,9 @@ void QETDiagramEditor::setUpToolBar()
 	m_connections_tool_bar = new QToolBar(tr("Connections", "toolbar title"), this);
 	m_connections_tool_bar->setObjectName("connections");
 
+	m_align_tool_bar = new QToolBar(tr("Align", "toolbar title"), this);
+	m_align_tool_bar->setObjectName("align");
+
 		//The toolbar buttons that are widgets, not commands. Each is held by
 		//an action of this window, so it survives being taken off a toolbar.
 	auto add_widget = [this](const QString &id, QWidget *widget) {
@@ -2460,6 +2463,8 @@ void QETDiagramEditor::setUpToolBar()
 		//New: hidden until switched on in the toolbars' context menu, so
 		//the window looks as before for everyone
 	m_connections_tool_bar->hide();
+	addToolBar(Qt::TopToolBarArea, m_align_tool_bar);
+	m_align_tool_bar->hide();
 	addToolBar(Qt::TopToolBarArea, m_depth_tool_bar);
 
 	DiagramToolbarSettings::markWindow(this);
@@ -2521,7 +2526,8 @@ void QETDiagramEditor::rebuildToolBars()
 		return ShortcutManager::instance().action(id, this);
 	};
 	const QList<QToolBar *> built_in {main_tool_bar, view_tool_bar, diagram_tool_bar,
-					   m_add_item_tool_bar, m_connections_tool_bar, m_depth_tool_bar};
+					   m_add_item_tool_bar, m_connections_tool_bar,
+					   m_align_tool_bar, m_depth_tool_bar};
 	for (QToolBar *toolbar : built_in + m_custom_tool_bars) {
 		DiagramToolbarSettings::fill(toolbar, DiagramToolbarSettings::ids(toolbar->objectName()), resolve);
 			//A click places the symbol, the arrow beside it chooses it

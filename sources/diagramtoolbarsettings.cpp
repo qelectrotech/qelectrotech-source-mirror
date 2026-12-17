@@ -59,6 +59,7 @@ QStringList DiagramToolbarSettings::builtInNames()
 		QStringLiteral("diagram"),
 		QStringLiteral("adding"),
 		QStringLiteral("connections"),
+		QStringLiteral("align"),
 		QStringLiteral("diagram_depth_toolbar")};
 }
 
@@ -74,6 +75,8 @@ QString DiagramToolbarSettings::builtInTitle(const QString &name)
 		return QCoreApplication::translate("QETDiagramEditor", "Add");
 	if (name == QLatin1String("connections"))
 		return QCoreApplication::translate("QETDiagramEditor", "Connections", "toolbar title");
+	if (name == QLatin1String("align"))
+		return QCoreApplication::translate("QETDiagramEditor", "Align", "toolbar title");
 	if (name == QLatin1String("diagram_depth_toolbar"))
 		return QCoreApplication::translate("QETDiagramEditor", "Depth", "toolbar title");
 	return QString();
@@ -239,6 +242,20 @@ QStringList DiagramToolbarSettings::defaultIds(const QString &name)
 			QStringLiteral("diagrameditor.place_interruption"),
 			QStringLiteral("diagrameditor.place_report_outgoing"),
 			QStringLiteral("diagrameditor.place_report_incoming")};
+	}
+	if (name == QLatin1String("align")) {
+		return {QStringLiteral("diagrameditor.snap_selection_to_grid"),
+			separatorId(),
+			QStringLiteral("diagrameditor.align_left"),
+			QStringLiteral("diagrameditor.align_hcenter"),
+			QStringLiteral("diagrameditor.align_right"),
+			separatorId(),
+			QStringLiteral("diagrameditor.align_top"),
+			QStringLiteral("diagrameditor.align_vcenter"),
+			QStringLiteral("diagrameditor.align_bottom"),
+			separatorId(),
+			QStringLiteral("diagrameditor.straighten_branches"),
+			QStringLiteral("diagrameditor.spread_branches")};
 	}
 	if (name == QLatin1String("diagram_depth_toolbar")) {
 		return {QStringLiteral("depth.forward"),
