@@ -18,6 +18,7 @@
 #include "replaceconductordialog.h"
 
 #include <SearchAndReplace/searchandreplaceworker.h>
+#include <autoNum/ui/formulavariablepicker.h>
 #include "ui_replaceconductordialog.h"
 
 #include <qet.h>
@@ -88,6 +89,7 @@ void ReplaceConductorDialog::setProperties(const ConductorProperties &properties
 	ui->m_text_size_sb->setValue(m_properties.text_size);
 	ui->m_show_text->setChecked(m_properties.m_show_text);
 	sarw::setupLineEdit(ui->m_formula_le, ui->m_erase_formula_cb, m_properties.m_formula);
+	FormulaVariablePicker::attach(ui->m_formula_le, autonum::FormulaUse::WireText);
 	sarw::setupLineEdit(ui->m_text_le, ui->m_erase_text_cb, m_properties.text);
 	sarw::setupLineEdit(ui->m_function_le, ui->m_erase_function_cb, m_properties.m_function);
 	sarw::setupLineEdit(ui->m_tension_protocol_le, ui->m_erase_tension_protocol_cb, m_properties.m_tension_protocol);

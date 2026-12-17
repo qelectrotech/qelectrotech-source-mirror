@@ -17,6 +17,7 @@
 */
 #include "multielementinfowidget.h"
 
+#include <autoNum/ui/formulavariablepicker.h>
 #include <dataBase/projectdatabase.h>
 #include <placesuggestions.h>
 #include <diagram.h>
@@ -555,6 +556,9 @@ void MultiElementInfoWidget::buildInterface()
 		row->label = new QLabel(QETInformation::translatedInfoKey(key), content);
 		row->edit = new QLineEdit(content);
 		row->edit->setClearButtonEnabled(true);
+		if (key == QETInformation::ELMT_FORMULA) {
+			FormulaVariablePicker::attach(row->edit, autonum::FormulaUse::ElementLabel);
+		}
 		row->erase = new QCheckBox(content);
 		row->erase->setToolTip(tr("Delete this text"));
 		row->restore = new QToolButton(content);

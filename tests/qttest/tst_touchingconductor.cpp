@@ -39,16 +39,11 @@ class tst_touchingconductor : public QObject
 	private:
 		Diagram *m_diagram = nullptr;
 
-			/// A symbol with one terminal at (@p x, 0), facing @p facing
-		Element *symbol(const QString &name, int x, const QString &facing, const QPointF &pos)
+		Element *placeSymbol(const QString &name, const QPointF &pos, const QString &xml)
 		{
 			QDomDocument definition;
-			definition.setContent(QStringLiteral(
-				R"(<definition type="element" link_type="simple" width="20" height="20" hotspot_x="10" hotspot_y="10">
-<names><name lang="en">%1</name></names>
-<description><line x1="0" y1="0" x2="%2" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black"/>
-<terminal x="%2" y="0" orientation="%3"/></description></definition>)")
-					.arg(name).arg(x).arg(facing));
+			if (!definition.setContent(xml))
+				return nullptr;
 			auto *collection = m_diagram->project()->embeddedElementCollection();
 			if (!collection->addElementDefinition(QStringLiteral("import"), name, definition.documentElement()))
 				return nullptr;
@@ -61,6 +56,16 @@ class tst_touchingconductor : public QObject
 			m_diagram->addItem(element);
 			element->setPos(pos);
 			return element;
+		}
+
+		Element *symbol(const QString &name, int x, const QString &facing, const QPointF &pos, int y = 0)
+		{
+			return placeSymbol(name, pos, QStringLiteral(
+				R"(<definition type="element" link_type="simple" width="20" height="20" hotspot_x="10" hotspot_y="10">
+<names><name lang="en">%1</name></names>
+<description><line x1="0" y1="0" x2="%2" y2="%3" style="line-style:normal;line-weight:normal;filling:none;color:black"/>
+<terminal x="%2" y="%3" orientation="%4"/></description></definition>)")
+					.arg(name).arg(x).arg(y).arg(facing));
 		}
 
 			/// Magenta pixels when the scene's @p rect is drawn (not blue:
@@ -132,6 +137,106 @@ class tst_touchingconductor : public QObject
 			delete conductor;
 			delete a;
 			delete b;
+		}
+
+		void closeFacingTerminalsDoNotOvershoot_data()
+		{
+			QTest::addColumn<bool>("vertical");
+			QTest::addColumn<bool>("reverse");
+			QTest::addColumn<int>("spacing");
+			QTest::newRow("down") << true << false << 20;
+			QTest::newRow("up") << true << true << 20;
+			QTest::newRow("right") << false << false << 20;
+			QTest::newRow("left") << false << true << 20;
+			QTest::newRow("overlap-down") << true << false << 10;
+			QTest::newRow("overlap-up") << true << true << 10;
+			QTest::newRow("overlap-right") << false << false << 10;
+			QTest::newRow("overlap-left") << false << true << 10;
+		}
+
+		void closeFacingTerminalsDoNotOvershoot()
+		{
+			QFETCH(bool, vertical);
+			QFETCH(bool, reverse);
+			QFETCH(int, spacing);
+			const QString tag = QString::fromLatin1(QTest::currentDataTag());
+			constexpr int jumpDockOffset = 7;
+			const QPointF origin(100, 100);
+			const QPoint axis = vertical ? QPoint(0, 1) : QPoint(1, 0);
+			const QPoint offset = axis * jumpDockOffset;
+			Element *a = symbol(tag + QStringLiteral("_first"), offset.x(),
+				vertical ? QStringLiteral("s") : QStringLiteral("e"),
+				origin, offset.y());
+			Element *b = symbol(tag + QStringLiteral("_last"), -offset.x(),
+				vertical ? QStringLiteral("n") : QStringLiteral("w"),
+				origin + axis * spacing, -offset.y());
+			QVERIFY(a && b);
+			if (reverse)
+				qSwap(a, b);
+			const QPointF first = a->terminals().first()->dockConductor();
+			const QPointF last = b->terminals().first()->dockConductor();
+			Conductor *conductor = join(a, b);
+			const QPainterPath path = conductor->path();
+			QVERIFY(path.elementCount() >= 2);
+			const QPointF start = path.elementAt(0);
+			QCOMPARE(conductor->mapToScene(start), first);
+			QCOMPARE(conductor->mapToScene(path.currentPosition()), last);
+			const QPointF direction = last - first;
+			QPointF previous = start;
+			for (int i = 1; i < path.elementCount(); ++i) {
+				const QPointF next = path.elementAt(i);
+				const QPointF step = next - previous;
+				QVERIFY(QPointF::dotProduct(step, direction) > 0);
+				QCOMPARE(direction.x() == 0 ? step.x() : step.y(), 0.0);
+				previous = next;
+			}
+			delete conductor;
+			delete a;
+			delete b;
+		}
+
+		void outwardFacingTerminalsStillRouteOutward()
+		{
+			Element *a = symbol(QStringLiteral("out_top"), 0,
+				QStringLiteral("n"), QPointF(100, 100), -7);
+			Element *b = symbol(QStringLiteral("out_bottom"), 0,
+				QStringLiteral("s"), QPointF(100, 110), 7);
+			QVERIFY(a && b);
+			Conductor *conductor = join(a, b);
+			const QPainterPath path = conductor->path();
+			QVERIFY(path.elementCount() >= 2);
+			QVERIFY(path.elementAt(1).y < path.elementAt(0).y);
+			QVERIFY(path.elementAt(path.elementCount() - 2).y >
+				path.currentPosition().y());
+			delete conductor;
+			delete a;
+			delete b;
+		}
+
+		void automaticWiringChoosesAdjacentJumps()
+		{
+			const auto makeJump = [this](const QString &name, int y) {
+				return placeSymbol(name, QPointF(200, y), QStringLiteral(R"(
+<definition type="element" link_type="simple" width="20" height="30" hotspot_x="10" hotspot_y="15">
+<names><name lang="en">%1</name></names>
+<description><arc x="-3" y="-3" width="6" height="6" start="270" angle="180" style="line-style:normal;line-weight:normal;filling:none;color:black"/>
+<terminal x="0" y="-7" orientation="n"/><terminal x="0" y="7" orientation="s"/>
+</description></definition>)").arg(name));
+			};
+			Element *top = makeJump(QStringLiteral("jump_top"), 100);
+			Element *middle = makeJump(QStringLiteral("jump_middle"), 110);
+			Element *bottom = makeJump(QStringLiteral("jump_bottom"), 120);
+			QVERIFY(top && middle && bottom);
+			const auto pairs = middle->AlignedFreeTerminals();
+			QCOMPARE(pairs.size(), 2);
+			for (const auto &pair : pairs) {
+				const bool north = pair.first->orientation() == Qet::North;
+				QCOMPARE(pair.second->parentElement(), north ? top : bottom);
+				QCOMPARE(pair.second->alignedWithTerminal(), pair.first);
+			}
+			delete bottom;
+			delete middle;
+			delete top;
 		}
 };
 

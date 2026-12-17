@@ -3539,12 +3539,12 @@ Bunları da yeniden numaralandırmak istiyor musunuz?</numerusform>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="221"/>
         <source>The conductor&apos;s text is also written at each end of the conductor, along its direction.</source>
-        <translation type="unfinished"></translation>
+        <translation>İletkenin metni, iletkenin her iki ucuna da kendi yönü boyunca yazılır.</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="224"/>
         <source>Text at each end of the conductor</source>
-        <translation type="unfinished"></translation>
+        <translation>İletkenin her iki ucunda metin</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="231"/>
@@ -8369,12 +8369,12 @@ Oluşturulsun mu?</translation>
     <message>
         <location filename="../sources/elementdialog.cpp" line="128"/>
         <source>Only symbols that fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Yalnız uyan semboller</translation>
     </message>
     <message>
         <location filename="../sources/elementdialog.cpp" line="129"/>
         <source>Offer only symbols of the same kind: a terminal for a terminal, a coil for a coil, a contact for a contact...</source>
-        <translation type="unfinished"></translation>
+        <translation>Yalnız aynı türden sembolleri öner: klemens için klemens, bobin için bobin, kontak için kontak...</translation>
     </message>
     <message>
         <location filename="../sources/elementdialog.cpp" line="147"/>
@@ -11370,7 +11370,7 @@ Written to %4</source>
     <message>
         <location filename="../sources/exportpropertieswidget.cpp" line="178"/>
         <source>Format:</source>
-        <translation></translation>
+        <translation>Format:</translation>
     </message>
     <message>
         <location filename="../sources/exportpropertieswidget.cpp" line="181"/>
@@ -12970,22 +12970,22 @@ atayabilirsiz. Metin ve sayı girişleri ayrıca mevcut.</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1033"/>
         <source>Automatically add standard layers to new projects</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeni projelere standart katmanları kendiliğinden ekle</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1036"/>
         <source>When checked, newly created projects start with the defined standard layers already loaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>İşaretliyken yeni oluşturulan projeler, tanımlı standart katmanlar yüklenmiş olarak başlar.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1048"/>
         <source>Define standard layers...</source>
-        <translation type="unfinished"></translation>
+        <translation>Standart katmanları tanımla...</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1051"/>
         <source>Define the standard layers used by &quot;Load standard layers&quot; and optionally added to new projects.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;Standart katmanları yükle&quot; ile yüklenen ve isteğe bağlı olarak yeni projelere eklenen standart katmanları tanımla.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1070"/>
@@ -24127,7 +24127,7 @@ Saving over it would lose their changes.</source>
     <message>
         <location filename="../sources/projectview.cpp" line="929"/>
         <source>Delete conductors that could not be reconnected</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeniden bağlanamayan iletkenleri sil</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="943"/>
@@ -27013,7 +27013,7 @@ Kabloları daha sonra da otomatik olarak numaralandırabilirsiniz: kural istedi�
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4243"/>
         <source>Delete the selection anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçim yine de silinsin mi?</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4346"/>
@@ -27581,17 +27581,17 @@ Yine de devam edilsin mi?</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2843"/>
         <source>Display or hide the main toolbar</source>
-        <translation>Ana araç çubuğunu göster veya göster</translation>
+        <translation>Ana araç çubuğunu göster veya gizle</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2844"/>
         <source>Display or hide the Display toolbar</source>
-        <translation>Görünüm araç çubuğunu göster veya göster</translation>
+        <translation>Görünüm araç çubuğunu göster veya gizle</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2845"/>
         <source>Display or hide the Diagram toolbar</source>
-        <translation>Şema araç çubuğunu göster veya göster</translation>
+        <translation>Şema araç çubuğunu göster veya gizle</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2846"/>
@@ -29956,25 +29956,25 @@ bu klasörün çevrilmiş adı okunamadı, bu nedenle yerine klasör adı göste
         <location filename="../sources/editor/editorcommands.cpp" line="223"/>
         <source>bring forward</source>
         <comment>undo caption</comment>
-        <translation>Ön plana getir</translation>
+        <translation>en öne getir</translation>
     </message>
     <message>
         <location filename="../sources/editor/editorcommands.cpp" line="226"/>
         <source>raise</source>
         <comment>undo caption</comment>
-        <translation>yakına getir</translation>
+        <translation>bir öne getir</translation>
     </message>
     <message>
         <location filename="../sources/editor/editorcommands.cpp" line="229"/>
         <source>lower</source>
         <comment>undo caption</comment>
-        <translation>tut</translation>
+        <translation>bir arkaya gönder</translation>
     </message>
     <message>
         <location filename="../sources/editor/editorcommands.cpp" line="232"/>
         <source>Send to back</source>
         <comment>undo caption</comment>
-        <translation>en alta gönder</translation>
+        <translation>en arkaya gönder</translation>
     </message>
     <message>
         <location filename="../sources/editor/editorcommands.cpp" line="335"/>
@@ -30359,42 +30359,42 @@ Değiştirmek ister misiniz?</translation>
     <message>
         <location filename="../sources/qet.cpp" line="910"/>
         <source>Bring to front</source>
-        <translation>Ön plana getir</translation>
+        <translation>En öne getir</translation>
     </message>
     <message>
         <location filename="../sources/qet.cpp" line="911"/>
         <source>Raise</source>
-        <translation>Yakına getir</translation>
+        <translation>Bir öne getir</translation>
     </message>
     <message>
         <location filename="../sources/qet.cpp" line="912"/>
         <source>Lower</source>
-        <translation>Tut</translation>
+        <translation>Bir arkaya gönder</translation>
     </message>
     <message>
         <location filename="../sources/qet.cpp" line="913"/>
         <source>Send backward</source>
-        <translation>En alta gönder</translation>
+        <translation>En arkaya gönder</translation>
     </message>
     <message>
         <location filename="../sources/qet.cpp" line="915"/>
         <source>Bring the selection (s) to front</source>
-        <translation>Seçileni öne getir</translation>
+        <translation>Seçileni en öne getirir</translation>
     </message>
     <message>
         <location filename="../sources/qet.cpp" line="916"/>
         <source>Approach the selection (s)</source>
-        <translation>Seçileni yakınlaştır</translation>
+        <translation>Seçileni bir öne getirir</translation>
     </message>
     <message>
         <location filename="../sources/qet.cpp" line="917"/>
         <source>Move away the selection (s)</source>
-        <translation>Seçileni uzaklaştır</translation>
+        <translation>Seçileni bir arkaya gönderir</translation>
     </message>
     <message>
         <location filename="../sources/qet.cpp" line="918"/>
         <source>Send in the backward the selection (s)</source>
-        <translation>Seçilenleri arkaya gönder</translation>
+        <translation>Seçileni en arkaya gönderir</translation>
     </message>
     <message>
         <location filename="../sources/qet.cpp" line="920"/>
@@ -33536,7 +33536,7 @@ Bunları nasıl yerleştirmek istersiniz?</translation>
         <location filename="../sources/undocommand/removeunreconnectedwirescommand.cpp" line="33"/>
         <source>Delete conductors that could not be reconnected</source>
         <comment>undo command text</comment>
-        <translation type="unfinished"></translation>
+        <translation>Yeniden bağlanamayan iletkenleri sil</translation>
     </message>
 </context>
 <context>
@@ -36502,12 +36502,12 @@ Diğer alanlar kullanılmaz.</translation>
         <location filename="../sources/ui/layersdialog.cpp" line="1728"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1740"/>
         <source>Define standard layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Standart katmanları tanımla</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1733"/>
         <source>Define standard layers. These layers are loaded by &quot;Load standard layers&quot; and can be added automatically when creating new projects.</source>
-        <translation type="unfinished"></translation>
+        <translation>Standart katmanları tanımla. Bu katmanlar &quot;Standart katmanları yükle&quot; ile yüklenir ve yeni proje oluşturulurken kendiliğinden eklenebilir.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1745"/>
@@ -36577,60 +36577,60 @@ Diğer alanlar kullanılmaz.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1800"/>
         <source>Reset to defaults</source>
-        <translation type="unfinished"></translation>
+        <translation>Varsayılanlara dön</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1806"/>
         <source>* Standard layers cannot be renamed or removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>* Standart katmanlar yeniden adlandırılamaz ve kaldırılamaz.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1874"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1885"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1895"/>
         <source>Add new layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeni katman ekle</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1875"/>
         <source>Layer name (e.g. 100, Dimensions):</source>
-        <translation type="unfinished"></translation>
+        <translation>Katman adı (ör. 100, Ölçüler):</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1886"/>
         <source>Layer &quot;%1&quot; is a built-in layer.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; katmanı yerleşik bir katmandır.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1896"/>
         <source>A layer named &quot;%1&quot; already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; adında bir katman zaten var.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1903"/>
         <source>Layer description</source>
-        <translation type="unfinished"></translation>
+        <translation>Katman açıklaması</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1904"/>
         <source>Description for &quot;%1&quot; (optional):</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; için açıklama (isteğe bağlı):</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1924"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1935"/>
         <source>Rename layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Katmanı yeniden adlandır</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1925"/>
         <source>New name for &quot;%1&quot;:</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; için yeni ad:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1936"/>
         <source>Cannot rename layer to &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Katman &quot;%1&quot; olarak yeniden adlandırılamıyor.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2044"/>
@@ -36645,23 +36645,23 @@ Diğer alanlar kullanılmaz.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2185"/>
         <source>Layer color for &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; katmanının rengi</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2196"/>
         <source>Export standard layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Standart katmanları dışa aktar</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2198"/>
         <location filename="../sources/ui/layersdialog.cpp" line="2227"/>
         <source>Layer files (*.csv *.xml);;CSV files (*.csv);;XML files (*.xml)</source>
-        <translation type="unfinished"></translation>
+        <translation>Katman dosyaları (*.csv *.xml);;CSV dosyaları (*.csv);;XML dosyaları (*.xml)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2225"/>
         <source>Import standard layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Standart katmanları içe aktar</translation>
     </message>
 </context>
 <context>
@@ -41990,22 +41990,22 @@ Aşağıdaki değişkenler kullanılabilir:
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="423"/>
         <source>Unknown field %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Bilinmeyen alan %1</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="432"/>
         <source>%1 is too wide: %2 digits at most</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 çok geniş: en fazla %2 basamak</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="440"/>
         <source>The pattern needs the counter {n}</source>
-        <translation type="unfinished"></translation>
+        <translation>Desen {n} sayacını içermeli</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="719"/>
         <source>Number wires by pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Telleri desene göre numarala</translation>
     </message>
 </context>
 <context>
@@ -42013,82 +42013,82 @@ Aşağıdaki değişkenler kullanılabilir:
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="43"/>
         <source>Wire numbers by pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Desene göre tel numaraları</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="48"/>
         <source>New wires take their number from the pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeni teller numarasını desenden alır</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="51"/>
         <source>{page} folio, {column} column, {row} row, {location} location (+), {plant} plant (=), {n} counter, {n:2} at least two digits, {n:A} letters A, B ... Z, AA</source>
-        <translation type="unfinished"></translation>
+        <translation>{page} sayfa, {column} sütun, {row} satır, {location} konum (+), {plant} tesis (=), {n} sayaç, {n:2} en az iki basamak, {n:A} harfler A, B ... Z, AA</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="55"/>
         <source>Pattern:</source>
-        <translation type="unfinished"></translation>
+        <translation>Desen:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="57"/>
         <source>Starts again on each folio</source>
-        <translation type="unfinished"></translation>
+        <translation>Her sayfada yeniden başlar</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="58"/>
         <source>Starts again in each location (+)</source>
-        <translation type="unfinished"></translation>
+        <translation>Her konumda (+) yeniden başlar</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="59"/>
         <source>One counter for the project</source>
-        <translation type="unfinished"></translation>
+        <translation>Proje için tek sayaç</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="60"/>
         <source>Counter:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sayaç:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="63"/>
         <source>Numbers left free after each folio, for wires drawn later; the next folios keep their numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Sonradan çizilecek teller için her sayfadan sonra boş bırakılan numaralar; sonraki sayfalar numaralarını korur</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="66"/>
         <source>Reserve per folio:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sayfa başına ayır:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="68"/>
         <source>By columns (left to right)</source>
-        <translation type="unfinished"></translation>
+        <translation>Sütunlara göre (soldan sağa)</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="69"/>
         <source>By rows (top down)</source>
-        <translation type="unfinished"></translation>
+        <translation>Satırlara göre (yukarıdan aşağı)</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="70"/>
         <source>Order on the folio:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sayfadaki sıra:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="73"/>
         <source>Fixed: numbers stay, new wires take the first free one</source>
-        <translation type="unfinished"></translation>
+        <translation>Sabit: numaralar kalır, yeni teller ilk boş numarayı alır</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="75"/>
         <source>Recalculate: number every wire anew, in order</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeniden hesapla: her tel sırayla baştan numaralanır</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="76"/>
         <source>Numbers typed by hand (L1, +24V) and frozen wires stay in both</source>
-        <translation type="unfinished"></translation>
+        <translation>Elle yazılan numaralar (L1, +24V) ve sabitlenmiş teller ikisinde de kalır</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="79"/>
@@ -42098,17 +42098,17 @@ Aşağıdaki değişkenler kullanılabilir:
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="82"/>
         <source>First number:</source>
-        <translation type="unfinished"></translation>
+        <translation>İlk numara:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="90"/>
         <source>This pattern has no fixed text around the counter: names typed by hand that it could give, such as PE for {n:A}, are numbered anew. Freeze those wires to keep them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu desende sayacın çevresinde sabit metin yok: desenin verebileceği, elle yazılmış adlar ({n:A} için PE gibi) yeniden numaralanır. Bunları korumak için o telleri sabitleyin.</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="97"/>
         <source>Now</source>
-        <translation type="unfinished"></translation>
+        <translation>Şimdi</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="97"/>
@@ -42118,22 +42118,22 @@ Aşağıdaki değişkenler kullanılabilir:
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="103"/>
         <source>Number wires now</source>
-        <translation type="unfinished"></translation>
+        <translation>Telleri şimdi numarala</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="149"/>
         <source>Wire numbers by pattern...</source>
-        <translation type="unfinished"></translation>
+        <translation>Desene göre tel numaraları...</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="150"/>
         <source>Number the wires by a pattern like {page}.{n:2}: counter per folio, location or project, reserve per folio, by columns or rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Telleri {page}.{n:2} gibi bir desene göre numarala: sayfa, konum ya da proje başına sayaç, sayfa başına ayırma, sütunlara ya da satırlara göre</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="156"/>
         <source>Diagram editors</source>
-        <translation type="unfinished"></translation>
+        <translation>Şema düzenleyicileri</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="196"/>
@@ -42143,7 +42143,7 @@ Aşağıdaki değişkenler kullanılabilir:
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="202"/>
         <source>Every wire already has its number</source>
-        <translation type="unfinished"></translation>
+        <translation>Her telin zaten numarası var</translation>
     </message>
 </context>
 <context>

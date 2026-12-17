@@ -18,6 +18,7 @@
 #include "bridgepart.h"
 
 #include <diagram.h>
+#include <elementsmover.h>
 #include <qetproject.h>
 #include "bridgecreatedialog.h"
 #include "bridgemanager.h"
@@ -272,6 +273,7 @@ void BridgePart::mousePressEvent(QGraphicsSceneMouseEvent *event)
 		m_moving_line = true;
 		m_move_anchor = event->scenePos();
 		m_stretched_from = line();
+		beginLineGesture();
 		setSelected(true);
 		event->accept();
 		return;
@@ -292,6 +294,17 @@ void BridgePart::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 		const QPointF delta = to - from;
 		const QLineF was = m_stretched_from;
 		setLine(was.p1() + delta, was.p2() + delta);
+			//The line has come away from where the press found it, so
+			//there is something to write down when he lets go: without
+			//this the gesture would leave no undo step of its own and
+			//taking it back would only take back the rest of the
+			//selection, leaving this line where the hand left it
+		m_line_moved = true;
+			//Everything else he marked at the same time comes along
+			//too: the elements of the same selection are moved by the
+			//very step this line has taken, so one gesture moves
+			//whatever the selection is made of
+		carrySelection(line().p1() - m_move_line.p1());
 		event->accept();
 		return;
 	}
@@ -320,12 +333,62 @@ void BridgePart::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 */
 void BridgePart::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 {
-	if (!m_stretch_end && !m_moving_line) {
+		//The whole line was dragged to a new place: where it comes to
+		//rest is worked out the same way as it always was, but handed
+		//over to the gesture as a whole rather than pushed here, since
+		//the sheet may still have the rest of the selection to write
+		//down with it -- one gesture, one undo step.
+	if (m_moving_line)
+	{
+		m_moving_line = false;
+		QList<QUndoCommand *> pending;
+		const bool cancelled = !settleLineGesture(pending);
+		if (!diagram())
+		{
+			qDeleteAll(pending);
+			pending.clear();
+			abortLineGesture();
+			event->accept();
+			return;
+		}
+
+		ElementsMover &mover = diagram()->elementsMover();
+		if (cancelled)
+		{
+			qDeleteAll(pending);
+			pending.clear();
+				//Everything the gesture took, the elements included,
+				//goes back to where he picked it up: nothing at all
+				//is written when he calls it off
+			mover.cancelMovement();
+			abortLineGesture();
+		}
+		else
+		{
+			if (!pending.isEmpty() && !mover.isReady())
+			{
+				mover.addExtraCommands(pending);
+				pending.clear();
+			}
+			else
+			{
+				for (QUndoCommand *step : pending) {
+					diagram()->undoStack().push(step);
+				}
+				pending.clear();
+			}
+			mover.endMovement();
+			doneLineGesture();
+		}
+		event->accept();
+		return;
+	}
+
+	if (!m_stretch_end) {
 		QetGraphicsItem::mouseReleaseEvent(event);
 		return;
 	}
 	m_stretch_end = 0;
-	m_moving_line = false;
 
 	Bridge *bridge = m_bridge;
 	Diagram *folio = diagram();
@@ -451,6 +514,242 @@ void BridgePart::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 	BridgeManager::writeInformation(project, after, information_after, command);
 	folio->undoStack().push(command);
 	event->accept();
+}
+
+/**
+	@brief BridgePart::beginLineGesture
+	A gesture the sheet drives is taking this line along: where it
+	found it is remembered, so that calling the gesture off puts it
+	back exactly there, and what it changes is written down only once,
+	at the end.
+*/
+void BridgePart::beginLineGesture()
+{
+	m_move_line = line();
+	m_line_moved = false;
+	m_in_gesture = true;
+	m_mover_started = false;
+	m_told_mover = QPointF();
+}
+
+/**
+	@brief BridgePart::continueLineGesture
+	Take one more step of a move the sheet is driving: the line follows
+	by that much, the way it does when the finger is on it itself.
+	@param delta how far to come, in scene units
+*/
+void BridgePart::continueLineGesture(const QPointF &delta)
+{
+	if (delta.isNull()) {
+		return;
+	}
+	setLine(m_p1 + delta, m_p2 + delta);
+	m_line_moved = true;
+	update();
+}
+
+/**
+	@brief BridgePart::carrySelection
+	Everything else he marked at the same time comes along too: the
+	elements of the same selection are moved by the very step this
+	line has taken, so that one gesture moves whatever the selection
+	is made of instead of two halves of it going different ways.
+
+	The step handed over is the part of the gesture the sheet has not
+	been told yet: what this line measures is how far it has come all
+	in altogether, from where the press found it, while the sheet takes
+	one step at a time.
+	@param total_delta how far this line has come since the press
+*/
+void BridgePart::carrySelection(const QPointF &total_delta)
+{
+	if (!diagram()) {
+		return;
+	}
+
+	ElementsMover &mover = diagram()->elementsMover();
+	if (!m_mover_started)
+	{
+			//Once per gesture rather than once per step: when nothing
+			//but the line is marked the sheet has nothing to move of
+			//its own, and must not be asked to start over at every step
+		m_mover_started = true;
+		m_told_mover = QPointF();
+		mover.beginMovement(diagram(), this);
+	}
+
+	const QPointF step = total_delta - m_told_mover;
+	m_told_mover = total_delta;
+	if (!step.isNull()) {
+		mover.continueMovement(step);
+	}
+}
+
+/**
+	@brief BridgePart::settleLineGesture
+	Where this line comes to rest after a gesture carried it, worked
+	out the same way as after a drag of its own: which terminals it
+	lands on now, asked before anything changes hands. The step is
+	handed over rather than pushed, so that the movement as a whole
+	ends up as one single undo step.
+	@param steps receives the undo step of this line, if any
+	@return false when he called the gesture off
+*/
+bool BridgePart::settleLineGesture(QList<QUndoCommand *> &steps)
+{
+	if (!m_line_moved || line() == m_move_line) {
+		return true;
+	}
+
+	Bridge *bridge = m_bridge;
+	Diagram *folio = diagram();
+	QETProject *project = folio ? folio->project() : nullptr;
+	if (!bridge || !project) {
+		return true;
+	}
+
+	const QLineF before_line = m_move_line;
+	const QLineF after_line = line();
+	const QList<BridgeTerminal> before = bridge->terminals();
+	const QList<BridgeTerminal> after = BridgeManager::terminalsOfBridge(project, bridge);
+
+	if (before_line == after_line && before == after) {
+		return true;
+	}
+
+		//What is one bridge carried on over the sheets is one bridge:
+		//an end coming to a sheet reference joins the bridge that
+		//reference stands for -- one unit, one voltage, one limit -- the
+		//way a line drawn onto an existing bridge joins it
+	Bridge *joined = BridgeManager::joinTarget(project, after, bridge);
+	Bridge *unit = joined ? joined : bridge;
+
+		//A sheet reference is the way to the next sheet and fills no
+		//place of the bridge: what is counted are the Klemmen the line
+		//lands on and did not land on before
+	int added = 0;
+	for (const BridgeTerminal &terminal : after) {
+		if (!terminal.reference && !unit->hasTerminal(terminal)) {
+			++added;
+		}
+	}
+	if (added && unit->wouldExceed(added)) {
+		setLine(before_line.p1(), before_line.p2());
+		QMessageBox::warning(nullptr, tr("That bridge cannot be built"),
+							 tr("The line would land on %1 terminal(s) more than the "
+								"bridge may hold: it keeps the length it had.")
+							 .arg(added));
+		return false;
+	}
+
+		//One bar lies across one Klemmleiste: an end which would take
+		//terminals of another one keeps the length it had
+	const QStringList strips = BridgeManager::clashingStrips(project, after);
+	if (!strips.isEmpty()) {
+		setLine(before_line.p1(), before_line.p2());
+		QMessageBox::warning(nullptr, tr("That bridge cannot be built"),
+							 tr("A bridge lies across one terminal strip: the "
+								"line would take terminals of %1, and keeps "
+								"the length it had.")
+							 .arg(strips.join(QStringLiteral(", "))));
+		return false;
+	}
+
+		//What the bridge carries as information follows the terminals:
+		//when they do not agree the user is asked which the bridge takes
+		//-- its own among the candidates -- and cancelling leaves the
+		//line the length it had. The unit joined carries its own voltage
+		//to the new half of it.
+	const QString unit_tension = joined
+			? (joined->tensionText().isEmpty()
+			   ? bridge->tensionText() : joined->tensionText())
+			: bridge->tensionText();
+	const BridgeInformation information_before{joined ? unit_tension
+													 : bridge->tensionText()};
+	QList<BridgeInformation> candidates = BridgeManager::informationSets(project, after);
+	candidates.prepend(information_before);
+	bool take_information = false;
+	const BridgeInformation information_after =
+			BridgeCreateDialog::askForInformation(candidates, &take_information);
+	if (!take_information) {
+		setLine(before_line.p1(), before_line.p2());
+		return false;
+	}
+
+	if (joined)
+	{
+			//One undo step for the two of them: first the bridges become
+			//one, then the unit which now holds the line gets the
+			//terminals it crosses
+		auto *outer = new QUndoCommand();
+		outer->setText(tr("Joining a bridge over a sheet reference", "undo command text"));
+		new MergeBridgesCommand(bridge, joined, outer);
+
+		QList<BridgeTerminal> merged_before = joined->terminals();
+		for (const BridgeTerminal &terminal : before) {
+			if (!merged_before.contains(terminal)) {
+				merged_before << terminal;
+			}
+		}
+		QList<BridgeTerminal> merged_after = joined->terminals();
+		for (const BridgeTerminal &terminal : after) {
+			if (!merged_after.contains(terminal)) {
+				merged_after << terminal;
+			}
+		}
+		const BridgeInformation carried{joined->tensionText().isEmpty()
+					? information_after.tension : joined->tensionText()};
+		new ChangeBridgeGeometryCommand(joined, this,
+										before_line, after_line,
+										merged_before, merged_after,
+										carried, carried, outer);
+		BridgeManager::pairReferences(project, joined, outer);
+		BridgeManager::writeInformation(project, merged_after, carried, outer);
+		steps.append(outer);
+		return true;
+	}
+
+	auto *command = new ChangeBridgeGeometryCommand(bridge, this,
+													before_line, after_line,
+													before, after,
+													information_before, information_after);
+		//A reference which has come to this bridge finds the one on the
+		//other sheet: they link with the change
+	BridgeManager::pairReferences(project, bridge, command);
+		//Bridge and wires say the same thing: what the bridge carries
+		//goes onto the wires it sits on, in the very same undo step
+	BridgeManager::writeInformation(project, after, information_after, command);
+	steps.append(command);
+	return true;
+}
+
+/**
+	@brief BridgePart::abortLineGesture
+	Put this line back where the gesture found it: nothing was written
+	down, so there is nothing to undo and the drawing is as it was
+	before the gesture started.
+*/
+void BridgePart::abortLineGesture()
+{
+	if (m_line_moved)
+	{
+		setLine(m_move_line.p1(), m_move_line.p2());
+		update();
+	}
+	m_line_moved = false;
+	m_in_gesture = false;
+	m_mover_started = false;
+}
+
+/**
+	@brief BridgePart::doneLineGesture
+	The gesture is over for this line: forget where it began.
+*/
+void BridgePart::doneLineGesture()
+{
+	m_line_moved = false;
+	m_in_gesture = false;
+	m_mover_started = false;
 }
 
 /**

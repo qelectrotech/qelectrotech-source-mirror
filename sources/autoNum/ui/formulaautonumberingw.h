@@ -18,6 +18,8 @@
 #ifndef FORMULAAUTONUMBERINGW_H
 #define FORMULAAUTONUMBERINGW_H
 
+#include "../formulavariables.h"
+
 #include <QWidget>
 
 class QAbstractButton;
@@ -38,7 +40,8 @@ class FormulaAutonumberingW : public QWidget
 	
 	//METHODS
 	public:
-		explicit FormulaAutonumberingW(QWidget *parent = nullptr);
+		explicit FormulaAutonumberingW(autonum::FormulaUse use = autonum::FormulaUse::ElementLabel,
+									   QWidget *parent = nullptr);
 		~FormulaAutonumberingW() override;
 		QString formula();
 		void setContext(const QString&);

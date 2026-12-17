@@ -24,6 +24,8 @@
 
 #include <QPointer>
 
+class QUndoCommand;
+
 /**
 	@brief The line a bridge is drawn as on one folio.
 
@@ -65,6 +67,38 @@ class BridgePart : public QetGraphicsItem
 			*/
 		static QList<BridgePart *> allParts();
 
+			/**
+				A gesture the sheet drives takes this line along with
+				the rest of the selection: the line is taken up, carried
+				one step at a time, settled once for the whole gesture
+				and then either done or aborted -- and a line which
+				never moves simply has no undo step to hand over.
+			*/
+		void beginLineGesture();
+			///Take one more step of such a move, by that much
+		void continueLineGesture(const QPointF &delta);
+			/**
+				Where this line comes to rest, worked out the same way as
+				after a drag of its own: which terminals it lands on now,
+				asked before anything changes hands. The step is handed
+				over rather than pushed, so that the movement as a whole
+				ends up as one single undo step.
+				@param steps receives the undo step of this line, if any
+				@return false when he called the gesture off
+			*/
+		bool settleLineGesture(QList<QUndoCommand *> &steps);
+			///Put this line back where the gesture found it
+		void abortLineGesture();
+			///The gesture is over for this line: forget where it began
+		void doneLineGesture();
+			/**
+				True while a gesture is carrying this line: its ends
+				then go where the gesture takes them and are not pulled
+				onto the pins of the symbols by the move of those
+				symbols (see BridgeManager::followDocks).
+			*/
+		bool inLineGesture() const {return m_in_gesture;}
+
 		void setLine(const QPointF &p1, const QPointF &p2);
 			/**
 				A line moved about -- a paste puts it down elsewhere, a
@@ -95,6 +129,9 @@ class BridgePart : public QetGraphicsItem
 	private:
 		QColor drawColor() const;
 		qreal lineWidth() const;
+			///Tell the sheet about the step this line has taken, so
+			///that the rest of the selection comes along with it
+		void carrySelection(const QPointF &total_delta);
 
 	private:
 		QPointer<Bridge> m_bridge;
@@ -109,6 +146,18 @@ class BridgePart : public QetGraphicsItem
 			///Where the line stood when the drag began, to put it back
 			///when what it would take cannot be built
 		QLineF m_stretched_from;
+			///Where a gesture taking the line along found it, to put
+			///it back when the gesture is called off and to know what
+			///it changed when it is written down
+		QLineF m_move_line;
+			///A gesture is carrying this line right now
+		bool m_in_gesture = false;
+			///Such a gesture has moved it from where it found it
+		bool m_line_moved = false;
+			///The rest of the selection is carried by the sheet, and
+			///how far it has already been told (see carrySelection)
+		bool m_mover_started = false;
+		QPointF m_told_mover;
 			///Drawn in the colour of a problem while a terminal hovers
 			///over a bridge which cannot take it
 		bool m_refused = false;

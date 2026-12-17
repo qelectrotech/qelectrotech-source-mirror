@@ -211,8 +211,10 @@ class Conductor : public QGraphicsObject
 		qreal drawnWidth() const;
 
 	private:
+		qreal textClearance() const;
 		bool textCrossesOtherWires(
 				std::optional<QSet<Conductor *>> &potential);
+		bool textCoversSymbols() const;
 		void placeTextsCrossed();
 		void slideTextOffOtherWires(const QPointF &anchor,
 									Qt::Orientations orientation);
