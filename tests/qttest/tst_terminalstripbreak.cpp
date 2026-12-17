@@ -30,6 +30,7 @@
 #include "qetresult.h"
 
 #include <QCheckBox>
+#include <QComboBox>
 #include <QDomDocument>
 #include <QFile>
 #include <QLabel>
@@ -579,10 +580,18 @@ class tst_terminalstripbreak : public QObject
 		AddTerminalStripItemDialog dialog(folio_);
 		auto *field_ = dialog.findChild<QLineEdit *>(QStringLiteral("m_folio_title_le"));
 		QVERIFY(field_);
-			//The dialog names its variables beside the field, and
-			//every one of them reads the plan of its own sheet
-		QVERIFY(dialog.findChild<QLabel *>(QStringLiteral("m_folio_title_variables"))
-				->text().contains(QStringLiteral("%{strip}")));
+			//The dialog offers its variables in a dropdown beside the
+			//field, and every one of them reads the plan of its own
+			//sheet
+		auto *combo_ = dialog.findChild<QComboBox *>(
+					QStringLiteral("m_folio_title_variables"));
+		QVERIFY(combo_);
+		bool named_ = false;
+		for (int row_ = 0 ; row_ < combo_->count() ; ++row_) {
+			named_ = named_
+					|| combo_->itemText(row_).contains(QStringLiteral("%{strip}"));
+		}
+		QVERIFY2(named_, "the dropdown does not offer the strip");
 		field_->setText(QStringLiteral("Plan %{installation} %{location} %{strip}"));
 		dialog.findChild<QCheckBox *>(QStringLiteral("m_place_all_cb"))->setChecked(true);
 		dialog.place();

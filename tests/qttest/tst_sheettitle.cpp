@@ -18,7 +18,6 @@
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "dataBase/projectdatabase.h"
-#include "dataBase/ui/elementquerywidget.h"
 #include "dataBase/ui/plcquerywidget.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
@@ -35,10 +34,12 @@
 #include "titleblockproperties.h"
 #include "utils/qetutils.h"
 
+#include <QCheckBox>
+#include <QComboBox>
 #include <QDomDocument>
 #include <QLabel>
+#include <QLineEdit>
 #include <QListWidget>
-#include <QListWidgetItem>
 #include <QSqlQuery>
 #include <QSqlRecord>
 #include <QStandardItemModel>
@@ -225,56 +226,60 @@ private slots:
 				 QStringList({QStringLiteral("a")}));
 		QCOMPARE(TableVariables::keysIn(QStringLiteral("IO list")), QStringList());
 		QCOMPARE(TableVariables::keysIn(QStringLiteral("list {of} things")), QStringList());
-
-		QListWidgetItem item(QStringLiteral("Address"));
-		TableVariables::annotate(&item, QStringLiteral("plc_address"));
-		QCOMPARE(item.text(), QStringLiteral("Address  (%{plc_address})"));
-			//And the name of the information reads without the variable
-		QCOMPARE(TableVariables::nameOf(item.text()), QStringLiteral("Address"));
-		QCOMPARE(TableVariables::nameOf(QStringLiteral("Address")),
-				 QStringLiteral("Address"));
 	}
 
 	/**
-		The Content tab says which variable reads which information:
-		every entry of a list of informations carries its own, and a
-		list which shows a text rather than a list names them in a line
-		of their own. Only in this dialog: the same widgets pick the
-		columns of a CSV export and the properties of a table already
-		on a sheet, where a sheet title variable means nothing.
+		The Content tab offers the variables beside the sheet title
+		field: one entry per information of the list, the name the
+		table gives it and the -- never translated -- variable, in a
+		dropdown which the checkbox switches on. The list of
+		informations itself keeps its names as they were: they are for
+		reading, the variables are for the field.
 	*/
-	void theContentTabNamesTheVariables()
+	void theContentTabOffersTheVariables()
 	{
-		{
-			AddTableDialog dialog(new PlcQueryWidget());
-			const auto lists = dialog.findChildren<QListWidget *>();
-			QVERIFY2(!lists.isEmpty(), "the lists of the SPS informations");
-			bool named = false;
-			for (const auto *list : lists) {
-				for (int row = 0 ; row < list->count() ; ++row) {
-					named = named || list->item(row)->text().contains(QStringLiteral("(%{"));
-				}
+		AddTableDialog dialog(new PlcQueryWidget());
+		auto *check = dialog.findChild<QCheckBox *>(
+					QStringLiteral("m_insert_variable_cb"));
+		auto *combo = dialog.findChild<QComboBox *>(
+					QStringLiteral("m_folio_title_variables"));
+		QVERIFY2(check, "the checkbox which switches the variables on");
+		QVERIFY2(combo, "the dropdown of the variables");
+			//Nothing offered until the checkbox asks for it
+		QVERIFY2(!combo->isEnabled(), "the variables are offered unchecked");
+		check->setChecked(true);
+		QVERIFY2(combo->isEnabled(), "the checkbox does not switch them on");
+
+		QVERIFY(combo->count() > 0);
+		for (int row = 0 ; row < combo->count() ; ++row) {
+			const QString text = combo->itemText(row);
+			QVERIFY2(text.contains(QStringLiteral("(%{")), qPrintable(text));
+			QVERIFY2(!text.section(QStringLiteral("  ("), 0, 0).isEmpty(),
+					 qPrintable(text));
+			QVERIFY2(!combo->itemData(row).toString().isEmpty(), qPrintable(text));
+		}
+
+			//The list of informations keeps its names as they were
+		const auto lists = dialog.findChildren<QListWidget *>();
+		QVERIFY(!lists.isEmpty());
+		for (const auto *list : lists) {
+			for (int row = 0 ; row < list->count() ; ++row) {
+				QVERIFY2(!list->item(row)->text().contains(QStringLiteral("(%{")),
+						 qPrintable(list->item(row)->text()));
 			}
-			QVERIFY2(named, "no information of the list names its variable");
 		}
-		{
-			AddTableDialog dialog(new ListQueryWidget(ListQueryWidget::Device));
-			const auto *line = dialog.findChild<QLabel *>(
-						QStringLiteral("m_folio_title_variables"));
-			QVERIFY(line);
-			QVERIFY2(line->text().contains(QStringLiteral("%{device}")),
-					 qPrintable(line->text()));
-		}
-			//The same widget on its own, as a CSV export builds it:
-			//columns to pick, with no sheet title to write a variable
-			//for
-		ElementQueryWidget plain;
-		auto *list = plain.findChild<QListWidget *>(QStringLiteral("m_var_list"));
-		QVERIFY2(list, "the list of the exportable columns");
-		QVERIFY(list->count() > 0);
-		for (int row = 0 ; row < list->count() ; ++row) {
-			QVERIFY2(!list->item(row)->text().contains(QStringLiteral("(%{")),
-					 qPrintable(list->item(row)->text()));
+
+			//A list with no picker of its own names its variables all
+			//the same, with the names the table gives its columns
+		AddTableDialog fixed(new ListQueryWidget(ListQueryWidget::Device));
+		auto *fixed_combo = fixed.findChild<QComboBox *>(
+					QStringLiteral("m_folio_title_variables"));
+		QVERIFY(fixed_combo);
+		QVERIFY2(fixed_combo->count() > 0, "the device list offers no variable");
+		for (int row = 0 ; row < fixed_combo->count() ; ++row) {
+			const QString text = fixed_combo->itemText(row);
+			QVERIFY2(!text.section(QStringLiteral("  ("), 0, 0).isEmpty(),
+					 qPrintable(text));
 		}
 	}
 
@@ -348,6 +353,73 @@ private slots:
 		QCOMPARE(folio->border_and_titleblock.title(), QStringLiteral("Kept"));
 		QCOMPARE(project.undoStack()->count(), before + 1);
 		QCOMPARE(chainOf(folio).size(), 1);
+	}
+
+	/**
+		Picking a variable out of the dropdown writes it into the
+		field, behind the text already there, and leaves the dropdown
+		with nothing chosen so that the same variable can be picked
+		again.
+	*/
+	void pickingAVariableWritesItIntoTheField()
+	{
+		AddTableDialog dialog(new PlcQueryWidget());
+		auto *check = dialog.findChild<QCheckBox *>(
+					QStringLiteral("m_insert_variable_cb"));
+		auto *combo = dialog.findChild<QComboBox *>(
+					QStringLiteral("m_folio_title_variables"));
+		auto *field = dialog.findChild<QLineEdit *>(
+					QStringLiteral("m_folio_title_le"));
+		QVERIFY(check);
+		QVERIFY(combo);
+		QVERIFY(field);
+		check->setChecked(true);
+		QVERIFY(combo->count() > 1);
+
+		const QString first = combo->itemData(0).toString();
+		QVERIFY(!first.isEmpty());
+			//What a click on an entry of the dropdown does
+		QVERIFY(QMetaObject::invokeMethod(combo, "activated", Qt::DirectConnection,
+										  Q_ARG(int, 0)));
+		QCOMPARE(field->text(), TableVariables::name(first));
+		QCOMPARE(combo->currentIndex(), -1);
+
+			//And behind the text already there, with a space in front
+		field->setText(QStringLiteral("IO list"));
+		field->end(false);
+		const QString second = combo->itemData(1).toString();
+		QVERIFY(!second.isEmpty());
+		QVERIFY(QMetaObject::invokeMethod(combo, "activated", Qt::DirectConnection,
+										  Q_ARG(int, 1)));
+		QCOMPARE(field->text(),
+				 QStringLiteral("IO list ") + TableVariables::name(second));
+	}
+
+	/**
+		A variable this list does not have says so in the dialog at
+		now, rather than leaving the text back on the sheet without a
+		word about it.
+	*/
+	void anUnknownVariableIsSaidOutLoud()
+	{
+		AddTableDialog dialog(new PlcQueryWidget());
+		auto *field = dialog.findChild<QLineEdit *>(QStringLiteral("m_folio_title_le"));
+		auto *warning = dialog.findChild<QLabel *>(
+					QStringLiteral("m_folio_title_warning"));
+		QVERIFY(field);
+		QVERIFY(warning);
+		QVERIFY2(warning->isHidden(), "a warning before anything is typed");
+
+		field->setText(QStringLiteral("IO list %{nonesuch}"));
+		QVERIFY2(!warning->isHidden(), "an unknown variable is not said out");
+		QVERIFY2(warning->text().contains(QStringLiteral("%{nonesuch}")),
+				 qPrintable(warning->text()));
+
+			//One this list does have, and one with no variable in it
+		field->setText(QStringLiteral("IO list %{label}"));
+		QVERIFY2(warning->isHidden(), qPrintable(warning->text()));
+		field->setText(QStringLiteral("IO list"));
+		QVERIFY2(warning->isHidden(), qPrintable(warning->text()));
 	}
 
 	/**
@@ -450,6 +522,76 @@ private slots:
 		QetGraphicsTableFactory::create(unknown.folio, &unknown_dialog);
 		QCOMPARE(unknown.folio->border_and_titleblock.title(),
 				 QStringLiteral("IO list %{nonesuch}"));
+	}
+
+	/**
+		A dialog exactly as it opens: no column chosen yet, so the
+		table's own query comes back with nothing at all. The variable
+		of the sheet title is read from a query beside it all the
+		same -- what the dialog a person really opens is.
+	*/
+	void titleResolvesOnAFreshDialog()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		TitleBlockProperties tb = folio->border_and_titleblock.exportTitleBlock();
+		tb.plant = QStringLiteral("FACTORY");
+		tb.locmach = QStringLiteral("CP1");
+		folio->border_and_titleblock.importTitleBlock(tb);
+		QVERIFY(setCard(symbol(folio, {100, 100}), QStringLiteral("A01"), 2));
+		project.dataBase()->updateDB();
+
+		AddTableDialog dialog(new PlcQueryWidget());
+		auto *widget = dynamic_cast<PlcQueryWidget *>(dialog.contentWidget());
+		QVERIFY(widget);
+		QVERIFY2(widget->selectedKeys().isEmpty(),
+				 "this test is about a dialog nothing was chosen in");
+		dialog.setAdjustTableToFolio(true);
+		dialog.setAddNewTableToNewDiagram(true);
+		dialog.setFolioTitle(QStringLiteral("SPS-Liste %{label}"));
+		QetGraphicsTableFactory::create(folio, &dialog);
+
+		QCOMPARE(folio->border_and_titleblock.title(),
+				 QStringLiteral("SPS-Liste A01"));
+	}
+
+	/**
+		A table whose columns come from a query typed by hand -- one
+		which renames them, printf(label) BMK and so on -- does not
+		keep a sheet title from reading the information behind those
+		columns: the query read beside the table's own is built from
+		the list rather than from the one typed, and is only read
+		alongside it when it comes back with the same rows in the same
+		order.
+	*/
+	void aHandWrittenQueryDoesNotKeepTheTitle()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		TitleBlockProperties tb = folio->border_and_titleblock.exportTitleBlock();
+		tb.plant = QStringLiteral("FACTORY");
+		tb.locmach = QStringLiteral("CP1");
+		folio->border_and_titleblock.importTitleBlock(tb);
+		QVERIFY(setCard(symbol(folio, {100, 100}), QStringLiteral("A01"), 2));
+		QVERIFY(setCard(symbol(folio, {100, 400}), QStringLiteral("A02"), 2));
+		project.dataBase()->updateDB();
+
+		AddTableDialog dialog(new PlcQueryWidget());
+		auto *widget = dynamic_cast<PlcQueryWidget *>(dialog.contentWidget());
+		QVERIFY(widget);
+			//The columns renamed the way a person renames them by hand
+		widget->setQuery(QStringLiteral(
+			"SELECT printf(label) BMK, manufacturer, designation, description, "
+			"printf(plc_type) Typ, printf(plc_address) Adresse, plc_function, "
+			"plc_comment, printf(plc_crossref) Verweis FROM qet_plc_list "
+			"ORDER BY structure_id, plc_uuid, entry"));
+		dialog.setAdjustTableToFolio(true);
+		dialog.setAddNewTableToNewDiagram(true);
+		dialog.setFolioTitle(QStringLiteral("SPS-Liste %{label}"));
+		QetGraphicsTableFactory::create(folio, &dialog);
+
+		QCOMPARE(folio->border_and_titleblock.title(),
+				 QStringLiteral("SPS-Liste A01"));
 	}
 
 	/**

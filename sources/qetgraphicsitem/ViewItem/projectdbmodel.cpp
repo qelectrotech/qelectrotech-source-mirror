@@ -33,18 +33,20 @@
 #include <QSqlError>
 #include <QSqlRecord>
 
-namespace {
-	/**
-		@brief listHeader
-		@param identifier the identifier of a list table (ListQueryWidget)
-		@param field a column of its query
-		@return the column's title, empty for a table or a column that is
-		not one of the list tables'
-	*/
-QString listHeader(const QString &identifier, const QString &field)
+/**
+	@brief ProjectDBModel::listHeader
+	@param identifier the identifier of the table's query: a list table
+	(ListQueryWidget), the project's revision history, ...
+	@param field a column of that query
+	@return the name the table shows for that column, empty for a
+	table or a column it does not name. The same name a sheet title
+	writes behind the variable reading that column
+*/
+QString ProjectDBModel::listHeader(const QString &identifier, const QString &field)
 {
 	static const QStringList lists{QStringLiteral("device_list"), QStringLiteral("wiring_table"),
-								   QStringLiteral("plc_list"), QStringLiteral("signal_list")};
+								   QStringLiteral("plc_list"), QStringLiteral("signal_list"),
+								   QStringLiteral("revisions")};
 	if (!lists.contains(identifier)) {
 		return QString();
 	}
@@ -79,10 +81,15 @@ QString listHeader(const QString &identifier, const QString &field)
 			{QStringLiteral("terminals"), QCoreApplication::translate("ProjectDBModel", "Terminals")},
 			{QStringLiteral("wires"), QCoreApplication::translate("ProjectDBModel", "Wires")},
 			{QStringLiteral("folio_number"), QCoreApplication::translate("ProjectDBModel", "First sheet")},
-			{QStringLiteral("folios"), QCoreApplication::translate("ProjectDBModel", "Sheets")}}}
+			{QStringLiteral("folios"), QCoreApplication::translate("ProjectDBModel", "Sheets")}}},
+		{QStringLiteral("revisions"), {
+			{QStringLiteral("revision"), QCoreApplication::translate("ProjectDBModel", "Revision")},
+			{QStringLiteral("date"), QCoreApplication::translate("ProjectDBModel", "Date")},
+			{QStringLiteral("description"), QCoreApplication::translate("ProjectDBModel", "Description")},
+			{QStringLiteral("author"), QCoreApplication::translate("ProjectDBModel", "Author")},
+			{QStringLiteral("approver"), QCoreApplication::translate("ProjectDBModel", "Approved by")}}}
 	};
 	return titles.value(identifier).value(field);
-}
 }
 
 /**
@@ -515,20 +522,10 @@ void ProjectDBModel::setHeaderString()
 		m_column_keys.append(field_name);
 		QString header_name;
 		
-			//A revision table names its columns as the Revisions page does
-		if (m_identifier == QLatin1String("revisions")
-				&& (field_name == QLatin1String("revision") || field_name == QLatin1String("date")
-					|| field_name == QLatin1String("description") || field_name == QLatin1String("author")
-					|| field_name == QLatin1String("approver"))) {
-			header_name = field_name == QLatin1String("revision") ? tr("Revision")
-					: field_name == QLatin1String("date") ? tr("Date")
-					: field_name == QLatin1String("description") ? tr("Description")
-					: field_name == QLatin1String("author") ? tr("Author")
-					: tr("Approved by");
-		} else if (field_name.startsWith(QLatin1String("revision_"))
-				   && field_name.mid(9).toInt() > 0) {
-				//A summary's column of one revision (#2069): headed by
-				//the revision's index, A, B..., else its place in the list
+			//A summary's column of one revision (#2069): headed by
+			//the revision's index, A, B..., else its place in the list
+		if (field_name.startsWith(QLatin1String("revision_"))
+			&& field_name.mid(9).toInt() > 0) {
 			const int n = field_name.mid(9).toInt();
 			const auto revisions = m_project->revisions().revisions();
 			header_name = n <= revisions.size() && !revisions.at(n - 1).revision.isEmpty()

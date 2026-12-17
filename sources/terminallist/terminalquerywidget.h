@@ -47,10 +47,11 @@ class TerminalQueryWidget : public QWidget, public TitleVariablesSource
 		explicit TerminalQueryWidget(QWidget *parent = nullptr);
 		~TerminalQueryWidget();
 
-			/// Write the variable of every information this list
-			/// holds behind its name: what the "Add a table" dialog
-			/// shows in its Content tab, and no other dialog asks for
-		void showTitleVariables() override;
+			/// Every column this list holds, with the name it shows
+			/// and the variable reading it in a sheet title: what the
+			/// "Add a table" dialog offers beside that field, and no
+			/// other dialog asks for
+		QVector<TableVariables::Variable> titleVariables() const override;
 		static QString modelIdentifier() {return QStringLiteral("terminal_list");}
 			/// The chosen columns, in order
 		QStringList selectedKeys() const;

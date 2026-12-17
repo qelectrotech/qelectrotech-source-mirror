@@ -293,26 +293,32 @@ void ElementQueryWidget::setQuery(const QString &query)
 	@brief ElementQueryWidget::queryStr
 	@return The current query
 */
+/**
+	@brief ElementQueryWidget::queryStr
+	@return The current query: the one the table runs, which is the
+	one typed by hand when that box is ticked
+*/
 QString ElementQueryWidget::queryStr() const
 {
+		//User define is own query
+	if (ui->m_edit_sql_query_cb->isChecked()) {
+		return ui->m_sql_query->text();
+	}
 	return queryStr(QStringList());
 }
 
 /**
 	@brief ElementQueryWidget::queryStr
 	@param columns the columns the query reads, rather than the chosen
-	ones: every column of the list when it is empty. The order and the
-	filters stay the chosen ones, so that both queries come back with
-	the same rows in the same order -- what a folio title needs to read
-	an information the table does not show
+	ones: every column of the list when it is empty. Built from the
+	list's own query rather than from one typed by hand, so that a
+	sheet title can read a column a hand-written query left out or
+	renamed; the order and the filters stay the chosen ones, so that
+	both queries come back with the same rows in the same order
 	@return The current query
 */
 QString ElementQueryWidget::queryStr(const QStringList &columns) const
 {
-		//User define is own query
-	if (ui->m_edit_sql_query_cb->isChecked()) {
-		return ui->m_sql_query->text();
-	}
 		//Made a string list with the columns (keys) chosen by the user
 	const QStringList keys = selectedKeys();
 	const QStringList read = columns.isEmpty() ? keys : columns;
@@ -593,17 +599,19 @@ QStringList ElementQueryWidget::availableKeys() const
 }
 
 /**
-	@brief ElementQueryWidget::showTitleVariables
-	Write the variable of every information this list holds behind its
-	name, so that a person typing a sheet title knows what to write.
-	Only the "Add a table" dialog asks for it: the same list picks the
-	columns of a CSV export, where the variable means nothing.
+	@brief ElementQueryWidget::titleVariables
+	@return every information this list holds, with the name it shows
+	and the variable reading it in a sheet title
 */
-void ElementQueryWidget::showTitleVariables()
+QVector<TableVariables::Variable> ElementQueryWidget::titleVariables() const
 {
+	QVector<TableVariables::Variable> variables;
 	for (const auto item : std::as_const(m_items_list)) {
-		TableVariables::annotate(item, item->data(Qt::UserRole).toString());
+		variables << TableVariables::Variable{item->text(),
+											  item->data(Qt::UserRole).toString()};
 	}
+
+	return variables;
 }
 
 /**
@@ -624,9 +632,6 @@ void ElementQueryWidget::setUpItems()
 
 		auto item = new QListWidgetItem(QETInformation::translatedInfoKey(key), ui->m_var_list);
 		item->setData(Qt::UserRole, key);
-			//The name as it reads before the folio title variable is
-			//written behind it: the formula builder names a column with it
-		item->setData(Qt::UserRole + 1, item->text());
 		m_items_list << item;
 	}
 
@@ -635,9 +640,6 @@ void ElementQueryWidget::setUpItems()
 	{
 		auto item = new QListWidgetItem(m_export_info.value(key), ui->m_var_list);
 		item->setData(Qt::UserRole, key);
-			//The name as it reads before the folio title variable is
-			//written behind it: the formula builder names a column with it
-		item->setData(Qt::UserRole + 1, item->text());
 		m_items_list << item;
 	}
 }
@@ -737,13 +739,8 @@ void ElementQueryWidget::on_m_down_pb_clicked()
 void ElementQueryWidget::addFormulaColumn()
 {
 	QList<FormulaBuilder::Field> fields;
-	for (const auto item : std::as_const(m_items_list)) {
-			//The name the entry had before the folio title variable was
-			//written behind it, not the entry as it now reads
-		const QString label = item->data(Qt::UserRole + 1).toString();
-		fields << FormulaBuilder::Field{label.isEmpty() ? item->text() : label,
-										item->data(Qt::UserRole).toString()};
-	}
+	for (const auto item : std::as_const(m_items_list))
+		fields << FormulaBuilder::Field{item->text(), item->data(Qt::UserRole).toString()};
 
 	FormulaBuilderDialog dialog(fields, this);
 	if (dialog.exec() != QDialog::Accepted) {

@@ -78,6 +78,12 @@ class ProjectDBModel : public QAbstractTableModel
 			/// the model has no such column or no such row -- an empty
 			/// value is still a value
 		QVariant valueAt(int row, const QString &key) const;
+			/// @return the name the table shows for the column @a field
+			/// of the query of @a identifier -- a list table, the
+			/// project's revision history -- empty for a table or a
+			/// column it does not name. A sheet title writes the
+			/// variable reading that column behind this name
+		static QString listHeader(const QString &identifier, const QString &field);
 		QETProject *project() const;
 		static QString shownText(const QAbstractItemModel *model, const QString &source);
 

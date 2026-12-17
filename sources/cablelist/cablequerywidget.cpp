@@ -173,20 +173,17 @@ void CableQueryWidget::setUpItems()
 }
 
 /**
-	@brief CableQueryWidget::showTitleVariables
-	Write the variable of every column this list holds behind its name,
-	so that a person typing a sheet title knows what to write. Only the
-	"Add a table" dialog asks for it: the same list picks the columns
-	of a CSV export, where the variable means nothing.
+	@brief CableQueryWidget::titleVariables
+	@return every column this list holds, with the name it shows and
+	the variable reading it in a sheet title
 */
-void CableQueryWidget::showTitleVariables()
+QVector<TableVariables::Variable> CableQueryWidget::titleVariables() const
 {
-	for (QListWidget *list : {m_available_list, m_choosen_list}) {
-		for (int row = 0 ; row < list->count() ; ++row) {
-			auto *item = list->item(row);
-			TableVariables::annotate(item, item->data(Qt::UserRole).toString());
-		}
+	QVector<TableVariables::Variable> variables;
+	for (const CableList::Column &column : CableList::allColumns()) {
+		variables << TableVariables::Variable{column.label, column.key};
 	}
+	return variables;
 }
 
 /**

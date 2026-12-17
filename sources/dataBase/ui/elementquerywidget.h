@@ -43,10 +43,11 @@ class ElementQueryWidget : public QWidget, public TitleVariablesSource
 		explicit ElementQueryWidget(QWidget *parent = nullptr);
 		~ElementQueryWidget();
 
-			/// Write the variable of every information this list
-			/// holds behind its name: what the "Add a table" dialog
-			/// shows in its Content tab, and no other dialog asks for
-		void showTitleVariables() override;
+			/// Every information this list holds, with the name it
+			/// shows and the variable reading it in a sheet title:
+			/// what the "Add a table" dialog offers beside that field,
+			/// and no other dialog asks for
+		QVector<TableVariables::Variable> titleVariables() const override;
 		void setQuery(const QString &query);
 		QString queryStr() const;
 			/// @return the query reading @a columns rather than the

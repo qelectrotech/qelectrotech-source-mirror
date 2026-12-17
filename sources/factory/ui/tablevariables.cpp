@@ -18,8 +18,6 @@
 */
 #include "tablevariables.h"
 
-#include <QCoreApplication>
-#include <QListWidgetItem>
 #include <QRegularExpression>
 
 /**
@@ -31,63 +29,6 @@
 QString TableVariables::name(const QString &key)
 {
 	return QStringLiteral("%{%1}").arg(key);
-}
-
-/**
-	@brief TableVariables::annotate
-	Write the variable of @a key behind what @a item already shows, so
-	that the list of the informations a table can take says which
-	variable reads which one. The parentheses and the variable are not
-	translated: they are what a person types in the sheet title field.
-	@param item the entry of @a key in the list of informations
-	@param key the information that entry stands for
-*/
-void TableVariables::annotate(QListWidgetItem *item, const QString &key)
-{
-	if (!item) {
-		return;
-	}
-		//Once written, written once: a dialog which asks again does
-		//not write the variable twice behind the same name
-	if (item->text().contains(QStringLiteral("  (%{"))) {
-		return;
-	}
-	item->setText(item->text() + QStringLiteral("  (")
-				  + name(key) + QLatin1Char(')'));
-}
-
-/**
-	@brief TableVariables::nameOf
-	@param entry an entry of a list of informations, annotated or not
-	@return the name of the information on its own, with the variable
-	annotate() wrote behind it taken off, or the entry as it stands
-	when it carries no variable
-*/
-QString TableVariables::nameOf(const QString &entry)
-{
-	const qsizetype at = entry.lastIndexOf(QStringLiteral("  (%{"));
-	return at < 0 ? entry : entry.left(at);
-}
-
-/**
-	@brief TableVariables::line
-	@param keys the informations a list holds
-	@return one line naming the variable of each of them, for a list
-	whose dialog shows a text rather than a list to annotate. Empty
-	when there is no variable to name
-*/
-QString TableVariables::line(const QStringList &keys)
-{
-	if (keys.isEmpty()) {
-		return QString();
-	}
-	QStringList names;
-	for (const QString &key : keys) {
-		names << name(key);
-	}
-	return QCoreApplication::translate(
-				"TableVariables", "Available in the sheet title: %1")
-			.arg(names.join(QStringLiteral(", ")));
 }
 
 /**

@@ -27,6 +27,7 @@
 class Diagram;
 class Element;
 class QETProject;
+class SheetTitleWidget;
 class TerminalStrip;
 
 namespace Ui {
@@ -115,6 +116,9 @@ class AddTerminalStripItemDialog : public QDialog
 			/// points of the text alignment dialog. Top left, where
 			/// terminal strips were always placed, until it is changed
 		Qt::Alignment m_placement{Qt::AlignTop | Qt::AlignLeft};
+			/// The sheet title of the sheets a plan is placed on,
+			/// with the variables of that plan beside it
+		SheetTitleWidget *m_sheet_title = nullptr;
 		Ui::AddTerminalStripItemDialog *ui;
 };
 

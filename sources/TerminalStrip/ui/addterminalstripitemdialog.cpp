@@ -17,6 +17,7 @@
 */
 #include "addterminalstripitemdialog.h"
 #include "ui_addterminalstripitemdialog.h"
+#include <factory/ui/sheettitlewidget.h>
 #include <factory/ui/tablevariables.h>
 #include <qetproject.h>
 #include <titleblockproperties.h>
@@ -81,12 +82,16 @@ AddTerminalStripItemDialog::AddTerminalStripItemDialog(Diagram *diagram, QWidget
 	applyFilters();
 	updateButtons();
 
-		//The variables the sheet title takes: this dialog lists plans
-		//rather than informations, so it names them here
-	ui->m_folio_title_variables->setText(TableVariables::line(
-				{QStringLiteral("strip"), QStringLiteral("installation"),
-				 QStringLiteral("location"), QStringLiteral("label")}));
-
+		//The sheet title, above the buttons: this dialog lists plans
+		//rather than informations, so it offers its own four variables
+	m_sheet_title = new SheetTitleWidget(this);
+	ui->verticalLayout->insertWidget(ui->verticalLayout->count() - 1,
+									 m_sheet_title);
+	m_sheet_title->setVariables({
+		{tr("Terminal strip"), QStringLiteral("strip")},
+		{tr("Plant"), QStringLiteral("installation")},
+		{tr("Location"), QStringLiteral("location")},
+		{tr("Label"), QStringLiteral("label")}});
 	connect(ui->m_search_le, &QLineEdit::textChanged, this, [this] {
 		applyFilters();
 		updateButtons();
@@ -429,7 +434,7 @@ QHash<QString, QString> AddTerminalStripItemDialog::titleValues(const PlanRow &r
  */
 void AddTerminalStripItemDialog::setSheetTitle(Diagram *folio, const PlanRow &row) const
 {
-	const QString title = ui->m_folio_title_le->text().trimmed();
+	const QString title = m_sheet_title ? m_sheet_title->title() : QString();
 	if (!folio || title.isEmpty()) {
 		return;
 	}
@@ -546,7 +551,7 @@ void AddTerminalStripItemDialog::place()
 	auto *project_ = m_diagram->project();
 		//A title typed in the dialog goes back with the plan it was
 		//typed for, in one step
-	const bool titled = !ui->m_folio_title_le->text().trimmed().isEmpty();
+	const bool titled = !m_sheet_title->title().isEmpty();
 
 	if (ui->m_place_all_cb->isChecked())
 	{

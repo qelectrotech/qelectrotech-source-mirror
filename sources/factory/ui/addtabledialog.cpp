@@ -20,11 +20,13 @@
 #include <dataBase/ui/elementquerywidget.h>
 #include <ui/marginseditdialog.h>
 #include <utils/qetutils.h>
+#include "sheettitlewidget.h"
 #include "tablevariables.h"
 #include "ui_addtabledialog.h"
 
 #include <qet.h>
 #include <QFontDialog>
+#include <QVBoxLayout>
 
 /**
 	@brief AddTableDialog::AddTableDialog
@@ -41,15 +43,18 @@ AddTableDialog::AddTableDialog(QWidget *content_widget, QWidget *parent) :
 	ui->m_header_font_pb->setText(m_header_font.family());
 	ui->m_table_font_pb->setText(m_table_font.family());
 	m_content_widget = content_widget;
-	content_widget->setParent(this);
-	ui->m_tab->addTab(content_widget, tr("Content"));
-		//The Content tab says which variable of the sheet title reads
-		//which information. Only this dialog asks for that: the same
-		//content widget picks the columns of a CSV export and of the
-		//properties of a table already on a sheet, where a sheet title
-		//variable means nothing and would only be in the way
+		//The sheet title sits in this tab rather than in Display: the
+		//variables it takes are the informations this tab chooses, and
+		//a person should not have to click back and forth to see them
+	auto *page = new QWidget(this);
+	auto *page_layout = new QVBoxLayout(page);
+	page_layout->setContentsMargins(0, 0, 0, 0);
+	m_sheet_title = new SheetTitleWidget(page);
+	page_layout->addWidget(m_sheet_title);
+	page_layout->addWidget(content_widget);
+	ui->m_tab->addTab(page, tr("Content"));
 	if (auto *source = dynamic_cast<TitleVariablesSource *>(m_content_widget)) {
-		source->showTitleVariables();
+		m_sheet_title->setVariables(source->titleVariables());
 	}
 	fillSavedQuery();
 	
@@ -138,7 +143,7 @@ void AddTableDialog::setTableName(const QString &name)
 */
 QString AddTableDialog::folioTitle() const
 {
-	return ui->m_folio_title_le->text().trimmed();
+	return m_sheet_title ? m_sheet_title->title() : QString();
 }
 
 /**
@@ -150,7 +155,19 @@ QString AddTableDialog::folioTitle() const
 */
 void AddTableDialog::setFolioTitle(const QString &title)
 {
-	ui->m_folio_title_le->setText(title);
+	if (m_sheet_title) {
+		m_sheet_title->setTitle(title);
+	}
+}
+
+/**
+	@brief AddTableDialog::offeredVariableKeys
+	@return the key of every variable the Content tab offers for the
+	sheet title
+*/
+QStringList AddTableDialog::offeredVariableKeys() const
+{
+	return m_sheet_title ? m_sheet_title->offeredKeys() : QStringList();
 }
 
 /**

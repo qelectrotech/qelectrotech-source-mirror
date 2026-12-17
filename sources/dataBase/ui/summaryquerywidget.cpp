@@ -82,24 +82,24 @@ SummaryQueryWidget::~SummaryQueryWidget()
 */
 QString SummaryQueryWidget::queryStr() const
 {
+		//User define is own query
+	if (ui->m_edit_sql_query_cb->isChecked()) {
+		return ui->m_user_query_le->text();
+	}
 	return queryStr(QStringList());
 }
 
 /**
 	@brief SummaryQueryWidget::queryStr
 	@param columns the columns the query reads, rather than the chosen
-	ones: every column of the list when it is empty. The rows come back
-	ordered the way queryStr() orders them -- what a folio title needs
-	to read an information the table does not show
+	ones: every column of the list when it is empty. Built from the
+	list's own query rather than from one typed by hand, so that a
+	sheet title can read a column a hand-written query left out or
+	renamed; the rows come back ordered the way queryStr() orders them
 	@return The current query string
 */
 QString SummaryQueryWidget::queryStr(const QStringList &columns) const
 {
-		//User define is own query
-	if (ui->m_edit_sql_query_cb->isChecked()) {
-		return ui->m_user_query_le->text();
-	}
-
 		//Made a string list with the columns (keys) choosen by the user
 	const QStringList keys = selectedKeys();
 	const QStringList read = columns.isEmpty() ? keys : columns;
@@ -281,18 +281,19 @@ QStringList SummaryQueryWidget::availableKeys() const
 }
 
 /**
-	@brief SummaryQueryWidget::showTitleVariables
-	Write the variable of every information this list holds behind its
-	name, so that a person typing a sheet title knows what to write.
-	Only the "Add a table" dialog asks for it: the same list edits the
-	query of a table already on a sheet, where the variable means
-	nothing.
+	@brief SummaryQueryWidget::titleVariables
+	@return every information this list holds, with the name it shows
+	and the variable reading it in a sheet title
 */
-void SummaryQueryWidget::showTitleVariables()
+QVector<TableVariables::Variable> SummaryQueryWidget::titleVariables() const
 {
+	QVector<TableVariables::Variable> variables;
 	for (const auto item : std::as_const(m_items_list)) {
-		TableVariables::annotate(item, item->data(Qt::UserRole).toString());
+		variables << TableVariables::Variable{item->text(),
+											  item->data(Qt::UserRole).toString()};
 	}
+
+	return variables;
 }
 
 /**

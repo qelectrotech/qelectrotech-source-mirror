@@ -38,6 +38,7 @@
 #include "ui/tablevariables.h"
 #include <undocommand/changetitleblockcommand.h>
 #include <qetproject.h>
+#include <qetmessagebox.h>
 #include <QApplication>
 #include <QDialog>
 #include <QLocale>
@@ -221,6 +222,16 @@ namespace {
 		return false;
 	}
 
+		/// What a query sorts its rows by, as it is written: two
+		/// queries are only read side by side when they come back in
+		/// the same order, or a title reads the row of another
+	QString orderByOf(const QString &statement)
+	{
+		const int at = statement.lastIndexOf(QLatin1String("ORDER BY"),
+											 Qt::CaseInsensitive);
+		return at < 0 ? QString() : statement.mid(at).simplified().toLower();
+	}
+
 		/// The content widget of @p dialog as the dialog which chooses
 		/// the columns of its list: the key of every column it knows.
 		/// Nothing for a list whose columns are fixed -- its model
@@ -287,8 +298,15 @@ namespace {
 			/// row is @p row: every variable replaced by what that row
 			/// holds, the ones nothing answers left as they were typed
 			QString resolve(int row) const;
+			/// @return the variables of the title this dialog offers
+			/// but has nothing to answer them from on @p row -- the
+			/// text would stay on the sheet, with no word about why
+		QStringList unanswered(int row) const;
 			/// @return true when there is a title to put on the sheets
 			bool needed() const {return !m_title.isEmpty();}
+			/// @return the key of every variable this dialog offers
+			/// for the title
+			QStringList offered() const {return m_offered;}
 
 		private:
 			/// @return what answers @p key on @p row, invalid when
@@ -297,6 +315,7 @@ namespace {
 
 		private:
 			QString m_title;
+			QStringList m_offered;
 			const QAbstractItemModel *m_model = nullptr;
 			QVector<QHash<QString, QString>> m_rows;
 	};
@@ -305,6 +324,7 @@ namespace {
 							 const QString &title)
 		: m_title(title), m_model(model)
 	{
+		m_offered = dialog ? dialog->offeredVariableKeys() : QStringList();
 		const QStringList keys = TableVariables::keysIn(title);
 		if (keys.isEmpty()) {
 			return;
@@ -354,6 +374,18 @@ namespace {
 			}
 			m_rows << values;
 		}
+			//Only kept when it comes back with the table's own rows: a
+			//query typed by hand may filter them or order them
+			//differently, and a sheet title reading the wrong row is
+			//worse than one keeping its variable. A table whose own
+			//query came back with nothing at all -- no column chosen
+			//yet, a query the database rejects -- has nothing to be
+			//compared with, and is what this query reads in its place
+		if (!db->columnKeys().isEmpty()
+			&& (m_rows.size() != db->rowCount()
+				|| orderByOf(statement) != orderByOf(db->queryString()))) {
+			m_rows.clear();
+		}
 	}
 
 	QVariant TitleValues::valueOf(int row, const QString &key) const
@@ -395,6 +427,23 @@ namespace {
 			}
 		}
 		return TableVariables::resolve(m_title, values);
+	}
+
+	QStringList TitleValues::unanswered(int row) const
+	{
+		QStringList keys;
+		for (const QString &key : TableVariables::keysIn(m_title)) {
+				//A variable the dialog does not offer is said out
+				//loud there already: this is the one it offers and
+				//nothing answers
+			if (!holds(m_offered, key)) {
+				continue;
+			}
+			if (!valueOf(row, key).isValid()) {
+				keys << TableVariables::name(key);
+			}
+		}
+		return keys;
 	}
 
 		/// Put the sheet title the dialog asks for on the sheet @a
@@ -561,6 +610,18 @@ void QetGraphicsTableFactory::create(Diagram *diagram, AddTableDialog *dialog)
 		//no title there is nothing of the kind, and the insert is what
 		//it has always been
 	const TitleValues values(dialog, table_->model(), dialog->folioTitle());
+		//What the title was read as: a title which keeps its variables
+		//on the sheet is a question with one of three answers -- the
+		//text named no variable, this list does not offer it, or has
+		//nothing to read it from -- and this line in the log says
+		//which, rather than a person having to guess
+	if (values.needed()) {
+		qInfo().noquote()
+				<< "sheet title template:" << dialog->folioTitle()
+				<< "| variables found:" << TableVariables::keysIn(dialog->folioTitle())
+				<< "| offered:" << values.offered()
+				<< "| read on the first row as:" << values.resolve(0);
+	}
 	if (values.needed()) {
 		diagram->undoStack().beginMacro(
 					QObject::tr("Add a table and the sheet titles"));
@@ -617,6 +678,42 @@ void QetGraphicsTableFactory::create(Diagram *diagram, AddTableDialog *dialog)
 		//after another
 	if (values.needed()) {
 		diagram->undoStack().endMacro();
+	}
+
+			//Whatever of the title nothing answered keeps its text on the
+		//sheet: say why here, rather than leave a person wondering
+		//which of the two it was. Only where there is someone to tell
+		//-- a script putting a table on a sheet of its own has no view
+		//to click
+	const QStringList kept = TableVariables::keysIn(values.resolve(0));
+	if (!kept.isEmpty()) {
+		QStringList no_row, no_column;
+		const QStringList unanswered = values.unanswered(0);
+		for (const QString &key : kept) {
+			const QString token = TableVariables::name(key);
+			(unanswered.contains(token) ? no_row : no_column) << token;
+		}
+		QString why;
+		if (!no_row.isEmpty()) {
+			why = QObject::tr("The sheet title keeps %1: this list has no row "
+							  "to read it from.")
+					.arg(no_row.join(QStringLiteral(", ")));
+		}
+		if (!no_column.isEmpty()) {
+			if (!why.isEmpty()) {
+				why += QLatin1Char('\n');
+			}
+			why += QObject::tr("The sheet title keeps %1: this list has no "
+							   "information reading as it.")
+					.arg(no_column.join(QStringLiteral(", ")));
+		}
+		QWidget *parent = table_ && table_->diagram()
+				&& !table_->diagram()->views().isEmpty()
+				? table_->diagram()->views().first() : nullptr;
+		if (parent && !why.isEmpty()) {
+			QET::QetMessageBox::information(
+						parent, QObject::tr("Sheet title"), why);
+		}
 	}
 }
 

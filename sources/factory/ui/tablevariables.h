@@ -22,27 +22,7 @@
 #include <QHash>
 #include <QString>
 #include <QStringList>
-
-class QListWidgetItem;
-
-/**
-	@brief The TitleVariablesSource interface
-	What a content widget of the "Add a table" dialog does for its
-	sheet title field: name the variable of every information it
-	holds, behind the name in its list. Only that dialog asks for it:
-	the same widgets pick the columns of a CSV export and of the
-	properties of a table already on a sheet, where a sheet title
-	variable means nothing and would only be in the way.
-*/
-class TitleVariablesSource
-{
-	public:
-		virtual ~TitleVariablesSource() = default;
-
-			/// Write the variable of every information this widget
-			/// holds behind its name
-		virtual void showTitleVariables() = 0;
-};
+#include <QVector>
 
 /**
 	@brief The TableVariables namespace
@@ -56,24 +36,17 @@ class TitleVariablesSource
 */
 namespace TableVariables
 {
+	/// One variable a sheet title takes: the name of the information
+	/// it reads, as the table shows it, and the variable itself
+	struct Variable
+	{
+		QString name;
+		QString key;
+	};
+
 	/// @return the variable reading the information @a key, written
 	/// %{key}
 	QString name(const QString &key);
-
-	/// Append "  (%{key})" to @a item, so that a list of the
-	/// informations a table can show says which variable reads which
-	/// one
-	void annotate(QListWidgetItem *item, const QString &key);
-
-	/// @return @a entry with the variable annotate() wrote behind it
-	/// taken off: the name of the information on its own, or the entry
-	/// as it stands when it carries no variable
-	QString nameOf(const QString &entry);
-
-	/// @return the line naming every variable of @a keys, for a list
-	/// whose dialog has no list of informations to annotate. Empty
-	/// when there is no variable to name
-	QString line(const QStringList &keys);
 
 	/// @return the keys written as %{key} in @p title, in the order
 	/// they appear and without a key twice
@@ -85,5 +58,26 @@ namespace TableVariables
 	/// nothing holds left as it was typed
 	QString resolve(const QString &title, const QHash<QString, QString> &values);
 }
+
+/**
+	@brief The TitleVariablesSource interface
+	What a content widget of the "Add a table" dialog hands to its
+	sheet title field: the variables of every information it holds, so
+	that the field offers them beside it instead of making a person
+	write them from a list on another tab. Only that dialog asks: the
+	same widgets pick the columns of a CSV export and of the
+	properties of a table already on a sheet, where a sheet title
+	variable means nothing.
+*/
+class TitleVariablesSource
+{
+	public:
+		virtual ~TitleVariablesSource() = default;
+
+			/// @return every information this widget holds, in the
+			/// order it offers them: the name the table shows for it
+			/// and the variable reading it
+		virtual QVector<TableVariables::Variable> titleVariables() const = 0;
+};
 
 #endif // TABLEVARIABLES_H

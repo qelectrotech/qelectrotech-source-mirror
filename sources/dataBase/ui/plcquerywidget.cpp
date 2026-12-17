@@ -121,23 +121,24 @@ PlcQueryWidget::~PlcQueryWidget()
 */
 QString PlcQueryWidget::queryStr() const
 {
+		//User define is own query: what the table runs
+	if (m_custom_cb->isChecked()) {
+		return m_query_line->text();
+	}
 	return queryStr(QStringList());
 }
 
 /**
 	@brief PlcQueryWidget::queryStr
 	@param columns the columns the query reads, rather than the chosen
-	ones: every column of the list when it is empty. The rows come back
-	in the same order either way -- what a folio title needs to read an
-	information the table does not show
+	ones: every column of the list when it is empty. Built from the
+	list's own query rather than from one typed by hand, so that a
+	sheet title can read a column a hand-written query left out or
+	renamed; the rows come back the way queryStr() returns them
 	@return The current query string
 */
 QString PlcQueryWidget::queryStr(const QStringList &columns) const
 {
-	if (m_custom_cb->isChecked()) {
-		return m_query_line->text();
-	}
-
 	const QStringList keys = selectedKeys();
 	const QStringList read = columns.isEmpty() ? keys : columns;
 	return QStringLiteral("SELECT %1 FROM qet_plc_list "
@@ -284,18 +285,18 @@ QStringList PlcQueryWidget::availableKeys() const
 }
 
 /**
-	@brief PlcQueryWidget::showTitleVariables
-	Write the variable of every information this list holds behind its
-	name, so that a person typing a sheet title knows what to write.
-	Only the "Add a table" dialog asks for it: the same list edits the
-	query of a table already on a sheet, where the variable means
-	nothing.
+	@brief PlcQueryWidget::titleVariables
+	@return every information this list holds, with the name it shows
+	and the variable reading it in a sheet title
 */
-void PlcQueryWidget::showTitleVariables()
+QVector<TableVariables::Variable> PlcQueryWidget::titleVariables() const
 {
+	QVector<TableVariables::Variable> variables;
 	for (const auto item : std::as_const(m_items_list)) {
-		TableVariables::annotate(item, item->data(Qt::UserRole).toString());
+		variables << TableVariables::Variable{item->text(),
+											  item->data(Qt::UserRole).toString()};
 	}
+	return variables;
 }
 
 /**

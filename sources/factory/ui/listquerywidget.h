@@ -20,6 +20,7 @@
 #define LISTQUERYWIDGET_H
 
 #include <factory/ui/tablevariables.h>
+#include <qetgraphicsitem/ViewItem/projectdbmodel.h>
 
 #include <QCoreApplication>
 #include <QLabel>
@@ -52,22 +53,21 @@ class ListQueryWidget : public QWidget, public TitleVariablesSource
 			auto *text = new QLabel(description(kind), this);
 			text->setWordWrap(true);
 			layout->addWidget(text);
-				//This list is a text rather than a list of informations
-				//to annotate, so it names its variables in a line of
-				//its own, filled when the dialog asks for them
-			m_variables = new QLabel(this);
-			m_variables->setObjectName(QStringLiteral("m_folio_title_variables"));
-			m_variables->setWordWrap(true);
-			layout->addWidget(m_variables);
 			layout->addStretch();
 		}
 
-			/// Name every variable this list offers, in that line.
-			/// Only the "Add a table" dialog asks for it: no other
-			/// dialog has a sheet title to write them for
-		void showTitleVariables() override
+			/// Every column this list shows, with the name the table
+			/// gives it and the variable reading it in a sheet title:
+			/// what the "Add a table" dialog offers beside that field,
+			/// and no other dialog asks for
+		QVector<TableVariables::Variable> titleVariables() const override
 		{
-			m_variables->setText(TableVariables::line(availableKeys(m_kind)));
+			QVector<TableVariables::Variable> variables;
+			for (const QString &key : availableKeys(m_kind)) {
+				variables << TableVariables::Variable{
+					ProjectDBModel::listHeader(modelIdentifier(m_kind), key), key};
+			}
+			return variables;
 		}
 
 		Kind kind() const {return m_kind;}
@@ -199,9 +199,6 @@ class ListQueryWidget : public QWidget, public TitleVariablesSource
 				"THEN '' ELSE ':' || w.%1_terminal END").arg(side);
 		}
 
-		/// The line naming the variables this list offers, filled by
-		/// showTitleVariables()
-		QLabel *m_variables = nullptr;
 		Kind m_kind;
 };
 

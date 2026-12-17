@@ -108,33 +108,6 @@
     </widget>
    </item>
    <item>
-    <widget class="QLabel" name="m_folio_title_label">
-     <property name="text">
-      <string>Sheet title:</string>
-     </property>
-     <property name="toolTip">
-      <string>The title of the sheet the plan is placed on, in the sheet's properties. Leave it empty to leave the title as it is.</string>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="QLineEdit" name="m_folio_title_le">
-     <property name="toolTip">
-      <string>The variables named below take the value of the plan placed on the sheet.</string>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="QLabel" name="m_folio_title_variables">
-     <property name="text">
-      <string/>
-     </property>
-     <property name="wordWrap">
-      <bool>true</bool>
-     </property>
-    </widget>
-   </item>
-   <item>
     <layout class="QHBoxLayout" name="buttons_layout">
      <item>
       <widget class="QPushButton" name="m_pos_pb">

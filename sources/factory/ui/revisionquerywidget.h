@@ -20,6 +20,7 @@
 #define REVISIONQUERYWIDGET_H
 
 #include <factory/ui/tablevariables.h>
+#include <qetgraphicsitem/ViewItem/projectdbmodel.h>
 
 #include <QCheckBox>
 #include <QCoreApplication>
@@ -46,13 +47,6 @@ class RevisionQueryWidget : public QWidget, public TitleVariablesSource
 				"Project properties > Revisions."), this);
 			text->setWordWrap(true);
 			layout->addWidget(text);
-				//This list is a text rather than a list of informations
-				//to annotate, so it names its variables in a line of
-				//its own, filled when the dialog asks for them
-			m_variables = new QLabel(this);
-			m_variables->setObjectName(QStringLiteral("m_folio_title_variables"));
-			m_variables->setWordWrap(true);
-			layout->addWidget(m_variables);
 			m_only_folio = new QCheckBox(QCoreApplication::translate("RevisionQueryWidget",
 				"Only this sheet's revisions"), this);
 			m_only_folio->setObjectName(QStringLiteral("onlyThisFolio"));
@@ -72,12 +66,18 @@ class RevisionQueryWidget : public QWidget, public TitleVariablesSource
 					QStringLiteral("description"), QStringLiteral("author"),
 					QStringLiteral("approver")};
 		}
-			/// Name every variable this list offers, in that line.
-			/// Only the "Add a table" dialog asks for it: no other
-			/// dialog has a sheet title to write them for
-		void showTitleVariables() override
+			/// Every column this list shows, with the name the table
+			/// gives it and the variable reading it in a sheet title:
+			/// what the "Add a table" dialog offers beside that field,
+			/// and no other dialog asks for
+		QVector<TableVariables::Variable> titleVariables() const override
 		{
-			m_variables->setText(TableVariables::line(availableKeys()));
+			QVector<TableVariables::Variable> variables;
+			for (const QString &key : availableKeys()) {
+				variables << TableVariables::Variable{
+					ProjectDBModel::listHeader(modelIdentifier(), key), key};
+			}
+			return variables;
 		}
 			/// @return the query: every revision, or only those that
 			/// changed the table's own folio (:this_folio, #2069)
@@ -98,9 +98,6 @@ class RevisionQueryWidget : public QWidget, public TitleVariablesSource
 
 	private:
 		QCheckBox *m_only_folio = nullptr;
-			/// The line naming the variables this list offers, filled
-			/// by showTitleVariables()
-		QLabel *m_variables = nullptr;
 };
 
 #endif // REVISIONQUERYWIDGET_H
