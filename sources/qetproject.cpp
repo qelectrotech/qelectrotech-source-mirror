@@ -7220,8 +7220,10 @@ void QETProject::replaceProperties(const DiagramContext &context)
 	}
 		//The texts of the wires placed automatically move off the other
 		//wires, or back to the middle of their wire; a folio built later
-		//places them so when it is built
-	if (wireTextsClear() != old_texts_clear)
+		//places them so when it is built. The gap they keep is in mm: a
+		//new scale places them again too.
+	if (wireTextsClear() != old_texts_clear
+			|| (scale_changed && wireTextsClear()))
 		for (Diagram *diagram : builtFolios())
 			for (Conductor *conductor : diagram->conductors())
 				conductor->calculateTextItemPosition();
