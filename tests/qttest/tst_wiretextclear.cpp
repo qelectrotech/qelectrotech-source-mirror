@@ -23,6 +23,7 @@
 #include "factory/elementfactory.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/conductortextitem.h"
+#include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
@@ -35,8 +36,9 @@
 	IEC 61082-1 (7.1.3.5): a text on a connecting line must not cross a
 	line. With "Keep wire texts off other wires" in the project properties,
 	a wire text placed automatically that would cross another wire slides
-	along its own wire to the nearest free place. Off, as before, it stays
-	in the middle.
+	along its own wire to the nearest free place. It keeps clear of
+	symbols and their texts too, and keeps 0.75 mm (1.5 px in a project in
+	pixels) from all of them. Off, as before, it stays in the middle.
 */
 class tst_wiretextclear : public QObject
 {
@@ -115,6 +117,33 @@ class tst_wiretextclear : public QObject
 	{
 		ConductorTextItem *text = conductor->textItem();
 		return text->mapRectToScene(text->writtenRect());
+	}
+
+		/// The drawing of a symbol of place(), in the scene
+	static QRectF drawn(Element *element)
+	{
+		return element->mapRectToScene(element->drawingRect());
+	}
+
+		/// A symbol's text "-K1", its symbol at @p symbol_pos, moved so
+		/// that the top left of its written part is at @p top_left
+	static DynamicElementTextItem *labelAt(QETProject &project, Diagram *diagram,
+										   const QPointF &symbol_pos, const QPointF &top_left)
+	{
+		Element *symbol = place(project, diagram, symbol_pos);
+		if (!symbol) return nullptr;
+		auto *label = new DynamicElementTextItem(symbol);
+		symbol->addDynamicTextItem(label);
+		label->setText(QStringLiteral("-K1"));
+		const QPointF now = label->mapRectToScene(label->writtenRect()).topLeft();
+		label->setPos(label->pos() + label->parentItem()->mapFromScene(top_left)
+					  - label->parentItem()->mapFromScene(now));
+		return label;
+	}
+
+	static QRectF written(DynamicElementTextItem *label)
+	{
+		return label->mapRectToScene(label->writtenRect());
 	}
 
 	static bool crosses(Conductor *conductor, qreal x)
@@ -218,6 +247,60 @@ private slots:
 		const QRectF middle = textRect(wire);
 		project.setWireTextsClear(true);
 		QCOMPARE(textRect(wire), middle);
+	}
+
+		/// A symbol under the text: it slides off it, beside its wire. The
+		/// text is below the wire (y 113 to 125); symbols snap to the grid
+	void symbolUnderTheTextMovesIt()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		Conductor *wire = across(project, diagram);
+		QVERIFY(wire);
+		wire->calculateTextItemPosition();
+		const QRectF middle = textRect(wire);
+		Element *symbol = place(project, diagram, QPointF(250, 110));
+		QVERIFY(symbol);
+		QVERIFY(drawn(symbol).intersects(middle));
+		QVERIFY(drawn(symbol).top() >= 110);
+		wire->calculateTextItemPosition();
+		QCOMPARE(textRect(wire), middle);	//off: as before
+
+		project.setWireTextsClear(true);
+		QVERIFY(!textRect(wire).adjusted(-1.5, -1.5, 1.5, 1.5).intersects(drawn(symbol)));
+		QCOMPARE(textRect(wire).top(), middle.top());
+		QVERIFY(textRect(wire).left() >= 120 && textRect(wire).right() <= 400);
+
+		project.setWireTextsClear(false);
+		QCOMPARE(textRect(wire), middle);
+	}
+
+		/// The text of a symbol over the wire text moves it too; and the
+		/// gap is 0.75 mm, 1.5 px in a project in pixels: a symbol text
+		/// 1 px from the wire text is too close, one 3 px away is not
+	void symbolTextMovesItAndTheGapIsKept()
+	{
+		for (const qreal distance : {-4.0, 1.0, 3.0})
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Conductor *wire = across(project, diagram);
+			QVERIFY(wire);
+			wire->calculateTextItemPosition();
+			const QRectF middle = textRect(wire);
+				//The symbol well below, its text just below the wire text
+			DynamicElementTextItem *label = labelAt(project, diagram, QPointF(250, 200),
+				QPointF(middle.left(), middle.bottom() + distance));
+			QVERIFY(label);
+			QVERIFY(qAbs(written(label).top() - (middle.bottom() + distance)) < 0.01);
+			project.setWireTextsClear(true);
+			if (distance < 1.5) {
+				QVERIFY2(textRect(wire) != middle, qPrintable(QString::number(distance)));
+				QVERIFY(!textRect(wire).adjusted(-1.5, -1.5, 1.5, 1.5).intersects(written(label)));
+			} else {
+				QCOMPARE(textRect(wire), middle);
+			}
+		}
 	}
 };
 
