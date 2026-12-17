@@ -545,52 +545,27 @@ QPainterPath Terminal::shape() const
 */
 Terminal* Terminal::alignedWithTerminal() const
 {
-	QLineF line(HelpLine());
+	const QPointF symbolDock = mapToScene(dock_elmt_);
+	const QLineF searchLine(symbolDock, HelpLine().p2());
+	const Qet::Orientation facing = orientation();
 
 	QPainterPath path;
-	path.moveTo(line.p1());
-	path.lineTo(line.p2());
+	path.moveTo(symbolDock);
+	path.lineTo(searchLine.p2());
 
-	//Get all QGraphicsItem in the alignement of this terminal
-	QList<QGraphicsItem *> qgi_list = diagram() -> items(path);
-
-	//Remove all terminals of the parent element
-	foreach (Terminal *t, parent_element_ -> terminals())
-		qgi_list.removeAll(t);
-
-	if (qgi_list.isEmpty()) return nullptr;
-
-	//Get terminals only if orientation is opposed with this terminal
-	QList <Terminal *>  available_terminals;
-	foreach (QGraphicsItem *qgi, qgi_list)
-	{
-		if (Terminal *tt = qgraphicsitem_cast <Terminal *> (qgi))
-		{
-			//Call QET::lineContainsPoint to be sure the line intersect
-			//the dock point and not an other part of terminal
-			if (Qet::isOpposed(orientation(), tt -> orientation()) &&
-				QET::lineContainsPoint(line, tt -> dockConductor()))
-			{
-				available_terminals << tt;
-			}
-		}
-	}
-
-	if (available_terminals.isEmpty())   return nullptr;
-	if (available_terminals.size() == 1) return (available_terminals.first());
-
-	//Available_terminals have several terminals, we get the nearest terminal
-	line.setP2(available_terminals.first() -> dockConductor());
-	qreal     current_lenght   = line.length();
-	Terminal *nearest_terminal = available_terminals.takeFirst();
-
-	//Search the nearest terminal to this one
-	foreach (Terminal *terminal, available_terminals)
-	{
-		line.setP2(terminal -> dockConductor());
-		if (line.length() < current_lenght)
-		{
-			current_lenght   = line.length();
+	Terminal *nearest_terminal = nullptr;
+	qreal nearest_distance = searchLine.length();
+	for (QGraphicsItem *item : diagram()->items(path)) {
+		auto *terminal = qgraphicsitem_cast<Terminal *>(item);
+		if (!terminal || terminal->parentElement() == parent_element_ ||
+			!Qet::isOpposed(facing, terminal->orientation()))
+			continue;
+		const QPointF otherSymbolDock = terminal->mapToScene(terminal->dock_elmt_);
+		if (!QET::lineContainsPoint(searchLine, otherSymbolDock))
+			continue;
+		const qreal distance = QLineF(symbolDock, otherSymbolDock).length();
+		if (!nearest_terminal || distance < nearest_distance) {
+			nearest_distance = distance;
 			nearest_terminal = terminal;
 		}
 	}
