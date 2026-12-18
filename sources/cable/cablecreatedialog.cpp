@@ -524,8 +524,10 @@ void CableCreateDialog::loadTypeFile()
 
 	const int needed = neededCores();
 	int current_row = -1;
-	for (const CableTypeRecord &record : std::as_const(m_types.records))
+	int legacy_row = -1;
+	for (int row = 0; row < m_types.records.size(); ++row)
 	{
+		const CableTypeRecord &record = m_types.records.at(row);
 		const int cores = CableTypeList::coreCount(record);
 			//A type saying how many cores it has, but fewer than the line
 			//crosses, cannot carry the cable: too few cores were chosen.
@@ -535,9 +537,18 @@ void CableCreateDialog::loadTypeFile()
 			//say about what it takes off the cable.
 		const bool fewer = cores > 0 && cores < needed;
 		const bool unsuitable = fewer && !changeMode();
-		if (changeMode() && !m_change->type().isEmpty()
-			&& CableTypeList::typeName(record, unified) == m_change->type()) {
-			current_row = m_types.records.indexOf(record);
+		if (changeMode() && !m_change->type().isEmpty())
+		{
+			if (current_row < 0
+				&& CableTypeList::typeName(record, unified) == m_change->type()) {
+				current_row = row;
+			}
+			else if (unified && legacy_row < 0
+				&& CableTypeList::designation(record).trimmed() == m_change->type()) {
+				// Cables placed before switching to unified mode may still hold
+				// the old designation (article number) as their type text.
+				legacy_row = row;
+			}
 		}
 
 		QList<QStandardItem *> items;
@@ -560,6 +571,9 @@ void CableCreateDialog::loadTypeFile()
 		//The type the cable already has is the one he came here to
 		//change, so it is the one standing under his finger from the
 		//start -- and OK is enabled with something to say yes to.
+	if (current_row < 0) {
+		current_row = legacy_row;
+	}
 	if (current_row >= 0 && m_new_proxy)
 	{
 		const QModelIndex source = m_new_model->index(current_row, 0);

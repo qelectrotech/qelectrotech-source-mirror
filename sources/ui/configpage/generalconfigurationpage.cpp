@@ -504,6 +504,9 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	connect(ui->m_cable_use_material_list_cb, &QCheckBox::clicked,
 			this, [this](bool checked) {
 		if (!checked) {
+			m_pending_cable_import = false;
+			m_pending_cable_import_source.clear();
+			m_pending_cable_import_category.clear();
 			return;
 		}
 		QString cable_path = ui->m_cable_type_list_path_le->text().trimmed();
@@ -527,7 +530,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 		auto *dlg_layout = new QVBoxLayout(&import_dialog);
 		auto *info_label = new QLabel(
 			tr("An existing cable types file was found (%1, %n entry(s)).\n"
-			   "Do you want to import its entries into the materials list?\n\n"
+			   "Do you want to import its entries into the materials list when saving?\n\n"
 			   "The original cable types file will remain unchanged.",
 			   "",
 			   cable_data.records.size())
@@ -560,6 +563,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 		category_edit->setFocus();
 
 		if (import_dialog.exec() != QDialog::Accepted) {
+			m_pending_cable_import = false;
 			return;
 		}
 		QString cable_category = category_edit->text().trimmed();
@@ -567,26 +571,9 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 			cable_category = CableTypeList::defaultMaterialListCableCategory();
 		}
 		ui->m_cable_category_le->setText(cable_category);
-
-		int imported = 0;
-		int skipped = 0;
-		QString error;
-		if (!CableTypeList::importIntoMaterialList(
-				cable_path, material_path, &imported, &skipped, &error, cable_category)) {
-			QMessageBox::warning(
-				this,
-				tr("Import cable types"),
-				tr("Could not import the cable types file:\n%1").arg(error));
-			return;
-		}
-		QMessageBox::information(
-			this,
-			tr("Import cable types"),
-			skipped > 0
-				? tr("Imported %1 cable type(s) into the materials list (%2 already present).")
-					  .arg(imported)
-					  .arg(skipped)
-				: tr("Imported %1 cable type(s) into the materials list.").arg(imported));
+		m_pending_cable_import = true;
+		m_pending_cable_import_source = cable_path;
+		m_pending_cable_import_category = cable_category;
 	});
 
 	fillLang();	
@@ -891,6 +878,37 @@ void GeneralConfigurationPage::applyConf()
 	CableTypeList::setConfiguredPath(ui->m_cable_type_list_path_le->text().trimmed());
 	CableTypeList::setUsesMaterialList(ui->m_cable_use_material_list_cb->isChecked());
 	CableTypeList::setMaterialListCableCategory(ui->m_cable_category_le->text().trimmed());
+	if (m_pending_cable_import && ui->m_cable_use_material_list_cb->isChecked()) {
+		QString material_path = ui->m_material_list_path_le->text().trimmed();
+		if (material_path.isEmpty()) {
+			material_path = MaterialList::defaultPath();
+		}
+		const QString cable_category = ui->m_cable_category_le->text().trimmed().isEmpty()
+			? m_pending_cable_import_category
+			: ui->m_cable_category_le->text().trimmed();
+		int imported = 0;
+		int skipped = 0;
+		QString error;
+		if (!CableTypeList::importIntoMaterialList(
+				m_pending_cable_import_source, material_path, &imported, &skipped, &error, cable_category)) {
+			QMessageBox::warning(
+				this,
+				tr("Import cable types"),
+				tr("Could not import the cable types file:\n%1").arg(error));
+		} else {
+			QMessageBox::information(
+				this,
+				tr("Import cable types"),
+				skipped > 0
+					? tr("Imported %1 cable type(s) into the materials list (%2 already present).")
+						  .arg(imported)
+						  .arg(skipped)
+					: tr("Imported %1 cable type(s) into the materials list.").arg(imported));
+		}
+	}
+	m_pending_cable_import = false;
+	m_pending_cable_import_source.clear();
+	m_pending_cable_import_category.clear();
 	DrawingLayers::setAutoAddStandardLayersToNewProjects(ui->m_auto_standard_layers_cb->isChecked());
 
 		//The way a cable lines up its texts at the beginning of its

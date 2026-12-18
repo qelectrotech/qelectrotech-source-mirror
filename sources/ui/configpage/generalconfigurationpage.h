@@ -91,6 +91,9 @@ class GeneralConfigurationPage : public ConfigPage
 	
 	private:
 		Ui::GeneralConfigurationPage *ui;
+		bool m_pending_cable_import = false;
+		QString m_pending_cable_import_source;
+		QString m_pending_cable_import_category;
 };
 
 #endif // GENERALCONFIGURATIONPAGE_H
