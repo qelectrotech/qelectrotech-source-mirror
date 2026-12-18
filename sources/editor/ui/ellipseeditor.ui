@@ -36,6 +36,9 @@
       </item>
       <item row="5" column="1">
        <widget class="QDoubleSpinBox" name="m_vertical_diameter_sb">
+        <property name="suffix">
+         <string>px</string>
+        </property>
         <property name="minimum">
          <double>-10000.000000000000000</double>
         </property>
@@ -46,6 +49,9 @@
       </item>
       <item row="1" column="3">
        <widget class="QDoubleSpinBox" name="m_y_sb">
+        <property name="suffix">
+         <string>px</string>
+        </property>
         <property name="minimum">
          <double>-10000.000000000000000</double>
         </property>
@@ -76,6 +82,9 @@
       </item>
       <item row="1" column="1">
        <widget class="QDoubleSpinBox" name="m_x_sb">
+        <property name="suffix">
+         <string>px</string>
+        </property>
         <property name="minimum">
          <double>-10000.000000000000000</double>
         </property>
@@ -96,6 +105,9 @@
       </item>
       <item row="4" column="1">
        <widget class="QDoubleSpinBox" name="m_horizontal_diameter_sb">
+        <property name="suffix">
+         <string>px</string>
+        </property>
         <property name="minimum">
          <double>-10000.000000000000000</double>
         </property>

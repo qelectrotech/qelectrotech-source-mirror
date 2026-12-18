@@ -25,6 +25,7 @@
 
 class ElementScene;
 class ElementMeasureItem;
+class QETProject;
 class QAction;
 class QGraphicsSceneMouseEvent;
 class QKeyEvent;
@@ -47,7 +48,10 @@ class ESEventMeasure : public ESEventInterface
 		bool keyPressEvent(QKeyEvent *event) override;
 		bool isFinish() const override;
 
+		static qreal pxPerMmFor(const QETProject *project);
+
 	private:
+		qreal pxPerMm() const;
 		void updateStatusMessage(const QPointF &p1, const QPointF &p2);
 
 		QPointer<QAction> m_action;
