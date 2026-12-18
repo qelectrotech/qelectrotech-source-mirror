@@ -74,11 +74,11 @@ qreal ESEventMeasure::pxPerMmFor(const QETProject *project)
 
 /**
 	@brief ESEventMeasure::projectPxPerMm
-	@return pxPerMmFor() the project of the symbol being edited
+	@return QETElementEditor::pxPerMm() of the editor, 2 px/mm without one
 */
 qreal ESEventMeasure::projectPxPerMm() const
 {
-	return pxPerMmFor(m_editor ? m_editor->location().project() : nullptr);
+	return m_editor ? m_editor->pxPerMm() : pxPerMmFor(nullptr);
 }
 
 void ESEventMeasure::updateStatusMessage(const QPointF &p1, const QPointF &p2)

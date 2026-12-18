@@ -25,6 +25,7 @@
 #include <scripting/assistantinfo.h>
 
 #include <qetapp.h>
+#include <editor/ui/lengthspinbox.h>
 #include <diagramview.h>
 #include <ui/dockfold.h>
 #include <ui/dockfit.h>
@@ -204,6 +205,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 		ui->m_use_windows_mode_rb->setChecked(true);
 	ui->m_selection_rectangle_cb->setCurrentIndex(static_cast<int>(DiagramView::selectionRectangle()));
 	ui->m_editor_like_folio_cb->setChecked(ElementScene::likeFolio());
+	ui->m_editor_sizes_mm_cb->setChecked(LengthSpinBox::sizesInMm());
 	ui->m_edit_collection_source_cb->setChecked(ElementsLocation::findsAndEditsCollectionSource());
 	ui->m_update_follows_moved_origin_cb->setChecked(Element::updateFollowsMovedOrigin());
 	ui->m_selection_frame_radius_sb->setValue(QGIUtility::selectionFrameRadius());
@@ -573,6 +575,7 @@ void GeneralConfigurationPage::applyConf()
 	DiagramView::setSelectionRectangle(static_cast<DiagramView::SelectionRectangle>(
 		ui->m_selection_rectangle_cb->currentIndex()));
 	ElementScene::setLikeFolio(ui->m_editor_like_folio_cb->isChecked());
+	LengthSpinBox::setSizesInMm(ui->m_editor_sizes_mm_cb->isChecked());
 	ElementsLocation::setFindsAndEditsCollectionSource(ui->m_edit_collection_source_cb->isChecked());
 	Element::setUpdateFollowsMovedOrigin(ui->m_update_follows_moved_origin_cb->isChecked());
 	QGIUtility::setSelectionFrameRadius(ui->m_selection_frame_radius_sb->value());

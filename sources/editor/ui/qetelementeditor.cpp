@@ -203,6 +203,18 @@ ElementsLocation QETElementEditor::location() const {
 }
 
 /**
+	@brief QETElementEditor::pxPerMm
+	@return how many pixels make a millimetre for the symbol being edited:
+	its project's scale when the project is drawn to scale, else 2 px/mm
+	(ESEventMeasure::pxPerMmFor()). The tape measure and the fields in
+	millimetres use it.
+*/
+qreal QETElementEditor::pxPerMm() const
+{
+	return ESEventMeasure::pxPerMmFor(m_location.project());
+}
+
+/**
  * @brief QETElementEditor::setFileName
  * Set the file name of the edited element
  * @param file_name
