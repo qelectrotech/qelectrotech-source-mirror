@@ -36,9 +36,14 @@
 	the Windows printer round every line to a 96 dpi pixel, so lines of the
 	same width printed one or two pixels thick.
 
-	The folio is recorded instead as vector drawing commands on a picture
-	that reports 96 dpi, then played back on the printer, scaled to fit.
-	Nothing is turned into an image.
+	The folio is recorded instead as vector drawing commands on a picture,
+	then played back on the printer, scaled to fit. Nothing is turned into
+	an image.
+
+	The picture has the screen's resolution, as the folio on screen does:
+	96 dpi on most screens, 72 on macOS. A symbol is a picture too, drawn
+	into the folio's picture, and a picture played on a device of another
+	resolution changes size by the ratio of the two (#2164).
 
 	From the "Custom 2.6" build by victorienea (PR #1650).
 */
@@ -48,21 +53,22 @@ namespace QetPrint {
 	constexpr qreal drawingDpi = 96.0;
 
 	/**
-		@brief The DrawingPicture class
-		A QPicture that reports drawingDpi, so texts are recorded at the
-		size they have on screen.
+		@brief drawPicture
+		Play @p picture on @p painter one picture unit to one painter
+		unit. QPicture::play() scales by the device's resolution divided
+		by the screen's (qt_defaultDpi, which a QPicture reports: 96 on
+		most screens, 72 on macOS): this cancels it (#1977).
 	*/
-	class DrawingPicture : public QPicture
+	inline void drawPicture(QPainter *painter, const QPicture &picture)
 	{
-		protected:
-			int metric(PaintDeviceMetric m) const override
-			{
-				if (m == PdmDpiX || m == PdmDpiY
-				    || m == PdmPhysicalDpiX || m == PdmPhysicalDpiY)
-					return int(drawingDpi);
-				return QPicture::metric(m);
-			}
-	};
+		const QPicture screen_dpi;
+		const QPaintDevice *device = painter->device();
+		painter->save();
+		painter->scale(qreal(screen_dpi.logicalDpiX()) / device->logicalDpiX(),
+			       qreal(screen_dpi.logicalDpiY()) / device->logicalDpiY());
+		painter->drawPicture(QPointF(), picture);
+		painter->restore();
+	}
 
 	/**
 		@brief unitsPerMm
@@ -198,7 +204,7 @@ namespace QetPrint {
 		if (source.isEmpty() || target.isEmpty())
 			return;
 
-		DrawingPicture picture;
+		QPicture picture;
 		{
 			QPainter recorder(&picture);
 			scene->render(&recorder, QRectF(QPointF(), source.size()),
@@ -210,15 +216,8 @@ namespace QetPrint {
 		painter->save();
 		painter->setClipRect(target, Qt::IntersectClip);
 		painter->translate(target.topLeft());
-			//drawPicture() scales by the device's resolution divided by
-			//the screen's (qt_defaultDpi, which a plain QPicture reports:
-			//96 on most screens, 72 on macOS): cancel it, then fit the
-			//folio (#1977).
-		const QPicture screen_dpi;
-		const QPaintDevice *device = painter->device();
-		painter->scale(scale * screen_dpi.logicalDpiX() / device->logicalDpiX(),
-			       scale * screen_dpi.logicalDpiY() / device->logicalDpiY());
-		painter->drawPicture(QPointF(), picture);
+		painter->scale(scale, scale);
+		drawPicture(painter, picture);
 		painter->restore();
 	}
 

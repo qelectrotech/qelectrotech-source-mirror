@@ -19,6 +19,7 @@
 #include "print/printdrawing.h"
 
 #include <QBuffer>
+#include <QGraphicsItem>
 #include <QGraphicsScene>
 #include <QImage>
 #include <QSvgGenerator>
@@ -31,6 +32,36 @@
 	resolution: 96 dpi on most screens, 72 on macOS (#1977). ctest runs
 	this test twice, with QT_FONT_DPI=96 and QT_FONT_DPI=72.
 */
+/**
+	A symbol drawn as Element::paint() draws one: a recorded picture
+	played with QPainter::drawPicture(). It is a black square of
+	@p size units.
+*/
+class PictureSymbol : public QGraphicsItem
+{
+	public:
+		explicit PictureSymbol(qreal size) : m_size(size)
+		{
+			QPainter recorder(&m_picture);
+			recorder.fillRect(QRectF(0, 0, m_size, m_size), Qt::black);
+		}
+
+		QRectF boundingRect() const override
+		{
+			return QRectF(0, 0, m_size, m_size);
+		}
+
+		void paint(QPainter *painter, const QStyleOptionGraphicsItem *,
+			   QWidget *) override
+		{
+			painter->drawPicture(0, 0, m_picture);
+		}
+
+	private:
+		qreal m_size;
+		QPicture m_picture;
+};
+
 class TestPrintDrawing : public QObject
 {
 	Q_OBJECT
@@ -81,6 +112,34 @@ class TestPrintDrawing : public QObject
 			QVERIFY(isBlack(page, 5, 5));
 			QVERIFY(isBlack(page, right - 5, page.height() - 5));
 			QVERIFY(!isBlack(page, right + 5, page.height() / 2));
+		}
+
+		void printedSymbolKeepsItsSize()
+		{
+				//A 100 unit symbol at (500, 300), printed at scale 1 on
+				//a 300 dpi page. On macOS it was recorded 96 / 72 times
+				//too large and left its wires (#2164).
+			QGraphicsScene scene;
+			scene.setSceneRect(0, 0, folio_w, folio_h);
+			auto *symbol = new PictureSymbol(100);
+			symbol->setPos(500, 300);
+			scene.addItem(symbol);
+
+			QImage page(folio_w, folio_h, QImage::Format_RGB32);
+			page.fill(Qt::white);
+			page.setDotsPerMeterX(qRound(300 / 0.0254));
+			page.setDotsPerMeterY(qRound(300 / 0.0254));
+			{
+				QPainter painter(&page);
+				QetPrint::render(&scene, &painter,
+						 QRectF(0, 0, folio_w, folio_h),
+						 QRectF(0, 0, folio_w, folio_h));
+			}
+			QVERIFY(!isBlack(page, 495, 350));
+			QVERIFY(isBlack(page, 505, 305));
+			QVERIFY(isBlack(page, 595, 395));
+			QVERIFY(!isBlack(page, 605, 350));
+			QVERIFY(!isBlack(page, 550, 405));
 		}
 
 		void svgShowsTheWholeFolio()
