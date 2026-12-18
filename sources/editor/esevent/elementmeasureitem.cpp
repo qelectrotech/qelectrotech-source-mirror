@@ -102,11 +102,14 @@ QString ElementMeasureItem::mmText(qreal mm)
 /**
 	@brief ElementMeasureItem::numberText
 	@return @p value as QLocale::toString() writes it in the language
-	QElectroTech runs in (QETApp::interfaceLanguage()), not the system's
+	QElectroTech runs in (QETApp::interfaceLanguage()), not the system's,
+	with no thousands separator: 1234.5, not 1,234.5
 */
 QString ElementMeasureItem::numberText(qreal value, char format, int precision)
 {
-	return QLocale(QETApp::interfaceLanguage()).toString(value, format, precision);
+	QLocale locale(QETApp::interfaceLanguage());
+	locale.setNumberOptions(QLocale::OmitGroupSeparator);
+	return locale.toString(value, format, precision);
 }
 
 void ElementMeasureItem::setFinished(bool finished)

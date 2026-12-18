@@ -84,6 +84,15 @@ class tst_elementmeasure : public QObject
 			QCOMPARE(ElementMeasureItem::mmText(18.0), QStringLiteral("18,0"));
 			QLocale::setDefault(QLocale::c());
 		}
+
+			/// A long measure has no thousands separator to misread
+		void noThousandsSeparator()
+		{
+			QETApp::instance()->setLanguage(QStringLiteral("en"));
+			QCOMPARE(ElementMeasureItem::mmText(1234.5), QStringLiteral("1234.5"));
+			QETApp::instance()->setLanguage(QStringLiteral("fr"));
+			QCOMPARE(ElementMeasureItem::mmText(1234.5), QStringLiteral("1234,5"));
+		}
 };
 
 QET_APP_TEST_MAIN(tst_elementmeasure)
