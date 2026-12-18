@@ -28,11 +28,6 @@
 #include <QtTest>
 
 /**
-	A folio printed or exported to SVG fits its page whatever the screen's
-	resolution: 96 dpi on most screens, 72 on macOS (#1977). ctest runs
-	this test twice, with QT_FONT_DPI=96 and QT_FONT_DPI=72.
-*/
-/**
 	A symbol drawn as Element::paint() draws one: a recorded picture
 	played with QPainter::drawPicture(). It is a black square of
 	@p size units.
@@ -62,6 +57,12 @@ class PictureSymbol : public QGraphicsItem
 		QPicture m_picture;
 };
 
+/**
+	A folio printed or exported to SVG fits its page, and its symbols and
+	texts keep their size, whatever the screen's resolution: 96 dpi on most
+	screens, 72 on macOS (#1977, #2164, #2215). ctest runs this test twice, with
+	QT_FONT_DPI=96 and QT_FONT_DPI=72.
+*/
 class TestPrintDrawing : public QObject
 {
 	Q_OBJECT
@@ -80,6 +81,45 @@ class TestPrintDrawing : public QObject
 		static bool isBlack(const QImage &image, int x, int y)
 		{
 			return qGray(image.pixel(x, y)) < 64;
+		}
+
+			/// A 400 unit line above a 20 point text.
+		static void textScene(QGraphicsScene &scene)
+		{
+			scene.setSceneRect(0, 0, 500, 200);
+			scene.addLine(50, 50, 450, 50, QPen(Qt::black, 2));
+			QFont font;
+			font.setPointSizeF(20);
+			auto *text = scene.addSimpleText(QStringLiteral("MMMMMMMM"),
+							 font);
+			text->setPos(50, 100);
+		}
+
+			/// The width of the text of textScene() over the width of
+			/// its line, as drawn on @p image.
+		static qreal textToLine(const QImage &image)
+		{
+			int line_left = -1;
+			int line_right = -1;
+			int text_left = image.width();
+			int text_right = -1;
+			for (int x = 0 ; x < image.width() ; ++x) {
+				if (isBlack(image, x, 50)) {
+					if (line_left < 0)
+						line_left = x;
+					line_right = x;
+				}
+				for (int y = 90 ; y < image.height() ; ++y) {
+					if (isBlack(image, x, y)) {
+						text_left = qMin(text_left, x);
+						text_right = qMax(text_right, x);
+					}
+				}
+			}
+			if (line_right <= line_left || text_right < text_left)
+				return 0;
+			return qreal(text_right - text_left)
+				/ (line_right - line_left);
 		}
 
 	private slots:
@@ -160,9 +200,7 @@ class TestPrintDrawing : public QObject
 			svg.open(QIODevice::WriteOnly);
 			{
 				QSvgGenerator generator;
-				generator.setSize(QSize(folio_w, folio_h));
-				generator.setViewBox(QetPrint::svgViewBox(
-					QSize(folio_w, folio_h), generator.resolution()));
+				QetPrint::setUpSvg(generator, QSize(folio_w, folio_h));
 				generator.setOutputDevice(&svg);
 				QPainter painter(&generator);
 				picture.play(&painter);
@@ -181,13 +219,85 @@ class TestPrintDrawing : public QObject
 			QVERIFY(!isBlack(image, image.width() - 40, image.height() - 40));
 		}
 
-		void svgViewBoxUnchangedOnA96DpiScreen()
+		void svgKeepsItsSizeInMillimeters()
 		{
-			if (QPicture().logicalDpiX() != 96)
-				QSKIP("only on a 96 dpi screen");
-				//What QET wrote before #1977: 0.75 of the size
-			QCOMPARE(QetPrint::svgViewBox(QSize(folio_w, folio_h), 72),
-				 QRect(0, 0, int(folio_w * 0.75), int(folio_h * 0.75)));
+				//A 72 dpi SVG, as QET wrote before: 1020 pixels are
+				//1020 / 72 inches.
+			QBuffer svg;
+			svg.open(QIODevice::WriteOnly);
+			{
+				QSvgGenerator generator;
+				QetPrint::setUpSvg(generator, QSize(folio_w, folio_h));
+				generator.setOutputDevice(&svg);
+				QPainter painter(&generator);
+				painter.drawPoint(0, 0);
+			}
+			const QRegularExpression width(
+				QStringLiteral("width=\"([0-9.]+)mm\""));
+			const QRegularExpressionMatch match =
+				width.match(QString::fromUtf8(svg.data()));
+			QVERIFY(match.hasMatch());
+			QVERIFY(qAbs(match.captured(1).toDouble()
+				     - folio_w * 25.4 / 72) < 0.5);
+		}
+
+		void svgTextKeepsItsSize_data()
+		{
+			QTest::addColumn<bool>("played");
+				//ExportDialog::generateSvg() plays a picture of the
+				//folio; --export-svg and the symbol editor draw on the
+				//SVG.
+			QTest::newRow("played") << true;
+			QTest::newRow("drawn") << false;
+		}
+
+		void svgTextKeepsItsSize()
+		{
+			QFETCH(bool, played);
+			QGraphicsScene scene;
+			textScene(scene);
+			const QRectF rect = scene.sceneRect();
+
+			QImage screen(rect.size().toSize(), QImage::Format_RGB32);
+			screen.fill(Qt::white);
+			{
+				QPainter painter(&screen);
+				scene.render(&painter, rect, rect);
+			}
+
+			QBuffer svg;
+			svg.open(QIODevice::WriteOnly);
+			{
+				QSvgGenerator generator;
+				QetPrint::setUpSvg(generator, rect.size().toSize());
+				generator.setOutputDevice(&svg);
+				QPainter painter(&generator);
+				if (played) {
+					QPicture picture;
+					{
+						QPainter recorder(&picture);
+						scene.render(&recorder, rect, rect);
+					}
+					picture.play(&painter);
+				} else {
+					scene.render(&painter, rect, rect);
+				}
+			}
+			QSvgRenderer renderer(svg.data());
+			QVERIFY(renderer.isValid());
+			QImage image(screen.size(), QImage::Format_RGB32);
+			image.fill(Qt::white);
+			{
+				QPainter painter(&image);
+				renderer.render(&painter);
+			}
+
+				//At 0.75 of its size before #2215: 0.32 against 0.43
+			const qreal expected = textToLine(screen);
+			const qreal got = textToLine(image);
+			QVERIFY2(qAbs(got - expected) < 0.05 * expected,
+				 qPrintable(QStringLiteral("%1 on screen, %2 in SVG")
+					    .arg(expected).arg(got)));
 		}
 };
 

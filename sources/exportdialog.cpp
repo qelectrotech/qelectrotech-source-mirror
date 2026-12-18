@@ -430,9 +430,7 @@ void ExportDialog::generateSvg(
 	
 	// "joue" la QPicture sur un QSvgGenerator
 	QSvgGenerator svg_engine;
-	svg_engine.setSize(QSize(width, height));
-	svg_engine.setViewBox(QetPrint::svgViewBox(QSize(width, height),
-						   svg_engine.resolution()));
+	QetPrint::setUpSvg(svg_engine, QSize(width, height));
 	svg_engine.setOutputDevice(&io_device);
 	QPainter svg_painter(&svg_engine);
 	picture.play(&svg_painter);

@@ -103,9 +103,9 @@ class TestCliExportScale : public QObject
 	}
 
 		/// How much @p image and the PNG export draw the same. Before
-		/// #2164 the SVG at 96 dpi and the PDF at 72 dpi scored 0.87,
-		/// since then 0.96 and up: texts differ a little, symbols no more.
-	static constexpr qreal same = 0.93;
+		/// #2164 the SVG at 96 dpi and the PDF at 72 dpi scored 0.81 to
+		/// 0.87, since then 0.99 on macOS and Linux.
+	static constexpr qreal same = 0.95;
 
 	qreal likePng(const QImage &image) const
 	{

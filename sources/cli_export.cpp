@@ -399,8 +399,7 @@ int exportImages(QETProject &project, const QList<Diagram *> &diagrams,
 		if (format == "svg") {
 			QSvgGenerator gen;
 			gen.setFileName(path);
-			gen.setSize(r.size());
-			gen.setViewBox(QRect(0, 0, r.width(), r.height()));
+			QetPrint::setUpSvg(gen, r.size());
 			gen.setTitle(diagram->title());
 			QPainter painter(&gen);
 			diagram->setSmallPictures(svgSmallPictures);

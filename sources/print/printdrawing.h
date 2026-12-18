@@ -22,6 +22,7 @@
 #include <QPageLayout>
 #include <QPainter>
 #include <QPicture>
+#include <QSvgGenerator>
 
 /**
 	@brief QetPrint
@@ -222,18 +223,27 @@ namespace QetPrint {
 	}
 
 	/**
-		@brief svgViewBox
-		@return the view box of an SVG of @p size pixels made by playing a
-		QPicture on a QSvgGenerator of @p svg_dpi. play() scales by
-		@p svg_dpi divided by the screen's resolution (72/96 on most
-		screens, 1 on macOS), so the view box follows it or macOS cuts
-		the folio to 75 % (#1977).
+		@brief setUpSvg
+		Prepare @p svg for a drawing of @p size pixels, drawn on it or
+		played from a picture, so that it looks as on screen.
+
+		Qt writes a text into an SVG at its point size times the SVG's
+		resolution divided by 72, whatever the drawing's scale. At Qt's
+		default of 72 dpi, texts came out at 0.75 of their size on a
+		96 dpi screen. The SVG takes the screen's resolution instead,
+		which is also the resolution of a picture, so play() does not
+		scale it either (#2215).
+
+		The width and height written in millimeters stay those of a
+		72 dpi SVG, as before.
 	*/
-	inline QRect svgViewBox(const QSize &size, int svg_dpi)
+	inline void setUpSvg(QSvgGenerator &svg, const QSize &size)
 	{
-		const qreal ratio = qreal(svg_dpi) / QPicture().logicalDpiX();
-		return QRect(0, 0, int(size.width() * ratio),
-			     int(size.height() * ratio));
+		const int dpi = QPicture().logicalDpiX();
+		svg.setResolution(dpi);
+		svg.setSize(QSize(qRound(size.width() * dpi / 72.0),
+				  qRound(size.height() * dpi / 72.0)));
+		svg.setViewBox(QRect(QPoint(0, 0), size));
 	}
 }
 
