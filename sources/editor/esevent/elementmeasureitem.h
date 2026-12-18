@@ -54,6 +54,7 @@ class ElementMeasureItem : public QGraphicsItem
 		void setPxPerMm(qreal px_per_mm);
 		qreal pxPerMm() const { return m_px_per_mm; }
 		static QString mmText(qreal mm);
+		static QString numberText(qreal value, char format, int precision);
 
 		void setFinished(bool finished);
 		bool isFinished() const { return m_finished; }

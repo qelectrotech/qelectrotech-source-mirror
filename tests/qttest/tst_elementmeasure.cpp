@@ -20,9 +20,9 @@
 
 #include "editor/esevent/elementmeasureitem.h"
 #include "editor/esevent/eseventmeasure.h"
+#include "qetapp.h"
 #include "qetproject.h"
 
-#include <QLocale>
 
 /**
 	Issue #2169: the tape measure of the symbol editor reads millimetres at
@@ -37,7 +37,7 @@ class tst_elementmeasure : public QObject
 	private slots:
 		void cleanup()
 		{
-			QLocale::setDefault(QLocale::c());
+			QETApp::instance()->setLanguage(QStringLiteral("en"));
 		}
 
 		void noProjectKeepsTwoPxPerMm()
@@ -73,12 +73,16 @@ class tst_elementmeasure : public QObject
 			QCOMPARE(item.pxPerMm(), 4.0);
 		}
 
+			/// QElectroTech's language, whatever the system's locale
 		void decimalSeparatorOfLanguage()
 		{
-			QLocale::setDefault(QLocale(QLocale::English));
+			QLocale::setDefault(QLocale(QLocale::German));
+			QETApp::instance()->setLanguage(QStringLiteral("en"));
 			QCOMPARE(ElementMeasureItem::mmText(18.0), QStringLiteral("18.0"));
-			QLocale::setDefault(QLocale(QLocale::French));
+			QLocale::setDefault(QLocale(QLocale::English));
+			QETApp::instance()->setLanguage(QStringLiteral("fr"));
 			QCOMPARE(ElementMeasureItem::mmText(18.0), QStringLiteral("18,0"));
+			QLocale::setDefault(QLocale::c());
 		}
 };
 

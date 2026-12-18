@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "elementmeasureitem.h"
+#include "qetapp.h"
 
 #include <QPainter>
 #include <QFontMetricsF>
@@ -95,7 +96,17 @@ void ElementMeasureItem::setPxPerMm(qreal px_per_mm)
 */
 QString ElementMeasureItem::mmText(qreal mm)
 {
-	return QLocale().toString(mm, 'f', 1);
+	return numberText(mm, 'f', 1);
+}
+
+/**
+	@brief ElementMeasureItem::numberText
+	@return @p value as QLocale::toString() writes it in the language
+	QElectroTech runs in (QETApp::interfaceLanguage()), not the system's
+*/
+QString ElementMeasureItem::numberText(qreal value, char format, int precision)
+{
+	return QLocale(QETApp::interfaceLanguage()).toString(value, format, precision);
 }
 
 void ElementMeasureItem::setFinished(bool finished)

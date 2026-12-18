@@ -51,12 +51,13 @@ class ESEventMeasure : public ESEventInterface
 		static qreal pxPerMmFor(const QETProject *project);
 
 	private:
-		qreal pxPerMm() const;
+		qreal projectPxPerMm() const;
 		void updateStatusMessage(const QPointF &p1, const QPointF &p2);
 
 		QPointer<QAction> m_action;
 		ElementMeasureItem *m_current_measure = nullptr;
 		bool m_in_first_click = true;
+		qreal m_px_per_mm = 2.0;
 };
 
 #endif // ESEVENTMEASURE_H
