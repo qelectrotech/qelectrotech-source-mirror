@@ -168,6 +168,10 @@ QHash<Diagram *, int> folioNumbers(QETProject &project)
 }
 
 /// Render @p diagram into @p painter, fitting @p target to the page rect.
+/// Drawn through QetPrint::render(), as the print window does: drawn
+/// straight onto a device whose resolution differs from the screen's,
+/// such as a 96 dpi PDF on macOS or a 72 dpi SVG elsewhere, each symbol
+/// changed size around its origin and left its wires (#2164).
 /// @p showTerminals: paint terminal markers (red stroke + blue docking
 /// dot) and terminal names, as the interactive editor does. Off by
 /// default — Terminal::paint() draws them whenever the diagram's
@@ -191,7 +195,7 @@ void renderDiagram(Diagram *diagram, QPainter &painter, const QRectF &target,
 	diagram->setDisplayGuides(false);
 	diagram->setDrawTerminals(showTerminals);
 	diagram->setDrawTerminalNames(showTerminals);
-	diagram->render(&painter, target, source, Qt::KeepAspectRatio);
+	QetPrint::render(diagram, &painter, target, QRectF(source));
 	diagram->setDisplayGrid(was_drawing_grid);
 	diagram->setDisplayGuides(was_drawing_guides);
 	diagram->setDrawTerminals(was_drawing_terminals);
