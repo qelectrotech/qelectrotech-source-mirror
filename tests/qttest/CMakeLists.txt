@@ -1206,7 +1206,10 @@ add_executable(
   tst_smart_device
   tst_smart_device.cpp
   ${QET_DIR}/sources/bomexport.cpp
-  ${QET_DIR}/sources/bomexport.h)
+  ${QET_DIR}/sources/bomexport.h
+  ${QET_DIR}/sources/xlsxexport.cpp
+  ${QET_DIR}/sources/container/qetzip.cpp
+  ${QET_DIR}/sources/container/miniz/miniz.c)
 add_test(NAME tst_smart_device COMMAND tst_smart_device)
 target_include_directories(tst_smart_device PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_smart_device PRIVATE Qt::Test Qt::Sql)
@@ -1216,7 +1219,10 @@ add_executable(
   tst_groupedbom
   tst_groupedbom.cpp
   ${QET_DIR}/sources/bomexport.cpp
-  ${QET_DIR}/sources/bomexport.h)
+  ${QET_DIR}/sources/bomexport.h
+  ${QET_DIR}/sources/xlsxexport.cpp
+  ${QET_DIR}/sources/container/qetzip.cpp
+  ${QET_DIR}/sources/container/miniz/miniz.c)
 add_test(NAME tst_groupedbom COMMAND tst_groupedbom)
 target_include_directories(tst_groupedbom PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_groupedbom PRIVATE Qt::Test Qt::Sql)
@@ -2688,6 +2694,18 @@ add_test(NAME tst_qetzip COMMAND tst_qetzip)
 target_include_directories(tst_qetzip PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_qetzip PRIVATE Qt::Test)
 
+# List exports as an Excel workbook (#1990): labels such as -K1 stay text.
+add_executable(
+  tst_xlsxexport
+  tst_xlsxexport.cpp
+  ${QET_DIR}/sources/bomexport.cpp
+  ${QET_DIR}/sources/xlsxexport.cpp
+  ${QET_DIR}/sources/container/qetzip.cpp
+  ${QET_DIR}/sources/container/miniz/miniz.c)
+add_test(NAME tst_xlsxexport COMMAND tst_xlsxexport)
+target_include_directories(tst_xlsxexport PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_xlsxexport PRIVATE Qt::Test Qt::Sql Qt::Xml)
+
 # A project split into the parts of a .qetz and joined back is the same
 # document, on every example (and QET_CONTAINER_CORPUS if set).
 add_executable(
@@ -2863,6 +2881,24 @@ add_test(NAME tst_cliexportgroup COMMAND tst_cliexportgroup)
 add_dependencies(tst_cliexportgroup qelectrotech)
 target_link_libraries(tst_cliexportgroup PRIVATE Qt::Test)
 target_compile_definitions(tst_cliexportgroup PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+  "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
+  "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+
+# --export-svg and --export-pdf draw a folio as --export-png does on a 96
+# dpi screen and on a 72 dpi one, as on macOS (#2164). Runs the real binary.
+add_executable(tst_cliexportscale tst_cliexportscale.cpp)
+foreach(dpi 96 72)
+  add_test(NAME tst_cliexportscale_${dpi}dpi COMMAND tst_cliexportscale)
+  set_tests_properties(tst_cliexportscale_${dpi}dpi PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FONT_DPI=${dpi}")
+endforeach()
+add_dependencies(tst_cliexportscale qelectrotech)
+target_link_libraries(tst_cliexportscale PRIVATE Qt::Test Qt::Gui Qt::Svg)
+if(QET_HAS_QTPDF)
+  target_link_libraries(tst_cliexportscale PRIVATE Qt6::Pdf)
+endif()
+target_compile_definitions(tst_cliexportscale PRIVATE
   "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
   "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
   "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")

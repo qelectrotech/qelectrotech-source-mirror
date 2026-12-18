@@ -1,5 +1,7 @@
 #include "wiringlistexport.h"
 #include "qetproject.h"
+#include "xlsxexport.h"
+#include "xlsxexportdialog.h"
 #include "diagram.h"
 #include "dataBase/projectdatabase.h"
 #include "ElementsCollection/xmlelementcollection.h"
@@ -136,6 +138,14 @@ QDomDocument WiringListExport::projectDocument() const
         root.appendChild(folio);
     }
     return document;
+}
+
+QString WiringListExport::joinRows(const QList<QStringList> &rows)
+{
+    QString csv;
+    for (const QStringList &row : rows)
+        csv += row.join(QLatin1Char(';')) + QLatin1Char('\n');
+    return csv;
 }
 
 /**
@@ -334,7 +344,8 @@ void WiringListExport::toCsv()
     if (!m_project) return;
 
     int unassigned_junctions = 0;
-    const QString csv = toCsvString(&unassigned_junctions);
+    const QList<QStringList> rows = toRows(&unassigned_junctions);
+    const QString csv = joinRows(rows);
     if (csv.isEmpty()) {
         QMessageBox::warning(m_parent, tr("Error"), tr("Unable to read the project's in-memory structure."));
         return;
@@ -344,19 +355,36 @@ void WiringListExport::toCsv()
     dialog.setAcceptMode(QFileDialog::AcceptSave);
     dialog.setWindowTitle(tr("Export the wiring diagram"));
     dialog.setDefaultSuffix("csv");
-    dialog.setNameFilter(tr("CSV files (*.csv)"));
+    dialog.setNameFilters({tr("CSV files (*.csv)"), XlsxExport::fileFilter()});
+    connect(&dialog, &QFileDialog::filterSelected, &dialog,
+            [&dialog](const QString &filter) {
+        dialog.setDefaultSuffix(filter.contains(QLatin1String("*.xlsx"), Qt::CaseInsensitive)
+                                ? QStringLiteral("xlsx") : QStringLiteral("csv"));
+    });
 
     if (dialog.exec() != QDialog::Accepted) return;
-    QString fileName = dialog.selectedFiles().first();
+    const QString fileName = XlsxExport::savePath(m_parent, dialog.selectedFiles().first(),
+                                                  dialog.selectedNameFilter());
+    if (fileName.isEmpty()) return;
 
-    QFile file(fileName);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        QMessageBox::warning(m_parent, tr("Error"), tr("Unable to open the file for writing."));
-        return;
+    if (XlsxExport::isXlsxPath(fileName)) {
+        QString error;
+        if (!XlsxExport::writeRows(fileName, rows, &error)) {
+            QMessageBox::warning(m_parent, tr("Error"),
+                                 tr("Unable to open the file for writing.")
+                                 + QLatin1Char('\n') + error);
+            return;
+        }
+    } else {
+        QFile file(fileName);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+            QMessageBox::warning(m_parent, tr("Error"), tr("Unable to open the file for writing."));
+            return;
+        }
+        QTextStream out(&file);
+        out << csv;
+        file.close();
     }
-    QTextStream out(&file);
-    out << csv;
-    file.close();
 
     QString message = tr("The wiring diagram has been successfully exported !");
     if (unassigned_junctions > 0) {
@@ -372,11 +400,16 @@ void WiringListExport::toCsv()
 
 QString WiringListExport::toCsvString(int *unassigned_junctions) const
 {
-    if (!m_project) return QString();
+    return joinRows(toRows(unassigned_junctions));
+}
+
+QList<QStringList> WiringListExport::toRows(int *unassigned_junctions) const
+{
+    if (!m_project) return {};
     if (unassigned_junctions) *unassigned_junctions = 0;
 
     QDomDocument doc = projectDocument();
-    if (doc.isNull()) return QString();
+    if (doc.isNull()) return {};
 
     QSet<QString> conductorDefinitionTypes;
     QDomElement rootElem = doc.documentElement();
@@ -539,33 +572,27 @@ QString WiringListExport::toCsvString(int *unassigned_junctions) const
         return a.terminalname2 < b.terminalname2;
     });
 
-    QString csv;
-    QTextStream out(&csv);
-    out << tr("Page", "Wiring list CSV header") << ";"
-    << tr("Component 1", "Wiring list CSV header") << ";"
-    << tr("Terminal 1", "Wiring list CSV header") << ";"
-    << tr("Component 2", "Wiring list CSV header") << ";"
-    << tr("Terminal 2", "Wiring list CSV header") << ";"
-    << tr("Voltage / Protocol", "Wiring list CSV header") << ";"
-    << tr("Wire color", "Wiring list CSV header") << ";"
-    << tr("Wire section", "Wiring list CSV header") << ";"
-    << tr("Function", "Wiring list CSV header") << ";"
-    << tr("Cable", "Wiring list CSV header") << "\n";
+    QList<QStringList> rows;
+    rows << QStringList{
+        tr("Page", "Wiring list CSV header"),
+        tr("Component 1", "Wiring list CSV header"),
+        tr("Terminal 1", "Wiring list CSV header"),
+        tr("Component 2", "Wiring list CSV header"),
+        tr("Terminal 2", "Wiring list CSV header"),
+        tr("Voltage / Protocol", "Wiring list CSV header"),
+        tr("Wire color", "Wiring list CSV header"),
+        tr("Wire section", "Wiring list CSV header"),
+        tr("Function", "Wiring list CSV header"),
+        tr("Cable", "Wiring list CSV header")};
 
     for (const ConductorData &c : uniqueConductors) {
-        out << c.folio << ";"
-        << c.element1_label << ";"
-        << c.terminalname1 << ";"
-        << c.element2_label << ";"
-        << c.terminalname2 << ";"
-        << c.tension_protocol << ";"
-        << c.conductor_color << ";"
-        << c.conductor_section << ";"
-        << c.function << ";"
-        << c.cable << "\n";
+        rows << QStringList{
+            c.folio, c.element1_label, c.terminalname1,
+            c.element2_label, c.terminalname2, c.tension_protocol,
+            c.conductor_color, c.conductor_section, c.function, c.cable};
     }
 
-    return csv;
+    return rows;
 }
 
 /**

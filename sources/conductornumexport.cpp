@@ -18,6 +18,8 @@
 #include "conductornumexport.h"
 #include "qetproject.h"
 #include "qetapp.h"
+#include "xlsxexport.h"
+#include "xlsxexportdialog.h"
 #include "diagram.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/conductortextitem.h"
@@ -56,11 +58,17 @@ bool ConductorNumExport::toCsv()
 	//        name += ".csv";
 	//    }
 
-	QString filename = QFileDialog::getSaveFileName(m_parent_widget, QObject::tr("Save As... "), name, QObject::tr("Files csv (*.csv)"));
+	QString filter;
+	QString filename = QFileDialog::getSaveFileName(
+			m_parent_widget, QObject::tr("Save As... "), name,
+			XlsxExport::fileFilters(QObject::tr("Files csv (*.csv)")), &filter);
+	filename = XlsxExport::savePath(m_parent_widget, filename, filter);
 	QFile file(filename);
 	if(!filename.isEmpty())
 	{
-		if(QFile::exists(filename))
+			//A workbook is written through QSaveFile, which keeps the old
+			//file until the new one is complete: delete only for the CSV
+		if(!XlsxExport::isXlsxPath(filename) && QFile::exists(filename))
 		{
 			// if file already exist -> delete it
 			if(!QFile::remove(filename))
@@ -71,7 +79,14 @@ bool ConductorNumExport::toCsv()
 				return false;
 			}
 		}
-		if (file.open(QIODevice::WriteOnly | QIODevice::Text))
+		if (XlsxExport::isXlsxPath(filename)) {
+			QString error;
+			if (!XlsxExport::writeRows(filename, wiresRows(), &error)) {
+				QMessageBox::critical(m_parent_widget, QObject::tr("Error"), error);
+				return false;
+			}
+		}
+		else if (file.open(QIODevice::WriteOnly | QIODevice::Text))
 		{
 			QTextStream stream(&file);
 				//Qt6 writes UTF-8 by default; without a BOM Excel reads
@@ -112,6 +127,24 @@ QString ConductorNumExport::wiresNum() const
 	}
 
 	return csv;
+}
+
+/**
+	@brief ConductorNumExport::wiresRows
+	@return the lines of wiresNum(), one cell each: what a workbook is
+	written from, so a ';' or '"' in a wire number stays in its cell
+*/
+QList<QStringList> ConductorNumExport::wiresRows() const
+{
+	QList<QStringList> rows;
+	QStringList list = m_hash.keys();
+	list.sort();
+	for (const QString &key : list) {
+		for (int i = 0; i < m_hash.value(key); ++i) {
+			rows << QStringList{key};
+		}
+	}
+	return rows;
 }
 
 /**
