@@ -1206,7 +1206,10 @@ add_executable(
   tst_smart_device
   tst_smart_device.cpp
   ${QET_DIR}/sources/bomexport.cpp
-  ${QET_DIR}/sources/bomexport.h)
+  ${QET_DIR}/sources/bomexport.h
+  ${QET_DIR}/sources/xlsxexport.cpp
+  ${QET_DIR}/sources/container/qetzip.cpp
+  ${QET_DIR}/sources/container/miniz/miniz.c)
 add_test(NAME tst_smart_device COMMAND tst_smart_device)
 target_include_directories(tst_smart_device PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_smart_device PRIVATE Qt::Test Qt::Sql)
@@ -1216,7 +1219,10 @@ add_executable(
   tst_groupedbom
   tst_groupedbom.cpp
   ${QET_DIR}/sources/bomexport.cpp
-  ${QET_DIR}/sources/bomexport.h)
+  ${QET_DIR}/sources/bomexport.h
+  ${QET_DIR}/sources/xlsxexport.cpp
+  ${QET_DIR}/sources/container/qetzip.cpp
+  ${QET_DIR}/sources/container/miniz/miniz.c)
 add_test(NAME tst_groupedbom COMMAND tst_groupedbom)
 target_include_directories(tst_groupedbom PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_groupedbom PRIVATE Qt::Test Qt::Sql)
@@ -2687,6 +2693,18 @@ add_executable(
 add_test(NAME tst_qetzip COMMAND tst_qetzip)
 target_include_directories(tst_qetzip PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_qetzip PRIVATE Qt::Test)
+
+# List exports as an Excel workbook (#1990): labels such as -K1 stay text.
+add_executable(
+  tst_xlsxexport
+  tst_xlsxexport.cpp
+  ${QET_DIR}/sources/bomexport.cpp
+  ${QET_DIR}/sources/xlsxexport.cpp
+  ${QET_DIR}/sources/container/qetzip.cpp
+  ${QET_DIR}/sources/container/miniz/miniz.c)
+add_test(NAME tst_xlsxexport COMMAND tst_xlsxexport)
+target_include_directories(tst_xlsxexport PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_xlsxexport PRIVATE Qt::Test Qt::Sql Qt::Xml)
 
 # A project split into the parts of a .qetz and joined back is the same
 # document, on every example (and QET_CONTAINER_CORPUS if set).

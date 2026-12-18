@@ -330,6 +330,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/labellistexport.h
   ${QET_DIR}/sources/bomexport.cpp
   ${QET_DIR}/sources/bomexport.h
+  ${QET_DIR}/sources/xlsxexport.cpp
+  ${QET_DIR}/sources/xlsxexport.h
+  ${QET_DIR}/sources/xlsxexportdialog.cpp
+  ${QET_DIR}/sources/xlsxexportdialog.h
   ${QET_DIR}/sources/conductordashpattern.cpp
   ${QET_DIR}/sources/conductordashpattern.h
   ${QET_DIR}/sources/conductorprofile.cpp

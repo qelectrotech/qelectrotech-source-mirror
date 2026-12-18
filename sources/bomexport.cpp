@@ -17,6 +17,8 @@
 */
 #include "bomexport.h"
 
+#include "xlsxexport.h"
+
 #include <QSaveFile>
 #include <QSqlQuery>
 #include <QSqlRecord>
@@ -293,19 +295,46 @@ QString BomExport::groupedQuery(const GroupedOptions &options)
 			.arg(names.join(QStringLiteral(", ")), parts, sum);
 }
 
+bool BomExport::isNumber(const QVariant &value)
+{
+	switch (value.metaType().id()) {
+		case QMetaType::Int: case QMetaType::UInt:
+		case QMetaType::LongLong: case QMetaType::ULongLong:
+		case QMetaType::Double:
+			return true;
+		default:
+			return false;
+	}
+}
+
 QByteArray BomExport::toCsv(QSqlQuery &query, const QStringList &headers,
-							bool include_headers, int *row_count)
+							bool include_headers, int *row_count,
+							QSet<int> *number_columns)
 {
 	QByteArray csv("\xEF\xBB\xBF");
 	if (include_headers) {
 		csv += csvRecord(headers);
 	}
+	const int count = query.record().count();
+		//A column of numbers is a quantity, price or time of the parts
+		//list, or one the database gave only numbers (or nothing) for;
+		//never a label
+	static const QSet<QString> number_fields {
+		QStringLiteral("number"), QStringLiteral("quantity"),
+		QStringLiteral("unit_price"), QStringLiteral("total_price"),
+		QStringLiteral("labour_time"), QStringLiteral("total_labour")};
+	QList<bool> numbers(count, true), any(count, false);
 	int rows = 0;
 	while (query.next())
 	{
 		QStringList values;
-		for (int i = 0; i < query.record().count(); ++i) {
-			values.append(query.value(i).toString());
+		for (int i = 0; i < count; ++i) {
+			const QVariant value = query.value(i);
+			values.append(value.toString());
+			if (!query.isNull(i)) {
+				any[i] = true;
+				numbers[i] = numbers.at(i) && isNumber(value);
+			}
 		}
 		csv += csvRecord(values);
 		++rows;
@@ -313,14 +342,27 @@ QByteArray BomExport::toCsv(QSqlQuery &query, const QStringList &headers,
 	if (row_count) {
 		*row_count = rows;
 	}
+	if (number_columns) {
+		number_columns->clear();
+		const QSqlRecord record = query.record();
+		for (int i = 0; i < count; ++i) {
+			if ((numbers.at(i) && any.at(i))
+					|| number_fields.contains(record.fieldName(i))) {
+				number_columns->insert(i);
+			}
+		}
+	}
 	return csv;
 }
 
 bool BomExport::writeCsv(const QString &file_path, const QByteArray &csv,
-						 QString *error)
+						 QString *error, const QSet<int> &number_columns)
 {
 	if (error) {
 		error->clear();
+	}
+	if (XlsxExport::isXlsxPath(file_path)) {
+		return XlsxExport::writeFromCsv(file_path, csv, error, number_columns);
 	}
 	QSaveFile file(file_path);
 	if (!file.open(QIODevice::WriteOnly) || file.write(csv) != csv.size())
