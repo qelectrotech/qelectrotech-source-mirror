@@ -29,6 +29,11 @@
 #include "ui/elementinfopartwidget.h"
 #include "ui/elementinfowidget.h"
 #include "ui/elementpropertieswidget.h"
+#include "ui/elementterminalswidget.h"
+#include "ui/dynamicelementtextitemeditor.h"
+#include "ui/dynamicelementtextmodel.h"
+#include "qetgraphicsitem/dynamicelementtextitem.h"
+#include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "diagram.h"
 #include "titleblockproperties.h"
@@ -73,6 +78,7 @@ class tst_devicenavigator : public QObject
 		void testQuotedKeywordsStillBuildFolios();
 		void testMultiSelectInTreeAndTable();
 		void testMultiEditPropertiesAndUndo();
+		void testMultiEditGeneralTerminalsAndTexts();
 
 	private:
 		Element *symbol(Diagram *diagram);
@@ -1150,6 +1156,128 @@ void tst_devicenavigator::testMultiEditPropertiesAndUndo()
 	QVERIFY(slaveInfo && slaveArt);
 	QVERIFY(!slaveInfo->isEnabled());
 	QVERIFY(!slaveArt->isEnabled());
+}
+
+void tst_devicenavigator::testMultiEditGeneralTerminalsAndTexts()
+{
+	QETProject project;
+	Diagram *diag = project.addNewDiagram();
+	project.ensureDrawingLayer(QStringLiteral("LayerA"));
+	project.ensureDrawingLayer(QStringLiteral("LayerB"));
+
+	Element *e1 = symbol(diag);
+	Element *e2 = symbol(diag);
+	QVERIFY(e1 && e2);
+	QCOMPARE(e1->terminals().size(), 2);
+	QCOMPARE(e2->terminals().size(), 2);
+
+	// Distinct initial layers and lock states
+	e1->setLayer(QStringLiteral("LayerA"));
+	e2->setLayer(QStringLiteral("LayerB"));
+	e1->setMovable(true);
+	e2->setMovable(false);
+
+	// Distinct initial terminal names on terminal 0
+	TerminalLabel tl1 = e1->terminals().first()->label();
+	tl1.m_name = QStringLiteral("A1");
+	tl1.m_show_name = true;
+	e1->setTerminalLabel(e1->terminals().first()->stableUuid(), tl1);
+
+	TerminalLabel tl2 = e2->terminals().first()->label();
+	tl2.m_name = QStringLiteral("B1");
+	tl2.m_show_name = true;
+	e2->setTerminalLabel(e2->terminals().first()->stableUuid(), tl2);
+
+	// Add a dynamic text item on each element with distinct colors
+	auto *t1 = new DynamicElementTextItem(e1);
+	t1->setTextFrom(DynamicElementTextItem::ElementInfo);
+	t1->setInfoName(QStringLiteral("label"));
+	t1->setColor(Qt::black);
+	e1->addDynamicTextItem(t1);
+
+	auto *t2 = new DynamicElementTextItem(e2);
+	t2->setTextFrom(DynamicElementTextItem::ElementInfo);
+	t2->setInfoName(QStringLiteral("label"));
+	t2->setColor(Qt::blue);
+	e2->addDynamicTextItem(t2);
+
+	ElementPropertiesWidget epw(QList<Element *>{e1, e2});
+
+	// 1. General tab: mixed layer shows "...", mixed lock is PartiallyChecked
+	auto *layerCb = epw.findChild<QComboBox *>(QStringLiteral("m_element_layer_cb"));
+	auto *lockCb = epw.findChild<QCheckBox *>(QStringLiteral("m_multi_lock_cb"));
+	QVERIFY(layerCb && lockCb);
+	QCOMPARE(layerCb->currentText(), QStringLiteral("..."));
+	QCOMPARE(lockCb->checkState(), Qt::PartiallyChecked);
+
+	// Select LayerA and check Lock Position
+	const int idxA = layerCb->findData(QStringLiteral("LayerA"));
+	QVERIFY(idxA >= 0);
+	layerCb->setCurrentIndex(idxA);
+	lockCb->click();
+
+	// 2. Terminals tab: differing terminal name shows "...", changing Show keeps individual names
+	auto *termW = epw.findChild<ElementTerminalsWidget *>();
+	QVERIFY(termW);
+	auto *termTable = termW->findChild<QTableWidget *>();
+	QVERIFY(termTable);
+	QCOMPARE(termTable->rowCount(), 2);
+	auto *nameEdit = qobject_cast<QLineEdit *>(termTable->cellWidget(0, 1));
+	auto *showCb = qobject_cast<QCheckBox *>(termTable->cellWidget(0, 0));
+	QVERIFY(nameEdit && showCb);
+	QCOMPARE(nameEdit->text(), QStringLiteral("..."));
+	QVERIFY(showCb->isChecked());
+	showCb->click(); // toggle Show -> false, without touching Name ("...")
+
+	// 3. Texts tab: edit frame property via model
+	auto *textEd = epw.findChild<DynamicElementTextItemEditor *>();
+	QVERIFY(textEd);
+	auto *textTree = textEd->findChild<QTreeView *>();
+	QVERIFY(textTree && textTree->isEnabled());
+	auto *model = qobject_cast<DynamicElementTextModel *>(textTree->model());
+	QVERIFY(model);
+	QModelIndex rootIdx = model->index(0, 0);
+	QVERIFY(rootIdx.isValid());
+	// Find the "frame" row in the model and check it
+	bool toggledFrame = false;
+	for (int r = 0; r < model->rowCount(rootIdx); ++r) {
+		QModelIndex valIdx = model->index(r, 1, rootIdx);
+		if (valIdx.data(Qt::UserRole + 1).toInt() == DynamicElementTextModel::frame) {
+			model->setData(valIdx, Qt::Checked, Qt::CheckStateRole);
+			toggledFrame = true;
+			break;
+		}
+	}
+	QVERIFY(toggledFrame);
+
+	// Apply all changes in a single atomic macro
+	epw.apply();
+
+	QCOMPARE(e1->layer(), QStringLiteral("LayerA"));
+	QCOMPARE(e2->layer(), QStringLiteral("LayerA"));
+	QVERIFY(!e1->isMovable());
+	QVERIFY(!e2->isMovable());
+	QVERIFY(!e1->terminals().first()->label().m_show_name);
+	QVERIFY(!e2->terminals().first()->label().m_show_name);
+	// Individual terminal names were preserved
+	QCOMPARE(e1->terminals().first()->label().m_name, QStringLiteral("A1"));
+	QCOMPARE(e2->terminals().first()->label().m_name, QStringLiteral("B1"));
+	// Both dynamic texts received frame = true while keeping their own colors
+	QVERIFY(t1->frame());
+	QVERIFY(t2->frame());
+	QCOMPARE(t1->color(), QColor(Qt::black));
+	QCOMPARE(t2->color(), QColor(Qt::blue));
+
+	// Single undo reverts Layer, Lock Position, Terminals, and Texts atomically
+	project.undoStack()->undo();
+	QCOMPARE(e1->layer(), QStringLiteral("LayerA"));
+	QCOMPARE(e2->layer(), QStringLiteral("LayerB"));
+	QVERIFY(e1->isMovable());
+	QVERIFY(!e2->isMovable());
+	QVERIFY(e1->terminals().first()->label().m_show_name);
+	QVERIFY(e2->terminals().first()->label().m_show_name);
+	QVERIFY(!t1->frame());
+	QVERIFY(!t2->frame());
 }
 
 QTEST_MAIN(tst_devicenavigator)

@@ -26,6 +26,8 @@
 class Element;
 class Diagram;
 class QTabWidget;
+class QCheckBox;
+class QComboBox;
 class ElementsLocation;
 class DynamicElementTextItem;
 class ElementTextItemGroup;
@@ -59,6 +61,7 @@ class ElementPropertiesWidget : public AbstractElementPropertiesEditorWidget
 		void updateUi() override;
 		void addGeneralWidget();
 		QWidget *generalWidget();
+		QWidget *multiGeneralWidget(const QList<Element *> &elements);
 
 	signals:
 		void findEditClicked();
@@ -70,6 +73,10 @@ class ElementPropertiesWidget : public AbstractElementPropertiesEditorWidget
 		QWidget *m_general_widget;
 		bool m_text_tab_wanted = false;
 		QList<QPointer<Element>> m_elements;
+		QCheckBox *m_multi_lock_cb = nullptr;
+		QComboBox *m_multi_layer_cb = nullptr;
+		bool m_multi_lock_touched = false;
+		bool m_multi_layer_touched = false;
 };
 
 #endif // ELEMENTPROPERTIESWIDGET_H

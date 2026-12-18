@@ -37,6 +37,8 @@
 #include <optional>
 #include <utility>
 
+static const QString kTerminalMultiPlaceholder = QStringLiteral("...");
+
 /**
 	@brief ElementTerminalsWidget::ElementTerminalsWidget
 	One row per terminal of @p element, showing what the symbol gives it
@@ -44,6 +46,19 @@
 */
 ElementTerminalsWidget::ElementTerminalsWidget(Element *element, QWidget *parent) :
 	AbstractElementPropertiesEditorWidget(parent)
+{
+	buildUi();
+	setElement(element);
+}
+
+ElementTerminalsWidget::ElementTerminalsWidget(const QList<Element *> &elements, QWidget *parent) :
+	AbstractElementPropertiesEditorWidget(parent)
+{
+	buildUi();
+	setElements(elements);
+}
+
+void ElementTerminalsWidget::buildUi()
 {
 	QLabel *help = new QLabel(tr("What a row changes belongs to this copy of the symbol: "
 								 "the definition keeps its own values, and so do the other "
@@ -70,14 +85,13 @@ ElementTerminalsWidget::ElementTerminalsWidget(Element *element, QWidget *parent
 	layout->addWidget(m_empty_lb);
 	layout->addWidget(m_table);
 	setLayout(layout);
-
-	setElement(element);
 }
 
 void ElementTerminalsWidget::setElement(Element *element)
 {
-	if (m_element == element)
+	if (m_element == element && m_elements.isEmpty())
 		return;
+	m_elements.clear();
 	if (m_element)
 		disconnect(m_element.data(), &Element::terminalLabelsChanged,
 				   this, &ElementTerminalsWidget::terminalLabelsChanged);
@@ -85,6 +99,29 @@ void ElementTerminalsWidget::setElement(Element *element)
 	if (m_element)
 		connect(m_element.data(), &Element::terminalLabelsChanged,
 				this, &ElementTerminalsWidget::terminalLabelsChanged);
+	updateUi();
+}
+
+void ElementTerminalsWidget::setElements(const QList<Element *> &elements)
+{
+	if (m_element) {
+		disconnect(m_element.data(), &Element::terminalLabelsChanged,
+				   this, &ElementTerminalsWidget::terminalLabelsChanged);
+	}
+	m_elements.clear();
+	for (Element *el : elements) {
+		if (el) {
+			m_elements << QPointer<Element>(el);
+		}
+	}
+	if (m_elements.size() == 1) {
+		Element *single = m_elements.first().data();
+		m_elements.clear();
+		m_element = nullptr;
+		setElement(single);
+		return;
+	}
+	m_element = m_elements.isEmpty() ? nullptr : m_elements.first().data();
 	updateUi();
 }
 
@@ -118,6 +155,52 @@ void ElementTerminalsWidget::updateUi()
 {
 	m_table->setRowCount(0);
 	m_rows.clear();
+	m_table->setEnabled(true);
+
+	if (isMultiEdit()) {
+		QList<Element *> alive;
+		for (const auto &ptr : std::as_const(m_elements)) {
+			if (ptr) alive << ptr.data();
+		}
+		if (alive.isEmpty()) {
+			m_empty_lb->hide();
+			m_table->show();
+			return;
+		}
+		const int count = alive.first()->terminals().size();
+		bool same_count = true;
+		for (int i = 1; i < alive.size(); ++i) {
+			if (alive.at(i)->terminals().size() != count) {
+				same_count = false;
+				break;
+			}
+		}
+		if (!same_count) {
+			m_empty_lb->setText(tr("Selected elements have different terminal counts."));
+			m_empty_lb->show();
+			m_table->hide();
+			m_table->setEnabled(false);
+			return;
+		}
+		if (count == 0) {
+			m_empty_lb->setText(tr("This symbol has no terminal."));
+			m_empty_lb->show();
+			m_table->hide();
+			return;
+		}
+		m_empty_lb->hide();
+		m_table->show();
+		m_table->setRowCount(count);
+		for (int row = 0; row < count; ++row) {
+			QList<Terminal *> row_terms;
+			for (Element *el : std::as_const(alive)) {
+				row_terms << el->terminals().at(row);
+			}
+			buildMultiRow(row, row_terms);
+		}
+		return;
+	}
+
 	if (!m_element) {
 		m_empty_lb->hide();
 		m_table->show();
@@ -125,11 +208,62 @@ void ElementTerminalsWidget::updateUi()
 	}
 
 	const QList<Terminal *> terminals = m_element->terminals();
+	m_empty_lb->setText(tr("This symbol has no terminal."));
 	m_empty_lb->setVisible(terminals.isEmpty());
 	m_table->setVisible(!terminals.isEmpty());
 	m_table->setRowCount(static_cast<int>(terminals.size()));
 	for (int row = 0 ; row < terminals.size() ; ++row)
 		buildRow(row, terminals.at(row));
+}
+
+void ElementTerminalsWidget::buildMultiRow(int row, const QList<Terminal *> &terminals)
+{
+	Row entry;
+	entry.terminal = terminals.first();
+	entry.label = terminals.first()->label();
+
+	const bool first_show = entry.label.m_show_name;
+	const QString first_name = terminals.first()->useMasterLabel()
+		? terminals.first()->name() : entry.label.m_name;
+	const QString first_font = entry.label.m_label_font.family();
+
+	for (Terminal *t : terminals) {
+		const TerminalLabel tl = t->label();
+		if (t->useMasterLabel()) {
+			entry.any_from_master = true;
+		}
+		if (tl.m_show_name != first_show) {
+			entry.mixed_show = true;
+		}
+		const QString cur_name = t->useMasterLabel() ? t->name() : tl.m_name;
+		if (cur_name != first_name) {
+			entry.mixed_name = true;
+		}
+		if (tl.m_label_font.family() != first_font) {
+			entry.mixed_font = true;
+		}
+	}
+
+	entry.show = new QCheckBox(m_table);
+	entry.name = new QLineEdit(m_table);
+	entry.font = new QPushButton(m_table);
+	entry.font->setToolTip(tr("Set where the name sits, how big and how turned it is, "
+							  "how aligned, whether it is framed and in which colour"));
+	entry.reset = new QPushButton(m_table);
+	entry.reset->setText(tr("Reset"));
+	entry.reset->setToolTip(tr("Take back the values the definition of the symbol gives"));
+
+	m_table->setCellWidget(row, 0, entry.show);
+	m_table->setCellWidget(row, 1, entry.name);
+	m_table->setCellWidget(row, 2, entry.font);
+	m_table->setCellWidget(row, 3, entry.reset);
+	m_rows << entry;
+	showRowValues(row);
+
+	connect(entry.show, &QCheckBox::clicked, this, [this, row]() {showChanged(row);});
+	connect(entry.name, &QLineEdit::textEdited, this, [this, row]() {nameChanged(row);});
+	connect(entry.font, &QPushButton::clicked, this, [this, row]() {fontClicked(row);});
+	connect(entry.reset, &QPushButton::clicked, this, [this, row]() {resetClicked(row);});
 }
 
 /**
@@ -175,20 +309,36 @@ void ElementTerminalsWidget::buildRow(int row, Terminal *terminal)
 void ElementTerminalsWidget::showRowValues(int row)
 {
 	const Row &entry = m_rows.at(row);
-	const bool from_master = entry.terminal && entry.terminal->useMasterLabel();
+	const bool from_master = isMultiEdit()
+		? entry.any_from_master
+		: (entry.terminal && entry.terminal->useMasterLabel());
 
 	const QSignalBlocker show_blocker(entry.show);
-	entry.show->setChecked(entry.label.m_show_name);
+	if (isMultiEdit() && entry.mixed_show && !entry.show_touched && !entry.reset_touched) {
+		entry.show->setTristate(true);
+		entry.show->setCheckState(Qt::PartiallyChecked);
+	} else {
+		entry.show->setTristate(false);
+		entry.show->setChecked(entry.label.m_show_name);
+	}
 
 	const QSignalBlocker name_blocker(entry.name);
-	entry.name->setText(from_master ? entry.terminal->name() : entry.label.m_name);
+	if (isMultiEdit() && entry.mixed_name && !entry.name_touched && !entry.reset_touched) {
+		entry.name->setText(kTerminalMultiPlaceholder);
+	} else {
+		entry.name->setText(from_master && entry.terminal ? entry.terminal->name() : entry.label.m_name);
+	}
 	entry.name->setEnabled(!from_master);
 	entry.name->setToolTip(from_master
 						   ? tr("The name comes from the master this terminal is linked to")
 						   : QString());
 
 	const QSignalBlocker font_blocker(entry.font);
-	entry.font->setText(entry.label.m_label_font.family());
+	if (isMultiEdit() && entry.mixed_font && !entry.font_touched && !entry.reset_touched) {
+		entry.font->setText(kTerminalMultiPlaceholder);
+	} else {
+		entry.font->setText(entry.label.m_label_font.family());
+	}
 }
 
 /**
@@ -202,6 +352,8 @@ void ElementTerminalsWidget::nameChanged(int row)
 		return;
 	m_rows[row].label.m_name = m_rows.at(row).name->text();
 	m_rows[row].touched = true;
+	m_rows[row].name_touched = true;
+	m_rows[row].reset_touched = false;
 	if (m_live_edit)
 		apply();
 }
@@ -214,8 +366,16 @@ void ElementTerminalsWidget::showChanged(int row)
 {
 	if (row < 0 || row >= m_rows.size())
 		return;
+	if (isMultiEdit()) {
+		if (m_rows[row].show->isTristate()) {
+			m_rows[row].show->setTristate(false);
+			m_rows[row].show->setChecked(true);
+		}
+	}
 	m_rows[row].label.m_show_name = m_rows.at(row).show->isChecked();
 	m_rows[row].touched = true;
+	m_rows[row].show_touched = true;
+	m_rows[row].reset_touched = false;
 	if (m_live_edit)
 		apply();
 }
@@ -236,6 +396,8 @@ void ElementTerminalsWidget::fontClicked(int row)
 
 	m_rows[row].label = dialog.label();
 	m_rows[row].touched = true;
+	m_rows[row].font_touched = true;
+	m_rows[row].reset_touched = false;
 	showRowValues(row);
 	if (m_live_edit)
 		apply();
@@ -253,6 +415,10 @@ void ElementTerminalsWidget::resetClicked(int row)
 		return;
 	m_rows[row].label = m_rows.at(row).terminal->definitionLabel();
 	m_rows[row].touched = true;
+	m_rows[row].reset_touched = true;
+	m_rows[row].show_touched = false;
+	m_rows[row].name_touched = false;
+	m_rows[row].font_touched = false;
 	showRowValues(row);
 	if (m_live_edit)
 		apply();
@@ -319,6 +485,76 @@ QUndoCommand *ElementTerminalsWidget::associatedUndo() const
 	if (changes.isEmpty())
 		return nullptr;
 	return new SetTerminalLabelCommand(element, changes);
+}
+
+QList<QUndoCommand *> ElementTerminalsWidget::associatedUndos() const
+{
+	QList<QUndoCommand *> result;
+	if (!isMultiEdit()) {
+		if (QUndoCommand *u = associatedUndo()) {
+			result << u;
+		}
+		return result;
+	}
+	for (const auto &ptr : std::as_const(m_elements)) {
+		Element *el = ptr.data();
+		if (!el || !el->diagram() || el->diagram()->isReadOnly()) {
+			continue;
+		}
+		const QList<Terminal *> terms = el->terminals();
+		if (terms.size() != m_rows.size()) {
+			continue;
+		}
+		const QHash<QUuid, TerminalLabel> labels = el->terminalLabels();
+		QList<SetTerminalLabelCommand::Change> changes;
+		for (int row = 0; row < m_rows.size(); ++row) {
+			const Row &entry = m_rows.at(row);
+			if (!entry.touched) {
+				continue;
+			}
+			Terminal *t = terms.at(row);
+			if (!t) {
+				continue;
+			}
+			const QUuid uuid = t->stableUuid();
+			const auto found = labels.constFind(uuid);
+			const std::optional<TerminalLabel> was = found == labels.constEnd()
+				? std::nullopt
+				: std::optional<TerminalLabel>(found.value());
+
+			TerminalLabel next = t->label();
+			if (entry.reset_touched) {
+				next = t->definitionLabel();
+			} else {
+				if (entry.font_touched) {
+					const bool keep_show = next.m_show_name;
+					const QString keep_name = next.m_name;
+					next = entry.label;
+					next.m_show_name = keep_show;
+					next.m_name = keep_name;
+				}
+				if (entry.show_touched) {
+					next.m_show_name = entry.label.m_show_name;
+				}
+				if (entry.name_touched && !t->useMasterLabel()) {
+					if (!(entry.mixed_name && entry.label.m_name == kTerminalMultiPlaceholder)) {
+						next.m_name = entry.label.m_name;
+					}
+				}
+			}
+			const std::optional<TerminalLabel> want =
+				next == t->definitionLabel()
+				? std::nullopt
+				: std::optional<TerminalLabel>(next);
+			if (was != want) {
+				changes.append({uuid, was, want});
+			}
+		}
+		if (!changes.isEmpty()) {
+			result << new SetTerminalLabelCommand(el, changes);
+		}
+	}
+	return result;
 }
 
 /**

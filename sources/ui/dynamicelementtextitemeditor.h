@@ -20,6 +20,9 @@
 
 #include "abstractelementpropertieseditorwidget.h"
 
+#include <QList>
+#include <QPointer>
+
 class DynamicElementTextItem;
 class DynamicElementTextModel;
 class QStandardItem;
@@ -37,15 +40,21 @@ class DynamicElementTextItemEditor : public AbstractElementPropertiesEditorWidge
 		explicit DynamicElementTextItemEditor(
 			Element *element,
 			QWidget *parent = nullptr);
+		explicit DynamicElementTextItemEditor(
+			const QList<Element *> &elements,
+			QWidget *parent = nullptr);
 		~DynamicElementTextItemEditor() override;
 	
 		void setElement(Element *element) override;
+		void setElements(const QList<Element *> &elements);
+		bool isMultiEdit() const { return m_elements.size() > 1; }
 		QString title() const override {return tr("texts");}
 		bool setLiveEdit(bool live_edit) override;
 		void apply() override;
 		void setCurrentText(DynamicElementTextItem *text);
 		void setCurrentGroup(ElementTextItemGroup *group);
 		QUndoCommand *associatedUndo() const override;
+		QList<QUndoCommand *> associatedUndos() const;
 	
 	private:
 		void dataEdited();
@@ -61,6 +70,7 @@ class DynamicElementTextItemEditor : public AbstractElementPropertiesEditorWidge
 	private:
 		Ui::DynamicElementTextItemEditor *ui;
 		DynamicElementTextModel *m_model = nullptr;
+		QList<QPointer<Element>> m_elements;
 };
 
 #endif // DYNAMICELEMENTTEXTITEMEDITOR_H
