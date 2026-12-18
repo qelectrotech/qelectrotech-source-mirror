@@ -45,6 +45,7 @@
 #include <editor/graphicspart/partterminal.h>
 #include <editor/terminalnamecheck.h>
 #include <editor/arceditor.h>
+#include <print/printdrawing.h>
 #include "ellipseeditor.h"
 #include "lineeditor.h"
 #include "polygoneditor.h"
@@ -1971,8 +1972,7 @@ bool QETElementEditor::on_m_export_svg_action_triggered()
 	}
 
 	QSvgGenerator svg_engine;
-	svg_engine.setSize(target_size);
-	svg_engine.setViewBox(QRect(QPoint(0, 0), target_size));
+	QetPrint::setUpSvg(svg_engine, target_size);
 	svg_engine.setOutputDevice(&file);
 
 	QPainter svg_painter(&svg_engine);

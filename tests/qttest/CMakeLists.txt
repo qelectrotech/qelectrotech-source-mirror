@@ -2885,6 +2885,24 @@ target_compile_definitions(tst_cliexportgroup PRIVATE
   "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
   "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
 
+# --export-svg and --export-pdf draw a folio as --export-png does on a 96
+# dpi screen and on a 72 dpi one, as on macOS (#2164). Runs the real binary.
+add_executable(tst_cliexportscale tst_cliexportscale.cpp)
+foreach(dpi 96 72)
+  add_test(NAME tst_cliexportscale_${dpi}dpi COMMAND tst_cliexportscale)
+  set_tests_properties(tst_cliexportscale_${dpi}dpi PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FONT_DPI=${dpi}")
+endforeach()
+add_dependencies(tst_cliexportscale qelectrotech)
+target_link_libraries(tst_cliexportscale PRIVATE Qt::Test Qt::Gui Qt::Svg)
+if(QET_HAS_QTPDF)
+  target_link_libraries(tst_cliexportscale PRIVATE Qt6::Pdf)
+endif()
+target_compile_definitions(tst_cliexportscale PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+  "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
+  "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+
 # A .qetdb survives a kill during its save, a sync tool copying it during
 # its save, a full disk and a missing folder; damaged files never crash
 # QElectroTech. QET-SQL-FORMAT S5.
