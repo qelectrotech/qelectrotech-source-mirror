@@ -20,6 +20,9 @@
 
 #include "abstractelementpropertieseditorwidget.h"
 
+#include <QList>
+#include <QPointer>
+
 class Element;
 class Diagram;
 class QTabWidget;
@@ -34,9 +37,12 @@ class ElementPropertiesWidget : public AbstractElementPropertiesEditorWidget
 
 	public:
 		explicit ElementPropertiesWidget(Element *elmt, QWidget *parent = nullptr);
+		explicit ElementPropertiesWidget(const QList<Element *> &elements, QWidget *parent = nullptr);
 		explicit ElementPropertiesWidget(DynamicElementTextItem *text, QWidget *parent = nullptr);
 		explicit ElementPropertiesWidget(ElementTextItemGroup *group, QWidget *parent = nullptr);
 		void setElement(Element *element) override;
+		void setElements(const QList<Element *> &elements);
+		bool isMultiEdit() const { return m_elements.size() > 1; }
 		void setDynamicText(DynamicElementTextItem *text);
 		void setTextsGroup(ElementTextItemGroup *group);
 		void apply() override;
@@ -63,6 +69,7 @@ class ElementPropertiesWidget : public AbstractElementPropertiesEditorWidget
 		QList <AbstractElementPropertiesEditorWidget *> m_list_editor;
 		QWidget *m_general_widget;
 		bool m_text_tab_wanted = false;
+		QList<QPointer<Element>> m_elements;
 };
 
 #endif // ELEMENTPROPERTIESWIDGET_H

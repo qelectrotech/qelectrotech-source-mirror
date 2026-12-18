@@ -23,7 +23,9 @@
 #include <drawinglayers/drawinglayers.h>
 #include <qetapp.h>
 #include <qetproject.h>
+#include <undocommand/changeelementinformationcommand.h>
 #include <undocommand/drawinglayerscommand.h>
+#include <undocommand/freezeelementlabelcommand.h>
 #include <QComboBox>
 #include <QSettings>
 #include <qetgraphicsitem/dynamicelementtextitem.h>
@@ -73,6 +75,17 @@ ElementPropertiesWidget::ElementPropertiesWidget(Element *elmt,
 {
 	buildGui();
 	setElement(elmt);
+}
+
+ElementPropertiesWidget::ElementPropertiesWidget(const QList<Element *> &elements,
+						 QWidget *parent) :
+	AbstractElementPropertiesEditorWidget(parent),
+	m_diagram(nullptr),
+	m_tab(nullptr),
+	m_general_widget(nullptr)
+{
+	buildGui();
+	setElements(elements);
 }
 
 /**
@@ -131,9 +144,11 @@ ElementPropertiesWidget::ElementPropertiesWidget(ElementTextItemGroup *group,
 */
 void ElementPropertiesWidget::setElement(Element *element)
 {
-	if (m_element == element) return;
+	if (m_element == element && m_elements.isEmpty()) return;
+	m_elements.clear();
 	Element *previous_element = m_element;
 	m_element = element;
+	m_diagram = m_element ? m_element->diagram() : nullptr;
 
 	if (previous_element)
 	{
@@ -156,6 +171,26 @@ void ElementPropertiesWidget::setElement(Element *element)
 			}
 		}
 	}
+	updateUi();
+}
+
+void ElementPropertiesWidget::setElements(const QList<Element *> &elements)
+{
+	m_elements.clear();
+	for (Element *el : elements) {
+		if (el && el->diagram() && !el->diagram()->isReadOnly()) {
+			m_elements << QPointer<Element>(el);
+		}
+	}
+	if (m_elements.size() == 1) {
+		Element *single = m_elements.first().data();
+		m_elements.clear();
+		m_element = nullptr;
+		setElement(single);
+		return;
+	}
+	m_element = m_elements.isEmpty() ? nullptr : m_elements.first().data();
+	m_diagram = m_element ? m_element->diagram() : nullptr;
 	updateUi();
 }
 
@@ -220,6 +255,61 @@ void ElementPropertiesWidget::setTextsGroup(ElementTextItemGroup *group)
 */
 void ElementPropertiesWidget::apply()
 {
+	if (isMultiEdit())
+	{
+		QList<Element *> alive;
+		for (const auto &ptr : std::as_const(m_elements)) {
+			if (ptr && ptr->diagram() && !ptr->diagram()->isReadOnly()) {
+				alive << ptr.data();
+			}
+		}
+		if (alive.isEmpty()) {
+			return;
+		}
+
+		QHash<Element *, DiagramContext> contexts;
+		for (Element *el : std::as_const(alive)) {
+			contexts.insert(el, el->elementInformations());
+		}
+		QList<QPair<Element *, bool>> freeze_changes;
+
+		for (AbstractElementPropertiesEditorWidget *aepew : std::as_const(m_list_editor))
+		{
+			if (auto *info_w = qobject_cast<ElementInfoWidget *>(aepew)) {
+				info_w->applyMultiChanges(contexts, &freeze_changes);
+			} else if (auto *art_w = qobject_cast<ElementArticlesWidget *>(aepew)) {
+				art_w->applyMultiChanges(contexts);
+			}
+		}
+
+		QMap<QPointer<Element>, QPair<DiagramContext, DiagramContext>> info_changes;
+		for (Element *el : std::as_const(alive)) {
+			const DiagramContext old_ctx = el->elementInformations();
+			const DiagramContext &new_ctx = contexts[el];
+			if (old_ctx != new_ctx) {
+				info_changes.insert(QPointer<Element>(el), qMakePair(old_ctx, new_ctx));
+			}
+		}
+
+		if (!info_changes.isEmpty() || !freeze_changes.isEmpty())
+		{
+			QUndoStack &stack = alive.first()->diagram()->undoStack();
+			stack.beginMacro(tr("Edit properties of %n element(s)", "", alive.size()));
+			if (!info_changes.isEmpty()) {
+				stack.push(new ChangeElementInformationCommand(info_changes));
+			}
+			for (const auto &fc : std::as_const(freeze_changes)) {
+				stack.push(new FreezeElementLabelCommand(fc.first, fc.first->isFreezeLabel(), fc.second, nullptr));
+			}
+			stack.endMacro();
+		}
+
+		for (PropertiesEditorWidget *pew : std::as_const(m_list_editor)) {
+			pew->updateUi();
+		}
+		return;
+	}
+
 	QUndoStack &stack = m_element->diagram()->undoStack();
 	bool macro_started = false;
 
@@ -345,6 +435,37 @@ void ElementPropertiesWidget::updateUi()
 	if(m_general_widget) {
 		delete m_general_widget;
 		m_general_widget = nullptr;
+	}
+
+	if (isMultiEdit())
+	{
+		QList<Element *> alive;
+		for (const auto &ptr : std::as_const(m_elements)) {
+			if (ptr) {
+				alive << ptr.data();
+			}
+		}
+		m_list_editor << new ElementInfoWidget(alive, this);
+		m_list_editor << new ElementArticlesWidget(alive, this);
+
+		for (AbstractElementPropertiesEditorWidget *aepew : std::as_const(m_list_editor))
+		{
+			aepew->setLiveEdit(false);
+			m_tab->addTab(aepew, aepew->title());
+		}
+
+		if (!tab_text.isEmpty())
+		{
+			for (int i = 0; i < m_tab->count(); ++i)
+			{
+				if (tab_text == m_tab->tabBar()->tabText(i))
+				{
+					m_tab->setCurrentIndex(i);
+					break;
+				}
+			}
+		}
+		return;
 	}
 
 	auto addInfoAndArticlesTabs = [this]()

@@ -25,6 +25,10 @@
 
 #include "ui/devicenavigatordockwidget.h"
 #include "ui/devicenavigatorfilterdialog.h"
+#include "ui/elementarticleswidget.h"
+#include "ui/elementinfopartwidget.h"
+#include "ui/elementinfowidget.h"
+#include "ui/elementpropertieswidget.h"
 #include "qetproject.h"
 #include "diagram.h"
 #include "titleblockproperties.h"
@@ -67,6 +71,8 @@ class tst_devicenavigator : public QObject
 		void testStructureBoxGivesThePlace();
 		void testStructureBoxOfAnUnbuiltFolio();
 		void testQuotedKeywordsStillBuildFolios();
+		void testMultiSelectInTreeAndTable();
+		void testMultiEditPropertiesAndUndo();
 
 	private:
 		Element *symbol(Diagram *diagram);
@@ -990,6 +996,160 @@ void tst_devicenavigator::testQuotedKeywordsStillBuildFolios()
 	QCOMPARE(unbuiltAfter(QStringLiteral("SELECT COUNT(*) FROM drawing_item WHERE section = 'image'")), 0);
 	QCOMPARE(unbuiltAfter(QStringLiteral("SELECT COUNT(*) FROM drawing_item WHERE section = 'independent_text'")), 0);
 	QCOMPARE(unbuiltAfter(QStringLiteral("SELECT COUNT(*) FROM drawing_item WHERE section = 'shape'")), 1);
+}
+
+void tst_devicenavigator::testMultiSelectInTreeAndTable()
+{
+	QETProject project;
+	auto *diag1 = project.addNewDiagram();
+	auto *diag2 = project.addNewDiagram();
+
+	Element *f1 = symbol(diag1);
+	Element *f2 = symbol(diag2);
+	QVERIFY(f1 && f2);
+	DiagramContext dc1 = f1->elementInformations();
+	dc1.addValue(QStringLiteral("label"), QStringLiteral("F1"));
+	f1->setElementInformations(dc1);
+	DiagramContext dc2 = f2->elementInformations();
+	dc2.addValue(QStringLiteral("label"), QStringLiteral("F2"));
+	f2->setElementInformations(dc2);
+
+	DeviceNavigatorDockWidget nav;
+	nav.show();
+	nav.setProject(&project);
+	nav.reload();
+
+	auto *tree = nav.findChild<QTreeWidget *>(QStringLiteral("m_tree_widget"));
+	auto *table = nav.findChild<QTableWidget *>(QStringLiteral("m_table_widget"));
+	auto *tabs = nav.findChild<QTabBar *>(QStringLiteral("m_view_mode_tabs"));
+	QVERIFY(tree && table && tabs);
+	QCOMPARE(tree->selectionMode(), QAbstractItemView::ExtendedSelection);
+	QCOMPARE(table->selectionMode(), QAbstractItemView::ExtendedSelection);
+
+	// Select both devices in Tree view
+	QTreeWidgetItemIterator it(tree);
+	while (*it) {
+		const int nt = (*it)->data(0, DeviceNavigatorDockWidget::NodeTypeRole).toInt();
+		if (nt == DeviceNavigatorDockWidget::DeviceNode) {
+			(*it)->setSelected(true);
+		}
+		++it;
+	}
+	QCOMPARE(nav.selectedElements().size(), 2);
+
+	// Switch to Table view and select both rows
+	tabs->setCurrentIndex(1);
+	table->selectAll();
+	QCOMPARE(nav.selectedElements().size(), 2);
+}
+
+void tst_devicenavigator::testMultiEditPropertiesAndUndo()
+{
+	QETProject project;
+	auto *diag1 = project.addNewDiagram();
+	auto *diag2 = project.addNewDiagram();
+
+	ElementsLocation loc;
+	auto *f1 = new Element(loc);
+	DiagramContext dc1 = f1->elementInformations();
+	dc1.addValue(QStringLiteral("label"), QStringLiteral("F1"));
+	dc1.addValue(QStringLiteral("location"), QStringLiteral("UV1"));
+	dc1.addValue(QStringLiteral("comment"), QStringLiteral("Light"));
+	dc1.addValue(QStringLiteral("manufacturer"), QStringLiteral("Siemens"));
+	dc1.addValue(QStringLiteral("designation"), QStringLiteral("5SY4116-6"));
+	f1->setElementInformations(dc1);
+	diag1->addItem(f1);
+
+	auto *f2 = new Element(loc);
+	DiagramContext dc2 = f2->elementInformations();
+	dc2.addValue(QStringLiteral("label"), QStringLiteral("F2"));
+	dc2.addValue(QStringLiteral("location"), QStringLiteral("UV1"));
+	dc2.addValue(QStringLiteral("comment"), QStringLiteral("Sockets"));
+	dc2.addValue(QStringLiteral("manufacturer"), QStringLiteral("Eaton"));
+	dc2.addValue(QStringLiteral("designation"), QStringLiteral("PXL-B16/1"));
+	f2->setElementInformations(dc2);
+	diag2->addItem(f2);
+
+	auto findPart = [](QWidget *root, const QString &key) -> ElementInfoPartWidget * {
+		for (auto *w : root->findChildren<ElementInfoPartWidget *>()) {
+			if (w->key() == key) {
+				return w;
+			}
+		}
+		return nullptr;
+	};
+
+	// 1. Same-type multi-edit: common values shown, differing values show "..."
+	ElementPropertiesWidget epw(QList<Element *>{f1, f2});
+	auto *infoW = epw.findChild<ElementInfoWidget *>();
+	auto *artW = epw.findChild<ElementArticlesWidget *>();
+	QVERIFY(infoW && artW);
+	QVERIFY(infoW->isEnabled());
+	QVERIFY(artW->isEnabled());
+
+	auto *locPart = findPart(infoW, QStringLiteral("location"));
+	auto *commentPart = findPart(infoW, QStringLiteral("comment"));
+	auto *mfrPart = findPart(artW, QStringLiteral("manufacturer"));
+	auto *desigPart = findPart(artW, QStringLiteral("designation"));
+	QVERIFY(locPart && commentPart && mfrPart && desigPart);
+
+	QCOMPARE(locPart->text(), QStringLiteral("UV1"));
+	QCOMPARE(commentPart->text(), QStringLiteral("..."));
+	QCOMPARE(mfrPart->text(), QStringLiteral("..."));
+	QCOMPARE(desigPart->text(), QStringLiteral("..."));
+
+	// Edit location (common) and manufacturer (mixed), leave comment & designation on "..."
+	locPart->setText(QStringLiteral("UV2"));
+	emit locPart->textEdited(QStringLiteral("UV2"));
+	mfrPart->setText(QStringLiteral("ABB"));
+	emit mfrPart->textEdited(QStringLiteral("ABB"));
+
+	epw.apply();
+
+	// Edited fields updated on both elements; untouched "..." fields kept their original values
+	QCOMPARE(f1->elementInformations().value(QStringLiteral("location")).toString(), QStringLiteral("UV2"));
+	QCOMPARE(f2->elementInformations().value(QStringLiteral("location")).toString(), QStringLiteral("UV2"));
+	QCOMPARE(f1->elementInformations().value(QStringLiteral("manufacturer")).toString(), QStringLiteral("ABB"));
+	QCOMPARE(f2->elementInformations().value(QStringLiteral("manufacturer")).toString(), QStringLiteral("ABB"));
+	QCOMPARE(f1->elementInformations().value(QStringLiteral("comment")).toString(), QStringLiteral("Light"));
+	QCOMPARE(f2->elementInformations().value(QStringLiteral("comment")).toString(), QStringLiteral("Sockets"));
+	QCOMPARE(f1->elementInformations().value(QStringLiteral("designation")).toString(), QStringLiteral("5SY4116-6"));
+	QCOMPARE(f2->elementInformations().value(QStringLiteral("designation")).toString(), QStringLiteral("PXL-B16/1"));
+
+	// Single undo reverts both elements across both folios atomically
+	project.undoStack()->undo();
+	QCOMPARE(f1->elementInformations().value(QStringLiteral("location")).toString(), QStringLiteral("UV1"));
+	QCOMPARE(f2->elementInformations().value(QStringLiteral("location")).toString(), QStringLiteral("UV1"));
+	QCOMPARE(f1->elementInformations().value(QStringLiteral("manufacturer")).toString(), QStringLiteral("Siemens"));
+	QCOMPARE(f2->elementInformations().value(QStringLiteral("manufacturer")).toString(), QStringLiteral("Eaton"));
+
+	// 2. Mixed types (Simple + Terminal): terminal-only checkboxes are disabled while common fields stay enabled
+	auto *term = new Element(loc);
+	ElementData td = term->elementData();
+	td.m_type = ElementData::Terminal;
+	term->setElementData(td);
+	diag1->addItem(term);
+
+	ElementPropertiesWidget mixedTermEpw(QList<Element *>{f1, term});
+	auto *mixedInfo = mixedTermEpw.findChild<ElementInfoWidget *>();
+	QVERIFY(mixedInfo && mixedInfo->isEnabled());
+	auto *lockCb = mixedInfo->findChild<QCheckBox *>(QStringLiteral("m_auto_num_locked_cb"));
+	QVERIFY(lockCb);
+	QVERIFY(!lockCb->isEnabled());
+
+	// 3. Mixed types (Simple + Slave): Information and Parts tabs are disabled
+	auto *slave = new SlaveElement(loc);
+	ElementData sd = slave->elementData();
+	sd.m_type = ElementData::Slave;
+	slave->setElementData(sd);
+	diag1->addItem(slave);
+
+	ElementPropertiesWidget mixedSlaveEpw(QList<Element *>{f1, slave});
+	auto *slaveInfo = mixedSlaveEpw.findChild<ElementInfoWidget *>();
+	auto *slaveArt = mixedSlaveEpw.findChild<ElementArticlesWidget *>();
+	QVERIFY(slaveInfo && slaveArt);
+	QVERIFY(!slaveInfo->isEnabled());
+	QVERIFY(!slaveArt->isEnabled());
 }
 
 QTEST_MAIN(tst_devicenavigator)

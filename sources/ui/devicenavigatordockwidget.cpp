@@ -31,6 +31,9 @@
 #include "../qeticons.h"
 #include "../qetapp.h"
 #include "../qetdiagrameditor.h"
+#include "elementarticleswidget.h"
+#include "elementpropertieswidget.h"
+#include <PropertiesEditor/propertieseditordialog.h>
 #include "../projectview.h"
 #include "../devicetype/devicetypeplacement.h"
 #include "../diagramevent/diagrameventaddelement.h"
@@ -93,10 +96,12 @@ DeviceNavigatorDockWidget::DeviceNavigatorDockWidget(QWidget *parent) :
 
 	// Tree widget setup
 	ui->m_tree_widget->setContextMenuPolicy(Qt::CustomContextMenu);
+	ui->m_tree_widget->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	ui->m_tree_widget->header()->setVisible(false);
 
 	// Table widget setup
 	ui->m_table_widget->setContextMenuPolicy(Qt::CustomContextMenu);
+	ui->m_table_widget->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	ui->m_table_widget->setColumnCount(7);
 	QStringList headers;
 	headers << tr("Device tag")
@@ -1476,10 +1481,124 @@ void DeviceNavigatorDockWidget::addContextMenuActions(QMenu &menu, const QUuid &
  * @brief DeviceNavigatorDockWidget::onCustomContextMenu
  * @param pos
  */
+Element *DeviceNavigatorDockWidget::resolveElement(const QUuid &elementUuid, const QUuid &diagramUuid) const
+{
+	if (!m_project || elementUuid.isNull()) {
+		return nullptr;
+	}
+	Diagram *diag = m_project->diagramByUuid(diagramUuid);
+	if (!diag) {
+		return nullptr;
+	}
+	m_project->buildFolioToShow(diag);
+	for (Element *e : diag->elements()) {
+		if (e && e->uuid() == elementUuid) {
+			return e;
+		}
+	}
+	return nullptr;
+}
+
+QList<Element *> DeviceNavigatorDockWidget::selectedElementsFromTree() const
+{
+	QList<Element *> result;
+	QSet<Element *> seen;
+	for (QTreeWidgetItem *it : ui->m_tree_widget->selectedItems()) {
+		if (!it) continue;
+		const int nodeType = it->data(0, NodeTypeRole).toInt();
+		if (nodeType != FunctionNode && nodeType != DeviceNode) {
+			continue;
+		}
+		const QUuid elmtUuid(it->data(0, ElementUuidRole).toString());
+		const QUuid diagUuid(it->data(0, DiagramUuidRole).toString());
+		if (Element *el = resolveElement(elmtUuid, diagUuid)) {
+			if (el->diagram() && !el->diagram()->isReadOnly() && !seen.contains(el)) {
+				seen.insert(el);
+				result << el;
+			}
+		}
+	}
+	return result;
+}
+
+QList<Element *> DeviceNavigatorDockWidget::selectedElementsFromTable() const
+{
+	QList<Element *> result;
+	QSet<Element *> seen;
+	QSet<int> rows;
+	for (const QTableWidgetItem *it : ui->m_table_widget->selectedItems()) {
+		if (it) {
+			rows.insert(it->row());
+		}
+	}
+	QList<int> sortedRows(rows.cbegin(), rows.cend());
+	std::sort(sortedRows.begin(), sortedRows.end());
+	for (int row : sortedRows) {
+		QTableWidgetItem *bmkItem = ui->m_table_widget->item(row, 0);
+		if (!bmkItem) continue;
+		const QUuid elmtUuid(bmkItem->data(ElementUuidRole).toString());
+		const QUuid diagUuid(bmkItem->data(DiagramUuidRole).toString());
+		if (Element *el = resolveElement(elmtUuid, diagUuid)) {
+			if (el->diagram() && !el->diagram()->isReadOnly() && !seen.contains(el)) {
+				seen.insert(el);
+				result << el;
+			}
+		}
+	}
+	return result;
+}
+
+QList<Element *> DeviceNavigatorDockWidget::selectedElements() const
+{
+	return ui->m_view_stack->currentIndex() == 1
+		? selectedElementsFromTable()
+		: selectedElementsFromTree();
+}
+
+void DeviceNavigatorDockWidget::editMultipleElements(const QList<Element *> &elements)
+{
+	if (elements.isEmpty()) {
+		return;
+	}
+	if (elements.size() == 1) {
+		elements.first()->editProperty();
+		return;
+	}
+
+	auto *epw = new ElementPropertiesWidget(elements);
+	PropertiesEditorDialog dialog(epw, QApplication::activeWindow());
+	dialog.setWindowTitle(tr("Element properties (%n selected)", "", elements.size()));
+	if (epw->findChild<ElementArticlesWidget *>()) {
+		const QRect avail = QApplication::primaryScreen()
+			? QApplication::primaryScreen()->availableGeometry()
+			: QRect(0, 0, 1024, 768);
+		const int target_w = qMin(qMax(dialog.width(), 920), avail.width());
+		const int target_h = qMin(qMax(dialog.height(), 640), avail.height());
+		if (target_w != dialog.width() || target_h != dialog.height()) {
+			dialog.resize(target_w, target_h);
+		}
+	}
+	dialog.exec();
+	scheduleReload();
+}
+
 void DeviceNavigatorDockWidget::onCustomContextMenu(const QPoint &pos)
 {
 	QTreeWidgetItem *item = ui->m_tree_widget->itemAt(pos);
 	if (!item) return;
+
+	const QList<Element *> multi = selectedElementsFromTree();
+	if (multi.size() > 1 && item->isSelected()) {
+		QMenu menu(this);
+		menu.addAction(
+			tr("Edit properties... (%n selected)", "", multi.size()),
+			this,
+			[this, multi]() { editMultipleElements(multi); });
+		menu.addSeparator();
+		menu.addAction(tr("Refresh"), this, &DeviceNavigatorDockWidget::reload);
+		menu.exec(ui->m_tree_widget->viewport()->mapToGlobal(pos));
+		return;
+	}
 
 	QString uuidStr = item->data(0, ElementUuidRole).toString();
 	QString diagUuidStr = item->data(0, DiagramUuidRole).toString();
@@ -1508,6 +1627,19 @@ void DeviceNavigatorDockWidget::onTableContextMenu(const QPoint &pos)
 {
 	QTableWidgetItem *item = ui->m_table_widget->itemAt(pos);
 	if (!item) return;
+
+	const QList<Element *> multi = selectedElementsFromTable();
+	if (multi.size() > 1 && item->isSelected()) {
+		QMenu menu(this);
+		menu.addAction(
+			tr("Edit properties... (%n selected)", "", multi.size()),
+			this,
+			[this, multi]() { editMultipleElements(multi); });
+		menu.addSeparator();
+		menu.addAction(tr("Refresh"), this, &DeviceNavigatorDockWidget::reload);
+		menu.exec(ui->m_table_widget->viewport()->mapToGlobal(pos));
+		return;
+	}
 
 	QTableWidgetItem *bmkItem = ui->m_table_widget->item(item->row(), 0);
 	if (!bmkItem) return;
