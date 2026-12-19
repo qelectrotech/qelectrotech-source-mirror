@@ -4581,10 +4581,10 @@ void QETDiagramEditor::alignGroupTriggered(QAction *action)
 	{
 		message = mode == AlignSelectionCommand::SnapToGrid
 				? tr("%n items put back on the grid", "", command->movedCount())
-				: distribute ? tr("%n items spaced evenly", "", command->movedCount())
+				: distribute ? (command->isUneven()
+					? tr("%n items spaced evenly (the space did not divide evenly on the grid: some gaps are one step wider)", "", command->movedCount())
+					: tr("%n items spaced evenly", "", command->movedCount()))
 					     : tr("%n items aligned", "", command->movedCount());
-		if (distribute && command->isUneven())
-			message += QLatin1Char(' ') + tr("(the space did not divide evenly on the grid: some gaps are one step wider)");
 		diagram->undoStack().push(command);
 	}
 	else

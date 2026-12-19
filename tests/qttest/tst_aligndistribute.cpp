@@ -152,6 +152,7 @@ private slots:
 		QCOMPARE(texts.at(0)->pos().x(), 103.0);
 		QCOMPARE(texts.at(2)->pos().x(), 300.0);
 		QVERIFY(texts.at(1)->pos().x() > 103.0 && texts.at(1)->pos().x() < 300.0);
+		m_diagram->undoStack().clear(); // the command holds these items
 		qDeleteAll(texts);
 	}
 

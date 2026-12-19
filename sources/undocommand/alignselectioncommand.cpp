@@ -185,6 +185,9 @@ AlignSelectionCommand::AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoC
 			const QPointF offset = symbol ? offsets.at(u)
 				: Alignment::snappedOffset(first.snap_point, offsets.at(u), along,
 							   x_grid, y_grid, first.divisor);
+				//Rounding an edge-spaced piece to the grid can unbalance the gaps
+			if (!symbol && (offset - offsets.at(u)).manhattanLength() > 1e-6)
+				m_uneven = true;
 			for (int i : units.at(u))
 				move(entries.at(i).item, offset);
 		}
