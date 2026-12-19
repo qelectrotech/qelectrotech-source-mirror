@@ -44,7 +44,9 @@ OSX_MIN_TARGET="14.0"
 #          builds Intel bottles (Tier 3 since Sept. 2026).
 
 QT_FROM=aqt
-QT_VERSION=6.12.1
+	# Not 6.12.1 for now: aqt lists no qtpdf module (PDF page import) for it,
+	# 6.12.0 has it
+QT_VERSION=6.12.0
 QT_ROOT="$WORK_DIR/Qt"
 
 # Extra aqt modules: qtpdf (PDF page import), qtimageformats (more image
