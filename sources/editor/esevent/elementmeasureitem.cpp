@@ -16,11 +16,13 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "elementmeasureitem.h"
+#include "qetapp.h"
 
 #include <QPainter>
 #include <QFontMetricsF>
 #include <QtMath>
 #include <QLineF>
+#include <QLocale>
 #include <QStyleOptionGraphicsItem>
 #include <QGraphicsScene>
 #include <QGraphicsView>
@@ -55,22 +57,59 @@ void ElementMeasureItem::setP2(const QPointF &p2)
 
 qreal ElementMeasureItem::lengthMM() const
 {
-	return QLineF(m_p1, m_p2).length() / 2.0;
+	return QLineF(m_p1, m_p2).length() / m_px_per_mm;
 }
 
 qreal ElementMeasureItem::deltaXMM() const
 {
-	return qAbs(m_p2.x() - m_p1.x()) / 2.0;
+	return qAbs(m_p2.x() - m_p1.x()) / m_px_per_mm;
 }
 
 qreal ElementMeasureItem::deltaYMM() const
 {
-	return qAbs(m_p2.y() - m_p1.y()) / 2.0;
+	return qAbs(m_p2.y() - m_p1.y()) / m_px_per_mm;
 }
 
 qreal ElementMeasureItem::angleDeg() const
 {
 	return QLineF(m_p1, m_p2).angle();
+}
+
+/**
+	@brief ElementMeasureItem::setPxPerMm
+	@param px_per_mm : how many pixels make a millimetre; a value not above
+	0 is ignored
+*/
+void ElementMeasureItem::setPxPerMm(qreal px_per_mm)
+{
+	if (px_per_mm <= 0 || qFuzzyCompare(m_px_per_mm, px_per_mm)) return;
+	prepareGeometryChange();
+	m_px_per_mm = px_per_mm;
+	update();
+}
+
+/**
+	@brief ElementMeasureItem::mmText
+	@param mm : a length in millimetres
+	@return the length with one decimal, written with the decimal separator
+	of the language QElectroTech runs in
+*/
+QString ElementMeasureItem::mmText(qreal mm)
+{
+	return numberText(mm, 'f', 1);
+}
+
+/**
+	@brief ElementMeasureItem::numberText
+	@return @p value as QLocale::toString() writes it in the language
+	QElectroTech runs in (QETApp::interfaceLanguage()), not the system's,
+	with no thousands separator: 1234.5, not 1,234.5
+*/
+QString ElementMeasureItem::numberText(qreal value, char format, int precision)
+{
+	QLocale locale(QETApp::interfaceLanguage());
+	locale.setNumberOptions(QLocale::OmitGroupSeparator);
+	return locale.toString(value, format, precision);
 }
 
 void ElementMeasureItem::setFinished(bool finished)
@@ -125,7 +164,7 @@ void ElementMeasureItem::paint(QPainter *painter, const QStyleOptionGraphicsItem
 		painter->drawLine(corner, m_p2);
 
 		// Small projection labels scaling with zoom
-		QString dxStr = QStringLiteral("ΔX: %1 mm").arg(QString::number(deltaXMM(), 'f', 1).replace('.', ','));
+		QString dxStr = QStringLiteral("ΔX: %1 mm").arg(mmText(deltaXMM()));
 		QPointF dxMid = (m_p1 + corner) / 2.0;
 
 		painter->save();
@@ -138,7 +177,7 @@ void ElementMeasureItem::paint(QPainter *painter, const QStyleOptionGraphicsItem
 		painter->drawText(QRectF(-40, -15, 80, 14), Qt::AlignCenter, dxStr);
 		painter->restore();
 
-		QString dyStr = QStringLiteral("ΔY: %1 mm").arg(QString::number(deltaYMM(), 'f', 1).replace('.', ','));
+		QString dyStr = QStringLiteral("ΔY: %1 mm").arg(mmText(deltaYMM()));
 		QPointF dyMid = (corner + m_p2) / 2.0;
 
 		painter->save();
@@ -172,7 +211,7 @@ void ElementMeasureItem::paint(QPainter *painter, const QStyleOptionGraphicsItem
 	painter->drawEllipse(m_p2, 2.5 * invScale, 2.5 * invScale);
 
 	// 4. Draw dimension label badge at midpoint adapting dynamically to zoom
-	QString labelText = QStringLiteral("%1 mm").arg(QString::number(lengthMM(), 'f', 1).replace('.', ','));
+	QString labelText = QStringLiteral("%1 mm").arg(mmText(lengthMM()));
 
 	painter->save();
 	QPointF midPoint = (m_p1 + m_p2) / 2.0;

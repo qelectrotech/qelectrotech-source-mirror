@@ -20,6 +20,8 @@
 #include "conductornumexport.h"
 #include "qetapp.h"
 #include "qetproject.h"
+#include "xlsxexport.h"
+#include "xlsxexportdialog.h"
 #include "dataBase/projectdatabase.h"
 
 #include <QButtonGroup>
@@ -316,6 +318,11 @@ QByteArray LabelListExport::toCsv(const QStringList &labels)
 */
 bool LabelListExport::write(const QStringList &labels, const QString &file_name, QString *error)
 {
+	if (XlsxExport::isXlsxPath(file_name)) {
+		QList<QStringList> rows;
+		for (const QString &label : labels) rows << QStringList{label};
+		return XlsxExport::writeRows(file_name, rows, error);
+	}
 	QSaveFile file(file_name);
 	if (!file.open(QIODevice::WriteOnly)) {
 		if (error) *error = file.errorString();
@@ -418,8 +425,12 @@ void LabelListExportDialog::save()
 	title.replace(QRegularExpression(QStringLiteral("[/\\\\:*?\"<>|]")), QStringLiteral("_"));
 	const QString name = dir % QLatin1Char('/') % tr("labels") % QLatin1Char('_')
 			% LabelListExport::kindName(kind()) % QLatin1Char('_') % title % QStringLiteral(".csv");
-	const QString file_name = QFileDialog::getSaveFileName(this, tr("Save As..."), name,
-														   tr("CSV files (*.csv)"));
+	QString filter;
+	const QString file_name = XlsxExport::savePath(
+			this, QFileDialog::getSaveFileName(this, tr("Save As..."), name,
+										 XlsxExport::fileFilters(tr("CSV files (*.csv)")),
+										 &filter),
+			filter);
 	if (file_name.isEmpty()) return;
 
 	QString error;

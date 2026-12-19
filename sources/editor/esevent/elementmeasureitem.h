@@ -21,11 +21,14 @@
 #include <QGraphicsItem>
 #include <QPointF>
 #include <QColor>
+#include <QString>
 
 /**
 	@brief The ElementMeasureItem class
 	A visual CAD measurement overlay for the Element Editor.
 	Displays distance in millimeters, dx, dy, and angular dimensions between two points.
+	The element editor works in pixels: a millimetre is pxPerMm() of them,
+	the 2 px/mm of a project in pixels unless setPxPerMm() says otherwise.
 	Does not inherit from CustomElementPart, ensuring it is never saved to .elmt XML.
 */
 class ElementMeasureItem : public QGraphicsItem
@@ -48,6 +51,11 @@ class ElementMeasureItem : public QGraphicsItem
 		qreal deltaYMM() const;
 		qreal angleDeg() const;
 
+		void setPxPerMm(qreal px_per_mm);
+		qreal pxPerMm() const { return m_px_per_mm; }
+		static QString mmText(qreal mm);
+		static QString numberText(qreal value, char format, int precision);
+
 		void setFinished(bool finished);
 		bool isFinished() const { return m_finished; }
 
@@ -58,6 +66,7 @@ class ElementMeasureItem : public QGraphicsItem
 		QPointF m_p1;
 		QPointF m_p2;
 		bool m_finished = false;
+		qreal m_px_per_mm = 2.0;
 };
 
 #endif // ELEMENT_MEASURE_ITEM_H

@@ -46,7 +46,8 @@ QString ProjectDBModel::listHeader(const QString &identifier, const QString &fie
 {
 	static const QStringList lists{QStringLiteral("device_list"), QStringLiteral("wiring_table"),
 								   QStringLiteral("plc_list"), QStringLiteral("signal_list"),
-								   QStringLiteral("revisions")};
+								   QStringLiteral("revisions"),
+								   QStringLiteral("pin_table")};
 	if (!lists.contains(identifier)) {
 		return QString();
 	}
@@ -87,7 +88,12 @@ QString ProjectDBModel::listHeader(const QString &identifier, const QString &fie
 			{QStringLiteral("date"), QCoreApplication::translate("ProjectDBModel", "Date")},
 			{QStringLiteral("description"), QCoreApplication::translate("ProjectDBModel", "Description")},
 			{QStringLiteral("author"), QCoreApplication::translate("ProjectDBModel", "Author")},
-			{QStringLiteral("approver"), QCoreApplication::translate("ProjectDBModel", "Approved by")}}}
+			{QStringLiteral("approver"), QCoreApplication::translate("ProjectDBModel", "Approved by")}}},
+		{QStringLiteral("pin_table"), {
+			{QStringLiteral("terminal"), QCoreApplication::translate("ProjectDBModel", "Terminal")},
+			{QStringLiteral("wire_number"), QCoreApplication::translate("ProjectDBModel", "Wire")},
+			{QStringLiteral("connected_to"), QCoreApplication::translate("ProjectDBModel", "Connected to")},
+			{QStringLiteral("folio_number"), QCoreApplication::translate("ProjectDBModel", "Sheet")}}}
 	};
 	return titles.value(identifier).value(field);
 }

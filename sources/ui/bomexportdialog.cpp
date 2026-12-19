@@ -19,6 +19,8 @@
 
 #include <dataBase/ui/elementquerywidget.h>
 #include <bomexport.h>
+#include <xlsxexport.h>
+#include <xlsxexportdialog.h>
 #include <qetapp.h>
 #include <qetinformation.h>
 #include <qetproject.h>
@@ -76,12 +78,18 @@ int BOMExportDialog::exec()
 		QString dir = m_project->currentDir();
 		if (dir.isEmpty()) dir = QETApp::documentDir();
 		QString file_name = dir % "/" % tr("parts list_") % QString(m_project ->title() % ".csv");
-		QString file_path = QFileDialog::getSaveFileName(this, tr("Save As... "), file_name, tr("Files csv (*.csv)"));
+		QString filter;
+		QString file_path = QFileDialog::getSaveFileName(
+				this, tr("Save As... "), file_name,
+				XlsxExport::fileFilters(tr("Files csv (*.csv)")), &filter);
+		file_path = XlsxExport::savePath(this, file_path, filter);
 		if (!file_path.isEmpty())
 		{
 			QString error;
-			const auto csv = getBom(&error);
-			if (!error.isEmpty() || !BomExport::writeCsv(file_path, csv, &error)) {
+			QSet<int> number_columns;
+			const auto csv = getBom(&error, &number_columns);
+			if (!error.isEmpty()
+					|| !BomExport::writeCsv(file_path, csv, &error, number_columns)) {
 				QMessageBox::critical(
 						this, tr("Error"),
 						tr("Unable to save the parts list to %1.\n%2")
@@ -92,7 +100,7 @@ int BOMExportDialog::exec()
 	return r;
 }
 
-QByteArray BOMExportDialog::getBom(QString *error)
+QByteArray BOMExportDialog::getBom(QString *error, QSet<int> *number_columns)
 {
 	if (error) {
 		error->clear();
@@ -138,7 +146,8 @@ QByteArray BOMExportDialog::getBom(QString *error)
 		}
 	}
 	return BomExport::toCsv(
-			query_, header_names, ui->m_include_headers->isChecked());
+			query_, header_names, ui->m_include_headers->isChecked(),
+			nullptr, number_columns);
 }
 
 /**

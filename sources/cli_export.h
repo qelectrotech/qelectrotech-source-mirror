@@ -46,13 +46,13 @@ namespace CLIExport {
 		  qelectrotech --export-png     <project.qet> <output_dir> [--show-terminals]
 		  qelectrotech --export-svg     <project.qet> <output_dir> [--show-terminals] [--svg-small-pictures]
 		  qelectrotech --export-dxf     <project.qet> <output_dir> [--show-terminals] [--dxf-blocks] [--dxf-attributes]
-		  qelectrotech --export-cables  <project.qet> <output.csv>
-		  qelectrotech --export-wires   <project.qet> <output.csv>
-		  qelectrotech --export-labels  <project.qet> <output.csv> devices|terminals|cables|wires [--full-designation]
-		  qelectrotech --export-bom     <project.qet> <output.csv> [--no-slaves] [--no-junctions]
-		  qelectrotech --export-wiring  <project.qet> <output.csv>
-		  qelectrotech --export-nets    <project.qet> <output.json>
-		  qelectrotech --export-links   <project.qet> <output.csv>
+		  qelectrotech --export-cables  <project.qet> <output.csv|.xlsx>
+		  qelectrotech --export-wires   <project.qet> <output.csv|.xlsx>
+		  qelectrotech --export-labels  <project.qet> <output.csv|.xlsx> devices|terminals|cables|wires [--full-designation]
+		  qelectrotech --export-bom     <project.qet> <output.csv|.xlsx> [--no-slaves] [--no-junctions]
+		  qelectrotech --export-wiring  <project.qet> <output.csv|.xlsx>
+		  qelectrotech --export-nets    <project.qet> <output.json>  (JSON only: no .xlsx)
+		  qelectrotech --export-links   <project.qet> <output.csv|.xlsx>
 		  qelectrotech --check-device-types <project.qet> <output.csv>
 		  qelectrotech --export-device-types <project.qet> <output.csv>
 		  qelectrotech --export-device-types-brief <project.qet> <output.csv>
@@ -67,6 +67,8 @@ namespace CLIExport {
 		  qelectrotech --query          <SQL> <project>... [--json]
 
 		PDF: one multi-page document (one diagram per page).
+		CSV lists: an output ending in .xlsx is written as an Excel workbook
+		with the same rows, so Excel keeps labels like -K1 as text (#1990).
 		PNG/SVG/DXF: one file per diagram, named <output_dir>/<NN>_<title>.<ext>.
 		DXF: the same file the export dialog writes with its default options
 		      (the export settings of the preferences).

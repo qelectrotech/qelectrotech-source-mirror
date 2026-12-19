@@ -166,6 +166,30 @@ namespace
 			}
 	};
 
+	const QString kMultiValuePlaceholder = QStringLiteral("...");
+
+	bool elementSupportsArticles(const Element *element)
+	{
+		if (!element || element->isDrawingAid()) {
+			return false;
+		}
+		switch (element->linkType()) {
+			case Element::Simple:
+			case Element::Thumbnail:
+			case Element::Master:
+			case Element::Terminale:
+				return true;
+			case Element::NextReport:
+			case Element::PreviousReport:
+				if (element->diagram() && element->diagram()->project()) {
+					return element->diagram()->project()->chainedReports();
+				}
+				return false;
+			default:
+				return false;
+		}
+	}
+
 	QString articleTitleForBlock(int block)
 	{
 		return ElementArticlesWidget::tr("Article %1").arg(block + 1);
@@ -205,6 +229,15 @@ ElementArticlesWidget::ElementArticlesWidget(Element *elmt, QWidget *parent) :
 		setMinimumWidth(0);
 	}
 	setElement(elmt);
+}
+
+ElementArticlesWidget::ElementArticlesWidget(const QList<Element *> &elements, QWidget *parent) :
+	AbstractElementPropertiesEditorWidget(parent)
+{
+	if (DockFit::enabled() || isHostedInDock()) {
+		setMinimumWidth(0);
+	}
+	setElements(elements);
 }
 
 /**
@@ -282,10 +315,11 @@ QStringList ElementArticlesWidget::managedKeys()
 */
 void ElementArticlesWidget::setElement(Element *element)
 {
-	if (m_element == element) {
+	if (m_element == element && m_elements.isEmpty()) {
 		return;
 	}
 
+	m_elements.clear();
 	if (m_element) {
 		disconnect(m_element.data(), &Element::elementInfoChange,
 				   this, &ElementArticlesWidget::elementInfoChange);
@@ -300,6 +334,85 @@ void ElementArticlesWidget::setElement(Element *element)
 	if (m_element) {
 		connect(m_element.data(), &Element::elementInfoChange,
 				this, &ElementArticlesWidget::elementInfoChange);
+	}
+}
+
+void ElementArticlesWidget::setElements(const QList<Element *> &elements)
+{
+	if (m_element) {
+		disconnect(m_element.data(), &Element::elementInfoChange,
+				   this, &ElementArticlesWidget::elementInfoChange);
+	}
+	m_elements.clear();
+	for (Element *el : elements) {
+		if (el) {
+			m_elements << QPointer<Element>(el);
+		}
+	}
+	if (m_elements.size() == 1) {
+		Element *single = m_elements.first().data();
+		m_elements.clear();
+		m_element = nullptr;
+		setElement(single);
+		return;
+	}
+	m_explicitly_added.fill(false);
+	m_designation_edited.fill(false);
+	m_pending_extra_info.clear();
+	m_element = m_elements.isEmpty() ? nullptr : m_elements.first().data();
+	updateUi();
+}
+
+void ElementArticlesWidget::applyMultiChanges(QHash<Element *, DiagramContext> &contexts) const
+{
+	if (!isMultiEdit() || !isEnabled()) {
+		return;
+	}
+
+	QList<Element *> alive;
+	for (const auto &ptr : m_elements) {
+		if (ptr) {
+			alive << ptr.data();
+		}
+	}
+	if (alive.isEmpty()) {
+		return;
+	}
+
+	for (const ElementInfoPartWidget *part : std::as_const(m_parts))
+	{
+		if (!part->isEnabled() || !part->hasAcceptableInput()) {
+			continue;
+		}
+		const QString key = part->key();
+		const QString text = part->text();
+		if (m_multi_mixed_keys.contains(key)) {
+			if (!m_multi_edited_keys.contains(key) || text == kMultiValuePlaceholder) {
+				continue;
+			}
+		} else if (text == m_multi_initial_values.value(key)) {
+			continue;
+		}
+
+		for (Element *el : std::as_const(alive)) {
+			DiagramContext &ctx = contexts[el];
+			if (text.isEmpty()) {
+				ctx.remove(key);
+			} else {
+				ctx.addValue(key, text);
+			}
+		}
+	}
+
+	for (auto it = m_pending_extra_info.cbegin(); it != m_pending_extra_info.cend(); ++it) {
+		for (Element *el : std::as_const(alive)) {
+			DiagramContext &ctx = contexts[el];
+			if (it.value().isEmpty()) {
+				ctx.remove(it.key());
+			} else {
+				ctx.addValue(it.key(), it.value());
+			}
+		}
 	}
 }
 
@@ -826,6 +939,16 @@ QWidget *ElementArticlesWidget::buildBlockPage(int block)
 		const QString label = MaterialList::translatedColumn(column);
 
 		auto *part = new ElementInfoPartWidget(key, label, container);
+		connect(part, &ElementInfoPartWidget::textEdited, this, [this, key]() {
+			if (!m_multi_updating) {
+				m_multi_edited_keys.insert(key);
+			}
+		});
+		connect(part, &ElementInfoPartWidget::suggestionActivated, this, [this, key]() {
+			if (!m_multi_updating) {
+				m_multi_edited_keys.insert(key);
+			}
+		});
 		if (column == QLatin1String("description") || column == QLatin1String("designation")) {
 			part->setMaterialButtonVisible(true);
 			connect(part, &ElementInfoPartWidget::materialButtonClicked, this,
@@ -937,6 +1060,75 @@ void ElementArticlesWidget::updateUi()
 	const bool was_live = m_live_edit;
 	if (was_live) {
 		disableLiveEdit();
+	}
+
+	if (isMultiEdit())
+	{
+		m_multi_updating = true;
+		m_multi_initial_values.clear();
+		m_multi_mixed_keys.clear();
+		m_multi_edited_keys.clear();
+
+		QList<Element *> alive;
+		for (const auto &ptr : std::as_const(m_elements)) {
+			if (ptr) {
+				alive << ptr.data();
+			}
+		}
+
+		bool all_support_articles = !alive.isEmpty();
+		for (Element *el : std::as_const(alive)) {
+			if (!elementSupportsArticles(el)) {
+				all_support_articles = false;
+				break;
+			}
+		}
+
+		setEnabled(all_support_articles);
+		setToolTip(all_support_articles
+			? QString()
+			: tr("Parts are disabled because not all selected elements support article data."));
+
+		const int selected_before = currentBlock();
+		m_loaded_values.clear();
+
+		for (ElementInfoPartWidget *part : std::as_const(m_parts)) {
+			const QString key = part->key();
+			bool mixed = false;
+			QString common;
+			for (int i = 0; i < alive.size(); ++i) {
+				const QString val = alive.at(i)->elementInformations().value(key).toString();
+				if (i == 0) {
+					common = val;
+				} else if (val != common) {
+					mixed = true;
+					break;
+				}
+			}
+			if (mixed) {
+				m_multi_mixed_keys.insert(key);
+				m_loaded_values.insert(key, kMultiValuePlaceholder);
+				part->setText(kMultiValuePlaceholder);
+			} else {
+				m_multi_initial_values.insert(key, common);
+				m_loaded_values.insert(key, common);
+				part->setText(common);
+			}
+		}
+
+		m_designation_edited.fill(false);
+		ElementInfoWidget::populateSuggestions(m_element, m_parts);
+		mergeMaterialListSuggestions();
+		refreshArticleList(selected_before);
+		updateTypeRow();
+		if (m_type_symbol_button) {
+			m_type_symbol_button->setEnabled(false);
+		}
+		if (m_type_change_button) {
+			m_type_change_button->setEnabled(false);
+		}
+		m_multi_updating = false;
+		return;
 	}
 
 	const int selected_before = currentBlock();
@@ -1481,6 +1673,8 @@ void ElementArticlesWidget::applyMaterialRecord(const MaterialRecord &record, in
 		const QString &value = it.value();
 		if (ElementInfoPartWidget *part = partForKey(key)) {
 			part->setText(value);
+			m_multi_edited_keys.insert(key);
+			m_multi_mixed_keys.remove(key);
 			m_pending_extra_info.remove(key);
 		} else {
 			m_pending_extra_info.insert(key, value);

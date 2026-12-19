@@ -23,6 +23,7 @@
 
 class Diagram;
 class DiagramContent;
+class QGraphicsObject;
 
 /**
 	@brief The AlignSelectionCommand class
@@ -43,7 +44,8 @@ class AlignSelectionCommand : public QUndoCommand
 			AlignBottom
 		};
 
-		AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoCommand *parent = nullptr);
+		AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoCommand *parent = nullptr,
+				      QGraphicsObject *reference = nullptr);
 
 		void undo() override;
 		void redo() override;

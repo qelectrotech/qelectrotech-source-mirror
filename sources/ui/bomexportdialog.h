@@ -20,6 +20,7 @@
 
 #include <QDialog>
 #include <QByteArray>
+#include <QSet>
 
 class QETProject;
 class ElementQueryWidget;
@@ -41,7 +42,8 @@ class BOMExportDialog : public QDialog
 		~BOMExportDialog() override;
 
 		virtual int exec() override;
-		QByteArray getBom(QString *error = nullptr);
+		QByteArray getBom(QString *error = nullptr,
+						  QSet<int> *number_columns = nullptr);
 
 	private slots:
 		void on_m_format_as_bom_clicked(bool checked);

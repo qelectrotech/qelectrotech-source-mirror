@@ -1155,6 +1155,67 @@ void Conductor::handlerMouseMoveEvent(QetGraphicsHandlerItem *qghi, QGraphicsSce
 	}
 }
 
+namespace {
+		/// Whether the path runs out of its first point and straight back over itself
+	bool startDoublesBack(const QList<QPointF> &p)
+	{
+		if (p.size() < 5) return false;
+		const QPointF a = p.at(1) - p.at(0);
+		const QPointF b = p.at(2) - p.at(1);
+		const bool vertical = qFuzzyIsNull(a.x()) && qFuzzyIsNull(b.x());
+		const bool horizontal = qFuzzyIsNull(a.y()) && qFuzzyIsNull(b.y());
+		return (vertical || horizontal) && QPointF::dotProduct(a, b) < 0;
+	}
+
+	QList<QPointF> reversedPoints(const QList<QPointF> &p)
+	{
+		QList<QPointF> r;
+		for (int i = p.size() - 1; i >= 0; --i) r << p.at(i);
+		return r;
+	}
+}
+
+/**
+	@brief Conductor::hasDoubledBackStub
+	@return whether the wire runs out of a terminal along its stub and
+	straight back over it, at either end
+*/
+bool Conductor::hasDoubledBackStub() const
+{
+	const QList<QPointF> points = segmentsToPoints();
+	return startDoublesBack(points) || startDoublesBack(reversedPoints(points));
+}
+
+/**
+	@brief Conductor::dropDoubledBackStubs
+	A wire leaves each terminal by a short stub in the direction the
+	terminal faces. When a hand-dragged segment ends up level with, or
+	past, the terminal, the wire runs out along the stub and straight
+	back over it: a dead-end line sticks out of the terminal (forum topic
+	3274). Take the stub out of the path where that happens, so the wire
+	leaves the terminal on the line it was dragged to. A path that does
+	not double back, which is every default one, is left as it is.
+*/
+void Conductor::dropDoubledBackStubs()
+{
+	QList<QPointF> points = segmentsToPoints();
+		//Both ends are judged on the path as it is, before either is changed
+	const bool atStart = startDoublesBack(points);
+	const bool atEnd = startDoublesBack(reversedPoints(points));
+	if (!atStart && !atEnd) return;
+
+	if (atEnd) points.removeAt(points.size() - 2);
+	if (atStart) points.removeAt(1);
+		//A point the path stands on twice in a row only makes a zero-length segment
+	for (int i = points.size() - 1; i > 0; --i)
+		if (points.size() > 3 && points.at(i) == points.at(i - 1)) points.removeAt(i);
+
+	pointsToSegments(points);
+	modified_path = true;
+	segmentsToPath();
+	calculateTextItemPosition();
+}
+
 /**
 	@brief Conductor::handlerMouseReleaseEvent
 	@param qghi
@@ -1170,6 +1231,7 @@ void Conductor::handlerMouseReleaseEvent(QetGraphicsHandlerItem *qghi, QGraphics
 	m_moving_segment = false;
 	if (has_to_save_profile)
 	{
+		dropDoubledBackStubs();
 		saveProfile();
 		has_to_save_profile = false;
 	}
@@ -1626,11 +1688,14 @@ bool Conductor::moveSegment(int index, qreal dx, qreal dy)
 	if (index < 0 || index >= segs.count()) return false;
 
 	before_mov_text_pos_ = m_text_item->pos();
+		//A wire that already doubled back before this move is not ours to change
+	const bool doubledBack = hasDoubledBackStub();
 	ConductorSegment *seg = segs.at(index);
 	seg->moveX(dx);
 	seg->moveY(dy);
 	modified_path = true;
 	segmentsToPath();
+	if (!doubledBack) dropDoubledBackStubs();
 	calculateTextItemPosition();
 	saveProfile();
 	return true;

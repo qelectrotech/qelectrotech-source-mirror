@@ -22,7 +22,7 @@
     </widget>
    </item>
    <item row="0" column="1">
-    <widget class="QDoubleSpinBox" name="m_x_dsb">
+    <widget class="LengthSpinBox" name="m_x_dsb">
      <property name="minimum">
       <double>-5000.000000000000000</double>
      </property>
@@ -32,7 +32,7 @@
     </widget>
    </item>
    <item row="1" column="1">
-    <widget class="QDoubleSpinBox" name="m_y_dsb">
+    <widget class="LengthSpinBox" name="m_y_dsb">
      <property name="minimum">
       <double>-5000.000000000000000</double>
      </property>
@@ -139,7 +139,7 @@
             </widget>
            </item>
            <item row="1" column="1">
-            <widget class="QDoubleSpinBox" name="m_label_x_dsb">
+            <widget class="LengthSpinBox" name="m_label_x_dsb">
              <property name="minimum">
               <double>-5000.000000000000000</double>
              </property>
@@ -156,7 +156,7 @@
             </widget>
            </item>
            <item row="2" column="1">
-            <widget class="QDoubleSpinBox" name="m_label_y_dsb">
+            <widget class="LengthSpinBox" name="m_label_y_dsb">
              <property name="minimum">
               <double>-5000.000000000000000</double>
              </property>
@@ -256,6 +256,13 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>LengthSpinBox</class>
+   <extends>QDoubleSpinBox</extends>
+   <header>editor/ui/lengthspinbox.h</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

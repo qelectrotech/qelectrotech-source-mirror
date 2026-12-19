@@ -51,6 +51,7 @@ class QETElementEditor : public QMainWindow
 		void setNames(const NamesList &name_list);
 		void setLocation(const ElementsLocation &location);
 		ElementsLocation location() const;
+		qreal pxPerMm() const;
 		void setFileName(const QString &file_name);
 		QString fileName() const;
 		void setReadOnly(bool ro);

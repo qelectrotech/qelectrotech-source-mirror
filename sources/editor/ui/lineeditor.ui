@@ -17,7 +17,7 @@
    <item>
     <layout class="QGridLayout" name="gridLayout">
      <item row="1" column="3">
-      <widget class="QDoubleSpinBox" name="m_y2_sb">
+      <widget class="LengthSpinBox" name="m_y2_sb">
        <property name="minimum">
         <double>-1000000.000000000000000</double>
        </property>
@@ -27,7 +27,7 @@
       </widget>
      </item>
      <item row="0" column="3">
-      <widget class="QDoubleSpinBox" name="m_y1_sb">
+      <widget class="LengthSpinBox" name="m_y1_sb">
        <property name="minimum">
         <double>-1000000.000000000000000</double>
        </property>
@@ -37,7 +37,7 @@
       </widget>
      </item>
      <item row="0" column="1">
-      <widget class="QDoubleSpinBox" name="m_x1_sb">
+      <widget class="LengthSpinBox" name="m_x1_sb">
        <property name="minimum">
         <double>-1000000.000000000000000</double>
        </property>
@@ -68,7 +68,7 @@
       </widget>
      </item>
      <item row="1" column="1">
-      <widget class="QDoubleSpinBox" name="m_x2_sb">
+      <widget class="LengthSpinBox" name="m_x2_sb">
        <property name="minimum">
         <double>-1000000.000000000000000</double>
        </property>
@@ -119,7 +119,7 @@
       </widget>
      </item>
      <item row="2" column="3">
-      <widget class="QDoubleSpinBox" name="m_lenght1_sb">
+      <widget class="LengthSpinBox" name="m_lenght1_sb">
        <property name="singleStep">
         <double>0.100000000000000</double>
        </property>
@@ -129,7 +129,7 @@
       </widget>
      </item>
      <item row="3" column="3">
-      <widget class="QDoubleSpinBox" name="m_lenght2_sb">
+      <widget class="LengthSpinBox" name="m_lenght2_sb">
        <property name="singleStep">
         <double>0.100000000000000</double>
        </property>
@@ -155,6 +155,13 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>LengthSpinBox</class>
+   <extends>QDoubleSpinBox</extends>
+   <header>editor/ui/lengthspinbox.h</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>
