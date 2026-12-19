@@ -154,8 +154,10 @@ AlignSelectionCommand::AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoC
 	const QList<QList<int>> units = unitsOf(entries);
 	m_item_count = units.size();
 
-		//Lining up a single item on itself would only snap it
-	if (units.size() < 2)
+		//Lining up a single item on itself would only snap it. With a
+		//reference (maybe a locked one) a single piece still has something
+		//to line up on.
+	if (units.size() < (reference ? 1 : 2))
 		return;
 
 	Alignment::Edge edge = Alignment::Left;
@@ -181,19 +183,69 @@ AlignSelectionCommand::AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoC
 		//The piece the reference belongs to stays where it is, and the others
 		//line up on it. A click on a symbol's text or a group's member counts
 		//as a click on the symbol or the group.
-	int reference_unit = -1;
-	for (QGraphicsItem *item = reference ; item && reference_unit < 0 ; item = item->parentItem())
-		for (int u = 0 ; u < units.size() && reference_unit < 0 ; ++u)
-			for (int i : units.at(u))
-				if (entries.at(i).item == item) { reference_unit = u; break; }
-	const QList<QPointF> offsets = Alignment::alignOffsets(geometry, edge, reference_unit);
+	auto unitOf = [reference](const QList<Entry> &list, const QList<QList<int>> &pieces) {
+		for (QGraphicsItem *item = reference ; item ; item = item->parentItem())
+			for (int u = 0 ; u < pieces.size() ; ++u)
+				for (int i : pieces.at(u))
+					if (list.at(i).item == item)
+						return u;
+		return -1;
+	};
+	int reference_unit = unitOf(entries, units);
+	QPointF reference_snap_point;
+	Alignment::Item reference_geometry;
+	qreal reference_divisor = 1;
+	bool reference_is_locked = false;
+	if (reference && reference_unit < 0)
+	{
+			//A locked symbol still makes a good reference: the others line up
+			//on it, and it stays where it is, as every locked item does
+		DiagramContent selected(diagram);
+		const QList<Entry> all = entriesOf(selected, text_divisor,
+						   settings.value(TextGrid::middle_key, false).toBool());
+		const QList<QList<int>> all_units = unitsOf(all);
+		const int found = unitOf(all, all_units);
+		if (found >= 0) {
+			QList<Alignment::Item> parts;
+			for (int i : all_units.at(found))
+				parts << all.at(i).geometry;
+			reference_geometry = Alignment::combined(parts);
+			reference_snap_point = all.at(all_units.at(found).first()).snap_point;
+			reference_divisor = all.at(all_units.at(found).first()).divisor;
+			reference_is_locked = true;
+		}
+	}
+	else if (reference_unit >= 0)
+	{
+		const Entry &entry = entries.at(units.at(reference_unit).first());
+		reference_snap_point = entry.snap_point;
+		reference_divisor = entry.divisor;
+	}
+
+	if (reference_is_locked) {
+		reference_unit = geometry.size();
+		geometry << reference_geometry;
+	}
+	else if (units.size() < 2)
+		return; // the early return above is for a lone, unreferenced piece
+	QList<QPointF> offsets = Alignment::alignOffsets(geometry, edge, reference_unit);
+
+		//An off-grid reference is where the others must meet it: rounding them
+		//to the grid would miss it. A reference on the grid keeps the rule that
+		//every item lands on its own grid.
+	const bool snap_others = reference_unit < 0
+		|| Alignment::gridOffset(reference_snap_point, x_grid, y_grid, reference_divisor).isNull();
 
 	for (int u = 0 ; u < units.size() ; ++u)
 	{
+		if (u == reference_unit)
+			continue; // stays exactly where it is, on the grid or not
 			//The piece lands on the grid of its first member
 		const Entry &first = entries.at(units.at(u).first());
-		const QPointF offset = Alignment::snappedOffset(first.snap_point, offsets.at(u), edge,
-								x_grid, y_grid, first.divisor);
+		QPointF offset = offsets.at(u);
+		if (snap_others)
+			offset = Alignment::snappedOffset(first.snap_point, offset, edge,
+							  x_grid, y_grid, first.divisor);
 		for (int i : units.at(u))
 			move(entries.at(i).item, offset);
 	}

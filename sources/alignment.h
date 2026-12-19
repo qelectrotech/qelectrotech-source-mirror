@@ -108,23 +108,28 @@ namespace Alignment
 			return offsets;
 
 		qreal target = 0;
-		if (reference >= 0 && reference < values.size()) {
+		if (reference >= 0 && reference < values.size())
+		{
 			target = values.at(reference);
-		} else switch (edge) {
-			case Left:
-			case Top:
-				target = *std::min_element(values.cbegin(), values.cend());
-				break;
-			case Right:
-			case Bottom:
-				target = *std::max_element(values.cbegin(), values.cend());
-				break;
-			case HCenter:
-			case VCenter:
-				for (qreal v : std::as_const(values))
-					target += v;
-				target /= values.size();
-				break;
+		}
+		else
+		{
+			switch (edge) {
+				case Left:
+				case Top:
+					target = *std::min_element(values.cbegin(), values.cend());
+					break;
+				case Right:
+				case Bottom:
+					target = *std::max_element(values.cbegin(), values.cend());
+					break;
+				case HCenter:
+				case VCenter:
+					for (qreal v : std::as_const(values))
+						target += v;
+					target /= values.size();
+					break;
+			}
 		}
 
 		for (qreal v : std::as_const(values))

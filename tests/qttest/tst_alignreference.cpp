@@ -74,6 +74,7 @@ private slots:
 	void init()
 	{
 		m_diagram->undoStack().clear();
+		m_diagram->clearSelection();
 		for (int i = 0 ; i < m_elements.size() ; ++i)
 			m_elements.at(i)->setPos(m_start.at(i));
 		m_diagram->clearSelection();
@@ -115,6 +116,50 @@ private slots:
 		QCOMPARE(m_elements.at(0)->pos(), m_start.at(0));
 		QCOMPARE(m_elements.at(1)->pos().x(), 100.0);
 		QCOMPARE(m_elements.at(2)->pos().x(), 100.0);
+	}
+
+	// The reference is off the grid: it must not move, and the others must
+	// meet it exactly, not the nearest grid point
+	void anOffGridReferenceStaysAndIsMetExactly()
+	{
+		m_elements.at(1)->QGraphicsItem::setPos(253, 140); // Element::setPos would snap it
+		QCOMPARE(m_elements.at(1)->pos(), QPointF(253, 140)); // the fixture really is off the grid
+		auto *command = new AlignSelectionCommand(m_diagram, AlignSelectionCommand::AlignHCenter,
+							  nullptr, m_elements.at(1));
+		QVERIFY(command->isValid());
+		m_diagram->undoStack().push(command);
+		QCOMPARE(m_elements.at(1)->pos(), QPointF(253, 140));
+		QCOMPARE(m_elements.at(0)->pos().x(), 253.0);
+		QCOMPARE(m_elements.at(2)->pos().x(), 253.0);
+	}
+
+	// A locked symbol is a fine reference: the others line up on it. It is
+	// the left-most one, so the selection's own average (250) is not the answer
+	void aLockedReferenceStillCounts()
+	{
+		m_elements.at(0)->setMovable(false);
+		auto *command = new AlignSelectionCommand(m_diagram, AlignSelectionCommand::AlignHCenter,
+							  nullptr, m_elements.at(0));
+		QCOMPARE(command->lockedCount(), 1);
+		QVERIFY(command->isValid());
+		m_diagram->undoStack().push(command);
+		QCOMPARE(m_elements.at(0)->pos(), m_start.at(0));
+		QCOMPARE(m_elements.at(1)->pos().x(), 100.0);
+		QCOMPARE(m_elements.at(2)->pos().x(), 100.0);
+		m_elements.at(0)->setMovable(true);
+	}
+
+	// One movable symbol and a locked reference still has something to do
+	void oneMovableOneLockedReference()
+	{
+		m_elements.at(1)->setMovable(false);
+		m_elements.at(2)->setSelected(false);
+		auto *command = new AlignSelectionCommand(m_diagram, AlignSelectionCommand::AlignHCenter,
+							  nullptr, m_elements.at(1));
+		QVERIFY(command->isValid());
+		m_diagram->undoStack().push(command);
+		QCOMPARE(m_elements.at(0)->pos().x(), 250.0);
+		m_elements.at(1)->setMovable(true);
 	}
 
 	// A reference that is not selected is ignored, not a crash
