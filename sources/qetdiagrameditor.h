@@ -170,6 +170,7 @@ class QETDiagramEditor : public QETMainWindow
 		void addItemGroupTriggered   (QAction *action);
 		void selectionGroupTriggered (QAction *action);
 		void alignGroupTriggered     (QAction *action);
+		void arrangeBranches         (Diagram *diagram, bool spread);
 		void rowColumnGroupTriggered (QAction *action);
 		void slot_updateActions();
 		void updateZoomLabel();
@@ -465,6 +466,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_add_item_tool_bar = nullptr,
 		*m_depth_tool_bar    = nullptr,
 		*m_connections_tool_bar = nullptr,	///< Symbols on the wires (ConnectionSymbols)
+		*m_align_tool_bar    = nullptr,	///< The commands of the Align menu
 		*m_scripts_tool_bar  = nullptr;	///< One button per stored script
 			/// Toolbars the user added (DiagramToolbarSettings)
 		QList<QToolBar *> m_custom_tool_bars;
