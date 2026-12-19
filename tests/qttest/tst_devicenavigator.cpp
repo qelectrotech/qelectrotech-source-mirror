@@ -33,6 +33,7 @@
 #include "ui/dynamicelementtextitemeditor.h"
 #include "ui/dynamicelementtextmodel.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
+#include "qetgraphicsitem/elementtextitemgroup.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "diagram.h"
@@ -1201,7 +1202,33 @@ void tst_devicenavigator::testMultiEditGeneralTerminalsAndTexts()
 	t2->setColor(Qt::blue);
 	e2->addDynamicTextItem(t2);
 
+	// Add a text group "G" on each element with frame = false
+	ElementTextItemGroup *g1 = e1->addTextGroup(QStringLiteral("G"));
+	ElementTextItemGroup *g2 = e2->addTextGroup(QStringLiteral("G"));
+	QVERIFY(g1 && g2);
+	g1->setFrame(false);
+	g2->setFrame(false);
+
 	ElementPropertiesWidget epw(QList<Element *>{e1, e2});
+
+	// 0. Information tab checkbox edited while another tab is active (must not be skipped by isVisible())
+	auto *infoW = epw.findChild<ElementInfoWidget *>();
+	QVERIFY(infoW);
+	auto *bomCb = infoW->findChild<QCheckBox *>(QStringLiteral("m_exclude_from_bom_cb"));
+	if (!bomCb) {
+		for (QCheckBox *cb : infoW->findChildren<QCheckBox *>()) {
+			if (cb->text().contains(QStringLiteral("bill of materials"), Qt::CaseInsensitive)) {
+				bomCb = cb;
+				break;
+			}
+		}
+	}
+	QVERIFY(bomCb);
+	bomCb->setChecked(true);
+	// Switch away from Information tab to General tab before applying
+	auto *tabWidget = epw.findChild<QTabWidget *>();
+	QVERIFY(tabWidget && tabWidget->count() >= 5);
+	tabWidget->setCurrentIndex(tabWidget->count() - 1);
 
 	// 1. General tab: mixed layer shows "...", mixed lock is PartiallyChecked
 	auto *layerCb = epw.findChild<QComboBox *>(QStringLiteral("m_element_layer_cb"));
@@ -1229,30 +1256,38 @@ void tst_devicenavigator::testMultiEditGeneralTerminalsAndTexts()
 	QVERIFY(showCb->isChecked());
 	showCb->click(); // toggle Show -> false, without touching Name ("...")
 
-	// 3. Texts tab: edit frame property via model
+	// 3. Texts tab: edit frame property on text AND on text group "G" via model
 	auto *textEd = epw.findChild<DynamicElementTextItemEditor *>();
 	QVERIFY(textEd);
 	auto *textTree = textEd->findChild<QTreeView *>();
 	QVERIFY(textTree && textTree->isEnabled());
 	auto *model = qobject_cast<DynamicElementTextModel *>(textTree->model());
 	QVERIFY(model);
-	QModelIndex rootIdx = model->index(0, 0);
-	QVERIFY(rootIdx.isValid());
-	// Find the "frame" row in the model and check it
 	bool toggledFrame = false;
-	for (int r = 0; r < model->rowCount(rootIdx); ++r) {
-		QModelIndex valIdx = model->index(r, 1, rootIdx);
-		if (valIdx.data(Qt::UserRole + 1).toInt() == DynamicElementTextModel::frame) {
-			model->setData(valIdx, Qt::Checked, Qt::CheckStateRole);
-			toggledFrame = true;
-			break;
+	bool toggledGroupFrame = false;
+	for (int topRow = 0; topRow < model->rowCount(); ++topRow) {
+		QModelIndex topIdx = model->index(topRow, 0);
+		for (int r = 0; r < model->rowCount(topIdx); ++r) {
+			QModelIndex valIdx = model->index(r, 1, topIdx);
+			const int role = valIdx.data(Qt::UserRole + 1).toInt();
+			if (role == DynamicElementTextModel::frame && !toggledFrame) {
+				model->setData(valIdx, Qt::Checked, Qt::CheckStateRole);
+				toggledFrame = true;
+			} else if (role == DynamicElementTextModel::grpFrame && !toggledGroupFrame) {
+				model->setData(valIdx, Qt::Checked, Qt::CheckStateRole);
+				toggledGroupFrame = true;
+			}
 		}
 	}
 	QVERIFY(toggledFrame);
+	QVERIFY(toggledGroupFrame);
 
-	// Apply all changes in a single atomic macro
+	// Apply all changes in a single atomic macro (while General tab is active)
 	epw.apply();
 
+	// Checkbox from inactive Information tab was applied
+	QCOMPARE(e1->elementInformations().value(QStringLiteral("exclude_from_bom")).toString(), QStringLiteral("true"));
+	QCOMPARE(e2->elementInformations().value(QStringLiteral("exclude_from_bom")).toString(), QStringLiteral("true"));
 	QCOMPARE(e1->layer(), QStringLiteral("LayerA"));
 	QCOMPARE(e2->layer(), QStringLiteral("LayerA"));
 	QVERIFY(!e1->isMovable());
@@ -1262,14 +1297,18 @@ void tst_devicenavigator::testMultiEditGeneralTerminalsAndTexts()
 	// Individual terminal names were preserved
 	QCOMPARE(e1->terminals().first()->label().m_name, QStringLiteral("A1"));
 	QCOMPARE(e2->terminals().first()->label().m_name, QStringLiteral("B1"));
-	// Both dynamic texts received frame = true while keeping their own colors
+	// Both dynamic texts AND both text groups "G" received frame = true
 	QVERIFY(t1->frame());
 	QVERIFY(t2->frame());
+	QVERIFY(g1->frame());
+	QVERIFY(g2->frame());
 	QCOMPARE(t1->color(), QColor(Qt::black));
 	QCOMPARE(t2->color(), QColor(Qt::blue));
 
-	// Single undo reverts Layer, Lock Position, Terminals, and Texts atomically
+	// Single undo reverts Information checkbox, Layer, Lock Position, Terminals, Texts, and Text Groups atomically
 	project.undoStack()->undo();
+	QVERIFY(e1->elementInformations().value(QStringLiteral("exclude_from_bom")).toString() != QStringLiteral("true"));
+	QVERIFY(e2->elementInformations().value(QStringLiteral("exclude_from_bom")).toString() != QStringLiteral("true"));
 	QCOMPARE(e1->layer(), QStringLiteral("LayerA"));
 	QCOMPARE(e2->layer(), QStringLiteral("LayerB"));
 	QVERIFY(e1->isMovable());
@@ -1278,6 +1317,8 @@ void tst_devicenavigator::testMultiEditGeneralTerminalsAndTexts()
 	QVERIFY(e2->terminals().first()->label().m_show_name);
 	QVERIFY(!t1->frame());
 	QVERIFY(!t2->frame());
+	QVERIFY(!g1->frame());
+	QVERIFY(!g2->frame());
 }
 
 QTEST_MAIN(tst_devicenavigator)

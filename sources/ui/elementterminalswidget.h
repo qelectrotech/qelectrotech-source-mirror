@@ -69,6 +69,7 @@ class ElementTerminalsWidget : public AbstractElementPropertiesEditorWidget
 		{
 			QPointer<Terminal> terminal;
 			TerminalLabel label;
+			TerminalLabel original_label;
 				/// Set when the user changes the row, cleared when it is
 				/// filled again: only such a row can change the symbol
 			bool touched = false;

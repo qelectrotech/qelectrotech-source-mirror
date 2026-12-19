@@ -168,15 +168,21 @@ void ElementTerminalsWidget::updateUi()
 			return;
 		}
 		const int count = alive.first()->terminals().size();
+		const QString first_loc = alive.first()->location().toString();
+		bool same_symbol = !first_loc.isEmpty();
 		bool same_count = true;
 		for (int i = 1; i < alive.size(); ++i) {
 			if (alive.at(i)->terminals().size() != count) {
 				same_count = false;
-				break;
+			}
+			if (same_symbol && alive.at(i)->location().toString() != first_loc) {
+				same_symbol = false;
 			}
 		}
-		if (!same_count) {
-			m_empty_lb->setText(tr("Selected elements have different terminal counts."));
+		if (!same_symbol || !same_count) {
+			m_empty_lb->setText(!same_symbol
+				? tr("Selected elements use different symbols.")
+				: tr("Selected elements have different terminal counts."));
 			m_empty_lb->show();
 			m_table->hide();
 			m_table->setEnabled(false);
@@ -221,6 +227,7 @@ void ElementTerminalsWidget::buildMultiRow(int row, const QList<Terminal *> &ter
 	Row entry;
 	entry.terminal = terminals.first();
 	entry.label = terminals.first()->label();
+	entry.original_label = entry.label;
 
 	const bool first_show = entry.label.m_show_name;
 	const QString first_name = terminals.first()->useMasterLabel()
@@ -527,11 +534,20 @@ QList<QUndoCommand *> ElementTerminalsWidget::associatedUndos() const
 				next = t->definitionLabel();
 			} else {
 				if (entry.font_touched) {
-					const bool keep_show = next.m_show_name;
-					const QString keep_name = next.m_name;
-					next = entry.label;
-					next.m_show_name = keep_show;
-					next.m_name = keep_name;
+					if (entry.label.m_label_pos != entry.original_label.m_label_pos)
+						next.m_label_pos = entry.label.m_label_pos;
+					if (entry.label.m_label_font != entry.original_label.m_label_font)
+						next.m_label_font = entry.label.m_label_font;
+					if (entry.label.m_label_rotation != entry.original_label.m_label_rotation)
+						next.m_label_rotation = entry.label.m_label_rotation;
+					if (entry.label.m_label_halignment != entry.original_label.m_label_halignment)
+						next.m_label_halignment = entry.label.m_label_halignment;
+					if (entry.label.m_label_valignment != entry.original_label.m_label_valignment)
+						next.m_label_valignment = entry.label.m_label_valignment;
+					if (entry.label.m_label_frame != entry.original_label.m_label_frame)
+						next.m_label_frame = entry.label.m_label_frame;
+					if (entry.label.m_label_color != entry.original_label.m_label_color)
+						next.m_label_color = entry.label.m_label_color;
 				}
 				if (entry.show_touched) {
 					next.m_show_name = entry.label.m_show_name;

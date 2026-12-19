@@ -217,7 +217,7 @@ void ElementInfoWidget::applyMultiChanges(QHash<Element *, DiagramContext> &cont
 	}
 
 	auto applyBoolFlag = [&](QCheckBox *cb, const QString &key, bool removeWhenFalse, bool removeWhenTrue) {
-		if (!cb || !cb->isVisible() || !cb->isEnabled()) {
+		if (!cb || cb->isHidden() || !cb->isEnabled()) {
 			return;
 		}
 		const Qt::CheckState st = cb->checkState();
@@ -249,7 +249,7 @@ void ElementInfoWidget::applyMultiChanges(QHash<Element *, DiagramContext> &cont
 	applyBoolFlag(m_outside_box_cb, QETInformation::ELMT_OUTSIDE_BOX, true, false);
 	applyBoolFlag(m_label_shown_cb, QStringLiteral("label_shown"), false, true);
 
-	if (freeze_changes && m_freeze_cb && m_freeze_cb->isVisible() && m_freeze_cb->isEnabled()) {
+	if (freeze_changes && m_freeze_cb && !m_freeze_cb->isHidden() && m_freeze_cb->isEnabled()) {
 		const Qt::CheckState st = m_freeze_cb->checkState();
 		if (st != Qt::PartiallyChecked && st != m_multi_initial_checks.value(m_freeze_cb)) {
 			const bool want_frozen = (st == Qt::Checked);

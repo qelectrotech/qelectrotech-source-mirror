@@ -119,17 +119,17 @@ void DynamicElementTextItemEditor::setElements(const QList<Element *> &elements)
 	if (old_model)
 		delete old_model;
 
-	// Enable the tree only if every selected element has at least one dynamic text item
+	// Enable the tree if every selected element has at least one dynamic text item or text group
 	bool all_have_texts = !m_elements.isEmpty();
 	for (const auto &ptr : std::as_const(m_elements)) {
-		if (!ptr || ptr->dynamicTextItems().isEmpty()) {
+		if (!ptr || (ptr->dynamicTextItems().isEmpty() && ptr->textGroups().isEmpty())) {
 			all_have_texts = false;
 			break;
 		}
 	}
 	ui->m_tree_view->setEnabled(all_have_texts);
 	ui->m_tree_view->setToolTip(all_have_texts
-		? tr("Changed text properties are applied to matching texts of all selected elements.")
+		? tr("Changed text properties are applied to matching texts and text groups of all selected elements.")
 		: tr("Some selected elements have no dynamic texts."));
 }
 
@@ -267,38 +267,28 @@ QList<QUndoCommand *> DynamicElementTextItemEditor::associatedUndos() const
 		return result;
 	}
 
-	auto findMatchingText = [](Element *el, const DynamicElementTextItem *tmpl, int tmpl_index) -> DynamicElementTextItem * {
-		const QList<DynamicElementTextItem *> texts = el->dynamicTextItems();
-		if (tmpl->textFrom() == DynamicElementTextItem::ElementInfo && !tmpl->infoName().isEmpty()) {
-			for (DynamicElementTextItem *cand : texts) {
-				if (cand->textFrom() == DynamicElementTextItem::ElementInfo
-					&& cand->infoName() == tmpl->infoName()) {
-					return cand;
-				}
+	const QString first_loc = m_element.data()->location().toString();
+	bool same_symbol = !first_loc.isEmpty();
+	if (same_symbol) {
+		for (const auto &ptr : std::as_const(m_elements)) {
+			if (!ptr || ptr->location().toString() != first_loc) {
+				same_symbol = false;
+				break;
 			}
 		}
-		if (tmpl_index >= 0 && tmpl_index < texts.size()) {
-			return texts.at(tmpl_index);
-		}
-		return nullptr;
+	}
+
+	struct PropEdit {
+		const char *prop;
+		QVariant value;
+		QString text;
 	};
 
-	const QList<DynamicElementTextItem *> tmpl_texts = m_element.data()->dynamicTextItems();
-	for (int idx = 0; idx < tmpl_texts.size(); ++idx) {
-		DynamicElementTextItem *tmpl = tmpl_texts.at(idx);
-		QUndoCommand *diff = m_model->undoForEditedText(tmpl);
-		if (!diff || diff->childCount() == 0) {
-			delete diff;
-			continue;
-		}
-
-		// Collect the edited (propertyName, newValue, commandText) tuples from the template diff
-		struct PropEdit {
-			const char *prop;
-			QVariant value;
-			QString text;
-		};
+	auto extractPropEdits = [](QUndoCommand *diff) -> QList<PropEdit> {
 		QList<PropEdit> edits;
+		if (!diff) {
+			return edits;
+		}
 		for (int c = 0; c < diff->childCount(); ++c) {
 			const auto *quc = dynamic_cast<const QPropertyUndoCommand *>(diff->child(c));
 			if (quc && quc->propertyName()) {
@@ -306,36 +296,131 @@ QList<QUndoCommand *> DynamicElementTextItemEditor::associatedUndos() const
 			}
 		}
 		delete diff;
+		return edits;
+	};
 
+	auto findMatchingTextInList = [same_symbol](const QList<DynamicElementTextItem *> &texts,
+												const DynamicElementTextItem *tmpl,
+												int tmpl_index) -> DynamicElementTextItem * {
+		if (tmpl->textFrom() == DynamicElementTextItem::ElementInfo && !tmpl->infoName().isEmpty()) {
+			for (DynamicElementTextItem *cand : texts) {
+				if (cand->textFrom() == DynamicElementTextItem::ElementInfo
+					&& cand->infoName() == tmpl->infoName()) {
+					return cand;
+				}
+			}
+			return nullptr;
+		}
+		if (same_symbol && tmpl_index >= 0 && tmpl_index < texts.size()) {
+			DynamicElementTextItem *cand = texts.at(tmpl_index);
+			if (cand && cand->textFrom() == tmpl->textFrom()) {
+				return cand;
+			}
+		}
+		return nullptr;
+	};
+
+	auto applyEditsToText = [&result](DynamicElementTextItem *target, const QList<PropEdit> &edits) {
+		for (const PropEdit &ed : edits) {
+			const QVariant old_val = target->property(ed.prop);
+			if (old_val == ed.value) {
+				continue;
+			}
+			if (qstrcmp(ed.prop, "layer") == 0) {
+				const QString new_layer = ed.value.toString();
+				if (!new_layer.isEmpty() && target->diagram() && target->diagram()->project()) {
+					target->diagram()->project()->ensureDrawingLayer(new_layer);
+				}
+			}
+			auto *cmd = new QPropertyUndoCommand(target, ed.prop, old_val, ed.value);
+			if (!ed.text.isEmpty()) {
+				cmd->setText(ed.text);
+			}
+			result << cmd;
+		}
+	};
+
+	// 1. Standalone dynamic text items
+	const QList<DynamicElementTextItem *> tmpl_texts = m_element.data()->dynamicTextItems();
+	for (int idx = 0; idx < tmpl_texts.size(); ++idx) {
+		DynamicElementTextItem *tmpl = tmpl_texts.at(idx);
+		const QList<PropEdit> edits = extractPropEdits(m_model->undoForEditedText(tmpl));
 		if (edits.isEmpty()) {
 			continue;
 		}
-
 		for (const auto &ptr : std::as_const(m_elements)) {
 			Element *el = ptr.data();
 			if (!el || !el->diagram() || el->diagram()->isReadOnly()) {
 				continue;
 			}
-			DynamicElementTextItem *target = findMatchingText(el, tmpl, idx);
-			if (!target) {
-				continue;
+			if (DynamicElementTextItem *target = findMatchingTextInList(el->dynamicTextItems(), tmpl, idx)) {
+				applyEditsToText(target, edits);
 			}
-			for (const PropEdit &ed : std::as_const(edits)) {
-				const QVariant old_val = target->property(ed.prop);
-				if (old_val == ed.value) {
+		}
+	}
+
+	// 2. Text groups and dynamic text items inside matching groups
+	const QList<ElementTextItemGroup *> tmpl_groups = m_element.data()->textGroups();
+	for (ElementTextItemGroup *tmpl_grp : tmpl_groups) {
+		if (!tmpl_grp) {
+			continue;
+		}
+		const QString grp_name = tmpl_grp->name();
+		const QList<PropEdit> grp_edits = extractPropEdits(m_model->undoForEditedGroup(tmpl_grp));
+
+		auto findMatchingGroup = [&grp_name](Element *el) -> ElementTextItemGroup * {
+			for (ElementTextItemGroup *cand : el->textGroups()) {
+				if (cand && cand->name() == grp_name) {
+					return cand;
+				}
+			}
+			return nullptr;
+		};
+
+		if (!grp_edits.isEmpty()) {
+			for (const auto &ptr : std::as_const(m_elements)) {
+				Element *el = ptr.data();
+				if (!el || !el->diagram() || el->diagram()->isReadOnly()) {
 					continue;
 				}
-				if (qstrcmp(ed.prop, "layer") == 0) {
-					const QString new_layer = ed.value.toString();
-					if (!new_layer.isEmpty() && target->diagram() && target->diagram()->project()) {
-						target->diagram()->project()->ensureDrawingLayer(new_layer);
+				ElementTextItemGroup *target_grp = findMatchingGroup(el);
+				if (!target_grp) {
+					continue;
+				}
+				for (const PropEdit &ed : grp_edits) {
+					const QVariant old_val = target_grp->property(ed.prop);
+					if (old_val == ed.value) {
+						continue;
 					}
+					auto *cmd = new QPropertyUndoCommand(target_grp, ed.prop, old_val, ed.value);
+					if (!ed.text.isEmpty()) {
+						cmd->setText(ed.text);
+					}
+					result << cmd;
 				}
-				auto *cmd = new QPropertyUndoCommand(target, ed.prop, old_val, ed.value);
-				if (!ed.text.isEmpty()) {
-					cmd->setText(ed.text);
+			}
+		}
+
+		// Texts inside the group
+		const QList<DynamicElementTextItem *> grp_texts = tmpl_grp->texts();
+		for (int idx = 0; idx < grp_texts.size(); ++idx) {
+			DynamicElementTextItem *tmpl_txt = grp_texts.at(idx);
+			const QList<PropEdit> txt_edits = extractPropEdits(m_model->undoForEditedText(tmpl_txt));
+			if (txt_edits.isEmpty()) {
+				continue;
+			}
+			for (const auto &ptr : std::as_const(m_elements)) {
+				Element *el = ptr.data();
+				if (!el || !el->diagram() || el->diagram()->isReadOnly()) {
+					continue;
 				}
-				result << cmd;
+				ElementTextItemGroup *target_grp = findMatchingGroup(el);
+				if (!target_grp) {
+					continue;
+				}
+				if (DynamicElementTextItem *target_txt = findMatchingTextInList(target_grp->texts(), tmpl_txt, idx)) {
+					applyEditsToText(target_txt, txt_edits);
+				}
 			}
 		}
 	}

@@ -1477,10 +1477,6 @@ void DeviceNavigatorDockWidget::addContextMenuActions(QMenu &menu, const QUuid &
 	menu.addAction(tr("Refresh"), this, &DeviceNavigatorDockWidget::reload);
 }
 
-/**
- * @brief DeviceNavigatorDockWidget::onCustomContextMenu
- * @param pos
- */
 Element *DeviceNavigatorDockWidget::resolveElement(const QUuid &elementUuid, const QUuid &diagramUuid) const
 {
 	if (!m_project || elementUuid.isNull()) {
@@ -1582,13 +1578,20 @@ void DeviceNavigatorDockWidget::editMultipleElements(const QList<Element *> &ele
 	scheduleReload();
 }
 
+/**
+ * @brief DeviceNavigatorDockWidget::onCustomContextMenu
+ * @param pos
+ */
 void DeviceNavigatorDockWidget::onCustomContextMenu(const QPoint &pos)
 {
 	QTreeWidgetItem *item = ui->m_tree_widget->itemAt(pos);
 	if (!item) return;
 
+	const int clickedNodeType = item->data(0, NodeTypeRole).toInt();
+	const bool clickedIsElement = (clickedNodeType == FunctionNode || clickedNodeType == DeviceNode)
+		&& !QUuid(item->data(0, ElementUuidRole).toString()).isNull();
 	const QList<Element *> multi = selectedElementsFromTree();
-	if (multi.size() > 1 && item->isSelected()) {
+	if (multi.size() > 1 && item->isSelected() && clickedIsElement) {
 		QMenu menu(this);
 		menu.addAction(
 			tr("Edit properties... (%n selected)", "", multi.size()),
