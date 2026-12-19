@@ -23,7 +23,9 @@
 #include <drawinglayers/drawinglayers.h>
 #include <qetapp.h>
 #include <qetproject.h>
+#include <undocommand/changeelementinformationcommand.h>
 #include <undocommand/drawinglayerscommand.h>
+#include <undocommand/freezeelementlabelcommand.h>
 #include <QComboBox>
 #include <QSettings>
 #include <qetgraphicsitem/dynamicelementtextitem.h>
@@ -73,6 +75,17 @@ ElementPropertiesWidget::ElementPropertiesWidget(Element *elmt,
 {
 	buildGui();
 	setElement(elmt);
+}
+
+ElementPropertiesWidget::ElementPropertiesWidget(const QList<Element *> &elements,
+						 QWidget *parent) :
+	AbstractElementPropertiesEditorWidget(parent),
+	m_diagram(nullptr),
+	m_tab(nullptr),
+	m_general_widget(nullptr)
+{
+	buildGui();
+	setElements(elements);
 }
 
 /**
@@ -131,9 +144,11 @@ ElementPropertiesWidget::ElementPropertiesWidget(ElementTextItemGroup *group,
 */
 void ElementPropertiesWidget::setElement(Element *element)
 {
-	if (m_element == element) return;
+	if (m_element == element && m_elements.isEmpty()) return;
+	m_elements.clear();
 	Element *previous_element = m_element;
 	m_element = element;
+	m_diagram = m_element ? m_element->diagram() : nullptr;
 
 	if (previous_element)
 	{
@@ -156,6 +171,26 @@ void ElementPropertiesWidget::setElement(Element *element)
 			}
 		}
 	}
+	updateUi();
+}
+
+void ElementPropertiesWidget::setElements(const QList<Element *> &elements)
+{
+	m_elements.clear();
+	for (Element *el : elements) {
+		if (el && el->diagram() && !el->diagram()->isReadOnly()) {
+			m_elements << QPointer<Element>(el);
+		}
+	}
+	if (m_elements.size() == 1) {
+		Element *single = m_elements.first().data();
+		m_elements.clear();
+		m_element = nullptr;
+		setElement(single);
+		return;
+	}
+	m_element = m_elements.isEmpty() ? nullptr : m_elements.first().data();
+	m_diagram = m_element ? m_element->diagram() : nullptr;
 	updateUi();
 }
 
@@ -213,6 +248,44 @@ void ElementPropertiesWidget::setTextsGroup(ElementTextItemGroup *group)
 	}
 }
 
+namespace {
+	const QString kMixedLayerSentinel = QStringLiteral("__qet_mixed_layer__");
+
+	class SetElementsMovableCommand : public QUndoCommand
+	{
+	public:
+		SetElementsMovableCommand(const QList<QPair<QPointer<Element>, bool>> &changes,
+								  bool new_movable,
+								  QUndoCommand *parent = nullptr) :
+			QUndoCommand(QObject::tr("Lock or unlock element position"), parent),
+			m_changes(changes),
+			m_new_movable(new_movable)
+		{}
+
+		void redo() override
+		{
+			for (const auto &entry : std::as_const(m_changes)) {
+				if (entry.first) {
+					entry.first->setMovable(m_new_movable);
+				}
+			}
+		}
+
+		void undo() override
+		{
+			for (const auto &entry : std::as_const(m_changes)) {
+				if (entry.first) {
+					entry.first->setMovable(entry.second);
+				}
+			}
+		}
+
+	private:
+		QList<QPair<QPointer<Element>, bool>> m_changes;
+		bool m_new_movable = true;
+	};
+}
+
 /**
 	@brief ElementPropertiesWidget::apply
 	Apply the new properties by pushing an undo command
@@ -220,6 +293,107 @@ void ElementPropertiesWidget::setTextsGroup(ElementTextItemGroup *group)
 */
 void ElementPropertiesWidget::apply()
 {
+	if (isMultiEdit())
+	{
+		QList<Element *> alive;
+		for (const auto &ptr : std::as_const(m_elements)) {
+			if (ptr && ptr->diagram() && !ptr->diagram()->isReadOnly()) {
+				alive << ptr.data();
+			}
+		}
+		if (alive.isEmpty()) {
+			return;
+		}
+
+		QHash<Element *, DiagramContext> contexts;
+		for (Element *el : std::as_const(alive)) {
+			contexts.insert(el, el->elementInformations());
+		}
+		QList<QPair<Element *, bool>> freeze_changes;
+		QList<QUndoCommand *> extra_undos;
+
+		for (AbstractElementPropertiesEditorWidget *aepew : std::as_const(m_list_editor))
+		{
+			if (auto *info_w = qobject_cast<ElementInfoWidget *>(aepew)) {
+				info_w->applyMultiChanges(contexts, &freeze_changes);
+			} else if (auto *art_w = qobject_cast<ElementArticlesWidget *>(aepew)) {
+				art_w->applyMultiChanges(contexts);
+			} else if (auto *term_w = qobject_cast<ElementTerminalsWidget *>(aepew)) {
+				extra_undos << term_w->associatedUndos();
+			} else if (auto *txt_w = qobject_cast<DynamicElementTextItemEditor *>(aepew)) {
+				extra_undos << txt_w->associatedUndos();
+			}
+		}
+
+		QMap<QPointer<Element>, QPair<DiagramContext, DiagramContext>> info_changes;
+		for (Element *el : std::as_const(alive)) {
+			const DiagramContext old_ctx = el->elementInformations();
+			const DiagramContext &new_ctx = contexts[el];
+			if (old_ctx != new_ctx) {
+				info_changes.insert(QPointer<Element>(el), qMakePair(old_ctx, new_ctx));
+			}
+		}
+
+		// Layer changes from General tab
+		QHash<QGraphicsObject *, QString> layer_items;
+		QETProject *project = alive.first()->diagram()->project();
+		if (m_multi_layer_cb && m_multi_layer_touched && project) {
+			const QString chosen_layer = m_multi_layer_cb->currentData().toString();
+			if (chosen_layer != kMixedLayerSentinel) {
+				for (Element *el : std::as_const(alive)) {
+					if (el->layer() != chosen_layer) {
+						layer_items.insert(el, chosen_layer);
+					}
+				}
+			}
+		}
+
+		// Lock Position changes from General tab
+		QList<QPair<QPointer<Element>, bool>> movable_changes;
+		bool new_movable = true;
+		if (m_multi_lock_cb && m_multi_lock_touched
+			&& m_multi_lock_cb->checkState() != Qt::PartiallyChecked)
+		{
+			new_movable = !m_multi_lock_cb->isChecked();
+			for (Element *el : std::as_const(alive)) {
+				if (el->isMovable() != new_movable) {
+					movable_changes.append(qMakePair(QPointer<Element>(el), el->isMovable()));
+				}
+			}
+		}
+
+		if (!info_changes.isEmpty() || !freeze_changes.isEmpty()
+			|| !extra_undos.isEmpty() || !layer_items.isEmpty()
+			|| !movable_changes.isEmpty())
+		{
+			QUndoStack &stack = alive.first()->diagram()->undoStack();
+			stack.beginMacro(tr("Edit properties of %n element(s)", "", alive.size()));
+			if (!info_changes.isEmpty()) {
+				stack.push(new ChangeElementInformationCommand(info_changes));
+			}
+			for (const auto &fc : std::as_const(freeze_changes)) {
+				stack.push(new FreezeElementLabelCommand(fc.first, fc.first->isFreezeLabel(), fc.second, nullptr));
+			}
+			for (QUndoCommand *u : std::as_const(extra_undos)) {
+				stack.push(u);
+			}
+			if (!layer_items.isEmpty() && project) {
+				stack.push(new DrawingLayersCommand(project, project->drawingLayers(), layer_items));
+			}
+			if (!movable_changes.isEmpty()) {
+				stack.push(new SetElementsMovableCommand(movable_changes, new_movable));
+			}
+			stack.endMacro();
+		}
+
+		m_multi_layer_touched = false;
+		m_multi_lock_touched = false;
+		for (PropertiesEditorWidget *pew : std::as_const(m_list_editor)) {
+			pew->updateUi();
+		}
+		return;
+	}
+
 	QUndoStack &stack = m_element->diagram()->undoStack();
 	bool macro_started = false;
 
@@ -345,6 +519,46 @@ void ElementPropertiesWidget::updateUi()
 	if(m_general_widget) {
 		delete m_general_widget;
 		m_general_widget = nullptr;
+	}
+	m_multi_lock_cb = nullptr;
+	m_multi_layer_cb = nullptr;
+	m_multi_lock_touched = false;
+	m_multi_layer_touched = false;
+
+	if (isMultiEdit())
+	{
+		QList<Element *> alive;
+		for (const auto &ptr : std::as_const(m_elements)) {
+			if (ptr) {
+				alive << ptr.data();
+			}
+		}
+		m_list_editor << new ElementInfoWidget(alive, this);
+		m_list_editor << new ElementArticlesWidget(alive, this);
+		m_list_editor << new ElementTerminalsWidget(alive, this);
+		m_list_editor << new DynamicElementTextItemEditor(alive, this);
+
+		for (AbstractElementPropertiesEditorWidget *aepew : std::as_const(m_list_editor))
+		{
+			aepew->setLiveEdit(false);
+			m_tab->addTab(aepew, aepew->title());
+		}
+
+		m_general_widget = multiGeneralWidget(alive);
+		m_tab->addTab(m_general_widget, tr("General"));
+
+		if (!tab_text.isEmpty())
+		{
+			for (int i = 0; i < m_tab->count(); ++i)
+			{
+				if (tab_text == m_tab->tabBar()->tabText(i))
+				{
+					m_tab->setCurrentIndex(i);
+					break;
+				}
+			}
+		}
+		return;
 	}
 
 	auto addInfoAndArticlesTabs = [this]()
@@ -645,5 +859,114 @@ QWidget *ElementPropertiesWidget::generalWidget()
 		pix->setPixmap(pixmap);
 	}
 
+	return general_widget;
+}
+
+QWidget *ElementPropertiesWidget::multiGeneralWidget(const QList<Element *> &elements)
+{
+	QWidget *general_widget = new QWidget(m_tab);
+	QVBoxLayout *vlayout = new QVBoxLayout(general_widget);
+
+	QString summary = tr("%n element(s) selected", "", elements.size());
+	if (!elements.isEmpty()) {
+		QStringList types;
+		for (Element *el : elements) {
+			const QString t = el->elementData().typeToString();
+			if (!types.contains(t)) {
+				types << t;
+			}
+		}
+		summary += QStringLiteral("\n") + tr("Type: %1").arg(types.join(QStringLiteral(", ")));
+	}
+	QLabel *info_lb = new QLabel(summary, general_widget);
+	info_lb->setWordWrap(true);
+	vlayout->addWidget(info_lb);
+
+	// Lock Position checkbox (tri-state when mixed)
+	m_multi_lock_cb = new QCheckBox(tr("Lock Position"), general_widget);
+	m_multi_lock_cb->setObjectName(QStringLiteral("m_multi_lock_cb"));
+	m_multi_lock_touched = false;
+	if (!elements.isEmpty()) {
+		const bool first_locked = !elements.first()->isMovable();
+		bool mixed_lock = false;
+		for (int i = 1; i < elements.size(); ++i) {
+			if ((!elements.at(i)->isMovable()) != first_locked) {
+				mixed_lock = true;
+				break;
+			}
+		}
+		if (mixed_lock) {
+			m_multi_lock_cb->setTristate(true);
+			m_multi_lock_cb->setCheckState(Qt::PartiallyChecked);
+		} else {
+			m_multi_lock_cb->setTristate(false);
+			m_multi_lock_cb->setChecked(first_locked);
+		}
+	}
+	connect(m_multi_lock_cb, &QCheckBox::clicked, this, [this]() {
+		if (m_multi_lock_cb->isTristate()) {
+			m_multi_lock_cb->setTristate(false);
+			m_multi_lock_cb->setChecked(true);
+		}
+		m_multi_lock_touched = true;
+	});
+	vlayout->addWidget(m_multi_lock_cb);
+
+	// Layer assignment combo box
+	QETProject *project = (!elements.isEmpty() && elements.first()->diagram())
+		? elements.first()->diagram()->project()
+		: nullptr;
+	if (project) {
+		QHBoxLayout *layer_layout = new QHBoxLayout;
+		QLabel *layer_label = new QLabel(tr("Layer:"), general_widget);
+		m_multi_layer_cb = new QComboBox(general_widget);
+		m_multi_layer_cb->setObjectName(QStringLiteral("m_element_layer_cb"));
+		m_multi_layer_touched = false;
+
+		const QString first_layer = elements.first()->layer();
+		bool mixed_layer = false;
+		for (int i = 1; i < elements.size(); ++i) {
+			if (elements.at(i)->layer() != first_layer) {
+				mixed_layer = true;
+				break;
+			}
+		}
+		if (mixed_layer) {
+			m_multi_layer_cb->addItem(QStringLiteral("..."), kMixedLayerSentinel);
+		}
+		m_multi_layer_cb->addItem(tr("Default (none)"), QString());
+		for (const auto &choice : DrawingLayers::availableLayerChoices(project->drawingLayers())) {
+			const DrawingLayers::FixedKind fk = DrawingLayers::fixedKindOf(choice.first);
+			if (fk == DrawingLayers::FixedKind::FrameAndTitleBlock ||
+				fk == DrawingLayers::FixedKind::WireNumbers ||
+				fk == DrawingLayers::FixedKind::SymbolTexts ||
+				fk == DrawingLayers::FixedKind::CrossReferences) {
+				continue;
+			}
+			const QString label_text = choice.second.isEmpty()
+				? choice.first
+				: QStringLiteral("%1 - %2").arg(choice.first, choice.second);
+			m_multi_layer_cb->addItem(label_text, choice.first);
+		}
+		if (mixed_layer) {
+			m_multi_layer_cb->setCurrentIndex(0);
+		} else {
+			int idx = m_multi_layer_cb->findData(first_layer);
+			if (idx < 0 && !first_layer.isEmpty()) {
+				m_multi_layer_cb->addItem(first_layer, first_layer);
+				idx = m_multi_layer_cb->count() - 1;
+			}
+			m_multi_layer_cb->setCurrentIndex(idx >= 0 ? idx : 0);
+		}
+		connect(m_multi_layer_cb, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+				[this](int) {
+			m_multi_layer_touched = true;
+		});
+		layer_layout->addWidget(layer_label);
+		layer_layout->addWidget(m_multi_layer_cb, 1);
+		vlayout->addLayout(layer_layout);
+	}
+
+	vlayout->addStretch();
 	return general_widget;
 }
