@@ -171,17 +171,17 @@ AlignSelectionCommand::AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoC
 		const QList<QPointF> offsets = Alignment::distributeOffsets(
 			parts_geometry, horizontal, horizontal ? x_grid : y_grid, &m_uneven);
 		const Alignment::Edge along = horizontal ? Alignment::Left : Alignment::Top;
+		const bool symbol = std::all_of(parts_geometry.cbegin(), parts_geometry.cend(),
+						[](const Alignment::Item &i) { return i.by_origin; });
 		for (int u = 0 ; u < offsets.size() ; ++u)
 		{
 				//The outer two stay where they are, off the grid or not
 			if (offsets.at(u).isNull())
 				continue;
 			const Entry &first = entries.at(units.at(u).first());
-				//Symbols spaced by their origin already land on the grid step
-				//by step; edge-spaced pieces are rounded to the grid.
-			const bool symbol = parts_geometry.at(u).by_origin
-					    && std::all_of(parts_geometry.cbegin(), parts_geometry.cend(),
-							   [](const Alignment::Item &i) { return i.by_origin; });
+				//Symbols spaced by their origin keep the first one's place on
+				//the grid, step by step (on it when it is); edge-spaced pieces
+				//are rounded to the grid.
 			const QPointF offset = symbol ? offsets.at(u)
 				: Alignment::snappedOffset(first.snap_point, offsets.at(u), along,
 							   x_grid, y_grid, first.divisor);

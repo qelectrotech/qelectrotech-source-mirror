@@ -275,6 +275,16 @@ private slots:
 		QCOMPARE(items.at(2).edges.left() - mid.right(), 120.0);
 	}
 
+	// A wide middle item reaching past the last one: they overlap, no even spacing
+	void distributeRefusesItemsReachingPastTheLast()
+	{
+		const QList<Alignment::Item> items{
+			{QRectF(0, 0, 20, 10), QPointF(10, 5)},
+			{QRectF(10, 0, 100, 10), QPointF(60, 5)},    // right edge 110
+			{QRectF(50, 0, 20, 10), QPointF(60, 5)}};    // right edge 70
+		QVERIFY(Alignment::distributeOffsets(items, true, 0).isEmpty());
+	}
+
 	void distributeRefusesWhatCannotWork()
 	{
 		QVERIFY(Alignment::distributeOffsets({symbol(0, 0), symbol(100, 0)}, true, 10).isEmpty());   // two

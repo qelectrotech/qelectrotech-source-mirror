@@ -209,7 +209,13 @@ namespace Alignment
 			qreal widths = 0;
 			for (const Item &item : items)
 				widths += size(item);
-			const qreal room = (horizontal ? last.edges.right() : last.edges.bottom()) - pos(first);
+				//An item reaching past the last one means they overlap: there
+				//is no even spacing to give them
+			const qreal last_end = horizontal ? last.edges.right() : last.edges.bottom();
+			for (const Item &item : items)
+				if ((horizontal ? item.edges.right() : item.edges.bottom()) > last_end + 1e-6)
+					return {};
+			const qreal room = last_end - pos(first);
 			const qreal gap = (room - widths) / (n - 1);
 			if (gap < 0)
 				return {};
