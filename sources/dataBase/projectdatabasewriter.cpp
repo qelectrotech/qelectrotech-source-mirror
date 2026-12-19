@@ -723,6 +723,13 @@ QDomDocument projectDataBase::toDocument(const QSqlDatabase &db, bool deferred_f
 	keyedRowsToXml(document, bridge_list, bridges, QStringLiteral("bridge"));
 	if (bridge_list.hasChildNodes()) project.appendChild(bridge_list);
 
+	QSqlQuery circuits(db);
+	circuits.setForwardOnly(true);
+	circuits.exec(QStringLiteral("SELECT circuit_uuid, section, ord, name, value FROM circuit_value ORDER BY rowid"));
+	QDomElement circuit_list = document.createElement(QStringLiteral("circuits"));
+	keyedRowsToXml(document, circuit_list, circuits, QStringLiteral("circuit"));
+	if (circuit_list.hasChildNodes()) project.appendChild(circuit_list);
+
 	project.appendChild(collectionOf(document, db));
 	appendForeignBlocks(project, foreignBlocksOf(db, QString::fromLatin1(project_owner)));
 	return document;
@@ -921,6 +928,7 @@ bool projectDataBase::copyTo(const QString &file, QString *error)
 	flushFolioValues();
 	flushCables();
 	flushBridges();
+	flushCircuits();
 	flushConductorProperties();
 	const qint64 update_ms = timer.elapsed();
 

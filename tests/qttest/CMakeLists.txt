@@ -3205,3 +3205,8 @@ qet_add_app_test(tst_conductorstub tst_conductorstub.cpp)
 
 # "Align to this item" (#1069 stage 2b): the clicked symbol stays, the rest line up on it.
 qet_add_app_test(tst_alignreference tst_alignreference.cpp)
+
+# Circuit types and instances (IEC 61082-1 11.2, discussion #2207): a type
+# made of a selection, instances drawn from it with their own designation
+# and value set, kept by .qet, .qetz and .qetdb, detached as ordinary drawing.
+qet_add_app_test(tst_circuittypes tst_circuittypes.cpp)

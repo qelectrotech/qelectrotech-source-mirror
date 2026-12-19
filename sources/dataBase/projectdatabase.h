@@ -290,6 +290,8 @@ class projectDataBase : public QObject
 			/// have changed: written at the next read
 		void queueFolioValues() {m_folio_values_changed = true;}
 		void queueCables() {m_cables_changed = true;}
+			/// The circuit types and instances changed: written at the next flush
+		void queueCircuits() {m_circuits_changed = true;}
 			/// A bridge was added, changed or removed: written at the next read
 		void queueBridges() {m_bridges_changed = true;}
 			//@p element's texts changed: written when the database is next
@@ -640,6 +642,8 @@ class projectDataBase : public QObject
 		void flushFolioValues();
 		void flushCables();
 		void flushBridges();
+		void flushCircuits();
+		void createCircuitInstancesView();
 		bool storeKeyedRows(const QString &table, const QString &column,
 							QHash<QUuid, QList<ProjectSetting>> &cache,
 							const QUuid &key, const QList<ProjectSetting> &rows);
@@ -808,11 +812,13 @@ class projectDataBase : public QObject
 		QHash<QUuid, QList<ProjectSetting>> m_element_values;
 		QHash<QUuid, QList<ProjectSetting>> m_folio_values;
 		QHash<QUuid, QList<ProjectSetting>> m_cable_values;
+		QHash<QUuid, QList<ProjectSetting>> m_circuit_values;
 		QHash<QUuid, QList<ProjectSetting>> m_bridge_values;
 		QHash<QUuid, QStringList> m_kept_items;   ///< kept_item, by folio
 		QHash<QString, QStringList> m_foreign_blocks;   ///< foreign_block, by owner
 		bool m_folio_values_changed = false;
 		bool m_cables_changed = false;
+		bool m_circuits_changed = false;
 		bool m_bridges_changed = false;
 			//The placed symbols holding each uuid: a paste or a folio copy
 			//briefly gives a copy its original's uuid, so one uuid can have

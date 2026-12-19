@@ -3261,6 +3261,13 @@ QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList 
 		project_root.appendChild(xml_bridges);
 	}
 
+		//The circuit types and instances, after the folios their drawing
+		//is on, where the .qetdb writer puts them too
+	{
+		const QDomElement circuits = m_circuits.toXml(xml_doc);
+		if (!circuits.isNull()) project_root.appendChild(circuits);
+	}
+
 	// Write the elements collection.
 	project_root.appendChild(m_elements_collection->root().cloneNode(true));
 	projectDataBase::appendForeignBlocks(project_root, m_data_base.foreignBlocks(
@@ -3928,6 +3935,11 @@ bool QETProject::usesElement(const ElementsLocation &location) const
 			return(true);
 		}
 	}
+		//A circuit type's drawing needs its symbols for the next
+		//instance, whether or not one is drawn
+	if (m_circuits.typesUse(location.path())) {
+		return true;
+	}
 	return(unbuiltFolioElements().contains(location));
 }
 
@@ -4473,6 +4485,11 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 		//The bridges the same way: their sections are drawn on the folios
 	readBridgeXml(xml_project);
 	const qint64 cables_ms = phase_timer.restart();
+		//The circuit types and instances: data only, their drawing is
+		//on the folios already
+	m_circuits = CircuitSet::fromXml(
+			xml_project.documentElement().firstChildElement(QStringLiteral("circuits")));
+	m_data_base.queueCircuits();
 
 		//Now that all are loaded we refresh content of the project.
 	refresh();
@@ -7400,6 +7417,20 @@ bool QETProject::addCable(Cable *cable)
 	});
 	emit cableAdded(cable);
 	return true;
+}
+
+/**
+	@brief QETProject::setCircuits
+	The project's circuit types and instances become @p circuits
+	(CircuitSetCommand, for the undo stack)
+*/
+void QETProject::setCircuits(const CircuitSet &circuits)
+{
+	if (circuits == m_circuits) return;
+	m_circuits = circuits;
+	m_data_base.queueCircuits();
+	setModified(true);
+	emit circuitsChanged();
 }
 
 /**

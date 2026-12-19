@@ -1,0 +1,379 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#include "ElementsCollection/elementslocation.h"
+#include "ElementsCollection/xmlelementcollection.h"
+#include "circuits/circuitbuilder.h"
+#include "circuits/circuitcommands.h"
+#include "circuits/circuitdialogs.h"
+#include "dataBase/projectdatabase.h"
+#include "diagram.h"
+#include "diagramcontent.h"
+#include "factory/elementfactory.h"
+#include "qetapptest.h"
+#include "qetgraphicsitem/conductor.h"
+#include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/terminal.h"
+#include "qetproject.h"
+#include "qetresult.h"
+
+#include <QDomDocument>
+#include <QSqlQuery>
+#include <QTemporaryDir>
+#include <QUndoStack>
+#include <QtTest>
+
+/**
+	Circuit types and instances (IEC 61082-1 11.2, discussion #2207,
+	CIRCUIT-MACROS-SCOPE.md stage M2): a type made of a selection keeps its
+	drawing, its ${name} variables and its ports; each instance is drawn
+	from it with its own designation and value set, its items given uuids
+	made of the instance and their id in the type; a .qet and a .qetdb keep
+	types and instances; detaching leaves the drawing as it is.
+*/
+class tst_circuittypes : public QObject
+{
+	Q_OBJECT
+
+	Element *symbol(Diagram *diagram, const QString &label, const QPointF &pos)
+	{
+		auto *collection = diagram->project()->embeddedElementCollection();
+		const QString kind = QStringLiteral("device");
+		if (!collection->exist(QStringLiteral("import/") + kind + QStringLiteral(".elmt"))) {
+			QDomDocument definition;
+			if (!definition.setContent(QString(
+					R"(<definition type="element" uuid="%1" width="20" height="40" hotspot_x="10" hotspot_y="20">
+<names><name lang="en">Test symbol</name></names>
+<kindInformations><kindInformation name="type">simple</kindInformation></kindInformations>
+<description><line x1="0" y1="-10" x2="0" y2="10"/>
+<terminal x="0" y="-20" orientation="n" uuid="%2" name="A1"/><terminal x="0" y="20" orientation="s" uuid="%3" name="A2"/>
+</description></definition>)")
+					.arg(QUuid::createUuid().toString(), QUuid::createUuid().toString(),
+						 QUuid::createUuid().toString())))
+				return nullptr;
+			if (!collection->addElementDefinition(QStringLiteral("import"), kind,
+												  definition.documentElement()))
+				return nullptr;
+		}
+		int state = 0;
+		Element *element = ElementFactory::Instance()->createElement(
+			ElementsLocation(QStringLiteral("embed://import/") + kind + QStringLiteral(".elmt"),
+							 diagram->project()), nullptr, &state);
+		if (state || !element) return nullptr;
+		diagram->addItem(element);
+		element->setPos(pos);
+		auto info = element->elementInformations();
+		info.addValue(QStringLiteral("label"), label);
+		info.remove(QStringLiteral("formula"));
+		element->setElementInformations(info);
+		return element;
+	}
+
+		/// A folio with -K1 (labelled ${designation}-K1, part ${ref}) wired
+		/// A2 to A1 of -K2, both selected; a third symbol not selected
+	struct Drawn { Element *k1; Element *k2; Element *other; };
+	Drawn drawStarter(Diagram *folio)
+	{
+		Drawn d{symbol(folio, QStringLiteral("${designation}-K1"), QPointF(100, 100)),
+				symbol(folio, QStringLiteral("${designation}-K2"), QPointF(100, 200)),
+				symbol(folio, QStringLiteral("X9"), QPointF(300, 100))};
+		if (!d.k1 || !d.k2 || !d.other) return d;
+		auto info = d.k1->elementInformations();
+		info.addValue(QStringLiteral("manufacturer_reference"), QStringLiteral("${ref}"));
+		d.k1->setElementInformations(info);
+		folio->addItem(new Conductor(d.k1->terminals().last(), d.k2->terminals().first()));
+		d.k1->setSelected(true);
+		d.k2->setSelected(true);
+		return d;
+	}
+
+		/// A type of the starter, with value sets "small" (ref AAA) and "big" (ref BBB)
+	CircuitType starterType(Diagram *folio)
+	{
+		CircuitType type = CircuitBuilder::makeType(folio, QStringLiteral("Starter"));
+		CircuitValueSet small{QStringLiteral("small"), {{QStringLiteral("ref"), QStringLiteral("AAA")}}};
+		CircuitValueSet big{QStringLiteral("big"), {{QStringLiteral("ref"), QStringLiteral("BBB")}}};
+		type.value_sets = {small, big};
+		return type;
+	}
+
+	static void addType(QETProject *project, const CircuitType &type)
+	{
+		CircuitSet after = project->circuits();
+		after.types.append(type);
+		project->undoStack()->push(new CircuitSetCommand(project, project->circuits(), after));
+	}
+
+	static CircuitInstance instance(const CircuitType &type, const QString &designation,
+									const QString &value_set, const QPointF &origin)
+	{
+		CircuitInstance i;
+		i.uuid = QUuid::createUuid();
+		i.type = type.uuid;
+		i.value_set = value_set;
+		i.designation = designation;
+		i.origin = origin;
+		return i;
+	}
+
+	static Element *drawnElement(Diagram *folio, const CircuitInstance &instance, const QString &id)
+	{
+		const QUuid uuid = instance.itemUuid(id);
+		for (Element *e : folio->elements())
+			if (e->uuid() == uuid) return e;
+		return nullptr;
+	}
+
+	static QString info(Element *e, const QString &key)
+	{
+		return e ? e->elementInformations().value(key).toString() : QStringLiteral("<none>");
+	}
+
+private slots:
+	void initTestCase() { QETProject::setBackupEnabled(false); }
+
+		//The type keeps the selection, an id per item, its variables
+		//and a port per terminal with no wire to another selected symbol
+	void typeOfASelection()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Drawn d = drawStarter(folio);
+		QVERIFY(d.k1 && d.k2 && d.other);
+		const CircuitType type = CircuitBuilder::makeType(folio, QStringLiteral("Starter"));
+		QVERIFY(!type.isNull());
+		QCOMPARE(type.itemIds(), QStringList({QStringLiteral("e1"), QStringLiteral("e2"), QStringLiteral("c1")}));
+		QCOMPARE(type.variables.size(), 1);
+		QCOMPARE(type.variables.first().name, QStringLiteral("ref"));
+		QCOMPARE(type.ports.size(), 2);
+		QStringList names;
+		for (const CircuitPort &port : type.ports) names << port.name;
+		names.sort();
+		QCOMPARE(names, QStringList({QStringLiteral("-K1:A1"), QStringLiteral("-K2:A2")}));
+
+		folio->clearSelection();
+		QVERIFY(CircuitBuilder::makeType(folio, QStringLiteral("none")).isNull());
+	}
+
+		//Two instances: each its designation, its value set, its own
+		//value over the set's; the wire inside joins the instance's own
+		//symbols; one undo step each
+	void instancesAreDrawnFromTheirType()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(drawStarter(folio).k1);
+		const CircuitType type = starterType(folio);
+		addType(&project, type);
+		const int before = int(folio->elements().size());
+
+		const CircuitInstance a3 = instance(type, QStringLiteral("A3"), QStringLiteral("small"), QPointF(500, 100));
+		CircuitInstance a4 = instance(type, QStringLiteral("A4"), QStringLiteral("big"), QPointF(500, 400));
+		a4.values.append({QStringLiteral("ref"), QStringLiteral("CCC")});
+		QVERIFY(InsertCircuitInstanceCommand::insert(folio, type, a3));
+		QVERIFY(InsertCircuitInstanceCommand::insert(folio, type, a4));
+		QCOMPARE(int(folio->elements().size()), before + 4);
+		QCOMPARE(project.circuits().instances.size(), 2);
+		QCOMPARE(project.circuits().instances.first().folio, folio->uuid());
+
+		Element *a3k1 = drawnElement(folio, a3, QStringLiteral("e1"));
+		Element *a3k2 = drawnElement(folio, a3, QStringLiteral("e2"));
+		Element *a4k1 = drawnElement(folio, a4, QStringLiteral("e1"));
+		QVERIFY(a3k1 && a3k2 && a4k1);
+		QCOMPARE(info(a3k1, QStringLiteral("label")), QStringLiteral("A3-K1"));
+		QCOMPARE(info(a3k2, QStringLiteral("label")), QStringLiteral("A3-K2"));
+		QCOMPARE(info(a4k1, QStringLiteral("label")), QStringLiteral("A4-K1"));
+		QCOMPARE(info(a3k1, QStringLiteral("manufacturer_reference")), QStringLiteral("AAA"));
+		QCOMPARE(info(a4k1, QStringLiteral("manufacturer_reference")), QStringLiteral("CCC"));
+
+		const QList<Conductor *> wires = a3k1->conductors();
+		QCOMPARE(wires.size(), 1);
+		QCOMPARE(wires.first()->uuid(), a3.itemUuid(QStringLiteral("c1")));
+		QCOMPARE(wires.first()->terminal2->parentElement(), a3k2);
+		QCOMPARE(CircuitBuilder::items(folio, type, a3).size(), 3);
+		QCOMPARE(project.circuits().instanceOfItem(a4k1->uuid())->designation, QStringLiteral("A4"));
+
+			//Same inputs, same drawing
+		QCOMPARE(CircuitBuilder::instanceContent(type, a3).toString(-1),
+				 CircuitBuilder::instanceContent(type, a3).toString(-1));
+
+		project.undoStack()->undo();
+		QCOMPARE(int(folio->elements().size()), before + 2);
+		QCOMPARE(project.circuits().instances.size(), 1);
+		project.undoStack()->redo();
+		QCOMPARE(int(folio->elements().size()), before + 4);
+		QCOMPARE(project.circuits().instances.size(), 2);
+		QVERIFY(drawnElement(folio, a4, QStringLiteral("e1")));
+	}
+
+		//Saved and opened again, as .qet and as .qetdb: the same types
+		//and instances, each finding its drawing; the database lists the
+		//instances
+	void typesAndInstancesAreSaved_data()
+	{
+		QTest::addColumn<QString>("file");
+		QTest::newRow(".qet") << QStringLiteral("circuits.qet");
+		QTest::newRow(".qetdb") << QStringLiteral("circuits.qetdb");
+	}
+	void typesAndInstancesAreSaved()
+	{
+		QFETCH(QString, file);
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const QString path = dir.filePath(file);
+		CircuitSet saved;
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			QVERIFY(drawStarter(folio).k1);
+			const CircuitType type = starterType(folio);
+			addType(&project, type);
+			QVERIFY(InsertCircuitInstanceCommand::insert(
+						folio, type, instance(type, QStringLiteral("A3"), QStringLiteral("small"), QPointF(500, 100))));
+			CircuitInstance a4 = instance(type, QStringLiteral("A4"), QStringLiteral("big"), QPointF(500, 400));
+			a4.values.append({QStringLiteral("ref"), QStringLiteral("C&C <\"x\">")});
+			QVERIFY(InsertCircuitInstanceCommand::insert(folio, type, a4));
+			saved = project.circuits();
+			project.setFilePath(path);
+			QVERIFY(project.write().isOk());
+		}
+		QETProject project(path);
+		project.loadFolios();
+			//The type's drawing is not taken for a folio
+		QCOMPARE(project.diagrams().size(), 1);
+		QCOMPARE(project.circuits().types.size(), 1);
+		QCOMPARE(project.circuits().instances.size(), 2);
+		QVERIFY(project.circuits().types.first() == saved.types.first());
+		QCOMPARE(project.circuits().instances, saved.instances);
+		Diagram *folio = project.diagrams().first();
+		for (const CircuitInstance &i : project.circuits().instances) {
+			QCOMPARE(CircuitBuilder::items(folio, project.circuits().types.first(), i).size(), 3);
+		}
+
+		project.dataBase()->updateDB();
+		QString error;
+		QSqlQuery query = project.dataBase()->newQuery(
+					QStringLiteral("SELECT designation, type_name, value_set, folio_number "
+								   "FROM qet_circuit_instances ORDER BY designation"), &error);
+		QVERIFY2(error.isEmpty(), qPrintable(error));
+		QStringList rows;
+		while (query.next()) {
+			rows << QStringLiteral("%1 %2 %3 %4").arg(query.value(0).toString(), query.value(1).toString(),
+													  query.value(2).toString(), query.value(3).toString());
+		}
+		QCOMPARE(rows, QStringList({QStringLiteral("A3 Starter small 1"), QStringLiteral("A4 Starter big 1")}));
+	}
+
+		//Detached, an instance is gone from the project and its drawing
+		//stays, ordinary; undo brings the instance back
+	void detachLeavesTheDrawing()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(drawStarter(folio).k1);
+		const CircuitType type = starterType(folio);
+		addType(&project, type);
+		const CircuitInstance a3 = instance(type, QStringLiteral("A3"), QStringLiteral("small"), QPointF(500, 100));
+		QVERIFY(InsertCircuitInstanceCommand::insert(folio, type, a3));
+		const int count = int(folio->elements().size());
+		Element *k1 = drawnElement(folio, a3, QStringLiteral("e1"));
+		QVERIFY(k1);
+
+		CircuitSet after = project.circuits();
+		after.instances.clear();
+		project.undoStack()->push(new CircuitSetCommand(&project, project.circuits(), after));
+		QVERIFY(!project.circuits().instanceOfItem(k1->uuid()));
+		QCOMPARE(int(folio->elements().size()), count);
+		QCOMPARE(info(k1, QStringLiteral("label")), QStringLiteral("A3-K1"));
+		project.undoStack()->undo();
+		QVERIFY(project.circuits().instanceOfItem(k1->uuid()));
+	}
+
+		//The insert dialog: the value set's values shown, only what is
+		//typed over them kept as the instance's own
+	void dialogKeepsOnlyTypedValues()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(drawStarter(folio).k1);
+		const CircuitType type = starterType(folio);
+		CircuitSet set;
+		set.types << type;
+		CircuitInstanceDialog dialog(set);
+		dialog.setType(type.uuid);
+		dialog.setValueSet(QStringLiteral("big"));
+		dialog.setDesignation(QStringLiteral(" A7 "));
+		CircuitInstance chosen = dialog.instance();
+		QCOMPARE(chosen.designation, QStringLiteral("A7"));
+		QCOMPARE(chosen.value_set, QStringLiteral("big"));
+		QVERIFY(chosen.values.isEmpty());
+		QCOMPARE(chosen.value(type, QStringLiteral("ref")), QStringLiteral("BBB"));
+		dialog.setValue(QStringLiteral("ref"), QStringLiteral("ZZZ"));
+		chosen = dialog.instance();
+		QCOMPARE(chosen.values.size(), 1);
+		QCOMPARE(chosen.value(type, QStringLiteral("ref")), QStringLiteral("ZZZ"));
+	}
+
+		//A group of the type is each instance's own: not shared with the
+		//drawing the type was made of, nor between instances
+	void groupsAreTheInstancesOwn()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(drawStarter(folio).k1);
+		CircuitType type = starterType(folio);
+		const QString group = QUuid::createUuid().toString();
+		QDomElement root = type.content.documentElement();
+		for (QDomElement e = root.firstChildElement(QStringLiteral("elements")).firstChildElement() ;
+			 !e.isNull() ; e = e.nextSiblingElement()) {
+			e.setAttribute(QStringLiteral("group"), group);
+		}
+		auto groups = [&](const CircuitInstance &i) {
+			QStringList found;
+			const QDomDocument drawn = CircuitBuilder::instanceContent(type, i);
+			for (QDomElement e = drawn.documentElement().firstChildElement(QStringLiteral("elements")).firstChildElement() ;
+				 !e.isNull() ; e = e.nextSiblingElement()) {
+				found << e.attribute(QStringLiteral("group"));
+			}
+			return found;
+		};
+		const QStringList a = groups(instance(type, QStringLiteral("A3"), QString(), QPointF(500, 100)));
+		const QStringList b = groups(instance(type, QStringLiteral("A4"), QString(), QPointF(500, 400)));
+		QCOMPARE(a.size(), 2);
+		QCOMPARE(a.at(0), a.at(1));
+		QVERIFY(a.at(0) != group);
+		QVERIFY(a.at(0) != b.at(0));
+	}
+
+		//The symbols a type draws with stay in the project when no folio
+		//shows them any more: Clean project must not take them away
+	void typeKeepsItsSymbols()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Drawn d = drawStarter(folio);
+		QVERIFY(d.k1);
+		const ElementsLocation location = d.k1->location();
+		addType(&project, starterType(folio));
+		for (Element *e : folio->elements()) {
+			for (Conductor *c : e->conductors()) {
+				folio->removeItem(c);
+			}
+			folio->removeItem(e);
+		}
+		QVERIFY(folio->elements().isEmpty());
+		QVERIFY(project.usesElement(location));
+		CircuitSet none;
+		project.setCircuits(none);
+		QVERIFY(!project.usesElement(location));
+	}
+
+		//A project with no circuit writes no <circuits>
+	void noCircuitsNoBlock()
+	{
+		QETProject project;
+		project.addNewDiagram();
+		QVERIFY(project.toXml().documentElement().firstChildElement(QStringLiteral("circuits")).isNull());
+	}
+};
+
+QET_APP_TEST_MAIN(tst_circuittypes)
+#include "tst_circuittypes.moc"

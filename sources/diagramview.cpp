@@ -3440,6 +3440,7 @@ QList<QAction *> DiagramView::contextMenuActions() const
 			list << qde->m_insert_last_element;
 			list << m_folio_report_menu->menuAction();
 			list << qde->m_add_item_menu->menuAction();
+			list << qde->m_insert_circuit_instance;
 			list << m_separators.at(1);
 			list << qde->m_edit_diagram_properties;
 			list << qde->m_row_column_menu->menuAction();
@@ -3467,6 +3468,8 @@ QList<QAction *> DiagramView::contextMenuActions() const
 			list << qde->m_select_same_symbols;
 			list << qde->m_show_as_dot;
 			list << qde->m_replace_symbols;
+			list << qde->m_make_circuit_type;
+			list << qde->m_detach_circuit_instance;
 			list << m_separators.at(1);
 			list << qde->m_selection_actions_group.actions();
 			list << qde->m_align_menu->menuAction();

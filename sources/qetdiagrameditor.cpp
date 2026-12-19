@@ -198,6 +198,9 @@
 #include <algorithm>
 #include "foliogrid.h"
 #include "replacesymbols.h"
+#include "circuits/circuitbuilder.h"
+#include "circuits/circuitcommands.h"
+#include "circuits/circuitdialogs.h"
 #include "elementdialog.h"
 
 namespace {
@@ -856,6 +859,25 @@ void QETDiagramEditor::setUpActions()
 	m_replace_symbols->setStatusTip(tr("Replaces the selected symbols by a symbol from a collection, keeping their place, label and wires", "status bar tip"));
 	ShortcutManager::instance().registerAction(m_replace_symbols, "diagrameditor.replace_symbols", tr("Diagram editors"), QKeySequence());
 	connect(m_replace_symbols, &QAction::triggered, this, &QETDiagramEditor::replaceSelectedSymbols);
+
+		//Circuit types and instances: a circuit drawn once and used many
+		//times (IEC 61082-1 11.2, discussion #2207)
+	m_make_circuit_type = new QAction(QET::Icons::Element, tr("Make circuit type..."), this);
+	m_make_circuit_type->setStatusTip(tr("Makes a circuit type of the selection, to insert as instances", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_make_circuit_type, "diagrameditor.make_circuit_type", tr("Diagram editors"), QKeySequence());
+	connect(m_make_circuit_type, &QAction::triggered, this, &QETDiagramEditor::makeCircuitType);
+	m_insert_circuit_instance = new QAction(QET::Icons::Element, tr("Insert circuit instance..."), this);
+	m_insert_circuit_instance->setStatusTip(tr("Puts an instance of a circuit type on the folio, with its designation and value set", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_insert_circuit_instance, "diagrameditor.insert_circuit_instance", tr("Diagram editors"), QKeySequence());
+	connect(m_insert_circuit_instance, &QAction::triggered, this, &QETDiagramEditor::insertCircuitInstance);
+	m_edit_circuit_types = new QAction(QET::Icons::Element, tr("Circuit types..."), this);
+	m_edit_circuit_types->setStatusTip(tr("Edits the value sets and ports of the project's circuit types", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_edit_circuit_types, "diagrameditor.edit_circuit_types", tr("Diagram editors"), QKeySequence());
+	connect(m_edit_circuit_types, &QAction::triggered, this, &QETDiagramEditor::editCircuitTypes);
+	m_detach_circuit_instance = new QAction(QET::Icons::Element, tr("Detach from circuit instance"), this);
+	m_detach_circuit_instance->setStatusTip(tr("The selected circuit instances become ordinary drawing", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_detach_circuit_instance, "diagrameditor.detach_circuit_instance", tr("Diagram editors"), QKeySequence());
+	connect(m_detach_circuit_instance, &QAction::triggered, this, &QETDiagramEditor::detachCircuitInstances);
 
 		//Duplicate: copy the selection and place it at a configured,
 		//grid-step offset immediately -- no interactive follow-the-
@@ -2746,6 +2768,12 @@ void QETDiagramEditor::setUpMenu()
 	symbols_menu -> addAction(m_show_as_dot);
 	symbols_menu -> addAction(m_find_element);
 	symbols_menu -> addAction(m_contact_display);
+	QMenu *circuits_menu = menu_edition -> addMenu(QET::Icons::Element, tr("Circuit types"));
+	circuits_menu -> addAction(m_make_circuit_type);
+	circuits_menu -> addAction(m_insert_circuit_instance);
+	circuits_menu -> addAction(m_detach_circuit_instance);
+	circuits_menu -> addSeparator();
+	circuits_menu -> addAction(m_edit_circuit_types);
 	QMenu *group_menu = menu_edition -> addMenu(QET::Icons::textGroup, tr("Group", "fr: Grouper"));
 	group_menu -> addAction(m_group_selection);
 	group_menu -> addAction(m_ungroup_selection);
@@ -4790,7 +4818,11 @@ void QETDiagramEditor::slot_updateComplexActions()
 			    << m_symbol_to_picture
 			    << m_select_same_symbols
 			    << m_show_as_dot
-			    << m_replace_symbols;
+			    << m_replace_symbols
+			    << m_make_circuit_type
+			    << m_insert_circuit_instance
+			    << m_edit_circuit_types
+			    << m_detach_circuit_instance;
 		for(QAction *action : action_list)
 			action->setEnabled(false);
 		m_align_actions_group.setEnabled(false);
@@ -4837,6 +4869,22 @@ void QETDiagramEditor::slot_updateComplexActions()
 	                                        || (selected_cables >= 1 && CableFormatPattern::hasPattern())));
 	m_place_texts->setEnabled(!ro && selected_elements_count >= 1);
 	m_replace_symbols->setEnabled(!ro && selected_elements_count >= 1);
+	m_make_circuit_type->setEnabled(!ro && selected_elements_count >= 1);
+	m_insert_circuit_instance->setEnabled(!ro);
+	m_edit_circuit_types->setEnabled(!ro);
+	{
+		bool in_instance = false;
+		if (!ro && diagram_->project() && !diagram_->project()->circuits().instances.isEmpty()) {
+			const QHash<QUuid, QUuid> drawn = diagram_->project()->circuits().itemInstances();
+			for (Element *element : dc.m_elements) {
+				if (drawn.contains(element->uuid())) {
+					in_instance = true;
+					break;
+				}
+			}
+		}
+		m_detach_circuit_instance->setEnabled(in_instance);
+	}
 	m_select_same_symbols->setEnabled(selected_elements_count >= 1);
 	{
 		bool any = false, all = true;
@@ -7736,4 +7784,125 @@ void QETDiagramEditor::showOutsideSheetAfterSave(QETProject *project)
 	const QString hint = outsideSheetSaveHint(project);
 	if (!hint.isEmpty())
 		statusBar()->showMessage(hint, 5000);
+}
+
+/**
+	@brief QETDiagramEditor::makeCircuitType
+	A circuit type made of the selection (CIRCUIT-MACROS-SCOPE.md, M2):
+	its drawing, the ${name} variables its texts use and its ports. The
+	selection stays as it was, ordinary drawing; instances of the type
+	are inserted with insertCircuitInstance().
+*/
+void QETDiagramEditor::makeCircuitType()
+{
+	DiagramView *view = currentDiagramView();
+	if (!view || !view->diagram() || view->diagram()->isReadOnly()) return;
+	Diagram *diagram = view->diagram();
+	QETProject *project = diagram->project();
+	if (!project) return;
+
+	bool ok = false;
+	const QString name = QInputDialog::getText(
+				this, tr("Make circuit type"),
+				tr("Name of the circuit type (texts written ${name} become its variables, "
+				   "${designation} the instance's designation):"),
+				QLineEdit::Normal,
+				tr("Circuit %1").arg(project->circuits().types.size() + 1), &ok).trimmed();
+	if (!ok || name.isEmpty()) return;
+
+	const CircuitType type = CircuitBuilder::makeType(diagram, name);
+	if (type.isNull()) {
+		QMessageBox::information(this, tr("Make circuit type"),
+								 tr("Select at least one symbol to make a circuit type of."));
+		return;
+	}
+	const CircuitSet before = project->circuits();
+	CircuitSet after = before;
+	after.types.append(type);
+	auto *command = new CircuitSetCommand(project, before, after);
+	command->setText(tr("make circuit type %1").arg(name));
+	project->undoStack()->push(command);
+	statusBar()->showMessage(tr("Circuit type %1 made: %n variable(s), %2 port(s).", nullptr,
+								int(type.variables.size()))
+							 .arg(name).arg(type.ports.size()), 8000);
+}
+
+/**
+	@brief QETDiagramEditor::insertCircuitInstance
+	An instance of one of the project's circuit types, placed where the
+	mouse is when it is over the folio, else in the middle of the view
+*/
+void QETDiagramEditor::insertCircuitInstance()
+{
+	DiagramView *view = currentDiagramView();
+	if (!view || !view->diagram() || view->diagram()->isReadOnly()) return;
+	Diagram *diagram = view->diagram();
+	QETProject *project = diagram->project();
+	if (!project) return;
+	if (project->circuits().types.isEmpty()) {
+		QMessageBox::information(this, tr("Insert circuit instance"),
+								 tr("The project has no circuit type yet: select part of a folio "
+									"and use Make circuit type."));
+		return;
+	}
+	CircuitInstanceDialog dialog(project->circuits(), this);
+	if (dialog.exec() != QDialog::Accepted || !dialog.type()) return;
+	CircuitInstance instance = dialog.instance();
+	const QPoint cursor = view->viewport()->mapFromGlobal(QCursor::pos());
+	const QPoint at = view->viewport()->rect().contains(cursor) ? cursor : view->viewport()->rect().center();
+	instance.origin = Diagram::snapToGrid(view->mapToScene(at));
+	if (!InsertCircuitInstanceCommand::insert(diagram, *dialog.type(), instance)) {
+		QMessageBox::warning(this, tr("Insert circuit instance"),
+							 tr("The drawing of this circuit type could not be placed."));
+	}
+}
+
+/**
+	@brief QETDiagramEditor::editCircuitTypes
+	The value sets and the ports of the project's circuit types. What is
+	changed counts for instances inserted from now on: rebuilding those
+	already drawn is the next stage (M3).
+*/
+void QETDiagramEditor::editCircuitTypes()
+{
+	DiagramView *view = currentDiagramView();
+	QETProject *project = view && view->diagram() ? view->diagram()->project() : currentProject();
+	if (!project || project->isReadOnly()) return;
+	CircuitTypesDialog dialog(project->circuits(), this);
+	if (dialog.exec() != QDialog::Accepted) return;
+	const CircuitSet after = dialog.circuits();
+	if (after == project->circuits()) return;
+	auto *command = new CircuitSetCommand(project, project->circuits(), after);
+	command->setText(tr("edit circuit types"));
+	project->undoStack()->push(command);
+}
+
+/**
+	@brief QETDiagramEditor::detachCircuitInstances
+	Each circuit instance a selected symbol belongs to stops being one:
+	its drawing stays on the folio as ordinary drawing (itseogo's
+	answer to question 2 of discussion #2207)
+*/
+void QETDiagramEditor::detachCircuitInstances()
+{
+	DiagramView *view = currentDiagramView();
+	if (!view || !view->diagram() || view->diagram()->isReadOnly()) return;
+	QETProject *project = view->diagram()->project();
+	if (!project) return;
+	const CircuitSet before = project->circuits();
+	QSet<QUuid> detached;
+	const QHash<QUuid, QUuid> drawn = before.itemInstances();
+	for (Element *element : DiagramContent(view->diagram()).m_elements) {
+		if (drawn.contains(element->uuid())) {
+			detached.insert(drawn.value(element->uuid()));
+		}
+	}
+	if (detached.isEmpty()) return;
+	CircuitSet after = before;
+	after.instances.erase(std::remove_if(after.instances.begin(), after.instances.end(),
+										 [&](const CircuitInstance &i) {return detached.contains(i.uuid);}),
+						  after.instances.end());
+	auto *command = new CircuitSetCommand(project, before, after);
+	command->setText(tr("detach %n circuit instance(s)", nullptr, int(detached.size())));
+	project->undoStack()->push(command);
 }
