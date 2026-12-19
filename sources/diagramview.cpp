@@ -3964,7 +3964,9 @@ void DiagramView::contextMenuEvent(QContextMenuEvent *e)
 			if (! list.isEmpty()) context_menu->addSeparator();
 		}
 		context_menu->addActions(list);
-		addAlignToItemMenu(context_menu, menu_pos);
+			//A menu opened from the keyboard has no click to name an item
+		if (!from_keyboard)
+			addAlignToItemMenu(context_menu, menu_pos);
 		context_menu->popup(menu_global_pos);
 		e->accept();
 	}
