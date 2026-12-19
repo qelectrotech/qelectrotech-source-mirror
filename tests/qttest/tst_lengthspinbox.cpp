@@ -136,6 +136,37 @@ class tst_lengthspinbox : public QObject
 			text = QStringLiteral("abc");
 			QCOMPARE(sb->validate(text, pos), QValidator::Invalid);
 		}
+
+			/// German: the comma is the decimal separator, and a point
+			/// typed for the decimals is not a thousands separator
+		void germanDecimals()
+		{
+			QWidget parent;
+			LengthSpinBox *sb = box(&parent);
+			sb->setLocale(QLocale(QLocale::German));
+			sb->setUnit(true, 2.0);
+			for (const QString &typed : {QStringLiteral("1,5mm"), QStringLiteral("1.5mm")}) {
+				sb->setValue(0);
+				sb->findChild<QLineEdit *>()->setText(typed);
+				sb->interpretText();
+				QCOMPARE(sb->value(), 3.0);
+			}
+			sb->findChild<QLineEdit *>()->setText(QStringLiteral("1.250mm"));
+			sb->interpretText();
+			QCOMPARE(sb->value(), 2.5);
+		}
+
+			/// Showing the field again in the same unit does not touch
+			/// what is being typed
+		void sameUnitKeepsText()
+		{
+			QWidget parent;
+			LengthSpinBox *sb = box(&parent);
+			sb->setUnit(true, 2.0);
+			sb->findChild<QLineEdit *>()->setText(QStringLiteral("12"));
+			sb->setUnit(true, 2.0);
+			QCOMPARE(sb->findChild<QLineEdit *>()->text(), QStringLiteral("12mm"));
+		}
 };
 
 QET_APP_TEST_MAIN(tst_lengthspinbox)

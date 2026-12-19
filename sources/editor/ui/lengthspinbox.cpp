@@ -21,6 +21,7 @@
 
 #include <QApplication>
 #include <QLineEdit>
+#include <QLocale>
 #include <QSignalBlocker>
 #include <QSettings>
 
@@ -94,6 +95,11 @@ void LengthSpinBox::refreshUnit()
 void LengthSpinBox::setUnit(bool in_mm, qreal px_per_mm)
 {
 	if (px_per_mm <= 0) px_per_mm = m_px_per_mm;
+		//Same unit and scale: the text, the cursor and what is being
+		//typed are left alone
+	if (in_mm == m_in_mm && (!in_mm || qFuzzyCompare(px_per_mm, m_px_per_mm))) {
+		return;
+	}
 	if (!m_in_mm) m_px_step = singleStep();
 
 	m_in_mm = in_mm;
@@ -159,15 +165,24 @@ QValidator::State LengthSpinBox::validate(QString &input, int &pos) const
 /**
 	@brief LengthSpinBox::parseMm
 	@return true when @p text, without the prefix and the suffix, is a
-	number in the field's locale; the number in @p mm
+	number in the field's locale, or with a point for the decimals; the
+	number in @p mm
 */
 bool LengthSpinBox::parseMm(const QString &text, double *mm) const
 {
 	QString number = text;
 	if (number.startsWith(prefix())) number.remove(0, prefix().size());
 	if (number.endsWith(suffix())) number.chop(suffix().size());
+	number = number.trimmed();
+		//A thousands separator is not taken: in German "1.5" is 1,5 mm
+		//typed with a point, not 15 mm
+	QLocale strict = locale();
+	strict.setNumberOptions(strict.numberOptions() | QLocale::RejectGroupSeparator);
 	bool ok = false;
-	*mm = locale().toDouble(number.trimmed(), &ok);
+	*mm = strict.toDouble(number, &ok);
+	if (!ok) {
+		*mm = QLocale::c().toDouble(number, &ok);
+	}
 	return ok;
 }
 
