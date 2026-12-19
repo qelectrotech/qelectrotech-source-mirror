@@ -1107,6 +1107,10 @@ qet_add_app_test(tst_cablelist tst_cablelist.cpp)
 # Picking a cable from the cable type file brings its manufacturer and
 # part number, and an empty cell keeps what was typed (#2002).
 qet_add_app_test(tst_cabletypepick tst_cabletypepick.cpp)
+# Cores given by colour and role (PE takes green-yellow) behind a setting,
+# the check of a core on the wrong wire, spare cores, the standard cable
+# numbering rule (#2043).
+qet_add_app_test(tst_cablecoreroles tst_cablecoreroles.cpp)
 
 # What a junction's chain says: how a stub beside the strip names the wire
 # which ends on the junction, and where a cable list says each cable starts
