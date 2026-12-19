@@ -894,6 +894,15 @@ int exportWiring(QETProject &project, const QString &output)
 /// of terminals across all folios. The ground truth for connectivity.
 int exportNets(QETProject &project, const QString &output)
 {
+		//JSON only: each net holds a list of terminals, which is not one
+		//row of a sheet. Said, rather than JSON written under a .xlsx name
+		//that Excel cannot open (#2220)
+	if (XlsxExport::isXlsxPath(output)) {
+		err << "--export-nets writes JSON; it cannot write a workbook (.xlsx). "
+			   "Use a .json output.\n";
+		return 1;
+	}
+
 	const QHash<Element *, int> folio = folioIndex(project);
 
 	QList<Conductor *> all_conductors;
@@ -969,7 +978,8 @@ int exportLinks(QETProject &project, const QString &output)
 {
 	const QHash<Element *, int> folio = folioIndex(project);
 
-	QString csv("element;link_type;linked_to;folio;status\n");
+		//Built once, for the CSV or a workbook (#2220)
+	QList<QStringList> rows {{"element", "link_type", "linked_to", "folio", "status"}};
 	int linkable = 0, unresolved = 0;
 
 	const QList<Diagram *> diagrams = project.diagrams();
@@ -994,12 +1004,29 @@ int exportLinks(QETProject &project, const QString &output)
 				++unresolved;
 			}
 
-			csv += csvField(elementLabel(e)) % ";"
-				 % e->linkTypeToString() % ";"
-				 % csvField(names.join(", ")) % ";"
-				 % QString::number(folio.value(e, 0)) % ";"
-				 % status % "\n";
+			rows << QStringList{elementLabel(e), e->linkTypeToString(),
+								names.join(", "),
+								QString::number(folio.value(e, 0)), status};
 		}
+	}
+
+	if (XlsxExport::isXlsxPath(output)) {
+		QString error;
+		if (!XlsxExport::writeRows(output, rows, &error)) {
+			err << "Cannot write '" << output << "': " << error << "\n";
+			return 1;
+		}
+		out << "Exported " << linkable << " linkable element(s), "
+			<< unresolved << " unresolved -> " << output << "\n";
+		return 0;
+	}
+
+	QString csv;
+	for (const QStringList &row : rows) {
+		QStringList fields;
+		for (const QString &value : row)
+			fields << csvField(value);
+		csv += fields.join(";") % "\n";
 	}
 
 	QFile file(output);
