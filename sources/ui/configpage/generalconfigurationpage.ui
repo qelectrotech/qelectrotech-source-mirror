@@ -1305,7 +1305,7 @@
             </item>
            </widget>
           </item>
-          <item row="9" column="1">
+          <item row="10" column="1">
            <widget class="QLabel" name="label_9">
             <property name="text">
              <string>(Reload the elements collections to apply the changes)</string>
@@ -1399,6 +1399,37 @@
               </property>
               <property name="text">
                <string>Create...</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item row="9" column="1">
+           <layout class="QHBoxLayout" name="m_cable_unified_layout">
+            <item>
+             <widget class="QCheckBox" name="m_cable_use_material_list_cb">
+              <property name="toolTip">
+               <string>Read and save cable types directly inside the materials list file, instead of maintaining a separate cable type file.</string>
+              </property>
+              <property name="text">
+               <string>Use the materials list file for cable types</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="m_cable_category_label">
+              <property name="text">
+               <string>Cable category:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="m_cable_category_le">
+              <property name="toolTip">
+               <string>Default category assigned to cable entries in the materials list (also used when importing existing cable types).</string>
+              </property>
+              <property name="placeholderText">
+               <string>Cable</string>
               </property>
              </widget>
             </item>

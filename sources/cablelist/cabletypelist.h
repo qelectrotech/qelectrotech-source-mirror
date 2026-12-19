@@ -80,6 +80,14 @@ class CableTypeList
 		static QString settingsKey();
 		static QString configuredPath();
 		static void setConfiguredPath(const QString &path);
+		static QString useMaterialListSettingsKey();
+		static bool usesMaterialList();
+		static void setUsesMaterialList(bool use);
+		static QString materialListCableCategorySettingsKey();
+		static QString defaultMaterialListCableCategory();
+		static QString materialListCableCategory();
+		static void setMaterialListCableCategory(const QString &category);
+		static QString activePath();
 		static QString defaultPath();
 		static QString defaultFileName();
 
@@ -104,15 +112,19 @@ class CableTypeList
 
 		//Cable semantics
 		static QString designation(const CableTypeRecord &record);
+		static QString typeName(const CableTypeRecord &record, bool unified = false);
 		static int coreCount(const CableTypeRecord &record);
 		static QStringList coreColors(const CableTypeRecord &record);
 		static QString manufacturer(const CableTypeRecord &record);
 		static QString manufacturerReference(const CableTypeRecord &record);
+		static bool isCableRecord(const CableTypeRecord &record);
 
 		//File io
 		static bool load(const QString &path, CableTypeListData *data, QString *error = nullptr);
+		static bool loadFromMaterialList(const QString &path, CableTypeListData *data, QString *error = nullptr);
 		static bool writeFile(const QString &path, const CableTypeListData &data, QString *error = nullptr);
 		static bool appendRecord(const QString &path, const CableTypeRecord &record, QString *error = nullptr);
+		static bool appendRecordToMaterialList(const QString &path, const CableTypeRecord &record, QString *error = nullptr);
 		/**
 			@brief Rewrite one line of a cable type file, the way a
 			spreadsheet saves a row he just edited.
@@ -127,6 +139,16 @@ class CableTypeList
 								 const CableTypeRecord &before,
 								 const CableTypeRecord &after,
 								 QString *error = nullptr);
+		static bool updateRecordInMaterialList(const QString &path,
+											   const CableTypeRecord &before,
+											   const CableTypeRecord &after,
+											   QString *error = nullptr);
+		static bool importIntoMaterialList(const QString &cable_path,
+										   const QString &material_path,
+										   int *imported_count = nullptr,
+										   int *skipped_count = nullptr,
+										   QString *error = nullptr,
+										   const QString &category_override = QString());
 		static bool createFile(const QString &path, QString *error = nullptr);
 		static bool isEmptyFile(const QString &path);
 
