@@ -771,11 +771,10 @@ QString ProjectDBModel::effectiveQuery() const
 	@param source the query to work out: m_query, or a query reading
 	other columns beside it -- a folio title reading an information
 	which the table does not show must come back with its rows lined up
-	with the table's, and that is what the same two replacements keep
-	@return @p source with
-	- revision_marks, in a summary's columns, replaced by one column per
-	revision of the project (#2069);
-	- :this_folio replaced by the uuid of the table's folio, quoted.
+	with the table's
+	@return @p source, worked out the way the overload without
+	arguments works m_query out: the two replacements are described
+	there
 */
 QString ProjectDBModel::effectiveQuery(const QString &source) const
 {

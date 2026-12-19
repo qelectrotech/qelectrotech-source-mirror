@@ -304,9 +304,6 @@ namespace {
 		QStringList unanswered(int row) const;
 			/// @return true when there is a title to put on the sheets
 			bool needed() const {return !m_title.isEmpty();}
-			/// @return the key of every variable this dialog offers
-			/// for the title
-			QStringList offered() const {return m_offered;}
 
 		private:
 			/// @return what answers @p key on @p row, invalid when
@@ -610,18 +607,6 @@ void QetGraphicsTableFactory::create(Diagram *diagram, AddTableDialog *dialog)
 		//no title there is nothing of the kind, and the insert is what
 		//it has always been
 	const TitleValues values(dialog, table_->model(), dialog->folioTitle());
-		//What the title was read as: a title which keeps its variables
-		//on the sheet is a question with one of three answers -- the
-		//text named no variable, this list does not offer it, or has
-		//nothing to read it from -- and this line in the log says
-		//which, rather than a person having to guess
-	if (values.needed()) {
-		qInfo().noquote()
-				<< "sheet title template:" << dialog->folioTitle()
-				<< "| variables found:" << TableVariables::keysIn(dialog->folioTitle())
-				<< "| offered:" << values.offered()
-				<< "| read on the first row as:" << values.resolve(0);
-	}
 	if (values.needed()) {
 		diagram->undoStack().beginMacro(
 					QObject::tr("Add a table and the sheet titles"));
@@ -671,7 +656,6 @@ void QetGraphicsTableFactory::create(Diagram *diagram, AddTableDialog *dialog)
 		//The chain is whole: the one check for the whole of it, made
 		//here rather than once per table while it was built
 	QetGraphicsTableItem::setBuildInProgress(false);
-	QetGraphicsTableItem::checkInsufficientRowsCount(table_);
 
 		//Every table and every sheet title of this insert is one step
 		//back: Ctrl+Z takes the whole of it, rather than one title
@@ -680,7 +664,12 @@ void QetGraphicsTableFactory::create(Diagram *diagram, AddTableDialog *dialog)
 		diagram->undoStack().endMacro();
 	}
 
-			//Whatever of the title nothing answered keeps its text on the
+		//The chain is whole: the one check for the whole of it, made
+		//here rather than once per table while it was built. After the
+		//step is closed, so that its message box opens outside of it
+	QetGraphicsTableItem::checkInsufficientRowsCount(table_);
+
+		//Whatever of the title nothing answered keeps its text on the
 		//sheet: say why here, rather than leave a person wondering
 		//which of the two it was. Only where there is someone to tell
 		//-- a script putting a table on a sheet of its own has no view

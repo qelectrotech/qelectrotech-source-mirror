@@ -291,10 +291,6 @@ void ElementQueryWidget::setQuery(const QString &query)
 
 /**
 	@brief ElementQueryWidget::queryStr
-	@return The current query
-*/
-/**
-	@brief ElementQueryWidget::queryStr
 	@return The current query: the one the table runs, which is the
 	one typed by hand when that box is ticked
 */
