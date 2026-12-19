@@ -3,7 +3,8 @@
 // (issue #2220): the links list is written as a workbook, as the other
 // list exports are since #1990; the nets, which are JSON, are refused
 // rather than written as JSON under a name Excel cannot open. Runs the
-// real binary on an example project.
+// real binary on an example project. Also: the links list comes out in
+// the same order every run.
 
 #include <QtTest>
 
@@ -81,6 +82,23 @@ class tst_clilinksnets : public QObject
 		QVERIFY2(text.startsWith("element;link_type;linked_to;folio;status\n"),
 				 text.left(60).constData());
 		QVERIFY(text.count('\n') > 1);
+	}
+
+		//The same rows in the same order every run: the scene lists its
+		//elements in a different order each time, which the export
+		//followed until it sorted them
+	void linksSameEveryRun()
+	{
+		QByteArray first;
+		for (int i = 0 ; i < 4 ; ++i) {
+			const QString csv = m_dir.filePath(QStringLiteral("same%1.csv").arg(i));
+			QCOMPARE(run({QStringLiteral("--export-links"), project(), csv}).code, 0);
+			const QByteArray text = contents(csv);
+			if (i == 0)
+				first = text;
+			else
+				QCOMPARE(text, first);
+		}
 	}
 
 		//Refused with a reason, and no file written

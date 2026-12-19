@@ -54,6 +54,8 @@
 // Private Qt PDF engine for drawHyperlink() — see pdf_links / projectprintwindow.
 #include <private/qpdf_p.h>
 
+#include <algorithm>
+
 #include <QDir>
 #include <QDirIterator>
 #include <QDomDocument>
@@ -984,7 +986,16 @@ int exportLinks(QETProject &project, const QString &output)
 
 	const QList<Diagram *> diagrams = project.diagrams();
 	for (Diagram *diagram : diagrams) {
-		const QList<Element *> elements = diagram->elements();
+			//The scene lists its items in a different order each run: by
+			//label, then uuid, so two exports of one project are the same
+		QList<Element *> elements = diagram->elements();
+		std::sort(elements.begin(), elements.end(),
+				  [](Element *a, Element *b) {
+			const QString la = elementLabel(a), lb = elementLabel(b);
+			if (la != lb)
+				return la < lb;
+			return a->uuid().toString() < b->uuid().toString();
+		});
 		for (Element *e : elements) {
 			if (e->linkType() == Element::Simple)
 				continue;
@@ -995,6 +1006,7 @@ int exportLinks(QETProject &project, const QString &output)
 			for (Element *le : linked)
 				names << elementLabel(le) % "(f"
 					   % QString::number(folio.value(le, 0)) % ")";
+			names.sort();
 
 			QString status = "linked";
 			if ((e->linkType() == Element::Master
