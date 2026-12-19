@@ -2877,6 +2877,17 @@ target_compile_definitions(tst_cliquery PRIVATE
   "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
   "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
 
+# --export-links writes a workbook for .xlsx, --export-nets refuses one
+# (issue #2220). Runs the real binary.
+add_executable(tst_clilinksnets tst_clilinksnets.cpp)
+add_test(NAME tst_clilinksnets COMMAND tst_clilinksnets)
+add_dependencies(tst_clilinksnets qelectrotech)
+target_link_libraries(tst_clilinksnets PRIVATE Qt::Test)
+target_compile_definitions(tst_clilinksnets PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+  "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
+  "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+
 # --folio-group / --folio-subgroup: an export limited to one folio group
 # (issue #730). Runs the real binary.
 add_executable(
