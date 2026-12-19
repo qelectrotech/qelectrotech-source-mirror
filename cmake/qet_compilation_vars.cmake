@@ -1384,6 +1384,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/cable/cablepropertieseditorwidget.h
   ${QET_DIR}/sources/cable/cablepropertieswidget.cpp
   ${QET_DIR}/sources/cable/cablepropertieswidget.h
+  ${QET_DIR}/sources/cable/cablecoreroles.cpp
+  ${QET_DIR}/sources/cable/cablecoreroles.h
   ${QET_DIR}/sources/cable/cablerenumber.cpp
   ${QET_DIR}/sources/cable/cablerenumber.h
   ${QET_DIR}/sources/cable/cabletextformatdialog.cpp

@@ -235,13 +235,17 @@ struct CableTypeState
 	QStringList core_colors;
 		///The cores the cable really holds at this moment
 	QList<CableCore> cores;
+		///The spare marks (Cable::spareMarks()): a type with fewer cores
+		///drops those beyond its count, and undo puts them back
+	QList<int> spare_marks;
 
 	bool operator==(const CableTypeState &other) const
 	{
 		return type == other.type
 				&& core_count == other.core_count
 				&& core_colors == other.core_colors
-				&& cores == other.cores;
+				&& cores == other.cores
+				&& spare_marks == other.spare_marks;
 	}
 	bool operator!=(const CableTypeState &other) const
 	{
@@ -331,6 +335,23 @@ class Cable : public QObject
 		QString colorOfCore(int core) const;
 		///The text a conductor of this core shows, e.g. "15W1:br"
 		QString labelOfCore(int core) const;
+			/**
+				The cores marked as spares (#2043): kept free on purpose,
+				listed as spares, and handed out by drawing the cable only
+				when no other core is left. A spare is a free core: once a
+				core is wired it is no spare, whatever its mark says.
+			*/
+		bool isSpare(int core) const;
+			///The spare cores, by number, wired ones left out
+		QList<int> spareCores() const;
+			/**
+				Every spare mark, wired cores included: what the file
+				keeps and what undo puts back, so a mark comes back as it
+				was when its wire goes again, before and after a reload.
+			*/
+		QList<int> spareMarks() const;
+			///Mark these cores as spares, and only these
+		void setSpareCores(const QList<int> &cores);
 
 		//Parts
 		QList<CablePartData> parts() const;
@@ -368,6 +389,8 @@ class Cable : public QObject
 		int m_core_count = 0;
 		QStringList m_core_colors;
 		QList<CableCore> m_cores;
+			///The cores marked as spares, sorted, see isSpare()
+		QList<int> m_spare_cores;
 		QList<CablePartData> m_parts;
 			///What the label next to the trunk line is allowed to show
 		bool m_show_designation = true;

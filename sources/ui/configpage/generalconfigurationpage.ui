@@ -274,6 +274,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_cable_cores_by_role_cb">
+            <property name="text">
+             <string>Give cable cores to wires by color and role</string>
+            </property>
+            <property name="toolTip">
+             <string>Checked: drawing a cable gives each wire the core of its own color, the green-yellow core to a PE wire and the blue core to an N wire (from the wire's color, potential type, function or text); the other wires take the other cores in the cable's order. Unchecked: the cores are given in the cable's order.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_warn_outside_sheet_cb">
             <property name="toolTip">
              <string>Printing and exporting ask first when symbols, texts, shapes, pictures or tables lie outside the sheet, as they are cut off or left out; saving says so in the status bar.</string>

@@ -223,6 +223,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_strip_cable_core_targets->setChecked(
 		QetSettings::stripCableCoreTargetsShown());
 	ui->m_strip_sort_by_label->setChecked(QetSettings::stripSortedByLabel());
+	ui->m_cable_cores_by_role_cb->setChecked(QetSettings::cableCoresByRole());
 	ui->m_new_folio_group_cb->setChecked(QetSettings::newFolioTakesPreviousGroup());
 	ui->m_folios_by_group_cb->setChecked(QetSettings::foliosListedByGroup());
 	ui->m_macro_ask_labels_cb->setChecked(QetSettings::askLabelsPlacingMacro());
@@ -715,6 +716,7 @@ void GeneralConfigurationPage::applyConf()
 			}
 	}
 	QetSettings::setStripSortedByLabel(ui->m_strip_sort_by_label->isChecked());
+	QetSettings::setCableCoresByRole(ui->m_cable_cores_by_role_cb->isChecked());
 	WiringRules::setMasterEnabled(ui->m_wiring_rules_cb->isChecked());
 	{
 		const WiringRules::Settings before = WiringRules::applicationSettings();

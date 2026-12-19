@@ -106,6 +106,25 @@ class ChangeCableCoresCommand : public QUndoCommand
 };
 
 /**
+	@brief Marks the spare cores of a cable (#2043) as one undo step.
+*/
+class ChangeCableSparesCommand : public QUndoCommand
+{
+	public:
+		ChangeCableSparesCommand(Cable *cable,
+								 const QList<int> &before,
+								 const QList<int> &after);
+
+		void undo() override;
+		void redo() override;
+
+	private:
+		QPointer<Cable> m_cable;
+		QList<int> m_before;
+		QList<int> m_after;
+};
+
+/**
 	@brief Writes what the user typed into the fields of a cable -- and
 	what he ticks off again -- as one single undo step.
 
