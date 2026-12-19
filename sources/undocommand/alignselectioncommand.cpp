@@ -114,6 +114,10 @@ namespace {
 	@param diagram : diagram whose selection is aligned
 	@param mode : what to align the selection to
 	@param parent : parent undo command
+	@param reference : an item (or part of one) the others line up on, which
+	stays exactly where it is, locked or not. When it is off the grid the
+	others meet it exactly instead of snapping. Without one, they line up on
+	the selection's outer edge or the mean of its centres.
 */
 AlignSelectionCommand::AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoCommand *parent,
 					     QGraphicsObject *reference) :
