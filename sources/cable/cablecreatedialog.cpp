@@ -17,12 +17,14 @@
 */
 #include "cablecreatedialog.h"
 
+#include "cablecoreroles.h"
 #include "editcablecommand.h"
 #include <conductorcolorcodes.h>
 #include <diagram.h>
 #include <materiallist/materiallist.h>
 #include <qetgraphicsitem/conductor.h>
 #include <qetproject.h>
+#include <utils/qetsettings.h>
 
 #include <QAbstractItemView>
 #include <QBrush>
@@ -32,6 +34,7 @@
 #include <QFormLayout>
 #include <QGridLayout>
 #include <QGuiApplication>
+#include <QHash>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QItemSelectionModel>
@@ -850,6 +853,29 @@ void CableCreateDialog::assignCrossings(const QList<int> &core_slots)
 	if (!m_cable || !m_diagram || !m_diagram->project()) return;
 	QETProject *project = m_diagram->project();
 
+		//By colour and role (#2043, a setting): the wires are read before
+		//any of them becomes a core, since a core loses its own colour.
+		//Each wire then takes the core CableCoreRoles::assign() gives it,
+		//out of every free core rather than the first ones only.
+	QHash<Conductor *, int> by_role;
+	if (QetSettings::cableCoresByRole())
+	{
+		QList<Conductor *> wires;
+		QList<ConductorProperties> properties;
+		for (const CableCrossing &crossing : std::as_const(m_crossings))
+		{
+			Conductor *conductor = crossing.conductor;
+			if (!conductor
+				|| conductor->properties().m_cable_uuid == m_cable->uuid()) continue;
+			wires << conductor;
+			properties << conductor->properties();
+		}
+		const QList<int> cores = CableCoreRoles::assign(
+			nextFreeSlots(m_cable->coreCount()), m_cable->coreColors(), properties);
+		for (int i = 0; i < wires.size(); ++i)
+			by_role.insert(wires.at(i), cores.value(i, -1));
+	}
+
 	int position = 0;
 	for (const CableCrossing &crossing : std::as_const(m_crossings))
 	{
@@ -866,6 +892,14 @@ void CableCreateDialog::assignCrossings(const QList<int> &core_slots)
 			continue;
 		}
 
+		const int slot = by_role.isEmpty() ? core_slots.at(position)
+										   : by_role.value(conductor, -1);
+		if (slot < 0)
+		{
+			++position;
+			continue;
+		}
+
 		CableManager::claimConductor(project, conductor, m_cable);
 
 			//A cable binds a conductor by its identity, so a conductor
@@ -874,7 +908,7 @@ void CableCreateDialog::assignCrossings(const QList<int> &core_slots)
 		conductor->setUuid(conductor->uuid());
 
 		CableCore core;
-		core.core = core_slots.at(position);
+		core.core = slot;
 		core.part = m_part.uuid;
 		core.conductor = conductor->uuid();
 		core.position = crossing.position;
