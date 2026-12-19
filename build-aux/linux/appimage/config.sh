@@ -34,7 +34,9 @@ APP_IMG_DIR="$WORK_DIR/qelectrotech.appdir"
 #            only for older QET branches.
 
 QT_FROM=aqt
-QT_VERSION=6.12.1
+	# Not 6.12.1 for now: aqt lists no qtpdf module (PDF page import) for it
+	# on linux_gcc_64, 6.12.0 has it
+QT_VERSION=6.12.0
 QT_ARCH=linux_gcc_64
 QT_ROOT="$WORK_DIR/Qt"
 
