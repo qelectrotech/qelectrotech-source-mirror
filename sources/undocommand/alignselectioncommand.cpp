@@ -173,6 +173,9 @@ AlignSelectionCommand::AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoC
 		const Alignment::Edge along = horizontal ? Alignment::Left : Alignment::Top;
 		for (int u = 0 ; u < offsets.size() ; ++u)
 		{
+				//The outer two stay where they are, off the grid or not
+			if (offsets.at(u).isNull())
+				continue;
 			const Entry &first = entries.at(units.at(u).first());
 				//Symbols spaced by their origin already land on the grid step
 				//by step; edge-spaced pieces are rounded to the grid.
@@ -185,7 +188,7 @@ AlignSelectionCommand::AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoC
 			for (int i : units.at(u))
 				move(entries.at(i).item, offset);
 		}
-		setText(QObject::tr("Distribute %n items", "", m_item_count));
+		setText(QObject::tr("Distribute %n items", "", childCount()));
 		return;
 	}
 

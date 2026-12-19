@@ -25,6 +25,7 @@
 #include <QRectF>
 
 #include <algorithm>
+#include <cmath>
 
 /**
 	The geometry behind the align commands, kept free of any scene so it
@@ -187,8 +188,12 @@ namespace Alignment
 					return {}; // less than a step per gap
 				const int base = units / (n - 1);
 				const int extra = units % (n - 1);
+					//The gaps are whole steps from the first item, but the last
+					//item stays where it is: when the outer two are not a whole
+					//number of steps apart (an end off the grid), the last gap
+					//takes what is left, and that is uneven too.
 				if (uneven)
-					*uneven = extra != 0;
+					*uneven = extra != 0 || std::abs(span - units * step) > 1e-6;
 				qreal at = origin(first);
 				for (int k = 0 ; k < n ; ++k) {
 					target[k] = at;

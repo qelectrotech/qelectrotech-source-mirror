@@ -243,6 +243,17 @@ private slots:
 		QVERIFY(uneven);
 	}
 
+	// An end off the grid: the last item stays, so the last gap takes the
+	// remainder, and that is said
+	void distributeEndsOffTheGridIsUneven()
+	{
+		const QList<Alignment::Item> items{symbol(100, 0), symbol(130, 0), symbol(304, 0)};
+		bool uneven = false;
+		const QList<QPointF> off = Alignment::distributeOffsets(items, true, 10, &uneven);
+		QCOMPARE(xsAfter(items, off), (QList<qreal>{100, 200, 304}));
+		QVERIFY(uneven);
+	}
+
 	void distributeVertically()
 	{
 		const QList<Alignment::Item> items{symbol(0, 0), symbol(5, 20), symbol(9, 200)};

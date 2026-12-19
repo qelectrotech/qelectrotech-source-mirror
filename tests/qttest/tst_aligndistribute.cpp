@@ -22,13 +22,15 @@
 #include "factory/elementfactory.h"
 #include "qetgraphicsitem/element.h"
 #include "qetproject.h"
+#include "qetgraphicsitem/independenttextitem.h"
 #include "undocommand/alignselectioncommand.h"
 
 #include <QUndoStack>
 
 /**
-	"Align to this item" on a real folio: the clicked symbol stays, the
-	others line up on it, one undo puts them back.
+	Distribute horizontally and vertically (#1069 stage 3) on a real folio:
+	the outer two stay, the ones between are spaced evenly, locked items are
+	left out, one undo puts everything back.
 */
 class tst_aligndistribute : public QObject
 {
@@ -75,6 +77,7 @@ private slots:
 	void init()
 	{
 		m_diagram->undoStack().clear();
+		m_diagram->clearSelection(); // nothing left over from a test that failed half way
 		for (int i = 0 ; i < m_elements.size() ; ++i) {
 			m_elements.at(i)->setPos(m_start.at(i));
 			m_elements.at(i)->setMovable(true);
@@ -126,6 +129,41 @@ private slots:
 		m_elements.at(2)->setPos(240, 100);
 		auto *command = new AlignSelectionCommand(m_diagram, AlignSelectionCommand::DistributeHorizontally);
 		QVERIFY(!command->isValid());
+		delete command;
+	}
+
+	// Free texts are spaced by their edges, and the outer two stay put even
+	// when they are off the grid (the rounding is for the ones that move)
+	void textsKeepTheirOffGridEnds()
+	{
+		for (Element *e : std::as_const(m_elements))
+			e->setSelected(false);
+		QList<IndependentTextItem *> texts;
+		for (qreal x : {103.0, 150.0, 300.0}) {
+			auto *text = new IndependentTextItem(QStringLiteral("T"));
+			m_diagram->addItem(text);
+			text->setPos(x, 300);
+			text->setSelected(true);
+			texts << text;
+		}
+		auto *command = new AlignSelectionCommand(m_diagram, AlignSelectionCommand::DistributeHorizontally);
+		QVERIFY(command->isValid());
+		m_diagram->undoStack().push(command);
+		QCOMPARE(texts.at(0)->pos().x(), 103.0);
+		QCOMPARE(texts.at(2)->pos().x(), 300.0);
+		QVERIFY(texts.at(1)->pos().x() > 103.0 && texts.at(1)->pos().x() < 300.0);
+		qDeleteAll(texts);
+	}
+
+	// Two locked out of four leave two pieces: the message must say "at least three"
+	void lockedOnesAreNotCounted()
+	{
+		m_elements.at(1)->setMovable(false);
+		m_elements.at(2)->setMovable(false);
+		auto *command = new AlignSelectionCommand(m_diagram, AlignSelectionCommand::DistributeHorizontally);
+		QVERIFY(!command->isValid());
+		QCOMPARE(command->itemCount(), 2);
+		QCOMPARE(command->lockedCount(), 2);
 		delete command;
 	}
 
