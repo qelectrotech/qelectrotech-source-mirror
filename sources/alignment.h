@@ -25,6 +25,7 @@
 #include <QRectF>
 
 #include <algorithm>
+#include <cmath>
 
 /**
 	The geometry behind the align commands, kept free of any scene so it
@@ -52,6 +53,7 @@ namespace Alignment
 	struct Item {
 		QRectF edges;
 		QPointF ref;
+		bool by_origin = false; ///< a symbol: spaced by its origin point, not its edges
 	};
 
 	/**
@@ -65,8 +67,10 @@ namespace Alignment
 		for (const Item &item : items)
 			result.edges = result.edges.isNull() ? item.edges
 							     : result.edges.united(item.edges);
-		if (items.size() == 1)
+		if (items.size() == 1) {
 			result.ref = items.first().ref;
+			result.by_origin = items.first().by_origin;
+		}
 		else
 			result.ref = result.edges.center();
 		return result;
@@ -135,6 +139,110 @@ namespace Alignment
 		for (qreal v : std::as_const(values))
 			offsets << (isHorizontal(edge) ? QPointF(target - v, 0)
 						       : QPointF(0, target - v));
+		return offsets;
+	}
+
+	/**
+		@return the movement of each of @a items that spaces them evenly
+		along x (@a horizontal) or y, in the same order, or an empty list
+		when there are fewer than three or when they leave no room (the
+		outer two are too close for the rest to fit between them).
+		The outer two stay put. When every item is a symbol the distance
+		between origin points is made equal, on the grid step @a step: what
+		does not divide evenly is handed out one step at a time from the
+		start, and @a uneven says so. Otherwise the gaps between the items'
+		edges are made equal, and each item then lands on the grid as close
+		to its place as it allows (so those gaps can differ by a step).
+		Items only move along the line they are spread on.
+	*/
+	inline QList<QPointF> distributeOffsets(const QList<Item> &items, bool horizontal,
+						qreal step, bool *uneven = nullptr)
+	{
+		if (uneven)
+			*uneven = false;
+		const int n = items.size();
+		if (n < 3)
+			return {};
+
+		auto pos = [horizontal](const Item &item) {
+			return horizontal ? item.edges.left() : item.edges.top();
+		};
+		auto origin = [horizontal](const Item &item) {
+			return horizontal ? item.ref.x() : item.ref.y();
+		};
+		auto size = [horizontal](const Item &item) {
+			return horizontal ? item.edges.width() : item.edges.height();
+		};
+		const bool by_origin = std::all_of(items.cbegin(), items.cend(),
+						   [](const Item &i) { return i.by_origin; });
+		auto key = [&](const Item &item) { return by_origin ? origin(item) : pos(item); };
+
+		QList<int> order(n);
+		for (int i = 0 ; i < n ; ++i)
+			order[i] = i;
+		std::stable_sort(order.begin(), order.end(),
+				 [&](int a, int b) { return key(items.at(a)) < key(items.at(b)); });
+
+		const Item &first = items.at(order.first());
+		const Item &last = items.at(order.last());
+		QList<qreal> target(n); // where each item's key goes, by sorted rank
+
+		if (by_origin)
+		{
+			const qreal span = origin(last) - origin(first);
+			if (span <= 0)
+				return {};
+			if (step > 0) {
+				const int units = int(std::lround(span / step));
+				if (units < n - 1)
+					return {}; // less than a step per gap
+				const int base = units / (n - 1);
+				const int extra = units % (n - 1);
+					//The gaps are whole steps from the first item, but the last
+					//item stays where it is: when the outer two are not a whole
+					//number of steps apart (an end off the grid), the last gap
+					//takes what is left, and that is uneven too.
+				if (uneven)
+					*uneven = extra != 0 || std::abs(span - units * step) > 1e-6;
+				qreal at = origin(first);
+				for (int k = 0 ; k < n ; ++k) {
+					target[k] = at;
+					at += (base + (k < extra ? 1 : 0)) * step;
+				}
+			} else {
+				for (int k = 0 ; k < n ; ++k)
+					target[k] = origin(first) + k * span / (n - 1);
+			}
+		}
+		else
+		{
+			qreal widths = 0;
+			for (const Item &item : items)
+				widths += size(item);
+				//An item reaching past the last one means they overlap: there
+				//is no even spacing to give them
+			const qreal last_end = horizontal ? last.edges.right() : last.edges.bottom();
+			for (const Item &item : items)
+				if ((horizontal ? item.edges.right() : item.edges.bottom()) > last_end + 1e-6)
+					return {};
+			const qreal room = last_end - pos(first);
+			const qreal gap = (room - widths) / (n - 1);
+			if (gap < 0)
+				return {};
+			qreal at = pos(first);
+			for (int k = 0 ; k < n ; ++k) {
+				target[k] = at;
+				at += size(items.at(order.at(k))) + gap;
+			}
+		}
+
+		QList<QPointF> offsets(n);
+		for (int k = 1 ; k < n - 1 ; ++k)
+		{
+			const Item &item = items.at(order.at(k));
+			const qreal d = target[k] - key(item);
+			offsets[order.at(k)] = horizontal ? QPointF(d, 0) : QPointF(0, d);
+		}
 		return offsets;
 	}
 
