@@ -21,6 +21,7 @@
 
 #include <QApplication>
 #include <QLineEdit>
+#include <QSignalBlocker>
 #include <QSettings>
 
 LengthSpinBox::LengthSpinBox(QWidget *parent) :
@@ -49,9 +50,20 @@ void LengthSpinBox::setSizesInMm(bool in_mm)
 	if (in_mm == sizesInMm()) return;
 	QSettings().setValue(QStringLiteral("elementeditor/sizes_in_mm"), in_mm);
 	for (QWidget *window : QApplication::topLevelWidgets()) {
-		for (LengthSpinBox *box : window->findChildren<LengthSpinBox *>()) {
-			box->refreshUnit();
-		}
+		refreshAll(window);
+	}
+}
+
+/**
+	@brief LengthSpinBox::refreshAll
+	refreshUnit() of every field in @p parent, e.g. a symbol editor whose
+	symbol moved to another project
+*/
+void LengthSpinBox::refreshAll(QWidget *parent)
+{
+	if (!parent) return;
+	for (LengthSpinBox *box : parent->findChildren<LengthSpinBox *>()) {
+		box->refreshUnit();
 	}
 }
 
@@ -88,7 +100,9 @@ void LengthSpinBox::setUnit(bool in_mm, qreal px_per_mm)
 	m_px_per_mm = px_per_mm;
 	setSingleStep(m_in_mm ? m_px_per_mm : m_px_step);
 	setSuffix(m_in_mm ? QStringLiteral("mm") : QStringLiteral("px"));
-		//The same value, written in the new unit
+		//The same value, written in the new unit; valueFromText() gives
+		//back value() for this text, so nothing is edited
+	const QSignalBlocker blocker(lineEdit());
 	lineEdit()->setText(prefix() + textFromValue(value()) + suffix());
 }
 
@@ -97,14 +111,79 @@ QString LengthSpinBox::textFromValue(double value) const
 	return QDoubleSpinBox::textFromValue(m_in_mm ? value / m_px_per_mm : value);
 }
 
+/**
+	@brief LengthSpinBox::valueFromText
+	In millimetres, the text the field shows for value() gives value()
+	back exactly: a rounded mm value read again would move the part by a
+	fraction of a pixel when the field is only shown or left.
+*/
 double LengthSpinBox::valueFromText(const QString &text) const
 {
-	const double typed = QDoubleSpinBox::valueFromText(text);
-	return m_in_mm ? typed * m_px_per_mm : typed;
+	if (!m_in_mm) return QDoubleSpinBox::valueFromText(text);
+
+	if (text == prefix() + textFromValue(value()) + suffix()
+			|| text == textFromValue(value())) {
+		return value();
+	}
+	double mm = 0;
+	if (!parseMm(text, &mm)) return value();
+	return qBound(minimum(), mm * m_px_per_mm, maximum());
+}
+
+/**
+	@brief LengthSpinBox::validate
+	In millimetres the typed number is checked against the range once
+	converted to pixels, the unit of minimum() and maximum()
+*/
+QValidator::State LengthSpinBox::validate(QString &input, int &pos) const
+{
+	if (!m_in_mm) return QDoubleSpinBox::validate(input, pos);
+
+	QString number = input;
+	if (number.startsWith(prefix())) number.remove(0, prefix().size());
+	if (number.endsWith(suffix())) number.chop(suffix().size());
+	number = number.trimmed();
+
+	if (number.isEmpty() || number == locale().negativeSign()
+			|| number == locale().positiveSign()
+			|| number == locale().decimalPoint()) {
+		return QValidator::Intermediate;
+	}
+	double mm = 0;
+	if (!parseMm(number, &mm)) return QValidator::Invalid;
+	const double px = mm * m_px_per_mm;
+	return (px >= minimum() && px <= maximum()) ? QValidator::Acceptable
+						    : QValidator::Intermediate;
+}
+
+/**
+	@brief LengthSpinBox::parseMm
+	@return true when @p text, without the prefix and the suffix, is a
+	number in the field's locale; the number in @p mm
+*/
+bool LengthSpinBox::parseMm(const QString &text, double *mm) const
+{
+	QString number = text;
+	if (number.startsWith(prefix())) number.remove(0, prefix().size());
+	if (number.endsWith(suffix())) number.chop(suffix().size());
+	bool ok = false;
+	*mm = locale().toDouble(number.trimmed(), &ok);
+	return ok;
 }
 
 void LengthSpinBox::showEvent(QShowEvent *event)
 {
 	refreshUnit();
 	QDoubleSpinBox::showEvent(event);
+}
+
+/**
+	@brief LengthSpinBox::focusInEvent
+	The scale is read again before the user types: the project's may have
+	changed since the field was shown
+*/
+void LengthSpinBox::focusInEvent(QFocusEvent *event)
+{
+	refreshUnit();
+	QDoubleSpinBox::focusInEvent(event);
 }

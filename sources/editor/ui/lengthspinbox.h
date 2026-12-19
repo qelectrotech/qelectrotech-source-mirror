@@ -44,11 +44,17 @@ class LengthSpinBox : public QDoubleSpinBox
 
 		QString textFromValue(double value) const override;
 		double valueFromText(const QString &text) const override;
+		QValidator::State validate(QString &input, int &pos) const override;
+
+		static void refreshAll(QWidget *parent);
 
 	protected:
 		void showEvent(QShowEvent *event) override;
+		void focusInEvent(QFocusEvent *event) override;
 
 	private:
+		bool parseMm(const QString &text, double *mm) const;
+
 		bool m_in_mm = false;
 		qreal m_px_per_mm = 2.0;
 		double m_px_step = 1.0;

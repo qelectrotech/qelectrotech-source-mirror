@@ -21,6 +21,7 @@
 #include "editor/ui/lengthspinbox.h"
 
 #include <QLineEdit>
+#include <QSignalSpy>
 
 /**
 	Issue #2169, stage 1 (SYMBOL-TRUE-SIZE-SCOPE.md): with the setting
@@ -92,6 +93,48 @@ class tst_lengthspinbox : public QObject
 			sb->findChild<QLineEdit *>()->setText(QStringLiteral("18.1mm"));
 			sb->interpretText();
 			QCOMPARE(sb->value(), 72.4);
+		}
+
+			/// Showing a value in mm and leaving the field does not move
+			/// the part by the rounding of the mm text
+		void unchangedTextKeepsValue()
+		{
+			QWidget parent;
+			LengthSpinBox *sb = box(&parent);
+			sb->setValue(36.25);
+			QSignalSpy changed(sb, &QDoubleSpinBox::valueChanged);
+			sb->setUnit(true, 4.0);
+			QCOMPARE(sb->text(), QStringLiteral("9.06mm"));
+			sb->interpretText();
+			QCOMPARE(sb->value(), 36.25);
+			sb->setUnit(true, 2.0);
+			sb->interpretText();
+			QCOMPARE(sb->value(), 36.25);
+			QCOMPARE(changed.count(), 0);
+		}
+
+			/// The range is in px: a mm value is checked once converted
+		void rangeCheckedInPixels()
+		{
+			QWidget parent;
+			LengthSpinBox *sb = box(&parent);
+			sb->setRange(1, 10000);
+			sb->setUnit(true, 4.0);
+			QString text = QStringLiteral("0.5mm");
+			int pos = 3;
+			QCOMPARE(sb->validate(text, pos), QValidator::Acceptable);
+			sb->findChild<QLineEdit *>()->setText(text);
+			sb->interpretText();
+			QCOMPARE(sb->value(), 2.0);
+
+			sb->setRange(-5000, 5000);
+			sb->setUnit(true, 2.0);
+			text = QStringLiteral("3000mm");
+			QCOMPARE(sb->validate(text, pos), QValidator::Intermediate);
+			text = QStringLiteral("2500mm");
+			QCOMPARE(sb->validate(text, pos), QValidator::Acceptable);
+			text = QStringLiteral("abc");
+			QCOMPARE(sb->validate(text, pos), QValidator::Invalid);
 		}
 };
 

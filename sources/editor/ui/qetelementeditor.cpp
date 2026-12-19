@@ -41,6 +41,7 @@
 #include <editor/esevent/eseventsetorigin.h>
 #include <editor/esevent/eseventadddynamictextfield.h>
 #include <editor/esevent/eseventmeasure.h>
+#include <editor/ui/lengthspinbox.h>
 #include <elementdialog.h>
 #include <editor/graphicspart/partterminal.h>
 #include <editor/terminalnamecheck.h>
@@ -191,6 +192,8 @@ void QETElementEditor::setLocation(const ElementsLocation &location)
 	m_opened_from_file = false;
 	setReadOnly(!location.isWritable());
 	updateTitle();
+		//The fields in mm follow the scale of the new place
+	LengthSpinBox::refreshAll(this);
 
 }
 
