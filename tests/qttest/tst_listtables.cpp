@@ -376,6 +376,92 @@ private slots:
 		QCOMPARE(column(model, 0), QStringList({QStringLiteral("0V"), QStringLiteral("L1")}));
 	}
 
+		//IEC 61082-1 11.2 (#1971): the pin table of one device, a row per
+		//terminal and wire, in the order of the terminals; the far end
+		//whichever side of the wire the device is on; a terminal with no
+		//wire still a row. It follows a label and survives save and open
+	void pinTableListsOneDevicesTerminals()
+	{
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const QString path = dir.filePath(QStringLiteral("pins.qet"));
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			Element *a = symbol(folio, QStringLiteral("A3"));
+			Element *b = symbol(folio, QStringLiteral("K2"));
+			Element *c = symbol(folio, QStringLiteral("K3"));
+			Element *d = symbol(folio, QStringLiteral("K4"));
+			QVERIFY(a && b && c && d);
+			const auto wire = [&](Terminal *from, Terminal *to, const QString &number) {
+				auto *conductor = new Conductor(from, to);
+				folio->addItem(conductor);
+				auto properties = conductor->properties();
+				properties.text = number;
+				conductor->setProperties(properties);
+			};
+				//A1 of -A3 is the second end of its wire, A2 the first
+				//end of two; -K4 is wired, but not to -A3
+			wire(c->terminals().last(), a->terminals().first(), QStringLiteral("0V"));
+			wire(a->terminals().last(), b->terminals().first(), QStringLiteral("24V"));
+			wire(a->terminals().last(), d->terminals().last(), QStringLiteral("25"));
+			wire(b->terminals().last(), d->terminals().first(), QStringLiteral("99"));
+			project.dataBase()->updateDB();
+
+			auto *widget = new ListQueryWidget(ListQueryWidget::Pins);
+			widget->setDevice(a->uuid(), QStringLiteral("-A3"));
+			AddTableDialog dialog(widget);
+			dialog.setTableName(QStringLiteral("pins"));
+			dialog.setAdjustTableToFolio(true);
+			QetGraphicsTableFactory::create(folio, &dialog);
+			QetGraphicsTableItem *t = table(folio);
+			QVERIFY(t);
+			auto *model = qobject_cast<ProjectDBModel *>(t->model());
+			QVERIFY(model);
+			QCOMPARE(model->identifier(), QStringLiteral("pin_table"));
+			QCOMPARE(model->headerData(0, Qt::Horizontal).toString(), QStringLiteral("Terminal"));
+			QCOMPARE(model->headerData(2, Qt::Horizontal).toString(), QStringLiteral("Connected to"));
+			QCOMPARE(column(model, 0), QStringList({QStringLiteral("A1"), QStringLiteral("A2"), QStringLiteral("A2")}));
+			QCOMPARE(column(model, 1), QStringList({QStringLiteral("0V"), QStringLiteral("24V"), QStringLiteral("25")}));
+			QCOMPARE(column(model, 2), QStringList({QStringLiteral("-K3:A2"), QStringLiteral("-K2:A1"), QStringLiteral("-K4:A2")}));
+			QCOMPARE(column(model, 3), QStringList({QStringLiteral("1"), QStringLiteral("1"), QStringLiteral("1")}));
+
+			setLabel(b, QStringLiteral("Q2"));
+			project.dataBase()->updateDB();
+			QCOMPARE(column(model, 2), QStringList({QStringLiteral("-K3:A2"), QStringLiteral("-Q2:A1"), QStringLiteral("-K4:A2")}));
+
+			project.setFilePath(path);
+			QVERIFY(project.write().isOk());
+		}
+		QETProject project(path);
+		project.loadFolios();
+		QetGraphicsTableItem *t = table(project.diagrams().first());
+		QVERIFY(t);
+		auto *model = qobject_cast<ProjectDBModel *>(t->model());
+		QVERIFY(model);
+		QCOMPARE(model->identifier(), QStringLiteral("pin_table"));
+		QCOMPARE(column(model, 2), QStringList({QStringLiteral("-K3:A2"), QStringLiteral("-Q2:A1"), QStringLiteral("-K4:A2")}));
+	}
+
+		//The project database keeps the terminals that have a wire, so
+		//a device with none has no row yet; a pin table naming no device
+		//has none either
+	void pinTableOfAnUnwiredDevice()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Element *a = symbol(folio, QStringLiteral("A3"));
+		QVERIFY(a);
+		project.dataBase()->updateDB();
+		ProjectDBModel model(&project);
+		model.setIdentifier(QStringLiteral("pin_table"));
+		model.setQuery(ListQueryWidget::pinQueryStr(a->uuid()));
+		QCOMPARE(model.rowCount(), 0);
+		ProjectDBModel none(&project);
+		none.setQuery(ListQueryWidget::queryStr(ListQueryWidget::Pins));
+		QCOMPARE(none.rowCount(), 0);
+	}
+
 		//A QET without the view reads the saved query, finds nothing, and
 		//shows an empty table: no crash, no row
 	void unknownViewIsAnEmptyTable()

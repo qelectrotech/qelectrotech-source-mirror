@@ -17,15 +17,27 @@
 */
 #include "cablepropertiesdialog.h"
 
+#include "cablecoreroles.h"
 #include "cablecreatedialog.h"
+#include "cablemanager.h"
 #include "cablepart.h"
 #include "cablepropertieswidget.h"
 #include "editcablecommand.h"
 #include <diagram.h>
+#include <duplicatelabels.h>
 #include <qeticons.h>
+#include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/terminal.h>
+#include <qetproject.h>
 
 #include <QAbstractItemView>
+#include <QCheckBox>
+#include <QComboBox>
 #include <QDialogButtonBox>
+#include <QHeaderView>
+#include <QStyle>
+#include <QTableWidget>
 #include <QLabel>
 #include <QListWidget>
 #include <QMenu>
@@ -86,6 +98,36 @@ CablePropertiesDialog::CablePropertiesDialog(Cable *cable,
 			this, &CablePropertiesDialog::placeRequested);
 	layout->addWidget(m_free_label);
 	layout->addWidget(m_free_cores);
+
+		//Every core in a table (#2043): which wire it is on, to give it
+		//another wire of this cable in one go, and which free cores are
+		//spares. Written on OK, as the fields are.
+	m_core_table = new QTableWidget(this);
+	m_core_table->setColumnCount(4);
+	m_core_table->setHorizontalHeaderLabels(
+		{tr("Core"), tr("Color"), tr("Wire"), tr("Spare")});
+	m_core_table->verticalHeader()->hide();
+	m_core_table->setSelectionMode(QAbstractItemView::NoSelection);
+	m_core_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+	m_core_table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
+	m_core_table->setToolTip(tr("Choose the wire of a core: the core that was "
+								"on it takes this core's place. A free core "
+								"can be marked as a spare: drawing a cable "
+								"gives it to a wire only when no other core "
+								"is left."));
+	layout->addWidget(new QLabel(tr("Cores:"), this));
+	layout->addWidget(m_core_table);
+	if (m_cable)
+	{
+		m_table_cores = m_cable->usedCores();
+		m_table_spares = m_cable->spareMarks();
+		for (const CableCore &core : std::as_const(m_table_cores))
+			if (!core.conductor.isNull()) {
+				m_table_wires << core.conductor;
+				m_wire_places.insert(core.conductor, core);
+			}
+	}
+	fillCoreTable();
 
 	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
 	connect(buttons, &QDialogButtonBox::accepted, this, &CablePropertiesDialog::accept);
@@ -149,6 +191,11 @@ void CablePropertiesDialog::changeTypeRequested()
 	m_fields->setProperties(m_cable->properties());
 	updateCoreCount();
 	fillFreeCores();
+		//Another type may have taken cores away: the table starts over
+		//from what the cable holds now
+	m_table_cores = m_cable->usedCores();
+	m_table_spares = m_cable->spareMarks();
+	fillCoreTable();
 }
 
 /**
@@ -167,10 +214,12 @@ void CablePropertiesDialog::fillFreeCores()
 		if (m_cable->hasCore(i)) continue;
 
 		const QString color = m_cable->colorOfCore(i);
-		auto *item = new QListWidgetItem(
-			color.isEmpty() ? tr("Core %1").arg(i + 1)
-							: tr("Core %1 — %2").arg(i + 1).arg(color),
-			m_free_cores);
+		QString text = color.isEmpty() ? tr("Core %1").arg(i + 1)
+									   : tr("Core %1 — %2").arg(i + 1).arg(color);
+		if (m_cable->isSpare(i))
+			//: a free core marked as a spare, %1 is "Core 4 — GY"
+			text = tr("%1 (spare)").arg(text);
+		auto *item = new QListWidgetItem(text, m_free_cores);
 		item->setData(Qt::UserRole, i);
 	}
 
@@ -265,15 +314,196 @@ void CablePropertiesDialog::apply()
 {
 	if (!m_cable) return;
 
+	QList<QUndoCommand *> steps;
 	const CableProperties before = m_cable->properties();
 	const CableProperties after = m_fields->properties();
 	if (after != before)
+		steps << new ChangeCablePropertiesCommand(m_cable, before, after);
+
+		//The table: compared core by core, whatever order they are in
+	const QList<CableCore> cores_before = m_cable->usedCores();
+	QList<CableCore> cores_after = m_table_cores;
+	std::sort(cores_after.begin(), cores_after.end(),
+			  [](const CableCore &a, const CableCore &b) {return a.core < b.core;});
+	if (cores_after != cores_before)
+		steps << new ChangeCableCoresCommand(m_cable, cores_before, cores_after,
+			QCoreApplication::translate("ChangeCableCoresCommand",
+										"Change the wires of cable cores"));
+		//The ticks of the free cores, and the marks of the wired ones
+		//left as they were (Cable::spareMarks())
+	const QList<int> spares_before = m_cable->spareMarks();
+	QList<int> spares_after;
+	for (int core = 0; core < m_cable->coreCount(); ++core)
 	{
-		if (m_diagram) {
-			m_diagram->undoStack().push(
-				new ChangeCablePropertiesCommand(m_cable, before, after));
-		} else {
-			m_cable->setProperties(after);
+		bool wired = false;
+		for (const CableCore &c : std::as_const(cores_after))
+			wired = wired || c.core == core;
+		if (wired ? spares_before.contains(core) : m_table_spares.contains(core))
+			spares_after << core;
+	}
+	if (spares_after != spares_before)
+		steps << new ChangeCableSparesCommand(m_cable, spares_before, spares_after);
+
+	if (steps.isEmpty()) return;
+	if (!m_diagram)
+	{
+		for (QUndoCommand *step : std::as_const(steps)) {
+			step->redo();
+			delete step;
+		}
+		return;
+	}
+	QUndoStack &stack = m_diagram->undoStack();
+	if (steps.size() > 1)
+		stack.beginMacro(tr("Edit a cable"));
+	for (QUndoCommand *step : std::as_const(steps)) stack.push(step);
+	if (steps.size() > 1) stack.endMacro();
+}
+
+/**
+	@brief CablePropertiesDialog::wireText
+	@param conductor
+	@return the wire's number and where its two ends land, "12  -K1:A1 – -X1:3"
+*/
+QString CablePropertiesDialog::wireText(const QUuid &conductor) const
+{
+	QETProject *project = m_cable ? qobject_cast<QETProject *>(m_cable->parent()) : nullptr;
+	Conductor *wire = project ? CableManager::conductorByUuid(project, conductor) : nullptr;
+	if (!wire) return tr("Wire");
+
+	QStringList ends;
+	for (Terminal *end : {wire->terminal1, wire->terminal2})
+	{
+		Element *element = end ? end->parentElement() : nullptr;
+		if (!element) continue;
+		const QString label = DuplicateLabels::displayedLabel(element).trimmed();
+		const QString name = end->name().trimmed();
+		ends << (name.isEmpty() ? label : QStringLiteral("%1:%2").arg(label, name));
+	}
+	const QString number = wire->properties().text.trimmed();
+	const QString where = ends.join(QStringLiteral(" – "));
+	if (number.isEmpty()) return where.isEmpty() ? tr("Wire") : where;
+	return where.isEmpty() ? number : QStringLiteral("%1  %2").arg(number, where);
+}
+
+/**
+	@brief CablePropertiesDialog::setCoreWire
+	@param core
+	@param conductor the wire to put it on, null to take it off its wire
+*/
+void CablePropertiesDialog::setCoreWire(int core, const QUuid &conductor)
+{
+	int mine = -1, other = -1;
+	for (int i = 0; i < m_table_cores.size(); ++i)
+	{
+		if (m_table_cores.at(i).core == core) mine = i;
+		else if (!conductor.isNull() && m_table_cores.at(i).conductor == conductor) other = i;
+	}
+
+		//The wire it already has: nothing to do, and its mark must not
+		//be put back where it stood when the dialog opened
+	if (mine >= 0 && m_table_cores.at(mine).conductor == conductor) return;
+
+	if (conductor.isNull())
+	{
+		if (mine >= 0) m_table_cores.removeAt(mine);
+	}
+	else if (other >= 0)
+	{
+			//This core takes the place of the one on that wire -- its
+			//mark too, which stands where the line crosses the wire --
+			//and that one takes this core's old place, or becomes free
+		const CableCore taken = m_table_cores.at(other);
+		CableCore moved = taken;
+		moved.core = core;
+		if (mine >= 0)
+		{
+			CableCore back = m_table_cores.at(mine);
+			back.core = taken.core;
+			m_table_cores[other] = back;
+			m_table_cores[mine] = moved;
+		}
+		else
+		{
+			m_table_cores[other] = moved;
 		}
 	}
+	else if (m_wire_places.contains(conductor))
+	{
+			//A wire no core holds any more, taken off it in this table
+		CableCore moved = m_wire_places.value(conductor);
+		moved.core = core;
+		if (mine >= 0) m_table_cores[mine] = moved;
+		else m_table_cores << moved;
+	}
+	fillCoreTable();
+}
+
+/**
+	@brief CablePropertiesDialog::fillCoreTable
+*/
+void CablePropertiesDialog::fillCoreTable()
+{
+	if (!m_core_table) return;
+	m_core_table->clearContents();
+	const int count = m_cable ? m_cable->coreCount() : 0;
+	m_core_table->setRowCount(count);
+	m_core_table->setVisible(count > 0);
+	if (!count) return;
+
+	bool has_protective = false;
+	for (const QString &colour : m_cable->coreColors())
+		has_protective = has_protective || CableCoreRoles::isProtectiveColour(colour);
+	QETProject *project = qobject_cast<QETProject *>(m_cable->parent());
+
+	for (int i = 0; i < count; ++i)
+	{
+		QUuid on;
+		for (const CableCore &core : std::as_const(m_table_cores))
+			if (core.core == i) on = core.conductor;
+
+		auto *number = new QTableWidgetItem(QString::number(i + 1));
+		const QString colour = m_cable->colorOfCore(i);
+		auto *colour_item = new QTableWidgetItem(colour);
+			//A core on the wrong wire says so where it is listed
+		if (Conductor *wire = (!on.isNull() && project)
+				? CableManager::conductorByUuid(project, on) : nullptr)
+		{
+			const QString why = CableCoreRoles::mismatch(colour, has_protective,
+														 CableCoreRoles::properties(wire));
+			if (!why.isEmpty())
+			{
+				number->setIcon(style()->standardIcon(QStyle::SP_MessageBoxWarning));
+				number->setToolTip(why);
+			}
+		}
+		m_core_table->setItem(i, 0, number);
+		m_core_table->setItem(i, 1, colour_item);
+
+		auto *wires = new QComboBox(m_core_table);
+		wires->addItem(tr("Not on a wire"), QUuid());
+		for (const QUuid &wire : std::as_const(m_table_wires))
+			wires->addItem(wireText(wire), wire);
+		wires->setCurrentIndex(qMax(0, wires->findData(on)));
+		connect(wires, &QComboBox::activated, this, [this, i, wires](int index) {
+			setCoreWire(i, wires->itemData(index).toUuid());
+		});
+		m_core_table->setCellWidget(i, 2, wires);
+
+		auto *spare = new QCheckBox(m_core_table);
+		spare->setChecked(on.isNull() && m_table_spares.contains(i));
+		spare->setEnabled(on.isNull());
+		connect(spare, &QCheckBox::toggled, this, [this, i](bool checked) {
+			m_table_spares.removeAll(i);
+			if (checked) m_table_spares << i;
+		});
+		m_core_table->setCellWidget(i, 3, spare);
+	}
+	m_core_table->resizeColumnToContents(0);
+	m_core_table->resizeColumnToContents(1);
+	m_core_table->resizeColumnToContents(3);
+	const int rows = qMin(count, 8);
+	m_core_table->setFixedHeight(m_core_table->horizontalHeader()->height()
+								 + rows * m_core_table->verticalHeader()->defaultSectionSize()
+								 + 2 * m_core_table->frameWidth());
 }

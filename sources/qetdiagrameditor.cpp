@@ -1642,6 +1642,22 @@ void QETDiagramEditor::setUpActions()
 		}
 	});
 
+		//Add a table of one device's terminals: what each is wired to
+		//(IEC 61082-1 11.2, #1971). Enabled with one symbol selected
+	m_add_pin_table = new QAction(QET::Icons::TableOfContent, tr("Add a pin table"), this);
+	m_add_pin_table->setStatusTip(tr("Adds a table of the wires on the selected symbol's terminals and where each goes", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_add_pin_table, "diagrameditor.add_pin_table", tr("Diagram editors"), QKeySequence());
+	connect(m_add_pin_table, &QAction::triggered, this, [this]() {
+		DiagramView *view = this->currentDiagramView();
+		if (!view) {
+			return;
+		}
+		const DiagramContent content(view->diagram());
+		if (content.m_elements.size() == 1) {
+			QetGraphicsTableFactory::createAndAddPinTable(view->diagram(), content.m_elements.first());
+		}
+	});
+
 		//Add a cable list
 	m_add_cable_list = new QAction(QET::Icons::TableOfContent, tr("Add a cable list"), this);
 	connect(m_add_cable_list, &QAction::triggered, this, [this]() {
@@ -2879,6 +2895,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_lists -> addAction(m_add_device_list);
 	menu_lists -> addAction(m_add_wiring_table);
 	menu_lists -> addAction(m_add_signal_list);
+	menu_lists -> addAction(m_add_pin_table);
 	menu_lists -> addAction(m_add_terminal_list);
 	menu_lists -> addAction(m_export_terminal_list);
 
@@ -4816,7 +4833,8 @@ void QETDiagramEditor::slot_updateComplexActions()
 			    << m_symbol_to_picture
 			    << m_select_same_symbols
 			    << m_show_as_dot
-			    << m_replace_symbols;
+			    << m_replace_symbols
+			    << m_add_pin_table;
 		for(QAction *action : action_list)
 			action->setEnabled(false);
 		m_align_actions_group.setEnabled(false);
@@ -4864,6 +4882,7 @@ void QETDiagramEditor::slot_updateComplexActions()
 	m_place_texts->setEnabled(!ro && selected_elements_count >= 1);
 	m_replace_symbols->setEnabled(!ro && selected_elements_count >= 1);
 	m_select_same_symbols->setEnabled(selected_elements_count >= 1);
+	m_add_pin_table->setEnabled(!ro && selected_elements_count == 1);
 	{
 		bool any = false, all = true;
 		for (Element *element : dc.m_elements)

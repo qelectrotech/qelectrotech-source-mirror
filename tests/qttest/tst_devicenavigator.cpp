@@ -25,6 +25,16 @@
 
 #include "ui/devicenavigatordockwidget.h"
 #include "ui/devicenavigatorfilterdialog.h"
+#include "ui/elementarticleswidget.h"
+#include "ui/elementinfopartwidget.h"
+#include "ui/elementinfowidget.h"
+#include "ui/elementpropertieswidget.h"
+#include "ui/elementterminalswidget.h"
+#include "ui/dynamicelementtextitemeditor.h"
+#include "ui/dynamicelementtextmodel.h"
+#include "qetgraphicsitem/dynamicelementtextitem.h"
+#include "qetgraphicsitem/elementtextitemgroup.h"
+#include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "diagram.h"
 #include "titleblockproperties.h"
@@ -67,6 +77,9 @@ class tst_devicenavigator : public QObject
 		void testStructureBoxGivesThePlace();
 		void testStructureBoxOfAnUnbuiltFolio();
 		void testQuotedKeywordsStillBuildFolios();
+		void testMultiSelectInTreeAndTable();
+		void testMultiEditPropertiesAndUndo();
+		void testMultiEditGeneralTerminalsAndTexts();
 
 	private:
 		Element *symbol(Diagram *diagram);
@@ -990,6 +1003,322 @@ void tst_devicenavigator::testQuotedKeywordsStillBuildFolios()
 	QCOMPARE(unbuiltAfter(QStringLiteral("SELECT COUNT(*) FROM drawing_item WHERE section = 'image'")), 0);
 	QCOMPARE(unbuiltAfter(QStringLiteral("SELECT COUNT(*) FROM drawing_item WHERE section = 'independent_text'")), 0);
 	QCOMPARE(unbuiltAfter(QStringLiteral("SELECT COUNT(*) FROM drawing_item WHERE section = 'shape'")), 1);
+}
+
+void tst_devicenavigator::testMultiSelectInTreeAndTable()
+{
+	QETProject project;
+	auto *diag1 = project.addNewDiagram();
+	auto *diag2 = project.addNewDiagram();
+
+	Element *f1 = symbol(diag1);
+	Element *f2 = symbol(diag2);
+	QVERIFY(f1 && f2);
+	DiagramContext dc1 = f1->elementInformations();
+	dc1.addValue(QStringLiteral("label"), QStringLiteral("F1"));
+	f1->setElementInformations(dc1);
+	DiagramContext dc2 = f2->elementInformations();
+	dc2.addValue(QStringLiteral("label"), QStringLiteral("F2"));
+	f2->setElementInformations(dc2);
+
+	DeviceNavigatorDockWidget nav;
+	nav.show();
+	nav.setProject(&project);
+	nav.reload();
+
+	auto *tree = nav.findChild<QTreeWidget *>(QStringLiteral("m_tree_widget"));
+	auto *table = nav.findChild<QTableWidget *>(QStringLiteral("m_table_widget"));
+	auto *tabs = nav.findChild<QTabBar *>(QStringLiteral("m_view_mode_tabs"));
+	QVERIFY(tree && table && tabs);
+	QCOMPARE(tree->selectionMode(), QAbstractItemView::ExtendedSelection);
+	QCOMPARE(table->selectionMode(), QAbstractItemView::ExtendedSelection);
+
+	// Select both devices in Tree view
+	QTreeWidgetItemIterator it(tree);
+	while (*it) {
+		const int nt = (*it)->data(0, DeviceNavigatorDockWidget::NodeTypeRole).toInt();
+		if (nt == DeviceNavigatorDockWidget::DeviceNode) {
+			(*it)->setSelected(true);
+		}
+		++it;
+	}
+	QCOMPARE(nav.selectedElements().size(), 2);
+
+	// Switch to Table view and select both rows
+	tabs->setCurrentIndex(1);
+	table->selectAll();
+	QCOMPARE(nav.selectedElements().size(), 2);
+}
+
+void tst_devicenavigator::testMultiEditPropertiesAndUndo()
+{
+	QETProject project;
+	auto *diag1 = project.addNewDiagram();
+	auto *diag2 = project.addNewDiagram();
+
+	ElementsLocation loc;
+	auto *f1 = new Element(loc);
+	DiagramContext dc1 = f1->elementInformations();
+	dc1.addValue(QStringLiteral("label"), QStringLiteral("F1"));
+	dc1.addValue(QStringLiteral("location"), QStringLiteral("UV1"));
+	dc1.addValue(QStringLiteral("comment"), QStringLiteral("Light"));
+	dc1.addValue(QStringLiteral("manufacturer"), QStringLiteral("Siemens"));
+	dc1.addValue(QStringLiteral("designation"), QStringLiteral("5SY4116-6"));
+	f1->setElementInformations(dc1);
+	diag1->addItem(f1);
+
+	auto *f2 = new Element(loc);
+	DiagramContext dc2 = f2->elementInformations();
+	dc2.addValue(QStringLiteral("label"), QStringLiteral("F2"));
+	dc2.addValue(QStringLiteral("location"), QStringLiteral("UV1"));
+	dc2.addValue(QStringLiteral("comment"), QStringLiteral("Sockets"));
+	dc2.addValue(QStringLiteral("manufacturer"), QStringLiteral("Eaton"));
+	dc2.addValue(QStringLiteral("designation"), QStringLiteral("PXL-B16/1"));
+	f2->setElementInformations(dc2);
+	diag2->addItem(f2);
+
+	auto findPart = [](QWidget *root, const QString &key) -> ElementInfoPartWidget * {
+		for (auto *w : root->findChildren<ElementInfoPartWidget *>()) {
+			if (w->key() == key) {
+				return w;
+			}
+		}
+		return nullptr;
+	};
+
+	// 1. Same-type multi-edit: common values shown, differing values show "..."
+	ElementPropertiesWidget epw(QList<Element *>{f1, f2});
+	auto *infoW = epw.findChild<ElementInfoWidget *>();
+	auto *artW = epw.findChild<ElementArticlesWidget *>();
+	QVERIFY(infoW && artW);
+	QVERIFY(infoW->isEnabled());
+	QVERIFY(artW->isEnabled());
+
+	auto *locPart = findPart(infoW, QStringLiteral("location"));
+	auto *commentPart = findPart(infoW, QStringLiteral("comment"));
+	auto *mfrPart = findPart(artW, QStringLiteral("manufacturer"));
+	auto *desigPart = findPart(artW, QStringLiteral("designation"));
+	QVERIFY(locPart && commentPart && mfrPart && desigPart);
+
+	QCOMPARE(locPart->text(), QStringLiteral("UV1"));
+	QCOMPARE(commentPart->text(), QStringLiteral("..."));
+	QCOMPARE(mfrPart->text(), QStringLiteral("..."));
+	QCOMPARE(desigPart->text(), QStringLiteral("..."));
+
+	// Edit location (common) and manufacturer (mixed), leave comment & designation on "..."
+	locPart->setText(QStringLiteral("UV2"));
+	emit locPart->textEdited(QStringLiteral("UV2"));
+	mfrPart->setText(QStringLiteral("ABB"));
+	emit mfrPart->textEdited(QStringLiteral("ABB"));
+
+	epw.apply();
+
+	// Edited fields updated on both elements; untouched "..." fields kept their original values
+	QCOMPARE(f1->elementInformations().value(QStringLiteral("location")).toString(), QStringLiteral("UV2"));
+	QCOMPARE(f2->elementInformations().value(QStringLiteral("location")).toString(), QStringLiteral("UV2"));
+	QCOMPARE(f1->elementInformations().value(QStringLiteral("manufacturer")).toString(), QStringLiteral("ABB"));
+	QCOMPARE(f2->elementInformations().value(QStringLiteral("manufacturer")).toString(), QStringLiteral("ABB"));
+	QCOMPARE(f1->elementInformations().value(QStringLiteral("comment")).toString(), QStringLiteral("Light"));
+	QCOMPARE(f2->elementInformations().value(QStringLiteral("comment")).toString(), QStringLiteral("Sockets"));
+	QCOMPARE(f1->elementInformations().value(QStringLiteral("designation")).toString(), QStringLiteral("5SY4116-6"));
+	QCOMPARE(f2->elementInformations().value(QStringLiteral("designation")).toString(), QStringLiteral("PXL-B16/1"));
+
+	// Single undo reverts both elements across both folios atomically
+	project.undoStack()->undo();
+	QCOMPARE(f1->elementInformations().value(QStringLiteral("location")).toString(), QStringLiteral("UV1"));
+	QCOMPARE(f2->elementInformations().value(QStringLiteral("location")).toString(), QStringLiteral("UV1"));
+	QCOMPARE(f1->elementInformations().value(QStringLiteral("manufacturer")).toString(), QStringLiteral("Siemens"));
+	QCOMPARE(f2->elementInformations().value(QStringLiteral("manufacturer")).toString(), QStringLiteral("Eaton"));
+
+	// 2. Mixed types (Simple + Terminal): terminal-only checkboxes are disabled while common fields stay enabled
+	auto *term = new Element(loc);
+	ElementData td = term->elementData();
+	td.m_type = ElementData::Terminal;
+	term->setElementData(td);
+	diag1->addItem(term);
+
+	ElementPropertiesWidget mixedTermEpw(QList<Element *>{f1, term});
+	auto *mixedInfo = mixedTermEpw.findChild<ElementInfoWidget *>();
+	QVERIFY(mixedInfo && mixedInfo->isEnabled());
+	auto *lockCb = mixedInfo->findChild<QCheckBox *>(QStringLiteral("m_auto_num_locked_cb"));
+	QVERIFY(lockCb);
+	QVERIFY(!lockCb->isEnabled());
+
+	// 3. Mixed types (Simple + Slave): Information and Parts tabs are disabled
+	auto *slave = new SlaveElement(loc);
+	ElementData sd = slave->elementData();
+	sd.m_type = ElementData::Slave;
+	slave->setElementData(sd);
+	diag1->addItem(slave);
+
+	ElementPropertiesWidget mixedSlaveEpw(QList<Element *>{f1, slave});
+	auto *slaveInfo = mixedSlaveEpw.findChild<ElementInfoWidget *>();
+	auto *slaveArt = mixedSlaveEpw.findChild<ElementArticlesWidget *>();
+	QVERIFY(slaveInfo && slaveArt);
+	QVERIFY(!slaveInfo->isEnabled());
+	QVERIFY(!slaveArt->isEnabled());
+}
+
+void tst_devicenavigator::testMultiEditGeneralTerminalsAndTexts()
+{
+	QETProject project;
+	Diagram *diag = project.addNewDiagram();
+	project.ensureDrawingLayer(QStringLiteral("LayerA"));
+	project.ensureDrawingLayer(QStringLiteral("LayerB"));
+
+	Element *e1 = symbol(diag);
+	Element *e2 = symbol(diag);
+	QVERIFY(e1 && e2);
+	QCOMPARE(e1->terminals().size(), 2);
+	QCOMPARE(e2->terminals().size(), 2);
+
+	// Distinct initial layers and lock states
+	e1->setLayer(QStringLiteral("LayerA"));
+	e2->setLayer(QStringLiteral("LayerB"));
+	e1->setMovable(true);
+	e2->setMovable(false);
+
+	// Distinct initial terminal names on terminal 0
+	TerminalLabel tl1 = e1->terminals().first()->label();
+	tl1.m_name = QStringLiteral("A1");
+	tl1.m_show_name = true;
+	e1->setTerminalLabel(e1->terminals().first()->stableUuid(), tl1);
+
+	TerminalLabel tl2 = e2->terminals().first()->label();
+	tl2.m_name = QStringLiteral("B1");
+	tl2.m_show_name = true;
+	e2->setTerminalLabel(e2->terminals().first()->stableUuid(), tl2);
+
+	// Add a dynamic text item on each element with distinct colors
+	auto *t1 = new DynamicElementTextItem(e1);
+	t1->setTextFrom(DynamicElementTextItem::ElementInfo);
+	t1->setInfoName(QStringLiteral("label"));
+	t1->setColor(Qt::black);
+	e1->addDynamicTextItem(t1);
+
+	auto *t2 = new DynamicElementTextItem(e2);
+	t2->setTextFrom(DynamicElementTextItem::ElementInfo);
+	t2->setInfoName(QStringLiteral("label"));
+	t2->setColor(Qt::blue);
+	e2->addDynamicTextItem(t2);
+
+	// Add a text group "G" on each element with frame = false
+	ElementTextItemGroup *g1 = e1->addTextGroup(QStringLiteral("G"));
+	ElementTextItemGroup *g2 = e2->addTextGroup(QStringLiteral("G"));
+	QVERIFY(g1 && g2);
+	g1->setFrame(false);
+	g2->setFrame(false);
+
+	ElementPropertiesWidget epw(QList<Element *>{e1, e2});
+
+	// 0. Information tab checkbox edited while another tab is active (must not be skipped by isVisible())
+	auto *infoW = epw.findChild<ElementInfoWidget *>();
+	QVERIFY(infoW);
+	auto *bomCb = infoW->findChild<QCheckBox *>(QStringLiteral("m_exclude_from_bom_cb"));
+	if (!bomCb) {
+		for (QCheckBox *cb : infoW->findChildren<QCheckBox *>()) {
+			if (cb->text().contains(QStringLiteral("bill of materials"), Qt::CaseInsensitive)) {
+				bomCb = cb;
+				break;
+			}
+		}
+	}
+	QVERIFY(bomCb);
+	bomCb->setChecked(true);
+	// Switch away from Information tab to General tab before applying
+	auto *tabWidget = epw.findChild<QTabWidget *>();
+	QVERIFY(tabWidget && tabWidget->count() >= 5);
+	tabWidget->setCurrentIndex(tabWidget->count() - 1);
+
+	// 1. General tab: mixed layer shows "...", mixed lock is PartiallyChecked
+	auto *layerCb = epw.findChild<QComboBox *>(QStringLiteral("m_element_layer_cb"));
+	auto *lockCb = epw.findChild<QCheckBox *>(QStringLiteral("m_multi_lock_cb"));
+	QVERIFY(layerCb && lockCb);
+	QCOMPARE(layerCb->currentText(), QStringLiteral("..."));
+	QCOMPARE(lockCb->checkState(), Qt::PartiallyChecked);
+
+	// Select LayerA and check Lock Position
+	const int idxA = layerCb->findData(QStringLiteral("LayerA"));
+	QVERIFY(idxA >= 0);
+	layerCb->setCurrentIndex(idxA);
+	lockCb->click();
+
+	// 2. Terminals tab: differing terminal name shows "...", changing Show keeps individual names
+	auto *termW = epw.findChild<ElementTerminalsWidget *>();
+	QVERIFY(termW);
+	auto *termTable = termW->findChild<QTableWidget *>();
+	QVERIFY(termTable);
+	QCOMPARE(termTable->rowCount(), 2);
+	auto *nameEdit = qobject_cast<QLineEdit *>(termTable->cellWidget(0, 1));
+	auto *showCb = qobject_cast<QCheckBox *>(termTable->cellWidget(0, 0));
+	QVERIFY(nameEdit && showCb);
+	QCOMPARE(nameEdit->text(), QStringLiteral("..."));
+	QVERIFY(showCb->isChecked());
+	showCb->click(); // toggle Show -> false, without touching Name ("...")
+
+	// 3. Texts tab: edit frame property on text AND on text group "G" via model
+	auto *textEd = epw.findChild<DynamicElementTextItemEditor *>();
+	QVERIFY(textEd);
+	auto *textTree = textEd->findChild<QTreeView *>();
+	QVERIFY(textTree && textTree->isEnabled());
+	auto *model = qobject_cast<DynamicElementTextModel *>(textTree->model());
+	QVERIFY(model);
+	bool toggledFrame = false;
+	bool toggledGroupFrame = false;
+	for (int topRow = 0; topRow < model->rowCount(); ++topRow) {
+		QModelIndex topIdx = model->index(topRow, 0);
+		for (int r = 0; r < model->rowCount(topIdx); ++r) {
+			QModelIndex valIdx = model->index(r, 1, topIdx);
+			const int role = valIdx.data(Qt::UserRole + 1).toInt();
+			if (role == DynamicElementTextModel::frame && !toggledFrame) {
+				model->setData(valIdx, Qt::Checked, Qt::CheckStateRole);
+				toggledFrame = true;
+			} else if (role == DynamicElementTextModel::grpFrame && !toggledGroupFrame) {
+				model->setData(valIdx, Qt::Checked, Qt::CheckStateRole);
+				toggledGroupFrame = true;
+			}
+		}
+	}
+	QVERIFY(toggledFrame);
+	QVERIFY(toggledGroupFrame);
+
+	// Apply all changes in a single atomic macro (while General tab is active)
+	epw.apply();
+
+	// Checkbox from inactive Information tab was applied
+	QCOMPARE(e1->elementInformations().value(QStringLiteral("exclude_from_bom")).toString(), QStringLiteral("true"));
+	QCOMPARE(e2->elementInformations().value(QStringLiteral("exclude_from_bom")).toString(), QStringLiteral("true"));
+	QCOMPARE(e1->layer(), QStringLiteral("LayerA"));
+	QCOMPARE(e2->layer(), QStringLiteral("LayerA"));
+	QVERIFY(!e1->isMovable());
+	QVERIFY(!e2->isMovable());
+	QVERIFY(!e1->terminals().first()->label().m_show_name);
+	QVERIFY(!e2->terminals().first()->label().m_show_name);
+	// Individual terminal names were preserved
+	QCOMPARE(e1->terminals().first()->label().m_name, QStringLiteral("A1"));
+	QCOMPARE(e2->terminals().first()->label().m_name, QStringLiteral("B1"));
+	// Both dynamic texts AND both text groups "G" received frame = true
+	QVERIFY(t1->frame());
+	QVERIFY(t2->frame());
+	QVERIFY(g1->frame());
+	QVERIFY(g2->frame());
+	QCOMPARE(t1->color(), QColor(Qt::black));
+	QCOMPARE(t2->color(), QColor(Qt::blue));
+
+	// Single undo reverts Information checkbox, Layer, Lock Position, Terminals, Texts, and Text Groups atomically
+	project.undoStack()->undo();
+	QVERIFY(e1->elementInformations().value(QStringLiteral("exclude_from_bom")).toString() != QStringLiteral("true"));
+	QVERIFY(e2->elementInformations().value(QStringLiteral("exclude_from_bom")).toString() != QStringLiteral("true"));
+	QCOMPARE(e1->layer(), QStringLiteral("LayerA"));
+	QCOMPARE(e2->layer(), QStringLiteral("LayerB"));
+	QVERIFY(e1->isMovable());
+	QVERIFY(!e2->isMovable());
+	QVERIFY(e1->terminals().first()->label().m_show_name);
+	QVERIFY(e2->terminals().first()->label().m_show_name);
+	QVERIFY(!t1->frame());
+	QVERIFY(!t2->frame());
+	QVERIFY(!g1->frame());
+	QVERIFY(!g2->frame());
 }
 
 QTEST_MAIN(tst_devicenavigator)

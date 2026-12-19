@@ -51,8 +51,8 @@ namespace CLIExport {
 		  qelectrotech --export-labels  <project.qet> <output.csv|.xlsx> devices|terminals|cables|wires [--full-designation]
 		  qelectrotech --export-bom     <project.qet> <output.csv|.xlsx> [--no-slaves] [--no-junctions]
 		  qelectrotech --export-wiring  <project.qet> <output.csv|.xlsx>
-		  qelectrotech --export-nets    <project.qet> <output.json>
-		  qelectrotech --export-links   <project.qet> <output.csv>
+		  qelectrotech --export-nets    <project.qet> <output.json>  (JSON only: no .xlsx)
+		  qelectrotech --export-links   <project.qet> <output.csv|.xlsx>
 		  qelectrotech --check-device-types <project.qet> <output.csv>
 		  qelectrotech --export-device-types <project.qet> <output.csv>
 		  qelectrotech --export-device-types-brief <project.qet> <output.csv>

@@ -16,6 +16,9 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "diagramview.h"
+#include "undocommand/alignselectioncommand.h"
+#include "diagramcontent.h"
+#include "qetgraphicsitem/qetshapeitem.h"
 #include "itemdescription.h"
 #include "shownkinds.h"
 #include "drawinglayers/drawinglayers.h"
@@ -3464,6 +3467,7 @@ QList<QAction *> DiagramView::contextMenuActions() const
 			list << qde->m_select_same_symbols;
 			list << qde->m_show_as_dot;
 			list << qde->m_replace_symbols;
+			list << qde->m_add_pin_table;
 			list << m_separators.at(1);
 			list << qde->m_selection_actions_group.actions();
 			list << qde->m_align_menu->menuAction();
@@ -3726,6 +3730,71 @@ bool DiagramView::cableCoreMenu(const QPoint &menu_pos, const QPoint &global_pos
 }
 
 /**
+	@brief DiagramView::addAlignToItemMenu
+	When the right click is on one of two or more selected items, adds
+	"Align to this item" to @a menu, just before the Align submenu: the other
+	items line up on the one clicked, which stays where it is.
+	@param menu : the context menu being built
+	@param pos : where it was clicked, in view coordinates
+*/
+void DiagramView::addAlignToItemMenu(QMenu *menu, const QPoint &pos)
+{
+	QETDiagramEditor *qde = diagramEditor();
+	if (!qde || m_diagram->isReadOnly())
+		return;
+		//What can be lined up under the cursor: a selected symbol, picture,
+		//free text or shape. A wire drawn over a symbol, or a text of the
+		//symbol, is passed over for the item it belongs to.
+	QGraphicsObject *reference = nullptr;
+	const QList<QGraphicsItem *> under = items(pos);
+	for (QGraphicsItem *candidate : under)
+	{
+		for (QGraphicsItem *item = candidate ; item ; item = item->parentItem())
+		{
+			if (item->isSelected() && (qgraphicsitem_cast<Element *>(item)
+					|| qgraphicsitem_cast<DiagramImageItem *>(item)
+					|| qgraphicsitem_cast<IndependentTextItem *>(item)
+					|| qgraphicsitem_cast<QetShapeItem *>(item))) {
+				reference = item->toGraphicsObject();
+				break;
+			}
+		}
+		if (reference)
+			break;
+	}
+	if (!reference || AlignSelectionCommand::unitCount(DiagramContent(m_diagram)) < 2)
+		return;
+
+	QAction *before = qde->m_align_menu->menuAction();
+	if (!menu->actions().contains(before))
+		return;
+	QMenu *submenu = new QMenu(tr("Align to this item"), menu);
+	const struct { AlignSelectionCommand::Mode mode; const QIcon &icon; QString text; } entries[] = {
+		{AlignSelectionCommand::AlignLeft,    QET::Icons::AlignLeft,    tr("Align left")},
+		{AlignSelectionCommand::AlignHCenter, QET::Icons::AlignHCenter, tr("Centre horizontally")},
+		{AlignSelectionCommand::AlignRight,   QET::Icons::AlignRight,   tr("Align right")},
+		{AlignSelectionCommand::AlignTop,     QET::Icons::AlignTop,     tr("Align top")},
+		{AlignSelectionCommand::AlignVCenter, QET::Icons::AlignVCenter, tr("Centre vertically")},
+		{AlignSelectionCommand::AlignBottom,  QET::Icons::AlignBottom,  tr("Align bottom")}
+	};
+	QPointer<QGraphicsObject> guarded(reference);
+	for (const auto &entry : entries)
+	{
+		const AlignSelectionCommand::Mode mode = entry.mode;
+		submenu->addAction(entry.icon, entry.text, this, [this, mode, guarded]() {
+			if (!guarded)
+				return;
+			auto *command = new AlignSelectionCommand(m_diagram, mode, nullptr, guarded);
+			if (command->isValid())
+				m_diagram->undoStack().push(command);
+			else
+				delete command;
+		});
+	}
+	menu->insertMenu(before, submenu);
+}
+
+/**
 	@brief DiagramView::contextMenuEvent
 	@param e
 */
@@ -3896,6 +3965,9 @@ void DiagramView::contextMenuEvent(QContextMenuEvent *e)
 			if (! list.isEmpty()) context_menu->addSeparator();
 		}
 		context_menu->addActions(list);
+			//A menu opened from the keyboard has no click to name an item
+		if (!from_keyboard)
+			addAlignToItemMenu(context_menu, menu_pos);
 		context_menu->popup(menu_global_pos);
 		e->accept();
 	}

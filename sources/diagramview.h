@@ -175,6 +175,7 @@ class DiagramView : public PaletteGraphicsView
 		void editSelection();
 		void setEventInterface (DVEventInterface *event_interface);
 		QList<QAction *> contextMenuActions() const;
+		void addAlignToItemMenu(QMenu *menu, const QPoint &pos);
 		QAction *drawStyleMenuAction(const QList<QGraphicsItem *> &selected_items) const;
 		/// Last mouse position seen by mouseMoveEvent(), in viewport
 		/// coordinates -- (-1, -1) if the mouse hasn't moved over this

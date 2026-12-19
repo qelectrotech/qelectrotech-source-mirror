@@ -29,12 +29,26 @@ AddPartCommand::AddPartCommand(const QString &text,
 							   QPointer<ElementScene> scene,
 							   QGraphicsItem *part,
 							   QUndoCommand *parent) :
+	AddPartCommand{text, scene, QVector<QGraphicsItem *>{part}, parent}
+{}
+
+/**
+ * @brief AddPartCommand::AddPartCommand
+ * @param text : text of the undo command
+ * @param scene : scene where @a parts must be added
+ * @param parts : parts to add, together, in one undo step
+ * @param parent : parent undo command
+ */
+AddPartCommand::AddPartCommand(const QString &text,
+							   QPointer<ElementScene> scene,
+							   const QVector<QGraphicsItem *> &parts,
+							   QUndoCommand *parent) :
 	QUndoCommand{parent},
 	m_scene{scene},
-	m_part{part}
+	m_part(parts)
 {
 	setText(text);
-	m_scene->qgiManager().manage(part);
+	m_scene->qgiManager().manage(m_part);
 }
 
 /**
@@ -43,7 +57,7 @@ AddPartCommand::AddPartCommand(const QString &text,
 AddPartCommand::~AddPartCommand()
 {
 	if (m_scene) {
-		m_scene->qgiManager().release(m_part.first());
+		m_scene->qgiManager().release(m_part);
 	}
 }
 
@@ -68,14 +82,22 @@ void AddPartCommand::redo()
 
 	if (m_first_redo)
 	{
-		auto part_{m_part.first()};
-		if (!part_->zValue())
+		bool z_defined{false};
+		qreal z_{0};
+		for (auto part_ : m_part)
 		{
-			// the added part has no specific zValue already defined, we put it
-			// above existing items (but still under terminals)
-			const auto existing_items = m_scene->zItems(ElementScene::SortByZValue | ElementScene::SelectedOrNot);
-			const auto z_{existing_items.count() ? existing_items.last()->zValue() + 1 : 1};
-			part_->setZValue(z_);
+			if (part_->zValue()) {
+				continue;
+			}
+			if (!z_defined)
+			{
+				// the added part has no specific zValue already defined, we
+				// put it above existing items (but still under terminals)
+				const auto existing_items = m_scene->zItems(ElementScene::SortByZValue | ElementScene::SelectedOrNot);
+				z_ = existing_items.count() ? existing_items.last()->zValue() + 1 : 1;
+				z_defined = true;
+			}
+			part_->setZValue(z_++);
 		}
 		m_scene->clearSelection();
 		m_first_redo = false;

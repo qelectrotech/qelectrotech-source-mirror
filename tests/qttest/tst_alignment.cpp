@@ -298,6 +298,33 @@ private slots:
 		QVERIFY(Alignment::distributeOffsets(wide, true, 10).isEmpty());
 	}
 
+	// "Align to this item": everything lines up on the item clicked, which
+	// itself does not move -- whatever its place among the others
+	void referenceItemStaysAndOthersJoinIt()
+	{
+		const QList<Alignment::Item> items = threeItems();
+		for (int reference = 0 ; reference < 3 ; ++reference) {
+			const QList<QPointF> left = Alignment::alignOffsets(items, Alignment::Left, reference);
+			QVERIFY(left.at(reference).isNull());
+			for (int i = 0 ; i < 3 ; ++i)
+				QCOMPARE(items.at(i).edges.left() + left.at(i).x(), items.at(reference).edges.left());
+			const QList<QPointF> mid = Alignment::alignOffsets(items, Alignment::VCenter, reference);
+			QVERIFY(mid.at(reference).isNull());
+			for (int i = 0 ; i < 3 ; ++i)
+				QCOMPARE(items.at(i).ref.y() + mid.at(i).y(), items.at(reference).ref.y());
+		}
+	}
+
+	// A reference that is not in the list is ignored: the selection's own edge
+	void badReferenceFallsBackToTheSelection()
+	{
+		const QList<Alignment::Item> items = threeItems();
+		QCOMPARE(Alignment::alignOffsets(items, Alignment::Left, 7),
+			 Alignment::alignOffsets(items, Alignment::Left));
+		QCOMPARE(Alignment::alignOffsets(items, Alignment::Right, -1),
+			 Alignment::alignOffsets(items, Alignment::Right));
+	}
+
 	void emptySelection()
 	{
 		QVERIFY(Alignment::alignOffsets({}, Alignment::Left).isEmpty());
