@@ -41,6 +41,7 @@
 #include <editor/esevent/eseventsetorigin.h>
 #include <editor/esevent/eseventadddynamictextfield.h>
 #include <editor/esevent/eseventmeasure.h>
+#include <editor/ui/lengthspinbox.h>
 #include <elementdialog.h>
 #include <editor/graphicspart/partterminal.h>
 #include <editor/terminalnamecheck.h>
@@ -191,6 +192,8 @@ void QETElementEditor::setLocation(const ElementsLocation &location)
 	m_opened_from_file = false;
 	setReadOnly(!location.isWritable());
 	updateTitle();
+		//The fields in mm follow the scale of the new place
+	LengthSpinBox::refreshAll(this);
 
 }
 
@@ -200,6 +203,18 @@ void QETElementEditor::setLocation(const ElementsLocation &location)
  */
 ElementsLocation QETElementEditor::location() const {
 	return m_location;
+}
+
+/**
+	@brief QETElementEditor::pxPerMm
+	@return how many pixels make a millimetre for the symbol being edited:
+	its project's scale when the project is drawn to scale, else 2 px/mm
+	(ESEventMeasure::pxPerMmFor()). The tape measure and the fields in
+	millimetres use it.
+*/
+qreal QETElementEditor::pxPerMm() const
+{
+	return ESEventMeasure::pxPerMmFor(m_location.project());
 }
 
 /**

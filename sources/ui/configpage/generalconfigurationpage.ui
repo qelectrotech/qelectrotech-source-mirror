@@ -2606,6 +2606,16 @@
         </widget>
        </item>
        <item>
+        <widget class="QCheckBox" name="m_editor_sizes_mm_cb">
+         <property name="toolTip">
+          <string>Off, the default: the position and size fields of the symbol editor are in pixels. On: they show and take millimetres, at 2 px per mm, or at the scale of the project the symbol belongs to when that project is drawn to scale. Symbols are still saved in pixels.</string>
+         </property>
+         <property name="text">
+          <string>Symbol editor: show sizes in millimetres</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <widget class="QCheckBox" name="m_check_terminal_names_cb">
          <property name="toolTip">
           <string>When saving a symbol: refuse two terminals with the same name, and report terminals without a name (IEC 61666).</string>
@@ -2701,6 +2711,7 @@
   <tabstop>DiagramEditor_yKeyGridFine_sb</tabstop>
   <tabstop>DiagramEditor_xKeyGridFine_sb</tabstop>
   <tabstop>m_editor_like_folio_cb</tabstop>
+  <tabstop>m_editor_sizes_mm_cb</tabstop>
   <tabstop>m_check_terminal_names_cb</tabstop>
  </tabstops>
  <resources/>
