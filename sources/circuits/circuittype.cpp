@@ -256,8 +256,8 @@ QDomElement CircuitInstance::toXml(QDomDocument &document) const
 	circuit.setAttribute(QStringLiteral("valueset"), value_set);
 	circuit.setAttribute(QStringLiteral("designation"), designation);
 	circuit.setAttribute(QStringLiteral("folio"), folio.toString());
-	circuit.setAttribute(QStringLiteral("x"), QString::number(origin.x()));
-	circuit.setAttribute(QStringLiteral("y"), QString::number(origin.y()));
+	circuit.setAttribute(QStringLiteral("x"), QString::number(origin.x(), 'g', 17));
+	circuit.setAttribute(QStringLiteral("y"), QString::number(origin.y(), 'g', 17));
 	valuesToXml(document, circuit, values);
 	return circuit;
 }
@@ -303,23 +303,20 @@ const CircuitInstance *CircuitSet::instance(const QUuid &uuid) const
 const CircuitInstance *CircuitSet::instanceOfItem(const QUuid &item_uuid) const
 {
 	if (item_uuid.isNull()) return nullptr;
-	for (const CircuitInstance &i : instances) {
-		const CircuitType *t = type(i.type);
-		if (!t) continue;
-		for (const QString &id : t->itemIds()) {
-			if (i.itemUuid(id) == item_uuid) return &i;
-		}
-	}
-	return nullptr;
+	const QUuid found = itemInstances().value(item_uuid);
+	return found.isNull() ? nullptr : instance(found);
 }
 
 QHash<QUuid, QUuid> CircuitSet::itemInstances() const
 {
 	QHash<QUuid, QUuid> index;
+		//Each type's drawing is walked once, not once per instance
+	QHash<QUuid, QStringList> ids;
+	for (const CircuitType &t : types) ids.insert(t.uuid, t.itemIds());
 	for (const CircuitInstance &i : instances) {
-		const CircuitType *t = type(i.type);
-		if (!t) continue;
-		for (const QString &id : t->itemIds()) index.insert(i.itemUuid(id), i.uuid);
+		const auto it = ids.constFind(i.type);
+		if (it == ids.cend()) continue;
+		for (const QString &id : *it) index.insert(i.itemUuid(id), i.uuid);
 	}
 	return index;
 }

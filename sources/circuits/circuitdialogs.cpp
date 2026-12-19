@@ -352,6 +352,15 @@ void CircuitTypesDialog::removeValueSet()
 	CircuitType &type = m_circuits.types[m_shown];
 	const int column = m_sets->currentColumn() >= 1 ? m_sets->currentColumn() - 1 : int(type.value_sets.size()) - 1;
 	if (column < 0 || column >= type.value_sets.size()) return;
+	for (const CircuitInstance &instance : std::as_const(m_circuits.instances)) {
+		if (instance.type == type.uuid
+				&& instance.value_set == type.value_sets.at(column).name) {
+			QMessageBox::information(this, tr("Remove value set"),
+									 tr("Instances still use the value set \"%1\". Detach them "
+										"first, or keep the set.").arg(type.value_sets.at(column).name));
+			return;
+		}
+	}
 	type.value_sets.removeAt(column);
 	showType(m_shown);
 }

@@ -1,4 +1,21 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "circuits/circuitbuilder.h"
@@ -364,6 +381,31 @@ private slots:
 		CircuitSet none;
 		project.setCircuits(none);
 		QVERIFY(!project.usesElement(location));
+	}
+
+		//Only the type's own names are filled in: any other ${...} stays
+		//as typed, rather than becoming an empty text
+	void unknownNamesStayAsTyped()
+	{
+		CircuitType type;
+		type.variables.append({QStringLiteral("ref"), QStringLiteral("R0")});
+		CircuitInstance i;
+		i.designation = QStringLiteral("A3");
+		QCOMPARE(CircuitBuilder::substitute(QStringLiteral("${designation}-K1 ${ref} cost ${total}"), type, i),
+				 QStringLiteral("A3-K1 R0 cost ${total}"));
+	}
+
+		//An instance's origin survives save and open exactly
+	void originIsSavedExactly()
+	{
+		CircuitInstance i;
+		i.uuid = QUuid::createUuid();
+		i.type = QUuid::createUuid();
+		i.origin = QPointF(1234567.25, 0.1 + 0.2);
+		QDomDocument document;
+		const CircuitInstance back = CircuitInstance::fromXml(i.toXml(document));
+		QCOMPARE(back.origin.x(), i.origin.x());
+		QCOMPARE(back.origin.y(), i.origin.y());
 	}
 
 		//A project with no circuit writes no <circuits>

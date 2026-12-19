@@ -98,7 +98,11 @@ QString CircuitBuilder::substitute(const QString &text, const CircuitType &type,
 	while (it.hasNext()) {
 		const QRegularExpressionMatch match = it.next();
 		result += text.mid(last, match.capturedStart() - last);
-		result += instance.value(type, match.captured(1));
+		const QString name = match.captured(1);
+		bool known = name == QLatin1String("designation");
+		for (const CircuitVariable &v : type.variables) known = known || v.name == name;
+			//A name the type does not know stays as it was typed
+		result += known ? instance.value(type, name) : match.captured(0);
 		last = match.capturedEnd();
 	}
 	result += text.mid(last);
