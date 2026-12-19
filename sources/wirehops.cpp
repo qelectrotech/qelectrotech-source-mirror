@@ -38,6 +38,34 @@ namespace {
 		return value > qMin(a, b) + margin && value < qMax(a, b) - margin;
 	}
 
+	QVector<QPointF> straightRunEndpoints(const QVector<QPointF> &points)
+	{
+		QVector<QPointF> endpoints;
+		endpoints.reserve(points.size());
+		for (const QPointF &next : points)
+		{
+			if (!endpoints.isEmpty() && endpoints.last() == next) {
+				continue;
+			}
+			if (endpoints.size() >= 2)
+			{
+				const QPointF &start = endpoints.at(endpoints.size() - 2);
+				const QPointF &middle = endpoints.last();
+				const bool continues_horizontally =
+					start.y() == middle.y() && middle.y() == next.y()
+					&& strictlyBetween(middle.x(), start.x(), next.x(), 0);
+				const bool continues_vertically =
+					start.x() == middle.x() && middle.x() == next.x()
+					&& strictlyBetween(middle.y(), start.y(), next.y(), 0);
+				if (continues_horizontally || continues_vertically) {
+					endpoints.removeLast();
+				}
+			}
+			endpoints.append(next);
+		}
+		return endpoints;
+	}
+
 		//The hops of @a hops lying on the segment @a a - @a b, ordered from @a a
 	QList<QPointF> hopsOnSegment(const QPointF &a, const QPointF &b,
 								 const QList<QPointF> &hops, bool horizontal)
@@ -93,11 +121,11 @@ WireHops::Mode WireHops::fromString(const QString &string)
 	@param mode : which wire of a crossing hops
 	@return the points where @a wire hops, in the order of @a wire.
 
-	A crossing is kept only if it lies strictly inside the segment of the
-	other wire (a wire ending or bending on this one is a junction, not a
-	crossing) and at least one hop radius from the ends of this wire's
-	segment, so the arc fits. Of two crossings closer than one arc
-	width, only the first hops.
+	Internal points along a straight run do not count as ends. A crossing
+	is kept only if it lies strictly inside the other wire's run and more
+	than one hop radius from the ends of this wire's run. A wire ending or
+	bending on this one is not a crossing. Of two crossings closer than
+	one arc width, only the first hops.
 */
 QList<QPointF> WireHops::crossings(const QVector<QPointF> &wire,
 								   const QList<QVector<QPointF>> &others,
@@ -108,17 +136,24 @@ QList<QPointF> WireHops::crossings(const QVector<QPointF> &wire,
 		return hops;
 	}
 
+	const auto endpoints = straightRunEndpoints(wire);
+	QList<QVector<QPointF>> other_runs;
+	other_runs.reserve(others.size());
+	for (const auto &other : others) {
+		other_runs.append(straightRunEndpoints(other));
+	}
+
 	const bool horizontal = mode == Mode::Horizontal;
-	for (int i = 0 ; i < wire.size() - 1 ; ++i)
+	for (int i = 0 ; i < endpoints.size() - 1 ; ++i)
 	{
-		const QPointF a = wire.at(i);
-		const QPointF b = wire.at(i + 1);
+		const QPointF a = endpoints.at(i);
+		const QPointF b = endpoints.at(i + 1);
 		if (horizontal ? !isHorizontal(a, b) : !isVertical(a, b)) {
 			continue;
 		}
 
 		QList<QPointF> on_segment;
-		for (const auto &other : others)
+		for (const auto &other : other_runs)
 		{
 			for (int j = 0 ; j < other.size() - 1 ; ++j)
 			{
@@ -177,12 +212,14 @@ QPainterPath WireHops::path(const QVector<QPointF> &wire,
 	}
 
 	const bool horizontal = mode == Mode::Horizontal;
-	path.moveTo(wire.first());
-	for (int i = 0 ; i < wire.size() - 1 ; ++i)
+	const bool draw_hops = mode != Mode::None && !hops.isEmpty();
+	const auto points = draw_hops ? straightRunEndpoints(wire) : wire;
+	path.moveTo(points.first());
+	for (int i = 0 ; i < points.size() - 1 ; ++i)
 	{
-		const QPointF a = wire.at(i);
-		const QPointF b = wire.at(i + 1);
-		const bool hops_here = mode != Mode::None
+		const QPointF a = points.at(i);
+		const QPointF b = points.at(i + 1);
+		const bool hops_here = draw_hops
 				&& (horizontal ? isHorizontal(a, b) : isVertical(a, b));
 
 		if (hops_here)

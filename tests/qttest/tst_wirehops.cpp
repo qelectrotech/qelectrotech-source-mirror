@@ -81,9 +81,24 @@ private slots:
 		QTest::newRow("horizontal mode, vertical wire") << vertical << horizontal << h << QList<QPointF>();
 		QTest::newRow("vertical hops") << vertical << horizontal << v << QList<QPointF>{{50, 0}};
 		QTest::newRow("vertical mode, horizontal wire") << horizontal << vertical << v << QList<QPointF>();
+		const QVector<QPointF> split_horizontal{{100, 0}, {50, 0}, {50, 0}, {0, 0}};
+		const QVector<QPointF> split_vertical{{50, -20}, {50, 0}, {50, 20}};
+		QTest::newRow("horizontal hop at two internal points")
+				<< split_horizontal << split_vertical << h << QList<QPointF>{{50, 0}};
+		QTest::newRow("vertical hop at two internal points")
+				<< split_vertical << split_horizontal << v << QList<QPointF>{{50, 0}};
+		QTest::newRow("hop spans an internal point")
+				<< split_horizontal << line({52, -20}, {52, 20}) << h
+				<< QList<QPointF>{{52, 0}};
 		QTest::newRow("reversed wire") << line({100, 0}, {0, 0}) << vertical << h << QList<QPointF>{{50, 0}};
 		QTest::newRow("T: other ends on the wire") << horizontal << line({50, 0}, {50, 20}) << h << QList<QPointF>();
 		QTest::newRow("T: other starts on the wire") << horizontal << line({50, -20}, {50, 0}) << h << QList<QPointF>();
+		QTest::newRow("other bends on the wire")
+				<< horizontal << QVector<QPointF>{{50, -20}, {50, 0}, {70, 0}} << h
+				<< QList<QPointF>();
+		QTest::newRow("other doubles back at the wire")
+				<< horizontal << QVector<QPointF>{{50, -20}, {50, 0}, {50, -10}} << h
+				<< QList<QPointF>();
 		QTest::newRow("too near the wire's end") << horizontal << line({2, -20}, {2, 20}) << h << QList<QPointF>();
 		QTest::newRow("parallel") << horizontal << line({0, 10}, {100, 10}) << h << QList<QPointF>();
 		QTest::newRow("misses") << horizontal << line({150, -20}, {150, 20}) << h << QList<QPointF>();
@@ -113,13 +128,14 @@ private slots:
 
 	void pathWithoutHopsIsThePlainWire()
 	{
-		const QVector<QPointF> wire{{0, -40}, {0, 0}, {100, 0}};
+		const QVector<QPointF> wire{{0, -40}, {0, 0}, {50, 0}, {100, 0}};
 		QPainterPath plain;
-		plain.moveTo(wire.at(0));
-		plain.lineTo(wire.at(1));
-		plain.lineTo(wire.at(2));
+		plain.moveTo(wire.first());
+		for (qsizetype i = 1; i < wire.size(); ++i) {
+			plain.lineTo(wire.at(i));
+		}
 		QCOMPARE(WireHops::path(wire, {}, Mode::Horizontal), plain);
-		QCOMPARE(WireHops::path(wire, {{50, 0}}, Mode::None), plain);
+		QCOMPARE(WireHops::path(wire, {{60, 0}}, Mode::None), plain);
 	}
 
 	void pathArcs_data()
@@ -156,6 +172,16 @@ private slots:
 							.arg(actual.width()).arg(actual.height())));
 		QCOMPARE(path.pointAtPercent(0), wire.first());
 		QCOMPARE(path.pointAtPercent(1), wire.last());
+	}
+
+	void pathAcrossInternalPoints()
+	{
+		const QVector<QPointF> split{
+			{100, 0}, {70, 0}, {48, 0}, {20, 0}, {0, 0}};
+		const QList<QPointF> hops{{70, 0}, {50, 0}};
+		const auto straight = line(split.first(), split.last());
+		QCOMPARE(WireHops::path(split, hops, Mode::Horizontal),
+				 WireHops::path(straight, hops, Mode::Horizontal));
 	}
 
 	void savedSettingSurvivesResave()
