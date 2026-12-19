@@ -25,6 +25,7 @@
 #include <dataBase/ui/summaryquerywidget.h>
 #include <diagram.h>
 #include <undocommand/addgraphicsobjectcommand.h>
+#include <qetgraphicsitem/element.h>
 #include <qetgraphicsitem/ViewItem/projectdbmodel.h>
 #include <qetgraphicsitem/ViewItem/qetgraphicsheaderitem.h>
 #include <qetgraphicsitem/ViewItem/qetgraphicstableitem.h>
@@ -179,6 +180,9 @@ void QetGraphicsTableFactory::createAndAddListTable(Diagram *diagram, int kind)
 			d->setWindowTitle(QObject::tr("Add a signal list"));
 			d->setTableName(QObject::tr("Signal list"));
 			break;
+		case ListQueryWidget::Pins:
+				//Made by createAndAddPinTable(), which names the device
+			return;
 	}
 
 	if (d->exec()) {
@@ -190,6 +194,34 @@ void QetGraphicsTableFactory::createAndAddListTable(Diagram *diagram, int kind)
 		if (plc) QApplication::setOverrideCursor(Qt::WaitCursor);
 		create(diagram, d.data());
 		if (plc) QApplication::restoreOverrideCursor();
+	}
+}
+
+/**
+	@brief QetGraphicsTableFactory::createAndAddPinTable
+	Open the usual table dialog for the pin table of @p element -- one
+	row per terminal and wire: terminal, wire number, where the wire
+	goes, sheet -- and add the table it makes to @p diagram. The device
+	is named in the table's query by its uuid.
+	@param diagram
+	@param element
+*/
+void QetGraphicsTableFactory::createAndAddPinTable(Diagram *diagram, Element *element)
+{
+	if (!diagram || !element || diagram->views().isEmpty()) {
+		return;
+	}
+	QString name = element->actualLabel();
+	if (name.isEmpty()) {
+		name = element->name();
+	}
+	auto *widget = new ListQueryWidget(ListQueryWidget::Pins);
+	widget->setDevice(element->uuid(), name);
+	QScopedPointer<AddTableDialog> d(new AddTableDialog(widget, diagram->views().first()));
+	d->setWindowTitle(QObject::tr("Add a pin table"));
+	d->setTableName(QObject::tr("Pins of %1").arg(name));
+	if (d->exec()) {
+		create(diagram, d.data());
 	}
 }
 
@@ -425,7 +457,7 @@ QetGraphicsTableItem *QetGraphicsTableFactory::newTable(Diagram *diagram, AddTab
 				//A list the project database answers (#1878 B9-B11)
 			auto *db_model = new ProjectDBModel(diagram->project(), diagram->project());
 			db_model->setIdentifier(ListQueryWidget::modelIdentifier(list_widget->kind()));
-			db_model->setQuery(ListQueryWidget::queryStr(list_widget->kind()));
+			db_model->setQuery(list_widget->query());
 			model = db_model;
 		} else if (auto query_widget = dynamic_cast<CableQueryWidget *>(dialog->contentWidget())) {
 			auto *cable_model = new CableListModel(diagram->project(), diagram->project());
