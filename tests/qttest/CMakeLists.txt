@@ -3202,3 +3202,6 @@ endif()
 # Forum topic 3274: a dragged wire segment no longer leaves a dead-end stub
 # sticking out of the terminal it was dragged level with or past.
 qet_add_app_test(tst_conductorstub tst_conductorstub.cpp)
+
+# "Align to this item" (#1069 stage 2b): the clicked symbol stays, the rest line up on it.
+qet_add_app_test(tst_alignreference tst_alignreference.cpp)
