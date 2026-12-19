@@ -19,6 +19,7 @@
 #define ADDTERMINALSTRIPITEMDIALOG_H
 
 #include <QDialog>
+#include <QHash>
 #include <QPointer>
 #include <QVector>
 #include <Qt>
@@ -26,6 +27,7 @@
 class Diagram;
 class Element;
 class QETProject;
+class SheetTitleWidget;
 class TerminalStrip;
 
 namespace Ui {
@@ -87,6 +89,15 @@ class AddTerminalStripItemDialog : public QDialog
 		void applyFilters();
 		void updatePlacedStates();
 		void placeRow(const PlanRow &row, Diagram *folio);
+			/// The sheet title typed in the dialog, with its variables
+			/// read from @a row -- the plan placed on that sheet.
+			/// Nothing when no title was typed, and no command at all
+			/// when the sheet already carries this very title
+		void setSheetTitle(Diagram *folio, const PlanRow &row) const;
+			/// What the variables of a sheet title read on the sheet
+			/// @a row is placed on: the strip the plan draws, its
+			/// plant and place, and the label the list shows
+		static QHash<QString, QString> titleValues(const PlanRow &row);
 		void updateButtons();
 			/// Where on @p folio the plan is placed: the point chosen
 			/// in the dialog, the drawing of the plan (@p body) aligned
@@ -105,6 +116,9 @@ class AddTerminalStripItemDialog : public QDialog
 			/// points of the text alignment dialog. Top left, where
 			/// terminal strips were always placed, until it is changed
 		Qt::Alignment m_placement{Qt::AlignTop | Qt::AlignLeft};
+			/// The sheet title of the sheets a plan is placed on,
+			/// with the variables of that plan beside it
+		SheetTitleWidget *m_sheet_title = nullptr;
 		Ui::AddTerminalStripItemDialog *ui;
 };
 

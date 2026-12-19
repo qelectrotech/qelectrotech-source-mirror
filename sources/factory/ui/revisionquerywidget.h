@@ -19,6 +19,9 @@
 #ifndef REVISIONQUERYWIDGET_H
 #define REVISIONQUERYWIDGET_H
 
+#include <factory/ui/tablevariables.h>
+#include <qetgraphicsitem/ViewItem/projectdbmodel.h>
+
 #include <QCheckBox>
 #include <QCoreApplication>
 #include <QLabel>
@@ -32,7 +35,7 @@
 	rule 2), every revision, the latest last. Nothing to choose: the
 	table's look is set by the dialog around it.
 */
-class RevisionQueryWidget : public QWidget
+class RevisionQueryWidget : public QWidget, public TitleVariablesSource
 {
 	public:
 		explicit RevisionQueryWidget(QWidget *parent = nullptr) : QWidget(parent)
@@ -54,6 +57,28 @@ class RevisionQueryWidget : public QWidget
 			layout->addStretch();
 		}
 		static QString modelIdentifier() {return QStringLiteral("revisions");}
+			/// @return the key of every column this list shows, as
+			/// queryStr() names them: what a folio title may write as
+			/// a variable. Kept in step with queryStr() by a test
+		static QStringList availableKeys()
+		{
+			return {QStringLiteral("revision"), QStringLiteral("date"),
+					QStringLiteral("description"), QStringLiteral("author"),
+					QStringLiteral("approver")};
+		}
+			/// Every column this list shows, with the name the table
+			/// gives it and the variable reading it in a sheet title:
+			/// what the "Add a table" dialog offers beside that field,
+			/// and no other dialog asks for
+		QVector<TableVariables::Variable> titleVariables() const override
+		{
+			QVector<TableVariables::Variable> variables;
+			for (const QString &key : availableKeys()) {
+				variables << TableVariables::Variable{
+					ProjectDBModel::listHeader(modelIdentifier(), key), key};
+			}
+			return variables;
+		}
 			/// @return the query: every revision, or only those that
 			/// changed the table's own folio (:this_folio, #2069)
 		static QString queryStr(bool only_this_folio = false)

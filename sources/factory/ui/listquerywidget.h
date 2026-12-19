@@ -19,6 +19,9 @@
 #ifndef LISTQUERYWIDGET_H
 #define LISTQUERYWIDGET_H
 
+#include <factory/ui/tablevariables.h>
+#include <qetgraphicsitem/ViewItem/projectdbmodel.h>
+
 #include <QCoreApplication>
 #include <QLabel>
 #include <QVBoxLayout>
@@ -34,7 +37,7 @@
 	folio goes on to further linked tables as the parts list does.
 	Saved as a database table: its identifier and its query.
 */
-class ListQueryWidget : public QWidget
+class ListQueryWidget : public QWidget, public TitleVariablesSource
 {
 	public:
 		enum Kind {
@@ -53,6 +56,20 @@ class ListQueryWidget : public QWidget
 			m_text->setWordWrap(true);
 			layout->addWidget(m_text);
 			layout->addStretch();
+		}
+
+			/// Every column this list shows, with the name the table
+			/// gives it and the variable reading it in a sheet title:
+			/// what the "Add a table" dialog offers beside that field,
+			/// and no other dialog asks for
+		QVector<TableVariables::Variable> titleVariables() const override
+		{
+			QVector<TableVariables::Variable> variables;
+			for (const QString &key : availableKeys(m_kind)) {
+				variables << TableVariables::Variable{
+					ProjectDBModel::listHeader(modelIdentifier(m_kind), key), key};
+			}
+			return variables;
 		}
 
 		Kind kind() const {return m_kind;}
@@ -146,6 +163,38 @@ class ListQueryWidget : public QWidget
 					"wiring and the labels.");
 			}
 			return QString();
+		}
+
+		/// @return the key of every column this list shows, as the
+		/// query below names them: what a folio title may write as a
+		/// variable. Kept in step with queryStr() by a test
+		static QStringList availableKeys(Kind kind)
+		{
+			switch (kind) {
+				case Device:
+					return {
+						QStringLiteral("device"), QStringLiteral("description"),
+						QStringLiteral("designation"), QStringLiteral("articles"),
+						QStringLiteral("symbols"), QStringLiteral("folio_number")};
+				case Wiring:
+					return {
+						QStringLiteral("wire_number"), QStringLiteral("from_end"),
+						QStringLiteral("to_end"), QStringLiteral("cable"),
+						QStringLiteral("core"), QStringLiteral("folio_number")};
+				case Plc:
+					return {
+						QStringLiteral("plc"), QStringLiteral("address"),
+						QStringLiteral("io_type"), QStringLiteral("function"),
+						QStringLiteral("comment"), QStringLiteral("device"),
+						QStringLiteral("folio_number")};
+				case Signal:
+					return {
+						QStringLiteral("wire_numbers"), QStringLiteral("names"),
+						QStringLiteral("potential_type"), QStringLiteral("terminals"),
+						QStringLiteral("wires"), QStringLiteral("folio_number"),
+						QStringLiteral("folios")};
+			}
+			return {};
 		}
 
 		static QString queryStr(Kind kind)

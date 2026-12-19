@@ -17,6 +17,7 @@
 */
 #include "summaryquerywidget.h"
 
+#include <factory/ui/tablevariables.h>
 #include <qetapp.h>
 #include <qetinformation.h>
 #include "ui_summaryquerywidget.h"
@@ -85,15 +86,29 @@ QString SummaryQueryWidget::queryStr() const
 	if (ui->m_edit_sql_query_cb->isChecked()) {
 		return ui->m_user_query_le->text();
 	}
+	return queryStr(QStringList());
+}
 
+/**
+	@brief SummaryQueryWidget::queryStr
+	@param columns the columns the query reads, rather than the chosen
+	ones: every column of the list when it is empty. Built from the
+	list's own query rather than from one typed by hand, so that a
+	sheet title can read a column a hand-written query left out or
+	renamed; the rows come back ordered the way queryStr() orders them
+	@return The current query string
+*/
+QString SummaryQueryWidget::queryStr(const QStringList &columns) const
+{
 		//Made a string list with the columns (keys) choosen by the user
-	QStringList keys = selectedKeys();
+	const QStringList keys = selectedKeys();
+	const QStringList read = columns.isEmpty() ? keys : columns;
 
 	QString select ="SELECT ";
 
 	QString column;
 	bool first = true;
-	for (auto key: keys) {
+	for (const QString &key : read) {
 		if (first) {
 			first = false;
 		} else {
@@ -248,6 +263,37 @@ QStringList SummaryQueryWidget::selectedKeys() const
 	}
 
 	return keys;
+}
+
+/**
+	@brief SummaryQueryWidget::availableKeys
+	@return the key of every column this list can show, the chosen ones
+	as much as the others: what a folio title may name as a variable
+*/
+QStringList SummaryQueryWidget::availableKeys() const
+{
+	QStringList keys;
+	for (const auto item : std::as_const(m_items_list)) {
+		keys.append(item->data(Qt::UserRole).toString());
+	}
+
+	return keys;
+}
+
+/**
+	@brief SummaryQueryWidget::titleVariables
+	@return every information this list holds, with the name it shows
+	and the variable reading it in a sheet title
+*/
+QVector<TableVariables::Variable> SummaryQueryWidget::titleVariables() const
+{
+	QVector<TableVariables::Variable> variables;
+	for (const auto item : std::as_const(m_items_list)) {
+		variables << TableVariables::Variable{item->text(),
+											  item->data(Qt::UserRole).toString()};
+	}
+
+	return variables;
 }
 
 /**

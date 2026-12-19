@@ -22,6 +22,7 @@
 #include <qetinformation.h>
 #include <dataBase/legacyelementtypes.h>
 #include <dataBase/projectdatabase.h>
+#include <factory/ui/tablevariables.h>
 #include <ui/formulabuilderdialog.h>
 #include "ui_elementquerywidget.h"
 
@@ -290,7 +291,8 @@ void ElementQueryWidget::setQuery(const QString &query)
 
 /**
 	@brief ElementQueryWidget::queryStr
-	@return The current query
+	@return The current query: the one the table runs, which is the
+	one typed by hand when that box is ticked
 */
 QString ElementQueryWidget::queryStr() const
 {
@@ -298,8 +300,30 @@ QString ElementQueryWidget::queryStr() const
 	if (ui->m_edit_sql_query_cb->isChecked()) {
 		return ui->m_sql_query->text();
 	}
+	return queryStr(QStringList());
+}
+
+/**
+	@brief ElementQueryWidget::queryStr
+	@param columns the columns the query reads, rather than the chosen
+	ones: every column of the list when it is empty. Built from the
+	list's own query rather than from one typed by hand, so that a
+	sheet title can read a column a hand-written query left out or
+	renamed; the order and the filters stay the chosen ones, so that
+	both queries come back with the same rows in the same order
+	@return The current query
+*/
+QString ElementQueryWidget::queryStr(const QStringList &columns) const
+{
 		//Made a string list with the columns (keys) chosen by the user
-	QStringList keys = selectedKeys();
+	const QStringList keys = selectedKeys();
+	const QStringList read = columns.isEmpty() ? keys : columns;
+		//The order and the filters stay the chosen ones, so that both
+		//queries come back with the same rows in the same order. With
+		//nothing chosen -- the columns a title reads on a table which
+		//shows none -- they fall back on the columns read, whose query
+		//does come back where the table's own comes back with nothing
+	const QStringList ordered = keys.isEmpty() ? read : keys;
 
 	QString select ="SELECT ";
 	QString order_by = " ORDER BY ";
@@ -307,14 +331,22 @@ QString ElementQueryWidget::queryStr() const
 
 	QString column;
 	bool first = true;
-	for (auto key: keys) {
+	for (const QString &key : read) {
 		if (first) {
 			first = false;
 		} else {
 			column += ", ";
-			order_by += ", ";
 		}
 		column += key;
+	}
+
+	first = true;
+	for (auto key: ordered) {
+		if (first) {
+			first = false;
+		} else {
+			order_by += ", ";
+		}
 		order_by += key;
 
 		auto f = FilterFor(key);
@@ -545,6 +577,37 @@ QStringList ElementQueryWidget::selectedKeys() const
 	}
 
 	return keys;
+}
+
+/**
+	@brief ElementQueryWidget::availableKeys
+	@return the key of every column this list can show, the chosen ones
+	as much as the others: what a folio title may name as a variable
+*/
+QStringList ElementQueryWidget::availableKeys() const
+{
+	QStringList keys;
+	for (const auto item : std::as_const(m_items_list)) {
+		keys.append(item->data(Qt::UserRole).toString());
+	}
+
+	return keys;
+}
+
+/**
+	@brief ElementQueryWidget::titleVariables
+	@return every information this list holds, with the name it shows
+	and the variable reading it in a sheet title
+*/
+QVector<TableVariables::Variable> ElementQueryWidget::titleVariables() const
+{
+	QVector<TableVariables::Variable> variables;
+	for (const auto item : std::as_const(m_items_list)) {
+		variables << TableVariables::Variable{item->text(),
+											  item->data(Qt::UserRole).toString()};
+	}
+
+	return variables;
 }
 
 /**
