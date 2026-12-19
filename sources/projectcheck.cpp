@@ -29,6 +29,7 @@
 #include "ElementsCollection/elementslocation.h"
 #include "TerminalStrip/realterminal.h"
 #include "cable/cable.h"
+#include "cable/cablecoreroles.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/conductortextitem.h"
 #include "qetgraphicsitem/element.h"
@@ -132,7 +133,8 @@ QList<ProjectCheck::Kind> ProjectCheck::kinds()
 			Kind::DesignationSide, Kind::ContactDirection, Kind::PlcLooseEnds,
 			Kind::UnlinkedContacts, Kind::UnlabelledDevices, Kind::PlcChannels,
 			Kind::LooseTerminals, Kind::CableTargets, Kind::UnconnectedTerminals,
-			Kind::ControlCircuit, Kind::WireProtection, Kind::ResidualCurrent};
+			Kind::ControlCircuit, Kind::WireProtection, Kind::ResidualCurrent,
+			Kind::CableCoreColors};
 }
 
 QString ProjectCheck::title(Kind kind)
@@ -164,6 +166,7 @@ QString ProjectCheck::title(Kind kind)
 		case Kind::ControlCircuit: return tr("Interlocks and self-holding");
 		case Kind::WireProtection: return tr("Wires too thin for their protection");
 		case Kind::ResidualCurrent: return tr("Residual current devices");
+		case Kind::CableCoreColors: return tr("Cable core colors");
 	}
 	return QString();
 }
@@ -297,6 +300,12 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "names and texts of the symbols. Off until it is switched on in "
 					  "Project properties: a machine or an installation for skilled "
 					  "persons may need no such protection.");
+		case Kind::CableCoreColors:
+			return tr("Cable cores on the wrong wire: a protective wire (PE, PEN) on a core "
+					  "that is not green-yellow, or a green-yellow core on a wire that is "
+					  "something else (IEC 60445). What a wire is comes from its potential "
+					  "type, its function or a text such as PE or N; a wire that says "
+					  "nothing is not checked.");
 	}
 	return QString();
 }
@@ -354,6 +363,7 @@ ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
 		case Kind::ControlCircuit: return CircuitCheck::controlCircuit(project);
 		case Kind::WireProtection: return CircuitCheck::wireProtection(project);
 		case Kind::ResidualCurrent: return CircuitCheck::residualCurrent(project);
+		case Kind::CableCoreColors: return cableCoreColors(project);
 	}
 	return Result();
 }
@@ -1632,6 +1642,54 @@ ProjectCheck::Result ProjectCheck::cableTargets(QETProject *project)
 			//: %1 is the cable, %2 its cores, such as "1 (BK), 2 (BU)"
 			add("unlabelled", tr("%1: core(s) %2 end at a symbol with no label")
 				.arg(shown, unlabelled.join(QStringLiteral(", "))));
+	}
+	return result;
+}
+
+/**
+	@brief ProjectCheck::cableCoreColors
+	The cores of a cable on the wrong wire (#2043): a protective wire on
+	a core that is not green-yellow, or a green-yellow core on a wire
+	known to be something else (CableCoreRoles::mismatch()). Reads the
+	built folios: a core's own colour is gone, what the wire is comes
+	from its potential type, function or text.
+*/
+ProjectCheck::Result ProjectCheck::cableCoreColors(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::CableCoreColors;
+	QHash<QUuid, Conductor *> wires;
+	for (Diagram *diagram : project->diagrams())
+		for (Conductor *wire : diagram->conductors()) wires.insert(wire->uuid(), wire);
+
+	for (Cable *cable : project->cables()) {
+		const QString name = cable->designation().trimmed();
+		const QString shown = name.isEmpty() ? cable->type() : name;
+		bool has_protective = false;
+		for (const QString &colour : cable->coreColors())
+			has_protective = has_protective || CableCoreRoles::isProtectiveColour(colour);
+		for (const CableCore &core : cable->usedCores()) {
+			Conductor *wire = wires.value(core.conductor);
+			if (!wire) continue;
+			const QString colour = cable->colorOfCore(core.core);
+			const QString why = CableCoreRoles::mismatch(colour, has_protective,
+														 wire->properties());
+			if (why.isEmpty()) continue;
+			const QString number = wire->properties().text.trimmed();
+			Finding finding;
+			//: %1 is the cable, %2 the core, such as "4 (GY)", %3 what is wrong
+			finding.text = tr("%1, core %2: %3")
+				.arg(shown,
+					 colour.isEmpty() ? QString::number(core.core + 1)
+									  : QStringLiteral("%1 (%2)").arg(core.core + 1).arg(colour),
+					 why);
+			finding.places << itemPlace(project, wire, number.isEmpty()
+										? tr("Wire") : tr("Wire %1").arg(number));
+			finding.ids << QStringLiteral("cable:%1:core:%2")
+						   .arg(cable->uuid().toString(QUuid::WithoutBraces))
+						   .arg(core.core);
+			result.findings << finding;
+		}
 	}
 	return result;
 }
