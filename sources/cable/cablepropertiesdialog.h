@@ -21,6 +21,7 @@
 #include "cable.h"
 
 #include <QDialog>
+#include <QHash>
 #include <QPointer>
 
 class CablePropertiesWidget;
@@ -29,6 +30,7 @@ class Diagram;
 class QLabel;
 class QListWidget;
 class QListWidgetItem;
+class QTableWidget;
 
 /**
 	@brief The dialog which edits a cable once it is drawn.
@@ -81,6 +83,21 @@ class CablePropertiesDialog : public QDialog
 				@param pos where he right-clicked, in list coordinates
 			*/
 		void freeCoreMenu(const QPoint &pos);
+			/**
+				Fill the table of cores (#2043): one row per core, its
+				colour, the wire it is on -- a list of the wires this
+				cable holds, to move it to another one or take it off --
+				and whether a free core is a spare.
+			*/
+		void fillCoreTable();
+			/**
+				Put @p core on the wire @p conductor holds in the table,
+				swapping with the core which was on it; a null wire takes
+				the core off. Written on OK.
+			*/
+		void setCoreWire(int core, const QUuid &conductor);
+			///The wire of a core as the table names it
+		QString wireText(const QUuid &conductor) const;
 
 	private:
 		QPointer<Cable> m_cable;
@@ -92,6 +109,17 @@ class CablePropertiesDialog : public QDialog
 		QLabel *m_cores = nullptr;
 		QLabel *m_free_label = nullptr;
 		QListWidget *m_free_cores = nullptr;
+			///The cores, the wire each is on and whether it is a spare
+		QTableWidget *m_core_table = nullptr;
+			///The cores and spares as the table shows them, written on OK
+		QList<CableCore> m_table_cores;
+		QList<int> m_table_spares;
+			///The wires the cable held when the dialog opened, which are
+			///the wires a core can be moved to from the table
+		QList<QUuid> m_table_wires;
+			///Where the mark of each of those wires stood (part and
+			///position), for a core given a wire no core holds any more
+		QHash<QUuid, CableCore> m_wire_places;
 			///True from the moment he picks a core to put down
 		bool m_placing = false;
 };

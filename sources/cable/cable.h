@@ -331,6 +331,17 @@ class Cable : public QObject
 		QString colorOfCore(int core) const;
 		///The text a conductor of this core shows, e.g. "15W1:br"
 		QString labelOfCore(int core) const;
+			/**
+				The cores marked as spares (#2043): kept free on purpose,
+				listed as spares, and handed out by drawing the cable only
+				when no other core is left. A spare is a free core: once a
+				core is wired it is no spare, whatever its mark says.
+			*/
+		bool isSpare(int core) const;
+			///The spare cores, by number, wired ones left out
+		QList<int> spareCores() const;
+			///Mark these free cores as spares, and only these
+		void setSpareCores(const QList<int> &cores);
 
 		//Parts
 		QList<CablePartData> parts() const;
@@ -368,6 +379,8 @@ class Cable : public QObject
 		int m_core_count = 0;
 		QStringList m_core_colors;
 		QList<CableCore> m_cores;
+			///The cores marked as spares, sorted, see isSpare()
+		QList<int> m_spare_cores;
 		QList<CablePartData> m_parts;
 			///What the label next to the trunk line is allowed to show
 		bool m_show_designation = true;

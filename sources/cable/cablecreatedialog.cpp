@@ -823,7 +823,8 @@ void CableCreateDialog::fillDesignation(const QString &text, bool by_hand)
 /**
 	@brief CableCreateDialog::nextFreeSlots
 	@param count how many cores are needed
-	@return the lowest core numbers no conductor shows yet
+	@return the lowest core numbers no conductor shows yet, the spares
+	coming after the others
 */
 QList<int> CableCreateDialog::nextFreeSlots(int count) const
 {
@@ -833,9 +834,16 @@ QList<int> CableCreateDialog::nextFreeSlots(int count) const
 	const int total = m_cable->coreCount();
 	for (int core = 0; core < total && core_slots.size() < count; ++core)
 	{
-		if (!m_cable->hasCore(core)) {
+		if (!m_cable->hasCore(core) && !m_cable->isSpare(core)) {
 			core_slots.append(core);
 		}
+	}
+		//The spares (#2043) last: kept free on purpose, they are only
+		//handed out when no other core is left
+	for (int core : m_cable->spareCores())
+	{
+		if (core_slots.size() >= count) break;
+		core_slots.append(core);
 	}
 	return core_slots;
 }
@@ -870,10 +878,18 @@ void CableCreateDialog::assignCrossings(const QList<int> &core_slots)
 			wires << conductor;
 			properties << conductor->properties();
 		}
+			//The spares only for the wires nothing else is left for
+		QList<int> spares = m_cable->spareCores();
+		QList<int> free_cores = nextFreeSlots(m_cable->coreCount());
+		for (int core : std::as_const(spares)) free_cores.removeAll(core);
 		const QList<int> cores = CableCoreRoles::assign(
-			nextFreeSlots(m_cable->coreCount()), m_cable->coreColors(), properties);
+			free_cores, m_cable->coreColors(), properties);
 		for (int i = 0; i < wires.size(); ++i)
-			by_role.insert(wires.at(i), cores.value(i, -1));
+		{
+			int core = cores.value(i, -1);
+			if (core < 0 && !spares.isEmpty()) core = spares.takeFirst();
+			by_role.insert(wires.at(i), core);
+		}
 	}
 
 	int position = 0;

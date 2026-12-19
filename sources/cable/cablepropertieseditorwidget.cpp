@@ -288,10 +288,12 @@ void CablePropertiesEditorWidget::updateFreeCores()
 			if (m_cable->hasCore(i)) continue;
 
 			const QString color = m_cable->colorOfCore(i);
-			auto *item = new QListWidgetItem(
-				color.isEmpty() ? tr("Core %1").arg(i + 1)
-								: tr("Core %1 — %2").arg(i + 1).arg(color),
-				m_free_cores);
+			QString text = color.isEmpty() ? tr("Core %1").arg(i + 1)
+										   : tr("Core %1 — %2").arg(i + 1).arg(color);
+			if (m_cable->isSpare(i))
+				//: a free core marked as a spare, %1 is "Core 4 — GY"
+				text = tr("%1 (spare)").arg(text);
+			auto *item = new QListWidgetItem(text, m_free_cores);
 			item->setData(Qt::UserRole, i);
 		}
 	}
