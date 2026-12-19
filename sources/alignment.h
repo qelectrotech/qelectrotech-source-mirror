@@ -84,8 +84,11 @@ namespace Alignment
 		@return the movement of each of @a items that lines them up on
 		@a edge, in the same order. Items only move across the line they
 		are aligned on: aligning left never moves anything up or down.
+		With @a reference (an index into @a items) they line up on that
+		item, which itself does not move; without, on the selection's
+		outer edge, or the mean of the centres.
 	*/
-	inline QList<QPointF> alignOffsets(const QList<Item> &items, Edge edge)
+	inline QList<QPointF> alignOffsets(const QList<Item> &items, Edge edge, int reference = -1)
 	{
 		QList<qreal> values;
 		for (const Item &item : items)
@@ -105,7 +108,9 @@ namespace Alignment
 			return offsets;
 
 		qreal target = 0;
-		switch (edge) {
+		if (reference >= 0 && reference < values.size()) {
+			target = values.at(reference);
+		} else switch (edge) {
 			case Left:
 			case Top:
 				target = *std::min_element(values.cbegin(), values.cend());

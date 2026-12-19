@@ -115,7 +115,8 @@ namespace {
 	@param mode : what to align the selection to
 	@param parent : parent undo command
 */
-AlignSelectionCommand::AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoCommand *parent) :
+AlignSelectionCommand::AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoCommand *parent,
+					     QGraphicsObject *reference) :
 	QUndoCommand(parent),
 	m_diagram(diagram)
 {
@@ -176,7 +177,16 @@ AlignSelectionCommand::AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoC
 			parts << entries.at(i).geometry;
 		geometry << Alignment::combined(parts);
 	}
-	const QList<QPointF> offsets = Alignment::alignOffsets(geometry, edge);
+
+		//The piece the reference belongs to stays where it is, and the others
+		//line up on it. A click on a symbol's text or a group's member counts
+		//as a click on the symbol or the group.
+	int reference_unit = -1;
+	for (QGraphicsItem *item = reference ; item && reference_unit < 0 ; item = item->parentItem())
+		for (int u = 0 ; u < units.size() && reference_unit < 0 ; ++u)
+			for (int i : units.at(u))
+				if (entries.at(i).item == item) { reference_unit = u; break; }
+	const QList<QPointF> offsets = Alignment::alignOffsets(geometry, edge, reference_unit);
 
 	for (int u = 0 ; u < units.size() ; ++u)
 	{
