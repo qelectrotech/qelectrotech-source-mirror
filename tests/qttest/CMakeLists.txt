@@ -3199,3 +3199,6 @@ if(QET_HAS_SCRIPTING)
     "QET_FIXTURES_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures\""
     "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
 endif()
+# Forum topic 3274: a dragged wire segment no longer leaves a dead-end stub
+# sticking out of the terminal it was dragged level with or past.
+qet_add_app_test(tst_conductorstub tst_conductorstub.cpp)
