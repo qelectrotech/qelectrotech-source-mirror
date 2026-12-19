@@ -17,6 +17,8 @@
 */
 #include "arceditor.h"
 
+#include "editor/ui/lengthspinbox.h"
+
 #include <QPropertyUndoCommand/qpropertyundocommand.h>
 #include "elementscene.h"
 #include "graphicspart/partarc.h"
@@ -34,10 +36,10 @@ ArcEditor::ArcEditor(QETElementEditor *editor, PartArc *arc, QWidget *parent) :
 	m_locked(false)
 {
 	m_style = new StyleEditor(editor);
-	x = new QDoubleSpinBox();
-	y = new QDoubleSpinBox();
-	h = new QDoubleSpinBox();
-	v = new QDoubleSpinBox();
+	x = new LengthSpinBox();
+	y = new LengthSpinBox();
+	h = new LengthSpinBox();
+	v = new LengthSpinBox();
 	start_angle = new QSpinBox();
 	angle       = new QSpinBox();
 	start_angle -> setRange(-360, 360);

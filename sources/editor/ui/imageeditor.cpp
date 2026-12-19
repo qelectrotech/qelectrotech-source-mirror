@@ -20,6 +20,7 @@
 #include <QPropertyUndoCommand/qpropertyundocommand.h>
 #include <editor/elementscene.h>
 #include <editor/graphicspart/partimage.h>
+#include <editor/ui/lengthspinbox.h>
 
 #include <QBuffer>
 #include <QCheckBox>
@@ -45,9 +46,10 @@ namespace {
 		/// Above this many bytes, a picture is warned about
 	const int max_bytes = 1024 * 1024;
 
-	QDoubleSpinBox *newSpinBox(QWidget *parent, double min, double max)
+	QDoubleSpinBox *newSpinBox(QWidget *parent, double min, double max,
+				   bool length = true)
 	{
-		auto sb = new QDoubleSpinBox(parent);
+		auto sb = length ? new LengthSpinBox(parent) : new QDoubleSpinBox(parent);
 		sb->setRange(min, max);
 		sb->setDecimals(2);
 		return sb;
@@ -69,7 +71,7 @@ ImageEditor::ImageEditor(QETElementEditor *editor, QWidget *parent) :
 	m_y_sb      = newSpinBox(this, -5000, 5000);
 	m_width_sb  = newSpinBox(this, 1, 10000);
 	m_height_sb = newSpinBox(this, 1, 10000);
-	m_angle_sb  = newSpinBox(this, -360, 360);
+	m_angle_sb  = newSpinBox(this, -360, 360, false);
 	m_angle_sb->setSuffix(QString(QChar(0x00b0)));
 	m_angle_sb->setWrapping(true);
 	m_opacity_sb = new QSpinBox(this);

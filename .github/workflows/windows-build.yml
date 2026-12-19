@@ -59,6 +59,8 @@ jobs:
             mingw-w64-ucrt-x86_64-qt6-declarative
             mingw-w64-ucrt-x86_64-hidapi
             mingw-w64-ucrt-x86_64-opencascade
+            mingw-w64-ucrt-x86_64-python
+            unzip
 
       - name: Cache ccache
         uses: actions/cache@v5
