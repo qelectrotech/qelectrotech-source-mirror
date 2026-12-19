@@ -3202,3 +3202,6 @@ endif()
 # Forum topic 3274: a dragged wire segment no longer leaves a dead-end stub
 # sticking out of the terminal it was dragged level with or past.
 qet_add_app_test(tst_conductorstub tst_conductorstub.cpp)
+
+# Distribute horizontally / vertically (#1069 stage 3) on a real folio.
+qet_add_app_test(tst_aligndistribute tst_aligndistribute.cpp)

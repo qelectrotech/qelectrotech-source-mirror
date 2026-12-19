@@ -54,7 +54,7 @@ namespace {
 			//A symbol's edges are its own outline, without its texts, and
 			//its centre is its origin point: that is where its wires leave.
 		for (Element *element : std::as_const(dc.m_elements))
-			entries << Entry{element, {element->sceneBoundingRect(), element->pos()},
+			entries << Entry{element, {element->sceneBoundingRect(), element->pos(), true},
 					 element->pos(), 1};
 			//A picture's edges are the picture's, without its caption
 		for (DiagramImageItem *image : std::as_const(dc.m_images))
@@ -157,6 +157,38 @@ AlignSelectionCommand::AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoC
 	if (units.size() < 2)
 		return;
 
+	if (mode == DistributeHorizontally || mode == DistributeVertically)
+	{
+		const bool horizontal = mode == DistributeHorizontally;
+		QList<Alignment::Item> parts_geometry;
+		for (const QList<int> &unit : units)
+		{
+			QList<Alignment::Item> parts;
+			for (int i : unit)
+				parts << entries.at(i).geometry;
+			parts_geometry << Alignment::combined(parts);
+		}
+		const QList<QPointF> offsets = Alignment::distributeOffsets(
+			parts_geometry, horizontal, horizontal ? x_grid : y_grid, &m_uneven);
+		const Alignment::Edge along = horizontal ? Alignment::Left : Alignment::Top;
+		for (int u = 0 ; u < offsets.size() ; ++u)
+		{
+			const Entry &first = entries.at(units.at(u).first());
+				//Symbols spaced by their origin already land on the grid step
+				//by step; edge-spaced pieces are rounded to the grid.
+			const bool symbol = parts_geometry.at(u).by_origin
+					    && std::all_of(parts_geometry.cbegin(), parts_geometry.cend(),
+							   [](const Alignment::Item &i) { return i.by_origin; });
+			const QPointF offset = symbol ? offsets.at(u)
+				: Alignment::snappedOffset(first.snap_point, offsets.at(u), along,
+							   x_grid, y_grid, first.divisor);
+			for (int i : units.at(u))
+				move(entries.at(i).item, offset);
+		}
+		setText(QObject::tr("Distribute %n items", "", m_item_count));
+		return;
+	}
+
 	Alignment::Edge edge = Alignment::Left;
 	switch (mode) {
 		case AlignLeft:    edge = Alignment::Left;    break;
@@ -166,6 +198,8 @@ AlignSelectionCommand::AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoC
 		case AlignVCenter: edge = Alignment::VCenter; break;
 		case AlignBottom:  edge = Alignment::Bottom;  break;
 		case SnapToGrid:   break;
+		case DistributeHorizontally:
+		case DistributeVertically: break;
 	}
 
 	QList<Alignment::Item> geometry;
@@ -188,6 +222,16 @@ AlignSelectionCommand::AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoC
 			move(entries.at(i).item, offset);
 	}
 	setText(QObject::tr("Align %n items", "", childCount()));
+}
+
+/**
+	@brief AlignSelectionCommand::isUneven
+	@return true when a distribution could not give every gap the same
+	number of grid steps
+*/
+bool AlignSelectionCommand::isUneven() const
+{
+	return m_uneven;
 }
 
 /**
