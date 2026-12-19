@@ -45,6 +45,7 @@
 #include <QModelIndex>
 #include <QPushButton>
 #include <QScreen>
+#include <QSet>
 #include <QSpinBox>
 #include <QStandardItem>
 #include <QStandardItemModel>
@@ -866,7 +867,8 @@ void CableCreateDialog::assignCrossings(const QList<int> &core_slots)
 		//Each wire then takes the core CableCoreRoles::assign() gives it,
 		//out of every free core rather than the first ones only.
 	QHash<Conductor *, int> by_role;
-	if (QetSettings::cableCoresByRole())
+	const bool role_mode = QetSettings::cableCoresByRole();
+	if (role_mode)
 	{
 		QList<Conductor *> wires;
 		QList<ConductorProperties> properties;
@@ -894,9 +896,10 @@ void CableCreateDialog::assignCrossings(const QList<int> &core_slots)
 	}
 
 	int position = 0;
+	QSet<Conductor *> given;
 	for (const CableCrossing &crossing : std::as_const(m_crossings))
 	{
-		if (position >= core_slots.size()) break;
+		if (!role_mode && position >= core_slots.size()) break;
 
 		Conductor *conductor = crossing.conductor;
 		if (!conductor) continue;
@@ -909,8 +912,16 @@ void CableCreateDialog::assignCrossings(const QList<int> &core_slots)
 			continue;
 		}
 
-		const int slot = by_role.isEmpty() ? core_slots.at(position)
-										   : by_role.value(conductor, -1);
+		const int slot = role_mode ? by_role.value(conductor, -1)
+								   : core_slots.at(position);
+			//A wire the line crosses twice keeps the mark of its first
+			//crossing
+		if (role_mode && given.contains(conductor))
+		{
+			++position;
+			continue;
+		}
+		given.insert(conductor);
 		if (slot < 0)
 		{
 			++position;
@@ -1309,6 +1320,7 @@ void CableCreateDialog::acceptTypeChange()
 			after.cores.append(core);
 		}
 	}
+	after.spare_marks.removeIf([count](int core) {return core >= count;});
 
 		//Cores beyond the new count take their mark off the drawing.
 		//He is only asked about that when a wire really loses its

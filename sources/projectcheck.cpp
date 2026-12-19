@@ -305,7 +305,8 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "that is not green-yellow, or a green-yellow core on a wire that is "
 					  "something else (IEC 60445). What a wire is comes from its potential "
 					  "type, its function or a text such as PE or N; a wire that says "
-					  "nothing is not checked.");
+					  "nothing is not checked. Off until it is switched on in Project "
+					  "properties.");
 	}
 	return QString();
 }
@@ -320,7 +321,8 @@ bool ProjectCheck::offByDefault(Kind kind)
 {
 	return kind == Kind::DesignationSide || kind == Kind::ContactDirection
 			|| kind == Kind::PlcLooseEnds || kind == Kind::UnconnectedTerminals
-			|| kind == Kind::WireProtection || kind == Kind::ResidualCurrent;
+			|| kind == Kind::WireProtection || kind == Kind::ResidualCurrent
+			|| kind == Kind::CableCoreColors;
 }
 
 ProjectCheck::Place ProjectCheck::itemPlace(QETProject *project, QGraphicsObject *item,

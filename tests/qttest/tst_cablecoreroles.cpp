@@ -31,6 +31,7 @@
 #include "ElementsCollection/xmlelementcollection.h"
 #include "factory/elementfactory.h"
 #include "projectcheck.h"
+#include "projectcheck/checksettings.h"
 #include "properties/potentialtypes.h"
 #include "qetapptest.h"
 #include "qetgraphicsitem/conductor.h"
@@ -252,6 +253,51 @@ class tst_cablecoreroles : public QObject
 		QCOMPARE(cores, (QList<int>{1, 2, 0}));
 	}
 
+		/// A name says what the wire is on purpose: a blue wire named PE
+		/// is a protective wire, and takes green-yellow
+	void nameWinsOverColour()
+	{
+		ConductorProperties blue_pe = wire(QString(), QStringLiteral("BU"));
+		blue_pe.m_function = QStringLiteral("PE");
+		QCOMPARE(CableCoreRoles::role(blue_pe), CableCoreRoles::Role::Protective);
+		QCOMPARE(CableCoreRoles::assign({0, 1, 2, 3, 4}, fiveG(), {blue_pe}),
+				 (QList<int>{4}));
+		ConductorProperties gnye_l1 = wire(QStringLiteral("L1"), QStringLiteral("GNYE"));
+		QCOMPARE(CableCoreRoles::role(gnye_l1), CableCoreRoles::Role::Other);
+	}
+
+	void checkIsOffByDefault()
+	{
+		QVERIFY(ProjectCheck::offByDefault(ProjectCheck::Kind::CableCoreColors));
+		QETProject project;
+		project.addNewDiagram();
+		QVERIFY(!CheckSettings::ruleEnabled(&project, ProjectCheck::Kind::CableCoreColors));
+	}
+
+		/// A type with fewer cores drops the spare marks beyond its count,
+		/// and putting the type back (undo) brings them back
+	void typeChangeTrimsSpares()
+	{
+		Cable cable;
+		cable.setCoreCount(5);
+		cable.setSpareCores({1, 4});
+		const CableTypeState five = cable.typeState();
+		QCOMPARE(five.spare_marks, (QList<int>{1, 4}));
+		CableTypeState three = five;
+		three.core_count = 3;
+		three.spare_marks = {1};
+		cable.applyTypeState(three);
+		QCOMPARE(cable.spareMarks(), (QList<int>{1}));
+		cable.setCoreCount(12);
+		QCOMPARE(cable.spareMarks(), (QList<int>{1}));
+		cable.applyTypeState(five);
+		QCOMPARE(cable.spareMarks(), (QList<int>{1, 4}));
+			// setCoreCount alone trims too
+		cable.setCoreCount(2);
+		cable.setCoreCount(5);
+		QCOMPARE(cable.spareMarks(), (QList<int>{1}));
+	}
+
 	void assignNumberedCable()
 	{
 			// Numbered cores and a green-yellow one: only PE moves
@@ -276,7 +322,7 @@ class tst_cablecoreroles : public QObject
 		for (const char *name : {"L", "L1", "L+", "L-", "M", "24V", "0V", "230VAC"})
 			QCOMPARE(CableCoreRoles::roleOfName(QString::fromLatin1(name)), R::Other);
 			// A wire number or a type of the project's own naming says nothing
-		for (const char *name : {"", "12", "Earth", "Control", "X1"})
+		for (const char *name : {"", "12", "Earth", "Control", "X1", "PEAK", "PERIPH1", "PE-OK"})
 			QCOMPARE(CableCoreRoles::roleOfName(QString::fromLatin1(name)), R::Unknown);
 	}
 

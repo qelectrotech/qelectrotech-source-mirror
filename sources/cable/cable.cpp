@@ -383,6 +383,9 @@ void Cable::setCoreCount(int count)
 			m_cores.removeAt(i);
 		}
 	}
+		//And the spare marks of those cores: a later type with more cores
+		//must not find its new cores marked by nobody
+	m_spare_cores.removeIf([this](int core) {return core >= m_core_count;});
 	emit changed();
 }
 
@@ -420,6 +423,7 @@ CableTypeState Cable::typeState() const
 	state.core_count = m_core_count;
 	state.core_colors = m_core_colors;
 	state.cores = m_cores;
+	state.spare_marks = spareMarks();
 	return state;
 }
 
@@ -439,6 +443,7 @@ void Cable::applyTypeState(const CableTypeState &state)
 	setCoreColors(state.core_colors);
 	setCoreCount(state.core_count);
 	setCores(state.cores);
+	setSpareCores(state.spare_marks);
 }
 
 /**

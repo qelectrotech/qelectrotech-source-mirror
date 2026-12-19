@@ -81,7 +81,7 @@ class ProjectCheck
 			ControlCircuit,    ///< interlocks and self-holding (CircuitCheck)
 			WireProtection,    ///< In of a protective device above Iz of its wires
 			ResidualCurrent,   ///< RCDs in series, socket-outlets with no RCD
-			CableCoreColors   ///< PE on a core not green-yellow, or the reverse (#2043)
+			CableCoreColors    ///< PE on a core not green-yellow, or the reverse (#2043)
 		};
 		Q_ENUM(Kind)
 

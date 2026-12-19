@@ -36,8 +36,10 @@ CableCoreRoles::Role CableCoreRoles::roleOfName(const QString &text)
 {
 	const QString name = text.trimmed().toUpper();
 	if (name.isEmpty()) return Role::Unknown;
-		//PE, PEN, PEL, PEM, PE1: all green-yellow (IEC 60445)
-	if (name.startsWith(QLatin1String("PE")))
+		//PE, PEN, PEL, PEM, PE1: all green-yellow (IEC 60445); not
+		//PEAK or PERIPH
+	static const QRegularExpression protective(QStringLiteral("^PE[NLM]?[0-9]*$"));
+	if (protective.match(name).hasMatch())
 		return Role::Protective;
 	if (name == QLatin1String("N"))
 		return Role::Neutral;
@@ -73,31 +75,30 @@ bool CableCoreRoles::isProtectiveColour(const QString &colour)
 
 CableCoreRoles::Role CableCoreRoles::role(const ConductorProperties &wire)
 {
-	const QString colour = code(wire.m_wire_color);
-	if (colour == protective_code) return Role::Protective;
-	if (!colour.isEmpty()) return Role::Other;
-
 		//A name says something only when it is one of the usual names
 		//(roleOfName()): a wire number, or a type of the project's own
-		//naming, leaves the wire unknown and never flagged.
+		//naming, leaves the wire unknown and never flagged. A name says
+		//what the wire is on purpose, so it wins over its colour: a blue
+		//wire named PE is a protective wire drawn in the wrong colour.
 	for (const QString &name : {wire.m_potential_type, wire.m_function, wire.text}) {
 		const Role named = roleOfName(name);
 		if (named != Role::Unknown) return named;
 	}
-	return Role::Unknown;
+	const QString colour = code(wire.m_wire_color);
+	if (colour == protective_code) return Role::Protective;
+	return colour.isEmpty() ? Role::Unknown : Role::Other;
 }
 
 QString CableCoreRoles::wantedCode(const ConductorProperties &wire)
 {
-	const QString colour = code(wire.m_wire_color);
-	if (!colour.isEmpty()) return colour;
 	switch (role(wire)) {
 		case Role::Protective: return protective_code;
 		case Role::Neutral: return neutral_code;
 		case Role::Unknown:
 		case Role::Other: break;
 	}
-	return QString();
+		//Any other wire asks for the core of its own colour
+	return code(wire.m_wire_color);
 }
 
 QList<int> CableCoreRoles::assign(const QList<int> &free_cores,

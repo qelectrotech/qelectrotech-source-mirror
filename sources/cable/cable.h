@@ -235,13 +235,17 @@ struct CableTypeState
 	QStringList core_colors;
 		///The cores the cable really holds at this moment
 	QList<CableCore> cores;
+		///The spare marks (Cable::spareMarks()): a type with fewer cores
+		///drops those beyond its count, and undo puts them back
+	QList<int> spare_marks;
 
 	bool operator==(const CableTypeState &other) const
 	{
 		return type == other.type
 				&& core_count == other.core_count
 				&& core_colors == other.core_colors
-				&& cores == other.cores;
+				&& cores == other.cores
+				&& spare_marks == other.spare_marks;
 	}
 	bool operator!=(const CableTypeState &other) const
 	{

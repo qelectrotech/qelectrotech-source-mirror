@@ -120,7 +120,7 @@ CablePropertiesDialog::CablePropertiesDialog(Cable *cable,
 	if (m_cable)
 	{
 		m_table_cores = m_cable->usedCores();
-		m_table_spares = m_cable->spareCores();
+		m_table_spares = m_cable->spareMarks();
 		for (const CableCore &core : std::as_const(m_table_cores))
 			if (!core.conductor.isNull()) {
 				m_table_wires << core.conductor;
@@ -194,7 +194,7 @@ void CablePropertiesDialog::changeTypeRequested()
 		//Another type may have taken cores away: the table starts over
 		//from what the cable holds now
 	m_table_cores = m_cable->usedCores();
-	m_table_spares = m_cable->spareCores();
+	m_table_spares = m_cable->spareMarks();
 	fillCoreTable();
 }
 
@@ -400,6 +400,10 @@ void CablePropertiesDialog::setCoreWire(int core, const QUuid &conductor)
 		else if (!conductor.isNull() && m_table_cores.at(i).conductor == conductor) other = i;
 	}
 
+		//The wire it already has: nothing to do, and its mark must not
+		//be put back where it stood when the dialog opened
+	if (mine >= 0 && m_table_cores.at(mine).conductor == conductor) return;
+
 	if (conductor.isNull())
 	{
 		if (mine >= 0) m_table_cores.removeAt(mine);
@@ -423,7 +427,6 @@ void CablePropertiesDialog::setCoreWire(int core, const QUuid &conductor)
 		{
 			m_table_cores[other] = moved;
 		}
-		m_table_spares.removeAll(core);
 	}
 	else if (m_wire_places.contains(conductor))
 	{
@@ -432,7 +435,6 @@ void CablePropertiesDialog::setCoreWire(int core, const QUuid &conductor)
 		moved.core = core;
 		if (mine >= 0) m_table_cores[mine] = moved;
 		else m_table_cores << moved;
-		m_table_spares.removeAll(core);
 	}
 	fillCoreTable();
 }

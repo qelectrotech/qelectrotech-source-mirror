@@ -51,7 +51,7 @@ namespace CableCoreRoles
 		/// What @p wire is, from its colour, potential type, function
 		/// and text, in that order
 	Role role(const ConductorProperties &wire);
-		/// What a name says: PE... protective, N neutral, the usual names
+		/// What a name says: PE, PEN, PEL, PEM protective, N neutral, the usual names
 		/// of a supply (L1, L+, M, 24V, 0V) something else, any other
 		/// name nothing
 	Role roleOfName(const QString &name);
