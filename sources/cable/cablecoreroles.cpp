@@ -19,31 +19,45 @@
 
 #include "conductorcolorcodes.h"
 #include "conductorproperties.h"
+#include "diagram.h"
+#include "qetgraphicsitem/conductor.h"
+#include "qetproject.h"
 
 #include <QCoreApplication>
+#include <QRegularExpression>
 
 namespace {
 	const QString protective_code = QStringLiteral("GNYE");
 	const QString neutral_code = QStringLiteral("BU");
 
-		/// The role a name such as PE, N or L1 says, Unknown for an
-		/// empty one, Other for any other name
-	CableCoreRoles::Role roleOfName(const QString &text, bool any_name_is_known)
-	{
-		const QString name = text.trimmed().toUpper();
-		if (name.isEmpty()) return CableCoreRoles::Role::Unknown;
-		if (name == QLatin1String("PE") || name == QLatin1String("PEN"))
-			return CableCoreRoles::Role::Protective;
-		if (name == QLatin1String("N"))
-			return CableCoreRoles::Role::Neutral;
-		if (any_name_is_known)
-			return CableCoreRoles::Role::Other;
-		static const QStringList phases {
-			QStringLiteral("L"), QStringLiteral("L1"), QStringLiteral("L2"),
-			QStringLiteral("L3")};
-		return phases.contains(name) ? CableCoreRoles::Role::Other
-									 : CableCoreRoles::Role::Unknown;
-	}
+}
+
+CableCoreRoles::Role CableCoreRoles::roleOfName(const QString &text)
+{
+	const QString name = text.trimmed().toUpper();
+	if (name.isEmpty()) return Role::Unknown;
+		//PE, PEN, PEL, PEM, PE1: all green-yellow (IEC 60445)
+	if (name.startsWith(QLatin1String("PE")))
+		return Role::Protective;
+	if (name == QLatin1String("N"))
+		return Role::Neutral;
+		//Only the names that say for sure the wire is something else:
+		//a line conductor, the mid-point of DC, a voltage
+	static const QRegularExpression supply(QStringLiteral(
+		"^(L[0-9]*[+-]?|M|[0-9]+(\\.[0-9]+)?V(AC|DC)?)$"));
+	return supply.match(name).hasMatch() ? Role::Other : Role::Unknown;
+}
+
+ConductorProperties CableCoreRoles::properties(Conductor *conductor)
+{
+	if (!conductor) return ConductorProperties();
+	ConductorProperties found = conductor->properties();
+	if (!found.m_potential_type.trimmed().isEmpty()) return found;
+	Diagram *diagram = conductor->diagram();
+	QETProject *project = diagram ? diagram->project() : nullptr;
+	if (project && project->potentialTypes().mode() == PotentialTypes::Mode::AtSource)
+		found.m_potential_type = project->derivedPotentialType(conductor->uuid());
+	return found;
 }
 
 QString CableCoreRoles::code(const QString &colour)
@@ -63,14 +77,14 @@ CableCoreRoles::Role CableCoreRoles::role(const ConductorProperties &wire)
 	if (colour == protective_code) return Role::Protective;
 	if (!colour.isEmpty()) return Role::Other;
 
-		//A potential type and a function are named on purpose: any name
-		//there says what the wire is. The wire's text is often a number,
-		//so only the usual names of a supply say something.
-	for (const QString &name : {wire.m_potential_type, wire.m_function}) {
-		const Role named = roleOfName(name, true);
+		//A name says something only when it is one of the usual names
+		//(roleOfName()): a wire number, or a type of the project's own
+		//naming, leaves the wire unknown and never flagged.
+	for (const QString &name : {wire.m_potential_type, wire.m_function, wire.text}) {
+		const Role named = roleOfName(name);
 		if (named != Role::Unknown) return named;
 	}
-	return roleOfName(wire.text, false);
+	return Role::Unknown;
 }
 
 QString CableCoreRoles::wantedCode(const ConductorProperties &wire)

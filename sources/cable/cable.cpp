@@ -583,6 +583,18 @@ QList<int> Cable::spareCores() const
 }
 
 /**
+	@brief Cable::spareMarks
+	@return every core marked as a spare, wired or not, by number
+*/
+QList<int> Cable::spareMarks() const
+{
+	QList<int> cores;
+	for (int core : m_spare_cores)
+		if (core < m_core_count) cores << core;
+	return cores;
+}
+
+/**
 	@brief Cable::setSpareCores
 	@param cores the cores to mark as spares; numbers the cable does not
 	have are left out
@@ -929,9 +941,11 @@ QDomElement Cable::toXml(QDomDocument &document) const
 	}
 
 		//The spares (#2043): one element each, like the cores, so the
-		//project database lists them under cable/spare. A file without
-		//any has no spare, which is how an older file reads back.
-	for (int core : spareCores())
+		//project database lists them under cable/spare. Every mark is
+		//kept, a wired core's too: it is a spare again once its wire
+		//goes. A file without any has no spare, which is how an older
+		//file reads back.
+	for (int core : spareMarks())
 	{
 		QDomElement e = document.createElement(QLatin1String("spare"));
 		e.setAttribute(QLatin1String("index"), QString::number(core));

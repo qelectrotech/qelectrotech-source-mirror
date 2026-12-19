@@ -873,10 +873,11 @@ void CableCreateDialog::assignCrossings(const QList<int> &core_slots)
 		for (const CableCrossing &crossing : std::as_const(m_crossings))
 		{
 			Conductor *conductor = crossing.conductor;
-			if (!conductor
+				//A line crossing one wire twice gives it one core
+			if (!conductor || wires.contains(conductor)
 				|| conductor->properties().m_cable_uuid == m_cable->uuid()) continue;
 			wires << conductor;
-			properties << conductor->properties();
+			properties << CableCoreRoles::properties(conductor);
 		}
 			//The spares only for the wires nothing else is left for
 		QList<int> spares = m_cable->spareCores();

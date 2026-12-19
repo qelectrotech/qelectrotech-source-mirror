@@ -22,6 +22,7 @@
 #include <QString>
 #include <QStringList>
 
+class Conductor;
 class ConductorProperties;
 
 /**
@@ -42,7 +43,7 @@ namespace CableCoreRoles
 {
 	enum class Role {
 		Unknown,    ///< nothing tells what the wire is
-		Protective, ///< PE or PEN
+		Protective, ///< PE, PEN, PEL, PEM
 		Neutral,    ///< N
 		Other       ///< something else is known: L1, 24V, a colour
 	};
@@ -50,6 +51,14 @@ namespace CableCoreRoles
 		/// What @p wire is, from its colour, potential type, function
 		/// and text, in that order
 	Role role(const ConductorProperties &wire);
+		/// What a name says: PE... protective, N neutral, the usual names
+		/// of a supply (L1, L+, M, 24V, 0V) something else, any other
+		/// name nothing
+	Role roleOfName(const QString &name);
+		/// The properties of @p conductor, with the potential type it
+		/// takes from its source when the project gives types at the
+		/// source and the wire has none of its own
+	ConductorProperties properties(Conductor *conductor);
 		/// The IEC 60757 code of a core or wire colour ("gnge" gives
 		/// GNYE), empty when it is none
 	QString code(const QString &colour);

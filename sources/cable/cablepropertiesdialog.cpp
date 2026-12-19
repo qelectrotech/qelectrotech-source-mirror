@@ -329,16 +329,18 @@ void CablePropertiesDialog::apply()
 		steps << new ChangeCableCoresCommand(m_cable, cores_before, cores_after,
 			QCoreApplication::translate("ChangeCableCoresCommand",
 										"Change the wires of cable cores"));
+		//The ticks of the free cores, and the marks of the wired ones
+		//left as they were (Cable::spareMarks())
+	const QList<int> spares_before = m_cable->spareMarks();
 	QList<int> spares_after;
-	for (int core : std::as_const(m_table_spares))
+	for (int core = 0; core < m_cable->coreCount(); ++core)
 	{
 		bool wired = false;
 		for (const CableCore &c : std::as_const(cores_after))
 			wired = wired || c.core == core;
-		if (!wired) spares_after << core;
+		if (wired ? spares_before.contains(core) : m_table_spares.contains(core))
+			spares_after << core;
 	}
-	std::sort(spares_after.begin(), spares_after.end());
-	const QList<int> spares_before = m_cable->spareCores();
 	if (spares_after != spares_before)
 		steps << new ChangeCableSparesCommand(m_cable, spares_before, spares_after);
 
@@ -466,7 +468,7 @@ void CablePropertiesDialog::fillCoreTable()
 				? CableManager::conductorByUuid(project, on) : nullptr)
 		{
 			const QString why = CableCoreRoles::mismatch(colour, has_protective,
-														 wire->properties());
+														 CableCoreRoles::properties(wire));
 			if (!why.isEmpty())
 			{
 				number->setIcon(style()->standardIcon(QStyle::SP_MessageBoxWarning));

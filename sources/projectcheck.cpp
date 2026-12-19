@@ -1673,7 +1673,7 @@ ProjectCheck::Result ProjectCheck::cableCoreColors(QETProject *project)
 			if (!wire) continue;
 			const QString colour = cable->colorOfCore(core.core);
 			const QString why = CableCoreRoles::mismatch(colour, has_protective,
-														 wire->properties());
+														 CableCoreRoles::properties(wire));
 			if (why.isEmpty()) continue;
 			const QString number = wire->properties().text.trimmed();
 			Finding finding;

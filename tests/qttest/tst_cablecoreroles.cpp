@@ -31,6 +31,7 @@
 #include "ElementsCollection/xmlelementcollection.h"
 #include "factory/elementfactory.h"
 #include "projectcheck.h"
+#include "properties/potentialtypes.h"
 #include "qetapptest.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
@@ -134,11 +135,12 @@ class tst_cablecoreroles : public QObject
 	}
 
 	/// Four wires L1, L2, L3, PE, side by side, crossed in that order
-	static QList<CableCrossing> fourWires(Diagram *folio)
+	static QList<CableCrossing> fourWires(Diagram *folio,
+										  const QStringList &names = {
+											  QStringLiteral("L1"), QStringLiteral("L2"),
+											  QStringLiteral("L3"), QStringLiteral("PE")})
 	{
 		QList<CableCrossing> crossings;
-		const QStringList names {QStringLiteral("L1"), QStringLiteral("L2"),
-								 QStringLiteral("L3"), QStringLiteral("PE")};
 		for (int i = 0; i < names.size(); ++i) {
 			Element *top = symbol(folio, QStringLiteral("-Q%1").arg(i + 1),
 								  QPointF(100 + 40 * i, 100));
@@ -265,8 +267,27 @@ class tst_cablecoreroles : public QObject
 				 (QList<int>{0, -1}));
 	}
 
+	void roleOfName()
+	{
+		using R = CableCoreRoles::Role;
+		for (const char *name : {"PE", "pen", "PEL", "PEM", "PE1"})
+			QCOMPARE(CableCoreRoles::roleOfName(QString::fromLatin1(name)), R::Protective);
+		QCOMPARE(CableCoreRoles::roleOfName(QStringLiteral("N")), R::Neutral);
+		for (const char *name : {"L", "L1", "L+", "L-", "M", "24V", "0V", "230VAC"})
+			QCOMPARE(CableCoreRoles::roleOfName(QString::fromLatin1(name)), R::Other);
+			// A wire number or a type of the project's own naming says nothing
+		for (const char *name : {"", "12", "Earth", "Control", "X1"})
+			QCOMPARE(CableCoreRoles::roleOfName(QString::fromLatin1(name)), R::Unknown);
+	}
+
 	void mismatch()
 	{
+			// PEL is protective too; a type of the project's own naming
+			// is not flagged on green-yellow
+		QVERIFY(CableCoreRoles::mismatch(QStringLiteral("GNYE"), true,
+										 wire(QString(), QString(), QStringLiteral("PEL"))).isEmpty());
+		QVERIFY(CableCoreRoles::mismatch(QStringLiteral("GNYE"), true,
+										 wire(QString(), QString(), QStringLiteral("Control"))).isEmpty());
 		QVERIFY(!CableCoreRoles::mismatch(QStringLiteral("GY"), true,
 										  wire(QStringLiteral("PE"))).isEmpty());
 		QVERIFY(!CableCoreRoles::mismatch(QStringLiteral("gnge"), true,
@@ -325,6 +346,52 @@ class tst_cablecoreroles : public QObject
 		CableManager::refreshLabels(&project);
 		QVERIFY(ProjectCheck::run(&project, ProjectCheck::Kind::CableCoreColors)
 					.findings.isEmpty());
+	}
+
+		/// A line crossing one wire twice: one core for it, none lost
+	void drawingCrossesAWireTwice()
+	{
+		QetSettings::setCableCoresByRole(true);
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QList<CableCrossing> crossings = fourWires(folio);
+		QCOMPARE(crossings.size(), 4);
+		CableCrossing again = crossings.at(0);
+		again.position += QPointF(0, 20);
+		crossings.insert(1, again);
+		Cable *cable = drawFiveG(folio, crossings);
+		QVERIFY(cable);
+		int on_l1 = 0;
+		for (const CableCore &core : cable->usedCores())
+			if (core.conductor == crossings.at(0).conductor->uuid()) ++on_l1;
+		QCOMPARE(on_l1, 1);
+		QCOMPARE(coloursGiven(cable, crossings),
+				 (QStringList{QStringLiteral("BN"), QStringLiteral("BN"), QStringLiteral("BK"),
+							  QStringLiteral("GY"), QStringLiteral("GNYE")}));
+	}
+
+		/// Types given at the source: the PE wire says nothing itself,
+		/// its supply terminal is typed PE
+	void drawingReadsTheTypeAtTheSource()
+	{
+		QetSettings::setCableCoresByRole(true);
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		const QList<CableCrossing> crossings = fourWires(folio,
+			{QStringLiteral("1"), QStringLiteral("2"), QStringLiteral("3"), QStringLiteral("4")});
+		QCOMPARE(crossings.size(), 4);
+		PotentialTypes types;
+		types.setMode(PotentialTypes::Mode::AtSource);
+		types.setTypes({{QStringLiteral("PE"), QColor(0, 160, 0), Qt::SolidLine, 3}});
+		project.setPotentialTypes(types);
+		Terminal *source = crossings.at(3).conductor->terminal1;
+		source->parentElement()->setPotentialSources({{source->stableUuid(), QStringLiteral("PE")}});
+		QCOMPARE(project.derivedPotentialType(crossings.at(3).conductor->uuid()),
+				 QStringLiteral("PE"));
+
+		Cable *cable = drawFiveG(folio, crossings);
+		QVERIFY(cable);
+		QCOMPARE(coloursGiven(cable, crossings).last(), QStringLiteral("GNYE"));
 	}
 
 		/// A spare is handed out only when nothing else is left
@@ -394,6 +461,11 @@ class tst_cablecoreroles : public QObject
 		Cable copy;
 		copy.fromXml(cable->toXml(document));
 		QCOMPARE(copy.spareCores(), (QList<int>{2, 3}));
+			// The mark of the wired core is kept: it is a spare again
+			// once its wire goes, before and after a reload alike
+		QCOMPARE(copy.spareMarks(), (QList<int>{0, 2, 3}));
+		copy.removeCore(0);
+		QVERIFY(copy.isSpare(0));
 
 			// A cable written before spares existed has none
 		QDomElement old = cable->toXml(document);

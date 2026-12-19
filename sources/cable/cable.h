@@ -340,7 +340,13 @@ class Cable : public QObject
 		bool isSpare(int core) const;
 			///The spare cores, by number, wired ones left out
 		QList<int> spareCores() const;
-			///Mark these free cores as spares, and only these
+			/**
+				Every spare mark, wired cores included: what the file
+				keeps and what undo puts back, so a mark comes back as it
+				was when its wire goes again, before and after a reload.
+			*/
+		QList<int> spareMarks() const;
+			///Mark these cores as spares, and only these
 		void setSpareCores(const QList<int> &cores);
 
 		//Parts
