@@ -22,6 +22,7 @@
 #include <QCoreApplication>
 #include <QLabel>
 #include <QVBoxLayout>
+#include <QUuid>
 #include <QWidget>
 
 /**
@@ -40,20 +41,72 @@ class ListQueryWidget : public QWidget
 			Device, ///< one row per device (qet_device_list)
 			Wiring, ///< one row per wire, both ends as -K1:A1, cable and core
 			Plc,    ///< one row per entry of a PLC's I/O table (qet_plc_io)
-			Signal  ///< one row per signal: the wires that carry one potential (potential_view)
+			Signal, ///< one row per signal: the wires that carry one potential (potential_view)
+			Pins    ///< one row per wire on a terminal of one device: where the wire goes
 		};
 
 		explicit ListQueryWidget(Kind kind, QWidget *parent = nullptr) :
 			QWidget(parent), m_kind(kind)
 		{
 			auto *layout = new QVBoxLayout(this);
-			auto *text = new QLabel(description(kind), this);
-			text->setWordWrap(true);
-			layout->addWidget(text);
+			m_text = new QLabel(description(kind), this);
+			m_text->setWordWrap(true);
+			layout->addWidget(m_text);
 			layout->addStretch();
 		}
 
 		Kind kind() const {return m_kind;}
+
+			/// The device a pin table lists, by its uuid, and the name it
+			/// is shown by in the dialog (its label, -A3)
+		void setDevice(const QUuid &device, const QString &name)
+		{
+			m_device = device;
+			if (m_kind == Pins && !name.isEmpty()) {
+				m_text->setText(QCoreApplication::translate("ListQueryWidget",
+					"The table shows the wires on the terminals of %1, one row each: "
+					"terminal, wire number, the device:terminal the wire goes to, and its "
+					"sheet. A terminal with no wire is not listed. It follows the wiring "
+					"and the labels.").arg(name));
+			}
+		}
+		QUuid device() const {return m_device;}
+
+			/// The query of this table: the list's, or for a pin table the
+			/// one naming its device
+		QString query() const
+		{
+			return m_kind == Pins ? pinQueryStr(m_device) : queryStr(m_kind);
+		}
+
+			/// One row per wire on a terminal of @p device, in the order
+			/// the symbol numbers its terminals. The project database
+			/// keeps the terminals that have a wire (insertTerminal()), so
+			/// a terminal with none is not listed. The device is named by
+			/// its uuid, which the table keeps in the file with the query,
+			/// so the table follows the device when it is relabelled or
+			/// moved
+		static QString pinQueryStr(const QUuid &device)
+		{
+				//Each end of each wire, with the side of qet_wires the
+				//other end is on: terminal1 is qet_wires' "from"
+			return QStringLiteral(
+				"WITH ends AS (SELECT uuid AS wire_uuid, terminal1_uuid AS terminal_uuid, "
+				"terminal1_element_uuid AS element_uuid, 'to' AS far FROM conductor "
+				"UNION ALL SELECT uuid, terminal2_uuid, terminal2_element_uuid, 'from' FROM conductor) "
+				"SELECT COALESCE(NULLIF(t.name, ''), CAST(t.terminal_index + 1 AS TEXT), '') AS terminal, "
+				"COALESCE(w.wire_number, '') AS wire_number, "
+				"CASE e.far WHEN 'to' THEN ")
+				+ endSql(QStringLiteral("to")) + QStringLiteral(" WHEN 'from' THEN ")
+				+ endSql(QStringLiteral("from")) + QStringLiteral(" ELSE '' END AS connected_to, "
+				"COALESCE(w.folio_number, '') AS folio_number "
+				"FROM terminal t "
+				"LEFT JOIN ends e ON e.terminal_uuid = t.uuid AND e.element_uuid = t.element_uuid "
+				"LEFT JOIN qet_wires w ON w.wire_uuid = e.wire_uuid "
+				"WHERE t.element_uuid = '%1' "
+				"ORDER BY t.terminal_index, t.name, w.folio_number, w.wire_number")
+				.arg(device.toString());
+		}
 
 		static QString modelIdentifier(Kind kind)
 		{
@@ -62,6 +115,7 @@ class ListQueryWidget : public QWidget
 				case Wiring: return QStringLiteral("wiring_table");
 				case Plc: return QStringLiteral("plc_list");
 				case Signal: return QStringLiteral("signal_list");
+				case Pins: return QStringLiteral("pin_table");
 			}
 			return QString();
 		}
@@ -85,6 +139,11 @@ class ListQueryWidget : public QWidget
 					"The table shows the project's signals, one row each: the wire numbers "
 					"and names of one potential, its type, the terminals it joins and the "
 					"sheets it is on. It follows the wiring.");
+				case Pins: return QCoreApplication::translate("ListQueryWidget",
+					"The table shows the wires on the terminals of one device, one row "
+					"each: terminal, wire number, the device:terminal the wire goes to, and "
+					"its sheet. A terminal with no wire is not listed. It follows the "
+					"wiring and the labels.");
 			}
 			return QString();
 		}
@@ -136,6 +195,9 @@ class ListQueryWidget : public QWidget
 						"COALESCE(potential_type, '') AS potential_type, terminals, wires, "
 						"COALESCE(first_folio_number, '') AS folio_number, folios "
 						"FROM potential_view ORDER BY first_folio_number, wire_numbers");
+				case Pins:
+						//No device named: no row
+					return pinQueryStr(QUuid());
 			}
 			return QString();
 		}
@@ -151,6 +213,8 @@ class ListQueryWidget : public QWidget
 		}
 
 		Kind m_kind;
+		QUuid m_device;
+		QLabel *m_text = nullptr;
 };
 
 #endif // LISTQUERYWIDGET_H

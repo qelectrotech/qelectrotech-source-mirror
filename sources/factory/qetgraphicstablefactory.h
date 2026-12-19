@@ -24,6 +24,7 @@
 class Diagram;
 class QetGraphicsTableItem;
 class AddTableDialog;
+class Element;
 
 /**
 	@brief The QetGraphicsTableFactory class
@@ -41,6 +42,9 @@ class QetGraphicsTableFactory
 		static void createAndAddRevisionTable(Diagram *diagram);
 			/// A list of the project database (a ListQueryWidget::Kind), as a table on @p diagram
 		static void createAndAddListTable(Diagram *diagram, int kind);
+			/// The terminals of @p element, one row per terminal and wire,
+			/// as a table on @p diagram (IEC 61082-1 11.2, #1971)
+		static void createAndAddPinTable(Diagram *diagram, Element *element);
 			// Public so a caller that has already built and configured an
 			// AddTableDialog itself (never shown or exec'd -- the two
 			// methods above always exec() one, which the scripting API
