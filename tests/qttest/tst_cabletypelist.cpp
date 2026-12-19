@@ -16,8 +16,11 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "cablelist/cabletypelist.h"
+#include "materiallist/materiallist.h"
+#include "qetinformation.h"
 
 #include <QFile>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -64,6 +67,18 @@ class tst_cabletypelist : public QObject
 	}
 
 	private slots:
+		void initTestCase()
+		{
+			QCoreApplication::setOrganizationName(QStringLiteral("QElectroTechTest"));
+			QCoreApplication::setApplicationName(QStringLiteral("tst_cabletypelist"));
+			QSettings::setDefaultFormat(QSettings::IniFormat);
+			QSettings().clear();
+		}
+
+		void cleanupTestCase()
+		{
+			QSettings().clear();
+		}
 	void tenColumnCatalogueReadsBack()
 	{
 		const QString path = write(QStringLiteral("ten.csv"),
@@ -241,7 +256,158 @@ class tst_cabletypelist : public QObject
 		QCOMPARE(CableTypeList::designation(data.records.last()),
 				 QStringLiteral("H07V-K 3G1,5"));
 	}
+
+	void unifiedMaterialListRoundtrip()
+	{
+		const QString path = write(
+			QStringLiteral("unified_materials.csv"),
+			QStringLiteral(
+				"Article number;Textual description;Manufacturer;Order number;Category;Unit price;Cores;Core colors\n"
+				"designation;description;manufacturer;manufacturer_reference;category;unit_price;cores;core_colors\n"
+				"ETN.236029;MCB 10A 1p B;Eaton;236029;Protection;8.50;;\n"
+				"NYM-J 5x1.5;Installation cable;Lapp;1001;Kabel;1.95;5;bn|bk|gy|bu|gnye\n"
+				"LAPP.1121346;OLFLEX 7G2.5;Lapp;;Kabel;3.20;;\n"
+				"SIE.3RT2015;Contactor;Siemens;3RT2015;Relays;24.00;;\n"));
+		QVERIFY(!path.isEmpty());
+
+		// 1. Filtered load returns cable entries (by cores/core_colors OR cable category), ignoring regular parts
+		CableTypeListData cables;
+		QString error;
+		QVERIFY2(CableTypeList::loadFromMaterialList(path, &cables, &error), qPrintable(error));
+		QCOMPARE(cables.records.size(), 2);
+		QCOMPARE(CableTypeList::designation(cables.records.at(0)), QStringLiteral("NYM-J 5x1.5"));
+		QCOMPARE(CableTypeList::coreCount(cables.records.at(0)), 5);
+		QCOMPARE(CableTypeList::manufacturer(cables.records.at(0)), QStringLiteral("Lapp"));
+		QCOMPARE(CableTypeList::designation(cables.records.at(1)), QStringLiteral("LAPP.1121346"));
+
+		// 2. Appending a new cable preserves all existing non-cable parts and uses the configured cable category
+		const QString saved_cat = CableTypeList::materialListCableCategory();
+		CableTypeList::setMaterialListCableCategory(QStringLiteral("Leitungen"));
+		CableTypeRecord added;
+		added.setValue(QStringLiteral("designation"), QStringLiteral("OLFLEX 3G1.5"));
+		added.setValue(QStringLiteral("cores"), QStringLiteral("3"));
+		added.setValue(QStringLiteral("core_colors"), QStringLiteral("bn|bu|gnye"));
+		added.setValue(QStringLiteral("manufacturer"), QStringLiteral("Lapp"));
+		QVERIFY2(CableTypeList::appendRecordToMaterialList(path, added, &error), qPrintable(error));
+
+		MaterialListData mat;
+		QVERIFY2(MaterialList::load(path, &mat, &error), qPrintable(error));
+		QCOMPARE(mat.records.size(), 5);
+		QCOMPARE(mat.records.at(0).value(QStringLiteral("designation")), QStringLiteral("ETN.236029"));
+		QCOMPARE(mat.records.at(3).value(QStringLiteral("designation")), QStringLiteral("SIE.3RT2015"));
+		QCOMPARE(mat.records.at(4).value(QStringLiteral("designation")), QStringLiteral("OLFLEX 3G1.5"));
+		QCOMPARE(mat.records.at(4).value(QStringLiteral("category")), QStringLiteral("Leitungen"));
+
+		// Custom configured category is also recognized by isCableRecord() even with empty cores
+		CableTypeRecord custom_cat_only;
+		custom_cat_only.setValue(QStringLiteral("category"), QStringLiteral("Leitungen"));
+		QVERIFY(CableTypeList::isCableRecord(custom_cat_only));
+		CableTypeList::setMaterialListCableCategory(saved_cat);
+
+		// 3. Updating a cable preserves its non-cable columns (unit_price, category) and other parts
+		QVERIFY2(CableTypeList::loadFromMaterialList(path, &cables, &error), qPrintable(error));
+		QCOMPARE(cables.records.size(), 3);
+		const CableTypeRecord before = cables.records.first();
+		CableTypeRecord after = before;
+		after.setValue(QStringLiteral("cores"), QStringLiteral("7"));
+		after.setValue(QStringLiteral("manufacturer"), QStringLiteral("Helukabel"));
+		QVERIFY2(CableTypeList::updateRecordInMaterialList(path, before, after, &error), qPrintable(error));
+
+		QVERIFY2(MaterialList::load(path, &mat, &error), qPrintable(error));
+		QCOMPARE(mat.records.size(), 5);
+		QCOMPARE(mat.records.at(1).value(QStringLiteral("cores")), QStringLiteral("7"));
+		QCOMPARE(mat.records.at(1).value(QStringLiteral("manufacturer")), QStringLiteral("Helukabel"));
+		QCOMPARE(mat.records.at(1).value(QStringLiteral("unit_price")), QStringLiteral("1.95"));
+		QCOMPARE(mat.records.at(1).value(QStringLiteral("category")), QStringLiteral("Kabel"));
+		QCOMPARE(mat.records.at(0).value(QStringLiteral("designation")), QStringLiteral("ETN.236029"));
+	}
+
+	void importCableTypesIntoMaterialList()
+	{
+		QCOMPARE(CableTypeList::translatedColumn(QStringLiteral("description")),
+				 QETInformation::translatedInfoKey(QStringLiteral("description")));
+		QCOMPARE(CableTypeList::translatedColumn(QStringLiteral("designation")),
+				 QStringLiteral("Designation"));
+
+		CableTypeRecord rec;
+		rec.setValue(QStringLiteral("designation"), QStringLiteral("LAPP.1121346"));
+		QCOMPARE(CableTypeList::typeName(rec, true), QStringLiteral("LAPP.1121346"));
+		rec.setValue(QStringLiteral("description"), QStringLiteral("OLFLEX 110 CY 7G2,5"));
+		QCOMPARE(CableTypeList::typeName(rec, true), QStringLiteral("OLFLEX 110 CY 7G2,5"));
+		QCOMPARE(CableTypeList::typeName(rec, false), QStringLiteral("LAPP.1121346"));
+
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const QString cable_path = dir.filePath(QStringLiteral("cables.csv"));
+		const QString material_path = dir.filePath(QStringLiteral("materials.csv"));
+
+		CableTypeListData cable_data;
+		cable_data.columns = {
+			QStringLiteral("designation"),
+			QStringLiteral("cores"),
+			QStringLiteral("core_colors"),
+			QStringLiteral("manufacturer"),
+			QStringLiteral("manufacturer_reference")
+		};
+		CableTypeRecord c1;
+		c1.setValue(QStringLiteral("designation"), QStringLiteral("NYY-J 3x1,5"));
+		c1.setValue(QStringLiteral("cores"), QStringLiteral("3"));
+		c1.setValue(QStringLiteral("core_colors"), QStringLiteral("BN|BU|GNYE"));
+		c1.setValue(QStringLiteral("manufacturer"), QStringLiteral("Lapp"));
+		c1.setValue(QStringLiteral("manufacturer_reference"), QStringLiteral("15500013"));
+		cable_data.records.append(c1);
+
+		CableTypeRecord c2;
+		c2.setValue(QStringLiteral("designation"), QStringLiteral("H07V-K 1x1,5"));
+		c2.setValue(QStringLiteral("cores"), QStringLiteral("1"));
+		c2.setValue(QStringLiteral("core_colors"), QStringLiteral("BK"));
+		cable_data.records.append(c2);
+
+		QString error;
+		QVERIFY2(CableTypeList::writeFile(cable_path, cable_data, &error), qPrintable(error));
+
+		MaterialListData mat;
+		mat.columns = MaterialList::defaultColumns();
+		MaterialRecord existing_cable;
+		existing_cable.setValue(QStringLiteral("designation"), QStringLiteral("LAPP.1121346"));
+		existing_cable.setValue(QStringLiteral("category"), QStringLiteral("Kabel"));
+		mat.records.append(existing_cable);
+		QVERIFY2(MaterialList::writeFile(material_path, mat, &error), qPrintable(error));
+
+		int imported = -1;
+		int skipped = -1;
+		QVERIFY2(CableTypeList::importIntoMaterialList(
+					 cable_path, material_path, &imported, &skipped, &error, QStringLiteral("Kabel")),
+				 qPrintable(error));
+		QCOMPARE(imported, 2);
+		QCOMPARE(skipped, 0);
+
+		QVERIFY2(MaterialList::load(material_path, &mat, &error), qPrintable(error));
+		QCOMPARE(mat.records.size(), 3);
+		QCOMPARE(mat.records.at(1).value(QStringLiteral("description")), QStringLiteral("NYY-J 3x1,5"));
+		QCOMPARE(mat.records.at(1).value(QStringLiteral("designation")), QString());
+		QCOMPARE(mat.records.at(1).value(QStringLiteral("cores")), QStringLiteral("3"));
+		QCOMPARE(mat.records.at(1).value(QStringLiteral("manufacturer_reference")), QStringLiteral("15500013"));
+		QCOMPARE(mat.records.at(1).value(QStringLiteral("category")), QStringLiteral("Kabel"));
+		QCOMPARE(mat.records.at(2).value(QStringLiteral("description")), QStringLiteral("H07V-K 1x1,5"));
+		QCOMPARE(mat.records.at(2).value(QStringLiteral("category")), QStringLiteral("Kabel"));
+
+		// Re-importing the same file skips all entries as duplicates.
+		QVERIFY2(CableTypeList::importIntoMaterialList(
+					 cable_path, material_path, &imported, &skipped, &error, QStringLiteral("Kabel")),
+				 qPrintable(error));
+		QCOMPARE(imported, 0);
+		QCOMPARE(skipped, 2);
+		QVERIFY2(MaterialList::load(material_path, &mat, &error), qPrintable(error));
+		QCOMPARE(mat.records.size(), 3);
+
+		// Unified load reads description as the first column and exposes all 3 cables.
+		CableTypeListData unified;
+		QVERIFY2(CableTypeList::loadFromMaterialList(material_path, &unified, &error), qPrintable(error));
+		QCOMPARE(unified.columns.first(), QStringLiteral("description"));
+		QCOMPARE(unified.records.size(), 3);
+	}
 };
 
-QTEST_APPLESS_MAIN(tst_cabletypelist)
+QTEST_GUILESS_MAIN(tst_cabletypelist)
 #include "tst_cabletypelist.moc"

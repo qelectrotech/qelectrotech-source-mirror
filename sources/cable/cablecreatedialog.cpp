@@ -20,6 +20,7 @@
 #include "editcablecommand.h"
 #include <conductorcolorcodes.h>
 #include <diagram.h>
+#include <materiallist/materiallist.h>
 #include <qetgraphicsitem/conductor.h>
 #include <qetproject.h>
 
@@ -508,19 +509,25 @@ void CableCreateDialog::loadTypeFile()
 
 	m_new_model->clear();
 
-	QString path = CableTypeList::configuredPath();
-	if (path.isEmpty()) {
-		path = CableTypeList::defaultPath();
-	}
+	const QString path = typeFilePath();
+	const bool unified = CableTypeList::usesMaterialList();
 	m_types = CableTypeListData();
-	CableTypeList::load(path, &m_types);
+	if (unified) {
+		CableTypeList::loadFromMaterialList(path, &m_types);
+	} else {
+		CableTypeList::load(path, &m_types);
+	}
 
-	m_new_model->setHorizontalHeaderLabels(CableTypeList::translatedHeader(m_types.columns));
+	m_new_model->setHorizontalHeaderLabels(
+		unified ? MaterialList::translatedHeader(m_types.columns)
+				: CableTypeList::translatedHeader(m_types.columns));
 
 	const int needed = neededCores();
 	int current_row = -1;
-	for (const CableTypeRecord &record : std::as_const(m_types.records))
+	int legacy_row = -1;
+	for (int row = 0; row < m_types.records.size(); ++row)
 	{
+		const CableTypeRecord &record = m_types.records.at(row);
 		const int cores = CableTypeList::coreCount(record);
 			//A type saying how many cores it has, but fewer than the line
 			//crosses, cannot carry the cable: too few cores were chosen.
@@ -530,9 +537,18 @@ void CableCreateDialog::loadTypeFile()
 			//say about what it takes off the cable.
 		const bool fewer = cores > 0 && cores < needed;
 		const bool unsuitable = fewer && !changeMode();
-		if (changeMode() && !m_change->type().isEmpty()
-			&& CableTypeList::designation(record) == m_change->type()) {
-			current_row = m_types.records.indexOf(record);
+		if (changeMode() && !m_change->type().isEmpty())
+		{
+			if (current_row < 0
+				&& CableTypeList::typeName(record, unified) == m_change->type()) {
+				current_row = row;
+			}
+			else if (unified && legacy_row < 0
+				&& CableTypeList::designation(record).trimmed() == m_change->type()) {
+				// Cables placed before switching to unified mode may still hold
+				// the old designation (article number) as their type text.
+				legacy_row = row;
+			}
 		}
 
 		QList<QStandardItem *> items;
@@ -555,6 +571,9 @@ void CableCreateDialog::loadTypeFile()
 		//The type the cable already has is the one he came here to
 		//change, so it is the one standing under his finger from the
 		//start -- and OK is enabled with something to say yes to.
+	if (current_row < 0) {
+		current_row = legacy_row;
+	}
 	if (current_row >= 0 && m_new_proxy)
 	{
 		const QModelIndex source = m_new_model->index(current_row, 0);
@@ -981,7 +1000,7 @@ void CableCreateDialog::accept()
 		const int cores = CableTypeList::coreCount(record);
 
 		m_cable = project->newCable();
-		m_cable->setType(CableTypeList::designation(record));
+		m_cable->setType(CableTypeList::typeName(record, CableTypeList::usesMaterialList()));
 			//A type saying how many cores it has keeps its own count, so
 			//"5 of 8" stays true; a type saying nothing gets the number of
 			//conductors which were recognised, since that is all we know.
@@ -1057,11 +1076,7 @@ int CableCreateDialog::neededCores() const
 */
 QString CableCreateDialog::typeFilePath() const
 {
-	QString path = CableTypeList::configuredPath();
-	if (path.isEmpty()) {
-		path = CableTypeList::defaultPath();
-	}
-	return path;
+	return CableTypeList::activePath();
 }
 
 /**
@@ -1074,9 +1089,17 @@ QString CableCreateDialog::typeFilePath() const
 */
 void CableCreateDialog::addTypeRecord()
 {
+	const bool unified = CableTypeList::usesMaterialList();
 	QStringList columns = m_types.columns;
 	if (columns.isEmpty()) {
-		columns = CableTypeList::defaultColumns();
+		columns = unified
+			? QStringList{QStringLiteral("description"),
+						  QStringLiteral("cores"),
+						  QStringLiteral("core_colors"),
+						  QStringLiteral("designation"),
+						  QStringLiteral("manufacturer"),
+						  QStringLiteral("manufacturer_reference")}
+			: CableTypeList::defaultColumns();
 	}
 
 	CableTypeEntryDialog entry(columns, this);
@@ -1086,7 +1109,10 @@ void CableCreateDialog::addTypeRecord()
 
 	const QString path = typeFilePath();
 	QString error;
-	if (!CableTypeList::appendRecord(path, entry.record(), &error))
+	const bool ok = unified
+		? CableTypeList::appendRecordToMaterialList(path, entry.record(), &error)
+		: CableTypeList::appendRecord(path, entry.record(), &error);
+	if (!ok)
 	{
 		QMessageBox::critical(this,
 							  tr("Cannot be written"),
@@ -1103,7 +1129,14 @@ void CableCreateDialog::addTypeRecord()
 	const CableTypeRecord written = entry.record();
 	for (int row = 0; row < m_types.records.size(); ++row)
 	{
-		if (!(m_types.records.at(row) == written)) continue;
+		const CableTypeRecord &cand = m_types.records.at(row);
+		const bool match = (cand == written)
+			|| (unified
+				&& CableTypeList::typeName(cand, true) == CableTypeList::typeName(written, true)
+				&& CableTypeList::designation(cand) == CableTypeList::designation(written)
+				&& CableTypeList::coreCount(cand) == CableTypeList::coreCount(written)
+				&& CableTypeList::coreColors(cand) == CableTypeList::coreColors(written));
+		if (!match) continue;
 
 		const QModelIndex source = m_new_model->index(row, 0);
 		m_new_table->setCurrentIndex(m_new_proxy->mapFromSource(source));
@@ -1152,7 +1185,10 @@ void CableCreateDialog::editTypeRecord()
 
 	const QString path = typeFilePath();
 	QString error;
-	if (!CableTypeList::updateRecord(path, before, after, &error))
+	const bool ok = CableTypeList::usesMaterialList()
+		? CableTypeList::updateRecordInMaterialList(path, before, after, &error)
+		: CableTypeList::updateRecord(path, before, after, &error);
+	if (!ok)
 	{
 		QMessageBox::critical(this,
 							  tr("Cannot be written"),
@@ -1203,7 +1239,7 @@ void CableCreateDialog::acceptTypeChange()
 
 	const CableTypeRecord record = m_types.records.at(index.row());
 
-	const QString type = CableTypeList::designation(record);
+	const QString type = CableTypeList::typeName(record, CableTypeList::usesMaterialList());
 	int count = CableTypeList::coreCount(record);
 		//A type saying how many cores it has takes that count; one
 		//saying nothing leaves this cable the size it already is.
@@ -1350,12 +1386,16 @@ CableTypeEntryDialog::CableTypeEntryDialog(const QStringList &columns, QWidget *
 	m_intro = intro;
 	main_layout->addWidget(intro);
 
+	const bool unified = CableTypeList::usesMaterialList();
 	auto *grid = new QGridLayout;
 	for (int i = 0; i < m_columns.size(); ++i)
 	{
 		const QString column = m_columns.at(i);
 
-		auto *label = new QLabel(CableTypeList::translatedColumn(column), this);
+		const QString label_text = unified
+			? MaterialList::translatedColumn(column)
+			: CableTypeList::translatedColumn(column);
+		auto *label = new QLabel(label_text, this);
 		label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
 
 		QWidget *field = nullptr;

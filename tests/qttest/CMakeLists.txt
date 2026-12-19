@@ -597,6 +597,11 @@ qet_add_app_test(tst_contactdirection tst_contactdirection.cpp)
 # Sheet shape widths in mm with the ISO 128-20 presets in a project drawn
 # to scale; px as before otherwise (discussion #1971, row 5.10).
 qet_add_app_test(tst_shapewidthmm tst_shapewidthmm.cpp)
+# Issue #2169: the symbol editor's tape measure in mm at the project's
+# scale, 2 px/mm otherwise, with the decimal separator of the language.
+qet_add_app_test(tst_elementmeasure tst_elementmeasure.cpp)
+# Issue #2169 stage 1: symbol editor fields in mm by setting, stored in px.
+qet_add_app_test(tst_lengthspinbox tst_lengthspinbox.cpp)
 # Symbol line weights at the ISO 128-20 widths in mm in a project drawn to
 # scale; 1, 2 and 5 px otherwise (discussion #1971, row 5.10).
 qet_add_app_test(tst_symbolweightsmm tst_symbolweightsmm.cpp)
@@ -3194,3 +3199,9 @@ if(QET_HAS_SCRIPTING)
     "QET_FIXTURES_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures\""
     "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
 endif()
+# Forum topic 3274: a dragged wire segment no longer leaves a dead-end stub
+# sticking out of the terminal it was dragged level with or past.
+qet_add_app_test(tst_conductorstub tst_conductorstub.cpp)
+
+# "Align to this item" (#1069 stage 2b): the clicked symbol stays, the rest line up on it.
+qet_add_app_test(tst_alignreference tst_alignreference.cpp)

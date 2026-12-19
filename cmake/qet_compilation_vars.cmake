@@ -713,6 +713,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/editor/ui/polygoneditor.h
   ${QET_DIR}/sources/editor/ui/imageeditor.cpp
   ${QET_DIR}/sources/editor/ui/imageeditor.h
+  ${QET_DIR}/sources/editor/ui/lengthspinbox.cpp
+  ${QET_DIR}/sources/editor/ui/lengthspinbox.h
   ${QET_DIR}/sources/editor/ui/rectangleeditor.cpp
   ${QET_DIR}/sources/editor/ui/rectangleeditor.h
   ${QET_DIR}/sources/editor/ui/scaleelementdialog.cpp

@@ -19,6 +19,9 @@
 
 #include "ui_materialselectiondialog.h"
 
+#include <cable/cablecreatedialog.h>
+#include <cablelist/cabletypelist.h>
+#include <conductorcolorcodes.h>
 #include <qetapp.h>
 #include <qeticons.h>
 #include <qetinformation.h>
@@ -30,6 +33,7 @@
 #include <QComboBox>
 #include <QCompleter>
 #include <QDialogButtonBox>
+#include <QEvent>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFont>
@@ -46,6 +50,7 @@
 #include <QShortcut>
 #include <QShowEvent>
 #include <QSignalBlocker>
+#include <QSpinBox>
 #include <QStyle>
 #include <QStyledItemDelegate>
 #include <QTableWidgetItem>
@@ -60,6 +65,30 @@ namespace {
 
 constexpr int SourceRowRole = Qt::UserRole;
 constexpr int ColumnKeyRole = Qt::UserRole;
+constexpr int PlaceholderRole = Qt::UserRole + 1;
+
+class StayOpenMenuFilter : public QObject
+{
+	public:
+		using QObject::QObject;
+
+	protected:
+		bool eventFilter(QObject *watched, QEvent *event) override
+		{
+			if (event->type() == QEvent::MouseButtonRelease)
+			{
+				auto *menu = qobject_cast<QMenu *>(watched);
+				QAction *action = menu ? menu->activeAction() : nullptr;
+				if (action && action->isEnabled()
+					&& action->property("stay_open").toBool())
+				{
+					action->trigger();
+					return true;
+				}
+			}
+			return QObject::eventFilter(watched, event);
+		}
+};
 
 /**
 	@brief Delegate attaching QETInformation::NumericInfoValidator when editing
@@ -107,6 +136,19 @@ class MaterialValueDelegate : public QStyledItemDelegate
 				return combo;
 			}
 
+			if (column == QLatin1String("cores"))
+			{
+				auto *spin = new QSpinBox(parent);
+				spin->setRange(0, 99);
+				spin->setSpecialValueText(QStringLiteral("—"));
+				spin->setToolTip(
+					MaterialSelectionDialog::tr("How many cores this cable has. The dash means unspecified."));
+				connect(spin, qOverload<int>(&QSpinBox::valueChanged), this, [this, spin]() {
+					emit const_cast<MaterialValueDelegate *>(this)->commitData(spin);
+				});
+				return spin;
+			}
+
 			QWidget *editor = QStyledItemDelegate::createEditor(parent, option, index);
 			if (auto *line_edit = qobject_cast<QLineEdit *>(editor))
 			{
@@ -117,6 +159,13 @@ class MaterialValueDelegate : public QStyledItemDelegate
 						new QETInformation::NumericInfoValidator(column, line_edit));
 					line_edit->setPlaceholderText(
 						MaterialSelectionDialog::tr("e.g. 80.5"));
+				}
+				else
+				{
+					const QString placeholder = index.data(PlaceholderRole).toString();
+					if (!placeholder.isEmpty()) {
+						line_edit->setPlaceholderText(placeholder);
+					}
 				}
 			}
 			return editor;
@@ -139,6 +188,17 @@ class MaterialValueDelegate : public QStyledItemDelegate
 				}
 				return;
 			}
+			if (auto *spin = qobject_cast<QSpinBox *>(editor))
+			{
+				bool ok = false;
+				const int count = index.data(Qt::EditRole).toString().trimmed().toInt(&ok);
+				const int target = ok ? qBound(spin->minimum(), count, spin->maximum()) : spin->minimum();
+				if (spin->value() != target) {
+					const QSignalBlocker blocker(spin);
+					spin->setValue(target);
+				}
+				return;
+			}
 			QStyledItemDelegate::setEditorData(editor, index);
 		}
 
@@ -149,6 +209,13 @@ class MaterialValueDelegate : public QStyledItemDelegate
 			if (auto *combo = qobject_cast<QComboBox *>(editor))
 			{
 				model->setData(index, combo->currentText().trimmed(), Qt::EditRole);
+				return;
+			}
+			if (auto *spin = qobject_cast<QSpinBox *>(editor))
+			{
+				model->setData(index,
+							   spin->value() > 0 ? QString::number(spin->value()) : QString(),
+							   Qt::EditRole);
 				return;
 			}
 			QStyledItemDelegate::setModelData(editor, model, index);
@@ -169,6 +236,22 @@ class MaterialValueDelegate : public QStyledItemDelegate
 					initStyleOption(&opt, index);
 					opt.text.clear();
 					opt.features &= ~QStyleOptionViewItem::HasDisplay;
+					const QStyle *style = opt.widget ? opt.widget->style() : QApplication::style();
+					style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, opt.widget);
+					return;
+				}
+			}
+			if (index.data(Qt::DisplayRole).toString().isEmpty())
+			{
+				const QString placeholder = index.data(PlaceholderRole).toString();
+				if (!placeholder.isEmpty())
+				{
+					QStyleOptionViewItem opt(option);
+					initStyleOption(&opt, index);
+					opt.text = placeholder;
+					opt.features |= QStyleOptionViewItem::HasDisplay;
+					opt.palette.setColor(QPalette::Text,
+										 opt.palette.color(QPalette::PlaceholderText));
 					const QStyle *style = opt.widget ? opt.widget->style() : QApplication::style();
 					style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, opt.widget);
 					return;
@@ -613,6 +696,12 @@ void MaterialSelectionDialog::populateDetails(const MaterialRecord &record)
 		ui->m_details_table->setItem(i, 0, field_item);
 
 		auto *value_item = new QTableWidgetItem(record.value(column));
+		if (column == QLatin1String("core_colors"))
+		{
+			value_item->setData(PlaceholderRole, QStringLiteral("BN,BK,GY,BU,GNYE"));
+			value_item->setToolTip(
+				tr("The color of each core, separated by a comma and in the order of the cores."));
+		}
 		Qt::ItemFlags flags = Qt::ItemIsEnabled | Qt::ItemIsSelectable;
 		if (editable) {
 			flags |= Qt::ItemIsEditable;
@@ -620,7 +709,8 @@ void MaterialSelectionDialog::populateDetails(const MaterialRecord &record)
 		value_item->setFlags(flags);
 		ui->m_details_table->setItem(i, 1, value_item);
 
-		if (editable && column == QETInformation::ELMT_CATEGORY) {
+		if (editable && (column == QETInformation::ELMT_CATEGORY
+						 || column == QLatin1String("cores"))) {
 			ui->m_details_table->openPersistentEditor(value_item);
 		}
 
@@ -630,8 +720,50 @@ void MaterialSelectionDialog::populateDetails(const MaterialRecord &record)
 			btn_item->setFlags(Qt::ItemIsEnabled);
 			ui->m_details_table->setItem(i, 2, btn_item);
 
-			if (!QETInformation::isNumericInfoKey(column)
-					&& column != QETInformation::ELMT_CATEGORY)
+			if (column == QLatin1String("core_colors"))
+			{
+				auto *color_btn = new QToolButton(ui->m_details_table);
+				color_btn->setText(QStringLiteral("…"));
+				color_btn->setAutoRaise(true);
+				color_btn->setFocusPolicy(Qt::NoFocus);
+				color_btn->setPopupMode(QToolButton::InstantPopup);
+				color_btn->setToolTip(
+					tr("Add the colors of the cores, in the order of the cores"));
+
+				auto *menu = new QMenu(color_btn);
+				menu->installEventFilter(new StayOpenMenuFilter(menu));
+				for (const auto &code : ConductorColorCodes::all())
+				{
+					const QString text = code.code;
+					QAction *a = menu->addAction(ConductorColorCodes::swatch(code),
+												 ConductorColorCodes::displayName(code));
+					a->setProperty("stay_open", true);
+					connect(a, &QAction::triggered, this, [this, i, text]() {
+						if (QTableWidgetItem *item = ui->m_details_table->item(i, 1)) {
+							item->setText(CableTypeEntryDialog::withCoreColor(item->text(), text));
+						}
+					});
+				}
+				menu->addSeparator();
+				QAction *undo = menu->addAction(tr("Remove the last color"));
+				undo->setProperty("stay_open", true);
+				connect(undo, &QAction::triggered, this, [this, i]() {
+					if (QTableWidgetItem *item = ui->m_details_table->item(i, 1)) {
+						item->setText(CableTypeEntryDialog::withoutLastCoreColor(item->text()));
+					}
+				});
+				QAction *clear = menu->addAction(tr("Clear"));
+				connect(clear, &QAction::triggered, this, [this, i]() {
+					if (QTableWidgetItem *item = ui->m_details_table->item(i, 1)) {
+						item->setText(QString());
+					}
+				});
+				color_btn->setMenu(menu);
+				ui->m_details_table->setCellWidget(i, 2, color_btn);
+			}
+			else if (!QETInformation::isNumericInfoKey(column)
+					&& column != QETInformation::ELMT_CATEGORY
+					&& column != QLatin1String("cores"))
 			{
 				auto *multiline_btn = new QToolButton(ui->m_details_table);
 				multiline_btn->setIcon(QET::Icons::EditText);

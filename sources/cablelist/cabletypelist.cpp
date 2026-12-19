@@ -167,6 +167,57 @@ void CableTypeList::setConfiguredPath(const QString &path)
 	settings.setValue(settingsKey(), path.isEmpty() ? QStringLiteral("default") : path);
 }
 
+QString CableTypeList::useMaterialListSettingsKey()
+{
+	return QStringLiteral("cable-management/use-material-list");
+}
+
+bool CableTypeList::usesMaterialList()
+{
+	return QSettings().value(useMaterialListSettingsKey(), false).toBool();
+}
+
+void CableTypeList::setUsesMaterialList(bool use)
+{
+	QSettings().setValue(useMaterialListSettingsKey(), use);
+}
+
+QString CableTypeList::materialListCableCategorySettingsKey()
+{
+	return QStringLiteral("cable-management/material-list-cable-category");
+}
+
+QString CableTypeList::defaultMaterialListCableCategory()
+{
+	return QStringLiteral("Cable");
+}
+
+QString CableTypeList::materialListCableCategory()
+{
+	const QString cat = QSettings().value(
+		materialListCableCategorySettingsKey(),
+		defaultMaterialListCableCategory()).toString().trimmed();
+	return cat.isEmpty() ? defaultMaterialListCableCategory() : cat;
+}
+
+void CableTypeList::setMaterialListCableCategory(const QString &category)
+{
+	const QString clean = category.trimmed();
+	QSettings().setValue(
+		materialListCableCategorySettingsKey(),
+		clean.isEmpty() ? defaultMaterialListCableCategory() : clean);
+}
+
+QString CableTypeList::activePath()
+{
+	if (usesMaterialList()) {
+		const QString mat = MaterialList::configuredPath();
+		return mat.isEmpty() ? MaterialList::defaultPath() : mat;
+	}
+	const QString path = configuredPath();
+	return path.isEmpty() ? defaultPath() : path;
+}
+
 /**
 	@brief CableTypeList::defaultFileName
 	@return the file name used when the cable type file is created without
@@ -352,6 +403,24 @@ QString CableTypeList::designation(const CableTypeRecord &record)
 }
 
 /**
+	@brief CableTypeList::typeName
+	Return the cable type name for a record. In unified material-list
+	mode, "description" holds the cable designation/description (avoiding
+	duplication with the article number in "designation"), falling back
+	to "designation" when "description" is empty.
+*/
+QString CableTypeList::typeName(const CableTypeRecord &record, bool unified)
+{
+	if (unified) {
+		const QString desc = record.value(QStringLiteral("description")).trimmed();
+		if (!desc.isEmpty()) {
+			return desc;
+		}
+	}
+	return record.value(QStringLiteral("designation")).trimmed();
+}
+
+/**
 	@brief CableTypeList::coreCount
 	Tell how many cores a cable type holds.
 	@param record
@@ -419,6 +488,44 @@ QString CableTypeList::manufacturer(const CableTypeRecord &record)
 QString CableTypeList::manufacturerReference(const CableTypeRecord &record)
 {
 	return record.value(QETInformation::ELMT_MANUFACTURER_REF).trimmed();
+}
+
+namespace {
+
+bool isCableCategoryName(const QString &category)
+{
+	const QString clean = category.trimmed().toLower();
+	if (clean.isEmpty()) {
+		return false;
+	}
+	if (clean == CableTypeList::materialListCableCategory().trimmed().toLower()) {
+		return true;
+	}
+	if (clean == QCoreApplication::translate("CableTypeList", "Cables").trimmed().toLower()) {
+		return true;
+	}
+	static const QStringList known = {
+		QStringLiteral("cable"),
+		QStringLiteral("cables"),
+		QStringLiteral("kabel"),
+		QStringLiteral("kabeln"),
+		QStringLiteral("câble"),
+		QStringLiteral("câbles"),
+		QStringLiteral("cavo"),
+		QStringLiteral("cavi"),
+		QStringLiteral("kable"),
+		QStringLiteral("kabely")
+	};
+	return known.contains(clean);
+}
+
+} // namespace
+
+bool CableTypeList::isCableRecord(const CableTypeRecord &record)
+{
+	return !record.value(QStringLiteral("cores")).trimmed().isEmpty()
+		|| !record.value(QStringLiteral("core_colors")).trimmed().isEmpty()
+		|| isCableCategoryName(record.value(QStringLiteral("category")));
 }
 
 /**
@@ -880,4 +987,300 @@ bool CableTypeList::createFile(const QString &path, QString *error)
 bool CableTypeList::isEmptyFile(const QString &path)
 {
 	return !hasContent(path);
+}
+
+bool CableTypeList::loadFromMaterialList(const QString &path, CableTypeListData *data, QString *error)
+{
+	if (error) {
+		error->clear();
+	}
+	if (!data) {
+		if (error) {
+			*error = QCoreApplication::translate("CableTypeList", "No receiver for the cable types file.");
+		}
+		return false;
+	}
+
+	data->columns.clear();
+	data->records.clear();
+	data->separator = QLatin1Char(';');
+
+	MaterialListData mat;
+	if (!MaterialList::load(path, &mat, error)) {
+		return false;
+	}
+
+	data->separator = mat.separator;
+	static const QStringList preferred_columns = {
+		QStringLiteral("description"),
+		QStringLiteral("cores"),
+		QStringLiteral("core_colors"),
+		QStringLiteral("designation"),
+		QStringLiteral("manufacturer"),
+		QStringLiteral("manufacturer_reference"),
+		QStringLiteral("supplier"),
+		QStringLiteral("unity"),
+		QStringLiteral("unit_price"),
+		QStringLiteral("notes")
+	};
+	for (const QString &col : preferred_columns) {
+		if (col == QLatin1String("description")
+			|| col == QLatin1String("cores")
+			|| col == QLatin1String("core_colors")
+			|| col == QLatin1String("designation")
+			|| mat.columns.contains(col)) {
+			data->columns.append(col);
+		}
+	}
+
+	for (const MaterialRecord &mrec : std::as_const(mat.records)) {
+		CableTypeRecord crec;
+		crec.values = mrec.values;
+		crec.extra = mrec.extra;
+		if (isCableRecord(crec)) {
+			data->records.append(crec);
+		}
+	}
+	return true;
+}
+
+bool CableTypeList::appendRecordToMaterialList(const QString &path,
+											   const CableTypeRecord &record,
+											   QString *error)
+{
+	if (error) {
+		error->clear();
+	}
+
+	MaterialListData mat;
+	if (hasContent(path)) {
+		if (!MaterialList::load(path, &mat, error)) {
+			return false;
+		}
+		if (mat.columns.isEmpty()) {
+			if (error) {
+				*error = QCoreApplication::translate("CableTypeList", "The file contains no header: missing columns.");
+			}
+			return false;
+		}
+	} else {
+		mat.columns = MaterialList::defaultColumns();
+		mat.separator = QLatin1Char(';');
+	}
+
+	for (const QString &col : {QStringLiteral("designation"),
+							   QStringLiteral("cores"),
+							   QStringLiteral("core_colors")}) {
+		if (!mat.columns.contains(col)) {
+			mat.columns.append(col);
+		}
+	}
+	for (auto it = record.values.cbegin(); it != record.values.cend(); ++it) {
+		if (!it.value().trimmed().isEmpty() && !mat.columns.contains(it.key())) {
+			mat.columns.append(it.key());
+		}
+	}
+
+	MaterialRecord mrec;
+	mrec.values = record.values;
+	mrec.extra = record.extra;
+	if (mat.columns.contains(QStringLiteral("category"))
+		&& mrec.value(QStringLiteral("category")).trimmed().isEmpty()) {
+		mrec.setValue(QStringLiteral("category"), materialListCableCategory());
+	}
+	mat.records.append(mrec);
+	return MaterialList::writeFile(path, mat, error);
+}
+
+bool CableTypeList::updateRecordInMaterialList(const QString &path,
+											   const CableTypeRecord &before,
+											   const CableTypeRecord &after,
+											   QString *error)
+{
+	if (error) {
+		error->clear();
+	}
+
+	MaterialListData mat;
+	if (!MaterialList::load(path, &mat, error)) {
+		return false;
+	}
+	if (mat.columns.isEmpty()) {
+		if (error) {
+			*error = QCoreApplication::translate("CableTypeList", "The file contains no header: missing columns.");
+		}
+		return false;
+	}
+
+	int row = -1;
+	for (int i = 0; i < mat.records.size(); ++i) {
+		if (mat.records.at(i).values == before.values) {
+			row = i;
+			break;
+		}
+	}
+	if (row < 0) {
+		for (int i = 0; i < mat.records.size(); ++i) {
+			const MaterialRecord &cand = mat.records.at(i);
+			if (cand.value(QStringLiteral("description")) == before.value(QStringLiteral("description"))
+				&& cand.value(QStringLiteral("designation")) == before.value(QStringLiteral("designation"))
+				&& cand.value(QStringLiteral("cores")) == before.value(QStringLiteral("cores"))
+				&& cand.value(QStringLiteral("core_colors")) == before.value(QStringLiteral("core_colors"))
+				&& cand.value(QStringLiteral("manufacturer")) == before.value(QStringLiteral("manufacturer"))
+				&& cand.value(QStringLiteral("manufacturer_reference")) == before.value(QStringLiteral("manufacturer_reference"))) {
+				row = i;
+				break;
+			}
+		}
+	}
+	if (row < 0) {
+		if (error) {
+			*error = QCoreApplication::translate(
+				"CableTypeList",
+				"This entry no longer exists in the file: it may have been modified in the meantime.");
+		}
+		return false;
+	}
+
+	for (const QString &col : {QStringLiteral("cores"), QStringLiteral("core_colors")}) {
+		if (!mat.columns.contains(col)) {
+			mat.columns.append(col);
+		}
+	}
+	for (auto it = after.values.cbegin(); it != after.values.cend(); ++it) {
+		if (!it.value().trimmed().isEmpty() && !mat.columns.contains(it.key())) {
+			mat.columns.append(it.key());
+		}
+		mat.records[row].setValue(it.key(), it.value());
+	}
+	mat.records[row].extra = after.extra;
+	return MaterialList::writeFile(path, mat, error);
+}
+
+bool CableTypeList::importIntoMaterialList(const QString &cable_path,
+										   const QString &material_path,
+										   int *imported_count,
+										   int *skipped_count,
+										   QString *error,
+										   const QString &category_override)
+{
+	if (imported_count) {
+		*imported_count = 0;
+	}
+	if (skipped_count) {
+		*skipped_count = 0;
+	}
+	if (error) {
+		error->clear();
+	}
+
+	CableTypeListData cable_data;
+	if (!load(cable_path, &cable_data, error)) {
+		return false;
+	}
+	if (cable_data.records.isEmpty()) {
+		return true;
+	}
+
+	MaterialListData mat;
+	if (hasContent(material_path)) {
+		if (!MaterialList::load(material_path, &mat, error)) {
+			return false;
+		}
+		if (mat.columns.isEmpty()) {
+			if (error) {
+				*error = QCoreApplication::translate("CableTypeList", "The file contains no header: missing columns.");
+			}
+			return false;
+		}
+	} else {
+		mat.columns = MaterialList::defaultColumns();
+		mat.separator = QLatin1Char(';');
+	}
+
+	for (const QString &col : {QStringLiteral("description"),
+							   QStringLiteral("cores"),
+							   QStringLiteral("core_colors")}) {
+		if (!mat.columns.contains(col)) {
+			mat.columns.append(col);
+		}
+	}
+
+	const QString cable_category = category_override.trimmed().isEmpty()
+		? materialListCableCategory()
+		: category_override.trimmed();
+
+	int imported = 0;
+	int skipped = 0;
+	for (const CableTypeRecord &crec : std::as_const(cable_data.records)) {
+		const QString cable_desig = crec.value(QStringLiteral("designation")).trimmed();
+		const QString cable_desc = crec.value(QStringLiteral("description")).trimmed();
+		// Move the separate cable list's Designation into MaterialList's description
+		// when no description is present yet, so the text is not duplicated in
+		// both Article number and Description.
+		const QString target_desc = cable_desc.isEmpty() ? cable_desig : cable_desc;
+		const QString target_art = cable_desc.isEmpty() ? QString() : cable_desig;
+		const QString cores = crec.value(QStringLiteral("cores")).trimmed();
+		const QString colors = crec.value(QStringLiteral("core_colors")).trimmed();
+		const QString mfr = crec.value(QStringLiteral("manufacturer")).trimmed();
+		const QString ref = crec.value(QStringLiteral("manufacturer_reference")).trimmed();
+
+		bool duplicate = false;
+		for (const MaterialRecord &existing : std::as_const(mat.records)) {
+			const QString ex_desc = existing.value(QStringLiteral("description")).trimmed();
+			const QString ex_art = existing.value(QStringLiteral("designation")).trimmed();
+			const bool same_text = (!target_desc.isEmpty()
+									&& (ex_desc.compare(target_desc, Qt::CaseInsensitive) == 0
+										|| ex_art.compare(target_desc, Qt::CaseInsensitive) == 0))
+								   || (target_desc.isEmpty() && ex_desc.isEmpty() && ex_art.isEmpty());
+			if (same_text
+				&& existing.value(QStringLiteral("cores")).trimmed() == cores
+				&& existing.value(QStringLiteral("core_colors")).trimmed() == colors
+				&& existing.value(QStringLiteral("manufacturer")).trimmed() == mfr
+				&& existing.value(QStringLiteral("manufacturer_reference")).trimmed() == ref) {
+				duplicate = true;
+				break;
+			}
+		}
+		if (duplicate) {
+			++skipped;
+			continue;
+		}
+
+		MaterialRecord mrec;
+		for (auto it = crec.values.cbegin(); it != crec.values.cend(); ++it) {
+			if (it.key() == QLatin1String("designation") || it.key() == QLatin1String("description")) {
+				continue;
+			}
+			if (!it.value().trimmed().isEmpty() && !mat.columns.contains(it.key())) {
+				mat.columns.append(it.key());
+			}
+			mrec.setValue(it.key(), it.value());
+		}
+		if (!target_desc.isEmpty()) {
+			mrec.setValue(QStringLiteral("description"), target_desc);
+		}
+		if (!target_art.isEmpty()) {
+			mrec.setValue(QStringLiteral("designation"), target_art);
+		}
+		mrec.extra = crec.extra;
+		if (mat.columns.contains(QStringLiteral("category"))
+			&& mrec.value(QStringLiteral("category")).trimmed().isEmpty()) {
+			mrec.setValue(QStringLiteral("category"), cable_category);
+		}
+		mat.records.append(mrec);
+		++imported;
+	}
+
+	if (imported_count) {
+		*imported_count = imported;
+	}
+	if (skipped_count) {
+		*skipped_count = skipped;
+	}
+
+	if (imported == 0) {
+		return true;
+	}
+	return MaterialList::writeFile(material_path, mat, error);
 }

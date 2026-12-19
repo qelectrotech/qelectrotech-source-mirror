@@ -25,6 +25,7 @@
 #include <scripting/assistantinfo.h>
 
 #include <qetapp.h>
+#include <editor/ui/lengthspinbox.h>
 #include <diagramview.h>
 #include <ui/dockfold.h>
 #include <ui/dockfit.h>
@@ -64,10 +65,12 @@
 #include <diagramevent/diagrameventaddpaste.h>
 #include <ElementsCollection/elementslocation.h>
 #include <QCoreApplication>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFontDialog>
+#include <QFormLayout>
 #include <QMessageBox>
 #include <QSettings>
 #include <QTemporaryFile>
@@ -204,6 +207,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 		ui->m_use_windows_mode_rb->setChecked(true);
 	ui->m_selection_rectangle_cb->setCurrentIndex(static_cast<int>(DiagramView::selectionRectangle()));
 	ui->m_editor_like_folio_cb->setChecked(ElementScene::likeFolio());
+	ui->m_editor_sizes_mm_cb->setChecked(LengthSpinBox::sizesInMm());
 	ui->m_edit_collection_source_cb->setChecked(ElementsLocation::findsAndEditsCollectionSource());
 	ui->m_update_follows_moved_origin_cb->setChecked(Element::updateFollowsMovedOrigin());
 	ui->m_selection_frame_radius_sb->setValue(QGIUtility::selectionFrameRadius());
@@ -486,6 +490,93 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 			   "hint shown in the cable type file field when no file is configured yet")
 				.arg(CableTypeList::defaultPath()));
 	}
+	const bool use_mat_for_cables = CableTypeList::usesMaterialList();
+	ui->m_cable_use_material_list_cb->setChecked(use_mat_for_cables);
+	ui->m_cable_category_le->setText(CableTypeList::materialListCableCategory());
+	const auto update_cable_path_enabled = [this](bool use_material) {
+		ui->m_cable_type_list_path_le->setEnabled(!use_material);
+		ui->m_cable_type_list_browse_pb->setEnabled(!use_material);
+		ui->m_cable_type_list_create_pb->setEnabled(!use_material);
+		ui->m_cable_category_label->setEnabled(use_material);
+		ui->m_cable_category_le->setEnabled(use_material);
+	};
+	update_cable_path_enabled(use_mat_for_cables);
+	connect(ui->m_cable_use_material_list_cb, &QCheckBox::toggled,
+			this, update_cable_path_enabled);
+	connect(ui->m_cable_use_material_list_cb, &QCheckBox::clicked,
+			this, [this](bool checked) {
+		if (!checked) {
+			m_pending_cable_import = false;
+			m_pending_cable_import_source.clear();
+			m_pending_cable_import_category.clear();
+			return;
+		}
+		QString cable_path = ui->m_cable_type_list_path_le->text().trimmed();
+		if (cable_path.isEmpty()) {
+			cable_path = CableTypeList::defaultPath();
+		}
+		QString material_path = ui->m_material_list_path_le->text().trimmed();
+		if (material_path.isEmpty()) {
+			material_path = MaterialList::defaultPath();
+		}
+		if (QFileInfo(cable_path).absoluteFilePath() == QFileInfo(material_path).absoluteFilePath()
+			|| CableTypeList::isEmptyFile(cable_path)) {
+			return;
+		}
+		CableTypeListData cable_data;
+		if (!CableTypeList::load(cable_path, &cable_data) || cable_data.records.isEmpty()) {
+			return;
+		}
+		QDialog import_dialog(this);
+		import_dialog.setWindowTitle(tr("Import cable types"));
+		auto *dlg_layout = new QVBoxLayout(&import_dialog);
+		auto *info_label = new QLabel(
+			tr("An existing cable types file was found (%1, %n entry(s)).\n"
+			   "Do you want to import its entries into the materials list when saving?\n\n"
+			   "The original cable types file will remain unchanged.",
+			   "",
+			   cable_data.records.size())
+				.arg(cable_path),
+			&import_dialog);
+		info_label->setWordWrap(true);
+		dlg_layout->addWidget(info_label);
+
+		auto *form_layout = new QFormLayout();
+		auto *category_edit = new QLineEdit(&import_dialog);
+		const QString initial_cat = ui->m_cable_category_le->text().trimmed();
+		category_edit->setText(initial_cat.isEmpty()
+			? CableTypeList::defaultMaterialListCableCategory()
+			: initial_cat);
+		category_edit->setPlaceholderText(CableTypeList::defaultMaterialListCableCategory());
+		category_edit->setClearButtonEnabled(true);
+		form_layout->addRow(tr("Cable category:"), category_edit);
+		dlg_layout->addLayout(form_layout);
+
+		auto *buttons = new QDialogButtonBox(
+			QDialogButtonBox::Yes | QDialogButtonBox::No, &import_dialog);
+		buttons->button(QDialogButtonBox::Yes)->setText(tr("Import"));
+		buttons->button(QDialogButtonBox::No)->setText(tr("Skip"));
+		buttons->button(QDialogButtonBox::Yes)->setDefault(true);
+		connect(buttons, &QDialogButtonBox::accepted, &import_dialog, &QDialog::accept);
+		connect(buttons, &QDialogButtonBox::rejected, &import_dialog, &QDialog::reject);
+		dlg_layout->addWidget(buttons);
+
+		category_edit->selectAll();
+		category_edit->setFocus();
+
+		if (import_dialog.exec() != QDialog::Accepted) {
+			m_pending_cable_import = false;
+			return;
+		}
+		QString cable_category = category_edit->text().trimmed();
+		if (cable_category.isEmpty()) {
+			cable_category = CableTypeList::defaultMaterialListCableCategory();
+		}
+		ui->m_cable_category_le->setText(cable_category);
+		m_pending_cable_import = true;
+		m_pending_cable_import_source = cable_path;
+		m_pending_cable_import_category = cable_category;
+	});
 
 	fillLang();	
 }
@@ -573,6 +664,7 @@ void GeneralConfigurationPage::applyConf()
 	DiagramView::setSelectionRectangle(static_cast<DiagramView::SelectionRectangle>(
 		ui->m_selection_rectangle_cb->currentIndex()));
 	ElementScene::setLikeFolio(ui->m_editor_like_folio_cb->isChecked());
+	LengthSpinBox::setSizesInMm(ui->m_editor_sizes_mm_cb->isChecked());
 	ElementsLocation::setFindsAndEditsCollectionSource(ui->m_edit_collection_source_cb->isChecked());
 	Element::setUpdateFollowsMovedOrigin(ui->m_update_follows_moved_origin_cb->isChecked());
 	QGIUtility::setSelectionFrameRadius(ui->m_selection_frame_radius_sb->value());
@@ -787,6 +879,39 @@ void GeneralConfigurationPage::applyConf()
 		//Same rule as the material file : it is a plain file, kept as
 		//chosen even when it doesn't exist yet.
 	CableTypeList::setConfiguredPath(ui->m_cable_type_list_path_le->text().trimmed());
+	CableTypeList::setUsesMaterialList(ui->m_cable_use_material_list_cb->isChecked());
+	CableTypeList::setMaterialListCableCategory(ui->m_cable_category_le->text().trimmed());
+	if (m_pending_cable_import && ui->m_cable_use_material_list_cb->isChecked()) {
+		QString material_path = ui->m_material_list_path_le->text().trimmed();
+		if (material_path.isEmpty()) {
+			material_path = MaterialList::defaultPath();
+		}
+		const QString cable_category = ui->m_cable_category_le->text().trimmed().isEmpty()
+			? m_pending_cable_import_category
+			: ui->m_cable_category_le->text().trimmed();
+		int imported = 0;
+		int skipped = 0;
+		QString error;
+		if (!CableTypeList::importIntoMaterialList(
+				m_pending_cable_import_source, material_path, &imported, &skipped, &error, cable_category)) {
+			QMessageBox::warning(
+				this,
+				tr("Import cable types"),
+				tr("Could not import the cable types file:\n%1").arg(error));
+		} else {
+			QMessageBox::information(
+				this,
+				tr("Import cable types"),
+				skipped > 0
+					? tr("Imported %1 cable type(s) into the materials list (%2 already present).")
+						  .arg(imported)
+						  .arg(skipped)
+					: tr("Imported %1 cable type(s) into the materials list.").arg(imported));
+		}
+	}
+	m_pending_cable_import = false;
+	m_pending_cable_import_source.clear();
+	m_pending_cable_import_category.clear();
 	DrawingLayers::setAutoAddStandardLayersToNewProjects(ui->m_auto_standard_layers_cb->isChecked());
 
 		//The way a cable lines up its texts at the beginning of its
