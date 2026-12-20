@@ -49,35 +49,48 @@ JOBS=${JOBS:-$(nproc)}
 # SQLite: Qt for WebAssembly is static, and its QSQLITE driver plugin,
 # which QElectroTech needs, carries its own SQLite, built without the
 # session extension that the history of saves needs. A second SQLite
-# beside it defined every sqlite3_* symbol twice at link time.
+# beside it defines the same sqlite3_* symbols, and the link fails, even
+# when it is given as an object file.
 #
-# So QElectroTech builds the very sqlite3.c of that Qt version (qtbase's
-# src/3rdparty/sqlite), with the options Qt builds it with
-# (src/plugins/sqldrivers/sqlite/CMakeLists.txt) plus the session
-# extension, and links it as an object file, not as a library: an object
-# is always loaded whole, so all its symbols are defined before the
-# linker looks into Qt's plugin, and the plugin's own copy, a subset of
-# this one, is never pulled in. The QSQLITE driver and QElectroTech then
-# share this one SQLite. The load extension is kept, as in Qt's: leaving
-# out a symbol the plugin uses would pull its copy back in.
+# So QElectroTech gets its own copy under other names: the sqlite3.c of
+# that Qt version (qtbase's src/3rdparty/sqlite), with the options Qt
+# builds it with plus the session extension, every exported symbol
+# renamed qet_<name>. The sqlite3.h QElectroTech includes starts with the
+# same renames, so its sqlite3_* calls reach that copy. The two copies do
+# not meet: QElectroTech opens its own connections with the sqlite3 API
+# and never hands a QSQLITE connection to it (see sqlreadonly.cpp).
 QT_VERSION=${QT_VERSION:-$(basename "$(dirname "$QT_WASM_DIR")")}
 SQLITE_DIR=$BUILD_DIR/sqlite
-SQLITE_OBJECT=$SQLITE_DIR/sqlite3.o
+SQLITE_OBJECT=$SQLITE_DIR/qet_sqlite3.o
 if [ ! -f "$SQLITE_OBJECT" ]; then
 	mkdir -p "$SQLITE_DIR/include"
 	qtbase_sqlite=https://raw.githubusercontent.com/qt/qtbase/v$QT_VERSION/src/3rdparty/sqlite
 	curl -fsSL -o "$SQLITE_DIR/sqlite3.c" "$qtbase_sqlite/sqlite3.c"
-	curl -fsSL -o "$SQLITE_DIR/include/sqlite3.h" "$qtbase_sqlite/sqlite3.h"
-	emcc -O2 -pthread -DNDEBUG \
-		-DSQLITE_ENABLE_COLUMN_METADATA \
-		-DSQLITE_ENABLE_FTS3 -DSQLITE_ENABLE_FTS3_PARENTHESIS \
-		-DSQLITE_ENABLE_FTS4 -DSQLITE_ENABLE_FTS5 \
-		-DSQLITE_ENABLE_GEOPOLY -DSQLITE_ENABLE_JSON1 \
-		-DSQLITE_ENABLE_MATH_FUNCTIONS -DSQLITE_ENABLE_RTREE \
-		-DHAVE_LOCALTIME_R=1 -DHAVE_USLEEP=1 \
-		-DSQLITE_ENABLE_SESSION -DSQLITE_ENABLE_PREUPDATE_HOOK \
-		-I"$SQLITE_DIR/include" \
+	curl -fsSL -o "$SQLITE_DIR/sqlite3_original.h" "$qtbase_sqlite/sqlite3.h"
+	sqlite_flags=(-O2 -pthread -DNDEBUG
+		-DSQLITE_ENABLE_COLUMN_METADATA
+		-DSQLITE_ENABLE_FTS3 -DSQLITE_ENABLE_FTS3_PARENTHESIS
+		-DSQLITE_ENABLE_FTS4 -DSQLITE_ENABLE_FTS5
+		-DSQLITE_ENABLE_GEOPOLY -DSQLITE_ENABLE_JSON1
+		-DSQLITE_ENABLE_MATH_FUNCTIONS -DSQLITE_ENABLE_RTREE
+		-DHAVE_LOCALTIME_R=1 -DHAVE_USLEEP=1
+		-DSQLITE_ENABLE_SESSION -DSQLITE_ENABLE_PREUPDATE_HOOK)
+		# 1. Built once as is, to list the symbols it exports
+	emcc "${sqlite_flags[@]}" -c "$SQLITE_DIR/sqlite3.c" -o "$SQLITE_DIR/plain.o"
+	emnm --defined-only --extern-only "$SQLITE_DIR/plain.o" \
+		| awk 'NF == 3 { print $3 }' | grep -E '^[A-Za-z][A-Za-z0-9_]*$' \
+		| sort -u | awk '{ print "#define " $1 " qet_" $1 }' \
+		> "$SQLITE_DIR/qet_sqlite_rename.h"
+	[ -s "$SQLITE_DIR/qet_sqlite_rename.h" ] || {
+		echo "no SQLite symbol found to rename" >&2
+		exit 1
+	}
+		# 2. Built again with every one of them renamed
+	emcc "${sqlite_flags[@]}" -include "$SQLITE_DIR/qet_sqlite_rename.h" \
 		-c "$SQLITE_DIR/sqlite3.c" -o "$SQLITE_OBJECT"
+		# 3. The header QElectroTech includes: the same renames first
+	cat "$SQLITE_DIR/qet_sqlite_rename.h" "$SQLITE_DIR/sqlite3_original.h" \
+		> "$SQLITE_DIR/include/sqlite3.h"
 fi
 
 # CMAKE_INSTALL_PREFIX=/usr: the data paths compiled into QET, where
