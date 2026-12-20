@@ -1021,13 +1021,14 @@ QVector<Helpers::WireCell> wireCells(const AbstractTerminalStripInterface &strip
 					//carries two, spread over its width the way the
 					//levels of a terminal are spread over the body
 				const auto cables = Helpers::upperCableCount(strip, *real_t);
+				const auto xs = Helpers::wireXs(x_offset, terminal_rect.width(), cables,
+												wires, real_t->clampingPointCount());
 				for (auto w = 0 ; w < wires.size() ; ++w)
 				{
 					Helpers::WireCell cell;
-					cell.x = x_offset + terminal_rect.width()
-						* (cables + w + 0.5) / (cables + wires.size());
+					cell.x = xs.at(w);
 					cell.top = terminal_rect.y();
-					cell.target = wires.at(w).target;
+					cell.target = Helpers::wireTarget(wires.at(w));
 					cell.definition = wires.at(w).definition;
 					cells.append(cell);
 				}
@@ -1580,6 +1581,55 @@ qreal Helpers::wiresTop(const QVector<WireCell> &cells,
 						const TerminalStripLayoutPattern &pattern)
 {
 	return ::TerminalStripDrawer::wiresTop(cells, pattern);
+}
+
+QVector<qreal> Helpers::wireXs(qreal x, qreal width, int cables,
+							   const QVector<AbstractRealTerminalInterface::Wire> &wires,
+							   int point_count)
+{
+	QVector<qreal> xs;
+	const int count_{static_cast<int>(wires.size())};
+	bool by_point_{QetSettings::stripWireClampingPointsShown() && point_count > 0};
+	for (const auto &wire_ : wires) {
+		if (wire_.clamping_point < 1 || wire_.clamping_point > point_count) {
+				//A wire with no clamping point the block has: spread
+				//them all evenly rather than put that one anywhere
+			by_point_ = false;
+		}
+	}
+
+	if (!by_point_) {
+		for (int w = 0 ; w < count_ ; ++w) {
+			xs << x + width * (cables + w + 0.5) / (cables + count_);
+		}
+		return xs;
+	}
+
+		//One place per clamping point after the cables; the wires on one
+		//clamping point (a twin sleeve, a wire going on through a
+		//junction) share its place, side by side
+	const qreal place_{width / (cables + point_count)};
+	QHash<int, int> on_point_, seen_;
+	for (const auto &wire_ : wires) {
+		on_point_[wire_.clamping_point]++;
+	}
+	for (const auto &wire_ : wires) {
+		const int point_{wire_.clamping_point};
+		const int k_{seen_[point_]++};
+		const qreal left_{x + place_ * (cables + point_ - 1)};
+		xs << left_ + place_ * (k_ + 0.5) / on_point_.value(point_);
+	}
+	return xs;
+}
+
+QString Helpers::wireTarget(const AbstractRealTerminalInterface::Wire &wire)
+{
+	if (!QetSettings::stripWireClampingPointsShown() || wire.clamping_point < 1) {
+		return wire.target;
+	}
+	const QString point_{QString::number(wire.clamping_point)};
+	return wire.target.isEmpty() ? point_
+								 : point_ + QStringLiteral(": ") + wire.target;
 }
 
 qreal Helpers::cableBoxesExtraDepth(const QVector<CableCell> &cells,

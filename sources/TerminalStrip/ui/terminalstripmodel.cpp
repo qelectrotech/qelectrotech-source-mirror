@@ -65,8 +65,9 @@ const int COLOR_CELL = 17;
 const int SECTION_CELL = 18;
 const int WIDTH_CELL = 19;
 const int SEPARATOR_CELL = 20;
+const int CLAMPING_CELL = 21;
 
-const int COLUMN_COUNT = 21;
+const int COLUMN_COUNT = 22;
 
 static QVector<bool> UNMODIFIED_CELL_VECTOR(COLUMN_COUNT, false);
 
@@ -144,12 +145,14 @@ TerminalStripModel::Column TerminalStripModel::columnTypeForIndex(const QModelIn
 			case 11 : return CableTarget;
 			case 12 : return Type;
 			case 13 : return Function;
-			case 14 : return Led;
-			case 15 : return Shield;
-			case 16 : return Color;
-			case 17 : return Section;
-			case 18 : return Width;
-			case 19 : return Separator;
+			case 14 : return Form;
+			case 15 : return Led;
+			case 16 : return Shield;
+			case 17 : return Color;
+			case 18 : return Section;
+			case 19 : return Width;
+			case 20 : return Separator;
+			case 21 : return ClampingPoints;
 			default : return Invalid;
 		}
 	}
@@ -238,6 +241,7 @@ QVariant TerminalStripModel::data(const QModelIndex &index, int role) const
 					//"6,2 - Phoenix Contact ST 4" : the width alone doesn't say which terminal it is
 				return mrtd.catalog_entry_.isEmpty() ? QLocale().toString(mrtd.width_mm_, 'g', 6)
 													 : QLocale().toString(mrtd.width_mm_, 'g', 6) + QStringLiteral(" - ") + mrtd.catalog_entry_;
+			case CLAMPING_CELL :   return mrtd.clamping_points_;
 			default :              return QVariant();
 		}
 	}
@@ -553,6 +557,7 @@ QVariant TerminalStripModel::headerData(int section, Qt::Orientation orientation
 				case SECTION_CELL:    return tr("Section (mm²)");
 				case WIDTH_CELL:      return tr("Width (mm)");
 				case SEPARATOR_CELL:  return tr("Separator plate after");
+				case CLAMPING_CELL:   return tr("Clamping points");
 				default : return QVariant();
 			}
 		}

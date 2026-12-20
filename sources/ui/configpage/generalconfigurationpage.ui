@@ -274,6 +274,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_strip_wire_clamping_points">
+            <property name="text">
+             <string>Draw each wire of a terminal strip at its clamping point</string>
+            </property>
+            <property name="toolTip">
+             <string>With the wires drawn above the strip: one place per connection point of the terminal symbol, counted top to bottom then left to right, each wire at its own and numbered (3: K1:A1). Unchecked: the wires are spread evenly over the terminal.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_cable_cores_by_role_cb">
             <property name="text">
              <string>Give cable cores to wires by color and role</string>
@@ -2675,6 +2685,7 @@
   <tabstop>m_terminal_conductor_color</tabstop>
   <tabstop>m_strip_wires</tabstop>
   <tabstop>m_strip_cable_core_targets</tabstop>
+  <tabstop>m_strip_wire_clamping_points</tabstop>
   <tabstop>m_zoom_out_beyond_folio</tabstop>
   <tabstop>m_use_gesture_trackpad</tabstop>
   <tabstop>m_selection_rectangle_cb</tabstop>

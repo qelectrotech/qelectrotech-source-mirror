@@ -119,6 +119,20 @@ namespace TerminalStripDrawer
 			//projects drawn before it existed look the same
 		bool wiresShown();
 		void setWiresShown(bool shown);
+			//Where the wires of one terminal stand across the width it has
+			//for them, [x, x + width): the first @p cables places are the
+			//cables drawn above the strip. Spread evenly, in the order of
+			//@p wires; or, when the clamping points are drawn
+			//(QetSettings::stripWireClampingPointsShown()), one place per
+			//clamping point of the block -- @p point_count of them -- each
+			//wire at its own, a free one left empty (issue #2136)
+		QVector<qreal> wireXs(qreal x, qreal width, int cables,
+							  const QVector<AbstractRealTerminalInterface::Wire> &wires,
+							  int point_count);
+			//What the top of the stub of @p wire says: where it lands,
+			//after its clamping point ("3: B3:1") when the clamping
+			//points are drawn
+		QString wireTarget(const AbstractRealTerminalInterface::Wire &wire);
 	}
 }
 

@@ -711,14 +711,15 @@ struct BridgePoint
 				const qreal level_x{x_ + w_ * k / levels_};
 				const qreal level_w{w_ / levels_};
 				const auto cables = Helpers::upperCableCount(strip, *real_t);
+				const auto xs_ = Helpers::wireXs(level_x, level_w, cables, wires,
+												 real_t->clampingPointCount());
 				for (auto i = 0 ; i < wires.size() ; ++i)
 				{
 					Helpers::WireCell cell_;
-					cell_.x = level_x + level_w * (cables + i + 0.5)
-						/ (cables + wires.size());
+					cell_.x = xs_.at(i);
 					cell_.top = pattern.m_realistic_length_mm * s_
 								* levelInsets(pattern, g_.stage).first;
-					cell_.target = wires.at(i).target;
+					cell_.target = Helpers::wireTarget(wires.at(i));
 					cell_.definition = wires.at(i).definition;
 					cells.append(cell_);
 				}
