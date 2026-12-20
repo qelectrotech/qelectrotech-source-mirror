@@ -611,7 +611,7 @@ class QETProject : public QObject
 		bool removeCable(Cable *cable);
 
 			/// The circuit types and instances (IEC 61082-1 11.2,
-			/// CIRCUIT-MACROS-SCOPE.md): what <circuits> holds
+			/// discussion #2207): what <circuits> holds
 		const CircuitSet &circuits() const {return m_circuits;}
 		void setCircuits(const CircuitSet &circuits);
 			/// Every item an instance draws, by uuid, with its instance's

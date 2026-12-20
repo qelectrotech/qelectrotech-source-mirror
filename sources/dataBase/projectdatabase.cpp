@@ -7471,8 +7471,7 @@ void projectDataBase::flushCables()
 	@brief projectDataBase::flushCircuits
 	Write every circuit type and instance of the project whole
 	(CircuitType::toXml(), CircuitInstance::toXml()), when queueCircuits()
-	said they changed, and forget the rows of those gone
-	(CIRCUIT-MACROS-SCOPE.md 4.7).
+	said they changed, and forget the rows of those gone.
 */
 void projectDataBase::flushCircuits()
 {

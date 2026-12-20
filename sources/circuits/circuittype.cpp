@@ -174,10 +174,20 @@ QDomElement CircuitType::toXml(QDomDocument &document) const
 		//symbols and wires by searching the whole file for their tags
 		//(elementsByTagName("diagram"), "element", "conductor"), this one
 		//and older ones alike, and would take the type's drawing for a
-		//folio of the project
+		//folio of the project. In CDATA, so the file stays readable; a
+		//"]]>" in a text of the drawing ends one section and starts the
+		//next, and reading joins them again
 	QDomElement xml_content = document.createElement(QStringLiteral("content"));
 	if (!content.documentElement().isNull()) {
-		xml_content.appendChild(document.createTextNode(content.toString(-1)));
+		const QString drawing = content.toString(-1);
+		const QString end = QStringLiteral("]]>");
+		qsizetype from = 0;
+		for (qsizetype at = drawing.indexOf(end) ; at >= 0 ; at = drawing.indexOf(end, from)) {
+				//"]]" in this section, ">" begins the next
+			xml_content.appendChild(document.createCDATASection(drawing.mid(from, at + 2 - from)));
+			from = at + 2;
+		}
+		xml_content.appendChild(document.createCDATASection(drawing.mid(from)));
 	}
 	circuit.appendChild(xml_content);
 	return circuit;
@@ -219,7 +229,8 @@ bool CircuitType::operator==(const CircuitType &other) const
 	return uuid == other.uuid && name == other.name && version == other.version
 			&& variables == other.variables && value_sets == other.value_sets
 			&& ports == other.ports
-			&& content.toString(-1) == other.content.toString(-1);
+			&& (content == other.content
+				|| content.toString(-1) == other.content.toString(-1));
 }
 
 QUuid CircuitInstance::itemUuid(const QString &item_id) const
@@ -298,13 +309,6 @@ const CircuitInstance *CircuitSet::instance(const QUuid &uuid) const
 		if (i.uuid == uuid) return &i;
 	}
 	return nullptr;
-}
-
-const CircuitInstance *CircuitSet::instanceOfItem(const QUuid &item_uuid) const
-{
-	if (item_uuid.isNull()) return nullptr;
-	const QUuid found = itemInstances().value(item_uuid);
-	return found.isNull() ? nullptr : instance(found);
 }
 
 QHash<QUuid, QUuid> CircuitSet::itemInstances() const

@@ -27,6 +27,8 @@
 #include "factory/elementfactory.h"
 #include "qetapptest.h"
 #include "qetgraphicsitem/conductor.h"
+#include "qetgraphicsitem/dynamicelementtextitem.h"
+#include "qetgraphicsitem/elementtextitemgroup.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
@@ -35,6 +37,7 @@
 #include "undocommand/removediagramcommand.h"
 
 #include <QDomDocument>
+#include <QPushButton>
 #include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QUndoStack>
@@ -42,7 +45,7 @@
 
 /**
 	Circuit types and instances (IEC 61082-1 11.2, discussion #2207,
-	CIRCUIT-MACROS-SCOPE.md stage M2): a type made of a selection keeps its
+	stage M2): a type made of a selection keeps its
 	drawing, its ${name} variables and its ports; each instance is drawn
 	from it with its own designation and value set, its items given uuids
 	made of the instance and their id in the type; a .qet and a .qetdb keep
@@ -208,7 +211,7 @@ private slots:
 		QCOMPARE(wires.first()->uuid(), a3.itemUuid(QStringLiteral("c1")));
 		QCOMPARE(wires.first()->terminal2->parentElement(), a3k2);
 		QCOMPARE(CircuitBuilder::items(folio, type, a3).size(), 3);
-		QCOMPARE(project.circuits().instanceOfItem(a4k1->uuid())->designation, QStringLiteral("A4"));
+		QCOMPARE(project.circuitItemInstances().value(a4k1->uuid()), a4.uuid);
 
 			//Same inputs, same drawing
 		QCOMPARE(CircuitBuilder::instanceContent(type, a3).toString(-1),
@@ -299,11 +302,11 @@ private slots:
 		CircuitSet after = project.circuits();
 		after.instances.clear();
 		project.undoStack()->push(new CircuitSetCommand(&project, project.circuits(), after));
-		QVERIFY(!project.circuits().instanceOfItem(k1->uuid()));
+		QVERIFY(!project.circuitItemInstances().contains(k1->uuid()));
 		QCOMPARE(int(folio->elements().size()), count);
 		QCOMPARE(info(k1, QStringLiteral("label")), QStringLiteral("A3-K1"));
 		project.undoStack()->undo();
-		QVERIFY(project.circuits().instanceOfItem(k1->uuid()));
+		QVERIFY(project.circuitItemInstances().contains(k1->uuid()));
 	}
 
 		//The insert dialog: the value set's values shown, only what is
@@ -329,6 +332,110 @@ private slots:
 		chosen = dialog.instance();
 		QCOMPARE(chosen.values.size(), 1);
 		QCOMPARE(chosen.value(type, QStringLiteral("ref")), QStringLiteral("ZZZ"));
+	}
+
+		//A value typed in the insert dialog stays when another value set
+		//is picked
+	void dialogKeepsTypedValueAcrossSets()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(drawStarter(folio).k1);
+		const CircuitType type = starterType(folio);
+		CircuitSet set;
+		set.types << type;
+		CircuitInstanceDialog dialog(set);
+		dialog.setType(type.uuid);
+		dialog.setValueSet(QStringLiteral("small"));
+		dialog.setValue(QStringLiteral("ref"), QStringLiteral("ZZZ"));
+		dialog.setValueSet(QStringLiteral("big"));
+		const CircuitInstance chosen = dialog.instance();
+		QCOMPARE(chosen.value_set, QStringLiteral("big"));
+		QCOMPARE(chosen.value(type, QStringLiteral("ref")), QStringLiteral("ZZZ"));
+	}
+
+		//Remove value set acts only on a value set's column the user chose
+	void removeValueSetNeedsAChosenSet()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(drawStarter(folio).k1);
+		CircuitSet set;
+		set.types << starterType(folio);
+		CircuitTypesDialog dialog(set);
+		QPushButton *remove = nullptr;
+		for (QPushButton *b : dialog.findChildren<QPushButton *>())
+			if (b->text() == QStringLiteral("Remove value set")) remove = b;
+		QVERIFY(remove);
+			//The value sets' table: Default, small, big
+		QTableWidget *table = nullptr;
+		for (QTableWidget *t : dialog.findChildren<QTableWidget *>())
+			if (t->columnCount() == 3) table = t;
+		QVERIFY(table);
+		QVERIFY(!remove->isEnabled());
+		table->setCurrentCell(0, 0);
+		QVERIFY(!remove->isEnabled());
+		table->setCurrentCell(0, 1);
+		QVERIFY(remove->isEnabled());
+		remove->click();
+		QCOMPARE(dialog.circuits().types.first().value_sets.size(), 1);
+		QCOMPARE(dialog.circuits().types.first().value_sets.first().name, QStringLiteral("big"));
+	}
+
+		//The texts of a type's symbols, and the text groups naming them,
+		//get each instance's own uuids
+	void textsAreTheInstancesOwn()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		const Drawn d = drawStarter(folio);
+		QVERIFY(d.k1);
+		auto *text = new DynamicElementTextItem(d.k1);
+		d.k1->addDynamicTextItem(text);
+		ElementTextItemGroup *group = d.k1->addTextGroup(QStringLiteral("g"));
+		QVERIFY(d.k1->addTextToGroup(text, group));
+		const QString original = text->uuid().toString();
+		const CircuitType type = starterType(folio);
+		auto uuids = [&](const CircuitInstance &i) {
+			QStringList found;
+			const QDomDocument drawn = CircuitBuilder::instanceContent(type, i);
+			const QDomNodeList texts = drawn.elementsByTagName(QStringLiteral("dynamic_elmt_text"));
+			for (int n = 0 ; n < texts.size() ; ++n)
+				found << QUuid(texts.at(n).toElement().attribute(QStringLiteral("uuid"))).toString();
+			const QDomNodeList grouped = drawn.elementsByTagName(QStringLiteral("texts_group"));
+			for (int n = 0 ; n < grouped.size() ; ++n) {
+				const QDomElement t = grouped.at(n).toElement().firstChildElement(QStringLiteral("texts"))
+										  .firstChildElement(QStringLiteral("text"));
+				found << QUuid(t.attribute(QStringLiteral("uuid"))).toString();
+			}
+			return found;
+		};
+		const QStringList a = uuids(instance(type, QStringLiteral("A3"), QString(), QPointF(500, 100)));
+		const QStringList b = uuids(instance(type, QStringLiteral("A4"), QString(), QPointF(500, 400)));
+		QCOMPARE(a.size(), 2);
+		QCOMPARE(a.at(0), a.at(1));
+		QVERIFY(a.at(0) != original);
+		QVERIFY(a.at(0) != b.at(0));
+	}
+
+		//A type's drawing is kept as CDATA, and a "]]>" in one of its
+		//texts survives save and open
+	void drawingIsKeptAsCdata()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(drawStarter(folio).k1);
+		CircuitType type = starterType(folio);
+		type.content.documentElement().setAttribute(QStringLiteral("note"), QStringLiteral("a]]>b]]>"));
+		QDomDocument document;
+		document.appendChild(type.toXml(document));
+		const QString saved = document.toString(1);
+		QVERIFY(saved.contains(QStringLiteral("<content><![CDATA[")));
+		QDomDocument reread;
+		QVERIFY(reread.setContent(saved));
+		const CircuitType back = CircuitType::fromXml(reread.documentElement());
+		QCOMPARE(back.content.documentElement().attribute(QStringLiteral("note")), QStringLiteral("a]]>b]]>"));
+		QCOMPARE(back.content.toString(-1), type.content.toString(-1));
 	}
 
 		//A group of the type is each instance's own: not shared with the

@@ -32,6 +32,8 @@
 #include <QRegularExpression>
 #include <QSet>
 
+#include <functional>
+
 namespace {
 	const QString circuit_item = QStringLiteral("circuititem");
 
@@ -59,6 +61,41 @@ namespace {
 		if (auto *i = qgraphicsitem_cast<DiagramImageItem *>(item)) return i->uuid();
 		if (auto *d = qgraphicsitem_cast<DimensionItem *>(item)) return d->uuid();
 		return QUuid();
+	}
+
+		/// The texts inside symbol @p element get the instance's own
+		/// uuids too, and its text groups follow them: a text's uuid is
+		/// never shared with the drawing the type was made of, or with
+		/// the other instances
+	void renewTexts(QDomElement element, const CircuitInstance &instance, const QString &id)
+	{
+		QHash<QString, QString> renewed;
+		for (QDomElement texts = element.firstChildElement(QStringLiteral("dynamic_texts")) ;
+			 !texts.isNull() ; texts = texts.nextSiblingElement(QStringLiteral("dynamic_texts"))) {
+			for (QDomElement text = texts.firstChildElement(QStringLiteral("dynamic_elmt_text")) ;
+				 !text.isNull() ; text = text.nextSiblingElement(QStringLiteral("dynamic_elmt_text"))) {
+				const QUuid old(text.attribute(QStringLiteral("uuid")));
+				if (old.isNull()) continue;
+				renewed.insert(old.toString(), instance.itemUuid(
+								   id + QStringLiteral(" text ") + old.toString()).toString());
+			}
+		}
+		if (renewed.isEmpty()) return;
+			//The texts themselves, and the groups that name them
+		std::function<void(QDomElement)> renew = [&](QDomElement e) {
+			const QString old = QUuid(e.attribute(QStringLiteral("uuid"))).toString();
+			if (renewed.contains(old)) e.setAttribute(QStringLiteral("uuid"), renewed.value(old));
+			for (QDomElement child = e.firstChildElement() ; !child.isNull() ;
+				 child = child.nextSiblingElement()) {
+				if (child.tagName() == QLatin1String("links_uuids")) continue;
+				renew(child);
+			}
+		};
+		for (QDomElement child = element.firstChildElement() ; !child.isNull() ;
+			 child = child.nextSiblingElement()) {
+			if (child.tagName() == QLatin1String("links_uuids")) continue;
+			renew(child);
+		}
 	}
 
 	void substituteAll(QDomNode node, const CircuitType &type, const CircuitInstance &instance)
@@ -211,6 +248,7 @@ QDomDocument CircuitBuilder::instanceContent(const CircuitType &type, const Circ
 					renewed.insert(QUuid(item.attribute(QStringLiteral("uuid"))).toString(), uuid);
 				}
 				item.setAttribute(QStringLiteral("uuid"), uuid);
+				if (list_tag == QLatin1String("elements")) renewTexts(item, instance, id);
 			}
 		}
 	}

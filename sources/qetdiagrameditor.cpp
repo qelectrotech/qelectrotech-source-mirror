@@ -871,7 +871,7 @@ void QETDiagramEditor::setUpActions()
 	ShortcutManager::instance().registerAction(m_insert_circuit_instance, "diagrameditor.insert_circuit_instance", tr("Diagram editors"), QKeySequence());
 	connect(m_insert_circuit_instance, &QAction::triggered, this, &QETDiagramEditor::insertCircuitInstance);
 	m_edit_circuit_types = new QAction(QET::Icons::Element, tr("Circuit types..."), this);
-	m_edit_circuit_types->setStatusTip(tr("Edits the value sets and ports of the project's circuit types", "status bar tip"));
+	m_edit_circuit_types->setStatusTip(tr("Edits the value sets and ports of the project's circuit types. Instances already placed keep the drawing and values they were inserted with", "status bar tip"));
 	ShortcutManager::instance().registerAction(m_edit_circuit_types, "diagrameditor.edit_circuit_types", tr("Diagram editors"), QKeySequence());
 	connect(m_edit_circuit_types, &QAction::triggered, this, &QETDiagramEditor::editCircuitTypes);
 	m_detach_circuit_instance = new QAction(QET::Icons::Element, tr("Detach from circuit instance"), this);
@@ -7835,7 +7835,7 @@ void QETDiagramEditor::showOutsideSheetAfterSave(QETProject *project)
 
 /**
 	@brief QETDiagramEditor::makeCircuitType
-	A circuit type made of the selection (CIRCUIT-MACROS-SCOPE.md, M2):
+	A circuit type made of the selection (discussion #2207):
 	its drawing, the ${name} variables its texts use and its ports. The
 	selection stays as it was, ordinary drawing; instances of the type
 	are inserted with insertCircuitInstance().
@@ -7927,8 +7927,8 @@ void QETDiagramEditor::editCircuitTypes()
 /**
 	@brief QETDiagramEditor::detachCircuitInstances
 	Each circuit instance a selected symbol belongs to stops being one:
-	its drawing stays on the folio as ordinary drawing (itseogo's
-	answer to question 2 of discussion #2207)
+	its drawing stays on the folio as ordinary drawing (question 2
+	of discussion #2207)
 */
 void QETDiagramEditor::detachCircuitInstances()
 {

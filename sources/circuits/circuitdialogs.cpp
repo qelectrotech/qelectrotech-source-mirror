@@ -29,6 +29,7 @@
 #include <QListWidget>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScopedValueRollback>
 #include <QTabWidget>
 #include <QTableWidget>
 #include <QVBoxLayout>
@@ -76,6 +77,13 @@ CircuitInstanceDialog::CircuitInstanceDialog(const CircuitSet &circuits, QWidget
 
 	connect(m_type, &QComboBox::currentIndexChanged, this, &CircuitInstanceDialog::typeChanged);
 	connect(m_value_set, &QComboBox::currentIndexChanged, this, &CircuitInstanceDialog::valueSetChanged);
+		//A value typed here stays when another value set is picked
+	connect(m_values, &QTableWidget::itemChanged, this, [this](QTableWidgetItem *item) {
+		if (m_filling || item->column() != 1) return;
+		if (QTableWidgetItem *name = m_values->item(item->row(), 0)) {
+			m_typed.insert(name->text(), item->text());
+		}
+	});
 	fillTypes();
 		//What changes from one instance to the next
 	m_designation->setFocus();
@@ -99,6 +107,7 @@ const CircuitType *CircuitInstanceDialog::type() const
 void CircuitInstanceDialog::typeChanged()
 {
 	const QSignalBlocker blocker(m_value_set);
+	m_typed.clear();
 	m_value_set->clear();
 	m_value_set->addItem(tr("(defaults)"), QString());
 	if (const CircuitType *t = type()) {
@@ -112,6 +121,7 @@ void CircuitInstanceDialog::typeChanged()
 
 void CircuitInstanceDialog::valueSetChanged()
 {
+	const QScopedValueRollback<bool> filling(m_filling, true);
 	m_values->setRowCount(0);
 	const CircuitType *t = type();
 	if (!t) return;
@@ -121,7 +131,9 @@ void CircuitInstanceDialog::valueSetChanged()
 		const int row = m_values->rowCount();
 		m_values->insertRow(row);
 		m_values->setItem(row, 0, readOnly(variable.name));
-		m_values->setItem(row, 1, new QTableWidgetItem(shown.value(*t, variable.name)));
+		m_values->setItem(row, 1, new QTableWidgetItem(
+							  m_typed.contains(variable.name) ? m_typed.value(variable.name)
+															  : shown.value(*t, variable.name)));
 	}
 }
 
@@ -239,6 +251,11 @@ CircuitTypesDialog::CircuitTypesDialog(const CircuitSet &circuits, QWidget *pare
 	connect(m_delete, &QPushButton::clicked, this, &CircuitTypesDialog::deleteType);
 	connect(add_set, &QPushButton::clicked, this, &CircuitTypesDialog::addValueSet);
 	connect(m_remove_set, &QPushButton::clicked, this, &CircuitTypesDialog::removeValueSet);
+		//Remove value set removes the set whose column is chosen, never
+		//one the user did not point at
+	connect(m_sets, &QTableWidget::currentCellChanged, this, [this](int, int column) {
+		m_remove_set->setEnabled(m_shown >= 0 && column >= 1);
+	});
 	fillTypeList();
 }
 
@@ -296,7 +313,7 @@ void CircuitTypesDialog::showType(int row)
 								type.value_sets.at(c).value(type.variables.at(r).name)));
 		}
 	}
-	m_remove_set->setEnabled(!type.value_sets.isEmpty());
+	m_remove_set->setEnabled(m_sets->currentColumn() >= 1);
 
 	for (const CircuitPort &port : type.ports) {
 		const int r = m_ports->rowCount();
@@ -350,7 +367,7 @@ void CircuitTypesDialog::removeValueSet()
 	if (m_shown < 0) return;
 	storeShownType();
 	CircuitType &type = m_circuits.types[m_shown];
-	const int column = m_sets->currentColumn() >= 1 ? m_sets->currentColumn() - 1 : int(type.value_sets.size()) - 1;
+	const int column = m_sets->currentColumn() - 1;
 	if (column < 0 || column >= type.value_sets.size()) return;
 	for (const CircuitInstance &instance : std::as_const(m_circuits.instances)) {
 		if (instance.type == type.uuid

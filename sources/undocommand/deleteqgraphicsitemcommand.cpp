@@ -159,7 +159,7 @@ DeleteQGraphicsItemCommand::DeleteQGraphicsItemCommand(
 	m_removed_contents.m_tables.clear();
 	m_diagram->qgiManager().manage(m_removed_contents.items(DiagramContent::All));
 		//A circuit instance whose last symbol goes leaves the project
-		//with it (CIRCUIT-MACROS-SCOPE.md)
+		//with it
 	RemoveCircuitInstancesCommand::forDeletedContent(m_diagram, m_removed_contents, this);
 }
 

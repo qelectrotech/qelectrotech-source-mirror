@@ -30,12 +30,12 @@
 #include <QUuid>
 
 /**
-	Type and instance circuits (IEC 61082-1 11.2, discussion #2207,
-	CIRCUIT-MACROS-SCOPE.md design D): a circuit drawn once as a type and
-	used many times as instances. The project keeps the types and the
-	instances; each instance's drawing is also on its folio, as ordinary
-	symbols and wires, so the parts list, the wiring list, the exports and
-	an older QElectroTech all go on reading it.
+	Type and instance circuits (IEC 61082-1 11.2, discussion #2207):
+	a circuit drawn once as a type and used many times as instances. The
+	project keeps the types and the instances; each instance's drawing is
+	also on its folio, as ordinary symbols and wires, so the parts list,
+	the wiring list, the exports and an older QElectroTech all go on
+	reading it.
 
 	An instance finds its drawing by uuid: each item of the type has an id
 	of its own in the type (circuititem), and the item an instance draws
@@ -140,10 +140,8 @@ struct CircuitSet
 	bool isEmpty() const {return types.isEmpty() && instances.isEmpty();}
 	const CircuitType *type(const QUuid &uuid) const;
 	const CircuitInstance *instance(const QUuid &uuid) const;
-		/// The instance @p item_uuid was drawn by, if any, among @p types' items
-	const CircuitInstance *instanceOfItem(const QUuid &item_uuid) const;
 		/// Every item an instance draws, by uuid, with its instance's
-		/// uuid: built once for a whole selection
+		/// uuid: built once, QETProject keeps it until the circuits change
 	QHash<QUuid, QUuid> itemInstances() const;
 		/// The symbols the types' drawings use ("embed://..."), read once
 		/// for them all

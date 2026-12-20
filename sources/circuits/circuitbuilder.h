@@ -29,7 +29,7 @@ class QGraphicsItem;
 
 /**
 	Making a circuit type out of a drawing, and the drawing of an instance
-	out of its type (CIRCUIT-MACROS-SCOPE.md 4.1, 4.2).
+	out of its type (discussion #2207).
 */
 namespace CircuitBuilder
 {

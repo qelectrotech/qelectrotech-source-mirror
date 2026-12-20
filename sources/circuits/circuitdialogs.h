@@ -64,6 +64,10 @@ class CircuitInstanceDialog : public QDialog
 		QLineEdit *m_designation = nullptr;
 		QTableWidget *m_values = nullptr;
 		QPushButton *m_ok = nullptr;
+			/// The values typed in the table, by variable: kept when
+			/// another value set is picked
+		QHash<QString, QString> m_typed;
+		bool m_filling = false;
 };
 
 /**
