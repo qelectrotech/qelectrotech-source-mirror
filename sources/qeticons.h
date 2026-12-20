@@ -187,6 +187,7 @@ namespace QET {
 		extern QIcon RunDxf;
 		extern QIcon SendBackward;
 		extern QIcon Settings;
+		extern QIcon Shield;
 		extern QIcon SinglePage;
 		extern QIcon SnapToGrid;
 		extern QIcon South;

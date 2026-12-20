@@ -77,6 +77,7 @@
 #include "diagramevent/diagrameventaddpath.h"
 #include "diagramevent/diagrameventaddcable.h"
 #include "diagramevent/diagrameventaddbridge.h"
+#include "diagramevent/diagrameventaddshield.h"
 #include "diagramevent/diagrameventfillet.h"
 #include "diagramevent/diagrameventaddstructurebox.h"
 #include "diagramevent/diagrameventaddtext.h"
@@ -2328,6 +2329,9 @@ void QETDiagramEditor::setUpActions()
 		//A bridge across terminals: what it crosses becomes the terminals
 		//the bridge lands on.
 	m_add_bridge	   = m_add_item_actions_group.addAction(QET::Icons::Bridge,     tr("Draw a bridge"));
+		//A shield around a cable: the ring, and the connection point
+		//it is wired from
+	m_add_shield	   = m_add_item_actions_group.addAction(QET::Icons::Shield, tr("Draw a shield"));
 
 	add_text     ->setStatusTip(tr("Adds a text field to the current sheet"));
 	add_image    ->setStatusTip(tr("Add an image to the current sheet"));
@@ -2347,6 +2351,7 @@ void QETDiagramEditor::setUpActions()
 	m_add_dimension_linear->setStatusTip(tr("Adds a linear dimension to the current sheet"));
 	m_add_dimension_chain ->setStatusTip(tr("Adds a chain dimension to the current sheet"));
 	m_add_bridge    ->setStatusTip(tr("Draws a bridge over terminals: every terminal crossed becomes one of its connections"));
+	m_add_shield    ->setStatusTip(tr("Draws the shield of a cable: a ring around the cable, wired from a connection point"));
 		//A frame with its own =plant +location: the symbols drawn inside it
 		//take them (see StructureBoxItem)
 	QAction *add_structure_box = m_add_item_actions_group.addAction(QET::Icons::PartRectangle, tr("Add a structure box"));
@@ -2370,6 +2375,7 @@ void QETDiagramEditor::setUpActions()
 	m_add_dimension_linear->setData(QStringLiteral("dimension_linear"));
 	m_add_dimension_chain ->setData(QStringLiteral("dimension_chain"));
 	m_add_bridge    ->setData(QStringLiteral("bridge"));
+	m_add_shield    ->setData(QStringLiteral("shield"));
 	add_structure_box->setData(QStringLiteral("structure_box"));
 
 	add_text->setCheckable(true);
@@ -2381,6 +2387,7 @@ void QETDiagramEditor::setUpActions()
 	add_path->setCheckable(true);
 	m_add_cable->setCheckable(true);
 	m_add_bridge->setCheckable(true);
+	m_add_shield->setCheckable(true);
 	add_fillet->setCheckable(true);
 	m_add_dimension_linear->setCheckable(true);
 	m_add_dimension_chain->setCheckable(true);
@@ -4198,6 +4205,10 @@ void QETDiagramEditor::addItemGroupTriggered(QAction *action)
 	else if (value == QLatin1String("bridge"))
 	{
 		diagram_event = new DiagramEventAddBridge(d);
+	}
+	else if (value == QLatin1String("shield"))
+	{
+		diagram_event = new DiagramEventAddShield(d);
 	}
 	else if (value == "fillet")
 		diagram_event = new DiagramEventFillet (d);

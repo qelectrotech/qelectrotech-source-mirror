@@ -614,6 +614,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/diagramevent/diagrameventaddbridge.h
   ${QET_DIR}/sources/diagramevent/diagrameventaddstructurebox.cpp
   ${QET_DIR}/sources/diagramevent/diagrameventaddstructurebox.h
+  ${QET_DIR}/sources/diagramevent/diagrameventaddshield.cpp
+  ${QET_DIR}/sources/diagramevent/diagrameventaddshield.h
   ${QET_DIR}/sources/diagramevent/diagrameventaddtext.cpp
   ${QET_DIR}/sources/diagramevent/diagrameventaddtext.h
   ${QET_DIR}/sources/diagramevent/diagrameventinterface.cpp
@@ -1371,6 +1373,11 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/bridge/bridgepart.h
   ${QET_DIR}/sources/bridge/bridgeundocommands.cpp
   ${QET_DIR}/sources/bridge/bridgeundocommands.h
+
+  ${QET_DIR}/sources/shield/shieldanschluss.cpp
+  ${QET_DIR}/sources/shield/shieldanschluss.h
+  ${QET_DIR}/sources/shield/shieldshapeitem.cpp
+  ${QET_DIR}/sources/shield/shieldshapeitem.h
 
   ${QET_DIR}/sources/cable/addcablecommand.cpp
   ${QET_DIR}/sources/cable/addcablecommand.h

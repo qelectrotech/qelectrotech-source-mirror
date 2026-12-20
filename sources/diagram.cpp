@@ -53,6 +53,7 @@
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "qetgraphicsitem/dimensionitem.h"
 #include "qetgraphicsitem/structureboxitem.h"
+#include "shield/shieldshapeitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetxml.h"
 #include "ui/layersdialog.h"
@@ -2715,14 +2716,20 @@ bool Diagram::fromXml(QDomElement &document,
 		added_images << dii;
 	}
 
-		// Load shape
+		// Load shape: a shield is an ellipse with what it shields
+		// worked out, a structure box a rectangle with a place on it
 	QList<QetShapeItem *> added_shapes;
 	for (auto shape_xml : QET::findInDomElement(root,
 												QStringLiteral("shapes"),
 												QStringLiteral("shape"))) {
-		QetShapeItem *dii = StructureBoxItem::isStructureBoxXml(shape_xml)
-				? new StructureBoxItem(QPointF(0,0))
-				: new QetShapeItem (QPointF(0,0));
+		QetShapeItem *dii = nullptr;
+		if (ShieldShapeItem::isShieldXml(shape_xml)) {
+			dii = new ShieldShapeItem(QPointF(0,0));
+		} else if (StructureBoxItem::isStructureBoxXml(shape_xml)) {
+			dii = new StructureBoxItem(QPointF(0,0));
+		} else {
+			dii = new QetShapeItem (QPointF(0,0));
+		}
 		dii -> fromXml(shape_xml);
 		settle_uuid(dii, shape_xml, QStringLiteral("shape"), added_shapes.size());
 		ItemGroups::setGroup(dii, ItemGroups::read(shape_xml));
