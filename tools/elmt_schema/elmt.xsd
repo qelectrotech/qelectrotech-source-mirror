@@ -1,0 +1,599 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright 2006-2026 The QElectroTech Team
+  This file is part of QElectroTech.
+
+  QElectroTech is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 2 of the License, or
+  (at your option) any later version.
+
+  QElectroTech is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+
+  XML Schema (XSD 1.0) for QElectroTech symbol files (.elmt).
+
+  Written from the source of QElectroTech master of 2026-12-20 (writers:
+  ElementScene::toXml(), ElementData, the Part*::toXml() functions,
+  TerminalData::toXml(); readers: ElementData::fromXml(),
+  Element::buildFromXml(), ElementPictureFactory) and checked against the
+  9 028 symbols of qelectrotech-elements.
+
+  What it accepts: everything the current symbol editor writes, plus the
+  legacy forms QElectroTech still reads and the official collection still
+  contains (the `orientation` and `ic` attributes of `definition`, `<input>`, `size`
+  on `<text>`, `show` on `<kindInformation>`).
+
+  What it cannot say (XSD 1.0 has no co-occurrence rules) is checked by
+  check_elmt.py beside it: kindInformation values that depend on link_type,
+  unique part uuids, polygon points numbered without gaps, likely typos in
+  information keys.
+
+  Documentation: https://github.com/qelectrotech/qelectrotech-source-mirror/wiki/elements_XML
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified">
+
+  <!-- ===================================================== simple types -->
+
+  <!-- A number as Qt's QString::toDouble() reads it. No nan/inf: QElectroTech
+       skips a part with a non-finite coordinate. -->
+  <xs:simpleType name="real">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[+\-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+\-]?[0-9]+)?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- width, height and the hotspot must be integers, or the symbol is
+       refused when placed (Element::buildFromXml()). -->
+  <xs:simpleType name="integer">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[+\-]?[0-9]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="uuid">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="\{?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\}?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="trueFalse">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="true"/>
+      <xs:enumeration value="false"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- DiagramContext::validKeyRegExp(): ^[a-z0-9-_]+$ -->
+  <xs:simpleType name="infoKey">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-z0-9\-_]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="colorHex">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="linkType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="simple"/>
+      <xs:enumeration value="master"/>
+      <xs:enumeration value="slave"/>
+      <xs:enumeration value="next_report"/>
+      <xs:enumeration value="previous_report"/>
+      <xs:enumeration value="terminal"/>
+      <xs:enumeration value="junction"/>
+      <xs:enumeration value="thumbnail"/>
+      <xs:enumeration value="conductor_definition"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- The style string of a shape: CustomElementGraphicPart::stylesToXml()
+       writes line-style;line-weight;filling;color in that order, and the
+       reader takes the properties in any order, so any order is accepted. -->
+  <xs:simpleType name="style">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="((line-style:(normal|dashed|dotted|dashdotted)|line-weight:(none|thin|normal|hight|eleve)|filling:(none|hor|ver|bdiag|fdiag|white|black|green|red|blue|gray|brun|yellow|cyan|magenta|lightgray|orange|purple|HTML[A-Za-z]+)|color:(none|white|black|green|red|blue|gray|brun|yellow|cyan|magenta|lightgray|orange|purple|HTML[A-Za-z]+));?)*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="lineEnd">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="none"/>
+      <xs:enumeration value="simple"/>
+      <xs:enumeration value="triangle"/>
+      <xs:enumeration value="circle"/>
+      <xs:enumeration value="diamond"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="hAlign">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="AlignLeft"/>
+      <xs:enumeration value="AlignRight"/>
+      <xs:enumeration value="AlignHCenter"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="vAlign">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="AlignTop"/>
+      <xs:enumeration value="AlignBottom"/>
+      <xs:enumeration value="AlignVCenter"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="orientation">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="n"/>
+      <xs:enumeration value="e"/>
+      <xs:enumeration value="s"/>
+      <xs:enumeration value="w"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="terminalType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Generic"/>
+      <xs:enumeration value="Inner"/>
+      <xs:enumeration value="Outer"/>
+      <xs:enumeration value="No"/>
+      <xs:enumeration value="Nc"/>
+      <xs:enumeration value="Common"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="slaveState">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="NO"/>
+      <xs:enumeration value="NC"/>
+      <xs:enumeration value="SW"/>
+      <xs:enumeration value="Other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="slaveType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="simple"/>
+      <xs:enumeration value="power"/>
+      <xs:enumeration value="delayOn"/>
+      <xs:enumeration value="delayOff"/>
+      <xs:enumeration value="delayOnOff"/>
+      <xs:enumeration value="plc"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="plcIOType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="entree_digitale"/>
+      <xs:enumeration value="sortie_digitale"/>
+      <xs:enumeration value="entree_analogique"/>
+      <xs:enumeration value="sortie_analogique"/>
+      <xs:enumeration value="entree_universelle"/>
+      <xs:enumeration value="sortie_universelle"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- ================================================================ root -->
+
+  <xs:element name="definition">
+    <xs:complexType>
+      <!-- QElectroTech looks the children up by name: any order. -->
+      <xs:all>
+        <xs:element name="uuid" type="uuidElement"/>
+        <xs:element name="names" type="names"/>
+        <xs:element name="kindInformations" type="kindInformations" minOccurs="0"/>
+        <xs:element name="elementInformations" type="elementInformations" minOccurs="0"/>
+        <xs:element name="customInformations" type="customInformations" minOccurs="0"/>
+        <xs:element name="informations" type="xs:string" minOccurs="0"/>
+        <xs:element name="description" type="description"/>
+      </xs:all>
+      <xs:attribute name="type" use="required">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="element"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="width" type="integer" use="required"/>
+      <xs:attribute name="height" type="integer" use="required"/>
+      <xs:attribute name="hotspot_x" type="integer" use="required"/>
+      <xs:attribute name="hotspot_y" type="integer" use="required"/>
+      <xs:attribute name="version" type="xs:string"/>
+      <xs:attribute name="link_type" type="linkType"/>
+      <xs:attribute name="default_layer" type="xs:string"/>
+      <!-- legacy: no longer written, ignored when read -->
+      <xs:attribute name="orientation">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:pattern value="[dyn]{4}"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <!-- legacy (QElectroTech 0.3, "internal connections"): ignored since 2014 -->
+      <xs:attribute name="ic" type="trueFalse"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="uuidElement">
+    <xs:attribute name="uuid" type="uuid" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="names">
+    <xs:sequence>
+      <xs:element name="name" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:simpleContent>
+            <xs:extension base="xs:string">
+              <xs:attribute name="lang" use="required">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <!-- NamesList::addName() keeps "xx" and "xx_YY" only -->
+                    <xs:pattern value="[A-Za-z]{2}(_[A-Za-z]{2})?"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:attribute>
+            </xs:extension>
+          </xs:simpleContent>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- ===================================================== information -->
+
+  <xs:complexType name="elementInformations">
+    <xs:sequence>
+      <xs:element name="elementInformation" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:simpleContent>
+            <xs:extension base="xs:string">
+              <xs:attribute name="name" type="infoKey" use="required"/>
+              <!-- read with toInt(): 1 shown, 0 not; default 1 -->
+              <xs:attribute name="show">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:enumeration value="0"/>
+                    <xs:enumeration value="1"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:attribute>
+            </xs:extension>
+          </xs:simpleContent>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="customInformations">
+    <xs:sequence>
+      <xs:element name="customInformation" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="name" type="infoKey" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="kindInformations">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="kindInformation">
+        <xs:complexType>
+          <xs:simpleContent>
+            <xs:extension base="xs:string">
+              <xs:attribute name="name" type="xs:string" use="required"/>
+              <!-- legacy: written by old versions, ignored -->
+              <xs:attribute name="show" type="xs:string"/>
+            </xs:extension>
+          </xs:simpleContent>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="slaveContactGroups" type="slaveContactGroups"/>
+      <xs:element name="plcMasterData" type="plcMasterData"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="slaveContactGroups">
+    <xs:sequence>
+      <xs:element name="group" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="label" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+          <xs:attribute name="type" type="slaveState"/>
+          <xs:attribute name="subtype" type="slaveType"/>
+          <xs:attribute name="contactCount" type="integer"/>
+          <xs:attribute name="terminalCount" type="integer"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="plcColumns">
+    <xs:sequence>
+      <xs:element name="column" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:simpleContent>
+            <xs:extension base="xs:string">
+              <xs:attribute name="index" type="integer" use="required"/>
+              <xs:attribute name="width" type="real"/>
+              <xs:attribute name="visible" type="trueFalse"/>
+            </xs:extension>
+          </xs:simpleContent>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="plcFont">
+    <xs:attribute name="family" type="xs:string"/>
+    <xs:attribute name="size" type="integer"/>
+    <xs:attribute name="bold" type="trueFalse"/>
+  </xs:complexType>
+
+  <xs:complexType name="plcMasterData">
+    <xs:all>
+      <xs:element name="breakPositions" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="break" type="integer" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="columnWidths" type="plcColumns" minOccurs="0"/>
+      <xs:element name="columnVisibility" type="plcColumns" minOccurs="0"/>
+      <xs:element name="columnNames" type="plcColumns" minOccurs="0"/>
+      <xs:element name="columnOrder" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:pattern value="([0-9]+(,[0-9]+)*)?"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="headerFont" type="plcFont" minOccurs="0"/>
+      <xs:element name="cellFont" type="plcFont" minOccurs="0"/>
+      <xs:element name="showHeaders" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="plcIOs" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="plcIO" minOccurs="0" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="terminal" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+                </xs:sequence>
+                <xs:attribute name="type" type="plcIOType"/>
+                <xs:attribute name="address" type="xs:string"/>
+                <xs:attribute name="functionText" type="xs:string"/>
+                <xs:attribute name="comment" type="xs:string"/>
+                <xs:attribute name="crossRef" type="xs:string"/>
+                <xs:attribute name="terminalCount" type="integer"/>
+                <!-- legacy form of breakPositions -->
+                <xs:attribute name="breakAfter" type="integer"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:all>
+    <xs:attribute name="rowHeight" type="real"/>
+  </xs:complexType>
+
+  <!-- ===================================================== description -->
+
+  <!-- Parts are drawn in document order: any number, any order. -->
+  <xs:complexType name="description">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="line" type="line"/>
+      <xs:element name="rect" type="rect"/>
+      <xs:element name="ellipse" type="ellipse"/>
+      <xs:element name="circle" type="circle"/>
+      <xs:element name="arc" type="arc"/>
+      <xs:element name="polygon" type="polygon"/>
+      <xs:element name="text" type="text"/>
+      <xs:element name="dynamic_text" type="dynamicText"/>
+      <xs:element name="terminal" type="terminal"/>
+      <xs:element name="image" type="image"/>
+      <xs:element name="plc_table" type="plcTable"/>
+      <xs:element name="input" type="input"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:attributeGroup name="shapeCommon">
+    <xs:attribute name="style" type="style"/>
+    <xs:attribute name="antialias" type="trueFalse"/>
+    <xs:attribute name="uuid" type="uuid"/>
+  </xs:attributeGroup>
+
+  <xs:complexType name="line">
+    <xs:attribute name="x1" type="real" use="required"/>
+    <xs:attribute name="y1" type="real" use="required"/>
+    <xs:attribute name="x2" type="real" use="required"/>
+    <xs:attribute name="y2" type="real" use="required"/>
+    <xs:attribute name="end1" type="lineEnd"/>
+    <xs:attribute name="end2" type="lineEnd"/>
+    <xs:attribute name="length1" type="real"/>
+    <xs:attribute name="length2" type="real"/>
+    <xs:attributeGroup ref="shapeCommon"/>
+  </xs:complexType>
+
+  <xs:complexType name="rect">
+    <xs:attribute name="x" type="real" use="required"/>
+    <xs:attribute name="y" type="real" use="required"/>
+    <xs:attribute name="width" type="real" use="required"/>
+    <xs:attribute name="height" type="real" use="required"/>
+    <xs:attribute name="rx" type="real"/>
+    <xs:attribute name="ry" type="real"/>
+    <xs:attributeGroup ref="shapeCommon"/>
+  </xs:complexType>
+
+  <xs:complexType name="ellipse">
+    <xs:attribute name="x" type="real" use="required"/>
+    <xs:attribute name="y" type="real" use="required"/>
+    <xs:attribute name="width" type="real" use="required"/>
+    <xs:attribute name="height" type="real" use="required"/>
+    <xs:attributeGroup ref="shapeCommon"/>
+  </xs:complexType>
+
+  <xs:complexType name="circle">
+    <xs:attribute name="x" type="real" use="required"/>
+    <xs:attribute name="y" type="real" use="required"/>
+    <xs:attribute name="diameter" type="real" use="required"/>
+    <xs:attributeGroup ref="shapeCommon"/>
+  </xs:complexType>
+
+  <xs:complexType name="arc">
+    <xs:attribute name="x" type="real" use="required"/>
+    <xs:attribute name="y" type="real" use="required"/>
+    <xs:attribute name="width" type="real" use="required"/>
+    <xs:attribute name="height" type="real" use="required"/>
+    <xs:attribute name="start" type="real" use="required"/>
+    <xs:attribute name="angle" type="real" use="required"/>
+    <xs:attributeGroup ref="shapeCommon"/>
+  </xs:complexType>
+
+  <!-- x1 y1 x2 y2 ... xN yN. XSD 1.0 cannot name numbered attributes, so
+       they are accepted here and checked by check_elmt.py: numbered from 1
+       without gaps, at least two points, all real numbers. -->
+  <xs:complexType name="polygon">
+    <xs:attribute name="closed" type="trueFalse"/>
+    <xs:attributeGroup ref="shapeCommon"/>
+    <xs:anyAttribute processContents="skip"/>
+  </xs:complexType>
+
+  <xs:complexType name="text">
+    <xs:attribute name="text" type="xs:string" use="required"/>
+    <xs:attribute name="x" type="real" use="required"/>
+    <xs:attribute name="y" type="real" use="required"/>
+    <xs:attribute name="rotation" type="real"/>
+    <xs:attribute name="font" type="xs:string"/>
+    <!-- legacy: a whole point size instead of font (the editor reads it with
+         toInt(), so 6.5 becomes 20); wins over font when both are there -->
+    <xs:attribute name="size" type="integer"/>
+    <xs:attribute name="color" type="colorHex"/>
+    <xs:attribute name="Halignment" type="hAlign"/>
+    <xs:attribute name="Valignment" type="vAlign"/>
+    <xs:attribute name="anchor">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="alignment"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="uuid" type="uuid"/>
+  </xs:complexType>
+
+  <xs:complexType name="dynamicText">
+    <xs:all>
+      <xs:element name="text" type="xs:string" minOccurs="0"/>
+      <xs:element name="info_name" type="xs:string" minOccurs="0"/>
+      <xs:element name="composite_text" type="xs:string" minOccurs="0"/>
+      <xs:element name="color" type="colorHex" minOccurs="0"/>
+    </xs:all>
+    <xs:attribute name="x" type="real"/>
+    <xs:attribute name="y" type="real"/>
+    <xs:attribute name="z" type="real"/>
+    <xs:attribute name="rotation" type="real"/>
+    <xs:attribute name="font" type="xs:string"/>
+    <xs:attribute name="uuid" type="uuid"/>
+    <xs:attribute name="frame" type="trueFalse"/>
+    <xs:attribute name="text_width" type="real"/>
+    <xs:attribute name="keep_visual_rotation" type="trueFalse"/>
+    <xs:attribute name="rotation_point_center" type="trueFalse"/>
+    <xs:attribute name="text_from">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="UserText"/>
+          <xs:enumeration value="ElementInfo"/>
+          <xs:enumeration value="CompositeText"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="Halignment" type="hAlign"/>
+    <xs:attribute name="Valignment" type="vAlign"/>
+    <!-- legacy font attributes, still read -->
+    <xs:attribute name="font_family" type="xs:string"/>
+    <xs:attribute name="font_size" type="integer"/>
+    <xs:attribute name="dynamicitemstyle" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="terminal">
+    <xs:attribute name="x" type="real" use="required"/>
+    <xs:attribute name="y" type="real" use="required"/>
+    <xs:attribute name="orientation" type="orientation" use="required"/>
+    <!-- Projects refer to terminals by uuid: required. -->
+    <xs:attribute name="uuid" type="uuid" use="required"/>
+    <xs:attribute name="name" type="xs:string"/>
+    <xs:attribute name="type" type="terminalType"/>
+    <xs:attribute name="show_name" type="trueFalse"/>
+    <xs:attribute name="label_x" type="real"/>
+    <xs:attribute name="label_y" type="real"/>
+    <xs:attribute name="label_font" type="xs:string"/>
+    <xs:attribute name="label_rotation" type="real"/>
+    <xs:attribute name="label_halign" type="integer"/>
+    <xs:attribute name="label_valign" type="integer"/>
+    <xs:attribute name="label_frame" type="trueFalse"/>
+    <xs:attribute name="label_color" type="colorHex"/>
+    <xs:attribute name="potential" type="xs:string"/>
+    <xs:attribute name="use_master_label" type="trueFalse"/>
+    <xs:attribute name="master_label_index" type="integer"/>
+  </xs:complexType>
+
+  <xs:complexType name="image">
+    <xs:simpleContent>
+      <!-- the picture file, base64 -->
+      <xs:extension base="xs:base64Binary">
+        <xs:attribute name="x" type="real" use="required"/>
+        <xs:attribute name="y" type="real" use="required"/>
+        <xs:attribute name="width" type="real" use="required"/>
+        <xs:attribute name="height" type="real" use="required"/>
+        <xs:attribute name="rotation" type="real"/>
+        <xs:attribute name="mirror" type="trueFalse"/>
+        <xs:attribute name="opacity" type="real"/>
+        <xs:attribute name="keep_ratio" type="trueFalse"/>
+        <xs:attribute name="format">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="png"/>
+              <xs:enumeration value="jpg"/>
+              <xs:enumeration value="svg"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="uuid" type="uuid"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="plcTable">
+    <xs:attribute name="x" type="real"/>
+    <xs:attribute name="y" type="real"/>
+    <xs:attributeGroup ref="shapeCommon"/>
+  </xs:complexType>
+
+  <!-- legacy text field, read and turned into a dynamic_text; never written -->
+  <xs:complexType name="input">
+    <xs:attribute name="x" type="real"/>
+    <xs:attribute name="y" type="real"/>
+    <xs:attribute name="size" type="integer"/>
+    <xs:attribute name="text" type="xs:string"/>
+    <xs:attribute name="rotate" type="trueFalse"/>
+    <xs:attribute name="rotation" type="real"/>
+    <xs:attribute name="tagg" type="xs:string"/>
+  </xs:complexType>
+
+</xs:schema>
