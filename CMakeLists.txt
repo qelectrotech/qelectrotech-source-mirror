@@ -370,6 +370,24 @@ else()
 endif()
 
 
+# WebAssembly: a browser page has no disk to install the data on. Emscripten
+# packs it into qelectrotech.data, loaded with the page into the in-memory
+# file system, at the paths QET is compiled with (the build script sets
+# CMAKE_INSTALL_PREFIX to /usr: the collection is then in
+# /usr/share/qelectrotech/elements/ and so on). The examples are left out to
+# keep the download small.
+if(EMSCRIPTEN)
+    set(qet_wasm_data_dir "${COMPIL_PREFIX}${QET_DATA_PATH}")
+    target_link_options(${PROJECT_NAME} PRIVATE
+        "SHELL:--preload-file ${QET_DIR}/elements@${qet_wasm_data_dir}elements"
+        "SHELL:--preload-file ${QET_DIR}/titleblocks@${qet_wasm_data_dir}titleblocks"
+        "SHELL:--preload-file ${CMAKE_CURRENT_BINARY_DIR}/lang@${qet_wasm_data_dir}lang")
+    # The .qm files must exist before the link packs the lang folder
+    if(TARGET ${PROJECT_NAME}_lrelease)
+        add_dependencies(${PROJECT_NAME} ${PROJECT_NAME}_lrelease)
+    endif()
+endif()
+
 # Optional precompiled headers -- see QET_ENABLE_PCH in
 # cmake/developer_options.cmake for what this trades away.
 #

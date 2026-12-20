@@ -67,6 +67,10 @@ if [ ! -f "$SQLITE_INCLUDE/sqlite3.h" ]; then
 		"https://raw.githubusercontent.com/qt/qtbase/v$QT_VERSION/src/3rdparty/sqlite/sqlite3.h"
 fi
 
+# CMAKE_INSTALL_PREFIX=/usr: the data paths compiled into QET, where
+# qelectrotech.data puts the collection, title blocks and translations
+# (see the EMSCRIPTEN block in CMakeLists.txt). The toolchain's default
+# would be a path of this build machine.
 # BUILD_WITH_KF=OFF: the KDE Frameworks are what stopped the WebAssembly
 # builds of 2019; sources/ui/nokde replaces them.
 # Tests off: they are desktop programs, ctest cannot run them here.
@@ -74,6 +78,7 @@ fi
 # turning the searches off keeps CMake from finding a host copy.
 "$QT_WASM_DIR/bin/qt-cmake" -S "$SRC_DIR" -B "$BUILD_DIR" -G Ninja \
 	-DCMAKE_BUILD_TYPE=Release \
+	-DCMAKE_INSTALL_PREFIX=/usr \
 	-DQT_HOST_PATH="$QT_HOST_DIR" \
 	-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
 	-DBUILD_WITH_KF=OFF \
@@ -91,7 +96,7 @@ DIST=$BUILD_DIR/dist
 rm -rf "$DIST"
 mkdir -p "$DIST"
 for f in qelectrotech.html qelectrotech.js qelectrotech.wasm \
-	qelectrotech.worker.js qtloader.js qtlogo.svg; do
+	qelectrotech.data qelectrotech.worker.js qtloader.js qtlogo.svg; do
 	[ -f "$BUILD_DIR/$f" ] && cp "$BUILD_DIR/$f" "$DIST/"
 done
 cp "$SRC_DIR/build-aux/wasm/serve.py" "$DIST/"
