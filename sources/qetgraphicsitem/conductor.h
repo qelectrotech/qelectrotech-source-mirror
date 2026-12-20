@@ -137,6 +137,9 @@ class Conductor : public QGraphicsObject
 				const QSet<QUuid> &shared_uuids = QSet<QUuid>()) const;
 	private:
 		bool pathFromXml(const QDomElement &);
+		int segmentsFromXml(const QDomElement &parent);
+		void routedPathFromXml(const QDomElement &);
+		bool routedEndsMatch(const QDomElement &routed) const;
 
 	public:
 		QVector <QPointF> handlerPoints() const;
@@ -160,6 +163,12 @@ class Conductor : public QGraphicsObject
 			/// did not reshape it), from its own members, never from the store
 		ConductorPath ownPath() const;
 		void storePath();
+			/// The shape this wire has came from the <routed> block of its
+			/// file, not from routing it in this session: see toXml()
+		bool hasRoutedPath() const {return m_routed_path && !modified_path;}
+			/// The points this wire is drawn through, for setRoutedPath()
+		QList<QPointF> pathPoints() const {return segmentsToPoints();}
+		void setRoutedPath(const QList<QPointF> &points);
 			/// The order wires were made in this session: a project's are
 			/// made in the order its file lists them
 		quint64 creationRank() const {return m_creation_rank;}
@@ -293,6 +302,9 @@ class Conductor : public QGraphicsObject
 		QPointF before_mov_text_pos_;
 			/// Whether the conductor was manually modified by users
 		bool modified_path;
+			/// Whether the current path was read from a <routed> block
+			/// (hasRoutedPath()); cleared when the wire is routed again
+		bool m_routed_path = false;
 			/// Whether the current profile should be saved as soon as possible
 		bool has_to_save_profile;
 			/// conductor profile: "photography" of what the conductor is supposed to look
