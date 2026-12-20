@@ -499,8 +499,7 @@ void ProjectMainConfigPage::initWidgets()
 	m_keep_wire_shapes_cb -> setObjectName(QStringLiteral("keepWireShapes"));
 	m_keep_wire_shapes_cb -> setToolTip(tr("A wire nobody reshaped is saved with the path it is drawn along, so "
 										   "that a later version of QElectroTech draws it the same way. Reset "
-										   "conductors (Ctrl+K) draws the selected wires again with this "
-										   "version. Uncheck to save such wires as their two ends only, as "
+										   "conductors draws the selected wires again with this version. Uncheck to save such wires as their two ends only, as "
 										   "before: each version then draws them its own way.",
 										   "tooltip"));
 

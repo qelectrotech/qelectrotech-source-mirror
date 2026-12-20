@@ -2719,11 +2719,11 @@ void QETProject::setKeepsWireShapes(bool keep)
 	markKeptFoliosStale();
 	if (keep) buildFolios(diagrams());
 	else m_data_base.forgetAllConductorRouted();
+	QList<Conductor *> wires;
 	for (Diagram *diagram : builtFolios()) {
-		for (Conductor *conductor : diagram->conductors()) {
-			conductor->storePath();
-		}
+		wires += diagram->conductors();
 	}
+	m_data_base.storeWirePaths(wires);
 }
 
 /**

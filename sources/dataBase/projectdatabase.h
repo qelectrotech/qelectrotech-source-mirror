@@ -351,6 +351,7 @@ class projectDataBase : public QObject
 		ConductorRoutedPath conductorRouted(const QUuid &conductor) const;
 		void forgetConductorRouted(const QUuid &conductor);
 		void forgetAllConductorRouted();
+		void storeWirePaths(const QList<Conductor *> &conductors);
 		QStringList linkRowMismatches();
 			/// A numbering scheme of the project (QETZ-DB-FIRST stage 2b)
 		struct NumberingScheme {

@@ -8049,6 +8049,22 @@ void projectDataBase::forgetAllConductorRouted()
 }
 
 /**
+	@brief projectDataBase::storeWirePaths
+	Store the path rows of every wire of @p conductors again
+	(Conductor::storePath()), in one transaction unless one is open.
+*/
+void projectDataBase::storeWirePaths(const QList<Conductor *> &conductors)
+{
+	const bool own_transaction = m_data_base.transaction();
+	for (Conductor *conductor : conductors) {
+		conductor->storePath();
+	}
+	if (own_transaction) {
+		m_data_base.commit();
+	}
+}
+
+/**
 	@brief projectDataBase::forgetConductorRouted
 	No wire holds @p conductor any more, or it has no saved path: its rows go.
 */

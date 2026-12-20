@@ -593,6 +593,21 @@ class tst_routedwirepath : public QObject
 		QVERIFY(d.read->hasRoutedPath());
 		QCOMPARE(d.read->pathPoints(), d.saved);
 	}
+
+	void anEndBackGiveOrTakeRoundingDrawsTheSavedPath()
+	{
+		QETProject project;
+		project.setKeepsWireShapes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Detoured d = detoured(project, diagram);
+		QVERIFY(d.read);
+		moveBy(d.second, QPointF(0, 10));
+		QVERIFY(!d.read->hasRoutedPath());
+			//Back, a rounding error away, as an undo may leave it
+		moveBy(d.second, QPointF(1e-9, -10));
+		QVERIFY(d.read->hasRoutedPath());
+		QCOMPARE(d.read->pathPoints().size(), d.saved.size());
+	}
 };
 
 QET_APP_TEST_MAIN(tst_routedwirepath)
