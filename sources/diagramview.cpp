@@ -2451,9 +2451,10 @@ void DiagramView::resetConductors()
 
 	// repere les conducteurs modifies (= profil non nul)
 	QHash<Conductor *, ConductorProfilesGroup> conductors_and_profiles;
-		//and the ones drawn as their file saved them (<routed>), which a
-		//later version may route otherwise: resetting routes them again
-	QHash<Conductor *, QList<QPointF>> routed;
+		//and the ones that remember a saved path (<routed>), drawn now or
+		//only when their ends come back: resetting routes them with this
+		//version and forgets the path
+	QHash<Conductor *, Conductor::SavedRoute> routed;
 	foreach(Conductor *conductor, selected_conductors) {
 		ConductorProfilesGroup profile = conductor -> profiles();
 		if (
@@ -2463,10 +2464,11 @@ void DiagramView::resetConductors()
 			!profile[Qt::BottomRightCorner].isNull()
 		) {
 			conductors_and_profiles.insert(conductor, profile);
-		} else if (conductor -> hasRoutedPath()) {
+		} else if (conductor -> hasSavedRoute()) {
 			conductors_and_profiles.insert(conductor, profile);
-			routed.insert(conductor, conductor -> pathPoints());
 		}
+		if (conductor -> hasSavedRoute())
+			routed.insert(conductor, conductor -> savedRoute());
 	}
 
 	if (conductors_and_profiles.isEmpty()) return;

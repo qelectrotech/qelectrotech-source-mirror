@@ -635,7 +635,7 @@ void ChangeConductorCommand::setConductorTextItemMove(const QPointF &pos_before,
 */
 ResetConductorCommand::ResetConductorCommand(
 	const QHash<Conductor *, ConductorProfilesGroup> &cp,
-	const QHash<Conductor *, QList<QPointF>> &routed,
+	const QHash<Conductor *, Conductor::SavedRoute> &routed,
 	QUndoCommand *parent
 ) :
 	QUndoCommand(parent),
@@ -667,7 +667,7 @@ void ResetConductorCommand::undo()
 	foreach(Conductor *c, conductors_profiles.keys()) {
 		c -> setProfiles(conductors_profiles[c]);
 		if (routed_points.contains(c))
-			c -> setRoutedPath(routed_points.value(c));
+			c -> restoreSavedRoute(routed_points.value(c));
 	}
 }
 

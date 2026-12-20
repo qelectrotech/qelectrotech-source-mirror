@@ -170,9 +170,19 @@ class Conductor : public QGraphicsObject
 			/// block of its file, not one routed in this session: see toXml()
 		bool hasRoutedPath() const {return m_routed_path && !modified_path;}
 		void forgetRoutedPath();
-			/// The points this wire is drawn through, for setRoutedPath()
+			/// The points this wire is drawn through
 		QList<QPointF> pathPoints() const {return segmentsToPoints();}
-		void setRoutedPath(const QList<QPointF> &points);
+			/// The saved path a wire remembers (rememberRoutedPath()):
+			/// what Reset conductors takes away and its undo gives back
+		struct SavedRoute {
+			QList<QPointF> points;   ///< in scene coordinates
+			QPointF end1, end2;
+			Qet::Orientation o1 = Qet::North, o2 = Qet::North;
+		};
+			/// Whether this wire remembers a saved path, drawn now or not
+		bool hasSavedRoute() const {return m_routed_points.size() >= 2;}
+		SavedRoute savedRoute() const;
+		void restoreSavedRoute(const SavedRoute &route);
 			/// The order wires were made in this session: a project's are
 			/// made in the order its file lists them
 		quint64 creationRank() const {return m_creation_rank;}

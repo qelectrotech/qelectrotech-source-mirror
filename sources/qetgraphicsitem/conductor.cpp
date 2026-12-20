@@ -1740,6 +1740,9 @@ bool Conductor::useRoutedPath(const QPointF &p1, Qet::Orientation o1,
 	if (m_routed_points.size() < 2 || p1 != m_routed_end1 || p2 != m_routed_end2
 			|| o1 != m_routed_o1 || o2 != m_routed_o2)
 		return false;
+		//Turned off since it was read: each version routes its own way
+	if (!diagram() || !diagram()->project() || !diagram()->project()->keepsWireShapes())
+		return false;
 	QList<QPointF> points;
 	for (const QPointF &point : std::as_const(m_routed_points))
 		points << mapFromScene(point);
@@ -1761,19 +1764,30 @@ void Conductor::forgetRoutedPath()
 }
 
 /**
-	@brief Conductor::setRoutedPath
-	Draw this wire through @p points (its own coordinates, from
-	pathPoints()) as a wire routed automatically whose shape came
-	from its file: what undoing Reset conductors on it gives back.
+	@brief Conductor::savedRoute
+	@return the saved path this wire remembers, for restoreSavedRoute()
 */
-void Conductor::setRoutedPath(const QList<QPointF> &points)
+Conductor::SavedRoute Conductor::savedRoute() const
 {
-	if (points.size() < 2) return;
-	pointsToSegments(points);
-	modified_path = false;
-	rememberRoutedPath();
-	segmentsToPath();
-	m_routed_path = true;
+	return {m_routed_points, m_routed_end1, m_routed_end2, m_routed_o1, m_routed_o2};
+}
+
+/**
+	@brief Conductor::restoreSavedRoute
+	Remember @p route as this wire's saved path again (undoing Reset
+	conductors), and draw it if the wire is not reshaped and its ends are
+	where the path was saved.
+*/
+void Conductor::restoreSavedRoute(const SavedRoute &route)
+{
+	m_routed_points = route.points;
+	m_routed_end1 = route.end1;
+	m_routed_end2 = route.end2;
+	m_routed_o1 = route.o1;
+	m_routed_o2 = route.o2;
+	if (!modified_path && useRoutedPath(terminal1 -> dockConductor(), terminal1 -> orientation(),
+										terminal2 -> dockConductor(), terminal2 -> orientation()))
+		storePath();
 }
 
 /**

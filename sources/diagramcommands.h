@@ -196,7 +196,7 @@ class ResetConductorCommand : public QUndoCommand {
 	public:
 	ResetConductorCommand(const QHash<Conductor *,
 			      ConductorProfilesGroup> &,
-			      const QHash<Conductor *, QList<QPointF>> &routed = {},
+			      const QHash<Conductor *, Conductor::SavedRoute> &routed = {},
 			      QUndoCommand * = nullptr);
 	~ResetConductorCommand() override;
 	private:
@@ -211,9 +211,9 @@ class ResetConductorCommand : public QUndoCommand {
 	private:
 	/// impacted conductors along with their former profiles
 	QHash<Conductor *, ConductorProfilesGroup> conductors_profiles;
-	/// of these, the ones drawn from their file's <routed> block, with the
-	/// points they were drawn through (Conductor::hasRoutedPath())
-	QHash<Conductor *, QList<QPointF>> routed_points;
+	/// of these, the ones that remember a saved path, drawn now or not
+	/// (Conductor::hasSavedRoute()), with that path
+	QHash<Conductor *, Conductor::SavedRoute> routed_points;
 	Diagram *diagram;
 };
 

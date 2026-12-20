@@ -23,6 +23,7 @@
 #include "conductorsegment.h"
 #include "diagram.h"
 #include "diagramcommands.h"
+#include "diagramview.h"
 #include "factory/elementfactory.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
@@ -136,6 +137,35 @@ class tst_routedwirepath : public QObject
 		routed.insertAfter(jog(-40), segments.at(1));
 	}
 
+	public:
+		/// A wire read with a detour as its saved path, the plain route
+		/// beside it, and the symbol at its second end
+	struct Detoured {
+		Conductor *read = nullptr;
+		QList<QPointF> plain, saved;
+		Element *second = nullptr;
+	};
+	static Detoured detoured(QETProject &project, Diagram *diagram, bool jog = true)
+	{
+		Detoured d;
+		Conductor *conductor = wire(project, diagram);
+		if (!conductor) return d;
+		d.plain = conductor->pathPoints();
+		QDomDocument document;
+		QDomElement element = xmlOf(document, conductor);
+		if (jog) detour(element.firstChildElement(QStringLiteral("routed")));
+		d.read = readBack(diagram, conductor, element);
+		if (!d.read) return d;
+		d.saved = d.read->pathPoints();
+		d.second = d.read->terminal2->parentElement();
+		return d;
+	}
+	static void moveBy(Element *element, const QPointF &by)
+	{
+		element->setPos(element->pos() + by);
+		for (Terminal *terminal : element->terminals()) terminal->updateConductor();
+	}
+
 	private slots:
 	void routedIsWrittenOnlyWhenKept()
 	{
@@ -195,6 +225,7 @@ class tst_routedwirepath : public QObject
 		routed.setAttribute(QStringLiteral("x1"),
 							QString::number(conductor->terminal1->dockConductor().x() + 10));
 		Conductor *read = readBack(diagram, conductor, element);
+		QVERIFY(read);
 		QCOMPARE(read->pathPoints(), plain);
 		QVERIFY(!read->hasRoutedPath());
 
@@ -204,6 +235,7 @@ class tst_routedwirepath : public QObject
 		detour(routed);
 		routed.setAttribute(QStringLiteral("o2"), QString::number(Qet::South));
 		read = readBack(diagram, read, element);
+		QVERIFY(read);
 		QCOMPARE(read->pathPoints(), plain);
 	}
 
@@ -225,6 +257,7 @@ class tst_routedwirepath : public QObject
 			element.insertBefore(s.cloneNode().toElement(), routed);
 		detour(routed);
 		Conductor *read = readBack(diagram, conductor, element);
+		QVERIFY(read);
 		QCOMPARE(read->pathPoints(), plain);
 		QVERIFY(!read->hasRoutedPath());
 	}
@@ -335,11 +368,12 @@ class tst_routedwirepath : public QObject
 		QDomElement element = xmlOf(document, conductor);
 		detour(element.firstChildElement(QStringLiteral("routed")));
 		Conductor *read = readBack(diagram, conductor, element);
+		QVERIFY(read);
 		const QList<QPointF> saved = read->pathPoints();
 		QVERIFY(saved != plain);
 
 		diagram->undoStack().push(new ResetConductorCommand({{read, read->profiles()}},
-															{{read, saved}}));
+															{{read, read->savedRoute()}}));
 		QCOMPARE(read->pathPoints(), plain);
 		QVERIFY(!read->hasRoutedPath());
 		diagram->undoStack().undo();
@@ -481,6 +515,83 @@ class tst_routedwirepath : public QObject
 			QETProject reopened(path);
 			QVERIFY2(reopened.dataBase()->conductorRouted(uuid).isEmpty(), qPrintable(bad));
 		}
+	}
+
+	void resetForgetsASavedPathNotDrawnNow()
+	{
+		QETProject project;
+		project.setKeepsWireShapes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Detoured d = detoured(project, diagram);
+		QVERIFY(d.read);
+		QVERIFY(d.saved != d.plain);
+			//Routed again by this version while its symbol is moved away:
+			//the saved path is not drawn, but remembered
+		moveBy(d.second, QPointF(0, 10));
+		QVERIFY(!d.read->hasRoutedPath());
+		QVERIFY(d.read->hasSavedRoute());
+
+		DiagramView view(diagram);
+		diagram->clearSelection();
+		d.read->setSelected(true);
+		const int commands = diagram->undoStack().count();
+		view.resetConductors();
+		QCOMPARE(diagram->undoStack().count(), commands + 1);
+		QVERIFY(!d.read->hasSavedRoute());
+		moveBy(d.second, QPointF(0, -10));
+		QVERIFY(!d.read->hasRoutedPath());
+		QCOMPARE(d.read->pathPoints(), d.plain);
+
+			//Undone where the ends are back: the saved path is drawn again
+		diagram->undoStack().undo();
+		QVERIFY(d.read->hasRoutedPath());
+		QCOMPARE(d.read->pathPoints(), d.saved);
+	}
+
+	void turningItOffStopsTheSavedPath()
+	{
+		QETProject project;
+		project.setKeepsWireShapes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Detoured d = detoured(project, diagram);
+		QVERIFY(d.read);
+		project.setKeepsWireShapes(false);
+		moveBy(d.second, QPointF(0, 10));
+		moveBy(d.second, QPointF(0, -10));
+		QVERIFY(!d.read->hasRoutedPath());
+		QCOMPARE(d.read->pathPoints(), d.plain);
+	}
+
+	void undoingAResetOfAReshapedWireKeepsItsSavedPath()
+	{
+		QETProject project;
+		project.setKeepsWireShapes(true);
+		Diagram *diagram = project.addNewDiagram();
+			//No detour: moving a segment of one that doubles back on itself
+			//gives a shape no profile can redraw. Whether the saved path
+			//is back shows in hasRoutedPath().
+		const Detoured d = detoured(project, diagram, false);
+		QVERIFY(d.read && d.read->hasRoutedPath());
+		QVERIFY(d.read);
+		int movable = -1;
+		const QList<ConductorSegment *> segments = d.read->segmentsList();
+		for (int i = 0; i < segments.size() && movable < 0; ++i)
+			if (!segments.at(i)->isStatic()) movable = i;
+		QVERIFY(movable >= 0);
+		QVERIFY(d.read->moveSegment(movable, 10, 10));
+		const QList<QPointF> reshaped = d.read->pathPoints();
+		QVERIFY(d.read->hasSavedRoute());
+
+		diagram->undoStack().push(new ResetConductorCommand({{d.read, d.read->profiles()}},
+															{{d.read, d.read->savedRoute()}}));
+		QVERIFY(!d.read->hasSavedRoute());
+		diagram->undoStack().undo();
+		QCOMPARE(d.read->pathPoints(), reshaped);
+		QVERIFY(!d.read->hasRoutedPath());
+			//Then undoing the reshape gives back the saved path
+		diagram->undoStack().undo();
+		QVERIFY(d.read->hasRoutedPath());
+		QCOMPARE(d.read->pathPoints(), d.saved);
 	}
 };
 
