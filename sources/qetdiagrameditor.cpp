@@ -5539,8 +5539,12 @@ void QETDiagramEditor::readSettings()
 	QSettings settings;
 
 	// dimensions et position de la fenetre
+		//In the browser (WebAssembly) the window fills the page: a saved
+		//size would leave it in a corner of the page
+#ifndef Q_OS_WASM
 	QVariant geometry = settings.value("diagrameditor/geometry");
 	if (geometry.isValid()) restoreGeometry(geometry.toByteArray());
+#endif
 
 	// gestion des projets (onglets ou fenetres)
 	bool tabbed = settings.value("diagrameditor/viewmode", "tabbed") == "tabbed";
