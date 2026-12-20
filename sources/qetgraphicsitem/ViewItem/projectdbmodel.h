@@ -64,6 +64,26 @@ class ProjectDBModel : public QAbstractTableModel
 			      int role = Qt::DisplayRole) const override;
 		void setQuery(const QString &setQuery);
 		QString queryString() const;
+			/// The query as the model runs it: @a query with
+			/// revision_marks replaced by one column per revision of
+			/// the project, and :this_folio by the table's own folio.
+			/// A query a folio title reads its variables beside must go
+			/// through it, or its rows do not line up with the table's
+		QString effectiveQuery(const QString &query) const;
+			/// @return the name of every column the model holds, in the
+			/// order its rows fill them
+		QStringList columnKeys() const {return m_column_keys;}
+			/// @return the value of @a key on @a row: an information
+			/// the table shows as much as one it does not. Invalid when
+			/// the model has no such column or no such row -- an empty
+			/// value is still a value
+		QVariant valueAt(int row, const QString &key) const;
+			/// @return the name the table shows for the column @a field
+			/// of the query of @a identifier -- a list table, the
+			/// project's revision history -- empty for a table or a
+			/// column it does not name. A sheet title writes the
+			/// variable reading that column behind this name
+		static QString listHeader(const QString &identifier, const QString &field);
 		QETProject *project() const;
 		static QString shownText(const QAbstractItemModel *model, const QString &source);
 
@@ -105,6 +125,9 @@ class ProjectDBModel : public QAbstractTableModel
 			/// The revision indexes the summary's revision columns were
 			/// last headed with: headed again only when they change
 		QStringList m_revision_headers;
+			/// The name of each column of the query, in order: what a
+			/// folio title names its variables after
+		QStringList m_column_keys;
 };
 
 #endif // PROJECTDBMODEL_H

@@ -19,6 +19,7 @@
 
 #include "cablelistrows.h"
 
+#include <factory/ui/tablevariables.h>
 #include <qetapp.h>
 #include <ui/configsaveloaderwidget.h>
 
@@ -169,6 +170,20 @@ void CableQueryWidget::setUpItems()
 		auto *item = new QListWidgetItem(column.label, m_available_list);
 		item->setData(Qt::UserRole, column.key);
 	}
+}
+
+/**
+	@brief CableQueryWidget::titleVariables
+	@return every column this list holds, with the name it shows and
+	the variable reading it in a sheet title
+*/
+QVector<TableVariables::Variable> CableQueryWidget::titleVariables() const
+{
+	QVector<TableVariables::Variable> variables;
+	for (const CableList::Column &column : CableList::allColumns()) {
+		variables << TableVariables::Variable{column.label, column.key};
+	}
+	return variables;
 }
 
 /**

@@ -17,8 +17,12 @@
 */
 #include "addterminalstripitemdialog.h"
 #include "ui_addterminalstripitemdialog.h"
+#include <factory/ui/sheettitlewidget.h>
+#include <factory/ui/tablevariables.h>
 #include <qetproject.h>
+#include <titleblockproperties.h>
 #include <undocommand/addgraphicsobjectcommand.h>
+#include <undocommand/changetitleblockcommand.h>
 #include <TerminalStrip/terminalstrip.h>
 #include <TerminalStrip/GraphicsItem/terminalstripitem.h>
 #include <TerminalStrip/GraphicsItem/terminalstripdrawer.h>
@@ -78,6 +82,16 @@ AddTerminalStripItemDialog::AddTerminalStripItemDialog(Diagram *diagram, QWidget
 	applyFilters();
 	updateButtons();
 
+		//The sheet title, above the buttons: this dialog lists plans
+		//rather than informations, so it offers its own four variables
+	m_sheet_title = new SheetTitleWidget(this);
+	ui->verticalLayout->insertWidget(ui->verticalLayout->count() - 1,
+									 m_sheet_title);
+	m_sheet_title->setVariables({
+		{tr("Terminal strip"), QStringLiteral("strip")},
+		{tr("Plant"), QStringLiteral("installation")},
+		{tr("Location"), QStringLiteral("location")},
+		{tr("Label"), QStringLiteral("label")}});
 	connect(ui->m_search_le, &QLineEdit::textChanged, this, [this] {
 		applyFilters();
 		updateButtons();
@@ -383,6 +397,59 @@ void AddTerminalStripItemDialog::placeRow(const PlanRow &row, Diagram *folio)
 }
 
 /**
+ * @brief AddTerminalStripItemDialog::titleValues
+ * @param row the plan placed on a sheet
+ * @return what each variable of a sheet title reads on that sheet: the
+ * strip the plan draws, the plant and the place it belongs to, and the
+ * label the list shows for it
+ */
+QHash<QString, QString> AddTerminalStripItemDialog::titleValues(const PlanRow &row)
+{
+	QHash<QString, QString> values;
+	if (row.strip) {
+		values.insert(QStringLiteral("strip"), row.strip->name());
+		values.insert(QStringLiteral("installation"), row.strip->installation());
+		values.insert(QStringLiteral("location"), row.strip->location());
+	} else if (row.device) {
+			//A connector drawn as a device: no strip behind it, and
+			//the label of the device is what its plan is called
+		values.insert(QStringLiteral("strip"),
+					  row.device->elementInformations()
+					  .value(QStringLiteral("label")).toString());
+		values.insert(QStringLiteral("installation"), QString());
+		values.insert(QStringLiteral("location"), QString());
+	}
+	values.insert(QStringLiteral("label"), row.label);
+	return values;
+}
+
+/**
+ * @brief AddTerminalStripItemDialog::setSheetTitle
+ * Put the sheet title typed in the dialog on @a folio, with its
+ * variables read from @a row, the plan placed on that sheet. Nothing
+ * when no title was typed, and no command at all when the sheet
+ * already carries this very title.
+ * @param folio : the sheet the plan is placed on
+ * @param row : the plan placed on it
+ */
+void AddTerminalStripItemDialog::setSheetTitle(Diagram *folio, const PlanRow &row) const
+{
+	const QString title = m_sheet_title ? m_sheet_title->title() : QString();
+	if (!folio || title.isEmpty()) {
+		return;
+	}
+	const QString sheet_title = TableVariables::resolve(title, titleValues(row));
+	const TitleBlockProperties before =
+			folio->border_and_titleblock.exportTitleBlock();
+	if (before.title == sheet_title) {
+		return;
+	}
+	TitleBlockProperties after = before;
+	after.title = sheet_title;
+	folio->undoStack().push(new ChangeTitleBlockCommand(folio, before, after));
+}
+
+/**
  * @brief AddTerminalStripItemDialog::placementPos
  * @param folio : the folio the plan is placed on
  * @param body : the drawing of the plan itself -- the header and the
@@ -482,13 +549,18 @@ void AddTerminalStripItemDialog::place()
 		return;
 	}
 	auto *project_ = m_diagram->project();
+		//A title typed in the dialog goes back with the plan it was
+		//typed for, in one step
+	const bool titled = !m_sheet_title->title().isEmpty();
 
 	if (ui->m_place_all_cb->isChecked())
 	{
 		project_->undoStack()->beginMacro(tr("Place the terminal plans"));
 		for (const auto &row_ : std::as_const(m_rows)) {
 			if (!row_.placed) {
-				placeRow(row_, project_->addNewDiagram());
+				Diagram *folio_ = project_->addNewDiagram();
+				placeRow(row_, folio_);
+				setSheetTitle(folio_, row_);
 			}
 		}
 		project_->undoStack()->endMacro();
@@ -499,7 +571,14 @@ void AddTerminalStripItemDialog::place()
 		if (row_ < 0) {
 			return;
 		}
+		if (titled) {
+			project_->undoStack()->beginMacro(tr("Place a terminal plan"));
+		}
 		placeRow(m_rows.at(row_), m_diagram);
+		setSheetTitle(m_diagram, m_rows.at(row_));
+		if (titled) {
+			project_->undoStack()->endMacro();
+		}
 	}
 
 	accept();

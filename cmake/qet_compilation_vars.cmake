@@ -778,6 +778,10 @@ set(QET_SRC_FILES
 
   ${QET_DIR}/sources/factory/ui/addtabledialog.cpp
   ${QET_DIR}/sources/factory/ui/addtabledialog.h
+  ${QET_DIR}/sources/factory/ui/sheettitlewidget.cpp
+  ${QET_DIR}/sources/factory/ui/sheettitlewidget.h
+  ${QET_DIR}/sources/factory/ui/tablevariables.cpp
+  ${QET_DIR}/sources/factory/ui/tablevariables.h
   ${QET_DIR}/sources/factory/ui/revisionquerywidget.h
   ${QET_DIR}/sources/factory/ui/listquerywidget.h
 

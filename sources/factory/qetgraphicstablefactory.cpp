@@ -36,10 +36,15 @@
 #include "ui/addtabledialog.h"
 #include "ui/revisionquerywidget.h"
 #include "ui/listquerywidget.h"
+#include "ui/tablevariables.h"
+#include <undocommand/changetitleblockcommand.h>
 #include <qetproject.h>
+#include <qetmessagebox.h>
 #include <QApplication>
 #include <QDialog>
+#include <QLocale>
 #include <QSqlQuery>
+#include <QSqlRecord>
 
 QetGraphicsTableFactory::QetGraphicsTableFactory()
 {
@@ -237,6 +242,266 @@ namespace {
 		diagram->undoStack().push(new AddGraphicsObjectCommand(table, diagram, pos));
 	}
 
+	/// Whether @p list holds @p key, whatever case it was written in:
+	/// a person typing a variable by hand may write it in capitals
+	bool holds(const QStringList &list, const QString &key)
+	{
+		for (const QString &candidate : list) {
+			if (candidate.compare(key, Qt::CaseInsensitive) == 0) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+		/// What a query sorts its rows by, as it is written: two
+		/// queries are only read side by side when they come back in
+		/// the same order, or a title reads the row of another
+	QString orderByOf(const QString &statement)
+	{
+		const int at = statement.lastIndexOf(QLatin1String("ORDER BY"),
+											 Qt::CaseInsensitive);
+		return at < 0 ? QString() : statement.mid(at).simplified().toLower();
+	}
+
+		/// The content widget of @p dialog as the dialog which chooses
+		/// the columns of its list: the key of every column it knows.
+		/// Nothing for a list whose columns are fixed -- its model
+		/// holds them all already
+	QStringList knownKeys(AddTableDialog *dialog)
+	{
+		if (!dialog) {
+			return {};
+		}
+		if (auto *widget = dynamic_cast<ElementQueryWidget *>(dialog->contentWidget())) {
+			return widget->availableKeys();
+		}
+		if (auto *widget = dynamic_cast<SummaryQueryWidget *>(dialog->contentWidget())) {
+			return widget->availableKeys();
+		}
+		if (auto *widget = dynamic_cast<PlcQueryWidget *>(dialog->contentWidget())) {
+			return widget->availableKeys();
+		}
+		return {};
+	}
+
+		/// The query reading @p columns of the list of @p dialog, its
+		/// rows in the order the table shows them. Empty when the list
+		/// chooses no columns of its own -- its model reads them all
+		/// already -- or when a second query would not come back with
+		/// the table's own rows
+	QString valueQuery(AddTableDialog *dialog, const QStringList &columns)
+	{
+		if (!dialog) {
+			return {};
+		}
+		if (auto *widget = dynamic_cast<ElementQueryWidget *>(dialog->contentWidget())) {
+			return widget->queryStr(columns);
+		}
+		if (auto *widget = dynamic_cast<SummaryQueryWidget *>(dialog->contentWidget())) {
+				//A summary with a heading row before each folio group
+				//works those rows out of its own query: a query beside
+				//it would come back without them, and its rows would
+				//not line up with the table's
+			return widget->groupHeadings() ? QString() : widget->queryStr(columns);
+		}
+		if (auto *widget = dynamic_cast<PlcQueryWidget *>(dialog->contentWidget())) {
+			return widget->queryStr(columns);
+		}
+		return {};
+	}
+
+	/**
+		@brief The values a sheet title reads its variables from
+		One value per column a title names and per row of the table:
+		every column of the list, whether the table shows it or not. The
+		columns the table shows are read from its model, the ones it
+		left out from a query beside it, built by the dialog the table
+		is made with and reading the same rows in the same order.
+		Nothing at all when the title names no variable: then this
+		costs nothing and the insert is what it has always been.
+	*/
+	class TitleValues
+	{
+		public:
+			TitleValues(AddTableDialog *dialog, const QAbstractItemModel *model,
+						const QString &title);
+			/// @return @p title as it reads on the sheet whose first
+			/// row is @p row: every variable replaced by what that row
+			/// holds, the ones nothing answers left as they were typed
+			QString resolve(int row) const;
+			/// @return the variables of the title this dialog offers
+			/// but has nothing to answer them from on @p row -- the
+			/// text would stay on the sheet, with no word about why
+		QStringList unanswered(int row) const;
+			/// @return true when there is a title to put on the sheets
+			bool needed() const {return !m_title.isEmpty();}
+
+		private:
+			/// @return what answers @p key on @p row, invalid when
+			/// nothing does -- an empty value is still a value
+			QVariant valueOf(int row, const QString &key) const;
+
+		private:
+			QString m_title;
+			QStringList m_offered;
+			const QAbstractItemModel *m_model = nullptr;
+			QVector<QHash<QString, QString>> m_rows;
+	};
+
+	TitleValues::TitleValues(AddTableDialog *dialog, const QAbstractItemModel *model,
+							 const QString &title)
+		: m_title(title), m_model(model)
+	{
+		m_offered = dialog ? dialog->offeredVariableKeys() : QStringList();
+		const QStringList keys = TableVariables::keysIn(title);
+		if (keys.isEmpty()) {
+			return;
+		}
+
+		const auto *db = dynamic_cast<const ProjectDBModel *>(model);
+		if (!db || !db->project() || !db->project()->dataBase()) {
+			return;
+		}
+			//The columns the title names and the table does not show:
+			//the ones the dialog knows and the model does not hold
+		const QStringList known = knownKeys(dialog);
+		const QStringList shown = db->columnKeys();
+		QStringList read;
+		for (const QString &key : keys) {
+			if (holds(known, key) && !holds(shown, key)) {
+				read << key;
+			}
+		}
+		if (read.isEmpty()) {
+			return;
+		}
+		const QString statement = db->effectiveQuery(valueQuery(dialog, read));
+		if (statement.isEmpty()
+			|| statement == db->effectiveQuery(db->queryString())) {
+				//There is no such query, or the model runs it already
+			return;
+		}
+		QString error;
+		QSqlQuery query = db->project()->dataBase()->newQuery(statement, &error);
+		if (!error.isEmpty()) {
+			return;
+		}
+		const QSqlRecord record = query.record();
+		while (query.next())
+		{
+			if (m_rows.size() >= projectDataBase::MaxResultRows) {
+				break;
+			}
+			QHash<QString, QString> values;
+			for (int i = 0 ; i < record.count() ; ++i) {
+				const QVariant value = query.value(i);
+				const QDate date = value.toDate();
+				values.insert(record.fieldName(i).toLower(),
+							  date.isNull() ? value.toString()
+											: QLocale::system().toString(date, QLocale::ShortFormat));
+			}
+			m_rows << values;
+		}
+			//Only kept when it comes back with the table's own rows: a
+			//query typed by hand may filter them or order them
+			//differently, and a sheet title reading the wrong row is
+			//worse than one keeping its variable. A table whose own
+			//query came back with nothing at all -- no column chosen
+			//yet, a query the database rejects -- has nothing to be
+			//compared with, and is what this query reads in its place
+		if (!db->columnKeys().isEmpty()
+			&& (m_rows.size() != db->rowCount()
+				|| orderByOf(statement) != orderByOf(db->queryString()))) {
+			m_rows.clear();
+		}
+	}
+
+	QVariant TitleValues::valueOf(int row, const QString &key) const
+	{
+			//A query reading the columns the table left out answers first
+		if (row >= 0 && row < m_rows.size()) {
+			const auto &values = m_rows.at(row);
+			const auto it = values.constFind(key.toLower());
+			if (it != values.constEnd()) {
+				return it.value();
+			}
+		}
+			//Else the table's own model, which holds the columns it shows
+		if (auto *db = dynamic_cast<const ProjectDBModel *>(m_model)) {
+			return db->valueAt(row, key);
+		}
+		if (auto *cables = dynamic_cast<const CableListModel *>(m_model)) {
+			return cables->valueAt(row, key);
+		}
+		if (auto *terminals = dynamic_cast<const TerminalListModel *>(m_model)) {
+			return terminals->valueAt(row, key);
+		}
+		return QVariant();
+	}
+
+	QString TitleValues::resolve(int row) const
+	{
+		if (m_title.isEmpty()) {
+			return QString();
+		}
+			//What each variable of the title reads on that row. A
+			//variable nothing answers is left out of the values, so
+			//that it stays as it was typed
+		QHash<QString, QString> values;
+		for (const QString &key : TableVariables::keysIn(m_title)) {
+			const QVariant value = valueOf(row, key);
+			if (value.isValid()) {
+				values.insert(key, value.toString());
+			}
+		}
+		return TableVariables::resolve(m_title, values);
+	}
+
+	QStringList TitleValues::unanswered(int row) const
+	{
+		QStringList keys;
+		for (const QString &key : TableVariables::keysIn(m_title)) {
+				//A variable the dialog does not offer is said out
+				//loud there already: this is the one it offers and
+				//nothing answers
+			if (!holds(m_offered, key)) {
+				continue;
+			}
+			if (!valueOf(row, key).isValid()) {
+				keys << TableVariables::name(key);
+			}
+		}
+		return keys;
+	}
+
+		/// Put the sheet title the dialog asks for on the sheet @a
+		/// table stands on, its variables read from the first row @a
+		/// table shows. Nothing when the dialog asks for no title, and
+		/// no command at all when the sheet already carries this very
+		/// title
+	void setSheetTitle(QetGraphicsTableItem *table, const TitleValues &values)
+	{
+		if (!values.needed() || !table || !table->diagram()) {
+			return;
+		}
+		const auto previous = table->previousTable();
+		const int first_row = previous ? previous->displayNRowOffset() : 0;
+		const QString title = values.resolve(first_row);
+		if (title.isEmpty()) {
+			return;
+		}
+		Diagram *folio = table->diagram();
+		const TitleBlockProperties before =
+				folio->border_and_titleblock.exportTitleBlock();
+		if (before.title == title) {
+			return;
+		}
+		TitleBlockProperties after = before;
+		after.title = title;
+		folio->undoStack().push(new ChangeTitleBlockCommand(folio, before, after));
+	}
+
 		/// The group -- the master -- each row of the table of @p dialog
 		/// belongs to, in the order the table shows them, read with the
 		/// query the content widget builds beside its own. Empty when the
@@ -368,6 +633,17 @@ void QetGraphicsTableFactory::create(Diagram *diagram, AddTableDialog *dialog)
 	QetGraphicsTableItem::setBuildInProgress(true);
 
 	auto table_ = newTable(diagram, dialog);
+		//A title typed in the dialog is put on every sheet the table
+		//lands on, its variables read from the first row of each of
+		//them, and goes back with those sheets in one undo step. With
+		//no title there is nothing of the kind, and the insert is what
+		//it has always been
+	const TitleValues values(dialog, table_->model(), dialog->folioTitle());
+	if (values.needed()) {
+		diagram->undoStack().beginMacro(
+					QObject::tr("Add a table and the sheet titles"));
+	}
+
 	const QVector<QString> groups = dialog->addNewTableToNewDiagram()
 			? groupValues(diagram, dialog, table_->model()) : QVector<QString>();
 	if (dialog->adjustTableToFolio()) {
@@ -375,6 +651,7 @@ void QetGraphicsTableFactory::create(Diagram *diagram, AddTableDialog *dialog)
 		fitToGroupBoundaries(table_, groups);
 	}
 	pushAdded(table_);
+	setSheetTitle(table_, values);
 
 		//Add new table if needed and option checked
 	if (dialog->addNewTableToNewDiagram()
@@ -400,6 +677,7 @@ void QetGraphicsTableFactory::create(Diagram *diagram, AddTableDialog *dialog)
 				fitToGroupBoundaries(table_, groups);
 			}
 			pushAdded(table_);
+			setSheetTitle(table_, values);
 				//Update some variable for the next loop
 			already_displayed_rows += table_->displayNRow();
 			previous_table = table_;
@@ -410,7 +688,54 @@ void QetGraphicsTableFactory::create(Diagram *diagram, AddTableDialog *dialog)
 		//The chain is whole: the one check for the whole of it, made
 		//here rather than once per table while it was built
 	QetGraphicsTableItem::setBuildInProgress(false);
+
+		//Every table and every sheet title of this insert is one step
+		//back: Ctrl+Z takes the whole of it, rather than one title
+		//after another
+	if (values.needed()) {
+		diagram->undoStack().endMacro();
+	}
+
+		//The chain is whole: the one check for the whole of it, made
+		//here rather than once per table while it was built. After the
+		//step is closed, so that its message box opens outside of it
 	QetGraphicsTableItem::checkInsufficientRowsCount(table_);
+
+		//Whatever of the title nothing answered keeps its text on the
+		//sheet: say why here, rather than leave a person wondering
+		//which of the two it was. Only where there is someone to tell
+		//-- a script putting a table on a sheet of its own has no view
+		//to click
+	const QStringList kept = TableVariables::keysIn(values.resolve(0));
+	if (!kept.isEmpty()) {
+		QStringList no_row, no_column;
+		const QStringList unanswered = values.unanswered(0);
+		for (const QString &key : kept) {
+			const QString token = TableVariables::name(key);
+			(unanswered.contains(token) ? no_row : no_column) << token;
+		}
+		QString why;
+		if (!no_row.isEmpty()) {
+			why = QObject::tr("The sheet title keeps %1: this list has no row "
+							  "to read it from.")
+					.arg(no_row.join(QStringLiteral(", ")));
+		}
+		if (!no_column.isEmpty()) {
+			if (!why.isEmpty()) {
+				why += QLatin1Char('\n');
+			}
+			why += QObject::tr("The sheet title keeps %1: this list has no "
+							   "information reading as it.")
+					.arg(no_column.join(QStringLiteral(", ")));
+		}
+		QWidget *parent = table_ && table_->diagram()
+				&& !table_->diagram()->views().isEmpty()
+				? table_->diagram()->views().first() : nullptr;
+		if (parent && !why.isEmpty()) {
+			QET::QetMessageBox::information(
+						parent, QObject::tr("Sheet title"), why);
+		}
+	}
 }
 
 /**
