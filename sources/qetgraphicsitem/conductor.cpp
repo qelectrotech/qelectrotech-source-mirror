@@ -429,6 +429,7 @@ QHash<ConductorSegmentProfile *, qreal> Conductor::shareOffsetBetweenSegments(
 	@param o2 Orientation de la borne 2
 */
 void Conductor::generateConductorPath(const QPointF &p1, Qet::Orientation o1, const QPointF &p2, Qet::Orientation o2) {
+	if (useRoutedPath(p1, o1, p2, o2)) return;
 	m_routed_path = false;
 	QPointF sp1, sp2, depart, newp1, newp2, arrivee, depart0, arrivee0;
 	Qet::Orientation ori_depart, ori_arrivee;
@@ -1421,7 +1422,8 @@ bool Conductor::fromXml(QDomElement &dom_element)
 	setPos(qIsFinite(x) ? x : 0, qIsFinite(y) ? y : 0);
 
 	bool retval = pathFromXml(dom_element);
-	if (retval && !modified_path)
+	if (retval && !modified_path && diagram() && diagram()->project()
+			&& diagram()->project()->keepsWireShapes())
 		routedPathFromXml(dom_element);
 
 	m_text_item -> fromXml(dom_element);
@@ -1695,10 +1697,11 @@ bool Conductor::routedEndsMatch(const QDomElement &routed) const
 /**
 	@brief Conductor::routedPathFromXml
 	Draw this wire, routed automatically, as its <routed> block says it was
-	drawn when it was saved, if the block is for the ends it has now. It
-	stays a wire routed automatically: no profile is kept, so the first
-	move of an end routes it again (updatePath()), and Reset conductors
-	routes it again on request (hasRoutedPath()).
+	drawn when it was saved, if the block is for the ends it has now. Read
+	only in a project that keeps wire shapes (fromXml()). It stays a wire
+	routed automatically: no profile is kept, so moving an end routes it
+	again (updatePath()) and moving it back draws the saved path again
+	(useRoutedPath()); Reset conductors routes it again for good.
 	@param e : the <conductor> element
 */
 void Conductor::routedPathFromXml(const QDomElement &e)
@@ -1706,8 +1709,58 @@ void Conductor::routedPathFromXml(const QDomElement &e)
 	const QDomElement routed = e.firstChildElement(QStringLiteral("routed"));
 	if (routed.isNull() || !routedEndsMatch(routed)) return;
 	if (segmentsFromXml(routed) != 1) return;
+	rememberRoutedPath();
 	segmentsToPath();
 	m_routed_path = true;
+}
+
+/**
+	@brief Conductor::rememberRoutedPath
+	Keep the path the wire is drawn along now, and where its ends are, as
+	its saved path (see useRoutedPath()).
+*/
+void Conductor::rememberRoutedPath()
+{
+	m_routed_points.clear();
+	for (const QPointF &point : segmentsToPoints())
+		m_routed_points << mapToScene(point);
+	m_routed_end1 = terminal1 -> dockConductor();
+	m_routed_end2 = terminal2 -> dockConductor();
+	m_routed_o1 = terminal1 -> orientation();
+	m_routed_o2 = terminal2 -> orientation();
+}
+
+/**
+	@brief Conductor::useRoutedPath
+	Called for every automatic routing (generateConductorPath()): if the
+	wire has a saved path and the ends @p p1, @p p2 facing @p o1, @p o2 are
+	the ones it was saved between, draw the saved path instead of routing.
+	@return true if the saved path is drawn
+*/
+bool Conductor::useRoutedPath(const QPointF &p1, Qet::Orientation o1,
+							  const QPointF &p2, Qet::Orientation o2)
+{
+	if (m_routed_points.size() < 2 || p1 != m_routed_end1 || p2 != m_routed_end2
+			|| o1 != m_routed_o1 || o2 != m_routed_o2)
+		return false;
+	QList<QPointF> points;
+	for (const QPointF &point : std::as_const(m_routed_points))
+		points << mapFromScene(point);
+	pointsToSegments(points);
+	segmentsToPath();
+	m_routed_path = true;
+	return true;
+}
+
+/**
+	@brief Conductor::forgetRoutedPath
+	Drop the saved path: from now on the wire is routed by this version
+	(Reset conductors).
+*/
+void Conductor::forgetRoutedPath()
+{
+	m_routed_points.clear();
+	m_routed_path = false;
 }
 
 /**
@@ -1721,6 +1774,7 @@ void Conductor::setRoutedPath(const QList<QPointF> &points)
 	if (points.size() < 2) return;
 	pointsToSegments(points);
 	modified_path = false;
+	rememberRoutedPath();
 	segmentsToPath();
 	m_routed_path = true;
 }

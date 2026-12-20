@@ -680,6 +680,7 @@ void ResetConductorCommand::redo()
 	foreach(Conductor *c, conductors_profiles.keys()) {
 		c -> textItem() -> forceMovedByUser  (false);
 		c -> textItem() -> forceRotateByUser (false);
+		c -> forgetRoutedPath();
 		c -> setProfiles(ConductorProfilesGroup());
 	}
 }

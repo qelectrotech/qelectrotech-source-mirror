@@ -163,9 +163,10 @@ class Conductor : public QGraphicsObject
 			/// did not reshape it), from its own members, never from the store
 		ConductorPath ownPath() const;
 		void storePath();
-			/// The shape this wire has came from the <routed> block of its
-			/// file, not from routing it in this session: see toXml()
+			/// The shape this wire has is the one saved in the <routed>
+			/// block of its file, not one routed in this session: see toXml()
 		bool hasRoutedPath() const {return m_routed_path && !modified_path;}
+		void forgetRoutedPath();
 			/// The points this wire is drawn through, for setRoutedPath()
 		QList<QPointF> pathPoints() const {return segmentsToPoints();}
 		void setRoutedPath(const QList<QPointF> &points);
@@ -302,9 +303,18 @@ class Conductor : public QGraphicsObject
 		QPointF before_mov_text_pos_;
 			/// Whether the conductor was manually modified by users
 		bool modified_path;
-			/// Whether the current path was read from a <routed> block
-			/// (hasRoutedPath()); cleared when the wire is routed again
+			/// Whether the current path is the saved one (hasRoutedPath())
 		bool m_routed_path = false;
+			/// The path saved in the file's <routed> block, in scene
+			/// coordinates, and the ends it runs between: drawn again
+			/// whenever the ends are back there (useRoutedPath()), so that
+			/// undoing a move or a reshape gives back the saved shape. Empty
+			/// when there is none, or after Reset conductors
+		QList<QPointF> m_routed_points;
+		QPointF m_routed_end1, m_routed_end2;
+		Qet::Orientation m_routed_o1 = Qet::North, m_routed_o2 = Qet::North;
+		void rememberRoutedPath();
+		bool useRoutedPath(const QPointF &, Qet::Orientation, const QPointF &, Qet::Orientation);
 			/// Whether the current profile should be saved as soon as possible
 		bool has_to_save_profile;
 			/// conductor profile: "photography" of what the conductor is supposed to look

@@ -250,6 +250,77 @@ class tst_routedwirepath : public QObject
 		QCOMPARE(read->pathPoints().size(), plain.size());
 	}
 
+	void savedPathIsReadOnlyWhenKept()
+	{
+		QETProject project;
+		project.setKeepsWireShapes(true);
+		Diagram *diagram = project.addNewDiagram();
+		Conductor *conductor = wire(project, diagram);
+		QVERIFY(conductor);
+		QDomDocument document;
+		const QList<QPointF> plain = conductor->pathPoints();
+		QDomElement element = xmlOf(document, conductor);
+		detour(element.firstChildElement(QStringLiteral("routed")));
+			//A project with the setting off routes its wires, as the
+			//setting says, whatever its file holds
+		project.setKeepsWireShapes(false);
+		Conductor *read = readBack(diagram, conductor, element);
+		QVERIFY(read);
+		QCOMPARE(read->pathPoints(), plain);
+		QVERIFY(!read->hasRoutedPath());
+	}
+
+	void undoingAMoveGivesBackTheSavedPath()
+	{
+		QETProject project;
+		project.setKeepsWireShapes(true);
+		Diagram *diagram = project.addNewDiagram();
+		Conductor *conductor = wire(project, diagram);
+		QVERIFY(conductor);
+		QDomDocument document;
+		QDomElement element = xmlOf(document, conductor);
+		detour(element.firstChildElement(QStringLiteral("routed")));
+		Conductor *read = readBack(diagram, conductor, element);
+		QVERIFY(read);
+		const QList<QPointF> saved = read->pathPoints();
+		Element *second = read->terminal2->parentElement();
+		const QPointF from = second->pos();
+		second->setPos(from + QPointF(0, 10));
+		for (Terminal *terminal : second->terminals()) terminal->updateConductor();
+		QVERIFY(!read->hasRoutedPath());
+			//Moved back, as undo does
+		second->setPos(from);
+		for (Terminal *terminal : second->terminals()) terminal->updateConductor();
+		QVERIFY(read->hasRoutedPath());
+		QCOMPARE(read->pathPoints(), saved);
+	}
+
+	void undoingAReshapeGivesBackTheSavedPath()
+	{
+		QETProject project;
+		project.setKeepsWireShapes(true);
+		Diagram *diagram = project.addNewDiagram();
+		Conductor *conductor = wire(project, diagram);
+		QVERIFY(conductor);
+		QDomDocument document;
+		QDomElement element = xmlOf(document, conductor);
+		detour(element.firstChildElement(QStringLiteral("routed")));
+		Conductor *read = readBack(diagram, conductor, element);
+		QVERIFY(read);
+		const QList<QPointF> saved = read->pathPoints();
+		int movable = -1;
+		const QList<ConductorSegment *> segments = read->segmentsList();
+		for (int i = 0; i < segments.size() && movable < 0; ++i)
+			if (!segments.at(i)->isStatic()) movable = i;
+		QVERIFY(movable >= 0);
+		QVERIFY(read->moveSegment(movable, 10, 10));
+		QVERIFY(!read->hasRoutedPath());
+		QVERIFY(read->pathPoints() != saved);
+		diagram->undoStack().undo();
+		QVERIFY(read->hasRoutedPath());
+		QCOMPARE(read->pathPoints(), saved);
+	}
+
 	void resetRoutesAgainAndUndoDrawsTheSavedPath()
 	{
 		QETProject project;
@@ -301,6 +372,30 @@ class tst_routedwirepath : public QObject
 			QCOMPARE(wires.size(), 1);
 			QVERIFY2(wires.first()->hasRoutedPath(), qPrintable(name));
 			QCOMPARE(wires.first()->pathPoints(), drawn);
+		}
+	}
+
+	void turningItOnReachesFoliosNotBuilt()
+	{
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		QVERIFY(wire(project, diagram));
+		for (const QString &name : {QStringLiteral("plain.qet"), QStringLiteral("plain.qetz")}) {
+			project.setFilePath(dir.filePath(name));
+			QVERIFY2(project.write().isOk(), qPrintable(name));
+				//Its folio is not built: the save writes its kept text unless
+				//the setting marks it stale
+			QETProject reopened(project.filePath());
+			reopened.setKeepsWireShapes(true);
+			reopened.setFilePath(dir.filePath(QStringLiteral("on-") + name));
+			QVERIFY2(reopened.write().isOk(), qPrintable(name));
+			QETProject again(reopened.filePath());
+			again.buildFolios(again.diagrams());
+			const QList<Conductor *> wires = again.diagrams().first()->conductors();
+			QCOMPARE(wires.size(), 1);
+			QVERIFY2(wires.first()->hasRoutedPath(), qPrintable(name));
 		}
 	}
 };

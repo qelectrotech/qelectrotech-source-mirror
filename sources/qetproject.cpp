@@ -2700,7 +2700,8 @@ bool QETProject::keepsWireShapes() const {
 /**
 	@brief QETProject::setKeepsWireShapes
 	Set whether wires routed automatically are saved with their path. The
-	next save writes it, or stops writing it; nothing is drawn differently.
+	next save writes it, or stops writing it, on every folio; nothing is
+	drawn differently.
 	@param keep
 */
 void QETProject::setKeepsWireShapes(bool keep)
@@ -2710,6 +2711,9 @@ void QETProject::setKeepsWireShapes(bool keep)
 	}
 	m_keep_wire_shapes = keep;
 	storeSettings();
+		//A folio not built is saved from its text as read: build and write
+		//every folio, so that all of them get or lose the paths
+	markKeptFoliosStale();
 }
 
 /**
