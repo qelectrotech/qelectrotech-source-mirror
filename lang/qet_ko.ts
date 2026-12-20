@@ -461,12 +461,12 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="14"/>
         <source>Place a terminal plan</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 배치도 배치</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="20"/>
         <source>Terminal plans of this project :</source>
-        <translation type="unfinished"></translation>
+        <translation>이 프로젝트의 단자 배치도:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="29"/>
@@ -476,7 +476,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="36"/>
         <source>Filter the list by the label of the terminal plan</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 배치도 라벨로 목록 필터</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="43"/>
@@ -506,27 +506,27 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="74"/>
         <source>The terminal plans of the project. Select the one to place.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트의 단자 배치도입니다. 배치할 항목을 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="96"/>
         <source>Hide placed terminal strips</source>
-        <translation type="unfinished"></translation>
+        <translation>배치한 단자대 숨기기</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="103"/>
         <source>Place all unplaced terminal strips</source>
-        <translation type="unfinished"></translation>
+        <translation>배치하지 않은 단자대 모두 배치</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="106"/>
         <source>Place every terminal plan which is not placed yet. Each part of a broken strip gets a new folio of its own.</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 배치하지 않은 단자 배치도를 모두 배치합니다. 나뉜 단자대의 각 부분은 각각 새 도면을 받습니다.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="115"/>
         <source>Where the terminal plan is placed on the folio</source>
-        <translation type="unfinished"></translation>
+        <translation>도면에서 단자 배치도를 배치할 위치</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="118"/>
@@ -536,12 +536,12 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="138"/>
         <source>Place</source>
-        <translation type="unfinished"></translation>
+        <translation>배치</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="145"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>닫기</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="74"/>
@@ -551,35 +551,35 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="74"/>
         <source>Section</source>
-        <translation type="unfinished"></translation>
+        <translation>구간</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="74"/>
         <source>Placed</source>
-        <translation type="unfinished"></translation>
+        <translation>배치됨</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="227"/>
         <source>%1 (connector)</source>
         <extracomment>%1 is the label of a connector drawn as a device, such as &quot;-XP1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (커넥터)</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="242"/>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="349"/>
         <source>yes</source>
-        <translation type="unfinished"></translation>
+        <translation>예</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="242"/>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="349"/>
         <source>no</source>
-        <translation type="unfinished"></translation>
+        <translation>아니요</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="488"/>
         <source>Place the terminal plans</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 배치도 배치</translation>
     </message>
 </context>
 <context>
@@ -1253,12 +1253,12 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="62"/>
         <source>Adds the unit price and labour time of each part, their totals for the quantity used, and a last line with the totals for the project. Parts with no price or labour time count as nothing.</source>
-        <translation type="unfinished"></translation>
+        <translation>각 부품의 단가와 작업 시간, 사용 수량에 대한 합계, 그리고 프로젝트 합계를 담은 마지막 줄을 추가합니다. 가격이나 작업 시간이 없는 부품은 0으로 계산합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="65"/>
         <source>Add prices and labour time, with project totals</source>
-        <translation type="unfinished"></translation>
+        <translation>가격 및 작업 시간 추가(프로젝트 합계 포함)</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="75"/>
@@ -1323,7 +1323,7 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
         <location filename="../sources/ui/bomexportdialog.cpp" line="186"/>
         <source>Total</source>
         <comment>last line of the parts list with prices</comment>
-        <translation type="unfinished"></translation>
+        <translation>합계</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="196"/>
@@ -1363,22 +1363,22 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="203"/>
         <source>Unit price</source>
-        <translation type="unfinished"></translation>
+        <translation>단가</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="204"/>
         <source>Total price</source>
-        <translation type="unfinished"></translation>
+        <translation>총 가격</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="205"/>
         <source>Labour time [h]</source>
-        <translation type="unfinished"></translation>
+        <translation>작업 시간 [h]</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="206"/>
         <source>Total labour [h]</source>
-        <translation type="unfinished"></translation>
+        <translation>총 작업 시간 [h]</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="232"/>
@@ -1503,12 +1503,12 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     <message>
         <location filename="../sources/ui/borderpropertieswidget.ui" line="103"/>
         <source>When a paper format is chosen, keep the number of columns and rows and make them wider or narrower to fill the paper, instead of keeping their size and changing their number. The drawing on the folio keeps its size and place.</source>
-        <translation type="unfinished"></translation>
+        <translation>용지 형식을 선택하면 열과 행의 크기를 유지하며 개수를 바꾸는 대신, 열과 행의 개수를 유지하고 용지에 맞게 너비를 늘리거나 줄입니다. 도면의 그림은 크기와 위치를 유지합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/borderpropertieswidget.ui" line="106"/>
         <source>Keep the number of columns and rows</source>
-        <translation type="unfinished"></translation>
+        <translation>열과 행의 개수 유지</translation>
     </message>
     <message>
         <location filename="../sources/ui/borderpropertieswidget.ui" line="62"/>
@@ -1554,7 +1554,7 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     <message>
         <location filename="../sources/ui/borderpropertieswidget.cpp" line="454"/>
         <source>, %1 mm in from each edge of the sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>, 시트 각 가장자리에서 안쪽으로 %1 mm</translation>
     </message>
     <message>
         <location filename="../sources/ui/borderpropertieswidget.cpp" line="477"/>
@@ -1793,7 +1793,7 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     <message>
         <location filename="../sources/bridge/bridgemanager.cpp" line="228"/>
         <source>The line crosses terminals of different stages (%1). A bridge lies at one stage only: draw it along one stage.</source>
-        <translation type="unfinished"></translation>
+        <translation>선이 서로 다른 단의 단자를 지나갑니다(%1). 브리지는 한 단에만 놓이므로 한 단을 따라 그리세요.</translation>
     </message>
 </context>
 <context>
@@ -2204,7 +2204,7 @@ If you confirm, the other cable will lose these cores. Do you want to continue?<
     <message>
         <location filename="../sources/cablelist/cablelistrows.cpp" line="197"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>주석</translation>
     </message>
 </context>
 <context>
@@ -2540,12 +2540,12 @@ Do you want to renumber them too?</source>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="93"/>
         <source>The number this cable is ordered by. The parts list counts the cable under it, like the part number of an element.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 케이블의 주문 번호입니다. 부품 목록은 요소의 품번처럼 이 번호로 케이블을 집계합니다.</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="97"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>주석</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="102"/>
@@ -2807,17 +2807,17 @@ Do you want to renumber them too?</source>
     <message>
         <location filename="../sources/cable/cablecreatedialog.cpp" line="1509"/>
         <source>Add the colors of the cores, in the order of the cores</source>
-        <translation type="unfinished"></translation>
+        <translation>심선 순서대로 심선 색상 추가</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablecreatedialog.cpp" line="1526"/>
         <source>Remove the last color</source>
-        <translation type="unfinished"></translation>
+        <translation>마지막 색상 제거</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablecreatedialog.cpp" line="1531"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>지우기</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablecreatedialog.cpp" line="1613"/>
@@ -2949,7 +2949,7 @@ Do you want to renumber them too?</source>
         <location filename="../sources/panel/panelbuilder.cpp" line="262"/>
         <location filename="../sources/panel/panelcommands.cpp" line="34"/>
         <source>edit cabinet layout data</source>
-        <translation type="unfinished"></translation>
+        <translation>캐비닛 배치 데이터 편집</translation>
     </message>
 </context>
 <context>
@@ -2958,25 +2958,25 @@ Do you want to renumber them too?</source>
         <location filename="../sources/projectcheck/checkfixes.cpp" line="99"/>
         <source>Link it to the report %1 on folio %2</source>
         <extracomment>%1 is the key of the reports (a label or a wire function), %2 a folio</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>도면 %2의 참조 %1에 연결</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/checkfixes.cpp" line="129"/>
         <source>Link it to %1 on folio %2</source>
         <extracomment>%1 is the device&apos;s label, %2 a folio</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>도면 %2의 %1에 연결</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/checkfixes.cpp" line="152"/>
         <source>Give it number %1 of %2</source>
         <extracomment>%1 is a number, %2 the name of an element numbering</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%2의 번호 %1 부여</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/checkfixes.cpp" line="155"/>
         <source>Give it the label %1</source>
         <extracomment>%1 is a label, such as &quot;-K3&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>라벨 %1 부여</translation>
     </message>
 </context>
 <context>
@@ -2985,77 +2985,77 @@ Do you want to renumber them too?</source>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="54"/>
         <source>Check</source>
         <comment>dock title</comment>
-        <translation type="unfinished"></translation>
+        <translation>검사</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="62"/>
         <source>Run checks</source>
-        <translation type="unfinished"></translation>
+        <translation>검사 실행</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="64"/>
         <source>Run every check on the current project</source>
-        <translation type="unfinished"></translation>
+        <translation>현재 프로젝트에 모든 검사 실행</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="69"/>
         <source>Options</source>
-        <translation type="unfinished"></translation>
+        <translation>옵션</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="72"/>
         <source>Symbols with no wire</source>
-        <translation type="unfinished"></translation>
+        <translation>전선이 없는 기호</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="88"/>
         <source>The options changed. Run the checks again.</source>
-        <translation type="unfinished"></translation>
+        <translation>옵션이 변경되었습니다. 검사를 다시 실행하세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="91"/>
         <source>Leave out folios with no wire</source>
-        <translation type="unfinished"></translation>
+        <translation>전선이 없는 도면 제외</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="93"/>
         <source>Leave out strip terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 단자 제외</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="95"/>
         <source>Leave out auxiliary contacts</source>
-        <translation type="unfinished"></translation>
+        <translation>보조 접점 제외</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="97"/>
         <source>Accepted findings</source>
-        <translation type="unfinished"></translation>
+        <translation>승인된 검사 결과</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="98"/>
         <source>Show accepted findings</source>
-        <translation type="unfinished"></translation>
+        <translation>승인된 검사 결과 표시</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="115"/>
         <source>Finding</source>
-        <translation type="unfinished"></translation>
+        <translation>검사 결과</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="115"/>
         <source>Folio</source>
-        <translation type="unfinished"></translation>
+        <translation>도면</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="115"/>
         <source>Cell</source>
-        <translation type="unfinished"></translation>
+        <translation>셀</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="122"/>
         <source>Double-click a finding to show it on its folio. Right-click to accept it, or to switch its check off for this project.</source>
-        <translation type="unfinished"></translation>
+        <translation>검사 결과를 두 번 클릭하면 해당 도면에 표시합니다. 오른쪽 클릭하면 승인하거나 이 프로젝트에서 해당 검사를 끌 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="133"/>
@@ -3069,7 +3069,7 @@ Do you want to renumber them too?</source>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="149"/>
         <source>Press Run checks to check the project.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트를 검사하려면 검사 실행을 누르세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="171"/>
@@ -3085,7 +3085,7 @@ Do you want to renumber them too?</source>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="325"/>
         <source>%1: switched off for this project</source>
         <extracomment>%1 is the check</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 이 프로젝트에서 꺼짐</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="333"/>
@@ -3097,34 +3097,35 @@ Do you want to renumber them too?</source>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="352"/>
         <source>%1 (accepted)</source>
         <extracomment>%1 is a finding the project accepted</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (승인됨)</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="354"/>
         <source>%1 (accepted: %2)</source>
         <extracomment>%1 is a finding the project accepted, %2 the note given then</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (승인됨: %2)</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="367"/>
         <source>%1
 Fix: %2</source>
         <extracomment>%1 is the finding, %2 what its correction does</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1
+수정: %2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="373"/>
         <source>%1: nothing found, %n accepted, not everything checked</source>
         <extracomment>%1 is the check; %n counts the findings the project accepted</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: 발견된 항목 없음, %n개 승인됨, 일부는 검사하지 못함</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="375"/>
         <source>%1: nothing found, not everything checked</source>
         <extracomment>%1 is the check</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 발견된 항목 없음, 일부는 검사하지 못함</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="379"/>
@@ -3132,104 +3133,105 @@ Fix: %2</source>
         <source>%1
 %2</source>
         <extracomment>%1 is the check&apos;s tool tip, %2 what it could not check</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1
+%2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="385"/>
         <source>%1: nothing found, %n accepted</source>
         <extracomment>%1 is the check; %n counts the findings the project accepted</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: 발견된 항목 없음, %n개 승인됨</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="387"/>
         <source>%1: nothing found</source>
         <extracomment>%1 is the check</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 발견된 항목 없음</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="393"/>
         <source>%1 (%2, %n accepted)</source>
         <extracomment>%1 is the check, %2 how many findings it has; %n counts those accepted</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 (%2, %n개 승인됨)</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="395"/>
         <source>%1 (%2)</source>
         <extracomment>%1 is the check, %2 how many findings it has</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (%2)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="416"/>
         <source>%n finding(s). Run the checks again after a change.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>검사 결과 %n개. 변경 후에는 검사를 다시 실행하세요.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="420"/>
         <source>Nothing found, but not everything could be checked: see the list.</source>
-        <translation type="unfinished"></translation>
+        <translation>발견된 항목은 없지만 일부는 검사할 수 없었습니다: 목록을 확인하세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="421"/>
         <source>Nothing found.</source>
-        <translation type="unfinished"></translation>
+        <translation>발견된 항목이 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="537"/>
         <source>List this finding again</source>
-        <translation type="unfinished"></translation>
+        <translation>이 검사 결과를 다시 목록에 표시</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="543"/>
         <source>Accept this finding...</source>
-        <translation type="unfinished"></translation>
+        <translation>이 검사 결과 승인...</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="544"/>
         <source>The finding is not listed any more in this project, until Options &gt; Show accepted findings.</source>
-        <translation type="unfinished"></translation>
+        <translation>옵션 &gt; 승인된 검사 결과 표시를 켜기 전까지 이 프로젝트에서 이 검사 결과는 더 이상 목록에 표시되지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="550"/>
         <source>Accept this finding</source>
-        <translation type="unfinished"></translation>
+        <translation>이 검사 결과 승인</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="551"/>
         <source>Why it is right as it is (kept in the project):</source>
-        <translation type="unfinished"></translation>
+        <translation>현재 상태가 올바른 이유 (프로젝트에 보관됨):</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="559"/>
         <source>Fix: %1</source>
         <extracomment>%1 is what the correction does, such as &quot;Link it to -K1 on folio 3&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>수정: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="569"/>
         <source>Switch this check off for this project</source>
-        <translation type="unfinished"></translation>
+        <translation>이 프로젝트에서 이 검사 끄기</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="570"/>
         <source>Switch this check on for this project</source>
-        <translation type="unfinished"></translation>
+        <translation>이 프로젝트에서 이 검사 켜기</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="635"/>
         <source>This is no longer in the project. Run the checks again.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 항목은 더 이상 프로젝트에 없습니다. 검사를 다시 실행하세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="686"/>
         <source>Done: %1. %2</source>
         <extracomment>%1 is what the correction did, %2 the summary of the new run</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>완료: %1. %2</translation>
     </message>
 </context>
 <context>
@@ -3293,8 +3295,8 @@ Fix: %2</source>
         <location filename="../sources/qetgraphicsitem/conductor.cpp" line="1920"/>
         <source>Move the texts of %n wire(s) to the IEC side</source>
         <comment>undo caption</comment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>전선 %n개의 텍스트를 IEC 쪽으로 이동</numerusform>
         </translation>
     </message>
     <message>
@@ -3335,7 +3337,7 @@ Fix: %2</source>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="48"/>
         <source>Green-yellow</source>
-        <translation type="unfinished"></translation>
+        <translation>녹황색</translation>
     </message>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="49"/>
@@ -3355,7 +3357,7 @@ Fix: %2</source>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="52"/>
         <source>Yellow</source>
-        <translation type="unfinished"></translation>
+        <translation>노란색</translation>
     </message>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="53"/>
@@ -3370,22 +3372,22 @@ Fix: %2</source>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="55"/>
         <source>Pink</source>
-        <translation type="unfinished"></translation>
+        <translation>분홍색</translation>
     </message>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="56"/>
         <source>Turquoise</source>
-        <translation type="unfinished"></translation>
+        <translation>청록색</translation>
     </message>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="57"/>
         <source>Gold</source>
-        <translation type="unfinished"></translation>
+        <translation>금색</translation>
     </message>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="58"/>
         <source>Silver</source>
-        <translation type="unfinished"></translation>
+        <translation>은색</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorcolortoolbutton.cpp" line="52"/>
@@ -3450,12 +3452,12 @@ Fix: %2</source>
     <message>
         <location filename="../sources/ui/conductorpropertiesdialog.ui" line="30"/>
         <source>An edit made on the whole potential leaves this conductor alone. The other conductors of the potential are edited as usual, and no other conductor is blocked.</source>
-        <translation type="unfinished"></translation>
+        <translation>전위 전체에 대한 편집이 이 도선에는 적용되지 않습니다. 전위의 다른 도선은 평소대로 편집되며 다른 도선은 차단되지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertiesdialog.ui" line="33"/>
         <source>Block global overwrite</source>
-        <translation type="unfinished"></translation>
+        <translation>전역 덮어쓰기 차단</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertiesdialog.cpp" line="112"/>
@@ -3480,12 +3482,12 @@ Fix: %2</source>
     <message>
         <location filename="../sources/ui/conductorpropertieseditorwidget.cpp" line="95"/>
         <source>Block global overwrite</source>
-        <translation type="unfinished"></translation>
+        <translation>전역 덮어쓰기 차단</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieseditorwidget.cpp" line="99"/>
         <source>An edit made on the whole potential leaves this conductor alone. The other conductors of the potential are edited as usual, and no other conductor is blocked.</source>
-        <translation type="unfinished"></translation>
+        <translation>전위 전체에 대한 편집이 이 도선에는 적용되지 않습니다. 전위의 다른 도선은 평소대로 편집되며 다른 도선은 차단되지 않습니다.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/conductorpropertieseditorwidget.cpp" line="210"/>
@@ -3730,12 +3732,12 @@ Locked by this sheet&apos;s “Show one potential text per sheet” option, in S
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="221"/>
         <source>The conductor&apos;s text is also written at each end of the conductor, along its direction.</source>
-        <translation type="unfinished"></translation>
+        <translation>도선의 텍스트를 도선 양 끝에도 도선 방향을 따라 씁니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="224"/>
         <source>Text at each end of the conductor</source>
-        <translation type="unfinished"></translation>
+        <translation>도선 양 끝의 텍스트</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="231"/>
@@ -3770,12 +3772,12 @@ Locked by this sheet&apos;s “Show one potential text per sheet” option, in S
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="273"/>
         <source>Choose the shapes and texts drawn at the stroke. The drawing is saved with the project as soon as you accept its editor, even if this dialog is cancelled then.</source>
-        <translation type="unfinished"></translation>
+        <translation>표시선에 그릴 도형과 텍스트를 선택하세요. 편집기에서 확인하는 즉시 그림이 프로젝트와 함께 저장되며, 이후 이 대화 상자를 취소해도 유지됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="276"/>
         <source>Customize...</source>
-        <translation type="unfinished"></translation>
+        <translation>사용자 지정...</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="283"/>
@@ -3790,7 +3792,7 @@ Locked by this sheet&apos;s “Show one potential text per sheet” option, in S
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="353"/>
         <source>IEC 60757 colour codes</source>
-        <translation type="unfinished"></translation>
+        <translation>IEC 60757 색상 코드</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="356"/>
@@ -4187,82 +4189,82 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="14"/>
         <source>Customize the stroke and its texts</source>
-        <translation type="unfinished"></translation>
+        <translation>표시선과 텍스트 사용자 지정</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="20"/>
         <source>The stroke as the conductors show it. Drag the shapes and texts to move them.</source>
-        <translation type="unfinished"></translation>
+        <translation>도선에 표시되는 표시선입니다. 도형과 텍스트를 드래그하여 이동하세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="30"/>
         <source>Draw the stroke with the shapes and texts below instead of the standard slanted stroke. The drawing is saved with the project.</source>
-        <translation type="unfinished"></translation>
+        <translation>표준 사선 표시선 대신 아래 도형과 텍스트로 표시선을 그립니다. 그림은 프로젝트와 함께 저장됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="33"/>
         <source>Use a customized drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>사용자 지정 그림 사용</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="42"/>
         <source>On a vertical conductor :</source>
-        <translation type="unfinished"></translation>
+        <translation>수직 도선에서:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="49"/>
         <source>Where the conductor runs up and down, the drawing turns by this much: shapes, texts and their places turn with it.</source>
-        <translation type="unfinished"></translation>
+        <translation>도선이 위아래로 지나가는 곳에서는 그림이 이만큼 회전합니다: 도형, 텍스트와 그 위치가 함께 회전합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="53"/>
         <source>As designed</source>
-        <translation type="unfinished"></translation>
+        <translation>디자인한 그대로</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="58"/>
         <source>Turns 90°</source>
-        <translation type="unfinished"></translation>
+        <translation>90° 회전</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="63"/>
         <source>Turns 180°</source>
-        <translation type="unfinished"></translation>
+        <translation>180° 회전</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="68"/>
         <source>Turns 270°</source>
-        <translation type="unfinished"></translation>
+        <translation>270° 회전</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="91"/>
         <source>Items</source>
-        <translation type="unfinished"></translation>
+        <translation>항목</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="102"/>
         <source>Add a text whose words come from a formula</source>
-        <translation type="unfinished"></translation>
+        <translation>수식으로 내용을 만드는 텍스트 추가</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="105"/>
         <source>Add a text</source>
-        <translation type="unfinished"></translation>
+        <translation>텍스트 추가</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="112"/>
         <source>Add a line, a circle or a rectangle to the stroke</source>
-        <translation type="unfinished"></translation>
+        <translation>표시선에 선, 원 또는 사각형 추가</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="115"/>
         <source>Add a shape</source>
-        <translation type="unfinished"></translation>
+        <translation>도형 추가</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="122"/>
         <source>Remove the selected item</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 항목 제거</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="125"/>
@@ -4272,7 +4274,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="145"/>
         <source>Shape :</source>
-        <translation type="unfinished"></translation>
+        <translation>도형:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="153"/>
@@ -4299,13 +4301,13 @@ Continue?</source>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="171"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="359"/>
         <source>Position X :</source>
-        <translation type="unfinished"></translation>
+        <translation>위치 X:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="188"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="376"/>
         <source>Position Y :</source>
-        <translation type="unfinished"></translation>
+        <translation>위치 Y:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="205"/>
@@ -4321,70 +4323,70 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="242"/>
         <source>Height :</source>
-        <translation type="unfinished"></translation>
+        <translation>높이:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="262"/>
         <source>Pen width :</source>
-        <translation type="unfinished"></translation>
+        <translation>펜 너비:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="269"/>
         <source>The width of the shape&apos;s own outline, whatever the conductor&apos;s width is.</source>
-        <translation type="unfinished"></translation>
+        <translation>도선 너비와 관계없이 도형 자체 윤곽선의 너비입니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="272"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="420"/>
         <source>Conductor&apos;s</source>
-        <translation type="unfinished"></translation>
+        <translation>도선 기준</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="288"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="487"/>
         <source>Colour :</source>
-        <translation type="unfinished"></translation>
+        <translation>색상:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="298"/>
         <source>Draw the shape in the conductor&apos;s own colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>도선 자체 색상으로 도형을 그립니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="301"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="500"/>
         <source>Conductor&apos;s own colour</source>
-        <translation type="unfinished"></translation>
+        <translation>도선 자체 색상</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="308"/>
         <source>Filled</source>
-        <translation type="unfinished"></translation>
+        <translation>채우기</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="319"/>
         <source>Text :</source>
-        <translation type="unfinished"></translation>
+        <translation>텍스트:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="326"/>
         <source>The words of the text, with the variables of a conductor&apos;s formula: %wc is its colour, %ws its section and so on.</source>
-        <translation type="unfinished"></translation>
+        <translation>텍스트 내용이며 도선 수식의 변수를 사용할 수 있습니다: %wc는 색상, %ws는 단면적 등입니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="339"/>
         <source>Insert a variable</source>
-        <translation type="unfinished"></translation>
+        <translation>변수 삽입</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="410"/>
         <source>Size :</source>
-        <translation type="unfinished"></translation>
+        <translation>크기:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="417"/>
         <source>The size of the text in points, whatever the conductor&apos;s own text size is.</source>
-        <translation type="unfinished"></translation>
+        <translation>도선 자체 텍스트 크기와 관계없이 포인트 단위의 텍스트 크기입니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="436"/>
@@ -4394,7 +4396,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="443"/>
         <source>Where the text stands around its place: Left, so the text grows to the right from it.</source>
-        <translation type="unfinished"></translation>
+        <translation>기준 위치에 대한 텍스트의 정렬: 왼쪽이면 텍스트가 그 위치에서 오른쪽으로 늘어납니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="447"/>
@@ -4404,7 +4406,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="452"/>
         <source>Center</source>
-        <translation type="unfinished"></translation>
+        <translation>가운데</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="457"/>
@@ -4414,98 +4416,98 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="465"/>
         <source>Where the text stands around its place: Top, so the text grows downwards from it.</source>
-        <translation type="unfinished"></translation>
+        <translation>기준 위치에 대한 텍스트의 정렬: 위쪽이면 텍스트가 그 위치에서 아래쪽으로 늘어납니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="469"/>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>위쪽</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="474"/>
         <source>Middle</source>
-        <translation type="unfinished"></translation>
+        <translation>중간</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="479"/>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>아래쪽</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="497"/>
         <source>Write the text in the conductor&apos;s own text colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>도선 자체 텍스트 색상으로 텍스트를 씁니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="507"/>
         <source>Keep the text horizontal whatever the drawing does. When off, the text turns with it, for example on a conductor that runs up and down.</source>
-        <translation type="unfinished"></translation>
+        <translation>그림이 회전해도 텍스트를 수평으로 유지합니다. 끄면 텍스트가 그림과 함께 회전합니다(예: 위아래로 지나가는 도선).</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="510"/>
         <source>Text stays horizontal</source>
-        <translation type="unfinished"></translation>
+        <translation>텍스트 수평 유지</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="523"/>
         <source>Go back to the standard slanted stroke, with the colour above and the section below.</source>
-        <translation type="unfinished"></translation>
+        <translation>색상은 위, 단면적은 아래에 표시되는 표준 사선 표시선으로 되돌립니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="526"/>
         <source>Back to the standard drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>표준 그림으로 되돌리기</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="533"/>
         <source>The projects you create from now on start with this drawing; the open one keeps its own.</source>
-        <translation type="unfinished"></translation>
+        <translation>앞으로 만드는 프로젝트는 이 그림으로 시작하며, 열려 있는 프로젝트는 자체 그림을 유지합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="536"/>
         <source>Use for new projects</source>
-        <translation type="unfinished"></translation>
+        <translation>새 프로젝트에 사용</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="94"/>
         <source>Customize the stroke with colour and section</source>
-        <translation type="unfinished"></translation>
+        <translation>색상과 단면적으로 표시선 사용자 지정</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="289"/>
         <source>Colour of the wire (%wc)</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 색상 (%wc)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="290"/>
         <source>Section of the wire (%ws)</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 단면적 (%ws)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="291"/>
         <source>Function (%wf)</source>
-        <translation type="unfinished"></translation>
+        <translation>기능 (%wf)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="292"/>
         <source>Voltage / protocol (%wv)</source>
-        <translation type="unfinished"></translation>
+        <translation>전압 / 프로토콜 (%wv)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="293"/>
         <source>Conductor type (%wt)</source>
-        <translation type="unfinished"></translation>
+        <translation>도선 유형 (%wt)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="294"/>
         <source>Cable (%wb)</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 (%wb)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="631"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="751"/>
         <source>Text: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>텍스트: %1</translation>
     </message>
 </context>
 <context>
@@ -4755,27 +4757,27 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1491"/>
         <source>Place on the current folio</source>
-        <translation type="unfinished"></translation>
+        <translation>현재 도면에 배치</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1619"/>
         <source>free: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>여유: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1635"/>
         <source>Place PLC points with the PLC Manager.</source>
-        <translation type="unfinished"></translation>
+        <translation>PLC 관리자로 PLC 포인트를 배치하세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1636"/>
         <source>The project does not have a symbol for this part.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트에 이 부품에 대한 기호가 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1638"/>
         <source>Not drawn yet. Double-click to place it on the current folio.</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 그려지지 않았습니다. 두 번 클릭하면 현재 도면에 배치합니다.</translation>
     </message>
 </context>
 <context>
@@ -4908,12 +4910,12 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="234"/>
         <source>Only the devices with a part of their device type which is not drawn yet</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형의 부품 중 아직 그려지지 않은 부품이 있는 장치만</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="237"/>
         <source>Only devices with free parts</source>
-        <translation type="unfinished"></translation>
+        <translation>여유 부품이 있는 장치만</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="258"/>
@@ -4997,12 +4999,12 @@ Continue?</source>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="43"/>
         <source>Change the device type to %1</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형을 %1(으)로 변경</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="45"/>
         <source>Choose, for each symbol of the device, the part of the new device type it draws. It takes that part&apos;s terminals. A symbol left beyond the type stays as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>장치의 각 기호에 대해 새 장치 유형의 어느 부품을 그리는지 선택하세요. 기호는 해당 부품의 단자를 받습니다. 유형을 벗어난 기호는 그대로 유지됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="53"/>
@@ -5012,12 +5014,12 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="53"/>
         <source>Part of the new type</source>
-        <translation type="unfinished"></translation>
+        <translation>새 유형의 부품</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="62"/>
         <source>Beyond the type</source>
-        <translation type="unfinished"></translation>
+        <translation>유형을 벗어남</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="65"/>
@@ -5031,32 +5033,32 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="52"/>
         <source>Check device types</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형 검사</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="59"/>
         <source>A device takes the device type named on its Parts tab. Click a device or a symbol to select and show it on its sheet. Double-click a part not drawn to place it on the current folio. Refresh after editing the project.</source>
-        <translation type="unfinished"></translation>
+        <translation>장치는 부품 탭에 지정된 장치 유형을 따릅니다. 장치나 기호를 클릭하면 선택하여 해당 시트에 표시합니다. 그려지지 않은 부품을 두 번 클릭하면 현재 도면에 배치합니다. 프로젝트를 편집한 후에는 새로 고치세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="66"/>
         <source>Also list the complete devices</source>
-        <translation type="unfinished"></translation>
+        <translation>완성된 장치도 목록에 표시</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="71"/>
         <source>Device / part</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 / 부품</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="71"/>
         <source>Device type</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="71"/>
         <source>Sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>시트</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="71"/>
@@ -5071,12 +5073,12 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="90"/>
         <source>Place on the current folio</source>
-        <translation type="unfinished"></translation>
+        <translation>현재 도면에 배치</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="92"/>
         <source>Place the selected part: the symbol follows the mouse until you click</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 부품 배치: 클릭할 때까지 기호가 마우스를 따라갑니다</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="111"/>
@@ -5097,95 +5099,95 @@ Continue?</source>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="171"/>
         <source>%1: the project has no device type %2</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;; %2 its device type</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 프로젝트에 장치 유형 %2이(가) 없습니다</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="181"/>
         <source>%1: %2 of %n pins drawn</source>
         <extracomment>%1 is the connector, such as &quot;=P1+CP1-X1&quot;</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: 핀 %n개 중 %2개 그려짐</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="186"/>
         <source>%1: %2 of %n parts drawn</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: 부품 %n개 중 %2개 그려짐</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="196"/>
         <source>Free pin: %1</source>
         <extracomment>%1 is the name of a pin of a connector, such as &quot;C2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>여유 핀: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="202"/>
         <source>Not drawn: %1</source>
         <extracomment>%1 describes the part, such as &quot;simple NO 13 14&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>그려지지 않음: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="207"/>
         <source>Place PLC points with the PLC Manager.</source>
-        <translation type="unfinished"></translation>
+        <translation>PLC 관리자로 PLC 포인트를 배치하세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="208"/>
         <source>The project does not have a symbol for this part.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트에 이 부품에 대한 기호가 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="210"/>
         <source>Double-click to place it on the current folio.</source>
-        <translation type="unfinished"></translation>
+        <translation>두 번 클릭하면 현재 도면에 배치합니다.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="216"/>
         <source>%n contact(s) more than the device type has</source>
         <extracomment>%n counts the contacts linked to the device&apos;s master beyond the ones its type has</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>장치 유형보다 접점이 %n개 더 많음</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="225"/>
         <source>Pin %1 is drawn twice</source>
         <extracomment>%1 is the name of a pin of a connector, such as &quot;C1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>핀 %1이(가) 두 번 그려졌습니다</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="228"/>
         <source>%1 has no pin %2</source>
         <extracomment>%1 is a connector, such as &quot;X1&quot;, %2 a pin name, such as &quot;7&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1에 핀 %2이(가) 없습니다</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="231"/>
         <source>%1: a terminal drawn without a pin name</source>
         <extracomment>%1 is a connector, such as &quot;X1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 핀 이름 없이 그려진 단자</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="234"/>
         <source>Beyond the type: %1</source>
         <extracomment>%1 is the symbol&apos;s name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>유형을 벗어남: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="244"/>
         <source>%n contact(s) linked to no master</source>
         <extracomment>%n counts the contacts linked to no master</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>마스터에 연결되지 않은 접점 %n개</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="245"/>
         <source>A contact belongs to a device once it is linked to the device&apos;s master.</source>
-        <translation type="unfinished"></translation>
+        <translation>접점은 장치의 마스터에 연결되면 그 장치에 속합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="252"/>
@@ -5197,40 +5199,40 @@ Continue?</source>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="259"/>
         <source>%n device(s) with a device type: %1 complete, %2 incomplete, %3 of a type the project does not have.</source>
         <extracomment>%n counts the devices which have a device type</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>장치 유형이 있는 장치 %n개: 완성 %1개, 미완성 %2개, 프로젝트에 없는 유형 %3개.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="265"/>
         <source>%n with too many contacts.</source>
         <extracomment>%n counts the devices whose master has more contacts linked than their type has</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>접점이 너무 많은 장치 %n개.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="268"/>
         <source>%n contact(s) linked to no master.</source>
         <extracomment>%n counts the contacts linked to no master</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>마스터에 연결되지 않은 접점 %n개.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="329"/>
         <source>Open a folio of this project to place the part.</source>
-        <translation type="unfinished"></translation>
+        <translation>부품을 배치하려면 이 프로젝트의 도면을 여세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="339"/>
         <source>This part cannot be placed.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 부품은 배치할 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="359"/>
         <source>This symbol no longer exists. Refresh the results.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 기호가 더 이상 존재하지 않습니다. 결과를 새로 고치세요.</translation>
     </message>
 </context>
 <context>
@@ -5238,44 +5240,44 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="147"/>
         <source>Device type</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="127"/>
         <source>Which device type is this device? Its parts are then checked against it.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 장치의 장치 유형은 무엇입니까? 그런 다음 해당 유형을 기준으로 부품을 검사합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="129"/>
         <source>Which device type is %1? Its parts are then checked against it.</source>
         <extracomment>%1 is the device&apos;s label, such as &quot;-K1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1의 장치 유형은 무엇입니까? 그런 다음 해당 유형을 기준으로 부품을 검사합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="140"/>
         <source>Which device type is this connector? Its pins are then checked against it.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 커넥터의 장치 유형은 무엇입니까? 그런 다음 해당 유형을 기준으로 핀을 검사합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="142"/>
         <source>Which device type is %1? Its pins are then checked against it.</source>
         <extracomment>%1 is the connector&apos;s name, such as &quot;X1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1의 장치 유형은 무엇입니까? 그런 다음 해당 유형을 기준으로 핀을 검사합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="154"/>
         <source>Filter, * for any characters</source>
-        <translation type="unfinished"></translation>
+        <translation>필터, *는 임의의 문자</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="160"/>
         <source>Show every device type, not only those with pins</source>
-        <translation type="unfinished"></translation>
+        <translation>핀이 있는 유형뿐 아니라 모든 장치 유형 표시</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="161"/>
         <source>Show every device type, not only those this symbol can draw</source>
-        <translation type="unfinished"></translation>
+        <translation>이 기호로 그릴 수 있는 유형뿐 아니라 모든 장치 유형 표시</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="267"/>
@@ -5286,7 +5288,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="268"/>
         <source>%1 - %2 (your library)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 - %2 (내 라이브러리)</translation>
     </message>
 </context>
 <context>
@@ -5334,57 +5336,57 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="84"/>
         <source>Simple contact</source>
-        <translation type="unfinished"></translation>
+        <translation>일반 접점</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="85"/>
         <source>Power contact</source>
-        <translation type="unfinished"></translation>
+        <translation>주 접점</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="86"/>
         <source>Delay on</source>
-        <translation type="unfinished"></translation>
+        <translation>온 딜레이</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="87"/>
         <source>Delay off</source>
-        <translation type="unfinished"></translation>
+        <translation>오프 딜레이</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="88"/>
         <source>Delay on and off</source>
-        <translation type="unfinished"></translation>
+        <translation>온/오프 딜레이</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="94"/>
         <source>NO</source>
-        <translation type="unfinished"></translation>
+        <translation>NO</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="95"/>
         <source>NC</source>
-        <translation type="unfinished"></translation>
+        <translation>NC</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="96"/>
         <source>Changeover</source>
-        <translation type="unfinished"></translation>
+        <translation>전환</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="121"/>
         <source>Device type</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="127"/>
         <source>The name devices give in their Device type field, such as CONTR10</source>
-        <translation type="unfinished"></translation>
+        <translation>장치의 장치 유형 필드에 입력하는 이름(예: CONTR10)</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="128"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>이름:</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="131"/>
@@ -5394,7 +5396,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="134"/>
         <source>Given to the symbols of its devices</source>
-        <translation type="unfinished"></translation>
+        <translation>이 유형 장치의 기호에 부여됨</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="138"/>
@@ -5409,7 +5411,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="144"/>
         <source>Add</source>
-        <translation type="unfinished"></translation>
+        <translation>추가</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="145"/>
@@ -5420,22 +5422,22 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="154"/>
         <source>Parts</source>
-        <translation type="unfinished"></translation>
+        <translation>부품</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="157"/>
         <source>One row per way to draw a part. Rows with the same part number are the ways one part may be drawn, such as a contact as NO, NC or changeover. The first master part is the device&apos;s head.</source>
-        <translation type="unfinished"></translation>
+        <translation>부품을 그리는 방법마다 한 행입니다. 부품 번호가 같은 행들은 한 부품을 그릴 수 있는 여러 방법입니다(예: 접점을 NO, NC 또는 전환으로). 첫 번째 마스터 부품이 장치의 헤드입니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="164"/>
         <source>Part</source>
-        <translation type="unfinished"></translation>
+        <translation>부품</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="164"/>
         <source>Role</source>
-        <translation type="unfinished"></translation>
+        <translation>역할</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="164"/>
@@ -5445,7 +5447,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="164"/>
         <source>State</source>
-        <translation type="unfinished"></translation>
+        <translation>상태</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="165"/>
@@ -5455,27 +5457,27 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="165"/>
         <source>Pins</source>
-        <translation type="unfinished"></translation>
+        <translation>핀</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="178"/>
         <source>Add a part</source>
-        <translation type="unfinished"></translation>
+        <translation>부품 추가</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="180"/>
         <source>Add a way to draw it</source>
-        <translation type="unfinished"></translation>
+        <translation>그리는 방법 추가</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="181"/>
         <source>Another way to draw the selected part, such as the same contact as NC</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 부품을 그리는 다른 방법(예: 같은 접점을 NC로)</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="183"/>
         <source>Up</source>
-        <translation type="unfinished"></translation>
+        <translation>위로</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="184"/>
@@ -5485,41 +5487,41 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="185"/>
         <source>Choose the symbol...</source>
-        <translation type="unfinished"></translation>
+        <translation>기호 선택...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="352"/>
         <source>Give the device type a name.</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형의 이름을 입력하세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="355"/>
         <source>A device type named %1 already exists.</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1(이)라는 장치 유형이 이미 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="357"/>
         <source>A device type needs at least one part.</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형에는 부품이 하나 이상 필요합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="362"/>
         <source>Part %1 has no role.</source>
         <extracomment>%1 is a part&apos;s number in the device type</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>부품 %1에 역할이 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="368"/>
         <source>Part %1: the symbol %2 cannot be found.</source>
         <extracomment>%1 is a part&apos;s number, %2 the symbol it names</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>부품 %1: 기호 %2을(를) 찾을 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="371"/>
         <source>Part %1: %2 pins for a symbol with %3 terminals.</source>
         <extracomment>%1 is a part&apos;s number, %2 its pins, %3 the symbol&apos;s terminals</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>부품 %1: 단자가 %3개인 기호에 핀 %2개.</translation>
     </message>
 </context>
 <context>
@@ -5537,7 +5539,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="51"/>
         <source>Parts</source>
-        <translation type="unfinished"></translation>
+        <translation>부품</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="52"/>
@@ -5547,22 +5549,22 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="72"/>
         <source>Device types</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="75"/>
         <source>A device type says what a kind of device is made of. The project keeps the types its devices use; your library keeps the ones you make and share. A device takes a type in its Device type field on the Parts tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형은 어떤 종류의 장치가 무엇으로 구성되는지를 나타냅니다. 프로젝트는 장치가 사용하는 유형을 보관하고, 내 라이브러리는 직접 만들고 공유하는 유형을 보관합니다. 장치는 부품 탭의 장치 유형 필드에서 유형을 지정합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="86"/>
         <source>This project</source>
-        <translation type="unfinished"></translation>
+        <translation>이 프로젝트</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="87"/>
         <source>Your library</source>
-        <translation type="unfinished"></translation>
+        <translation>내 라이브러리</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="91"/>
@@ -5572,12 +5574,12 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="92"/>
         <source>Duplicate...</source>
-        <translation type="unfinished"></translation>
+        <translation>복제...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="93"/>
         <source>Edit...</source>
-        <translation type="unfinished"></translation>
+        <translation>편집...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="94"/>
@@ -5587,69 +5589,69 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="97"/>
         <source>Export list</source>
-        <translation type="unfinished"></translation>
+        <translation>목록 내보내기</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="99"/>
         <source>Save the device types of this tab as a CSV list</source>
-        <translation type="unfinished"></translation>
+        <translation>이 탭의 장치 유형을 CSV 목록으로 저장</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="101"/>
         <source>Full list (every part and its terminals)...</source>
-        <translation type="unfinished"></translation>
+        <translation>전체 목록(모든 부품과 단자)...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="103"/>
         <source>Brief list (name and description)...</source>
-        <translation type="unfinished"></translation>
+        <translation>간략 목록(이름과 설명)...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="303"/>
         <source>Delete the device type %1 from your library? This cannot be undone.</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>내 라이브러리에서 장치 유형 %1을(를) 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="304"/>
         <source>Delete the device type %1 from the project? Its devices keep their Device type field and are listed as of a type the project does not have.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트에서 장치 유형 %1을(를) 삭제하시겠습니까? 해당 장치는 장치 유형 필드를 유지하며 프로젝트에 없는 유형으로 표시됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="306"/>
         <source>Delete a device type</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형 삭제</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="320"/>
         <source>The project already has a device type %1. Replace it?</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트에 이미 장치 유형 %1이(가) 있습니다. 바꾸시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="321"/>
         <source>Your library already has a device type %1. Replace it?</source>
-        <translation type="unfinished"></translation>
+        <translation>내 라이브러리에 이미 장치 유형 %1이(가) 있습니다. 바꾸시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="322"/>
         <source>Copy a device type</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형 복사</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="348"/>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="355"/>
         <source>Export the list of device types</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형 목록 내보내기</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="349"/>
         <source>device_types.csv</source>
-        <translation type="unfinished"></translation>
+        <translation>device_types.csv</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="350"/>
         <source>device_types_brief.csv</source>
-        <translation type="unfinished"></translation>
+        <translation>device_types_brief.csv</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="351"/>
@@ -5660,17 +5662,17 @@ Continue?</source>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="357"/>
         <source>Cannot write %1: %2</source>
         <extracomment>%1 is a file, %2 why it cannot be written</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1에 쓸 수 없습니다: %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="367"/>
         <source>Copy to the project</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트로 복사</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="367"/>
         <source>Copy to your library</source>
-        <translation type="unfinished"></translation>
+        <translation>내 라이브러리로 복사</translation>
     </message>
 </context>
 <context>
@@ -5716,7 +5718,7 @@ Continue?</source>
     <message>
         <location filename="../sources/diagram.cpp" line="360"/>
         <source>a structure box</source>
-        <translation type="unfinished"></translation>
+        <translation>구조 상자</translation>
     </message>
     <message>
         <location filename="../sources/diagram.cpp" line="361"/>
@@ -6026,25 +6028,25 @@ Continue?</source>
         <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="381"/>
         <source>Original position (X+Y locked)</source>
         <comment>status bar lock state</comment>
-        <translation type="unfinished"></translation>
+        <translation>원래 위치 (X+Y 고정)</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="383"/>
         <source>Original X locked (move along Y)</source>
         <comment>status bar lock state</comment>
-        <translation type="unfinished"></translation>
+        <translation>원래 X 고정 (Y 방향으로 이동)</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="385"/>
         <source>Original Y locked (move along X)</source>
         <comment>status bar lock state</comment>
-        <translation type="unfinished"></translation>
+        <translation>원래 Y 고정 (X 방향으로 이동)</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="388"/>
         <source>Click to place, Esc or right-click to cancel. [%1]: lock X, [%2]: lock Y, [%1]+[%2]: original position</source>
         <comment>status bar tip while positioning a paste</comment>
-        <translation type="unfinished"></translation>
+        <translation>클릭하여 배치, Esc 또는 오른쪽 클릭으로 취소. [%1]: X 고정, [%2]: Y 고정, [%1]+[%2]: 원래 위치</translation>
     </message>
 </context>
 <context>
@@ -6108,7 +6110,7 @@ Continue?</source>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddstructurebox.cpp" line="62"/>
         <source>New structure box</source>
-        <translation type="unfinished"></translation>
+        <translation>새 구조 상자</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddstructurebox.cpp" line="70"/>
@@ -6450,7 +6452,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/diagrampropertiesdialog.cpp" line="111"/>
         <source>Revisions that changed this sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>이 시트를 변경한 개정</translation>
     </message>
 </context>
 <context>
@@ -6585,17 +6587,17 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/diagramview.cpp" line="3486"/>
         <source>Assign to layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어에 할당</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3534"/>
         <source>&lt;None&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;없음&gt;</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3636"/>
         <source>Drawing style</source>
-        <translation type="unfinished"></translation>
+        <translation>그리기 스타일</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3651"/>
@@ -6616,8 +6618,8 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
         <location filename="../sources/diagramview.cpp" line="3676"/>
         <location filename="../sources/scripting/qetscriptapi.cpp" line="4983"/>
         <source>Change the drawing style of %n terminal plan(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>단자 배치도 %n개의 그리기 스타일 변경</numerusform>
         </translation>
     </message>
     <message>
@@ -6628,7 +6630,7 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/diagramview.cpp" line="3770"/>
         <source>Align to this item</source>
-        <translation type="unfinished"></translation>
+        <translation>이 항목에 맞춰 정렬</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3772"/>
@@ -6663,7 +6665,7 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/diagramview.cpp" line="3932"/>
         <source>Unlock layer &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 &quot;%1&quot; 잠금 해제</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="4137"/>
@@ -6935,7 +6937,7 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="83"/>
         <source>Calculate automatically (to scale)</source>
-        <translation type="unfinished"></translation>
+        <translation>자동 계산 (축척 적용)</translation>
     </message>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="512"/>
@@ -7007,7 +7009,7 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/ui/dimensionpropertieswidget.cpp" line="119"/>
         <source>Automatic calculation (to scale)</source>
-        <translation type="unfinished"></translation>
+        <translation>자동 계산 (축척 적용)</translation>
     </message>
 </context>
 <context>
@@ -7450,7 +7452,7 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="515"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어</translation>
     </message>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="749"/>
@@ -7500,7 +7502,7 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="851"/>
         <source>Change the layer of an element text</source>
-        <translation type="unfinished"></translation>
+        <translation>요소 텍스트의 레이어 변경</translation>
     </message>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="876"/>
@@ -7789,7 +7791,7 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/editor/esevent/eseventmeasure.cpp" line="91"/>
         <source>Tape measure: %1 mm (%2 px at %3 px/mm) | ΔX: %4 mm | ΔY: %5 mm | Angle: %6°</source>
-        <translation type="unfinished"></translation>
+        <translation>줄자: %1 mm (%3 px/mm에서 %2 px) | ΔX: %4 mm | ΔY: %5 mm | 각도: %6°</translation>
     </message>
     <message>
         <location filename="../sources/editor/esevent/eseventmeasure.cpp" line="115"/>
@@ -7857,44 +7859,44 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message numerus="yes">
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="105"/>
         <source>%n macro(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>매크로 %n개</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="107"/>
         <source>%n 3D macro(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>3D 매크로 %n개</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="109"/>
         <source>picture</source>
-        <translation type="unfinished"></translation>
+        <translation>그림</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="114"/>
         <source>%n document(s), %1 MB (not copied)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>문서 %n개, %1 MB (복사하지 않음)</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="126"/>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="406"/>
         <source>Import EPLAN parts</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 부품 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="129"/>
         <source>Into the folder: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>대상 폴더: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Part</source>
-        <translation type="unfinished"></translation>
+        <translation>부품</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
@@ -7904,7 +7906,7 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>유형</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="137"/>
@@ -7914,17 +7916,17 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="139"/>
         <source>Untick the parts not to import. Manufacturer and type of a file can be edited: they name the folders of the elements.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오지 않을 부품의 선택을 해제하세요. 파일의 제조사와 유형은 편집할 수 있으며, 요소 폴더 이름으로 사용됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="142"/>
         <source>Add files…</source>
-        <translation type="unfinished"></translation>
+        <translation>파일 추가…</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="143"/>
         <source>Add a folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>폴더 추가…</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="144"/>
@@ -7934,82 +7936,82 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="159"/>
         <source>Elements to make</source>
-        <translation type="unfinished"></translation>
+        <translation>만들 요소</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="167"/>
         <source>Multi-line schematic</source>
-        <translation type="unfinished"></translation>
+        <translation>다선 회로도</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="168"/>
         <source>Overview</source>
-        <translation type="unfinished"></translation>
+        <translation>개요</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="169"/>
         <source>Single-line</source>
-        <translation type="unfinished"></translation>
+        <translation>단선</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="170"/>
         <source>Panel layout</source>
-        <translation type="unfinished"></translation>
+        <translation>캐비닛 배치</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="171"/>
         <source>A device split over several symbols also as one element</source>
-        <translation type="unfinished"></translation>
+        <translation>여러 기호로 나뉜 장치도 하나의 요소로</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="173"/>
         <source>Into subfolders manufacturer / category / type</source>
-        <translation type="unfinished"></translation>
+        <translation>제조사 / 분류 / 유형 하위 폴더로</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="182"/>
         <source>Category:</source>
-        <translation type="unfinished"></translation>
+        <translation>분류:</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="187"/>
         <source>Reproduce the manufacturer&apos;s drawings (macros)</source>
-        <translation type="unfinished"></translation>
+        <translation>제조사 도면(매크로) 재현</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="189"/>
         <source>Off: generic symbols from the part data only. The overview and the panel layout need it.</source>
-        <translation type="unfinished"></translation>
+        <translation>끄면: 부품 데이터만으로 만든 일반 기호. 개요와 캐비닛 배치에는 이 옵션이 필요합니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="192"/>
         <source>Warning: the manufacturer&apos;s drawings (macros) are protected works of their owner. Reproduce them only where the terms of use of the source allow it, and do not redistribute or publish the elements made from them.</source>
-        <translation type="unfinished"></translation>
+        <translation>경고: 제조사 도면(매크로)은 소유자의 보호되는 저작물입니다. 원본의 이용 약관이 허용하는 경우에만 재현하고, 이로부터 만든 요소를 재배포하거나 공개하지 마세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="204"/>
         <source>Product picture (reduced to 1024 px)</source>
-        <translation type="unfinished"></translation>
+        <translation>제품 그림 (1024 px로 축소)</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="206"/>
         <source>Also an element showing the picture of the part</source>
-        <translation type="unfinished"></translation>
+        <translation>부품 그림을 보여 주는 요소도 함께</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="208"/>
         <source>Warning: the product picture is the manufacturer&apos;s photograph or rendering, a protected work of its owner. Take it over only where the terms of use of the source allow it, and do not redistribute or publish the elements made from it.</source>
-        <translation type="unfinished"></translation>
+        <translation>경고: 제품 그림은 제조사의 사진 또는 렌더링으로, 소유자의 보호되는 저작물입니다. 원본의 이용 약관이 허용하는 경우에만 가져오고, 이로부터 만든 요소를 재배포하거나 공개하지 마세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="234"/>
         <source>Also overwrite elements edited since an earlier import</source>
-        <translation type="unfinished"></translation>
+        <translation>이전 가져오기 후 편집한 요소도 덮어쓰기</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="243"/>
         <source>Double click: the element in full size</source>
-        <translation type="unfinished"></translation>
+        <translation>두 번 클릭: 요소를 실제 크기로</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="263"/>
@@ -8024,7 +8026,7 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="326"/>
         <source>Reading the EPLAN parts...</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 부품 읽는 중...</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="326"/>
@@ -8036,7 +8038,8 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="398"/>
         <source>These files cannot be read:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>다음 파일을 읽을 수 없습니다:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="407"/>
@@ -8046,71 +8049,71 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="417"/>
         <source>Import the EPLAN parts of a folder</source>
-        <translation type="unfinished"></translation>
+        <translation>폴더의 EPLAN 부품 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="426"/>
         <source>There is no .edz file in this folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 폴더에 .edz 파일이 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="489"/>
         <source>Importing the EPLAN parts...</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 부품 가져오는 중...</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="498"/>
         <source>Cancelled: %1 and the files after it were not imported</source>
-        <translation type="unfinished"></translation>
+        <translation>취소됨: %1 및 그 이후 파일은 가져오지 않았습니다</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="503"/>
         <source>Unknown manufacturer</source>
-        <translation type="unfinished"></translation>
+        <translation>알 수 없는 제조사</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="528"/>
         <source>Failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>실패: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="591"/>
         <source>%n element(s) imported into %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>요소 %n개를 %1(으)로 가져왔습니다</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="594"/>
         <source>%n element(s) edited since an earlier import kept as they are</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>이전 가져오기 후 편집한 요소 %n개를 그대로 유지했습니다</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="596"/>
         <source>These elements are for your own projects: do not add them to the QElectroTech collection and do not redistribute them.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 요소는 자신의 프로젝트용입니다: QElectroTech 컬렉션에 추가하거나 재배포하지 마세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="602"/>
         <source>EPLAN import report</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 가져오기 보고서</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="607"/>
         <source>Save…</source>
-        <translation type="unfinished"></translation>
+        <translation>저장…</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="611"/>
         <source>Save the report</source>
-        <translation type="unfinished"></translation>
+        <translation>보고서 저장</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="613"/>
         <source>Text files (*.txt)</source>
-        <translation type="unfinished"></translation>
+        <translation>텍스트 파일 (*.txt)</translation>
     </message>
 </context>
 <context>
@@ -8118,7 +8121,7 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/import/edz/edzpackage.cpp" line="86"/>
         <source>No part (*.part.xml) found inside the .edz</source>
-        <translation type="unfinished"></translation>
+        <translation>.edz 안에서 부품(*.part.xml)을 찾을 수 없습니다</translation>
     </message>
 </context>
 <context>
@@ -8135,80 +8138,80 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="171"/>
         <source>Article %1</source>
-        <translation type="unfinished"></translation>
+        <translation>품목 %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="436"/>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="445"/>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="463"/>
         <source>Change the device type</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형 변경</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="438"/>
         <source>The part number of this device names the device type %1. Change it to %2 anyway?</source>
         <extracomment>%1 and %2 are device types&apos; names, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>이 장치의 품번은 장치 유형 %1을(를) 가리킵니다. 그래도 %2(으)로 변경하시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="446"/>
         <source>Copy the existing contacts to the new device type automatically?</source>
-        <translation type="unfinished"></translation>
+        <translation>기존 접점을 새 장치 유형으로 자동 복사하시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="497"/>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="520"/>
         <source>Set this symbol from the device type</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형에서 이 기호 설정</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="498"/>
         <source>Every part of this device type is already drawn.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 장치 유형의 모든 부품이 이미 그려져 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="584"/>
         <source>Device type %1 of your library: the project keeps a copy once applied.</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>내 라이브러리의 장치 유형 %1: 적용하면 프로젝트에 사본이 보관됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="586"/>
         <source>No device type %1 in the project or your library.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트나 내 라이브러리에 장치 유형 %1이(가) 없습니다.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/elementarticleswidget.cpp" line="593"/>
         <source>%1 (%n part(s))</source>
         <extracomment>%1 is the type&apos;s text, %n its number of parts</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 (부품 %n개)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/elementarticleswidget.cpp" line="596"/>
         <source>%1: %2 of %n part(s) drawn</source>
         <extracomment>%1 is the type&apos;s text, %2 the parts drawn, %n all of its parts</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: 부품 %n개 중 %2개 그려짐</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="602"/>
         <source>Not drawn: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>그려지지 않음: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/elementarticleswidget.cpp" line="604"/>
         <source>%n symbol(s) beyond the type</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>유형을 벗어난 기호 %n개</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="680"/>
         <source>Article</source>
-        <translation type="unfinished"></translation>
+        <translation>품목</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="680"/>
@@ -8218,7 +8221,7 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="703"/>
         <source>Add article</source>
-        <translation type="unfinished"></translation>
+        <translation>품목 추가</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="705"/>
@@ -8228,68 +8231,68 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="735"/>
         <source>List…</source>
-        <translation type="unfinished"></translation>
+        <translation>목록…</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="735"/>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="738"/>
         <source>Choose from materials list…</source>
-        <translation type="unfinished"></translation>
+        <translation>자재 목록에서 선택…</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="878"/>
         <source>What this device is made of: its device type, from the project or your library</source>
-        <translation type="unfinished"></translation>
+        <translation>이 장치의 구성: 프로젝트 또는 내 라이브러리의 장치 유형</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="894"/>
         <source>Set this symbol from the device type...</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형에서 이 기호 설정...</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="896"/>
         <source>Choose which part of the device type this symbol draws: it takes that part&apos;s terminals.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 기호가 장치 유형의 어느 부품을 그리는지 선택하세요: 기호는 해당 부품의 단자를 받습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="898"/>
         <source>Change the device type...</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형 변경...</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="900"/>
         <source>Give the device another device type: its symbols take the parts of the new one.</source>
-        <translation type="unfinished"></translation>
+        <translation>장치에 다른 장치 유형을 지정합니다: 장치의 기호는 새 유형의 부품을 받습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1072"/>
         <source>Empty article</source>
-        <translation type="unfinished"></translation>
+        <translation>빈 품목</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1076"/>
         <source>Main article (empty)</source>
-        <translation type="unfinished"></translation>
+        <translation>주 품목 (비어 있음)</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1183"/>
         <source>Add another article slot (up to %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>품목 칸 추가 (최대 %1개)</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1184"/>
         <source>All %1 native article slots are already shown</source>
-        <translation type="unfinished"></translation>
+        <translation>기본 품목 칸 %1개가 모두 이미 표시되어 있습니다</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1190"/>
         <source>Clear and remove the selected auxiliary article</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 보조 품목을 비우고 제거</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1191"/>
         <source>Clear the fields of Article 1</source>
-        <translation type="unfinished"></translation>
+        <translation>품목 1의 필드 비우기</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1293"/>
@@ -8325,7 +8328,7 @@ Create it?</source>
     <message>
         <location filename="../sources/ui/elementarticleswidget.h" line="64"/>
         <source>Parts</source>
-        <translation type="unfinished"></translation>
+        <translation>부품</translation>
     </message>
 </context>
 <context>
@@ -8476,12 +8479,12 @@ Create it?</source>
     <message>
         <location filename="../sources/elementdialog.cpp" line="128"/>
         <source>Only symbols that fit</source>
-        <translation type="unfinished"></translation>
+        <translation>맞는 기호만</translation>
     </message>
     <message>
         <location filename="../sources/elementdialog.cpp" line="129"/>
         <source>Offer only symbols of the same kind: a terminal for a terminal, a coil for a coil, a contact for a contact...</source>
-        <translation type="unfinished"></translation>
+        <translation>같은 종류의 기호만 제안합니다: 단자에는 단자, 코일에는 코일, 접점에는 접점...</translation>
     </message>
     <message>
         <location filename="../sources/elementdialog.cpp" line="147"/>
@@ -8664,17 +8667,17 @@ Create it?</source>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="92"/>
         <source>A drawing aid (an interruption point) has no label: it is not printed, and is left out of every list.</source>
-        <translation type="unfinished"></translation>
+        <translation>작도 보조(중단점)에는 라벨이 없습니다: 인쇄되지 않으며 모든 목록에서 제외됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="392"/>
         <source>Not part of the box around it</source>
-        <translation type="unfinished"></translation>
+        <translation>주변 상자에 속하지 않음</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="395"/>
         <source>For a symbol drawn inside a structure box that it does not belong to (IEC 61082-1, 7.1.6.5). It takes no plant, location or prefix from the box, and its name is drawn with &quot;&gt;&quot; in front.</source>
-        <translation type="unfinished"></translation>
+        <translation>자신이 속하지 않는 구조 상자 안에 그려진 기호용입니다(IEC 61082-1, 7.1.6.5). 상자의 설비, 위치, 접두어를 받지 않으며 이름 앞에 &quot;&gt;&quot;가 표시됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="738"/>
@@ -8892,17 +8895,17 @@ Continue?</source>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="70"/>
         <source>The lines, fills and texts of this symbol are drawn in the color of the wires connected to it, when they are all drawn in the same color. White stays as the symbol has it, and the terminals are drawn as always. Unchecked, the symbol is drawn with the colors of its definition.</source>
-        <translation type="unfinished"></translation>
+        <translation>연결된 전선이 모두 같은 색상이면 이 기호의 선, 채우기, 텍스트를 그 전선 색상으로 그립니다. 흰색은 기호에 지정된 그대로 유지되며 단자는 평소대로 그려집니다. 선택을 해제하면 기호는 정의의 색상으로 그려집니다.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="73"/>
         <source>Draw this symbol in the color of its conductor</source>
-        <translation type="unfinished"></translation>
+        <translation>이 기호를 도선 색상으로 그리기</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="82"/>
         <source>Default layer:</source>
-        <translation type="unfinished"></translation>
+        <translation>기본 레이어:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="98"/>
@@ -8974,7 +8977,7 @@ Continue?</source>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="273"/>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation>형태</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="286"/>
@@ -9005,22 +9008,22 @@ Continue?</source>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="357"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="384"/>
         <source>Junction</source>
-        <translation type="unfinished"></translation>
+        <translation>접속점</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="363"/>
         <source>Which connection the wire comes in at, and which ones it goes on to. Nothing is assigned until you choose it.</source>
-        <translation type="unfinished"></translation>
+        <translation>전선이 들어오는 연결과 이어지는 연결입니다. 선택하기 전에는 아무것도 할당되지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="386"/>
         <source>Connection</source>
-        <translation type="unfinished"></translation>
+        <translation>연결</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="391"/>
         <source>Role</source>
-        <translation type="unfinished"></translation>
+        <translation>역할</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="403"/>
@@ -9082,7 +9085,7 @@ Continue?</source>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="430"/>
         <source>None (optional, e.g. 70, 80, EDV)</source>
-        <translation type="unfinished"></translation>
+        <translation>없음 (선택 사항, 예: 70, 80, EDV)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="435"/>
@@ -9275,27 +9278,27 @@ Continue?</source>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="941"/>
         <source>top</source>
-        <translation type="unfinished"></translation>
+        <translation>위</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="942"/>
         <source>right</source>
-        <translation type="unfinished"></translation>
+        <translation>오른쪽</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="943"/>
         <source>bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>아래</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="944"/>
         <source>left</source>
-        <translation type="unfinished"></translation>
+        <translation>왼쪽</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="964"/>
         <source>Not assigned</source>
-        <translation type="unfinished"></translation>
+        <translation>할당되지 않음</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="966"/>
@@ -9305,17 +9308,17 @@ Continue?</source>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="967"/>
         <source>Target 1</source>
-        <translation type="unfinished"></translation>
+        <translation>대상 1</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="968"/>
         <source>Target 2</source>
-        <translation type="unfinished"></translation>
+        <translation>대상 2</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="969"/>
         <source>Target 3</source>
-        <translation type="unfinished"></translation>
+        <translation>대상 3</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1305"/>
@@ -9603,12 +9606,12 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="574"/>
         <source>Layer:</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어:</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="577"/>
         <source>Default (none)</source>
-        <translation type="unfinished"></translation>
+        <translation>기본값 (없음)</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="620"/>
@@ -9963,12 +9966,12 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="48"/>
         <source>What a row changes belongs to this copy of the symbol: the definition keeps its own values, and so do the other copies of the symbol.</source>
-        <translation type="unfinished"></translation>
+        <translation>행에서 변경한 내용은 이 기호 복사본에만 적용됩니다: 정의와 기호의 다른 복사본은 각자의 값을 유지합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="53"/>
         <source>This symbol has no terminal.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 기호에는 단자가 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="58"/>
@@ -9999,17 +10002,17 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="149"/>
         <source>Set where the name sits, how big and how turned it is, how aligned, whether it is framed and in which colour</source>
-        <translation type="unfinished"></translation>
+        <translation>이름의 위치, 크기, 회전, 정렬, 테두리 여부 및 색상 설정</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="153"/>
         <source>Take back the values the definition of the symbol gives</source>
-        <translation type="unfinished"></translation>
+        <translation>기호 정의에 지정된 값으로 되돌리기</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="187"/>
         <source>The name comes from the master this terminal is linked to</source>
-        <translation type="unfinished"></translation>
+        <translation>이름은 이 단자가 연결된 마스터에서 가져옵니다</translation>
     </message>
 </context>
 <context>
@@ -10180,12 +10183,12 @@ Continue?</source>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="254"/>
         <source>Export symbol list…</source>
-        <translation type="unfinished"></translation>
+        <translation>기호 목록 내보내기…</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="303"/>
         <source>Manufacturer packages</source>
-        <translation type="unfinished"></translation>
+        <translation>제조사 패키지</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="672"/>
@@ -10282,12 +10285,12 @@ QElectroTech는 가져오는 파일의 출처나 그에 적용되는 약관을 �
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1034"/>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1044"/>
         <source>Export symbol list</source>
-        <translation type="unfinished"></translation>
+        <translation>기호 목록 내보내기</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1007"/>
         <source>symbols</source>
-        <translation type="unfinished"></translation>
+        <translation>기호</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1009"/>
@@ -10297,7 +10300,7 @@ QElectroTech는 가져오는 파일의 출처나 그에 적용되는 약관을 �
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1014"/>
         <source>Reading the symbols…</source>
-        <translation type="unfinished"></translation>
+        <translation>기호 읽는 중…</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1014"/>
@@ -10308,13 +10311,15 @@ QElectroTech는 가져오는 파일의 출처나 그에 적용되는 약관을 �
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1035"/>
         <source>Unable to write %1:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에 쓸 수 없습니다:
+%2</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1045"/>
         <source>Symbols: %1, macros: %2, files that could not be read: %3.
 Written to %4</source>
-        <translation type="unfinished"></translation>
+        <translation>기호: %1, 매크로: %2, 읽을 수 없는 파일: %3.
+%4에 기록됨</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1070"/>
@@ -10379,7 +10384,7 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="909"/>
         <source>Import EPLAN parts</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 부품 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1080"/>
@@ -10494,12 +10499,12 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/elementspanelwidget.cpp" line="72"/>
         <source>Group properties...</source>
-        <translation type="unfinished"></translation>
+        <translation>그룹 속성...</translation>
     </message>
     <message>
         <location filename="../sources/elementspanelwidget.cpp" line="73"/>
         <source>Set the plant, location, document kind... of every sheet of this group at once</source>
-        <translation type="unfinished"></translation>
+        <translation>이 그룹의 모든 시트에 설비, 위치, 문서 종류 등을 한 번에 설정</translation>
     </message>
     <message>
         <location filename="../sources/elementspanelwidget.cpp" line="74"/>
@@ -10632,42 +10637,42 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/import/eplanproject/epdzimport.cpp" line="64"/>
         <source>No temporary folder</source>
-        <translation type="unfinished"></translation>
+        <translation>임시 폴더가 없습니다</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzimport.cpp" line="69"/>
         <source>%1 cannot be unpacked: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 압축을 풀 수 없습니다: %2</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzimport.cpp" line="97"/>
         <source>Page %1: no drawing in the archive</source>
-        <translation type="unfinished"></translation>
+        <translation>페이지 %1: 아카이브에 도면이 없습니다</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzimport.cpp" line="102"/>
         <source>Page %1: the drawing cannot be read</source>
-        <translation type="unfinished"></translation>
+        <translation>페이지 %1: 도면을 읽을 수 없습니다</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzimport.cpp" line="163"/>
         <source>%1 page(s), %2 function(s), %3 connection(s), %4 3D installation space(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>페이지 %1개, 기능 %2개, 연결 %3개, 3D 설치 공간 %4개</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzmanifest.cpp" line="61"/>
         <source>The archive holds no manifest.db: it is no EPLAN export archive</source>
-        <translation type="unfinished"></translation>
+        <translation>아카이브에 manifest.db가 없습니다: EPLAN 내보내기 아카이브가 아닙니다</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzmanifest.cpp" line="71"/>
         <source>manifest.db cannot be read</source>
-        <translation type="unfinished"></translation>
+        <translation>manifest.db를 읽을 수 없습니다</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzmanifest.cpp" line="155"/>
         <source>The manifest lists no page</source>
-        <translation type="unfinished"></translation>
+        <translation>매니페스트에 페이지가 없습니다</translation>
     </message>
 </context>
 <context>
@@ -10681,43 +10686,43 @@ All the elements and contents file in this folder will be deleted.</source>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="556"/>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="577"/>
         <source>Part import</source>
-        <translation type="unfinished"></translation>
+        <translation>부품 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="57"/>
         <source>ZIP package, .edz part, DXF, DWG or .aasx; or drop it here</source>
-        <translation type="unfinished"></translation>
+        <translation>ZIP 패키지, .edz 부품, DXF, DWG 또는 .aasx; 또는 여기에 끌어다 놓기</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="58"/>
         <source>Change…</source>
-        <translation type="unfinished"></translation>
+        <translation>변경…</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="61"/>
         <source>Folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>폴더…</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="62"/>
         <source>Unpacked DXF package from the EPLAN Data Portal (folder)</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN Data Portal에서 받은 압축 해제된 DXF 패키지 (폴더)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="78"/>
         <source>optional: order number and description</source>
-        <translation type="unfinished"></translation>
+        <translation>선택 사항: 주문 번호와 설명</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="79"/>
         <source>Choose…</source>
-        <translation type="unfinished"></translation>
+        <translation>선택…</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="88"/>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="97"/>
         <source>User collection</source>
-        <translation type="unfinished"></translation>
+        <translation>사용자 컬렉션</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="89"/>
@@ -10728,17 +10733,17 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="90"/>
         <source>Other folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>다른 폴더…</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="97"/>
         <source>Folder of an element collection</source>
-        <translation type="unfinished"></translation>
+        <translation>요소 컬렉션 폴더</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="108"/>
         <source>Source:</source>
-        <translation type="unfinished"></translation>
+        <translation>원본:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="109"/>
@@ -10748,63 +10753,63 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="110"/>
         <source>Category:</source>
-        <translation type="unfinished"></translation>
+        <translation>분류:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="111"/>
         <source>Type:</source>
-        <translation type="unfinished"></translation>
+        <translation>유형:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="112"/>
         <source>Part data (.edz, .wspak):</source>
-        <translation type="unfinished"></translation>
+        <translation>부품 데이터 (.edz, .wspak):</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="113"/>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="108"/>
         <source>Import into:</source>
-        <translation type="unfinished"></translation>
+        <translation>가져올 위치:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="116"/>
         <source>The elements are stored in manufacturer / category / type folders. By default only the technical data of the part is taken over (manufacturer, order and type number, description, terminals, PLC channels), with a generic symbol drawn by QElectroTech.</source>
-        <translation type="unfinished"></translation>
+        <translation>요소는 제조사 / 분류 / 유형 폴더에 저장됩니다. 기본적으로 부품의 기술 데이터(제조사, 주문 번호 및 형식 번호, 설명, 단자, PLC 채널)만 가져오며, QElectroTech가 그린 일반 기호를 사용합니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="125"/>
         <source>Asset Administration Shell package</source>
-        <translation type="unfinished"></translation>
+        <translation>Asset Administration Shell 패키지</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="132"/>
         <source>The part data of the Digital Nameplate (manufacturer, order number, type, designation) is always written to manufacturer_data/ next to the collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Digital Nameplate의 부품 데이터(제조사, 주문 번호, 유형, 명칭)는 항상 컬렉션 옆의 manufacturer_data/에 기록됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="137"/>
         <source>Build the element from the EPLAN part, DXF or DWG of the package</source>
-        <translation type="unfinished"></translation>
+        <translation>패키지의 EPLAN 부품, DXF 또는 DWG로 요소 만들기</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="139"/>
         <source>Copy the documents and the 3D model (data sheets, manuals, pictures, STEP)</source>
-        <translation type="unfinished"></translation>
+        <translation>문서와 3D 모델 복사 (데이터시트, 설명서, 그림, STEP)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="144"/>
         <source>These files are the manufacturer&apos;s. You are responsible for respecting the manufacturer&apos;s terms of use, and must not republish them unless the source allows it.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 파일은 제조사의 것입니다. 제조사의 이용 약관을 준수할 책임은 사용자에게 있으며, 원본이 허용하지 않는 한 다시 게시해서는 안 됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="159"/>
         <source>Also reproduce the manufacturer&apos;s drawing (DXF, macro)</source>
-        <translation type="unfinished"></translation>
+        <translation>제조사 도면(DXF, 매크로)도 재현</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="163"/>
         <source>Warning: the manufacturer&apos;s drawings (DXF files, macros) are protected works of their owner. Reproduce them only where the terms of use of the source allow it, and do not redistribute or publish the elements made from them.</source>
-        <translation type="unfinished"></translation>
+        <translation>경고: 제조사 도면(DXF 파일, 매크로)은 소유자의 보호되는 저작물입니다. 원본의 이용 약관이 허용하는 경우에만 재현하고, 이로부터 만든 요소를 재배포하거나 공개하지 마세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="222"/>
@@ -10812,7 +10817,7 @@ All the elements and contents file in this folder will be deleted.</source>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="112"/>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="182"/>
         <source>Manufacturer data (from the EPLAN Data Portal, a manufacturer&apos;s website or any other source) is subject to the terms of use of that source. You are responsible for complying with them. The elements imported from it must not be redistributed or published unless the source allows it. QElectroTech ships no manufacturer data.</source>
-        <translation type="unfinished"></translation>
+        <translation>제조사 데이터(EPLAN Data Portal, 제조사 웹사이트 또는 기타 출처)는 해당 출처의 이용 약관을 따릅니다. 이를 준수할 책임은 사용자에게 있습니다. 출처가 허용하지 않는 한 여기에서 가져온 요소를 재배포하거나 공개해서는 안 됩니다. QElectroTech는 제조사 데이터를 제공하지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="230"/>
@@ -10820,7 +10825,7 @@ All the elements and contents file in this folder will be deleted.</source>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="120"/>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="189"/>
         <source>I have read this and take the responsibility.</source>
-        <translation type="unfinished"></translation>
+        <translation>위 내용을 읽었으며 책임을 집니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="192"/>
@@ -10830,96 +10835,99 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="224"/>
         <source>Parts (*.zip *.edz *.dxf *.dwg *.aasx)</source>
-        <translation type="unfinished"></translation>
+        <translation>부품 (*.zip *.edz *.dxf *.dwg *.aasx)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="225"/>
         <source>DXF package from the EPLAN Data Portal (*.zip)</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN Data Portal의 DXF 패키지 (*.zip)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="226"/>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="443"/>
         <source>Parts in EPLAN format (*.edz)</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 형식 부품 (*.edz)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="227"/>
         <source>DXF drawings (*.dxf)</source>
-        <translation type="unfinished"></translation>
+        <translation>DXF 도면 (*.dxf)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="228"/>
         <source>DWG drawings, e.g. WSCAD Universe (*.dwg)</source>
-        <translation type="unfinished"></translation>
+        <translation>DWG 도면, 예: WSCAD Universe (*.dwg)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="229"/>
         <source>Asset Administration Shell (*.aasx)</source>
-        <translation type="unfinished"></translation>
+        <translation>Asset Administration Shell (*.aasx)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="230"/>
         <source>Import part</source>
-        <translation type="unfinished"></translation>
+        <translation>부품 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="245"/>
         <source>Unpacked DXF package from the EPLAN Data Portal</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN Data Portal에서 받은 압축 해제된 DXF 패키지</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="269"/>
         <source>%1 is no part file: choose a ZIP package, an .edz part, a DXF, a DWG, an .aasx or the folder of an unpacked package.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1은(는) 부품 파일이 아닙니다: ZIP 패키지, .edz 부품, DXF, DWG, .aasx 또는 압축 해제된 패키지의 폴더를 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="327"/>
         <source>This is no Asset Administration Shell package:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Asset Administration Shell 패키지가 아닙니다:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="342"/>
         <source>This is no DXF package from the EPLAN Data Portal:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN Data Portal의 DXF 패키지가 아닙니다:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="399"/>
         <source>An Asset Administration Shell package comes from a manufacturer or a distributor and is subject to the terms of use of that source; QElectroTech cannot determine them. By importing you confirm that you are authorised to use its data here and that you are responsible for the terms of its source; elements and files taken from it must not be published or redistributed unless the source allows it. The import is at your own risk and responsibility.</source>
-        <translation type="unfinished"></translation>
+        <translation>Asset Administration Shell 패키지는 제조사나 유통사에서 제공되며 해당 출처의 이용 약관을 따릅니다. QElectroTech는 그 약관을 확인할 수 없습니다. 가져오기를 하면 여기에서 그 데이터를 사용할 권한이 있으며 출처의 약관에 대한 책임이 사용자에게 있음을 확인하는 것입니다. 출처가 허용하지 않는 한 여기에서 가져온 요소와 파일을 공개하거나 재배포해서는 안 됩니다. 가져오기에 따른 위험과 책임은 사용자에게 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="417"/>
         <source>The package states no license or terms of use. The manufacturer&apos;s terms apply: check them before using or passing on its files.</source>
-        <translation type="unfinished"></translation>
+        <translation>패키지에 라이선스나 이용 약관이 명시되어 있지 않습니다. 제조사의 약관이 적용되므로 파일을 사용하거나 전달하기 전에 확인하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="424"/>
         <source>License information in the package:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>패키지의 라이선스 정보:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="441"/>
         <source>Part in EPLAN format</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 형식 부품</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="443"/>
         <source>WSCAD Universe packages (*.wspak)</source>
-        <translation type="unfinished"></translation>
+        <translation>WSCAD Universe 패키지 (*.wspak)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="482"/>
         <source>source</source>
-        <translation type="unfinished"></translation>
+        <translation>원본</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="483"/>
         <source>manufacturer</source>
-        <translation type="unfinished"></translation>
+        <translation>제조사</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="484"/>
@@ -10929,43 +10937,46 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="485"/>
         <source>accept the terms</source>
-        <translation type="unfinished"></translation>
+        <translation>약관 동의</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="487"/>
         <source>Still missing: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 누락됨: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="500"/>
         <source>Choose the folder to import into.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져올 폴더를 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="557"/>
         <source>The import failed:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기에 실패했습니다:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="567"/>
         <source>Part data written to
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>부품 데이터를 다음에 기록했습니다
+%1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="570"/>
         <source>%n element(s) imported</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>요소 %n개를 가져왔습니다</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="572"/>
         <source>%n element(s) imported into
 %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>요소 %n개를 다음으로 가져왔습니다
+%1</numerusform>
         </translation>
     </message>
 </context>
@@ -10974,77 +10985,77 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1135"/>
         <source>None of the chosen parts is in the .edz</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 부품 중 .edz에 있는 것이 없습니다</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1167"/>
         <source>Cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>취소됨</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1191"/>
         <source>Cannot create the folder %1</source>
-        <translation type="unfinished"></translation>
+        <translation>폴더 %1을(를) 만들 수 없습니다</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1258"/>
         <source>%1: panel layout skipped (manufacturer graphics off)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 캐비닛 배치 건너뜀 (제조사 그래픽 꺼짐)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1290"/>
         <source>%1: panel layout from the EPLAN macro, %2 parts drawn as one picture</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: EPLAN 매크로에서 가져온 캐비닛 배치, 부품 %2개를 하나의 그림으로 그림</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1292"/>
         <source>%1: panel layout from the EPLAN macro (%2 lines)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: EPLAN 매크로에서 가져온 캐비닛 배치 (선 %2개)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1375"/>
         <source>%1: drawing from the EPLAN macro, not wired</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: EPLAN 매크로에서 가져온 도면, 배선 없음</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1377"/>
         <source>%1: %2 terminals, drawing from the EPLAN macro</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 단자 %2개, EPLAN 매크로에서 가져온 도면</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1379"/>
         <source>%1: %2 terminals from the EPLAN macro, generic symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: EPLAN 매크로에서 가져온 단자 %2개, 일반 기호</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1383"/>
         <source>%1: PLC module with %2 channels (%3..%4) from the EPLAN macro</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: EPLAN 매크로에서 가져온 채널 %2개(%3..%4)의 PLC 모듈</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1388"/>
         <source>not taken over: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오지 않음: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1448"/>
         <source>%1: connection points not in any schematic: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 어떤 회로도에도 없는 연결점: %2</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1457"/>
         <source>%1: the product picture cannot be read</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 제품 그림을 읽을 수 없습니다</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1476"/>
         <source>%1: %2 x %3 px, %4 kB</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2 x %3 px, %4 kB</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1485"/>
         <source>%1: documents in the .edz, not copied: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: .edz 안의 문서, 복사하지 않음: %2</translation>
     </message>
 </context>
 <context>
@@ -11052,77 +11063,77 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="118"/>
         <source>Unpacking and reading the EPLAN archive</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 아카이브 압축 해제 및 읽는 중</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="120"/>
         <source>Reading the pages, symbols and connections</source>
-        <translation type="unfinished"></translation>
+        <translation>페이지, 기호 및 연결 읽는 중</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="123"/>
         <source>Reading functions and articles</source>
-        <translation type="unfinished"></translation>
+        <translation>기능 및 품목 읽는 중</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="125"/>
         <source>Reading symbols and page graphics</source>
-        <translation type="unfinished"></translation>
+        <translation>기호 및 페이지 그래픽 읽는 중</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="127"/>
         <source>Device boxes and black boxes</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 상자 및 블랙박스</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="130"/>
         <source>Placing functions</source>
-        <translation type="unfinished"></translation>
+        <translation>기능 배치 중</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="131"/>
         <source>Placing functions (%1 of %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>기능 배치 중 (%2개 중 %1번째)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="135"/>
         <source>Page graphics and forms</source>
-        <translation type="unfinished"></translation>
+        <translation>페이지 그래픽 및 양식</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="137"/>
         <source>Terminal diagrams, cable overview and parts list</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 배치도, 케이블 개요 및 부품 목록</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="139"/>
         <source>Checking the written project</source>
-        <translation type="unfinished"></translation>
+        <translation>기록된 프로젝트 검사 중</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="141"/>
         <source>Interruption points</source>
-        <translation type="unfinished"></translation>
+        <translation>중단점</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="143"/>
         <source>Drawing connections</source>
-        <translation type="unfinished"></translation>
+        <translation>연결 그리는 중</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="145"/>
         <source>Writing the QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech 프로젝트 기록 중</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="147"/>
         <source>Device list, connection list and 3D installation spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 목록, 연결 목록 및 3D 설치 공간</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="149"/>
         <source>Writing the PDF</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF 기록 중</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="151"/>
@@ -11132,53 +11143,53 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="85"/>
         <source>Change…</source>
-        <translation type="unfinished"></translation>
+        <translation>변경…</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="96"/>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="192"/>
         <source>Import an EPLAN project</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 프로젝트 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="110"/>
         <source>Save as:</source>
-        <translation type="unfinished"></translation>
+        <translation>저장 위치:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="113"/>
         <source>Also write a PDF (takes a while on big projects)</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF도 기록 (큰 프로젝트에서는 시간이 걸림)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="115"/>
         <source>Keep the parts made from the EPLAN symbols in the user collection</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 기호로 만든 부품을 사용자 컬렉션에 보관</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="119"/>
         <source>Elements built from third-party symbols must not be published or redistributed unless their source allows it.</source>
-        <translation type="unfinished"></translation>
+        <translation>타사 기호로 만든 요소는 출처가 허용하지 않는 한 공개하거나 재배포해서는 안 됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="124"/>
         <source>Import program:</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 프로그램:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="127"/>
         <source>Python:</source>
-        <translation type="unfinished"></translation>
+        <translation>Python:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="129"/>
         <source>found when the import starts</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기를 시작할 때 찾음</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="140"/>
         <source>The output of the import appears here.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 출력이 여기에 표시됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="143"/>
@@ -11188,32 +11199,32 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="210"/>
         <source>Save the imported project as</source>
-        <translation type="unfinished"></translation>
+        <translation>가져온 프로젝트를 다른 이름으로 저장</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="211"/>
         <source>QElectroTech projects (*.qet)</source>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech 프로젝트 (*.qet)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="220"/>
         <source>Where is the import program?</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 프로그램은 어디에 있습니까?</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="221"/>
         <source>Import program (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 프로그램 (%1)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="230"/>
         <source>Programs (*.exe)</source>
-        <translation type="unfinished"></translation>
+        <translation>프로그램 (*.exe)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="234"/>
         <source>Which Python should run the import?</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기를 실행할 Python은 무엇입니까?</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="248"/>
@@ -11223,32 +11234,32 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="100"/>
         <source>Reads an EPLAN project archive (.zw1) or an EPLAN export archive (.epdz) and writes a QElectroTech project with its pages, parts, conductors and interruption points. The import opens in QElectroTech when it is done. Without Python 3 the pages of an export archive come in as pictures.</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 프로젝트 아카이브(.zw1) 또는 EPLAN 내보내기 아카이브(.epdz)를 읽어 페이지, 부품, 도선 및 중단점이 포함된 QElectroTech 프로젝트를 기록합니다. 완료되면 가져온 프로젝트가 QElectroTech에서 열립니다. Python 3이 없으면 내보내기 아카이브의 페이지는 그림으로 들어옵니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="109"/>
         <source>EPLAN project (.zw1, .epdz):</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 프로젝트 (.zw1, .epdz):</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="193"/>
         <source>EPLAN projects (*.zw1 *.epdz);;EPLAN project archives (*.zw1);;EPLAN export archives (*.epdz);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 프로젝트 (*.zw1 *.epdz);;EPLAN 프로젝트 아카이브 (*.zw1);;EPLAN 내보내기 아카이브 (*.epdz);;모든 파일 (*)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="246"/>
         <source>Choose the EPLAN project archive (.zw1) or export archive (.epdz).</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 프로젝트 아카이브(.zw1) 또는 내보내기 아카이브(.epdz)를 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="250"/>
         <source>%1 is no EPLAN project archive (.zw1) or export archive (.epdz).</source>
-        <translation type="unfinished"></translation>
+        <translation>%1은(는) EPLAN 프로젝트 아카이브(.zw1)나 내보내기 아카이브(.epdz)가 아닙니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="253"/>
         <source>Choose where the QElectroTech project is to be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech 프로젝트를 저장할 위치를 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="256"/>
@@ -11258,137 +11269,137 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="256"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>닫기</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="274"/>
         <source>%1 does not start.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) 시작되지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="280"/>
         <source>%1 did not answer.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) 응답하지 않았습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="330"/>
         <source>Checking %1 …</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 확인 중 …</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="337"/>
         <source>No Python 3 was found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Python 3을 찾을 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="338"/>
         <source>No Python runs the import program:</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 프로그램을 실행하는 Python이 없습니다:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="354"/>
         <source>%1 is open in QElectroTech. Close it first or choose another file.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) QElectroTech에서 열려 있습니다. 먼저 닫거나 다른 파일을 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="360"/>
         <source>%1 already exists. Replace it?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) 이미 있습니다. 바꾸시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="365"/>
         <source>The folder %1 cannot be created.</source>
-        <translation type="unfinished"></translation>
+        <translation>폴더 %1을(를) 만들 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="382"/>
         <source>The import program (%1) was not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 프로그램(%1)을 찾을 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="387"/>
         <source>This QElectroTech is built without scripting, which the import program needs.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 QElectroTech는 가져오기 프로그램에 필요한 스크립팅 없이 빌드되었습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="391"/>
         <source>A project archive (.zw1) needs the import program and a Python 3 that runs it; the reasons are in the output.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트 아카이브(.zw1)에는 가져오기 프로그램과 이를 실행할 Python 3이 필요합니다. 이유는 출력에 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="400"/>
         <source>No Python 3 runs the import program; the reasons are in the output. Import the pages as pictures instead?</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 프로그램을 실행하는 Python 3이 없습니다. 이유는 출력에 있습니다. 대신 페이지를 그림으로 가져오시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="402"/>
         <source>No usable Python found.</source>
-        <translation type="unfinished"></translation>
+        <translation>사용할 수 있는 Python을 찾을 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="412"/>
         <source>Unpacking %1 …</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 압축 해제 중 …</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="420"/>
         <source>%1 cannot be unpacked: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 압축을 풀 수 없습니다: %2</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="422"/>
         <source>The import failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기에 실패했습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="427"/>
         <source>The import program unpacks it itself.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 프로그램이 직접 압축을 풉니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="445"/>
         <source>The import does not start: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기가 시작되지 않습니다: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="450"/>
         <source>The import did not start.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기가 시작되지 않았습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="458"/>
         <source>Importing %1 … this can take several minutes.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 가져오는 중 … 몇 분 정도 걸릴 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="467"/>
         <source>Without the import program and a Python 3 that runs it, the pages of %1 come in as pictures; parts and conductors need them.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 프로그램과 이를 실행할 Python 3이 없으면 %1의 페이지는 그림으로 들어옵니다. 부품과 도선에는 이 둘이 필요합니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="469"/>
         <source>Importing %1 …</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 가져오는 중 …</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="476"/>
         <source>The import failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기에 실패했습니다: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="537"/>
         <source>The import was stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기가 중지되었습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="538"/>
         <source>The import failed (exit code %1). The reason is in the output below.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기에 실패했습니다(종료 코드 %1). 이유는 아래 출력에 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="549"/>
         <source>Stop the running import?</source>
-        <translation type="unfinished"></translation>
+        <translation>실행 중인 가져오기를 중지하시겠습니까?</translation>
     </message>
 </context>
 <context>
@@ -11638,17 +11649,17 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="109"/>
         <source>Find part</source>
-        <translation type="unfinished"></translation>
+        <translation>부품 찾기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="110"/>
         <source>Find part for %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 부품 찾기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="117"/>
         <source>Type words: part number, description, manufacturer...</source>
-        <translation type="unfinished"></translation>
+        <translation>단어 입력: 품번, 설명, 제조사...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="121"/>
@@ -11665,17 +11676,17 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="121"/>
         <source>Device type</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="122"/>
         <source>Voltage</source>
-        <translation type="unfinished"></translation>
+        <translation>전압</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="122"/>
         <source>Current</source>
-        <translation type="unfinished"></translation>
+        <translation>전류</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="122"/>
@@ -11685,22 +11696,22 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="145"/>
         <source>Suits this symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>이 기호에 맞음</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="151"/>
         <source>No device type lists this symbol: every part is offered</source>
-        <translation type="unfinished"></translation>
+        <translation>이 기호를 포함한 장치 유형이 없습니다: 모든 부품을 제안합니다</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="152"/>
         <source>Reset filters</source>
-        <translation type="unfinished"></translation>
+        <translation>필터 초기화</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="155"/>
         <source>Show all parts</source>
-        <translation type="unfinished"></translation>
+        <translation>모든 부품 표시</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="181"/>
@@ -11715,32 +11726,32 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="182"/>
         <source>Rating</source>
-        <translation type="unfinished"></translation>
+        <translation>정격</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="197"/>
         <source>No parts match.</source>
-        <translation type="unfinished"></translation>
+        <translation>일치하는 부품이 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="208"/>
         <source>Clear filters</source>
-        <translation type="unfinished"></translation>
+        <translation>필터 지우기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="211"/>
         <source>Search all parts</source>
-        <translation type="unfinished"></translation>
+        <translation>모든 부품 검색</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="407"/>
         <source>%1 of %2 parts</source>
-        <translation type="unfinished"></translation>
+        <translation>부품 %2개 중 %1개</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="409"/>
         <source>Filters on: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>적용된 필터: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="432"/>
@@ -11750,12 +11761,12 @@ All the elements and contents file in this folder will be deleted.</source>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="457"/>
         <source>Remove this filter</source>
-        <translation type="unfinished"></translation>
+        <translation>이 필터 제거</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="481"/>
         <source>Already used in this project</source>
-        <translation type="unfinished"></translation>
+        <translation>이 프로젝트에서 이미 사용됨</translation>
     </message>
 </context>
 <context>
@@ -11845,17 +11856,17 @@ The &quot;Incrementation&quot; field is not used.
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="41"/>
         <source>Higher-level function (==):</source>
-        <translation type="unfinished"></translation>
+        <translation>상위 기능 (==):</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="42"/>
         <source>Plant:</source>
-        <translation type="unfinished"></translation>
+        <translation>설비:</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="43"/>
         <source>Higher-level location (++):</source>
-        <translation type="unfinished"></translation>
+        <translation>상위 위치 (++):</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="44"/>
@@ -11865,7 +11876,7 @@ The &quot;Incrementation&quot; field is not used.
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="45"/>
         <source>Document kind (&amp;&amp;):</source>
-        <translation type="unfinished"></translation>
+        <translation>문서 종류 (&amp;&amp;):</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="46"/>
@@ -11880,26 +11891,26 @@ The &quot;Incrementation&quot; field is not used.
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="59"/>
         <source>Group properties</source>
-        <translation type="unfinished"></translation>
+        <translation>그룹 속성</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/foliogroupdialog.cpp" line="68"/>
         <source>Group %1: %n folio(s). A value set here is given to every folio of the group that has the group&apos;s value.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>그룹 %1: 도면 %n개. 여기에서 설정한 값은 그룹 값을 가진 그룹의 모든 도면에 적용됩니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/foliogroupdialog.cpp" line="86"/>
         <source>%n folio(s) with their own value</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>자체 값을 가진 도면 %n개</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="96"/>
         <source>Also change the folios that have their own value</source>
-        <translation type="unfinished"></translation>
+        <translation>자체 값을 가진 도면도 변경</translation>
     </message>
 </context>
 <context>
@@ -11908,8 +11919,8 @@ The &quot;Incrementation&quot; field is not used.
         <location filename="../sources/foliogroupedit.cpp" line="158"/>
         <source>change the properties of %n folio(s)</source>
         <comment>undo caption</comment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>도면 %n개의 속성 변경</numerusform>
         </translation>
     </message>
 </context>
@@ -11972,7 +11983,23 @@ In a conductor&apos;s formula also:
 You can also assign any other titleblock variable 
 that you create. Text and number inputs are
  also available.</source>
-        <translation type="unfinished"></translation>
+        <translation>수식에 다음 변수를 사용할 수 있습니다:
+ -%prefix: 기본 요소 접두어
+ -%l: 요소 행
+ -%c: 요소 열
+ -%F: 시트 이름
+ -%f 또는 %id: 시트 ID
+ -%total: 전체 시트 수
+도선 수식에서는 다음도 사용할 수 있습니다:
+ -%wf: 도선 기능
+ -%wv: 도선 전압 / 프로토콜
+ -%wc: 도선 색상
+ -%ws: 도선 단면적
+ -%wt: 도선 유형
+ -%wb: 도선 케이블
+직접 만든 다른 표제란 변수도 
+지정할 수 있습니다. 텍스트와 숫자 입력도
+ 사용할 수 있습니다.</translation>
     </message>
     <message>
         <source>You can use the following variables to your formula:
@@ -12063,17 +12090,17 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="73"/>
         <source>Choose a variable, and see what the formula gives</source>
-        <translation type="unfinished"></translation>
+        <translation>변수를 선택하고 수식의 결과를 확인하세요</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="94"/>
         <source>Variables</source>
-        <translation type="unfinished"></translation>
+        <translation>변수</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="98"/>
         <source>Variables that work in %1. Double-click one to add it to the formula at the cursor.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에서 사용할 수 있는 변수입니다. 두 번 클릭하면 커서 위치의 수식에 추가합니다.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
@@ -12083,47 +12110,47 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>유형</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
         <source>Gives, for example</source>
-        <translation type="unfinished"></translation>
+        <translation>결과 예시</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="138"/>
         <source>Counter number in the numbering rule:</source>
-        <translation type="unfinished"></translation>
+        <translation>번호 매기기 규칙의 카운터 번호:</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="144"/>
         <source>Insert</source>
-        <translation type="unfinished"></translation>
+        <translation>삽입</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="218"/>
         <source>Formula: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>수식: %1</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="218"/>
         <source>(empty)</source>
-        <translation type="unfinished"></translation>
+        <translation>(비어 있음)</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="221"/>
         <source>Gives, with example values: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>예시 값으로 계산한 결과: %1</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="246"/>
         <source>, </source>
-        <translation type="unfinished"></translation>
+        <translation>, </translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="250"/>
         <source>%1 does not work here: it works in %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1은(는) 여기에서 사용할 수 없습니다: %2에서 사용할 수 있습니다.</translation>
     </message>
 </context>
 <context>
@@ -12157,37 +12184,37 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="92"/>
         <source>Not specified</source>
-        <translation type="unfinished"></translation>
+        <translation>지정되지 않음</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="97"/>
         <source>2-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>2선 관통 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="102"/>
         <source>3-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>3선 관통 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="107"/>
         <source>4-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>4선 관통 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="112"/>
         <source>Multi-level terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>다단 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="117"/>
         <source>Sectionable terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>분리형 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="122"/>
         <source>Fuse terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>퓨즈 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="127"/>
@@ -12197,12 +12224,12 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="132"/>
         <source>Sensor/actuator terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>센서/액추에이터 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="137"/>
         <source>Pluggable terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>플러그인 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="145"/>
@@ -12336,7 +12363,7 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminalmodel.cpp" line="242"/>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation>형태</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminalmodel.cpp" line="243"/>
@@ -12639,27 +12666,27 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="760"/>
         <source>When enabled, report elements (cross-references) across folios with a matching name are automatically chained together. Newly created projects will have this enabled automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation>사용하면 이름이 일치하는 여러 도면의 참조 요소(교차 참조)가 자동으로 연결됩니다. 새로 만든 프로젝트에서는 이 기능이 자동으로 사용됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="767"/>
         <source>Chain folio report elements by</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 참조 요소 연결 기준</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="770"/>
         <source>What two folio report elements must share to be chained together: the label each of them carries, or the function of the wire its terminal holds. A report without a value of its own is never chained. Newly created projects will start with this choice.</source>
-        <translation type="unfinished"></translation>
+        <translation>두 도면 참조 요소가 서로 연결되려면 공유해야 하는 것: 각각이 가진 라벨, 또는 단자에 연결된 전선의 기능. 자체 값이 없는 참조는 연결되지 않습니다. 새로 만든 프로젝트는 이 선택으로 시작합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="776"/>
         <source>Their label</source>
-        <translation type="unfinished"></translation>
+        <translation>라벨</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="783"/>
         <source>The function of their conductor</source>
-        <translation type="unfinished"></translation>
+        <translation>도선의 기능</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="913"/>
@@ -12715,7 +12742,7 @@ that you create. Text and number inputs are
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1751"/>
         <source>Designation:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>명칭:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1771"/>
@@ -12725,7 +12752,7 @@ that you create. Text and number inputs are
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1943"/>
         <source>Font of this text written along the cable line; a cable which has its own keeps it.</source>
         <extracomment>tooltip of the font button of one text of a cable in the preferences</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>케이블 선을 따라 쓰는 이 텍스트의 글꼴입니다. 자체 글꼴이 있는 케이블은 그것을 유지합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1781"/>
@@ -12736,25 +12763,25 @@ that you create. Text and number inputs are
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1999"/>
         <source>Set this text back to the default font of the cable texts</source>
         <extracomment>tooltip of the reset button beside a text of a cable in the preferences</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>이 텍스트를 케이블 텍스트의 기본 글꼴로 되돌리기</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1794"/>
         <source>Type:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>유형:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1837"/>
         <source>Plant (=):</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>설비 (=):</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1880"/>
         <source>Location (+):</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>위치 (+):</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1923"/>
@@ -12930,62 +12957,62 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="229"/>
         <source>Copy terminal designation label formatting with Format Painter</source>
-        <translation type="unfinished"></translation>
+        <translation>서식 복사로 단자 명칭 라벨 서식 복사</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="232"/>
         <source>Unchecked by default: Format Painter leaves a symbol&apos;s terminal names and their display settings alone. Checked: Copy Format and Apply Format also transfer terminal label visibility, font, colour, rotation, alignment, frame and (for matching terminal orientations) position while keeping each terminal&apos;s own name.</source>
-        <translation type="unfinished"></translation>
+        <translation>기본적으로 선택 해제: 서식 복사는 기호의 단자 이름과 표시 설정을 건드리지 않습니다. 선택: 서식 복사와 서식 적용이 각 단자의 이름은 유지하면서 단자 라벨의 표시 여부, 글꼴, 색상, 회전, 정렬, 테두리 및 (단자 방향이 일치하는 경우) 위치도 전달합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="239"/>
         <source>Outline white and very pale wires in black</source>
-        <translation type="unfinished"></translation>
+        <translation>흰색 및 매우 옅은 전선을 검은색으로 윤곽 표시</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="242"/>
         <source>Unchecked, a white wire cannot be seen on a white folio. Applies to every wire, drawing, printing and export.</source>
-        <translation type="unfinished"></translation>
+        <translation>선택하지 않으면 흰색 도면에서 흰색 전선이 보이지 않습니다. 모든 전선, 화면 표시, 인쇄 및 내보내기에 적용됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="249"/>
         <source>Draw the cores of a cable in their core color</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 심선을 심선 색상으로 그리기</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="252"/>
         <source>Checked: a wire which is a core of a cable is drawn in the color the cable gives that core (BK, GNYE, or sw, gnge of DIN 47100). Nothing is saved in the project: unchecked, every wire is drawn in its own color again.</source>
-        <translation type="unfinished"></translation>
+        <translation>선택: 케이블의 심선인 전선은 케이블이 그 심선에 지정한 색상(BK, GNYE 또는 DIN 47100의 sw, gnge)으로 그려집니다. 프로젝트에는 아무것도 저장되지 않습니다: 선택을 해제하면 모든 전선이 다시 자체 색상으로 그려집니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="269"/>
         <source>Show the destination terminal of each cable core in terminal strip plans</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 배치도에 각 케이블 심선의 목적지 단자 표시</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="272"/>
         <source>Show the destination device and terminal for each connected core in the cable&apos;s destination box.</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 목적지 상자에 연결된 각 심선의 목적지 장치와 단자를 표시합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="291"/>
         <source>Colour of new structure boxes</source>
-        <translation type="unfinished"></translation>
+        <translation>새 구조 상자의 색상</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="298"/>
         <source>A structure box is drawn in this colour, its name too, so that it is told apart from wires and drawn shapes. Each box can take another colour in its properties. Black by default.</source>
-        <translation type="unfinished"></translation>
+        <translation>구조 상자와 그 이름은 이 색상으로 그려져 전선이나 도형과 구분됩니다. 각 상자는 속성에서 다른 색상을 지정할 수 있습니다. 기본값은 검은색입니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="314"/>
         <source>As soon as a structure box is drawn, its plant, location and prefix are asked for. Cancelled, the box stays empty. Unticked by default: they are entered afterwards in its properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>구조 상자를 그리는 즉시 설비, 위치, 접두어를 묻습니다. 취소하면 상자는 비어 있게 됩니다. 기본적으로 선택 해제: 나중에 속성에서 입력합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="317"/>
         <source>Ask for the place of a structure box when it is drawn</source>
-        <translation type="unfinished"></translation>
+        <translation>구조 상자를 그릴 때 위치 묻기</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="341"/>
@@ -13000,12 +13027,12 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="398"/>
         <source>Zoom when following a cross reference:</source>
-        <translation type="unfinished"></translation>
+        <translation>교차 참조를 따라갈 때 확대/축소:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="414"/>
         <source>A jump along a cross reference or a folio report shows its target in the middle of the view, at this zoom at least; closer views stay as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation>교차 참조나 도면 참조를 따라 이동하면 대상이 보기 가운데에 최소 이 배율로 표시됩니다. 더 가까운 보기는 그대로 유지됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="417"/>
@@ -13020,17 +13047,17 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="528"/>
         <source>Offer to scale a group of items and to convert symbols to pictures (Edit menu, Group)</source>
-        <translation type="unfinished"></translation>
+        <translation>항목 그룹의 크기 조정 및 기호를 그림으로 변환 제공 (편집 메뉴, 그룹)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="531"/>
         <source>Pictures, shapes, free texts and symbols without terminals grow or shrink with the factor; symbols with terminals keep their size and only move, back onto the grid. A symbol without terminals can also become a picture of itself.</source>
-        <translation type="unfinished"></translation>
+        <translation>그림, 도형, 자유 텍스트 및 단자가 없는 기호는 배율에 따라 커지거나 작아집니다. 단자가 있는 기호는 크기를 유지하고 이동만 하여 그리드에 다시 맞춰집니다. 단자가 없는 기호는 자신의 그림으로 바꿀 수도 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="538"/>
         <source>Frame selected symbols clearly, in the highlight colour</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 기호를 강조 색상으로 뚜렷하게 테두리 표시</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="548"/>
@@ -13040,52 +13067,52 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="564"/>
         <source>The pointer and the crosshair jump from grid point to grid point only while something is placed or dragged; otherwise they follow the mouse, so small items are easy to grab. What is placed still lands on the grid.</source>
-        <translation type="unfinished"></translation>
+        <translation>무언가를 배치하거나 드래그하는 동안에만 포인터와 십자선이 그리드 점 사이를 이동합니다. 그 외에는 마우스를 따라가므로 작은 항목도 쉽게 잡을 수 있습니다. 배치한 항목은 여전히 그리드에 놓입니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="567"/>
         <source>Pointer on the grid only while placing</source>
-        <translation type="unfinished"></translation>
+        <translation>배치하는 동안에만 포인터를 그리드에 맞춤</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="604"/>
         <source>In a project with &quot;auto conductor&quot; but without automatic connections: dragging a corner, T-junction or folio report being placed puts one on every wire the drag crosses, each joined once by an ordinary wire.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;자동 도선&quot;은 있지만 자동 연결이 없는 프로젝트에서: 배치 중인 모서리, T 분기 또는 도면 참조를 드래그하면 드래그가 지나는 모든 전선에 하나씩 놓이며, 각각 일반 전선으로 한 번씩 연결됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="607"/>
         <source>With &quot;auto conductor&quot;, a drag places a connection symbol on every wire it crosses</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;자동 도선&quot; 사용 시 드래그가 지나는 모든 전선에 연결 기호 배치</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="614"/>
         <source>Dragging with Ctrl held copies the selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl을 누른 채 드래그하면 선택 항목 복사</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="621"/>
         <source>Duplicate: the copy follows the mouse until a click</source>
-        <translation type="unfinished"></translation>
+        <translation>복제: 클릭할 때까지 복사본이 마우스를 따라감</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="628"/>
         <source>Keep 2D cabinet footprints in sync with their schematic devices</source>
-        <translation type="unfinished"></translation>
+        <translation>2D 캐비닛 풋프린트를 회로도 장치와 동기화 유지</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="631"/>
         <source>Rename a linked device in either drawing. Changing its schematic article selects the matching 2D footprint in the project.</source>
-        <translation type="unfinished"></translation>
+        <translation>연결된 장치는 어느 도면에서든 이름을 바꿀 수 있습니다. 회로도 품목을 변경하면 프로젝트에서 일치하는 2D 풋프린트를 선택합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="638"/>
         <source>After placing a device&apos;s head, ask how to place the parts of its device type</source>
-        <translation type="unfinished"></translation>
+        <translation>장치의 헤드를 배치한 후 장치 유형의 부품 배치 방법 묻기</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="641"/>
         <source>One by one, each following the mouse; all side by side to the right of the head; or not now, which leaves them free in the Device Navigator. Unticked by default: placing the head places nothing more.</source>
-        <translation type="unfinished"></translation>
+        <translation>하나씩 차례로 마우스를 따라 배치, 헤드 오른쪽에 모두 나란히 배치, 또는 지금은 배치하지 않고 장치 탐색기에 여유 부품으로 남김. 기본적으로 선택 해제: 헤드를 배치해도 다른 것은 배치하지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="707"/>
@@ -13195,12 +13222,12 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="863"/>
         <source>File type Save As starts on for a new project</source>
-        <translation type="unfinished"></translation>
+        <translation>새 프로젝트에서 다른 이름으로 저장 시 기본 파일 형식</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="873"/>
         <source>The file type selected in Save As when a project that has no file yet is saved: .qetz unless you choose another here. You can still pick another one in the dialog. A project that was opened from a file starts on .qetz. .qetdb is used only while it is offered above.</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 파일이 없는 프로젝트를 저장할 때 다른 이름으로 저장에서 선택되는 파일 형식: 여기에서 다른 형식을 고르지 않으면 .qetz입니다. 대화 상자에서 다른 형식을 고를 수도 있습니다. 파일에서 연 프로젝트는 .qetz로 시작합니다. .qetdb는 위에서 제공되는 동안에만 사용됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="904"/>
@@ -13210,32 +13237,32 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="920"/>
         <source>List folios by group and sub-group in the Projects panel</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트 패널에서 도면을 그룹 및 하위 그룹별로 표시</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="923"/>
         <source>A folio with no group of its own is listed under its plant and location. A level is shown only where it splits the folios, so a project without groups stays a flat list.</source>
-        <translation type="unfinished"></translation>
+        <translation>자체 그룹이 없는 도면은 설비와 위치 아래에 표시됩니다. 도면이 나뉘는 수준만 표시되므로 그룹이 없는 프로젝트는 단순 목록으로 유지됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="940"/>
         <source>Ask the label and the part of a symbol when it is placed</source>
-        <translation type="unfinished"></translation>
+        <translation>기호를 배치할 때 라벨과 부품 묻기</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="943"/>
         <source>One small dialog per symbol: its label (the next free one is proposed) and its part number, which brings the device type. Unchecked, a symbol is placed without asking.</source>
-        <translation type="unfinished"></translation>
+        <translation>기호마다 작은 대화 상자 하나: 라벨(다음 여유 라벨을 제안)과 장치 유형을 가져오는 품번. 선택하지 않으면 묻지 않고 기호를 배치합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="950"/>
         <source>Count the cell of a position from the drawn headers when the row or column header is hidden</source>
-        <translation type="unfinished"></translation>
+        <translation>행 또는 열 머리글이 숨겨져 있으면 그려진 머리글 기준으로 위치의 셀 계산</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="953"/>
         <source>Cross references and the cells in Navigate to an element then give the column and row drawn around the point. Unchecked, the cells are counted from the inside of the border, as before: with a hidden header, the last part of each column or row then counts as the next one.</source>
-        <translation type="unfinished"></translation>
+        <translation>그러면 교차 참조와 요소로 이동의 셀은 그 점 주위에 그려진 열과 행을 표시합니다. 선택하지 않으면 이전처럼 테두리 안쪽부터 셀을 계산합니다: 머리글이 숨겨져 있으면 각 열이나 행의 마지막 부분이 다음 셀로 계산됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="963"/>
@@ -13245,48 +13272,48 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="971"/>
         <source>When a symbol put on a numbered wire splits it</source>
-        <translation type="unfinished"></translation>
+        <translation>번호가 매겨진 전선에 놓은 기호가 전선을 나눌 때</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="981"/>
         <source>Used with &quot;Automatic disconnection of conductor(s)&quot; while an automatic wire numbering is active, for a symbol that parts the potential, such as a fuse or a contact. A terminal block never changes the number.</source>
-        <translation type="unfinished"></translation>
+        <translation>자동 전선 번호 매기기가 활성화된 상태에서 &quot;도선 자동 분리&quot;와 함께 사용되며, 퓨즈나 접점처럼 전위를 나누는 기호에 적용됩니다. 단자대는 번호를 바꾸지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1073"/>
         <source>Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1079"/>
         <source>Automatically add standard layers to new projects</source>
-        <translation type="unfinished"></translation>
+        <translation>새 프로젝트에 표준 레이어 자동 추가</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1082"/>
         <source>When checked, newly created projects start with the defined standard layers already loaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>선택하면 새로 만든 프로젝트가 정의된 표준 레이어를 불러온 상태로 시작합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1094"/>
         <source>Define standard layers...</source>
-        <translation type="unfinished"></translation>
+        <translation>표준 레이어 정의...</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1097"/>
         <source>Define the standard layers used by &quot;Load standard layers&quot; and optionally added to new projects.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;표준 레이어 불러오기&quot;에서 사용하고 선택적으로 새 프로젝트에 추가할 표준 레이어를 정의합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1116"/>
         <source>User name</source>
-        <translation type="unfinished"></translation>
+        <translation>사용자 이름</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1119"/>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1126"/>
         <source>Written as the author of a revision you start, and added to it when you edit a sheet while it is open. Empty, your login name is used.</source>
-        <translation type="unfinished"></translation>
+        <translation>시작한 개정의 작성자로 기록되며, 개정이 열려 있는 동안 시트를 편집하면 추가됩니다. 비어 있으면 로그인 이름을 사용합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1165"/>
@@ -13312,7 +13339,7 @@ button opening the dialog where the folder prefixes of the company collection ar
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1210"/>
         <source>Create or change the prefix of the company collection&apos;s folders (qet_labels.xml file)</source>
         <extracomment>tooltip of the button opening the prefix configuration dialog of the company collection</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>회사 컬렉션 폴더의 접두어 만들기 또는 변경 (qet_labels.xml 파일)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1227"/>
@@ -13360,12 +13387,12 @@ hint shown when no cable type file is configured yet</extracomment>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1357"/>
         <source>Open the material list manager</source>
         <extracomment>tooltip of the button opening the material list manager</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>자재 목록 관리자 열기</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1360"/>
         <source>Manage...</source>
-        <translation type="unfinished"></translation>
+        <translation>관리...</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1369"/>
@@ -13387,23 +13414,23 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1412"/>
         <source>Read and save cable types directly inside the materials list file, instead of maintaining a separate cable type file.</source>
-        <translation type="unfinished"></translation>
+        <translation>별도의 케이블 유형 파일을 관리하는 대신 자재 목록 파일에서 직접 케이블 유형을 읽고 저장합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1415"/>
         <source>Use the materials list file for cable types</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 유형에 자재 목록 파일 사용</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1422"/>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="552"/>
         <source>Cable category:</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 분류:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1429"/>
         <source>Default category assigned to cable entries in the materials list (also used when importing existing cable types).</source>
-        <translation type="unfinished"></translation>
+        <translation>자재 목록의 케이블 항목에 지정되는 기본 분류입니다(기존 케이블 유형을 가져올 때도 사용됨).</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1432"/>
@@ -13413,12 +13440,12 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1490"/>
         <source>Updating the elements moves a symbol whose insertion point moved</source>
-        <translation type="unfinished"></translation>
+        <translation>요소를 업데이트할 때 삽입점이 이동된 기호 이동</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1493"/>
         <source>Project &gt; Update elements from the collections: when a symbol&apos;s drawing was moved as a whole, its insertion point set elsewhere, each placed symbol is moved back by the same offset, so its terminals, conductors and texts stay where they are. Unticked by default: such a symbol keeps its old drawing and is listed.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트 &gt; 컬렉션에서 요소 업데이트: 기호의 그림 전체가 이동되어 삽입점이 다른 곳에 설정된 경우, 배치된 각 기호를 같은 오프셋만큼 되돌려 단자, 도선, 텍스트가 제자리에 있도록 합니다. 기본적으로 선택 해제: 그런 기호는 이전 그림을 유지하며 목록에 표시됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1527"/>
@@ -13477,22 +13504,22 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2611"/>
         <source>Off, the default: the position and size fields of the symbol editor are in pixels. On: they show and take millimetres, at 2 px per mm, or at the scale of the project the symbol belongs to when that project is drawn to scale. Symbols are still saved in pixels.</source>
-        <translation type="unfinished"></translation>
+        <translation>끔(기본값): 기호 편집기의 위치 및 크기 필드는 픽셀 단위입니다. 켬: 1 mm당 2 px 기준으로, 또는 기호가 속한 프로젝트가 축척으로 그려진 경우 그 축척으로 밀리미터를 표시하고 입력받습니다. 기호는 여전히 픽셀 단위로 저장됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2614"/>
         <source>Symbol editor: show sizes in millimetres</source>
-        <translation type="unfinished"></translation>
+        <translation>기호 편집기: 크기를 밀리미터로 표시</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2634"/>
         <source>Off, the default: every dialog starts where it always did -- the pictures folder for a picture, the documents folder for a PDF, and for the others the folder it always opened in. On: it starts in the folder the last file was picked from; pictures and PDFs keep a folder of their own, and a folder that no longer exists sends the dialog back to the standard one. Saving and exporting are not affected.</source>
-        <translation type="unfinished"></translation>
+        <translation>끔(기본값): 모든 대화 상자가 늘 시작하던 위치에서 시작합니다 -- 그림은 그림 폴더, PDF는 문서 폴더, 그 외는 항상 열리던 폴더. 켬: 마지막으로 파일을 선택한 폴더에서 시작합니다. 그림과 PDF는 각자의 폴더를 유지하며, 더 이상 존재하지 않는 폴더면 표준 폴더로 돌아갑니다. 저장과 내보내기에는 영향을 주지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2637"/>
         <source>Remember the last folder a file was picked from</source>
-        <translation type="unfinished"></translation>
+        <translation>마지막으로 파일을 선택한 폴더 기억</translation>
     </message>
     <message>
         <source>Designation, type, plant, location, length :</source>
@@ -13702,27 +13729,27 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="233"/>
         <source>Both sides keep the number</source>
-        <translation type="unfinished"></translation>
+        <translation>양쪽 모두 번호 유지</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="234"/>
         <source>Ask each time</source>
-        <translation type="unfinished"></translation>
+        <translation>매번 묻기</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="235"/>
         <source>The top or left side keeps it</source>
-        <translation type="unfinished"></translation>
+        <translation>위쪽 또는 왼쪽이 번호 유지</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="237"/>
         <source>The bottom or right side keeps it</source>
-        <translation type="unfinished"></translation>
+        <translation>아래쪽 또는 오른쪽이 번호 유지</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="239"/>
         <source>Both sides get new numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>양쪽 모두 새 번호 받기</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="284"/>
@@ -13732,17 +13759,17 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="313"/>
         <source>One database file (.qetdb)</source>
-        <translation type="unfinished"></translation>
+        <translation>단일 데이터베이스 파일 (.qetdb)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="314"/>
         <source>Zipped project (.qetz)</source>
-        <translation type="unfinished"></translation>
+        <translation>압축된 프로젝트 (.qetz)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="315"/>
         <source>Project (.qet)</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트 (.qet)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="478"/>
@@ -13761,7 +13788,7 @@ hint shown when no cable type file is configured yet</extracomment>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="899"/>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="904"/>
         <source>Import cable types</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 유형 가져오기</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="534"/>
@@ -13769,8 +13796,11 @@ hint shown when no cable type file is configured yet</extracomment>
 Do you want to import its entries into the materials list when saving?
 
 The original cable types file will remain unchanged.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>기존 케이블 유형 파일이 있습니다(%1, 항목 %n개).
+저장할 때 이 항목을 자재 목록으로 가져오시겠습니까?
+
+원래 케이블 유형 파일은 변경되지 않습니다.</numerusform>
         </translation>
     </message>
     <message>
@@ -13781,23 +13811,24 @@ The original cable types file will remain unchanged.</source>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="558"/>
         <source>Skip</source>
-        <translation type="unfinished"></translation>
+        <translation>건너뛰기</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="900"/>
         <source>Could not import the cable types file:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 유형 파일을 가져올 수 없습니다:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="906"/>
         <source>Imported %1 cable type(s) into the materials list (%2 already present).</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 유형 %1개를 자재 목록으로 가져왔습니다(%2개는 이미 있음).</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="909"/>
         <source>Imported %1 cable type(s) into the materials list.</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 유형 %1개를 자재 목록으로 가져왔습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="949"/>
@@ -14001,14 +14032,18 @@ The original cable types file will remain unchanged.</source>
         <source>The company collection folder:
 %1
 does not exist or cannot be reached.</source>
-        <translation type="unfinished"></translation>
+        <translation>회사 컬렉션 폴더:
+%1
+이(가) 없거나 접근할 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1287"/>
         <source>The company collection folder:
 %1
 does not exist and could not be created.</source>
-        <translation type="unfinished"></translation>
+        <translation>회사 컬렉션 폴더:
+%1
+이(가) 없으며 만들 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1289"/>
@@ -14022,14 +14057,16 @@ does not exist and could not be created.</source>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1309"/>
         <source>Prefix file cannot be written</source>
-        <translation type="unfinished"></translation>
+        <translation>접두어 파일에 쓸 수 없음</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1310"/>
         <source>The prefixes of the company collection are kept in:
 %1
 This folder cannot be written, so the prefixes cannot be changed here. Ask whoever manages the company collection, or change the file with write access.</source>
-        <translation type="unfinished"></translation>
+        <translation>회사 컬렉션의 접두어는 다음 위치에 보관됩니다:
+%1
+이 폴더에 쓸 수 없으므로 여기에서 접두어를 변경할 수 없습니다. 회사 컬렉션 관리자에게 문의하거나 쓰기 권한으로 파일을 변경하세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1321"/>
@@ -14041,7 +14078,9 @@ This folder cannot be written, so the prefixes cannot be changed here. Ask whoev
         <source>The company collection:
 %1
 has no subfolder, so there is no prefix to configure.</source>
-        <translation type="unfinished"></translation>
+        <translation>회사 컬렉션:
+%1
+에 하위 폴더가 없으므로 구성할 접두어가 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1325"/>
@@ -14192,22 +14231,22 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/genericdevice/genericdevice.cpp" line="126"/>
         <source>Digital inputs</source>
-        <translation type="unfinished"></translation>
+        <translation>디지털 입력</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevice.cpp" line="127"/>
         <source>Digital outputs</source>
-        <translation type="unfinished"></translation>
+        <translation>디지털 출력</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevice.cpp" line="128"/>
         <source>Analog inputs</source>
-        <translation type="unfinished"></translation>
+        <translation>아날로그 입력</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevice.cpp" line="129"/>
         <source>Analog outputs</source>
-        <translation type="unfinished"></translation>
+        <translation>아날로그 출력</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevice.cpp" line="132"/>
@@ -14430,12 +14469,12 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="348"/>
         <source>PLC inputs and outputs:</source>
-        <translation type="unfinished"></translation>
+        <translation>PLC 입출력:</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="352"/>
         <source>Marking a side makes the device a PLC: its terminals become the PLC&apos;s inputs or outputs, in the order they are listed.</source>
-        <translation type="unfinished"></translation>
+        <translation>한쪽을 표시하면 장치가 PLC가 됩니다: 장치의 단자가 표시된 순서대로 PLC의 입력 또는 출력이 됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="369"/>
@@ -14576,12 +14615,12 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/genericpanel.cpp" line="505"/>
         <source>Folio group: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 그룹: %1</translation>
     </message>
     <message>
         <location filename="../sources/genericpanel.cpp" line="506"/>
         <source>Folio sub-group: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 하위 그룹: %1</translation>
     </message>
     <message>
         <location filename="../sources/genericpanel.cpp" line="596"/>
@@ -14940,17 +14979,17 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="81"/>
         <source>Keep proportions</source>
-        <translation type="unfinished"></translation>
+        <translation>비율 유지</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="83"/>
         <source>The handles and the size boxes keep the proportions of the picture</source>
-        <translation type="unfinished"></translation>
+        <translation>핸들과 크기 상자가 그림의 비율을 유지합니다</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="85"/>
         <source>Mirrored</source>
-        <translation type="unfinished"></translation>
+        <translation>대칭</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="86"/>
@@ -14960,12 +14999,12 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="88"/>
         <source>Give the picture the proportions of its file again</source>
-        <translation type="unfinished"></translation>
+        <translation>그림을 파일의 원래 비율로 되돌리기</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="89"/>
         <source>Replace the picture...</source>
-        <translation type="unfinished"></translation>
+        <translation>그림 바꾸기...</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="92"/>
@@ -14980,52 +15019,52 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="94"/>
         <source>Width :</source>
-        <translation type="unfinished"></translation>
+        <translation>너비:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="95"/>
         <source>Height :</source>
-        <translation type="unfinished"></translation>
+        <translation>높이:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="96"/>
         <source>Angle :</source>
-        <translation type="unfinished"></translation>
+        <translation>각도:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="97"/>
         <source>Opacity :</source>
-        <translation type="unfinished"></translation>
+        <translation>불투명도:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="120"/>
         <source>Turn an image</source>
-        <translation type="unfinished"></translation>
+        <translation>이미지 회전</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="124"/>
         <source>Change the opacity of an image</source>
-        <translation type="unfinished"></translation>
+        <translation>이미지 불투명도 변경</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="127"/>
         <source>Keep the proportions of an image</source>
-        <translation type="unfinished"></translation>
+        <translation>이미지 비율 유지</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="130"/>
         <source>Mirror an image</source>
-        <translation type="unfinished"></translation>
+        <translation>이미지 대칭</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="192"/>
         <source>Choose a picture</source>
-        <translation type="unfinished"></translation>
+        <translation>그림 선택</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="193"/>
         <source>Pictures (*.png *.jpg *.jpeg *.svg)</source>
-        <translation type="unfinished"></translation>
+        <translation>그림 (*.png *.jpg *.jpeg *.svg)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="201"/>
@@ -15036,43 +15075,43 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="202"/>
         <source>The file %1 cannot be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>파일 %1을(를) 읽을 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="223"/>
         <source>This file is not a PNG, JPEG or SVG picture that can be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 파일은 읽을 수 있는 PNG, JPEG 또는 SVG 그림이 아닙니다.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="232"/>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="257"/>
         <source>Large picture</source>
-        <translation type="unfinished"></translation>
+        <translation>큰 그림</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="233"/>
         <source>This picture is %1 x %2 pixels. Make it at most %3 pixels on its longest side? A smaller picture keeps the element file small.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 그림은 %1 x %2 픽셀입니다. 긴 변을 최대 %3 픽셀로 줄이시겠습니까? 그림이 작을수록 요소 파일이 작게 유지됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="258"/>
         <source>This picture takes %1 MB. It is saved inside the element, so every project using the element grows by as much. Add it anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>이 그림은 %1 MB입니다. 요소 안에 저장되므로 이 요소를 사용하는 모든 프로젝트가 그만큼 커집니다. 그래도 추가하시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="299"/>
         <source>No picture</source>
-        <translation type="unfinished"></translation>
+        <translation>그림 없음</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="302"/>
         <source>%1 picture, %2 x %3, %4 kB</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 그림, %2 x %3, %4 kB</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="368"/>
         <source>Move an image</source>
-        <translation type="unfinished"></translation>
+        <translation>이미지 이동</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="394"/>
@@ -15082,7 +15121,7 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="409"/>
         <source>Restore the proportions of an image</source>
-        <translation type="unfinished"></translation>
+        <translation>이미지 비율 복원</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="426"/>
@@ -15159,7 +15198,7 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/ui/imagepropertieswidget.ui" line="172"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어</translation>
     </message>
     <message>
         <location filename="../sources/ui/imagepropertieswidget.ui" line="182"/>
@@ -15210,12 +15249,12 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/ui/imagepropertieswidget.cpp" line="284"/>
         <source>Change the layer of an image</source>
-        <translation type="unfinished"></translation>
+        <translation>이미지의 레이어 변경</translation>
     </message>
     <message>
         <location filename="../sources/ui/imagepropertieswidget.cpp" line="328"/>
         <source>&lt;None&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;없음&gt;</translation>
     </message>
     <message>
         <location filename="../sources/ui/imagepropertieswidget.cpp" line="362"/>
@@ -15276,32 +15315,32 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/import/importconsent.cpp" line="31"/>
         <source>Warning — Importing a WSCAD project</source>
-        <translation type="unfinished"></translation>
+        <translation>경고 — WSCAD 프로젝트 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="33"/>
         <source>Warning — Importing an sPlan schematic (.spl8)</source>
-        <translation type="unfinished"></translation>
+        <translation>경고 — sPlan 회로도 가져오기 (.spl8)</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="45"/>
         <source>QElectroTech reads the WSCAD project you choose and converts it into a QElectroTech project, with elements built from its symbols.</source>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech는 선택한 WSCAD 프로젝트를 읽어 그 기호로 만든 요소와 함께 QElectroTech 프로젝트로 변환합니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="50"/>
         <source>QElectroTech reads the sPlan schematic you choose and converts it into a QElectroTech project, with elements built from its parts.</source>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech는 선택한 sPlan 회로도를 읽어 그 부품으로 만든 요소와 함께 QElectroTech 프로젝트로 변환합니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="35"/>
         <source>Warning — Importing an EPLAN project (.zw1, .epdz)</source>
-        <translation type="unfinished"></translation>
+        <translation>경고 — EPLAN 프로젝트 가져오기 (.zw1, .epdz)</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="55"/>
         <source>QElectroTech reads the EPLAN project (.zw1 or .epdz) you choose and converts it into a QElectroTech project, with elements built from its symbols.</source>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech는 선택한 EPLAN 프로젝트(.zw1 또는 .epdz)를 읽어 그 기호로 만든 요소와 함께 QElectroTech 프로젝트로 변환합니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="61"/>
@@ -15311,7 +15350,12 @@ By importing this file, you confirm that:
 • you will not publish or redistribute elements built from third-party symbols unless their source allows it;
 • this import is carried out at your own risk and responsibility;
 • neither QElectroTech, nor its maintainers, nor its contributors can be held liable for any unauthorised use of this data.</source>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech는 가져오는 파일의 출처나 그 파일에 적용되는 약관을 확인할 수 없습니다.
+이 파일을 가져오면 다음 사항을 확인하는 것입니다:
+• 자신의 프로젝트이거나 사용할 권리가 있는 프로젝트이며, 읽고 변환할 권한이 있습니다;
+• 출처가 허용하지 않는 한 타사 기호로 만든 요소를 공개하거나 재배포하지 않습니다;
+• 이 가져오기에 따른 위험과 책임은 본인에게 있습니다;
+• QElectroTech, 그 관리자 및 기여자는 이 데이터의 무단 사용에 대해 어떠한 책임도 지지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="86"/>
@@ -15428,7 +15472,7 @@ By importing this file, you confirm that:
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="104"/>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="127"/>
         <source>Layer:</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어:</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="262"/>
@@ -15464,7 +15508,7 @@ By importing this file, you confirm that:
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="310"/>
         <source>Change the layer of a text</source>
-        <translation type="unfinished"></translation>
+        <translation>텍스트의 레이어 변경</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="351"/>
@@ -15489,7 +15533,7 @@ By importing this file, you confirm that:
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="424"/>
         <source>Change the layer of multiple text fields</source>
-        <translation type="unfinished"></translation>
+        <translation>여러 텍스트 필드의 레이어 변경</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="440"/>
@@ -15499,7 +15543,7 @@ By importing this file, you confirm that:
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="627"/>
         <source>&lt;None&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;없음&gt;</translation>
     </message>
 </context>
 <context>
@@ -15588,7 +15632,7 @@ By importing this file, you confirm that:
     <message>
         <location filename="../sources/itemdescription.cpp" line="52"/>
         <source>Junction</source>
-        <translation type="unfinished"></translation>
+        <translation>접속점</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="53"/>
@@ -15668,12 +15712,12 @@ By importing this file, you confirm that:
     <message>
         <location filename="../sources/itemdescription.cpp" line="123"/>
         <source>Structure box</source>
-        <translation type="unfinished"></translation>
+        <translation>구조 상자</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="124"/>
         <source>Structure box %1</source>
-        <translation type="unfinished"></translation>
+        <translation>구조 상자 %1</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="127"/>
@@ -15737,69 +15781,69 @@ By importing this file, you confirm that:
     <message>
         <location filename="../sources/labellistexport.cpp" line="349"/>
         <source>Export labels for printing</source>
-        <translation type="unfinished"></translation>
+        <translation>인쇄용 라벨 내보내기</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="352"/>
         <source>One label per line, for label printer software:</source>
-        <translation type="unfinished"></translation>
+        <translation>라벨 프린터 소프트웨어용으로 한 줄에 라벨 하나:</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="356"/>
         <source>Device tags (one per device, in folio order)</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 기호 (장치당 하나, 도면 순서)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="357"/>
         <source>Terminal markers (strip by strip, in strip order)</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 마커 (단자대별, 단자대 순서)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="358"/>
         <source>Cable numbers (in folio order)</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 번호 (도면 순서)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="359"/>
         <source>Wire numbers (one per wire)</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 번호 (전선당 하나)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="371"/>
         <source>Full designation (=plant+location-tag)</source>
-        <translation type="unfinished"></translation>
+        <translation>전체 명칭 (=설비+위치-기호)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="379"/>
         <source>Save as CSV...</source>
-        <translation type="unfinished"></translation>
+        <translation>CSV로 저장...</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="404"/>
         <source>This project has none.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 프로젝트에는 없습니다.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/labellistexport.cpp" line="406"/>
         <source>%n label(s), the first: %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>라벨 %n개, 첫 번째: %1</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="418"/>
         <source>There are no labels of this kind to export.</source>
-        <translation type="unfinished"></translation>
+        <translation>내보낼 이 종류의 라벨이 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="426"/>
         <source>labels</source>
-        <translation type="unfinished"></translation>
+        <translation>labels</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="430"/>
         <source>Save As...</source>
-        <translation type="unfinished"></translation>
+        <translation>다른 이름으로 저장...</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="431"/>
@@ -15815,7 +15859,8 @@ By importing this file, you confirm that:
         <location filename="../sources/labellistexport.cpp" line="438"/>
         <source>Unable to write %1:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에 쓸 수 없습니다:
+%2</translation>
     </message>
 </context>
 <context>
@@ -15827,12 +15872,12 @@ By importing this file, you confirm that:
         <location filename="../sources/ui/layersdialog.cpp" line="360"/>
         <location filename="../sources/ui/layersdialog.cpp" line="571"/>
         <source>Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="127"/>
         <source>A layer holds lines, shapes, free texts and pictures. What is on a layer switched off is hidden on the screen, in print and in exports.</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어에는 선, 도형, 자유 텍스트 및 그림이 들어갑니다. 꺼진 레이어의 내용은 화면, 인쇄, 내보내기에서 숨겨집니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="137"/>
@@ -15842,12 +15887,12 @@ By importing this file, you confirm that:
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="140"/>
         <source>Search by name or description...</source>
-        <translation type="unfinished"></translation>
+        <translation>이름 또는 설명으로 검색...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="149"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="150"/>
@@ -15862,7 +15907,7 @@ By importing this file, you confirm that:
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="152"/>
         <source>Shown</source>
-        <translation type="unfinished"></translation>
+        <translation>표시됨</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="153"/>
@@ -15872,35 +15917,35 @@ By importing this file, you confirm that:
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="154"/>
         <source>Locked</source>
-        <translation type="unfinished"></translation>
+        <translation>잠김</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="187"/>
         <source>Add new layer...</source>
-        <translation type="unfinished"></translation>
+        <translation>새 레이어 추가...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="189"/>
         <source>Rename layer...</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 이름 바꾸기...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="190"/>
         <location filename="../sources/ui/layersdialog.cpp" line="384"/>
         <source>Remove layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 제거</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="191"/>
         <source>Add to layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어에 추가</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="192"/>
         <location filename="../sources/ui/layersdialog.cpp" line="229"/>
         <location filename="../sources/ui/layersdialog.cpp" line="499"/>
         <source>Remove from layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어에서 제거</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="193"/>
@@ -15915,28 +15960,28 @@ By importing this file, you confirm that:
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="196"/>
         <source>Load standard layers</source>
-        <translation type="unfinished"></translation>
+        <translation>표준 레이어 불러오기</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="201"/>
         <location filename="../sources/ui/layersdialog.cpp" line="808"/>
         <source>Elements on selected layer</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 레이어의 요소</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="206"/>
         <source>Folio</source>
-        <translation type="unfinished"></translation>
+        <translation>도면</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="206"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>유형</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="206"/>
         <source>Element / Text</source>
-        <translation type="unfinished"></translation>
+        <translation>요소 / 텍스트</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="225"/>
@@ -15959,12 +16004,12 @@ By importing this file, you confirm that:
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="246"/>
         <source>Layer groups: the layers to show together</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 그룹: 함께 표시할 레이어</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="261"/>
         <source>Add...</source>
-        <translation type="unfinished"></translation>
+        <translation>추가...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="262"/>
@@ -15974,7 +16019,7 @@ By importing this file, you confirm that:
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="264"/>
         <source>Show this group</source>
-        <translation type="unfinished"></translation>
+        <translation>이 그룹 표시</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="306"/>
@@ -15982,99 +16027,101 @@ By importing this file, you confirm that:
         <location filename="../sources/ui/layersdialog.cpp" line="1518"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1525"/>
         <source>Import layers</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="308"/>
         <source>Layer files (*.csv *.qetlayers *.xml);;CSV files (*.csv);;XML files (*.qetlayers *.xml)</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 파일 (*.csv *.qetlayers *.xml);;CSV 파일 (*.csv);;XML 파일 (*.qetlayers *.xml)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="320"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1461"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1480"/>
         <source>Export layers</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 내보내기</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="322"/>
         <source>CSV files (*.csv);;XML files (*.qetlayers *.xml)</source>
-        <translation type="unfinished"></translation>
+        <translation>CSV 파일 (*.csv);;XML 파일 (*.qetlayers *.xml)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="334"/>
         <source>Add a layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 추가</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="335"/>
         <location filename="../sources/ui/layersdialog.cpp" line="353"/>
         <source>Name of the layer:</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 이름:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="340"/>
         <location filename="../sources/ui/layersdialog.cpp" line="361"/>
         <source>There already is a layer of this name.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 이름의 레이어가 이미 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="352"/>
         <source>Rename the layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 이름 바꾸기</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="385"/>
         <source>Layer &quot;%1&quot; still contains %2 element(s).
 Do you really want to remove this layer?
 (The elements will remain on the sheet without a layer.)</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 &quot;%1&quot;에 아직 요소 %2개가 있습니다.
+이 레이어를 정말 제거하시겠습니까?
+(요소는 레이어 없이 시트에 남습니다.)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="566"/>
         <source>Add a layer group</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 그룹 추가</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="567"/>
         <source>Name of the group:</source>
-        <translation type="unfinished"></translation>
+        <translation>그룹 이름:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="572"/>
         <source>There already is a group of this name.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 이름의 그룹이 이미 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="746"/>
         <source>Reset to individual color</source>
-        <translation type="unfinished"></translation>
+        <translation>개별 색상으로 재설정</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="747"/>
         <source>Choose color...</source>
-        <translation type="unfinished"></translation>
+        <translation>색상 선택...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="840"/>
         <source>Folio %1</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="849"/>
         <source>Frame and title block</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 틀 및 표제란</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="850"/>
         <source>Sheet border</source>
-        <translation type="unfinished"></translation>
+        <translation>시트 테두리</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="893"/>
         <location filename="../sources/ui/layersdialog.cpp" line="895"/>
         <source>Structure box</source>
-        <translation type="unfinished"></translation>
+        <translation>구조 상자</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="901"/>
@@ -16099,7 +16146,7 @@ Do you really want to remove this layer?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="907"/>
         <source>Path</source>
-        <translation type="unfinished"></translation>
+        <translation>경로</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="908"/>
@@ -16109,7 +16156,7 @@ Do you really want to remove this layer?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="917"/>
         <source>Free text</source>
-        <translation type="unfinished"></translation>
+        <translation>자유 텍스트</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="922"/>
@@ -16119,7 +16166,7 @@ Do you really want to remove this layer?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="931"/>
         <source>Symbol text</source>
-        <translation type="unfinished"></translation>
+        <translation>기호 텍스트</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="948"/>
@@ -16150,58 +16197,59 @@ Do you really want to remove this layer?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="998"/>
         <source>Elements on layer &quot;%1&quot; (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 &quot;%1&quot;의 요소 (%2)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1193"/>
         <source>Delete selected layer elements</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 레이어 요소 삭제</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1341"/>
         <source>Choose layer color</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 색상 선택</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1462"/>
         <source>Unable to open file for writing: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>쓰기용으로 파일을 열 수 없습니다: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1481"/>
         <source>Layers exported successfully.</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어를 내보냈습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1494"/>
         <source>Unable to open file for reading: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>읽기용으로 파일을 열 수 없습니다: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1519"/>
         <source>No valid layers found in file.</source>
-        <translation type="unfinished"></translation>
+        <translation>파일에서 유효한 레이어를 찾을 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1526"/>
         <source>Successfully imported %1 layers.</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 %1개를 가져왔습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1580"/>
         <source>Unknown layer</source>
-        <translation type="unfinished"></translation>
+        <translation>알 수 없는 레이어</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1584"/>
         <source>The symbol uses layer &quot;%1&quot;, which does not exist in this project yet.
 How would you like to proceed?</source>
-        <translation type="unfinished"></translation>
+        <translation>기호가 이 프로젝트에 아직 없는 레이어 &quot;%1&quot;을(를) 사용합니다.
+어떻게 진행하시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1592"/>
         <source>Create new layer &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>새 레이어 &quot;%1&quot; 만들기</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1598"/>
@@ -16211,27 +16259,27 @@ How would you like to proceed?</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1600"/>
         <source>Optional (e.g. Klimatechnik)</source>
-        <translation type="unfinished"></translation>
+        <translation>선택 사항 (예: Klimatechnik)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1606"/>
         <source>Assign to existing layer:</source>
-        <translation type="unfinished"></translation>
+        <translation>기존 레이어에 할당:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1634"/>
         <source>Place without a layer (default)</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 없이 배치 (기본값)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1655"/>
         <source>Use this choice as default for further unknown layers in this project (do not ask again)</source>
-        <translation type="unfinished"></translation>
+        <translation>이 프로젝트에서 이후 알 수 없는 레이어에 이 선택을 기본값으로 사용 (다시 묻지 않음)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1659"/>
         <source>You can re-enable this prompt anytime in Project &gt; Properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 확인 창은 언제든지 프로젝트 &gt; 속성에서 다시 켤 수 있습니다.</translation>
     </message>
 </context>
 <context>
@@ -16384,34 +16432,34 @@ How would you like to proceed?</source>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="119"/>
         <source>Star: link every report of this name on the other folios</source>
-        <translation type="unfinished"></translation>
+        <translation>별형: 다른 도면에 있는 이 이름의 모든 참조에 연결</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="120"/>
         <source>One source going out to many folios, a +24V say: the report is linked to every free report of the other kind with its name and shows all their positions.</source>
-        <translation type="unfinished"></translation>
+        <translation>+24V처럼 하나의 출처가 여러 도면으로 나가는 경우: 이 참조는 같은 이름을 가진 반대 종류의 모든 빈 참조에 연결되고 그 위치를 모두 표시합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="127"/>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="430"/>
         <source>Show as pair cross-reference...</source>
-        <translation type="unfinished"></translation>
+        <translation>쌍 교차 참조로 표시...</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="128"/>
         <source>Draw this contact once more on another folio, as a drawing only: it follows the label and terminals of this contact, and the two point at each other</source>
-        <translation type="unfinished"></translation>
+        <translation>이 접점을 다른 도면에 그림으로만 한 번 더 그립니다: 이 접점의 라벨과 단자를 따르며, 두 그림이 서로를 가리킵니다</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="153"/>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="164"/>
         <source>Pair cross-reference</source>
-        <translation type="unfinished"></translation>
+        <translation>쌍 교차 참조</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="154"/>
         <source>Folio to show the contact on:</source>
-        <translation type="unfinished"></translation>
+        <translation>접점을 표시할 도면:</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="312"/>
@@ -16441,12 +16489,12 @@ Bring them into one terminal strip first.</source>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="427"/>
         <source>Make it an ordinary contact (its real contact is gone)</source>
-        <translation type="unfinished"></translation>
+        <translation>일반 접점으로 만들기 (실제 접점이 없어짐)</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="429"/>
         <source>Go to the real contact (this is its pair cross-reference)</source>
-        <translation type="unfinished"></translation>
+        <translation>실제 접점으로 이동 (이것은 그 쌍 교차 참조입니다)</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="727"/>
@@ -16481,7 +16529,7 @@ Bring them into one terminal strip first.</source>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="793"/>
         <source>This device has no free contact of this kind: every part of its device type is drawn.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 장치에는 이 종류의 빈 접점이 없습니다: 장치 유형의 모든 부분이 이미 그려졌습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="843"/>
@@ -16549,22 +16597,22 @@ Bring them into one terminal strip first.</source>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="72"/>
         <source>The table shows the project&apos;s devices, one row each: reference, description, designation, article, number of symbols and first sheet. It follows the labels and the information of the symbols.</source>
-        <translation type="unfinished"></translation>
+        <translation>표는 프로젝트의 장치를 한 행에 하나씩 보여 줍니다: 참조, 설명, 명칭, 품목, 기호 수, 첫 시트. 기호의 라벨과 정보를 따릅니다.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="76"/>
         <source>The table shows the project&apos;s wires, one row each: wire number, both ends as device:terminal, cable, core and sheet. It follows the wiring and the labels.</source>
-        <translation type="unfinished"></translation>
+        <translation>표는 프로젝트의 전선을 한 행에 하나씩 보여 줍니다: 전선 번호, 장치:단자 형식의 양 끝, 케이블, 심선, 시트. 배선과 라벨을 따릅니다.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="80"/>
         <source>The table shows the I/O of the project&apos;s PLCs, one row per entry: PLC, address, type, function, comment, the device wired to it and its sheet. It follows the PLC&apos;s I/O table.</source>
-        <translation type="unfinished"></translation>
+        <translation>표는 프로젝트 PLC의 I/O를 항목당 한 행으로 보여 줍니다: PLC, 주소, 유형, 기능, 주석, 연결된 장치와 그 시트. PLC의 I/O 표를 따릅니다.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="84"/>
         <source>The table shows the project&apos;s signals, one row each: the wire numbers and names of one potential, its type, the terminals it joins and the sheets it is on. It follows the wiring.</source>
-        <translation type="unfinished"></translation>
+        <translation>표는 프로젝트의 신호를 한 행에 하나씩 보여 줍니다: 한 전위의 전선 번호와 이름, 유형, 연결하는 단자, 해당 시트. 배선을 따릅니다.</translation>
     </message>
 </context>
 <context>
@@ -16686,7 +16734,7 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="35"/>
         <source>Enter the labels, texts and values of this macro. Accept All takes the labels proposed.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 매크로의 라벨, 텍스트, 값을 입력하세요. 모두 수락을 누르면 제안된 라벨을 사용합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="42"/>
@@ -16729,42 +16777,42 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="52"/>
         <source>Part import from a manufacturer macro package</source>
-        <translation type="unfinished"></translation>
+        <translation>제조사 매크로 패키지에서 부품 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="57"/>
         <source>ZIP file with the EPLAN macros of a manufacturer</source>
-        <translation type="unfinished"></translation>
+        <translation>제조사의 EPLAN 매크로가 들어 있는 ZIP 파일</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="58"/>
         <source>Choose ZIP…</source>
-        <translation type="unfinished"></translation>
+        <translation>ZIP 선택…</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="61"/>
         <source>Folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>폴더…</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="62"/>
         <source>Unpacked macro package (folder)</source>
-        <translation type="unfinished"></translation>
+        <translation>압축 해제된 매크로 패키지 (폴더)</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="70"/>
         <source>Some manufacturers offer all their EPLAN macros in one download instead of single parts in the EPLAN Data Portal. Beckhoff: on beckhoff.com open any product page &gt; Documentation and downloads &gt; Macros &gt; &quot;EPLAN macros from 2.7&quot; (ZIP; needs a myBeckhoff login). Download it once and choose it here; the package is remembered.</source>
-        <translation type="unfinished"></translation>
+        <translation>일부 제조사는 EPLAN Data Portal의 개별 부품 대신 모든 EPLAN 매크로를 한 번에 다운로드하도록 제공합니다. Beckhoff: beckhoff.com에서 아무 제품 페이지나 연 뒤 Documentation and downloads &gt; Macros &gt; &quot;EPLAN macros from 2.7&quot; (ZIP, myBeckhoff 로그인 필요). 한 번 다운로드하여 여기서 선택하면 패키지가 기억됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="79"/>
         <source>Type, order number or text, e.g. EL1809 or &quot;analog 4-channel&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>유형, 주문 번호 또는 텍스트, 예: EL1809 또는 &quot;analog 4-channel&quot;</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="85"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>유형</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="85"/>
@@ -16779,7 +16827,7 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="104"/>
         <source>Package:</source>
-        <translation type="unfinished"></translation>
+        <translation>패키지:</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="105"/>
@@ -16789,80 +16837,81 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="125"/>
         <source>Import selected</source>
-        <translation type="unfinished"></translation>
+        <translation>선택 항목 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="128"/>
         <source>Import all</source>
-        <translation type="unfinished"></translation>
+        <translation>모두 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="129"/>
         <source>Every article of the package. Articles whose type folder exists already are left as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation>패키지의 모든 품목. 유형 폴더가 이미 있는 품목은 그대로 둡니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="154"/>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="179"/>
         <source>Choose the macro package first.</source>
-        <translation type="unfinished"></translation>
+        <translation>먼저 매크로 패키지를 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="163"/>
         <source>Unpacked macro package</source>
-        <translation type="unfinished"></translation>
+        <translation>압축 해제된 매크로 패키지</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="164"/>
         <source>Manufacturer macro package</source>
-        <translation type="unfinished"></translation>
+        <translation>제조사 매크로 패키지</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="165"/>
         <source>Macro packages (*.zip)</source>
-        <translation type="unfinished"></translation>
+        <translation>매크로 패키지 (*.zip)</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="171"/>
         <source>Reading the package…</source>
-        <translation type="unfinished"></translation>
+        <translation>패키지 읽는 중…</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="181"/>
         <source>This is no macro package:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>매크로 패키지가 아닙니다:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="201"/>
         <source>Order number: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>주문 번호: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="202"/>
         <source>no macro: terminals from the part data only</source>
-        <translation type="unfinished"></translation>
+        <translation>매크로 없음: 부품 데이터의 단자만 사용</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="206"/>
         <source>%1 of %2 articles</source>
-        <translation type="unfinished"></translation>
+        <translation>품목 %2개 중 %1개</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="207"/>
         <source>the first %1 are shown, narrow the search</source>
-        <translation type="unfinished"></translation>
+        <translation>처음 %1개만 표시됩니다. 검색 범위를 좁히세요</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="217"/>
         <source>Accept the terms first.</source>
-        <translation type="unfinished"></translation>
+        <translation>먼저 약관에 동의하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="238"/>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="246"/>
         <source>Importing the macro package…</source>
-        <translation type="unfinished"></translation>
+        <translation>매크로 패키지 가져오는 중…</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="238"/>
@@ -16873,18 +16922,19 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="252"/>
         <source>The import failed:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기에 실패했습니다:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="257"/>
         <source>%1 articles imported (%2 elements), %3 left as they were because their type folder exists already, %4 failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>품목 %1개를 가져왔습니다(요소 %2개). %3개는 유형 폴더가 이미 있어 그대로 두었고, %4개는 실패했습니다.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="274"/>
         <source>%n element(s) imported into</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>요소 %n개를 다음 위치로 가져왔습니다:</numerusform>
         </translation>
     </message>
 </context>
@@ -16893,39 +16943,40 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
     <message>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="47"/>
         <source>Type or text, e.g. EL1809</source>
-        <translation type="unfinished"></translation>
+        <translation>유형 또는 텍스트, 예: EL1809</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="86"/>
         <source>No macro package chosen yet: Part import &gt; From a manufacturer macro package (ZIP)…</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 선택한 매크로 패키지가 없습니다: 부품 가져오기 &gt; 제조사 매크로 패키지에서 (ZIP)…</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="123"/>
         <source>%1 articles in %2. Grey entries are not converted yet: a double click converts the type and shows it in the company collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2의 품목 %1개. 회색 항목은 아직 변환되지 않았습니다: 두 번 클릭하면 유형을 변환하여 회사 컬렉션에 표시합니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="135"/>
         <source>In the company collection. Double click: show it there.</source>
-        <translation type="unfinished"></translation>
+        <translation>회사 컬렉션에 있습니다. 두 번 클릭: 해당 위치에 표시.</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="136"/>
         <source>Not converted yet. Double click: convert this type into the company collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 변환되지 않았습니다. 두 번 클릭: 이 유형을 회사 컬렉션으로 변환.</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="181"/>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="201"/>
         <source>Manufacturer macro package</source>
-        <translation type="unfinished"></translation>
+        <translation>제조사 매크로 패키지</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="202"/>
         <source>%1 could not be converted:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1을(를) 변환할 수 없습니다:
+%2</translation>
     </message>
 </context>
 <context>
@@ -17066,7 +17117,7 @@ qet MCP 서버로: qet_recording_read로 읽고, 같은 일을 일반적으로 �
     <message>
         <location filename="../sources/ui/masterpropertieswidget.cpp" line="316"/>
         <source>This device has no free contact of this kind: every part of its device type is drawn.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 장치에는 이 종류의 빈 접점이 없습니다: 장치 유형의 모든 부분이 이미 그려졌습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/masterpropertieswidget.cpp" line="349"/>
@@ -17143,7 +17194,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="61"/>
         <source>Edit the item. Fields left empty stay empty in the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>항목을 편집합니다. 비워 둔 필드는 파일에서도 비어 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="104"/>
@@ -17168,12 +17219,12 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="178"/>
         <source>Unfinished number</source>
-        <translation type="unfinished"></translation>
+        <translation>완성되지 않은 번호</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="179"/>
         <source>Finish the number or empty the field.</source>
-        <translation type="unfinished"></translation>
+        <translation>번호를 완성하거나 필드를 비우세요.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="189"/>
@@ -17209,12 +17260,12 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materiallist.cpp" line="916"/>
         <source>The entry to edit no longer exists in the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>편집할 항목이 파일에 더 이상 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materiallist.cpp" line="994"/>
         <source>The selected entry no longer exists in the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 항목이 파일에 더 이상 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materiallist.cpp" line="1147"/>
@@ -17249,12 +17300,12 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="79"/>
         <source>Group:</source>
-        <translation type="unfinished"></translation>
+        <translation>그룹:</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="86"/>
         <source>Group list entries by manufacturer, category, or show a flat list</source>
-        <translation type="unfinished"></translation>
+        <translation>목록 항목을 제조사, 범주별로 그룹화하거나 단순 목록으로 표시</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="93"/>
@@ -17264,12 +17315,12 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="102"/>
         <source>Disable filtering or choose a field to filter by</source>
-        <translation type="unfinished"></translation>
+        <translation>필터링을 끄거나 필터 기준 필드 선택</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="118"/>
         <source>Select the value to filter by</source>
-        <translation type="unfinished"></translation>
+        <translation>필터 기준 값 선택</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="142"/>
@@ -17289,7 +17340,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="191"/>
         <source>Field</source>
-        <translation type="unfinished"></translation>
+        <translation>필드</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="196"/>
@@ -17300,40 +17351,40 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="210"/>
         <source>New — Add a new item to the list</source>
         <extracomment>button adding a new row to the material list file</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>새로 만들기 — 목록에 새 항목 추가</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="223"/>
         <source>Edit — Edit the selected item in the list</source>
         <extracomment>button editing the selected row in the material list file</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>편집 — 목록에서 선택한 항목 편집</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="236"/>
         <source>Duplicate — Duplicate the selected item in the list</source>
         <extracomment>button duplicating the selected row in the material list file</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>복제 — 목록에서 선택한 항목 복제</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="249"/>
         <source>Remove — Remove selected item(s) from the list</source>
         <extracomment>button removing the selected row(s) from the material list file</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>제거 — 목록에서 선택한 항목 제거</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="259"/>
         <source>Import... — Import entries from a CSV file into the materials list</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기... — CSV 파일에서 자재 목록으로 항목 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="269"/>
         <source>Export... — Export all, visible, or selected entries to a CSV file</source>
-        <translation type="unfinished"></translation>
+        <translation>내보내기... — 전체, 표시된 항목 또는 선택한 항목을 CSV 파일로 내보내기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="279"/>
         <source>Settings — Open QElectroTech settings to configure the materials list file</source>
-        <translation type="unfinished"></translation>
+        <translation>설정 — 자재 목록 파일을 구성하려면 QElectroTech 설정 열기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="330"/>
@@ -17364,12 +17415,12 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="126"/>
         <source>Choose or enter a category</source>
-        <translation type="unfinished"></translation>
+        <translation>범주 선택 또는 입력</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="145"/>
         <source>How many cores this cable has. The dash means unspecified.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 케이블의 심선 수. 대시(-)는 지정되지 않음을 뜻합니다.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="161"/>
@@ -17421,7 +17472,7 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="529"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="589"/>
         <source>(Empty)</source>
-        <translation type="unfinished"></translation>
+        <translation>(비어 있음)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="660"/>
@@ -17441,17 +17492,17 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="731"/>
         <source>Add the colors of the cores, in the order of the cores</source>
-        <translation type="unfinished"></translation>
+        <translation>심선 순서대로 심선 색상 추가</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="748"/>
         <source>Remove the last color</source>
-        <translation type="unfinished"></translation>
+        <translation>마지막 색상 제거</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="755"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>지우기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="772"/>
@@ -17461,7 +17512,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="814"/>
         <source>Editing entry</source>
-        <translation type="unfinished"></translation>
+        <translation>항목 편집</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1066"/>
@@ -17476,12 +17527,12 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1117"/>
         <source>Unfinished number</source>
-        <translation type="unfinished"></translation>
+        <translation>완성되지 않은 번호</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1118"/>
         <source>Finish the number or empty the field.</source>
-        <translation type="unfinished"></translation>
+        <translation>번호를 완성하거나 필드를 비우세요.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1130"/>
@@ -17510,43 +17561,43 @@ Do you still want to link this slave contact?</source>
     <message numerus="yes">
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1257"/>
         <source>Export Materials List (%n item(s) selected for export)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>자재 목록 내보내기 (내보낼 항목 %n개 선택됨)</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1259"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1324"/>
         <source>CSV files (*.csv);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>CSV 파일 (*.csv);;모든 파일 (*)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1273"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1280"/>
         <source>Export Materials List</source>
-        <translation type="unfinished"></translation>
+        <translation>자재 목록 내보내기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1274"/>
         <source>Unable to write the export file.</source>
-        <translation type="unfinished"></translation>
+        <translation>내보내기 파일을 쓸 수 없습니다.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1281"/>
         <source>Exported %n entry(s) to %1.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>항목 %n개를 %1(으)로 내보냈습니다.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1296"/>
         <source>Export Visible (%1)...</source>
-        <translation type="unfinished"></translation>
+        <translation>표시된 항목 내보내기 (%1)...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1300"/>
         <source>Export All (%1)...</source>
-        <translation type="unfinished"></translation>
+        <translation>모두 내보내기 (%1)...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1322"/>
@@ -17556,44 +17607,44 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1377"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1385"/>
         <source>Import Materials List</source>
-        <translation type="unfinished"></translation>
+        <translation>자재 목록 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1335"/>
         <source>Unable to read the import file.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 파일을 읽을 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1342"/>
         <source>The selected file contains no entries.</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 파일에 항목이 없습니다.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1353"/>
         <source>%n imported entry(s) share an existing item number with different values.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>가져온 항목 %n개가 기존 품목 번호와 같지만 값이 다릅니다.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1356"/>
         <source>Update existing</source>
-        <translation type="unfinished"></translation>
+        <translation>기존 항목 업데이트</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1357"/>
         <source>Skip existing</source>
-        <translation type="unfinished"></translation>
+        <translation>기존 항목 건너뛰기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1358"/>
         <source>Keep both</source>
-        <translation type="unfinished"></translation>
+        <translation>둘 다 유지</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1378"/>
         <source>Unable to save the imported entries.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져온 항목을 저장할 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1386"/>
@@ -17601,7 +17652,10 @@ Do you still want to link this slave contact?</source>
 Added: %1
 Updated: %2
 Skipped: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 완료.
+추가됨: %1
+업데이트됨: %2
+건너뜀: %3</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1446"/>
@@ -17616,48 +17670,48 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1474"/>
         <source>Duplicate material entry</source>
-        <translation type="unfinished"></translation>
+        <translation>자재 항목 복제</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1475"/>
         <source>Unable to duplicate selected entry in the material list.</source>
-        <translation type="unfinished"></translation>
+        <translation>자재 목록에서 선택한 항목을 복제할 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1496"/>
         <source>Are you sure you want to remove &quot;%1&quot; from the material list?</source>
-        <translation type="unfinished"></translation>
+        <translation>자재 목록에서 &quot;%1&quot;을(를) 제거하시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1497"/>
         <source>selected item</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 항목</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1499"/>
         <source>Are you sure you want to remove %1 selected items from the material list?</source>
-        <translation type="unfinished"></translation>
+        <translation>자재 목록에서 선택한 항목 %1개를 제거하시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1505"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1523"/>
         <source>Remove material entry</source>
-        <translation type="unfinished"></translation>
+        <translation>자재 항목 제거</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1524"/>
         <source>Unable to remove selected entry from the material list.</source>
-        <translation type="unfinished"></translation>
+        <translation>자재 목록에서 선택한 항목을 제거할 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1538"/>
         <source>New</source>
-        <translation type="unfinished"></translation>
+        <translation>새로 만들기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1542"/>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>편집</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1546"/>
@@ -17688,7 +17742,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="468"/>
         <source>Layer:</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어:</translation>
     </message>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="506"/>
@@ -17713,7 +17767,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="510"/>
         <source>Not part of the box around it</source>
-        <translation type="unfinished"></translation>
+        <translation>주변 상자에 속하지 않음</translation>
     </message>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="520"/>
@@ -17735,7 +17789,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="727"/>
         <source>Default (none)</source>
-        <translation type="unfinished"></translation>
+        <translation>기본값 (없음)</translation>
     </message>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="757"/>
@@ -18237,22 +18291,22 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="45"/>
         <source>Check open wire ends</source>
-        <translation type="unfinished"></translation>
+        <translation>열린 전선 끝 검사</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="52"/>
         <source>Each row is a wire that leads nowhere: to a folio report linked to no other report, into a junction on one side only, or on a potential that reaches one symbol terminal or none. Click a row to select its wires.</source>
-        <translation type="unfinished"></translation>
+        <translation>각 행은 아무 데도 이어지지 않는 전선입니다: 다른 참조에 연결되지 않은 도면 참조로 가거나, 한쪽만 연결된 분기점으로 가거나, 기호 단자에 하나만 닿거나 전혀 닿지 않는 전위에 있습니다. 행을 클릭하면 해당 전선이 선택됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Problem</source>
-        <translation type="unfinished"></translation>
+        <translation>문제</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Folio</source>
-        <translation type="unfinished"></translation>
+        <translation>도면</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
@@ -18267,7 +18321,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Wires</source>
-        <translation type="unfinished"></translation>
+        <translation>전선</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="71"/>
@@ -18277,33 +18331,33 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="86"/>
         <source>Folio report linked to no other report</source>
-        <translation type="unfinished"></translation>
+        <translation>다른 참조에 연결되지 않은 도면 참조</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="88"/>
         <source>Junction with one wire</source>
-        <translation type="unfinished"></translation>
+        <translation>전선이 하나뿐인 분기점</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="93"/>
         <source>Wires that reach no symbol terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>기호 단자에 닿지 않는 전선</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="94"/>
         <source>Wires that reach only one symbol terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>기호 단자 하나에만 닿는 전선</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="119"/>
         <source>Every wire leads somewhere.</source>
-        <translation type="unfinished"></translation>
+        <translation>모든 전선이 어딘가로 이어집니다.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/openwireendsdialog.cpp" line="121"/>
         <source>%n place(s) where wires stop and go nowhere.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>전선이 멈추고 아무 데도 이어지지 않는 곳이 %n군데 있습니다.</numerusform>
         </translation>
     </message>
     <message>
@@ -18317,37 +18371,37 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/undocommand/pairrepresentation.cpp" line="71"/>
         <source>No contact or no folio</source>
-        <translation type="unfinished"></translation>
+        <translation>접점 또는 도면 없음</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/pairrepresentation.cpp" line="73"/>
         <source>Only a contact can be shown as a pair cross-reference</source>
-        <translation type="unfinished"></translation>
+        <translation>접점만 쌍 교차 참조로 표시할 수 있습니다</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/pairrepresentation.cpp" line="77"/>
         <source>Link the contact to its coil or main function first</source>
-        <translation type="unfinished"></translation>
+        <translation>먼저 접점을 해당 코일 또는 주 기능에 연결하세요</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/pairrepresentation.cpp" line="80"/>
         <source>The project is read-only</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트가 읽기 전용입니다</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/pairrepresentation.cpp" line="86"/>
         <source>The symbol of the contact cannot be built</source>
-        <translation type="unfinished"></translation>
+        <translation>접점의 기호를 만들 수 없습니다</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/pairrepresentation.cpp" line="94"/>
         <source>Pair cross-reference of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 쌍 교차 참조</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/pairrepresentation.cpp" line="114"/>
         <source>Make %1 an ordinary contact</source>
-        <translation type="unfinished"></translation>
+        <translation>%1을(를) 일반 접점으로 만들기</translation>
     </message>
 </context>
 <context>
@@ -18355,7 +18409,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="649"/>
         <source>Built without Open CASCADE: devices with a STEP model are shown as boxes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Open CASCADE 없이 빌드됨: STEP 모델이 있는 장치는 상자로 표시됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="652"/>
@@ -18365,12 +18419,12 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="657"/>
         <source>%1: no depth given, shown %2 mm deep</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 깊이가 지정되지 않아 깊이 %2 mm로 표시</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="761"/>
         <source>There is nothing to export: the folio has no mounting surface.</source>
-        <translation type="unfinished"></translation>
+        <translation>내보낼 것이 없습니다: 도면에 장착면이 없습니다.</translation>
     </message>
 </context>
 <context>
@@ -18379,57 +18433,57 @@ Skipped: %3</source>
         <location filename="../sources/panel/panel3dview.cpp" line="149"/>
         <source>%1°</source>
         <comment>angles about x, y, z</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1°</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="150"/>
         <source>automatic (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>자동 (%1)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1018"/>
         <source>3D view of the cabinet layout</source>
-        <translation type="unfinished"></translation>
+        <translation>캐비닛 배치의 3D 보기</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1035"/>
         <source>Iso</source>
-        <translation type="unfinished"></translation>
+        <translation>등각</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1035"/>
         <source>Isometric view</source>
-        <translation type="unfinished"></translation>
+        <translation>등각 보기</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1036"/>
         <source>Front</source>
-        <translation type="unfinished"></translation>
+        <translation>정면</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1036"/>
         <source>View from the front</source>
-        <translation type="unfinished"></translation>
+        <translation>정면에서 보기</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1037"/>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>위</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1037"/>
         <source>View from above</source>
-        <translation type="unfinished"></translation>
+        <translation>위에서 보기</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1038"/>
         <source>Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>맞춤</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1038"/>
         <source>Show the whole scene</source>
-        <translation type="unfinished"></translation>
+        <translation>전체 장면 표시</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1040"/>
@@ -18439,28 +18493,28 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1040"/>
         <source>Read the layout of the folio again</source>
-        <translation type="unfinished"></translation>
+        <translation>도면의 배치를 다시 읽기</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1043"/>
         <source>Export glTF...</source>
-        <translation type="unfinished"></translation>
+        <translation>glTF 내보내기...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1043"/>
         <source>Save the scene as glTF (.glb) for a 3D viewer or a CAD program</source>
-        <translation type="unfinished"></translation>
+        <translation>3D 뷰어나 CAD 프로그램용으로 장면을 glTF(.glb)로 저장</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1107"/>
         <location filename="../sources/panel/panel3dview.cpp" line="1435"/>
         <source>Align STEP model</source>
-        <translation type="unfinished"></translation>
+        <translation>STEP 모델 정렬</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1132"/>
         <source>Turn by 90°</source>
-        <translation type="unfinished"></translation>
+        <translation>90° 회전</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
@@ -18475,67 +18529,67 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
         <source>Z</source>
-        <translation type="unfinished"></translation>
+        <translation>Z</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1137"/>
         <source>across the layout</source>
-        <translation type="unfinished"></translation>
+        <translation>배치의 가로 방향</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1137"/>
         <source>up the layout</source>
-        <translation type="unfinished"></translation>
+        <translation>배치의 위쪽 방향</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1137"/>
         <source>out of the layout, towards you</source>
-        <translation type="unfinished"></translation>
+        <translation>배치에서 바깥쪽, 사용자 방향</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1144"/>
         <source>The %1 axis: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 축: %2</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1151"/>
         <source>+90°</source>
-        <translation type="unfinished"></translation>
+        <translation>+90°</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1151"/>
         <source>−90°</source>
-        <translation type="unfinished"></translation>
+        <translation>−90°</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1154"/>
         <source>Turn the model about %1 the way the arrows of its ring point (key %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>링의 화살표 방향으로 %1 축을 중심으로 모델 회전 (키 %1)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1155"/>
         <source>Turn the model about %1 against the arrows of its ring (Shift+%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>링의 화살표 반대 방향으로 %1 축을 중심으로 모델 회전 (Shift+%1)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1165"/>
         <source>Pick the front face</source>
-        <translation type="unfinished"></translation>
+        <translation>정면 면 선택</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1169"/>
         <source>Then click the face of the model that should look to the front of the cabinet: the model is turned so, and about the front so it fits its footprint best</source>
-        <translation type="unfinished"></translation>
+        <translation>그런 다음 캐비닛 정면을 향해야 할 모델 면을 클릭하세요: 모델이 그에 맞게 회전하고, 설치 면적에 가장 잘 맞도록 정면 축을 중심으로도 회전합니다</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1176"/>
         <source>Place face on plate (F)</source>
-        <translation type="unfinished"></translation>
+        <translation>면을 판에 놓기 (F)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1180"/>
         <source>Then click the face of the model that lies on the mounting plate or the DIN rail: the model is turned so, and about it so it fits its footprint best</source>
-        <translation type="unfinished"></translation>
+        <translation>그런 다음 장착판이나 DIN 레일에 닿는 모델 면을 클릭하세요: 모델이 그에 맞게 회전하고, 설치 면적에 가장 잘 맞도록 그 축을 중심으로도 회전합니다</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1189"/>
@@ -18545,17 +18599,17 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1205"/>
         <source>The turn about %1 of the layout; the model is turned about x first, then y, then z</source>
-        <translation type="unfinished"></translation>
+        <translation>배치의 %1 축 중심 회전. 모델은 x, y, z 순서로 회전합니다</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1223"/>
         <source>Drag a ring to turn freely: between the dashed circles it snaps to 45°, on the scale just outside the ring to 5°.</source>
-        <translation type="unfinished"></translation>
+        <translation>링을 끌면 자유롭게 회전합니다: 점선 원 사이에서는 45° 단위, 링 바로 바깥 눈금에서는 5° 단위로 맞춰집니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1230"/>
         <source>Shift</source>
-        <translation type="unfinished"></translation>
+        <translation>Shift</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1243"/>
@@ -18565,27 +18619,27 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1257"/>
         <source>Or Ctrl + drag the model, or the arrow keys and Page Up/Down (Shift: 10 mm, Ctrl: 0.1 mm).</source>
-        <translation type="unfinished"></translation>
+        <translation>또는 Ctrl + 모델 끌기, 화살표 키, Page Up/Down (Shift: 10 mm, Ctrl: 0.1 mm).</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1280"/>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>자동</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1283"/>
         <source>Turn the model to fit its footprint again and take the shift away</source>
-        <translation type="unfinished"></translation>
+        <translation>모델을 설치 면적에 다시 맞추고 이동을 없애기</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1294"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>실행 취소</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1298"/>
         <source>Take back the last turn or shift made here (Ctrl+Z in the view)</source>
-        <translation type="unfinished"></translation>
+        <translation>여기서 마지막으로 한 회전 또는 이동 되돌리기 (뷰에서 Ctrl+Z)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1302"/>
@@ -18595,18 +18649,18 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1306"/>
         <source>Make the step taken back again (Ctrl+Y in the view)</source>
-        <translation type="unfinished"></translation>
+        <translation>되돌린 단계를 다시 실행 (뷰에서 Ctrl+Y)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1316"/>
         <location filename="../sources/panel/panel3dview.cpp" line="1439"/>
         <source>Discard</source>
-        <translation type="unfinished"></translation>
+        <translation>버리기</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1319"/>
         <source>Show every model as the project has it again</source>
-        <translation type="unfinished"></translation>
+        <translation>모든 모델을 프로젝트에 저장된 상태로 다시 표시</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1321"/>
@@ -18618,79 +18672,79 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1324"/>
         <source>Keep the alignment in the project (step_orientation or step_rotation, and step_offset), one undo step</source>
-        <translation type="unfinished"></translation>
+        <translation>정렬을 프로젝트에 유지 (step_orientation 또는 step_rotation, step_offset), 실행 취소 한 단계</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1341"/>
         <source>%1 has no STEP model.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에 STEP 모델이 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1345"/>
         <source>Click a device with a STEP model in the view to turn and shift its model. Cabinet layout &gt; Assign STEP model... gives a device one.</source>
-        <translation type="unfinished"></translation>
+        <translation>뷰에서 STEP 모델이 있는 장치를 클릭하면 모델을 회전하고 이동할 수 있습니다. 캐비닛 배치 &gt; STEP 모델 할당...으로 장치에 모델을 지정합니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1347"/>
         <source>This build reads no STEP models (built without Open CASCADE).</source>
-        <translation type="unfinished"></translation>
+        <translation>이 빌드는 STEP 모델을 읽지 않습니다 (Open CASCADE 없이 빌드됨).</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1353"/>
         <source>%1 – %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 – %2</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1354"/>
         <source>Click a ring to turn the model by 90° the way its arrows point, Shift + click the other way.</source>
-        <translation type="unfinished"></translation>
+        <translation>링을 클릭하면 화살표 방향으로 모델이 90° 회전하고, Shift + 클릭하면 반대 방향으로 회전합니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1364"/>
         <source>Model: %1 × %2 × %3 mm&lt;br&gt;Footprint: %4 × %5 mm&lt;br&gt;Orientation: %6</source>
-        <translation type="unfinished"></translation>
+        <translation>모델: %1 × %2 × %3 mm&lt;br&gt;설치 면적: %4 × %5 mm&lt;br&gt;방향: %6</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1369"/>
         <source>Width and height do not match the footprint: turn the model, or check width_mm and height_mm.</source>
-        <translation type="unfinished"></translation>
+        <translation>너비와 높이가 설치 면적과 맞지 않습니다: 모델을 회전하거나 width_mm와 height_mm를 확인하세요.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1376"/>
         <source>Apply (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>적용 (%1)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panel3dview.cpp" line="1410"/>
         <source>Align %n STEP model(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>STEP 모델 %n개 정렬</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panel3dview.cpp" line="1436"/>
         <source>The alignment of %n STEP model(s) is not applied yet.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>STEP 모델 %n개의 정렬이 아직 적용되지 않았습니다.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1468"/>
         <source>This folio has no mounting surface (Cabinet layout &gt; Insert mounting surface).</source>
-        <translation type="unfinished"></translation>
+        <translation>이 도면에 장착면이 없습니다 (캐비닛 배치 &gt; 장착면 삽입).</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panel3dview.cpp" line="1470"/>
         <source>%n bodies; a click selects the part on the folio.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>바디 %n개. 클릭하면 도면에서 해당 부품이 선택됩니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panel3dview.cpp" line="1474"/>
         <source>... and %n more</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>... 외 %n개</numerusform>
         </translation>
     </message>
     <message>
@@ -18698,17 +18752,17 @@ Skipped: %3</source>
         <location filename="../sources/panel/panel3dview.cpp" line="1488"/>
         <location filename="../sources/panel/panel3dview.cpp" line="1494"/>
         <source>Export 3D view</source>
-        <translation type="unfinished"></translation>
+        <translation>3D 보기 내보내기</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1485"/>
         <source>This folio has no mounting surface: there is nothing to export.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 도면에 장착면이 없습니다: 내보낼 것이 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1489"/>
         <source>glTF binary (*.glb)</source>
-        <translation type="unfinished"></translation>
+        <translation>glTF 바이너리 (*.glb)</translation>
     </message>
 </context>
 <context>
@@ -18716,37 +18770,37 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="167"/>
         <source>Drag: turn, right drag: move, wheel: zoom, click: select on the folio</source>
-        <translation type="unfinished"></translation>
+        <translation>끌기: 회전, 오른쪽 끌기: 이동, 휠: 확대/축소, 클릭: 도면에서 선택</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="245"/>
         <source>Nothing to show</source>
-        <translation type="unfinished"></translation>
+        <translation>표시할 것 없음</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="659"/>
         <source>snaps to 45°</source>
-        <translation type="unfinished"></translation>
+        <translation>45° 단위로 맞춤</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="659"/>
         <source>snaps to 5°</source>
-        <translation type="unfinished"></translation>
+        <translation>5° 단위로 맞춤</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="659"/>
         <source>free</source>
-        <translation type="unfinished"></translation>
+        <translation>자유</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="719"/>
         <source>Click the face of the model that looks to the front (Esc: cancel)</source>
-        <translation type="unfinished"></translation>
+        <translation>정면을 향하는 모델 면을 클릭하세요 (Esc: 취소)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="720"/>
         <source>Click the face of the model that lies on the mounting plate (Esc: cancel)</source>
-        <translation type="unfinished"></translation>
+        <translation>장착판에 닿는 모델 면을 클릭하세요 (Esc: 취소)</translation>
     </message>
 </context>
 <context>
@@ -18754,120 +18808,120 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="202"/>
         <source>Build cabinet layout</source>
-        <translation type="unfinished"></translation>
+        <translation>캐비닛 배치 만들기</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="241"/>
         <source>Mounting surface</source>
-        <translation type="unfinished"></translation>
+        <translation>장착면</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="242"/>
         <source>A mounting plate, door or wall of its real size, drawn to scale.</source>
-        <translation type="unfinished"></translation>
+        <translation>실제 크기의 장착판, 문 또는 벽을 축척에 맞게 그립니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="243"/>
         <source>Insert...</source>
-        <translation type="unfinished"></translation>
+        <translation>삽입...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="251"/>
         <source>Rows of devices</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 행 수</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="257"/>
         <source>Width of the ducts</source>
-        <translation type="unfinished"></translation>
+        <translation>덕트 너비</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="258"/>
         <source>Insert</source>
-        <translation type="unfinished"></translation>
+        <translation>삽입</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="261"/>
         <source>Insert a mounting surface on this folio first.</source>
-        <translation type="unfinished"></translation>
+        <translation>먼저 이 도면에 장착면을 삽입하세요.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelassistant.cpp" line="266"/>
         <source>The mounting surface is too small for %n row(s) of this duct width.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>이 덕트 너비로는 장착면이 %n개 행을 넣기에 너무 작습니다.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="272"/>
         <source>DIN rails and cable ducts</source>
-        <translation type="unfinished"></translation>
+        <translation>DIN 레일 및 케이블 덕트</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="273"/>
         <source>Ducts along the edges and between the rows, one DIN rail per row. Move or stretch them afterwards.</source>
-        <translation type="unfinished"></translation>
+        <translation>가장자리와 행 사이에 덕트를, 행마다 DIN 레일 하나를 둡니다. 나중에 이동하거나 늘일 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="276"/>
         <source>Devices from the schematic</source>
-        <translation type="unfinished"></translation>
+        <translation>회로도의 장치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="277"/>
         <source>The devices of the project as rectangles of their size on the DIN rails.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트의 장치를 DIN 레일 위에 실제 크기의 사각형으로 표시합니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="278"/>
         <location filename="../sources/panel/panelassistant.cpp" line="281"/>
         <source>Place...</source>
-        <translation type="unfinished"></translation>
+        <translation>배치...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="279"/>
         <source>Terminal strips</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="280"/>
         <source>The terminal strips of the project, as long as their terminals are wide.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트의 단자대를 단자 너비 합만큼의 길이로 배치합니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="282"/>
         <source>Check</source>
-        <translation type="unfinished"></translation>
+        <translation>검사</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="283"/>
         <source>Parts on each other, in a duct, beyond the surface, without a hold, too close, full ducts.</source>
-        <translation type="unfinished"></translation>
+        <translation>겹친 부품, 덕트 안의 부품, 장착면 밖의 부품, 고정 없는 부품, 너무 가까운 부품, 꽉 찬 덕트.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="284"/>
         <source>Layout check</source>
-        <translation type="unfinished"></translation>
+        <translation>배치 검사</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="289"/>
         <source>DXF...</source>
-        <translation type="unfinished"></translation>
+        <translation>DXF...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="290"/>
         <source>Wire list...</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 목록...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="291"/>
         <source>Manufacturing</source>
-        <translation type="unfinished"></translation>
+        <translation>제작</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="292"/>
         <source>The drilling patterns as DXF and the wire list as CSV.</source>
-        <translation type="unfinished"></translation>
+        <translation>드릴 패턴은 DXF로, 전선 목록은 CSV로.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="338"/>
@@ -18875,47 +18929,47 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelassistant.cpp" line="340"/>
         <location filename="../sources/panel/panelassistant.cpp" line="341"/>
         <source>Not yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 없음.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelassistant.cpp" line="338"/>
         <source>%n mounting surface(s) on this folio.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>이 도면에 장착면 %n개.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelassistant.cpp" line="339"/>
         <source>%n DIN rail(s) and duct(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>DIN 레일 및 덕트 %n개.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelassistant.cpp" line="340"/>
         <source>%n device(s) placed.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>장치 %n개 배치됨.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelassistant.cpp" line="341"/>
         <source>%n terminal strip(s) placed.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>단자대 %n개 배치됨.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelassistant.cpp" line="342"/>
         <source>%n finding(s) to look at.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>확인할 검사 결과 %n개.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="342"/>
         <source>No findings.</source>
-        <translation type="unfinished"></translation>
+        <translation>검사 결과 없음.</translation>
     </message>
 </context>
 <context>
@@ -18923,62 +18977,62 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="165"/>
         <source>insert mounting surface %1</source>
-        <translation type="unfinished"></translation>
+        <translation>장착면 %1 삽입</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="184"/>
         <source>insert DIN rail</source>
-        <translation type="unfinished"></translation>
+        <translation>DIN 레일 삽입</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="184"/>
         <source>insert cable duct</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 덕트 삽입</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="206"/>
         <source>insert DIN rails and cable ducts</source>
-        <translation type="unfinished"></translation>
+        <translation>DIN 레일 및 케이블 덕트 삽입</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="232"/>
         <source>insert cut-out</source>
-        <translation type="unfinished"></translation>
+        <translation>절개부 삽입</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="241"/>
         <source>insert keep-out area</source>
-        <translation type="unfinished"></translation>
+        <translation>금지 영역 삽입</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="358"/>
         <source>place devices on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에 장치 배치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="401"/>
         <source>Without a size, not placed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>크기가 없어 배치되지 않음: %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="403"/>
         <source>Larger than the mounting surface, not placed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>장착면보다 커서 배치되지 않음: %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="440"/>
         <source>Terminal strip %1</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="442"/>
         <source>place terminal strip %1</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 %1 배치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="577"/>
         <source>place %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 배치</translation>
     </message>
 </context>
 <context>
@@ -18986,59 +19040,59 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="99"/>
         <source>cable duct</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 덕트</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="131"/>
         <location filename="../sources/panel/panelcheck.cpp" line="143"/>
         <source>(no label)</source>
-        <translation type="unfinished"></translation>
+        <translation>(라벨 없음)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="134"/>
         <source>%1: check the 2D footprint for %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2의 2D 설치 면적을 확인하세요</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="138"/>
         <source>%1: reaches beyond the mounting surface</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 장착면 밖으로 벗어남</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="147"/>
         <source>%1: lies on %2 (%3)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2 위에 겹침 (%3)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="153"/>
         <location filename="../sources/panel/panelcheck.cpp" line="163"/>
         <source>%1: %2 mm from %3, %4 mm needed</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %3에서 %2 mm, %4 mm 필요</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="158"/>
         <source>%1: lies in %2 (%3)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2 안에 있음 (%3)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="176"/>
         <source>%1: lies on a DIN rail but cannot be mounted on one</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: DIN 레일 위에 있지만 레일에 장착할 수 없음</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="178"/>
         <source>%1: screwed to the surface (&quot;%2&quot;) but lies on a DIN rail</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 장착면에 나사로 고정(&quot;%2&quot;)되지만 DIN 레일 위에 있음</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="180"/>
         <source>%1: neither on a DIN rail nor with a drilling pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: DIN 레일 위에 있지도 않고 드릴 패턴도 없음</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="193"/>
         <source>%1: hole %2 at (%3 | %4) cuts into a hole of %5</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: (%3 | %4)의 구멍 %2이(가) %5의 구멍과 겹침</translation>
     </message>
 </context>
 <context>
@@ -19046,54 +19100,54 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="58"/>
         <source>Layout check</source>
-        <translation type="unfinished"></translation>
+        <translation>배치 검사</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="66"/>
         <source>Click a finding to select the part on the folio</source>
-        <translation type="unfinished"></translation>
+        <translation>검사 결과를 클릭하면 도면에서 해당 부품이 선택됩니다</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="72"/>
         <source>A cable duct filled to this or more is a finding</source>
-        <translation type="unfinished"></translation>
+        <translation>이 값 이상 채워진 케이블 덕트를 검사 결과로 표시</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="74"/>
         <source>Duct fill limit</source>
-        <translation type="unfinished"></translation>
+        <translation>덕트 충전 한계</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="75"/>
         <source>Check again</source>
-        <translation type="unfinished"></translation>
+        <translation>다시 검사</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="138"/>
         <source>No folio.</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 없음.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="143"/>
         <source>This folio has no mounting surface. Use &quot;Build cabinet layout...&quot; to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 도면에 장착면이 없습니다. &quot;캐비닛 배치 만들기...&quot;로 시작하세요.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="166"/>
         <source>Not on a layout yet: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 배치에 없음: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelassistant.cpp" line="167"/>
         <source>%n finding(s): click one to show the part.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>검사 결과 %n개: 하나를 클릭하면 해당 부품이 표시됩니다.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="168"/>
         <source>No findings.</source>
-        <translation type="unfinished"></translation>
+        <translation>검사 결과 없음.</translation>
     </message>
 </context>
 <context>
@@ -19101,54 +19155,54 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="108"/>
         <source>Single enclosure, free-standing</source>
-        <translation type="unfinished"></translation>
+        <translation>단독 외함, 독립 설치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="109"/>
         <source>Single enclosure, against a wall</source>
-        <translation type="unfinished"></translation>
+        <translation>단독 외함, 벽면 설치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="110"/>
         <source>First or last of a row, free-standing</source>
-        <translation type="unfinished"></translation>
+        <translation>열의 처음 또는 끝, 독립 설치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="111"/>
         <source>First or last of a row, against a wall</source>
-        <translation type="unfinished"></translation>
+        <translation>열의 처음 또는 끝, 벽면 설치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="112"/>
         <source>Middle of a row, free-standing</source>
-        <translation type="unfinished"></translation>
+        <translation>열의 중간, 독립 설치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="113"/>
         <source>Middle of a row, against a wall</source>
-        <translation type="unfinished"></translation>
+        <translation>열의 중간, 벽면 설치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="114"/>
         <source>Middle of a row, against a wall, top covered</source>
-        <translation type="unfinished"></translation>
+        <translation>열의 중간, 벽면 설치, 상부 덮개</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="196"/>
         <source>symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>기호</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="218"/>
         <source>schematic</source>
-        <translation type="unfinished"></translation>
+        <translation>회로도</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="221"/>
         <location filename="../sources/panel/panelclimate.cpp" line="442"/>
         <location filename="../sources/panel/panelclimate.cpp" line="468"/>
         <source>layout</source>
-        <translation type="unfinished"></translation>
+        <translation>배치</translation>
     </message>
 </context>
 <context>
@@ -19156,102 +19210,102 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="294"/>
         <source>Heat balance of the enclosure</source>
-        <translation type="unfinished"></translation>
+        <translation>외함의 열 평형</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="318"/>
         <source>Which faces of the enclosure give off heat (surface factors of IEC/TR 60890)</source>
-        <translation type="unfinished"></translation>
+        <translation>열을 방출하는 외함 면 (IEC/TR 60890의 표면 계수)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="322"/>
         <source>The warmest air the devices allow inside the enclosure</source>
-        <translation type="unfinished"></translation>
+        <translation>장치가 허용하는 외함 내부 최고 공기 온도</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="325"/>
         <source>The coldest air the devices allow inside the enclosure</source>
-        <translation type="unfinished"></translation>
+        <translation>장치가 허용하는 외함 내부 최저 공기 온도</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="327"/>
         <source>Heat transfer coefficient of the walls. 3.85 is 1/(0.13 + 0.13): still air on both sides of a thin metal wall (EN ISO 6946)</source>
-        <translation type="unfinished"></translation>
+        <translation>벽의 열전달 계수. 3.85는 1/(0.13 + 0.13): 얇은 금속 벽 양쪽이 정지 공기인 경우 (EN ISO 6946)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="331"/>
         <source>The share of the devices&apos; power loss there at the same time (1: all at full load)</source>
-        <translation type="unfinished"></translation>
+        <translation>동시에 발생하는 장치 전력 손실의 비율 (1: 모두 전부하)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="333"/>
         <source>Power loss not in the table: wiring, busbars, devices not on the layout</source>
-        <translation type="unfinished"></translation>
+        <translation>표에 없는 전력 손실: 배선, 부스바, 배치에 없는 장치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="336"/>
         <source>estimated: %1 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>추정: %1 mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="343"/>
         <source>Enclosure</source>
-        <translation type="unfinished"></translation>
+        <translation>외함</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="345"/>
         <source>Installation:</source>
-        <translation type="unfinished"></translation>
+        <translation>설치 방식:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="346"/>
         <source>Width:</source>
-        <translation type="unfinished"></translation>
+        <translation>너비:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="347"/>
         <source>Height:</source>
-        <translation type="unfinished"></translation>
+        <translation>높이:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="348"/>
         <source>Depth:</source>
-        <translation type="unfinished"></translation>
+        <translation>깊이:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="349"/>
         <source>Heat transfer of the walls k:</source>
-        <translation type="unfinished"></translation>
+        <translation>벽의 열전달 k:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="350"/>
         <source>Highest ambient temperature:</source>
-        <translation type="unfinished"></translation>
+        <translation>최고 주위 온도:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="351"/>
         <source>Highest inside temperature allowed:</source>
-        <translation type="unfinished"></translation>
+        <translation>허용 최고 내부 온도:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="352"/>
         <source>Lowest ambient temperature:</source>
-        <translation type="unfinished"></translation>
+        <translation>최저 주위 온도:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="353"/>
         <source>Lowest inside temperature allowed:</source>
-        <translation type="unfinished"></translation>
+        <translation>허용 최저 내부 온도:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="354"/>
         <source>Simultaneity factor:</source>
-        <translation type="unfinished"></translation>
+        <translation>동시율:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="355"/>
         <source>Further power loss:</source>
-        <translation type="unfinished"></translation>
+        <translation>추가 전력 손실:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="358"/>
@@ -19261,128 +19315,128 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="358"/>
         <source>Power loss (W)</source>
-        <translation type="unfinished"></translation>
+        <translation>전력 손실 (W)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="358"/>
         <source>From</source>
-        <translation type="unfinished"></translation>
+        <translation>출처</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="361"/>
         <source>The power loss of each device; a value typed here, 0 included, is kept by the device on the layout (information power_loss_w). Clear the cell to take the value of the symbol or the schematic again.</source>
-        <translation type="unfinished"></translation>
+        <translation>각 장치의 전력 손실. 여기에 입력한 값은 0을 포함하여 배치의 장치에 저장됩니다(정보 power_loss_w). 셀을 비우면 기호 또는 회로도의 값을 다시 사용합니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="388"/>
         <source>A guide value for planning: even power loss, mixed air inside, sea level. It does not replace the verification of the temperature rise of IEC 61439-1.</source>
-        <translation type="unfinished"></translation>
+        <translation>계획용 참고값입니다: 균일한 전력 손실, 혼합된 내부 공기, 해수면 기준. IEC 61439-1의 온도 상승 검증을 대체하지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="480"/>
         <source>A size not given is estimated from the mounting surface.</source>
-        <translation type="unfinished"></translation>
+        <translation>지정하지 않은 크기는 장착면에서 추정합니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="485"/>
         <source>Power loss of the devices</source>
-        <translation type="unfinished"></translation>
+        <translation>장치의 전력 손실</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="485"/>
         <location filename="../sources/panel/panelclimate.cpp" line="487"/>
         <source>%1 W</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 W</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="486"/>
         <source>Devices without power loss</source>
-        <translation type="unfinished"></translation>
+        <translation>전력 손실이 없는 장치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="487"/>
         <source>Power loss counted P</source>
-        <translation type="unfinished"></translation>
+        <translation>계산된 전력 손실 P</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="488"/>
         <source>Effective surface A&lt;sub&gt;e&lt;/sub&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>유효 표면적 A&lt;sub&gt;e&lt;/sub&gt;</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="488"/>
         <source>%1 m²</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 m²</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="489"/>
         <source>Heat through the walls k·A&lt;sub&gt;e&lt;/sub&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>벽을 통한 열 k·A&lt;sub&gt;e&lt;/sub&gt;</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="489"/>
         <source>%1 W/K</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 W/K</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="490"/>
         <source>Temperature rise without cooling</source>
-        <translation type="unfinished"></translation>
+        <translation>냉각 없는 온도 상승</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="490"/>
         <source>%1 K</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 K</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="491"/>
         <source>Inside without cooling</source>
-        <translation type="unfinished"></translation>
+        <translation>냉각 없는 내부 온도</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="491"/>
         <source>%1 °C</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 °C</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="494"/>
         <source>No cooling needed: the walls give off the power loss below %1 °C inside.</source>
-        <translation type="unfinished"></translation>
+        <translation>냉각 불필요: 벽이 내부 %1 °C 미만에서 전력 손실을 방출합니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="497"/>
         <source>Cooling needed: take away %1 W to keep %2 °C inside.</source>
-        <translation type="unfinished"></translation>
+        <translation>냉각 필요: 내부를 %2 °C로 유지하려면 %1 W를 제거해야 합니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="501"/>
         <source>Filter fan: at least %1 m³/h</source>
-        <translation type="unfinished"></translation>
+        <translation>필터 팬: 최소 %1 m³/h</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="502"/>
         <source>Air/air heat exchanger: at least %1 W/K</source>
-        <translation type="unfinished"></translation>
+        <translation>공기/공기 열교환기: 최소 %1 W/K</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="504"/>
         <source>The air outside is not cooler than allowed inside: a fan or a heat exchanger cannot do it.</source>
-        <translation type="unfinished"></translation>
+        <translation>외부 공기가 허용 내부 온도보다 차갑지 않습니다: 팬이나 열교환기로는 불가능합니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="510"/>
         <source>Heating needed: bring in %1 W to keep %2 °C inside at %3 °C outside, devices off.</source>
-        <translation type="unfinished"></translation>
+        <translation>난방 필요: 외부 %3 °C에서 장치가 꺼진 상태로 내부를 %2 °C로 유지하려면 %1 W를 공급해야 합니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="513"/>
         <source>No heating needed.</source>
-        <translation type="unfinished"></translation>
+        <translation>난방 불필요.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="522"/>
         <source>edit heat balance of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 열 평형 편집</translation>
     </message>
 </context>
 <context>
@@ -19390,52 +19444,52 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="97"/>
         <source>Mounting surface</source>
-        <translation type="unfinished"></translation>
+        <translation>장착면</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="243"/>
         <source>Cut-out</source>
-        <translation type="unfinished"></translation>
+        <translation>절개부</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="262"/>
         <source>DIN rail</source>
-        <translation type="unfinished"></translation>
+        <translation>DIN 레일</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="262"/>
         <source>Cable duct</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 덕트</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="266"/>
         <source>%1: a hole spacing of %2 mm is too small, only the end holes are drilled</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 구멍 간격 %2 mm가 너무 작아 양 끝 구멍만 뚫습니다</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="330"/>
         <source>%1: hole %2 is outside the surface and is left out</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 구멍 %2이(가) 장착면 밖에 있어 제외됩니다</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="335"/>
         <source>%1: hole %2 is in a keep-out area and is left out</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 구멍 %2이(가) 금지 영역에 있어 제외됩니다</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="347"/>
         <source>DIN rail %1 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>DIN 레일 %1 mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="348"/>
         <source>Cable duct %1 x %2 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 덕트 %1 x %2 mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="360"/>
         <source>%1: %2 piece(s), %3 mm, total %4 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2개, %3 mm, 합계 %4 mm</translation>
     </message>
 </context>
 <context>
@@ -19443,202 +19497,202 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="183"/>
         <source>Ca&amp;binet layout</source>
-        <translation type="unfinished"></translation>
+        <translation>캐비닛 배치(&amp;B)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="195"/>
         <source>Build cabinet layout...</source>
-        <translation type="unfinished"></translation>
+        <translation>캐비닛 배치 만들기...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="196"/>
         <source>The cabinet layout in a few guided steps, from the mounting surface to the manufacturing files</source>
-        <translation type="unfinished"></translation>
+        <translation>장착면부터 제작 파일까지 몇 단계의 안내에 따라 캐비닛 배치 작성</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="199"/>
         <source>Insert mounting surface...</source>
-        <translation type="unfinished"></translation>
+        <translation>장착면 삽입...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="200"/>
         <source>A mounting plate, door or wall of its real size, drawn to scale</source>
-        <translation type="unfinished"></translation>
+        <translation>실제 크기의 장착판, 문 또는 벽을 축척에 맞게 그림</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="203"/>
         <source>Insert DIN rail...</source>
-        <translation type="unfinished"></translation>
+        <translation>DIN 레일 삽입...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="204"/>
         <source>A DIN rail on the mounting surface, with its fixing holes</source>
-        <translation type="unfinished"></translation>
+        <translation>장착면 위의 DIN 레일과 고정 구멍</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="206"/>
         <source>Insert cable duct...</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 덕트 삽입...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="207"/>
         <source>A cable duct on the mounting surface, with its fixing holes</source>
-        <translation type="unfinished"></translation>
+        <translation>장착면 위의 케이블 덕트와 고정 구멍</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="209"/>
         <source>Insert DIN rails and cable ducts...</source>
-        <translation type="unfinished"></translation>
+        <translation>DIN 레일 및 케이블 덕트 삽입...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="210"/>
         <source>Ducts along the edges and between rows of devices, one DIN rail per row</source>
-        <translation type="unfinished"></translation>
+        <translation>가장자리와 장치 행 사이의 덕트, 행마다 DIN 레일 하나</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="213"/>
         <source>Place devices from the schematic...</source>
-        <translation type="unfinished"></translation>
+        <translation>회로도의 장치 배치...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="214"/>
         <source>The devices of the project as rectangles of their size on the DIN rails</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트의 장치를 DIN 레일 위에 실제 크기의 사각형으로 배치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="216"/>
         <source>Place terminal strips...</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 배치...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="217"/>
         <source>The terminal strips of the project on the DIN rails, as long as their terminals are wide</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트의 단자대를 DIN 레일 위에 단자 너비 합만큼의 길이로 배치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="220"/>
         <source>Insert cut-out...</source>
-        <translation type="unfinished"></translation>
+        <translation>절개부 삽입...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="221"/>
         <source>A hole or cut-out in the mounting surface</source>
-        <translation type="unfinished"></translation>
+        <translation>장착면의 구멍 또는 절개부</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="223"/>
         <source>Insert keep-out area</source>
-        <translation type="unfinished"></translation>
+        <translation>금지 영역 삽입</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="224"/>
         <source>An area of the mounting surface where no hole may be drilled</source>
-        <translation type="unfinished"></translation>
+        <translation>구멍을 뚫을 수 없는 장착면 영역</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="227"/>
         <source>Drilling view</source>
-        <translation type="unfinished"></translation>
+        <translation>드릴 보기</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="230"/>
         <source>Show the holes and the outlines of the devices over the layout</source>
-        <translation type="unfinished"></translation>
+        <translation>배치 위에 구멍과 장치 외곽선 표시</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="232"/>
         <source>Export drilling patterns (DXF)...</source>
-        <translation type="unfinished"></translation>
+        <translation>드릴 패턴 내보내기 (DXF)...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="234"/>
         <source>One DXF file per mounting surface of the folio with every hole and cut-out</source>
-        <translation type="unfinished"></translation>
+        <translation>도면의 장착면마다 모든 구멍과 절개부가 담긴 DXF 파일 하나</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="236"/>
         <source>Export wire list (CSV)...</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 목록 내보내기 (CSV)...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="238"/>
         <source>The wires between the devices of each mounting surface, routed through the cable ducts</source>
-        <translation type="unfinished"></translation>
+        <translation>각 장착면의 장치 사이 전선, 케이블 덕트를 통해 배선</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="241"/>
         <source>Layout check</source>
-        <translation type="unfinished"></translation>
+        <translation>배치 검사</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="243"/>
         <source>Show the findings of the cabinet layout in a side panel</source>
-        <translation type="unfinished"></translation>
+        <translation>캐비닛 배치의 검사 결과를 측면 패널에 표시</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="246"/>
         <source>3D view...</source>
-        <translation type="unfinished"></translation>
+        <translation>3D 보기...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="248"/>
         <source>The layout of the folio in 3D, with an export as glTF</source>
-        <translation type="unfinished"></translation>
+        <translation>도면의 배치를 3D로 보고 glTF로 내보내기</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="250"/>
         <source>Assign STEP model...</source>
-        <translation type="unfinished"></translation>
+        <translation>STEP 모델 할당...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="251"/>
         <source>Show the selected devices in the 3D view with a STEP file of your choice</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 장치를 원하는 STEP 파일로 3D 보기에 표시</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="253"/>
         <source>Heat balance of the enclosure...</source>
-        <translation type="unfinished"></translation>
+        <translation>외함의 열 평형...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="255"/>
         <source>Power loss of the devices, temperature inside the enclosure and the cooling or heating it needs</source>
-        <translation type="unfinished"></translation>
+        <translation>장치의 전력 손실, 외함 내부 온도 및 필요한 냉각 또는 난방</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="303"/>
         <source>Insert mounting surface</source>
-        <translation type="unfinished"></translation>
+        <translation>장착면 삽입</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="318"/>
         <source>Fit to the folio</source>
-        <translation type="unfinished"></translation>
+        <translation>도면에 맞춤</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="320"/>
         <source>%1 mm per drawing unit</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 단위당 %1 mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="322"/>
         <source>bottom left</source>
-        <translation type="unfinished"></translation>
+        <translation>왼쪽 아래</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="322"/>
         <source>top left</source>
-        <translation type="unfinished"></translation>
+        <translation>왼쪽 위</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="322"/>
         <source>top right</source>
-        <translation type="unfinished"></translation>
+        <translation>오른쪽 위</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="322"/>
         <source>bottom right</source>
-        <translation type="unfinished"></translation>
+        <translation>오른쪽 아래</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="324"/>
@@ -19651,7 +19705,7 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelmenu.cpp" line="325"/>
         <location filename="../sources/panel/panelmenu.cpp" line="404"/>
         <source>Width</source>
-        <translation type="unfinished"></translation>
+        <translation>너비</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="326"/>
@@ -19662,33 +19716,33 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="327"/>
         <source>Sheet thickness</source>
-        <translation type="unfinished"></translation>
+        <translation>판 두께</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="328"/>
         <source>Scale</source>
-        <translation type="unfinished"></translation>
+        <translation>축척</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="329"/>
         <source>Zero point</source>
-        <translation type="unfinished"></translation>
+        <translation>원점</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="330"/>
         <location filename="../sources/panel/panelmenu.cpp" line="412"/>
         <source>Article</source>
-        <translation type="unfinished"></translation>
+        <translation>품목</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="337"/>
         <source>This folio holds a schematic: the mounting surface goes on a new folio.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 도면에는 회로도가 있습니다: 장착면은 새 도면에 놓입니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="354"/>
         <source>insert mounting surface %1</source>
-        <translation type="unfinished"></translation>
+        <translation>장착면 %1 삽입</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="371"/>
@@ -19706,7 +19760,7 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelmenu.cpp" line="782"/>
         <location filename="../sources/panel/panelmenu.cpp" line="905"/>
         <source>Cabinet layout</source>
-        <translation type="unfinished"></translation>
+        <translation>캐비닛 배치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="371"/>
@@ -19716,17 +19770,17 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelmenu.cpp" line="541"/>
         <location filename="../sources/panel/panelmenu.cpp" line="605"/>
         <source>Insert a mounting surface on this folio first.</source>
-        <translation type="unfinished"></translation>
+        <translation>먼저 이 도면에 장착면을 삽입하세요.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="379"/>
         <source>Insert DIN rail</source>
-        <translation type="unfinished"></translation>
+        <translation>DIN 레일 삽입</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="379"/>
         <source>Insert cable duct</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 덕트 삽입</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="383"/>
@@ -19741,28 +19795,28 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="389"/>
         <source>Distance of the centre line from the zero edge of the surface</source>
-        <translation type="unfinished"></translation>
+        <translation>장착면 원점 가장자리에서 중심선까지의 거리</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="391"/>
         <location filename="../sources/panel/panelmenu.cpp" line="480"/>
         <source>Tapped hole</source>
-        <translation type="unfinished"></translation>
+        <translation>탭 구멍</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="392"/>
         <source>Through hole</source>
-        <translation type="unfinished"></translation>
+        <translation>관통 구멍</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="394"/>
         <source>Nominal size of the thread (M5: 5) or diameter of the hole</source>
-        <translation type="unfinished"></translation>
+        <translation>나사의 호칭 크기 (M5: 5) 또는 구멍 지름</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="396"/>
         <source>0: a hole at each end only</source>
-        <translation type="unfinished"></translation>
+        <translation>0: 양 끝에만 구멍</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="402"/>
@@ -19777,69 +19831,69 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="405"/>
         <source>Height above the surface</source>
-        <translation type="unfinished"></translation>
+        <translation>장착면 위 높이</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="406"/>
         <source>Position of the centre line</source>
-        <translation type="unfinished"></translation>
+        <translation>중심선 위치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="407"/>
         <source>Fixing</source>
-        <translation type="unfinished"></translation>
+        <translation>고정</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="408"/>
         <source>Fixing size</source>
-        <translation type="unfinished"></translation>
+        <translation>고정 크기</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="409"/>
         <source>Hole spacing</source>
-        <translation type="unfinished"></translation>
+        <translation>구멍 간격</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="410"/>
         <source>End distance</source>
-        <translation type="unfinished"></translation>
+        <translation>끝 거리</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="411"/>
         <source>Rows of holes</source>
-        <translation type="unfinished"></translation>
+        <translation>구멍 열 수</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="446"/>
         <source>Insert DIN rails and cable ducts</source>
-        <translation type="unfinished"></translation>
+        <translation>DIN 레일 및 케이블 덕트 삽입</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="452"/>
         <source>Rows of devices</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 행 수</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="453"/>
         <source>Width of the ducts</source>
-        <translation type="unfinished"></translation>
+        <translation>덕트 너비</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelmenu.cpp" line="460"/>
         <source>The mounting surface is too small for %n row(s) of this duct width.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>이 덕트 너비로는 장착면이 %n개 행을 넣기에 너무 작습니다.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="476"/>
         <source>Insert cut-out</source>
-        <translation type="unfinished"></translation>
+        <translation>절개부 삽입</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="479"/>
         <source>Round hole</source>
-        <translation type="unfinished"></translation>
+        <translation>원형 구멍</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="481"/>
@@ -19849,12 +19903,12 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="482"/>
         <source>Slot</source>
-        <translation type="unfinished"></translation>
+        <translation>장공</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="485"/>
         <source>0: as high as wide</source>
-        <translation type="unfinished"></translation>
+        <translation>0: 너비와 같은 높이</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="490"/>
@@ -19864,32 +19918,32 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="491"/>
         <source>Diameter / width</source>
-        <translation type="unfinished"></translation>
+        <translation>지름 / 너비</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="493"/>
         <source>Corner radius</source>
-        <translation type="unfinished"></translation>
+        <translation>모서리 반지름</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="494"/>
         <source>Centre x</source>
-        <translation type="unfinished"></translation>
+        <translation>중심 x</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="495"/>
         <source>Centre y</source>
-        <translation type="unfinished"></translation>
+        <translation>중심 y</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="546"/>
         <source>The project has no devices with a label.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트에 라벨이 있는 장치가 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="550"/>
         <source>Place devices on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에 장치 배치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="553"/>
@@ -19899,48 +19953,48 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="553"/>
         <source>Width mm</source>
-        <translation type="unfinished"></translation>
+        <translation>너비 mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="553"/>
         <source>Height mm</source>
-        <translation type="unfinished"></translation>
+        <translation>높이 mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="553"/>
         <source>Depth mm</source>
-        <translation type="unfinished"></translation>
+        <translation>깊이 mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="558"/>
         <source>%1 (already placed)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (이미 배치됨)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="567"/>
         <source>The sizes come from the informations width_mm, height_mm and depth_mm of each device; type them here for a device that has none.</source>
-        <translation type="unfinished"></translation>
+        <translation>크기는 각 장치의 정보 width_mm, height_mm, depth_mm에서 가져옵니다. 정보가 없는 장치는 여기에 입력하세요.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="571"/>
         <location filename="../sources/panel/panelmenu.cpp" line="646"/>
         <source>Place</source>
-        <translation type="unfinished"></translation>
+        <translation>배치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="612"/>
         <source>The project has no terminal strip with terminals.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트에 단자가 있는 단자대가 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="616"/>
         <source>Place terminal strips</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 배치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="619"/>
         <source>Terminal strip</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="619"/>
@@ -19950,67 +20004,67 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="619"/>
         <source>Length mm</source>
-        <translation type="unfinished"></translation>
+        <translation>길이 mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="639"/>
         <source>How far the terminals reach across the rail</source>
-        <translation type="unfinished"></translation>
+        <translation>단자가 레일을 가로질러 뻗는 길이</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="641"/>
         <source>Height of the terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 높이</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="642"/>
         <source>The width of each terminal is the one of the terminal strip editor; a terminal without one counts with the reference width.</source>
-        <translation type="unfinished"></translation>
+        <translation>각 단자의 너비는 단자대 편집기의 값입니다. 값이 없는 단자는 기준 너비로 계산합니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="663"/>
         <source>No DIN rail with room for: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>공간이 있는 DIN 레일 없음: %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="700"/>
         <location filename="../sources/panel/panelmenu.cpp" line="782"/>
         <location filename="../sources/panel/panelmenu.cpp" line="905"/>
         <source>This folio has no mounting surface.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 도면에 장착면이 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="704"/>
         <location filename="../sources/panel/panelmenu.cpp" line="732"/>
         <source>Export drilling patterns (DXF)</source>
-        <translation type="unfinished"></translation>
+        <translation>드릴 패턴 내보내기 (DXF)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="705"/>
         <source>Label each hole with what made it (layer LABEL)</source>
-        <translation type="unfinished"></translation>
+        <translation>각 구멍에 그 구멍을 만든 대상을 라벨로 표시 (레이어 LABEL)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="706"/>
         <source>Tapped holes as their core drill instead of the nominal size</source>
-        <translation type="unfinished"></translation>
+        <translation>탭 구멍을 호칭 크기 대신 기초 드릴 지름으로</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="712"/>
         <source>Folder for the DXF files</source>
-        <translation type="unfinished"></translation>
+        <translation>DXF 파일 폴더</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelmenu.cpp" line="726"/>
         <source>%1: %n hole(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: 구멍 %n개</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="728"/>
         <source>%1: not written: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 쓰지 못함: %2</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="786"/>
@@ -20018,22 +20072,22 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelmenu.cpp" line="815"/>
         <location filename="../sources/panel/panelmenu.cpp" line="819"/>
         <source>Export wire list (CSV)</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 목록 내보내기 (CSV)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="788"/>
         <source>Added at each end of a wire to its cut length</source>
-        <translation type="unfinished"></translation>
+        <translation>각 전선 끝마다 절단 길이에 더하는 값</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="790"/>
         <source>Reserve at each end</source>
-        <translation type="unfinished"></translation>
+        <translation>끝마다 여유 길이</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="791"/>
         <source>The wires join the devices of a mounting surface that one potential of the schematic joins, the shortest way through the cable ducts. The cross-section is the one written on the conductors of the potential.</source>
-        <translation type="unfinished"></translation>
+        <translation>전선은 회로도의 한 전위가 연결하는 장착면의 장치들을 케이블 덕트를 통한 최단 경로로 잇습니다. 단면적은 해당 전위의 도선에 적힌 값입니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="801"/>
@@ -20043,8 +20097,8 @@ Skipped: %3</source>
     <message numerus="yes">
         <location filename="../sources/panel/panelmenu.cpp" line="820"/>
         <source>%1: %n wire(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: 전선 %n개</numerusform>
         </translation>
     </message>
     <message>
@@ -20053,37 +20107,37 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelmenu.cpp" line="873"/>
         <location filename="../sources/panel/panelmenu.cpp" line="890"/>
         <source>Assign STEP model</source>
-        <translation type="unfinished"></translation>
+        <translation>STEP 모델 할당</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="852"/>
         <source>Select the devices on the folio first.</source>
-        <translation type="unfinished"></translation>
+        <translation>먼저 도면에서 장치를 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="862"/>
         <source>A selected device already has a STEP model.</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 장치에 이미 STEP 모델이 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="863"/>
         <source>Choose another file...</source>
-        <translation type="unfinished"></translation>
+        <translation>다른 파일 선택...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="864"/>
         <source>Remove the model</source>
-        <translation type="unfinished"></translation>
+        <translation>모델 제거</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="874"/>
         <source>STEP files (*.stp *.step *.STP *.STEP)</source>
-        <translation type="unfinished"></translation>
+        <translation>STEP 파일 (*.stp *.step *.STP *.STEP)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="890"/>
         <source>Remove STEP model</source>
-        <translation type="unfinished"></translation>
+        <translation>STEP 모델 제거</translation>
     </message>
 </context>
 <context>
@@ -20096,53 +20150,53 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="64"/>
         <source>Free text: what is ordered for this part</source>
-        <translation type="unfinished"></translation>
+        <translation>자유 텍스트: 이 부품으로 주문하는 내용</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="72"/>
         <source>bottom left</source>
-        <translation type="unfinished"></translation>
+        <translation>왼쪽 아래</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="72"/>
         <source>top left</source>
-        <translation type="unfinished"></translation>
+        <translation>왼쪽 위</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="72"/>
         <source>top right</source>
-        <translation type="unfinished"></translation>
+        <translation>오른쪽 위</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="72"/>
         <source>bottom right</source>
-        <translation type="unfinished"></translation>
+        <translation>오른쪽 아래</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="75"/>
         <location filename="../sources/panel/panelshapewidget.cpp" line="86"/>
         <source>Tapped hole</source>
-        <translation type="unfinished"></translation>
+        <translation>탭 구멍</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="76"/>
         <source>Through hole</source>
-        <translation type="unfinished"></translation>
+        <translation>관통 구멍</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="78"/>
         <source>Nominal size of the thread (M5: 5) or diameter of the hole</source>
-        <translation type="unfinished"></translation>
+        <translation>나사의 호칭 크기 (M5: 5) 또는 구멍 지름</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="80"/>
         <source>0: a hole at each end only</source>
-        <translation type="unfinished"></translation>
+        <translation>0: 양 끝에만 구멍</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="85"/>
         <source>Round hole</source>
-        <translation type="unfinished"></translation>
+        <translation>원형 구멍</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="87"/>
@@ -20152,7 +20206,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="88"/>
         <source>Slot</source>
-        <translation type="unfinished"></translation>
+        <translation>장공</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="98"/>
@@ -20162,58 +20216,58 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="103"/>
         <source>Scale</source>
-        <translation type="unfinished"></translation>
+        <translation>축척</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="104"/>
         <source>Sheet thickness</source>
-        <translation type="unfinished"></translation>
+        <translation>판 두께</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="105"/>
         <source>Zero point</source>
-        <translation type="unfinished"></translation>
+        <translation>원점</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="106"/>
         <source>Height above the surface</source>
-        <translation type="unfinished"></translation>
+        <translation>장착면 위 높이</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="107"/>
         <source>Fixing</source>
-        <translation type="unfinished"></translation>
+        <translation>고정</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="108"/>
         <source>Fixing size</source>
-        <translation type="unfinished"></translation>
+        <translation>고정 크기</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="109"/>
         <source>Hole spacing</source>
-        <translation type="unfinished"></translation>
+        <translation>구멍 간격</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="110"/>
         <source>End distance</source>
-        <translation type="unfinished"></translation>
+        <translation>끝 거리</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="111"/>
         <source>Rows of holes</source>
-        <translation type="unfinished"></translation>
+        <translation>구멍 열 수</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="112"/>
         <location filename="../sources/panel/panelshapewidget.cpp" line="173"/>
         <source>Cut-out</source>
-        <translation type="unfinished"></translation>
+        <translation>절개부</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="113"/>
         <source>Diameter / width</source>
-        <translation type="unfinished"></translation>
+        <translation>지름 / 너비</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="114"/>
@@ -20224,37 +20278,37 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="115"/>
         <source>Corner radius</source>
-        <translation type="unfinished"></translation>
+        <translation>모서리 반지름</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="116"/>
         <source>Article</source>
-        <translation type="unfinished"></translation>
+        <translation>품목</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="143"/>
         <source>Cabinet layout</source>
-        <translation type="unfinished"></translation>
+        <translation>캐비닛 배치</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="170"/>
         <source>Mounting surface</source>
-        <translation type="unfinished"></translation>
+        <translation>장착면</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="171"/>
         <source>DIN rail</source>
-        <translation type="unfinished"></translation>
+        <translation>DIN 레일</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="172"/>
         <source>Cable duct</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 덕트</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="174"/>
         <source>Keep-out area</source>
-        <translation type="unfinished"></translation>
+        <translation>금지 영역</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="185"/>
@@ -20265,22 +20319,22 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelshapewidget.cpp" line="186"/>
         <location filename="../sources/panel/panelshapewidget.cpp" line="190"/>
         <source>Width</source>
-        <translation type="unfinished"></translation>
+        <translation>너비</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="195"/>
         <source>%1 mm per drawing unit</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 단위당 %1 mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="303"/>
         <source>change the size of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 크기 변경</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="303"/>
         <source>a cabinet layout part</source>
-        <translation type="unfinished"></translation>
+        <translation>캐비닛 배치 부품</translation>
     </message>
 </context>
 <context>
@@ -20288,22 +20342,22 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="150"/>
         <source>Not a readable STEP file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>읽을 수 있는 STEP 파일이 아닙니다: %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="156"/>
         <source>The STEP file holds no shape: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>STEP 파일에 형상이 없습니다: %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="200"/>
         <source>The STEP file has no faces to show: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>STEP 파일에 표시할 면이 없습니다: %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="203"/>
         <source>Open CASCADE could not read %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Open CASCADE가 %1을(를) 읽을 수 없습니다: %2</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="232"/>
@@ -20313,7 +20367,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="263"/>
         <source>This QElectroTech was built without Open CASCADE: %1 is shown as a box.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 QElectroTech는 Open CASCADE 없이 빌드되었습니다: %1은(는) 상자로 표시됩니다.</translation>
     </message>
 </context>
 <context>
@@ -20321,12 +20375,12 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="208"/>
         <source>Cable duct</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 덕트</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="436"/>
         <source>Order</source>
-        <translation type="unfinished"></translation>
+        <translation>순서</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="436"/>
@@ -20336,85 +20390,85 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="436"/>
         <source>From</source>
-        <translation type="unfinished"></translation>
+        <translation>시작</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="436"/>
         <source>To</source>
-        <translation type="unfinished"></translation>
+        <translation>끝</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="436"/>
         <source>Cross-section mm²</source>
-        <translation type="unfinished"></translation>
+        <translation>단면적 mm²</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="437"/>
         <source>Length mm</source>
-        <translation type="unfinished"></translation>
+        <translation>길이 mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="437"/>
         <source>Cut length mm</source>
-        <translation type="unfinished"></translation>
+        <translation>절단 길이 mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="437"/>
         <source>Way</source>
-        <translation type="unfinished"></translation>
+        <translation>경로</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="443"/>
         <source>duct</source>
-        <translation type="unfinished"></translation>
+        <translation>덕트</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="443"/>
         <source>no duct</source>
-        <translation type="unfinished"></translation>
+        <translation>덕트 없음</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="454"/>
         <source>%1: the duct has no room inside (width %2 mm, height %3 mm)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 덕트 내부에 공간이 없습니다 (너비 %2 mm, 높이 %3 mm)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelwiring.cpp" line="457"/>
         <source>%1: filled to %2 % (%n wire(s), %3 of %4 mm², limit %5 %)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: %2 % 채워짐 (전선 %n개, %4 mm² 중 %3, 한계 %5 %)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelwiring.cpp" line="460"/>
         <source>%1: %n wire(s) without a known outer diameter, not counted in the duct fill</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: 외경을 알 수 없는 전선 %n개, 덕트 충전율에 포함되지 않음</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelwiring.cpp" line="469"/>
         <source>%n wire(s), %1 m</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>전선 %n개, %1 m</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="474"/>
         <source>fullest duct %1 at %2 %</source>
-        <translation type="unfinished"></translation>
+        <translation>가장 많이 찬 덕트 %1, %2 %</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelwiring.cpp" line="475"/>
         <source>%n not joined by a duct</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>덕트로 연결되지 않은 것 %n개</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="476"/>
         <source>Wiring: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>배선: %1</translation>
     </message>
 </context>
 <context>
@@ -20433,37 +20487,37 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="37"/>
         <source>Power cable</source>
-        <translation type="unfinished"></translation>
+        <translation>전력 케이블</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="38"/>
         <source>Instrument cable</source>
-        <translation type="unfinished"></translation>
+        <translation>계장 케이블</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="39"/>
         <source>Control cable</source>
-        <translation type="unfinished"></translation>
+        <translation>제어 케이블</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="40"/>
         <source>Data cable</source>
-        <translation type="unfinished"></translation>
+        <translation>데이터 케이블</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="41"/>
         <source>Contactor</source>
-        <translation type="unfinished"></translation>
+        <translation>전자 접촉기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="42"/>
         <source>Relay</source>
-        <translation type="unfinished"></translation>
+        <translation>릴레이</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="43"/>
         <source>Power supply</source>
-        <translation type="unfinished"></translation>
+        <translation>전원 공급 장치</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="44"/>
@@ -20473,17 +20527,17 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="45"/>
         <source>Overload</source>
-        <translation type="unfinished"></translation>
+        <translation>과부하 계전기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="46"/>
         <source>Circuit breaker</source>
-        <translation type="unfinished"></translation>
+        <translation>차단기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="47"/>
         <source>Motor starter</source>
-        <translation type="unfinished"></translation>
+        <translation>전동기 기동기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="48"/>
@@ -20493,7 +20547,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="49"/>
         <source>Connector</source>
-        <translation type="unfinished"></translation>
+        <translation>커넥터</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="50"/>
@@ -20503,67 +20557,67 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="51"/>
         <source>Sensor</source>
-        <translation type="unfinished"></translation>
+        <translation>센서</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="52"/>
         <source>Switch</source>
-        <translation type="unfinished"></translation>
+        <translation>스위치</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="53"/>
         <source>Push button</source>
-        <translation type="unfinished"></translation>
+        <translation>푸시 버튼</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="54"/>
         <source>Pilot light</source>
-        <translation type="unfinished"></translation>
+        <translation>표시등</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="55"/>
         <source>Motor</source>
-        <translation type="unfinished"></translation>
+        <translation>전동기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="56"/>
         <source>Transformers</source>
-        <translation type="unfinished"></translation>
+        <translation>변압기</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="57"/>
         <source>Enclosure</source>
-        <translation type="unfinished"></translation>
+        <translation>외함</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="58"/>
         <source>Drive</source>
-        <translation type="unfinished"></translation>
+        <translation>드라이브</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="59"/>
         <source>Valve</source>
-        <translation type="unfinished"></translation>
+        <translation>밸브</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="60"/>
         <source>Busbar and link</source>
-        <translation type="unfinished"></translation>
+        <translation>부스바 및 링크</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="61"/>
         <source>Rail and trunking</source>
-        <translation type="unfinished"></translation>
+        <translation>레일 및 트렁킹</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="62"/>
         <source>Marking</source>
-        <translation type="unfinished"></translation>
+        <translation>마킹</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="63"/>
         <source>Accessory</source>
-        <translation type="unfinished"></translation>
+        <translation>부속품</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="64"/>
@@ -20679,37 +20733,37 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="83"/>
         <source>Parts without a device type</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형이 없는 부품</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="105"/>
         <source>Search part, description or manufacturer...</source>
-        <translation type="unfinished"></translation>
+        <translation>부품, 설명 또는 제조사 검색...</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="106"/>
         <source>Only the parts this project uses</source>
-        <translation type="unfinished"></translation>
+        <translation>이 프로젝트에서 사용하는 부품만</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="107"/>
         <source>Use the suggestions</source>
-        <translation type="unfinished"></translation>
+        <translation>제안 사용</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="108"/>
         <source>Takes the device type of the parts whose devices in this project all have the same one.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 프로젝트에서 장치가 모두 같은 장치 유형을 가진 부품에 그 유형을 지정합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="119"/>
         <source>Also give each type to the symbols of this project with that part and no device type</source>
-        <translation type="unfinished"></translation>
+        <translation>이 부품을 사용하고 장치 유형이 없는 이 프로젝트의 기호에도 각 유형 지정</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="141"/>
         <source>The material list %1 does not exist yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>자재 목록 %1이(가) 아직 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="149"/>
@@ -20729,42 +20783,42 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="150"/>
         <source>Devices here</source>
-        <translation type="unfinished"></translation>
+        <translation>여기의 장치</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="150"/>
         <source>Suggested type</source>
-        <translation type="unfinished"></translation>
+        <translation>제안 유형</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="150"/>
         <source>Device type</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="158"/>
         <source>%1 (others too)</source>
         <comment>a suggested device type some devices do not share</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (다른 유형도 있음)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/parttypesdialog.cpp" line="183"/>
         <source>%n part(s) of the material list have no device type:</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>자재 목록의 부품 %n개에 장치 유형이 없습니다:</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/parttypesdialog.cpp" line="184"/>
         <source>%n shown.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n개 표시됨.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="222"/>
         <source>There is no device type called: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>이름이 다음인 장치 유형이 없습니다: %1</translation>
     </message>
 </context>
 <context>
@@ -20791,17 +20845,17 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="57"/>
         <source>PDF page layout</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF 페이지 레이아웃</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="60"/>
         <source>Paper</source>
-        <translation type="unfinished"></translation>
+        <translation>용지</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="77"/>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>사용자 지정</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="91"/>
@@ -20811,12 +20865,12 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="92"/>
         <source>Width:</source>
-        <translation type="unfinished"></translation>
+        <translation>너비:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="93"/>
         <source>Height:</source>
-        <translation type="unfinished"></translation>
+        <translation>높이:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="96"/>
@@ -20836,32 +20890,32 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="110"/>
         <source>Margins</source>
-        <translation type="unfinished"></translation>
+        <translation>여백</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="118"/>
         <source>Left:</source>
-        <translation type="unfinished"></translation>
+        <translation>왼쪽:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="120"/>
         <source>Right:</source>
-        <translation type="unfinished"></translation>
+        <translation>오른쪽:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="122"/>
         <source>Top:</source>
-        <translation type="unfinished"></translation>
+        <translation>위쪽:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="124"/>
         <source>Bottom:</source>
-        <translation type="unfinished"></translation>
+        <translation>아래쪽:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="141"/>
         <source>Margins are not used while &quot;Use the whole page&quot; is ticked.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;전체 페이지 사용&quot;이 선택되어 있으면 여백을 사용하지 않습니다.</translation>
     </message>
 </context>
 <context>
@@ -20914,42 +20968,42 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/placecopy.cpp" line="72"/>
         <source>Give the copied plant its wire counters</source>
-        <translation type="unfinished"></translation>
+        <translation>복사한 설비에 전선 카운터 부여</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="240"/>
         <source>The project is read-only.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트가 읽기 전용입니다.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="242"/>
         <source>A symbol with no plant has no plant to copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>설비가 없는 기호에는 복사할 설비가 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="245"/>
         <source>The new name is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>새 이름이 비어 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="247"/>
         <source>The new name starts or ends with a space.</source>
-        <translation type="unfinished"></translation>
+        <translation>새 이름이 공백으로 시작하거나 끝납니다.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="249"/>
         <source>The new name is the old one.</source>
-        <translation type="unfinished"></translation>
+        <translation>새 이름이 이전 이름과 같습니다.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="253"/>
         <source>The plant &quot;%1&quot; already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>설비 &quot;%1&quot;이(가) 이미 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="310"/>
         <source>Copy plant %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>설비 %1을(를) %2(으)로 복사</translation>
     </message>
 </context>
 <context>
@@ -20957,7 +21011,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="211"/>
         <source>Label and part</source>
-        <translation type="unfinished"></translation>
+        <translation>라벨 및 부품</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="219"/>
@@ -20967,7 +21021,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="235"/>
         <source>Choose...</source>
-        <translation type="unfinished"></translation>
+        <translation>선택...</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="241"/>
@@ -20983,34 +21037,35 @@ Import them? The elements will then receive the next numbers, starting from 1. O
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="374"/>
         <source>There is no materials list file at this location:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>이 위치에 자재 목록 파일이 없습니다:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="396"/>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="402"/>
         <source>Device type: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="400"/>
         <source>Place: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>배치: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="404"/>
         <source>No free part of %1 for this symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>이 기호에 사용할 %1의 빈 부품이 없습니다</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="406"/>
         <source>Part: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>부품: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="424"/>
         <source>Terminal %1 already exists. Use it again?</source>
         <extracomment>%1 is a terminal&apos;s label, such as &quot;X1:3&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>단자 %1이(가) 이미 있습니다. 다시 사용하시겠습니까?</translation>
     </message>
 </context>
 <context>
@@ -21018,42 +21073,42 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/placerename.cpp" line="73"/>
         <source>Change the new folio defaults and wire counters</source>
-        <translation type="unfinished"></translation>
+        <translation>새 도면 기본값과 전선 카운터 변경</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="224"/>
         <source>A symbol with no plant has nothing to rename.</source>
-        <translation type="unfinished"></translation>
+        <translation>설비가 없는 기호에는 이름을 바꿀 대상이 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="226"/>
         <source>A symbol with no location has nothing to rename.</source>
-        <translation type="unfinished"></translation>
+        <translation>위치가 없는 기호에는 이름을 바꿀 대상이 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="228"/>
         <source>The new name is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>새 이름이 비어 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="230"/>
         <source>The new name starts or ends with a space.</source>
-        <translation type="unfinished"></translation>
+        <translation>새 이름이 공백으로 시작하거나 끝납니다.</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="233"/>
         <source>The new name is the old one.</source>
-        <translation type="unfinished"></translation>
+        <translation>새 이름이 이전 이름과 같습니다.</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="344"/>
         <source>Rename location %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>위치 %1의 이름을 %2(으)로 바꾸기</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="345"/>
         <source>Rename plant %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>설비 %1의 이름을 %2(으)로 바꾸기</translation>
     </message>
 </context>
 <context>
@@ -21061,12 +21116,12 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="54"/>
         <source>Plants and locations</source>
-        <translation type="unfinished"></translation>
+        <translation>설비 및 위치</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="67"/>
         <source>Double-click a row to go to its first folio</source>
-        <translation type="unfinished"></translation>
+        <translation>행을 두 번 클릭하면 첫 도면으로 이동합니다</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="72"/>
@@ -21076,32 +21131,32 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="73"/>
         <source>Rename plant...</source>
-        <translation type="unfinished"></translation>
+        <translation>설비 이름 바꾸기...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="75"/>
         <source>Changes this plant&apos;s name everywhere in the project</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트 전체에서 이 설비의 이름을 변경합니다</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="76"/>
         <source>Rename location...</source>
-        <translation type="unfinished"></translation>
+        <translation>위치 이름 바꾸기...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="78"/>
         <source>Changes this location&apos;s name in its plant, everywhere in the project</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트 전체에서 해당 설비 안의 이 위치 이름을 변경합니다</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="79"/>
         <source>Copy plant...</source>
-        <translation type="unfinished"></translation>
+        <translation>설비 복사...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="81"/>
         <source>Copies this plant&apos;s folios with everything on them under a new plant name</source>
-        <translation type="unfinished"></translation>
+        <translation>이 설비의 도면을 그 위의 모든 내용과 함께 새 설비 이름으로 복사합니다</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="111"/>
@@ -21111,8 +21166,8 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message numerus="yes">
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="128"/>
         <source>%n plant and location row(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>설비 및 위치 행 %n개.</numerusform>
         </translation>
     </message>
     <message>
@@ -21128,86 +21183,86 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="221"/>
         <source>Rename location</source>
-        <translation type="unfinished"></translation>
+        <translation>위치 이름 바꾸기</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="221"/>
         <source>Rename plant</source>
-        <translation type="unfinished"></translation>
+        <translation>설비 이름 바꾸기</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="222"/>
         <source>New name for the location %1 of plant %2:</source>
-        <translation type="unfinished"></translation>
+        <translation>설비 %2의 위치 %1에 대한 새 이름:</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="223"/>
         <source>New name for the plant %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>설비 %1의 새 이름:</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="234"/>
         <source>&quot;%1&quot; already exists. The two will become one. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot;이(가) 이미 있습니다. 둘이 하나로 합쳐집니다. 계속하시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="241"/>
         <source>Both plants have wire numbers counted. Which counters should &quot;%1&quot; keep?</source>
-        <translation type="unfinished"></translation>
+        <translation>두 설비 모두 전선 번호가 매겨져 있습니다. &quot;%1&quot;은(는) 어느 카운터를 유지해야 합니까?</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="243"/>
         <source>The higher number of each</source>
-        <translation type="unfinished"></translation>
+        <translation>각각 더 큰 번호</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="244"/>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="245"/>
         <source>Those of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 카운터</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="256"/>
         <source>Not every folio could be read, so nothing was renamed.</source>
-        <translation type="unfinished"></translation>
+        <translation>일부 도면을 읽을 수 없어 아무것도 이름을 바꾸지 않았습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="257"/>
         <source>The project does not store &quot;%1&quot; anywhere that can be renamed.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트에 이름을 바꿀 수 있는 &quot;%1&quot;이(가) 저장되어 있지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="288"/>
         <source>Copy plant</source>
-        <translation type="unfinished"></translation>
+        <translation>설비 복사</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="289"/>
         <source>Name of the copy of plant %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>설비 %1 복사본의 이름:</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="303"/>
         <source>Not every folio could be read, so nothing was copied.</source>
-        <translation type="unfinished"></translation>
+        <translation>일부 도면을 읽을 수 없어 아무것도 복사하지 않았습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="304"/>
         <source>No folio has &quot;%1&quot; as its plant, so there is nothing to copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>설비가 &quot;%1&quot;인 도면이 없어 복사할 것이 없습니다.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="307"/>
         <source>%n folio(s) of plant %1 will be copied as plant %2. Labels are kept: -K1 of the copy is =%2-K1.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>설비 %1의 도면 %n개가 설비 %2(으)로 복사됩니다. 라벨은 유지됩니다: 복사본의 -K1은 =%2-K1입니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="311"/>
         <source>%n symbol(s) on these folios belong to another plant. Their copies keep it, so they have the same designations as the originals.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>이 도면에 있는 기호 %n개는 다른 설비에 속합니다. 복사본도 그 설비를 유지하므로 원본과 같은 명칭을 가집니다.</numerusform>
         </translation>
     </message>
 </context>
@@ -21216,22 +21271,22 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="41"/>
         <source>Place a PLC channel</source>
-        <translation type="unfinished"></translation>
+        <translation>PLC 채널 배치</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="44"/>
         <source>Pick a free entry of a PLC card. Its channel symbol then follows the mouse on the folio shown: click where it goes, and it is linked to the entry.</source>
-        <translation type="unfinished"></translation>
+        <translation>PLC 카드의 빈 항목을 선택하세요. 그러면 채널 기호가 표시된 도면에서 마우스를 따라다닙니다: 놓을 곳을 클릭하면 항목에 연결됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
         <source>Entry</source>
-        <translation type="unfinished"></translation>
+        <translation>항목</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>유형</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
@@ -21246,48 +21301,48 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="59"/>
         <source>Channel symbol:</source>
-        <translation type="unfinished"></translation>
+        <translation>채널 기호:</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="63"/>
         <source>Choose...</source>
-        <translation type="unfinished"></translation>
+        <translation>선택...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="69"/>
         <source>Then place the next free entry of the card</source>
-        <translation type="unfinished"></translation>
+        <translation>이어서 카드의 다음 빈 항목 배치</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="79"/>
         <source>Place</source>
-        <translation type="unfinished"></translation>
+        <translation>배치</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="118"/>
         <source>%1 (folio %2)</source>
         <extracomment>%1 is the card&apos;s label, or its name; %2 the folio it is on</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (도면 %2)</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="138"/>
         <source>No PLC card of this project has a free entry.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 프로젝트의 PLC 카드 중 빈 항목이 있는 카드가 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="170"/>
         <source>none: choose a PLC channel symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>없음: PLC 채널 기호를 선택하세요</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="181"/>
         <source>%1 is not a PLC channel symbol: its type must be Slave, its state PLC slave.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1은(는) PLC 채널 기호가 아닙니다: 유형은 슬레이브, 상태는 PLC 슬레이브여야 합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="196"/>
         <source>Choose the symbol to draw this channel with.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 채널을 그릴 기호를 선택하세요.</translation>
     </message>
 </context>
 <context>
@@ -21383,7 +21438,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="64"/>
         <source>Delete selection</source>
-        <translation type="unfinished"></translation>
+        <translation>선택 항목 삭제</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="65"/>
@@ -21413,12 +21468,12 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="230"/>
         <source>Sheet position</source>
-        <translation type="unfinished"></translation>
+        <translation>시트 위치</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="231"/>
         <source>Type PLC in full</source>
-        <translation type="unfinished"></translation>
+        <translation>PLC 전체 유형</translation>
     </message>
 </context>
 <context>
@@ -21707,12 +21762,12 @@ The following variables are incompatible:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="79"/>
         <source>Also give each type a conductor colour, section and type</source>
-        <translation type="unfinished"></translation>
+        <translation>각 유형에 도선 색상, 단면적, 종류도 지정</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="82"/>
         <source>Three more columns in the table. Choosing a type on a conductor writes them to the conductor: the wire colour, the section and the kind of wire. A column left empty clears the conductor&apos;s value.</source>
-        <translation type="unfinished"></translation>
+        <translation>표에 열 3개가 추가됩니다. 도선에서 유형을 선택하면 전선 색상, 단면적, 전선 종류가 도선에 기록됩니다. 비워 둔 열은 도선의 값을 지웁니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="89"/>
@@ -21737,12 +21792,12 @@ The following variables are incompatible:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="90"/>
         <source>Conductor colour</source>
-        <translation type="unfinished"></translation>
+        <translation>도선 색상</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="90"/>
         <source>Conductor section</source>
-        <translation type="unfinished"></translation>
+        <translation>도선 단면적</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="91"/>
@@ -21826,7 +21881,7 @@ The following variables are incompatible:
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="90"/>
         <source>Company collection prefixes</source>
         <comment>title of the dialog configuring the prefixes of the company collection</comment>
-        <translation type="unfinished"></translation>
+        <translation>회사 컬렉션 접두사</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="92"/>
@@ -21869,7 +21924,7 @@ An empty field means the folder takes the prefix of its parent folder.</source>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="137"/>
         <source>The last column shows the prefix the user collection gives a folder: the user collection is read first, so that prefix is the one used.</source>
         <comment>hint of the company prefix dialog</comment>
-        <translation type="unfinished"></translation>
+        <translation>마지막 열은 사용자 컬렉션이 폴더에 지정한 접두사를 보여 줍니다: 사용자 컬렉션을 먼저 읽으므로 그 접두사가 사용됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="162"/>
@@ -21912,18 +21967,18 @@ keep them or delete them?</source>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="283"/>
         <source>Used instead (user collection)</source>
         <comment>column header: the prefix the user collection gives the folder, which wins over the company one</comment>
-        <translation type="unfinished"></translation>
+        <translation>대신 사용됨 (사용자 컬렉션)</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="288"/>
         <source>no prefix</source>
         <comment>the user collection explicitly gives the folder no prefix</comment>
-        <translation type="unfinished"></translation>
+        <translation>접두사 없음</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="291"/>
         <source>The user collection gives this folder the prefix &quot;%1&quot;. The user collection is read first, so its symbols get that prefix, not the one set here.</source>
-        <translation type="unfinished"></translation>
+        <translation>사용자 컬렉션이 이 폴더에 접두사 &quot;%1&quot;을(를) 지정합니다. 사용자 컬렉션을 먼저 읽으므로 기호에는 여기서 설정한 접두사가 아니라 그 접두사가 붙습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="335"/>
@@ -21940,14 +21995,16 @@ keep them or delete them?</source>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="343"/>
         <source>Prefix file updated</source>
-        <translation type="unfinished"></translation>
+        <translation>접두사 파일 업데이트됨</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="344"/>
         <source>The file %1 has been rewritten in the form this dialog uses. Every folder keeps its prefix.
 Its previous version was kept as:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>파일 %1을(를) 이 대화 상자에서 사용하는 형식으로 다시 썼습니다. 모든 폴더는 접두사를 유지합니다.
+이전 버전은 다음으로 보관되었습니다:
+%2</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="351"/>
@@ -22320,252 +22377,252 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/projectcheck.cpp" line="143"/>
         <source>Open wire ends</source>
-        <translation type="unfinished"></translation>
+        <translation>열린 전선 끝</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="144"/>
         <source>Symbols with no wire</source>
-        <translation type="unfinished"></translation>
+        <translation>전선이 없는 기호</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="145"/>
         <source>Branches between strip terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 단자 사이의 분기</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="146"/>
         <source>Device types</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="147"/>
         <source>Wires per terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>단자당 전선 수</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="148"/>
         <source>Terminal names</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 이름</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="149"/>
         <source>Wires in two cables</source>
-        <translation type="unfinished"></translation>
+        <translation>두 케이블에 속한 전선</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="150"/>
         <source>Symbols with no part number</source>
-        <translation type="unfinished"></translation>
+        <translation>부품 번호가 없는 기호</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="151"/>
         <source>Unanswered prompts</source>
-        <translation type="unfinished"></translation>
+        <translation>응답하지 않은 입력 요청</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="152"/>
         <source>Wire clearances</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 간격</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="153"/>
         <source>Texts on wires</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 위의 텍스트</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="154"/>
         <source>Line widths</source>
-        <translation type="unfinished"></translation>
+        <translation>선 굵기</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="155"/>
         <source>Designation side</source>
-        <translation type="unfinished"></translation>
+        <translation>명칭 위치</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="156"/>
         <source>Contact direction</source>
-        <translation type="unfinished"></translation>
+        <translation>접점 방향</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="157"/>
         <source>PLC channels</source>
-        <translation type="unfinished"></translation>
+        <translation>PLC 채널</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="158"/>
         <source>Contacts without their device</source>
-        <translation type="unfinished"></translation>
+        <translation>장치가 없는 접점</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="159"/>
         <source>Devices without a label</source>
-        <translation type="unfinished"></translation>
+        <translation>라벨이 없는 장치</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="160"/>
         <source>PLC channels without an address</source>
-        <translation type="unfinished"></translation>
+        <translation>주소가 없는 PLC 채널</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="161"/>
         <source>Terminals in no terminal strip</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대에 속하지 않은 단자</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="162"/>
         <source>Cables without a target</source>
-        <translation type="unfinished"></translation>
+        <translation>대상이 없는 케이블</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="163"/>
         <source>Unconnected terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>연결되지 않은 단자</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="164"/>
         <source>Interlocks and self-holding</source>
-        <translation type="unfinished"></translation>
+        <translation>인터록 및 자기 유지</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="165"/>
         <source>Wires too thin for their protection</source>
-        <translation type="unfinished"></translation>
+        <translation>보호 장치에 비해 너무 가는 전선</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="166"/>
         <source>Residual current devices</source>
-        <translation type="unfinished"></translation>
+        <translation>누전 차단기</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="188"/>
         <source>Project &gt; Find duplicate signals and components... has the options of this check.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트 &gt; 중복 신호 및 부품 찾기...에 이 검사의 옵션이 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="190"/>
         <source>Wires of different potential types joined on one potential. Project &gt; Check potential types... lists them too.</source>
-        <translation type="unfinished"></translation>
+        <translation>한 전위에 연결된 서로 다른 전위 유형의 전선. 프로젝트 &gt; 전위 유형 검사...에서도 표시됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="193"/>
         <source>Wires that run to an unlinked folio report, into a junction on one side only, or reach one symbol terminal. Project &gt; Check open wire ends... lists them too.</source>
-        <translation type="unfinished"></translation>
+        <translation>연결되지 않은 도면 참조로 가거나, 한쪽만 연결된 분기점으로 가거나, 기호 단자 하나에만 닿는 전선. 프로젝트 &gt; 열린 전선 끝 검사...에서도 표시됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="197"/>
         <source>Symbols none of whose terminals has a wire. Folio reports are never listed; Options chooses what else is left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>어느 단자에도 전선이 없는 기호. 도면 참조는 표시하지 않으며, 그 밖에 제외할 항목은 옵션에서 선택합니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="200"/>
         <source>Junctions with three wires or more, and no chain set in their symbol, on a wire between two terminal strip terminals. A wire cannot be split between two terminals: make the branch on a terminal.</source>
-        <translation type="unfinished"></translation>
+        <translation>두 단자대 단자 사이의 전선 위에서 전선이 셋 이상이고 기호에 체인이 설정되지 않은 분기점. 전선은 두 단자 사이에서 나눌 수 없습니다: 분기는 단자에서 만드세요.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="204"/>
         <source>Devices not drawn the way their device type says. Project &gt; Check device types... can place the missing parts.</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형에 정의된 대로 그려지지 않은 장치. 프로젝트 &gt; 장치 유형 검사...에서 빠진 부분을 배치할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="207"/>
         <source>Terminals with more wires than the limit set in Project properties &gt; Wiring.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트 속성 &gt; 배선에서 설정한 한도보다 전선이 많은 단자.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="210"/>
         <source>Symbols of the project with two terminals of one name, which a wiring list cannot tell apart.</source>
-        <translation type="unfinished"></translation>
+        <translation>이름이 같은 단자가 두 개 있어 배선 목록에서 구별할 수 없는 프로젝트의 기호.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="213"/>
         <source>Wires set as a core of more than one cable. A wire runs in one cable: the cable core list would show it twice.</source>
-        <translation type="unfinished"></translation>
+        <translation>둘 이상의 케이블 심선으로 설정된 전선. 전선은 하나의 케이블에만 지나가므로 케이블 심선 목록에 두 번 표시됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="216"/>
         <source>Symbols the parts list holds that have no part number. Folio reports, junctions and symbols set to be left out of the bill of materials are not listed.</source>
-        <translation type="unfinished"></translation>
+        <translation>부품 목록에 포함되지만 부품 번호가 없는 기호. 도면 참조, 분기점, 부품 목록에서 제외하도록 설정한 기호는 표시하지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="220"/>
         <source>Labels and texts of symbols, wires and folios that still hold a question mark or a ?name: what a macro asks for when it is placed, left unanswered.</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 물음표나 ?이름이 남아 있는 기호, 전선, 도면의 라벨과 텍스트: 매크로를 배치할 때 묻는 내용에 응답하지 않은 것입니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="224"/>
         <source>Parallel wires of a folio closer than 1 M where they run side by side, or closer than 2 M (twice the height of the text if more) with a text between them (IEC 61082-1, 7.1.3.4). Off until the project is drawn to scale: switch it on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>나란히 지나가는 구간에서 1 M보다 가깝거나, 사이에 텍스트가 있을 때 2 M(텍스트 높이의 두 배가 더 크면 그 값)보다 가까운 도면의 평행 전선 (IEC 61082-1, 7.1.3.4). 프로젝트를 축척에 맞게 그릴 때까지 꺼져 있습니다: 프로젝트 속성에서 켜세요.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="230"/>
         <source>Wire texts and free texts that cross a wire other than their own (IEC 61082-1, 7.1.3.5). Off until the project is drawn to scale: switch it on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>자신의 것이 아닌 전선을 가로지르는 전선 텍스트와 자유 텍스트 (IEC 61082-1, 7.1.3.5). 프로젝트를 축척에 맞게 그릴 때까지 꺼져 있습니다: 프로젝트 속성에서 켜세요.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="234"/>
         <source>Wire and sheet shape widths that are not in the series of ISO 128-20 (0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0 mm), and folios where a thick width is not at least twice a thin one: two steps apart in that series, or 2:1 for a width off it. Only for a project drawn to scale; it changes nothing.</source>
-        <translation type="unfinished"></translation>
+        <translation>ISO 128-20 계열(0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0 mm)에 없는 전선 및 시트 도형 굵기와, 굵은 선이 가는 선의 두 배 이상이 아닌 도면: 계열에서 두 단계 차이, 계열 밖 굵기는 2:1. 축척에 맞게 그린 프로젝트에만 적용되며 아무것도 변경하지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="240"/>
         <source>Symbols whose designation stands to their right on a vertical line, or below them on a horizontal one: it goes to the left, or above (IEC 61082-1, 7.1.6.1). Off until switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>수직선에서는 명칭이 오른쪽에, 수평선에서는 아래쪽에 있는 기호: 명칭은 왼쪽 또는 위쪽에 둡니다 (IEC 61082-1, 7.1.6.1). 프로젝트 속성에서 켤 때까지 꺼져 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="245"/>
         <source>Contacts that operate from right to left on a vertical line, or from top to bottom on a horizontal one: they operate from left to right, or upwards (IEC 61082-1, 7.4.4.4). Off until switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>수직선에서 오른쪽에서 왼쪽으로, 수평선에서 위에서 아래로 동작하는 접점: 접점은 왼쪽에서 오른쪽으로, 또는 위쪽으로 동작합니다 (IEC 61082-1, 7.4.4.4). 프로젝트 속성에서 켤 때까지 꺼져 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="250"/>
         <source>Entries of a PLC card&apos;s I/O table with no channel symbol linked to them, and PLC channel symbols linked to no card (IEC 61082-1, 7.4.7). Off until switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>채널 기호가 연결되지 않은 PLC 카드 I/O 표의 항목과, 어느 카드에도 연결되지 않은 PLC 채널 기호 (IEC 61082-1, 7.4.7). 프로젝트 속성에서 켤 때까지 꺼져 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="255"/>
         <source>Contacts linked to no coil or main function: their cross-reference is missing. The contacts Device types already lists are left out, and PLC channels, which PLC channels lists.</source>
-        <translation type="unfinished"></translation>
+        <translation>코일이나 주 기능에 연결되지 않은 접점: 교차 참조가 없습니다. 장치 유형에서 이미 표시한 접점과 PLC 채널에서 표시하는 PLC 채널은 제외됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="259"/>
         <source>Main functions (coils, protective devices, PLC cards...) with no label: no contact can point to them, and no list can name them.</source>
-        <translation type="unfinished"></translation>
+        <translation>라벨이 없는 주 기능(코일, 보호 장치, PLC 카드...): 어떤 접점도 가리킬 수 없고 어떤 목록에도 이름이 나오지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="262"/>
         <source>PLC channels linked to a card but to none of its channels, and channels of a card that are used but have no address.</source>
-        <translation type="unfinished"></translation>
+        <translation>카드에는 연결되었지만 그 채널 어디에도 연결되지 않은 PLC 채널과, 사용 중이지만 주소가 없는 카드의 채널.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="265"/>
         <source>Strip terminals which are in no terminal strip: the terminal strip editor and its lists leave them out.</source>
-        <translation type="unfinished"></translation>
+        <translation>어느 단자대에도 속하지 않은 단자대 단자: 단자대 편집기와 그 목록에서 제외됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="268"/>
         <source>Cables with no label, with no core on a wire, with a core on a wire that no longer exists, or with a core ending at a symbol with no label.</source>
-        <translation type="unfinished"></translation>
+        <translation>라벨이 없거나, 전선에 연결된 심선이 없거나, 더 이상 없는 전선에 심선이 연결되어 있거나, 라벨이 없는 기호에서 끝나는 심선이 있는 케이블.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="272"/>
         <source>Terminals left free on a symbol that has wires, and strip terminals wired on one side only. A spare contact is often free on purpose: off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>전선이 있는 기호에서 비어 있는 단자와, 한쪽만 배선된 단자대 단자. 예비 접점은 일부러 비워 두는 경우가 많습니다: 프로젝트 속성에서 켤 때까지 꺼져 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="276"/>
         <source>The control circuit read as a graph of its potentials. Contactors whose main contacts short-circuit the supply when both are closed (reversing, star-delta) must be interlocked by normally closed contacts of each other (IEC 60204-1, 9.3.4); a self-holding contact needs a contact that can switch it off; a circuit needs a stable state. The supply is found from the functions of the wires (L+, M, N...) or from the protective devices in front.</source>
-        <translation type="unfinished"></translation>
+        <translation>제어 회로를 전위 그래프로 읽습니다. 둘 다 닫히면 주 접점이 전원을 단락시키는 접촉기(정역, 스타-델타)는 서로의 b접점(NC)으로 인터록해야 합니다 (IEC 60204-1, 9.3.4). 자기 유지 접점에는 이를 끌 수 있는 접점이 필요하며, 회로에는 안정 상태가 필요합니다. 전원은 전선의 기능(L+, M, N...) 또는 앞단의 보호 장치에서 찾습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="284"/>
         <source>Wires behind a protective device whose rated current In is above the current-carrying capacity Iz of the wire (IEC 60364-4-43, 433.1). Iz is taken for PVC insulated copper, single cores in a duct (reference method B1), three loaded conductors, 40 °C: IEC 60364-5-52 table B.52.4 times 0.87 of table B.52.14. In is the current rating of the device, else read from its designation (C16, 10 A). Off until it is switched on in Project properties: another installation method gives another Iz.</source>
-        <translation type="unfinished"></translation>
+        <translation>보호 장치 뒤에 있는 전선 중 정격 전류 In이 전선의 허용 전류 Iz보다 큰 것 (IEC 60364-4-43, 433.1). Iz는 PVC 절연 동선, 덕트 내 단심선(기준 공사 방법 B1), 부하 도체 3개, 40 °C 기준입니다: IEC 60364-5-52 표 B.52.4에 표 B.52.14의 0.87을 곱한 값. In은 장치의 정격 전류이며, 없으면 명칭(C16, 10 A)에서 읽습니다. 프로젝트 속성에서 켤 때까지 꺼져 있습니다: 공사 방법이 다르면 Iz도 다릅니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="293"/>
         <source>Residual current devices in series that are not selective (the one in front must be of type S, with at least three times the rated residual current of the other), and socket-outlets with no RCD of at most 30 mA in front (IEC 60364-4-41, 411.3.3). Read from the names and texts of the symbols. Off until it is switched on in Project properties: a machine or an installation for skilled persons may need no such protection.</source>
-        <translation type="unfinished"></translation>
+        <translation>선택성이 없는 직렬 누전 차단기(앞단 차단기는 S형이고 정격 감도 전류가 다른 차단기의 세 배 이상이어야 함)와, 앞단에 30 mA 이하의 RCD가 없는 콘센트 (IEC 60364-4-41, 411.3.3). 기호의 이름과 텍스트에서 읽습니다. 프로젝트 속성에서 켤 때까지 꺼져 있습니다: 기계나 숙련자용 설비에는 이런 보호가 필요 없을 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="385"/>
@@ -22597,19 +22654,19 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/projectcheck.cpp" line="414"/>
         <source>Potential types are off for this project.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 프로젝트에서는 전위 유형이 꺼져 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="420"/>
         <source>One potential with wires of types %1</source>
         <extracomment>%1 is the potential types, such as &quot;L1 / N&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>전선 유형이 %1인 하나의 전위</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="423"/>
         <source>%n wire(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>전선 %n개</numerusform>
         </translation>
     </message>
     <message>
@@ -22629,97 +22686,97 @@ Give them another numbering first.</source>
         <location filename="../sources/projectcheck.cpp" line="541"/>
         <location filename="../sources/projectcheck.cpp" line="554"/>
         <source>a terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>단자</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="544"/>
         <source>Branch between %1</source>
         <extracomment>%1 lists the strip terminals, such as &quot;X1:1, X2:4&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 사이의 분기</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="549"/>
         <source>Junction</source>
-        <translation type="unfinished"></translation>
+        <translation>분기점</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="556"/>
         <source>%n other terminal(s) on the same wire</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>같은 전선 위의 다른 단자 %n개</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="576"/>
         <source>No device of the project has a device type.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트에 장치 유형이 있는 장치가 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="587"/>
         <source>%1: the project has no device type %2</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;; %2 its device type</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 프로젝트에 장치 유형 %2이(가) 없습니다</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="597"/>
         <source>%1: %2 of %n pins drawn</source>
         <extracomment>%1 is the connector, such as &quot;=P1+CP1-X1&quot;</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: 핀 %n개 중 %2개 그려짐</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="601"/>
         <source>Free pin: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>빈 핀: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="605"/>
         <source>%1: %2 of %n parts drawn</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: 부분 %n개 중 %2개 그려짐</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="609"/>
         <source>Not drawn: %1</source>
         <extracomment>%1 describes the part, such as &quot;simple NO 13 14&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>그려지지 않음: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="613"/>
         <source>%n contact(s) more than the device type has</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>장치 유형보다 접점 %n개가 더 많음</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="621"/>
         <source>Pin %1 is drawn twice</source>
-        <translation type="unfinished"></translation>
+        <translation>핀 %1이(가) 두 번 그려졌습니다</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="624"/>
         <source>%1 has no pin %2</source>
         <extracomment>%1 is a connector, such as &quot;X1&quot;, %2 a pin name, such as &quot;7&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1에 핀 %2이(가) 없습니다</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="626"/>
         <source>%1: a terminal drawn without a pin name</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 핀 이름 없이 그려진 단자</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="628"/>
         <source>Beyond the type: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>유형 범위 밖: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="635"/>
         <source>%n contact(s) linked to no master</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>마스터에 연결되지 않은 접점 %n개</numerusform>
         </translation>
     </message>
     <message>
@@ -22731,41 +22788,41 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/projectcheck.cpp" line="661"/>
         <source>The wiring rules are switched off in Settings &gt; Configure QElectroTech.</source>
-        <translation type="unfinished"></translation>
+        <translation>배선 규칙이 설정 &gt; QElectroTech 구성에서 꺼져 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="667"/>
         <source>No limit is set for the wires of a terminal.</source>
-        <translation type="unfinished"></translation>
+        <translation>단자의 전선 수 한도가 설정되지 않았습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="699"/>
         <source>terminal %1</source>
         <extracomment>%1 numbers the terminals of a symbol, from 1</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>단자 %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="703"/>
         <source>%1: %2 wires, the limit is %3</source>
         <extracomment>%1 is the symbol&apos;s label and terminal, such as &quot;-K1:A1&quot;; %2 and %3 count wires</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 전선 %2개, 한도는 %3개</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="744"/>
         <source>%1: terminals of one name: %2</source>
         <extracomment>%1 is the symbol&apos;s name; %2 the names, such as &quot;L (2), N (2)&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 이름이 같은 단자: %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="792"/>
         <source>A wire is a core of two cables: %1</source>
         <extracomment>%1 is the wire&apos;s number, %2 the cables, such as &quot;W1, W2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>한 전선이 두 케이블의 심선입니다: %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="793"/>
         <source>Wire %1 is a core of two cables: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 %1이(가) 두 케이블의 심선입니다: %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="795"/>
@@ -22780,63 +22837,63 @@ Give them another numbering first.</source>
         <location filename="../sources/projectcheck.cpp" line="901"/>
         <source>Unanswered: %1</source>
         <extracomment>%1 is the symbol&apos;s label, %2 the text that still asks, such as &quot;-K?&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>응답 없음: %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="902"/>
         <source>%1: unanswered %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 응답 없음 %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="905"/>
         <source>Wire: unanswered %1</source>
         <extracomment>%1 is the wire&apos;s text that still asks, such as &quot;?wire&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>전선: 응답 없음 %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="908"/>
         <source>Text: unanswered %1</source>
         <extracomment>%1 is the folio text that still asks</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>텍스트: 응답 없음 %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="937"/>
         <source>%1 more on folio %2 are not listed</source>
         <extracomment>%1 is the number of findings left out, %2 the folio (&quot;3 - Power&quot;)</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>도면 %2에 표시되지 않은 항목이 %1개 더 있습니다</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="982"/>
         <source>%1 and %2 are %3 mm apart with a text between them, less than twice its height (%4 mm)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1와(과) %2 사이가 %3 mm이며 그 사이에 텍스트가 있어 텍스트 높이의 두 배(%4 mm)보다 작습니다</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="988"/>
         <source>%1 and %2 are %3 mm apart with a text between them, less than 2 M (%4 mm)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1와(과) %2 사이가 %3 mm이며 그 사이에 텍스트가 있어 2 M(%4 mm)보다 작습니다</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="992"/>
         <source>%1 and %2 are %3 mm apart, less than 1 M (%4 mm)</source>
         <extracomment>%1 and %2 are the wires&apos; numbers, %3 the distance in mm, such as &quot;1.5&quot;, %4 one module M in mm, such as &quot;2.5&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1와(과) %2 사이가 %3 mm로 1 M(%4 mm)보다 작습니다</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1021"/>
         <source>Text &quot;%1&quot; crosses %2</source>
         <extracomment>%1 is the text, %2 the wire&apos;s number</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>텍스트 &quot;%1&quot;이(가) %2을(를) 가로지릅니다</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1173"/>
         <source>Wire width %1 mm is not an ISO 128-20 width</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 굵기 %1 mm는 ISO 128-20 굵기가 아닙니다</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1175"/>
         <source>Shape width %1 mm is not an ISO 128-20 width</source>
         <extracomment>%1 is a width in mm, such as &quot;0.30&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>도형 굵기 %1 mm는 ISO 128-20 굵기가 아닙니다</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1179"/>
@@ -22848,304 +22905,304 @@ Give them another numbering first.</source>
         <location filename="../sources/projectcheck.cpp" line="1201"/>
         <source>Line widths %1 mm and %2 mm: thick lines must be at least twice thin ones (ISO 128-20)</source>
         <extracomment>%1 and %2 are widths in mm, such as &quot;0.25&quot; and &quot;0.35&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>선 굵기 %1 mm와 %2 mm: 굵은 선은 가는 선의 두 배 이상이어야 합니다 (ISO 128-20)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1241"/>
         <source>%1: designation to the right of a symbol on a vertical line</source>
         <extracomment>%1 is the symbol&apos;s label</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 수직선 위 기호의 오른쪽에 있는 명칭</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1243"/>
         <source>%1: designation below a symbol on a horizontal line</source>
         <extracomment>%1 is the symbol&apos;s label</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 수평선 위 기호의 아래쪽에 있는 명칭</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1284"/>
         <source>%1, entry %2: no channel symbol</source>
         <extracomment>%1 is the card&apos;s label, or its name; %2 the number of the entry</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1, 항목 %2: 채널 기호 없음</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1288"/>
         <source>%1, entry %2 (%3): no channel symbol</source>
         <extracomment>%1 is the card&apos;s label, or its name; %2 the number of the entry, %3 its address and function</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1, 항목 %2 (%3): 채널 기호 없음</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1312"/>
         <source>%1: PLC channel symbol linked to no card</source>
         <extracomment>%1 is the symbol&apos;s label, or its name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 어느 카드에도 연결되지 않은 PLC 채널 기호</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1346"/>
         <source>%1: contact operating from right to left on a vertical line</source>
         <extracomment>%1 is the contact&apos;s label, or its name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 수직선에서 오른쪽에서 왼쪽으로 동작하는 접점</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1349"/>
         <source>%1: contact operating downwards on a horizontal line</source>
         <extracomment>%1 is the contact&apos;s label, or its name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 수평선에서 아래쪽으로 동작하는 접점</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1424"/>
         <source>%1: contact linked to no coil or main function</source>
         <extracomment>%1 is the contact&apos;s label or name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 코일이나 주 기능에 연결되지 않은 접점</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1447"/>
         <source>%1: device with no label</source>
         <extracomment>%1 is the symbol&apos;s name, such as &quot;Coil&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 라벨이 없는 장치</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1479"/>
         <source>%1: PLC channel linked to %2 but to none of its channels</source>
         <extracomment>%1 is the channel, %2 the PLC card</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2에 연결되었지만 그 채널 어디에도 연결되지 않은 PLC 채널</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1483"/>
         <source>%1: PLC channel with no address (channel %2 of %3)</source>
         <extracomment>%1 is the channel, %2 its row in the card, %3 the card</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 주소가 없는 PLC 채널 (%3의 채널 %2)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1507"/>
         <source>%1: channel %2 is used but has no address</source>
         <extracomment>%1 is the PLC card, %2 the channel&apos;s row in it</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 채널 %2이(가) 사용 중이지만 주소가 없습니다</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="1544"/>
         <source>%n terminal(s) with no label in no terminal strip</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>어느 단자대에도 속하지 않은 라벨 없는 단자 %n개</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="1546"/>
         <source>%1: %n terminal(s) in no terminal strip</source>
         <extracomment>%1 is the strip&apos;s label, such as &quot;X1&quot;</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: 어느 단자대에도 속하지 않은 단자 %n개</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1578"/>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="121"/>
         <source>Wire %1</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1601"/>
         <source>%1: cable with no label</source>
         <extracomment>%1 is the cable&apos;s type</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 라벨 없는 케이블</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="1604"/>
         <source>%1: none of its %n core(s) is on a wire</source>
         <extracomment>%1 is the cable</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: 심선 %n개 중 어느 것도 전선 위에 있지 않습니다</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1629"/>
         <source>%1: core(s) %2 on a wire that no longer exists</source>
         <extracomment>%1 is the cable, %2 its cores, such as &quot;1 (BK), 2 (BU)&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 심선 %2이(가) 더 이상 존재하지 않는 전선 위에 있습니다</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1633"/>
         <source>%1: core(s) %2 end at a symbol with no label</source>
         <extracomment>%1 is the cable, %2 its cores, such as &quot;1 (BK), 2 (BU)&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 심선 %2이(가) 라벨 없는 기호에서 끝납니다</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1669"/>
         <source>%1: strip terminal wired on one side only, %2 free</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 한쪽만 배선된 단자대 단자, %2 비어 있음</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="1672"/>
         <source>%1: %n terminal(s) not connected: %2</source>
         <extracomment>%1 is the symbol, %2 its free terminals, such as &quot;13, 14&quot;</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: 연결되지 않은 단자 %n개: %2</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="939"/>
         <source>%1 on</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 켜짐</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="939"/>
         <source>%1 off</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 꺼짐</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="941"/>
         <source>%1 actuated</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 작동</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="942"/>
         <source>%1 not actuated</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 비작동</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="944"/>
         <source>the supply alone</source>
-        <translation type="unfinished"></translation>
+        <translation>전원만</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1088"/>
         <source>The project has no coil with two terminals.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트에 단자가 두 개인 코일이 없습니다.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1107"/>
         <source>The supply of the control circuit was not found (no wire with the function L+ and M, and no protective device in front): %n coil(s) not checked.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>제어 회로의 전원을 찾을 수 없습니다(기능이 L+ 및 M인 전선이 없고 앞단에 보호 장치도 없음): 코일 %n개를 검사하지 않았습니다.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1110"/>
         <source>No coil of the project has a contact.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트의 어떤 코일에도 접점이 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1155"/>
         <source>%1 and %2 can pull in at the same time (with %3), but their main contacts then short-circuit the supply: each needs a normally closed contact of the other in its coil circuit (IEC 60204-1, 9.3.4)</source>
         <extracomment>%1 and %2 are contactors, %3 a state of the inputs, such as &quot;S2 actuated, S3 actuated&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1과(와) %2이(가) (%3 상태에서) 동시에 여자될 수 있지만, 그러면 주 접점이 전원을 단락시킵니다: 각 코일 회로에 상대의 NC 접점이 필요합니다(IEC 60204-1, 9.3.4)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1164"/>
         <source>%1 and %2 are interlocked in one direction only: the coil circuit of %3 has no normally closed contact of %4 (IEC 60204-1, 9.3.4)</source>
         <extracomment>%1 and %2 are contactors, %3 the one lacking the interlock, %4 the other</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1과(와) %2은(는) 한 방향으로만 인터록되어 있습니다: %3의 코일 회로에 %4의 NC 접점이 없습니다(IEC 60204-1, 9.3.4)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1171"/>
         <source>%1 and %2 are kept apart only by push-buttons or switches, not by normally closed contacts of each other: a welded contact lets both be on (IEC 60204-1, 9.3.4)</source>
         <extracomment>%1 and %2 are contactors</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1과(와) %2은(는) 서로의 NC 접점이 아니라 푸시 버튼이나 스위치로만 분리되어 있습니다: 접점이 용착되면 둘 다 켜질 수 있습니다(IEC 60204-1, 9.3.4)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1188"/>
         <source>%1 holds itself through its own normally open contact, and nothing in that path can switch it off</source>
         <extracomment>%1 is a contactor or relay</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1은(는) 자신의 NO 접점으로 자기 유지되며, 그 경로에 이를 끌 수 있는 것이 없습니다</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1282"/>
         <source>No stable state with %1: %2 switch on and off without end</source>
         <extracomment>%1 is a state of the inputs, %2 the coils</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 상태에서 안정 상태가 없습니다: %2이(가) 끝없이 켜졌다 꺼집니다</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1292"/>
         <source>Never supplied from the rails found, interlock not checked: %1.</source>
         <extracomment>%1 lists pairs of contactors, such as &quot;K1 / K2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>찾은 레일에서 전원이 공급되지 않아 인터록을 검사하지 않았습니다: %1.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1296"/>
         <source>Circuit too large to follow, not checked: %1.</source>
         <extracomment>%1 lists coils</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>회로가 너무 커서 추적할 수 없어 검사하지 않았습니다: %1.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1421"/>
         <source>%1: protected with %2 A, but %n wire(s) behind it are too thin: %3 mm² carries %4 A (PVC, method B1, 40 °C)</source>
         <extracomment>%1 is the protective device, %2 its rated current in A, %3 a cross-section in mm², %4 a current in A</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: %2 A로 보호되지만 뒤쪽 전선 %n개가 너무 가늡니다: %3 mm²의 허용 전류는 %4 A입니다(PVC, 공사 방법 B1, 40 °C)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1430"/>
         <source>%n protective device(s) with no current rating, not checked.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>정격 전류가 없는 보호 장치 %n개, 검사하지 않았습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1435"/>
         <source>%n protective device(s) whose supply side was not found (no source symbol and no open supply wire), not checked.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>전원 측을 찾을 수 없는 보호 장치 %n개(전원 기호도 열린 전원 전선도 없음), 검사하지 않았습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1439"/>
         <source>%n protective device(s) not checked: supply side not found (add a source symbol at the infeed)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>보호 장치 %n개를 검사하지 않았습니다: 전원 측을 찾을 수 없음(인입부에 전원 기호를 추가하세요)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1443"/>
         <source>%n wire(s) with no cross-section between 1.5 and 120 mm², not checked.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>단면적이 1.5~120 mm² 범위에 없는 전선 %n개, 검사하지 않았습니다.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1525"/>
         <source>%1 behind %2 is not selective: the one in front must be of type S, with an IΔn of at least 3 × %3 mA</source>
         <extracomment>%1 and %2 are RCDs, %3 a rated residual current in mA</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%2 뒤의 %1은(는) 선택적이지 않습니다: 앞쪽 것은 S형이어야 하며 IΔn이 최소 3 × %3 mA여야 합니다</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1565"/>
         <source>%1: socket-outlet with no RCD in front: it needs one of at most 30 mA (IEC 60364-4-41, 411.3.3)</source>
         <extracomment>%1 is the socket-outlet</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 앞단에 누전 차단기가 없는 콘센트: 30 mA 이하의 누전 차단기가 필요합니다(IEC 60364-4-41, 411.3.3)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1568"/>
         <source>%1: socket-outlet behind an RCD of more than 30 mA: it needs one of at most 30 mA (IEC 60364-4-41, 411.3.3)</source>
         <extracomment>%1 is the socket-outlet</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 30 mA를 초과하는 누전 차단기 뒤의 콘센트: 30 mA 이하의 누전 차단기가 필요합니다(IEC 60364-4-41, 411.3.3)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1575"/>
         <source>%n case(s) not decided: an RCD with no IΔn in its texts (such as 30 mA).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>판정하지 못한 경우 %n개: 텍스트에 IΔn(예: 30 mA)이 없는 누전 차단기.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1580"/>
         <source>%n residual current device(s) whose supply side was not found (no source symbol and no open supply wire), not checked.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>전원 측을 찾을 수 없는 누전 차단기 %n개(전원 기호도 열린 전원 전선도 없음), 검사하지 않았습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1584"/>
         <source>%n residual current device(s) not checked: supply side not found (add a source symbol at the infeed)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>누전 차단기 %n개를 검사하지 않았습니다: 전원 측을 찾을 수 없음(인입부에 전원 기호를 추가하세요)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1588"/>
         <source>%n socket-outlet(s) whose supply was not followed back to a protective device.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>전원을 보호 장치까지 거슬러 추적하지 못한 콘센트 %n개.</numerusform>
         </translation>
     </message>
 </context>
@@ -23171,7 +23228,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="57"/>
         <source>Article</source>
-        <translation type="unfinished"></translation>
+        <translation>품목</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="58"/>
@@ -23183,7 +23240,7 @@ Give them another numbering first.</source>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="66"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="74"/>
         <source>Sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>시트</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="61"/>
@@ -23193,12 +23250,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="62"/>
         <source>From</source>
-        <translation type="unfinished"></translation>
+        <translation>시작</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="63"/>
         <source>To</source>
-        <translation type="unfinished"></translation>
+        <translation>끝</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="64"/>
@@ -23208,7 +23265,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="65"/>
         <source>Core</source>
-        <translation type="unfinished"></translation>
+        <translation>심선</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="68"/>
@@ -23224,7 +23281,7 @@ Give them another numbering first.</source>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="70"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="78"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>유형</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="71"/>
@@ -23234,17 +23291,17 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="72"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>설명</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="76"/>
         <source>Wire numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 번호</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="77"/>
         <source>Names</source>
-        <translation type="unfinished"></translation>
+        <translation>이름</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="79"/>
@@ -23254,12 +23311,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="80"/>
         <source>Wires</source>
-        <translation type="unfinished"></translation>
+        <translation>전선</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="81"/>
         <source>First sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>첫 시트</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="82"/>
@@ -23269,7 +23326,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="494"/>
         <source>Revision</source>
-        <translation type="unfinished"></translation>
+        <translation>개정</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="495"/>
@@ -23284,12 +23341,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="498"/>
         <source>Approved by</source>
-        <translation type="unfinished"></translation>
+        <translation>승인자</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="508"/>
         <source>Revisions</source>
-        <translation type="unfinished"></translation>
+        <translation>개정</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="512"/>
@@ -23304,12 +23361,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="518"/>
         <source>Type PLC in full</source>
-        <translation type="unfinished"></translation>
+        <translation>PLC 형식 전체 입력</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="609"/>
         <source>No group</source>
-        <translation type="unfinished"></translation>
+        <translation>그룹 없음</translation>
     </message>
 </context>
 <context>
@@ -23507,43 +23564,43 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="410"/>
         <source>Document (ISO 7200)</source>
         <comment>group box title</comment>
-        <translation type="unfinished"></translation>
+        <translation>문서 (ISO 7200)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="411"/>
         <source>Shown by a title block that uses %{owner}, %{code}, %{type}, %{status} or %{approval}, on every folio that does not set its own value.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>%{owner}, %{code}, %{type}, %{status} 또는 %{approval}을(를) 사용하는 표제란에, 자체 값을 설정하지 않은 모든 도면에 표시됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="413"/>
         <source>Legal owner:</source>
         <comment>ISO 7200 field</comment>
-        <translation type="unfinished"></translation>
+        <translation>법적 소유자:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="414"/>
         <source>Document number:</source>
         <comment>ISO 7200 field</comment>
-        <translation type="unfinished"></translation>
+        <translation>문서 번호:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="415"/>
         <source>Document type:</source>
         <comment>ISO 7200 field</comment>
-        <translation type="unfinished"></translation>
+        <translation>문서 유형:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="416"/>
         <source>Document status:</source>
         <comment>ISO 7200 field</comment>
-        <translation type="unfinished"></translation>
+        <translation>문서 상태:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="417"/>
         <source>Approved by:</source>
         <comment>ISO 7200 field</comment>
-        <translation type="unfinished"></translation>
+        <translation>승인자:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="429"/>
@@ -23609,139 +23666,139 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="457"/>
         <source>Put the designation of a placed symbol on its left, or above it (IEC 61082-1, 7.1.6.1)</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>배치한 기호의 식별 기호를 왼쪽 또는 위쪽에 두기(IEC 61082-1, 7.1.6.1)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="461"/>
         <source>A symbol placed on a vertical line gets its designation on its left, one on a horizontal line above it, when the symbol file puts it on the right or below. Symbols already placed do not move: Check lists them under Designation side. Uncheck to place symbols as before.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>기호 파일이 식별 기호를 오른쪽이나 아래에 두는 경우, 수직선 위에 배치한 기호는 식별 기호를 왼쪽에, 수평선 위의 기호는 위쪽에 둡니다. 이미 배치한 기호는 움직이지 않습니다: 검사가 이를 식별 기호 위치 아래에 나열합니다. 이전처럼 배치하려면 선택을 해제하세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="469"/>
         <source>Space turns a contact to operate left to right, or upwards (IEC 61082-1, 7.4.4.4)</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Space 키로 접점을 왼쪽에서 오른쪽 또는 위쪽 동작으로 전환(IEC 61082-1, 7.4.4.4)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="473"/>
         <source>Space switches a contact being placed, or a contact selected on its own, between operating from left to right on a vertical line and operating upwards on a horizontal one, instead of turning it a quarter clockwise. Check lists the contacts placed the other way under Contact direction. Uncheck to turn contacts as before.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Space 키는 배치 중인 접점이나 단독으로 선택한 접점을 시계 방향으로 1/4 회전하는 대신, 수직선 위에서 왼쪽에서 오른쪽으로 동작하는 방향과 수평선 위에서 위쪽으로 동작하는 방향 사이에서 전환합니다. 검사는 반대로 배치된 접점을 접점 방향 아래에 나열합니다. 이전처럼 접점을 회전하려면 선택을 해제하세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="482"/>
         <source>Elements without their own plant or location show those of their structure box or folio</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>자체 설비나 위치가 없는 요소는 구조 상자나 도면의 값을 표시</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="485"/>
         <source>The variables %{plant} and %{location} of an element that has none of its own give the plant and location of the structure box around it, else of its folio, as %{structure_id_full} does. Uncheck to show only the element&apos;s own, as before.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>자체 값이 없는 요소의 변수 %{plant}와 %{location}은(는) %{structure_id_full}처럼 요소를 둘러싼 구조 상자의 설비와 위치를, 없으면 도면의 값을 제공합니다. 이전처럼 요소 자체의 값만 표시하려면 선택을 해제하세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="492"/>
         <source>Drawing standard:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation>도면 표준:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="495"/>
         <source>As before</source>
         <comment>drawing standard</comment>
-        <translation type="unfinished"></translation>
+        <translation>이전과 같이</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="496"/>
         <source>IEC</source>
         <comment>drawing standard</comment>
-        <translation type="unfinished"></translation>
+        <translation>IEC</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="498"/>
         <source>NFPA</source>
         <comment>drawing standard</comment>
-        <translation type="unfinished"></translation>
+        <translation>NFPA</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="500"/>
         <source>The standard this project is drawn to. With IEC the rows of the folios are lettered without I and O, which read like 1 and 0. As before keeps the project exactly as it always was.</source>
         <comment>drawing standard tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>이 프로젝트가 따르는 도면 표준입니다. IEC를 선택하면 도면의 행에 1과 0처럼 보이는 I와 O를 제외한 문자를 붙입니다. 이전과 같이를 선택하면 프로젝트를 원래 그대로 유지합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="504"/>
         <source>Choosing IEC writes cross references and folio reports as /3.B2, and /.B2 on the same sheet, where they are still as QElectroTech gives them.</source>
         <comment>drawing standard tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>IEC를 선택하면 QElectroTech가 아직 지금처럼 제공하는 교차 참조와 도면 참조를 /3.B2로, 같은 시트에서는 /.B2로 씁니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="508"/>
         <source>It also puts the text of new wires above a horizontal wire and to the left of a vertical one, where it is still below and to the right.</source>
         <comment>drawing standard tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>또한 새 전선의 텍스트를, 아직 아래쪽과 오른쪽에 있는 경우 수평 전선의 위쪽과 수직 전선의 왼쪽에 둡니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="511"/>
         <source>Move the texts of the existing wires there too</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>기존 전선의 텍스트도 그곳으로 이동</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="514"/>
         <source>With IEC chosen, OK puts the text of every wire of the project above a horizontal wire and to the left of a vertical one, where it is still below and to the right, in one step you can undo. Texts you moved by hand stay where they are.</source>
         <comment>wire texts tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>IEC를 선택하면 확인을 눌렀을 때 프로젝트의 모든 전선 텍스트 중 아직 아래쪽과 오른쪽에 있는 것을 수평 전선의 위쪽과 수직 전선의 왼쪽으로 한 번에 옮기며, 실행 취소할 수 있습니다. 직접 옮긴 텍스트는 그대로 둡니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="518"/>
         <source>Keep wire texts off other wires</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>전선 텍스트가 다른 전선과 겹치지 않게 하기</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="521"/>
         <source>Where the text of a wire placed by QElectroTech would cross another wire, slide it along its own wire to the nearest free place (IEC 61082-1, 7.1.3.5). Texts you moved by hand stay where they are. Off keeps the text in the middle of the wire, as before.</source>
         <comment>wire texts tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech가 배치한 전선 텍스트가 다른 전선과 교차하면, 자기 전선을 따라 가장 가까운 빈 곳으로 밉니다(IEC 61082-1, 7.1.3.5). 직접 옮긴 텍스트는 그대로 둡니다. 끄면 이전처럼 텍스트를 전선 가운데에 둡니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="526"/>
         <source>Drawing scale:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation>도면 축척:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="529"/>
         <source>As before (pixels)</source>
         <comment>drawing scale</comment>
-        <translation type="unfinished"></translation>
+        <translation>이전과 같이 (픽셀)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="530"/>
         <source>Millimetres (10 px grid = M)</source>
         <comment>drawing scale</comment>
-        <translation type="unfinished"></translation>
+        <translation>밀리미터 (10 px 격자 = M)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="532"/>
         <source>What a pixel of the drawing means on paper. It applies to printing and PDF and DXF export to scale, paper sizes, the widths and text heights shown in mm, dimensions and the clearance checks. Drawings already made do not move. As before keeps the project exactly as it always was.</source>
         <comment>drawing scale tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>도면의 1픽셀이 종이에서 의미하는 크기입니다. 인쇄, 축척에 맞춘 PDF 및 DXF 내보내기, 용지 크기, mm로 표시되는 너비와 텍스트 높이, 치수, 이격 거리 검사에 적용됩니다. 이미 그린 도면은 움직이지 않습니다. 이전과 같이를 선택하면 프로젝트를 원래 그대로 유지합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="538"/>
         <source>Module M:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation>모듈 M:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="544"/>
         <source>%1 mm (recommended)</source>
         <comment>drawing module</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1 mm (권장)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="545"/>
@@ -23753,73 +23810,73 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="547"/>
         <source>The module M of IEC 61082-1 (5.7.3.2): the length on paper of the 10 px grid step, which symbols, line widths and clearances are measured in. 2.5 mm is recommended. Only used when the drawing scale is Millimetres. The drawing itself is not resized: only what its pixels mean on paper changes.</source>
         <comment>drawing module tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>IEC 61082-1(5.7.3.2)의 모듈 M: 10 px 격자 간격의 종이상 길이로, 기호, 선 굵기, 이격 거리를 이 단위로 잽니다. 2.5 mm를 권장합니다. 도면 축척이 밀리미터일 때만 사용됩니다. 도면 자체의 크기는 바뀌지 않으며, 픽셀이 종이에서 의미하는 크기만 바뀝니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="553"/>
         <source>Symbol lines at ISO widths (0.25 / 0.5 / 1.0 mm)</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>기호 선을 ISO 굵기로 (0.25 / 0.5 / 1.0 mm)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="555"/>
         <source>Draw the Normal, Strong and High line weights of the symbols 0.25, 0.5 and 1.0 mm (ISO 128-20), as Thin is 0.18 mm. Only when the drawing scale is Millimetres. Off keeps them 1, 2 and 5 px, as before.</source>
         <comment>symbol line widths tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>가는 선을 0.18 mm로 하고, 기호의 보통, 굵게, 아주 굵게 선 굵기를 0.25, 0.5, 1.0 mm(ISO 128-20)로 그립니다. 도면 축척이 밀리미터일 때만 적용됩니다. 끄면 이전처럼 1, 2, 5 px로 유지합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="560"/>
         <source>Element labels show:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation>요소 라벨 표시:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="563"/>
         <source>The label only (K1)</source>
         <comment>designation display</comment>
-        <translation type="unfinished"></translation>
+        <translation>라벨만 (K1)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="565"/>
         <source>Short reference designation, IEC 81346 (=+-), without what the folio or structure box already gives</source>
         <comment>designation display</comment>
-        <translation type="unfinished"></translation>
+        <translation>짧은 참조 지정, IEC 81346 (=+-), 도면이나 구조 상자가 이미 제공하는 부분 제외</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="569"/>
         <source>Full reference designation, IEC 81346 (=A1+B2-K1)</source>
         <comment>designation display</comment>
-        <translation type="unfinished"></translation>
+        <translation>전체 참조 지정, IEC 81346 (=A1+B2-K1)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="572"/>
         <source>What the label field of each element shows. The plant and location are the element&apos;s own, else those of its structure box or folio. Only the drawing changes: the label stays as typed, and a text written with %{label} still shows the label only.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>각 요소의 라벨 필드에 표시되는 내용입니다. 설비와 위치는 요소 자체의 값이며, 없으면 구조 상자나 도면의 값입니다. 도면에 표시되는 것만 바뀝니다: 라벨은 입력한 그대로이며, %{label}로 쓴 텍스트는 여전히 라벨만 표시합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="580"/>
         <source>Follow device types when placing and linking</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>배치 및 연결 시 장치 유형 따르기</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="583"/>
         <source>A contact is linked only to a device whose type has a free part for it, and takes that part&apos;s terminals; a master symbol placed is asked its device type. Uncheck to place and link as before.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>접점은 장치 유형에 그 접점을 위한 빈 부품이 있는 장치에만 연결되며, 그 부품의 단자를 가져옵니다. 마스터 기호를 배치하면 장치 유형을 묻습니다. 이전처럼 배치하고 연결하려면 선택을 해제하세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="588"/>
         <source>Bridges join the circuit</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>브리지가 회로를 연결함</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="589"/>
         <source>Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge. Off: a bridge is documentation only.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>브리지로 연결된 단자는 하나의 전위를 공유합니다: 전선 번호가 하나이고, 전위 전체 편집이 브리지를 넘어 적용됩니다. 끄기: 브리지는 문서용일 뿐입니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="591"/>
@@ -23831,62 +23888,62 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="592"/>
         <source>Automatically chains folio report elements that share a name in a forward/backward sequence.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>이름이 같은 도면 참조 요소를 앞뒤 순서로 자동 연결합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="595"/>
         <source>Chain folio report elements by</source>
         <comment>group box title</comment>
-        <translation type="unfinished"></translation>
+        <translation>도면 참조 요소 연결 기준</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="596"/>
         <source>What two folio report elements must share to be chained together: the label each of them carries, or the function of the wire its terminal holds. A report without a value of its own is never chained. Changing this dissolves the chains of this project and makes them again from the new key.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>두 도면 참조 요소가 서로 연결되려면 공유해야 하는 것: 각각이 가진 라벨, 또는 그 단자에 연결된 전선의 기능. 자체 값이 없는 참조는 연결되지 않습니다. 이를 바꾸면 이 프로젝트의 연결이 해제되고 새 기준으로 다시 만들어집니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="601"/>
         <source>Their label</source>
         <comment>radio button label</comment>
-        <translation type="unfinished"></translation>
+        <translation>라벨</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="602"/>
         <source>The function of their conductor</source>
         <comment>radio button label</comment>
-        <translation type="unfinished"></translation>
+        <translation>도선의 기능</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="757"/>
         <source>Unknown symbol layer:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation>알 수 없는 기호 레이어:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="761"/>
         <source>Ask every time</source>
-        <translation type="unfinished"></translation>
+        <translation>매번 묻기</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="764"/>
         <source>Create new layer automatically</source>
-        <translation type="unfinished"></translation>
+        <translation>새 레이어 자동 생성</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="767"/>
         <source>Assign to existing layer:</source>
-        <translation type="unfinished"></translation>
+        <translation>기존 레이어에 할당:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="770"/>
         <source>Place without a layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 없이 배치</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="773"/>
         <source>Controls what happens when a symbol with a default layer is placed and that layer does not exist in this project yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>기본 레이어가 있는 기호를 배치할 때 그 레이어가 아직 이 프로젝트에 없으면 어떻게 할지 정합니다.</translation>
     </message>
     <message>
         <source>Automatically chains folio report elements with the same label in a forward/backward sequence.</source>
@@ -23988,55 +24045,55 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="668"/>
         <source>Checks</source>
         <comment>group box title</comment>
-        <translation type="unfinished"></translation>
+        <translation>검사</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="671"/>
         <source>The options last chosen in the Check panel and in Find duplicate signals and components apply, and may differ from one computer to another. Untick to give this project its own, saved in the project.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>검사 패널과 중복 신호 및 구성 요소 찾기에서 마지막으로 선택한 옵션이 적용되며, 컴퓨터마다 다를 수 있습니다. 이 프로젝트에 자체 옵션을 주어 프로젝트에 저장하려면 선택을 해제하세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="688"/>
         <source>Duplicates: case-sensitive comparison</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>중복: 대소문자 구분 비교</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="690"/>
         <source>Duplicates: one designation is one device; report different part numbers</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>중복: 식별 기호 하나는 장치 하나; 다른 부품 번호 보고</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="693"/>
         <source>Duplicates: a wire number is unique within its plant (=)</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>중복: 전선 번호는 해당 설비(=) 안에서 고유함</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="695"/>
         <source>Symbols with no wire: leave out folios with no wire</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>전선 없는 기호: 전선이 없는 도면 제외</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="697"/>
         <source>Symbols with no wire: leave out strip terminals</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>전선 없는 기호: 단자대 단자 제외</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="699"/>
         <source>Symbols with no wire: leave out auxiliary contacts</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>전선 없는 기호: 보조 접점 제외</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="701"/>
         <source>Checks the Check panel runs on this project:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation>검사 패널이 이 프로젝트에서 실행하는 검사:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="741"/>
@@ -24167,42 +24224,42 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="208"/>
         <source>Puts the whole project file, with all its folios, into the PDF as an attachment, so that it can be opened again from the PDF. Anyone who gets the PDF gets the project too. Off again at the next export.</source>
-        <translation type="unfinished"></translation>
+        <translation>모든 도면을 포함한 프로젝트 파일 전체를 PDF에 첨부 파일로 넣어, PDF에서 다시 열 수 있게 합니다. PDF를 받는 사람은 누구나 프로젝트도 받게 됩니다. 다음 내보내기 때는 다시 꺼집니다.</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="211"/>
         <source>Include the project file</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트 파일 포함</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="221"/>
         <source>After a jump along a cross-reference, a red frame blinks around its target for a few seconds. The PDF then contains form fields and JavaScript; a PDF viewer without JavaScript still jumps, without the frame.</source>
-        <translation type="unfinished"></translation>
+        <translation>교차 참조를 따라 이동하면 대상 주위에 빨간 테두리가 몇 초 동안 깜박입니다. 이때 PDF에는 양식 필드와 JavaScript가 포함됩니다. JavaScript가 없는 PDF 뷰어에서도 이동은 되지만 테두리는 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="224"/>
         <source>Mark the target of a jump</source>
-        <translation type="unfinished"></translation>
+        <translation>이동 대상 표시</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="234"/>
         <source>One bookmark per folio, with its folio number and title. The PDF opens with the bookmarks shown.</source>
-        <translation type="unfinished"></translation>
+        <translation>도면마다 도면 번호와 제목이 있는 책갈피 하나. PDF는 책갈피가 표시된 상태로 열립니다.</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="237"/>
         <source>Add a bookmark for each folio</source>
-        <translation type="unfinished"></translation>
+        <translation>도면마다 책갈피 추가</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="247"/>
         <source>The arrow of a linked folio report leads to the report at the other end too, not only its label.</source>
-        <translation type="unfinished"></translation>
+        <translation>연결된 도면 참조의 화살표도 라벨뿐 아니라 반대쪽 끝의 참조로 이어집니다.</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="250"/>
         <source>Make the folio report arrows links</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 참조 화살표를 링크로 만들기</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="263"/>
@@ -24217,22 +24274,22 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="279"/>
         <source>To scale (M = %1 mm)</source>
-        <translation type="unfinished"></translation>
+        <translation>축척에 맞춤 (M = %1 mm)</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="289"/>
         <source>If this option is checked, the sheet is printed at its real size: %1 px of the drawing are %2 mm on paper. Printed on paper, a sheet larger than the page is split over several pages, never shrunk; in a PDF each sheet gets a page of its own size, unless it is centred.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 옵션을 선택하면 시트가 실제 크기로 인쇄됩니다: 도면의 %1 px가 종이에서 %2 mm입니다. 종이에 인쇄할 때 페이지보다 큰 시트는 축소되지 않고 여러 페이지로 나뉩니다. PDF에서는 가운데 정렬하지 않는 한 각 시트가 자기 크기의 페이지를 갖습니다.</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="299"/>
         <source>Centre on the sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>시트 가운데에 배치</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="309"/>
         <source>If this option is checked, a sheet printed to scale is centred on the page it fits on. In a PDF, each sheet gets the smallest A-size page that holds it.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 옵션을 선택하면 축척에 맞춰 인쇄한 시트가 들어가는 페이지의 가운데에 놓입니다. PDF에서는 각 시트가 이를 담을 수 있는 가장 작은 A 계열 페이지를 갖습니다.</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="319"/>
@@ -24362,12 +24419,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="276"/>
         <source>Sheets to print</source>
-        <translation type="unfinished"></translation>
+        <translation>인쇄할 시트</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="285"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="285"/>
@@ -24377,28 +24434,28 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="301"/>
         <source>Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="433"/>
         <source>Layers as shown</source>
-        <translation type="unfinished"></translation>
+        <translation>표시된 대로의 레이어</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="1051"/>
         <source>Check only the folios of one folio group or sub-group</source>
-        <translation type="unfinished"></translation>
+        <translation>한 도면 그룹 또는 하위 그룹의 도면만 검사</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="1052"/>
         <source>Check one group...</source>
-        <translation type="unfinished"></translation>
+        <translation>한 그룹 검사...</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/print/projectprintwindow.cpp" line="1057"/>
         <source>%1 (%n folio(s))</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 (도면 %n개)</numerusform>
         </translation>
     </message>
     <message>
@@ -24409,7 +24466,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="1450"/>
         <source>The PDF was written, but the project file could not be put into it.</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF는 작성되었지만 프로젝트 파일을 넣을 수 없었습니다.</translation>
     </message>
     <message>
         <source>Layout (not available on Windows for PDF export)</source>
@@ -24436,7 +24493,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="173"/>
         <source>Parts list</source>
-        <translation type="unfinished"></translation>
+        <translation>부품 목록</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="177"/>
@@ -24473,7 +24530,7 @@ Give them another numbering first.</source>
         <location filename="../sources/reports/projectreports.cpp" line="279"/>
         <location filename="../sources/reports/projectreports.cpp" line="295"/>
         <source>Sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>시트</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="183"/>
@@ -24485,7 +24542,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="189"/>
         <source>Wire list</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 목록</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="193"/>
@@ -24497,7 +24554,7 @@ Give them another numbering first.</source>
         <location filename="../sources/reports/projectreports.cpp" line="194"/>
         <location filename="../sources/reports/projectreports.cpp" line="276"/>
         <source>Section</source>
-        <translation type="unfinished"></translation>
+        <translation>단면적</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="195"/>
@@ -24508,13 +24565,13 @@ Give them another numbering first.</source>
         <location filename="../sources/reports/projectreports.cpp" line="196"/>
         <location filename="../sources/reports/projectreports.cpp" line="277"/>
         <source>From</source>
-        <translation type="unfinished"></translation>
+        <translation>시작</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="197"/>
         <location filename="../sources/reports/projectreports.cpp" line="278"/>
         <source>To</source>
-        <translation type="unfinished"></translation>
+        <translation>끝</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="198"/>
@@ -24526,33 +24583,33 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="207"/>
         <source>Potential list</source>
-        <translation type="unfinished"></translation>
+        <translation>전위 목록</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="227"/>
         <source>Wire numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 번호</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="228"/>
         <source>Names</source>
-        <translation type="unfinished"></translation>
+        <translation>이름</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="229"/>
         <source>Pins</source>
-        <translation type="unfinished"></translation>
+        <translation>핀</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="230"/>
         <location filename="../sources/reports/projectreports.cpp" line="246"/>
         <source>Connected</source>
-        <translation type="unfinished"></translation>
+        <translation>연결됨</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="231"/>
         <source>First sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>첫 시트</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="232"/>
@@ -24562,12 +24619,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="238"/>
         <source>Terminal list</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 목록</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="242"/>
         <source>Strip</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="244"/>
@@ -24577,7 +24634,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="245"/>
         <source>Wires</source>
-        <translation type="unfinished"></translation>
+        <translation>전선</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="253"/>
@@ -24588,7 +24645,7 @@ Give them another numbering first.</source>
         <location filename="../sources/reports/projectreports.cpp" line="258"/>
         <location filename="../sources/reports/projectreports.cpp" line="293"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>유형</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="259"/>
@@ -24598,7 +24655,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="260"/>
         <source>Wired</source>
-        <translation type="unfinished"></translation>
+        <translation>배선됨</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="261"/>
@@ -24608,22 +24665,22 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="263"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>설명</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="269"/>
         <source>Cable core list</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 심선 목록</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="274"/>
         <source>Core</source>
-        <translation type="unfinished"></translation>
+        <translation>심선</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="285"/>
         <source>PLC input and output list</source>
-        <translation type="unfinished"></translation>
+        <translation>PLC 입출력 목록</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="289"/>
@@ -24633,7 +24690,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="291"/>
         <source>Entry</source>
-        <translation type="unfinished"></translation>
+        <translation>항목</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="292"/>
@@ -24648,37 +24705,37 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="315"/>
         <source>Panel space list</source>
-        <translation type="unfinished"></translation>
+        <translation>패널 공간 목록</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="359"/>
         <source>(no place)</source>
-        <translation type="unfinished"></translation>
+        <translation>(위치 없음)</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="359"/>
         <source>Place</source>
-        <translation type="unfinished"></translation>
+        <translation>위치</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="360"/>
         <source>Parts with a size</source>
-        <translation type="unfinished"></translation>
+        <translation>크기가 있는 부품</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="361"/>
         <source>Area [m²]</source>
-        <translation type="unfinished"></translation>
+        <translation>면적 [m²]</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="362"/>
         <source>Deepest [mm]</source>
-        <translation type="unfinished"></translation>
+        <translation>최대 깊이 [mm]</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="363"/>
         <source>Parts without a size</source>
-        <translation type="unfinished"></translation>
+        <translation>크기가 없는 부품</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="426"/>
@@ -24698,17 +24755,17 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="427"/>
         <source>Folios</source>
-        <translation type="unfinished"></translation>
+        <translation>도면</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="427"/>
         <source>First folio</source>
-        <translation type="unfinished"></translation>
+        <translation>첫 도면</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="429"/>
         <source>The project has no database.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트에 데이터베이스가 없습니다.</translation>
     </message>
 </context>
 <context>
@@ -24716,17 +24773,17 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/utils/projecttemplates.cpp" line="50"/>
         <source>Cannot read %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1을(를) 읽을 수 없습니다: %2</translation>
     </message>
     <message>
         <location filename="../sources/utils/projecttemplates.cpp" line="54"/>
         <source>%1 is not a QElectroTech project in the .qet format.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1은(는) .qet 형식의 QElectroTech 프로젝트가 아닙니다.</translation>
     </message>
     <message>
         <location filename="../sources/utils/projecttemplates.cpp" line="64"/>
         <source>Cannot write %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에 쓸 수 없습니다: %2</translation>
     </message>
 </context>
 <context>
@@ -24807,7 +24864,7 @@ Give them another numbering first.</source>
         <location filename="../sources/projectview.cpp" line="788"/>
         <source>Save over a newer project?</source>
         <comment>message box title</comment>
-        <translation type="unfinished"></translation>
+        <translation>더 새로운 프로젝트를 덮어쓰시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="789"/>
@@ -24817,7 +24874,11 @@ Saving it here may lose what that version added and this one does not know.
 
 To keep the newer file as it is, cancel and use File &gt; Save as.</source>
         <comment>message box content</comment>
-        <translation type="unfinished"></translation>
+        <translation>이 프로젝트는 이 버전(%2)보다 새로운 QElectroTech %1에서 저장되었습니다.
+
+여기서 저장하면 그 버전이 추가했지만 이 버전이 모르는 내용을 잃을 수 있습니다.
+
+새 파일을 그대로 유지하려면 취소하고 파일 &gt; 다른 이름으로 저장을 사용하세요.</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="837"/>
@@ -24845,7 +24906,7 @@ To keep the newer file as it is, cancel and use File &gt; Save as.</source>
     <message>
         <location filename="../sources/projectview.cpp" line="943"/>
         <source>Delete conductors that could not be reconnected</source>
-        <translation type="unfinished"></translation>
+        <translation>다시 연결할 수 없는 도선 삭제</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="957"/>
@@ -25039,12 +25100,12 @@ Do you want to continue?</source>
     <message>
         <location filename="../sources/qetapp.cpp" line="1039"/>
         <source>My templates</source>
-        <translation type="unfinished"></translation>
+        <translation>내 템플릿</translation>
     </message>
     <message>
         <location filename="../sources/qetapp.cpp" line="1042"/>
         <source>Shared</source>
-        <translation type="unfinished"></translation>
+        <translation>공유</translation>
     </message>
     <message>
         <location filename="../sources/qetapp.cpp" line="2790"/>
@@ -26298,24 +26359,24 @@ Available options:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="678"/>
         <source>Lock X axis (paste mode)</source>
-        <translation type="unfinished"></translation>
+        <translation>X축 잠금 (붙여넣기 모드)</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="679"/>
         <source>Locks the X coordinate while positioning a paste, so items move only along Y</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>붙여넣기 위치를 정하는 동안 X 좌표를 잠가 항목이 Y 방향으로만 움직입니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="685"/>
         <source>Lock Y axis (paste mode)</source>
-        <translation type="unfinished"></translation>
+        <translation>Y축 잠금 (붙여넣기 모드)</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="686"/>
         <source>Locks the Y coordinate while positioning a paste, so items move only along X</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>붙여넣기 위치를 정하는 동안 Y 좌표를 잠가 항목이 X 방향으로만 움직입니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="695"/>
@@ -26398,13 +26459,13 @@ Available options:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="855"/>
         <source>Replace the symbols...</source>
-        <translation type="unfinished"></translation>
+        <translation>기호 바꾸기...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="856"/>
         <source>Replaces the selected symbols by a symbol from a collection, keeping their place, label and wires</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>선택한 기호를 컬렉션의 기호로 바꾸며, 위치, 라벨, 전선은 유지합니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="867"/>
@@ -26488,22 +26549,22 @@ Available options:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1006"/>
         <source>Bridges join the circuit</source>
-        <translation type="unfinished"></translation>
+        <translation>브리지가 회로를 연결함</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1007"/>
         <source>Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>브리지로 연결된 단자는 하나의 전위를 공유합니다: 전선 번호가 하나이고, 전위 전체 편집이 브리지를 넘어 적용됩니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1017"/>
         <source>Make bridges join the circuit</source>
-        <translation type="unfinished"></translation>
+        <translation>브리지가 회로를 연결하도록 설정</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1018"/>
         <source>Make bridges documentation only</source>
-        <translation type="unfinished"></translation>
+        <translation>브리지를 문서용으로만 설정</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1105"/>
@@ -26525,12 +26586,12 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1128"/>
         <source>Snap the middle of the text</source>
-        <translation type="unfinished"></translation>
+        <translation>텍스트 가운데를 격자에 맞추기</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1129"/>
         <source>Puts the middle of a moved text on the grid instead of the top left corner of its frame, e.g. a terminal number centred on a grid line.</source>
-        <translation type="unfinished"></translation>
+        <translation>이동한 텍스트의 테두리 왼쪽 위 모서리 대신 가운데를 격자에 맞춥니다. 예: 격자선 중앙에 놓인 단자 번호.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1155"/>
@@ -26555,12 +26616,12 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1181"/>
         <source>Mark the changes of the open revision</source>
-        <translation type="unfinished"></translation>
+        <translation>열린 개정의 변경 사항 표시</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1184"/>
         <source>Frames the items edited since the open revision was started, on screen only</source>
-        <translation type="unfinished"></translation>
+        <translation>열린 개정이 시작된 이후 편집한 항목에 테두리를 표시합니다(화면에만)</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1195"/>
@@ -26605,7 +26666,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1204"/>
         <source>Drawing aids</source>
-        <translation type="unfinished"></translation>
+        <translation>그리기 보조</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1221"/>
@@ -26652,12 +26713,12 @@ Hold Ctrl while moving to place freely.</source>
         <location filename="../sources/qetdiagrameditor.cpp" line="1244"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="1249"/>
         <source>Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1254"/>
         <source>Show or hide drawing layers, or open layer settings</source>
-        <translation type="unfinished"></translation>
+        <translation>그리기 레이어를 표시하거나 숨기거나 레이어 설정 열기</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1262"/>
@@ -26682,146 +26743,148 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1354"/>
         <source>Device types...</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1356"/>
         <source>Make and change the device types of the project and of your library</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트와 라이브러리의 장치 유형을 만들고 변경합니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1365"/>
         <source>Layers...</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1367"/>
         <source>Shows and hides the layers of the free drawing, and their groups</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>자유 그리기의 레이어와 그 그룹을 표시하거나 숨깁니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1377"/>
         <source>Reports...</source>
-        <translation type="unfinished"></translation>
+        <translation>보고서...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1379"/>
         <source>Shows the project&apos;s lists and exports them to CSV or PDF</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트의 목록을 표시하고 CSV 또는 PDF로 내보냅니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1389"/>
         <source>Plants and locations...</source>
-        <translation type="unfinished"></translation>
+        <translation>설비 및 위치...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1391"/>
         <source>Lists the project&apos;s plants and locations with their symbol and folio counts</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트의 설비와 위치를 기호 수 및 도면 수와 함께 나열합니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1405"/>
         <source>Manage material list...</source>
-        <translation type="unfinished"></translation>
+        <translation>자재 목록 관리...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1407"/>
         <source>Opens the material list manager to view, edit, import or export parts</source>
-        <translation type="unfinished"></translation>
+        <translation>부품을 보고, 편집하고, 가져오거나 내보낼 수 있는 자재 목록 관리자를 엽니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1417"/>
         <source>Material list</source>
-        <translation type="unfinished"></translation>
+        <translation>자재 목록</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1418"/>
         <source>Cannot create the material list file:
 %1
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>자재 목록 파일을 만들 수 없습니다:
+%1
+%2</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1427"/>
         <source>Parts without a device type...</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형이 없는 부품...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1429"/>
         <source>Lists the parts of your material list which do not say their device type</source>
-        <translation type="unfinished"></translation>
+        <translation>자재 목록에서 장치 유형이 지정되지 않은 부품을 나열합니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1438"/>
         <source>Place a PLC channel...</source>
-        <translation type="unfinished"></translation>
+        <translation>PLC 채널 배치...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1440"/>
         <source>Places the channel symbol of a free entry of a PLC card on this folio, linked to the entry</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>PLC 카드의 빈 항목에 대한 채널 기호를 이 도면에 배치하고 그 항목에 연결합니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1447"/>
         <source>This folio is read-only: no channel can be placed on it.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 도면은 읽기 전용입니다: 채널을 배치할 수 없습니다.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="1461"/>
         <source>%n PLC channel(s) placed; the other free entries of the card have no symbol for their type: place them from Project &gt; Place a PLC channel...</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>PLC 채널 %n개를 배치했습니다. 카드의 나머지 빈 항목은 해당 유형의 기호가 없습니다: 프로젝트 &gt; PLC 채널 배치...에서 배치하세요</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="1464"/>
         <source>%n PLC channel(s) placed.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>PLC 채널 %n개를 배치했습니다.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1468"/>
         <source>This channel cannot be placed.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 채널은 배치할 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1473"/>
         <source>Check device types...</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형 검사...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1475"/>
         <source>Lists the parts of each device&apos;s type which are not drawn, and the symbols beyond it</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>각 장치 유형의 부품 중 그려지지 않은 것과 유형을 넘는 기호를 나열합니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1485"/>
         <source>Check project</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트 검사</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1487"/>
         <source>Runs every check on the project and lists the findings in the Check panel</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트에서 모든 검사를 실행하고 결과를 검사 패널에 나열합니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1497"/>
         <source>Check open wire ends...</source>
-        <translation type="unfinished"></translation>
+        <translation>열린 전선 끝 검사...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1499"/>
         <source>Lists the wires that run to an unlinked folio report, into a junction on one side only, or reach one symbol terminal</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>연결되지 않은 도면 참조로 가는 전선, 한쪽만 있는 접속점으로 들어가는 전선, 기호 단자 하나에만 닿는 전선을 나열합니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1509"/>
@@ -26861,27 +26924,27 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1608"/>
         <source>Add a revision table</source>
-        <translation type="unfinished"></translation>
+        <translation>개정 표 추가</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1616"/>
         <source>Add a device list</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 목록 추가</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1624"/>
         <source>Add a wiring table</source>
-        <translation type="unfinished"></translation>
+        <translation>배선 표 추가</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1632"/>
         <source>Add a PLC list</source>
-        <translation type="unfinished"></translation>
+        <translation>PLC 목록 추가</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1638"/>
         <source>Add a signal list</source>
-        <translation type="unfinished"></translation>
+        <translation>신호 목록 추가</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1646"/>
@@ -26896,17 +26959,17 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1667"/>
         <source>Add a terminal list</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 목록 추가</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1677"/>
         <source>Export the terminal list to CSV format</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 목록을 CSV 형식으로 내보내기</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1700"/>
         <source>Export labels for printing...</source>
-        <translation type="unfinished"></translation>
+        <translation>인쇄용 라벨 내보내기...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1723"/>
@@ -27016,7 +27079,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1913"/>
         <source>New from template...</source>
-        <translation type="unfinished"></translation>
+        <translation>템플릿에서 새로 만들기...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1918"/>
@@ -27033,7 +27096,7 @@ Hold Ctrl while moving to place freely.</source>
         <location filename="../sources/qetdiagrameditor.cpp" line="1932"/>
         <source>Creates a new project from a template: its folios, title block, numbering and properties</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>템플릿에서 새 프로젝트를 만듭니다: 도면, 표제란, 번호 매기기, 속성</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1938"/>
@@ -27076,12 +27139,12 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2001"/>
         <source>Scale the group...</source>
-        <translation type="unfinished"></translation>
+        <translation>그룹 크기 조정...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2002"/>
         <source>Convert to picture</source>
-        <translation type="unfinished"></translation>
+        <translation>그림으로 변환</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2024"/>
@@ -27193,13 +27256,13 @@ Hold Ctrl while moving to place freely.</source>
         <location filename="../sources/qetdiagrameditor.cpp" line="2166"/>
         <source>Scales the selected group: pictures, shapes, free texts and symbols without terminals grow or shrink, other symbols keep their size and only move</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>선택한 그룹의 크기를 조정합니다: 그림, 도형, 자유 텍스트, 단자 없는 기호는 커지거나 작아지고, 다른 기호는 크기를 유지하며 이동만 합니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2167"/>
         <source>Replaces the selected symbols without terminals, such as panel layouts, by pictures of themselves: they look the same in earlier versions, but are no longer parts in the lists</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>패널 배치도처럼 단자가 없는 선택한 기호를 그 모습의 그림으로 바꿉니다: 이전 버전에서도 같은 모양으로 보이지만 더 이상 목록의 부품이 아닙니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2174"/>
@@ -27455,12 +27518,12 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2323"/>
         <source>Add a structure box</source>
-        <translation type="unfinished"></translation>
+        <translation>구조 상자 추가</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2324"/>
         <source>Adds a structure box (plant, location, prefix) to the current sheet: the symbols inside it take its plant and location</source>
-        <translation type="unfinished"></translation>
+        <translation>현재 시트에 구조 상자(설비, 위치, 접두사)를 추가합니다: 그 안의 기호는 해당 설비와 위치를 가져옵니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2389"/>
@@ -27493,57 +27556,57 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2549"/>
         <source>Part import</source>
-        <translation type="unfinished"></translation>
+        <translation>부품 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2553"/>
         <source>Import part…</source>
-        <translation type="unfinished"></translation>
+        <translation>부품 가져오기…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2555"/>
         <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz), a DWG or an Asset Administration Shell (.aasx)</source>
-        <translation type="unfinished"></translation>
+        <translation>제조사 데이터로 요소를 만듭니다: EPLAN Data Portal의 DXF 패키지, DXF, EPLAN 형식 부품(.edz), DWG 또는 Asset Administration Shell(.aasx)</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2565"/>
         <source>From a manufacturer macro package (ZIP)…</source>
-        <translation type="unfinished"></translation>
+        <translation>제조사 매크로 패키지(ZIP)에서…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2601"/>
         <source>Import sPlan schematic (.spl8)…</source>
-        <translation type="unfinished"></translation>
+        <translation>sPlan 회로도 가져오기 (.spl8)…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2603"/>
         <source>Reads an sPlan 8 schematic and draws it anew as a QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation>sPlan 8 회로도를 읽어 QElectroTech 프로젝트로 새로 그립니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2625"/>
         <source>Import WSCAD project…</source>
-        <translation type="unfinished"></translation>
+        <translation>WSCAD 프로젝트 가져오기…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2627"/>
         <source>Reads a WSCAD project (schematic pages, symbols, wires, cross references) as an editable QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation>WSCAD 프로젝트(회로도 페이지, 기호, 전선, 교차 참조)를 편집 가능한 QElectroTech 프로젝트로 읽어 들입니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2669"/>
         <source>Import FluidSIM circuit (.circ)…</source>
-        <translation type="unfinished"></translation>
+        <translation>FluidSIM 회로 가져오기 (.circ)…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2671"/>
         <source>Reads FluidSIM circuits with their parts, wires, links, values and GRAFCET and opens them as a QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation>FluidSIM 회로를 부품, 전선, 링크, 값, GRAFCET과 함께 읽어 QElectroTech 프로젝트로 엽니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2695"/>
         <source>Paste special</source>
-        <translation type="unfinished"></translation>
+        <translation>선택하여 붙여넣기</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2713"/>
@@ -27553,7 +27616,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2730"/>
         <source>Rotate and mirror</source>
-        <translation type="unfinished"></translation>
+        <translation>회전 및 대칭</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2736"/>
@@ -27568,7 +27631,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2879"/>
         <source>Show or hide the Check panel</source>
-        <translation type="unfinished"></translation>
+        <translation>검사 패널 표시 또는 숨기기</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3075"/>
@@ -27576,32 +27639,32 @@ Hold Ctrl while moving to place freely.</source>
         <location filename="../sources/qetdiagrameditor.cpp" line="3106"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="3114"/>
         <source>New from template</source>
-        <translation type="unfinished"></translation>
+        <translation>템플릿에서 새로 만들기</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3076"/>
         <source>There is no project template yet. A template is a project saved as a .qet file in the folder %1</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 프로젝트 템플릿이 없습니다. 템플릿은 %1 폴더에 .qet 파일로 저장된 프로젝트입니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3083"/>
         <source>%1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (%2)</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3086"/>
         <source>Start the new project from:</source>
-        <translation type="unfinished"></translation>
+        <translation>새 프로젝트를 시작할 템플릿:</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3107"/>
         <source>Cannot make a copy of the template.</source>
-        <translation type="unfinished"></translation>
+        <translation>템플릿의 사본을 만들 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3115"/>
         <source>Cannot open the template %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>템플릿 %1을(를) 열 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3164"/>
@@ -27878,27 +27941,27 @@ You can also number the cables automatically later: the rule is set at any time 
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4271"/>
         <source>Delete them?</source>
-        <translation type="unfinished"></translation>
+        <translation>삭제하시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4273"/>
         <source>Delete only the selected terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 단자만 삭제</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4275"/>
         <source>Delete the whole multi-level terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>다단 단자 전체 삭제</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4292"/>
         <source>Delete the selection anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>그래도 선택 항목을 삭제하시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4328"/>
         <source>Delete the terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 삭제</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4435"/>
@@ -27908,14 +27971,16 @@ You can also number the cables automatically later: the rule is set at any time 
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4480"/>
         <source>Scale the group</source>
-        <translation type="unfinished"></translation>
+        <translation>그룹 크기 조정</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4481"/>
         <source>Size in percent of the current one:
 pictures, shapes, free texts and symbols without terminals take it,
 symbols with terminals keep their size and only move.</source>
-        <translation type="unfinished"></translation>
+        <translation>현재 크기에 대한 백분율:
+그림, 도형, 자유 텍스트, 단자 없는 기호는 이 크기를 따르고,
+단자가 있는 기호는 크기를 유지하며 이동만 합니다.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4937"/>
@@ -27971,7 +28036,7 @@ symbols with terminals keep their size and only move.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6457"/>
         <source>Placed elements are redrawn and keep their conductors, as long as their terminals have not moved or moved all together with the insertion point: such an element is moved back so its terminals stay where they are. This action cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>배치된 요소는 다시 그려지며, 단자가 움직이지 않았거나 삽입점과 함께 모두 움직인 경우 도선을 유지합니다: 그런 요소는 단자가 제자리에 있도록 다시 이동됩니다. 이 작업은 실행 취소할 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6462"/>
@@ -27988,8 +28053,8 @@ symbols with terminals keep their size and only move.</source>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="6550"/>
         <source>%n of them moved with their insertion point: their terminals and conductors stayed where they were.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>그중 %n개는 삽입점과 함께 움직였습니다: 단자와 도선은 제자리에 있습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -28012,7 +28077,7 @@ symbols with terminals keep their size and only move.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7047"/>
         <source>Layer settings...</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 설정...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7116"/>
@@ -28027,17 +28092,17 @@ symbols with terminals keep their size and only move.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7135"/>
         <source>Cable format copied</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 서식 복사됨</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7143"/>
         <source>Shape format copied</source>
-        <translation type="unfinished"></translation>
+        <translation>도형 서식 복사됨</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7151"/>
         <source>Text format copied</source>
-        <translation type="unfinished"></translation>
+        <translation>텍스트 서식 복사됨</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7165"/>
@@ -28048,13 +28113,13 @@ symbols with terminals keep their size and only move.</source>
         <location filename="../sources/qetdiagrameditor.cpp" line="7207"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="7213"/>
         <source>Replace the symbols</source>
-        <translation type="unfinished"></translation>
+        <translation>기호 바꾸기</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="7214"/>
         <source>%n wire(s) found no terminal on the new symbol and were removed. Undo brings them back.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>전선 %n개가 새 기호에서 단자를 찾지 못해 제거되었습니다. 실행 취소하면 되돌아옵니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -28074,22 +28139,22 @@ symbols with terminals keep their size and only move.</source>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="7289"/>
         <source>Shape format applied to %n shape(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>도형 %n개에 도형 서식을 적용했습니다</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="7308"/>
         <source>Text format applied to %n text(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>텍스트 %n개에 텍스트 서식을 적용했습니다</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="7327"/>
         <source>Cable format applied to %n cable(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>케이블 %n개에 케이블 서식을 적용했습니다</numerusform>
         </translation>
     </message>
     <message>
@@ -28660,12 +28725,12 @@ Enable scripts? This setting can be changed in Configure QElectroTech &gt; Gener
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2651"/>
         <source>Import EPLAN project (.zw1, .epdz)…</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 프로젝트 가져오기 (.zw1, .epdz)…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2653"/>
         <source>Reads an EPLAN project archive or export archive and opens it as a QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation>EPLAN 프로젝트 아카이브 또는 내보내기 아카이브를 읽어 QElectroTech 프로젝트로 엽니다</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6712"/>
@@ -29449,12 +29514,12 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1318"/>
         <source>Add a terminal on a circle</source>
-        <translation type="unfinished"></translation>
+        <translation>원 위에 단자 추가</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1320"/>
         <source>Add a connector pin</source>
-        <translation type="unfinished"></translation>
+        <translation>커넥터 핀 추가</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1322"/>
@@ -29474,7 +29539,7 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1358"/>
         <source>Add a PNG, JPEG or SVG picture, saved inside the element</source>
-        <translation type="unfinished"></translation>
+        <translation>요소 안에 저장되는 PNG, JPEG 또는 SVG 그림 추가</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1365"/>
@@ -30049,7 +30114,7 @@ please wait while importing...</source>
         <location filename="../sources/qetproject.cpp" line="1508"/>
         <source>%1 [revision %2 closed]</source>
         <comment>displayed title for a project whose last revision is closed - %1 is a displayable title, %2 the revision</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1 [개정 %2 닫힘]</translation>
     </message>
     <message>
         <location filename="../sources/qetproject.cpp" line="1515"/>
@@ -31645,13 +31710,13 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/qetinformation.cpp" line="407"/>
         <source>Remote endpoint</source>
-        <translation type="unfinished"></translation>
+        <translation>원격 끝점</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="409"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="67"/>
         <source>Device type</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="420"/>
@@ -31686,22 +31751,22 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/qetinformation.cpp" line="455"/>
         <source>Unit price</source>
-        <translation type="unfinished"></translation>
+        <translation>단가</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="456"/>
         <source>Labour time [h]</source>
-        <translation type="unfinished"></translation>
+        <translation>작업 시간 [h]</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="458"/>
         <source>Higher-level function (==)</source>
-        <translation type="unfinished"></translation>
+        <translation>상위 기능 (==)</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="459"/>
         <source>Higher-level location (++)</source>
-        <translation type="unfinished"></translation>
+        <translation>상위 위치 (++)</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="464"/>
@@ -31926,17 +31991,17 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/qetinformation.cpp" line="511"/>
         <source>Terminal strip</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="512"/>
         <source>Terminal strip installation</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 설비</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="513"/>
         <source>Terminal strip location</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 위치</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="518"/>
@@ -32095,12 +32160,12 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="98"/>
         <source>Add a revision table</source>
-        <translation type="unfinished"></translation>
+        <translation>개정 표 추가</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="99"/>
         <source>Revisions</source>
-        <translation type="unfinished"></translation>
+        <translation>개정</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="118"/>
@@ -32115,52 +32180,52 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="138"/>
         <source>Add a terminal list</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 목록 추가</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="139"/>
         <source>Terminal list</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 목록</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="167"/>
         <source>Add a device list</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 목록 추가</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="168"/>
         <source>Device list</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 목록</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="171"/>
         <source>Add a wiring table</source>
-        <translation type="unfinished"></translation>
+        <translation>배선 표 추가</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="172"/>
         <source>Wiring table</source>
-        <translation type="unfinished"></translation>
+        <translation>배선 표</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="175"/>
         <source>Add a PLC list</source>
-        <translation type="unfinished"></translation>
+        <translation>PLC 목록 추가</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="176"/>
         <source>PLC list</source>
-        <translation type="unfinished"></translation>
+        <translation>PLC 목록</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="179"/>
         <source>Add a signal list</source>
-        <translation type="unfinished"></translation>
+        <translation>신호 목록 추가</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="180"/>
         <source>Signal list</source>
-        <translation type="unfinished"></translation>
+        <translation>신호 목록</translation>
     </message>
     <message>
         <location filename="../sources/editor/UndoCommand/pastepartscommand.cpp" line="62"/>
@@ -32263,43 +32328,43 @@ Do you want to replace it ?</source>
         <location filename="../sources/properties/elementdata.cpp" line="1196"/>
         <source>Not specified</source>
         <comment>no terminal form chosen</comment>
-        <translation type="unfinished"></translation>
+        <translation>지정 안 함</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1178"/>
         <source>2-conductor feed-through terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>2선 관통 단자</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1180"/>
         <source>3-conductor feed-through terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>3선 관통 단자</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1182"/>
         <source>4-conductor feed-through terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>4선 관통 단자</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1184"/>
         <source>Multi-level terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>다단 단자</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1186"/>
         <source>Sectionable terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>단로 단자</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1188"/>
         <source>Fuse terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>퓨즈 단자</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1190"/>
@@ -32311,13 +32376,13 @@ Do you want to replace it ?</source>
         <location filename="../sources/properties/elementdata.cpp" line="1192"/>
         <source>Sensor/actuator terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>센서/액추에이터 단자</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1194"/>
         <source>Pluggable terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>플러그인 단자</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1231"/>
@@ -32377,12 +32442,12 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/bridgeterminalscommand.cpp" line="23"/>
         <source>Create terminal strip bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 브리지 만들기</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/bridgeterminalscommand.cpp" line="49"/>
         <source>Edit terminal strip bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 브리지 편집</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/bridgeterminalscommand.cpp" line="70"/>
@@ -32417,7 +32482,7 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/TerminalStrip/GraphicsItem/properties/terminalstriplayoutshandler.cpp" line="48"/>
         <source>Connector layout</source>
-        <translation type="unfinished"></translation>
+        <translation>커넥터 배치</translation>
     </message>
     <message>
         <location filename="../sources/conductorproperties.cpp" line="1268"/>
@@ -32777,7 +32842,7 @@ Please download it by following the link and unzip it in the installation folder
     <message>
         <location filename="../sources/scripting/qetscriptapi.cpp" line="1855"/>
         <source>Route a group of conductors</source>
-        <translation type="unfinished"></translation>
+        <translation>도선 그룹 배선</translation>
     </message>
     <message>
         <location filename="../sources/scripting/qetscriptapi.cpp" line="2470"/>
@@ -32823,12 +32888,12 @@ Please download it by following the link and unzip it in the installation folder
     <message>
         <location filename="../sources/scripting/qetscriptapi.cpp" line="4784"/>
         <source>Change terminal plan layout</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 배치도 레이아웃 변경</translation>
     </message>
     <message>
         <location filename="../sources/scripting/qetscriptapi.cpp" line="5139"/>
         <source>Change table query</source>
-        <translation type="unfinished"></translation>
+        <translation>표 쿼리 변경</translation>
     </message>
     <message>
         <location filename="../sources/scripting/qetscriptapi.cpp" line="5650"/>
@@ -33823,7 +33888,7 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.cpp" line="71"/>
         <source>Devices with free parts</source>
-        <translation type="unfinished"></translation>
+        <translation>빈 부품이 있는 장치</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/resetsymboltextscommand.cpp" line="42"/>
@@ -33834,211 +33899,212 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
         <location filename="../sources/ui/devicetypechooser.cpp" line="287"/>
         <source>Give the device type %1</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형 %1 지정</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="136"/>
         <source>%1: keep this drawing</source>
         <comment>a part of a device type</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 이 그림 유지</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="139"/>
         <source>This drawing has %n terminal(s), which do not fit this part.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>이 그림에는 단자가 %n개 있어 이 부품에 맞지 않습니다.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="144"/>
         <source>%1: use the type&apos;s drawing</source>
         <comment>a part of a device type</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1: 유형의 그림 사용</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="169"/>
         <source>This folio cannot be changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 도면은 변경할 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="177"/>
         <source>The device type gives no usable drawing for this part.</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형이 이 부품에 사용할 수 있는 그림을 제공하지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="184"/>
         <source>The drawing of this part could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 부품의 그림을 읽을 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="190"/>
         <source>This drawing has other terminals than the symbol, and the symbol is wired: disconnect its wires first.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 그림은 기호와 단자가 다르고 기호가 배선되어 있습니다: 먼저 전선을 분리하세요.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="197"/>
         <source>A terminal of this symbol belongs to a bridge or a strip, so it cannot be replaced.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 기호의 단자가 브리지나 단자대에 속해 있어 바꿀 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeassign.cpp" line="241"/>
         <source>Give a symbol the terminals of its part</source>
-        <translation type="unfinished"></translation>
+        <translation>기호에 해당 부품의 단자 부여</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypelink.cpp" line="114"/>
         <source>This device has no free contact of this kind.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 장치에는 이 종류의 빈 접점이 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypelink.cpp" line="140"/>
         <source>The free part&apos;s terminals do not fit this symbol.</source>
-        <translation type="unfinished"></translation>
+        <translation>빈 부품의 단자가 이 기호에 맞지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypechange.cpp" line="114"/>
         <source>folio %1, %2</source>
         <extracomment>%1 is a folio&apos;s number, %2 a position on it such as &quot;C5&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>도면 %1, %2</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypechange.cpp" line="120"/>
         <source>%1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (%2)</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypechange.cpp" line="130"/>
         <source>This device cannot be changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 장치는 변경할 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypechange.cpp" line="135"/>
         <source>Change the device type to %1</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형을 %1(으)로 변경</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="361"/>
         <source>Place the parts of %1</source>
         <extracomment>%1 is the device&apos;s label, such as &quot;-K1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1의 부품 배치</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="447"/>
         <source>Parts of %1</source>
         <extracomment>%1 is the device&apos;s label, such as &quot;-K1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1의 부품</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="449"/>
         <source>%1 has parts not drawn yet: %2.
 How do you want to place them?</source>
         <extracomment>%1 is the device&apos;s label, %2 its parts, as &quot;power contacts 1 2 3 4 5 6, NO 13 14&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1에 아직 그려지지 않은 부품이 있습니다: %2.
+어떻게 배치하시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="452"/>
         <source>One by one</source>
-        <translation type="unfinished"></translation>
+        <translation>하나씩</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="453"/>
         <source>Each part follows the mouse until a click; Escape stops, the rest stay free</source>
-        <translation type="unfinished"></translation>
+        <translation>각 부품이 클릭할 때까지 마우스를 따라갑니다. Escape를 누르면 멈추고 나머지는 빈 상태로 남습니다</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="454"/>
         <source>All side by side</source>
-        <translation type="unfinished"></translation>
+        <translation>모두 나란히</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="455"/>
         <source>All parts to the right of the head, to be moved where they belong</source>
-        <translation type="unfinished"></translation>
+        <translation>모든 부품을 헤드의 오른쪽에 두고 제자리로 옮기게 합니다</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="456"/>
         <source>Not now</source>
-        <translation type="unfinished"></translation>
+        <translation>나중에</translation>
     </message>
     <message>
         <location filename="../sources/devicetype/devicetypeplacement.cpp" line="457"/>
         <source>The parts stay free in the Device Navigator</source>
-        <translation type="unfinished"></translation>
+        <translation>부품은 장치 탐색기에 빈 상태로 남습니다</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/setdevicetypecommand.cpp" line="32"/>
         <location filename="../sources/undocommand/setdevicetypecommand.cpp" line="68"/>
         <source>Add the device type %1 to the project</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형 %1을(를) 프로젝트에 추가</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/setdevicetypecommand.cpp" line="66"/>
         <source>Delete the device type %1</source>
         <extracomment>%1 is a device type&apos;s name, such as &quot;CONTR10&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형 %1 삭제</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/setdevicetypecommand.cpp" line="70"/>
         <source>Edit the device type %1</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형 %1 편집</translation>
     </message>
     <message>
         <location filename="../sources/replacesymbols.cpp" line="162"/>
         <source>A terminal to replace is bridged or belongs to a multi-level terminal.</source>
-        <translation type="unfinished"></translation>
+        <translation>바꿀 단자가 브리지로 연결되어 있거나 다단 단자에 속해 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/replacesymbols.cpp" line="170"/>
         <source>The symbol could not be added to the project.</source>
-        <translation type="unfinished"></translation>
+        <translation>기호를 프로젝트에 추가할 수 없습니다.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/replacesymbols.cpp" line="174"/>
         <source>Replace %n symbol(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>기호 %n개 바꾸기</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/replacesymbols.cpp" line="190"/>
         <source>The symbol could not be loaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>기호를 불러올 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="482"/>
         <source>The project has no database.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트에 데이터베이스가 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="557"/>
         <source>Cannot write the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>파일에 쓸 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="655"/>
         <source>Page %1 of %2</source>
         <comment>project report</comment>
-        <translation type="unfinished"></translation>
+        <translation>%2 중 %1페이지</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="575"/>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="676"/>
         <source>Set the label and the part</source>
-        <translation type="unfinished"></translation>
+        <translation>라벨과 부품 설정</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/connectorpinplan.cpp" line="67"/>
         <location filename="../sources/TerminalStrip/connectorpinplan.cpp" line="121"/>
         <source>Plug</source>
-        <translation type="unfinished"></translation>
+        <translation>플러그</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/connectorpinplan.cpp" line="67"/>
         <location filename="../sources/TerminalStrip/connectorpinplan.cpp" line="122"/>
         <source>Socket</source>
-        <translation type="unfinished"></translation>
+        <translation>소켓</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/connectorpinplan.cpp" line="97"/>
@@ -34051,33 +34117,33 @@ How do you want to place them?</source>
         <location filename="../sources/undocommand/dissolvereportlinkscommand.cpp" line="36"/>
         <source>Take away the folio report links of a potential</source>
         <comment>undo caption</comment>
-        <translation type="unfinished"></translation>
+        <translation>전위의 도면 참조 링크 제거</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/reportlinkkeycommand.cpp" line="37"/>
         <source>Change what chains folio report elements together</source>
         <comment>undo caption</comment>
-        <translation type="unfinished"></translation>
+        <translation>도면 참조 요소의 연결 기준 변경</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="63"/>
         <source>Search: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>검색: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="65"/>
         <source>Suits this symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>이 기호에 적합</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="68"/>
         <source>Voltage</source>
-        <translation type="unfinished"></translation>
+        <translation>전압</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="68"/>
         <source>Current</source>
-        <translation type="unfinished"></translation>
+        <translation>전류</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="73"/>
@@ -34092,38 +34158,38 @@ How do you want to place them?</source>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="143"/>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="190"/>
         <source>Import FluidSIM circuit</source>
-        <translation type="unfinished"></translation>
+        <translation>FluidSIM 회로 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="106"/>
         <source>The import program (%1) was not found next to QElectroTech. Set QET_FLUIDSIM_IMPORT to its path.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 프로그램(%1)을 QElectroTech 옆에서 찾을 수 없습니다. QET_FLUIDSIM_IMPORT를 해당 경로로 설정하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="112"/>
         <source>FluidSIM circuits (*.circ);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>FluidSIM 회로 (*.circ);;모든 파일 (*)</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="120"/>
         <source>Save the imported project as</source>
-        <translation type="unfinished"></translation>
+        <translation>가져온 프로젝트를 다른 이름으로 저장</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="122"/>
         <source>QElectroTech projects (*.qet)</source>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech 프로젝트 (*.qet)</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="134"/>
         <source>%1 already exists. Replace it?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) 이미 있습니다. 바꾸시겠습니까?</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="140"/>
         <source>Importing %n FluidSIM circuit(s) …</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>FluidSIM 회로 %n개를 가져오는 중 …</numerusform>
         </translation>
     </message>
     <message>
@@ -34135,33 +34201,35 @@ How do you want to place them?</source>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="191"/>
         <source>No Python 3 could run the import program:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 프로그램을 실행할 수 있는 Python 3가 없습니다:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="192"/>
         <source>The import did not finish:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기가 완료되지 않았습니다:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/parttypes.cpp" line="162"/>
         <source>Give the symbols of these parts their device type</source>
-        <translation type="unfinished"></translation>
+        <translation>이 부품들의 기호에 장치 유형 부여</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/setterminallabelcommand.cpp" line="67"/>
         <source>Change the name or the drawing of a terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>단자의 이름 또는 그림 변경</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="182"/>
         <source>Frame and title block</source>
-        <translation type="unfinished"></translation>
+        <translation>도곽 및 표제란</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="183"/>
         <source>Wire numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 번호</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="184"/>
@@ -34176,7 +34244,7 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="186"/>
         <source>Graphics</source>
-        <translation type="unfinished"></translation>
+        <translation>그래픽</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="187"/>
@@ -34186,82 +34254,82 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="189"/>
         <source>Installation symbols</source>
-        <translation type="unfinished"></translation>
+        <translation>설치 기호</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="190"/>
         <source>Building</source>
-        <translation type="unfinished"></translation>
+        <translation>건물</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1235"/>
         <source>Graphics.General</source>
-        <translation type="unfinished"></translation>
+        <translation>그래픽.일반</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1240"/>
         <source>Graphics.Wide lines</source>
-        <translation type="unfinished"></translation>
+        <translation>그래픽.굵은 선</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1245"/>
         <source>Graphics.Thin lines</source>
-        <translation type="unfinished"></translation>
+        <translation>그래픽.가는 선</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1250"/>
         <source>Graphics.Dimensions</source>
-        <translation type="unfinished"></translation>
+        <translation>그래픽.치수</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1255"/>
         <source>Graphics.Texts</source>
-        <translation type="unfinished"></translation>
+        <translation>그래픽.텍스트</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1260"/>
         <source>Graphics.Comments</source>
-        <translation type="unfinished"></translation>
+        <translation>그래픽.주석</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1265"/>
         <source>Graphics.Folio border</source>
-        <translation type="unfinished"></translation>
+        <translation>그래픽.도면 테두리</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1270"/>
         <source>Symbols.Structure boxes</source>
-        <translation type="unfinished"></translation>
+        <translation>기호.구조 상자</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1275"/>
         <source>Element texts.Device tags (BMK)</source>
-        <translation type="unfinished"></translation>
+        <translation>요소 텍스트.장치 기호 (BMK)</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1280"/>
         <source>Conductor texts.Wire numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>도선 텍스트.전선 번호</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1285"/>
         <source>Element texts.Cross-references</source>
-        <translation type="unfinished"></translation>
+        <translation>요소 텍스트.교차 참조</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1411"/>
         <source>Without device tags</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 기호 없음</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/drawinglayerscommand.cpp" line="29"/>
         <source>Change the layers</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 변경</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="91"/>
         <source>Right-click to reset</source>
-        <translation type="unfinished"></translation>
+        <translation>오른쪽 클릭하여 초기화</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="104"/>
@@ -34271,37 +34339,37 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="106"/>
         <source>Individual element color (default: #000000)</source>
-        <translation type="unfinished"></translation>
+        <translation>개별 요소 색상 (기본값: #000000)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelfootprint.cpp" line="365"/>
         <source>(empty reference)</source>
-        <translation type="unfinished"></translation>
+        <translation>(빈 참조)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelfootprint.cpp" line="366"/>
         <source>%1: no unique 2D footprint for %2. The previous drawing was kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2에 대한 고유한 2D 풋프린트가 없습니다. 이전 그림을 유지했습니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelfootprint.cpp" line="505"/>
         <source>The schematic device of %1 could not be identified.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 회로도 장치를 식별할 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelfootprint.cpp" line="512"/>
         <source>%1 follows a numbering formula. Change its numbering on the schematic.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1은(는) 번호 매기기 공식을 따릅니다. 회로도에서 번호 매기기를 변경하세요.</translation>
     </message>
     <message>
         <location filename="../sources/formatpainter.cpp" line="78"/>
         <source>Apply shape format</source>
-        <translation type="unfinished"></translation>
+        <translation>도형 서식 적용</translation>
     </message>
     <message>
         <location filename="../sources/formatpainter.cpp" line="184"/>
         <source>Apply cable format</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 서식 적용</translation>
     </message>
     <message>
         <location filename="../sources/editor/esevent/eseventaddimage.cpp" line="89"/>
@@ -34317,28 +34385,28 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1681"/>
         <source>Position %1</source>
-        <translation type="unfinished"></translation>
+        <translation>위치 %1</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/setstripbridgescommand.cpp" line="31"/>
         <source>Set the terminal strip bridges</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 브리지 설정</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/removeunreconnectedwirescommand.cpp" line="33"/>
         <source>Delete conductors that could not be reconnected</source>
         <comment>undo command text</comment>
-        <translation type="unfinished"></translation>
+        <translation>다시 연결할 수 없는 도선 삭제</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/scalegroupcommand.cpp" line="62"/>
         <source>Scale the group</source>
-        <translation type="unfinished"></translation>
+        <translation>그룹 크기 조정</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/symboltopicturecommand.cpp" line="71"/>
         <source>Convert to picture</source>
-        <translation type="unfinished"></translation>
+        <translation>그림으로 변환</translation>
     </message>
 </context>
 <context>
@@ -35434,7 +35502,7 @@ Create your own text using the following variables:
         <location filename="../sources/ui/reportpropertiewidget.cpp" line="32"/>
         <source>%sf, %sF: as %f, %F, left out on the same sheet</source>
         <comment>cross reference variables</comment>
-        <translation type="unfinished"></translation>
+        <translation>%sf, %sF: %f, %F와 같지만 같은 시트에서는 생략</translation>
     </message>
 </context>
 <context>
@@ -35442,12 +35510,12 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/undocommand/reportstarcommand.cpp" line="39"/>
         <source>Star folio report</source>
-        <translation type="unfinished"></translation>
+        <translation>스타형 도면 참조</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/reportstarcommand.cpp" line="40"/>
         <source>Folio report with one partner</source>
-        <translation type="unfinished"></translation>
+        <translation>상대가 하나인 도면 참조</translation>
     </message>
 </context>
 <context>
@@ -35455,17 +35523,17 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="48"/>
         <source>Reports</source>
-        <translation type="unfinished"></translation>
+        <translation>보고서</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="53"/>
         <source>List:</source>
-        <translation type="unfinished"></translation>
+        <translation>목록:</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="58"/>
         <source>Place:</source>
-        <translation type="unfinished"></translation>
+        <translation>위치:</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="75"/>
@@ -35475,17 +35543,17 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="76"/>
         <source>Export to CSV...</source>
-        <translation type="unfinished"></translation>
+        <translation>CSV로 내보내기...</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="78"/>
         <source>Export to PDF...</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF로 내보내기...</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="90"/>
         <source>Whole project</source>
-        <translation type="unfinished"></translation>
+        <translation>전체 프로젝트</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="105"/>
@@ -35500,14 +35568,14 @@ Create your own text using the following variables:
     <message numerus="yes">
         <location filename="../sources/ui/reportsdialog.cpp" line="150"/>
         <source>%n row(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n행.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="165"/>
         <source>Export the list</source>
-        <translation type="unfinished"></translation>
+        <translation>목록 내보내기</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="174"/>
@@ -35524,13 +35592,14 @@ Create your own text using the following variables:
         <location filename="../sources/ui/reportsdialog.cpp" line="200"/>
         <source>Cannot write the file:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>파일에 쓸 수 없습니다:
+%1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/reportsdialog.cpp" line="182"/>
         <source>%n row(s) written to %1.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n행을 %1에 썼습니다.</numerusform>
         </translation>
     </message>
     <message>
@@ -35546,8 +35615,8 @@ Create your own text using the following variables:
     <message numerus="yes">
         <location filename="../sources/ui/reportsdialog.cpp" line="203"/>
         <source>%n page(s) written to %1.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n페이지를 %1에 썼습니다.</numerusform>
         </translation>
     </message>
 </context>
@@ -35556,17 +35625,17 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/factory/ui/revisionquerywidget.h" line="41"/>
         <source>The table shows the project&apos;s revision history: revision, date, description, author and approver, the latest last. Edit it in Project properties &gt; Revisions.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 표는 프로젝트의 개정 이력(개정, 날짜, 설명, 작성자, 승인자)을 최신 항목이 마지막에 오도록 보여 줍니다. 프로젝트 속성 &gt; 개정에서 편집하세요.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/revisionquerywidget.h" line="47"/>
         <source>Only this sheet&apos;s revisions</source>
-        <translation type="unfinished"></translation>
+        <translation>이 시트의 개정만</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/revisionquerywidget.h" line="50"/>
         <source>List only the revisions that changed the sheet the table is on (ticked in Project properties &gt; Revisions or in Sheet properties)</source>
-        <translation type="unfinished"></translation>
+        <translation>표가 있는 시트를 변경한 개정만 나열(프로젝트 속성 &gt; 개정 또는 시트 속성에서 선택)</translation>
     </message>
 </context>
 <context>
@@ -35575,12 +35644,12 @@ Create your own text using the following variables:
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="51"/>
         <source>Revisions</source>
         <comment>configuration page title</comment>
-        <translation type="unfinished"></translation>
+        <translation>개정</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="63"/>
         <source>Revision</source>
-        <translation type="unfinished"></translation>
+        <translation>개정</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="63"/>
@@ -35600,7 +35669,7 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
         <source>Approved by</source>
-        <translation type="unfinished"></translation>
+        <translation>승인자</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
@@ -35610,12 +35679,12 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
         <source>Status</source>
-        <translation type="unfinished"></translation>
+        <translation>상태</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="68"/>
         <source>Add a revision</source>
-        <translation type="unfinished"></translation>
+        <translation>개정 추가</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="70"/>
@@ -35625,73 +35694,73 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="74"/>
         <source>Sheets...</source>
-        <translation type="unfinished"></translation>
+        <translation>시트...</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="76"/>
         <source>Tick the sheets the selected revision changed</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 개정이 변경한 시트를 선택하세요</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="80"/>
         <source>Start a revision</source>
-        <translation type="unfinished"></translation>
+        <translation>개정 시작</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="82"/>
         <source>A new revision, open: every sheet edited from now on is ticked in its Sheets column until it is closed</source>
-        <translation type="unfinished"></translation>
+        <translation>열린 새 개정: 지금부터 편집하는 모든 시트가 개정이 닫힐 때까지 시트 열에 선택됩니다</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="85"/>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="431"/>
         <source>Close the revision</source>
-        <translation type="unfinished"></translation>
+        <translation>개정 닫기</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="87"/>
         <source>Finish the open revision. The project&apos;s sheets can then no longer be edited, until a revision is started or reopened</source>
-        <translation type="unfinished"></translation>
+        <translation>열린 개정을 마칩니다. 그 후에는 개정을 시작하거나 다시 열 때까지 프로젝트의 시트를 편집할 수 없습니다</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="90"/>
         <source>Reopen</source>
-        <translation type="unfinished"></translation>
+        <translation>다시 열기</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="92"/>
         <source>Open the selected closed revision again: the sheets edited are ticked on it</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 닫힌 개정을 다시 엽니다: 편집한 시트가 그 개정에 선택됩니다</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="115"/>
         <source>The project&apos;s revision history, the latest last. A table on a folio can print it.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트의 개정 이력이며, 최신 항목이 마지막입니다. 도면의 표로 인쇄할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="267"/>
         <source>Double-click to tick the sheets this revision changed</source>
-        <translation type="unfinished"></translation>
+        <translation>두 번 클릭하여 이 개정이 변경한 시트를 선택</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="285"/>
         <source>Sheets changed by revision %1</source>
-        <translation type="unfinished"></translation>
+        <translation>개정 %1에서 변경된 시트</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="326"/>
         <source>open</source>
-        <translation type="unfinished"></translation>
+        <translation>열림</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="327"/>
         <source>closed</source>
-        <translation type="unfinished"></translation>
+        <translation>닫힘</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="415"/>
         <source>Close revision %1</source>
-        <translation type="unfinished"></translation>
+        <translation>개정 %1 닫기</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="423"/>
@@ -35701,17 +35770,17 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="424"/>
         <source>Date:</source>
-        <translation type="unfinished"></translation>
+        <translation>날짜:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="425"/>
         <source>Approved by:</source>
-        <translation type="unfinished"></translation>
+        <translation>승인자:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="426"/>
         <source>Once it is closed, the project&apos;s sheets can no longer be edited until a revision is started or reopened.</source>
-        <translation type="unfinished"></translation>
+        <translation>닫으면 개정을 시작하거나 다시 열 때까지 프로젝트의 시트를 편집할 수 없습니다.</translation>
     </message>
 </context>
 <context>
@@ -36613,7 +36682,7 @@ The other fields are not used.</source>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="48"/>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="63"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어</translation>
     </message>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="206"/>
@@ -36648,7 +36717,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="316"/>
         <source>Change the layer of a shape</source>
-        <translation type="unfinished"></translation>
+        <translation>도형의 레이어 변경</translation>
     </message>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="380"/>
@@ -36659,7 +36728,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="444"/>
         <source>Change the layer of multiple shapes</source>
-        <translation type="unfinished"></translation>
+        <translation>여러 도형의 레이어 변경</translation>
     </message>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="460"/>
@@ -36684,7 +36753,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="715"/>
         <source>&lt;None&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;없음&gt;</translation>
     </message>
 </context>
 <context>
@@ -36880,88 +36949,88 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="118"/>
         <source>Change…</source>
-        <translation type="unfinished"></translation>
+        <translation>변경…</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="133"/>
         <source>Import a WSCAD project</source>
-        <translation type="unfinished"></translation>
+        <translation>WSCAD 프로젝트 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="134"/>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="425"/>
         <source>Import an sPlan schematic</source>
-        <translation type="unfinished"></translation>
+        <translation>sPlan 회로도 가져오기</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="140"/>
         <source>Reads a WSCAD project (the project folder with Database/WSCAD6.db and the .wsELD schematic pages, WSCAD ELECTRIX / SUITE 6 and later) and turns it into an editable QElectroTech project: every schematic page a folio with its frame and title block, every symbol an element with its terminals, the wires of the WSCAD connection list, linked cross references and coil/contact links. Device and connection lists (CSV) and &lt;name&gt;_open_questions.txt are written next to the project.</source>
-        <translation type="unfinished"></translation>
+        <translation>WSCAD 프로젝트(Database/WSCAD6.db와 .wsELD 회로도 페이지가 있는 프로젝트 폴더, WSCAD ELECTRIX / SUITE 6 이상)를 읽어 편집 가능한 QElectroTech 프로젝트로 만듭니다: 각 회로도 페이지는 도곽과 표제란이 있는 도면으로, 각 기호는 단자가 있는 요소로 바뀌며, WSCAD 연결 목록의 전선, 연결된 교차 참조, 코일/접점 링크도 포함됩니다. 장치 및 연결 목록(CSV)과 &lt;이름&gt;_open_questions.txt가 프로젝트 옆에 작성됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="151"/>
         <source>Reads an sPlan 8 schematic (.spl8) and draws it anew as a QElectroTech project: the same devices and connections on the grid, with cross references between coils and contacts. What the schematic leaves open is listed in a file &lt;name&gt;_open_questions.txt next to the project.</source>
-        <translation type="unfinished"></translation>
+        <translation>sPlan 8 회로도(.spl8)를 읽어 QElectroTech 프로젝트로 새로 그립니다: 같은 장치와 연결을 격자 위에 배치하고 코일과 접점 사이에 교차 참조를 둡니다. 회로도에서 불분명한 부분은 프로젝트 옆의 &lt;이름&gt;_open_questions.txt 파일에 나열됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="165"/>
         <source>WSCAD project folder:</source>
-        <translation type="unfinished"></translation>
+        <translation>WSCAD 프로젝트 폴더:</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="166"/>
         <source>sPlan schematic (.spl8):</source>
-        <translation type="unfinished"></translation>
+        <translation>sPlan 회로도 (.spl8):</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="168"/>
         <source>Save as:</source>
-        <translation type="unfinished"></translation>
+        <translation>다른 이름으로 저장:</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="171"/>
         <source>Also write a PDF</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF도 작성</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="172"/>
         <source>Also write a PDF and a comparison with the original</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF와 원본 비교 파일도 작성</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="179"/>
         <source>Keep the elements made from the WSCAD symbols in the user collection</source>
-        <translation type="unfinished"></translation>
+        <translation>WSCAD 기호로 만든 요소를 사용자 컬렉션에 보관</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="181"/>
         <source>Keep the elements made by the import in the user collection</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기로 만든 요소를 사용자 컬렉션에 보관</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="187"/>
         <source>Elements built from third-party symbols must not be published or redistributed unless their source allows it.</source>
-        <translation type="unfinished"></translation>
+        <translation>타사 기호로 만든 요소는 원본이 허용하지 않는 한 게시하거나 재배포해서는 안 됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="193"/>
         <source>Import program:</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 프로그램:</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="197"/>
         <source>Python:</source>
-        <translation type="unfinished"></translation>
+        <translation>Python:</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="199"/>
         <source>found when the import starts</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기를 시작할 때 찾음</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="211"/>
         <source>The output of the import appears here.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 출력이 여기에 표시됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="214"/>
@@ -36971,52 +37040,52 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="385"/>
         <source>Reading the WSCAD project</source>
-        <translation type="unfinished"></translation>
+        <translation>WSCAD 프로젝트 읽는 중</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="386"/>
         <source>Reading the sPlan schematic</source>
-        <translation type="unfinished"></translation>
+        <translation>sPlan 회로도 읽는 중</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="388"/>
         <source>Reading the schematic pages and their symbols</source>
-        <translation type="unfinished"></translation>
+        <translation>회로도 페이지와 기호 읽는 중</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="390"/>
         <source>Pairing the cross reference arrows</source>
-        <translation type="unfinished"></translation>
+        <translation>교차 참조 화살표 짝짓는 중</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="392"/>
         <source>Drawing the wires of the connection list</source>
-        <translation type="unfinished"></translation>
+        <translation>연결 목록의 전선 그리는 중</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="394"/>
         <source>Writing the device and connection lists</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 및 연결 목록 작성 중</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="396"/>
         <source>Recognising devices and connections, laying out the sheets</source>
-        <translation type="unfinished"></translation>
+        <translation>장치와 연결 인식, 시트 배치 중</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="399"/>
         <source>Writing the QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech 프로젝트 작성 중</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="401"/>
         <source>Checking and tidying the layout</source>
-        <translation type="unfinished"></translation>
+        <translation>배치 검사 및 정리 중</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="403"/>
         <source>Writing the PDF</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF 작성 중</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="405"/>
@@ -37026,72 +37095,72 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="417"/>
         <source>Choose the WSCAD project folder (with Database/WSCAD6.db)</source>
-        <translation type="unfinished"></translation>
+        <translation>WSCAD 프로젝트 폴더 선택 (Database/WSCAD6.db 포함)</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="426"/>
         <source>sPlan 8 schematics (*.spl8);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>sPlan 8 회로도 (*.spl8);;모든 파일 (*)</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="444"/>
         <source>Save the imported project as</source>
-        <translation type="unfinished"></translation>
+        <translation>가져온 프로젝트를 다른 이름으로 저장</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="445"/>
         <source>QElectroTech projects (*.qet)</source>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech 프로젝트 (*.qet)</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="457"/>
         <source>Where is the import program?</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 프로그램이 어디에 있습니까?</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="459"/>
         <source>Import program (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 프로그램 (%1)</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="469"/>
         <source>Programs (*.exe)</source>
-        <translation type="unfinished"></translation>
+        <translation>프로그램 (*.exe)</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="474"/>
         <source>Which Python should run the import?</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기를 실행할 Python은 무엇입니까?</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="488"/>
         <source>Choose the WSCAD project folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>WSCAD 프로젝트 폴더를 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="489"/>
         <source>Choose the sPlan schematic (.spl8).</source>
-        <translation type="unfinished"></translation>
+        <translation>sPlan 회로도(.spl8)를 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="491"/>
         <source>%1 is not a WSCAD project folder (Database/WSCAD6.db is missing).</source>
-        <translation type="unfinished"></translation>
+        <translation>%1은(는) WSCAD 프로젝트 폴더가 아닙니다(Database/WSCAD6.db가 없음).</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="494"/>
         <source>The sPlan schematic %1 does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>sPlan 회로도 %1이(가) 존재하지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="496"/>
         <source>Choose where the QElectroTech project is to be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech 프로젝트를 저장할 위치를 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="499"/>
         <source>The import program (%1) was not found. Choose it with &quot;Change…&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 프로그램(%1)을 찾을 수 없습니다. “변경…”으로 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="504"/>
@@ -37101,92 +37170,92 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="504"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>닫기</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="544"/>
         <source>%1 does not start.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) 시작되지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="550"/>
         <source>%1 did not answer.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) 응답하지 않았습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="612"/>
         <source>Checking %1 …</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 확인 중 …</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="620"/>
         <source>No Python runs the import program:</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기 프로그램을 실행하는 Python이 없습니다:</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="625"/>
         <source>Install Python 3.10 or newer and the package cryptography (&quot;py -m pip install cryptography&quot;), or choose another Python.</source>
-        <translation type="unfinished"></translation>
+        <translation>Python 3.10 이상과 cryptography 패키지(“py -m pip install cryptography”)를 설치하거나 다른 Python을 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="628"/>
         <source>Install Python 3.10 or newer, or choose another Python.</source>
-        <translation type="unfinished"></translation>
+        <translation>Python 3.10 이상을 설치하거나 다른 Python을 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="643"/>
         <source>%1 is open in QElectroTech. Close it first or choose another file.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) QElectroTech에서 열려 있습니다. 먼저 닫거나 다른 파일을 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="651"/>
         <source>%1 already exists. Replace it?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) 이미 있습니다. 바꾸시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="658"/>
         <source>The folder %1 cannot be created.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 폴더를 만들 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="676"/>
         <source>No usable Python found.</source>
-        <translation type="unfinished"></translation>
+        <translation>사용할 수 있는 Python을 찾을 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="698"/>
         <source>The import does not start: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기가 시작되지 않습니다: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="703"/>
         <source>The import did not start.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기가 시작되지 않았습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="713"/>
         <source>Importing %1 … this can take a few minutes.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 가져오는 중 … 몇 분 정도 걸릴 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="767"/>
         <source>Done: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>완료: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="773"/>
         <source>The import was stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기가 중지되었습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="774"/>
         <source>The import failed (exit code %1). The reason is in the output below.</source>
-        <translation type="unfinished"></translation>
+        <translation>가져오기에 실패했습니다(종료 코드 %1). 원인은 아래 출력에 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="782"/>
         <source>Stop the running import?</source>
-        <translation type="unfinished"></translation>
+        <translation>실행 중인 가져오기를 중지하시겠습니까?</translation>
     </message>
 </context>
 <context>
@@ -37194,64 +37263,64 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="133"/>
         <source>Numbers of a split wire</source>
-        <translation type="unfinished"></translation>
+        <translation>분할된 전선의 번호</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="136"/>
         <source>&quot;%1&quot; was put on wire %2 and parts it in two potentials. Which numbers should the two sides take?</source>
-        <translation type="unfinished"></translation>
+        <translation>“%1”이(가) 전선 %2에 놓여 전선을 두 전위로 나눕니다. 양쪽은 어떤 번호를 가져야 합니까?</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="141"/>
         <source>The answer goes for all %n wires it was put on.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>이 답은 그것이 놓인 전선 %n개 모두에 적용됩니다.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="158"/>
         <source>The left side keeps the number</source>
-        <translation type="unfinished"></translation>
+        <translation>왼쪽이 번호 유지</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="159"/>
         <source>The top side keeps the number</source>
-        <translation type="unfinished"></translation>
+        <translation>위쪽이 번호 유지</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="164"/>
         <source>The right side keeps the number</source>
-        <translation type="unfinished"></translation>
+        <translation>오른쪽이 번호 유지</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="165"/>
         <source>The bottom side keeps the number</source>
-        <translation type="unfinished"></translation>
+        <translation>아래쪽이 번호 유지</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="169"/>
         <source>Both sides get new numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>양쪽 모두 새 번호 부여</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="193"/>
         <source>New numbers are blue; the other wires of a side follow its number. Cancel leaves the number on both sides.</source>
-        <translation type="unfinished"></translation>
+        <translation>새 번호는 파란색입니다. 한쪽의 다른 전선은 그쪽 번호를 따릅니다. 취소하면 양쪽에 번호가 그대로 남습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="198"/>
         <source>A side with a frozen number keeps it.</source>
-        <translation type="unfinished"></translation>
+        <translation>번호가 고정된 쪽은 그 번호를 유지합니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="203"/>
         <source>Remember my choice</source>
-        <translation type="unfinished"></translation>
+        <translation>내 선택 기억</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="206"/>
         <source>Not asked again. The choice can be changed in the settings, General page, Projects tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>다시 묻지 않습니다. 선택은 설정의 일반 페이지, 프로젝트 탭에서 변경할 수 있습니다.</translation>
     </message>
 </context>
 <context>
@@ -37260,12 +37329,12 @@ The other fields are not used.</source>
         <location filename="../sources/ui/layersdialog.cpp" line="1728"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1740"/>
         <source>Define standard layers</source>
-        <translation type="unfinished"></translation>
+        <translation>표준 레이어 정의</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1733"/>
         <source>Define standard layers. These layers are loaded by &quot;Load standard layers&quot; and can be added automatically when creating new projects.</source>
-        <translation type="unfinished"></translation>
+        <translation>표준 레이어를 정의합니다. 이 레이어는 “표준 레이어 불러오기”로 불러오며, 새 프로젝트를 만들 때 자동으로 추가될 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1745"/>
@@ -37275,12 +37344,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1748"/>
         <source>Search by name or description...</source>
-        <translation type="unfinished"></translation>
+        <translation>이름 또는 설명으로 검색...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1756"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1757"/>
@@ -37305,22 +37374,22 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1761"/>
         <source>Locked</source>
-        <translation type="unfinished"></translation>
+        <translation>잠김</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1794"/>
         <source>Add new layer...</source>
-        <translation type="unfinished"></translation>
+        <translation>새 레이어 추가...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1795"/>
         <source>Rename layer...</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 이름 바꾸기...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1796"/>
         <source>Remove layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 제거</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1797"/>
@@ -37335,91 +37404,91 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1800"/>
         <source>Reset to defaults</source>
-        <translation type="unfinished"></translation>
+        <translation>기본값으로 초기화</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1806"/>
         <source>* Standard layers cannot be renamed or removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>* 표준 레이어는 이름을 바꾸거나 제거할 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1874"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1885"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1895"/>
         <source>Add new layer</source>
-        <translation type="unfinished"></translation>
+        <translation>새 레이어 추가</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1875"/>
         <source>Layer name (e.g. 100, Dimensions):</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 이름 (예: 100, 치수):</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1886"/>
         <source>Layer &quot;%1&quot; is a built-in layer.</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 “%1”은(는) 기본 제공 레이어입니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1896"/>
         <source>A layer named &quot;%1&quot; already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>“%1”(이)라는 레이어가 이미 있습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1903"/>
         <source>Layer description</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 설명</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1904"/>
         <source>Description for &quot;%1&quot; (optional):</source>
-        <translation type="unfinished"></translation>
+        <translation>“%1”의 설명 (선택 사항):</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1924"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1935"/>
         <source>Rename layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 이름 바꾸기</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1925"/>
         <source>New name for &quot;%1&quot;:</source>
-        <translation type="unfinished"></translation>
+        <translation>“%1”의 새 이름:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1936"/>
         <source>Cannot rename layer to &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 이름을 “%1”(으)로 바꿀 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2044"/>
         <source>Reset to individual color</source>
-        <translation type="unfinished"></translation>
+        <translation>개별 색상으로 초기화</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2045"/>
         <source>Choose color...</source>
-        <translation type="unfinished"></translation>
+        <translation>색상 선택...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2185"/>
         <source>Layer color for &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>“%1”의 레이어 색상</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2196"/>
         <source>Export standard layers</source>
-        <translation type="unfinished"></translation>
+        <translation>표준 레이어 내보내기</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2198"/>
         <location filename="../sources/ui/layersdialog.cpp" line="2227"/>
         <source>Layer files (*.csv *.xml);;CSV files (*.csv);;XML files (*.xml)</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 파일 (*.csv *.xml);;CSV 파일 (*.csv);;XML 파일 (*.xml)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2225"/>
         <source>Import standard layers</source>
-        <translation type="unfinished"></translation>
+        <translation>표준 레이어 가져오기</translation>
     </message>
 </context>
 <context>
@@ -37427,7 +37496,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/structureboxitem.cpp" line="536"/>
         <source>a structure box</source>
-        <translation type="unfinished"></translation>
+        <translation>구조 상자</translation>
     </message>
 </context>
 <context>
@@ -37435,7 +37504,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/structureboxitem.cpp" line="615"/>
         <source>Move the name of a structure box</source>
-        <translation type="unfinished"></translation>
+        <translation>구조 상자 이름 이동</translation>
     </message>
 </context>
 <context>
@@ -37443,7 +37512,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="47"/>
         <source>Higher-level function (==)</source>
-        <translation type="unfinished"></translation>
+        <translation>상위 기능 (==)</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="48"/>
@@ -37453,7 +37522,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="49"/>
         <source>Higher-level location (++)</source>
-        <translation type="unfinished"></translation>
+        <translation>상위 위치 (++)</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="50"/>
@@ -37469,7 +37538,7 @@ The other fields are not used.</source>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="54"/>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="55"/>
         <source>Left empty, the folio&apos;s</source>
-        <translation type="unfinished"></translation>
+        <translation>비워 두면 도면의 값</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="64"/>
@@ -37479,7 +37548,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="65"/>
         <source>Size of its name</source>
-        <translation type="unfinished"></translation>
+        <translation>이름 크기</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="68"/>
@@ -37491,12 +37560,12 @@ The other fields are not used.</source>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="98"/>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="104"/>
         <source>Modify a structure box</source>
-        <translation type="unfinished"></translation>
+        <translation>구조 상자 수정</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.h" line="43"/>
         <source>Edit the properties of a structure box</source>
-        <translation type="unfinished"></translation>
+        <translation>구조 상자 속성 편집</translation>
     </message>
 </context>
 <context>
@@ -39518,12 +39587,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/dataBase/ui/summaryquerywidget.cpp" line="43"/>
         <source>A heading row before each folio group and sub-group</source>
-        <translation type="unfinished"></translation>
+        <translation>각 도면 그룹과 하위 그룹 앞에 제목 행</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/summaryquerywidget.cpp" line="46"/>
         <source>The summary reads as a contents page: the name of each folio group, then of each sub-group, on a row of its own above its folios. Not for a query written by hand that reads more than the folio list.</source>
-        <translation type="unfinished"></translation>
+        <translation>요약이 목차처럼 표시됩니다: 각 도면 그룹의 이름, 그다음 각 하위 그룹의 이름이 해당 도면 위에 별도의 행으로 표시됩니다. 도면 목록 외의 내용을 읽는 직접 작성한 쿼리에는 적용되지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/summaryquerywidget.cpp" line="197"/>
@@ -39533,12 +39602,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/dataBase/ui/summaryquerywidget.cpp" line="202"/>
         <source>Revisions</source>
-        <translation type="unfinished"></translation>
+        <translation>개정</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/summaryquerywidget.cpp" line="204"/>
         <source>One column per revision, headed by its index, with an X on every sheet that revision changed</source>
-        <translation type="unfinished"></translation>
+        <translation>개정마다 하나의 열, 머리글은 개정 색인이며 그 개정이 변경한 모든 시트에 X 표시</translation>
     </message>
 </context>
 <context>
@@ -39815,7 +39884,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="51"/>
         <source>Export the terminal list as CSV</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 목록을 CSV로 내보내기</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="61"/>
@@ -39835,7 +39904,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="110"/>
         <source>terminal_list_</source>
-        <translation type="unfinished"></translation>
+        <translation>단자_목록_</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="115"/>
@@ -39856,7 +39925,8 @@ The other fields are not used.</source>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="129"/>
         <source>Cannot save the terminal list to %1.
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 목록을 %1에 저장할 수 없습니다.
+%2</translation>
     </message>
 </context>
 <context>
@@ -39912,22 +39982,22 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="147"/>
         <source>Folio</source>
-        <translation type="unfinished"></translation>
+        <translation>도면</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="148"/>
         <source>Sheet number</source>
-        <translation type="unfinished"></translation>
+        <translation>시트 번호</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="149"/>
         <source>Label (terminal)</source>
-        <translation type="unfinished"></translation>
+        <translation>라벨 (단자)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="150"/>
         <source>Terminal strip</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="151"/>
@@ -39937,7 +40007,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="152"/>
         <source>Cable and core</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 및 심선</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="153"/>
@@ -39947,17 +40017,17 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="154"/>
         <source>Label (target)</source>
-        <translation type="unfinished"></translation>
+        <translation>라벨 (대상)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="155"/>
         <source>Location (target)</source>
-        <translation type="unfinished"></translation>
+        <translation>위치 (대상)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="156"/>
         <source>Plant (target)</source>
-        <translation type="unfinished"></translation>
+        <translation>설비 (대상)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="157"/>
@@ -39967,7 +40037,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="158"/>
         <source>Internal target</source>
-        <translation type="unfinished"></translation>
+        <translation>내부 대상</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="159"/>
@@ -39982,12 +40052,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="161"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>유형</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="162"/>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation>형태</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="163"/>
@@ -40007,7 +40077,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="171"/>
         <source>Bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>브리지</translation>
     </message>
 </context>
 <context>
@@ -40025,7 +40095,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="78"/>
         <source>Terminal list columns</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 목록 열</translation>
     </message>
 </context>
 <context>
@@ -40097,7 +40167,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="20"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>유형</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="30"/>
@@ -40107,7 +40177,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="40"/>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation>형태</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="50"/>
@@ -40137,7 +40207,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="116"/>
         <source>LED</source>
-        <translation type="unfinished"></translation>
+        <translation>LED</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="132"/>
@@ -40154,12 +40224,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="138"/>
         <source>0 (PE)</source>
-        <translation type="unfinished"></translation>
+        <translation>0 (PE)</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="281"/>
         <source>Terminal properties</source>
-        <translation type="unfinished"></translation>
+        <translation>단자 속성</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="389"/>
@@ -40207,7 +40277,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="87"/>
         <source>Sort in plan order</source>
-        <translation type="unfinished"></translation>
+        <translation>배치도 순서로 정렬</translation>
     </message>
 </context>
 <context>
@@ -40215,7 +40285,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/terminalstripautoimport.cpp" line="209"/>
         <source>Group the terminals by their stages</source>
-        <translation type="unfinished"></translation>
+        <translation>단자를 단별로 그룹화</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/terminalstripautoimport.cpp" line="346"/>
@@ -40272,27 +40342,27 @@ The other fields are not used.</source>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="369"/>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1083"/>
         <source>Set the bridges</source>
-        <translation type="unfinished"></translation>
+        <translation>브리지 설정</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="390"/>
         <source>Create a bridge...</source>
-        <translation type="unfinished"></translation>
+        <translation>브리지 만들기...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="393"/>
         <source>Create a separate bar on a free track of the selected terminal.</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 단자의 빈 트랙에 별도의 바를 만듭니다.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="400"/>
         <source>Edit a bridge...</source>
-        <translation type="unfinished"></translation>
+        <translation>브리지 편집...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="403"/>
         <source>Choose a bridge of the selected terminal by track and edit its connections.</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 단자의 브리지를 트랙으로 선택하여 연결을 편집합니다.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="410"/>
@@ -40317,17 +40387,17 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="441"/>
         <source>Kind:</source>
-        <translation type="unfinished"></translation>
+        <translation>종류:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="451"/>
         <source>Device type:</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="467"/>
         <source>Choose...</source>
-        <translation type="unfinished"></translation>
+        <translation>선택...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="474"/>
@@ -40434,37 +40504,37 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="168"/>
         <source>Not specified</source>
-        <translation type="unfinished"></translation>
+        <translation>지정 안 함</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="173"/>
         <source>2-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>2선 관통 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="178"/>
         <source>3-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>3선 관통 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="183"/>
         <source>4-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>4선 관통 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="188"/>
         <source>Multi-level terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>다단 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="193"/>
         <source>Sectionable terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>단로 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="198"/>
         <source>Fuse terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>퓨즈 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="203"/>
@@ -40474,12 +40544,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="208"/>
         <source>Sensor/actuator terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>센서/액추에이터 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="213"/>
         <source>Pluggable terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>플러그인 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="231"/>
@@ -40524,7 +40594,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="289"/>
         <source>Cable sides...</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 측...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="319"/>
@@ -40588,32 +40658,32 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="86"/>
         <source>Terminal strip</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="87"/>
         <source>Plug</source>
-        <translation type="unfinished"></translation>
+        <translation>플러그</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="88"/>
         <source>A plug: the male side of a connector</source>
-        <translation type="unfinished"></translation>
+        <translation>플러그: 커넥터의 수 측</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="89"/>
         <source>Socket</source>
-        <translation type="unfinished"></translation>
+        <translation>소켓</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="90"/>
         <source>A socket: the female side of a connector</source>
-        <translation type="unfinished"></translation>
+        <translation>소켓: 커넥터의 암 측</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="93"/>
         <source>The device type says the pins of this connector: the check of the device types reports a pin it does not have, a pin drawn twice and the pins not drawn.</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형이 이 커넥터의 핀을 지정합니다: 장치 유형 검사는 유형에 없는 핀, 두 번 그려진 핀, 그려지지 않은 핀을 보고합니다.</translation>
     </message>
     <message>
         <source>Sort the terminals the way the drawing is laid out, or by label when the general settings ask for it, and bring the bridges drawn there in with them. What the drawing brought is read-only here: it is changed in the drawing or not at all.</source>
@@ -40632,7 +40702,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="391"/>
         <source>Add a device type</source>
-        <translation type="unfinished"></translation>
+        <translation>장치 유형 추가</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="710"/>
@@ -40699,49 +40769,51 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1073"/>
         <source>Delete the existing bridges?</source>
-        <translation type="unfinished"></translation>
+        <translation>기존 브리지를 삭제하시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="133"/>
         <source>Sort the terminals the way the drawing is laid out, or by label when the general settings ask for it.</source>
-        <translation type="unfinished"></translation>
+        <translation>도면의 배치대로 단자를 정렬하거나, 일반 설정에서 요구하면 라벨순으로 정렬합니다.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="136"/>
         <source>Bring the bridges drawn on the folios into the terminal blocks: what happens to the bridges the blocks hold, and which blocks it reaches, is asked. What the drawing brought is read-only here: it is changed in the drawing or not at all.</source>
-        <translation type="unfinished"></translation>
+        <translation>도면에 그려진 브리지를 단자대로 가져옵니다: 단자대가 가진 브리지를 어떻게 할지, 어느 단자대에 적용할지 묻습니다. 도면에서 가져온 것은 여기서 읽기 전용이며, 도면에서 변경하거나 변경하지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1074"/>
         <source>The bridges drawn on the folios are brought into the terminal blocks.
 
 Delete the bridges the blocks hold now and rebuild them from the drawing? The bridges set here by hand are deleted with them.</source>
-        <translation type="unfinished"></translation>
+        <translation>도면에 그려진 브리지를 단자대로 가져옵니다.
+
+단자대에 현재 있는 브리지를 삭제하고 도면에서 다시 만드시겠습니까? 여기서 직접 설정한 브리지도 함께 삭제됩니다.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1084"/>
         <source>Set the bridges drawn on the folios in every terminal block of the project, or only in this one?</source>
-        <translation type="unfinished"></translation>
+        <translation>도면에 그려진 브리지를 프로젝트의 모든 단자대에 설정하시겠습니까, 아니면 이 단자대에만 설정하시겠습니까?</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1087"/>
         <source>Only this terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>이 단자대만</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1088"/>
         <source>Every terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>모든 단자대</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1510"/>
         <source>Cable sides</source>
-        <translation type="unfinished"></translation>
+        <translation>케이블 측</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1514"/>
         <source>This strip has no cables.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 단자대에는 케이블이 없습니다.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1521"/>
@@ -40756,7 +40828,7 @@ Delete the bridges the blocks hold now and rebuild them from the drawing? The br
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1554"/>
         <source>Change the sides of terminal strip cables</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 케이블의 측 변경</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1614"/>
@@ -40785,33 +40857,33 @@ Set it here anyway?</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1750"/>
         <source>Apply your terminal strip edits before editing a bridge.</source>
-        <translation type="unfinished"></translation>
+        <translation>브리지를 편집하기 전에 단자대 편집 내용을 적용하세요.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1755"/>
         <source>Create a bridge at %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에 브리지 만들기</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1755"/>
         <source>Bridges of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 브리지</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1758"/>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1792"/>
         <source>Track</source>
-        <translation type="unfinished"></translation>
+        <translation>트랙</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1758"/>
         <source>Bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>브리지</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1760"/>
         <source>Connected terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>연결된 단자</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1793"/>
@@ -40821,54 +40893,54 @@ Set it here anyway?</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1812"/>
         <source>All four tracks are occupied across these terminals.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 단자들에 걸쳐 네 트랙이 모두 사용 중입니다.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1814"/>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1870"/>
         <source>Select at least two terminals.</source>
-        <translation type="unfinished"></translation>
+        <translation>단자를 두 개 이상 선택하세요.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1816"/>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1874"/>
         <source>Connected: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>연결됨: %1</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1832"/>
         <source>Create terminal strip bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 브리지 만들기</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1845"/>
         <source>Track %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>트랙 %1: %2</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1848"/>
         <source>Go to drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>도면으로 이동</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1866"/>
         <source>This bridge is edited in the drawing.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 브리지는 도면에서 편집합니다.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1868"/>
         <source>Apply removals before adding terminals when bridges join potentials.</source>
-        <translation type="unfinished"></translation>
+        <translation>브리지가 전위를 연결하는 경우 단자를 추가하기 전에 제거 내용을 적용하세요.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1872"/>
         <source>Another bridge occupies this track.</source>
-        <translation type="unfinished"></translation>
+        <translation>다른 브리지가 이 트랙을 사용 중입니다.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1917"/>
         <source>Edit terminal strip bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 브리지 편집</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="2088"/>
@@ -40957,12 +41029,12 @@ Set it here anyway?</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.ui" line="98"/>
         <source>Add the free terminals to the terminal strips named after their labels (&quot;X1:2&quot; goes to the strip &quot;X1&quot;), creating the strips when needed. Terminals already assigned to a strip are never touched; terminals whose stages continue one another are joined into one block. Asks for confirmation.</source>
-        <translation type="unfinished"></translation>
+        <translation>빈 단자를 라벨 이름의 단자대에 추가하고(“X1:2”는 단자대 “X1”로), 필요하면 단자대를 만듭니다. 이미 단자대에 할당된 단자는 건드리지 않으며, 단이 이어지는 단자는 하나의 블록으로 합칩니다. 확인을 요청합니다.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.ui" line="109"/>
         <source>Assign the free terminals and also move every terminal whose label prefix or plant and location no longer match its strip. Existing strips are never re-sorted; terminals whose stages continue one another are joined into one block. Asks for confirmation.</source>
-        <translation type="unfinished"></translation>
+        <translation>빈 단자를 할당하고, 라벨 접두사나 설비 및 위치가 더 이상 단자대와 맞지 않는 모든 단자도 이동합니다. 기존 단자대는 다시 정렬하지 않으며, 단이 이어지는 단자는 하나의 블록으로 합칩니다. 확인을 요청합니다.</translation>
     </message>
     <message>
         <source>Add the free terminals to the terminal strips named after their labels (&quot;X1:2&quot; goes to the strip &quot;X1&quot;), creating the strips when needed. Terminals already assigned to a strip are never touched. Asks for confirmation.</source>
@@ -41008,28 +41080,36 @@ Set it here anyway?</source>
         <source>
 
 Terminals whose stages continue one another are joined into one block.</source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+단이 이어지는 단자는 하나의 블록으로 합칩니다.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="217"/>
         <source>Free terminals will be added to the terminal strips named after their labels, and every terminal whose label prefix or plant and location no longer match its strip will be moved to the right strip.
 
 Terminals you placed by hand in a strip whose name does not match their label will be moved too. Existing strips are never re-sorted.</source>
-        <translation type="unfinished"></translation>
+        <translation>빈 단자는 라벨 이름의 단자대에 추가되고, 라벨 접두사나 설비 및 위치가 더 이상 단자대와 맞지 않는 모든 단자는 올바른 단자대로 이동됩니다.
+
+이름이 라벨과 맞지 않는 단자대에 직접 넣은 단자도 이동됩니다. 기존 단자대는 다시 정렬하지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="224"/>
         <source>Every free terminal will be added to the terminal strip named after its label (&quot;X1:2&quot; goes to the strip &quot;X1&quot;), creating the strips when needed.
 
 Terminals that already belong to a strip are not touched and no strip is re-sorted.</source>
-        <translation type="unfinished"></translation>
+        <translation>모든 빈 단자가 라벨 이름의 단자대에 추가되며(“X1:2”는 단자대 “X1”로), 필요하면 단자대를 만듭니다.
+
+이미 단자대에 속한 단자는 건드리지 않으며 어떤 단자대도 다시 정렬하지 않습니다.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="229"/>
         <source>
 
 This action can be undone with a single Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+이 작업은 실행 취소 한 번으로 되돌릴 수 있습니다.</translation>
     </message>
     <message>
         <source>Free terminals will be added to the terminal strips named after their labels, and every terminal whose label prefix or plant and location no longer match its strip will be moved to the right strip.
@@ -41378,7 +41458,7 @@ Double-click to go to the element</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="549"/>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation>형태</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="550"/>
@@ -41459,12 +41539,12 @@ Ctrl+Enter로 셀을 확정하고, Esc로 텍스트를 버립니다.</translatio
     <message>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="67"/>
         <source>Break the terminal strip</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 나누기</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="68"/>
         <source>A strip longer than the width below is placed as several drawings, each a part of its terminals. Without it the whole strip is always placed at once.</source>
-        <translation type="unfinished"></translation>
+        <translation>아래 너비보다 긴 단자대는 각각 단자의 일부를 담은 여러 그림으로 배치됩니다. 이 옵션이 없으면 단자대 전체를 항상 한 번에 배치합니다.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="73"/>
@@ -41475,7 +41555,7 @@ Ctrl+Enter로 셀을 확정하고, Esc로 텍스트를 버립니다.</translatio
     <message>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="74"/>
         <source>The width a part of a strip does not exceed. The break falls after the last whole terminal which fits.</source>
-        <translation type="unfinished"></translation>
+        <translation>단자대 한 부분이 넘지 않는 너비입니다. 들어가는 마지막 온전한 단자 뒤에서 나눕니다.</translation>
     </message>
 </context>
 <context>
@@ -41493,7 +41573,7 @@ Ctrl+Enter로 셀을 확정하고, Esc로 텍스트를 버립니다.</translatio
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="71"/>
         <source>Unfold every plant, location and terminal strip of the tree</source>
-        <translation type="unfinished"></translation>
+        <translation>트리의 모든 설비, 위치, 단자대 펼치기</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="73"/>
@@ -41503,7 +41583,7 @@ Ctrl+Enter로 셀을 확정하고, Esc로 텍스트를 버립니다.</translatio
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="74"/>
         <source>Fold every plant, location and terminal strip of the tree</source>
-        <translation type="unfinished"></translation>
+        <translation>트리의 모든 설비, 위치, 단자대 접기</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="355"/>
@@ -41518,7 +41598,7 @@ Ctrl+Enter로 셀을 확정하고, Esc로 텍스트를 버립니다.</translatio
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="478"/>
         <source>(no label) %1, folio %2</source>
-        <translation type="unfinished"></translation>
+        <translation>(라벨 없음) %1, 도면 %2</translation>
     </message>
 </context>
 <context>
@@ -41929,32 +42009,32 @@ Ctrl+Enter로 셀을 확정하고, Esc로 텍스트를 버립니다.</translatio
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="254"/>
         <source>Higher-level function (==):</source>
-        <translation type="unfinished"></translation>
+        <translation>상위 기능 (==):</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="261"/>
         <source>The IEC 81346 level above the plant: ==A1 in ==A1=P1+L1-K1. Left empty, there is none. Available as variable %{higher_plant} for title blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>설비보다 한 단계 위의 IEC 81346 수준: ==A1=P1+L1-K1의 ==A1. 비워 두면 없음. 표제란에서 변수 %{higher_plant}로 사용 가능</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="268"/>
         <source>Higher-level location (++):</source>
-        <translation type="unfinished"></translation>
+        <translation>상위 위치 (++):</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="275"/>
         <source>The IEC 81346 level above the location: ++S1 in =P1++S1+L1-K1. Left empty, there is none. Available as variable %{higher_location} for title blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>위치보다 한 단계 위의 IEC 81346 수준: =P1++S1+L1-K1의 ++S1. 비워 두면 없음. 표제란에서 변수 %{higher_location}로 사용 가능</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="282"/>
         <source>Document kind (&amp;):</source>
-        <translation type="unfinished"></translation>
+        <translation>문서 종류 (&amp;):</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="289"/>
         <source>What kind of document this folio is, as an IEC 61355 code. Left empty, none. Available as variable %{document_kind} for title blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>이 도면이 어떤 종류의 문서인지 나타내는 IEC 61355 코드. 비워 두면 없음. 표제란에서 변수 %{document_kind}로 사용 가능</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="296"/>
@@ -42775,22 +42855,22 @@ The following variables can be used:
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="423"/>
         <source>Unknown field %1</source>
-        <translation type="unfinished"></translation>
+        <translation>알 수 없는 필드 %1</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="432"/>
         <source>%1 is too wide: %2 digits at most</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) 너무 깁니다: 최대 %2자리</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="440"/>
         <source>The pattern needs the counter {n}</source>
-        <translation type="unfinished"></translation>
+        <translation>패턴에 카운터 {n}이(가) 필요합니다</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="725"/>
         <source>Number wires by pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>패턴으로 전선 번호 매기기</translation>
     </message>
 </context>
 <context>
@@ -42798,82 +42878,82 @@ The following variables can be used:
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="43"/>
         <source>Wire numbers by pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>패턴에 의한 전선 번호</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="48"/>
         <source>New wires take their number from the pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>새 전선은 패턴에서 번호를 가져옴</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="51"/>
         <source>{page} folio, {column} column, {row} row, {location} location (+), {plant} plant (=), {n} counter, {n:2} at least two digits, {n:A} letters A, B ... Z, AA</source>
-        <translation type="unfinished"></translation>
+        <translation>{page} 도면, {column} 열, {row} 행, {location} 위치 (+), {plant} 설비 (=), {n} 카운터, {n:2} 최소 두 자리, {n:A} 문자 A, B ... Z, AA</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="55"/>
         <source>Pattern:</source>
-        <translation type="unfinished"></translation>
+        <translation>패턴:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="57"/>
         <source>Starts again on each folio</source>
-        <translation type="unfinished"></translation>
+        <translation>도면마다 다시 시작</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="58"/>
         <source>Starts again in each location (+)</source>
-        <translation type="unfinished"></translation>
+        <translation>위치(+)마다 다시 시작</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="59"/>
         <source>One counter for the project</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트에 카운터 하나</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="60"/>
         <source>Counter:</source>
-        <translation type="unfinished"></translation>
+        <translation>카운터:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="63"/>
         <source>Numbers left free after each folio, for wires drawn later; the next folios keep their numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>나중에 그릴 전선을 위해 각 도면 뒤에 비워 두는 번호 수. 다음 도면은 번호를 유지합니다</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="66"/>
         <source>Reserve per folio:</source>
-        <translation type="unfinished"></translation>
+        <translation>도면당 예약:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="68"/>
         <source>By columns (left to right)</source>
-        <translation type="unfinished"></translation>
+        <translation>열 순서 (왼쪽에서 오른쪽)</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="69"/>
         <source>By rows (top down)</source>
-        <translation type="unfinished"></translation>
+        <translation>행 순서 (위에서 아래)</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="70"/>
         <source>Order on the folio:</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 내 순서:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="73"/>
         <source>Fixed: numbers stay, new wires take the first free one</source>
-        <translation type="unfinished"></translation>
+        <translation>고정: 번호는 유지되고 새 전선은 첫 번째 빈 번호를 가져옴</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="75"/>
         <source>Recalculate: number every wire anew, in order</source>
-        <translation type="unfinished"></translation>
+        <translation>다시 계산: 모든 전선에 순서대로 새로 번호 매기기</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="76"/>
         <source>Numbers typed by hand (L1, +24V) and frozen wires stay in both</source>
-        <translation type="unfinished"></translation>
+        <translation>직접 입력한 번호(L1, +24V)와 고정된 전선은 두 경우 모두 유지</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="79"/>
@@ -42883,37 +42963,37 @@ The following variables can be used:
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="82"/>
         <source>First number:</source>
-        <translation type="unfinished"></translation>
+        <translation>첫 번호:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="90"/>
         <source>This pattern has no fixed text around the counter: names typed by hand that it could give, such as PE for {n:A}, are numbered anew. Freeze those wires to keep them.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 패턴에는 카운터 주위에 고정 텍스트가 없습니다: {n:A}의 PE처럼 패턴이 만들 수 있는 직접 입력한 이름은 새로 번호가 매겨집니다. 유지하려면 해당 전선을 고정하세요.</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="97"/>
         <source>Now</source>
-        <translation type="unfinished"></translation>
+        <translation>지금</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="97"/>
         <source>New</source>
-        <translation type="unfinished"></translation>
+        <translation>새 전선</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="103"/>
         <source>Number wires now</source>
-        <translation type="unfinished"></translation>
+        <translation>지금 전선 번호 매기기</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="149"/>
         <source>Wire numbers by pattern...</source>
-        <translation type="unfinished"></translation>
+        <translation>패턴에 의한 전선 번호...</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="150"/>
         <source>Number the wires by a pattern like {page}.{n:2}: counter per folio, location or project, reserve per folio, by columns or rows</source>
-        <translation type="unfinished"></translation>
+        <translation>{page}.{n:2} 같은 패턴으로 전선 번호 매기기: 도면, 위치 또는 프로젝트별 카운터, 도면당 예약, 열 또는 행 순서</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="156"/>
@@ -42928,7 +43008,7 @@ The following variables can be used:
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="202"/>
         <source>Every wire already has its number</source>
-        <translation type="unfinished"></translation>
+        <translation>모든 전선에 이미 번호가 있습니다</translation>
     </message>
 </context>
 <context>
@@ -42979,7 +43059,7 @@ The following variables can be used:
         <location filename="../sources/ui/wiringlistdialog.cpp" line="89"/>
         <source>The wiring list could not be read: %1</source>
         <comment>wiring list read error</comment>
-        <translation type="unfinished"></translation>
+        <translation>배선 목록을 읽을 수 없습니다: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/wiringlistdialog.cpp" line="92"/>
@@ -43001,8 +43081,8 @@ The following variables can be used:
         <location filename="../sources/ui/wiringlistdialog.cpp" line="108"/>
         <source>%n junction(s) have rows that still end at a junction: no source connection set, or no way on to follow.</source>
         <comment>wiring list junction warning</comment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>접속점 %n개에 아직 접속점에서 끝나는 행이 있습니다: 출발 연결이 설정되지 않았거나 따라갈 경로가 없습니다.</numerusform>
         </translation>
     </message>
 </context>
@@ -43039,8 +43119,8 @@ The following variables can be used:
     <message numerus="yes">
         <location filename="../sources/wiringlistexport.cpp" line="393"/>
         <source>Note: %n junction(s) have rows that still end at a junction: no source connection set, or no way on to follow.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>참고: 접속점 %n개에 아직 접속점에서 끝나는 행이 있습니다: 출발 연결이 설정되지 않았거나 따라갈 경로가 없습니다.</numerusform>
         </translation>
     </message>
     <message>
@@ -43385,7 +43465,7 @@ The following variables can be used:
         <location filename="../sources/ui/xrefpropertieswidget.cpp" line="47"/>
         <source>%sf, %sF: as %f, %F, left out on the same sheet</source>
         <comment>cross reference variables</comment>
-        <translation type="unfinished"></translation>
+        <translation>%sf, %sF: %f, %F와 같지만 같은 시트에서는 생략</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.cpp" line="160"/>
@@ -43479,23 +43559,24 @@ The following variables can be used:
     <message>
         <location filename="../sources/xlsxexport.cpp" line="311"/>
         <source>Too many rows or columns for an Excel workbook (%1 rows and %2 columns at most); save it as CSV instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>Excel 통합 문서에 비해 행 또는 열이 너무 많습니다(최대 %1행, %2열). 대신 CSV로 저장하세요.</translation>
     </message>
     <message>
         <location filename="../sources/xlsxexport.cpp" line="348"/>
         <source>Excel workbooks (*.xlsx)</source>
-        <translation type="unfinished"></translation>
+        <translation>Excel 통합 문서 (*.xlsx)</translation>
     </message>
     <message>
         <location filename="../sources/xlsxexportdialog.cpp" line="35"/>
         <source>Replace file</source>
-        <translation type="unfinished"></translation>
+        <translation>파일 바꾸기</translation>
     </message>
     <message>
         <location filename="../sources/xlsxexportdialog.cpp" line="36"/>
         <source>%1 already exists.
 Do you want to replace it?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) 이미 있습니다.
+바꾸시겠습니까?</translation>
     </message>
 </context>
 <context>
@@ -43503,97 +43584,97 @@ Do you want to replace it?</source>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="65"/>
         <source>Folio</source>
-        <translation type="unfinished"></translation>
+        <translation>도면</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="66"/>
         <source>Folio number</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 번호</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="67"/>
         <source>The number of the folio: 1, 2, 3...</source>
-        <translation type="unfinished"></translation>
+        <translation>도면의 번호: 1, 2, 3...</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="69"/>
         <source>Folio name</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 이름</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="70"/>
         <source>What is written in the folio field of the title block.</source>
-        <translation type="unfinished"></translation>
+        <translation>표제란의 도면 필드에 쓰인 내용.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="72"/>
         <source>Folio number, other folios only</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 번호, 다른 도면만</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="73"/>
         <source>The folio number, left out when the text is on that folio. For cross references: &quot;/3.B2&quot;, or &quot;/.B2&quot; on the same sheet.</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 번호. 텍스트가 그 도면에 있으면 생략합니다. 교차 참조의 경우: “/3.B2”, 같은 시트에서는 “/.B2”.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="76"/>
         <source>Folio name, other folios only</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 이름, 다른 도면만</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="77"/>
         <source>The folio name, left out when the text is on that folio.</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 이름. 텍스트가 그 도면에 있으면 생략합니다.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="79"/>
         <source>Folio number (position)</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 번호 (위치)</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="80"/>
         <source>The position of the folio in the project: 1, 2, 3...</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트에서 도면의 위치: 1, 2, 3...</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="82"/>
         <source>Number of folios</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 수</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="83"/>
         <source>How many folios the project has.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트의 도면 개수.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="85"/>
         <source>Automatic folio number</source>
-        <translation type="unfinished"></translation>
+        <translation>자동 도면 번호</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="86"/>
         <source>The number the folio gets from the project&apos;s folio numbering.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트의 도면 번호 매기기로 도면이 받는 번호.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="88"/>
         <source>Folio title</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 제목</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="89"/>
         <source>The title of the folio.</source>
-        <translation type="unfinished"></translation>
+        <translation>도면의 제목.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="91"/>
         <source>Installation</source>
-        <translation type="unfinished"></translation>
+        <translation>설비</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="92"/>
         <source>The installation (plant) set in the folio properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 속성에서 설정한 설비.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="94"/>
@@ -43603,7 +43684,7 @@ Do you want to replace it?</source>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="95"/>
         <source>The location set in the folio properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 속성에서 설정한 위치.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="99"/>
@@ -43613,32 +43694,32 @@ Do you want to replace it?</source>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="100"/>
         <source>Column</source>
-        <translation type="unfinished"></translation>
+        <translation>열</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="101"/>
         <source>The column of the folio the symbol is in.</source>
-        <translation type="unfinished"></translation>
+        <translation>기호가 있는 도면의 열.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="104"/>
         <source>Row</source>
-        <translation type="unfinished"></translation>
+        <translation>행</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="105"/>
         <source>The row letter of the folio the symbol is in.</source>
-        <translation type="unfinished"></translation>
+        <translation>기호가 있는 도면의 행 문자.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="108"/>
         <source>Prefix of the symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>기호의 접두사</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="109"/>
         <source>The label prefix of the symbol, such as K or Q.</source>
-        <translation type="unfinished"></translation>
+        <translation>K 또는 Q 같은 기호의 라벨 접두사.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="114"/>
@@ -43648,32 +43729,32 @@ Do you want to replace it?</source>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="115"/>
         <source>Wire function</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 기능</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="116"/>
         <source>The function set in the wire&apos;s properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 속성에서 설정한 기능.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="118"/>
         <source>Wire voltage / protocol</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 전압 / 프로토콜</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="119"/>
         <source>The voltage or protocol set in the wire&apos;s properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 속성에서 설정한 전압 또는 프로토콜.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="121"/>
         <source>Wire colour</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 색상</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="122"/>
         <source>The colour set in the wire&apos;s properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 속성에서 설정한 색상.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="124"/>
@@ -43683,17 +43764,17 @@ Do you want to replace it?</source>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="125"/>
         <source>The cross-section set in the wire&apos;s properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 속성에서 설정한 단면적.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="127"/>
         <source>Wire type</source>
-        <translation type="unfinished"></translation>
+        <translation>전선 종류</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="128"/>
         <source>The kind of wire, such as H07V-K.</source>
-        <translation type="unfinished"></translation>
+        <translation>H07V-K 같은 전선의 종류.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="130"/>
@@ -43703,112 +43784,112 @@ Do you want to replace it?</source>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="131"/>
         <source>The cable the wire is a core of.</source>
-        <translation type="unfinished"></translation>
+        <translation>전선이 심선으로 속한 케이블.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="136"/>
         <source>Counters</source>
-        <translation type="unfinished"></translation>
+        <translation>카운터</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="137"/>
         <source>Counter</source>
-        <translation type="unfinished"></translation>
+        <translation>카운터</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="138"/>
         <source>A running number: 1, 2, 3... The number after it says which counter of the numbering rule is meant.</source>
-        <translation type="unfinished"></translation>
+        <translation>일련 번호: 1, 2, 3... 뒤의 숫자는 번호 매기기 규칙의 어느 카운터인지를 나타냅니다.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="141"/>
         <source>Counter, separate for each folio</source>
-        <translation type="unfinished"></translation>
+        <translation>카운터, 도면마다 별도</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="142"/>
         <source>A running number that each folio counts on its own.</source>
-        <translation type="unfinished"></translation>
+        <translation>각 도면이 따로 세는 일련 번호.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="144"/>
         <source>Counter, two digits</source>
-        <translation type="unfinished"></translation>
+        <translation>카운터, 두 자리</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="145"/>
         <source>A running number written with two digits: 01, 02, 03...</source>
-        <translation type="unfinished"></translation>
+        <translation>두 자리로 쓰는 일련 번호: 01, 02, 03...</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="147"/>
         <source>Counter, two digits, separate for each folio</source>
-        <translation type="unfinished"></translation>
+        <translation>카운터, 두 자리, 도면마다 별도</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="148"/>
         <source>Two digits (01, 02...), counted on its own by each folio.</source>
-        <translation type="unfinished"></translation>
+        <translation>각 도면이 따로 세는 두 자리(01, 02...).</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="150"/>
         <source>Counter, three digits</source>
-        <translation type="unfinished"></translation>
+        <translation>카운터, 세 자리</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="151"/>
         <source>A running number written with three digits: 001, 002...</source>
-        <translation type="unfinished"></translation>
+        <translation>세 자리로 쓰는 일련 번호: 001, 002...</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="153"/>
         <source>Counter, three digits, separate for each folio</source>
-        <translation type="unfinished"></translation>
+        <translation>카운터, 세 자리, 도면마다 별도</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="154"/>
         <source>Three digits (001, 002...), counted on its own by each folio.</source>
-        <translation type="unfinished"></translation>
+        <translation>각 도면이 따로 세는 세 자리(001, 002...).</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="156"/>
         <source>Letter counter</source>
-        <translation type="unfinished"></translation>
+        <translation>문자 카운터</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="157"/>
         <source>A running letter: A, B, C...</source>
-        <translation type="unfinished"></translation>
+        <translation>일련 문자: A, B, C...</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="159"/>
         <source>Counter that starts over</source>
-        <translation type="unfinished"></translation>
+        <translation>다시 시작하는 카운터</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="160"/>
         <source>A running number that goes back to its start after the limit set in the numbering rule.</source>
-        <translation type="unfinished"></translation>
+        <translation>번호 매기기 규칙에서 설정한 한도 뒤에 처음으로 돌아가는 일련 번호.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="184"/>
         <source>a symbol&apos;s label</source>
-        <translation type="unfinished"></translation>
+        <translation>기호의 라벨</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="186"/>
         <source>a wire&apos;s text</source>
-        <translation type="unfinished"></translation>
+        <translation>전선의 텍스트</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="188"/>
         <source>cross reference and folio report texts</source>
-        <translation type="unfinished"></translation>
+        <translation>교차 참조 및 도면 참조 텍스트</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="190"/>
         <source>the folio number field</source>
-        <translation type="unfinished"></translation>
+        <translation>도면 번호 필드</translation>
     </message>
 </context>
 <context>
