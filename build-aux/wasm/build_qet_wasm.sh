@@ -24,7 +24,7 @@
 #   - QT_WASM_DIR: the Qt for WebAssembly kit, e.g. ~/Qt/6.12.1/wasm_multithread
 #   - QT_HOST_DIR: a desktop Qt of the same version, for moc, rcc, uic and
 #     lrelease, e.g. ~/Qt/6.12.1/gcc_64
-#   - cmake, ninja, curl, unzip.
+#   - cmake, ninja, curl.
 #
 # Multithread, not single-thread: QtConcurrent, used across QElectroTech,
 # needs threads. The page must then be served with the COOP/COEP headers
@@ -46,25 +46,25 @@ SRC_DIR=$(cd "$(dirname "$0")/../.." && pwd)
 BUILD_DIR=${BUILD_DIR:-$SRC_DIR/build-wasm}
 JOBS=${JOBS:-$(nproc)}
 
-# SQLite: no system library to link for WebAssembly, so build the
-# amalgamation with emcc. -pthread because every object of a multithread
-# build must be built with it. The session extension is what the history
-# of saves needs (see QET_NO_SQLITE_SESSION in CMakeLists.txt).
-SQLITE_VERSION=${SQLITE_VERSION:-3470200}
-SQLITE_YEAR=${SQLITE_YEAR:-2024}
-SQLITE_DIR=$BUILD_DIR/sqlite
-if [ ! -f "$SQLITE_DIR/lib/libsqlite3.a" ]; then
-	mkdir -p "$SQLITE_DIR/src" "$SQLITE_DIR/include" "$SQLITE_DIR/lib"
-	curl -fsSL -o "$SQLITE_DIR/src/sqlite.zip" \
-		"https://www.sqlite.org/$SQLITE_YEAR/sqlite-amalgamation-$SQLITE_VERSION.zip"
-	unzip -q -o "$SQLITE_DIR/src/sqlite.zip" -d "$SQLITE_DIR/src"
-	amalg=$SQLITE_DIR/src/sqlite-amalgamation-$SQLITE_VERSION
-	emcc -O2 -pthread \
-		-DSQLITE_ENABLE_SESSION -DSQLITE_ENABLE_PREUPDATE_HOOK \
-		-DSQLITE_THREADSAFE=1 -DSQLITE_OMIT_LOAD_EXTENSION \
-		-c "$amalg/sqlite3.c" -o "$SQLITE_DIR/src/sqlite3.o"
-	emar rcs "$SQLITE_DIR/lib/libsqlite3.a" "$SQLITE_DIR/src/sqlite3.o"
-	cp "$amalg/sqlite3.h" "$amalg/sqlite3ext.h" "$SQLITE_DIR/include/"
+# SQLite: Qt for WebAssembly is static, and its QSQLITE driver plugin,
+# which QElectroTech needs, carries its own SQLite. A second SQLite would
+# define every sqlite3_* symbol twice at link time, so QElectroTech uses
+# that one: the plugin archive as the library, and the sqlite3.h of the
+# same Qt version from qtbase as the header. Qt builds it without the
+# session extension, so CMake finds no sqlite3session_create and defines
+# QET_NO_SQLITE_SESSION: saves work, the history of saves records no
+# changes (as with the macOS SDK's SQLite).
+QT_VERSION=${QT_VERSION:-$(basename "$(dirname "$QT_WASM_DIR")")}
+SQLITE_LIBRARY=$QT_WASM_DIR/plugins/sqldrivers/libqsqlite.a
+[ -f "$SQLITE_LIBRARY" ] || {
+	echo "$SQLITE_LIBRARY not found: the Qt kit has no static QSQLITE plugin" >&2
+	exit 1
+}
+SQLITE_INCLUDE=$BUILD_DIR/sqlite/include
+if [ ! -f "$SQLITE_INCLUDE/sqlite3.h" ]; then
+	mkdir -p "$SQLITE_INCLUDE"
+	curl -fsSL -o "$SQLITE_INCLUDE/sqlite3.h" \
+		"https://raw.githubusercontent.com/qt/qtbase/v$QT_VERSION/src/3rdparty/sqlite/sqlite3.h"
 fi
 
 # BUILD_WITH_KF=OFF: the KDE Frameworks are what stopped the WebAssembly
@@ -80,8 +80,8 @@ fi
 	-DPACKAGE_TESTS=OFF \
 	-DCMAKE_DISABLE_FIND_PACKAGE_Backtrace=ON \
 	-DCMAKE_DISABLE_FIND_PACKAGE_OpenCASCADE=ON \
-	-DSQLite3_INCLUDE_DIR="$SQLITE_DIR/include" \
-	-DSQLite3_LIBRARY="$SQLITE_DIR/lib/libsqlite3.a"
+	-DSQLite3_INCLUDE_DIR="$SQLITE_INCLUDE" \
+	-DSQLite3_LIBRARY="$SQLITE_LIBRARY"
 
 # -k 0: go on after a failed file, so that one run lists every file that
 # does not build for WebAssembly yet, not only the first.
