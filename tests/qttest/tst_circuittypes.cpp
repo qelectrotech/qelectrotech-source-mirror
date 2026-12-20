@@ -25,6 +25,7 @@
 #include "diagram.h"
 #include "diagramcontent.h"
 #include "factory/elementfactory.h"
+#include "qet.h"
 #include "qetapptest.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
@@ -536,6 +537,30 @@ private slots:
 		QCOMPARE(project.circuitItemInstances().value(k2->uuid()), a3.uuid);
 		project.undoStack()->redo();
 		QCOMPARE(project.circuits().instances.size(), 1);
+	}
+
+		//A symbol of the type whose definition is not in the project:
+		//nothing of the instance is placed, rather than part of it
+	void missingSymbolPlacesNothing()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(drawStarter(folio).k1);
+		CircuitType type = starterType(folio);
+		type.content = type.content.cloneNode(true).toDocument();
+		QDomElement second = QET::findInDomElement(type.content.documentElement(),
+												   QStringLiteral("elements"),
+												   QStringLiteral("element")).last();
+		second.setAttribute(QStringLiteral("type"), QStringLiteral("embed://import/missing.elmt"));
+		addType(&project, type);
+		const int elements = int(folio->elements().size());
+		const int items = int(folio->items().size());
+
+		const CircuitInstance a3 = instance(type, QStringLiteral("A3"), QStringLiteral("small"), QPointF(500, 100));
+		QVERIFY(!InsertCircuitInstanceCommand::insert(folio, type, a3));
+		QCOMPARE(int(folio->elements().size()), elements);
+		QCOMPARE(int(folio->items().size()), items);
+		QVERIFY(project.circuits().instances.isEmpty());
 	}
 
 		//Removing a folio removes the instances drawn on it, undone with it

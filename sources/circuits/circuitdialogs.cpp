@@ -390,6 +390,13 @@ void CircuitTypesDialog::renameType()
 	const QString name = QInputDialog::getText(this, tr("Rename circuit type"), tr("Name:"),
 											   QLineEdit::Normal, m_circuits.types.at(m_shown).name, &ok).trimmed();
 	if (!ok || name.isEmpty()) return;
+	for (int i = 0 ; i < m_circuits.types.size() ; ++i) {
+		if (i != m_shown && m_circuits.types.at(i).name == name) {
+			QMessageBox::information(this, tr("Rename circuit type"),
+									 tr("The project already has a circuit type named %1.").arg(name));
+			return;
+		}
+	}
 	m_circuits.types[m_shown].name = name;
 	m_types->item(m_shown)->setText(name);
 	showType(m_shown);

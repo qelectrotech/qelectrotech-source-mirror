@@ -20,6 +20,8 @@
 
 #include "diagram.h"
 #include "diagramcontent.h"
+#include "qet.h"
+#include "qgimanager.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/diagramimageitem.h"
 #include "qetgraphicsitem/dimensionitem.h"
@@ -296,7 +298,25 @@ bool CircuitBuilder::place(Diagram *diagram, const CircuitType &type,
 		//origin is never quite (0, 0) for the translation to happen
 	QPointF origin = instance.origin;
 	if (origin.isNull()) origin = QPointF(0.0001, 0.0001);
-	return diagram->fromXml(document, origin, false, content);
+	DiagramContent placed;
+	if (!diagram->fromXml(document, origin, false, &placed)) return false;
+
+		//A symbol whose definition is missing from the project is skipped
+		//by fromXml(): an instance short of one is not placed at all
+	int symbols = 0;
+	for (QDomElement element : QET::findInDomElement(
+			 document.documentElement(), QStringLiteral("elements"), QStringLiteral("element"))) {
+		if (Element::valideXml(element)) ++symbols;
+	}
+	if (placed.m_elements.size() < symbols) {
+		const QList<QGraphicsItem *> items = placed.items(DiagramContent::All);
+		diagram->qgiManager().manage(items);
+		for (QGraphicsItem *item : items) diagram->removeItem(item);
+		diagram->qgiManager().release(items);
+		return false;
+	}
+	if (content) *content = placed;
+	return true;
 }
 
 QList<QGraphicsItem *> CircuitBuilder::items(Diagram *diagram, const CircuitType &type,

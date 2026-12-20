@@ -7848,14 +7848,24 @@ void QETDiagramEditor::makeCircuitType()
 	QETProject *project = diagram->project();
 	if (!project) return;
 
+	QSet<QString> taken;
+	for (const CircuitType &existing : project->circuits().types) taken.insert(existing.name);
+	int number = int(project->circuits().types.size()) + 1;
+	while (taken.contains(tr("Circuit %1").arg(number))) ++number;
+
 	bool ok = false;
 	const QString name = QInputDialog::getText(
 				this, tr("Make circuit type"),
 				tr("Name of the circuit type (texts written ${name} become its variables, "
 				   "${designation} the instance's designation):"),
 				QLineEdit::Normal,
-				tr("Circuit %1").arg(project->circuits().types.size() + 1), &ok).trimmed();
+				tr("Circuit %1").arg(number), &ok).trimmed();
 	if (!ok || name.isEmpty()) return;
+	if (taken.contains(name)) {
+		QMessageBox::information(this, tr("Make circuit type"),
+								 tr("The project already has a circuit type named %1.").arg(name));
+		return;
+	}
 
 	const CircuitType type = CircuitBuilder::makeType(diagram, name);
 	if (type.isNull()) {
@@ -7900,7 +7910,8 @@ void QETDiagramEditor::insertCircuitInstance()
 	instance.origin = Diagram::snapToGrid(view->mapToScene(at));
 	if (!InsertCircuitInstanceCommand::insert(diagram, *dialog.type(), instance)) {
 		QMessageBox::warning(this, tr("Insert circuit instance"),
-							 tr("The drawing of this circuit type could not be placed."));
+							 tr("The drawing of this circuit type could not be placed. A symbol "
+								"it uses may be missing from the project's collection."));
 	}
 }
 
