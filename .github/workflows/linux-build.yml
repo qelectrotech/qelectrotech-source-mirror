@@ -73,7 +73,7 @@ jobs:
             libocct-modeling-algorithms-dev libocct-data-exchange-dev \
             libocct-visualization-dev
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
 
