@@ -99,6 +99,14 @@ class ElementPropertiesEditorWidget : public QDialog
 		void updateTree();
 		void populateTree();
 		void populateJunctionRoles();
+		void setUpLayoutReference();
+		void updateLayoutReference();
+		static QPixmap layoutReferencePreview(const QByteArray &data, const QString &format);
+		bool layoutReferenceSizeAllowed(qint64 size);
+		void pickLayoutReferenceFile();
+		void pickLayoutReferenceElement();
+		void clearLayoutReference();
+		void convertLayoutReference(bool checked);
 		void setUpCustomInfo();
 		QTreeWidgetItem *addCustomInfoRow(const QString &key, const QString &value);
 		void addCustomInfo();

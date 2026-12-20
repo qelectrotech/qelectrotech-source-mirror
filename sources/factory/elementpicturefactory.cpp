@@ -27,11 +27,13 @@
 #include <utils/qetutils.h>
 
 #include <QAbstractTextDocumentLayout>
+#include <QBuffer>
 #include <QDomElement>
 #include <QGraphicsSimpleTextItem>
 #include <QPainter>
 #include <QPicture>
 #include <QRegularExpression>
+#include <QSvgGenerator>
 #include <QTextDocument>
 #include <iostream>
 #include <algorithm>
@@ -347,6 +349,50 @@ QPixmap ElementPictureFactory::pixmap(const ElementsLocation &location)
 	}
 
 	return QPixmap();
+}
+
+/**
+	@brief ElementPictureFactory::getSvg
+	@param location : the symbol to draw
+	@return the symbol drawn as an SVG file, cropped to its drawing, or
+	an empty QByteArray if it can't be built or draws nothing.
+	Based on the work of IBSYSLevi in pull request #1400.
+*/
+QByteArray ElementPictureFactory::getSvg(const ElementsLocation &location)
+{
+	QPicture pic, low_pic;
+	getPictures(location, pic, low_pic);
+		//The picture is drawn around the hotspot
+	if (pic.isNull())
+		return QByteArray();
+		//A symbol of one straight line has no height or no width: give it
+		//one pixel, so it is still drawn
+	QRect content_rect = pic.boundingRect();
+	if (content_rect.width() <= 0 && content_rect.height() <= 0)
+		return QByteArray();
+	content_rect.setWidth(qMax(content_rect.width(), 1));
+	content_rect.setHeight(qMax(content_rect.height(), 1));
+
+	QByteArray svg_bytes;
+	QBuffer buffer(&svg_bytes);
+	buffer.open(QIODevice::WriteOnly);
+
+	QSvgGenerator generator;
+	generator.setOutputDevice(&buffer);
+		//A QPicture is recorded at 96 DPI and QSvgGenerator defaults to
+		//72: left unset, every shape would be scaled by 0.75
+	generator.setResolution(96);
+	generator.setSize(content_rect.size());
+	generator.setViewBox(QRect(QPoint(0, 0), content_rect.size()));
+	generator.setTitle(location.name());
+
+	QPainter painter(&generator);
+	painter.setRenderHint(QPainter::Antialiasing, true);
+	painter.translate(-content_rect.topLeft());
+	painter.drawPicture(0, 0, pic);
+	painter.end();
+
+	return svg_bytes;
 }
 
 

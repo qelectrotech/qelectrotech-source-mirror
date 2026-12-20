@@ -724,6 +724,10 @@ qet_add_app_test(tst_pasteaxislock tst_pasteaxislock.cpp)
 qet_add_app_test(tst_pastepreviewlabels tst_pastepreviewlabels.cpp)
 # Split-view materials list dialog with inline editing and creation.
 qet_add_app_test(tst_materiallistedit tst_materiallistedit.cpp)
+# The picture of a device for a cabinet layout, on its symbol, and its
+# picker in the symbol editor.
+qet_add_app_test(tst_layoutreference tst_layoutreference.cpp)
+target_link_libraries(tst_layoutreference PRIVATE Qt::Svg)
 # Layers of the free drawing: kept, shown and hidden.
 qet_add_app_test(tst_drawinglayers tst_drawinglayers.cpp)
 # Saying once the device type of a part of the material list.
