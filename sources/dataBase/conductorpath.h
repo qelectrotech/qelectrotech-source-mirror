@@ -29,4 +29,22 @@ inline qreal savedSegmentLength(qreal length) {
 	/// not reshaped
 using ConductorPath = QList<ConductorSegmentRow>;
 
+/**
+	@brief The ConductorRoutedPath struct
+	The path of a wire routed automatically, saved by a project that keeps
+	wire shapes (the <routed> block, Conductor::toXml()): the ends it was
+	routed between, where they dock and which way they face, and its
+	segments. Empty for a wire with no saved path.
+*/
+struct ConductorRoutedPath
+{
+	qreal x1 = 0, y1 = 0, x2 = 0, y2 = 0;
+	int o1 = 0, o2 = 0;
+	ConductorPath segments;
+	bool isEmpty() const {return segments.isEmpty();}
+	bool operator==(const ConductorRoutedPath &o) const {
+		return x1 == o.x1 && y1 == o.y1 && x2 == o.x2 && y2 == o.y2
+			&& o1 == o.o1 && o2 == o.o2 && segments == o.segments; }
+};
+
 #endif // CONDUCTORPATH_H

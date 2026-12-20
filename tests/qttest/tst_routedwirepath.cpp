@@ -29,6 +29,7 @@
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "qetresult.h"
+#include "dataBase/projectdatabase.h"
 
 #include <QTemporaryDir>
 
@@ -358,7 +359,8 @@ class tst_routedwirepath : public QObject
 		Conductor *conductor = wire(project, diagram);
 		QVERIFY(conductor);
 		const QList<QPointF> drawn = conductor->pathPoints();
-		for (const QString &name : {QStringLiteral("kept.qet"), QStringLiteral("kept.qetz")}) {
+		for (const QString &name : {QStringLiteral("kept.qet"), QStringLiteral("kept.qetz"),
+									QStringLiteral("kept.qetdb")}) {
 			project.setFilePath(dir.filePath(name));
 			QVERIFY2(project.write().isOk(), qPrintable(name));
 			QETProject reopened(project.filePath());
@@ -382,7 +384,8 @@ class tst_routedwirepath : public QObject
 		QETProject project;
 		Diagram *diagram = project.addNewDiagram();
 		QVERIFY(wire(project, diagram));
-		for (const QString &name : {QStringLiteral("plain.qet"), QStringLiteral("plain.qetz")}) {
+		for (const QString &name : {QStringLiteral("plain.qet"), QStringLiteral("plain.qetz"),
+									QStringLiteral("plain.qetdb")}) {
 			project.setFilePath(dir.filePath(name));
 			QVERIFY2(project.write().isOk(), qPrintable(name));
 				//Its folio is not built: the save writes its kept text unless
@@ -397,6 +400,43 @@ class tst_routedwirepath : public QObject
 			QCOMPARE(wires.size(), 1);
 			QVERIFY2(wires.first()->hasRoutedPath(), qPrintable(name));
 		}
+	}
+
+	void databaseHoldsTheSavedPathFromTheDocument()
+	{
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		QETProject project;
+		project.setKeepsWireShapes(true);
+		Diagram *diagram = project.addNewDiagram();
+		Conductor *conductor = wire(project, diagram);
+		QVERIFY(conductor);
+		const QUuid uuid = conductor->uuid();
+		const ConductorRoutedPath built = project.dataBase()->conductorRouted(uuid);
+		QVERIFY(!built.isEmpty());
+		QCOMPARE(built, conductor->ownRoutedPath());
+			//The rows follow the wire when it is routed again
+		Element *second = conductor->terminal2->parentElement();
+		second->setPos(second->pos() + QPointF(0, 10));
+		for (Terminal *terminal : second->terminals()) terminal->updateConductor();
+		QVERIFY(!(conductor->ownRoutedPath() == built));
+		QCOMPARE(project.dataBase()->conductorRouted(uuid), conductor->ownRoutedPath());
+		second->setPos(second->pos() - QPointF(0, 10));
+		for (Terminal *terminal : second->terminals()) terminal->updateConductor();
+		QCOMPARE(project.dataBase()->conductorRouted(uuid), built);
+		project.setFilePath(dir.filePath(QStringLiteral("rows.qet")));
+		QVERIFY(project.write().isOk());
+
+			//Filled from the file, its folio not built (habit 4)
+		QETProject reopened(project.filePath());
+		QVERIFY(reopened.builtFolios().isEmpty());
+		QCOMPARE(reopened.dataBase()->conductorRouted(uuid), built);
+
+			//Turned off: the rows go, built or not
+		reopened.setKeepsWireShapes(false);
+		QVERIFY(reopened.dataBase()->conductorRouted(uuid).isEmpty());
+		project.setKeepsWireShapes(false);
+		QVERIFY(project.dataBase()->conductorRouted(uuid).isEmpty());
 	}
 };
 

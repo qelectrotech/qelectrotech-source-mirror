@@ -4937,6 +4937,26 @@ bool projectDataBase::createDataBase()
 		qDebug() << " conductor_path_table query : " << query_.lastError();
 	}
 
+		//The saved path of each wire routed automatically, in a project
+		//that keeps wire shapes (storeConductorRouted()): the ends it was
+		//routed between, then its segments. No row: none saved
+	if (!query_.exec(QStringLiteral(
+			"CREATE TABLE conductor_routed ("
+			"conductor_uuid VARCHAR(50) PRIMARY KEY NOT NULL, "
+			"x1 REAL NOT NULL, y1 REAL NOT NULL, o1 INTEGER NOT NULL, "
+			"x2 REAL NOT NULL, y2 REAL NOT NULL, o2 INTEGER NOT NULL)"))) {
+		qDebug() << " conductor_routed_table query : " << query_.lastError();
+	}
+	if (!query_.exec(QStringLiteral(
+			"CREATE TABLE conductor_routed_segment ("
+			"conductor_uuid VARCHAR(50) NOT NULL, "
+			"ord INTEGER NOT NULL, "
+			"horizontal INTEGER NOT NULL, "
+			"length REAL NOT NULL, "
+			"PRIMARY KEY (conductor_uuid, ord))"))) {
+		qDebug() << " conductor_routed_segment_table query : " << query_.lastError();
+	}
+
 
 		//Create the link table: one row per element and element it is
 		//linked to -- a coil and its contacts, a pair of folio reports --
@@ -7946,6 +7966,90 @@ void projectDataBase::forgetConductorPath(const QUuid &conductor)
 }
 
 /**
+	@brief projectDataBase::conductorRouted
+	@return the saved path of the wire @p conductor, routed automatically;
+	empty if none is saved
+*/
+ConductorRoutedPath projectDataBase::conductorRouted(const QUuid &conductor) const
+{
+	return m_conductor_routed.value(conductor);
+}
+
+/**
+	@brief projectDataBase::storeConductorRouted
+	Store @p routed as the saved path of the wire @p conductor, in the
+	conductor_routed and conductor_routed_segment tables and the cache in
+	front of them. An empty @p routed forgets it.
+	@return true if that changed what was stored
+*/
+bool projectDataBase::storeConductorRouted(const QUuid &conductor, const ConductorRoutedPath &routed)
+{
+	if (conductor.isNull()) return false;
+	auto known = m_conductor_routed.constFind(conductor);
+	if (known == m_conductor_routed.constEnd() ? routed.isEmpty() : *known == routed) return false;
+	if (routed.isEmpty()) {
+		forgetConductorRouted(conductor);
+		return true;
+	}
+	m_conductor_routed.insert(conductor, routed);
+
+	const QString uuid = conductor.toString();
+	for (const QString &table : {QStringLiteral("conductor_routed"), QStringLiteral("conductor_routed_segment")}) {
+		QSqlQuery remove(m_data_base);
+		remove.prepare(QStringLiteral("DELETE FROM %1 WHERE conductor_uuid = :uuid").arg(table));
+		remove.bindValue(QStringLiteral(":uuid"), uuid);
+		if (!remove.exec()) {
+			qDebug() << "projectDataBase::storeConductorRouted remove error : " << remove.lastError();
+		}
+	}
+	QSqlQuery ends(m_data_base);
+	ends.prepare(QStringLiteral(
+			"INSERT INTO conductor_routed (conductor_uuid, x1, y1, o1, x2, y2, o2) "
+			"VALUES (:uuid, :x1, :y1, :o1, :x2, :y2, :o2)"));
+	ends.bindValue(QStringLiteral(":uuid"), uuid);
+	ends.bindValue(QStringLiteral(":x1"), routed.x1);
+	ends.bindValue(QStringLiteral(":y1"), routed.y1);
+	ends.bindValue(QStringLiteral(":o1"), routed.o1);
+	ends.bindValue(QStringLiteral(":x2"), routed.x2);
+	ends.bindValue(QStringLiteral(":y2"), routed.y2);
+	ends.bindValue(QStringLiteral(":o2"), routed.o2);
+	if (!ends.exec()) {
+		qDebug() << "projectDataBase::storeConductorRouted insert error : " << ends.lastError();
+	}
+	QSqlQuery insert(m_data_base);
+	insert.prepare(QStringLiteral(
+			"INSERT INTO conductor_routed_segment (conductor_uuid, ord, horizontal, length) "
+			"VALUES (:uuid, :ord, :horizontal, :length)"));
+	for (int i = 0 ; i < routed.segments.size() ; ++i) {
+		insert.bindValue(QStringLiteral(":uuid"), uuid);
+		insert.bindValue(QStringLiteral(":ord"), i);
+		insert.bindValue(QStringLiteral(":horizontal"), routed.segments.at(i).horizontal ? 1 : 0);
+		insert.bindValue(QStringLiteral(":length"), routed.segments.at(i).length);
+		if (!insert.exec()) {
+			qDebug() << "projectDataBase::storeConductorRouted insert error : " << insert.lastError();
+		}
+	}
+	return true;
+}
+
+/**
+	@brief projectDataBase::forgetConductorRouted
+	No wire holds @p conductor any more, or it has no saved path: its rows go.
+*/
+void projectDataBase::forgetConductorRouted(const QUuid &conductor)
+{
+	if (!m_conductor_routed.remove(conductor)) return;
+	for (const QString &table : {QStringLiteral("conductor_routed"), QStringLiteral("conductor_routed_segment")}) {
+		QSqlQuery remove(m_data_base);
+		remove.prepare(QStringLiteral("DELETE FROM %1 WHERE conductor_uuid = :uuid").arg(table));
+		remove.bindValue(QStringLiteral(":uuid"), conductor.toString());
+		if (!remove.exec()) {
+			qDebug() << "projectDataBase::forgetConductorRouted error : " << remove.lastError();
+		}
+	}
+}
+
+/**
 	@brief projectDataBase::flushConductorProperties
 	Write the conductor_properties rows of every wire changed since the last
 	flush; only the attributes that changed.
@@ -8030,6 +8134,7 @@ void projectDataBase::placeConductor(Conductor *conductor)
 	storeConductorProperties(conductor->uuid(), conductor->ownProperties());
 	storeConductorLayout(conductor->uuid(), conductor->ownLayout());
 	storeConductorPath(conductor->uuid(), conductor->ownPath());
+	storeConductorRouted(conductor->uuid(), conductor->ownRoutedPath());
 	storeSequence(conductor->uuid(), conductor->sequenceNum());
 }
 
@@ -8046,12 +8151,14 @@ void projectDataBase::unplaceConductor(Conductor *conductor, const QUuid &uuid)
 		storeConductorProperties(uuid, other->ownProperties());
 		storeConductorLayout(uuid, other->ownLayout());
 		storeConductorPath(uuid, other->ownPath());
+		storeConductorRouted(uuid, other->ownRoutedPath());
 		storeSequence(uuid, other->sequenceNum());
 		return;
 	}
 	m_placed_conductors.remove(uuid);
 	forgetConductorLayout(uuid);
 	forgetConductorPath(uuid);
+	forgetConductorRouted(uuid);
 	forgetSequence(uuid);
 	if (m_conductor_properties.remove(uuid))
 		m_dirty_conductor_properties.insert(uuid);
@@ -8201,6 +8308,7 @@ void projectDataBase::prefillFromDocument(const QDomDocument &document)
 	m_prefilled_conductors.clear();
 	m_prefilled_layouts.clear();
 	m_prefilled_paths.clear();
+	m_prefilled_routed.clear();
 	m_prefilled_drawn_items.clear();
 	for (PrefillTally &tally : m_prefill_tally) tally = PrefillTally();
 
@@ -8209,6 +8317,11 @@ void projectDataBase::prefillFromDocument(const QDomDocument &document)
 	QHash<QUuid, ConductorProperties> conductors;
 	QHash<QUuid, ConductorLayout> layouts;
 	QHash<QUuid, ConductorPath> paths;
+	QHash<QUuid, ConductorRoutedPath> routed_paths;
+		//Saved paths count only in a project that keeps wire shapes, as
+		//Conductor::fromXml() reads them
+	const QDomElement wire_shapes = document.documentElement().firstChildElement(QStringLiteral("wire_shapes"));
+	const bool keeps_wire_shapes = wire_shapes.attribute(QStringLiteral("kept")) == QLatin1String("true");
 	QHash<QUuid, DrawnItem> drawn_items;
 	QList<QUuid> drawn_order;   //as the file holds them, which is how they stack
 	QHash<QUuid, DiagramContext> kinds;
@@ -8356,6 +8469,33 @@ void projectDataBase::prefillFromDocument(const QDomDocument &document)
 				path.append({segment.attribute(QStringLiteral("orientation")) == QLatin1String("horizontal"), savedSegmentLength(length)});
 			}
 			paths.insert(uuid, path);
+				//The saved path Conductor::routedPathFromXml() reads, if any
+				//and if the wire was not reshaped
+			const QDomElement routed = conductor.firstChildElement(QStringLiteral("routed"));
+			if (keeps_wire_shapes && path.isEmpty() && !routed.isNull()) {
+				ConductorRoutedPath saved;
+				bool ok = true;
+				const auto real = [&routed, &ok](const char *name) {
+					bool read = false;
+					const qreal value = routed.attribute(QLatin1String(name)).toDouble(&read);
+					ok = ok && read && qIsFinite(value);
+					return value;
+				};
+				saved.x1 = real("x1"); saved.y1 = real("y1");
+				saved.x2 = real("x2"); saved.y2 = real("y2");
+				saved.o1 = routed.attribute(QStringLiteral("o1")).toInt();
+				saved.o2 = routed.attribute(QStringLiteral("o2")).toInt();
+				for (QDomElement segment = routed.firstChildElement(QStringLiteral("segment")) ;
+					 ok && !segment.isNull() ; segment = segment.nextSiblingElement(QStringLiteral("segment")))
+				{
+					bool read = false;
+					const qreal length = segment.attribute(QStringLiteral("length")).toDouble(&read);
+					if (!read || !qIsFinite(length)) continue;
+					saved.segments.append({segment.attribute(QStringLiteral("orientation")) == QLatin1String("horizontal"),
+										   savedSegmentLength(length)});
+				}
+				if (ok) routed_paths.insert(uuid, saved);
+			}
 			sequences.insert(uuid, elementSequence(conductor));
 		}
 	}
@@ -8377,6 +8517,8 @@ void projectDataBase::prefillFromDocument(const QDomDocument &document)
 			m_prefilled_conductors.insert(it.key(), it.value());
 			m_prefilled_layouts.insert(it.key(), layouts.value(it.key()));
 			m_prefilled_paths.insert(it.key(), paths.value(it.key()));
+			if (routed_paths.contains(it.key()))
+				m_prefilled_routed.insert(it.key(), routed_paths.value(it.key()));
 		}
 	for (const QUuid &uuid : std::as_const(drawn_order))
 		if (seen.value(uuid) == 1) {
@@ -8408,6 +8550,8 @@ void projectDataBase::prefillFromDocument(const QDomDocument &document)
 		storeConductorLayout(it.key(), it.value());
 	for (auto it = m_prefilled_paths.constBegin() ; it != m_prefilled_paths.constEnd() ; ++it)
 		storeConductorPath(it.key(), it.value());
+	for (auto it = m_prefilled_routed.constBegin() ; it != m_prefilled_routed.constEnd() ; ++it)
+		storeConductorRouted(it.key(), it.value());
 	if (own_transaction) {
 		m_data_base.commit();
 	}
@@ -8491,6 +8635,7 @@ void projectDataBase::endPrefill(bool keep_unplaced)
 			{
 				forgetConductorLayout(it.key());
 				forgetConductorPath(it.key());
+				forgetConductorRouted(it.key());
 				forgetSequence(it.key());
 			}
 			continue;
@@ -8522,6 +8667,7 @@ void projectDataBase::endPrefill(bool keep_unplaced)
 	m_prefilled_conductors.clear();
 	m_prefilled_layouts.clear();
 	m_prefilled_paths.clear();
+	m_prefilled_routed.clear();
 	m_prefilled_drawn_items.clear();
 }
 

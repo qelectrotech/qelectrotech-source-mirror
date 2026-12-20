@@ -425,6 +425,33 @@ void writeConductors(QDomDocument &document, QDomElement &folio, const QSqlDatab
 			segment.setAttribute(QStringLiteral("length"), QStringLiteral("%1").arg(path.value(1).toDouble()));
 			conductor.appendChild(segment);
 		}
+			//The saved path of a wire routed automatically (Conductor::toXml())
+		QSqlQuery routed(db);
+		routed.setForwardOnly(true);
+		routed.prepare(QStringLiteral("SELECT x1, y1, o1, x2, y2, o2 FROM conductor_routed WHERE conductor_uuid = :uuid"));
+		routed.bindValue(QStringLiteral(":uuid"), wire);
+		if (routed.exec() && routed.next()) {
+			QDomElement block = document.createElement(QStringLiteral("routed"));
+			block.setAttribute(QStringLiteral("x1"), QString::number(routed.value(0).toDouble()));
+			block.setAttribute(QStringLiteral("y1"), QString::number(routed.value(1).toDouble()));
+			block.setAttribute(QStringLiteral("o1"), QString::number(routed.value(2).toInt()));
+			block.setAttribute(QStringLiteral("x2"), QString::number(routed.value(3).toDouble()));
+			block.setAttribute(QStringLiteral("y2"), QString::number(routed.value(4).toDouble()));
+			block.setAttribute(QStringLiteral("o2"), QString::number(routed.value(5).toInt()));
+			QSqlQuery segments(db);
+			segments.setForwardOnly(true);
+			segments.prepare(QStringLiteral("SELECT horizontal, length FROM conductor_routed_segment "
+											"WHERE conductor_uuid = :uuid ORDER BY ord"));
+			segments.bindValue(QStringLiteral(":uuid"), wire);
+			segments.exec();
+			while (segments.next()) {
+				QDomElement segment = document.createElement(QStringLiteral("segment"));
+				segment.setAttribute(QStringLiteral("orientation"), segments.value(0).toBool() ? QStringLiteral("horizontal") : QStringLiteral("vertical"));
+				segment.setAttribute(QStringLiteral("length"), QStringLiteral("%1").arg(segments.value(1).toDouble()));
+				block.appendChild(segment);
+			}
+			conductor.appendChild(block);
+		}
 		conductor.appendChild(sequenceOf(db, wire).toXml(document));
 
 		QSqlQuery properties(db);

@@ -2711,9 +2711,16 @@ void QETProject::setKeepsWireShapes(bool keep)
 	}
 	m_keep_wire_shapes = keep;
 	storeSettings();
-		//A folio not built is saved from its text as read: build and write
-		//every folio, so that all of them get or lose the paths
+		//A folio not built is saved from its text as read, and its wires'
+		//rows come from that text: build every folio and store each wire's
+		//path again, so that all of them get or lose it in every format
 	markKeptFoliosStale();
+	buildFolios(diagrams());
+	for (Diagram *diagram : diagrams()) {
+		for (Conductor *conductor : diagram->conductors()) {
+			conductor->storePath();
+		}
+	}
 }
 
 /**

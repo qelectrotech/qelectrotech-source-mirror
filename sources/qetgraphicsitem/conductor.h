@@ -162,6 +162,9 @@ class Conductor : public QGraphicsObject
 			/// The segments toXml() writes for this wire (none if the user
 			/// did not reshape it), from its own members, never from the store
 		ConductorPath ownPath() const;
+			/// The saved path toXml() writes for this wire in a project that
+			/// keeps wire shapes (none if reshaped, or not kept)
+		ConductorRoutedPath ownRoutedPath() const;
 		void storePath();
 			/// The shape this wire has is the one saved in the <routed>
 			/// block of its file, not one routed in this session: see toXml()

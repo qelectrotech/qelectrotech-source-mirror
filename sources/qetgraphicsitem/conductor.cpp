@@ -1542,24 +1542,21 @@ QDomElement Conductor::toXml(QDomDocument &dom_document,
 		//keeps wire shapes also saves the path, in a <routed> block that
 		//older versions do not read, with the ends it was routed between:
 		//routedPathFromXml() uses it only while they are still the same
-	else if (segments && diagram() && diagram()->project()
-			 && diagram()->project()->keepsWireShapes())
+	else if (const ConductorRoutedPath saved = ownRoutedPath() ; !saved.isEmpty())
 	{
-		const QPointF t1 = terminal1 -> dockConductor();
-		const QPointF t2 = terminal2 -> dockConductor();
 		QDomElement routed = dom_document.createElement(QStringLiteral("routed"));
-		routed.setAttribute(QStringLiteral("x1"), QString::number(t1.x()));
-		routed.setAttribute(QStringLiteral("y1"), QString::number(t1.y()));
-		routed.setAttribute(QStringLiteral("o1"), QString::number(terminal1 -> orientation()));
-		routed.setAttribute(QStringLiteral("x2"), QString::number(t2.x()));
-		routed.setAttribute(QStringLiteral("y2"), QString::number(t2.y()));
-		routed.setAttribute(QStringLiteral("o2"), QString::number(terminal2 -> orientation()));
-		for (const ConductorSegment *segment : segmentsList())
+		routed.setAttribute(QStringLiteral("x1"), QString::number(saved.x1));
+		routed.setAttribute(QStringLiteral("y1"), QString::number(saved.y1));
+		routed.setAttribute(QStringLiteral("o1"), QString::number(saved.o1));
+		routed.setAttribute(QStringLiteral("x2"), QString::number(saved.x2));
+		routed.setAttribute(QStringLiteral("y2"), QString::number(saved.y2));
+		routed.setAttribute(QStringLiteral("o2"), QString::number(saved.o2));
+		for (const ConductorSegmentRow &row : saved.segments)
 		{
 			QDomElement current_segment = dom_document.createElement(QStringLiteral("segment"));
-			current_segment.setAttribute(QStringLiteral("orientation"), segment -> isHorizontal()
+			current_segment.setAttribute(QStringLiteral("orientation"), row.horizontal
 										 ? QStringLiteral("horizontal") : QStringLiteral("vertical"));
-			current_segment.setAttribute(QStringLiteral("length"), QString("%1").arg(segment -> length()));
+			current_segment.setAttribute(QStringLiteral("length"), QString("%1").arg(row.length));
 			routed.appendChild(current_segment);
 		}
 		dom_element.appendChild(routed);
@@ -2841,6 +2838,28 @@ ConductorPath Conductor::ownPath() const
 }
 
 /**
+	@brief Conductor::ownRoutedPath
+	@return the saved path toXml() writes for this wire: the ends it is
+	routed between and its segments, with the lengths as written there. None
+	if the user reshaped it (its <segment> children say it all) or its
+	project does not keep wire shapes.
+*/
+ConductorRoutedPath Conductor::ownRoutedPath() const
+{
+	ConductorRoutedPath routed;
+	if (modified_path || !segments || !diagram() || !diagram()->project()
+			|| !diagram()->project()->keepsWireShapes())
+		return routed;
+	const QPointF t1 = terminal1 -> dockConductor();
+	const QPointF t2 = terminal2 -> dockConductor();
+	routed.x1 = t1.x(); routed.y1 = t1.y(); routed.o1 = terminal1 -> orientation();
+	routed.x2 = t2.x(); routed.y2 = t2.y(); routed.o2 = terminal2 -> orientation();
+	for (const ConductorSegment *segment = segments ; segment ; segment = segment -> hasNextSegment() ? segment -> nextSegment() : nullptr)
+		routed.segments.append({segment -> isHorizontal(), savedSegmentLength(segment -> length())});
+	return routed;
+}
+
+/**
 	@brief Conductor::storePath
 	Write this wire's segments to its project's store, once it is placed.
 	Called wherever the segments are rebuilt (segmentsToPath()) and wherever
@@ -2851,8 +2870,10 @@ void Conductor::storePath()
 	Diagram *d = diagram();
 	QETProject *project = d ? d->project() : nullptr;
 	projectDataBase *store = project ? project->dataBase() : nullptr;
-	if (store && store->hasConductorProperties(m_uuid) && store->placedConductorCount(m_uuid) == 1)
+	if (store && store->hasConductorProperties(m_uuid) && store->placedConductorCount(m_uuid) == 1) {
 		store->storeConductorPath(m_uuid, ownPath());
+		store->storeConductorRouted(m_uuid, ownRoutedPath());
+	}
 }
 
 /**
