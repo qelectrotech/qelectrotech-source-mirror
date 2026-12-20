@@ -55,6 +55,23 @@ SelectAutonumW::SelectAutonumW(int type, QWidget *parent) :
 	add_layout->setContentsMargins(0, 0, 0, 0);
 	ui->add_button->setParent(m_add_row);
 	add_layout->addWidget(ui->add_button);
+		//A cable rule can start from the ready-made one (#2043): the
+		//button fills the editor, Apply keeps it as for any other edit
+	if (m_edited_type == 3)
+	{
+		auto *standard = new QPushButton(tr("Use the standard rule"), m_add_row);
+		standard->setObjectName(QStringLiteral("m_standard_rule_pb"));
+		standard->setToolTip(tr("Fill in the usual cable numbering: a dash, the "
+								"sheet number, W and a number counted per sheet "
+								"(-3W1, -3W2 on sheet 3). Apply it to keep it."));
+		add_layout->addWidget(standard);
+		connect(standard, &QPushButton::clicked, this, [this]() {
+			setContext(standardCableRule());
+			m_dirty = true;
+			applyEnable(true);
+			emit contextEdited();
+		});
+	}
 	add_layout->addStretch();
 	ui->editor_layout->addWidget(m_add_row);
 	ui->buttonBox->button(QDialogButtonBox::Reset)->setText(tr("Cancel"));
@@ -311,6 +328,16 @@ QString SelectAutonumW::formula()
 QComboBox *SelectAutonumW::contextComboBox() const
 {
 	return ui->m_comboBox;
+}
+
+NumerotationContext SelectAutonumW::standardCableRule()
+{
+	NumerotationContext context;
+	context.addValue(QStringLiteral("string"), QStringLiteral("-"), 1, 0, 0);
+	context.addValue(QStringLiteral("idfolio"), QString(), 1, 0, 0);
+	context.addValue(QStringLiteral("string"), QStringLiteral("W"), 1, 0, 0);
+	context.addValue(QStringLiteral("unitfolio"), QStringLiteral("1"), 1, 1, 0);
+	return context;
 }
 
 /**

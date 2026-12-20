@@ -1664,6 +1664,22 @@ void QETDiagramEditor::setUpActions()
 		}
 	});
 
+		//Add a table of one device's terminals: what each is wired to
+		//(IEC 61082-1 11.2, #1971). Enabled with one symbol selected
+	m_add_pin_table = new QAction(QET::Icons::TableOfContent, tr("Add a pin table"), this);
+	m_add_pin_table->setStatusTip(tr("Adds a table of the wires on the selected symbol's terminals and where each goes", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_add_pin_table, "diagrameditor.add_pin_table", tr("Diagram editors"), QKeySequence());
+	connect(m_add_pin_table, &QAction::triggered, this, [this]() {
+		DiagramView *view = this->currentDiagramView();
+		if (!view) {
+			return;
+		}
+		const DiagramContent content(view->diagram());
+		if (content.m_elements.size() == 1) {
+			QetGraphicsTableFactory::createAndAddPinTable(view->diagram(), content.m_elements.first());
+		}
+	});
+
 		//Add a cable list
 	m_add_cable_list = new QAction(QET::Icons::TableOfContent, tr("Add a cable list"), this);
 	connect(m_add_cable_list, &QAction::triggered, this, [this]() {
@@ -2214,6 +2230,19 @@ void QETDiagramEditor::setUpActions()
 	for (const auto &a : align_actions)
 	{
 		QAction *action = m_align_actions_group.addAction(a.icon, a.text);
+		ShortcutManager::instance().registerAction(action, QStringLiteral("diagrameditor.") + QLatin1String(a.id), tr("Diagram editors"), QKeySequence());
+		action->setStatusTip(a.tip);
+		action->setData(QString::fromLatin1(a.id));
+	}
+
+		//Equal spaces between three or more items
+	const struct { const char *id; QString text; QString tip; } distribute_actions[] = {
+		{"distribute_horizontally", tr("Distribute horizontally"), tr("Puts equal spaces between the selected items, the outer two staying where they are", "status bar tip")},
+		{"distribute_vertically",   tr("Distribute vertically"),   tr("Puts equal spaces between the selected items from top to bottom, the outer two staying where they are", "status bar tip")}
+	};
+	for (const auto &a : distribute_actions)
+	{
+		QAction *action = m_align_actions_group.addAction(a.text);
 		ShortcutManager::instance().registerAction(action, QStringLiteral("diagrameditor.") + QLatin1String(a.id), tr("Diagram editors"), QKeySequence());
 		action->setStatusTip(a.tip);
 		action->setData(QString::fromLatin1(a.id));
@@ -2788,7 +2817,9 @@ void QETDiagramEditor::setUpMenu()
 	m_align_menu -> addSeparator();
 	m_align_menu -> addActions(m_align_actions_group.actions().mid(1, 3));
 	m_align_menu -> addSeparator();
-	m_align_menu -> addActions(m_align_actions_group.actions().mid(4));
+	m_align_menu -> addActions(m_align_actions_group.actions().mid(4, 3));
+	m_align_menu -> addSeparator();
+	m_align_menu -> addActions(m_align_actions_group.actions().mid(7));
 	menu_edition -> addSeparator();
 	menu_edition -> addAction(m_conductor_reset);
 	menu_edition -> addSeparator();
@@ -2892,6 +2923,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_lists -> addAction(m_add_device_list);
 	menu_lists -> addAction(m_add_wiring_table);
 	menu_lists -> addAction(m_add_signal_list);
+	menu_lists -> addAction(m_add_pin_table);
 	menu_lists -> addAction(m_add_terminal_list);
 	menu_lists -> addAction(m_export_terminal_list);
 
@@ -4574,7 +4606,9 @@ void QETDiagramEditor::alignGroupTriggered(QAction *action)
 		{QStringLiteral("align_right"),   AlignSelectionCommand::AlignRight},
 		{QStringLiteral("align_top"),     AlignSelectionCommand::AlignTop},
 		{QStringLiteral("align_vcenter"), AlignSelectionCommand::AlignVCenter},
-		{QStringLiteral("align_bottom"),  AlignSelectionCommand::AlignBottom}
+		{QStringLiteral("align_bottom"),  AlignSelectionCommand::AlignBottom},
+		{QStringLiteral("distribute_horizontally"), AlignSelectionCommand::DistributeHorizontally},
+		{QStringLiteral("distribute_vertically"),   AlignSelectionCommand::DistributeVertically}
 	};
 	const QString id = action->data().toString();
 	if (!modes.contains(id))
@@ -4586,17 +4620,26 @@ void QETDiagramEditor::alignGroupTriggered(QAction *action)
 	const int locked = command->lockedCount();
 
 	QString message;
+	const bool distribute = mode == AlignSelectionCommand::DistributeHorizontally
+				|| mode == AlignSelectionCommand::DistributeVertically;
 	if (command->isValid())
 	{
 		message = mode == AlignSelectionCommand::SnapToGrid
 				? tr("%n items put back on the grid", "", command->movedCount())
-				: tr("%n items aligned", "", command->movedCount());
+				: distribute ? (command->isUneven()
+					? tr("%n items spaced evenly (the space did not divide evenly on the grid: some gaps are one step wider)", "", command->movedCount())
+					: tr("%n items spaced evenly", "", command->movedCount()))
+					     : tr("%n items aligned", "", command->movedCount());
 		diagram->undoStack().push(command);
 	}
 	else
 	{
 		if (mode == AlignSelectionCommand::SnapToGrid)
 			message = tr("The selection is already on the grid");
+		else if (distribute && command->itemCount() < 3)
+			message = tr("Select at least three unlocked elements, images, texts, shapes or groups");
+		else if (distribute)
+			message = tr("The selection is already evenly spaced, or the outer two are too close together");
 		else if (command->itemCount() < 2)
 			message = tr("Select at least two unlocked elements, images, texts, shapes or groups");
 		else
@@ -4822,7 +4865,8 @@ void QETDiagramEditor::slot_updateComplexActions()
 			    << m_make_circuit_type
 			    << m_insert_circuit_instance
 			    << m_edit_circuit_types
-			    << m_detach_circuit_instance;
+			    << m_detach_circuit_instance
+			    << m_add_pin_table;
 		for(QAction *action : action_list)
 			action->setEnabled(false);
 		m_align_actions_group.setEnabled(false);
@@ -4886,6 +4930,7 @@ void QETDiagramEditor::slot_updateComplexActions()
 		m_detach_circuit_instance->setEnabled(in_instance);
 	}
 	m_select_same_symbols->setEnabled(selected_elements_count >= 1);
+	m_add_pin_table->setEnabled(!ro && selected_elements_count == 1);
 	{
 		bool any = false, all = true;
 		for (Element *element : dc.m_elements)
@@ -5048,8 +5093,10 @@ void QETDiagramEditor::slot_updateComplexActions()
 	const int alignable = AlignSelectionCommand::unitCount(dc);
 	m_align_actions_group.setEnabled(!ro && alignable);
 	const QList<QAction *> align_actions = m_align_actions_group.actions();
-	for (QAction *action : align_actions.mid(1))
+	for (QAction *action : align_actions.mid(1, 6))
 		action->setEnabled(!ro && alignable >= 2);
+	for (QAction *action : align_actions.mid(7))
+		action->setEnabled(!ro && alignable >= 3);
 }
 
 /**

@@ -80,7 +80,8 @@ class ProjectCheck
 			UnconnectedTerminals, ///< free terminals of a wired symbol
 			ControlCircuit,    ///< interlocks and self-holding (CircuitCheck)
 			WireProtection,    ///< In of a protective device above Iz of its wires
-			ResidualCurrent    ///< RCDs in series, socket-outlets with no RCD
+			ResidualCurrent,   ///< RCDs in series, socket-outlets with no RCD
+			CableCoreColors    ///< PE on a core not green-yellow, or the reverse (#2043)
 		};
 		Q_ENUM(Kind)
 
@@ -168,6 +169,7 @@ class ProjectCheck
 		static Result plcChannels(QETProject *project);
 		static Result looseTerminals(QETProject *project);
 		static Result cableTargets(QETProject *project);
+		static Result cableCoreColors(QETProject *project);
 		static Result unconnectedTerminals(QETProject *project);
 };
 

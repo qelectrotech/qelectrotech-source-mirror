@@ -3470,6 +3470,7 @@ QList<QAction *> DiagramView::contextMenuActions() const
 			list << qde->m_replace_symbols;
 			list << qde->m_make_circuit_type;
 			list << qde->m_detach_circuit_instance;
+			list << qde->m_add_pin_table;
 			list << m_separators.at(1);
 			list << qde->m_selection_actions_group.actions();
 			list << qde->m_align_menu->menuAction();

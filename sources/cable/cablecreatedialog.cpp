@@ -17,12 +17,14 @@
 */
 #include "cablecreatedialog.h"
 
+#include "cablecoreroles.h"
 #include "editcablecommand.h"
 #include <conductorcolorcodes.h>
 #include <diagram.h>
 #include <materiallist/materiallist.h>
 #include <qetgraphicsitem/conductor.h>
 #include <qetproject.h>
+#include <utils/qetsettings.h>
 
 #include <QAbstractItemView>
 #include <QBrush>
@@ -32,6 +34,7 @@
 #include <QFormLayout>
 #include <QGridLayout>
 #include <QGuiApplication>
+#include <QHash>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QItemSelectionModel>
@@ -42,6 +45,7 @@
 #include <QModelIndex>
 #include <QPushButton>
 #include <QScreen>
+#include <QSet>
 #include <QSpinBox>
 #include <QStandardItem>
 #include <QStandardItemModel>
@@ -820,7 +824,8 @@ void CableCreateDialog::fillDesignation(const QString &text, bool by_hand)
 /**
 	@brief CableCreateDialog::nextFreeSlots
 	@param count how many cores are needed
-	@return the lowest core numbers no conductor shows yet
+	@return the lowest core numbers no conductor shows yet, the spares
+	coming after the others
 */
 QList<int> CableCreateDialog::nextFreeSlots(int count) const
 {
@@ -830,9 +835,16 @@ QList<int> CableCreateDialog::nextFreeSlots(int count) const
 	const int total = m_cable->coreCount();
 	for (int core = 0; core < total && core_slots.size() < count; ++core)
 	{
-		if (!m_cable->hasCore(core)) {
+		if (!m_cable->hasCore(core) && !m_cable->isSpare(core)) {
 			core_slots.append(core);
 		}
+	}
+		//The spares (#2043) last: kept free on purpose, they are only
+		//handed out when no other core is left
+	for (int core : m_cable->spareCores())
+	{
+		if (core_slots.size() >= count) break;
+		core_slots.append(core);
 	}
 	return core_slots;
 }
@@ -850,10 +862,44 @@ void CableCreateDialog::assignCrossings(const QList<int> &core_slots)
 	if (!m_cable || !m_diagram || !m_diagram->project()) return;
 	QETProject *project = m_diagram->project();
 
+		//By colour and role (#2043, a setting): the wires are read before
+		//any of them becomes a core, since a core loses its own colour.
+		//Each wire then takes the core CableCoreRoles::assign() gives it,
+		//out of every free core rather than the first ones only.
+	QHash<Conductor *, int> by_role;
+	const bool role_mode = QetSettings::cableCoresByRole();
+	if (role_mode)
+	{
+		QList<Conductor *> wires;
+		QList<ConductorProperties> properties;
+		for (const CableCrossing &crossing : std::as_const(m_crossings))
+		{
+			Conductor *conductor = crossing.conductor;
+				//A line crossing one wire twice gives it one core
+			if (!conductor || wires.contains(conductor)
+				|| conductor->properties().m_cable_uuid == m_cable->uuid()) continue;
+			wires << conductor;
+			properties << CableCoreRoles::properties(conductor);
+		}
+			//The spares only for the wires nothing else is left for
+		QList<int> spares = m_cable->spareCores();
+		QList<int> free_cores = nextFreeSlots(m_cable->coreCount());
+		for (int core : std::as_const(spares)) free_cores.removeAll(core);
+		const QList<int> cores = CableCoreRoles::assign(
+			free_cores, m_cable->coreColors(), properties);
+		for (int i = 0; i < wires.size(); ++i)
+		{
+			int core = cores.value(i, -1);
+			if (core < 0 && !spares.isEmpty()) core = spares.takeFirst();
+			by_role.insert(wires.at(i), core);
+		}
+	}
+
 	int position = 0;
+	QSet<Conductor *> given;
 	for (const CableCrossing &crossing : std::as_const(m_crossings))
 	{
-		if (position >= core_slots.size()) break;
+		if (!role_mode && position >= core_slots.size()) break;
 
 		Conductor *conductor = crossing.conductor;
 		if (!conductor) continue;
@@ -861,6 +907,22 @@ void CableCreateDialog::assignCrossings(const QList<int> &core_slots)
 			//Already one of this cable's cores: it keeps the core it has,
 			//drawing the same cable twice must not give it two.
 		if (conductor->properties().m_cable_uuid == m_cable->uuid())
+		{
+			++position;
+			continue;
+		}
+
+		const int slot = role_mode ? by_role.value(conductor, -1)
+								   : core_slots.at(position);
+			//A wire the line crosses twice keeps the mark of its first
+			//crossing
+		if (role_mode && given.contains(conductor))
+		{
+			++position;
+			continue;
+		}
+		given.insert(conductor);
+		if (slot < 0)
 		{
 			++position;
 			continue;
@@ -874,7 +936,7 @@ void CableCreateDialog::assignCrossings(const QList<int> &core_slots)
 		conductor->setUuid(conductor->uuid());
 
 		CableCore core;
-		core.core = core_slots.at(position);
+		core.core = slot;
 		core.part = m_part.uuid;
 		core.conductor = conductor->uuid();
 		core.position = crossing.position;
@@ -1258,6 +1320,7 @@ void CableCreateDialog::acceptTypeChange()
 			after.cores.append(core);
 		}
 	}
+	after.spare_marks.removeIf([count](int core) {return core >= count;});
 
 		//Cores beyond the new count take their mark off the drawing.
 		//He is only asked about that when a wire really loses its

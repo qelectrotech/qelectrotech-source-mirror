@@ -81,6 +81,13 @@ class SelectAutonumW : public QWidget
 		*/
 		bool isModified() const { return m_dirty; }
 		/**
+			The ready-made cable numbering rule (#2043): a dash, the
+			sheet number, W and a number counted per sheet, so the
+			cables of sheet 3 are -3W1, -3W2... The cable editor offers
+			it with a button; nothing uses it until it is applied.
+		*/
+		static NumerotationContext standardCableRule();
+		/**
 			Show the button which takes the rule itself away, which is
 			the only way to stop numbering cables automatically again:
 			the row the other numberings delete from is hidden here, so

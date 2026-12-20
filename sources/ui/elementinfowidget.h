@@ -21,6 +21,10 @@
 #include <diagramcontext.h>
 #include "abstractelementpropertieseditorwidget.h"
 
+#include <QHash>
+#include <QPair>
+#include <QPointer>
+#include <QSet>
 #include <QWidget>
 
 class Element;
@@ -48,9 +52,14 @@ class ElementInfoWidget : public AbstractElementPropertiesEditorWidget
 		//METHODS
 	public:
 		explicit ElementInfoWidget(Element *elmt, QWidget *parent = nullptr);
+		explicit ElementInfoWidget(const QList<Element *> &elements, QWidget *parent = nullptr);
 		~ElementInfoWidget() override;
 
 		void setElement(Element *element) override;
+		void setElements(const QList<Element *> &elements);
+		bool isMultiEdit() const { return m_elements.size() > 1; }
+		void applyMultiChanges(QHash<Element *, DiagramContext> &contexts,
+							   QList<QPair<Element *, bool>> *freeze_changes = nullptr) const;
 		void apply() override;
 		void reset() override;
 		QUndoCommand *associatedUndo () const override;
@@ -110,6 +119,12 @@ class ElementInfoWidget : public AbstractElementPropertiesEditorWidget
 		QWidget                          *m_scheme_row = nullptr;
 		bool m_first_activation;
 		bool m_ui_builded = false;
+		QList<QPointer<Element>> m_elements;
+		QHash<QString, QString> m_multi_initial_values;
+		QSet<QString> m_multi_mixed_keys;
+		QSet<QString> m_multi_edited_keys;
+		QHash<QCheckBox *, Qt::CheckState> m_multi_initial_checks;
+		bool m_multi_updating = false;
 };
 
 #endif // ELEMENTINFOWIDGET_H

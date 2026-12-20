@@ -182,6 +182,122 @@ private slots:
 		QCOMPARE(offsets.at(1), QPointF(-100, 0));
 	}
 
+	static Alignment::Item symbol(qreal x, qreal y, qreal w = 20)
+	{
+		return {QRectF(x - w / 2, y - 10, w, 20), QPointF(x, y), true};
+	}
+
+	static QList<qreal> xsAfter(const QList<Alignment::Item> &items, const QList<QPointF> &offsets)
+	{
+		QList<qreal> xs;
+		for (int i = 0 ; i < items.size() ; ++i)
+			xs << items.at(i).ref.x() + offsets.at(i).x();
+		return xs;
+	}
+
+	// Symbols: equal distance between origin points, outer two stay
+	void distributeSymbolsThree()
+	{
+		const QList<Alignment::Item> items{symbol(100, 0), symbol(130, 50), symbol(300, 0)};
+		bool uneven = true;
+		const QList<QPointF> off = Alignment::distributeOffsets(items, true, 10, &uneven);
+		QCOMPARE(xsAfter(items, off), (QList<qreal>{100, 200, 300}));
+		QVERIFY(off.at(0).isNull() && off.at(2).isNull());
+		QCOMPARE(off.at(1).y(), 0.0); // along x only
+		QVERIFY(!uneven);
+	}
+
+	// The order of the list is not the order on the folio: 200 px in three
+	// gaps on a 10 px grid is 20 steps, 7+7+6
+	void distributeSortsByPlace()
+	{
+		const QList<Alignment::Item> items{symbol(300, 0), symbol(100, 0), symbol(110, 0), symbol(200, 0)};
+		bool uneven = false;
+		const QList<QPointF> off = Alignment::distributeOffsets(items, true, 10, &uneven);
+		QCOMPARE(xsAfter(items, off), (QList<qreal>{300, 100, 170, 240}));
+		QVERIFY(uneven);
+	}
+
+	void distributeSevenOnTheGrid()
+	{
+		QList<Alignment::Item> items;
+		const qreal xs[] = {100, 120, 140, 400, 410, 430, 700};
+		for (qreal x : xs)
+			items << symbol(x, 0);
+		bool uneven = true;
+		const QList<QPointF> off = Alignment::distributeOffsets(items, true, 10, &uneven);
+		const QList<qreal> after = xsAfter(items, off);
+		for (int i = 1 ; i < 7 ; ++i)
+			QCOMPARE(after.at(i) - after.at(i - 1), 100.0);
+		QVERIFY(!uneven);
+	}
+
+	// 4 symbols over 100 px on a 10 px grid: 10 steps in 3 gaps, 4+3+3
+	// steps with the extra step to the first gap, and it is said
+	void distributeLeftoverGoesToTheFirstGaps()
+	{
+		const QList<Alignment::Item> items{symbol(0, 0), symbol(20, 0), symbol(40, 0), symbol(100, 0)};
+		bool uneven = false;
+		const QList<QPointF> off = Alignment::distributeOffsets(items, true, 10, &uneven);
+		QCOMPARE(xsAfter(items, off), (QList<qreal>{0, 40, 70, 100}));
+		QVERIFY(uneven);
+	}
+
+	// An end off the grid: the last item stays, so the last gap takes the
+	// remainder, and that is said
+	void distributeEndsOffTheGridIsUneven()
+	{
+		const QList<Alignment::Item> items{symbol(100, 0), symbol(130, 0), symbol(304, 0)};
+		bool uneven = false;
+		const QList<QPointF> off = Alignment::distributeOffsets(items, true, 10, &uneven);
+		QCOMPARE(xsAfter(items, off), (QList<qreal>{100, 200, 304}));
+		QVERIFY(uneven);
+	}
+
+	void distributeVertically()
+	{
+		const QList<Alignment::Item> items{symbol(0, 0), symbol(5, 20), symbol(9, 200)};
+		const QList<QPointF> off = Alignment::distributeOffsets(items, false, 10);
+		QCOMPARE(off.at(1), QPointF(0, 80));
+	}
+
+	// Not all symbols: equal gaps between the edges, widths counted
+	void distributeByEdgesWhenNotAllSymbols()
+	{
+		QList<Alignment::Item> items{
+			{QRectF(0, 0, 20, 10), QPointF(10, 5)},      // picture
+			{QRectF(30, 0, 40, 10), QPointF(50, 5)},     // 40 wide
+			{QRectF(300, 0, 20, 10), QPointF(310, 5)}};
+		const QList<QPointF> off = Alignment::distributeOffsets(items, true, 0);
+		// room 320, widths 80: two gaps of 120
+		const QRectF mid = items.at(1).edges.translated(off.at(1));
+		QCOMPARE(mid.left() - items.at(0).edges.right(), 120.0);
+		QCOMPARE(items.at(2).edges.left() - mid.right(), 120.0);
+	}
+
+	// A wide middle item reaching past the last one: they overlap, no even spacing
+	void distributeRefusesItemsReachingPastTheLast()
+	{
+		const QList<Alignment::Item> items{
+			{QRectF(0, 0, 20, 10), QPointF(10, 5)},
+			{QRectF(10, 0, 100, 10), QPointF(60, 5)},    // right edge 110
+			{QRectF(50, 0, 20, 10), QPointF(60, 5)}};    // right edge 70
+		QVERIFY(Alignment::distributeOffsets(items, true, 0).isEmpty());
+	}
+
+	void distributeRefusesWhatCannotWork()
+	{
+		QVERIFY(Alignment::distributeOffsets({symbol(0, 0), symbol(100, 0)}, true, 10).isEmpty());   // two
+		QVERIFY(Alignment::distributeOffsets({}, true, 10).isEmpty());
+		// outer two 12 px apart on a 10 px grid: less than a step for each of three gaps
+		QVERIFY(Alignment::distributeOffsets({symbol(0, 0), symbol(5, 0), symbol(10, 0), symbol(12, 0)}, true, 10).isEmpty());
+		// boxes wider than the room
+		const QList<Alignment::Item> wide{
+			{QRectF(0, 0, 100, 10), QPointF(50, 5)}, {QRectF(50, 0, 100, 10), QPointF(100, 5)},
+			{QRectF(60, 0, 100, 10), QPointF(110, 5)}};
+		QVERIFY(Alignment::distributeOffsets(wide, true, 10).isEmpty());
+	}
+
 	// "Align to this item": everything lines up on the item clicked, which
 	// itself does not move -- whatever its place among the others
 	void referenceItemStaysAndOthersJoinIt()

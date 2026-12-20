@@ -279,6 +279,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_insert_circuit_instance = nullptr,	///< An instance of a circuit type put on the folio
 		*m_edit_circuit_types = nullptr,	///< The project's circuit types: value sets, ports
 		*m_detach_circuit_instance = nullptr,	///< The selected instances become ordinary drawing
+		*m_add_pin_table = nullptr,	///< Add a table of the selected symbol's terminals (IEC 61082-1 11.2)
 		*m_select_same_symbols = nullptr;	///< Select the symbols of the same kind as a selected one
 		
 		QActionGroup

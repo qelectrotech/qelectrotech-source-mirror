@@ -1107,6 +1107,10 @@ qet_add_app_test(tst_cablelist tst_cablelist.cpp)
 # Picking a cable from the cable type file brings its manufacturer and
 # part number, and an empty cell keeps what was typed (#2002).
 qet_add_app_test(tst_cabletypepick tst_cabletypepick.cpp)
+# Cores given by colour and role (PE takes green-yellow) behind a setting,
+# the check of a core on the wrong wire, spare cores, the standard cable
+# numbering rule (#2043).
+qet_add_app_test(tst_cablecoreroles tst_cablecoreroles.cpp)
 
 # What a junction's chain says: how a stub beside the strip names the wire
 # which ends on the junction, and where a cable list says each cable starts
@@ -2877,6 +2881,17 @@ target_compile_definitions(tst_cliquery PRIVATE
   "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
   "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
 
+# --export-links writes a workbook for .xlsx, --export-nets refuses one
+# (issue #2220). Runs the real binary.
+add_executable(tst_clilinksnets tst_clilinksnets.cpp)
+add_test(NAME tst_clilinksnets COMMAND tst_clilinksnets)
+add_dependencies(tst_clilinksnets qelectrotech)
+target_link_libraries(tst_clilinksnets PRIVATE Qt::Test)
+target_compile_definitions(tst_clilinksnets PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+  "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
+  "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+
 # --folio-group / --folio-subgroup: an export limited to one folio group
 # (issue #730). Runs the real binary.
 add_executable(
@@ -3202,6 +3217,9 @@ endif()
 # Forum topic 3274: a dragged wire segment no longer leaves a dead-end stub
 # sticking out of the terminal it was dragged level with or past.
 qet_add_app_test(tst_conductorstub tst_conductorstub.cpp)
+
+# Distribute horizontally / vertically (#1069 stage 3) on a real folio.
+qet_add_app_test(tst_aligndistribute tst_aligndistribute.cpp)
 
 # "Align to this item" (#1069 stage 2b): the clicked symbol stays, the rest line up on it.
 qet_add_app_test(tst_alignreference tst_alignreference.cpp)

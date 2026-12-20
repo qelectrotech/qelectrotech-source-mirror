@@ -359,6 +359,33 @@ void ChangeCableCoresCommand::apply(const QList<CableCore> &cores)
 }
 
 /**
+	@brief ChangeCableSparesCommand::ChangeCableSparesCommand
+	@param cable
+	@param before the spare cores before the change
+	@param after the spare cores after it
+*/
+ChangeCableSparesCommand::ChangeCableSparesCommand(Cable *cable,
+												   const QList<int> &before,
+												   const QList<int> &after) :
+	m_cable(cable),
+	m_before(before),
+	m_after(after)
+{
+	setText(QCoreApplication::translate("ChangeCableSparesCommand",
+										"Mark the spare cores of a cable"));
+}
+
+void ChangeCableSparesCommand::undo()
+{
+	if (m_cable) m_cable->setSpareCores(m_before);
+}
+
+void ChangeCableSparesCommand::redo()
+{
+	if (m_cable) m_cable->setSpareCores(m_after);
+}
+
+/**
 	@brief RemoveCableCommand::RemoveCableCommand
 	@param diagram the folios the lines are drawn on
 	@param parts the lines the user asked to delete
