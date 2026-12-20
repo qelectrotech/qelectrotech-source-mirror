@@ -35,6 +35,12 @@
  */
 QByteArray ElementScaler(const QString &file_path, QWidget *parent)
 {
+#if !QT_CONFIG(process)
+		// no external program can be started (WebAssembly)
+	Q_UNUSED(file_path)
+	Q_UNUSED(parent)
+	return QByteArray();
+#else
 	if (!ElementScalerIsPresent(false)) {
 		return QByteArray();
 	}
@@ -109,6 +115,7 @@ QByteArray ElementScaler(const QString &file_path, QWidget *parent)
 			//If something went wrong we return an empty QByteArray
 		return QByteArray();
 	}
+#endif
 }
 
 QString ElementScalerDirPath()

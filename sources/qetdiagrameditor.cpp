@@ -29,7 +29,9 @@
 #include "ui/textclearancedialog.h"
 #include "autoconnect.h"
 #include "qetpalette.h"
+#if QT_CONFIG(process)
 #include "import/fluidsim/fluidsimimport.h"
+#endif
 #include "import/importconsent.h"
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
@@ -49,7 +51,9 @@
 #include <QWidgetAction>
 #include <QGridLayout>
 #include "ElementsCollection/elementscollectionwidget.h"
+#if QT_CONFIG(process)
 #include "import/splan/splanimportdialog.h"
+#endif
 #include "ElementsCollection/elementpickerpopup.h"
 #include "shortcutbarsettings.h"
 #include "diagramtoolbarsettings.h"
@@ -68,7 +72,9 @@
 #include "diagramcommands.h"
 #include "diagramcontent.h"
 #include "diagramevent/diagrameventaddimage.h"
+#if QT_CONFIG(process)
 #include "import/eplanproject/eplanprojectimportdialog.h"
+#endif
 #ifdef QET_HAS_QTPDF
 #include "diagramevent/diagrameventaddpdf.h"
 #endif
@@ -1603,6 +1609,10 @@ void QETDiagramEditor::setUpActions()
 	m_project_terminalBloc = new QAction(QET::Icons::TerminalStrip, tr("Launch the terminal block creation plugin"), this);
 	ShortcutManager::instance().registerAction(m_project_terminalBloc, "diagrameditor.terminal_strip_plugin", tr("Diagram editors"), QKeySequence());
 	connect(m_project_terminalBloc, &QAction::triggered, this, &QETDiagramEditor::generateTerminalBlock);
+#if !QT_CONFIG(process)
+		// no external program can be started (WebAssembly)
+	m_project_terminalBloc->setVisible(false);
+#endif
 
 		//Add a table of the project's revision history (#1295 rule 2)
 	m_add_revision_table = new QAction(QET::Icons::TableOfContent, tr("Add a revision table"), this);
@@ -2625,6 +2635,7 @@ void QETDiagramEditor::setUpMenu()
 	connect(QETApp::projectsRecentFiles(), &RecentFiles::fileOpeningRequested, this, &QETDiagramEditor::openRecentFile);
 	menu_fichier -> addActions(m_file_actions_group.actions());
 	menu_fichier -> addSeparator();
+#if QT_CONFIG(process)
 		//An sPlan 8 schematic (.spl8, Abacom) drawn anew as a project
 	QAction *import_splan = menu_fichier->addAction(
 		QET::Icons::DocumentOpen, tr("Import sPlan schematic (.spl8)…"));
@@ -2672,8 +2683,10 @@ void QETDiagramEditor::setUpMenu()
 			m_element_collection_widget->reload();
 		openAndAddProject(dialog.resultPath());
 	});
+#endif
 	menu_fichier -> addSeparator();
 	//menu_fichier -> addAction(import_diagram);
+#if QT_CONFIG(process)
 		//An EPLAN project archive (.zw1) or export archive (.epdz) as a new
 		//QElectroTech project
 	QAction *import_eplan_project = menu_fichier->addAction(
@@ -2691,7 +2704,8 @@ void QETDiagramEditor::setUpMenu()
 		if (m_element_collection_widget) m_element_collection_widget->reload();
 		openAndAddProject(dialog.resultPath());
 	});
-#ifdef QET_HAS_SCRIPTING
+#endif
+#if defined(QET_HAS_SCRIPTING) && QT_CONFIG(process)
 		//FluidSIM 6 circuits (.circ) as a new project, drawn with own graphics;
 		//the import program writes it through scripting, so only with it
 	QAction *import_fluidsim = menu_fichier->addAction(
@@ -6259,6 +6273,7 @@ void QETDiagramEditor::generateTerminalBlock()
 #	pragma message("https://github.com/qelectrotech/qet_tb_generator")
 #endif
 
+#if QT_CONFIG(process)
 	bool success = false;
 	QList<QString> exeList;
 	QProcess *process = new QProcess(qApp);
@@ -6370,6 +6385,7 @@ void QETDiagramEditor::generateTerminalBlock()
 							 QObject::tr("Error launching qet_tb_generator plugin"),
 							 message);
 	}
+#endif
 }
 
 /**

@@ -227,6 +227,17 @@ if(EMSCRIPTEN)
         ${QET_DIR}/sources/utils/macosxopenevent.cpp
         ${QET_DIR}/sources/utils/macosxopenevent.h)
 endif()
+if(DEFINED QT_FEATURE_process AND NOT QT_FEATURE_process)
+    # No QProcess in this Qt (WebAssembly): the imports that run a Python
+    # program are left out, and their File menu entries with them.
+    list(REMOVE_ITEM QET_SRC_FILES
+        ${QET_DIR}/sources/import/eplanproject/eplanprojectimportdialog.cpp
+        ${QET_DIR}/sources/import/eplanproject/eplanprojectimportdialog.h
+        ${QET_DIR}/sources/import/fluidsim/fluidsimimport.cpp
+        ${QET_DIR}/sources/import/fluidsim/fluidsimimport.h
+        ${QET_DIR}/sources/import/splan/splanimportdialog.cpp
+        ${QET_DIR}/sources/import/splan/splanimportdialog.h)
+endif()
 add_library(
     ${PROJECT_NAME}_objects
     OBJECT
