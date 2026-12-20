@@ -83,7 +83,9 @@ fi
 	-DSQLite3_INCLUDE_DIR="$SQLITE_DIR/include" \
 	-DSQLite3_LIBRARY="$SQLITE_DIR/lib/libsqlite3.a"
 
-cmake --build "$BUILD_DIR" --target qelectrotech --parallel "$JOBS"
+# -k 0: go on after a failed file, so that one run lists every file that
+# does not build for WebAssembly yet, not only the first.
+cmake --build "$BUILD_DIR" --target qelectrotech --parallel "$JOBS" -- -k 0
 
 DIST=$BUILD_DIR/dist
 rm -rf "$DIST"
