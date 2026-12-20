@@ -9833,10 +9833,23 @@ void projectDataBase::exportDb(projectDataBase *db,
 		}
 	}
 
+#ifdef Q_OS_WASM
+		//In the browser SQLite writes only to the page's in-memory file
+		//system, never where the file dialog points: the copy is made
+		//there, then handed to the browser as a download
+	Q_UNUSED(caption_)
+	QTemporaryDir wasm_dir;
+	if (!wasm_dir.isValid()) {
+		qWarning() << "Unable to export project database: no temporary folder";
+		return;
+	}
+	auto path_ = wasm_dir.filePath(QStringLiteral("export.sqlite"));
+#else
 	auto path_ = QFileDialog::getSaveFileName(parent, caption_, dir_, "*.sqlite");
 	if (path_.isNull()) {
 		return;
 	}
+#endif
 
 	// VACUUM INTO requires the destination not to exist. QFileDialog may ask
 	// about overwriting, but it does not remove the existing file for us.
@@ -9863,10 +9876,22 @@ void projectDataBase::exportDb(projectDataBase *db,
 		//VACUUM INTO cannot run inside the working copy's transaction
 	db->endTransaction();
 	QSqlQuery query(db->m_data_base);
-	if (!query.exec("VACUUM INTO '" % escaped_path % "'")) {
+	const bool exported = query.exec("VACUUM INTO '" % escaped_path % "'");
+	if (!exported) {
 		qWarning() << "Unable to export project database:" << query.lastError().text();
 	}
 	db->beginTransaction();
+#ifdef Q_OS_WASM
+	if (exported) {
+		QFile file(wasm_dir.filePath(QStringLiteral("export.sqlite")));
+		if (file.open(QIODevice::ReadOnly)) {
+			QFileDialog::saveFileContent(file.readAll(), QFileInfo(dir_).fileName());
+		} else {
+			qWarning() << "Unable to read the exported project database";
+		}
+	}
+	Q_UNUSED(parent)
+#endif
 }
 #endif
 

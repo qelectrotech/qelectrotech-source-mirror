@@ -100,6 +100,8 @@ fi
 # BUILD_WITH_KF=OFF: the KDE Frameworks are what stopped the WebAssembly
 # builds of 2019; sources/ui/nokde replaces them.
 # Tests off: they are desktop programs, ctest cannot run them here.
+# QET_EXPORT_PROJECT_DB: the project database export, a download in the
+# browser (projectDataBase::exportDb()).
 # Backtrace and Open CASCADE off: neither exists for WebAssembly, and
 # turning the searches off keeps CMake from finding a host copy.
 "$QT_WASM_DIR/bin/qt-cmake" -S "$SRC_DIR" -B "$BUILD_DIR" -G Ninja \
@@ -109,6 +111,7 @@ fi
 	-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
 	-DBUILD_WITH_KF=OFF \
 	-DPACKAGE_TESTS=OFF \
+	-DQET_EXPORT_PROJECT_DB=ON \
 	-DCMAKE_DISABLE_FIND_PACKAGE_Backtrace=ON \
 	-DCMAKE_DISABLE_FIND_PACKAGE_OpenCASCADE=ON \
 	-DSQLite3_INCLUDE_DIR="$SQLITE_DIR/include" \
