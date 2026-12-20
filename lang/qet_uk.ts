@@ -461,12 +461,12 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="14"/>
         <source>Place a terminal plan</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити план клемної колодки</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="20"/>
         <source>Terminal plans of this project :</source>
-        <translation type="unfinished"></translation>
+        <translation>Плани клемних колодок цього проєкту:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="29"/>
@@ -476,7 +476,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="36"/>
         <source>Filter the list by the label of the terminal plan</source>
-        <translation type="unfinished"></translation>
+        <translation>Фільтрувати список за позначенням плану клемної колодки</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="43"/>
@@ -506,42 +506,42 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="74"/>
         <source>The terminal plans of the project. Select the one to place.</source>
-        <translation type="unfinished"></translation>
+        <translation>Плани клемних колодок проєкту. Виберіть той, який потрібно розмістити.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="96"/>
         <source>Hide placed terminal strips</source>
-        <translation type="unfinished"></translation>
+        <translation>Приховати розміщені клемні колодки</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="103"/>
         <source>Place all unplaced terminal strips</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити всі нерозміщені клемні колодки</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="106"/>
         <source>Place every terminal plan which is not placed yet. Each part of a broken strip gets a new folio of its own.</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити кожен ще не розміщений план клемної колодки. Кожна частина розділеної колодки отримує власний новий аркуш.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="115"/>
         <source>Where the terminal plan is placed on the folio</source>
-        <translation type="unfinished"></translation>
+        <translation>Де план клемної колодки розміщено на аркуші</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="118"/>
         <source>Position</source>
-        <translation type="unfinished"></translation>
+        <translation>Положення</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="138"/>
         <source>Place</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="145"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="74"/>
@@ -556,7 +556,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="74"/>
         <source>Placed</source>
-        <translation type="unfinished"></translation>
+        <translation>Розміщено</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="227"/>
@@ -568,18 +568,18 @@
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="242"/>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="349"/>
         <source>yes</source>
-        <translation type="unfinished"></translation>
+        <translation>так</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="242"/>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="349"/>
         <source>no</source>
-        <translation type="unfinished"></translation>
+        <translation>ні</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="488"/>
         <source>Place the terminal plans</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити плани клемних колодок</translation>
     </message>
 </context>
 <context>
@@ -1546,12 +1546,12 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     <message>
         <location filename="../sources/ui/borderpropertieswidget.ui" line="103"/>
         <source>When a paper format is chosen, keep the number of columns and rows and make them wider or narrower to fill the paper, instead of keeping their size and changing their number. The drawing on the folio keeps its size and place.</source>
-        <translation type="unfinished"></translation>
+        <translation>Коли вибрано формат паперу, зберігати кількість стовпців і рядків, роблячи їх ширшими чи вужчими, щоб заповнити папір, замість того щоб зберігати їхній розмір і змінювати кількість. Креслення на аркуші зберігає свій розмір і положення.</translation>
     </message>
     <message>
         <location filename="../sources/ui/borderpropertieswidget.ui" line="106"/>
         <source>Keep the number of columns and rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберігати кількість стовпців і рядків</translation>
     </message>
     <message>
         <location filename="../sources/ui/borderpropertieswidget.cpp" line="139"/>
@@ -1576,7 +1576,7 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     <message>
         <location filename="../sources/ui/borderpropertieswidget.cpp" line="454"/>
         <source>, %1 mm in from each edge of the sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>, %1 мм від кожного краю аркуша</translation>
     </message>
     <message>
         <location filename="../sources/ui/borderpropertieswidget.cpp" line="477"/>
@@ -1825,7 +1825,7 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     <message>
         <location filename="../sources/bridge/bridgemanager.cpp" line="228"/>
         <source>The line crosses terminals of different stages (%1). A bridge lies at one stage only: draw it along one stage.</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінія перетинає клеми різних ярусів (%1). Перемичка лежить лише на одному ярусі: проведіть її вздовж одного ярусу.</translation>
     </message>
 </context>
 <context>
@@ -2248,7 +2248,7 @@ If you confirm, the other cable will lose these cores. Do you want to continue?<
     <message>
         <location filename="../sources/cablelist/cablelistrows.cpp" line="197"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>Коментар</translation>
     </message>
 </context>
 <context>
@@ -2605,7 +2605,7 @@ Do you want to renumber them too?</source>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="97"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>Коментар</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="102"/>
@@ -2867,17 +2867,17 @@ Do you want to renumber them too?</source>
     <message>
         <location filename="../sources/cable/cablecreatedialog.cpp" line="1509"/>
         <source>Add the colors of the cores, in the order of the cores</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати кольори жил у порядку жил</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablecreatedialog.cpp" line="1526"/>
         <source>Remove the last color</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити останній колір</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablecreatedialog.cpp" line="1531"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablecreatedialog.cpp" line="1613"/>
@@ -3009,7 +3009,7 @@ Do you want to renumber them too?</source>
         <location filename="../sources/panel/panelbuilder.cpp" line="262"/>
         <location filename="../sources/panel/panelcommands.cpp" line="34"/>
         <source>edit cabinet layout data</source>
-        <translation type="unfinished"></translation>
+        <translation>змінити дані компонування шафи</translation>
     </message>
 </context>
 <context>
@@ -3018,25 +3018,25 @@ Do you want to renumber them too?</source>
         <location filename="../sources/projectcheck/checkfixes.cpp" line="99"/>
         <source>Link it to the report %1 on folio %2</source>
         <extracomment>%1 is the key of the reports (a label or a wire function), %2 a folio</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Зв&apos;язати з посиланням %1 на аркуші %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/checkfixes.cpp" line="129"/>
         <source>Link it to %1 on folio %2</source>
         <extracomment>%1 is the device&apos;s label, %2 a folio</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Зв&apos;язати з %1 на аркуші %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/checkfixes.cpp" line="152"/>
         <source>Give it number %1 of %2</source>
         <extracomment>%1 is a number, %2 the name of an element numbering</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Присвоїти номер %1 нумерації %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/checkfixes.cpp" line="155"/>
         <source>Give it the label %1</source>
         <extracomment>%1 is a label, such as &quot;-K3&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Присвоїти позначення %1</translation>
     </message>
 </context>
 <context>
@@ -3045,62 +3045,62 @@ Do you want to renumber them too?</source>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="54"/>
         <source>Check</source>
         <comment>dock title</comment>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="62"/>
         <source>Run checks</source>
-        <translation type="unfinished"></translation>
+        <translation>Запустити перевірки</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="64"/>
         <source>Run every check on the current project</source>
-        <translation type="unfinished"></translation>
+        <translation>Запустити всі перевірки поточного проєкту</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="69"/>
         <source>Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="72"/>
         <source>Symbols with no wire</source>
-        <translation type="unfinished"></translation>
+        <translation>Символи без проводів</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="88"/>
         <source>The options changed. Run the checks again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри змінено. Запустіть перевірки ще раз.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="91"/>
         <source>Leave out folios with no wire</source>
-        <translation type="unfinished"></translation>
+        <translation>Пропускати аркуші без проводів</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="93"/>
         <source>Leave out strip terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>Пропускати клеми клемних колодок</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="95"/>
         <source>Leave out auxiliary contacts</source>
-        <translation type="unfinished"></translation>
+        <translation>Пропускати допоміжні контакти</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="97"/>
         <source>Accepted findings</source>
-        <translation type="unfinished"></translation>
+        <translation>Прийняті зауваження</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="98"/>
         <source>Show accepted findings</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати прийняті зауваження</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="115"/>
         <source>Finding</source>
-        <translation type="unfinished"></translation>
+        <translation>Зауваження</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="115"/>
@@ -3110,12 +3110,12 @@ Do you want to renumber them too?</source>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="115"/>
         <source>Cell</source>
-        <translation type="unfinished"></translation>
+        <translation>Комірка</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="122"/>
         <source>Double-click a finding to show it on its folio. Right-click to accept it, or to switch its check off for this project.</source>
-        <translation type="unfinished"></translation>
+        <translation>Двічі клацніть зауваження, щоб показати його на аркуші. Клацніть правою кнопкою, щоб прийняти його або вимкнути цю перевірку для проєкту.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="133"/>
@@ -3129,7 +3129,7 @@ Do you want to renumber them too?</source>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="149"/>
         <source>Press Run checks to check the project.</source>
-        <translation type="unfinished"></translation>
+        <translation>Натисніть «Запустити перевірки», щоб перевірити проєкт.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="171"/>
@@ -3145,7 +3145,7 @@ Do you want to renumber them too?</source>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="325"/>
         <source>%1: switched off for this project</source>
         <extracomment>%1 is the check</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: вимкнено для цього проєкту</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="333"/>
@@ -3157,36 +3157,37 @@ Do you want to renumber them too?</source>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="352"/>
         <source>%1 (accepted)</source>
         <extracomment>%1 is a finding the project accepted</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (прийнято)</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="354"/>
         <source>%1 (accepted: %2)</source>
         <extracomment>%1 is a finding the project accepted, %2 the note given then</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (прийнято: %2)</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="367"/>
         <source>%1
 Fix: %2</source>
         <extracomment>%1 is the finding, %2 what its correction does</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1
+Виправлення: %2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="373"/>
         <source>%1: nothing found, %n accepted, not everything checked</source>
         <extracomment>%1 is the check; %n counts the findings the project accepted</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: нічого не знайдено, %n прийнято, перевірено не все</numerusform>
+            <numerusform>%1: нічого не знайдено, %n прийнято, перевірено не все</numerusform>
+            <numerusform>%1: нічого не знайдено, %n прийнято, перевірено не все</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="375"/>
         <source>%1: nothing found, not everything checked</source>
         <extracomment>%1 is the check</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: нічого не знайдено, перевірено не все</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="379"/>
@@ -3194,32 +3195,33 @@ Fix: %2</source>
         <source>%1
 %2</source>
         <extracomment>%1 is the check&apos;s tool tip, %2 what it could not check</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1
+%2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="385"/>
         <source>%1: nothing found, %n accepted</source>
         <extracomment>%1 is the check; %n counts the findings the project accepted</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: нічого не знайдено, %n прийнято</numerusform>
+            <numerusform>%1: нічого не знайдено, %n прийнято</numerusform>
+            <numerusform>%1: нічого не знайдено, %n прийнято</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="387"/>
         <source>%1: nothing found</source>
         <extracomment>%1 is the check</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: нічого не знайдено</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="393"/>
         <source>%1 (%2, %n accepted)</source>
         <extracomment>%1 is the check, %2 how many findings it has; %n counts those accepted</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 (%2, %n прийнято)</numerusform>
+            <numerusform>%1 (%2, %n прийнято)</numerusform>
+            <numerusform>%1 (%2, %n прийнято)</numerusform>
         </translation>
     </message>
     <message>
@@ -3231,73 +3233,73 @@ Fix: %2</source>
     <message numerus="yes">
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="416"/>
         <source>%n finding(s). Run the checks again after a change.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n зауваження. Після змін запустіть перевірки ще раз.</numerusform>
+            <numerusform>%n зауваження. Після змін запустіть перевірки ще раз.</numerusform>
+            <numerusform>%n зауважень. Після змін запустіть перевірки ще раз.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="420"/>
         <source>Nothing found, but not everything could be checked: see the list.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нічого не знайдено, але не все вдалося перевірити: див. список.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="421"/>
         <source>Nothing found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нічого не знайдено.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="537"/>
         <source>List this finding again</source>
-        <translation type="unfinished"></translation>
+        <translation>Знову показувати це зауваження</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="543"/>
         <source>Accept this finding...</source>
-        <translation type="unfinished"></translation>
+        <translation>Прийняти це зауваження...</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="544"/>
         <source>The finding is not listed any more in this project, until Options &gt; Show accepted findings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зауваження більше не показується в цьому проєкті, доки не ввімкнено Параметри &gt; Показувати прийняті зауваження.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="550"/>
         <source>Accept this finding</source>
-        <translation type="unfinished"></translation>
+        <translation>Прийняти це зауваження</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="551"/>
         <source>Why it is right as it is (kept in the project):</source>
-        <translation type="unfinished"></translation>
+        <translation>Чому все правильно так, як є (зберігається в проєкті):</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="559"/>
         <source>Fix: %1</source>
         <extracomment>%1 is what the correction does, such as &quot;Link it to -K1 on folio 3&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Виправлення: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="569"/>
         <source>Switch this check off for this project</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимкнути цю перевірку для цього проєкту</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="570"/>
         <source>Switch this check on for this project</source>
-        <translation type="unfinished"></translation>
+        <translation>Увімкнути цю перевірку для цього проєкту</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="635"/>
         <source>This is no longer in the project. Run the checks again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цього більше немає в проєкті. Запустіть перевірки ще раз.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="686"/>
         <source>Done: %1. %2</source>
         <extracomment>%1 is what the correction did, %2 the summary of the new run</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Виконано: %1. %2</translation>
     </message>
 </context>
 <context>
@@ -3361,10 +3363,10 @@ Fix: %2</source>
         <location filename="../sources/qetgraphicsitem/conductor.cpp" line="1920"/>
         <source>Move the texts of %n wire(s) to the IEC side</source>
         <comment>undo caption</comment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Перемістити тексти %n проводу на бік IEC</numerusform>
+            <numerusform>Перемістити тексти %n проводів на бік IEC</numerusform>
+            <numerusform>Перемістити тексти %n проводів на бік IEC</numerusform>
         </translation>
     </message>
     <message>
@@ -3522,12 +3524,12 @@ Fix: %2</source>
     <message>
         <location filename="../sources/ui/conductorpropertiesdialog.ui" line="30"/>
         <source>An edit made on the whole potential leaves this conductor alone. The other conductors of the potential are edited as usual, and no other conductor is blocked.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зміна, внесена для всього потенціалу, не зачіпає цей провідник. Інші провідники потенціалу змінюються як зазвичай, і жоден інший провідник не блокується.</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertiesdialog.ui" line="33"/>
         <source>Block global overwrite</source>
-        <translation type="unfinished"></translation>
+        <translation>Блокувати глобальне перезаписування</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertiesdialog.cpp" line="112"/>
@@ -3552,12 +3554,12 @@ Fix: %2</source>
     <message>
         <location filename="../sources/ui/conductorpropertieseditorwidget.cpp" line="95"/>
         <source>Block global overwrite</source>
-        <translation type="unfinished"></translation>
+        <translation>Блокувати глобальне перезаписування</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieseditorwidget.cpp" line="99"/>
         <source>An edit made on the whole potential leaves this conductor alone. The other conductors of the potential are edited as usual, and no other conductor is blocked.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зміна, внесена для всього потенціалу, не зачіпає цей провідник. Інші провідники потенціалу змінюються як зазвичай, і жоден інший провідник не блокується.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/conductorpropertieseditorwidget.cpp" line="210"/>
@@ -3683,12 +3685,12 @@ Fix: %2</source>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="221"/>
         <source>The conductor&apos;s text is also written at each end of the conductor, along its direction.</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст провідника також пишеться на кожному кінці провідника, уздовж його напрямку.</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="224"/>
         <source>Text at each end of the conductor</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст на кожному кінці провідника</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="231"/>
@@ -3723,12 +3725,12 @@ Fix: %2</source>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="273"/>
         <source>Choose the shapes and texts drawn at the stroke. The drawing is saved with the project as soon as you accept its editor, even if this dialog is cancelled then.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть фігури й тексти, що малюються на штриху. Малюнок зберігається в проєкті, щойно ви підтвердите його редактор, навіть якщо потім цей діалог буде скасовано.</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="276"/>
         <source>Customize...</source>
-        <translation type="unfinished"></translation>
+        <translation>Налаштувати...</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="283"/>
@@ -4263,82 +4265,82 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="14"/>
         <source>Customize the stroke and its texts</source>
-        <translation type="unfinished"></translation>
+        <translation>Налаштувати штрих і його тексти</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="20"/>
         <source>The stroke as the conductors show it. Drag the shapes and texts to move them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Штрих так, як його показують провідники. Перетягуйте фігури й тексти, щоб перемістити їх.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="30"/>
         <source>Draw the stroke with the shapes and texts below instead of the standard slanted stroke. The drawing is saved with the project.</source>
-        <translation type="unfinished"></translation>
+        <translation>Малювати штрих із фігурами й текстами нижче замість стандартного похилого штриха. Малюнок зберігається в проєкті.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="33"/>
         <source>Use a customized drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовувати власний малюнок</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="42"/>
         <source>On a vertical conductor :</source>
-        <translation type="unfinished"></translation>
+        <translation>На вертикальному провіднику:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="49"/>
         <source>Where the conductor runs up and down, the drawing turns by this much: shapes, texts and their places turn with it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Де провідник іде вгору-вниз, малюнок повертається на цей кут: фігури, тексти та їхні положення повертаються разом із ним.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="53"/>
         <source>As designed</source>
-        <translation type="unfinished"></translation>
+        <translation>Як задумано</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="58"/>
         <source>Turns 90°</source>
-        <translation type="unfinished"></translation>
+        <translation>Поворот на 90°</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="63"/>
         <source>Turns 180°</source>
-        <translation type="unfinished"></translation>
+        <translation>Поворот на 180°</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="68"/>
         <source>Turns 270°</source>
-        <translation type="unfinished"></translation>
+        <translation>Поворот на 270°</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="91"/>
         <source>Items</source>
-        <translation type="unfinished"></translation>
+        <translation>Елементи</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="102"/>
         <source>Add a text whose words come from a formula</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати текст, слова якого беруться з формули</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="105"/>
         <source>Add a text</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати текст</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="112"/>
         <source>Add a line, a circle or a rectangle to the stroke</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати до штриха лінію, коло або прямокутник</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="115"/>
         <source>Add a shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати фігуру</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="122"/>
         <source>Remove the selected item</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити вибраний елемент</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="125"/>
@@ -4348,7 +4350,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="145"/>
         <source>Shape :</source>
-        <translation type="unfinished"></translation>
+        <translation>Фігура:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="153"/>
@@ -4375,19 +4377,19 @@ Continue?</source>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="171"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="359"/>
         <source>Position X :</source>
-        <translation type="unfinished"></translation>
+        <translation>Положення X:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="188"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="376"/>
         <source>Position Y :</source>
-        <translation type="unfinished"></translation>
+        <translation>Положення Y:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="205"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="393"/>
         <source>Rotation :</source>
-        <translation type="unfinished"></translation>
+        <translation>Поворот:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="222"/>
@@ -4397,60 +4399,60 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="242"/>
         <source>Height :</source>
-        <translation type="unfinished"></translation>
+        <translation>Висота:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="262"/>
         <source>Pen width :</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина пера:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="269"/>
         <source>The width of the shape&apos;s own outline, whatever the conductor&apos;s width is.</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина власного контуру фігури, незалежно від товщини провідника.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="272"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="420"/>
         <source>Conductor&apos;s</source>
-        <translation type="unfinished"></translation>
+        <translation>Як у провідника</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="288"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="487"/>
         <source>Colour :</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="298"/>
         <source>Draw the shape in the conductor&apos;s own colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>Малювати фігуру власним кольором провідника.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="301"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="500"/>
         <source>Conductor&apos;s own colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Власний колір провідника</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="308"/>
         <source>Filled</source>
-        <translation type="unfinished"></translation>
+        <translation>Заповнена</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="319"/>
         <source>Text :</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="326"/>
         <source>The words of the text, with the variables of a conductor&apos;s formula: %wc is its colour, %ws its section and so on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Слова тексту зі змінними формули провідника: %wc — його колір, %ws — його переріз і так далі.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="339"/>
         <source>Insert a variable</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити змінну</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="410"/>
@@ -4460,7 +4462,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="417"/>
         <source>The size of the text in points, whatever the conductor&apos;s own text size is.</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір тексту в пунктах, незалежно від розміру власного тексту провідника.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="436"/>
@@ -4470,12 +4472,12 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="443"/>
         <source>Where the text stands around its place: Left, so the text grows to the right from it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Як текст стоїть відносно свого місця: «Ліворуч» — текст росте від нього праворуч.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="447"/>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Ліворуч</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="452"/>
@@ -4485,103 +4487,103 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="457"/>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Праворуч</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="465"/>
         <source>Where the text stands around its place: Top, so the text grows downwards from it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Як текст стоїть відносно свого місця: «Угорі» — текст росте від нього вниз.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="469"/>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>Угорі</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="474"/>
         <source>Middle</source>
-        <translation type="unfinished"></translation>
+        <translation>Посередині</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="479"/>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>Унизу</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="497"/>
         <source>Write the text in the conductor&apos;s own text colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>Писати текст власним кольором тексту провідника.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="507"/>
         <source>Keep the text horizontal whatever the drawing does. When off, the text turns with it, for example on a conductor that runs up and down.</source>
-        <translation type="unfinished"></translation>
+        <translation>Тримати текст горизонтальним, хоч би що робив малюнок. Якщо вимкнено, текст повертається разом із ним, наприклад на провіднику, що йде вгору-вниз.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="510"/>
         <source>Text stays horizontal</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст залишається горизонтальним</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="523"/>
         <source>Go back to the standard slanted stroke, with the colour above and the section below.</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернутися до стандартного похилого штриха з кольором угорі й перерізом унизу.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="526"/>
         <source>Back to the standard drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернутися до стандартного малюнка</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="533"/>
         <source>The projects you create from now on start with this drawing; the open one keeps its own.</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкти, які ви створюватимете відтепер, починатимуться з цим малюнком; відкритий проєкт зберігає власний.</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="536"/>
         <source>Use for new projects</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовувати для нових проєктів</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="94"/>
         <source>Customize the stroke with colour and section</source>
-        <translation type="unfinished"></translation>
+        <translation>Налаштувати штрих із кольором і перерізом</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="289"/>
         <source>Colour of the wire (%wc)</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір проводу (%wc)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="290"/>
         <source>Section of the wire (%ws)</source>
-        <translation type="unfinished"></translation>
+        <translation>Переріз проводу (%ws)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="291"/>
         <source>Function (%wf)</source>
-        <translation type="unfinished"></translation>
+        <translation>Функція (%wf)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="292"/>
         <source>Voltage / protocol (%wv)</source>
-        <translation type="unfinished"></translation>
+        <translation>Напруга / протокол (%wv)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="293"/>
         <source>Conductor type (%wt)</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип провідника (%wt)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="294"/>
         <source>Cable (%wb)</source>
-        <translation type="unfinished"></translation>
+        <translation>Кабель (%wb)</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="631"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="751"/>
         <source>Text: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст: %1</translation>
     </message>
 </context>
 <context>
@@ -6550,7 +6552,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/diagrampropertiesdialog.cpp" line="111"/>
         <source>Revisions that changed this sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Ревізії, що змінили цей аркуш</translation>
     </message>
 </context>
 <context>
@@ -6698,17 +6700,17 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/diagramview.cpp" line="3486"/>
         <source>Assign to layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Призначити шару</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3534"/>
         <source>&lt;None&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;Немає&gt;</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3636"/>
         <source>Drawing style</source>
-        <translation type="unfinished"></translation>
+        <translation>Стиль малювання</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3651"/>
@@ -6729,10 +6731,10 @@ Hold Shift and drag to move this text on its own</source>
         <location filename="../sources/diagramview.cpp" line="3676"/>
         <location filename="../sources/scripting/qetscriptapi.cpp" line="4983"/>
         <source>Change the drawing style of %n terminal plan(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Змінити стиль малювання %n плану клемної колодки</numerusform>
+            <numerusform>Змінити стиль малювання %n планів клемних колодок</numerusform>
+            <numerusform>Змінити стиль малювання %n планів клемних колодок</numerusform>
         </translation>
     </message>
     <message>
@@ -6743,7 +6745,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/diagramview.cpp" line="3770"/>
         <source>Align to this item</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти за цим елементом</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3772"/>
@@ -6778,7 +6780,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/diagramview.cpp" line="3932"/>
         <source>Unlock layer &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Розблокувати шар «%1»</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="4137"/>
@@ -7039,7 +7041,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="83"/>
         <source>Calculate automatically (to scale)</source>
-        <translation type="unfinished"></translation>
+        <translation>Обчислювати автоматично (у масштабі)</translation>
     </message>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="512"/>
@@ -7111,7 +7113,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dimensionpropertieswidget.cpp" line="119"/>
         <source>Automatic calculation (to scale)</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматичне обчислення (у масштабі)</translation>
     </message>
 </context>
 <context>
@@ -7593,7 +7595,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="515"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар</translation>
     </message>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="677"/>
@@ -7648,7 +7650,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="851"/>
         <source>Change the layer of an element text</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити шар тексту елемента</translation>
     </message>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="876"/>
@@ -7897,7 +7899,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/editor/esevent/eseventmeasure.cpp" line="91"/>
         <source>Tape measure: %1 mm (%2 px at %3 px/mm) | ΔX: %4 mm | ΔY: %5 mm | Angle: %6°</source>
-        <translation type="unfinished"></translation>
+        <translation>Рулетка: %1 мм (%2 пкс при %3 пкс/мм) | ΔX: %4 мм | ΔY: %5 мм | Кут: %6°</translation>
     </message>
     <message>
         <location filename="../sources/editor/esevent/eseventmeasure.cpp" line="115"/>
@@ -7965,45 +7967,45 @@ Hold Shift and drag to move this text on its own</source>
     <message numerus="yes">
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="105"/>
         <source>%n macro(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n макрос</numerusform>
+            <numerusform>%n макроси</numerusform>
+            <numerusform>%n макросів</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="107"/>
         <source>%n 3D macro(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 3D-макрос</numerusform>
+            <numerusform>%n 3D-макроси</numerusform>
+            <numerusform>%n 3D-макросів</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="109"/>
         <source>picture</source>
-        <translation type="unfinished"></translation>
+        <translation>зображення</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="114"/>
         <source>%n document(s), %1 MB (not copied)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n документ, %1 МБ (не скопійовано)</numerusform>
+            <numerusform>%n документи, %1 МБ (не скопійовано)</numerusform>
+            <numerusform>%n документів, %1 МБ (не скопійовано)</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="126"/>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="406"/>
         <source>Import EPLAN parts</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати деталі EPLAN</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="129"/>
         <source>Into the folder: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>У папку: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
@@ -8028,17 +8030,17 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="139"/>
         <source>Untick the parts not to import. Manufacturer and type of a file can be edited: they name the folders of the elements.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зніміть позначку з деталей, які не потрібно імпортувати. Виробника й тип файлу можна змінити: вони задають назви папок елементів.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="142"/>
         <source>Add files…</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати файли…</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="143"/>
         <source>Add a folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати папку…</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="144"/>
@@ -8048,82 +8050,82 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="159"/>
         <source>Elements to make</source>
-        <translation type="unfinished"></translation>
+        <translation>Які елементи створити</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="167"/>
         <source>Multi-line schematic</source>
-        <translation type="unfinished"></translation>
+        <translation>Багатолінійна схема</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="168"/>
         <source>Overview</source>
-        <translation type="unfinished"></translation>
+        <translation>Огляд</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="169"/>
         <source>Single-line</source>
-        <translation type="unfinished"></translation>
+        <translation>Однолінійна</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="170"/>
         <source>Panel layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Компонування шафи</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="171"/>
         <source>A device split over several symbols also as one element</source>
-        <translation type="unfinished"></translation>
+        <translation>Пристрій, розподілений на кілька символів, також як один елемент</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="173"/>
         <source>Into subfolders manufacturer / category / type</source>
-        <translation type="unfinished"></translation>
+        <translation>У підпапки виробник / категорія / тип</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="182"/>
         <source>Category:</source>
-        <translation type="unfinished"></translation>
+        <translation>Категорія:</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="187"/>
         <source>Reproduce the manufacturer&apos;s drawings (macros)</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворювати креслення виробника (макроси)</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="189"/>
         <source>Off: generic symbols from the part data only. The overview and the panel layout need it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимкнено: загальні символи лише з даних деталі. Для огляду та компонування шафи це потрібно.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="192"/>
         <source>Warning: the manufacturer&apos;s drawings (macros) are protected works of their owner. Reproduce them only where the terms of use of the source allow it, and do not redistribute or publish the elements made from them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Увага: креслення виробника (макроси) є захищеними творами їхнього власника. Відтворюйте їх лише там, де це дозволяють умови використання джерела, і не поширюйте та не публікуйте створені з них елементи.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="204"/>
         <source>Product picture (reduced to 1024 px)</source>
-        <translation type="unfinished"></translation>
+        <translation>Зображення виробу (зменшене до 1024 пкс)</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="206"/>
         <source>Also an element showing the picture of the part</source>
-        <translation type="unfinished"></translation>
+        <translation>Також елемент, що показує зображення деталі</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="208"/>
         <source>Warning: the product picture is the manufacturer&apos;s photograph or rendering, a protected work of its owner. Take it over only where the terms of use of the source allow it, and do not redistribute or publish the elements made from it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Увага: зображення виробу — це фотографія або візуалізація виробника, захищений твір його власника. Беріть його лише там, де це дозволяють умови використання джерела, і не поширюйте та не публікуйте створені з нього елементи.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="234"/>
         <source>Also overwrite elements edited since an earlier import</source>
-        <translation type="unfinished"></translation>
+        <translation>Також перезаписувати елементи, змінені після попереднього імпорту</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="243"/>
         <source>Double click: the element in full size</source>
-        <translation type="unfinished"></translation>
+        <translation>Подвійне клацання: елемент у повному розмірі</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="263"/>
@@ -8138,7 +8140,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="326"/>
         <source>Reading the EPLAN parts...</source>
-        <translation type="unfinished"></translation>
+        <translation>Читання деталей EPLAN...</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="326"/>
@@ -8150,7 +8152,8 @@ Hold Shift and drag to move this text on its own</source>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="398"/>
         <source>These files cannot be read:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ці файли неможливо прочитати:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="407"/>
@@ -8160,75 +8163,75 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="417"/>
         <source>Import the EPLAN parts of a folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати деталі EPLAN із папки</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="426"/>
         <source>There is no .edz file in this folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>У цій папці немає файлу .edz.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="489"/>
         <source>Importing the EPLAN parts...</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт деталей EPLAN...</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="498"/>
         <source>Cancelled: %1 and the files after it were not imported</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасовано: %1 і наступні файли не імпортовано</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="503"/>
         <source>Unknown manufacturer</source>
-        <translation type="unfinished"></translation>
+        <translation>Невідомий виробник</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="528"/>
         <source>Failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="591"/>
         <source>%n element(s) imported into %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n елемент імпортовано в %1</numerusform>
+            <numerusform>%n елементи імпортовано в %1</numerusform>
+            <numerusform>%n елементів імпортовано в %1</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="594"/>
         <source>%n element(s) edited since an earlier import kept as they are</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n елемент, змінений після попереднього імпорту, залишено без змін</numerusform>
+            <numerusform>%n елементи, змінені після попереднього імпорту, залишено без змін</numerusform>
+            <numerusform>%n елементів, змінених після попереднього імпорту, залишено без змін</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="596"/>
         <source>These elements are for your own projects: do not add them to the QElectroTech collection and do not redistribute them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ці елементи призначені для ваших власних проєктів: не додавайте їх до колекції QElectroTech і не поширюйте.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="602"/>
         <source>EPLAN import report</source>
-        <translation type="unfinished"></translation>
+        <translation>Звіт про імпорт EPLAN</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="607"/>
         <source>Save…</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти…</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="611"/>
         <source>Save the report</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти звіт</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="613"/>
         <source>Text files (*.txt)</source>
-        <translation type="unfinished"></translation>
+        <translation>Текстові файли (*.txt)</translation>
     </message>
 </context>
 <context>
@@ -8236,7 +8239,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzpackage.cpp" line="86"/>
         <source>No part (*.part.xml) found inside the .edz</source>
-        <translation type="unfinished"></translation>
+        <translation>У файлі .edz не знайдено жодної деталі (*.part.xml)</translation>
     </message>
 </context>
 <context>
@@ -8600,12 +8603,12 @@ Create it?</source>
     <message>
         <location filename="../sources/elementdialog.cpp" line="128"/>
         <source>Only symbols that fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Лише відповідні символи</translation>
     </message>
     <message>
         <location filename="../sources/elementdialog.cpp" line="129"/>
         <source>Offer only symbols of the same kind: a terminal for a terminal, a coil for a coil, a contact for a contact...</source>
-        <translation type="unfinished"></translation>
+        <translation>Пропонувати лише символи того самого виду: клему для клеми, котушку для котушки, контакт для контакту...</translation>
     </message>
     <message>
         <location filename="../sources/elementdialog.cpp" line="147"/>
@@ -8793,12 +8796,12 @@ Create it?</source>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="392"/>
         <source>Not part of the box around it</source>
-        <translation type="unfinished"></translation>
+        <translation>Не належить до рамки навколо нього</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="395"/>
         <source>For a symbol drawn inside a structure box that it does not belong to (IEC 61082-1, 7.1.6.5). It takes no plant, location or prefix from the box, and its name is drawn with &quot;&gt;&quot; in front.</source>
-        <translation type="unfinished"></translation>
+        <translation>Для символу, намальованого всередині структурної рамки, до якої він не належить (IEC 61082-1, 7.1.6.5). Він не бере з рамки ні установки, ні розташування, ні префікса, а його назва малюється з «&gt;» попереду.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="738"/>
@@ -9016,17 +9019,17 @@ Continue?</source>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="70"/>
         <source>The lines, fills and texts of this symbol are drawn in the color of the wires connected to it, when they are all drawn in the same color. White stays as the symbol has it, and the terminals are drawn as always. Unchecked, the symbol is drawn with the colors of its definition.</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінії, заливки й тексти цього символу малюються кольором під&apos;єднаних до нього проводів, якщо всі вони мають однаковий колір. Білий залишається таким, як у символі, а клеми малюються як завжди. Якщо вимкнено, символ малюється кольорами свого визначення.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="73"/>
         <source>Draw this symbol in the color of its conductor</source>
-        <translation type="unfinished"></translation>
+        <translation>Малювати цей символ кольором його провідника</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="82"/>
         <source>Default layer:</source>
-        <translation type="unfinished"></translation>
+        <translation>Типовий шар:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="98"/>
@@ -9206,7 +9209,7 @@ Continue?</source>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="430"/>
         <source>None (optional, e.g. 70, 80, EDV)</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає (необов&apos;язково, напр. 70, 80, EDV)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="435"/>
@@ -9727,12 +9730,12 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="574"/>
         <source>Layer:</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар:</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="577"/>
         <source>Default (none)</source>
-        <translation type="unfinished"></translation>
+        <translation>Типовий (немає)</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="620"/>
@@ -10087,12 +10090,12 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="48"/>
         <source>What a row changes belongs to this copy of the symbol: the definition keeps its own values, and so do the other copies of the symbol.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зміни в рядку стосуються лише цієї копії символу: визначення зберігає власні значення, як і інші копії символу.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="53"/>
         <source>This symbol has no terminal.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей символ не має клем.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="58"/>
@@ -10102,7 +10105,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="58"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="59"/>
@@ -10118,22 +10121,22 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="108"/>
         <source>Terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>Клеми</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="149"/>
         <source>Set where the name sits, how big and how turned it is, how aligned, whether it is framed and in which colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Задайте, де розташована назва, її розмір і поворот, вирівнювання, чи має вона рамку і якого кольору</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="153"/>
         <source>Take back the values the definition of the symbol gives</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернути значення, задані визначенням символу</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="187"/>
         <source>The name comes from the master this terminal is linked to</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва береться з головного елемента, з яким пов&apos;язана ця клема</translation>
     </message>
 </context>
 <context>
@@ -10304,12 +10307,12 @@ Continue?</source>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="254"/>
         <source>Export symbol list…</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати список символів…</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="303"/>
         <source>Manufacturer packages</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакети виробників</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="672"/>
@@ -10422,22 +10425,22 @@ QElectroTech не може автоматично визначити поход�
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1034"/>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1044"/>
         <source>Export symbol list</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати список символів</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1007"/>
         <source>symbols</source>
-        <translation type="unfinished"></translation>
+        <translation>символи</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1009"/>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished"></translation>
+        <translation>Файли CSV (*.csv)</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1014"/>
         <source>Reading the symbols…</source>
-        <translation type="unfinished"></translation>
+        <translation>Читання символів…</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1014"/>
@@ -10448,13 +10451,15 @@ QElectroTech не може автоматично визначити поход�
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1035"/>
         <source>Unable to write %1:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося записати %1:
+%2</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1045"/>
         <source>Symbols: %1, macros: %2, files that could not be read: %3.
 Written to %4</source>
-        <translation type="unfinished"></translation>
+        <translation>Символів: %1, макросів: %2, файлів, які не вдалося прочитати: %3.
+Записано в %4</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1070"/>
@@ -10507,7 +10512,7 @@ Written to %4</source>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="909"/>
         <source>Import EPLAN parts</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати деталі EPLAN</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1080"/>
@@ -10613,12 +10618,12 @@ Written to %4</source>
     <message>
         <location filename="../sources/elementspanelwidget.cpp" line="72"/>
         <source>Group properties...</source>
-        <translation type="unfinished"></translation>
+        <translation>Властивості групи...</translation>
     </message>
     <message>
         <location filename="../sources/elementspanelwidget.cpp" line="73"/>
         <source>Set the plant, location, document kind... of every sheet of this group at once</source>
-        <translation type="unfinished"></translation>
+        <translation>Задати установку, розташування, вид документа... для всіх аркушів цієї групи одночасно</translation>
     </message>
     <message>
         <location filename="../sources/elementspanelwidget.cpp" line="74"/>
@@ -10761,42 +10766,42 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/epdzimport.cpp" line="64"/>
         <source>No temporary folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає тимчасової папки</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzimport.cpp" line="69"/>
         <source>%1 cannot be unpacked: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося розпакувати %1: %2</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzimport.cpp" line="97"/>
         <source>Page %1: no drawing in the archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Сторінка %1: в архіві немає креслення</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzimport.cpp" line="102"/>
         <source>Page %1: the drawing cannot be read</source>
-        <translation type="unfinished"></translation>
+        <translation>Сторінка %1: креслення неможливо прочитати</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzimport.cpp" line="163"/>
         <source>%1 page(s), %2 function(s), %3 connection(s), %4 3D installation space(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>Сторінок: %1, функцій: %2, з&apos;єднань: %3, 3D-монтажних просторів: %4</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzmanifest.cpp" line="61"/>
         <source>The archive holds no manifest.db: it is no EPLAN export archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Архів не містить manifest.db: це не архів експорту EPLAN</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzmanifest.cpp" line="71"/>
         <source>manifest.db cannot be read</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати manifest.db</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/epdzmanifest.cpp" line="155"/>
         <source>The manifest lists no page</source>
-        <translation type="unfinished"></translation>
+        <translation>У маніфесті немає жодної сторінки</translation>
     </message>
 </context>
 <context>
@@ -10810,43 +10815,43 @@ Written to %4</source>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="556"/>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="577"/>
         <source>Part import</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт деталей</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="57"/>
         <source>ZIP package, .edz part, DXF, DWG or .aasx; or drop it here</source>
-        <translation type="unfinished"></translation>
+        <translation>ZIP-пакет, деталь .edz, DXF, DWG або .aasx; або перетягніть сюди</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="58"/>
         <source>Change…</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити…</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="61"/>
         <source>Folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Папка…</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="62"/>
         <source>Unpacked DXF package from the EPLAN Data Portal (folder)</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпакований DXF-пакет з EPLAN Data Portal (папка)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="78"/>
         <source>optional: order number and description</source>
-        <translation type="unfinished"></translation>
+        <translation>необов&apos;язково: номер замовлення та опис</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="79"/>
         <source>Choose…</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати…</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="88"/>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="97"/>
         <source>User collection</source>
-        <translation type="unfinished"></translation>
+        <translation>Колекція користувача</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="89"/>
@@ -10857,17 +10862,17 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="90"/>
         <source>Other folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Інша папка…</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="97"/>
         <source>Folder of an element collection</source>
-        <translation type="unfinished"></translation>
+        <translation>Папка колекції елементів</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="108"/>
         <source>Source:</source>
-        <translation type="unfinished"></translation>
+        <translation>Джерело:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="109"/>
@@ -10877,63 +10882,63 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="110"/>
         <source>Category:</source>
-        <translation type="unfinished"></translation>
+        <translation>Категорія:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="111"/>
         <source>Type:</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="112"/>
         <source>Part data (.edz, .wspak):</source>
-        <translation type="unfinished"></translation>
+        <translation>Дані деталі (.edz, .wspak):</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="113"/>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="108"/>
         <source>Import into:</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати в:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="116"/>
         <source>The elements are stored in manufacturer / category / type folders. By default only the technical data of the part is taken over (manufacturer, order and type number, description, terminals, PLC channels), with a generic symbol drawn by QElectroTech.</source>
-        <translation type="unfinished"></translation>
+        <translation>Елементи зберігаються в папках виробник / категорія / тип. Типово переносяться лише технічні дані деталі (виробник, номер замовлення й типу, опис, клеми, канали ПЛК) із загальним символом, намальованим QElectroTech.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="125"/>
         <source>Asset Administration Shell package</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакет Asset Administration Shell</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="132"/>
         <source>The part data of the Digital Nameplate (manufacturer, order number, type, designation) is always written to manufacturer_data/ next to the collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Дані деталі з цифрової заводської таблички (виробник, номер замовлення, тип, позначення) завжди записуються в manufacturer_data/ поруч із колекцією.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="137"/>
         <source>Build the element from the EPLAN part, DXF or DWG of the package</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати елемент із деталі EPLAN, DXF або DWG пакета</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="139"/>
         <source>Copy the documents and the 3D model (data sheets, manuals, pictures, STEP)</source>
-        <translation type="unfinished"></translation>
+        <translation>Скопіювати документи та 3D-модель (технічні описи, посібники, зображення, STEP)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="144"/>
         <source>These files are the manufacturer&apos;s. You are responsible for respecting the manufacturer&apos;s terms of use, and must not republish them unless the source allows it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ці файли належать виробнику. Ви відповідаєте за дотримання умов використання виробника і не повинні повторно публікувати їх, якщо джерело цього не дозволяє.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="159"/>
         <source>Also reproduce the manufacturer&apos;s drawing (DXF, macro)</source>
-        <translation type="unfinished"></translation>
+        <translation>Також відтворити креслення виробника (DXF, макрос)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="163"/>
         <source>Warning: the manufacturer&apos;s drawings (DXF files, macros) are protected works of their owner. Reproduce them only where the terms of use of the source allow it, and do not redistribute or publish the elements made from them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Увага: креслення виробника (файли DXF, макроси) є захищеними творами їхнього власника. Відтворюйте їх лише там, де це дозволяють умови використання джерела, і не поширюйте та не публікуйте створені з них елементи.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="222"/>
@@ -10941,7 +10946,7 @@ Written to %4</source>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="112"/>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="182"/>
         <source>Manufacturer data (from the EPLAN Data Portal, a manufacturer&apos;s website or any other source) is subject to the terms of use of that source. You are responsible for complying with them. The elements imported from it must not be redistributed or published unless the source allows it. QElectroTech ships no manufacturer data.</source>
-        <translation type="unfinished"></translation>
+        <translation>Дані виробника (з EPLAN Data Portal, вебсайту виробника чи будь-якого іншого джерела) підпадають під умови використання цього джерела. Ви відповідаєте за їх дотримання. Імпортовані з них елементи не можна поширювати чи публікувати, якщо джерело цього не дозволяє. QElectroTech не постачає жодних даних виробників.</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="230"/>
@@ -10949,7 +10954,7 @@ Written to %4</source>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="120"/>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="189"/>
         <source>I have read this and take the responsibility.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ознайомлено, беру на себе відповідальність.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="192"/>
@@ -10959,96 +10964,99 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="224"/>
         <source>Parts (*.zip *.edz *.dxf *.dwg *.aasx)</source>
-        <translation type="unfinished"></translation>
+        <translation>Деталі (*.zip *.edz *.dxf *.dwg *.aasx)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="225"/>
         <source>DXF package from the EPLAN Data Portal (*.zip)</source>
-        <translation type="unfinished"></translation>
+        <translation>DXF-пакет з EPLAN Data Portal (*.zip)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="226"/>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="443"/>
         <source>Parts in EPLAN format (*.edz)</source>
-        <translation type="unfinished"></translation>
+        <translation>Деталі у форматі EPLAN (*.edz)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="227"/>
         <source>DXF drawings (*.dxf)</source>
-        <translation type="unfinished"></translation>
+        <translation>Креслення DXF (*.dxf)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="228"/>
         <source>DWG drawings, e.g. WSCAD Universe (*.dwg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Креслення DWG, напр. WSCAD Universe (*.dwg)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="229"/>
         <source>Asset Administration Shell (*.aasx)</source>
-        <translation type="unfinished"></translation>
+        <translation>Asset Administration Shell (*.aasx)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="230"/>
         <source>Import part</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати деталь</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="245"/>
         <source>Unpacked DXF package from the EPLAN Data Portal</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпакований DXF-пакет з EPLAN Data Portal</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="269"/>
         <source>%1 is no part file: choose a ZIP package, an .edz part, a DXF, a DWG, an .aasx or the folder of an unpacked package.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 не є файлом деталі: виберіть ZIP-пакет, деталь .edz, DXF, DWG, .aasx або папку розпакованого пакета.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="327"/>
         <source>This is no Asset Administration Shell package:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Це не пакет Asset Administration Shell:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="342"/>
         <source>This is no DXF package from the EPLAN Data Portal:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Це не DXF-пакет з EPLAN Data Portal:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="399"/>
         <source>An Asset Administration Shell package comes from a manufacturer or a distributor and is subject to the terms of use of that source; QElectroTech cannot determine them. By importing you confirm that you are authorised to use its data here and that you are responsible for the terms of its source; elements and files taken from it must not be published or redistributed unless the source allows it. The import is at your own risk and responsibility.</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакет Asset Administration Shell надходить від виробника чи дистриб&apos;ютора і підпадає під умови використання цього джерела; QElectroTech не може їх визначити. Імпортуючи, ви підтверджуєте, що маєте право використовувати тут його дані та відповідаєте за дотримання умов його джерела; взяті з нього елементи й файли не можна публікувати чи поширювати, якщо джерело цього не дозволяє. Імпорт здійснюється на ваш власний ризик і під вашу відповідальність.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="417"/>
         <source>The package states no license or terms of use. The manufacturer&apos;s terms apply: check them before using or passing on its files.</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакет не містить ліцензії чи умов використання. Діють умови виробника: перевірте їх, перш ніж використовувати чи передавати його файли.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="424"/>
         <source>License information in the package:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Інформація про ліцензію в пакеті:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="441"/>
         <source>Part in EPLAN format</source>
-        <translation type="unfinished"></translation>
+        <translation>Деталь у форматі EPLAN</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="443"/>
         <source>WSCAD Universe packages (*.wspak)</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакети WSCAD Universe (*.wspak)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="482"/>
         <source>source</source>
-        <translation type="unfinished"></translation>
+        <translation>джерело</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="483"/>
         <source>manufacturer</source>
-        <translation type="unfinished"></translation>
+        <translation>виробник</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="484"/>
@@ -11058,47 +11066,52 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="485"/>
         <source>accept the terms</source>
-        <translation type="unfinished"></translation>
+        <translation>прийняти умови</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="487"/>
         <source>Still missing: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ще бракує: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="500"/>
         <source>Choose the folder to import into.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть папку для імпорту.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="557"/>
         <source>The import failed:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка імпорту:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="567"/>
         <source>Part data written to
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Дані деталі записано в
+%1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="570"/>
         <source>%n element(s) imported</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n елемент імпортовано</numerusform>
+            <numerusform>%n елементи імпортовано</numerusform>
+            <numerusform>%n елементів імпортовано</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="572"/>
         <source>%n element(s) imported into
 %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n елемент імпортовано в
+%1</numerusform>
+            <numerusform>%n елементи імпортовано в
+%1</numerusform>
+            <numerusform>%n елементів імпортовано в
+%1</numerusform>
         </translation>
     </message>
 </context>
@@ -11107,77 +11120,77 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1135"/>
         <source>None of the chosen parts is in the .edz</source>
-        <translation type="unfinished"></translation>
+        <translation>Жодної з вибраних деталей немає у файлі .edz</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1167"/>
         <source>Cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасовано</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1191"/>
         <source>Cannot create the folder %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося створити папку %1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1258"/>
         <source>%1: panel layout skipped (manufacturer graphics off)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: компонування шафи пропущено (графіку виробника вимкнено)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1290"/>
         <source>%1: panel layout from the EPLAN macro, %2 parts drawn as one picture</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: компонування шафи з макросу EPLAN, %2 деталей намальовано одним зображенням</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1292"/>
         <source>%1: panel layout from the EPLAN macro (%2 lines)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: компонування шафи з макросу EPLAN (%2 ліній)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1375"/>
         <source>%1: drawing from the EPLAN macro, not wired</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: креслення з макросу EPLAN, без з&apos;єднань</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1377"/>
         <source>%1: %2 terminals, drawing from the EPLAN macro</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2 клем, креслення з макросу EPLAN</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1379"/>
         <source>%1: %2 terminals from the EPLAN macro, generic symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2 клем із макросу EPLAN, загальний символ</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1383"/>
         <source>%1: PLC module with %2 channels (%3..%4) from the EPLAN macro</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: модуль ПЛК із %2 каналами (%3..%4) з макросу EPLAN</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1388"/>
         <source>not taken over: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>не перенесено: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1448"/>
         <source>%1: connection points not in any schematic: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: точки з&apos;єднання, яких немає в жодній схемі: %2</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1457"/>
         <source>%1: the product picture cannot be read</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: зображення виробу неможливо прочитати</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1476"/>
         <source>%1: %2 x %3 px, %4 kB</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2 x %3 пкс, %4 кБ</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanpartimporter.cpp" line="1485"/>
         <source>%1: documents in the .edz, not copied: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: документи у файлі .edz, не скопійовано: %2</translation>
     </message>
 </context>
 <context>
@@ -11185,77 +11198,77 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="118"/>
         <source>Unpacking and reading the EPLAN archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпакування та читання архіву EPLAN</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="120"/>
         <source>Reading the pages, symbols and connections</source>
-        <translation type="unfinished"></translation>
+        <translation>Читання сторінок, символів і з&apos;єднань</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="123"/>
         <source>Reading functions and articles</source>
-        <translation type="unfinished"></translation>
+        <translation>Читання функцій і артикулів</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="125"/>
         <source>Reading symbols and page graphics</source>
-        <translation type="unfinished"></translation>
+        <translation>Читання символів і графіки сторінок</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="127"/>
         <source>Device boxes and black boxes</source>
-        <translation type="unfinished"></translation>
+        <translation>Рамки пристроїв і чорні скриньки</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="130"/>
         <source>Placing functions</source>
-        <translation type="unfinished"></translation>
+        <translation>Розміщення функцій</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="131"/>
         <source>Placing functions (%1 of %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Розміщення функцій (%1 з %2)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="135"/>
         <source>Page graphics and forms</source>
-        <translation type="unfinished"></translation>
+        <translation>Графіка сторінок і бланки</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="137"/>
         <source>Terminal diagrams, cable overview and parts list</source>
-        <translation type="unfinished"></translation>
+        <translation>Схеми клемних колодок, огляд кабелів і список деталей</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="139"/>
         <source>Checking the written project</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка записаного проєкту</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="141"/>
         <source>Interruption points</source>
-        <translation type="unfinished"></translation>
+        <translation>Точки розриву</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="143"/>
         <source>Drawing connections</source>
-        <translation type="unfinished"></translation>
+        <translation>Малювання з&apos;єднань</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="145"/>
         <source>Writing the QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation>Запис проєкту QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="147"/>
         <source>Device list, connection list and 3D installation spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>Список пристроїв, список з&apos;єднань і 3D-монтажні простори</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="149"/>
         <source>Writing the PDF</source>
-        <translation type="unfinished"></translation>
+        <translation>Запис PDF</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="151"/>
@@ -11265,53 +11278,53 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="85"/>
         <source>Change…</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити…</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="96"/>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="192"/>
         <source>Import an EPLAN project</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати проєкт EPLAN</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="110"/>
         <source>Save as:</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти як:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="113"/>
         <source>Also write a PDF (takes a while on big projects)</source>
-        <translation type="unfinished"></translation>
+        <translation>Також записати PDF (на великих проєктах займає деякий час)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="115"/>
         <source>Keep the parts made from the EPLAN symbols in the user collection</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберігати деталі, створені із символів EPLAN, у колекції користувача</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="119"/>
         <source>Elements built from third-party symbols must not be published or redistributed unless their source allows it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Елементи, побудовані із символів сторонніх розробників, не можна публікувати чи поширювати, якщо їхнє джерело цього не дозволяє.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="124"/>
         <source>Import program:</source>
-        <translation type="unfinished"></translation>
+        <translation>Програма імпорту:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="127"/>
         <source>Python:</source>
-        <translation type="unfinished"></translation>
+        <translation>Python:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="129"/>
         <source>found when the import starts</source>
-        <translation type="unfinished"></translation>
+        <translation>визначається на початку імпорту</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="140"/>
         <source>The output of the import appears here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Тут з&apos;являється вивід імпорту.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="143"/>
@@ -11321,32 +11334,32 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="210"/>
         <source>Save the imported project as</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти імпортований проєкт як</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="211"/>
         <source>QElectroTech projects (*.qet)</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкти QElectroTech (*.qet)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="220"/>
         <source>Where is the import program?</source>
-        <translation type="unfinished"></translation>
+        <translation>Де програма імпорту?</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="221"/>
         <source>Import program (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Програма імпорту (%1)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="230"/>
         <source>Programs (*.exe)</source>
-        <translation type="unfinished"></translation>
+        <translation>Програми (*.exe)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="234"/>
         <source>Which Python should run the import?</source>
-        <translation type="unfinished"></translation>
+        <translation>Який Python має запускати імпорт?</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="248"/>
@@ -11356,32 +11369,32 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="100"/>
         <source>Reads an EPLAN project archive (.zw1) or an EPLAN export archive (.epdz) and writes a QElectroTech project with its pages, parts, conductors and interruption points. The import opens in QElectroTech when it is done. Without Python 3 the pages of an export archive come in as pictures.</source>
-        <translation type="unfinished"></translation>
+        <translation>Читає архів проєкту EPLAN (.zw1) або архів експорту EPLAN (.epdz) і записує проєкт QElectroTech з його сторінками, деталями, провідниками й точками розриву. Після завершення імпорт відкривається в QElectroTech. Без Python 3 сторінки архіву експорту надходять як зображення.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="109"/>
         <source>EPLAN project (.zw1, .epdz):</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт EPLAN (.zw1, .epdz):</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="193"/>
         <source>EPLAN projects (*.zw1 *.epdz);;EPLAN project archives (*.zw1);;EPLAN export archives (*.epdz);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкти EPLAN (*.zw1 *.epdz);;Архіви проєктів EPLAN (*.zw1);;Архіви експорту EPLAN (*.epdz);;Усі файли (*)</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="246"/>
         <source>Choose the EPLAN project archive (.zw1) or export archive (.epdz).</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть архів проєкту EPLAN (.zw1) або архів експорту (.epdz).</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="250"/>
         <source>%1 is no EPLAN project archive (.zw1) or export archive (.epdz).</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 не є архівом проєкту EPLAN (.zw1) чи архівом експорту (.epdz).</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="253"/>
         <source>Choose where the QElectroTech project is to be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть, де зберегти проєкт QElectroTech.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="256"/>
@@ -11391,37 +11404,37 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="256"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="274"/>
         <source>%1 does not start.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 не запускається.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="280"/>
         <source>%1 did not answer.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 не відповів.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="330"/>
         <source>Checking %1 …</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка %1 …</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="337"/>
         <source>No Python 3 was found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Python 3 не знайдено.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="338"/>
         <source>No Python runs the import program:</source>
-        <translation type="unfinished"></translation>
+        <translation>Жоден Python не запускає програму імпорту:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="354"/>
         <source>%1 is open in QElectroTech. Close it first or choose another file.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 відкрито в QElectroTech. Спочатку закрийте його або виберіть інший файл.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="360"/>
@@ -11431,97 +11444,97 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="365"/>
         <source>The folder %1 cannot be created.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося створити папку %1.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="382"/>
         <source>The import program (%1) was not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Програму імпорту (%1) не знайдено.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="387"/>
         <source>This QElectroTech is built without scripting, which the import program needs.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цю збірку QElectroTech створено без підтримки сценаріїв, потрібної програмі імпорту.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="391"/>
         <source>A project archive (.zw1) needs the import program and a Python 3 that runs it; the reasons are in the output.</source>
-        <translation type="unfinished"></translation>
+        <translation>Для архіву проєкту (.zw1) потрібні програма імпорту і Python 3, що її запускає; причини наведено у виводі.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="400"/>
         <source>No Python 3 runs the import program; the reasons are in the output. Import the pages as pictures instead?</source>
-        <translation type="unfinished"></translation>
+        <translation>Жоден Python 3 не запускає програму імпорту; причини наведено у виводі. Імпортувати сторінки як зображення?</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="402"/>
         <source>No usable Python found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Придатного Python не знайдено.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="412"/>
         <source>Unpacking %1 …</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпакування %1 …</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="420"/>
         <source>%1 cannot be unpacked: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося розпакувати %1: %2</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="422"/>
         <source>The import failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка імпорту.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="427"/>
         <source>The import program unpacks it itself.</source>
-        <translation type="unfinished"></translation>
+        <translation>Програма імпорту розпаковує його сама.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="445"/>
         <source>The import does not start: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт не запускається: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="450"/>
         <source>The import did not start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт не запустився.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="458"/>
         <source>Importing %1 … this can take several minutes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт %1 … це може тривати кілька хвилин.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="467"/>
         <source>Without the import program and a Python 3 that runs it, the pages of %1 come in as pictures; parts and conductors need them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Без програми імпорту і Python 3, що її запускає, сторінки %1 надходять як зображення; для деталей і провідників вони потрібні.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="469"/>
         <source>Importing %1 …</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт %1 …</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="476"/>
         <source>The import failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка імпорту: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="537"/>
         <source>The import was stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт зупинено.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="538"/>
         <source>The import failed (exit code %1). The reason is in the output below.</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка імпорту (код виходу %1). Причину наведено у виводі нижче.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="549"/>
         <source>Stop the running import?</source>
-        <translation type="unfinished"></translation>
+        <translation>Зупинити поточний імпорт?</translation>
     </message>
 </context>
 <context>
@@ -11979,7 +11992,7 @@ The &quot;Incrementation&quot; field is not used.
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="41"/>
         <source>Higher-level function (==):</source>
-        <translation type="unfinished"></translation>
+        <translation>Функція вищого рівня (==):</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="42"/>
@@ -11989,7 +12002,7 @@ The &quot;Incrementation&quot; field is not used.
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="43"/>
         <source>Higher-level location (++):</source>
-        <translation type="unfinished"></translation>
+        <translation>Розташування вищого рівня (++):</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="44"/>
@@ -11999,7 +12012,7 @@ The &quot;Incrementation&quot; field is not used.
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="45"/>
         <source>Document kind (&amp;&amp;):</source>
-        <translation type="unfinished"></translation>
+        <translation>Вид документа (&amp;&amp;):</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="46"/>
@@ -12014,30 +12027,30 @@ The &quot;Incrementation&quot; field is not used.
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="59"/>
         <source>Group properties</source>
-        <translation type="unfinished"></translation>
+        <translation>Властивості групи</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/foliogroupdialog.cpp" line="68"/>
         <source>Group %1: %n folio(s). A value set here is given to every folio of the group that has the group&apos;s value.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Група %1: %n аркуш. Задане тут значення отримує кожен аркуш групи, що має значення групи.</numerusform>
+            <numerusform>Група %1: %n аркуші. Задане тут значення отримує кожен аркуш групи, що має значення групи.</numerusform>
+            <numerusform>Група %1: %n аркушів. Задане тут значення отримує кожен аркуш групи, що має значення групи.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/foliogroupdialog.cpp" line="86"/>
         <source>%n folio(s) with their own value</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n аркуш із власним значенням</numerusform>
+            <numerusform>%n аркуші з власним значенням</numerusform>
+            <numerusform>%n аркушів із власним значенням</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="96"/>
         <source>Also change the folios that have their own value</source>
-        <translation type="unfinished"></translation>
+        <translation>Також змінити аркуші, що мають власне значення</translation>
     </message>
 </context>
 <context>
@@ -12046,10 +12059,10 @@ The &quot;Incrementation&quot; field is not used.
         <location filename="../sources/foliogroupedit.cpp" line="158"/>
         <source>change the properties of %n folio(s)</source>
         <comment>undo caption</comment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>змінити властивості %n аркуша</numerusform>
+            <numerusform>змінити властивості %n аркушів</numerusform>
+            <numerusform>змінити властивості %n аркушів</numerusform>
         </translation>
     </message>
 </context>
@@ -12112,7 +12125,23 @@ In a conductor&apos;s formula also:
 You can also assign any other titleblock variable 
 that you create. Text and number inputs are
  also available.</source>
-        <translation type="unfinished"></translation>
+        <translation>У формулі можна використовувати такі змінні:
+ -%prefix: типовий префікс елемента
+ -%l: рядок елемента
+ -%c: стовпець елемента
+ -%F: назва аркуша
+ -%f або %id: ID аркуша
+ -%total: загальна кількість аркушів
+У формулі провідника також:
+ -%wf: функція провідника
+ -%wv: напруга / протокол провідника
+ -%wc: колір провідника
+ -%ws: переріз провідника
+ -%wt: тип провідника
+ -%wb: кабель провідника
+Також можна призначити будь-яку іншу створену вами 
+змінну штампа. Також доступні текстові
+ й числові значення.</translation>
     </message>
     <message>
         <source>You can use the following variables to your formula:
@@ -12202,22 +12231,22 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="73"/>
         <source>Choose a variable, and see what the formula gives</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть змінну і подивіться, що дає формула</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="94"/>
         <source>Variables</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінні</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="98"/>
         <source>Variables that work in %1. Double-click one to add it to the formula at the cursor.</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінні, що працюють у %1. Двічі клацніть змінну, щоб додати її до формули в позиції курсора.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
@@ -12227,42 +12256,42 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
         <source>Gives, for example</source>
-        <translation type="unfinished"></translation>
+        <translation>Дає, наприклад</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="138"/>
         <source>Counter number in the numbering rule:</source>
-        <translation type="unfinished"></translation>
+        <translation>Номер лічильника в правилі нумерації:</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="144"/>
         <source>Insert</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="218"/>
         <source>Formula: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Формула: %1</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="218"/>
         <source>(empty)</source>
-        <translation type="unfinished"></translation>
+        <translation>(порожньо)</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="221"/>
         <source>Gives, with example values: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Дає з прикладовими значеннями: %1</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="246"/>
         <source>, </source>
-        <translation type="unfinished"></translation>
+        <translation>, </translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="250"/>
         <source>%1 does not work here: it works in %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 тут не працює: вона працює в %2.</translation>
     </message>
 </context>
 <context>
@@ -12296,37 +12325,37 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="92"/>
         <source>Not specified</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вказано</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="97"/>
         <source>2-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Прохідна клема на 2 провідники</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="102"/>
         <source>3-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Прохідна клема на 3 провідники</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="107"/>
         <source>4-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Прохідна клема на 4 провідники</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="112"/>
         <source>Multi-level terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Багатоярусна клема</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="117"/>
         <source>Sectionable terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Клема з роз&apos;єднувачем</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="122"/>
         <source>Fuse terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Клема із запобіжником</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="127"/>
@@ -12336,12 +12365,12 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="132"/>
         <source>Sensor/actuator terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Клема для датчиків/виконавчих механізмів</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="137"/>
         <source>Pluggable terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Рознімна клема</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="145"/>
@@ -13004,32 +13033,32 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="229"/>
         <source>Copy terminal designation label formatting with Format Painter</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати форматування позначень клем інструментом «Копіювати формат»</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="232"/>
         <source>Unchecked by default: Format Painter leaves a symbol&apos;s terminal names and their display settings alone. Checked: Copy Format and Apply Format also transfer terminal label visibility, font, colour, rotation, alignment, frame and (for matching terminal orientations) position while keeping each terminal&apos;s own name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Типово вимкнено: інструмент «Копіювати формат» не змінює назви клем символу та параметри їх відображення. Увімкнено: «Копіювати формат» і «Застосувати формат» також переносять видимість позначень клем, шрифт, колір, поворот, вирівнювання, рамку та (для клем з однаковою орієнтацією) положення, зберігаючи власну назву кожної клеми.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="239"/>
         <source>Outline white and very pale wires in black</source>
-        <translation type="unfinished"></translation>
+        <translation>Обводити білі й дуже бліді проводи чорним</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="242"/>
         <source>Unchecked, a white wire cannot be seen on a white folio. Applies to every wire, drawing, printing and export.</source>
-        <translation type="unfinished"></translation>
+        <translation>Якщо вимкнено, білий провід не видно на білому аркуші. Стосується кожного проводу, малювання, друку та експорту.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="249"/>
         <source>Draw the cores of a cable in their core color</source>
-        <translation type="unfinished"></translation>
+        <translation>Малювати жили кабелю кольором жили</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="252"/>
         <source>Checked: a wire which is a core of a cable is drawn in the color the cable gives that core (BK, GNYE, or sw, gnge of DIN 47100). Nothing is saved in the project: unchecked, every wire is drawn in its own color again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Увімкнено: провід, що є жилою кабелю, малюється кольором, який кабель задає цій жилі (BK, GNYE або sw, gnge за DIN 47100). У проєкті нічого не зберігається: якщо вимкнути, кожен провід знову малюється власним кольором.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="269"/>
@@ -13094,12 +13123,12 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="528"/>
         <source>Offer to scale a group of items and to convert symbols to pictures (Edit menu, Group)</source>
-        <translation type="unfinished"></translation>
+        <translation>Пропонувати масштабування групи об&apos;єктів і перетворення символів на зображення (меню «Правка», «Група»)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="531"/>
         <source>Pictures, shapes, free texts and symbols without terminals grow or shrink with the factor; symbols with terminals keep their size and only move, back onto the grid. A symbol without terminals can also become a picture of itself.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зображення, фігури, вільні тексти й символи без клем збільшуються чи зменшуються з коефіцієнтом; символи з клемами зберігають свій розмір і лише переміщуються назад на сітку. Символ без клем також може стати власним зображенням.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="538"/>
@@ -13144,12 +13173,12 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="628"/>
         <source>Keep 2D cabinet footprints in sync with their schematic devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Синхронізувати 2D-контури в шафі з пристроями на схемі</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="631"/>
         <source>Rename a linked device in either drawing. Changing its schematic article selects the matching 2D footprint in the project.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменовуйте пов&apos;язаний пристрій на будь-якому з креслень. Зміна його артикулу на схемі вибирає відповідний 2D-контур у проєкті.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="638"/>
@@ -13264,12 +13293,12 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="863"/>
         <source>File type Save As starts on for a new project</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип файлу, з якого починається «Зберегти як» для нового проєкту</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="873"/>
         <source>The file type selected in Save As when a project that has no file yet is saved: .qetz unless you choose another here. You can still pick another one in the dialog. A project that was opened from a file starts on .qetz. .qetdb is used only while it is offered above.</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип файлу, вибраний у «Зберегти як» під час збереження проєкту, який ще не має файлу: .qetz, якщо ви не виберете тут інший. У діалозі все одно можна вибрати інший. Проєкт, відкритий із файлу, починається з .qetz. .qetdb використовується лише доки його пропонується вище.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="904"/>
@@ -13279,12 +13308,12 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="920"/>
         <source>List folios by group and sub-group in the Projects panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати аркуші за групами й підгрупами на панелі «Проєкти»</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="923"/>
         <source>A folio with no group of its own is listed under its plant and location. A level is shown only where it splits the folios, so a project without groups stays a flat list.</source>
-        <translation type="unfinished"></translation>
+        <translation>Аркуш без власної групи показується в межах своєї установки й розташування. Рівень показується лише там, де він розділяє аркуші, тож проєкт без груп залишається простим списком.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="940"/>
@@ -13299,12 +13328,12 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="950"/>
         <source>Count the cell of a position from the drawn headers when the row or column header is hidden</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначати комірку положення за намальованими заголовками, коли заголовок рядків чи стовпців приховано</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="953"/>
         <source>Cross references and the cells in Navigate to an element then give the column and row drawn around the point. Unchecked, the cells are counted from the inside of the border, as before: with a hidden header, the last part of each column or row then counts as the next one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перехресні посилання та комірки в «Перейти до елемента» тоді вказують стовпець і рядок, намальовані навколо точки. Якщо вимкнено, комірки рахуються від внутрішнього краю рамки, як раніше: з прихованим заголовком остання частина кожного стовпця чи рядка тоді вважається наступною.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="963"/>
@@ -13314,48 +13343,48 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="971"/>
         <source>When a symbol put on a numbered wire splits it</source>
-        <translation type="unfinished"></translation>
+        <translation>Коли символ, поставлений на пронумерований провід, розділяє його</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="981"/>
         <source>Used with &quot;Automatic disconnection of conductor(s)&quot; while an automatic wire numbering is active, for a symbol that parts the potential, such as a fuse or a contact. A terminal block never changes the number.</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовується з «Автоматичним від&apos;єднанням провідника(ів)», коли активна автоматична нумерація проводів, для символу, що розділяє потенціал, наприклад запобіжника чи контакту. Клемна колодка ніколи не змінює номер.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1073"/>
         <source>Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Шари</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1079"/>
         <source>Automatically add standard layers to new projects</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматично додавати стандартні шари до нових проєктів</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1082"/>
         <source>When checked, newly created projects start with the defined standard layers already loaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>Якщо ввімкнено, нові проєкти починаються з уже завантаженими визначеними стандартними шарами.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1094"/>
         <source>Define standard layers...</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначити стандартні шари...</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1097"/>
         <source>Define the standard layers used by &quot;Load standard layers&quot; and optionally added to new projects.</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначити стандартні шари, що використовуються командою «Завантажити стандартні шари» і за бажанням додаються до нових проєктів.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1116"/>
         <source>User name</source>
-        <translation type="unfinished"></translation>
+        <translation>Ім&apos;я користувача</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1119"/>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1126"/>
         <source>Written as the author of a revision you start, and added to it when you edit a sheet while it is open. Empty, your login name is used.</source>
-        <translation type="unfinished"></translation>
+        <translation>Записується як автор ревізії, яку ви починаєте, і додається до неї, коли ви змінюєте аркуш, поки вона відкрита. Якщо порожньо, використовується ваше ім&apos;я входу.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1165"/>
@@ -13429,12 +13458,12 @@ hint shown when no cable type file is configured yet</extracomment>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1357"/>
         <source>Open the material list manager</source>
         <extracomment>tooltip of the button opening the material list manager</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити керування списком матеріалів</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1360"/>
         <source>Manage...</source>
-        <translation type="unfinished"></translation>
+        <translation>Керувати...</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1369"/>
@@ -13456,23 +13485,23 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1412"/>
         <source>Read and save cable types directly inside the materials list file, instead of maintaining a separate cable type file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Читати й зберігати типи кабелів безпосередньо у файлі списку матеріалів замість окремого файлу типів кабелів.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1415"/>
         <source>Use the materials list file for cable types</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовувати файл списку матеріалів для типів кабелів</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1422"/>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="552"/>
         <source>Cable category:</source>
-        <translation type="unfinished"></translation>
+        <translation>Категорія кабелів:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1429"/>
         <source>Default category assigned to cable entries in the materials list (also used when importing existing cable types).</source>
-        <translation type="unfinished"></translation>
+        <translation>Типова категорія, що призначається записам кабелів у списку матеріалів (використовується також під час імпорту наявних типів кабелів).</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1432"/>
@@ -13572,22 +13601,22 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2611"/>
         <source>Off, the default: the position and size fields of the symbol editor are in pixels. On: they show and take millimetres, at 2 px per mm, or at the scale of the project the symbol belongs to when that project is drawn to scale. Symbols are still saved in pixels.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимкнено, типово: поля положення й розміру в редакторі символів задаються в пікселях. Увімкнено: вони показують і приймають міліметри, з розрахунку 2 пкс на мм або в масштабі проєкту, до якого належить символ, якщо цей проєкт креслиться в масштабі. Символи й надалі зберігаються в пікселях.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2614"/>
         <source>Symbol editor: show sizes in millimetres</source>
-        <translation type="unfinished"></translation>
+        <translation>Редактор символів: показувати розміри в міліметрах</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2634"/>
         <source>Off, the default: every dialog starts where it always did -- the pictures folder for a picture, the documents folder for a PDF, and for the others the folder it always opened in. On: it starts in the folder the last file was picked from; pictures and PDFs keep a folder of their own, and a folder that no longer exists sends the dialog back to the standard one. Saving and exporting are not affected.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимкнено, типово: кожен діалог відкривається там, де завжди, -- у папці зображень для зображення, у папці документів для PDF, а для інших у папці, де він завжди відкривався. Увімкнено: діалог відкривається в папці, з якої було вибрано останній файл; зображення й PDF мають власну папку, а папка, якої вже не існує, повертає діалог до стандартної. Збереження та експорт це не зачіпає.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2637"/>
         <source>Remember the last folder a file was picked from</source>
-        <translation type="unfinished"></translation>
+        <translation>Запам&apos;ятовувати останню папку, з якої вибрано файл</translation>
     </message>
     <message>
         <source>Designation, type, plant, location, length :</source>
@@ -13826,27 +13855,27 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="233"/>
         <source>Both sides keep the number</source>
-        <translation type="unfinished"></translation>
+        <translation>Обидві частини зберігають номер</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="234"/>
         <source>Ask each time</source>
-        <translation type="unfinished"></translation>
+        <translation>Щоразу запитувати</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="235"/>
         <source>The top or left side keeps it</source>
-        <translation type="unfinished"></translation>
+        <translation>Номер зберігає верхня або ліва частина</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="237"/>
         <source>The bottom or right side keeps it</source>
-        <translation type="unfinished"></translation>
+        <translation>Номер зберігає нижня або права частина</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="239"/>
         <source>Both sides get new numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Обидві частини отримують нові номери</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="284"/>
@@ -13856,17 +13885,17 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="313"/>
         <source>One database file (.qetdb)</source>
-        <translation type="unfinished"></translation>
+        <translation>Один файл бази даних (.qetdb)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="314"/>
         <source>Zipped project (.qetz)</source>
-        <translation type="unfinished"></translation>
+        <translation>Стиснений проєкт (.qetz)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="315"/>
         <source>Project (.qet)</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт (.qet)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="478"/>
@@ -13885,7 +13914,7 @@ hint shown when no cable type file is configured yet</extracomment>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="899"/>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="904"/>
         <source>Import cable types</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати типи кабелів</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="534"/>
@@ -13893,10 +13922,19 @@ hint shown when no cable type file is configured yet</extracomment>
 Do you want to import its entries into the materials list when saving?
 
 The original cable types file will remain unchanged.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Знайдено наявний файл типів кабелів (%1, %n запис).
+Імпортувати його записи до списку матеріалів під час збереження?
+
+Вихідний файл типів кабелів залишиться без змін.</numerusform>
+            <numerusform>Знайдено наявний файл типів кабелів (%1, %n записи).
+Імпортувати його записи до списку матеріалів під час збереження?
+
+Вихідний файл типів кабелів залишиться без змін.</numerusform>
+            <numerusform>Знайдено наявний файл типів кабелів (%1, %n записів).
+Імпортувати його записи до списку матеріалів під час збереження?
+
+Вихідний файл типів кабелів залишиться без змін.</numerusform>
         </translation>
     </message>
     <message>
@@ -13907,23 +13945,24 @@ The original cable types file will remain unchanged.</source>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="558"/>
         <source>Skip</source>
-        <translation type="unfinished"></translation>
+        <translation>Пропустити</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="900"/>
         <source>Could not import the cable types file:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося імпортувати файл типів кабелів:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="906"/>
         <source>Imported %1 cable type(s) into the materials list (%2 already present).</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортовано типів кабелів до списку матеріалів: %1 (уже наявних: %2).</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="909"/>
         <source>Imported %1 cable type(s) into the materials list.</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортовано типів кабелів до списку матеріалів: %1.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="949"/>
@@ -14729,12 +14768,12 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/genericpanel.cpp" line="505"/>
         <source>Folio group: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Група аркушів: %1</translation>
     </message>
     <message>
         <location filename="../sources/genericpanel.cpp" line="506"/>
         <source>Folio sub-group: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Підгрупа аркушів: %1</translation>
     </message>
     <message>
         <location filename="../sources/genericpanel.cpp" line="596"/>
@@ -15093,17 +15132,17 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="81"/>
         <source>Keep proportions</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберігати пропорції</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="83"/>
         <source>The handles and the size boxes keep the proportions of the picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Маркери й поля розміру зберігають пропорції зображення</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="85"/>
         <source>Mirrored</source>
-        <translation type="unfinished"></translation>
+        <translation>Віддзеркалено</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="86"/>
@@ -15113,12 +15152,12 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="88"/>
         <source>Give the picture the proportions of its file again</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернути зображенню пропорції його файлу</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="89"/>
         <source>Replace the picture...</source>
-        <translation type="unfinished"></translation>
+        <translation>Замінити зображення...</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="92"/>
@@ -15133,52 +15172,52 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="94"/>
         <source>Width :</source>
-        <translation type="unfinished"></translation>
+        <translation>Ширина:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="95"/>
         <source>Height :</source>
-        <translation type="unfinished"></translation>
+        <translation>Висота:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="96"/>
         <source>Angle :</source>
-        <translation type="unfinished"></translation>
+        <translation>Кут:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="97"/>
         <source>Opacity :</source>
-        <translation type="unfinished"></translation>
+        <translation>Непрозорість:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="120"/>
         <source>Turn an image</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернути зображення</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="124"/>
         <source>Change the opacity of an image</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити непрозорість зображення</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="127"/>
         <source>Keep the proportions of an image</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти пропорції зображення</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="130"/>
         <source>Mirror an image</source>
-        <translation type="unfinished"></translation>
+        <translation>Віддзеркалити зображення</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="192"/>
         <source>Choose a picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть зображення</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="193"/>
         <source>Pictures (*.png *.jpg *.jpeg *.svg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Зображення (*.png *.jpg *.jpeg *.svg)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="201"/>
@@ -15189,43 +15228,43 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="202"/>
         <source>The file %1 cannot be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Неможливо прочитати файл %1.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="223"/>
         <source>This file is not a PNG, JPEG or SVG picture that can be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей файл не є зображенням PNG, JPEG чи SVG, яке можна прочитати.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="232"/>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="257"/>
         <source>Large picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Велике зображення</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="233"/>
         <source>This picture is %1 x %2 pixels. Make it at most %3 pixels on its longest side? A smaller picture keeps the element file small.</source>
-        <translation type="unfinished"></translation>
+        <translation>Це зображення має розмір %1 x %2 пікселів. Зменшити його до щонайбільше %3 пікселів за довшою стороною? Менше зображення зберігає файл елемента невеликим.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="258"/>
         <source>This picture takes %1 MB. It is saved inside the element, so every project using the element grows by as much. Add it anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>Це зображення займає %1 МБ. Воно зберігається всередині елемента, тож кожен проєкт, що використовує елемент, збільшується на стільки ж. Усе одно додати?</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="299"/>
         <source>No picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає зображення</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="302"/>
         <source>%1 picture, %2 x %3, %4 kB</source>
-        <translation type="unfinished"></translation>
+        <translation>Зображення %1, %2 x %3, %4 кБ</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="368"/>
         <source>Move an image</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити зображення</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="394"/>
@@ -15235,7 +15274,7 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="409"/>
         <source>Restore the proportions of an image</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновити пропорції зображення</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="426"/>
@@ -15312,7 +15351,7 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/ui/imagepropertieswidget.ui" line="172"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар</translation>
     </message>
     <message>
         <location filename="../sources/ui/imagepropertieswidget.ui" line="182"/>
@@ -15363,12 +15402,12 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/ui/imagepropertieswidget.cpp" line="284"/>
         <source>Change the layer of an image</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити шар зображення</translation>
     </message>
     <message>
         <location filename="../sources/ui/imagepropertieswidget.cpp" line="328"/>
         <source>&lt;None&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;Немає&gt;</translation>
     </message>
     <message>
         <location filename="../sources/ui/imagepropertieswidget.cpp" line="362"/>
@@ -15429,32 +15468,32 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/import/importconsent.cpp" line="31"/>
         <source>Warning — Importing a WSCAD project</source>
-        <translation type="unfinished"></translation>
+        <translation>Увага — імпорт проєкту WSCAD</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="33"/>
         <source>Warning — Importing an sPlan schematic (.spl8)</source>
-        <translation type="unfinished"></translation>
+        <translation>Увага — імпорт схеми sPlan (.spl8)</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="45"/>
         <source>QElectroTech reads the WSCAD project you choose and converts it into a QElectroTech project, with elements built from its symbols.</source>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech читає вибраний вами проєкт WSCAD і перетворює його на проєкт QElectroTech з елементами, побудованими з його символів.</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="50"/>
         <source>QElectroTech reads the sPlan schematic you choose and converts it into a QElectroTech project, with elements built from its parts.</source>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech читає вибрану вами схему sPlan і перетворює її на проєкт QElectroTech з елементами, побудованими з її деталей.</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="35"/>
         <source>Warning — Importing an EPLAN project (.zw1, .epdz)</source>
-        <translation type="unfinished"></translation>
+        <translation>Увага — імпорт проєкту EPLAN (.zw1, .epdz)</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="55"/>
         <source>QElectroTech reads the EPLAN project (.zw1 or .epdz) you choose and converts it into a QElectroTech project, with elements built from its symbols.</source>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech читає вибраний вами проєкт EPLAN (.zw1 або .epdz) і перетворює його на проєкт QElectroTech з елементами, побудованими з його символів.</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="61"/>
@@ -15464,7 +15503,12 @@ By importing this file, you confirm that:
 • you will not publish or redistribute elements built from third-party symbols unless their source allows it;
 • this import is carried out at your own risk and responsibility;
 • neither QElectroTech, nor its maintainers, nor its contributors can be held liable for any unauthorised use of this data.</source>
-        <translation type="unfinished"></translation>
+        <translation>QElectroTech не може визначити походження файлу, який ви імпортуєте, ані умови, що до нього застосовуються.
+Імпортуючи цей файл, ви підтверджуєте, що:
+• це ваш власний проєкт або проєкт, який ви маєте право використовувати, і вам дозволено читати й перетворювати його;
+• ви не публікуватимете й не поширюватимете елементи, побудовані із символів сторонніх розробників, якщо їхнє джерело цього не дозволяє;
+• цей імпорт здійснюється на ваш власний ризик і під вашу відповідальність;
+• ні QElectroTech, ні його супровідники, ні його учасники не несуть відповідальності за будь-яке несанкціоноване використання цих даних.</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="86"/>
@@ -15592,7 +15636,7 @@ Please use the advanced editor for this.</source>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="104"/>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="127"/>
         <source>Layer:</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар:</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="272"/>
@@ -15622,7 +15666,7 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="310"/>
         <source>Change the layer of a text</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити шар тексту</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="351"/>
@@ -15647,7 +15691,7 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="424"/>
         <source>Change the layer of multiple text fields</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити шар кількох текстових полів</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="440"/>
@@ -15657,7 +15701,7 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="627"/>
         <source>&lt;None&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;Немає&gt;</translation>
     </message>
 </context>
 <context>
@@ -15897,76 +15941,76 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/labellistexport.cpp" line="349"/>
         <source>Export labels for printing</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати мітки для друку</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="352"/>
         <source>One label per line, for label printer software:</source>
-        <translation type="unfinished"></translation>
+        <translation>Одна мітка на рядок, для програми друку міток:</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="356"/>
         <source>Device tags (one per device, in folio order)</source>
-        <translation type="unfinished"></translation>
+        <translation>Позначення пристроїв (по одному на пристрій, у порядку аркушів)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="357"/>
         <source>Terminal markers (strip by strip, in strip order)</source>
-        <translation type="unfinished"></translation>
+        <translation>Маркування клем (колодка за колодкою, у порядку колодок)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="358"/>
         <source>Cable numbers (in folio order)</source>
-        <translation type="unfinished"></translation>
+        <translation>Номери кабелів (у порядку аркушів)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="359"/>
         <source>Wire numbers (one per wire)</source>
-        <translation type="unfinished"></translation>
+        <translation>Номери проводів (по одному на провід)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="371"/>
         <source>Full designation (=plant+location-tag)</source>
-        <translation type="unfinished"></translation>
+        <translation>Повне позначення (=установка+розташування-позначення)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="379"/>
         <source>Save as CSV...</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти як CSV...</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="404"/>
         <source>This project has none.</source>
-        <translation type="unfinished"></translation>
+        <translation>У цьому проєкті таких немає.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/labellistexport.cpp" line="406"/>
         <source>%n label(s), the first: %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n мітка, перша: %1</numerusform>
+            <numerusform>%n мітки, перша: %1</numerusform>
+            <numerusform>%n міток, перша: %1</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="418"/>
         <source>There are no labels of this kind to export.</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає міток цього виду для експорту.</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="426"/>
         <source>labels</source>
-        <translation type="unfinished"></translation>
+        <translation>мітки</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="430"/>
         <source>Save As...</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти як...</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="431"/>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished"></translation>
+        <translation>Файли CSV (*.csv)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="438"/>
@@ -15977,7 +16021,8 @@ Please use the advanced editor for this.</source>
         <location filename="../sources/labellistexport.cpp" line="438"/>
         <source>Unable to write %1:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося записати %1:
+%2</translation>
     </message>
 </context>
 <context>
@@ -15989,12 +16034,12 @@ Please use the advanced editor for this.</source>
         <location filename="../sources/ui/layersdialog.cpp" line="360"/>
         <location filename="../sources/ui/layersdialog.cpp" line="571"/>
         <source>Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Шари</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="127"/>
         <source>A layer holds lines, shapes, free texts and pictures. What is on a layer switched off is hidden on the screen, in print and in exports.</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар містить лінії, фігури, вільні тексти й зображення. Те, що лежить на вимкненому шарі, приховується на екрані, під час друку та в експорті.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="137"/>
@@ -16004,12 +16049,12 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="140"/>
         <source>Search by name or description...</source>
-        <translation type="unfinished"></translation>
+        <translation>Пошук за назвою чи описом...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="149"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="150"/>
@@ -16024,7 +16069,7 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="152"/>
         <source>Shown</source>
-        <translation type="unfinished"></translation>
+        <translation>Показано</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="153"/>
@@ -16034,35 +16079,35 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="154"/>
         <source>Locked</source>
-        <translation type="unfinished"></translation>
+        <translation>Заблоковано</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="187"/>
         <source>Add new layer...</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати новий шар...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="189"/>
         <source>Rename layer...</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати шар...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="190"/>
         <location filename="../sources/ui/layersdialog.cpp" line="384"/>
         <source>Remove layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити шар</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="191"/>
         <source>Add to layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати до шару</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="192"/>
         <location filename="../sources/ui/layersdialog.cpp" line="229"/>
         <location filename="../sources/ui/layersdialog.cpp" line="499"/>
         <source>Remove from layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити із шару</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="193"/>
@@ -16072,18 +16117,18 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="194"/>
         <source>Export...</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="196"/>
         <source>Load standard layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажити стандартні шари</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="201"/>
         <location filename="../sources/ui/layersdialog.cpp" line="808"/>
         <source>Elements on selected layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Елементи на вибраному шарі</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="206"/>
@@ -16098,7 +16143,7 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="206"/>
         <source>Element / Text</source>
-        <translation type="unfinished"></translation>
+        <translation>Елемент / текст</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="225"/>
@@ -16121,12 +16166,12 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="246"/>
         <source>Layer groups: the layers to show together</source>
-        <translation type="unfinished"></translation>
+        <translation>Групи шарів: шари, що показуються разом</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="261"/>
         <source>Add...</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="262"/>
@@ -16136,7 +16181,7 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="264"/>
         <source>Show this group</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати цю групу</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="306"/>
@@ -16144,93 +16189,95 @@ Please use the advanced editor for this.</source>
         <location filename="../sources/ui/layersdialog.cpp" line="1518"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1525"/>
         <source>Import layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати шари</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="308"/>
         <source>Layer files (*.csv *.qetlayers *.xml);;CSV files (*.csv);;XML files (*.qetlayers *.xml)</source>
-        <translation type="unfinished"></translation>
+        <translation>Файли шарів (*.csv *.qetlayers *.xml);;Файли CSV (*.csv);;Файли XML (*.qetlayers *.xml)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="320"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1461"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1480"/>
         <source>Export layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати шари</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="322"/>
         <source>CSV files (*.csv);;XML files (*.qetlayers *.xml)</source>
-        <translation type="unfinished"></translation>
+        <translation>Файли CSV (*.csv);;Файли XML (*.qetlayers *.xml)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="334"/>
         <source>Add a layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати шар</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="335"/>
         <location filename="../sources/ui/layersdialog.cpp" line="353"/>
         <source>Name of the layer:</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва шару:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="340"/>
         <location filename="../sources/ui/layersdialog.cpp" line="361"/>
         <source>There already is a layer of this name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар із такою назвою вже існує.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="352"/>
         <source>Rename the layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати шар</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="385"/>
         <source>Layer &quot;%1&quot; still contains %2 element(s).
 Do you really want to remove this layer?
 (The elements will remain on the sheet without a layer.)</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар «%1» ще містить елементів: %2.
+Справді видалити цей шар?
+(Елементи залишаться на аркуші без шару.)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="566"/>
         <source>Add a layer group</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати групу шарів</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="567"/>
         <source>Name of the group:</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва групи:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="572"/>
         <source>There already is a group of this name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Група з такою назвою вже існує.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="746"/>
         <source>Reset to individual color</source>
-        <translation type="unfinished"></translation>
+        <translation>Скинути до власного кольору</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="747"/>
         <source>Choose color...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати колір...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="840"/>
         <source>Folio %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Аркуш %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="849"/>
         <source>Frame and title block</source>
-        <translation type="unfinished"></translation>
+        <translation>Рамка та штамп</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="850"/>
         <source>Sheet border</source>
-        <translation type="unfinished"></translation>
+        <translation>Рамка аркуша</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="893"/>
@@ -16261,7 +16308,7 @@ Do you really want to remove this layer?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="907"/>
         <source>Path</source>
-        <translation type="unfinished"></translation>
+        <translation>Шлях</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="908"/>
@@ -16271,7 +16318,7 @@ Do you really want to remove this layer?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="917"/>
         <source>Free text</source>
-        <translation type="unfinished"></translation>
+        <translation>Вільний текст</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="922"/>
@@ -16281,7 +16328,7 @@ Do you really want to remove this layer?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="931"/>
         <source>Symbol text</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст символу</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="948"/>
@@ -16312,58 +16359,59 @@ Do you really want to remove this layer?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="998"/>
         <source>Elements on layer &quot;%1&quot; (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Елементи на шарі «%1» (%2)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1193"/>
         <source>Delete selected layer elements</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити елементи вибраного шару</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1341"/>
         <source>Choose layer color</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати колір шару</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1462"/>
         <source>Unable to open file for writing: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відкрити файл для запису: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1481"/>
         <source>Layers exported successfully.</source>
-        <translation type="unfinished"></translation>
+        <translation>Шари успішно експортовано.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1494"/>
         <source>Unable to open file for reading: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відкрити файл для читання: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1519"/>
         <source>No valid layers found in file.</source>
-        <translation type="unfinished"></translation>
+        <translation>У файлі не знайдено правильних шарів.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1526"/>
         <source>Successfully imported %1 layers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Успішно імпортовано шарів: %1.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1580"/>
         <source>Unknown layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Невідомий шар</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1584"/>
         <source>The symbol uses layer &quot;%1&quot;, which does not exist in this project yet.
 How would you like to proceed?</source>
-        <translation type="unfinished"></translation>
+        <translation>Символ використовує шар «%1», якого ще немає в цьому проєкті.
+Як продовжити?</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1592"/>
         <source>Create new layer &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити новий шар «%1»</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1598"/>
@@ -16373,27 +16421,27 @@ How would you like to proceed?</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1600"/>
         <source>Optional (e.g. Klimatechnik)</source>
-        <translation type="unfinished"></translation>
+        <translation>Необов&apos;язково (напр. Klimatechnik)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1606"/>
         <source>Assign to existing layer:</source>
-        <translation type="unfinished"></translation>
+        <translation>Призначити наявному шару:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1634"/>
         <source>Place without a layer (default)</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити без шару (типово)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1655"/>
         <source>Use this choice as default for further unknown layers in this project (do not ask again)</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовувати цей вибір як типовий для інших невідомих шарів у цьому проєкті (більше не запитувати)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1659"/>
         <source>You can re-enable this prompt anytime in Project &gt; Properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей запит можна будь-коли знову ввімкнути в меню Проєкт &gt; Властивості.</translation>
     </message>
 </context>
 <context>
@@ -16541,34 +16589,34 @@ How would you like to proceed?</source>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="119"/>
         <source>Star: link every report of this name on the other folios</source>
-        <translation type="unfinished"></translation>
+        <translation>Зірка: зв&apos;язати кожне посилання з цією назвою на інших аркушах</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="120"/>
         <source>One source going out to many folios, a +24V say: the report is linked to every free report of the other kind with its name and shows all their positions.</source>
-        <translation type="unfinished"></translation>
+        <translation>Одне джерело, що йде на багато аркушів, наприклад +24V: посилання зв&apos;язується з кожним вільним посиланням іншого виду з такою назвою і показує всі їхні положення.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="127"/>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="430"/>
         <source>Show as pair cross-reference...</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати як парне перехресне посилання...</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="128"/>
         <source>Draw this contact once more on another folio, as a drawing only: it follows the label and terminals of this contact, and the two point at each other</source>
-        <translation type="unfinished"></translation>
+        <translation>Намалювати цей контакт ще раз на іншому аркуші лише як зображення: він наслідує позначення й клеми цього контакту, і обидва вказують один на одного</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="153"/>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="164"/>
         <source>Pair cross-reference</source>
-        <translation type="unfinished"></translation>
+        <translation>Парне перехресне посилання</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="154"/>
         <source>Folio to show the contact on:</source>
-        <translation type="unfinished"></translation>
+        <translation>Аркуш, на якому показати контакт:</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="312"/>
@@ -16608,12 +16656,12 @@ Bring them into one terminal strip first.</source>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="427"/>
         <source>Make it an ordinary contact (its real contact is gone)</source>
-        <translation type="unfinished"></translation>
+        <translation>Зробити звичайним контактом (його справжнього контакту більше немає)</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="429"/>
         <source>Go to the real contact (this is its pair cross-reference)</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейти до справжнього контакту (це його парне перехресне посилання)</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="707"/>
@@ -16711,22 +16759,22 @@ Bring them into one terminal strip first.</source>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="72"/>
         <source>The table shows the project&apos;s devices, one row each: reference, description, designation, article, number of symbols and first sheet. It follows the labels and the information of the symbols.</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця показує пристрої проєкту, по рядку на кожен: позначення, опис, найменування, артикул, кількість символів і перший аркуш. Вона відстежує позначення та інформацію символів.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="76"/>
         <source>The table shows the project&apos;s wires, one row each: wire number, both ends as device:terminal, cable, core and sheet. It follows the wiring and the labels.</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця показує проводи проєкту, по рядку на кожен: номер проводу, обидва кінці у вигляді пристрій:клема, кабель, жила й аркуш. Вона відстежує з&apos;єднання та позначення.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="80"/>
         <source>The table shows the I/O of the project&apos;s PLCs, one row per entry: PLC, address, type, function, comment, the device wired to it and its sheet. It follows the PLC&apos;s I/O table.</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця показує входи/виходи ПЛК проєкту, по рядку на запис: ПЛК, адреса, тип, функція, коментар, під&apos;єднаний пристрій і його аркуш. Вона відстежує таблицю входів/виходів ПЛК.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="84"/>
         <source>The table shows the project&apos;s signals, one row each: the wire numbers and names of one potential, its type, the terminals it joins and the sheets it is on. It follows the wiring.</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця показує сигнали проєкту, по рядку на кожен: номери й назви проводів одного потенціалу, його тип, клеми, які він з&apos;єднує, і аркуші, на яких він є. Вона відстежує з&apos;єднання.</translation>
     </message>
 </context>
 <context>
@@ -16850,7 +16898,7 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="35"/>
         <source>Enter the labels, texts and values of this macro. Accept All takes the labels proposed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть позначення, тексти й значення цього макросу. «Прийняти все» бере запропоновані позначення.</translation>
     </message>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="42"/>
@@ -16893,37 +16941,37 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="52"/>
         <source>Part import from a manufacturer macro package</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт деталей із пакета макросів виробника</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="57"/>
         <source>ZIP file with the EPLAN macros of a manufacturer</source>
-        <translation type="unfinished"></translation>
+        <translation>ZIP-файл із макросами EPLAN виробника</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="58"/>
         <source>Choose ZIP…</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати ZIP…</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="61"/>
         <source>Folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Папка…</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="62"/>
         <source>Unpacked macro package (folder)</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпакований пакет макросів (папка)</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="70"/>
         <source>Some manufacturers offer all their EPLAN macros in one download instead of single parts in the EPLAN Data Portal. Beckhoff: on beckhoff.com open any product page &gt; Documentation and downloads &gt; Macros &gt; &quot;EPLAN macros from 2.7&quot; (ZIP; needs a myBeckhoff login). Download it once and choose it here; the package is remembered.</source>
-        <translation type="unfinished"></translation>
+        <translation>Деякі виробники пропонують усі свої макроси EPLAN одним завантаженням замість окремих деталей на EPLAN Data Portal. Beckhoff: на beckhoff.com відкрийте будь-яку сторінку продукту &gt; Documentation and downloads &gt; Macros &gt; &quot;EPLAN macros from 2.7&quot; (ZIP; потрібен вхід у myBeckhoff). Завантажте його один раз і виберіть тут; пакет запам&apos;ятовується.</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="79"/>
         <source>Type, order number or text, e.g. EL1809 or &quot;analog 4-channel&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип, номер замовлення або текст, напр. EL1809 або «analog 4-channel»</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="85"/>
@@ -16943,7 +16991,7 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="104"/>
         <source>Package:</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакет:</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="105"/>
@@ -16953,80 +17001,81 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="125"/>
         <source>Import selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати вибрані</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="128"/>
         <source>Import all</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати всі</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="129"/>
         <source>Every article of the package. Articles whose type folder exists already are left as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation>Кожен артикул пакета. Артикули, папка типу яких уже існує, залишаються без змін.</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="154"/>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="179"/>
         <source>Choose the macro package first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Спочатку виберіть пакет макросів.</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="163"/>
         <source>Unpacked macro package</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпакований пакет макросів</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="164"/>
         <source>Manufacturer macro package</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакет макросів виробника</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="165"/>
         <source>Macro packages (*.zip)</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакети макросів (*.zip)</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="171"/>
         <source>Reading the package…</source>
-        <translation type="unfinished"></translation>
+        <translation>Читання пакета…</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="181"/>
         <source>This is no macro package:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Це не пакет макросів:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="201"/>
         <source>Order number: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Номер замовлення: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="202"/>
         <source>no macro: terminals from the part data only</source>
-        <translation type="unfinished"></translation>
+        <translation>немає макросу: клеми лише з даних деталі</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="206"/>
         <source>%1 of %2 articles</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 з %2 артикулів</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="207"/>
         <source>the first %1 are shown, narrow the search</source>
-        <translation type="unfinished"></translation>
+        <translation>показано перші %1, уточніть пошук</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="217"/>
         <source>Accept the terms first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Спочатку прийміть умови.</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="238"/>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="246"/>
         <source>Importing the macro package…</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт пакета макросів…</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="238"/>
@@ -17037,20 +17086,21 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="252"/>
         <source>The import failed:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка імпорту:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="257"/>
         <source>%1 articles imported (%2 elements), %3 left as they were because their type folder exists already, %4 failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортовано артикулів: %1 (елементів: %2), залишено без змін, бо папка типу вже існує: %3, з помилкою: %4.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="274"/>
         <source>%n element(s) imported into</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n елемент імпортовано в</numerusform>
+            <numerusform>%n елементи імпортовано в</numerusform>
+            <numerusform>%n елементів імпортовано в</numerusform>
         </translation>
     </message>
 </context>
@@ -17059,39 +17109,40 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
     <message>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="47"/>
         <source>Type or text, e.g. EL1809</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип або текст, напр. EL1809</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="86"/>
         <source>No macro package chosen yet: Part import &gt; From a manufacturer macro package (ZIP)…</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакет макросів ще не вибрано: Імпорт деталей &gt; З пакета макросів виробника (ZIP)…</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="123"/>
         <source>%1 articles in %2. Grey entries are not converted yet: a double click converts the type and shows it in the company collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 артикулів у %2. Сірі записи ще не перетворено: подвійне клацання перетворює тип і показує його в колекції компанії.</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="135"/>
         <source>In the company collection. Double click: show it there.</source>
-        <translation type="unfinished"></translation>
+        <translation>У колекції компанії. Подвійне клацання: показати там.</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="136"/>
         <source>Not converted yet. Double click: convert this type into the company collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ще не перетворено. Подвійне клацання: перетворити цей тип у колекцію компанії.</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="181"/>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="201"/>
         <source>Manufacturer macro package</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакет макросів виробника</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagetree.cpp" line="202"/>
         <source>%1 could not be converted:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося перетворити %1:
+%2</translation>
     </message>
 </context>
 <context>
@@ -17534,12 +17585,12 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="126"/>
         <source>Choose or enter a category</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть або введіть категорію</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="145"/>
         <source>How many cores this cable has. The dash means unspecified.</source>
-        <translation type="unfinished"></translation>
+        <translation>Скільки жил має цей кабель. Тире означає «не вказано».</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="161"/>
@@ -17611,17 +17662,17 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="731"/>
         <source>Add the colors of the cores, in the order of the cores</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати кольори жил у порядку жил</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="748"/>
         <source>Remove the last color</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити останній колір</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="755"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="772"/>
@@ -17867,7 +17918,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="468"/>
         <source>Layer:</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар:</translation>
     </message>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="506"/>
@@ -17892,7 +17943,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="510"/>
         <source>Not part of the box around it</source>
-        <translation type="unfinished"></translation>
+        <translation>Не належить до рамки навколо нього</translation>
     </message>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="520"/>
@@ -17914,7 +17965,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="727"/>
         <source>Default (none)</source>
-        <translation type="unfinished"></translation>
+        <translation>Типовий (немає)</translation>
     </message>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="757"/>
@@ -18416,17 +18467,17 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="45"/>
         <source>Check open wire ends</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірити відкриті кінці проводів</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="52"/>
         <source>Each row is a wire that leads nowhere: to a folio report linked to no other report, into a junction on one side only, or on a potential that reaches one symbol terminal or none. Click a row to select its wires.</source>
-        <translation type="unfinished"></translation>
+        <translation>Кожен рядок — це провід, що нікуди не веде: до посилання на аркуш, не пов&apos;язаного з іншим посиланням, у з&apos;єднання лише з одного боку або на потенціал, що досягає однієї клеми символу чи жодної. Клацніть рядок, щоб вибрати його проводи.</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Problem</source>
-        <translation type="unfinished"></translation>
+        <translation>Проблема</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
@@ -18436,7 +18487,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Position</source>
-        <translation type="unfinished"></translation>
+        <translation>Положення</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
@@ -18456,35 +18507,35 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="86"/>
         <source>Folio report linked to no other report</source>
-        <translation type="unfinished"></translation>
+        <translation>Посилання на аркуш, не пов&apos;язане з іншим посиланням</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="88"/>
         <source>Junction with one wire</source>
-        <translation type="unfinished"></translation>
+        <translation>З&apos;єднання з одним проводом</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="93"/>
         <source>Wires that reach no symbol terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Проводи, що не досягають жодної клеми символу</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="94"/>
         <source>Wires that reach only one symbol terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Проводи, що досягають лише однієї клеми символу</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="119"/>
         <source>Every wire leads somewhere.</source>
-        <translation type="unfinished"></translation>
+        <translation>Кожен провід кудись веде.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/openwireendsdialog.cpp" line="121"/>
         <source>%n place(s) where wires stop and go nowhere.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n місце, де проводи обриваються й нікуди не ведуть.</numerusform>
+            <numerusform>%n місця, де проводи обриваються й нікуди не ведуть.</numerusform>
+            <numerusform>%n місць, де проводи обриваються й нікуди не ведуть.</numerusform>
         </translation>
     </message>
     <message>
@@ -18498,37 +18549,37 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/undocommand/pairrepresentation.cpp" line="71"/>
         <source>No contact or no folio</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає контакту або аркуша</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/pairrepresentation.cpp" line="73"/>
         <source>Only a contact can be shown as a pair cross-reference</source>
-        <translation type="unfinished"></translation>
+        <translation>Лише контакт можна показати як парне перехресне посилання</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/pairrepresentation.cpp" line="77"/>
         <source>Link the contact to its coil or main function first</source>
-        <translation type="unfinished"></translation>
+        <translation>Спочатку зв&apos;яжіть контакт із його котушкою або основною функцією</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/pairrepresentation.cpp" line="80"/>
         <source>The project is read-only</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт доступний лише для читання</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/pairrepresentation.cpp" line="86"/>
         <source>The symbol of the contact cannot be built</source>
-        <translation type="unfinished"></translation>
+        <translation>Неможливо побудувати символ контакту</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/pairrepresentation.cpp" line="94"/>
         <source>Pair cross-reference of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Парне перехресне посилання %1</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/pairrepresentation.cpp" line="114"/>
         <source>Make %1 an ordinary contact</source>
-        <translation type="unfinished"></translation>
+        <translation>Зробити %1 звичайним контактом</translation>
     </message>
 </context>
 <context>
@@ -18536,7 +18587,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="649"/>
         <source>Built without Open CASCADE: devices with a STEP model are shown as boxes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зібрано без Open CASCADE: пристрої з моделлю STEP показано як паралелепіпеди.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="652"/>
@@ -18546,12 +18597,12 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="657"/>
         <source>%1: no depth given, shown %2 mm deep</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: глибину не задано, показано глибиною %2 мм</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="761"/>
         <source>There is nothing to export: the folio has no mounting surface.</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає чого експортувати: аркуш не має монтажної поверхні.</translation>
     </message>
 </context>
 <context>
@@ -18560,57 +18611,57 @@ Skipped: %3</source>
         <location filename="../sources/panel/panel3dview.cpp" line="149"/>
         <source>%1°</source>
         <comment>angles about x, y, z</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1°</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="150"/>
         <source>automatic (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>автоматично (%1)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1018"/>
         <source>3D view of the cabinet layout</source>
-        <translation type="unfinished"></translation>
+        <translation>3D-вигляд компонування шафи</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1035"/>
         <source>Iso</source>
-        <translation type="unfinished"></translation>
+        <translation>Ізо</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1035"/>
         <source>Isometric view</source>
-        <translation type="unfinished"></translation>
+        <translation>Ізометричний вигляд</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1036"/>
         <source>Front</source>
-        <translation type="unfinished"></translation>
+        <translation>Спереду</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1036"/>
         <source>View from the front</source>
-        <translation type="unfinished"></translation>
+        <translation>Вигляд спереду</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1037"/>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>Згори</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1037"/>
         <source>View from above</source>
-        <translation type="unfinished"></translation>
+        <translation>Вигляд згори</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1038"/>
         <source>Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Умістити</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1038"/>
         <source>Show the whole scene</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати всю сцену</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1040"/>
@@ -18620,28 +18671,28 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1040"/>
         <source>Read the layout of the folio again</source>
-        <translation type="unfinished"></translation>
+        <translation>Знову прочитати компонування аркуша</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1043"/>
         <source>Export glTF...</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт glTF...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1043"/>
         <source>Save the scene as glTF (.glb) for a 3D viewer or a CAD program</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти сцену як glTF (.glb) для 3D-переглядача або програми САПР</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1107"/>
         <location filename="../sources/panel/panel3dview.cpp" line="1435"/>
         <source>Align STEP model</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти модель STEP</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1132"/>
         <source>Turn by 90°</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернути на 90°</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
@@ -18656,67 +18707,67 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
         <source>Z</source>
-        <translation type="unfinished"></translation>
+        <translation>Z</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1137"/>
         <source>across the layout</source>
-        <translation type="unfinished"></translation>
+        <translation>впоперек компонування</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1137"/>
         <source>up the layout</source>
-        <translation type="unfinished"></translation>
+        <translation>вгору по компонуванню</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1137"/>
         <source>out of the layout, towards you</source>
-        <translation type="unfinished"></translation>
+        <translation>з компонування, до вас</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1144"/>
         <source>The %1 axis: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Вісь %1: %2</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1151"/>
         <source>+90°</source>
-        <translation type="unfinished"></translation>
+        <translation>+90°</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1151"/>
         <source>−90°</source>
-        <translation type="unfinished"></translation>
+        <translation>−90°</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1154"/>
         <source>Turn the model about %1 the way the arrows of its ring point (key %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернути модель навколо %1 у напрямку стрілок її кільця (клавіша %1)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1155"/>
         <source>Turn the model about %1 against the arrows of its ring (Shift+%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернути модель навколо %1 проти стрілок її кільця (Shift+%1)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1165"/>
         <source>Pick the front face</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати передню грань</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1169"/>
         <source>Then click the face of the model that should look to the front of the cabinet: the model is turned so, and about the front so it fits its footprint best</source>
-        <translation type="unfinished"></translation>
+        <translation>Потім клацніть грань моделі, яка має дивитися на передню сторону шафи: модель повертається так, а також навколо передньої осі, щоб найкраще вписатися у свій контур</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1176"/>
         <source>Place face on plate (F)</source>
-        <translation type="unfinished"></translation>
+        <translation>Покласти грань на панель (F)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1180"/>
         <source>Then click the face of the model that lies on the mounting plate or the DIN rail: the model is turned so, and about it so it fits its footprint best</source>
-        <translation type="unfinished"></translation>
+        <translation>Потім клацніть грань моделі, яка лежить на монтажній панелі чи DIN-рейці: модель повертається так, а також навколо неї, щоб найкраще вписатися у свій контур</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1189"/>
@@ -18726,17 +18777,17 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1205"/>
         <source>The turn about %1 of the layout; the model is turned about x first, then y, then z</source>
-        <translation type="unfinished"></translation>
+        <translation>Поворот навколо осі %1 компонування; модель повертається спочатку навколо x, потім y, потім z</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1223"/>
         <source>Drag a ring to turn freely: between the dashed circles it snaps to 45°, on the scale just outside the ring to 5°.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетягніть кільце, щоб вільно повертати: між пунктирними колами поворот прив&apos;язується до 45°, на шкалі одразу за кільцем — до 5°.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1230"/>
         <source>Shift</source>
-        <translation type="unfinished"></translation>
+        <translation>Зсув</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1243"/>
@@ -18746,27 +18797,27 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1257"/>
         <source>Or Ctrl + drag the model, or the arrow keys and Page Up/Down (Shift: 10 mm, Ctrl: 0.1 mm).</source>
-        <translation type="unfinished"></translation>
+        <translation>Або Ctrl + перетягування моделі, або клавіші зі стрілками й Page Up/Down (Shift: 10 мм, Ctrl: 0,1 мм).</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1280"/>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматично</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1283"/>
         <source>Turn the model to fit its footprint again and take the shift away</source>
-        <translation type="unfinished"></translation>
+        <translation>Знову повернути модель під її контур і прибрати зсув</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1294"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1298"/>
         <source>Take back the last turn or shift made here (Ctrl+Z in the view)</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати останній зроблений тут поворот чи зсув (Ctrl+Z у вигляді)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1302"/>
@@ -18776,18 +18827,18 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1306"/>
         <source>Make the step taken back again (Ctrl+Y in the view)</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити скасований крок (Ctrl+Y у вигляді)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1316"/>
         <location filename="../sources/panel/panel3dview.cpp" line="1439"/>
         <source>Discard</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкинути</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1319"/>
         <source>Show every model as the project has it again</source>
-        <translation type="unfinished"></translation>
+        <translation>Знову показати кожну модель так, як вона є в проєкті</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1321"/>
@@ -18799,87 +18850,87 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1324"/>
         <source>Keep the alignment in the project (step_orientation or step_rotation, and step_offset), one undo step</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти вирівнювання в проєкті (step_orientation або step_rotation і step_offset) одним кроком скасування</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1341"/>
         <source>%1 has no STEP model.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 не має моделі STEP.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1345"/>
         <source>Click a device with a STEP model in the view to turn and shift its model. Cabinet layout &gt; Assign STEP model... gives a device one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть у вигляді пристрій із моделлю STEP, щоб повертати й зсувати його модель. Компонування шафи &gt; Призначити модель STEP... призначає її пристрою.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1347"/>
         <source>This build reads no STEP models (built without Open CASCADE).</source>
-        <translation type="unfinished"></translation>
+        <translation>Ця збірка не читає моделей STEP (зібрано без Open CASCADE).</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1353"/>
         <source>%1 – %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 – %2</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1354"/>
         <source>Click a ring to turn the model by 90° the way its arrows point, Shift + click the other way.</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть кільце, щоб повернути модель на 90° у напрямку його стрілок, Shift + клацання — у протилежний бік.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1364"/>
         <source>Model: %1 × %2 × %3 mm&lt;br&gt;Footprint: %4 × %5 mm&lt;br&gt;Orientation: %6</source>
-        <translation type="unfinished"></translation>
+        <translation>Модель: %1 × %2 × %3 мм&lt;br&gt;Контур: %4 × %5 мм&lt;br&gt;Орієнтація: %6</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1369"/>
         <source>Width and height do not match the footprint: turn the model, or check width_mm and height_mm.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ширина й висота не відповідають контуру: поверніть модель або перевірте width_mm і height_mm.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1376"/>
         <source>Apply (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Застосувати (%1)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panel3dview.cpp" line="1410"/>
         <source>Align %n STEP model(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Вирівняти %n модель STEP</numerusform>
+            <numerusform>Вирівняти %n моделі STEP</numerusform>
+            <numerusform>Вирівняти %n моделей STEP</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panel3dview.cpp" line="1436"/>
         <source>The alignment of %n STEP model(s) is not applied yet.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Вирівнювання %n моделі STEP ще не застосовано.</numerusform>
+            <numerusform>Вирівнювання %n моделей STEP ще не застосовано.</numerusform>
+            <numerusform>Вирівнювання %n моделей STEP ще не застосовано.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1468"/>
         <source>This folio has no mounting surface (Cabinet layout &gt; Insert mounting surface).</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей аркуш не має монтажної поверхні (Компонування шафи &gt; Вставити монтажну поверхню).</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panel3dview.cpp" line="1470"/>
         <source>%n bodies; a click selects the part on the folio.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n тіло; клацання вибирає деталь на аркуші.</numerusform>
+            <numerusform>%n тіла; клацання вибирає деталь на аркуші.</numerusform>
+            <numerusform>%n тіл; клацання вибирає деталь на аркуші.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panel3dview.cpp" line="1474"/>
         <source>... and %n more</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>... і ще %n</numerusform>
+            <numerusform>... і ще %n</numerusform>
+            <numerusform>... і ще %n</numerusform>
         </translation>
     </message>
     <message>
@@ -18887,17 +18938,17 @@ Skipped: %3</source>
         <location filename="../sources/panel/panel3dview.cpp" line="1488"/>
         <location filename="../sources/panel/panel3dview.cpp" line="1494"/>
         <source>Export 3D view</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати 3D-вигляд</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1485"/>
         <source>This folio has no mounting surface: there is nothing to export.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей аркуш не має монтажної поверхні: немає чого експортувати.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1489"/>
         <source>glTF binary (*.glb)</source>
-        <translation type="unfinished"></translation>
+        <translation>Двійковий glTF (*.glb)</translation>
     </message>
 </context>
 <context>
@@ -18905,37 +18956,37 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="167"/>
         <source>Drag: turn, right drag: move, wheel: zoom, click: select on the folio</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетягування: поворот, перетягування правою кнопкою: переміщення, коліщатко: масштаб, клацання: вибір на аркуші</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="245"/>
         <source>Nothing to show</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає чого показати</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="659"/>
         <source>snaps to 45°</source>
-        <translation type="unfinished"></translation>
+        <translation>прив&apos;язка до 45°</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="659"/>
         <source>snaps to 5°</source>
-        <translation type="unfinished"></translation>
+        <translation>прив&apos;язка до 5°</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="659"/>
         <source>free</source>
-        <translation type="unfinished"></translation>
+        <translation>вільно</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="719"/>
         <source>Click the face of the model that looks to the front (Esc: cancel)</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть грань моделі, що дивиться вперед (Esc: скасувати)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="720"/>
         <source>Click the face of the model that lies on the mounting plate (Esc: cancel)</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть грань моделі, що лежить на монтажній панелі (Esc: скасувати)</translation>
     </message>
 </context>
 <context>
@@ -18943,122 +18994,122 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="202"/>
         <source>Build cabinet layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати компонування шафи</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="241"/>
         <source>Mounting surface</source>
-        <translation type="unfinished"></translation>
+        <translation>Монтажна поверхня</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="242"/>
         <source>A mounting plate, door or wall of its real size, drawn to scale.</source>
-        <translation type="unfinished"></translation>
+        <translation>Монтажна панель, двері чи стінка реального розміру, накреслені в масштабі.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="243"/>
         <source>Insert...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="251"/>
         <source>Rows of devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Ряди пристроїв</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="257"/>
         <source>Width of the ducts</source>
-        <translation type="unfinished"></translation>
+        <translation>Ширина кабельних каналів</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="258"/>
         <source>Insert</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="261"/>
         <source>Insert a mounting surface on this folio first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Спочатку вставте монтажну поверхню на цей аркуш.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelassistant.cpp" line="266"/>
         <source>The mounting surface is too small for %n row(s) of this duct width.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Монтажна поверхня замала для %n ряду з такою шириною каналу.</numerusform>
+            <numerusform>Монтажна поверхня замала для %n рядів з такою шириною каналу.</numerusform>
+            <numerusform>Монтажна поверхня замала для %n рядів з такою шириною каналу.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="272"/>
         <source>DIN rails and cable ducts</source>
-        <translation type="unfinished"></translation>
+        <translation>DIN-рейки та кабельні канали</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="273"/>
         <source>Ducts along the edges and between the rows, one DIN rail per row. Move or stretch them afterwards.</source>
-        <translation type="unfinished"></translation>
+        <translation>Канали вздовж країв і між рядами, одна DIN-рейка на ряд. Потім їх можна переміщувати чи розтягувати.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="276"/>
         <source>Devices from the schematic</source>
-        <translation type="unfinished"></translation>
+        <translation>Пристрої зі схеми</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="277"/>
         <source>The devices of the project as rectangles of their size on the DIN rails.</source>
-        <translation type="unfinished"></translation>
+        <translation>Пристрої проєкту у вигляді прямокутників їхнього розміру на DIN-рейках.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="278"/>
         <location filename="../sources/panel/panelassistant.cpp" line="281"/>
         <source>Place...</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="279"/>
         <source>Terminal strips</source>
-        <translation type="unfinished"></translation>
+        <translation>Клемні колодки</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="280"/>
         <source>The terminal strips of the project, as long as their terminals are wide.</source>
-        <translation type="unfinished"></translation>
+        <translation>Клемні колодки проєкту завдовжки із сумарну ширину їхніх клем.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="282"/>
         <source>Check</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="283"/>
         <source>Parts on each other, in a duct, beyond the surface, without a hold, too close, full ducts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Деталі одна на одній, у каналі, за межами поверхні, без кріплення, надто близько, заповнені канали.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="284"/>
         <source>Layout check</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка компонування</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="289"/>
         <source>DXF...</source>
-        <translation type="unfinished"></translation>
+        <translation>DXF...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="290"/>
         <source>Wire list...</source>
-        <translation type="unfinished"></translation>
+        <translation>Список проводів...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="291"/>
         <source>Manufacturing</source>
-        <translation type="unfinished"></translation>
+        <translation>Виготовлення</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="292"/>
         <source>The drilling patterns as DXF and the wire list as CSV.</source>
-        <translation type="unfinished"></translation>
+        <translation>Шаблони свердління у DXF і список проводів у CSV.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="338"/>
@@ -19066,57 +19117,57 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelassistant.cpp" line="340"/>
         <location filename="../sources/panel/panelassistant.cpp" line="341"/>
         <source>Not yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ще ні.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelassistant.cpp" line="338"/>
         <source>%n mounting surface(s) on this folio.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n монтажна поверхня на цьому аркуші.</numerusform>
+            <numerusform>%n монтажні поверхні на цьому аркуші.</numerusform>
+            <numerusform>%n монтажних поверхонь на цьому аркуші.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelassistant.cpp" line="339"/>
         <source>%n DIN rail(s) and duct(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n DIN-рейка та канал.</numerusform>
+            <numerusform>%n DIN-рейки та канали.</numerusform>
+            <numerusform>%n DIN-рейок і каналів.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelassistant.cpp" line="340"/>
         <source>%n device(s) placed.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Розміщено %n пристрій.</numerusform>
+            <numerusform>Розміщено %n пристрої.</numerusform>
+            <numerusform>Розміщено %n пристроїв.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelassistant.cpp" line="341"/>
         <source>%n terminal strip(s) placed.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Розміщено %n клемну колодку.</numerusform>
+            <numerusform>Розміщено %n клемні колодки.</numerusform>
+            <numerusform>Розміщено %n клемних колодок.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelassistant.cpp" line="342"/>
         <source>%n finding(s) to look at.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n зауваження для перегляду.</numerusform>
+            <numerusform>%n зауваження для перегляду.</numerusform>
+            <numerusform>%n зауважень для перегляду.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="342"/>
         <source>No findings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зауважень немає.</translation>
     </message>
 </context>
 <context>
@@ -19124,62 +19175,62 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="165"/>
         <source>insert mounting surface %1</source>
-        <translation type="unfinished"></translation>
+        <translation>вставити монтажну поверхню %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="184"/>
         <source>insert DIN rail</source>
-        <translation type="unfinished"></translation>
+        <translation>вставити DIN-рейку</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="184"/>
         <source>insert cable duct</source>
-        <translation type="unfinished"></translation>
+        <translation>вставити кабельний канал</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="206"/>
         <source>insert DIN rails and cable ducts</source>
-        <translation type="unfinished"></translation>
+        <translation>вставити DIN-рейки та кабельні канали</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="232"/>
         <source>insert cut-out</source>
-        <translation type="unfinished"></translation>
+        <translation>вставити виріз</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="241"/>
         <source>insert keep-out area</source>
-        <translation type="unfinished"></translation>
+        <translation>вставити заборонену зону</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="358"/>
         <source>place devices on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>розмістити пристрої на %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="401"/>
         <source>Without a size, not placed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Без розміру, не розміщено: %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="403"/>
         <source>Larger than the mounting surface, not placed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Більше за монтажну поверхню, не розміщено: %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="440"/>
         <source>Terminal strip %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Клемна колодка %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="442"/>
         <source>place terminal strip %1</source>
-        <translation type="unfinished"></translation>
+        <translation>розмістити клемну колодку %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelbuilder.cpp" line="577"/>
         <source>place %1</source>
-        <translation type="unfinished"></translation>
+        <translation>розмістити %1</translation>
     </message>
 </context>
 <context>
@@ -19187,59 +19238,59 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="99"/>
         <source>cable duct</source>
-        <translation type="unfinished"></translation>
+        <translation>кабельний канал</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="131"/>
         <location filename="../sources/panel/panelcheck.cpp" line="143"/>
         <source>(no label)</source>
-        <translation type="unfinished"></translation>
+        <translation>(без позначення)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="134"/>
         <source>%1: check the 2D footprint for %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: перевірте 2D-контур для %2</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="138"/>
         <source>%1: reaches beyond the mounting surface</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: виходить за межі монтажної поверхні</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="147"/>
         <source>%1: lies on %2 (%3)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: лежить на %2 (%3)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="153"/>
         <location filename="../sources/panel/panelcheck.cpp" line="163"/>
         <source>%1: %2 mm from %3, %4 mm needed</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2 мм від %3, потрібно %4 мм</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="158"/>
         <source>%1: lies in %2 (%3)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: лежить у %2 (%3)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="176"/>
         <source>%1: lies on a DIN rail but cannot be mounted on one</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: лежить на DIN-рейці, але не може монтуватися на неї</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="178"/>
         <source>%1: screwed to the surface (&quot;%2&quot;) but lies on a DIN rail</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: прикручено до поверхні («%2»), але лежить на DIN-рейці</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="180"/>
         <source>%1: neither on a DIN rail nor with a drilling pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: ні на DIN-рейці, ні з шаблоном свердління</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcheck.cpp" line="193"/>
         <source>%1: hole %2 at (%3 | %4) cuts into a hole of %5</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: отвір %2 у (%3 | %4) перетинає отвір %5</translation>
     </message>
 </context>
 <context>
@@ -19247,56 +19298,56 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="58"/>
         <source>Layout check</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка компонування</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="66"/>
         <source>Click a finding to select the part on the folio</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть зауваження, щоб вибрати деталь на аркуші</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="72"/>
         <source>A cable duct filled to this or more is a finding</source>
-        <translation type="unfinished"></translation>
+        <translation>Кабельний канал, заповнений до цього рівня чи більше, є зауваженням</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="74"/>
         <source>Duct fill limit</source>
-        <translation type="unfinished"></translation>
+        <translation>Межа заповнення каналу</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="75"/>
         <source>Check again</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірити знову</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="138"/>
         <source>No folio.</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає аркуша.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="143"/>
         <source>This folio has no mounting surface. Use &quot;Build cabinet layout...&quot; to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей аркуш не має монтажної поверхні. Щоб почати, скористайтеся «Побудувати компонування шафи...».</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="166"/>
         <source>Not on a layout yet: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ще не в компонуванні: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelassistant.cpp" line="167"/>
         <source>%n finding(s): click one to show the part.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n зауваження: клацніть його, щоб показати деталь.</numerusform>
+            <numerusform>%n зауваження: клацніть одне, щоб показати деталь.</numerusform>
+            <numerusform>%n зауважень: клацніть одне, щоб показати деталь.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panelassistant.cpp" line="168"/>
         <source>No findings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зауважень немає.</translation>
     </message>
 </context>
 <context>
@@ -19304,54 +19355,54 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="108"/>
         <source>Single enclosure, free-standing</source>
-        <translation type="unfinished"></translation>
+        <translation>Окрема оболонка, окремо стояча</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="109"/>
         <source>Single enclosure, against a wall</source>
-        <translation type="unfinished"></translation>
+        <translation>Окрема оболонка, біля стіни</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="110"/>
         <source>First or last of a row, free-standing</source>
-        <translation type="unfinished"></translation>
+        <translation>Перша чи остання в ряду, окремо стояча</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="111"/>
         <source>First or last of a row, against a wall</source>
-        <translation type="unfinished"></translation>
+        <translation>Перша чи остання в ряду, біля стіни</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="112"/>
         <source>Middle of a row, free-standing</source>
-        <translation type="unfinished"></translation>
+        <translation>Посередині ряду, окремо стояча</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="113"/>
         <source>Middle of a row, against a wall</source>
-        <translation type="unfinished"></translation>
+        <translation>Посередині ряду, біля стіни</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="114"/>
         <source>Middle of a row, against a wall, top covered</source>
-        <translation type="unfinished"></translation>
+        <translation>Посередині ряду, біля стіни, верх закритий</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="196"/>
         <source>symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>символ</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="218"/>
         <source>schematic</source>
-        <translation type="unfinished"></translation>
+        <translation>схема</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="221"/>
         <location filename="../sources/panel/panelclimate.cpp" line="442"/>
         <location filename="../sources/panel/panelclimate.cpp" line="468"/>
         <source>layout</source>
-        <translation type="unfinished"></translation>
+        <translation>компонування</translation>
     </message>
 </context>
 <context>
@@ -19359,42 +19410,42 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="294"/>
         <source>Heat balance of the enclosure</source>
-        <translation type="unfinished"></translation>
+        <translation>Тепловий баланс оболонки</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="318"/>
         <source>Which faces of the enclosure give off heat (surface factors of IEC/TR 60890)</source>
-        <translation type="unfinished"></translation>
+        <translation>Які грані оболонки віддають тепло (коефіцієнти поверхні за IEC/TR 60890)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="322"/>
         <source>The warmest air the devices allow inside the enclosure</source>
-        <translation type="unfinished"></translation>
+        <translation>Найтепліше повітря всередині оболонки, яке допускають пристрої</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="325"/>
         <source>The coldest air the devices allow inside the enclosure</source>
-        <translation type="unfinished"></translation>
+        <translation>Найхолодніше повітря всередині оболонки, яке допускають пристрої</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="327"/>
         <source>Heat transfer coefficient of the walls. 3.85 is 1/(0.13 + 0.13): still air on both sides of a thin metal wall (EN ISO 6946)</source>
-        <translation type="unfinished"></translation>
+        <translation>Коефіцієнт теплопередачі стінок. 3,85 — це 1/(0,13 + 0,13): нерухоме повітря з обох боків тонкої металевої стінки (EN ISO 6946)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="331"/>
         <source>The share of the devices&apos; power loss there at the same time (1: all at full load)</source>
-        <translation type="unfinished"></translation>
+        <translation>Частка втрат потужності пристроїв, що виникають одночасно (1: усі на повному навантаженні)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="333"/>
         <source>Power loss not in the table: wiring, busbars, devices not on the layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Втрати потужності, яких немає в таблиці: проводка, шини, пристрої поза компонуванням</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="336"/>
         <source>estimated: %1 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>оцінка: %1 мм</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="343"/>
@@ -19404,57 +19455,57 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="345"/>
         <source>Installation:</source>
-        <translation type="unfinished"></translation>
+        <translation>Встановлення:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="346"/>
         <source>Width:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ширина:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="347"/>
         <source>Height:</source>
-        <translation type="unfinished"></translation>
+        <translation>Висота:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="348"/>
         <source>Depth:</source>
-        <translation type="unfinished"></translation>
+        <translation>Глибина:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="349"/>
         <source>Heat transfer of the walls k:</source>
-        <translation type="unfinished"></translation>
+        <translation>Теплопередача стінок k:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="350"/>
         <source>Highest ambient temperature:</source>
-        <translation type="unfinished"></translation>
+        <translation>Найвища температура довкілля:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="351"/>
         <source>Highest inside temperature allowed:</source>
-        <translation type="unfinished"></translation>
+        <translation>Найвища допустима внутрішня температура:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="352"/>
         <source>Lowest ambient temperature:</source>
-        <translation type="unfinished"></translation>
+        <translation>Найнижча температура довкілля:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="353"/>
         <source>Lowest inside temperature allowed:</source>
-        <translation type="unfinished"></translation>
+        <translation>Найнижча допустима внутрішня температура:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="354"/>
         <source>Simultaneity factor:</source>
-        <translation type="unfinished"></translation>
+        <translation>Коефіцієнт одночасності:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="355"/>
         <source>Further power loss:</source>
-        <translation type="unfinished"></translation>
+        <translation>Додаткові втрати потужності:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="358"/>
@@ -19464,128 +19515,128 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="358"/>
         <source>Power loss (W)</source>
-        <translation type="unfinished"></translation>
+        <translation>Втрати потужності (Вт)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="358"/>
         <source>From</source>
-        <translation type="unfinished"></translation>
+        <translation>Звідки</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="361"/>
         <source>The power loss of each device; a value typed here, 0 included, is kept by the device on the layout (information power_loss_w). Clear the cell to take the value of the symbol or the schematic again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Втрати потужності кожного пристрою; введене тут значення, зокрема 0, зберігається пристроєм у компонуванні (інформація power_loss_w). Очистьте комірку, щоб знову взяти значення із символу чи схеми.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="388"/>
         <source>A guide value for planning: even power loss, mixed air inside, sea level. It does not replace the verification of the temperature rise of IEC 61439-1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Орієнтовне значення для планування: рівномірні втрати потужності, перемішане повітря всередині, рівень моря. Не замінює перевірку перевищення температури за IEC 61439-1.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="480"/>
         <source>A size not given is estimated from the mounting surface.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не заданий розмір оцінюється за монтажною поверхнею.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="485"/>
         <source>Power loss of the devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Втрати потужності пристроїв</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="485"/>
         <location filename="../sources/panel/panelclimate.cpp" line="487"/>
         <source>%1 W</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 Вт</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="486"/>
         <source>Devices without power loss</source>
-        <translation type="unfinished"></translation>
+        <translation>Пристрої без втрат потужності</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="487"/>
         <source>Power loss counted P</source>
-        <translation type="unfinished"></translation>
+        <translation>Враховані втрати потужності P</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="488"/>
         <source>Effective surface A&lt;sub&gt;e&lt;/sub&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>Ефективна поверхня A&lt;sub&gt;e&lt;/sub&gt;</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="488"/>
         <source>%1 m²</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 м²</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="489"/>
         <source>Heat through the walls k·A&lt;sub&gt;e&lt;/sub&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>Тепло через стінки k·A&lt;sub&gt;e&lt;/sub&gt;</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="489"/>
         <source>%1 W/K</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 Вт/K</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="490"/>
         <source>Temperature rise without cooling</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевищення температури без охолодження</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="490"/>
         <source>%1 K</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 K</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="491"/>
         <source>Inside without cooling</source>
-        <translation type="unfinished"></translation>
+        <translation>Всередині без охолодження</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="491"/>
         <source>%1 °C</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 °C</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="494"/>
         <source>No cooling needed: the walls give off the power loss below %1 °C inside.</source>
-        <translation type="unfinished"></translation>
+        <translation>Охолодження не потрібне: стінки відводять втрати потужності при температурі всередині нижче %1 °C.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="497"/>
         <source>Cooling needed: take away %1 W to keep %2 °C inside.</source>
-        <translation type="unfinished"></translation>
+        <translation>Потрібне охолодження: відведіть %1 Вт, щоб утримати %2 °C всередині.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="501"/>
         <source>Filter fan: at least %1 m³/h</source>
-        <translation type="unfinished"></translation>
+        <translation>Фільтрувальний вентилятор: щонайменше %1 м³/год</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="502"/>
         <source>Air/air heat exchanger: at least %1 W/K</source>
-        <translation type="unfinished"></translation>
+        <translation>Теплообмінник повітря/повітря: щонайменше %1 Вт/K</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="504"/>
         <source>The air outside is not cooler than allowed inside: a fan or a heat exchanger cannot do it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зовнішнє повітря не холодніше за допустиме всередині: вентилятор чи теплообмінник тут не допоможуть.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="510"/>
         <source>Heating needed: bring in %1 W to keep %2 °C inside at %3 °C outside, devices off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Потрібне обігрівання: подайте %1 Вт, щоб утримати %2 °C всередині при %3 °C ззовні з вимкненими пристроями.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="513"/>
         <source>No heating needed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Обігрівання не потрібне.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="522"/>
         <source>edit heat balance of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>змінити тепловий баланс %1</translation>
     </message>
 </context>
 <context>
@@ -19593,52 +19644,52 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="97"/>
         <source>Mounting surface</source>
-        <translation type="unfinished"></translation>
+        <translation>Монтажна поверхня</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="243"/>
         <source>Cut-out</source>
-        <translation type="unfinished"></translation>
+        <translation>Виріз</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="262"/>
         <source>DIN rail</source>
-        <translation type="unfinished"></translation>
+        <translation>DIN-рейка</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="262"/>
         <source>Cable duct</source>
-        <translation type="unfinished"></translation>
+        <translation>Кабельний канал</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="266"/>
         <source>%1: a hole spacing of %2 mm is too small, only the end holes are drilled</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: крок отворів %2 мм замалий, свердляться лише крайні отвори</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="330"/>
         <source>%1: hole %2 is outside the surface and is left out</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: отвір %2 поза поверхнею і пропускається</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="335"/>
         <source>%1: hole %2 is in a keep-out area and is left out</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: отвір %2 у забороненій зоні і пропускається</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="347"/>
         <source>DIN rail %1 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>DIN-рейка %1 мм</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="348"/>
         <source>Cable duct %1 x %2 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>Кабельний канал %1 x %2 мм</translation>
     </message>
     <message>
         <location filename="../sources/panel/panellayout.cpp" line="360"/>
         <source>%1: %2 piece(s), %3 mm, total %4 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: штук: %2, %3 мм, разом %4 мм</translation>
     </message>
 </context>
 <context>
@@ -19646,202 +19697,202 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="183"/>
         <source>Ca&amp;binet layout</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Компонування шафи</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="195"/>
         <source>Build cabinet layout...</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати компонування шафи...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="196"/>
         <source>The cabinet layout in a few guided steps, from the mounting surface to the manufacturing files</source>
-        <translation type="unfinished"></translation>
+        <translation>Компонування шафи за кілька покрокових етапів, від монтажної поверхні до файлів для виготовлення</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="199"/>
         <source>Insert mounting surface...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити монтажну поверхню...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="200"/>
         <source>A mounting plate, door or wall of its real size, drawn to scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Монтажна панель, двері чи стінка реального розміру, накреслені в масштабі</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="203"/>
         <source>Insert DIN rail...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити DIN-рейку...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="204"/>
         <source>A DIN rail on the mounting surface, with its fixing holes</source>
-        <translation type="unfinished"></translation>
+        <translation>DIN-рейка на монтажній поверхні з її кріпильними отворами</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="206"/>
         <source>Insert cable duct...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити кабельний канал...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="207"/>
         <source>A cable duct on the mounting surface, with its fixing holes</source>
-        <translation type="unfinished"></translation>
+        <translation>Кабельний канал на монтажній поверхні з його кріпильними отворами</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="209"/>
         <source>Insert DIN rails and cable ducts...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити DIN-рейки та кабельні канали...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="210"/>
         <source>Ducts along the edges and between rows of devices, one DIN rail per row</source>
-        <translation type="unfinished"></translation>
+        <translation>Канали вздовж країв і між рядами пристроїв, одна DIN-рейка на ряд</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="213"/>
         <source>Place devices from the schematic...</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити пристрої зі схеми...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="214"/>
         <source>The devices of the project as rectangles of their size on the DIN rails</source>
-        <translation type="unfinished"></translation>
+        <translation>Пристрої проєкту у вигляді прямокутників їхнього розміру на DIN-рейках</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="216"/>
         <source>Place terminal strips...</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити клемні колодки...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="217"/>
         <source>The terminal strips of the project on the DIN rails, as long as their terminals are wide</source>
-        <translation type="unfinished"></translation>
+        <translation>Клемні колодки проєкту на DIN-рейках, завдовжки із сумарну ширину їхніх клем</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="220"/>
         <source>Insert cut-out...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити виріз...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="221"/>
         <source>A hole or cut-out in the mounting surface</source>
-        <translation type="unfinished"></translation>
+        <translation>Отвір або виріз у монтажній поверхні</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="223"/>
         <source>Insert keep-out area</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити заборонену зону</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="224"/>
         <source>An area of the mounting surface where no hole may be drilled</source>
-        <translation type="unfinished"></translation>
+        <translation>Ділянка монтажної поверхні, де не можна свердлити отвори</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="227"/>
         <source>Drilling view</source>
-        <translation type="unfinished"></translation>
+        <translation>Вигляд свердління</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="230"/>
         <source>Show the holes and the outlines of the devices over the layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати отвори й контури пристроїв поверх компонування</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="232"/>
         <source>Export drilling patterns (DXF)...</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати шаблони свердління (DXF)...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="234"/>
         <source>One DXF file per mounting surface of the folio with every hole and cut-out</source>
-        <translation type="unfinished"></translation>
+        <translation>Один файл DXF на кожну монтажну поверхню аркуша з усіма отворами й вирізами</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="236"/>
         <source>Export wire list (CSV)...</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати список проводів (CSV)...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="238"/>
         <source>The wires between the devices of each mounting surface, routed through the cable ducts</source>
-        <translation type="unfinished"></translation>
+        <translation>Проводи між пристроями кожної монтажної поверхні, прокладені через кабельні канали</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="241"/>
         <source>Layout check</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка компонування</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="243"/>
         <source>Show the findings of the cabinet layout in a side panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати зауваження до компонування шафи на бічній панелі</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="246"/>
         <source>3D view...</source>
-        <translation type="unfinished"></translation>
+        <translation>3D-вигляд...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="248"/>
         <source>The layout of the folio in 3D, with an export as glTF</source>
-        <translation type="unfinished"></translation>
+        <translation>Компонування аркуша в 3D з експортом у glTF</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="250"/>
         <source>Assign STEP model...</source>
-        <translation type="unfinished"></translation>
+        <translation>Призначити модель STEP...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="251"/>
         <source>Show the selected devices in the 3D view with a STEP file of your choice</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати вибрані пристрої в 3D-вигляді з вибраним вами файлом STEP</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="253"/>
         <source>Heat balance of the enclosure...</source>
-        <translation type="unfinished"></translation>
+        <translation>Тепловий баланс оболонки...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="255"/>
         <source>Power loss of the devices, temperature inside the enclosure and the cooling or heating it needs</source>
-        <translation type="unfinished"></translation>
+        <translation>Втрати потужності пристроїв, температура всередині оболонки та потрібне їй охолодження чи обігрівання</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="303"/>
         <source>Insert mounting surface</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити монтажну поверхню</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="318"/>
         <source>Fit to the folio</source>
-        <translation type="unfinished"></translation>
+        <translation>Умістити на аркуші</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="320"/>
         <source>%1 mm per drawing unit</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 мм на одиницю креслення</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="322"/>
         <source>bottom left</source>
-        <translation type="unfinished"></translation>
+        <translation>знизу ліворуч</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="322"/>
         <source>top left</source>
-        <translation type="unfinished"></translation>
+        <translation>згори ліворуч</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="322"/>
         <source>top right</source>
-        <translation type="unfinished"></translation>
+        <translation>згори праворуч</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="322"/>
         <source>bottom right</source>
-        <translation type="unfinished"></translation>
+        <translation>знизу праворуч</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="324"/>
@@ -19854,7 +19905,7 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelmenu.cpp" line="325"/>
         <location filename="../sources/panel/panelmenu.cpp" line="404"/>
         <source>Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Ширина</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="326"/>
@@ -19865,17 +19916,17 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="327"/>
         <source>Sheet thickness</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина листа</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="328"/>
         <source>Scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштаб</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="329"/>
         <source>Zero point</source>
-        <translation type="unfinished"></translation>
+        <translation>Нульова точка</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="330"/>
@@ -19886,12 +19937,12 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="337"/>
         <source>This folio holds a schematic: the mounting surface goes on a new folio.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей аркуш містить схему: монтажна поверхня розміститься на новому аркуші.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="354"/>
         <source>insert mounting surface %1</source>
-        <translation type="unfinished"></translation>
+        <translation>вставити монтажну поверхню %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="371"/>
@@ -19909,7 +19960,7 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelmenu.cpp" line="782"/>
         <location filename="../sources/panel/panelmenu.cpp" line="905"/>
         <source>Cabinet layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Компонування шафи</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="371"/>
@@ -19919,17 +19970,17 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelmenu.cpp" line="541"/>
         <location filename="../sources/panel/panelmenu.cpp" line="605"/>
         <source>Insert a mounting surface on this folio first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Спочатку вставте монтажну поверхню на цей аркуш.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="379"/>
         <source>Insert DIN rail</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити DIN-рейку</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="379"/>
         <source>Insert cable duct</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити кабельний канал</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="383"/>
@@ -19944,28 +19995,28 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="389"/>
         <source>Distance of the centre line from the zero edge of the surface</source>
-        <translation type="unfinished"></translation>
+        <translation>Відстань осьової лінії від нульового краю поверхні</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="391"/>
         <location filename="../sources/panel/panelmenu.cpp" line="480"/>
         <source>Tapped hole</source>
-        <translation type="unfinished"></translation>
+        <translation>Різьбовий отвір</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="392"/>
         <source>Through hole</source>
-        <translation type="unfinished"></translation>
+        <translation>Наскрізний отвір</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="394"/>
         <source>Nominal size of the thread (M5: 5) or diameter of the hole</source>
-        <translation type="unfinished"></translation>
+        <translation>Номінальний розмір різьби (M5: 5) або діаметр отвору</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="396"/>
         <source>0: a hole at each end only</source>
-        <translation type="unfinished"></translation>
+        <translation>0: лише по одному отвору на кожному кінці</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="402"/>
@@ -19980,71 +20031,71 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="405"/>
         <source>Height above the surface</source>
-        <translation type="unfinished"></translation>
+        <translation>Висота над поверхнею</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="406"/>
         <source>Position of the centre line</source>
-        <translation type="unfinished"></translation>
+        <translation>Положення осьової лінії</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="407"/>
         <source>Fixing</source>
-        <translation type="unfinished"></translation>
+        <translation>Кріплення</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="408"/>
         <source>Fixing size</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір кріплення</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="409"/>
         <source>Hole spacing</source>
-        <translation type="unfinished"></translation>
+        <translation>Крок отворів</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="410"/>
         <source>End distance</source>
-        <translation type="unfinished"></translation>
+        <translation>Відстань від краю</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="411"/>
         <source>Rows of holes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ряди отворів</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="446"/>
         <source>Insert DIN rails and cable ducts</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити DIN-рейки та кабельні канали</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="452"/>
         <source>Rows of devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Ряди пристроїв</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="453"/>
         <source>Width of the ducts</source>
-        <translation type="unfinished"></translation>
+        <translation>Ширина каналів</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelmenu.cpp" line="460"/>
         <source>The mounting surface is too small for %n row(s) of this duct width.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Монтажна поверхня замала для %n ряду з такою шириною каналу.</numerusform>
+            <numerusform>Монтажна поверхня замала для %n рядів з такою шириною каналу.</numerusform>
+            <numerusform>Монтажна поверхня замала для %n рядів з такою шириною каналу.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="476"/>
         <source>Insert cut-out</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити виріз</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="479"/>
         <source>Round hole</source>
-        <translation type="unfinished"></translation>
+        <translation>Круглий отвір</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="481"/>
@@ -20054,47 +20105,47 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="482"/>
         <source>Slot</source>
-        <translation type="unfinished"></translation>
+        <translation>Паз</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="485"/>
         <source>0: as high as wide</source>
-        <translation type="unfinished"></translation>
+        <translation>0: висота дорівнює ширині</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="490"/>
         <source>Kind</source>
-        <translation type="unfinished"></translation>
+        <translation>Вид</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="491"/>
         <source>Diameter / width</source>
-        <translation type="unfinished"></translation>
+        <translation>Діаметр / ширина</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="493"/>
         <source>Corner radius</source>
-        <translation type="unfinished"></translation>
+        <translation>Радіус кута</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="494"/>
         <source>Centre x</source>
-        <translation type="unfinished"></translation>
+        <translation>Центр x</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="495"/>
         <source>Centre y</source>
-        <translation type="unfinished"></translation>
+        <translation>Центр y</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="546"/>
         <source>The project has no devices with a label.</source>
-        <translation type="unfinished"></translation>
+        <translation>У проєкті немає пристроїв з позначенням.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="550"/>
         <source>Place devices on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити пристрої на %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="553"/>
@@ -20104,43 +20155,43 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="553"/>
         <source>Width mm</source>
-        <translation type="unfinished"></translation>
+        <translation>Ширина, мм</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="553"/>
         <source>Height mm</source>
-        <translation type="unfinished"></translation>
+        <translation>Висота, мм</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="553"/>
         <source>Depth mm</source>
-        <translation type="unfinished"></translation>
+        <translation>Глибина, мм</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="558"/>
         <source>%1 (already placed)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (уже розміщено)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="567"/>
         <source>The sizes come from the informations width_mm, height_mm and depth_mm of each device; type them here for a device that has none.</source>
-        <translation type="unfinished"></translation>
+        <translation>Розміри беруться з інформації width_mm, height_mm і depth_mm кожного пристрою; введіть їх тут для пристрою, який їх не має.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="571"/>
         <location filename="../sources/panel/panelmenu.cpp" line="646"/>
         <source>Place</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="612"/>
         <source>The project has no terminal strip with terminals.</source>
-        <translation type="unfinished"></translation>
+        <translation>У проєкті немає клемної колодки з клемами.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="616"/>
         <source>Place terminal strips</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити клемні колодки</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="619"/>
@@ -20150,74 +20201,74 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="619"/>
         <source>Terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>Клеми</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="619"/>
         <source>Length mm</source>
-        <translation type="unfinished"></translation>
+        <translation>Довжина, мм</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="639"/>
         <source>How far the terminals reach across the rail</source>
-        <translation type="unfinished"></translation>
+        <translation>Наскільки клеми виступають поперек рейки</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="641"/>
         <source>Height of the terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>Висота клем</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="642"/>
         <source>The width of each terminal is the one of the terminal strip editor; a terminal without one counts with the reference width.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ширина кожної клеми береться з редактора клемних колодок; клема без ширини враховується з базовою шириною.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="663"/>
         <source>No DIN rail with room for: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає DIN-рейки з місцем для: %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="700"/>
         <location filename="../sources/panel/panelmenu.cpp" line="782"/>
         <location filename="../sources/panel/panelmenu.cpp" line="905"/>
         <source>This folio has no mounting surface.</source>
-        <translation type="unfinished"></translation>
+        <translation>На цьому аркуші немає монтажної поверхні.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="704"/>
         <location filename="../sources/panel/panelmenu.cpp" line="732"/>
         <source>Export drilling patterns (DXF)</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати схеми свердління (DXF)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="705"/>
         <source>Label each hole with what made it (layer LABEL)</source>
-        <translation type="unfinished"></translation>
+        <translation>Підписати кожен отвір тим, що його створило (шар LABEL)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="706"/>
         <source>Tapped holes as their core drill instead of the nominal size</source>
-        <translation type="unfinished"></translation>
+        <translation>Різьбові отвори — діаметром свердла під різьбу замість номінального розміру</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="712"/>
         <source>Folder for the DXF files</source>
-        <translation type="unfinished"></translation>
+        <translation>Тека для файлів DXF</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelmenu.cpp" line="726"/>
         <source>%1: %n hole(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: %n отвір</numerusform>
+            <numerusform>%1: %n отвори</numerusform>
+            <numerusform>%1: %n отворів</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="728"/>
         <source>%1: not written: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: не записано: %2</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="786"/>
@@ -20225,35 +20276,35 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelmenu.cpp" line="815"/>
         <location filename="../sources/panel/panelmenu.cpp" line="819"/>
         <source>Export wire list (CSV)</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати список проводів (CSV)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="788"/>
         <source>Added at each end of a wire to its cut length</source>
-        <translation type="unfinished"></translation>
+        <translation>Додається на кожному кінці проводу до довжини відрізання</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="790"/>
         <source>Reserve at each end</source>
-        <translation type="unfinished"></translation>
+        <translation>Запас на кожному кінці</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="791"/>
         <source>The wires join the devices of a mounting surface that one potential of the schematic joins, the shortest way through the cable ducts. The cross-section is the one written on the conductors of the potential.</source>
-        <translation type="unfinished"></translation>
+        <translation>Проводи з&apos;єднують пристрої монтажної поверхні, які з&apos;єднує один потенціал схеми, найкоротшим шляхом через кабельні канали. Переріз береться з провідників цього потенціалу.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="801"/>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished"></translation>
+        <translation>Файли CSV (*.csv)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelmenu.cpp" line="820"/>
         <source>%1: %n wire(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: %n провід</numerusform>
+            <numerusform>%1: %n проводи</numerusform>
+            <numerusform>%1: %n проводів</numerusform>
         </translation>
     </message>
     <message>
@@ -20262,37 +20313,37 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelmenu.cpp" line="873"/>
         <location filename="../sources/panel/panelmenu.cpp" line="890"/>
         <source>Assign STEP model</source>
-        <translation type="unfinished"></translation>
+        <translation>Призначити модель STEP</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="852"/>
         <source>Select the devices on the folio first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Спочатку виберіть пристрої на аркуші.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="862"/>
         <source>A selected device already has a STEP model.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибраний пристрій уже має модель STEP.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="863"/>
         <source>Choose another file...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати інший файл...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="864"/>
         <source>Remove the model</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити модель</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="874"/>
         <source>STEP files (*.stp *.step *.STP *.STEP)</source>
-        <translation type="unfinished"></translation>
+        <translation>Файли STEP (*.stp *.step *.STP *.STEP)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="890"/>
         <source>Remove STEP model</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити модель STEP</translation>
     </message>
 </context>
 <context>
@@ -20300,58 +20351,58 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="57"/>
         <source>Kind</source>
-        <translation type="unfinished"></translation>
+        <translation>Вид</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="64"/>
         <source>Free text: what is ordered for this part</source>
-        <translation type="unfinished"></translation>
+        <translation>Довільний текст: що замовляється для цієї частини</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="72"/>
         <source>bottom left</source>
-        <translation type="unfinished"></translation>
+        <translation>внизу ліворуч</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="72"/>
         <source>top left</source>
-        <translation type="unfinished"></translation>
+        <translation>вгорі ліворуч</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="72"/>
         <source>top right</source>
-        <translation type="unfinished"></translation>
+        <translation>вгорі праворуч</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="72"/>
         <source>bottom right</source>
-        <translation type="unfinished"></translation>
+        <translation>внизу праворуч</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="75"/>
         <location filename="../sources/panel/panelshapewidget.cpp" line="86"/>
         <source>Tapped hole</source>
-        <translation type="unfinished"></translation>
+        <translation>Різьбовий отвір</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="76"/>
         <source>Through hole</source>
-        <translation type="unfinished"></translation>
+        <translation>Наскрізний отвір</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="78"/>
         <source>Nominal size of the thread (M5: 5) or diameter of the hole</source>
-        <translation type="unfinished"></translation>
+        <translation>Номінальний розмір різьби (M5: 5) або діаметр отвору</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="80"/>
         <source>0: a hole at each end only</source>
-        <translation type="unfinished"></translation>
+        <translation>0: лише по одному отвору на кожному кінці</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="85"/>
         <source>Round hole</source>
-        <translation type="unfinished"></translation>
+        <translation>Круглий отвір</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="87"/>
@@ -20361,7 +20412,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="88"/>
         <source>Slot</source>
-        <translation type="unfinished"></translation>
+        <translation>Паз</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="98"/>
@@ -20371,58 +20422,58 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="103"/>
         <source>Scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштаб</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="104"/>
         <source>Sheet thickness</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина листа</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="105"/>
         <source>Zero point</source>
-        <translation type="unfinished"></translation>
+        <translation>Нульова точка</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="106"/>
         <source>Height above the surface</source>
-        <translation type="unfinished"></translation>
+        <translation>Висота над поверхнею</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="107"/>
         <source>Fixing</source>
-        <translation type="unfinished"></translation>
+        <translation>Кріплення</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="108"/>
         <source>Fixing size</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір кріплення</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="109"/>
         <source>Hole spacing</source>
-        <translation type="unfinished"></translation>
+        <translation>Крок отворів</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="110"/>
         <source>End distance</source>
-        <translation type="unfinished"></translation>
+        <translation>Відстань від краю</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="111"/>
         <source>Rows of holes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ряди отворів</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="112"/>
         <location filename="../sources/panel/panelshapewidget.cpp" line="173"/>
         <source>Cut-out</source>
-        <translation type="unfinished"></translation>
+        <translation>Виріз</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="113"/>
         <source>Diameter / width</source>
-        <translation type="unfinished"></translation>
+        <translation>Діаметр / ширина</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="114"/>
@@ -20433,7 +20484,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="115"/>
         <source>Corner radius</source>
-        <translation type="unfinished"></translation>
+        <translation>Радіус кута</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="116"/>
@@ -20443,27 +20494,27 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="143"/>
         <source>Cabinet layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Компонування шафи</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="170"/>
         <source>Mounting surface</source>
-        <translation type="unfinished"></translation>
+        <translation>Монтажна поверхня</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="171"/>
         <source>DIN rail</source>
-        <translation type="unfinished"></translation>
+        <translation>DIN-рейка</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="172"/>
         <source>Cable duct</source>
-        <translation type="unfinished"></translation>
+        <translation>Кабельний канал</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="174"/>
         <source>Keep-out area</source>
-        <translation type="unfinished"></translation>
+        <translation>Заборонена зона</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="185"/>
@@ -20474,22 +20525,22 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelshapewidget.cpp" line="186"/>
         <location filename="../sources/panel/panelshapewidget.cpp" line="190"/>
         <source>Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Ширина</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="195"/>
         <source>%1 mm per drawing unit</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 мм на одиницю креслення</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="303"/>
         <source>change the size of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>змінити розмір %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="303"/>
         <source>a cabinet layout part</source>
-        <translation type="unfinished"></translation>
+        <translation>частина компонування шафи</translation>
     </message>
 </context>
 <context>
@@ -20497,22 +20548,22 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="150"/>
         <source>Not a readable STEP file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдається прочитати файл STEP: %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="156"/>
         <source>The STEP file holds no shape: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл STEP не містить жодної форми: %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="200"/>
         <source>The STEP file has no faces to show: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл STEP не має граней для показу: %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="203"/>
         <source>Open CASCADE could not read %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Open CASCADE не вдалося прочитати %1: %2</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="232"/>
@@ -20522,7 +20573,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="263"/>
         <source>This QElectroTech was built without Open CASCADE: %1 is shown as a box.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цю збірку QElectroTech створено без Open CASCADE: %1 показано як паралелепіпед.</translation>
     </message>
 </context>
 <context>
@@ -20530,12 +20581,12 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="208"/>
         <source>Cable duct</source>
-        <translation type="unfinished"></translation>
+        <translation>Кабельний канал</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="436"/>
         <source>Order</source>
-        <translation type="unfinished"></translation>
+        <translation>Порядок</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="436"/>
@@ -20545,93 +20596,93 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="436"/>
         <source>From</source>
-        <translation type="unfinished"></translation>
+        <translation>Від</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="436"/>
         <source>To</source>
-        <translation type="unfinished"></translation>
+        <translation>До</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="436"/>
         <source>Cross-section mm²</source>
-        <translation type="unfinished"></translation>
+        <translation>Переріз, мм²</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="437"/>
         <source>Length mm</source>
-        <translation type="unfinished"></translation>
+        <translation>Довжина, мм</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="437"/>
         <source>Cut length mm</source>
-        <translation type="unfinished"></translation>
+        <translation>Довжина відрізання, мм</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="437"/>
         <source>Way</source>
-        <translation type="unfinished"></translation>
+        <translation>Шлях</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="443"/>
         <source>duct</source>
-        <translation type="unfinished"></translation>
+        <translation>канал</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="443"/>
         <source>no duct</source>
-        <translation type="unfinished"></translation>
+        <translation>без каналу</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="454"/>
         <source>%1: the duct has no room inside (width %2 mm, height %3 mm)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: у каналі немає місця всередині (ширина %2 мм, висота %3 мм)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelwiring.cpp" line="457"/>
         <source>%1: filled to %2 % (%n wire(s), %3 of %4 mm², limit %5 %)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: заповнено на %2 % (%n провід, %3 з %4 мм², межа %5 %)</numerusform>
+            <numerusform>%1: заповнено на %2 % (%n проводи, %3 з %4 мм², межа %5 %)</numerusform>
+            <numerusform>%1: заповнено на %2 % (%n проводів, %3 з %4 мм², межа %5 %)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelwiring.cpp" line="460"/>
         <source>%1: %n wire(s) without a known outer diameter, not counted in the duct fill</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: %n провід без відомого зовнішнього діаметра не враховано в заповненні каналу</numerusform>
+            <numerusform>%1: %n проводи без відомого зовнішнього діаметра не враховано в заповненні каналу</numerusform>
+            <numerusform>%1: %n проводів без відомого зовнішнього діаметра не враховано в заповненні каналу</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelwiring.cpp" line="469"/>
         <source>%n wire(s), %1 m</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n провід, %1 м</numerusform>
+            <numerusform>%n проводи, %1 м</numerusform>
+            <numerusform>%n проводів, %1 м</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="474"/>
         <source>fullest duct %1 at %2 %</source>
-        <translation type="unfinished"></translation>
+        <translation>найзаповненіший канал %1 — %2 %</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelwiring.cpp" line="475"/>
         <source>%n not joined by a duct</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n не з&apos;єднано каналом</numerusform>
+            <numerusform>%n не з&apos;єднано каналом</numerusform>
+            <numerusform>%n не з&apos;єднано каналом</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="476"/>
         <source>Wiring: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Проводка: %1</translation>
     </message>
 </context>
 <context>
@@ -20896,37 +20947,37 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="83"/>
         <source>Parts without a device type</source>
-        <translation type="unfinished"></translation>
+        <translation>Деталі без типу пристрою</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="105"/>
         <source>Search part, description or manufacturer...</source>
-        <translation type="unfinished"></translation>
+        <translation>Пошук деталі, опису або виробника...</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="106"/>
         <source>Only the parts this project uses</source>
-        <translation type="unfinished"></translation>
+        <translation>Лише деталі, які використовує цей проєкт</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="107"/>
         <source>Use the suggestions</source>
-        <translation type="unfinished"></translation>
+        <translation>Використати пропозиції</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="108"/>
         <source>Takes the device type of the parts whose devices in this project all have the same one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Бере тип пристрою деталей, у яких усі пристрої цього проєкту мають однаковий тип.</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="119"/>
         <source>Also give each type to the symbols of this project with that part and no device type</source>
-        <translation type="unfinished"></translation>
+        <translation>Також призначити кожен тип символам цього проєкту з цією деталлю й без типу пристрою</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="141"/>
         <source>The material list %1 does not exist yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Список матеріалів %1 ще не існує.</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="149"/>
@@ -20946,12 +20997,12 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="150"/>
         <source>Devices here</source>
-        <translation type="unfinished"></translation>
+        <translation>Пристрої тут</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="150"/>
         <source>Suggested type</source>
-        <translation type="unfinished"></translation>
+        <translation>Запропонований тип</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="150"/>
@@ -20962,30 +21013,30 @@ Skipped: %3</source>
         <location filename="../sources/ui/parttypesdialog.cpp" line="158"/>
         <source>%1 (others too)</source>
         <comment>a suggested device type some devices do not share</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (також інші)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/parttypesdialog.cpp" line="183"/>
         <source>%n part(s) of the material list have no device type:</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n деталь зі списку матеріалів не має типу пристрою:</numerusform>
+            <numerusform>%n деталі зі списку матеріалів не мають типу пристрою:</numerusform>
+            <numerusform>%n деталей зі списку матеріалів не мають типу пристрою:</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/parttypesdialog.cpp" line="184"/>
         <source>%n shown.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Показано %n.</numerusform>
+            <numerusform>Показано %n.</numerusform>
+            <numerusform>Показано %n.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="222"/>
         <source>There is no device type called: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає типу пристрою з назвою: %1</translation>
     </message>
 </context>
 <context>
@@ -21143,42 +21194,42 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/placecopy.cpp" line="72"/>
         <source>Give the copied plant its wire counters</source>
-        <translation type="unfinished"></translation>
+        <translation>Надати скопійованій установці її лічильники проводів</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="240"/>
         <source>The project is read-only.</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт доступний лише для читання.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="242"/>
         <source>A symbol with no plant has no plant to copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Символ без установки не має установки для копіювання.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="245"/>
         <source>The new name is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова назва порожня.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="247"/>
         <source>The new name starts or ends with a space.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова назва починається або закінчується пробілом.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="249"/>
         <source>The new name is the old one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова назва збігається зі старою.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="253"/>
         <source>The plant &quot;%1&quot; already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Установка «%1» вже існує.</translation>
     </message>
     <message>
         <location filename="../sources/placecopy.cpp" line="310"/>
         <source>Copy plant %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати установку %1 до %2</translation>
     </message>
 </context>
 <context>
@@ -21248,42 +21299,42 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/placerename.cpp" line="73"/>
         <source>Change the new folio defaults and wire counters</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити типові значення нових аркушів і лічильники проводів</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="224"/>
         <source>A symbol with no plant has nothing to rename.</source>
-        <translation type="unfinished"></translation>
+        <translation>Символ без установки не має чого перейменовувати.</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="226"/>
         <source>A symbol with no location has nothing to rename.</source>
-        <translation type="unfinished"></translation>
+        <translation>Символ без розташування не має чого перейменовувати.</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="228"/>
         <source>The new name is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова назва порожня.</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="230"/>
         <source>The new name starts or ends with a space.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова назва починається або закінчується пробілом.</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="233"/>
         <source>The new name is the old one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова назва збігається зі старою.</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="344"/>
         <source>Rename location %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати розташування %1 на %2</translation>
     </message>
     <message>
         <location filename="../sources/placerename.cpp" line="345"/>
         <source>Rename plant %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати установку %1 на %2</translation>
     </message>
 </context>
 <context>
@@ -21291,12 +21342,12 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="54"/>
         <source>Plants and locations</source>
-        <translation type="unfinished"></translation>
+        <translation>Установки та розташування</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="67"/>
         <source>Double-click a row to go to its first folio</source>
-        <translation type="unfinished"></translation>
+        <translation>Двічі клацніть рядок, щоб перейти до його першого аркуша</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="72"/>
@@ -21306,32 +21357,32 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="73"/>
         <source>Rename plant...</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати установку...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="75"/>
         <source>Changes this plant&apos;s name everywhere in the project</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінює назву цієї установки по всьому проєкту</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="76"/>
         <source>Rename location...</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати розташування...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="78"/>
         <source>Changes this location&apos;s name in its plant, everywhere in the project</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінює назву цього розташування в його установці по всьому проєкту</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="79"/>
         <source>Copy plant...</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати установку...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="81"/>
         <source>Copies this plant&apos;s folios with everything on them under a new plant name</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіює аркуші цієї установки з усім їхнім вмістом під новою назвою установки</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="111"/>
@@ -21341,10 +21392,10 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message numerus="yes">
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="128"/>
         <source>%n plant and location row(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n рядок установок і розташувань.</numerusform>
+            <numerusform>%n рядки установок і розташувань.</numerusform>
+            <numerusform>%n рядків установок і розташувань.</numerusform>
         </translation>
     </message>
     <message>
@@ -21360,90 +21411,90 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="221"/>
         <source>Rename location</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати розташування</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="221"/>
         <source>Rename plant</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати установку</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="222"/>
         <source>New name for the location %1 of plant %2:</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова назва для розташування %1 установки %2:</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="223"/>
         <source>New name for the plant %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова назва для установки %1:</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="234"/>
         <source>&quot;%1&quot; already exists. The two will become one. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>«%1» вже існує. Їх буде об&apos;єднано в одне. Продовжити?</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="241"/>
         <source>Both plants have wire numbers counted. Which counters should &quot;%1&quot; keep?</source>
-        <translation type="unfinished"></translation>
+        <translation>В обох установках ведеться лік номерів проводів. Які лічильники має зберегти «%1»?</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="243"/>
         <source>The higher number of each</source>
-        <translation type="unfinished"></translation>
+        <translation>Більший номер з кожного</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="244"/>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="245"/>
         <source>Those of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Лічильники %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="256"/>
         <source>Not every folio could be read, so nothing was renamed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не всі аркуші вдалося прочитати, тому нічого не перейменовано.</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="257"/>
         <source>The project does not store &quot;%1&quot; anywhere that can be renamed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт ніде не зберігає «%1» у місці, яке можна перейменувати.</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="288"/>
         <source>Copy plant</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати установку</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="289"/>
         <source>Name of the copy of plant %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва копії установки %1:</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="303"/>
         <source>Not every folio could be read, so nothing was copied.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не всі аркуші вдалося прочитати, тому нічого не скопійовано.</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="304"/>
         <source>No folio has &quot;%1&quot; as its plant, so there is nothing to copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Жоден аркуш не має установки «%1», тому нічого копіювати.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="307"/>
         <source>%n folio(s) of plant %1 will be copied as plant %2. Labels are kept: -K1 of the copy is =%2-K1.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n аркуш установки %1 буде скопійовано як установку %2. Позначення зберігаються: -K1 копії — це =%2-K1.</numerusform>
+            <numerusform>%n аркуші установки %1 буде скопійовано як установку %2. Позначення зберігаються: -K1 копії — це =%2-K1.</numerusform>
+            <numerusform>%n аркушів установки %1 буде скопійовано як установку %2. Позначення зберігаються: -K1 копії — це =%2-K1.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="311"/>
         <source>%n symbol(s) on these folios belong to another plant. Their copies keep it, so they have the same designations as the originals.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n символ на цих аркушах належить іншій установці. Його копія зберігає її, тому має те саме позначення, що й оригінал.</numerusform>
+            <numerusform>%n символи на цих аркушах належать іншій установці. Їхні копії зберігають її, тому мають ті самі позначення, що й оригінали.</numerusform>
+            <numerusform>%n символів на цих аркушах належать іншій установці. Їхні копії зберігають її, тому мають ті самі позначення, що й оригінали.</numerusform>
         </translation>
     </message>
 </context>
@@ -21452,12 +21503,12 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="41"/>
         <source>Place a PLC channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити канал ПЛК</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="44"/>
         <source>Pick a free entry of a PLC card. Its channel symbol then follows the mouse on the folio shown: click where it goes, and it is linked to the entry.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть вільний вхід/вихід модуля ПЛК. Його символ каналу потім слідуватиме за мишею на показаному аркуші: клацніть там, де він має бути, і його буде пов&apos;язано з цим входом/виходом.</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
@@ -21477,12 +21528,12 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="53"/>
         <source>Function</source>
-        <translation type="unfinished"></translation>
+        <translation>Функція</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="59"/>
         <source>Channel symbol:</source>
-        <translation type="unfinished"></translation>
+        <translation>Символ каналу:</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="63"/>
@@ -21492,38 +21543,38 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="69"/>
         <source>Then place the next free entry of the card</source>
-        <translation type="unfinished"></translation>
+        <translation>Потім розмістити наступний вільний вхід/вихід модуля</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="79"/>
         <source>Place</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="118"/>
         <source>%1 (folio %2)</source>
         <extracomment>%1 is the card&apos;s label, or its name; %2 the folio it is on</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (аркуш %2)</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="138"/>
         <source>No PLC card of this project has a free entry.</source>
-        <translation type="unfinished"></translation>
+        <translation>Жоден модуль ПЛК цього проєкту не має вільних входів/виходів.</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="170"/>
         <source>none: choose a PLC channel symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>немає: виберіть символ каналу ПЛК</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="181"/>
         <source>%1 is not a PLC channel symbol: its type must be Slave, its state PLC slave.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 не є символом каналу ПЛК: його тип має бути «Підпорядкований», а стан — «Підпорядкований ПЛК».</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="196"/>
         <source>Choose the symbol to draw this channel with.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть символ, яким малювати цей канал.</translation>
     </message>
 </context>
 <context>
@@ -21644,7 +21695,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="229"/>
         <source>Position</source>
-        <translation type="unfinished"></translation>
+        <translation>Положення</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="230"/>
@@ -21654,7 +21705,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="231"/>
         <source>Type PLC in full</source>
-        <translation type="unfinished"></translation>
+        <translation>Повний тип ПЛК</translation>
     </message>
 </context>
 <context>
@@ -21947,12 +21998,12 @@ The following variables are incompatible:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="79"/>
         <source>Also give each type a conductor colour, section and type</source>
-        <translation type="unfinished"></translation>
+        <translation>Також призначити кожному типу колір, переріз і тип провідника</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="82"/>
         <source>Three more columns in the table. Choosing a type on a conductor writes them to the conductor: the wire colour, the section and the kind of wire. A column left empty clears the conductor&apos;s value.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ще три стовпці в таблиці. Вибір типу для провідника записує їх у провідник: колір проводу, переріз і вид проводу. Порожній стовпець очищує значення провідника.</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="89"/>
@@ -21977,12 +22028,12 @@ The following variables are incompatible:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="90"/>
         <source>Conductor colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір провідника</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="90"/>
         <source>Conductor section</source>
-        <translation type="unfinished"></translation>
+        <translation>Переріз провідника</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="91"/>
@@ -22184,14 +22235,16 @@ keep them or delete them?</source>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="343"/>
         <source>Prefix file updated</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл префіксів оновлено</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="344"/>
         <source>The file %1 has been rewritten in the form this dialog uses. Every folder keeps its prefix.
 Its previous version was kept as:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл %1 переписано у форматі, який використовує це вікно. Кожна тека зберігає свій префікс.
+Його попередню версію збережено як:
+%2</translation>
     </message>
     <message>
         <location filename="../sources/ui/prefixconfigurationdialog.cpp" line="351"/>
@@ -22590,17 +22643,17 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/projectcheck.cpp" line="143"/>
         <source>Open wire ends</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкриті кінці проводів</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="144"/>
         <source>Symbols with no wire</source>
-        <translation type="unfinished"></translation>
+        <translation>Символи без проводів</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="145"/>
         <source>Branches between strip terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>Відгалуження між клемами колодки</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="146"/>
@@ -22610,232 +22663,232 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/projectcheck.cpp" line="147"/>
         <source>Wires per terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Проводи на клему</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="148"/>
         <source>Terminal names</source>
-        <translation type="unfinished"></translation>
+        <translation>Назви клем</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="149"/>
         <source>Wires in two cables</source>
-        <translation type="unfinished"></translation>
+        <translation>Проводи у двох кабелях</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="150"/>
         <source>Symbols with no part number</source>
-        <translation type="unfinished"></translation>
+        <translation>Символи без артикулу</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="151"/>
         <source>Unanswered prompts</source>
-        <translation type="unfinished"></translation>
+        <translation>Запити без відповіді</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="152"/>
         <source>Wire clearances</source>
-        <translation type="unfinished"></translation>
+        <translation>Відстані між проводами</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="153"/>
         <source>Texts on wires</source>
-        <translation type="unfinished"></translation>
+        <translation>Тексти на проводах</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="154"/>
         <source>Line widths</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщини ліній</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="155"/>
         <source>Designation side</source>
-        <translation type="unfinished"></translation>
+        <translation>Бік позначення</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="156"/>
         <source>Contact direction</source>
-        <translation type="unfinished"></translation>
+        <translation>Напрямок дії контактів</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="157"/>
         <source>PLC channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Канали ПЛК</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="158"/>
         <source>Contacts without their device</source>
-        <translation type="unfinished"></translation>
+        <translation>Контакти без свого пристрою</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="159"/>
         <source>Devices without a label</source>
-        <translation type="unfinished"></translation>
+        <translation>Пристрої без позначення</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="160"/>
         <source>PLC channels without an address</source>
-        <translation type="unfinished"></translation>
+        <translation>Канали ПЛК без адреси</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="161"/>
         <source>Terminals in no terminal strip</source>
-        <translation type="unfinished"></translation>
+        <translation>Клеми поза клемними колодками</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="162"/>
         <source>Cables without a target</source>
-        <translation type="unfinished"></translation>
+        <translation>Кабелі без призначення</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="163"/>
         <source>Unconnected terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>Непід&apos;єднані виводи</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="164"/>
         <source>Interlocks and self-holding</source>
-        <translation type="unfinished"></translation>
+        <translation>Блокування та самоутримання</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="165"/>
         <source>Wires too thin for their protection</source>
-        <translation type="unfinished"></translation>
+        <translation>Проводи, затонкі для свого захисту</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="166"/>
         <source>Residual current devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Пристрої захисного вимкнення</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="188"/>
         <source>Project &gt; Find duplicate signals and components... has the options of this check.</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт &gt; Знайти дублікати сигналів і компонентів... має параметри цієї перевірки.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="190"/>
         <source>Wires of different potential types joined on one potential. Project &gt; Check potential types... lists them too.</source>
-        <translation type="unfinished"></translation>
+        <translation>Проводи різних типів потенціалів, з&apos;єднані в одному потенціалі. Проєкт &gt; Перевірити типи потенціалів... також показує їх.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="193"/>
         <source>Wires that run to an unlinked folio report, into a junction on one side only, or reach one symbol terminal. Project &gt; Check open wire ends... lists them too.</source>
-        <translation type="unfinished"></translation>
+        <translation>Проводи, що ведуть до непов&apos;язаного посилання на аркуш, у з&apos;єднання лише з одного боку або доходять до одного виводу символу. Проєкт &gt; Перевірити відкриті кінці проводів... також показує їх.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="197"/>
         <source>Symbols none of whose terminals has a wire. Folio reports are never listed; Options chooses what else is left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>Символи, жоден вивід яких не має проводу. Посилання на аркуші ніколи не показуються; у «Параметрах» вибирається, що ще пропустити.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="200"/>
         <source>Junctions with three wires or more, and no chain set in their symbol, on a wire between two terminal strip terminals. A wire cannot be split between two terminals: make the branch on a terminal.</source>
-        <translation type="unfinished"></translation>
+        <translation>З&apos;єднання з трьома або більше проводами й без заданого в символі ланцюжка на проводі між двома клемами колодки. Провід не можна розгалужувати між двома клемами: робіть відгалуження на клемі.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="204"/>
         <source>Devices not drawn the way their device type says. Project &gt; Check device types... can place the missing parts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Пристрої, намальовані не так, як вказує їхній тип пристрою. Проєкт &gt; Перевірити типи пристроїв... може розмістити відсутні частини.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="207"/>
         <source>Terminals with more wires than the limit set in Project properties &gt; Wiring.</source>
-        <translation type="unfinished"></translation>
+        <translation>Клеми, що мають більше проводів, ніж межа, задана у Властивостях проєкту &gt; Проводка.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="210"/>
         <source>Symbols of the project with two terminals of one name, which a wiring list cannot tell apart.</source>
-        <translation type="unfinished"></translation>
+        <translation>Символи проєкту з двома виводами однієї назви, які список з&apos;єднань не може розрізнити.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="213"/>
         <source>Wires set as a core of more than one cable. A wire runs in one cable: the cable core list would show it twice.</source>
-        <translation type="unfinished"></translation>
+        <translation>Проводи, задані як жила більш ніж одного кабелю. Провід проходить в одному кабелі: список жил кабелю показав би його двічі.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="216"/>
         <source>Symbols the parts list holds that have no part number. Folio reports, junctions and symbols set to be left out of the bill of materials are not listed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Символи зі специфікації, що не мають артикулу. Посилання на аркуші, з&apos;єднання та символи, виключені зі специфікації, не показуються.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="220"/>
         <source>Labels and texts of symbols, wires and folios that still hold a question mark or a ?name: what a macro asks for when it is placed, left unanswered.</source>
-        <translation type="unfinished"></translation>
+        <translation>Позначення й тексти символів, проводів і аркушів, які досі містять знак питання або ?назва: те, що запитує макрос під час вставлення, залишено без відповіді.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="224"/>
         <source>Parallel wires of a folio closer than 1 M where they run side by side, or closer than 2 M (twice the height of the text if more) with a text between them (IEC 61082-1, 7.1.3.4). Off until the project is drawn to scale: switch it on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Паралельні проводи аркуша, ближчі ніж 1 M там, де вони йдуть поруч, або ближчі ніж 2 M (подвійна висота тексту, якщо більше) з текстом між ними (IEC 61082-1, 7.1.3.4). Вимкнено, доки проєкт не намальовано в масштабі: увімкніть у Властивостях проєкту.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="230"/>
         <source>Wire texts and free texts that cross a wire other than their own (IEC 61082-1, 7.1.3.5). Off until the project is drawn to scale: switch it on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Тексти проводів і вільні тексти, що перетинають провід, відмінний від власного (IEC 61082-1, 7.1.3.5). Вимкнено, доки проєкт не намальовано в масштабі: увімкніть у Властивостях проєкту.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="234"/>
         <source>Wire and sheet shape widths that are not in the series of ISO 128-20 (0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0 mm), and folios where a thick width is not at least twice a thin one: two steps apart in that series, or 2:1 for a width off it. Only for a project drawn to scale; it changes nothing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщини проводів і фігур аркуша, що не входять до ряду ISO 128-20 (0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0 мм), і аркуші, де товста лінія не менш ніж удвічі товща за тонку: на два кроки в цьому ряду або 2:1 для товщини поза ним. Лише для проєкту в масштабі; нічого не змінює.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="240"/>
         <source>Symbols whose designation stands to their right on a vertical line, or below them on a horizontal one: it goes to the left, or above (IEC 61082-1, 7.1.6.1). Off until switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Символи, позначення яких стоїть праворуч на вертикальній лінії або під ними на горизонтальній: воно має бути ліворуч або вгорі (IEC 61082-1, 7.1.6.1). Вимкнено, доки не ввімкнено у Властивостях проєкту.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="245"/>
         <source>Contacts that operate from right to left on a vertical line, or from top to bottom on a horizontal one: they operate from left to right, or upwards (IEC 61082-1, 7.4.4.4). Off until switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Контакти, що діють справа наліво на вертикальній лінії або згори вниз на горизонтальній: вони мають діяти зліва направо або вгору (IEC 61082-1, 7.4.4.4). Вимкнено, доки не ввімкнено у Властивостях проєкту.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="250"/>
         <source>Entries of a PLC card&apos;s I/O table with no channel symbol linked to them, and PLC channel symbols linked to no card (IEC 61082-1, 7.4.7). Off until switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Записи таблиці входів/виходів модуля ПЛК, з якими не пов&apos;язано жодного символу каналу, і символи каналів ПЛК, не пов&apos;язані з жодним модулем (IEC 61082-1, 7.4.7). Вимкнено, доки не ввімкнено у Властивостях проєкту.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="255"/>
         <source>Contacts linked to no coil or main function: their cross-reference is missing. The contacts Device types already lists are left out, and PLC channels, which PLC channels lists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Контакти, не пов&apos;язані з жодною котушкою чи головною функцією: у них відсутнє перехресне посилання. Контакти, які вже показують «Типи пристроїв», пропущено, а також канали ПЛК, які показують «Канали ПЛК».</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="259"/>
         <source>Main functions (coils, protective devices, PLC cards...) with no label: no contact can point to them, and no list can name them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Головні функції (котушки, захисні пристрої, модулі ПЛК...) без позначення: жоден контакт не може на них посилатися, і жоден список не може їх назвати.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="262"/>
         <source>PLC channels linked to a card but to none of its channels, and channels of a card that are used but have no address.</source>
-        <translation type="unfinished"></translation>
+        <translation>Канали ПЛК, пов&apos;язані з модулем, але з жодним його каналом, і використані канали модуля без адреси.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="265"/>
         <source>Strip terminals which are in no terminal strip: the terminal strip editor and its lists leave them out.</source>
-        <translation type="unfinished"></translation>
+        <translation>Клеми колодки, що не входять до жодної клемної колодки: редактор клемних колодок і його списки їх пропускають.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="268"/>
         <source>Cables with no label, with no core on a wire, with a core on a wire that no longer exists, or with a core ending at a symbol with no label.</source>
-        <translation type="unfinished"></translation>
+        <translation>Кабелі без позначення, без жодної жили на проводі, з жилою на проводі, якого більше не існує, або з жилою, що закінчується на символі без позначення.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="272"/>
         <source>Terminals left free on a symbol that has wires, and strip terminals wired on one side only. A spare contact is often free on purpose: off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вільні виводи символу, що має проводи, і клеми колодки, під&apos;єднані лише з одного боку. Резервний контакт часто вільний навмисно: вимкнено, доки не ввімкнено у Властивостях проєкту.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="276"/>
         <source>The control circuit read as a graph of its potentials. Contactors whose main contacts short-circuit the supply when both are closed (reversing, star-delta) must be interlocked by normally closed contacts of each other (IEC 60204-1, 9.3.4); a self-holding contact needs a contact that can switch it off; a circuit needs a stable state. The supply is found from the functions of the wires (L+, M, N...) or from the protective devices in front.</source>
-        <translation type="unfinished"></translation>
+        <translation>Коло керування, прочитане як граф його потенціалів. Контактори, головні контакти яких закорочують живлення, коли обидва замкнені (реверс, зірка-трикутник), мають бути взаємно заблоковані нормально замкненими контактами один одного (IEC 60204-1, 9.3.4); контакт самоутримання потребує контакту, що може його вимкнути; коло повинно мати стійкий стан. Живлення визначається за функціями проводів (L+, M, N...) або за захисними пристроями перед ним.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="284"/>
         <source>Wires behind a protective device whose rated current In is above the current-carrying capacity Iz of the wire (IEC 60364-4-43, 433.1). Iz is taken for PVC insulated copper, single cores in a duct (reference method B1), three loaded conductors, 40 °C: IEC 60364-5-52 table B.52.4 times 0.87 of table B.52.14. In is the current rating of the device, else read from its designation (C16, 10 A). Off until it is switched on in Project properties: another installation method gives another Iz.</source>
-        <translation type="unfinished"></translation>
+        <translation>Проводи після захисного пристрою, номінальний струм In якого перевищує допустимий струм Iz проводу (IEC 60364-4-43, 433.1). Iz береться для мідних проводів з ПВХ-ізоляцією, одножильних у каналі (спосіб прокладання B1), трьох навантажених провідників, 40 °C: таблиця B.52.4 IEC 60364-5-52, помножена на 0.87 з таблиці B.52.14. In — номінальний струм пристрою, інакше зчитується з його позначення (C16, 10 A). Вимкнено, доки не ввімкнено у Властивостях проєкту: інший спосіб прокладання дає інший Iz.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="293"/>
         <source>Residual current devices in series that are not selective (the one in front must be of type S, with at least three times the rated residual current of the other), and socket-outlets with no RCD of at most 30 mA in front (IEC 60364-4-41, 411.3.3). Read from the names and texts of the symbols. Off until it is switched on in Project properties: a machine or an installation for skilled persons may need no such protection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Послідовні пристрої захисного вимкнення, що не селективні (попередній має бути типу S і мати щонайменше втричі більший номінальний диференційний струм, ніж інший), і розетки без ПЗВ щонайбільше 30 мА перед ними (IEC 60364-4-41, 411.3.3). Зчитується з назв і текстів символів. Вимкнено, доки не ввімкнено у Властивостях проєкту: машині чи установці для кваліфікованого персоналу такий захист може бути не потрібен.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="385"/>
@@ -22867,21 +22920,21 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/projectcheck.cpp" line="414"/>
         <source>Potential types are off for this project.</source>
-        <translation type="unfinished"></translation>
+        <translation>Типи потенціалів для цього проєкту вимкнено.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="420"/>
         <source>One potential with wires of types %1</source>
         <extracomment>%1 is the potential types, such as &quot;L1 / N&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Один потенціал із проводами типів %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="423"/>
         <source>%n wire(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n провід</numerusform>
+            <numerusform>%n проводи</numerusform>
+            <numerusform>%n проводів</numerusform>
         </translation>
     </message>
     <message>
@@ -22901,13 +22954,13 @@ Give them another numbering first.</source>
         <location filename="../sources/projectcheck.cpp" line="541"/>
         <location filename="../sources/projectcheck.cpp" line="554"/>
         <source>a terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>клема</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="544"/>
         <source>Branch between %1</source>
         <extracomment>%1 lists the strip terminals, such as &quot;X1:1, X2:4&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Відгалуження між %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="549"/>
@@ -22917,16 +22970,16 @@ Give them another numbering first.</source>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="556"/>
         <source>%n other terminal(s) on the same wire</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n інша клема на тому самому проводі</numerusform>
+            <numerusform>%n інші клеми на тому самому проводі</numerusform>
+            <numerusform>%n інших клем на тому самому проводі</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="576"/>
         <source>No device of the project has a device type.</source>
-        <translation type="unfinished"></translation>
+        <translation>Жоден пристрій проєкту не має типу пристрою.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="587"/>
@@ -23013,41 +23066,41 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/projectcheck.cpp" line="661"/>
         <source>The wiring rules are switched off in Settings &gt; Configure QElectroTech.</source>
-        <translation type="unfinished"></translation>
+        <translation>Правила проводки вимкнено в Параметри &gt; Налаштувати QElectroTech.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="667"/>
         <source>No limit is set for the wires of a terminal.</source>
-        <translation type="unfinished"></translation>
+        <translation>Межу кількості проводів на клему не задано.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="699"/>
         <source>terminal %1</source>
         <extracomment>%1 numbers the terminals of a symbol, from 1</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>вивід %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="703"/>
         <source>%1: %2 wires, the limit is %3</source>
         <extracomment>%1 is the symbol&apos;s label and terminal, such as &quot;-K1:A1&quot;; %2 and %3 count wires</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2 проводів, межа — %3</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="744"/>
         <source>%1: terminals of one name: %2</source>
         <extracomment>%1 is the symbol&apos;s name; %2 the names, such as &quot;L (2), N (2)&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: виводи з однією назвою: %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="792"/>
         <source>A wire is a core of two cables: %1</source>
         <extracomment>%1 is the wire&apos;s number, %2 the cables, such as &quot;W1, W2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Провід є жилою двох кабелів: %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="793"/>
         <source>Wire %1 is a core of two cables: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Провід %1 є жилою двох кабелів: %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="795"/>
@@ -23062,63 +23115,63 @@ Give them another numbering first.</source>
         <location filename="../sources/projectcheck.cpp" line="901"/>
         <source>Unanswered: %1</source>
         <extracomment>%1 is the symbol&apos;s label, %2 the text that still asks, such as &quot;-K?&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Без відповіді: %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="902"/>
         <source>%1: unanswered %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: без відповіді %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="905"/>
         <source>Wire: unanswered %1</source>
         <extracomment>%1 is the wire&apos;s text that still asks, such as &quot;?wire&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Провід: без відповіді %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="908"/>
         <source>Text: unanswered %1</source>
         <extracomment>%1 is the folio text that still asks</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Текст: без відповіді %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="937"/>
         <source>%1 more on folio %2 are not listed</source>
         <extracomment>%1 is the number of findings left out, %2 the folio (&quot;3 - Power&quot;)</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Ще %1 на аркуші %2 не показано</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="982"/>
         <source>%1 and %2 are %3 mm apart with a text between them, less than twice its height (%4 mm)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 і %2 розташовані на відстані %3 мм з текстом між ними, менше ніж подвійна його висота (%4 мм)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="988"/>
         <source>%1 and %2 are %3 mm apart with a text between them, less than 2 M (%4 mm)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 і %2 розташовані на відстані %3 мм з текстом між ними, менше ніж 2 M (%4 мм)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="992"/>
         <source>%1 and %2 are %3 mm apart, less than 1 M (%4 mm)</source>
         <extracomment>%1 and %2 are the wires&apos; numbers, %3 the distance in mm, such as &quot;1.5&quot;, %4 one module M in mm, such as &quot;2.5&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 і %2 розташовані на відстані %3 мм, менше ніж 1 M (%4 мм)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1021"/>
         <source>Text &quot;%1&quot; crosses %2</source>
         <extracomment>%1 is the text, %2 the wire&apos;s number</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Текст «%1» перетинає %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1173"/>
         <source>Wire width %1 mm is not an ISO 128-20 width</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина проводу %1 мм не відповідає ряду ISO 128-20</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1175"/>
         <source>Shape width %1 mm is not an ISO 128-20 width</source>
         <extracomment>%1 is a width in mm, such as &quot;0.30&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Товщина фігури %1 мм не відповідає ряду ISO 128-20</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1179"/>
@@ -23130,332 +23183,332 @@ Give them another numbering first.</source>
         <location filename="../sources/projectcheck.cpp" line="1201"/>
         <source>Line widths %1 mm and %2 mm: thick lines must be at least twice thin ones (ISO 128-20)</source>
         <extracomment>%1 and %2 are widths in mm, such as &quot;0.25&quot; and &quot;0.35&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Товщини ліній %1 мм і %2 мм: товсті лінії мають бути щонайменше вдвічі товщі за тонкі (ISO 128-20)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1241"/>
         <source>%1: designation to the right of a symbol on a vertical line</source>
         <extracomment>%1 is the symbol&apos;s label</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: позначення праворуч від символу на вертикальній лінії</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1243"/>
         <source>%1: designation below a symbol on a horizontal line</source>
         <extracomment>%1 is the symbol&apos;s label</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: позначення під символом на горизонтальній лінії</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1284"/>
         <source>%1, entry %2: no channel symbol</source>
         <extracomment>%1 is the card&apos;s label, or its name; %2 the number of the entry</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1, запис %2: немає символу каналу</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1288"/>
         <source>%1, entry %2 (%3): no channel symbol</source>
         <extracomment>%1 is the card&apos;s label, or its name; %2 the number of the entry, %3 its address and function</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1, запис %2 (%3): немає символу каналу</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1312"/>
         <source>%1: PLC channel symbol linked to no card</source>
         <extracomment>%1 is the symbol&apos;s label, or its name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: символ каналу ПЛК не пов&apos;язаний з жодним модулем</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1346"/>
         <source>%1: contact operating from right to left on a vertical line</source>
         <extracomment>%1 is the contact&apos;s label, or its name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: контакт діє справа наліво на вертикальній лінії</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1349"/>
         <source>%1: contact operating downwards on a horizontal line</source>
         <extracomment>%1 is the contact&apos;s label, or its name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: контакт діє вниз на горизонтальній лінії</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1424"/>
         <source>%1: contact linked to no coil or main function</source>
         <extracomment>%1 is the contact&apos;s label or name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: контакт не пов&apos;язаний з жодною котушкою чи головною функцією</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1447"/>
         <source>%1: device with no label</source>
         <extracomment>%1 is the symbol&apos;s name, such as &quot;Coil&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: пристрій без позначення</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1479"/>
         <source>%1: PLC channel linked to %2 but to none of its channels</source>
         <extracomment>%1 is the channel, %2 the PLC card</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: канал ПЛК пов&apos;язаний з %2, але з жодним його каналом</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1483"/>
         <source>%1: PLC channel with no address (channel %2 of %3)</source>
         <extracomment>%1 is the channel, %2 its row in the card, %3 the card</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: канал ПЛК без адреси (канал %2 з %3)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1507"/>
         <source>%1: channel %2 is used but has no address</source>
         <extracomment>%1 is the PLC card, %2 the channel&apos;s row in it</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: канал %2 використовується, але не має адреси</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="1544"/>
         <source>%n terminal(s) with no label in no terminal strip</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n клема без позначення поза клемними колодками</numerusform>
+            <numerusform>%n клеми без позначення поза клемними колодками</numerusform>
+            <numerusform>%n клем без позначення поза клемними колодками</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="1546"/>
         <source>%1: %n terminal(s) in no terminal strip</source>
         <extracomment>%1 is the strip&apos;s label, such as &quot;X1&quot;</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: %n клема поза клемною колодкою</numerusform>
+            <numerusform>%1: %n клеми поза клемною колодкою</numerusform>
+            <numerusform>%1: %n клем поза клемною колодкою</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1578"/>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="121"/>
         <source>Wire %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Провід %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1601"/>
         <source>%1: cable with no label</source>
         <extracomment>%1 is the cable&apos;s type</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: кабель без позначення</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="1604"/>
         <source>%1: none of its %n core(s) is on a wire</source>
         <extracomment>%1 is the cable</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: жодна з його %n жили не на проводі</numerusform>
+            <numerusform>%1: жодна з його %n жил не на проводі</numerusform>
+            <numerusform>%1: жодна з його %n жил не на проводі</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1629"/>
         <source>%1: core(s) %2 on a wire that no longer exists</source>
         <extracomment>%1 is the cable, %2 its cores, such as &quot;1 (BK), 2 (BU)&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: жила(и) %2 на проводі, якого більше не існує</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1633"/>
         <source>%1: core(s) %2 end at a symbol with no label</source>
         <extracomment>%1 is the cable, %2 its cores, such as &quot;1 (BK), 2 (BU)&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: жила(и) %2 закінчуються на символі без позначення</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1669"/>
         <source>%1: strip terminal wired on one side only, %2 free</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: клема колодки під&apos;єднана лише з одного боку, %2 вільний</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="1672"/>
         <source>%1: %n terminal(s) not connected: %2</source>
         <extracomment>%1 is the symbol, %2 its free terminals, such as &quot;13, 14&quot;</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: %n вивід не під&apos;єднано: %2</numerusform>
+            <numerusform>%1: %n виводи не під&apos;єднано: %2</numerusform>
+            <numerusform>%1: %n виводів не під&apos;єднано: %2</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="939"/>
         <source>%1 on</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 увімкнено</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="939"/>
         <source>%1 off</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 вимкнено</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="941"/>
         <source>%1 actuated</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 натиснуто</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="942"/>
         <source>%1 not actuated</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 не натиснуто</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="944"/>
         <source>the supply alone</source>
-        <translation type="unfinished"></translation>
+        <translation>лише живлення</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1088"/>
         <source>The project has no coil with two terminals.</source>
-        <translation type="unfinished"></translation>
+        <translation>У проєкті немає котушки з двома виводами.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1107"/>
         <source>The supply of the control circuit was not found (no wire with the function L+ and M, and no protective device in front): %n coil(s) not checked.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Живлення кола керування не знайдено (немає проводу з функцією L+ і M та немає захисного пристрою перед ним): %n котушку не перевірено.</numerusform>
+            <numerusform>Живлення кола керування не знайдено (немає проводу з функцією L+ і M та немає захисного пристрою перед ним): %n котушки не перевірено.</numerusform>
+            <numerusform>Живлення кола керування не знайдено (немає проводу з функцією L+ і M та немає захисного пристрою перед ним): %n котушок не перевірено.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1110"/>
         <source>No coil of the project has a contact.</source>
-        <translation type="unfinished"></translation>
+        <translation>Жодна котушка проєкту не має контакту.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1155"/>
         <source>%1 and %2 can pull in at the same time (with %3), but their main contacts then short-circuit the supply: each needs a normally closed contact of the other in its coil circuit (IEC 60204-1, 9.3.4)</source>
         <extracomment>%1 and %2 are contactors, %3 a state of the inputs, such as &quot;S2 actuated, S3 actuated&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 і %2 можуть спрацювати одночасно (при %3), але тоді їхні головні контакти закорочують живлення: кожен потребує нормально замкненого контакту іншого у своєму колі котушки (IEC 60204-1, 9.3.4)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1164"/>
         <source>%1 and %2 are interlocked in one direction only: the coil circuit of %3 has no normally closed contact of %4 (IEC 60204-1, 9.3.4)</source>
         <extracomment>%1 and %2 are contactors, %3 the one lacking the interlock, %4 the other</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 і %2 заблоковані лише в одному напрямку: коло котушки %3 не має нормально замкненого контакту %4 (IEC 60204-1, 9.3.4)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1171"/>
         <source>%1 and %2 are kept apart only by push-buttons or switches, not by normally closed contacts of each other: a welded contact lets both be on (IEC 60204-1, 9.3.4)</source>
         <extracomment>%1 and %2 are contactors</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 і %2 розділені лише кнопками або перемикачами, а не нормально замкненими контактами один одного: зварений контакт дає змогу обом бути ввімкненими (IEC 60204-1, 9.3.4)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1188"/>
         <source>%1 holds itself through its own normally open contact, and nothing in that path can switch it off</source>
         <extracomment>%1 is a contactor or relay</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 утримує себе через власний нормально розімкнений контакт, і ніщо в цьому колі не може його вимкнути</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1282"/>
         <source>No stable state with %1: %2 switch on and off without end</source>
         <extracomment>%1 is a state of the inputs, %2 the coils</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Немає стійкого стану при %1: %2 безкінечно вмикаються й вимикаються</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1292"/>
         <source>Never supplied from the rails found, interlock not checked: %1.</source>
         <extracomment>%1 lists pairs of contactors, such as &quot;K1 / K2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Ніколи не живиться від знайдених шин, блокування не перевірено: %1.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1296"/>
         <source>Circuit too large to follow, not checked: %1.</source>
         <extracomment>%1 lists coils</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Коло завелике для аналізу, не перевірено: %1.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1421"/>
         <source>%1: protected with %2 A, but %n wire(s) behind it are too thin: %3 mm² carries %4 A (PVC, method B1, 40 °C)</source>
         <extracomment>%1 is the protective device, %2 its rated current in A, %3 a cross-section in mm², %4 a current in A</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: захищено на %2 A, але %n провід після нього затонкий: %3 мм² пропускає %4 A (ПВХ, спосіб B1, 40 °C)</numerusform>
+            <numerusform>%1: захищено на %2 A, але %n проводи після нього затонкі: %3 мм² пропускає %4 A (ПВХ, спосіб B1, 40 °C)</numerusform>
+            <numerusform>%1: захищено на %2 A, але %n проводів після нього затонкі: %3 мм² пропускає %4 A (ПВХ, спосіб B1, 40 °C)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1430"/>
         <source>%n protective device(s) with no current rating, not checked.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n захисний пристрій без номінального струму, не перевірено.</numerusform>
+            <numerusform>%n захисні пристрої без номінального струму, не перевірено.</numerusform>
+            <numerusform>%n захисних пристроїв без номінального струму, не перевірено.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1435"/>
         <source>%n protective device(s) whose supply side was not found (no source symbol and no open supply wire), not checked.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n захисний пристрій, бік живлення якого не знайдено (немає символу джерела й відкритого проводу живлення), не перевірено.</numerusform>
+            <numerusform>%n захисні пристрої, бік живлення яких не знайдено (немає символу джерела й відкритого проводу живлення), не перевірено.</numerusform>
+            <numerusform>%n захисних пристроїв, бік живлення яких не знайдено (немає символу джерела й відкритого проводу живлення), не перевірено.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1439"/>
         <source>%n protective device(s) not checked: supply side not found (add a source symbol at the infeed)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n захисний пристрій не перевірено: бік живлення не знайдено (додайте символ джерела на вводі)</numerusform>
+            <numerusform>%n захисні пристрої не перевірено: бік живлення не знайдено (додайте символ джерела на вводі)</numerusform>
+            <numerusform>%n захисних пристроїв не перевірено: бік живлення не знайдено (додайте символ джерела на вводі)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1443"/>
         <source>%n wire(s) with no cross-section between 1.5 and 120 mm², not checked.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n провід без перерізу від 1.5 до 120 мм², не перевірено.</numerusform>
+            <numerusform>%n проводи без перерізу від 1.5 до 120 мм², не перевірено.</numerusform>
+            <numerusform>%n проводів без перерізу від 1.5 до 120 мм², не перевірено.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1525"/>
         <source>%1 behind %2 is not selective: the one in front must be of type S, with an IΔn of at least 3 × %3 mA</source>
         <extracomment>%1 and %2 are RCDs, %3 a rated residual current in mA</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 після %2 не селективний: попередній має бути типу S з IΔn щонайменше 3 × %3 мА</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1565"/>
         <source>%1: socket-outlet with no RCD in front: it needs one of at most 30 mA (IEC 60364-4-41, 411.3.3)</source>
         <extracomment>%1 is the socket-outlet</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: розетка без ПЗВ перед нею: потрібен ПЗВ щонайбільше 30 мА (IEC 60364-4-41, 411.3.3)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1568"/>
         <source>%1: socket-outlet behind an RCD of more than 30 mA: it needs one of at most 30 mA (IEC 60364-4-41, 411.3.3)</source>
         <extracomment>%1 is the socket-outlet</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: розетка після ПЗВ понад 30 мА: потрібен ПЗВ щонайбільше 30 мА (IEC 60364-4-41, 411.3.3)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1575"/>
         <source>%n case(s) not decided: an RCD with no IΔn in its texts (such as 30 mA).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n випадок не визначено: ПЗВ без IΔn у текстах (наприклад, 30 mA).</numerusform>
+            <numerusform>%n випадки не визначено: ПЗВ без IΔn у текстах (наприклад, 30 mA).</numerusform>
+            <numerusform>%n випадків не визначено: ПЗВ без IΔn у текстах (наприклад, 30 mA).</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1580"/>
         <source>%n residual current device(s) whose supply side was not found (no source symbol and no open supply wire), not checked.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n пристрій захисного вимкнення, бік живлення якого не знайдено (немає символу джерела й відкритого проводу живлення), не перевірено.</numerusform>
+            <numerusform>%n пристрої захисного вимкнення, бік живлення яких не знайдено (немає символу джерела й відкритого проводу живлення), не перевірено.</numerusform>
+            <numerusform>%n пристроїв захисного вимкнення, бік живлення яких не знайдено (немає символу джерела й відкритого проводу живлення), не перевірено.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1584"/>
         <source>%n residual current device(s) not checked: supply side not found (add a source symbol at the infeed)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n пристрій захисного вимкнення не перевірено: бік живлення не знайдено (додайте символ джерела на вводі)</numerusform>
+            <numerusform>%n пристрої захисного вимкнення не перевірено: бік живлення не знайдено (додайте символ джерела на вводі)</numerusform>
+            <numerusform>%n пристроїв захисного вимкнення не перевірено: бік живлення не знайдено (додайте символ джерела на вводі)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1588"/>
         <source>%n socket-outlet(s) whose supply was not followed back to a protective device.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n розетка, живлення якої не простежено до захисного пристрою.</numerusform>
+            <numerusform>%n розетки, живлення яких не простежено до захисного пристрою.</numerusform>
+            <numerusform>%n розеток, живлення яких не простежено до захисного пристрою.</numerusform>
         </translation>
     </message>
 </context>
@@ -23503,12 +23556,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="62"/>
         <source>From</source>
-        <translation type="unfinished"></translation>
+        <translation>Від</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="63"/>
         <source>To</source>
-        <translation type="unfinished"></translation>
+        <translation>До</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="64"/>
@@ -23539,12 +23592,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="71"/>
         <source>Function</source>
-        <translation type="unfinished"></translation>
+        <translation>Функція</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="72"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>Коментар</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="76"/>
@@ -23559,7 +23612,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="79"/>
         <source>Terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>Клеми</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="80"/>
@@ -23579,7 +23632,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="494"/>
         <source>Revision</source>
-        <translation type="unfinished"></translation>
+        <translation>Ревізія</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="495"/>
@@ -23594,12 +23647,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="498"/>
         <source>Approved by</source>
-        <translation type="unfinished"></translation>
+        <translation>Затвердив</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="508"/>
         <source>Revisions</source>
-        <translation type="unfinished"></translation>
+        <translation>Ревізії</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="512"/>
@@ -23614,12 +23667,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="518"/>
         <source>Type PLC in full</source>
-        <translation type="unfinished"></translation>
+        <translation>Повний тип ПЛК</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="609"/>
         <source>No group</source>
-        <translation type="unfinished"></translation>
+        <translation>Без групи</translation>
     </message>
 </context>
 <context>
@@ -23821,43 +23874,43 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="410"/>
         <source>Document (ISO 7200)</source>
         <comment>group box title</comment>
-        <translation type="unfinished"></translation>
+        <translation>Документ (ISO 7200)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="411"/>
         <source>Shown by a title block that uses %{owner}, %{code}, %{type}, %{status} or %{approval}, on every folio that does not set its own value.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Показується штампом, що використовує %{owner}, %{code}, %{type}, %{status} або %{approval}, на кожному аркуші, який не задає власного значення.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="413"/>
         <source>Legal owner:</source>
         <comment>ISO 7200 field</comment>
-        <translation type="unfinished"></translation>
+        <translation>Юридичний власник:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="414"/>
         <source>Document number:</source>
         <comment>ISO 7200 field</comment>
-        <translation type="unfinished"></translation>
+        <translation>Номер документа:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="415"/>
         <source>Document type:</source>
         <comment>ISO 7200 field</comment>
-        <translation type="unfinished"></translation>
+        <translation>Тип документа:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="416"/>
         <source>Document status:</source>
         <comment>ISO 7200 field</comment>
-        <translation type="unfinished"></translation>
+        <translation>Статус документа:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="417"/>
         <source>Approved by:</source>
         <comment>ISO 7200 field</comment>
-        <translation type="unfinished"></translation>
+        <translation>Затвердив:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="429"/>
@@ -23923,25 +23976,25 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="457"/>
         <source>Put the designation of a placed symbol on its left, or above it (IEC 61082-1, 7.1.6.1)</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Розміщувати позначення символу ліворуч від нього або над ним (IEC 61082-1, 7.1.6.1)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="461"/>
         <source>A symbol placed on a vertical line gets its designation on its left, one on a horizontal line above it, when the symbol file puts it on the right or below. Symbols already placed do not move: Check lists them under Designation side. Uncheck to place symbols as before.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Символ, розміщений на вертикальній лінії, отримує позначення ліворуч, а на горизонтальній — над собою, якщо файл символу ставить його праворуч або внизу. Уже розміщені символи не переміщуються: перевірка показує їх у розділі «Бік позначення». Зніміть позначку, щоб розміщувати символи як раніше.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="469"/>
         <source>Space turns a contact to operate left to right, or upwards (IEC 61082-1, 7.4.4.4)</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Пробіл повертає контакт, щоб він діяв зліва направо або вгору (IEC 61082-1, 7.4.4.4)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="473"/>
         <source>Space switches a contact being placed, or a contact selected on its own, between operating from left to right on a vertical line and operating upwards on a horizontal one, instead of turning it a quarter clockwise. Check lists the contacts placed the other way under Contact direction. Uncheck to turn contacts as before.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Пробіл перемикає контакт, що розміщується, або окремо вибраний контакт між дією зліва направо на вертикальній лінії та дією вгору на горизонтальній замість повороту на чверть за годинниковою стрілкою. Перевірка показує контакти, розміщені навпаки, у розділі «Напрямок дії контактів». Зніміть позначку, щоб повертати контакти як раніше.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="482"/>
@@ -23959,103 +24012,103 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="492"/>
         <source>Drawing standard:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation>Стандарт креслення:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="495"/>
         <source>As before</source>
         <comment>drawing standard</comment>
-        <translation type="unfinished"></translation>
+        <translation>Як раніше</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="496"/>
         <source>IEC</source>
         <comment>drawing standard</comment>
-        <translation type="unfinished"></translation>
+        <translation>IEC</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="498"/>
         <source>NFPA</source>
         <comment>drawing standard</comment>
-        <translation type="unfinished"></translation>
+        <translation>NFPA</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="500"/>
         <source>The standard this project is drawn to. With IEC the rows of the folios are lettered without I and O, which read like 1 and 0. As before keeps the project exactly as it always was.</source>
         <comment>drawing standard tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Стандарт, за яким креслиться цей проєкт. З IEC рядки аркушів позначаються літерами без I та O, які схожі на 1 і 0. «Як раніше» залишає проєкт точно таким, яким він був завжди.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="504"/>
         <source>Choosing IEC writes cross references and folio reports as /3.B2, and /.B2 on the same sheet, where they are still as QElectroTech gives them.</source>
         <comment>drawing standard tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Вибір IEC записує перехресні посилання й посилання на аркуші як /3.B2 та /.B2 на тому самому аркуші, якщо вони ще в тому вигляді, як їх дає QElectroTech.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="508"/>
         <source>It also puts the text of new wires above a horizontal wire and to the left of a vertical one, where it is still below and to the right.</source>
         <comment>drawing standard tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Також розміщує текст нових проводів над горизонтальним проводом і ліворуч від вертикального, якщо він ще внизу й праворуч.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="511"/>
         <source>Move the texts of the existing wires there too</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити туди й тексти наявних проводів</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="514"/>
         <source>With IEC chosen, OK puts the text of every wire of the project above a horizontal wire and to the left of a vertical one, where it is still below and to the right, in one step you can undo. Texts you moved by hand stay where they are.</source>
         <comment>wire texts tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Якщо вибрано IEC, OK розміщує текст кожного проводу проєкту над горизонтальним проводом і ліворуч від вертикального, якщо він ще внизу й праворуч, одним кроком, який можна скасувати. Тексти, переміщені вручну, залишаються на місці.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="518"/>
         <source>Keep wire texts off other wires</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Не розміщувати тексти проводів на інших проводах</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="521"/>
         <source>Where the text of a wire placed by QElectroTech would cross another wire, slide it along its own wire to the nearest free place (IEC 61082-1, 7.1.3.5). Texts you moved by hand stay where they are. Off keeps the text in the middle of the wire, as before.</source>
         <comment>wire texts tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Якщо текст проводу, розміщений QElectroTech, перетинав би інший провід, посунути його вздовж власного проводу до найближчого вільного місця (IEC 61082-1, 7.1.3.5). Тексти, переміщені вручну, залишаються на місці. Якщо вимкнено, текст залишається посередині проводу, як раніше.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="526"/>
         <source>Drawing scale:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation>Масштаб креслення:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="529"/>
         <source>As before (pixels)</source>
         <comment>drawing scale</comment>
-        <translation type="unfinished"></translation>
+        <translation>Як раніше (пікселі)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="530"/>
         <source>Millimetres (10 px grid = M)</source>
         <comment>drawing scale</comment>
-        <translation type="unfinished"></translation>
+        <translation>Міліметри (сітка 10 px = M)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="532"/>
         <source>What a pixel of the drawing means on paper. It applies to printing and PDF and DXF export to scale, paper sizes, the widths and text heights shown in mm, dimensions and the clearance checks. Drawings already made do not move. As before keeps the project exactly as it always was.</source>
         <comment>drawing scale tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Що означає піксель креслення на папері. Застосовується до друку та експорту в PDF і DXF у масштабі, форматів паперу, товщин і висот тексту в мм, розмірів і перевірок відстаней. Уже створені креслення не переміщуються. «Як раніше» залишає проєкт точно таким, яким він був завжди.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="538"/>
         <source>Module M:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation>Модуль M:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="544"/>
         <source>%1 mm (recommended)</source>
         <comment>drawing module</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1 мм (рекомендовано)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="545"/>
@@ -24067,19 +24120,19 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="547"/>
         <source>The module M of IEC 61082-1 (5.7.3.2): the length on paper of the 10 px grid step, which symbols, line widths and clearances are measured in. 2.5 mm is recommended. Only used when the drawing scale is Millimetres. The drawing itself is not resized: only what its pixels mean on paper changes.</source>
         <comment>drawing module tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Модуль M за IEC 61082-1 (5.7.3.2): довжина на папері кроку сітки 10 px, у якому вимірюються символи, товщини ліній і відстані. Рекомендовано 2.5 мм. Використовується лише тоді, коли масштаб креслення — міліметри. Розмір самого креслення не змінюється: змінюється лише значення його пікселів на папері.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="553"/>
         <source>Symbol lines at ISO widths (0.25 / 0.5 / 1.0 mm)</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Лінії символів товщинами ISO (0.25 / 0.5 / 1.0 мм)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="555"/>
         <source>Draw the Normal, Strong and High line weights of the symbols 0.25, 0.5 and 1.0 mm (ISO 128-20), as Thin is 0.18 mm. Only when the drawing scale is Millimetres. Off keeps them 1, 2 and 5 px, as before.</source>
         <comment>symbol line widths tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Малювати звичайну, товсту й дуже товсту лінії символів товщиною 0.25, 0.5 і 1.0 мм (ISO 128-20), а тонку — 0.18 мм. Лише коли масштаб креслення — міліметри. Якщо вимкнено, вони залишаються 1, 2 і 5 px, як раніше.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="560"/>
@@ -24127,13 +24180,13 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="588"/>
         <source>Bridges join the circuit</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Перемички з&apos;єднують коло</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="589"/>
         <source>Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge. Off: a bridge is documentation only.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Клеми, з&apos;єднані перемичкою, мають один потенціал: один номер проводу, а зміни в межах потенціалу проходять через перемичку. Вимкнено: перемичка лише для документації.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="591"/>
@@ -24175,32 +24228,32 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="757"/>
         <source>Unknown symbol layer:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation>Невідомий шар символу:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="761"/>
         <source>Ask every time</source>
-        <translation type="unfinished"></translation>
+        <translation>Запитувати щоразу</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="764"/>
         <source>Create new layer automatically</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматично створювати новий шар</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="767"/>
         <source>Assign to existing layer:</source>
-        <translation type="unfinished"></translation>
+        <translation>Призначати наявному шару:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="770"/>
         <source>Place without a layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Розміщувати без шару</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="773"/>
         <source>Controls what happens when a symbol with a default layer is placed and that layer does not exist in this project yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначає, що відбувається, коли розміщується символ із типовим шаром, а цього шару ще немає в проєкті.</translation>
     </message>
     <message>
         <source>Automatically chains folio report elements with the same label in a forward/backward sequence.</source>
@@ -24302,55 +24355,55 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="668"/>
         <source>Checks</source>
         <comment>group box title</comment>
-        <translation type="unfinished"></translation>
+        <translation>Перевірки</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="671"/>
         <source>The options last chosen in the Check panel and in Find duplicate signals and components apply, and may differ from one computer to another. Untick to give this project its own, saved in the project.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Застосовуються параметри, останніми вибрані на панелі «Перевірка» та в пошуку дублікатів сигналів і компонентів, і вони можуть відрізнятися на різних комп&apos;ютерах. Зніміть позначку, щоб задати цьому проєкту власні параметри, збережені в проєкті.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="688"/>
         <source>Duplicates: case-sensitive comparison</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Дублікати: порівняння з урахуванням регістру</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="690"/>
         <source>Duplicates: one designation is one device; report different part numbers</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Дублікати: одне позначення — один пристрій; повідомляти про різні артикули</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="693"/>
         <source>Duplicates: a wire number is unique within its plant (=)</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Дублікати: номер проводу унікальний у межах своєї установки (=)</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="695"/>
         <source>Symbols with no wire: leave out folios with no wire</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Символи без проводів: пропускати аркуші без проводів</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="697"/>
         <source>Symbols with no wire: leave out strip terminals</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Символи без проводів: пропускати клеми колодок</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="699"/>
         <source>Symbols with no wire: leave out auxiliary contacts</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Символи без проводів: пропускати допоміжні контакти</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="701"/>
         <source>Checks the Check panel runs on this project:</source>
         <comment>label when configuring</comment>
-        <translation type="unfinished"></translation>
+        <translation>Перевірки, які панель «Перевірка» виконує для цього проєкту:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="741"/>
@@ -24481,42 +24534,42 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="208"/>
         <source>Puts the whole project file, with all its folios, into the PDF as an attachment, so that it can be opened again from the PDF. Anyone who gets the PDF gets the project too. Off again at the next export.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вкладає весь файл проєкту з усіма аркушами в PDF як вкладення, щоб його можна було знову відкрити з PDF. Кожен, хто отримає PDF, отримає й проєкт. Під час наступного експорту знову вимкнено.</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="211"/>
         <source>Include the project file</source>
-        <translation type="unfinished"></translation>
+        <translation>Включити файл проєкту</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="221"/>
         <source>After a jump along a cross-reference, a red frame blinks around its target for a few seconds. The PDF then contains form fields and JavaScript; a PDF viewer without JavaScript still jumps, without the frame.</source>
-        <translation type="unfinished"></translation>
+        <translation>Після переходу за перехресним посиланням навколо його цілі кілька секунд блимає червона рамка. Тоді PDF містить поля форм і JavaScript; переглядач PDF без JavaScript усе одно переходить, але без рамки.</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="224"/>
         <source>Mark the target of a jump</source>
-        <translation type="unfinished"></translation>
+        <translation>Позначати ціль переходу</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="234"/>
         <source>One bookmark per folio, with its folio number and title. The PDF opens with the bookmarks shown.</source>
-        <translation type="unfinished"></translation>
+        <translation>Одна закладка на аркуш з його номером і назвою. PDF відкривається з показаними закладками.</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="237"/>
         <source>Add a bookmark for each folio</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати закладку для кожного аркуша</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="247"/>
         <source>The arrow of a linked folio report leads to the report at the other end too, not only its label.</source>
-        <translation type="unfinished"></translation>
+        <translation>Стрілка пов&apos;язаного посилання на аркуш також веде до посилання на іншому кінці, а не лише його мітка.</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="250"/>
         <source>Make the folio report arrows links</source>
-        <translation type="unfinished"></translation>
+        <translation>Зробити стрілки посилань на аркуші гіперпосиланнями</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="263"/>
@@ -24531,22 +24584,22 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="279"/>
         <source>To scale (M = %1 mm)</source>
-        <translation type="unfinished"></translation>
+        <translation>У масштабі (M = %1 мм)</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="289"/>
         <source>If this option is checked, the sheet is printed at its real size: %1 px of the drawing are %2 mm on paper. Printed on paper, a sheet larger than the page is split over several pages, never shrunk; in a PDF each sheet gets a page of its own size, unless it is centred.</source>
-        <translation type="unfinished"></translation>
+        <translation>Якщо цей параметр позначено, аркуш друкується в реальному розмірі: %1 px креслення — це %2 мм на папері. Під час друку на папері аркуш, більший за сторінку, розбивається на кілька сторінок і ніколи не зменшується; у PDF кожен аркуш отримує сторінку власного розміру, якщо його не центровано.</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="299"/>
         <source>Centre on the sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Центрувати на аркуші</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="309"/>
         <source>If this option is checked, a sheet printed to scale is centred on the page it fits on. In a PDF, each sheet gets the smallest A-size page that holds it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Якщо цей параметр позначено, аркуш, надрукований у масштабі, центрується на сторінці, на яку він вміщується. У PDF кожен аркуш отримує найменшу сторінку формату A, що його вміщує.</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="319"/>
@@ -24677,12 +24730,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="276"/>
         <source>Sheets to print</source>
-        <translation type="unfinished"></translation>
+        <translation>Аркуші для друку</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="285"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="285"/>
@@ -24692,41 +24745,41 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="301"/>
         <source>Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Шари</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="433"/>
         <source>Layers as shown</source>
-        <translation type="unfinished"></translation>
+        <translation>Шари, як показано</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="1051"/>
         <source>Check only the folios of one folio group or sub-group</source>
-        <translation type="unfinished"></translation>
+        <translation>Позначити лише аркуші однієї групи або підгрупи аркушів</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="1052"/>
         <source>Check one group...</source>
-        <translation type="unfinished"></translation>
+        <translation>Позначити одну групу...</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/print/projectprintwindow.cpp" line="1057"/>
         <source>%1 (%n folio(s))</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 (%n аркуш)</numerusform>
+            <numerusform>%1 (%n аркуші)</numerusform>
+            <numerusform>%1 (%n аркушів)</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="1449"/>
         <source>Export to PDF</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт у PDF</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="1450"/>
         <source>The PDF was written, but the project file could not be put into it.</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF записано, але файл проєкту не вдалося до нього вкласти.</translation>
     </message>
     <message>
         <source>Layout (not available on Windows for PDF export)</source>
@@ -24925,7 +24978,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="263"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>Коментар</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="269"/>
@@ -24965,37 +25018,37 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="315"/>
         <source>Panel space list</source>
-        <translation type="unfinished"></translation>
+        <translation>Список місця на панелі</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="359"/>
         <source>(no place)</source>
-        <translation type="unfinished"></translation>
+        <translation>(без місця)</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="359"/>
         <source>Place</source>
-        <translation type="unfinished"></translation>
+        <translation>Місце</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="360"/>
         <source>Parts with a size</source>
-        <translation type="unfinished"></translation>
+        <translation>Деталі з розміром</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="361"/>
         <source>Area [m²]</source>
-        <translation type="unfinished"></translation>
+        <translation>Площа [м²]</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="362"/>
         <source>Deepest [mm]</source>
-        <translation type="unfinished"></translation>
+        <translation>Найбільша глибина [мм]</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="363"/>
         <source>Parts without a size</source>
-        <translation type="unfinished"></translation>
+        <translation>Деталі без розміру</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="426"/>
@@ -25015,12 +25068,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="427"/>
         <source>Folios</source>
-        <translation type="unfinished"></translation>
+        <translation>Аркуші</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="427"/>
         <source>First folio</source>
-        <translation type="unfinished"></translation>
+        <translation>Перший аркуш</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="429"/>
@@ -25033,12 +25086,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/utils/projecttemplates.cpp" line="50"/>
         <source>Cannot read %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати %1: %2</translation>
     </message>
     <message>
         <location filename="../sources/utils/projecttemplates.cpp" line="54"/>
         <source>%1 is not a QElectroTech project in the .qet format.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 не є проєктом QElectroTech у форматі .qet.</translation>
     </message>
     <message>
         <location filename="../sources/utils/projecttemplates.cpp" line="64"/>
@@ -25135,7 +25188,7 @@ Do you want to save changes?</source>
         <location filename="../sources/projectview.cpp" line="788"/>
         <source>Save over a newer project?</source>
         <comment>message box title</comment>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти поверх новішого проєкту?</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="789"/>
@@ -25145,7 +25198,11 @@ Saving it here may lose what that version added and this one does not know.
 
 To keep the newer file as it is, cancel and use File &gt; Save as.</source>
         <comment>message box content</comment>
-        <translation type="unfinished"></translation>
+        <translation>Цей проєкт збережено в QElectroTech %1, яка новіша за цю версію (%2).
+
+Збереження тут може втратити те, що додала та версія і чого не знає ця.
+
+Щоб залишити новіший файл як є, скасуйте й скористайтеся Файл &gt; Зберегти як.</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="837"/>
@@ -25225,7 +25282,7 @@ Saving over it would lose their changes.</source>
     <message>
         <location filename="../sources/projectview.cpp" line="943"/>
         <source>Delete conductors that could not be reconnected</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити провідники, які не вдалося повторно під&apos;єднати</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="957"/>
@@ -25430,12 +25487,12 @@ Do you want to continue?</source>
     <message>
         <location filename="../sources/qetapp.cpp" line="1039"/>
         <source>My templates</source>
-        <translation type="unfinished"></translation>
+        <translation>Мої шаблони</translation>
     </message>
     <message>
         <location filename="../sources/qetapp.cpp" line="1042"/>
         <source>Shared</source>
-        <translation type="unfinished"></translation>
+        <translation>Спільні</translation>
     </message>
     <message>
         <location filename="../sources/qetapp.cpp" line="2790"/>
@@ -26277,22 +26334,22 @@ Available options:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1006"/>
         <source>Bridges join the circuit</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемички з&apos;єднують коло</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1007"/>
         <source>Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>Клеми, з&apos;єднані перемичкою, мають один потенціал: один номер проводу, а зміни в межах потенціалу проходять через перемичку</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1017"/>
         <source>Make bridges join the circuit</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемички з&apos;єднуватимуть коло</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1018"/>
         <source>Make bridges documentation only</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемички лише для документації</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1029"/>
@@ -26374,12 +26431,12 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1181"/>
         <source>Mark the changes of the open revision</source>
-        <translation type="unfinished"></translation>
+        <translation>Позначати зміни відкритої ревізії</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1184"/>
         <source>Frames the items edited since the open revision was started, on screen only</source>
-        <translation type="unfinished"></translation>
+        <translation>Обводить рамкою елементи, змінені від початку відкритої ревізії, лише на екрані</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1195"/>
@@ -26471,12 +26528,12 @@ Hold Ctrl while moving to place freely.</source>
         <location filename="../sources/qetdiagrameditor.cpp" line="1244"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="1249"/>
         <source>Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Шари</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1254"/>
         <source>Show or hide drawing layers, or open layer settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати або приховати шари креслення чи відкрити налаштування шарів</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1262"/>
@@ -26528,13 +26585,13 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1365"/>
         <source>Layers...</source>
-        <translation type="unfinished"></translation>
+        <translation>Шари...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1367"/>
         <source>Shows and hides the layers of the free drawing, and their groups</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Показує та приховує шари вільного креслення та їхні групи</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1377"/>
@@ -26550,84 +26607,86 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1389"/>
         <source>Plants and locations...</source>
-        <translation type="unfinished"></translation>
+        <translation>Установки та розташування...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1391"/>
         <source>Lists the project&apos;s plants and locations with their symbol and folio counts</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Показує установки й розташування проєкту з кількістю символів і аркушів</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1405"/>
         <source>Manage material list...</source>
-        <translation type="unfinished"></translation>
+        <translation>Керувати списком матеріалів...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1407"/>
         <source>Opens the material list manager to view, edit, import or export parts</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкриває менеджер списку матеріалів для перегляду, редагування, імпорту чи експорту деталей</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1417"/>
         <source>Material list</source>
-        <translation type="unfinished"></translation>
+        <translation>Список матеріалів</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1418"/>
         <source>Cannot create the material list file:
 %1
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося створити файл списку матеріалів:
+%1
+%2</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1427"/>
         <source>Parts without a device type...</source>
-        <translation type="unfinished"></translation>
+        <translation>Деталі без типу пристрою...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1429"/>
         <source>Lists the parts of your material list which do not say their device type</source>
-        <translation type="unfinished"></translation>
+        <translation>Показує деталі вашого списку матеріалів, для яких не вказано тип пристрою</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1438"/>
         <source>Place a PLC channel...</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити канал ПЛК...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1440"/>
         <source>Places the channel symbol of a free entry of a PLC card on this folio, linked to the entry</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Розміщує на цьому аркуші символ каналу вільного входу/виходу модуля ПЛК, пов&apos;язаний із цим входом/виходом</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1447"/>
         <source>This folio is read-only: no channel can be placed on it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей аркуш доступний лише для читання: на ньому не можна розмістити канал.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="1461"/>
         <source>%n PLC channel(s) placed; the other free entries of the card have no symbol for their type: place them from Project &gt; Place a PLC channel...</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Розміщено %n канал ПЛК; інші вільні входи/виходи модуля не мають символу для свого типу: розмістіть їх через Проєкт &gt; Розмістити канал ПЛК...</numerusform>
+            <numerusform>Розміщено %n канали ПЛК; інші вільні входи/виходи модуля не мають символу для свого типу: розмістіть їх через Проєкт &gt; Розмістити канал ПЛК...</numerusform>
+            <numerusform>Розміщено %n каналів ПЛК; інші вільні входи/виходи модуля не мають символу для свого типу: розмістіть їх через Проєкт &gt; Розмістити канал ПЛК...</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="1464"/>
         <source>%n PLC channel(s) placed.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Розміщено %n канал ПЛК.</numerusform>
+            <numerusform>Розміщено %n канали ПЛК.</numerusform>
+            <numerusform>Розміщено %n каналів ПЛК.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1468"/>
         <source>This channel cannot be placed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей канал не можна розмістити.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1473"/>
@@ -26643,24 +26702,24 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1485"/>
         <source>Check project</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірити проєкт</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1487"/>
         <source>Runs every check on the project and lists the findings in the Check panel</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Виконує всі перевірки проєкту й показує результати на панелі «Перевірка»</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1497"/>
         <source>Check open wire ends...</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірити відкриті кінці проводів...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1499"/>
         <source>Lists the wires that run to an unlinked folio report, into a junction on one side only, or reach one symbol terminal</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Показує проводи, що ведуть до непов&apos;язаного посилання на аркуш, у з&apos;єднання лише з одного боку або доходять до одного виводу символу</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1509"/>
@@ -26737,27 +26796,27 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1608"/>
         <source>Add a revision table</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати таблицю ревізій</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1616"/>
         <source>Add a device list</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати список пристроїв</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1624"/>
         <source>Add a wiring table</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати таблицю з&apos;єднань</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1632"/>
         <source>Add a PLC list</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати список ПЛК</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1638"/>
         <source>Add a signal list</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати список сигналів</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1646"/>
@@ -26772,12 +26831,12 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1667"/>
         <source>Add a terminal list</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати список клем</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1677"/>
         <source>Export the terminal list to CSV format</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати список клем у формат CSV</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1688"/>
@@ -26787,7 +26846,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1700"/>
         <source>Export labels for printing...</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати мітки для друку...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1711"/>
@@ -26993,7 +27052,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1913"/>
         <source>New from template...</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити з шаблону...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1914"/>
@@ -27037,7 +27096,7 @@ Hold Ctrl while moving to place freely.</source>
         <location filename="../sources/qetdiagrameditor.cpp" line="1932"/>
         <source>Creates a new project from a template: its folios, title block, numbering and properties</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Створює новий проєкт із шаблону: його аркуші, штамп, нумерацію та властивості</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1934"/>
@@ -27181,12 +27240,12 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2001"/>
         <source>Scale the group...</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштабувати групу...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2002"/>
         <source>Convert to picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетворити на зображення</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2024"/>
@@ -27322,13 +27381,13 @@ Hold Ctrl while moving to place freely.</source>
         <location filename="../sources/qetdiagrameditor.cpp" line="2166"/>
         <source>Scales the selected group: pictures, shapes, free texts and symbols without terminals grow or shrink, other symbols keep their size and only move</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Масштабує вибрану групу: зображення, фігури, вільні тексти й символи без виводів збільшуються або зменшуються, інші символи зберігають розмір і лише переміщуються</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2167"/>
         <source>Replaces the selected symbols without terminals, such as panel layouts, by pictures of themselves: they look the same in earlier versions, but are no longer parts in the lists</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Замінює вибрані символи без виводів, як-от компонування панелей, їхніми зображеннями: вони виглядають так само в попередніх версіях, але більше не є деталями в списках</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2174"/>
@@ -27745,52 +27804,52 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2549"/>
         <source>Part import</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт деталей</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2553"/>
         <source>Import part…</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати деталь…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2555"/>
         <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz), a DWG or an Asset Administration Shell (.aasx)</source>
-        <translation type="unfinished"></translation>
+        <translation>Створює елементи з даних виробника: пакет DXF з EPLAN Data Portal, DXF, деталь у форматі EPLAN (.edz), DWG або Asset Administration Shell (.aasx)</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2565"/>
         <source>From a manufacturer macro package (ZIP)…</source>
-        <translation type="unfinished"></translation>
+        <translation>З пакета макросів виробника (ZIP)…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2601"/>
         <source>Import sPlan schematic (.spl8)…</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати схему sPlan (.spl8)…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2603"/>
         <source>Reads an sPlan 8 schematic and draws it anew as a QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation>Читає схему sPlan 8 і заново малює її як проєкт QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2625"/>
         <source>Import WSCAD project…</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати проєкт WSCAD…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2627"/>
         <source>Reads a WSCAD project (schematic pages, symbols, wires, cross references) as an editable QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation>Читає проєкт WSCAD (сторінки схем, символи, проводи, перехресні посилання) як редагований проєкт QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2669"/>
         <source>Import FluidSIM circuit (.circ)…</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати схему FluidSIM (.circ)…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2671"/>
         <source>Reads FluidSIM circuits with their parts, wires, links, values and GRAFCET and opens them as a QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation>Читає схеми FluidSIM з їхніми деталями, проводами, зв&apos;язками, значеннями та GRAFCET і відкриває їх як проєкт QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2695"/>
@@ -27820,7 +27879,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2879"/>
         <source>Show or hide the Check panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати або приховати панель «Перевірка»</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3075"/>
@@ -27828,12 +27887,12 @@ Hold Ctrl while moving to place freely.</source>
         <location filename="../sources/qetdiagrameditor.cpp" line="3106"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="3114"/>
         <source>New from template</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити з шаблону</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3076"/>
         <source>There is no project template yet. A template is a project saved as a .qet file in the folder %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Шаблонів проєктів ще немає. Шаблон — це проєкт, збережений як файл .qet у теці %1</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3083"/>
@@ -27843,17 +27902,17 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3086"/>
         <source>Start the new project from:</source>
-        <translation type="unfinished"></translation>
+        <translation>Почати новий проєкт з:</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3107"/>
         <source>Cannot make a copy of the template.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося створити копію шаблону.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3115"/>
         <source>Cannot open the template %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відкрити шаблон %1.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3164"/>
@@ -28146,27 +28205,27 @@ You can also number the cables automatically later: the rule is set at any time 
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4271"/>
         <source>Delete them?</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити їх?</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4273"/>
         <source>Delete only the selected terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити лише вибрані клеми</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4275"/>
         <source>Delete the whole multi-level terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити багаторівневі клеми повністю</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4292"/>
         <source>Delete the selection anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>Усе одно видалити вибране?</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4328"/>
         <source>Delete the terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити клеми</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4435"/>
@@ -28176,14 +28235,16 @@ You can also number the cables automatically later: the rule is set at any time 
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4480"/>
         <source>Scale the group</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштабувати групу</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4481"/>
         <source>Size in percent of the current one:
 pictures, shapes, free texts and symbols without terminals take it,
 symbols with terminals keep their size and only move.</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір у відсотках від поточного:
+зображення, фігури, вільні тексти й символи без виводів змінюють розмір,
+символи з виводами зберігають розмір і лише переміщуються.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4937"/>
@@ -28290,7 +28351,7 @@ symbols with terminals keep their size and only move.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7047"/>
         <source>Layer settings...</source>
-        <translation type="unfinished"></translation>
+        <translation>Налаштування шарів...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7116"/>
@@ -28305,17 +28366,17 @@ symbols with terminals keep their size and only move.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7135"/>
         <source>Cable format copied</source>
-        <translation type="unfinished"></translation>
+        <translation>Формат кабелю скопійовано</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7143"/>
         <source>Shape format copied</source>
-        <translation type="unfinished"></translation>
+        <translation>Формат фігури скопійовано</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7151"/>
         <source>Text format copied</source>
-        <translation type="unfinished"></translation>
+        <translation>Формат тексту скопійовано</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7165"/>
@@ -28358,28 +28419,28 @@ symbols with terminals keep their size and only move.</source>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="7289"/>
         <source>Shape format applied to %n shape(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Формат фігури застосовано до %n фігури</numerusform>
+            <numerusform>Формат фігури застосовано до %n фігур</numerusform>
+            <numerusform>Формат фігури застосовано до %n фігур</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="7308"/>
         <source>Text format applied to %n text(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Формат тексту застосовано до %n тексту</numerusform>
+            <numerusform>Формат тексту застосовано до %n текстів</numerusform>
+            <numerusform>Формат тексту застосовано до %n текстів</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="7327"/>
         <source>Cable format applied to %n cable(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Формат кабелю застосовано до %n кабелю</numerusform>
+            <numerusform>Формат кабелю застосовано до %n кабелів</numerusform>
+            <numerusform>Формат кабелю застосовано до %n кабелів</numerusform>
         </translation>
     </message>
     <message>
@@ -28729,12 +28790,12 @@ Go on anyway?</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2651"/>
         <source>Import EPLAN project (.zw1, .epdz)…</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати проєкт EPLAN (.zw1, .epdz)…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2653"/>
         <source>Reads an EPLAN project archive or export archive and opens it as a QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation>Читає архів проєкту EPLAN або архів експорту й відкриває його як проєкт QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2709"/>
@@ -29877,12 +29938,12 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1318"/>
         <source>Add a terminal on a circle</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати вивід на колі</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1320"/>
         <source>Add a connector pin</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати контакт роз&apos;єму</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1322"/>
@@ -29902,7 +29963,7 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1358"/>
         <source>Add a PNG, JPEG or SVG picture, saved inside the element</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати зображення PNG, JPEG або SVG, збережене всередині елемента</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1365"/>
@@ -30487,7 +30548,7 @@ please wait while importing...</source>
         <location filename="../sources/qetproject.cpp" line="1508"/>
         <source>%1 [revision %2 closed]</source>
         <comment>displayed title for a project whose last revision is closed - %1 is a displayable title, %2 the revision</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1 [ревізію %2 закрито]</translation>
     </message>
     <message>
         <location filename="../sources/qetproject.cpp" line="1515"/>
@@ -31095,12 +31156,12 @@ the translated name of this folder could not be read, so its folder name is disp
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/bridgeterminalscommand.cpp" line="23"/>
         <source>Create terminal strip bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити перемичку клемної колодки</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/bridgeterminalscommand.cpp" line="49"/>
         <source>Edit terminal strip bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити перемичку клемної колодки</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/bridgeterminalscommand.cpp" line="70"/>
@@ -31572,12 +31633,12 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="98"/>
         <source>Add a revision table</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати таблицю ревізій</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="99"/>
         <source>Revisions</source>
-        <translation type="unfinished"></translation>
+        <translation>Ревізії</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="118"/>
@@ -31592,7 +31653,7 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="138"/>
         <source>Add a terminal list</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати список клем</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="139"/>
@@ -31602,42 +31663,42 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="167"/>
         <source>Add a device list</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати список пристроїв</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="168"/>
         <source>Device list</source>
-        <translation type="unfinished"></translation>
+        <translation>Список пристроїв</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="171"/>
         <source>Add a wiring table</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати таблицю з&apos;єднань</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="172"/>
         <source>Wiring table</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця з&apos;єднань</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="175"/>
         <source>Add a PLC list</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати список ПЛК</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="176"/>
         <source>PLC list</source>
-        <translation type="unfinished"></translation>
+        <translation>Список ПЛК</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="179"/>
         <source>Add a signal list</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати список сигналів</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="180"/>
         <source>Signal list</source>
-        <translation type="unfinished"></translation>
+        <translation>Список сигналів</translation>
     </message>
     <message>
         <location filename="../sources/machine_info.cpp" line="95"/>
@@ -31715,43 +31776,43 @@ Do you want to replace it ?</source>
         <location filename="../sources/properties/elementdata.cpp" line="1196"/>
         <source>Not specified</source>
         <comment>no terminal form chosen</comment>
-        <translation type="unfinished"></translation>
+        <translation>Не вказано</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1178"/>
         <source>2-conductor feed-through terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>Прохідна клема на 2 провідники</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1180"/>
         <source>3-conductor feed-through terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>Прохідна клема на 3 провідники</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1182"/>
         <source>4-conductor feed-through terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>Прохідна клема на 4 провідники</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1184"/>
         <source>Multi-level terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>Багаторівнева клема</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1186"/>
         <source>Sectionable terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>Роз&apos;єднувальна клема</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1188"/>
         <source>Fuse terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>Клема із запобіжником</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1190"/>
@@ -31763,13 +31824,13 @@ Do you want to replace it ?</source>
         <location filename="../sources/properties/elementdata.cpp" line="1192"/>
         <source>Sensor/actuator terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>Клема датчика/виконавчого механізму</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1194"/>
         <source>Pluggable terminal</source>
         <comment>terminal form</comment>
-        <translation type="unfinished"></translation>
+        <translation>Штекерна клема</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1231"/>
@@ -32189,7 +32250,7 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/qetinformation.cpp" line="407"/>
         <source>Remote endpoint</source>
-        <translation type="unfinished"></translation>
+        <translation>Віддалена кінцева точка</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="409"/>
@@ -32240,12 +32301,12 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/qetinformation.cpp" line="458"/>
         <source>Higher-level function (==)</source>
-        <translation type="unfinished"></translation>
+        <translation>Функція вищого рівня (==)</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="459"/>
         <source>Higher-level location (++)</source>
-        <translation type="unfinished"></translation>
+        <translation>Розташування вищого рівня (++)</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="464"/>
@@ -32475,12 +32536,12 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/qetinformation.cpp" line="512"/>
         <source>Terminal strip installation</source>
-        <translation type="unfinished"></translation>
+        <translation>Установка клемної колодки</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="513"/>
         <source>Terminal strip location</source>
-        <translation type="unfinished"></translation>
+        <translation>Розташування клемної колодки</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="518"/>
@@ -33277,7 +33338,7 @@ Please download it by following the link and unzip it in the installation folder
     <message>
         <location filename="../sources/scripting/qetscriptapi.cpp" line="1855"/>
         <source>Route a group of conductors</source>
-        <translation type="unfinished"></translation>
+        <translation>Прокласти групу провідників</translation>
     </message>
     <message>
         <location filename="../sources/scripting/qetscriptapi.cpp" line="2470"/>
@@ -33323,12 +33384,12 @@ Please download it by following the link and unzip it in the installation folder
     <message>
         <location filename="../sources/scripting/qetscriptapi.cpp" line="4784"/>
         <source>Change terminal plan layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити компонування плану клем</translation>
     </message>
     <message>
         <location filename="../sources/scripting/qetscriptapi.cpp" line="5139"/>
         <source>Change table query</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити запит таблиці</translation>
     </message>
     <message>
         <location filename="../sources/scripting/qetscriptapi.cpp" line="5650"/>
@@ -34603,27 +34664,27 @@ How do you want to place them?</source>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="143"/>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="190"/>
         <source>Import FluidSIM circuit</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати схему FluidSIM</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="106"/>
         <source>The import program (%1) was not found next to QElectroTech. Set QET_FLUIDSIM_IMPORT to its path.</source>
-        <translation type="unfinished"></translation>
+        <translation>Програму імпорту (%1) не знайдено поруч із QElectroTech. Вкажіть шлях до неї у QET_FLUIDSIM_IMPORT.</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="112"/>
         <source>FluidSIM circuits (*.circ);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Схеми FluidSIM (*.circ);;Усі файли (*)</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="120"/>
         <source>Save the imported project as</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти імпортований проєкт як</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="122"/>
         <source>QElectroTech projects (*.qet)</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкти QElectroTech (*.qet)</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="134"/>
@@ -34633,10 +34694,10 @@ How do you want to place them?</source>
     <message numerus="yes">
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="140"/>
         <source>Importing %n FluidSIM circuit(s) …</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Імпорт %n схеми FluidSIM …</numerusform>
+            <numerusform>Імпорт %n схем FluidSIM …</numerusform>
+            <numerusform>Імпорт %n схем FluidSIM …</numerusform>
         </translation>
     </message>
     <message>
@@ -34648,28 +34709,30 @@ How do you want to place them?</source>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="191"/>
         <source>No Python 3 could run the import program:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Жоден Python 3 не зміг запустити програму імпорту:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="192"/>
         <source>The import did not finish:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт не завершився:
+%1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/parttypes.cpp" line="162"/>
         <source>Give the symbols of these parts their device type</source>
-        <translation type="unfinished"></translation>
+        <translation>Призначити символам цих деталей їхній тип пристрою</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/setterminallabelcommand.cpp" line="67"/>
         <source>Change the name or the drawing of a terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити назву або малюнок виводу</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="182"/>
         <source>Frame and title block</source>
-        <translation type="unfinished"></translation>
+        <translation>Рамка та штамп</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="183"/>
@@ -34689,7 +34752,7 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="186"/>
         <source>Graphics</source>
-        <translation type="unfinished"></translation>
+        <translation>Графіка</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="187"/>
@@ -34699,82 +34762,82 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="189"/>
         <source>Installation symbols</source>
-        <translation type="unfinished"></translation>
+        <translation>Монтажні символи</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="190"/>
         <source>Building</source>
-        <translation type="unfinished"></translation>
+        <translation>Будівля</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1235"/>
         <source>Graphics.General</source>
-        <translation type="unfinished"></translation>
+        <translation>Графіка.Загальне</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1240"/>
         <source>Graphics.Wide lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Графіка.Товсті лінії</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1245"/>
         <source>Graphics.Thin lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Графіка.Тонкі лінії</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1250"/>
         <source>Graphics.Dimensions</source>
-        <translation type="unfinished"></translation>
+        <translation>Графіка.Розміри</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1255"/>
         <source>Graphics.Texts</source>
-        <translation type="unfinished"></translation>
+        <translation>Графіка.Тексти</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1260"/>
         <source>Graphics.Comments</source>
-        <translation type="unfinished"></translation>
+        <translation>Графіка.Коментарі</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1265"/>
         <source>Graphics.Folio border</source>
-        <translation type="unfinished"></translation>
+        <translation>Графіка.Рамка аркуша</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1270"/>
         <source>Symbols.Structure boxes</source>
-        <translation type="unfinished"></translation>
+        <translation>Символи.Структурні рамки</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1275"/>
         <source>Element texts.Device tags (BMK)</source>
-        <translation type="unfinished"></translation>
+        <translation>Тексти елементів.Позначення пристроїв (BMK)</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1280"/>
         <source>Conductor texts.Wire numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Тексти провідників.Номери проводів</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1285"/>
         <source>Element texts.Cross-references</source>
-        <translation type="unfinished"></translation>
+        <translation>Тексти елементів.Перехресні посилання</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="1411"/>
         <source>Without device tags</source>
-        <translation type="unfinished"></translation>
+        <translation>Без позначень пристроїв</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/drawinglayerscommand.cpp" line="29"/>
         <source>Change the layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити шари</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="91"/>
         <source>Right-click to reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть правою кнопкою, щоб скинути</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="104"/>
@@ -34784,37 +34847,37 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="106"/>
         <source>Individual element color (default: #000000)</source>
-        <translation type="unfinished"></translation>
+        <translation>Індивідуальний колір елемента (типово: #000000)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelfootprint.cpp" line="365"/>
         <source>(empty reference)</source>
-        <translation type="unfinished"></translation>
+        <translation>(порожній артикул)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelfootprint.cpp" line="366"/>
         <source>%1: no unique 2D footprint for %2. The previous drawing was kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: немає однозначного 2D-контуру для %2. Попередній малюнок збережено.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelfootprint.cpp" line="505"/>
         <source>The schematic device of %1 could not be identified.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося визначити пристрій схеми для %1.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelfootprint.cpp" line="512"/>
         <source>%1 follows a numbering formula. Change its numbering on the schematic.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 використовує формулу нумерації. Змініть його нумерацію на схемі.</translation>
     </message>
     <message>
         <location filename="../sources/formatpainter.cpp" line="78"/>
         <source>Apply shape format</source>
-        <translation type="unfinished"></translation>
+        <translation>Застосувати формат фігури</translation>
     </message>
     <message>
         <location filename="../sources/formatpainter.cpp" line="184"/>
         <source>Apply cable format</source>
-        <translation type="unfinished"></translation>
+        <translation>Застосувати формат кабелю</translation>
     </message>
     <message>
         <location filename="../sources/editor/esevent/eseventaddimage.cpp" line="89"/>
@@ -34830,28 +34893,28 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1681"/>
         <source>Position %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Положення %1</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/setstripbridgescommand.cpp" line="31"/>
         <source>Set the terminal strip bridges</source>
-        <translation type="unfinished"></translation>
+        <translation>Задати перемички клемної колодки</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/removeunreconnectedwirescommand.cpp" line="33"/>
         <source>Delete conductors that could not be reconnected</source>
         <comment>undo command text</comment>
-        <translation type="unfinished"></translation>
+        <translation>Видалити провідники, які не вдалося повторно під&apos;єднати</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/scalegroupcommand.cpp" line="62"/>
         <source>Scale the group</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштабувати групу</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/symboltopicturecommand.cpp" line="71"/>
         <source>Convert to picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетворити на зображення</translation>
     </message>
 </context>
 <context>
@@ -35970,7 +36033,7 @@ Create your own text using the following variables:
         <location filename="../sources/ui/reportpropertiewidget.cpp" line="32"/>
         <source>%sf, %sF: as %f, %F, left out on the same sheet</source>
         <comment>cross reference variables</comment>
-        <translation type="unfinished"></translation>
+        <translation>%sf, %sF: як %f, %F, пропускаються на тому самому аркуші</translation>
     </message>
 </context>
 <context>
@@ -35978,12 +36041,12 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/undocommand/reportstarcommand.cpp" line="39"/>
         <source>Star folio report</source>
-        <translation type="unfinished"></translation>
+        <translation>Зіркове посилання на аркуш</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/reportstarcommand.cpp" line="40"/>
         <source>Folio report with one partner</source>
-        <translation type="unfinished"></translation>
+        <translation>Посилання на аркуш з одним партнером</translation>
     </message>
 </context>
 <context>
@@ -36099,17 +36162,17 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/factory/ui/revisionquerywidget.h" line="41"/>
         <source>The table shows the project&apos;s revision history: revision, date, description, author and approver, the latest last. Edit it in Project properties &gt; Revisions.</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця показує історію ревізій проєкту: ревізія, дата, опис, автор і затверджувач, остання — внизу. Редагуйте її у Властивостях проєкту &gt; Ревізії.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/revisionquerywidget.h" line="47"/>
         <source>Only this sheet&apos;s revisions</source>
-        <translation type="unfinished"></translation>
+        <translation>Лише ревізії цього аркуша</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/revisionquerywidget.h" line="50"/>
         <source>List only the revisions that changed the sheet the table is on (ticked in Project properties &gt; Revisions or in Sheet properties)</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати лише ревізії, що змінили аркуш, на якому розміщено таблицю (позначені у Властивостях проєкту &gt; Ревізії або у Властивостях аркуша)</translation>
     </message>
 </context>
 <context>
@@ -36118,12 +36181,12 @@ Create your own text using the following variables:
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="51"/>
         <source>Revisions</source>
         <comment>configuration page title</comment>
-        <translation type="unfinished"></translation>
+        <translation>Ревізії</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="63"/>
         <source>Revision</source>
-        <translation type="unfinished"></translation>
+        <translation>Ревізія</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="63"/>
@@ -36143,7 +36206,7 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
         <source>Approved by</source>
-        <translation type="unfinished"></translation>
+        <translation>Затвердив</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
@@ -36153,12 +36216,12 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
         <source>Status</source>
-        <translation type="unfinished"></translation>
+        <translation>Статус</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="68"/>
         <source>Add a revision</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати ревізію</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="70"/>
@@ -36168,73 +36231,73 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="74"/>
         <source>Sheets...</source>
-        <translation type="unfinished"></translation>
+        <translation>Аркуші...</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="76"/>
         <source>Tick the sheets the selected revision changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Позначте аркуші, які змінила вибрана ревізія</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="80"/>
         <source>Start a revision</source>
-        <translation type="unfinished"></translation>
+        <translation>Почати ревізію</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="82"/>
         <source>A new revision, open: every sheet edited from now on is ticked in its Sheets column until it is closed</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова відкрита ревізія: кожен аркуш, змінений відтепер, позначається в її стовпці «Аркуші», доки її не закрито</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="85"/>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="431"/>
         <source>Close the revision</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити ревізію</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="87"/>
         <source>Finish the open revision. The project&apos;s sheets can then no longer be edited, until a revision is started or reopened</source>
-        <translation type="unfinished"></translation>
+        <translation>Завершити відкриту ревізію. Після цього аркуші проєкту не можна редагувати, доки не почато нову ревізію або не відкрито повторно</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="90"/>
         <source>Reopen</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити повторно</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="92"/>
         <source>Open the selected closed revision again: the sheets edited are ticked on it</source>
-        <translation type="unfinished"></translation>
+        <translation>Знову відкрити вибрану закриту ревізію: змінені аркуші позначаються в ній</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="115"/>
         <source>The project&apos;s revision history, the latest last. A table on a folio can print it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Історія ревізій проєкту, остання — внизу. Таблиця на аркуші може її надрукувати.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="267"/>
         <source>Double-click to tick the sheets this revision changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Двічі клацніть, щоб позначити аркуші, які змінила ця ревізія</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="285"/>
         <source>Sheets changed by revision %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Аркуші, змінені ревізією %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="326"/>
         <source>open</source>
-        <translation type="unfinished"></translation>
+        <translation>відкрита</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="327"/>
         <source>closed</source>
-        <translation type="unfinished"></translation>
+        <translation>закрита</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="415"/>
         <source>Close revision %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити ревізію %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="423"/>
@@ -36249,12 +36312,12 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="425"/>
         <source>Approved by:</source>
-        <translation type="unfinished"></translation>
+        <translation>Затвердив:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="426"/>
         <source>Once it is closed, the project&apos;s sheets can no longer be edited until a revision is started or reopened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Після закриття аркуші проєкту не можна редагувати, доки не почато нову ревізію або не відкрито повторно.</translation>
     </message>
 </context>
 <context>
@@ -37156,7 +37219,7 @@ The other fields are not used.</source>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="48"/>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="63"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар</translation>
     </message>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="206"/>
@@ -37191,7 +37254,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="316"/>
         <source>Change the layer of a shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити шар фігури</translation>
     </message>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="380"/>
@@ -37202,7 +37265,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="444"/>
         <source>Change the layer of multiple shapes</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити шар кількох фігур</translation>
     </message>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="460"/>
@@ -37227,7 +37290,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.cpp" line="715"/>
         <source>&lt;None&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;Немає&gt;</translation>
     </message>
     <message>
         <location filename="../sources/ui/shapegraphicsitempropertieswidget.h" line="51"/>
@@ -37430,88 +37493,88 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="118"/>
         <source>Change…</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити…</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="133"/>
         <source>Import a WSCAD project</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати проєкт WSCAD</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="134"/>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="425"/>
         <source>Import an sPlan schematic</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати схему sPlan</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="140"/>
         <source>Reads a WSCAD project (the project folder with Database/WSCAD6.db and the .wsELD schematic pages, WSCAD ELECTRIX / SUITE 6 and later) and turns it into an editable QElectroTech project: every schematic page a folio with its frame and title block, every symbol an element with its terminals, the wires of the WSCAD connection list, linked cross references and coil/contact links. Device and connection lists (CSV) and &lt;name&gt;_open_questions.txt are written next to the project.</source>
-        <translation type="unfinished"></translation>
+        <translation>Читає проєкт WSCAD (теку проєкту з Database/WSCAD6.db і сторінками схем .wsELD, WSCAD ELECTRIX / SUITE 6 і новіші) і перетворює його на редагований проєкт QElectroTech: кожна сторінка схеми — аркуш із рамкою та штампом, кожен символ — елемент із виводами, проводи зі списку з&apos;єднань WSCAD, пов&apos;язані перехресні посилання та зв&apos;язки котушка/контакт. Списки пристроїв і з&apos;єднань (CSV) та &lt;назва&gt;_open_questions.txt записуються поруч із проєктом.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="151"/>
         <source>Reads an sPlan 8 schematic (.spl8) and draws it anew as a QElectroTech project: the same devices and connections on the grid, with cross references between coils and contacts. What the schematic leaves open is listed in a file &lt;name&gt;_open_questions.txt next to the project.</source>
-        <translation type="unfinished"></translation>
+        <translation>Читає схему sPlan 8 (.spl8) і заново малює її як проєкт QElectroTech: ті самі пристрої та з&apos;єднання на сітці, з перехресними посиланнями між котушками й контактами. Те, що схема залишає невизначеним, перелічується у файлі &lt;назва&gt;_open_questions.txt поруч із проєктом.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="165"/>
         <source>WSCAD project folder:</source>
-        <translation type="unfinished"></translation>
+        <translation>Тека проєкту WSCAD:</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="166"/>
         <source>sPlan schematic (.spl8):</source>
-        <translation type="unfinished"></translation>
+        <translation>Схема sPlan (.spl8):</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="168"/>
         <source>Save as:</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти як:</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="171"/>
         <source>Also write a PDF</source>
-        <translation type="unfinished"></translation>
+        <translation>Також записати PDF</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="172"/>
         <source>Also write a PDF and a comparison with the original</source>
-        <translation type="unfinished"></translation>
+        <translation>Також записати PDF і порівняння з оригіналом</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="179"/>
         <source>Keep the elements made from the WSCAD symbols in the user collection</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти елементи, створені із символів WSCAD, у колекції користувача</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="181"/>
         <source>Keep the elements made by the import in the user collection</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти елементи, створені імпортом, у колекції користувача</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="187"/>
         <source>Elements built from third-party symbols must not be published or redistributed unless their source allows it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Елементи, створені на основі сторонніх символів, не можна публікувати чи поширювати, якщо їхнє джерело цього не дозволяє.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="193"/>
         <source>Import program:</source>
-        <translation type="unfinished"></translation>
+        <translation>Програма імпорту:</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="197"/>
         <source>Python:</source>
-        <translation type="unfinished"></translation>
+        <translation>Python:</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="199"/>
         <source>found when the import starts</source>
-        <translation type="unfinished"></translation>
+        <translation>визначається під час запуску імпорту</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="211"/>
         <source>The output of the import appears here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Тут з&apos;являється вивід імпорту.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="214"/>
@@ -37521,52 +37584,52 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="385"/>
         <source>Reading the WSCAD project</source>
-        <translation type="unfinished"></translation>
+        <translation>Читання проєкту WSCAD</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="386"/>
         <source>Reading the sPlan schematic</source>
-        <translation type="unfinished"></translation>
+        <translation>Читання схеми sPlan</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="388"/>
         <source>Reading the schematic pages and their symbols</source>
-        <translation type="unfinished"></translation>
+        <translation>Читання сторінок схем та їхніх символів</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="390"/>
         <source>Pairing the cross reference arrows</source>
-        <translation type="unfinished"></translation>
+        <translation>Зіставлення стрілок перехресних посилань</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="392"/>
         <source>Drawing the wires of the connection list</source>
-        <translation type="unfinished"></translation>
+        <translation>Малювання проводів зі списку з&apos;єднань</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="394"/>
         <source>Writing the device and connection lists</source>
-        <translation type="unfinished"></translation>
+        <translation>Запис списків пристроїв і з&apos;єднань</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="396"/>
         <source>Recognising devices and connections, laying out the sheets</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпізнавання пристроїв і з&apos;єднань, компонування аркушів</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="399"/>
         <source>Writing the QElectroTech project</source>
-        <translation type="unfinished"></translation>
+        <translation>Запис проєкту QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="401"/>
         <source>Checking and tidying the layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка та впорядкування компонування</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="403"/>
         <source>Writing the PDF</source>
-        <translation type="unfinished"></translation>
+        <translation>Запис PDF</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="405"/>
@@ -37576,72 +37639,72 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="417"/>
         <source>Choose the WSCAD project folder (with Database/WSCAD6.db)</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть теку проєкту WSCAD (з Database/WSCAD6.db)</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="426"/>
         <source>sPlan 8 schematics (*.spl8);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Схеми sPlan 8 (*.spl8);;Усі файли (*)</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="444"/>
         <source>Save the imported project as</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти імпортований проєкт як</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="445"/>
         <source>QElectroTech projects (*.qet)</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкти QElectroTech (*.qet)</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="457"/>
         <source>Where is the import program?</source>
-        <translation type="unfinished"></translation>
+        <translation>Де програма імпорту?</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="459"/>
         <source>Import program (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Програма імпорту (%1)</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="469"/>
         <source>Programs (*.exe)</source>
-        <translation type="unfinished"></translation>
+        <translation>Програми (*.exe)</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="474"/>
         <source>Which Python should run the import?</source>
-        <translation type="unfinished"></translation>
+        <translation>Який Python має запускати імпорт?</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="488"/>
         <source>Choose the WSCAD project folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть теку проєкту WSCAD.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="489"/>
         <source>Choose the sPlan schematic (.spl8).</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть схему sPlan (.spl8).</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="491"/>
         <source>%1 is not a WSCAD project folder (Database/WSCAD6.db is missing).</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 не є текою проєкту WSCAD (відсутній Database/WSCAD6.db).</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="494"/>
         <source>The sPlan schematic %1 does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Схема sPlan %1 не існує.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="496"/>
         <source>Choose where the QElectroTech project is to be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть, де зберегти проєкт QElectroTech.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="499"/>
         <source>The import program (%1) was not found. Choose it with &quot;Change…&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Програму імпорту (%1) не знайдено. Виберіть її за допомогою «Змінити…».</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="504"/>
@@ -37651,42 +37714,42 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="504"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="544"/>
         <source>%1 does not start.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 не запускається.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="550"/>
         <source>%1 did not answer.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 не відповів.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="612"/>
         <source>Checking %1 …</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка %1 …</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="620"/>
         <source>No Python runs the import program:</source>
-        <translation type="unfinished"></translation>
+        <translation>Жоден Python не запускає програму імпорту:</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="625"/>
         <source>Install Python 3.10 or newer and the package cryptography (&quot;py -m pip install cryptography&quot;), or choose another Python.</source>
-        <translation type="unfinished"></translation>
+        <translation>Установіть Python 3.10 або новіший і пакет cryptography («py -m pip install cryptography») або виберіть інший Python.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="628"/>
         <source>Install Python 3.10 or newer, or choose another Python.</source>
-        <translation type="unfinished"></translation>
+        <translation>Установіть Python 3.10 або новіший або виберіть інший Python.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="643"/>
         <source>%1 is open in QElectroTech. Close it first or choose another file.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 відкрито в QElectroTech. Спочатку закрийте його або виберіть інший файл.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="651"/>
@@ -37696,47 +37759,47 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="658"/>
         <source>The folder %1 cannot be created.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося створити теку %1.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="676"/>
         <source>No usable Python found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Придатного Python не знайдено.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="698"/>
         <source>The import does not start: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт не запускається: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="703"/>
         <source>The import did not start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт не запустився.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="713"/>
         <source>Importing %1 … this can take a few minutes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт %1 … це може тривати кілька хвилин.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="767"/>
         <source>Done: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Готово: %1</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="773"/>
         <source>The import was stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт зупинено.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="774"/>
         <source>The import failed (exit code %1). The reason is in the output below.</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт не вдався (код виходу %1). Причину наведено у виводі нижче.</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="782"/>
         <source>Stop the running import?</source>
-        <translation type="unfinished"></translation>
+        <translation>Зупинити поточний імпорт?</translation>
     </message>
 </context>
 <context>
@@ -37744,66 +37807,66 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="133"/>
         <source>Numbers of a split wire</source>
-        <translation type="unfinished"></translation>
+        <translation>Номери розділеного проводу</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="136"/>
         <source>&quot;%1&quot; was put on wire %2 and parts it in two potentials. Which numbers should the two sides take?</source>
-        <translation type="unfinished"></translation>
+        <translation>«%1» розміщено на проводі %2, і він ділить його на два потенціали. Які номери мають отримати дві сторони?</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="141"/>
         <source>The answer goes for all %n wires it was put on.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Відповідь стосується всього %n проводу, на який його розміщено.</numerusform>
+            <numerusform>Відповідь стосується всіх %n проводів, на які його розміщено.</numerusform>
+            <numerusform>Відповідь стосується всіх %n проводів, на які його розміщено.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="158"/>
         <source>The left side keeps the number</source>
-        <translation type="unfinished"></translation>
+        <translation>Ліва сторона зберігає номер</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="159"/>
         <source>The top side keeps the number</source>
-        <translation type="unfinished"></translation>
+        <translation>Верхня сторона зберігає номер</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="164"/>
         <source>The right side keeps the number</source>
-        <translation type="unfinished"></translation>
+        <translation>Права сторона зберігає номер</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="165"/>
         <source>The bottom side keeps the number</source>
-        <translation type="unfinished"></translation>
+        <translation>Нижня сторона зберігає номер</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="169"/>
         <source>Both sides get new numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Обидві сторони отримують нові номери</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="193"/>
         <source>New numbers are blue; the other wires of a side follow its number. Cancel leaves the number on both sides.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нові номери сині; інші проводи сторони отримують її номер. «Скасувати» залишає номер з обох сторін.</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="198"/>
         <source>A side with a frozen number keeps it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сторона із зафіксованим номером зберігає його.</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="203"/>
         <source>Remember my choice</source>
-        <translation type="unfinished"></translation>
+        <translation>Запам&apos;ятати мій вибір</translation>
     </message>
     <message>
         <location filename="../sources/ui/splitwirenumbersdialog.cpp" line="206"/>
         <source>Not asked again. The choice can be changed in the settings, General page, Projects tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>Більше не запитувати. Вибір можна змінити в налаштуваннях, сторінка «Загальні», вкладка «Проєкти».</translation>
     </message>
 </context>
 <context>
@@ -37812,12 +37875,12 @@ The other fields are not used.</source>
         <location filename="../sources/ui/layersdialog.cpp" line="1728"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1740"/>
         <source>Define standard layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначити стандартні шари</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1733"/>
         <source>Define standard layers. These layers are loaded by &quot;Load standard layers&quot; and can be added automatically when creating new projects.</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначте стандартні шари. Ці шари завантажуються командою «Завантажити стандартні шари» і можуть автоматично додаватися під час створення нових проєктів.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1745"/>
@@ -37827,12 +37890,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1748"/>
         <source>Search by name or description...</source>
-        <translation type="unfinished"></translation>
+        <translation>Пошук за назвою або описом...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1756"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1757"/>
@@ -37857,22 +37920,22 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1761"/>
         <source>Locked</source>
-        <translation type="unfinished"></translation>
+        <translation>Заблоковано</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1794"/>
         <source>Add new layer...</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати новий шар...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1795"/>
         <source>Rename layer...</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати шар...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1796"/>
         <source>Remove layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити шар</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1797"/>
@@ -37882,96 +37945,96 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1798"/>
         <source>Export...</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1800"/>
         <source>Reset to defaults</source>
-        <translation type="unfinished"></translation>
+        <translation>Скинути до типових</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1806"/>
         <source>* Standard layers cannot be renamed or removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>* Стандартні шари не можна перейменовувати чи видаляти.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1874"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1885"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1895"/>
         <source>Add new layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати новий шар</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1875"/>
         <source>Layer name (e.g. 100, Dimensions):</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва шару (напр., 100, Розміри):</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1886"/>
         <source>Layer &quot;%1&quot; is a built-in layer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар «%1» є вбудованим.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1896"/>
         <source>A layer named &quot;%1&quot; already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар з назвою «%1» вже існує.</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1903"/>
         <source>Layer description</source>
-        <translation type="unfinished"></translation>
+        <translation>Опис шару</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1904"/>
         <source>Description for &quot;%1&quot; (optional):</source>
-        <translation type="unfinished"></translation>
+        <translation>Опис для «%1» (необов&apos;язково):</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1924"/>
         <location filename="../sources/ui/layersdialog.cpp" line="1935"/>
         <source>Rename layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати шар</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1925"/>
         <source>New name for &quot;%1&quot;:</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова назва для «%1»:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1936"/>
         <source>Cannot rename layer to &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося перейменувати шар на «%1».</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2044"/>
         <source>Reset to individual color</source>
-        <translation type="unfinished"></translation>
+        <translation>Скинути до індивідуального кольору</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2045"/>
         <source>Choose color...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати колір...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2185"/>
         <source>Layer color for &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір шару для «%1»</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2196"/>
         <source>Export standard layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати стандартні шари</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2198"/>
         <location filename="../sources/ui/layersdialog.cpp" line="2227"/>
         <source>Layer files (*.csv *.xml);;CSV files (*.csv);;XML files (*.xml)</source>
-        <translation type="unfinished"></translation>
+        <translation>Файли шарів (*.csv *.xml);;Файли CSV (*.csv);;Файли XML (*.xml)</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2225"/>
         <source>Import standard layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати стандартні шари</translation>
     </message>
 </context>
 <context>
@@ -37995,7 +38058,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="47"/>
         <source>Higher-level function (==)</source>
-        <translation type="unfinished"></translation>
+        <translation>Функція вищого рівня (==)</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="48"/>
@@ -38005,7 +38068,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="49"/>
         <source>Higher-level location (++)</source>
-        <translation type="unfinished"></translation>
+        <translation>Розташування вищого рівня (++)</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="50"/>
@@ -38021,7 +38084,7 @@ The other fields are not used.</source>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="54"/>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="55"/>
         <source>Left empty, the folio&apos;s</source>
-        <translation type="unfinished"></translation>
+        <translation>Якщо порожньо — значення аркуша</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="64"/>
@@ -40070,12 +40133,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/dataBase/ui/summaryquerywidget.cpp" line="43"/>
         <source>A heading row before each folio group and sub-group</source>
-        <translation type="unfinished"></translation>
+        <translation>Рядок заголовка перед кожною групою та підгрупою аркушів</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/summaryquerywidget.cpp" line="46"/>
         <source>The summary reads as a contents page: the name of each folio group, then of each sub-group, on a row of its own above its folios. Not for a query written by hand that reads more than the folio list.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зведення має вигляд сторінки змісту: назва кожної групи аркушів, потім кожної підгрупи — окремим рядком над її аркушами. Не для запиту, написаного вручну, який читає більше, ніж список аркушів.</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/summaryquerywidget.cpp" line="197"/>
@@ -40085,12 +40148,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/dataBase/ui/summaryquerywidget.cpp" line="202"/>
         <source>Revisions</source>
-        <translation type="unfinished"></translation>
+        <translation>Ревізії</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/summaryquerywidget.cpp" line="204"/>
         <source>One column per revision, headed by its index, with an X on every sheet that revision changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Один стовпець на ревізію із заголовком-індексом і позначкою X на кожному аркуші, який змінила ця ревізія</translation>
     </message>
 </context>
 <context>
@@ -40373,7 +40436,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="51"/>
         <source>Export the terminal list as CSV</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати список клем у CSV</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="61"/>
@@ -40393,7 +40456,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="110"/>
         <source>terminal_list_</source>
-        <translation type="unfinished"></translation>
+        <translation>список_клем_</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="115"/>
@@ -40403,7 +40466,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="116"/>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished"></translation>
+        <translation>Файли CSV (*.csv)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="128"/>
@@ -40414,7 +40477,8 @@ The other fields are not used.</source>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="129"/>
         <source>Cannot save the terminal list to %1.
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти список клем у %1.
+%2</translation>
     </message>
 </context>
 <context>
@@ -40442,7 +40506,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="66"/>
         <source>Rotation :</source>
-        <translation type="unfinished"></translation>
+        <translation>Поворот:</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="76"/>
@@ -40480,7 +40544,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="149"/>
         <source>Label (terminal)</source>
-        <translation type="unfinished"></translation>
+        <translation>Мітка (клема)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="150"/>
@@ -40495,7 +40559,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="152"/>
         <source>Cable and core</source>
-        <translation type="unfinished"></translation>
+        <translation>Кабель і жила</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="153"/>
@@ -40505,17 +40569,17 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="154"/>
         <source>Label (target)</source>
-        <translation type="unfinished"></translation>
+        <translation>Мітка (ціль)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="155"/>
         <source>Location (target)</source>
-        <translation type="unfinished"></translation>
+        <translation>Розташування (ціль)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="156"/>
         <source>Plant (target)</source>
-        <translation type="unfinished"></translation>
+        <translation>Установка (ціль)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="157"/>
@@ -40525,12 +40589,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="158"/>
         <source>Internal target</source>
-        <translation type="unfinished"></translation>
+        <translation>Внутрішня ціль</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="159"/>
         <source>Position</source>
-        <translation type="unfinished"></translation>
+        <translation>Положення</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="160"/>
@@ -40565,7 +40629,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="171"/>
         <source>Bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемичка</translation>
     </message>
 </context>
 <context>
@@ -40583,7 +40647,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="78"/>
         <source>Terminal list columns</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпці списку клем</translation>
     </message>
 </context>
 <context>
@@ -40650,7 +40714,7 @@ The other fields are not used.</source>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="14"/>
         <location filename="../sources/ui/terminalpropertieswidget.h" line="50"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Клема</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="20"/>
@@ -40660,7 +40724,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="30"/>
         <source>Function</source>
-        <translation type="unfinished"></translation>
+        <translation>Функція</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="40"/>
@@ -40695,7 +40759,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="116"/>
         <source>LED</source>
-        <translation type="unfinished"></translation>
+        <translation>LED</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="132"/>
@@ -40712,12 +40776,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="138"/>
         <source>0 (PE)</source>
-        <translation type="unfinished"></translation>
+        <translation>0 (PE)</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="281"/>
         <source>Terminal properties</source>
-        <translation type="unfinished"></translation>
+        <translation>Властивості клеми</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="389"/>
@@ -40765,7 +40829,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="87"/>
         <source>Sort in plan order</source>
-        <translation type="unfinished"></translation>
+        <translation>Сортувати в порядку плану</translation>
     </message>
 </context>
 <context>
@@ -40773,7 +40837,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/terminalstripautoimport.cpp" line="209"/>
         <source>Group the terminals by their stages</source>
-        <translation type="unfinished"></translation>
+        <translation>Групувати клеми за їхніми рівнями</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/terminalstripautoimport.cpp" line="346"/>
@@ -40916,37 +40980,37 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="168"/>
         <source>Not specified</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вказано</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="173"/>
         <source>2-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Прохідна клема на 2 провідники</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="178"/>
         <source>3-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Прохідна клема на 3 провідники</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="183"/>
         <source>4-conductor feed-through terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Прохідна клема на 4 провідники</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="188"/>
         <source>Multi-level terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Багаторівнева клема</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="193"/>
         <source>Sectionable terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Роз&apos;єднувальна клема</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="198"/>
         <source>Fuse terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Клема із запобіжником</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="203"/>
@@ -40956,12 +41020,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="208"/>
         <source>Sensor/actuator terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Клема датчика/виконавчого механізму</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="213"/>
         <source>Pluggable terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Штекерна клема</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="221"/>
@@ -41011,7 +41075,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="289"/>
         <source>Cable sides...</source>
-        <translation type="unfinished"></translation>
+        <translation>Сторони кабелів...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="309"/>
@@ -41042,7 +41106,7 @@ The other fields are not used.</source>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="369"/>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1083"/>
         <source>Set the bridges</source>
-        <translation type="unfinished"></translation>
+        <translation>Задати перемички</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="376"/>
@@ -41057,22 +41121,22 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="390"/>
         <source>Create a bridge...</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити перемичку...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="393"/>
         <source>Create a separate bar on a free track of the selected terminal.</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити окрему шину на вільній доріжці вибраної клеми.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="400"/>
         <source>Edit a bridge...</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити перемичку...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="403"/>
         <source>Choose a bridge of the selected terminal by track and edit its connections.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть перемичку вибраної клеми за доріжкою та змініть її з&apos;єднання.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="410"/>
@@ -41259,49 +41323,51 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1073"/>
         <source>Delete the existing bridges?</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити наявні перемички?</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="133"/>
         <source>Sort the terminals the way the drawing is laid out, or by label when the general settings ask for it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сортувати клеми відповідно до компонування креслення або за міткою, якщо цього вимагають загальні налаштування.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="136"/>
         <source>Bring the bridges drawn on the folios into the terminal blocks: what happens to the bridges the blocks hold, and which blocks it reaches, is asked. What the drawing brought is read-only here: it is changed in the drawing or not at all.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перенести перемички, намальовані на аркушах, у клемні колодки: буде запитано, що робити з перемичками, які вже є в колодках, і яких колодок це стосується. Те, що перенесено з креслення, тут доступне лише для читання: воно змінюється на кресленні або не змінюється взагалі.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1074"/>
         <source>The bridges drawn on the folios are brought into the terminal blocks.
 
 Delete the bridges the blocks hold now and rebuild them from the drawing? The bridges set here by hand are deleted with them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемички, намальовані на аркушах, переносяться в клемні колодки.
+
+Видалити перемички, які зараз є в колодках, і відтворити їх із креслення? Перемички, задані тут вручну, буде видалено разом з ними.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1084"/>
         <source>Set the bridges drawn on the folios in every terminal block of the project, or only in this one?</source>
-        <translation type="unfinished"></translation>
+        <translation>Задати перемички, намальовані на аркушах, у кожній клемній колодці проєкту чи лише в цій?</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1087"/>
         <source>Only this terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Лише ця клемна колодка</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1088"/>
         <source>Every terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі клемні колодки</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1510"/>
         <source>Cable sides</source>
-        <translation type="unfinished"></translation>
+        <translation>Сторони кабелів</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1514"/>
         <source>This strip has no cables.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ця колодка не має кабелів.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1521"/>
@@ -41316,7 +41382,7 @@ Delete the bridges the blocks hold now and rebuild them from the drawing? The br
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1554"/>
         <source>Change the sides of terminal strip cables</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити сторони кабелів клемної колодки</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1614"/>
@@ -41345,33 +41411,33 @@ Set it here anyway?</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1750"/>
         <source>Apply your terminal strip edits before editing a bridge.</source>
-        <translation type="unfinished"></translation>
+        <translation>Застосуйте зміни клемної колодки перед редагуванням перемички.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1755"/>
         <source>Create a bridge at %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити перемичку на %1</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1755"/>
         <source>Bridges of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемички %1</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1758"/>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1792"/>
         <source>Track</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжка</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1758"/>
         <source>Bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемичка</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1760"/>
         <source>Connected terminals</source>
-        <translation type="unfinished"></translation>
+        <translation>З&apos;єднані клеми</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1793"/>
@@ -41381,54 +41447,54 @@ Set it here anyway?</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1812"/>
         <source>All four tracks are occupied across these terminals.</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі чотири доріжки на цих клемах зайняті.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1814"/>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1870"/>
         <source>Select at least two terminals.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть щонайменше дві клеми.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1816"/>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1874"/>
         <source>Connected: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>З&apos;єднано: %1</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1832"/>
         <source>Create terminal strip bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити перемичку клемної колодки</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1845"/>
         <source>Track %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжка %1: %2</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1848"/>
         <source>Go to drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейти до креслення</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1866"/>
         <source>This bridge is edited in the drawing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ця перемичка редагується на кресленні.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1868"/>
         <source>Apply removals before adding terminals when bridges join potentials.</source>
-        <translation type="unfinished"></translation>
+        <translation>Застосуйте видалення перед додаванням клем, коли перемички з&apos;єднують потенціали.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1872"/>
         <source>Another bridge occupies this track.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цю доріжку займає інша перемичка.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1917"/>
         <source>Edit terminal strip bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити перемичку клемної колодки</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="2088"/>
@@ -41517,12 +41583,12 @@ Set it here anyway?</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.ui" line="98"/>
         <source>Add the free terminals to the terminal strips named after their labels (&quot;X1:2&quot; goes to the strip &quot;X1&quot;), creating the strips when needed. Terminals already assigned to a strip are never touched; terminals whose stages continue one another are joined into one block. Asks for confirmation.</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати вільні клеми до клемних колодок, названих за їхніми мітками («X1:2» потрапляє до колодки «X1»), створюючи колодки за потреби. Клеми, вже призначені колодці, ніколи не змінюються; клеми, рівні яких продовжують один одного, об&apos;єднуються в один блок. Запитує підтвердження.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.ui" line="109"/>
         <source>Assign the free terminals and also move every terminal whose label prefix or plant and location no longer match its strip. Existing strips are never re-sorted; terminals whose stages continue one another are joined into one block. Asks for confirmation.</source>
-        <translation type="unfinished"></translation>
+        <translation>Призначити вільні клеми, а також перемістити кожну клему, префікс мітки або установка й розташування якої більше не відповідають її колодці. Наявні колодки ніколи не пересортовуються; клеми, рівні яких продовжують один одного, об&apos;єднуються в один блок. Запитує підтвердження.</translation>
     </message>
     <message>
         <source>Add the free terminals to the terminal strips named after their labels (&quot;X1:2&quot; goes to the strip &quot;X1&quot;), creating the strips when needed. Terminals already assigned to a strip are never touched. Asks for confirmation.</source>
@@ -41568,28 +41634,36 @@ Set it here anyway?</source>
         <source>
 
 Terminals whose stages continue one another are joined into one block.</source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+Клеми, рівні яких продовжують один одного, об&apos;єднуються в один блок.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="217"/>
         <source>Free terminals will be added to the terminal strips named after their labels, and every terminal whose label prefix or plant and location no longer match its strip will be moved to the right strip.
 
 Terminals you placed by hand in a strip whose name does not match their label will be moved too. Existing strips are never re-sorted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вільні клеми буде додано до клемних колодок, названих за їхніми мітками, а кожну клему, префікс мітки або установка й розташування якої більше не відповідають її колодці, буде переміщено до правильної колодки.
+
+Клеми, які ви вручну розмістили в колодці, назва якої не відповідає їхній мітці, також буде переміщено. Наявні колодки ніколи не пересортовуються.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="224"/>
         <source>Every free terminal will be added to the terminal strip named after its label (&quot;X1:2&quot; goes to the strip &quot;X1&quot;), creating the strips when needed.
 
 Terminals that already belong to a strip are not touched and no strip is re-sorted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Кожну вільну клему буде додано до клемної колодки, названої за її міткою («X1:2» потрапляє до колодки «X1»), створюючи колодки за потреби.
+
+Клеми, що вже належать колодці, не змінюються, і жодна колодка не пересортовується.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="229"/>
         <source>
 
 This action can be undone with a single Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+Цю дію можна скасувати однією командою «Скасувати».</translation>
     </message>
     <message>
         <source>Free terminals will be added to the terminal strips named after their labels, and every terminal whose label prefix or plant and location no longer match its strip will be moved to the right strip.
@@ -42023,12 +42097,12 @@ Ctrl+Enter повертає клітинку, Escape відкидає текст
     <message>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="67"/>
         <source>Break the terminal strip</source>
-        <translation type="unfinished"></translation>
+        <translation>Розривати клемну колодку</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="68"/>
         <source>A strip longer than the width below is placed as several drawings, each a part of its terminals. Without it the whole strip is always placed at once.</source>
-        <translation type="unfinished"></translation>
+        <translation>Колодка, довша за ширину нижче, розміщується як кілька креслень, кожне з частиною її клем. Без цього вся колодка завжди розміщується одразу.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="73"/>
@@ -42039,7 +42113,7 @@ Ctrl+Enter повертає клітинку, Escape відкидає текст
     <message>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="74"/>
         <source>The width a part of a strip does not exceed. The break falls after the last whole terminal which fits.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ширина, яку не перевищує частина колодки. Розрив припадає після останньої цілої клеми, що вміщується.</translation>
     </message>
 </context>
 <context>
@@ -42488,32 +42562,32 @@ Ctrl+Enter повертає клітинку, Escape відкидає текст
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="254"/>
         <source>Higher-level function (==):</source>
-        <translation type="unfinished"></translation>
+        <translation>Функція вищого рівня (==):</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="261"/>
         <source>The IEC 81346 level above the plant: ==A1 in ==A1=P1+L1-K1. Left empty, there is none. Available as variable %{higher_plant} for title blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>Рівень IEC 81346 над установкою: ==A1 у ==A1=P1+L1-K1. Якщо порожньо — його немає. Доступно як змінна %{higher_plant} для штампів</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="268"/>
         <source>Higher-level location (++):</source>
-        <translation type="unfinished"></translation>
+        <translation>Розташування вищого рівня (++):</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="275"/>
         <source>The IEC 81346 level above the location: ++S1 in =P1++S1+L1-K1. Left empty, there is none. Available as variable %{higher_location} for title blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>Рівень IEC 81346 над розташуванням: ++S1 у =P1++S1+L1-K1. Якщо порожньо — його немає. Доступно як змінна %{higher_location} для штампів</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="282"/>
         <source>Document kind (&amp;):</source>
-        <translation type="unfinished"></translation>
+        <translation>Вид документа (&amp;):</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="289"/>
         <source>What kind of document this folio is, as an IEC 61355 code. Left empty, none. Available as variable %{document_kind} for title blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>Вид документа цього аркуша як код IEC 61355. Якщо порожньо — немає. Доступно як змінна %{document_kind} для штампів</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="296"/>
@@ -43342,22 +43416,22 @@ The following variables can be used:
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="423"/>
         <source>Unknown field %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Невідоме поле %1</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="432"/>
         <source>%1 is too wide: %2 digits at most</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 задовге: щонайбільше %2 цифр</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="440"/>
         <source>The pattern needs the counter {n}</source>
-        <translation type="unfinished"></translation>
+        <translation>Шаблон потребує лічильника {n}</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="725"/>
         <source>Number wires by pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Нумерувати проводи за шаблоном</translation>
     </message>
 </context>
 <context>
@@ -43365,82 +43439,82 @@ The following variables can be used:
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="43"/>
         <source>Wire numbers by pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Номери проводів за шаблоном</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="48"/>
         <source>New wires take their number from the pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Нові проводи отримують номер за шаблоном</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="51"/>
         <source>{page} folio, {column} column, {row} row, {location} location (+), {plant} plant (=), {n} counter, {n:2} at least two digits, {n:A} letters A, B ... Z, AA</source>
-        <translation type="unfinished"></translation>
+        <translation>{page} аркуш, {column} стовпець, {row} рядок, {location} розташування (+), {plant} установка (=), {n} лічильник, {n:2} щонайменше дві цифри, {n:A} літери A, B ... Z, AA</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="55"/>
         <source>Pattern:</source>
-        <translation type="unfinished"></translation>
+        <translation>Шаблон:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="57"/>
         <source>Starts again on each folio</source>
-        <translation type="unfinished"></translation>
+        <translation>Починається заново на кожному аркуші</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="58"/>
         <source>Starts again in each location (+)</source>
-        <translation type="unfinished"></translation>
+        <translation>Починається заново в кожному розташуванні (+)</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="59"/>
         <source>One counter for the project</source>
-        <translation type="unfinished"></translation>
+        <translation>Один лічильник на проєкт</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="60"/>
         <source>Counter:</source>
-        <translation type="unfinished"></translation>
+        <translation>Лічильник:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="63"/>
         <source>Numbers left free after each folio, for wires drawn later; the next folios keep their numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Номери, залишені вільними після кожного аркуша для проводів, намальованих пізніше; наступні аркуші зберігають свої номери</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="66"/>
         <source>Reserve per folio:</source>
-        <translation type="unfinished"></translation>
+        <translation>Резерв на аркуш:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="68"/>
         <source>By columns (left to right)</source>
-        <translation type="unfinished"></translation>
+        <translation>За стовпцями (зліва направо)</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="69"/>
         <source>By rows (top down)</source>
-        <translation type="unfinished"></translation>
+        <translation>За рядками (згори вниз)</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="70"/>
         <source>Order on the folio:</source>
-        <translation type="unfinished"></translation>
+        <translation>Порядок на аркуші:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="73"/>
         <source>Fixed: numbers stay, new wires take the first free one</source>
-        <translation type="unfinished"></translation>
+        <translation>Фіксовано: номери залишаються, нові проводи отримують перший вільний</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="75"/>
         <source>Recalculate: number every wire anew, in order</source>
-        <translation type="unfinished"></translation>
+        <translation>Перерахувати: заново пронумерувати всі проводи по порядку</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="76"/>
         <source>Numbers typed by hand (L1, +24V) and frozen wires stay in both</source>
-        <translation type="unfinished"></translation>
+        <translation>Номери, введені вручну (L1, +24V), і зафіксовані проводи залишаються в обох випадках</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="79"/>
@@ -43450,17 +43524,17 @@ The following variables can be used:
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="82"/>
         <source>First number:</source>
-        <translation type="unfinished"></translation>
+        <translation>Перший номер:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="90"/>
         <source>This pattern has no fixed text around the counter: names typed by hand that it could give, such as PE for {n:A}, are numbered anew. Freeze those wires to keep them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей шаблон не має фіксованого тексту навколо лічильника: введені вручну назви, які він міг би дати, як-от PE для {n:A}, нумеруються заново. Зафіксуйте ці проводи, щоб їх зберегти.</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="97"/>
         <source>Now</source>
-        <translation type="unfinished"></translation>
+        <translation>Зараз</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="97"/>
@@ -43470,17 +43544,17 @@ The following variables can be used:
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="103"/>
         <source>Number wires now</source>
-        <translation type="unfinished"></translation>
+        <translation>Пронумерувати проводи зараз</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="149"/>
         <source>Wire numbers by pattern...</source>
-        <translation type="unfinished"></translation>
+        <translation>Номери проводів за шаблоном...</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="150"/>
         <source>Number the wires by a pattern like {page}.{n:2}: counter per folio, location or project, reserve per folio, by columns or rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Нумерувати проводи за шаблоном на кшталт {page}.{n:2}: лічильник на аркуш, розташування чи проєкт, резерв на аркуш, за стовпцями або рядками</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="156"/>
@@ -43495,7 +43569,7 @@ The following variables can be used:
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="202"/>
         <source>Every wire already has its number</source>
-        <translation type="unfinished"></translation>
+        <translation>Кожен провід уже має свій номер</translation>
     </message>
 </context>
 <context>
@@ -43976,7 +44050,7 @@ The following variables can be used:
         <location filename="../sources/ui/xrefpropertieswidget.cpp" line="47"/>
         <source>%sf, %sF: as %f, %F, left out on the same sheet</source>
         <comment>cross reference variables</comment>
-        <translation type="unfinished"></translation>
+        <translation>%sf, %sF: як %f, %F, пропускаються на тому самому аркуші</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.cpp" line="160"/>
@@ -44070,23 +44144,24 @@ The following variables can be used:
     <message>
         <location filename="../sources/xlsxexport.cpp" line="311"/>
         <source>Too many rows or columns for an Excel workbook (%1 rows and %2 columns at most); save it as CSV instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>Забагато рядків або стовпців для книги Excel (щонайбільше %1 рядків і %2 стовпців); натомість збережіть у CSV.</translation>
     </message>
     <message>
         <location filename="../sources/xlsxexport.cpp" line="348"/>
         <source>Excel workbooks (*.xlsx)</source>
-        <translation type="unfinished"></translation>
+        <translation>Книги Excel (*.xlsx)</translation>
     </message>
     <message>
         <location filename="../sources/xlsxexportdialog.cpp" line="35"/>
         <source>Replace file</source>
-        <translation type="unfinished"></translation>
+        <translation>Замінити файл</translation>
     </message>
     <message>
         <location filename="../sources/xlsxexportdialog.cpp" line="36"/>
         <source>%1 already exists.
 Do you want to replace it?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 вже існує.
+Замінити його?</translation>
     </message>
 </context>
 <context>
@@ -44099,92 +44174,92 @@ Do you want to replace it?</source>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="66"/>
         <source>Folio number</source>
-        <translation type="unfinished"></translation>
+        <translation>Номер аркуша</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="67"/>
         <source>The number of the folio: 1, 2, 3...</source>
-        <translation type="unfinished"></translation>
+        <translation>Номер аркуша: 1, 2, 3...</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="69"/>
         <source>Folio name</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва аркуша</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="70"/>
         <source>What is written in the folio field of the title block.</source>
-        <translation type="unfinished"></translation>
+        <translation>Те, що записано в полі аркуша штампа.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="72"/>
         <source>Folio number, other folios only</source>
-        <translation type="unfinished"></translation>
+        <translation>Номер аркуша, лише інші аркуші</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="73"/>
         <source>The folio number, left out when the text is on that folio. For cross references: &quot;/3.B2&quot;, or &quot;/.B2&quot; on the same sheet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Номер аркуша, пропускається, коли текст на цьому самому аркуші. Для перехресних посилань: «/3.B2» або «/.B2» на тому самому аркуші.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="76"/>
         <source>Folio name, other folios only</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва аркуша, лише інші аркуші</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="77"/>
         <source>The folio name, left out when the text is on that folio.</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва аркуша, пропускається, коли текст на цьому самому аркуші.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="79"/>
         <source>Folio number (position)</source>
-        <translation type="unfinished"></translation>
+        <translation>Номер аркуша (положення)</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="80"/>
         <source>The position of the folio in the project: 1, 2, 3...</source>
-        <translation type="unfinished"></translation>
+        <translation>Положення аркуша в проєкті: 1, 2, 3...</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="82"/>
         <source>Number of folios</source>
-        <translation type="unfinished"></translation>
+        <translation>Кількість аркушів</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="83"/>
         <source>How many folios the project has.</source>
-        <translation type="unfinished"></translation>
+        <translation>Скільки аркушів має проєкт.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="85"/>
         <source>Automatic folio number</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматичний номер аркуша</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="86"/>
         <source>The number the folio gets from the project&apos;s folio numbering.</source>
-        <translation type="unfinished"></translation>
+        <translation>Номер, який аркуш отримує з нумерації аркушів проєкту.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="88"/>
         <source>Folio title</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок аркуша</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="89"/>
         <source>The title of the folio.</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок аркуша.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="91"/>
         <source>Installation</source>
-        <translation type="unfinished"></translation>
+        <translation>Установка</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="92"/>
         <source>The installation (plant) set in the folio properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Установка, задана у властивостях аркуша.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="94"/>
@@ -44194,7 +44269,7 @@ Do you want to replace it?</source>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="95"/>
         <source>The location set in the folio properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Розташування, задане у властивостях аркуша.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="99"/>
@@ -44204,32 +44279,32 @@ Do you want to replace it?</source>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="100"/>
         <source>Column</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпець</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="101"/>
         <source>The column of the folio the symbol is in.</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпець аркуша, у якому розміщено символ.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="104"/>
         <source>Row</source>
-        <translation type="unfinished"></translation>
+        <translation>Рядок</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="105"/>
         <source>The row letter of the folio the symbol is in.</source>
-        <translation type="unfinished"></translation>
+        <translation>Літера рядка аркуша, у якому розміщено символ.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="108"/>
         <source>Prefix of the symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>Префікс символу</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="109"/>
         <source>The label prefix of the symbol, such as K or Q.</source>
-        <translation type="unfinished"></translation>
+        <translation>Префікс мітки символу, наприклад K або Q.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="114"/>
@@ -44239,52 +44314,52 @@ Do you want to replace it?</source>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="115"/>
         <source>Wire function</source>
-        <translation type="unfinished"></translation>
+        <translation>Функція проводу</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="116"/>
         <source>The function set in the wire&apos;s properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Функція, задана у властивостях проводу.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="118"/>
         <source>Wire voltage / protocol</source>
-        <translation type="unfinished"></translation>
+        <translation>Напруга / протокол проводу</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="119"/>
         <source>The voltage or protocol set in the wire&apos;s properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Напруга або протокол, задані у властивостях проводу.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="121"/>
         <source>Wire colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір проводу</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="122"/>
         <source>The colour set in the wire&apos;s properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір, заданий у властивостях проводу.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="124"/>
         <source>Wire section</source>
-        <translation type="unfinished"></translation>
+        <translation>Переріз проводу</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="125"/>
         <source>The cross-section set in the wire&apos;s properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Переріз, заданий у властивостях проводу.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="127"/>
         <source>Wire type</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип проводу</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="128"/>
         <source>The kind of wire, such as H07V-K.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вид проводу, наприклад H07V-K.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="130"/>
@@ -44294,112 +44369,112 @@ Do you want to replace it?</source>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="131"/>
         <source>The cable the wire is a core of.</source>
-        <translation type="unfinished"></translation>
+        <translation>Кабель, жилою якого є провід.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="136"/>
         <source>Counters</source>
-        <translation type="unfinished"></translation>
+        <translation>Лічильники</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="137"/>
         <source>Counter</source>
-        <translation type="unfinished"></translation>
+        <translation>Лічильник</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="138"/>
         <source>A running number: 1, 2, 3... The number after it says which counter of the numbering rule is meant.</source>
-        <translation type="unfinished"></translation>
+        <translation>Порядковий номер: 1, 2, 3... Число після нього вказує, який лічильник правила нумерації мається на увазі.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="141"/>
         <source>Counter, separate for each folio</source>
-        <translation type="unfinished"></translation>
+        <translation>Лічильник, окремий для кожного аркуша</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="142"/>
         <source>A running number that each folio counts on its own.</source>
-        <translation type="unfinished"></translation>
+        <translation>Порядковий номер, який кожен аркуш лічить окремо.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="144"/>
         <source>Counter, two digits</source>
-        <translation type="unfinished"></translation>
+        <translation>Лічильник, дві цифри</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="145"/>
         <source>A running number written with two digits: 01, 02, 03...</source>
-        <translation type="unfinished"></translation>
+        <translation>Порядковий номер, записаний двома цифрами: 01, 02, 03...</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="147"/>
         <source>Counter, two digits, separate for each folio</source>
-        <translation type="unfinished"></translation>
+        <translation>Лічильник, дві цифри, окремий для кожного аркуша</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="148"/>
         <source>Two digits (01, 02...), counted on its own by each folio.</source>
-        <translation type="unfinished"></translation>
+        <translation>Дві цифри (01, 02...), кожен аркуш лічить окремо.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="150"/>
         <source>Counter, three digits</source>
-        <translation type="unfinished"></translation>
+        <translation>Лічильник, три цифри</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="151"/>
         <source>A running number written with three digits: 001, 002...</source>
-        <translation type="unfinished"></translation>
+        <translation>Порядковий номер, записаний трьома цифрами: 001, 002...</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="153"/>
         <source>Counter, three digits, separate for each folio</source>
-        <translation type="unfinished"></translation>
+        <translation>Лічильник, три цифри, окремий для кожного аркуша</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="154"/>
         <source>Three digits (001, 002...), counted on its own by each folio.</source>
-        <translation type="unfinished"></translation>
+        <translation>Три цифри (001, 002...), кожен аркуш лічить окремо.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="156"/>
         <source>Letter counter</source>
-        <translation type="unfinished"></translation>
+        <translation>Літерний лічильник</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="157"/>
         <source>A running letter: A, B, C...</source>
-        <translation type="unfinished"></translation>
+        <translation>Порядкова літера: A, B, C...</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="159"/>
         <source>Counter that starts over</source>
-        <translation type="unfinished"></translation>
+        <translation>Лічильник, що починається заново</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="160"/>
         <source>A running number that goes back to its start after the limit set in the numbering rule.</source>
-        <translation type="unfinished"></translation>
+        <translation>Порядковий номер, що повертається до початкового значення після межі, заданої в правилі нумерації.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="184"/>
         <source>a symbol&apos;s label</source>
-        <translation type="unfinished"></translation>
+        <translation>мітка символу</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="186"/>
         <source>a wire&apos;s text</source>
-        <translation type="unfinished"></translation>
+        <translation>текст проводу</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="188"/>
         <source>cross reference and folio report texts</source>
-        <translation type="unfinished"></translation>
+        <translation>тексти перехресних посилань і посилань на аркуші</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="190"/>
         <source>the folio number field</source>
-        <translation type="unfinished"></translation>
+        <translation>поле номера аркуша</translation>
     </message>
 </context>
 <context>

@@ -685,7 +685,7 @@ void GeneralConfigurationPage::applyConf()
 	if (ui->m_terminal_conductor_color->isChecked() != Terminal::takesConductorColor()) {
 		Terminal::setTakesConductorColor(ui->m_terminal_conductor_color->isChecked());
 		for (QETProject *project : QETApp::registeredProjects())
-			for (Diagram *diagram : project->diagrams())
+			for (Diagram *diagram : project->builtFolios())
 				diagram->update();
 	}
 	ElementTextFormatPattern::setCopiesTerminalLabels(
@@ -693,13 +693,13 @@ void GeneralConfigurationPage::applyConf()
 	if (ui->m_outline_light_wires_cb->isChecked() != Conductor::outlinesLightWires()) {
 		Conductor::setOutlinesLightWires(ui->m_outline_light_wires_cb->isChecked());
 		for (QETProject *project : QETApp::registeredProjects())
-			for (Diagram *diagram : project->diagrams())
+			for (Diagram *diagram : project->builtFolios())
 				diagram->update();
 	}
 	if (ui->m_draw_core_colors_cb->isChecked() != Conductor::drawsCoreColors()) {
 		Conductor::setDrawsCoreColors(ui->m_draw_core_colors_cb->isChecked());
 		for (QETProject *project : QETApp::registeredProjects())
-			for (Diagram *diagram : project->diagrams())
+			for (Diagram *diagram : project->builtFolios())
 				diagram->update();
 	}
 	const bool core_targets = ui->m_strip_cable_core_targets->isChecked();
@@ -928,9 +928,12 @@ void GeneralConfigurationPage::applyConf()
 		//Every folio is drawn again: the texts of the cables are written
 		//from the settings, so that what he just picked reaches the
 		//sheets without his having to touch anything on them first.
+		//Only the folios built: one not built yet (lazy folios) is drawn
+		//with these settings when it is built, building it here would
+		//only make the OK button slow on a big project.
 	for (QETProject *project : QETApp::registeredProjects())
 	{
-		for (Diagram *diagram : project->diagrams()) {
+		for (Diagram *diagram : project->builtFolios()) {
 			diagram->update();
 		}
 	}

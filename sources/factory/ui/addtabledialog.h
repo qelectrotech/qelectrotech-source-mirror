@@ -22,6 +22,8 @@
 
 #include <QDialog>
 
+class SheetTitleWidget;
+
 namespace Ui {
 class AddTableDialog;
 }
@@ -51,6 +53,12 @@ class AddTableDialog : public QDialog
 		QString tableName() const;
 		void setTableName(const QString &name);
 
+		QString folioTitle() const;
+		void setFolioTitle(const QString &title);
+			/// @return the key of every variable the Content tab
+			/// offers for the sheet title
+		QStringList offeredVariableKeys() const;
+
 		QMargins headerMargins() const;
 		Qt::Alignment headerAlignment() const;
 		QFont headerFont() const;
@@ -73,6 +81,9 @@ class AddTableDialog : public QDialog
 		Ui::AddTableDialog *ui;
 
 		QWidget *m_content_widget = nullptr;
+			/// The sheet title at the top of the Content tab, with
+			/// the variables of the list beside it
+		SheetTitleWidget *m_sheet_title = nullptr;
 
 		QMargins m_header_margins = QMargins(5,5,10,5),
 				 m_table_margins  = QMargins(5,5,10,5);

@@ -658,6 +658,10 @@ qet_add_app_test(tst_plcio tst_plcio.cpp)
 # qet_plc_list: the SPS list, one row per channel of a PLC master, and
 # its pages broken at the masters.
 qet_add_app_test(tst_plclist tst_plclist.cpp)
+# The sheet title of the "Add a table" dialog: its text on every sheet
+# the table lands on, with the variables of the Content tab read from
+# the first row of each of those sheets.
+qet_add_app_test(tst_sheettitle tst_sheettitle.cpp)
 # tst_plclooseends: IEC 61082-1 7.4.7, PLC entries with no channel and channels with no card.
 qet_add_app_test(tst_plclooseends tst_plclooseends.cpp)
 # tst_plcchannelplacement: IEC 61082-1 7.4.7, Project > Place a PLC channel...

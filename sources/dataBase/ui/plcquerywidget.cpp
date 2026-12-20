@@ -17,6 +17,7 @@
 */
 #include "plcquerywidget.h"
 
+#include <factory/ui/tablevariables.h>
 #include <qetapp.h>
 #include <qetinformation.h>
 #include <ui/configsaveloaderwidget.h>
@@ -120,14 +121,29 @@ PlcQueryWidget::~PlcQueryWidget()
 */
 QString PlcQueryWidget::queryStr() const
 {
+		//User define is own query: what the table runs
 	if (m_custom_cb->isChecked()) {
 		return m_query_line->text();
 	}
+	return queryStr(QStringList());
+}
 
+/**
+	@brief PlcQueryWidget::queryStr
+	@param columns the columns the query reads, rather than the chosen
+	ones: every column of the list when it is empty. Built from the
+	list's own query rather than from one typed by hand, so that a
+	sheet title can read a column a hand-written query left out or
+	renamed; the rows come back the way queryStr() returns them
+	@return The current query string
+*/
+QString PlcQueryWidget::queryStr(const QStringList &columns) const
+{
 	const QStringList keys = selectedKeys();
+	const QStringList read = columns.isEmpty() ? keys : columns;
 	return QStringLiteral("SELECT %1 FROM qet_plc_list "
 						  "ORDER BY structure_id, plc_uuid, entry")
-			.arg(keys.join(QStringLiteral(", ")));
+			.arg(read.join(QStringLiteral(", ")));
 }
 
 /**
@@ -252,6 +268,35 @@ QStringList PlcQueryWidget::selectedKeys() const
 		++row;
 	}
 	return keys;
+}
+
+/**
+	@brief PlcQueryWidget::availableKeys
+	@return the key of every column this list can show, the chosen ones
+	as much as the others: what a folio title may name as a variable
+*/
+QStringList PlcQueryWidget::availableKeys() const
+{
+	QStringList keys;
+	for (const auto item : std::as_const(m_items_list)) {
+		keys.append(item->data(Qt::UserRole).toString());
+	}
+	return keys;
+}
+
+/**
+	@brief PlcQueryWidget::titleVariables
+	@return every information this list holds, with the name it shows
+	and the variable reading it in a sheet title
+*/
+QVector<TableVariables::Variable> PlcQueryWidget::titleVariables() const
+{
+	QVector<TableVariables::Variable> variables;
+	for (const auto item : std::as_const(m_items_list)) {
+		variables << TableVariables::Variable{item->text(),
+											  item->data(Qt::UserRole).toString()};
+	}
+	return variables;
 }
 
 /**
