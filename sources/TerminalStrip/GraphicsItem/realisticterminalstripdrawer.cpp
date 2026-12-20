@@ -74,6 +74,7 @@ struct PhysicalGeometry
 {
 	qreal width_mm{0};
 	bool separator_after{false};	//A separator plate is mounted after this terminal
+	bool end_stop_after{false};		//An end stop is mounted after this terminal
 	QVector<QSharedPointer<AbstractRealTerminalInterface>> reals;
 		//Index of the physical terminal in the strip, and of each real terminal
 		//in the physical terminal : the same indexes than the schematic style,
@@ -119,6 +120,7 @@ QVector<PhysicalGeometry> geometry(const AbstractTerminalStripInterface *strip)
 		QVector<int> indexes_;
 		qreal width_mm_{0};
 		bool separator_after_{false};
+		bool end_stop_after_{false};
 		int real_index_{-1};
 		for (const auto &real_t : physical_t->realTerminals())
 		{
@@ -130,6 +132,7 @@ QVector<PhysicalGeometry> geometry(const AbstractTerminalStripInterface *strip)
 			indexes_.append(real_index_);
 			width_mm_ = std::max(width_mm_, real_t->widthMm());
 			separator_after_ = separator_after_ || real_t->hasSeparatorAfter();
+			end_stop_after_ = end_stop_after_ || real_t->hasEndStopAfter();
 			if (reals_.size() == 4) {	//Same limit than the schematic style
 				break;
 			}
@@ -157,6 +160,7 @@ QVector<PhysicalGeometry> geometry(const AbstractTerminalStripInterface *strip)
 			g_.level_count = static_cast<int>(reals_.size());
 				//The separator plate is mounted after the whole terminal
 			g_.separator_after = separator_after_ && k == reals_.size() - 1;
+			g_.end_stop_after = end_stop_after_ && k == reals_.size() - 1;
 			geometry_.append(g_);
 		}
 	}
@@ -227,6 +231,42 @@ qreal endStopWidthMm(const TerminalStripLayoutPattern &pattern) {
 
 qreal groupMarkerWidthMm(const TerminalStripLayoutPattern &pattern) {
 	return pattern.m_realistic_group_marker ? group_marker_width_mm : 0;
+}
+
+/**
+ * @brief hasEndStopAfter
+ * @return true if an end stop is drawn after the terminal @a index of
+ * @a geometry. The one asked for after the last terminal is not drawn
+ * when the strip has its own end stops: the drawing ends with one already.
+ * For a strip broken into parts (#2098) that is the last terminal of the
+ * part, which ends with an end stop of its own as well.
+ */
+bool hasEndStopAfter(const QVector<PhysicalGeometry> &geometry, int index,
+					 const TerminalStripLayoutPattern &pattern)
+{
+	if (!geometry.at(index).end_stop_after) {
+		return false;
+	}
+	return !(pattern.m_realistic_end_stops && index == geometry.size() - 1);
+}
+
+/**
+ * @brief gapAfterMm
+ * @return the room (mm) the accessories mounted after the terminal
+ * @a index of @a geometry take on the rail: its separator plate and
+ * its end stop.
+ */
+qreal gapAfterMm(const QVector<PhysicalGeometry> &geometry, int index,
+				 const TerminalStripLayoutPattern &pattern)
+{
+	qreal gap_{0};
+	if (geometry.at(index).separator_after) {
+		gap_ += separator_width_mm;
+	}
+	if (hasEndStopAfter(geometry, index, pattern)) {
+		gap_ += end_stop_width_mm;
+	}
+	return gap_;
 }
 
 /**
@@ -649,8 +689,10 @@ struct BridgePoint
 		}
 
 		QVector<Helpers::CableCell> cells;
-		for (const auto &g_ : geometry(&strip))
+		const auto columns_{geometry(&strip)};
+		for (int i_ = 0 ; i_ < columns_.size() ; ++i_)
 		{
+			const auto &g_{columns_.at(i_)};
 			const qreal w_{g_.width_mm * s_};
 			const int levels_{static_cast<int>(g_.reals.size())};
 
@@ -665,10 +707,7 @@ struct BridgePoint
 					above);
 			}
 
-			x_ += w_;
-			if (g_.separator_after) {
-				x_ += separator_width_mm * s_;
-			}
+			x_ += w_ + gapAfterMm(columns_, i_, pattern) * s_;
 		}
 		return cells;
 	}
@@ -693,8 +732,10 @@ struct BridgePoint
 		}
 
 		QVector<Helpers::WireCell> cells;
-		for (const auto &g_ : geometry(&strip))
+		const auto columns_{geometry(&strip)};
+		for (int i_ = 0 ; i_ < columns_.size() ; ++i_)
 		{
+			const auto &g_{columns_.at(i_)};
 			const qreal w_{g_.width_mm * s_};
 			const int levels_{static_cast<int>(g_.reals.size())};
 
@@ -724,10 +765,7 @@ struct BridgePoint
 				}
 			}
 
-			x_ += w_;
-			if (g_.separator_after) {
-				x_ += separator_width_mm * s_;
-			}
+			x_ += w_ + gapAfterMm(columns_, i_, pattern) * s_;
 		}
 		return cells;
 	}
@@ -743,11 +781,9 @@ static qreal widthMm(const AbstractTerminalStripInterface *strip,
 					 const TerminalStripLayoutPattern &pattern)
 {
 	qreal width_mm_{2 * endStopWidthMm(pattern) + groupMarkerWidthMm(pattern)};
-	for (const auto &g_ : geometry(strip)) {
-		width_mm_ += g_.width_mm;
-		if (g_.separator_after) {
-			width_mm_ += separator_width_mm;
-		}
+	const auto columns_{geometry(strip)};
+	for (int i_ = 0 ; i_ < columns_.size() ; ++i_) {
+		width_mm_ += columns_.at(i_).width_mm + gapAfterMm(columns_, i_, pattern);
 	}
 	return width_mm_;
 }
@@ -883,8 +919,9 @@ void paint(QPainter *painter,
 		max_levels_ = std::max(max_levels_, g_.stage + 1);
 	}
 
-	for (const auto &g_ : columns_)
+	for (int i_ = 0 ; i_ < columns_.size() ; ++i_)
 	{
+		const auto &g_{columns_.at(i_)};
 		const qreal w_{g_.width_mm * s_};
 			//A level after the first one is shorter, at its top and at
 			//its bottom, as in the schematic style
@@ -1099,6 +1136,16 @@ void paint(QPainter *painter,
 			const qreal sep_w_{separator_width_mm * s_};
 			drawSeparator(painter, QRectF{x_, 0, sep_w_, length_});
 			x_ += sep_w_;
+		}
+
+			//End stop after the terminal, between two groups (issue #2136):
+			//the same part as the end stops of the ends of the strip
+		if (hasEndStopAfter(columns_, i_, pattern))
+		{
+			const qreal w_stop_{end_stop_width_mm * s_};
+			drawEndStop(painter, QRectF{x_, (length_ - length_ * 0.88) / 2,
+										w_stop_, length_ * 0.88});
+			x_ += w_stop_;
 		}
 	}
 

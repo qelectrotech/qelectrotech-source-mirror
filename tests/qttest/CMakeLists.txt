@@ -1093,6 +1093,10 @@ qet_add_app_test(tst_connectordeviceplan tst_connectordeviceplan.cpp)
 # and can place them all at once, every part on a folio of its own.
 qet_add_app_test(tst_terminalstripbreak tst_terminalstripbreak.cpp)
 
+# An end stop after a terminal (issue #2136): the column of the terminal
+# block manager, the saved choice, and the room the realistic plan gives it.
+qet_add_app_test(tst_terminalendstop tst_terminalendstop.cpp)
+
 # Deleting the symbol of a terminal a bridge of its terminal block
 # joins: the bridge loses it and the undo brings both back. A terminal
 # held by a level of a multi-level one is left to the strip editor.

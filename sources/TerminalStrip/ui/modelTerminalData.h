@@ -71,6 +71,7 @@ struct modelRealTerminalData
 					mrtd.cable_wire = info.value(RealTerminal::cableWireInfoKey()).toString();
 				}
 				mrtd.separator_ = real_t->hasSeparatorAfter();
+				mrtd.end_stop_ = real_t->hasEndStopAfter();
 				mrtd.color_ = real_t->color();
 				mrtd.stripe_color_ = real_t->stripeColor();
 				mrtd.section_ = real_t->section();
@@ -105,6 +106,7 @@ struct modelRealTerminalData
 		QUuid shield_cable_uuid_;
 		std::optional<QString> shield_cable_name_;
 		bool separator_ = false;	//A separator plate is mounted after the terminal
+		bool end_stop_ = false;		//An end stop is mounted after the terminal
 		QColor color_;		//Invalid = no color set by the user
 		QColor stripe_color_;	//Second color of a two-tone color, invalid if plain
 		qreal section_ = 0;	//In mm2, 0 = no section set by the user
