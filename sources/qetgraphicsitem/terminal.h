@@ -96,6 +96,7 @@ class Terminal : public QGraphicsObject
 			/// and Element::removeTerminalLabel() are what change them
 		void      setLabel            (const TerminalLabel &label);
 		TerminalData::Type terminalType() const;
+		TerminalData::Medium medium() const;
 		QString potential() const;
 		bool useMasterLabel() const { return d->m_use_master_label; }
 		void setUseMasterLabel(bool use);
