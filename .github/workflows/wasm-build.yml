@@ -11,9 +11,9 @@
 # the table in "Qt for WebAssembly" of that Qt version's documentation.
 name: WebAssembly build
 
+# Run by hand only (Actions > WebAssembly build > Run workflow): the build
+# takes about twenty minutes, too long to spend on every push to master.
 on:
-  push:
-    branches: [master]
   workflow_dispatch:
 
 env:
