@@ -1074,6 +1074,23 @@
             </item>
            </layout>
           </item>
+          <item>
+           <layout class="QHBoxLayout" name="m_wiring_media_layout">
+            <property name="leftMargin">
+             <number>20</number>
+            </property>
+            <item>
+             <widget class="QCheckBox" name="m_wiring_refuse_mixed_media_cb">
+              <property name="toolTip">
+               <string>A terminal connects a medium: electrical, or for a process symbol a pipe or a signal. Ticked, two terminals of different media are not joined; unticked, they are, and QElectroTech only says so.</string>
+              </property>
+              <property name="text">
+               <string>Refuse to join terminals of different media</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
          </layout>
         </widget>
        </item>
@@ -2700,6 +2717,7 @@
   <tabstop>m_wiring_rules_cb</tabstop>
   <tabstop>m_wiring_max_wires_sb</tabstop>
   <tabstop>m_wiring_one_wire_per_report_cb</tabstop>
+  <tabstop>m_wiring_refuse_mixed_media_cb</tabstop>
   <tabstop>m_custom_tbt_path_cb</tabstop>
   <tabstop>m_custom_elmt_path_cb</tabstop>
   <tabstop>m_common_elmt_path_cb</tabstop>

@@ -203,6 +203,10 @@ Terminal *findPartner(const State &s, const Terminal *from)
 	Terminal *nearest = found.first().second;
 	if (blocked(s, from, nearest) || !isFree(s, nearest))
 		return nullptr;
+		//An automatic wire never joins two media: a terminal of another
+		//medium ends the line all the same, as stillValid() counts it
+	if (!from->sameMediumAs(nearest))
+		return nullptr;
 		//Nor may it run past a terminal that faces the other end: seen from
 		//there, that one comes first
 	if (facingBetween(s, nearest, from))
@@ -220,7 +224,9 @@ bool stillValid(const State &s, const Conductor *c)
 		return false;
 	if (ahead(a, b->dockConductor()) < 0)
 		return false;
-	return !blocked(s, a, b) && !facingBetween(s, a, b) && !facingBetween(s, b, a);
+		//Nor between two media, which an automatic wire never joins
+	return !blocked(s, a, b) && !facingBetween(s, a, b) && !facingBetween(s, b, a)
+			&& a->sameMediumAs(b);
 }
 
 /// @return true when the line @a t looks along crosses @a rect
