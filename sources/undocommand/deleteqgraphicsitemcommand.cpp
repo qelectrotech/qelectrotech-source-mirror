@@ -35,6 +35,7 @@
 #include <shownkinds.h>
 #include <qetgraphicsitem/terminal.h>
 #include "addelementtextcommand.h"
+#include "circuits/circuitcommands.h"
 #include <TerminalStrip/realterminal.h>
 #include <TerminalStrip/physicalterminal.h>
 
@@ -157,6 +158,9 @@ DeleteQGraphicsItemCommand::DeleteQGraphicsItemCommand(
 	//we clear the tables of m_removed_content
 	m_removed_contents.m_tables.clear();
 	m_diagram->qgiManager().manage(m_removed_contents.items(DiagramContent::All));
+		//A circuit instance whose last symbol goes leaves the project
+		//with it
+	RemoveCircuitInstancesCommand::forDeletedContent(m_diagram, m_removed_contents, this);
 }
 
 DeleteQGraphicsItemCommand::~DeleteQGraphicsItemCommand()

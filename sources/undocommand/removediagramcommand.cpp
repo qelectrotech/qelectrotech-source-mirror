@@ -19,6 +19,7 @@
 
 #include <qetproject.h>
 #include <diagram.h>
+#include "circuits/circuitcommands.h"
 
 /**
 	@brief RemoveDiagramCommand::RemoveDiagramCommand
@@ -33,6 +34,8 @@ RemoveDiagramCommand::RemoveDiagramCommand(QETProject *project, Diagram *diagram
 	m_position(project ? project->folioIndex(diagram) : -1)
 {
 	setText(QObject::tr("Delete a sheet", "undo command text"));
+		//The circuit instances drawn on the folio go with it
+	RemoveCircuitInstancesCommand::forRemovedFolio(diagram, this);
 }
 
 /**
@@ -55,6 +58,7 @@ void RemoveDiagramCommand::redo()
 	}
 	m_project->detachDiagram(m_diagram);
 	m_owns_diagram = true;
+	QUndoCommand::redo();
 }
 
 void RemoveDiagramCommand::undo()
@@ -62,6 +66,7 @@ void RemoveDiagramCommand::undo()
 	if (!m_project || !m_diagram) {
 		return;
 	}
+	QUndoCommand::undo();
 	m_project->addDiagram(m_diagram, m_position);
 	m_owns_diagram = false;
 }

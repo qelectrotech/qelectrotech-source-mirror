@@ -45,6 +45,7 @@
 #include "container/qetzreader.h"
 #include "projectlock.h"
 #include "projectorigin.h"
+#include "circuits/circuittype.h"
 #include "qetunits.h"
 
 #ifdef BUILD_WITHOUT_KF
@@ -609,6 +610,15 @@ class QETProject : public QObject
 		bool addCable(Cable *cable);
 		bool removeCable(Cable *cable);
 
+			/// The circuit types and instances (IEC 61082-1 11.2,
+			/// discussion #2207): what <circuits> holds
+		const CircuitSet &circuits() const {return m_circuits;}
+		void setCircuits(const CircuitSet &circuits);
+			/// Every item an instance draws, by uuid, with its instance's
+			/// uuid (CircuitSet::itemInstances()), kept until the circuits
+			/// change: the menus ask at each change of selection
+		const QHash<QUuid, QUuid> &circuitItemInstances() const {return m_circuit_items;}
+
 		QVector<Bridge *> bridges() const;
 		Bridge *newBridge();
 		bool addBridge(Bridge *bridge);
@@ -659,6 +669,7 @@ class QETProject : public QObject
 			/// their rows out again; during a load the cables arrive one
 			/// signal at a time, long after the folios were read.
 		void cableAdded(Cable *cable);
+		void circuitsChanged();
 		void cableRemoved(Cable *cable);
 			/// A bridge joined or left this project. Views over the
 			/// bridges listen to both to work their rows out again.
@@ -966,6 +977,9 @@ class QETProject : public QObject
 		std::function<void(int, int)> m_folio_build_observer;
 		QVector<Cable *> m_cables;
 		QVector<Bridge *> m_bridges;
+		CircuitSet m_circuits;
+		QHash<QUuid, QUuid> m_circuit_items;	///< m_circuits.itemInstances()
+		QSet<QString> m_circuit_symbols;	///< m_circuits.symbolsUsed()
 
 		ProjectPropertiesHandler m_project_properties_handler;
 };

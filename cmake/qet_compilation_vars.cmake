@@ -1333,6 +1333,15 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/materiallist/materialselectiondialog.cpp
   ${QET_DIR}/sources/materiallist/materialselectiondialog.h
 
+  ${QET_DIR}/sources/circuits/circuittype.cpp
+  ${QET_DIR}/sources/circuits/circuittype.h
+  ${QET_DIR}/sources/circuits/circuitbuilder.cpp
+  ${QET_DIR}/sources/circuits/circuitbuilder.h
+  ${QET_DIR}/sources/circuits/circuitcommands.cpp
+  ${QET_DIR}/sources/circuits/circuitcommands.h
+  ${QET_DIR}/sources/circuits/circuitdialogs.cpp
+  ${QET_DIR}/sources/circuits/circuitdialogs.h
+
   ${QET_DIR}/sources/cablelist/cabletypelist.cpp
   ${QET_DIR}/sources/cablelist/cabletypelist.h
   ${QET_DIR}/sources/cablelist/cableexportdialog.cpp

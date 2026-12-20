@@ -458,6 +458,7 @@ void projectDataBase::refresh()
 		flushFolioValues();
 		flushCables();
 		flushBridges();
+		flushCircuits();
 		flushConductorProperties();
 		return;
 	}
@@ -537,6 +538,7 @@ void projectDataBase::refreshChangedFolios()
 	flushFolioValues();
 	flushCables();
 	flushBridges();
+	flushCircuits();
 
 	const bool own_transaction = m_data_base.transaction();
 	const QSet<QUuid> waiting_symbols = waitingSymbols();
@@ -3045,6 +3047,7 @@ QSqlQuery projectDataBase::newQuery(const QString &query, QString *error) {
 	flushFolioValues();
 	flushCables();
 	flushBridges();
+	flushCircuits();
 	flushConductorProperties();
 		//The potential check's TEMP table and views are made when asked for
 		//(POTENTIAL-TYPES-PLAN.md): a query that names one brings them up
@@ -4801,7 +4804,8 @@ bool projectDataBase::createDataBase()
 	for (const auto &[table, key] : {std::pair{QStringLiteral("element_value"), QStringLiteral("element_uuid")},
 									 std::pair{QStringLiteral("folio_value"), QStringLiteral("diagram_uuid")},
 									 std::pair{QStringLiteral("cable_value"), QStringLiteral("cable_uuid")},
-									 std::pair{QStringLiteral("bridge_value"), QStringLiteral("bridge_uuid")}}) {
+									 std::pair{QStringLiteral("bridge_value"), QStringLiteral("bridge_uuid")},
+									 std::pair{QStringLiteral("circuit_value"), QStringLiteral("circuit_uuid")}}) {
 		if (!query_.exec(QStringLiteral("CREATE TABLE %1 (%2 VARCHAR(50) NOT NULL, section TEXT NOT NULL, "
 										"ord INTEGER NOT NULL, name TEXT NOT NULL, value TEXT, "
 										"PRIMARY KEY (%2, section, ord, name))").arg(table, key))) {
@@ -5091,6 +5095,7 @@ bool projectDataBase::createDataBase()
 	createPublicViews();
 		//After them: it reads qet_devices and qet_folios
 	createPlcListView();
+	createCircuitInstancesView();
 	prepareQuery();
 
 		//The working copy's one row, for recovering it at the next start:
@@ -7459,6 +7464,75 @@ void projectDataBase::flushCables()
 			forgetKeyedRows(QStringLiteral("cable_value"), QStringLiteral("cable_uuid"), m_cable_values, uuid);
 	if (own_transaction) {
 		m_data_base.commit();
+	}
+}
+
+/**
+	@brief projectDataBase::flushCircuits
+	Write every circuit type and instance of the project whole
+	(CircuitType::toXml(), CircuitInstance::toXml()), when queueCircuits()
+	said they changed, and forget the rows of those gone.
+*/
+void projectDataBase::flushCircuits()
+{
+	if (!m_circuits_changed || !m_project) return;
+	m_circuits_changed = false;
+	const bool own_transaction = m_data_base.transaction();
+	QSet<QUuid> now;
+	const CircuitSet &circuits = m_project->circuits();
+	auto store = [&](const QUuid &uuid, const QDomElement &xml) {
+		QList<ProjectSetting> rows;
+		xmlRows(xml, QStringLiteral("circuit"), 0, rows);
+		now.insert(uuid);
+		storeKeyedRows(QStringLiteral("circuit_value"), QStringLiteral("circuit_uuid"), m_circuit_values, uuid, rows);
+	};
+	for (const CircuitType &type : circuits.types) {
+		QDomDocument document;
+		store(type.uuid, type.toXml(document));
+	}
+	for (const CircuitInstance &instance : circuits.instances) {
+		QDomDocument document;
+		store(instance.uuid, instance.toXml(document));
+	}
+	const QList<QUuid> stored = m_circuit_values.keys();
+	for (const QUuid &uuid : stored)
+		if (!now.contains(uuid))
+			forgetKeyedRows(QStringLiteral("circuit_value"), QStringLiteral("circuit_uuid"), m_circuit_values, uuid);
+	if (own_transaction) {
+		m_data_base.commit();
+	}
+}
+
+/**
+	@brief projectDataBase::createCircuitInstancesView
+	qet_circuit_instances: one row per circuit instance -- its uuid, its
+	designation, the name of its type, the value set it uses, the folio it
+	is drawn on and the type's version it was drawn from -- read from the
+	rows flushCircuits() writes. Not one of the public views yet: its
+	columns may still change with the review of discussion #2207.
+*/
+void projectDataBase::createCircuitInstancesView()
+{
+	QSqlQuery query(m_data_base);
+	if (!query.exec(QStringLiteral(
+			"CREATE VIEW qet_circuit_instances AS "
+			"WITH c AS (SELECT circuit_uuid, "
+				"MAX(CASE WHEN name = 'kind' THEN value END) AS kind, "
+				"MAX(CASE WHEN name = 'name' THEN value END) AS name, "
+				"MAX(CASE WHEN name = 'type' THEN value END) AS type, "
+				"MAX(CASE WHEN name = 'version' THEN value END) AS version, "
+				"MAX(CASE WHEN name = 'valueset' THEN value END) AS value_set, "
+				"MAX(CASE WHEN name = 'designation' THEN value END) AS designation, "
+				"MAX(CASE WHEN name = 'folio' THEN value END) AS folio "
+				"FROM circuit_value WHERE section = 'circuit' GROUP BY circuit_uuid) "
+			"SELECT i.circuit_uuid AS instance_uuid, COALESCE(i.designation, '') AS designation, "
+			"COALESCE(t.name, '') AS type_name, COALESCE(i.value_set, '') AS value_set, "
+			"f.folio_number AS folio_number, i.folio AS folio_uuid, i.type AS type_uuid, "
+			"CAST(i.version AS INTEGER) AS type_version, CAST(t.version AS INTEGER) AS current_type_version "
+			"FROM c i LEFT JOIN c t ON t.circuit_uuid = i.type AND t.kind = 'type' "
+			"LEFT JOIN qet_folios f ON f.folio_uuid = i.folio "
+			"WHERE i.kind = 'instance' ORDER BY f.folio_number, i.designation"))) {
+		qDebug() << "qet_circuit_instances view : " << query.lastError();
 	}
 }
 
@@ -9872,6 +9946,7 @@ void projectDataBase::exportDb(projectDataBase *db,
 	db->flushFolioValues();
 	db->flushCables();
 	db->flushBridges();
+	db->flushCircuits();
 	db->flushConductorProperties();
 		//VACUUM INTO cannot run inside the working copy's transaction
 	db->endTransaction();
@@ -9916,7 +9991,7 @@ QStringList projectDataBase::foreignChildren(const QDomElement &parent, bool fol
 		QStringLiteral("chained_reports"), QStringLiteral("style"),
 		QStringLiteral("terminal_strip_layout"), QStringLiteral("strip_break"),
 		QStringLiteral("terminal_strips"),
-		QStringLiteral("cables"), QStringLiteral("bridges"),
+		QStringLiteral("cables"), QStringLiteral("bridges"), QStringLiteral("circuits"),
 			//Written only when not empty or not the default: if they were
 			//kept as foreign, deleting them would not last past a save
 		QStringLiteral("devicetype_rules"), QStringLiteral("devicetypes"),
