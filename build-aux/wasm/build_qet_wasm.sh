@@ -47,24 +47,37 @@ BUILD_DIR=${BUILD_DIR:-$SRC_DIR/build-wasm}
 JOBS=${JOBS:-$(nproc)}
 
 # SQLite: Qt for WebAssembly is static, and its QSQLITE driver plugin,
-# which QElectroTech needs, carries its own SQLite. A second SQLite would
-# define every sqlite3_* symbol twice at link time, so QElectroTech uses
-# that one: the plugin archive as the library, and the sqlite3.h of the
-# same Qt version from qtbase as the header. Qt builds it without the
-# session extension, so CMake finds no sqlite3session_create and defines
-# QET_NO_SQLITE_SESSION: saves work, the history of saves records no
-# changes (as with the macOS SDK's SQLite).
+# which QElectroTech needs, carries its own SQLite, built without the
+# session extension that the history of saves needs. A second SQLite
+# beside it defined every sqlite3_* symbol twice at link time.
+#
+# So QElectroTech builds the very sqlite3.c of that Qt version (qtbase's
+# src/3rdparty/sqlite), with the options Qt builds it with
+# (src/plugins/sqldrivers/sqlite/CMakeLists.txt) plus the session
+# extension, and links it as an object file, not as a library: an object
+# is always loaded whole, so all its symbols are defined before the
+# linker looks into Qt's plugin, and the plugin's own copy, a subset of
+# this one, is never pulled in. The QSQLITE driver and QElectroTech then
+# share this one SQLite. The load extension is kept, as in Qt's: leaving
+# out a symbol the plugin uses would pull its copy back in.
 QT_VERSION=${QT_VERSION:-$(basename "$(dirname "$QT_WASM_DIR")")}
-SQLITE_LIBRARY=$QT_WASM_DIR/plugins/sqldrivers/libqsqlite.a
-[ -f "$SQLITE_LIBRARY" ] || {
-	echo "$SQLITE_LIBRARY not found: the Qt kit has no static QSQLITE plugin" >&2
-	exit 1
-}
-SQLITE_INCLUDE=$BUILD_DIR/sqlite/include
-if [ ! -f "$SQLITE_INCLUDE/sqlite3.h" ]; then
-	mkdir -p "$SQLITE_INCLUDE"
-	curl -fsSL -o "$SQLITE_INCLUDE/sqlite3.h" \
-		"https://raw.githubusercontent.com/qt/qtbase/v$QT_VERSION/src/3rdparty/sqlite/sqlite3.h"
+SQLITE_DIR=$BUILD_DIR/sqlite
+SQLITE_OBJECT=$SQLITE_DIR/sqlite3.o
+if [ ! -f "$SQLITE_OBJECT" ]; then
+	mkdir -p "$SQLITE_DIR/include"
+	qtbase_sqlite=https://raw.githubusercontent.com/qt/qtbase/v$QT_VERSION/src/3rdparty/sqlite
+	curl -fsSL -o "$SQLITE_DIR/sqlite3.c" "$qtbase_sqlite/sqlite3.c"
+	curl -fsSL -o "$SQLITE_DIR/include/sqlite3.h" "$qtbase_sqlite/sqlite3.h"
+	emcc -O2 -pthread -DNDEBUG \
+		-DSQLITE_ENABLE_COLUMN_METADATA \
+		-DSQLITE_ENABLE_FTS3 -DSQLITE_ENABLE_FTS3_PARENTHESIS \
+		-DSQLITE_ENABLE_FTS4 -DSQLITE_ENABLE_FTS5 \
+		-DSQLITE_ENABLE_GEOPOLY -DSQLITE_ENABLE_JSON1 \
+		-DSQLITE_ENABLE_MATH_FUNCTIONS -DSQLITE_ENABLE_RTREE \
+		-DHAVE_LOCALTIME_R=1 -DHAVE_USLEEP=1 \
+		-DSQLITE_ENABLE_SESSION -DSQLITE_ENABLE_PREUPDATE_HOOK \
+		-I"$SQLITE_DIR/include" \
+		-c "$SQLITE_DIR/sqlite3.c" -o "$SQLITE_OBJECT"
 fi
 
 # CMAKE_INSTALL_PREFIX=/usr: the data paths compiled into QET, where
@@ -85,8 +98,8 @@ fi
 	-DPACKAGE_TESTS=OFF \
 	-DCMAKE_DISABLE_FIND_PACKAGE_Backtrace=ON \
 	-DCMAKE_DISABLE_FIND_PACKAGE_OpenCASCADE=ON \
-	-DSQLite3_INCLUDE_DIR="$SQLITE_INCLUDE" \
-	-DSQLite3_LIBRARY="$SQLITE_LIBRARY"
+	-DSQLite3_INCLUDE_DIR="$SQLITE_DIR/include" \
+	-DSQLite3_LIBRARY="$SQLITE_OBJECT"
 
 # -k 0: go on after a failed file, so that one run lists every file that
 # does not build for WebAssembly yet, not only the first.
