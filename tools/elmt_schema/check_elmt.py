@@ -25,12 +25,13 @@ no file has an error, 1 when one has, 2 on bad usage.
 XSD validation uses lxml when it is installed, else the system libxml2
 through ctypes, so the script needs nothing beyond Python 3 on Linux.
 
-Severities:
-  error    QElectroTech misreads or drops this: invalid against the schema,
-           a kindInformation value it does not know, polygon points with a gap
-  warning  QElectroTech reads it, but it is very likely a mistake: a
-           duplicate uuid, an information key that looks like a misspelt
-           known one, a flag that is not exactly "true", no English name
+Severities (the README lists every check):
+  error    QElectroTech misreads or drops this, or a program must not write
+           it: invalid against the schema, a kindInformation value it does
+           not know, polygon points with a gap, two terminals with one uuid
+  warning  QElectroTech reads it, but it is very likely a mistake: an
+           information key that looks misspelt or old, a flag that is not
+           exactly "true", no English name
 """
 import argparse
 import base64
@@ -185,9 +186,11 @@ def check_rules(path):
     out = []
     try:
         with open(path, "rb") as f:
-            if b"<!DOCTYPE" in f.read(4096):
-                out.append(("error", 0, "a symbol file has no <!DOCTYPE>: QElectroTech does not "
-                            "read entities, and a checker should not either"))
+            if b"<!DOCTYPE" in f.read():
+                # Stop here: the schema pass reports the file, and this
+                # parser would expand the DTD's entities.
+                return [("error", 0, "a symbol file has no <!DOCTYPE>: QElectroTech does not "
+                         "read entities, and a checker should not either")]
         root = ET.parse(path).getroot()
     except (ET.ParseError, OSError):
         return out  # reported by the schema pass
@@ -305,9 +308,10 @@ def check_rules(path):
 def iter_files(paths):
     for p in paths:
         if os.path.isdir(p):
-            for d, _, fs in os.walk(p):
+            for d, dirs, fs in os.walk(p):
+                dirs.sort()  # the same order on every run and file system
                 for f in sorted(fs):
-                    if f.endswith(".elmt"):
+                    if f.lower().endswith(".elmt"):
                         yield os.path.join(d, f)
         else:
             yield p
@@ -324,7 +328,10 @@ def main(argv=None):
     missing = [p for p in args.paths if not os.path.exists(p)]
     if missing:
         ap.error("no such file or folder: %s" % ", ".join(missing))
-    schema, engine = load_schema(args.xsd)
+    try:
+        schema, engine = load_schema(args.xsd)
+    except Exception as e:  # unreadable or invalid schema, no libxml2
+        ap.error("cannot load the schema %s: %s" % (args.xsd, e))
     files = errors = warnings = bad_files = 0
     for path in iter_files(args.paths):
         files += 1

@@ -18,7 +18,7 @@
 kind of mistake is caught, with both schema engines (lxml when installed,
 the system libxml2 always).
 
-    python3 tools/elmt-schema/test_check_elmt.py
+    python3 test_check_elmt.py
 """
 import os
 import sys
@@ -142,6 +142,28 @@ class Base:
             finally:
                 sys.stderr = stderr
         self.assertEqual(cm.exception.code, 2)
+
+    def test_bad_schema_is_a_usage_error(self):
+        path = os.path.join(self.tmp.name, "ok.elmt")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(VALID)
+        with self.assertRaises(SystemExit) as cm, open(os.devnull, "w") as null:
+            stderr, sys.stderr = sys.stderr, null
+            try:
+                check_elmt.main(["--xsd", os.path.join(self.tmp.name, "no.xsd"), path])
+            finally:
+                sys.stderr = stderr
+        self.assertEqual(cm.exception.code, 2)
+
+    def test_late_doctype_is_caught(self):
+        late = "<!--%s-->\n<!DOCTYPE definition>\n%s" % ("x" * 5000, VALID)
+        self.assertTrue(any("DOCTYPE" in f[2] for f in check_elmt.check_rules(self._write(late))))
+
+    def _write(self, text):
+        path = os.path.join(self.tmp.name, "w.elmt")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        return path
 
     def test_valid_symbol_is_clean(self):
         self.assertEqual(self.findings(VALID), [])
