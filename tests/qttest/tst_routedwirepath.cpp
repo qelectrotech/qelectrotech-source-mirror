@@ -29,6 +29,7 @@
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "qetresult.h"
+#include <QRegularExpression>
 #include "dataBase/projectdatabase.h"
 
 #include <QTemporaryDir>
@@ -432,11 +433,54 @@ class tst_routedwirepath : public QObject
 		QVERIFY(reopened.builtFolios().isEmpty());
 		QCOMPARE(reopened.dataBase()->conductorRouted(uuid), built);
 
-			//Turned off: the rows go, built or not
+			//Turned off: the rows go, built or not, and nothing is built
 		reopened.setKeepsWireShapes(false);
 		QVERIFY(reopened.dataBase()->conductorRouted(uuid).isEmpty());
+		QVERIFY(reopened.builtFolios().isEmpty());
 		project.setKeepsWireShapes(false);
 		QVERIFY(project.dataBase()->conductorRouted(uuid).isEmpty());
+	}
+
+	void databaseSkipsAPathTheWireWouldNotDraw()
+	{
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		QETProject project;
+		project.setKeepsWireShapes(true);
+		Diagram *diagram = project.addNewDiagram();
+		Conductor *conductor = wire(project, diagram);
+		QVERIFY(conductor);
+		const QUuid uuid = conductor->uuid();
+		const QString path = dir.filePath(QStringLiteral("broken.qet"));
+		project.setFilePath(path);
+		QVERIFY(project.write().isOk());
+
+		QFile file(path);
+		QVERIFY(file.open(QIODevice::ReadOnly));
+		const QString text = QString::fromUtf8(file.readAll());
+		file.close();
+		const QRegularExpression length(QStringLiteral("(<routed[^>]*>\\s*<segment[^>]*length=\")([^\"]+)\""));
+		QVERIFY(text.contains(length));
+		for (const QString &bad : {QStringLiteral("length"), QStringLiteral("o1")}) {
+			QString broken = text;
+			if (bad == QLatin1String("length")) {
+					//The first segment 1000 longer: it no longer reaches the
+					//other end
+				const QRegularExpressionMatch m = length.match(text);
+				broken.replace(m.capturedStart(2), m.capturedLength(2),
+							   QString::number(m.captured(2).toDouble() + 1000));
+			} else {
+				broken.replace(QRegularExpression(QStringLiteral("(<routed[^>]*) o1=\"[^\"]*\"")),
+							   QStringLiteral("\\1 o1=\"up\""));
+			}
+			QVERIFY2(broken.contains(QStringLiteral("<routed ")), qPrintable(bad));
+			QVERIFY2(broken != text, qPrintable(bad));
+			QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+			file.write(broken.toUtf8());
+			file.close();
+			QETProject reopened(path);
+			QVERIFY2(reopened.dataBase()->conductorRouted(uuid).isEmpty(), qPrintable(bad));
+		}
 	}
 };
 

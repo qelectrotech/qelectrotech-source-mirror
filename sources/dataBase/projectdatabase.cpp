@@ -8033,6 +8033,22 @@ bool projectDataBase::storeConductorRouted(const QUuid &conductor, const Conduct
 }
 
 /**
+	@brief projectDataBase::forgetAllConductorRouted
+	The project no longer keeps wire shapes: every saved path goes, built
+	folio or not.
+*/
+void projectDataBase::forgetAllConductorRouted()
+{
+	m_conductor_routed.clear();
+	QSqlQuery remove(m_data_base);
+	for (const QString &table : {QStringLiteral("conductor_routed"), QStringLiteral("conductor_routed_segment")}) {
+		if (!remove.exec(QStringLiteral("DELETE FROM %1").arg(table))) {
+			qDebug() << "projectDataBase::forgetAllConductorRouted error : " << remove.lastError();
+		}
+	}
+}
+
+/**
 	@brief projectDataBase::forgetConductorRouted
 	No wire holds @p conductor any more, or it has no saved path: its rows go.
 */
@@ -8483,8 +8499,10 @@ void projectDataBase::prefillFromDocument(const QDomDocument &document)
 				};
 				saved.x1 = real("x1"); saved.y1 = real("y1");
 				saved.x2 = real("x2"); saved.y2 = real("y2");
-				saved.o1 = routed.attribute(QStringLiteral("o1")).toInt();
-				saved.o2 = routed.attribute(QStringLiteral("o2")).toInt();
+				bool o1_ok = false, o2_ok = false;
+				saved.o1 = routed.attribute(QStringLiteral("o1")).toInt(&o1_ok);
+				saved.o2 = routed.attribute(QStringLiteral("o2")).toInt(&o2_ok);
+				ok = ok && o1_ok && o2_ok;
 				for (QDomElement segment = routed.firstChildElement(QStringLiteral("segment")) ;
 					 ok && !segment.isNull() ; segment = segment.nextSiblingElement(QStringLiteral("segment")))
 				{
@@ -8494,6 +8512,16 @@ void projectDataBase::prefillFromDocument(const QDomDocument &document)
 					saved.segments.append({segment.attribute(QStringLiteral("orientation")) == QLatin1String("horizontal"),
 										   savedSegmentLength(length)});
 				}
+					//As Conductor::segmentsFromXml(): the segments must reach
+					//from one end to the other, within one unit, or the
+					//path is not drawn. Whether the ends are where the
+					//terminals are is checked when the wire is built.
+				qreal width = 0, height = 0;
+				for (const ConductorSegmentRow &row : std::as_const(saved.segments))
+					(row.horizontal ? width : height) += row.length;
+				ok = ok && !saved.segments.isEmpty()
+					&& qAbs(saved.x2 - saved.x1 - width) <= 1.0
+					&& qAbs(saved.y2 - saved.y1 - height) <= 1.0;
 				if (ok) routed_paths.insert(uuid, saved);
 			}
 			sequences.insert(uuid, elementSequence(conductor));

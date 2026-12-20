@@ -2711,12 +2711,15 @@ void QETProject::setKeepsWireShapes(bool keep)
 	}
 	m_keep_wire_shapes = keep;
 	storeSettings();
-		//A folio not built is saved from its text as read, and its wires'
-		//rows come from that text: build every folio and store each wire's
-		//path again, so that all of them get or lose it in every format
+		//A folio not built is saved from its text as read: mark them all
+		//stale, so that the next save writes every folio with or without
+		//the paths. Off, every row goes and nothing needs building. On, a
+		//path is known only once its folio is built, and a .qetdb is saved
+		//from the rows: build every folio and store each wire's path.
 	markKeptFoliosStale();
-	buildFolios(diagrams());
-	for (Diagram *diagram : diagrams()) {
+	if (keep) buildFolios(diagrams());
+	else m_data_base.forgetAllConductorRouted();
+	for (Diagram *diagram : builtFolios()) {
 		for (Conductor *conductor : diagram->conductors()) {
 			conductor->storePath();
 		}

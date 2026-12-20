@@ -2852,8 +2852,9 @@ ConductorRoutedPath Conductor::ownRoutedPath() const
 		return routed;
 	const QPointF t1 = terminal1 -> dockConductor();
 	const QPointF t2 = terminal2 -> dockConductor();
-	routed.x1 = t1.x(); routed.y1 = t1.y(); routed.o1 = terminal1 -> orientation();
-	routed.x2 = t2.x(); routed.y2 = t2.y(); routed.o2 = terminal2 -> orientation();
+	routed.x1 = savedCoordinate(t1.x()); routed.y1 = savedCoordinate(t1.y());
+	routed.x2 = savedCoordinate(t2.x()); routed.y2 = savedCoordinate(t2.y());
+	routed.o1 = terminal1 -> orientation(); routed.o2 = terminal2 -> orientation();
 	for (const ConductorSegment *segment = segments ; segment ; segment = segment -> hasNextSegment() ? segment -> nextSegment() : nullptr)
 		routed.segments.append({segment -> isHorizontal(), savedSegmentLength(segment -> length())});
 	return routed;

@@ -25,6 +25,12 @@ struct ConductorSegmentRow
 inline qreal savedSegmentLength(qreal length) {
 	return QString("%1").arg(length).toDouble(); }
 
+	/// A coordinate as a saved <routed> block holds it (QString::number(),
+	/// six significant digits), so that a row filled from the file and one
+	/// stored from the drawn wire agree
+inline qreal savedCoordinate(qreal value) {
+	return QString::number(value).toDouble(); }
+
 	/// The segments of a reshaped wire, in order; none for a wire that was
 	/// not reshaped
 using ConductorPath = QList<ConductorSegmentRow>;
