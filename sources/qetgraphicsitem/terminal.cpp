@@ -48,6 +48,26 @@ QColor Terminal::warningColor      = QColor("#ff8000");
 QColor Terminal::forbiddenColor    = QColor(Qt::red);
 const qreal Terminal::terminalSize = 4.0;
 
+/**
+	@brief Terminal::stemColor
+	The stem of a terminal, the short line to its docking point, tells the
+	medium it connects, on the folio and in the element editor: red for an
+	electrical terminal, as it always was, and a color of its own for each
+	other medium. None of them is green or orange, which tell while a wire
+	is drawn whether it may go to a terminal. The terminals are not printed.
+	@param medium the medium the terminal connects
+	@return the color of its stem
+*/
+QColor Terminal::stemColor(TerminalData::Medium medium)
+{
+	switch (medium) {
+		case TerminalData::Electrical: return QColor(Qt::red);
+		case TerminalData::Pipe:       return QColor(0x00, 0x80, 0x80); // teal
+		case TerminalData::Signal:     return QColor(0xc0, 0x00, 0xc0); // magenta
+	}
+	return QColor(Qt::red);
+}
+
 namespace {
 	/// See Terminal::takesConductorColor(); -1 until read from the settings
 	int s_takes_conductor_color = -1;
@@ -260,11 +280,11 @@ void Terminal::paint(
 	}
 
 	// dessin de la borne en rouge
-	// draw the terminal in red
+	// draw the terminal in red, or in the color of its medium
 	if (!diagram() || diagram()->drawTerminals()) {
 		t.setColor(takesConductorColor() && !m_conductors_list.isEmpty()
 				   ? m_conductors_list.first()->drawnColor()
-				   : QColor(Qt::red));
+				   : stemColor(d->m_medium));
 		painter -> setPen(t);
 		painter -> drawLine(c, e);
 

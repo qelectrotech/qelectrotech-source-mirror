@@ -2,6 +2,10 @@
 #include "qetapptest.h"
 
 #include "diagram.h"
+#include "editor/elementscene.h"
+#include "editor/graphicspart/partterminal.h"
+#include "editor/ui/qetelementeditor.h"
+#include "editor/ui/terminaleditor.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "factory/elementfactory.h"
 #include "properties/terminaldata.h"
@@ -9,10 +13,14 @@
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 
+#include <QComboBox>
 #include <QDomDocument>
 #include <QFile>
 #include <QGraphicsObject>
+#include <QScopeGuard>
+#include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QUndoStack>
 
 // The medium a terminal connects: electrical, as QET always did, or for a
 // process symbol a pipe or a signal. The attribute "medium" of a
@@ -170,6 +178,176 @@ class tst_terminalmedium : public QObject
 				TerminalData in;
 				QVERIFY(in.fromXml(e));
 				QCOMPARE(in.m_medium, m);
+			}
+		}
+
+			// ---- the terminal of the element editor ----
+		void theEditorKeepsTheMedium()
+		{
+			QDomDocument doc;
+			doc.setContent(QStringLiteral(
+				"<terminal name=\"S1\" x=\"0\" y=\"-15\" orientation=\"n\" "
+				"type=\"Generic\" medium=\"signal\"/>"));
+			PartTerminal part(nullptr);
+			part.fromXml(doc.documentElement());
+			QCOMPARE(part.medium(), TerminalData::Signal);
+
+				// through the property of the QObject, as the undo command of
+				// the editor (QPropertyUndoCommand) sets it
+			QObject &object = part;
+			QSignalSpy changed(&part, &PartTerminal::mediumChanged);
+			QVERIFY(object.setProperty("medium", int(TerminalData::Pipe)));
+			QCOMPARE(part.medium(), TerminalData::Pipe);
+			QCOMPARE(changed.count(), 1);
+			QDomDocument out;
+			QCOMPARE(part.toXml(out).attribute(QStringLiteral("medium")),
+				 QStringLiteral("pipe"));
+
+				// back to electrical: nothing written, as before
+			QVERIFY(object.setProperty("medium", int(TerminalData::Electrical)));
+			QDomDocument out2;
+			QVERIFY(!part.toXml(out2).hasAttribute(QStringLiteral("medium")));
+				// the name and the type are untouched
+			QCOMPARE(part.terminalName(), QStringLiteral("S1"));
+			QCOMPARE(part.terminalType(), TerminalData::Generic);
+		}
+
+			// The list of the terminal panel: the medium and the name it
+			// suggests change in one undo step; the type and the potential
+			// are hidden for a terminal of another medium, shown again for
+			// an electrical one
+		void thePanelChangesTheMediumInOneStep()
+		{
+			QETElementEditor window;
+			const auto reset = qScopeGuard([&window] {
+				window.elementScene()->reset();
+			});
+			ElementScene *scene = window.elementScene();
+			auto *nozzle = new PartTerminal(&window);
+			nozzle->setTerminalName(QStringLiteral("N1"));
+			nozzle->setMedium(TerminalData::Pipe);
+			auto *terminal = new PartTerminal(&window);
+			terminal->setTerminalName(QStringLiteral("S1"));
+			terminal->setMedium(TerminalData::Signal);
+			scene->addItems({nozzle, terminal});
+
+			TerminalEditor panel(&window);
+			QVERIFY(panel.setPart(terminal));
+			auto *medium = panel.findChild<QComboBox *>(QStringLiteral("m_medium_cb"));
+			auto *type = panel.findChild<QComboBox *>(QStringLiteral("m_type_cb"));
+			QVERIFY(medium && type);
+			QCOMPARE(medium->currentData().toInt(), int(TerminalData::Signal));
+			QVERIFY(!type->isVisibleTo(&panel));
+
+			const auto choose = [medium](TerminalData::Medium m) {
+				medium->setCurrentIndex(medium->findData(int(m)));
+				emit medium->activated(medium->currentIndex());
+			};
+			QUndoStack &stack = scene->undoStack();
+			const int before = stack.count();
+			choose(TerminalData::Pipe);
+			QCOMPARE(terminal->medium(), TerminalData::Pipe);
+				// N1 is taken by the other nozzle
+			QCOMPARE(terminal->terminalName(), QStringLiteral("N2"));
+			QCOMPARE(stack.count(), before + 1);
+			QVERIFY(!type->isVisibleTo(&panel));
+
+			stack.undo();
+			QCOMPARE(terminal->medium(), TerminalData::Signal);
+			QCOMPARE(terminal->terminalName(), QStringLiteral("S1"));
+			QCOMPARE(medium->currentData().toInt(), int(TerminalData::Signal));
+				// and redone, both again
+			stack.redo();
+			QCOMPARE(terminal->medium(), TerminalData::Pipe);
+			QCOMPARE(terminal->terminalName(), QStringLiteral("N2"));
+			QCOMPARE(medium->currentData().toInt(), int(TerminalData::Pipe));
+			stack.undo();
+
+				// electrical: the name is kept, the type is shown again
+			choose(TerminalData::Electrical);
+			QCOMPARE(terminal->medium(), TerminalData::Electrical);
+			QCOMPARE(terminal->terminalName(), QStringLiteral("S1"));
+			QVERIFY(type->isVisibleTo(&panel));
+
+				// an electrical name follows no convention: an electrical
+				// terminal S1 turned into a nozzle keeps it
+			const int before_nozzle = stack.count();
+			choose(TerminalData::Pipe);
+			QCOMPARE(terminal->medium(), TerminalData::Pipe);
+			QCOMPARE(terminal->terminalName(), QStringLiteral("S1"));
+			QCOMPARE(stack.count(), before_nozzle + 1);
+		}
+
+			// ---- the name a terminal gets with its medium ----
+		void suggestsAName_data()
+		{
+			QTest::addColumn<int>("from");
+			QTest::addColumn<int>("to");
+			QTest::addColumn<QString>("current");
+			QTest::addColumn<QStringList>("taken");
+			QTest::addColumn<QString>("expected");
+			const int e = TerminalData::Electrical, p = TerminalData::Pipe,
+				  s = TerminalData::Signal;
+				// the convention of the old medium: replaced
+			QTest::newRow("signal S1 becomes a nozzle")
+					<< s << p << "S1" << QStringList{"N1", "N2"} << "N3";
+			QTest::newRow("nozzle N2 becomes a signal")
+					<< p << s << "N2" << QStringList{"N1", "S1"} << "S2";
+			QTest::newRow("nozzle becomes a signal")
+					<< p << s << "N1" << QStringList{"N2"} << "S1";
+			QTest::newRow("no name, nozzle")       << e << p << "" << QStringList{} << "N1";
+			QTest::newRow("no name, signal")       << e << s << "" << QStringList{} << "S1";
+				// an electrical name follows no convention: kept
+			QTest::newRow("electrical S1 becomes a nozzle")
+					<< e << p << "S1" << QStringList{} << "S1";
+			QTest::newRow("electrical N1 becomes a signal")
+					<< e << s << "N1" << QStringList{} << "N1";
+				// nor does the name of the convention of another medium
+			QTest::newRow("signal named N1 becomes a nozzle")
+					<< s << p << "N1" << QStringList{} << "N1";
+				// a letter of no medium: a name of the author
+			QTest::newRow("E1 kept")               << s << p << "E1" << QStringList{} << "E1";
+				// the same medium: nothing changes
+			QTest::newRow("N1 stays a nozzle")     << p << p << "N1" << QStringList{"N2"} << "N1";
+				// chosen by the author: kept
+			QTest::newRow("free name kept")        << s << p << "Suction" << QStringList{} << "Suction";
+			QTest::newRow("number kept")           << s << p << "1" << QStringList{} << "1";
+			QTest::newRow("lower case kept")       << s << p << "s1" << QStringList{} << "s1";
+				// electrical names follow no convention: nothing is renamed
+			QTest::newRow("back to electrical")    << p << e << "N1" << QStringList{} << "N1";
+			QTest::newRow("no name, electrical")   << p << e << "" << QStringList{} << "";
+		}
+
+		void suggestsAName()
+		{
+			QFETCH(int, from);
+			QFETCH(int, to);
+			QFETCH(QString, current);
+			QFETCH(QStringList, taken);
+			QFETCH(QString, expected);
+			QCOMPARE(TerminalData::suggestedName(TerminalData::Medium(from),
+							     TerminalData::Medium(to),
+							     current, taken),
+				 expected);
+		}
+
+			// ---- how a terminal looks ----
+		void eachMediumHasItsOwnStem()
+		{
+				// an electrical terminal looks as it always did
+			QCOMPARE(Terminal::stemColor(TerminalData::Electrical), QColor(Qt::red));
+			const QList<QColor> colors{
+				Terminal::stemColor(TerminalData::Electrical),
+				Terminal::stemColor(TerminalData::Pipe),
+				Terminal::stemColor(TerminalData::Signal)};
+			for (int i = 0; i < colors.size(); ++i) {
+				for (int j = i + 1; j < colors.size(); ++j)
+					QVERIFY2(colors.at(i) != colors.at(j), "two media share a color");
+					// nor the colors the hover gives while a wire is drawn,
+					// nor the blue of the docking point
+				QVERIFY(colors.at(i) != Terminal::allowedColor);
+				QVERIFY(colors.at(i) != Terminal::warningColor);
+				QVERIFY(colors.at(i) != Terminal::neutralColor);
 			}
 		}
 

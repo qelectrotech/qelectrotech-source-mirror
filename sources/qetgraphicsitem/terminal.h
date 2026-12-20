@@ -145,6 +145,8 @@ class Terminal : public QGraphicsObject
 		static QColor warningColor;
 		/// color for forbidden actions
 		static QColor forbiddenColor;
+		/// color of the stem of a terminal, after the medium it connects
+		static QColor stemColor(TerminalData::Medium medium);
 
 		static bool takesConductorColor();
 		static void setTakesConductorColor(bool takes);

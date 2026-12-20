@@ -21,6 +21,7 @@
 #include <utils/qetutils.h>
 
 #include <QGraphicsObject>
+#include <QRegularExpression>
 
 #include <QDebug>
 
@@ -282,6 +283,67 @@ TerminalData::Medium TerminalData::mediumFromString(const QString &string)
 								.arg(string);
 	}
 	return Electrical;
+}
+
+/**
+	@brief TerminalData::namePrefix
+	@param medium
+	@return the letter the names of the terminals of @p medium begin with by
+	convention: N for a nozzle (N1, N2...), S for a signal; none for an
+	electrical terminal, whose names are free (1, 2, A1, 13...)
+*/
+QString TerminalData::namePrefix(TerminalData::Medium medium)
+{
+	switch (medium) {
+		case Electrical: return QString();
+		case Pipe:       return QStringLiteral("N");
+		case Signal:     return QStringLiteral("S");
+	}
+	return QString();
+}
+
+/**
+	@brief TerminalData::suggestedName
+	The name a terminal gets when its medium changes from @p from to @p to
+	in the element editor. A name that follows the convention of its old
+	medium (N1 for a nozzle, S1 for a signal) or no name at all is replaced
+	by the first free name of the new medium, so that a signal S1 turned
+	into a nozzle is not left called S1. Any other name is kept: chosen by
+	the author of the symbol ("Suction", "1"...), or an electrical one,
+	since electrical names follow no convention (an electrical terminal S1
+	turned into a nozzle keeps its name). So is every name when the
+	terminal becomes electrical.
+	@param from the medium of the terminal before the change
+	@param to its new medium
+	@param current its name now
+	@param taken the names of the other terminals of the element
+	@return the name it should have
+*/
+QString TerminalData::suggestedName(TerminalData::Medium from,
+				    TerminalData::Medium to,
+				    const QString &current,
+				    const QStringList &taken)
+{
+	const QString prefix = namePrefix(to);
+	if (prefix.isEmpty() || from == to) {
+		return current;
+	}
+
+	const QString old_prefix = namePrefix(from);
+	const QRegularExpression conventional(
+				QStringLiteral("^%1[0-9]+$").arg(QRegularExpression::escape(old_prefix)));
+	const bool replaceable = current.isEmpty()
+			|| (!old_prefix.isEmpty() && conventional.match(current).hasMatch());
+	if (!replaceable) {
+		return current;
+	}
+
+	for (int number = 1 ; ; ++number) {
+		const QString name = prefix + QString::number(number);
+		if (!taken.contains(name)) {
+			return name;
+		}
+	}
 }
 
 /**

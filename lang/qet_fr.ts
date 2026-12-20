@@ -40241,6 +40241,39 @@ Les autres champs ne sont pas utilisés.</translation>
         <translation>Modifier le type d&apos;une borne</translation>
     </message>
     <message>
+        <location filename="../sources/editor/ui/terminaleditor.cpp" line="367"/>
+        <source>Change the medium of a terminal</source>
+        <translation>Modifier le médium d&apos;une borne</translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/terminaleditor.cpp" line="218"/>
+        <source>Electrical</source>
+        <comment>terminal medium</comment>
+        <translation>Électrique</translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/terminaleditor.cpp" line="219"/>
+        <source>Pipe (nozzle)</source>
+        <comment>terminal medium</comment>
+        <translation>Tuyauterie (piquage)</translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/terminaleditor.cpp" line="220"/>
+        <source>Signal</source>
+        <comment>terminal medium</comment>
+        <translation>Signal</translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/terminaleditor.ui" line="84"/>
+        <source>Medium:</source>
+        <translation>Médium :</translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/terminaleditor.ui" line="91"/>
+        <source>The medium this terminal connects. Electrical is the default; the other media are for process symbols: a nozzle connects a pipe, an instrument a signal.</source>
+        <translation>Le médium que raccorde cette borne. Électrique par défaut ; les autres médiums servent aux symboles de procédé : un piquage raccorde une tuyauterie, un instrument un signal.</translation>
+    </message>
+    <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="341"/>
         <source>Show/hide the terminal name</source>
         <translation>Afficher/cacher le nom du terminal</translation>
