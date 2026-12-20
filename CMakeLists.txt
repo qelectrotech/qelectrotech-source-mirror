@@ -382,6 +382,15 @@ if(EMSCRIPTEN)
         "SHELL:--preload-file ${QET_DIR}/elements@${qet_wasm_data_dir}elements"
         "SHELL:--preload-file ${QET_DIR}/titleblocks@${qet_wasm_data_dir}titleblocks"
         "SHELL:--preload-file ${CMAKE_CURRENT_BINARY_DIR}/lang@${qet_wasm_data_dir}lang")
+    # Asyncify: without it the browser's event loop cannot be re-entered,
+    # and every modal QDialog::exec(), QMessageBox or QFileDialog aborts
+    # the program (Qt for WebAssembly documentation, "Asyncify"). It makes
+    # the .wasm bigger and slower, hence -Os. Its stack is raised from
+    # Emscripten's 4 KB: Qt's dialogs unwind deep call stacks.
+    target_link_options(${PROJECT_NAME} PRIVATE
+        "SHELL:-sASYNCIFY"
+        "SHELL:-sASYNCIFY_STACK_SIZE=262144"
+        -Os)
     # The .qm files must exist before the link packs the lang folder
     if(TARGET ${PROJECT_NAME}_lrelease)
         add_dependencies(${PROJECT_NAME} ${PROJECT_NAME}_lrelease)
