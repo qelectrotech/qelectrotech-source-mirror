@@ -281,6 +281,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/checkpaneldockwidget.cpp
   ${QET_DIR}/sources/ui/duplicatelabelsdialog.h
   ${QET_DIR}/sources/ui/duplicatelabelsdialog.cpp
+  ${QET_DIR}/sources/ui/foliobuildprogress.h
+  ${QET_DIR}/sources/ui/foliobuildprogress.cpp
   ${QET_DIR}/sources/ui/layersdialog.cpp
   ${QET_DIR}/sources/ui/layersdialog.h
   ${QET_DIR}/sources/ui/reportsdialog.h

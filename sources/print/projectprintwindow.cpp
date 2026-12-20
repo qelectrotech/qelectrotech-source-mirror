@@ -27,6 +27,7 @@
 #include <qetinformation.h>
 #include <qetproject.h>
 #include <qetversion.h>
+#include <ui/foliobuildprogress.h>
 #include <utils/foliogroupselection.h>
 #include <qetgraphicsitem/crossrefitem.h>
 #include <qetgraphicsitem/dynamicelementtextitem.h>
@@ -95,6 +96,13 @@ void ProjectPrintWindow::launchDialog(QETProject *project, QPrinter::OutputForma
 		printer_->setOutputFileName(file_name);
 		printer_->setOutputFormat(QPrinter::PdfFormat);
 	}
+
+		//The preview reads every folio : those not built yet (lazy folios)
+		//are built now, with their progress shown
+	QET::buildFoliosShowingProgress(project,
+									format == QPrinter::PdfFormat ? tr("Export to PDF")
+																  : tr("Print"),
+									parent);
 
 	auto w = new ProjectPrintWindow(project, printer_, parent);
 	w->setAttribute(Qt::WA_DeleteOnClose);

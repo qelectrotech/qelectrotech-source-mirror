@@ -33,6 +33,7 @@
 #include "ui/borderpropertieswidget.h"
 #include "ui/conductorpropertieswidget.h"
 #include "ui/dialogwaiting.h"
+#include "ui/foliobuildprogress.h"
 #include "ui/projectpropertiesdialog.h"
 #include "ui/titleblockpropertieswidget.h"
 #include "undocommand/movediagramcommand.h"
@@ -762,6 +763,10 @@ void ProjectView::moveDiagramDownx10(Diagram *diagram) {
 void ProjectView::exportProject()
 {
 	if (!m_project) return;
+
+		//The export lists and draws every folio : those not built yet
+		//(lazy folios) are built now, with their progress shown
+	QET::buildFoliosShowingProgress(m_project, tr("Export"), parentWidget());
 
 	ExportDialog ed(m_project, parentWidget());
 #ifdef Q_OS_MACOS
