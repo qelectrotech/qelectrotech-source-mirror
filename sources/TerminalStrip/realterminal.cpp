@@ -998,15 +998,19 @@ QVector<RealTerminal::ClampedWire> RealTerminal::clampedWires() const
 	if (m_spare || m_element.isNull()) {
 		return result;
 	}
-	for (const Conductor *conductor : ownWiresOf(m_element.data()))
+		//Pin by pin, in the order of ownWiresOf(): each wire is read from
+		//the pin it was found on, so a wire with both ends on this block
+		//(a bridge from one clamping point to another) comes back once
+		//from each end, each with its own clamping point
+	for (Terminal *attached : m_element->terminals())
 	{
-		if (!conductor->terminal1 || !conductor->terminal2) {
+	for (const Conductor *conductor : attached->conductors())
+	{
+		if (isCableCore(conductor->ownProperties())
+			|| !conductor->terminal1 || !conductor->terminal2) {
 			continue;
 		}
-			//The end which does not hang on this element is the
-			//far end the wire is named by
-		Terminal *attached = conductor->terminal1->parentElement() == m_element
-			? conductor->terminal1 : conductor->terminal2;
+			//The other end is the far end the wire is named by
 		Terminal *far_end = attached == conductor->terminal1
 			? conductor->terminal2 : conductor->terminal1;
 		const int point = clampingPointOf(attached);
@@ -1041,6 +1045,7 @@ QVector<RealTerminal::ClampedWire> RealTerminal::clampedWires() const
 			continue;
 		}
 		result.append({point, endDesignation(far_end), definitionOf(conductor)});
+	}
 	}
 	return result;
 }

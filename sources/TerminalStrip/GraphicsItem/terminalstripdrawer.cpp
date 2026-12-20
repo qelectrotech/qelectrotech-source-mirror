@@ -1530,7 +1530,8 @@ void Helpers::appendCableCells(
 		return strip.cableAbove(cable.key()) != above;
 	});
 	if (cables.isEmpty()) return;
-	const auto wire_count = above ? terminal->wires().size() : 0;
+	const auto wire_count = above
+		? wirePlaceCount(terminal->wires(), terminal->clampingPointCount()) : 0;
 	const auto lane = terminal_rect.width() / (cables.size() + wire_count);
 	for (qsizetype i = 0; i < cables.size(); ++i) {
 		const auto &cable = cables.at(i);
@@ -1589,16 +1590,7 @@ QVector<qreal> Helpers::wireXs(qreal x, qreal width, int cables,
 {
 	QVector<qreal> xs;
 	const int count_{static_cast<int>(wires.size())};
-	bool by_point_{QetSettings::stripWireClampingPointsShown() && point_count > 0};
-	for (const auto &wire_ : wires) {
-		if (wire_.clamping_point < 1 || wire_.clamping_point > point_count) {
-				//A wire with no clamping point the block has: spread
-				//them all evenly rather than put that one anywhere
-			by_point_ = false;
-		}
-	}
-
-	if (!by_point_) {
+	if (!wiresByClampingPoint(wires, point_count)) {
 		for (int w = 0 ; w < count_ ; ++w) {
 			xs << x + width * (cables + w + 0.5) / (cables + count_);
 		}
@@ -1620,6 +1612,30 @@ QVector<qreal> Helpers::wireXs(qreal x, qreal width, int cables,
 		xs << left_ + place_ * (k_ + 0.5) / on_point_.value(point_);
 	}
 	return xs;
+}
+
+bool Helpers::wiresByClampingPoint(const QVector<AbstractRealTerminalInterface::Wire> &wires,
+								   int point_count)
+{
+	if (wires.isEmpty() || point_count < 1
+		|| !QetSettings::stripWireClampingPointsShown()) {
+		return false;
+	}
+	for (const auto &wire_ : wires) {
+		if (wire_.clamping_point < 1 || wire_.clamping_point > point_count) {
+				//A wire with no clamping point the block has: spread
+				//them all evenly rather than put that one anywhere
+			return false;
+		}
+	}
+	return true;
+}
+
+int Helpers::wirePlaceCount(const QVector<AbstractRealTerminalInterface::Wire> &wires,
+							int point_count)
+{
+	return wiresByClampingPoint(wires, point_count)
+		? point_count : static_cast<int>(wires.size());
 }
 
 QString Helpers::wireTarget(const AbstractRealTerminalInterface::Wire &wire)

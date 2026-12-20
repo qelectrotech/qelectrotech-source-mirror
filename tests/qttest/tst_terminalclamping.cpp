@@ -180,10 +180,42 @@ class tst_terminalclamping : public QObject
 		QCOMPARE(wireXs(0, 40, 0, {wire(5), wire(1)}, 4), (QVector<qreal>{10, 30}));
 			//A block of unknown size: spread as before
 		QCOMPARE(wireXs(0, 40, 0, {wire(1), wire(2)}, 0), (QVector<qreal>{10, 30}));
+			//Two wires on point 1 of a block of two: as many places as
+			//wires, and still both on point 1
+		QCOMPARE(wireXs(0, 40, 0, {wire(1), wire(1)}, 2), (QVector<qreal>{5, 15}));
 
 		QCOMPARE(wireTarget(wire(3, QStringLiteral("K1:A1"))), QStringLiteral("3: K1:A1"));
 		QCOMPARE(wireTarget(wire(3)), QStringLiteral("3"));
 		QCOMPARE(wireTarget(wire(0, QStringLiteral("K1:A1"))), QStringLiteral("K1:A1"));
+	}
+
+		//The cables drawn above the strip take places of the same width as
+		//the wires, so a wire at its clamping point stays clear of them
+	void theCablesTakeTheSamePlaces()
+	{
+		using TerminalStripDrawer::Helpers::wirePlaceCount;
+		QCOMPARE(wirePlaceCount({wire(1)}, 4), 1);
+		QetSettings::setStripWireClampingPointsShown(true);
+		QCOMPARE(wirePlaceCount({wire(1)}, 4), 4);
+		QCOMPARE(wirePlaceCount({wire(5)}, 4), 1);
+	}
+
+		//A wire from one clamping point of a block to another of the same
+		//block comes back once from each end, each with its own point
+	void aBridgeOnOneBlockHasBothPoints()
+	{
+		const auto real = terminalOf(QStringLiteral("891b70f2"));
+		QVERIFY(real);
+		const auto pins = real->element()->terminals();
+		QVERIFY(pins.size() >= 2);
+		auto *bridge = new Conductor(pins.first(), pins.last());
+		m_project->diagrams().first()->addItem(bridge);
+
+		QVector<int> points;
+		for (const auto &wire_ : real->clampedWires()) {
+			points << wire_.clamping_point;
+		}
+		QCOMPARE(points, (QVector<int>{1, int(pins.size())}));
 	}
 
 		//The setting is kept
