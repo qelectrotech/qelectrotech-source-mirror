@@ -57,6 +57,10 @@ class DialogWaiting : public QDialog
 			if(m_static_dialog)
 			{
 				mutex.lock();
+					//Hidden at once: deleteLater() waits for the event
+					//loop, and in the browser (WebAssembly) the dialog
+					//stayed up over the opened project
+				m_static_dialog->hide();
 				m_static_dialog->deleteLater();
 				m_static_dialog = nullptr;
 				mutex.unlock();
