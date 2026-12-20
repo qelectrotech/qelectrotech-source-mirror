@@ -34,7 +34,11 @@ include(cmake/start_options.cmake)
 include(cmake/developer_options.cmake)
 include(cmake/git_update_submodules.cmake)
 include(cmake/git_last_commit_sha.cmake)
-include(cmake/fetch_singleapplication.cmake)
+# SingleApplication needs a local socket and shared memory, which a browser
+# has not: in WebAssembly each tab is its own instance (see main.cpp).
+if(NOT EMSCRIPTEN)
+    include(cmake/fetch_singleapplication.cmake)
+endif()
 include(cmake/fetch_pugixml.cmake)
 include(cmake/find_spacemouse.cmake)
 include(cmake/qet_compilation_vars.cmake)
@@ -217,6 +221,12 @@ include(cmake/define_definitions.cmake)
 # classes (a folio, its view, the editor window) link it too.
 set(QET_MAIN_FILE ${QET_DIR}/sources/main.cpp)
 list(REMOVE_ITEM QET_SRC_FILES ${QET_MAIN_FILE})
+if(EMSCRIPTEN)
+    # The only user of SingleApplication besides main.cpp, and used nowhere.
+    list(REMOVE_ITEM QET_SRC_FILES
+        ${QET_DIR}/sources/utils/macosxopenevent.cpp
+        ${QET_DIR}/sources/utils/macosxopenevent.h)
+endif()
 add_library(
     ${PROJECT_NAME}_objects
     OBJECT
@@ -381,7 +391,7 @@ target_link_libraries(
     ${PROJECT_NAME}_objects
     PUBLIC
     pugixml::pugixml
-    SingleApplication::SingleApplication
+    $<$<TARGET_EXISTS:SingleApplication::SingleApplication>:SingleApplication::SingleApplication>
     SQLite3::SQLite3
     ${KF_PRIVATE_LIBRARIES}
     ${QET_PRIVATE_LIBRARIES}
