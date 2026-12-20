@@ -34,7 +34,11 @@ include(cmake/start_options.cmake)
 include(cmake/developer_options.cmake)
 include(cmake/git_update_submodules.cmake)
 include(cmake/git_last_commit_sha.cmake)
-include(cmake/fetch_singleapplication.cmake)
+# SingleApplication needs a local socket and shared memory, which a browser
+# has not: in WebAssembly each tab is its own instance (see main.cpp).
+if(NOT EMSCRIPTEN)
+    include(cmake/fetch_singleapplication.cmake)
+endif()
 include(cmake/fetch_pugixml.cmake)
 include(cmake/find_spacemouse.cmake)
 include(cmake/qet_compilation_vars.cmake)
@@ -217,6 +221,23 @@ include(cmake/define_definitions.cmake)
 # classes (a folio, its view, the editor window) link it too.
 set(QET_MAIN_FILE ${QET_DIR}/sources/main.cpp)
 list(REMOVE_ITEM QET_SRC_FILES ${QET_MAIN_FILE})
+if(EMSCRIPTEN)
+    # The only user of SingleApplication besides main.cpp, and used nowhere.
+    list(REMOVE_ITEM QET_SRC_FILES
+        ${QET_DIR}/sources/utils/macosxopenevent.cpp
+        ${QET_DIR}/sources/utils/macosxopenevent.h)
+endif()
+if(DEFINED QT_FEATURE_process AND NOT QT_FEATURE_process)
+    # No QProcess in this Qt (WebAssembly): the imports that run a Python
+    # program are left out, and their File menu entries with them.
+    list(REMOVE_ITEM QET_SRC_FILES
+        ${QET_DIR}/sources/import/eplanproject/eplanprojectimportdialog.cpp
+        ${QET_DIR}/sources/import/eplanproject/eplanprojectimportdialog.h
+        ${QET_DIR}/sources/import/fluidsim/fluidsimimport.cpp
+        ${QET_DIR}/sources/import/fluidsim/fluidsimimport.h
+        ${QET_DIR}/sources/import/splan/splanimportdialog.cpp
+        ${QET_DIR}/sources/import/splan/splanimportdialog.h)
+endif()
 add_library(
     ${PROJECT_NAME}_objects
     OBJECT
@@ -349,6 +370,33 @@ else()
 endif()
 
 
+# WebAssembly: a browser page has no disk to install the data on. Emscripten
+# packs it into qelectrotech.data, loaded with the page into the in-memory
+# file system, at the paths QET is compiled with (the build script sets
+# CMAKE_INSTALL_PREFIX to /usr: the collection is then in
+# /usr/share/qelectrotech/elements/ and so on). The examples are left out to
+# keep the download small.
+if(EMSCRIPTEN)
+    set(qet_wasm_data_dir "${COMPIL_PREFIX}${QET_DATA_PATH}")
+    target_link_options(${PROJECT_NAME} PRIVATE
+        "SHELL:--preload-file ${QET_DIR}/elements@${qet_wasm_data_dir}elements"
+        "SHELL:--preload-file ${QET_DIR}/titleblocks@${qet_wasm_data_dir}titleblocks"
+        "SHELL:--preload-file ${CMAKE_CURRENT_BINARY_DIR}/lang@${qet_wasm_data_dir}lang")
+    # Asyncify: without it the browser's event loop cannot be re-entered,
+    # and every modal QDialog::exec(), QMessageBox or QFileDialog aborts
+    # the program (Qt for WebAssembly documentation, "Asyncify"). It makes
+    # the .wasm bigger and slower, hence -Os. Its stack is raised from
+    # Emscripten's 4 KB: Qt's dialogs unwind deep call stacks.
+    target_link_options(${PROJECT_NAME} PRIVATE
+        "SHELL:-sASYNCIFY"
+        "SHELL:-sASYNCIFY_STACK_SIZE=262144"
+        -Os)
+    # The .qm files must exist before the link packs the lang folder
+    if(TARGET ${PROJECT_NAME}_lrelease)
+        add_dependencies(${PROJECT_NAME} ${PROJECT_NAME}_lrelease)
+    endif()
+endif()
+
 # Optional precompiled headers -- see QET_ENABLE_PCH in
 # cmake/developer_options.cmake for what this trades away.
 #
@@ -381,7 +429,7 @@ target_link_libraries(
     ${PROJECT_NAME}_objects
     PUBLIC
     pugixml::pugixml
-    SingleApplication::SingleApplication
+    $<$<TARGET_EXISTS:SingleApplication::SingleApplication>:SingleApplication::SingleApplication>
     SQLite3::SQLite3
     ${KF_PRIVATE_LIBRARIES}
     ${QET_PRIVATE_LIBRARIES}

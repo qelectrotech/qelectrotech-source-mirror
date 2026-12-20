@@ -340,7 +340,7 @@ jobs:
         id: sign
         if: github.repository == 'qelectrotech/qelectrotech-source-mirror' && env.SIGNPATH_API_TOKEN != ''
         continue-on-error: ${{ github.event.inputs.signing_policy != 'release-signing' }}
-        uses: signpath/github-action-submit-signing-request@v2
+        uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
@@ -366,6 +366,43 @@ jobs:
           } else {
             Write-Warning "MSI signing skipped or failed (outcome: ${{ steps.sign.outcome }}) — shipping UNSIGNED MSI. Check the SignPath signing request (policy: ${{ github.event.inputs.signing_policy || 'release-signing' }})."
           }
+
+      # Add "-signed" to the MSI file name only when Windows itself accepts
+      # the signature: Get-AuthenticodeSignature must report "Valid", i.e.
+      # the file is intact and the certificate chains to a trusted root.
+      # A test-signing certificate is not trusted by Windows, so a
+      # test-signed MSI keeps its plain name, like an unsigned one.
+      # MSI_NAME is updated so the export step below (and the page) use the
+      # new name. The nightly asset cleanup ("-qt6.*\.msi$") and the page
+      # lookup (qt6 + .msi) still match the renamed file.
+      - name: Verify signature and mark MSI as signed
+        id: signcheck
+        if: always() && steps.sign.outcome == 'success'
+        shell: pwsh
+        run: |
+          $msi = "dist\$env:MSI_NAME"
+          if (-not (Test-Path $msi)) {
+            Write-Warning "Expected $msi after signing; not found — name left unchanged."
+            echo "signed=false" >> $env:GITHUB_OUTPUT
+            exit 0
+          }
+          $sig = Get-AuthenticodeSignature -FilePath $msi
+          Write-Host "Signature status : $($sig.Status) ($($sig.StatusMessage))"
+          if ($sig.SignerCertificate) {
+            Write-Host "Signer           : $($sig.SignerCertificate.Subject)"
+            Write-Host "Issuer           : $($sig.SignerCertificate.Issuer)"
+            Write-Host "Valid until      : $($sig.SignerCertificate.NotAfter)"
+          }
+          if ($sig.Status -ne 'Valid') {
+            Write-Warning "Signature not valid for Windows — MSI name left without '-signed'."
+            echo "signed=false" >> $env:GITHUB_OUTPUT
+            exit 0
+          }
+          $newName = [System.IO.Path]::GetFileNameWithoutExtension($env:MSI_NAME) + "-signed.msi"
+          Rename-Item -Path $msi -NewName $newName
+          echo "MSI_NAME=$newName" >> $env:GITHUB_ENV
+          echo "signed=true" >> $env:GITHUB_OUTPUT
+          Write-Host "MSI renamed: dist\$newName"
 
       - name: Upload signed MSI artifact
         if: always()
@@ -432,7 +469,8 @@ jobs:
         run: |
           Write-Host "=== MSI build summary (${{ matrix.flavor }}) ==="
           Write-Host "Version : ${{ steps.version.outputs.VERSION_DISPLAY }}"
-          Write-Host "Signed  : ${{ steps.sign.outcome == 'success' }}"
+          Write-Host "Signed  : ${{ steps.sign.outcome == 'success' }} (valid for Windows: ${{ steps.signcheck.outputs.signed == 'true' }})"
+          Write-Host "MSI     : $env:MSI_NAME"
 
   # ---------------------------------------------------------------------------
   # Linux AppImage, built in parallel with the MSI, only when the Windows

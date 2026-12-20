@@ -10,3 +10,5 @@ doc/*
 QElectroTech.tag
 !doc/doc-utils
 ui_*.h
+# WebAssembly build (build-aux/wasm/build_qet_wasm.sh)
+/build-wasm/

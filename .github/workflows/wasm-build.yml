@@ -1,0 +1,87 @@
+# WebAssembly build of QElectroTech (Qt for WebAssembly, multithread).
+#
+# A compile gate first: it keeps the code building for the browser. The
+# result is uploaded as an artifact; to try it, unzip it and run serve.py
+# (a multithread page needs the COOP/COEP headers, which GitHub Pages does
+# not send, so it is not deployed there).
+#
+# Qt and Emscripten go together: each Qt version is built with one exact
+# Emscripten version, and another one fails at link time with errors that
+# say nothing about it. When changing QT_VERSION, take EMSDK_VERSION from
+# the table in "Qt for WebAssembly" of that Qt version's documentation.
+name: WebAssembly build
+
+# Run by hand only (Actions > WebAssembly build > Run workflow): the build
+# takes about twenty minutes, too long to spend on every push to master.
+on:
+  workflow_dispatch:
+
+env:
+  QT_VERSION: 6.12.1
+  EMSDK_VERSION: 5.0.5
+
+jobs:
+  wasm:
+    name: Build (wasm_multithread)
+    runs-on: ubuntu-26.04
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build unzip
+          # In a venv: the system Python refuses pip installs (PEP 668).
+          python3 -m venv "$RUNNER_TEMP/aqt-venv"
+          "$RUNNER_TEMP/aqt-venv/bin/pip" install aqtinstall
+          echo "$RUNNER_TEMP/aqt-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Qt
+        id: cache-qt
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/Qt
+          key: qt-${{ env.QT_VERSION }}-wasm_multithread-linux_gcc_64
+
+      - name: Install Qt (desktop host tools and WebAssembly kit)
+        if: steps.cache-qt.outputs.cache-hit != 'true'
+        # The desktop Qt gives moc, rcc, uic and lrelease (QT_HOST_PATH);
+        # the WebAssembly kit is what QElectroTech is built against.
+        run: |
+          aqt install-qt linux desktop "$QT_VERSION" linux_gcc_64 \
+            -O "$RUNNER_TEMP/Qt"
+          aqt install-qt all_os wasm "$QT_VERSION" wasm_multithread \
+            -O "$RUNNER_TEMP/Qt"
+
+      - name: Cache Emscripten
+        id: cache-emsdk
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/emsdk
+          key: emsdk-${{ env.EMSDK_VERSION }}
+
+      - name: Install Emscripten
+        if: steps.cache-emsdk.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git \
+            "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+
+      - name: Build
+        run: |
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          QT_WASM_DIR="$RUNNER_TEMP/Qt/$QT_VERSION/wasm_multithread" \
+          QT_HOST_DIR="$RUNNER_TEMP/Qt/$QT_VERSION/gcc_64" \
+          BUILD_DIR="$GITHUB_WORKSPACE/build-wasm" \
+            bash build-aux/wasm/build_qet_wasm.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: qelectrotech-wasm-${{ github.sha }}
+          path: build-wasm/dist
+          retention-days: 14

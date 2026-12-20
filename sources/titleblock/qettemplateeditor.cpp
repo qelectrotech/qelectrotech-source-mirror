@@ -661,8 +661,14 @@ void QETTitleBlockTemplateEditor::readSettings()
 	QSettings settings;
 
 	// window size and position
+		//In the browser (WebAssembly) the window fills the page: a saved
+		//size would leave it in a corner of the page
+#ifndef Q_OS_WASM
 	QVariant geometry = settings.value("titleblocktemplateeditor/geometry");
 	if (geometry.isValid()) restoreGeometry(geometry.toByteArray());
+#else
+	setWindowState(Qt::WindowMaximized);
+#endif
 }
 
 /**
