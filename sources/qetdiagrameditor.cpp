@@ -4919,7 +4919,7 @@ void QETDiagramEditor::slot_updateComplexActions()
 	{
 		bool in_instance = false;
 		if (!ro && diagram_->project() && !diagram_->project()->circuits().instances.isEmpty()) {
-			const QHash<QUuid, QUuid> drawn = diagram_->project()->circuits().itemInstances();
+			const QHash<QUuid, QUuid> &drawn = diagram_->project()->circuitItemInstances();
 			for (Element *element : dc.m_elements) {
 				if (drawn.contains(element->uuid())) {
 					in_instance = true;
@@ -7938,7 +7938,7 @@ void QETDiagramEditor::detachCircuitInstances()
 	if (!project) return;
 	const CircuitSet before = project->circuits();
 	QSet<QUuid> detached;
-	const QHash<QUuid, QUuid> drawn = before.itemInstances();
+	const QHash<QUuid, QUuid> &drawn = project->circuitItemInstances();
 	for (Element *element : DiagramContent(view->diagram()).m_elements) {
 		if (drawn.contains(element->uuid())) {
 			detached.insert(drawn.value(element->uuid()));

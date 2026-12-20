@@ -321,19 +321,17 @@ QHash<QUuid, QUuid> CircuitSet::itemInstances() const
 	return index;
 }
 
-bool CircuitSet::typesUse(const QString &symbol) const
+QSet<QString> CircuitSet::symbolsUsed() const
 {
+	QSet<QString> symbols;
 	for (const CircuitType &t : types) {
-		bool used = false;
 		walk(t.content.documentElement(), [&](const QDomElement &element) {
-			if (element.tagName() == QLatin1String("element")
-					&& element.attribute(QStringLiteral("type")) == symbol) {
-				used = true;
+			if (element.tagName() == QLatin1String("element")) {
+				symbols.insert(element.attribute(QStringLiteral("type")));
 			}
 		});
-		if (used) return true;
 	}
-	return false;
+	return symbols;
 }
 
 QDomElement CircuitSet::toXml(QDomDocument &document) const

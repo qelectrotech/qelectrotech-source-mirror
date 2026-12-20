@@ -47,6 +47,34 @@ class CircuitSetCommand : public QUndoCommand
 };
 
 /**
+	Instances whose drawing is gone -- their last symbol deleted, or the
+	folio they are on removed -- leave the project with it, in the same
+	step of the undo stack, and come back when it is undone
+*/
+class RemoveCircuitInstancesCommand : public QUndoCommand
+{
+	public:
+		RemoveCircuitInstancesCommand(QETProject *project, const QList<QUuid> &instances,
+									  QUndoCommand *parent = nullptr);
+		void undo() override;
+		void redo() override;
+
+			/// A child of @p parent removing the instances of @p diagram
+			/// left with no symbol once @p content is deleted; none when
+			/// there is no such instance
+		static void forDeletedContent(Diagram *diagram, const DiagramContent &content,
+									  QUndoCommand *parent);
+			/// A child of @p parent removing the instances drawn on @p diagram,
+			/// which is being removed from its project
+		static void forRemovedFolio(Diagram *diagram, QUndoCommand *parent);
+
+	private:
+		QPointer<QETProject> m_project;
+			/// Each instance removed, with the place it had in the list
+		QList<QPair<int, CircuitInstance>> m_removed;
+};
+
+/**
 	An instance put on a folio: its drawing, already placed by
 	CircuitBuilder::place(), and its row among the project's instances, in
 	one step of the undo stack

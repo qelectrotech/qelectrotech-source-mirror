@@ -25,6 +25,9 @@
 #include "qgimanager.h"
 
 #include <QCoreApplication>
+#include <QSet>
+
+#include <algorithm>
 
 CircuitSetCommand::CircuitSetCommand(QETProject *project, const CircuitSet &before,
 									 const CircuitSet &after, QUndoCommand *parent) :
@@ -44,6 +47,81 @@ void CircuitSetCommand::redo()
 {
 	if (m_project) m_project->setCircuits(m_after);
 	QUndoCommand::redo();
+}
+
+RemoveCircuitInstancesCommand::RemoveCircuitInstancesCommand(QETProject *project,
+															 const QList<QUuid> &instances,
+															 QUndoCommand *parent) :
+	QUndoCommand(parent),
+	m_project(project)
+{
+	if (!project) return;
+	const QList<CircuitInstance> &all = project->circuits().instances;
+	for (int i = 0 ; i < all.size() ; ++i) {
+		if (instances.contains(all.at(i).uuid)) m_removed.append({i, all.at(i)});
+	}
+}
+
+void RemoveCircuitInstancesCommand::redo()
+{
+	if (m_project && !m_removed.isEmpty()) {
+		CircuitSet after = m_project->circuits();
+		QSet<QUuid> gone;
+		for (const auto &[index, instance] : std::as_const(m_removed)) gone.insert(instance.uuid);
+		after.instances.erase(std::remove_if(after.instances.begin(), after.instances.end(),
+											 [&](const CircuitInstance &i) {return gone.contains(i.uuid);}),
+							  after.instances.end());
+		m_project->setCircuits(after);
+	}
+	QUndoCommand::redo();
+}
+
+void RemoveCircuitInstancesCommand::undo()
+{
+	QUndoCommand::undo();
+	if (!m_project || m_removed.isEmpty()) return;
+	CircuitSet after = m_project->circuits();
+		//Back in the places they had, first to last, so the file is
+		//written as it was before
+	for (const auto &[index, instance] : std::as_const(m_removed)) {
+		if (after.instance(instance.uuid)) continue;
+		after.instances.insert(qMin(index, int(after.instances.size())), instance);
+	}
+	m_project->setCircuits(after);
+}
+
+void RemoveCircuitInstancesCommand::forDeletedContent(Diagram *diagram, const DiagramContent &content,
+													  QUndoCommand *parent)
+{
+	QETProject *project = diagram ? diagram->project() : nullptr;
+	if (!project || project->circuits().instances.isEmpty() || content.m_elements.isEmpty()) return;
+	const QHash<QUuid, QUuid> &drawn = project->circuitItemInstances();
+		//The instances this delete takes a symbol of...
+	QSet<QUuid> touched;
+	for (Element *element : content.m_elements) {
+		const auto it = drawn.constFind(element->uuid());
+		if (it != drawn.cend()) touched.insert(*it);
+	}
+	if (touched.isEmpty()) return;
+		//...less those keeping a symbol on the folio
+	for (Element *element : diagram->elements()) {
+		if (content.m_elements.contains(element)) continue;
+		const auto it = drawn.constFind(element->uuid());
+		if (it != drawn.cend()) touched.remove(*it);
+	}
+	if (touched.isEmpty()) return;
+	new RemoveCircuitInstancesCommand(project, touched.values(), parent);
+}
+
+void RemoveCircuitInstancesCommand::forRemovedFolio(Diagram *diagram, QUndoCommand *parent)
+{
+	QETProject *project = diagram ? diagram->project() : nullptr;
+	if (!project) return;
+	QList<QUuid> on_folio;
+	for (const CircuitInstance &instance : project->circuits().instances) {
+		if (instance.folio == diagram->uuid()) on_folio << instance.uuid;
+	}
+	if (!on_folio.isEmpty()) new RemoveCircuitInstancesCommand(project, on_folio, parent);
 }
 
 InsertCircuitInstanceCommand::InsertCircuitInstanceCommand(Diagram *diagram, const DiagramContent &content,

@@ -614,6 +614,10 @@ class QETProject : public QObject
 			/// CIRCUIT-MACROS-SCOPE.md): what <circuits> holds
 		const CircuitSet &circuits() const {return m_circuits;}
 		void setCircuits(const CircuitSet &circuits);
+			/// Every item an instance draws, by uuid, with its instance's
+			/// uuid (CircuitSet::itemInstances()), kept until the circuits
+			/// change: the menus ask at each change of selection
+		const QHash<QUuid, QUuid> &circuitItemInstances() const {return m_circuit_items;}
 
 		QVector<Bridge *> bridges() const;
 		Bridge *newBridge();
@@ -974,6 +978,8 @@ class QETProject : public QObject
 		QVector<Cable *> m_cables;
 		QVector<Bridge *> m_bridges;
 		CircuitSet m_circuits;
+		QHash<QUuid, QUuid> m_circuit_items;	///< m_circuits.itemInstances()
+		QSet<QString> m_circuit_symbols;	///< m_circuits.symbolsUsed()
 
 		ProjectPropertiesHandler m_project_properties_handler;
 };

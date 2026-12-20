@@ -24,6 +24,7 @@
 #include <QList>
 #include <QPair>
 #include <QPointF>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 #include <QUuid>
@@ -144,8 +145,9 @@ struct CircuitSet
 		/// Every item an instance draws, by uuid, with its instance's
 		/// uuid: built once for a whole selection
 	QHash<QUuid, QUuid> itemInstances() const;
-		/// Whether a type's drawing uses the symbol @p type ("embed://...")
-	bool typesUse(const QString &type) const;
+		/// The symbols the types' drawings use ("embed://..."), read once
+		/// for them all
+	QSet<QString> symbolsUsed() const;
 
 		/// <circuits>, one <circuit kind="type|instance"> each; null when empty
 	QDomElement toXml(QDomDocument &document) const;

@@ -3937,7 +3937,7 @@ bool QETProject::usesElement(const ElementsLocation &location) const
 	}
 		//A circuit type's drawing needs its symbols for the next
 		//instance, whether or not one is drawn
-	if (m_circuits.typesUse(location.path())) {
+	if (m_circuit_symbols.contains(location.path())) {
 		return true;
 	}
 	return(unbuiltFolioElements().contains(location));
@@ -4271,6 +4271,12 @@ void QETProject::removeDiagram(Diagram *diagram)
 	}
 
 	detachDiagram(diagram);
+		//The circuit instances drawn on it go with it
+	CircuitSet circuits = m_circuits;
+	circuits.instances.erase(std::remove_if(circuits.instances.begin(), circuits.instances.end(),
+											[&](const CircuitInstance &i) {return i.folio == diagram->uuid();}),
+							 circuits.instances.end());
+	setCircuits(circuits);
 	diagram->deleteLater();
 }
 
@@ -4489,6 +4495,8 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 		//on the folios already
 	m_circuits = CircuitSet::fromXml(
 			xml_project.documentElement().firstChildElement(QStringLiteral("circuits")));
+	m_circuit_items = m_circuits.itemInstances();
+	m_circuit_symbols = m_circuits.symbolsUsed();
 	m_data_base.queueCircuits();
 
 		//Now that all are loaded we refresh content of the project.
@@ -7428,6 +7436,8 @@ void QETProject::setCircuits(const CircuitSet &circuits)
 {
 	if (circuits == m_circuits) return;
 	m_circuits = circuits;
+	m_circuit_items = m_circuits.itemInstances();
+	m_circuit_symbols = m_circuits.symbolsUsed();
 	m_data_base.queueCircuits();
 	setModified(true);
 	emit circuitsChanged();

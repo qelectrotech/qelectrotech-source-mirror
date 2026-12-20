@@ -31,6 +31,8 @@
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "qetresult.h"
+#include "undocommand/deleteqgraphicsitemcommand.h"
+#include "undocommand/removediagramcommand.h"
 
 #include <QDomDocument>
 #include <QSqlQuery>
@@ -370,17 +372,92 @@ private slots:
 		QVERIFY(d.k1);
 		const ElementsLocation location = d.k1->location();
 		addType(&project, starterType(folio));
+			//Off the folio and destroyed: the wires first, they hold
+			//pointers to the symbols' terminals
+		QSet<Conductor *> wires;
+		for (Element *e : folio->elements())
+			for (Conductor *c : e->conductors()) wires.insert(c);
+		for (Conductor *c : std::as_const(wires)) {
+			folio->removeItem(c);
+			delete c;
+		}
 		for (Element *e : folio->elements()) {
-			for (Conductor *c : e->conductors()) {
-				folio->removeItem(c);
-			}
 			folio->removeItem(e);
+			delete e;
 		}
 		QVERIFY(folio->elements().isEmpty());
 		QVERIFY(project.usesElement(location));
 		CircuitSet none;
 		project.setCircuits(none);
 		QVERIFY(!project.usesElement(location));
+	}
+
+		//Deleting the last symbol of an instance takes the instance out of
+		//the project, in the same undo step; deleting one of two does not
+	void deletingTheDrawingRemovesTheInstance()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(drawStarter(folio).k1);
+		const CircuitType type = starterType(folio);
+		addType(&project, type);
+		const CircuitInstance a3 = instance(type, QStringLiteral("A3"), QStringLiteral("small"), QPointF(500, 100));
+		const CircuitInstance a4 = instance(type, QStringLiteral("A4"), QStringLiteral("small"), QPointF(700, 100));
+		QVERIFY(InsertCircuitInstanceCommand::insert(folio, type, a3));
+		QVERIFY(InsertCircuitInstanceCommand::insert(folio, type, a4));
+		Element *k1 = drawnElement(folio, a3, QStringLiteral("e1"));
+		Element *k2 = drawnElement(folio, a3, QStringLiteral("e2"));
+		QVERIFY(k1 && k2);
+
+			//As the editor deletes a selection: with the wires on it
+		folio->clearSelection();
+		k1->setSelected(true);
+		project.undoStack()->push(new DeleteQGraphicsItemCommand(folio, DiagramContent(folio)));
+		QCOMPARE(project.circuits().instances.size(), 2);
+
+		folio->clearSelection();
+		k2->setSelected(true);
+		project.undoStack()->push(new DeleteQGraphicsItemCommand(folio, DiagramContent(folio)));
+		QCOMPARE(project.circuits().instances.size(), 1);
+		QCOMPARE(project.circuits().instances.first().uuid, a4.uuid);
+		QVERIFY(!project.circuitItemInstances().contains(a3.itemUuid(QStringLiteral("e2"))));
+
+		project.undoStack()->undo();
+		QCOMPARE(project.circuits().instances.size(), 2);
+			//Back in its place: the file is written as before
+		QCOMPARE(project.circuits().instances.first().uuid, a3.uuid);
+		QCOMPARE(project.circuitItemInstances().value(k2->uuid()), a3.uuid);
+		project.undoStack()->redo();
+		QCOMPARE(project.circuits().instances.size(), 1);
+	}
+
+		//Removing a folio removes the instances drawn on it, undone with it
+	void removingTheFolioRemovesItsInstances()
+	{
+		QETProject project;
+		Diagram *first = project.addNewDiagram();
+		Diagram *second = project.addNewDiagram();
+		QVERIFY(drawStarter(first).k1);
+		const CircuitType type = starterType(first);
+		addType(&project, type);
+		const CircuitInstance a3 = instance(type, QStringLiteral("A3"), QStringLiteral("small"), QPointF(500, 100));
+		const CircuitInstance b1 = instance(type, QStringLiteral("B1"), QStringLiteral("big"), QPointF(100, 100));
+		QVERIFY(InsertCircuitInstanceCommand::insert(first, type, a3));
+		QVERIFY(InsertCircuitInstanceCommand::insert(second, type, b1));
+		QCOMPARE(project.circuits().instances.size(), 2);
+
+		project.undoStack()->push(new RemoveDiagramCommand(&project, second));
+		QCOMPARE(project.diagrams().size(), 1);
+		QCOMPARE(project.circuits().instances.size(), 1);
+		QCOMPARE(project.circuits().instances.first().uuid, a3.uuid);
+		project.undoStack()->undo();
+		QCOMPARE(project.diagrams().size(), 2);
+		QCOMPARE(project.circuits().instances.size(), 2);
+
+			//Not undoable, the same
+		project.removeDiagram(second);
+		QCOMPARE(project.circuits().instances.size(), 1);
+		QCOMPARE(project.circuits().instances.first().uuid, a3.uuid);
 	}
 
 		//Only the type's own names are filled in: any other ${...} stays
