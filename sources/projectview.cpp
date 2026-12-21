@@ -337,6 +337,33 @@ int ProjectView::tryClosingDiagrams()
 	return(close_dialog);
 }
 
+namespace {
+/**
+	In the browser the file picked is the only one QElectroTech may write:
+	another name, with the extension added or changed, has no file behind
+	it and the save would fail. Says so and returns false when @p wanted
+	differs from @p chosen; elsewhere, or for the same name in another
+	case, true, with @p wanted set to @p chosen
+*/
+bool browserNameKept(QWidget *parent, const QString &chosen, QString *wanted)
+{
+	if (!BrowserFile::isBrowserPath(chosen)) return true;
+	if (wanted->compare(chosen, Qt::CaseInsensitive) == 0) {
+		*wanted = chosen;
+		return true;
+	}
+	QET::QetMessageBox::warning(
+				parent,
+				ProjectView::tr("Save as", "dialog title"),
+				ProjectView::tr("In the browser, QElectroTech can save only to the file "
+				   "you picked, under the name you gave it: %1. Save again "
+				   "and give the file a name that ends with %2.")
+					.arg(chosen.section(QLatin1Char('/'), -1),
+						 wanted->section(QLatin1Char('.'), -1).prepend(QLatin1Char('.'))));
+	return false;
+}
+}
+
 /**
 	Ask the user to provide a file path in which the currently edited project will
 	be saved.
@@ -414,20 +441,7 @@ QString ProjectView::askUserForFilePath(bool assign) {
 	}
 	filepath += database ? ".qetdb" : zipped ? ".qetz" : ".qet";
 
-		//In the browser the file picked is the only one QElectroTech may
-		//write: another name, with the extension added or changed, has no
-		//file behind it and the save would fail
-	if (BrowserFile::isBrowserPath(chosen) && filepath != chosen) {
-		QET::QetMessageBox::warning(
-					this,
-					tr("Save as", "dialog title"),
-					tr("In the browser, QElectroTech can save only to the file "
-					   "you picked, under the name you gave it: %1. Save again "
-					   "and give the file a name that ends with %2.")
-						.arg(chosen.section(QLatin1Char('/'), -1),
-							 filepath.section(QLatin1Char('.'), -1).prepend(QLatin1Char('.'))));
-		return(QString());
-	}
+	if (!browserNameKept(this, chosen, &filepath)) return(QString());
 
 		//Not onto a file someone else has open
 	if (!refuseIfLockedByOther(filepath)) return(QString());
@@ -860,7 +874,9 @@ QETResult ProjectView::saveCopyForOlderVersions()
 				base + ".qet",
 				tr("Project QElectroTech (*.qet)", "filetypes allowed when saving a project file"));
 	if (path.isEmpty()) return(QETResult());
+	const QString chosen = path;
 	if (!path.endsWith(".qet", Qt::CaseInsensitive)) path += ".qet";
+	if (!browserNameKept(this, chosen, &path)) return(QETResult());
 	return(m_project->writeCopyForOlderVersions(path));
 }
 

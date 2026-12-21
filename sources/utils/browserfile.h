@@ -50,10 +50,17 @@ namespace BrowserFile
 			if (error) *error = out.errorString();
 			return false;
 		}
-		const bool written = out.write(bytes) == bytes.size();
-		if (!written && error) *error = out.errorString();
+		if (out.write(bytes) != bytes.size()) {
+			if (error) *error = out.errorString();
+			return false;
+		}
+			//The browser puts the content in place here, and may refuse
 		out.close();
-		return written;
+		if (out.error() != QFileDevice::NoError) {
+			if (error) *error = out.errorString();
+			return false;
+		}
+		return true;
 	}
 }
 
