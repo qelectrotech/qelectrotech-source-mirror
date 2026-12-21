@@ -2524,8 +2524,11 @@ void QETDiagramEditor::setUpToolBar()
 		//New: hidden until switched on in the toolbars' context menu, so
 		//the window looks as before for everyone
 	m_connections_tool_bar->hide();
+		//Shown from the start, on a row of its own: the first row is full,
+		//and its buttons would be hidden behind the extension arrow. The
+		//toolbars' context menu hides it.
+	addToolBarBreak(Qt::TopToolBarArea);
 	addToolBar(Qt::TopToolBarArea, m_align_tool_bar);
-	m_align_tool_bar->hide();
 	addToolBar(Qt::TopToolBarArea, m_depth_tool_bar);
 
 	DiagramToolbarSettings::markWindow(this);

@@ -44,7 +44,7 @@ class TstAlignToolbar : public QObject
 			const QString name = QStringLiteral("align");
 			auto *toolbar = QetAppTest::editor()->findChild<QToolBar *>(name);
 			QVERIFY(toolbar);
-			QVERIFY2(toolbar->isHidden(), "hidden until switched on");
+			QVERIFY2(!toolbar->isHidden(), "shown from the start");
 			int commands = 0;
 			for (const QString &id : DiagramToolbarSettings::defaultIds(name)) {
 				if (id == DiagramToolbarSettings::separatorId())
