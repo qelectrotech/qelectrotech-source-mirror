@@ -37,9 +37,13 @@ class QUndoCommand;
 	written into the folder "Shield" of the embedded collection the first
 	time a shield needs one, the way a generic device is written there.
 
-	Its single terminal sits on the hotspot, so the symbol's position is
-	where the wire attaches and where the line of the shield ends; the
-	drawing -- a stem and a ring -- hangs the other way, off the terminal.
+	The symbol draws nothing of its own: QET draws the connection point
+	itself, as it draws every terminal -- the short stub of the terminal
+	in the colour of the wire once one is attached. The terminal sits on
+	the origin of the symbol, which is where the shield's line ends and
+	what the first click placed, so turning the symbol turns the stub
+	while the point itself stays where it was clicked.
+
 	It is no Klemme (link_type simple): it is the point a shield is wired
 	from, and it stays out of the terminal lists and the terminal strips.
 */
@@ -48,6 +52,15 @@ namespace ShieldAnschluss
 	///Where the symbol lives in @a project's embedded collection,
 	///written there the first time a shield needs one
 	ElementsLocation locationIn(QETProject *project);
+
+	///Wire the connection point of @a element the way a symbol placed
+	///by hand is wired: the project's automatic wiring when it keeps
+	///wires up to date, and otherwise the button which switches the
+	///automatic creation of conductors on and off. Everything it does
+	///goes to @a step, so the wire leaves and comes back with the step
+	///it belongs to.
+	void wireConnectionPoint(QETProject *project, Diagram *diagram,
+							 Element *element, QUndoCommand *step);
 
 	///Put one on @a diagram at @a pos, turned by @a orientation quarter
 	///turns (0 = its terminal upwards), as part of the undo step @a

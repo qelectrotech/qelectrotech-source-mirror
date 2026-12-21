@@ -16,13 +16,30 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "shieldshapeitem.h"
+#include "shieldanschluss.h"
 
+#include <conductorcolorcodes.h>
+#include <autoconnect.h>
+#include <conductorproperties.h>
 #include <diagram.h>
+#include <qetgraphicsitem/conductor.h>
 #include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/terminal.h>
+#include <TerminalStrip/realterminal.h>
+#include <TerminalStrip/terminalstrip.h>
+#include <qet.h>
 #include <qetproject.h>
+#include <undocommand/changeelementdatacommand.h>
+#include <PropertiesEditor/propertieseditordialog.h>
+#include <dataBase/projectdatabase.h>
+#include <ui/shieldpropertieswidget.h>
 
+#include <QCoreApplication>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPointer>
+#include <QTimer>
+#include <QUndoCommand>
 
 #include <cmath>
 
@@ -134,8 +151,7 @@ void ShieldShapeItem::setAnschluss(Element *element)
 		m_anschluss_offset = anschlussOffset();
 	}
 	m_lookup_pending = false;
-	update();
-	emit shieldChanged();
+	tookAnschluss();
 }
 
 QPointF ShieldShapeItem::lineEnd() const
@@ -241,14 +257,39 @@ void ShieldShapeItem::paint(QPainter *painter,
 	painter->restore();
 }
 
+/**
+	@brief ShieldShapeItem::editProperty
+	The shield has one thing to say about itself -- which way its
+	connection point faces -- plus which cable it shields. The
+	properties of an ordinary shape, its material and its transform, are
+	not offered here: a shield is the ring of a cable, nothing else.
+*/
+void ShieldShapeItem::editProperty()
+{
+	if (diagram() && diagram()->isReadOnly())
+		return;
+
+	PropertiesEditorDialog dialog(new ShieldPropertiesWidget(this),
+								  diagram() ? diagram()->views().value(0) : nullptr);
+	dialog.exec();
+}
+
 QVariant ShieldShapeItem::itemChange(GraphicsItemChange change, const QVariant &value)
 {
 	const QVariant done = QetShapeItem::itemChange(change, value);
 	if (change == ItemSceneHasChanged) {
-			//On a folio now: hear the symbols coming and going there,
-			//and find the one this shield was drawn with
-		watchDiagram(diagram());
-		resolveAnschluss();
+		if (diagram()) {
+				//On a folio now: hear the symbols coming and going
+				//there, and find the one this shield was drawn with
+			watchDiagram(diagram());
+			resolveAnschluss();
+		} else {
+				//Leaving the folio: whatever a terminal strip says
+				//about this shield may not be true of it any more, and
+				//the folio it was on is still the one to ask
+			settleStripFlagsLater();
+			watchDiagram(nullptr);
+		}
 	}
 	return done;
 }
@@ -278,8 +319,7 @@ void ShieldShapeItem::watchDiagram(Diagram *diagram)
 		m_anschluss = added;
 		m_anschluss_offset = anschlussOffset();
 		m_lookup_pending = false;
-		update();
-		emit shieldChanged();
+		tookAnschluss();
 	});
 	connect(diagram, &Diagram::elementRemoved, this, [this](Element *removed) {
 		if (!removed || removed != m_anschluss)
@@ -290,6 +330,9 @@ void ShieldShapeItem::watchDiagram(Diagram *diagram)
 		m_anschluss = nullptr;
 		update();
 		emit shieldChanged();
+			//Whatever the strip said about this shield is not true
+			//of it any more
+			settleStripFlagsLater();
 	});
 }
 
@@ -308,8 +351,7 @@ void ShieldShapeItem::resolveAnschluss()
 			m_anschluss = candidate;
 			m_anschluss_offset = anschlussOffset();
 			m_lookup_pending = false;
-			update();
-			emit shieldChanged();
+			tookAnschluss();
 			return;
 		}
 	}
@@ -330,11 +372,397 @@ void ShieldShapeItem::resolveAnschluss()
 			m_anschluss = candidate;
 			m_anschluss_uuid = candidate->uuid();
 			m_anschluss_offset = anschlussOffset();
-			update();
-			emit shieldChanged();
+			tookAnschluss();
 			return;
 		}
 	}
+}
+
+/**
+	@brief ShieldShapeItem::tookAnschluss
+	The shield holds its connection point: hear the wires which arrive
+	there, style the ones already standing on it, and say that the
+	shield changed.
+*/
+void ShieldShapeItem::tookAnschluss()
+{
+	watchAnschlussTerminals();
+	markShieldWires();
+	settleStripFlagsOnceRead();
+	update();
+	emit shieldChanged();
+}
+
+/**
+	@brief ShieldShapeItem::settleStripFlagsOnceRead
+	Tell the terminal strips which terminal this shield lands on, for a
+	shield whose connection point stands on a folio which is being read.
+
+	A project read back from its file has the wires of its shields
+	already: nothing which fires for a wire arriving now ever runs for
+	them, so without this the marks were only ever written for a shield
+	drawn while the project was open, and a shield read in was drawn
+	without its ring. The changes are applied without a step of their
+	own: being read is not a change anybody made, and a project must
+	not ask to be saved when it is closed just because it was opened.
+	Nothing is done for a shield which is being drawn or pasted -- the
+	step that shield belongs to holds the marks then.
+*/
+void ShieldShapeItem::settleStripFlagsOnceRead()
+{
+	if (!diagram() || !diagram()->project())
+		return;
+	const QPointer<QETProject> project = diagram()->project();
+	const projectDataBase *database = project->dataBase();
+	const bool reading = project->state() == QETProject::ProjectParsingRunning
+			|| (database && database->isBuildingFolio());
+	if (!reading)
+		return;
+
+	QTimer::singleShot(0, this, [project]() {
+		if (!project)
+			return;
+		auto *step = new QUndoCommand(
+					QCoreApplication::translate("ShieldShapeItem",
+												"Update the shield of a cable"));
+		settleStripFlags(project, step);
+		if (step->childCount())
+			step->redo();
+		delete step;
+	});
+}
+
+/**
+	@brief ShieldShapeItem::watchAnschlussTerminals
+	Hear the wires which arrive on this shield's connection point, so
+	one drawn there is drawn the way a shield is drawn. Connected once
+	per terminal (Qt::UniqueConnection); a connection left over from an
+	earlier connection point is harmless, markShieldWire() asks whether
+	the wire really ends on this symbol before it touches it.
+*/
+void ShieldShapeItem::watchAnschlussTerminals()
+{
+	if (!m_anschluss)
+		return;
+	for (Terminal *terminal : m_anschluss->terminals()) {
+		connect(terminal, &Terminal::conductorWasAdded, this,
+				&ShieldShapeItem::markShieldWire, Qt::UniqueConnection);
+		connect(terminal, &Terminal::conductorWasRemoved, this,
+				&ShieldShapeItem::settleStripFlagsLater,
+				Qt::UniqueConnection);
+	}
+		//Turned or moved, the point may stand in line with a terminal
+		//it faces now -- the moment the project's automatic wiring
+		//connects it, as it does for a symbol placed or moved by hand
+	connect(m_anschluss, &QGraphicsObject::xChanged,
+			this, &ShieldShapeItem::settleConnection);
+	connect(m_anschluss, &QGraphicsObject::yChanged,
+			this, &ShieldShapeItem::settleConnection);
+	connect(m_anschluss, &QGraphicsObject::rotationChanged,
+			this, &ShieldShapeItem::settleConnection);
+}
+
+/**
+	@brief ShieldShapeItem::settleConnection
+	The connection point turned or moved: wire it the way the project
+	wires whatever else is placed or moved, if the project wires
+	anything at all.
+
+	Deferred to the next turn of the event loop, because this runs while
+	the move or the turn is still being applied, and the wire is a step
+	of its own. What the step holds decides whether it is pushed at all:
+	a step with no child changed nothing, and an empty step would only
+	be noise in the undo history.
+*/
+void ShieldShapeItem::settleConnection()
+{
+	if (!m_anschluss || !diagram() || !diagram()->project())
+		return;
+	QETProject *project = diagram()->project();
+	const projectDataBase *database = project->dataBase();
+		//A folio being read keeps the connections it was saved with
+	if (project->state() == QETProject::ProjectParsingRunning
+		|| (database && database->isBuildingFolio()))
+		return;
+	if (!AutoConnect::isOn(diagram()) && !project->autoConductor())
+		return;
+
+	const QPointer<Element> point = m_anschluss;
+	QTimer::singleShot(0, this, [this, point]() {
+		if (!point || point != m_anschluss || !diagram())
+			return;
+		auto *step = new QUndoCommand(
+					tr("Connect the connection point of a shield"));
+		ShieldAnschluss::wireConnectionPoint(diagram()->project(),
+											 diagram(), point, step);
+		//The mark belongs to the same step as the wire it follows
+		//from: one undo takes both away
+		settleStripFlags(diagram()->project(), step);
+		if (step->childCount() == 0) {
+			delete step;
+			return;
+		}
+		diagram()->undoStack().push(step);
+	});
+}
+
+/**
+	@brief ShieldShapeItem::markShieldWires
+	The wires already standing on the connection point: they arrived
+	before this shield could hear them, because the automatic wiring of
+	the project runs while the connection point is being placed.
+*/
+void ShieldShapeItem::markShieldWires()
+{
+	if (!m_anschluss)
+		return;
+	for (Terminal *terminal : m_anschluss->terminals()) {
+		for (Conductor *conductor : terminal->conductors())
+			markShieldWire(conductor);
+	}
+}
+
+/**
+	@brief ShieldShapeItem::markShieldWire
+	Draw @a conductor the way a shield is drawn: black and dash-dot,
+	the pattern of the ring. Only a wire which
+	arrives now is restyled -- one read in with the project keeps the
+	style it was saved with, so a project opened again looks the way it
+	was left.
+*/
+void ShieldShapeItem::markShieldWire(Conductor *conductor)
+{
+	if (!conductor || !m_anschluss || !diagram() || !diagram()->project())
+		return;
+		//A wire read in with the project keeps the style it was saved
+		//with: a folio being built -- from a file, or lazily when it is
+		//first shown -- is not a wire arriving now
+	QETProject *project = diagram()->project();
+	const projectDataBase *database = project->dataBase();
+	if (project->state() == QETProject::ProjectParsingRunning
+		|| (database && database->isBuildingFolio()))
+		return;
+		//A connection left over from an earlier connection point of
+		//this shield may still be hooked up: only a wire which ends on
+		//this symbol's terminals is one of the shield's
+	if (!m_anschluss->terminals().contains(conductor->terminal1)
+		&& !m_anschluss->terminals().contains(conductor->terminal2))
+		return;
+
+		//The wire says it arrived while it is still being built -- it
+		//has no text of its own yet, and its properties are written to
+		//that text -- so it is styled once the creation it belongs to
+		//is through, in the same run of the event loop
+	const QPointer<Conductor> wire = conductor;
+	QTimer::singleShot(0, this, [this, wire]() {
+		if (!wire || !m_anschluss)
+			return;
+		if (!m_anschluss->terminals().contains(wire->terminal1)
+			&& !m_anschluss->terminals().contains(wire->terminal2))
+			return;
+
+			//Black and dash-dot, the way the ring itself is drawn:
+			//the shield is marked by its pattern, not by a colour of
+			//its own. From the stored properties and not from the
+			//wire's own copy: that copy can be behind what the drawing
+			//shows -- a cable reference which only the store holds --
+			//and writing it back would take that reference away again
+		ConductorProperties properties = wire->properties();
+			//The wire says where the shield lands, whether it needed
+			//restyling or not: a wire already drawn the way a shield
+			//is drawn settles all the same, or a project whose wire
+			//was saved already styled never got its mark
+		settleStripFlags(diagram()->project());
+		if (properties.style == Qt::DashDotLine && !properties.m_bicolor
+			&& properties.color == QColor(Qt::black))
+			return;
+		properties.style = Qt::DashDotLine;
+		properties.m_bicolor = false;
+		properties.color = QColor(Qt::black);
+		wire->setProperties(properties);
+	});
+}
+
+/**
+	@brief ShieldShapeItem::settleStripFlagsLater
+	The same as settleStripFlags(), once the change it follows is
+	through: this runs from signals which fire while a wire or a symbol
+	is still being changed, and the strips may only be told once that is
+	done. The folio holds the call, so it still runs when this shield
+	is the thing that went away.
+*/
+void ShieldShapeItem::settleStripFlagsLater()
+{
+	const QPointer<Diagram> folio = m_watched;
+	if (!folio || !folio->project())
+		return;
+	const QPointer<QETProject> project = folio->project();
+	QTimer::singleShot(0, folio.data(), [project]() {
+		if (project)
+			settleStripFlags(project);
+	});
+}
+
+/**
+	@brief ShieldShapeItem::landingElement
+	@return the element the wire from the connection point ends on --
+	where this shield comes down -- or null when the connection point is
+	not wired. What a terminal strip reads to tell a shield which lands
+	on one of its terminals from one which goes to PE.
+*/
+Element *ShieldShapeItem::landingElement() const
+{
+	Element *point = m_anschluss.data();
+	if (!point || point->terminals().isEmpty()) {
+		return nullptr;
+	}
+	Terminal *here = point->terminals().first();
+	if (here->conductors().isEmpty()) {
+		return nullptr;
+	}
+	Conductor *wire = here->conductors().first();
+	Terminal *far_end = wire->terminal1 == here ? wire->terminal2
+												: wire->terminal1;
+	return far_end ? far_end->parentElement() : nullptr;
+}
+
+/**
+	@brief ShieldShapeItem::shieldsInProject
+	@param project : the project whose folios are looked at
+	@return the shields drawn on the folios of @a project, the ones a
+	terminal strip of that project asks to find those of its own cables.
+	Nothing when @a project is null.
+*/
+QList<ShieldShapeItem *> ShieldShapeItem::shieldsInProject(QETProject *project)
+{
+	QList<ShieldShapeItem *> shields;
+	if (!project) {
+		return shields;
+	}
+	for (const auto &shield : shieldsInSession()) {
+		if (!shield || !shield->diagram()
+			|| shield->diagram()->project() != project) {
+			continue;
+		}
+		shields.append(shield.data());
+	}
+	return shields;
+}
+
+/**
+	@brief ShieldShapeItem::settleStripFlags
+	Tell the terminal strips of @a project which terminal the shields
+	of this project land on: the terminal at the far end of the wire
+	from a shield's connection point becomes the shield of that cable
+	in its strip, which is what the strip draws the ring from. A terminal
+	marked for a cable a shield lands on somewhere else -- or on no
+	longer -- loses the mark again: the shield was moved away, or its
+	wire was taken off.
+
+	Only strips are read, because the mark means nothing outside one,
+	and only cables a shield of this project actually shields are
+	touched: a shield marked by hand in a strip, with no shield drawn
+	for it, keeps its mark.
+
+	@param project : the project whose strips are told
+	@param step : the undo step to put the changes in, or null to make
+	one of its own and push it -- a caller which passes its own step
+	pushes it and draws the strips itself
+*/
+void ShieldShapeItem::settleStripFlags(QETProject *project, QUndoCommand *step)
+{
+	if (!project)
+		return;
+
+		//Where the shields of this project land: their cable, and the
+		//element the wire from the connection point ends on
+	QHash<QUuid, Element *> landing;
+	for (auto *shield : shieldsInProject(project)) {
+		if (shield->cableUuid().isNull())
+			continue;
+		if (Element *where = shield->landingElement())
+			landing.insert(shield->cableUuid(), where);
+	}
+
+	const bool own_step = (step == nullptr);
+	if (own_step)
+		step = new QUndoCommand(tr("Update the shield of a cable"));
+	const int before = step->childCount();
+	QSet<Element *> handled;
+
+	for (TerminalStrip *strip : project->terminalStrip()) {
+		if (!strip)
+			continue;
+		for (const auto &real : strip->realTerminals()) {
+			Element *element = real->element();
+				//A spare terminal has no element to hold the mark, and
+				//one element is one mark however many terminals it has
+			if (!element || handled.contains(element))
+				continue;
+			handled.insert(element);
+
+				//Which shield of this project, if any, lands here
+			QUuid landing_cable;
+			for (auto it = landing.constBegin(); it != landing.constEnd(); ++it) {
+				if (it.value() == element) {
+					landing_cable = it.key();
+					break;
+				}
+			}
+
+			ElementData data = element->elementData();
+			const bool marked = QET::infoFlagIsTrue(
+						data.m_informations.value(
+							RealTerminal::shieldInfoKey()).toString());
+			const QUuid marked_cable(data.m_informations.value(
+									 RealTerminal::shieldCableInfoKey()).toString());
+
+			if (!landing_cable.isNull()) {
+					//A shield lands here: this terminal is the shield
+					//of that cable, which is what the strip draws
+				if (marked && marked_cable == landing_cable)
+					continue;
+				data.m_informations.addValue(RealTerminal::shieldInfoKey(),
+											 QStringLiteral("true"));
+				data.m_informations.addValue(RealTerminal::shieldCableInfoKey(),
+											 landing_cable.toString());
+			} else if (marked && landing.contains(marked_cable)) {
+					//Marked for a cable a shield lands on somewhere
+					//else: it was moved away, or its wire was taken off
+				data.m_informations.addValue(RealTerminal::shieldInfoKey(),
+											 QString());
+				data.m_informations.addValue(RealTerminal::shieldCableInfoKey(),
+											 QString());
+			} else {
+					//Nothing a shield of this project says about this
+					//terminal: a shield marked by hand keeps its mark
+				continue;
+			}
+
+			new ChangeElementDataCommand(element, data, step);
+		}
+	}
+
+	const bool changed = step->childCount() > before;
+	if (own_step) {
+		if (!changed) {
+			delete step;
+			return;
+		}
+		project->undoStack()->push(step);
+	}
+	if (!changed)
+		return;
+
+		//Told once the step it belongs to has been applied, so the
+		//strips read the mark as it now stands
+	const QPointer<QETProject> project_ptr = project;
+	QTimer::singleShot(0, project, [project_ptr]() {
+		if (!project_ptr)
+			return;
+		for (Diagram *folio : project_ptr->diagrams())
+			folio->refreshTerminalStrips();
+	});
 }
 
 void ShieldShapeItem::followAnschluss(QETProject *project, Element *moved)

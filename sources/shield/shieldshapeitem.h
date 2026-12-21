@@ -20,12 +20,15 @@
 
 #include <qetgraphicsitem/qetshapeitem.h>
 
+#include <QList>
 #include <QPointer>
 #include <QUuid>
 
 class Diagram;
 class Element;
 class QETProject;
+class Conductor;
+class QUndoCommand;
 
 /**
 	@brief The ShieldShapeItem class draws the shield of one cable.
@@ -55,6 +58,10 @@ class ShieldShapeItem : public QetShapeItem
 		static bool isShieldXml(const QDomElement &e);
 		bool fromXml(const QDomElement &e) override;
 		QDomElement toXml(QDomDocument &document) const override;
+			///The shield's own window: which way its connection point
+			///faces, and which cable it shields -- not the properties
+			///of an ordinary shape
+		void editProperty() override;
 
 			///The cable whose conductors this ring surrounds
 		QUuid cableUuid() const {return m_cable_uuid;}
@@ -91,10 +98,29 @@ class ShieldShapeItem : public QetShapeItem
 			///by where this shield last saved it standing -- a pasted
 			///symbol carries a new uuid and stands where the shield says
 		void resolveAnschluss();
+			///Tell the terminal strips which terminal the shields of
+			///@a project land on, so they can draw the ring there. The
+			///changes go to @a step, or to a step of its own when that
+			///is null -- then this pushes it too
+		static void settleStripFlags(QETProject *project,
+									QUndoCommand *step = nullptr);
+
 			///The Anschluss of one of @a project's shields goes along
 			///when @a moved is moved, the way a wire follows its
 			///terminal. Called by Element, where the bridges are called
 		static void followAnschluss(QETProject *project, Element *moved);
+
+			///The element the wire from the connection point ends on:
+			///where this shield comes down, or null when the connection
+			///point is not wired. What a terminal strip reads to tell a
+			///shield landing on one of its terminals from one which goes
+			///to PE
+		Element *landingElement() const;
+
+			///The shields drawn on the folios of @a project, the ones a
+			///terminal strip of that project asks to find those of its
+			///own cables. Nothing when @a project is null
+		static QList<ShieldShapeItem *> shieldsInProject(QETProject *project);
 
 	signals:
 			///The cable or the connection point changed: everything
@@ -106,6 +132,31 @@ class ShieldShapeItem : public QetShapeItem
 							const QVariant &value) override;
 
 	private:
+			///The shield holds a connection point now: hear the wires
+			///arriving on it and style the ones already standing there
+		void tookAnschluss();
+			///The strips are told which terminal this shield lands on,
+			///for a shield read in with its project: those wires are
+			///already there, so nothing which fires for a wire arriving
+			///now ever runs for them. Applied without a step of its
+			///own, because being read is not a change anybody made
+		void settleStripFlagsOnceRead();
+			///Hears the wires which arrive on the connection point, and
+			///styles the ones already standing on it
+		void watchAnschlussTerminals();
+			///The connection point turned or moved: it may stand in
+			///line with a terminal it faces now, which is the moment
+			///the project's automatic wiring connects it -- the same
+			///moment a symbol placed by hand gets its wire
+		void settleConnection();
+			///The same, once the change this follows is through
+		void settleStripFlagsLater();
+		void markShieldWires();
+			///A wire of a shield is drawn the way a shield is drawn:
+			///dash-dot, green and yellow. Only a wire which arrives now
+			///is restyled -- one read in with the project keeps what it
+			///was saved with
+		void markShieldWire(Conductor *conductor);
 			///Hears the symbols coming and going of @a diagram, the
 			///folio this shield is on, and nothing else
 		void watchDiagram(Diagram *diagram);

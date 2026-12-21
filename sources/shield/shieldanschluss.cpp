@@ -21,6 +21,8 @@
 #include <ElementsCollection/xmlelementcollection.h>
 #include <NameList/nameslist.h>
 #include <autoconnect.h>
+#include <conductorautonumerotation.h>
+#include <qetgraphicsitem/conductor.h>
 #include <diagram.h>
 #include <factory/elementfactory.h>
 #include <qetgraphicsitem/element.h>
@@ -41,20 +43,21 @@ namespace {
 		return QStringLiteral("anschluss.elmt");
 	}
 
-	/**
+		/**
 		@brief definitionFor
-		@return the symbol of a shield's connection point: a stem with a
-		ring at its far end, hanging below the terminal, so the wire which
-		comes to the terminal and the line which comes to the shield meet
-		at it from opposite sides. One terminal, on the hotspot, facing
-		up: turning the symbol turns it, and the wire goes the way it now
-		faces.
+		@return the symbol of a shield's connection point: one terminal
+		and nothing drawn, because QET draws the connection point itself
+		-- the short stub of the terminal, in the colour of the wire once
+		one is attached. The terminal sits on the origin of the symbol,
+		which is where the shield's line ends and what the first click
+		placed, so turning the symbol turns the stub and the point itself
+		stays where it was clicked.
+		@param version : the design version written into the symbol, so
+		QET can tell its own connection point from one which carries an
+		older drawing
 	*/
-	QDomElement definitionFor(QDomDocument &document)
+	QDomElement definitionFor(QDomDocument &document, const QString &version)
 	{
-		const QString style = QStringLiteral(
-					"line-style:normal;line-weight:normal;filling:none;color:black");
-
 		QDomElement definition = document.createElement(QStringLiteral("definition"));
 		definition.setAttribute(QStringLiteral("version"),
 								QetVersion::currentVersion().toString());
@@ -62,12 +65,14 @@ namespace {
 			//No Klemme: the point a shield is wired from stays out of the
 			//terminal lists and out of the terminal strips
 		definition.setAttribute(QStringLiteral("link_type"), QStringLiteral("simple"));
-		definition.setAttribute(QStringLiteral("width"), 20);
-		definition.setAttribute(QStringLiteral("height"), 30);
-			//The terminal sits on the hotspot: the symbol's position is
-			//where a wire attaches, and where the shield's line ends
-		definition.setAttribute(QStringLiteral("hotspot_x"), 10);
-		definition.setAttribute(QStringLiteral("hotspot_y"), 10);
+			//Ten pixels square with the hotspot at its centre: the
+			//frame QET keeps for the symbol is then centred on the
+			//connection point, so what is picked is that point and
+			//nothing around it
+		definition.setAttribute(QStringLiteral("width"), 10);
+		definition.setAttribute(QStringLiteral("height"), 10);
+		definition.setAttribute(QStringLiteral("hotspot_x"), 5);
+		definition.setAttribute(QStringLiteral("hotspot_y"), 5);
 		document.appendChild(definition);
 
 		QDomElement uuid = document.createElement(QStringLiteral("uuid"));
@@ -85,37 +90,20 @@ namespace {
 
 		QDomElement informations = document.createElement(
 					QStringLiteral("elementInformations"));
+		QDomElement mark = document.createElement(QStringLiteral("elementInformation"));
+		mark.setAttribute(QStringLiteral("name"), QStringLiteral("shield_connection"));
+		mark.setAttribute(QStringLiteral("show"), QStringLiteral("0"));
+		mark.appendChild(document.createTextNode(version));
+		informations.appendChild(mark);
 		definition.appendChild(informations);
 
 		QDomElement description = document.createElement(QStringLiteral("description"));
 
-		QDomElement stem = document.createElement(QStringLiteral("line"));
-		stem.setAttribute(QStringLiteral("x1"), 10);
-		stem.setAttribute(QStringLiteral("y1"), 10);
-		stem.setAttribute(QStringLiteral("x2"), 10);
-		stem.setAttribute(QStringLiteral("y2"), 18);
-		stem.setAttribute(QStringLiteral("end1"), QStringLiteral("none"));
-		stem.setAttribute(QStringLiteral("end2"), QStringLiteral("none"));
-		stem.setAttribute(QStringLiteral("length1"), QStringLiteral("1.5"));
-		stem.setAttribute(QStringLiteral("length2"), QStringLiteral("1.5"));
-		stem.setAttribute(QStringLiteral("style"), style);
-		stem.setAttribute(QStringLiteral("antialias"), QStringLiteral("false"));
-		description.appendChild(stem);
-
-		QDomElement ring = document.createElement(QStringLiteral("ellipse"));
-		ring.setAttribute(QStringLiteral("x"), 6);
-		ring.setAttribute(QStringLiteral("y"), 18);
-		ring.setAttribute(QStringLiteral("width"), 8);
-		ring.setAttribute(QStringLiteral("height"), 8);
-		ring.setAttribute(QStringLiteral("style"), style);
-		ring.setAttribute(QStringLiteral("antialias"), QStringLiteral("false"));
-		description.appendChild(ring);
-
 		QDomElement terminal = document.createElement(QStringLiteral("terminal"));
 		terminal.setAttribute(QStringLiteral("uuid"), QUuid::createUuid().toString());
 		terminal.setAttribute(QStringLiteral("name"), QStringLiteral("1"));
-		terminal.setAttribute(QStringLiteral("x"), 10);
-		terminal.setAttribute(QStringLiteral("y"), 10);
+		terminal.setAttribute(QStringLiteral("x"), 0);
+		terminal.setAttribute(QStringLiteral("y"), 0);
 		terminal.setAttribute(QStringLiteral("orientation"), QStringLiteral("n"));
 		terminal.setAttribute(QStringLiteral("type"), QStringLiteral("Generic"));
 		description.appendChild(terminal);
@@ -123,6 +111,34 @@ namespace {
 		definition.appendChild(description);
 		return definition;
 	}
+
+	/**
+		@brief storedVersion
+		@return the design version @a definition carries, or an empty
+		string when it is not QET's own connection point
+	*/
+	QString storedVersion(const QDomElement &definition)
+	{
+		const QDomNodeList infos = definition.elementsByTagName(
+					QStringLiteral("elementInformation"));
+		for (int i = 0 ; i < infos.size() ; ++i) {
+			const QDomElement info = infos.at(i).toElement();
+			if (info.attribute(QStringLiteral("name"))
+				== QLatin1String("shield_connection"))
+				return info.text();
+		}
+		return QString();
+	}
+
+		/**
+			The design version QET draws the connection point with, raised
+			whenever the drawing changes. A project which holds an older
+			one -- or none at all, written by an earlier build -- gets the
+			drawing QET has now the next time a shield is drawn there; one
+			which carries this version is left alone, whether QET wrote it
+			or the user redrew it, so a project keeps the symbol it has.
+		*/
+	const QString connectionVersion = QStringLiteral("2");
 }
 
 /**
@@ -152,14 +168,60 @@ ElementsLocation ShieldAnschluss::locationIn(QETProject *project)
 	}
 
 	const QString path = directory + QLatin1Char('/') + symbolFileName();
-	if (!collection->exist(path)) {
+	const QDomElement stored = collection->element(path);
+	if (stored.isNull()) {
 		QDomDocument document;
-		const QDomElement definition = definitionFor(document);
-		if (!collection->addElementDefinition(directory, symbolFileName(), definition))
+		if (!collection->addElementDefinition(directory, symbolFileName(),
+											  definitionFor(document, connectionVersion)))
 			return ElementsLocation();
 		project->setModified(true);
+	} else if (storedVersion(stored) != connectionVersion) {
+			//QET's own connection point with an older drawing, or one
+			//written before it carried a version at all: written again,
+			//so the shield drawn here is the one QET draws now
+		QDomDocument document;
+		if (collection->replaceElementDefinition(
+					path, definitionFor(document, connectionVersion)))
+			project->setModified(true);
 	}
 	return ElementsLocation(path, project);
+}
+
+/**
+	@brief ShieldAnschluss::wireConnectionPoint
+	Wire @a element the way a symbol placed by hand is wired: the
+	project's automatic wiring when it keeps wires up to date, and
+	otherwise the button which switches the automatic creation of
+	conductors on and off -- the aligned free terminals of whatever is
+	placed, with the wire numbered like any other. Commands go to
+	@a step, which is also where the wire leaves again when it is
+	undone.
+*/
+void ShieldAnschluss::wireConnectionPoint(QETProject *project, Diagram *diagram,
+										  Element *element, QUndoCommand *step)
+{
+	if (!project || !diagram || !element || !step)
+		return;
+
+	if (AutoConnect::isOn(diagram)) {
+		AutoConnect::update(diagram, {element}, {}, step);
+		return;
+	}
+	if (!project->autoConductor())
+		return;
+
+	for (const auto &pair : element->AlignedFreeTerminals())
+	{
+		auto *wire = new Conductor(pair.first, pair.second);
+		new AddGraphicsObjectCommand(wire, diagram, QPointF(), step);
+		wire->applySeparatedNodePropertiesIfEmpty();
+
+		ConductorAutoNumerotation numeration(wire, diagram, step);
+		numeration.numerate();
+		if (diagram->freezeNewConductors()
+			|| project->isFreezeNewConductors())
+			wire->setFreezeLabel(true);
+	}
 }
 
 /**
@@ -193,10 +255,14 @@ Element *ShieldAnschluss::place(QETProject *project, Diagram *diagram,
 	diagram->addItem(element);
 	new AddGraphicsObjectCommand(element, diagram, pos, step);
 
-		//The connection point is wired up the way any symbol placed by
-		//hand is, when the project wires symbols automatically
-	if (AutoConnect::isOn(diagram))
-		AutoConnect::update(diagram, {element}, {}, step);
+		//The connection point is wired the way a symbol placed by hand
+		//is wired, with the same two rules and in the same order: the
+		//project's automatic wiring when it keeps wires up to date, and
+		//otherwise the button which switches the automatic creation of
+		//conductors on and off. Both are the project's to switch, so a
+		//shield connects when the other connections do, and stays
+		//unwired when they do not.
+	wireConnectionPoint(project, diagram, element, step);
 
 	return element;
 }

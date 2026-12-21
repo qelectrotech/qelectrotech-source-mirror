@@ -21,6 +21,7 @@
 #include <cable/cablemanager.h>
 #include <diagram.h>
 #include <foliogrid.h>
+#include <itemgroups.h>
 #include <qet.h>
 #include <qetgraphicsitem/conductor.h>
 #include <qetgraphicsitem/element.h>
@@ -112,6 +113,14 @@ QetShapeItem *DiagramEventAddShield::createShapeItem(
 	step stays the line to the connection point, and draw the ring the
 	way a shield is drawn.
 
+	The ring is drawn straight across or straight up -- whichever axis
+	the mouse travels furthest along is its long side, so it never comes
+	out diagonal -- and it is one grid field wide across that long side,
+	centred on the line it is drawn along. That is what makes it a ring
+	round the cable rather than a line beside it: dragging to the side
+	along a cable gives a ring as wide as the drag and a grid field
+	high, and nothing needs to be dragged diagonally to get one.
+
 	The whole ring is worked out from the anchor and the mouse alone,
 	never from what the ring holds at the moment: calling this again
 	after the shape tool has had its say changes nothing, and calling it
@@ -150,36 +159,41 @@ void DiagramEventAddShield::finishGeometry()
 	if (drag.isNull())
 		return;
 
-		//Across the cable or along it: the axis dragged the furthest
-	const bool across = qAbs(drag.x()) >= qAbs(drag.y());
 	QSettings settings;
-	const int step = across
-			? FolioGrid::step(settings.value(FolioGrid::x_key), Diagram::xGrid)
-			: FolioGrid::step(settings.value(FolioGrid::y_key), Diagram::yGrid);
+	const int step_x = FolioGrid::step(settings.value(FolioGrid::x_key),
+										Diagram::xGrid);
+	const int step_y = FolioGrid::step(settings.value(FolioGrid::y_key),
+										Diagram::yGrid);
 
-	QRectF ring = QRectF(anchor, cursor).normalized();
-		//The edge nearest the anchor moves one grid step further out:
-		//what is left of the drag is the ring, what was the first step
-		//of it is the line to the connection point
+		//Across or up: never diagonal, whatever direction the mouse went
+	const bool across = qAbs(drag.x()) >= qAbs(drag.y());
 	const bool forwards = across ? drag.x() >= 0 : drag.y() >= 0;
-	const qreal near_edge = across
-			? (forwards ? ring.left() : ring.right())
-			: (forwards ? ring.top() : ring.bottom());
-	const qreal far_edge = across
-			? (forwards ? ring.right() : ring.left())
-			: (forwards ? ring.bottom() : ring.top());
-		//Not even one grid step of ring left: keep the ring where the
-		//shape tool put it, rather than collapse it
-	if (qAbs(far_edge - near_edge) <= step)
-		return;
+	const int major_step = across ? step_x : step_y;
+	const int minor_step = across ? step_y : step_x;
+	const qreal direction = forwards ? 1.0 : -1.0;
 
-	if (across) {
-		if (forwards) ring.setLeft(near_edge + step);
-		else ring.setRight(near_edge - step);
-	} else {
-		if (forwards) ring.setTop(near_edge + step);
-		else ring.setBottom(near_edge - step);
-	}
+		//The first grid step of the drag is the line to the connection
+		//point: the ring begins where that step ends
+	const qreal near_edge = (across ? anchor.x() : anchor.y())
+			+ direction * major_step;
+		//A drag which stops before the ring has a grid field of its own
+		//still draws one, rather than nothing at all
+	qreal far_edge = across ? cursor.x() : cursor.y();
+	if ((far_edge - near_edge) * direction < major_step)
+		far_edge = near_edge + direction * major_step;
+
+		//One grid field across the long side, centred on the line the
+		//ring is drawn along, so the line from the connection point
+		//reaches it straight and the cable lies inside it
+	const qreal minor_centre = across ? anchor.y() : anchor.x();
+	const qreal minor_low = minor_centre - minor_step / 2.0;
+	const qreal minor_high = minor_centre + minor_step / 2.0;
+
+	const QRectF ring = across
+			? QRectF(QPointF(qMin(near_edge, far_edge), minor_low),
+					 QPointF(qMax(near_edge, far_edge), minor_high))
+			: QRectF(QPointF(minor_low, qMin(near_edge, far_edge)),
+					 QPointF(minor_high, qMax(near_edge, far_edge)));
 	m_shape_item->setRect(ring);
 }
 
@@ -356,12 +370,24 @@ QUndoCommand *DiagramEventAddShield::shapeDrawn(QetShapeItem *shape)
 
 	auto *step = new QUndoCommand(tr("Draw a shield"));
 	shield->setCableUuid(m_cable_uuid);
-	if (Element *anschluss = ShieldAnschluss::place(
+	Element *anschluss = ShieldAnschluss::place(
 				m_diagram->project(), m_diagram, m_anchor_point,
-				anschlussOrientation(), step)) {
+				anschlussOrientation(), step);
+	if (anschluss) {
 		shield->setAnschluss(anschluss);
+			//One thing to the user: one group selects, moves, turns,
+			//copies and deletes the ring and the connection point it is
+			//wired from together, and turns them about one pivot
+			//(discussion #1070)
+		const QUuid group = QUuid::createUuid();
+		ItemGroups::setGroup(shield, group);
+		ItemGroups::setGroup(anschluss, group);
 	}
 	new AddGraphicsObjectCommand(shield, m_diagram, QPointF(), step);
+		//If the connection point found its wire above, the terminal it
+		//lands on is marked in the same step: one undo takes the shield
+		//and everything worked out from it away together
+	ShieldShapeItem::settleStripFlags(m_diagram->project(), step);
 	return step;
 }
 
