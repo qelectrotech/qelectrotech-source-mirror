@@ -1374,6 +1374,9 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/bridge/bridgeundocommands.cpp
   ${QET_DIR}/sources/bridge/bridgeundocommands.h
 
+  ${QET_DIR}/sources/ui/shieldpropertieswidget.cpp
+  ${QET_DIR}/sources/ui/shieldpropertieswidget.h
+
   ${QET_DIR}/sources/shield/shieldanschluss.cpp
   ${QET_DIR}/sources/shield/shieldanschluss.h
   ${QET_DIR}/sources/shield/shieldshapeitem.cpp
