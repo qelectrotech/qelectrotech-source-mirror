@@ -151,6 +151,15 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <!-- What a terminal connects; written only for another medium than
+       electrical, which is what a terminal without it is. -->
+  <xs:simpleType name="terminalMedium">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="pipe"/>
+      <xs:enumeration value="signal"/>
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:simpleType name="slaveState">
     <xs:restriction base="xs:string">
       <xs:enumeration value="NO"/>
@@ -539,6 +548,7 @@
     <xs:attribute name="uuid" type="uuid" use="required"/>
     <xs:attribute name="name" type="xs:string"/>
     <xs:attribute name="type" type="terminalType"/>
+    <xs:attribute name="medium" type="terminalMedium"/>
     <xs:attribute name="show_name" type="trueFalse"/>
     <xs:attribute name="label_x" type="real"/>
     <xs:attribute name="label_y" type="real"/>
